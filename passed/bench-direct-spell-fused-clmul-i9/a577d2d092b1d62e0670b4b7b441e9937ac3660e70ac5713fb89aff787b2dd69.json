@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-21T11:02:06Z",
+ "commit": "8f9a8a289f1c594fd68d1be7c3adcbda206eed03",
+ "components": {
+  "bench": "d6b90503038c5bc5599122e28dbeed53b33b701916498ec8e07515cdf36ab27e",
+  "build": {
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "8bf64b2e440228f446a2b4550c7ef6d71a546164",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "f6638e486522e34557ff98b254968f04e34c4fc7",
+   "tests": "8976b589bd102e02ba6f27b4d6fd24eedc8a9d8f"
+  },
+  "definition": "be758063d5a1d7b4c15494e5f204ed562b5acfa76a74fd31ad4482133255a32a",
+  "entry": "01fb1b401ded533eb7855ba351e3c634c638b914748352f844a69b5871e4ed76",
+  "paths": {
+   "research/composition-probes/direct-spell-fused-clmul-settlement": "7e08ab08c7e9ba798fecba8b89c6d1aa2db3772d"
+  },
+  "plan": "f81de63963f3eb149c1a5b6d957503e94784bda0",
+  "preamble": "fb7830b76b79d2f8aada081622879c1a698034e8f388c542599c014a8e03c937",
+  "queue_rows": "d388d7531ad8fce56200d5927b3a28f08a739c394289ee7cbb3831af3b34f72d",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "bench/ab_recipe_ci.py": "17578d8997e818048e7ba7945846520543e7a797",
+   "examples/ab.rs": "dedd727ff3f3b2ce9158fc042cd9c1effbdfae73",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "a577d2d092b1d62e0670b4b7b441e9937ac3660e70ac5713fb89aff787b2dd69",
+ "recipe": "bench-direct-spell-fused-clmul-i9",
+ "run_id": "50783007263",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/50783007263"
+}
