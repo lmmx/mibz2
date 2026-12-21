@@ -397,9 +397,9 @@
         },
         {
           "part": "Constant per-block floor (`out.resize(n + 16, 0)` & queue setup)",
-          "share_or_count": "+23.4% intercept (+60.4 µs/block) on VM",
-          "price_or_metric": "Explains why Pass 1 has the largest unexplained residual (R² = 0.714)",
-          "source": "docs/journal/2026-12-19-cost-map.md"
+          "share_or_count": "+23.4% intercept (+60.4 µs/block) on VM 1T; 0.815 B/B in `decode-1t` vs 0.037 B/B cold / 0.0016 B/B steady in `10t_par_fused`",
+          "price_or_metric": "Audit [#3840](https://github.com/lmmx/mibz2/pull/3840): `0.045 ns/B` is a 1T runt-shrink effect (`Scratch::ll`), not a full-buffer 10T fill; `plan.py` now charges it path-specifically (R² = 0.714 on VM 1T)",
+          "source": "research/explorations/pass1-out-zero-audit/REPORT.md"
         }
       ],
       "lean_symbols": [
@@ -539,6 +539,14 @@
           "outcome": "755,015 captures buy only 506 jumps and save 47,740 checks. Even a full misprediction per saved test buys 0.073 ms at ten threads.",
           "record_label": "Handoff screen",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
+        },
+        {
+          "lever": "Pass 1 `out.resize(n + 16, 0)` zero-fill audit (#3840)",
+          "status": "Stopped",
+          "change": "Audited `src/open.rs:703` read-before-write safety and Callgrind-measured `memset` bytes across 1T and 10T routes.",
+          "outcome": "Not overwritten before read (`FlatSlice` over-reads up to 15 unwritten bytes into `[u8; 16]`, making `MaybeUninit`/`set_len` UB). `0.045 ns/B` came from 1T `Scratch::ll` runt-shrinking (`0.815 B/B` in `decode-1t`); pooled `10t_par_fused` keeps buffer lengths (`0.037 B/B` cold+warm, `0.0016 B/B` steady state, `-0.124%` wall). `plan.py` now charges it path-specifically.",
+          "record_label": "pass1-out-zero-audit report",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/research/explorations/pass1-out-zero-audit/REPORT.md"
         }
       ]
     },
