@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "review"
+pr = 3856
 owned_paths = [".github/workflows/run-signal.yml", ".github/workflows/exploratory-check.yml", "bench/exploratory.py", "bench/test_exploratory.py", "bench/test_exploratory_lane.py", "bench/run_requests.py", "bench/test_run_requests.py", "bench/run-queue.sh", "bench/await-submit.sh", "bench/receipt.sh", "bench/submit.sh", "bench/test_submit.py", "bench/workstation-queue.txt", "docs/ops/run-requests.md", "frontier/OPERATIONS.md"]
 mechanisms = ["workstation-ready-signal", "workstation-exploratory-lane"]
 needs_louis = ""
