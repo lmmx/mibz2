@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write", "long-context"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = [
   "Cargo.toml",
   "src/pooled/par_fused.rs",
@@ -29,4 +29,4 @@ done_when = """
 Verified opt-in source, tests and pinned comparison ready for ordinary workstation gates, or a documented obstruction. This is comparative development only.
 """
 premises = ["docs/team/PERFORMANCE-POLICY.md", "frontier/CAPABILITIES.md"]
-links = ["research/composition-probes/post-mtf-dispatch/README.md", "docs/journal/2026-12-21-reflection-migration-and-implementation-towers.md"]
+links = ["research/composition-probes/post-mtf-dispatch/README.md", "research/composition-probes/post-mtf-dispatch/RULE.md", "docs/journal/2026-12-21-post-mtf-dispatch.md", "bench/cooperative/bench-post-mtf-dispatch-i9.json"]

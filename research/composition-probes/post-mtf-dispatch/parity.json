@@ -1,0 +1,56 @@
+{
+  "builds": {
+    "base": {
+      "pin": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2"
+      ],
+      "digest": "975b630d76f160eecbe772087d3e5c44414457f9ccc00d5f0ac9ad886e1df9a0"
+    },
+    "star": {
+      "pin": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6"
+      ],
+      "digest": "d12375d2f63094f161ab6d0c5795f0a9371b9f8ad86112515ea72604765fb4d3"
+    },
+    "route": {
+      "pin": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b",
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6",
+        "post-mtf-dispatch"
+      ],
+      "digest": "d7a5a49981986cb84317c5f63f50e0e1295091165724d952adabf53ef4f9fd5e"
+    }
+  },
+  "bytes_at_10_threads": {
+    "wikidata": 838800784,
+    "text": 63501400,
+    "runs": 20003552,
+    "pattern": 39200000,
+    "records": 9600000,
+    "random": 8000000
+  },
+  "fallback_outcomes": {
+    "false/Ok": 36,
+    "true/Er": 594
+  },
+  "cases": 315,
+  "threads": [
+    1,
+    4
+  ],
+  "transcript_sha256": "9fa9679d7e12a001d60e6575b7c5685d31eab7839dd6e3f28c99a200b4498ed9"
+}

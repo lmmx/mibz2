@@ -180,3 +180,56 @@ out-of-place expansion. The length and validation still come entirely
 from the normal decoder. Advance if it beats the measured staged arm
 on the sum of short-block medians across layouts. Otherwise keep
 ordinary staging. Count density and admission alone select the consumer.
+
+## Reproduction
+
+Use the repository root, a full source history with the two source pins
+below, the pinned Rust toolchain, Python 3.11+, GNU objdump and a free
+Linux CPU (here logical CPU 1). Produce the standard Wikidata fixture per
+`bench/wikidata.py`. Locally I fetched the pinned windows and used
+`research/permutation-constructor-probes/band-bipartite-f1a/data/build_corpus_v7.py`
+with libbzip2. The five other compressed files live in the repository.
+All six compressed hashes must match v5. Leave Python assertions enabled.
+
+Read back the committed data without rebuilding or using the workstation:
+
+```sh
+P=research/composition-probes/post-mtf-dispatch
+pin=2a8961ca5d2b7d048f633b2a1a71f76ca517542b
+python3 -B "$P/oracle.py" "$P/screen" --split train
+python3 -B "$P/integrated.py" score "$pin" "$P/paired" | cmp - "$P/paired/report.json"
+python3 -B "$P/summarize.py" | cmp - "$P/findings.tsv"
+python3 -B "$P/summarize.py" --growth
+just validate-bench-post-mtf-dispatch-i9
+```
+
+For a new diagnostic replication, keep the new records separate from
+the original grids. The screen builds from `d22f44bb18ea848585a7be6b99039d8076167fc2`.
+The integrated scorer uses the **original** training grid to fit each
+leave-one-file-out rule. Do not train on a new held prediction.
+
+```sh
+work=$(mktemp -d)
+python3 -B "$P/screen.py" build "$work/raw"
+python3 -B "$P/codegen.py" "$work/raw" "$work/audit.json"
+python3 -B "$P/screen.py" measure "$work/raw" --cpu 1 --result "$work/grid"
+python3 -B "$P/oracle.py" "$work/grid" --split train
+python3 -B "$P/extra.py" "$work/raw" "$work/growth-1.json"
+python3 -B "$P/extra.py" "$work/raw" "$work/growth-2.json" --second
+python3 -B "$P/extra.py" "$work/raw" "$work/growth-paid.json" --paid
+python3 -B "$P/extra.py" "$work/raw" "$work/growth-bounded.json" --bounded
+python3 -B "$P/integrated.py" measure "$pin" "$work/paired" --work "$work/final" --cpu 1
+python3 -B "$P/integrated.py" score "$pin" "$work/paired"
+python3 -B "$P/parity.py" "$work/parity" "$work/parity.json"
+python3 -B "$P/i9/validate.py" --live
+```
+
+The parity harness instruments entry to streaming recovery in private
+copies, including on errors. It compares delivery, return value and the
+fact of recovery with the pre-change controls. The actual clocks use
+uninstrumented copies. A live validation exercises the six clocks and
+corpus digests locally without requesting a run. After normal queue and
+signal admission, verify the archived bundle digest, extract it and use
+`python3 -B "$P/i9/score.py" "$attempt" --pin "$ready_head"` on the directory
+with its complete batch series. The ready head identifies the reviewed
+registration and the source pin identifies its frozen implementation.
