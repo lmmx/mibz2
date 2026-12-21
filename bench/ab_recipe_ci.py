@@ -417,7 +417,7 @@ IGNORED = (".git", "target", ".venv", "node_modules", "__pycache__", ".pytest_ca
 # anything the tree-walking git subcommands open (racy index entries make them hash files).
 CONTENT = ("open", "openat", "openat2", "execve", "creat")
 WALKERS = ("status", "diff", "ls-files", "update-index", "rev-parse", "worktree", "fetch", "gc", "stash")
-_LINE = re.compile(r'^(?:(\d+)\s+)?(\w+)\((?:(?:AT_FDCWD|\d+<([^>]*)>),\s*)?"((?:[^"\\]|\\.)*)"(.*)')
+_LINE = re.compile(r'^(?:(\d+)\s+)?(\w+)\((?:(?:(?:AT_FDCWD|\d+)<([^>]*)>|AT_FDCWD),\s*)?"((?:[^"\\]|\\.)*)"(.*)')
 
 
 def _strace_reads(log, root):
