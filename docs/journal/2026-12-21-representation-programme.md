@@ -24,7 +24,7 @@ repetition across copies, an already validated block or an output oracle.
 
 ## Inventory and first eliminations
 
-All rows use the existing path outside Open (198 of 431 blocks, 6,358
+All rows use the existing path outside Open (198 of 431 blocks, 8,892
 decoded bytes). No free dispatch credit. At a compact-symbol fork a
 deployment must still pay for admission or retry on a wrong prediction.
 All keep stream parsing, concatenation, primary semantics, RLE1, CRC,
@@ -35,7 +35,7 @@ errors and fallback. P/I/W mean Pass 1, induction and wiring.
 | Atlas f1a/b, f4a and f3c | No discovery stage | Must identify equal return words after induction, relocate labels and retain references. Drop as relocation. |
 | Atlas top-2/3gram, bands, direct64, flat and CSR | Could replace Open P/I/W | Finding phrase cuts, internal occurrences, marked splits and exact links from runs needs ordered context. The prebuilt atlas layouts alone supply no new constructor. Stop the layout-only variants. |
 | Nested references #3813, SLP and run-length grammar | Flat word materialisation | Joins from elimination need reachable roots and resolution. Preserve the B4 memo stop (even 959 repeat roots save only 2,386 leaf visits). |
-| Word contraction, optimal retained rows, LZ77 from BWT (Policriti and Prezza), #3832 | Could omit original chase or literal spelling | Runs give no text positions. Need source discovery, text order and an overlap-safe parse. W5 acquisition alone 763.5 ms CPU ×4 in the counterexample study. Stop the same parse. |
+| Word contraction, optimal retained rows, LZ77 from BWT (Policriti and Prezza), #3832 | Could omit original chase or literal spelling | Runs give no text positions. Need source discovery, text order and an overlap-safe parse. The W5 scaled scenario combined decoding and hash search at 763.5 ms ×4. Stop the same parse. |
 | Tunnelling (Baier) | Interior repeated paths | Equal rectangles, exits and reconstruction marks must be discovered in the unmodified L column. A tunnelled file or supplied marks change the input. Drop the premarked variant. |
 | #3838 retained gap fusion | No further complete stage | Already retains thin ranks. Remaining 5.39 ms ×1 node build alone is below the paper threshold. |
 | Same-table cursors, rank relabelling and speculative MTF | No complete stage | Cursor synchronisation or full rank transition from symbols remains. Preserve two-cursor STOP and the dense-rank oracle result. |
@@ -72,9 +72,9 @@ unsafe code or default decoder changes.
 
 ### Count correction and primitive audit
 
-Correction to the inventory's non-Open count. Summing block-costs.tsv by
+Correction to the initial inventory's non-Open count. Summing block-costs.tsv by
 is_open gives 8,895 pre-RLE1 rows and **8,892** decoded bytes outside
-Open. 209,691,304 + 8,892 = 209,700,196. The incorrect 6,358 above
+Open. 209,691,304 + 8,892 = 209,700,196. The original incorrect 6,358
 does not enter any comparison.
 
 D's existing scatter alone costs 83.233 / 78.534 ms per 233 blocks
@@ -137,18 +137,78 @@ or ready tag has been issued at registration.
 
 ## Question for a compressed-index specialist (draft, unsent)
 
-Given only a bzip2 primary row, byte histogram and L-order capped
-runs, is there an output-sensitive inverse that emits every byte in
-forward order, with a sequential constructor and bounded working
-space per block, that avoids both constructing a per-row successor
-array and paying a dependent predecessor lookup at each emitted row,
-including the cost of discovering any samples or move hints online?
+Given only a bzip2 primary row, byte histogram and r maximal runs
+of L in order, can we construct in O(r) work and O(r) words a forward
+inversion schedule that uses O(r) dependent navigation steps plus
+O(n) sequential byte copying, counting all sample discovery and
+move hints, when the decoder must emit all n bytes? We count
+data-dependent address chains through copied
+sources too. A constant-time move per emitted byte still costs n
+such steps. The stream has no sentinel, so the schedule must also
+handle periodic blocks with the supplied primary row.
 
 Our 233 large Wikidata blocks have 209,697,662 rows, 15,141,602
 maximal runs (16,320,934 records capped at 127) and 26,567,581
 retained rows after contraction. On an i9-10900K the dense SIMD
 scatter alone takes 83.233 ms for those blocks with L already
-expanded. Our retained-rank decoder measured 101.15 ms default
-median for four copies at ten threads, including front end, RLE1
+expanded. Our retained-rank decoder measured 101.6077 ms default
+median over 40 rounds for four copies at ten threads, including front end, RLE1
 and CRC, against a target of 83.88 ms. There is no stored index,
 trusted cycle structure or reuse between copies.
+
+## Evidence audit and queue boundary
+
+The [40-round default confirmation](../../frontier/deltas/2026-12-20-retained-rank-stack-x4-default-readback.md)
+supersedes the noisy default estimate for planning. The retained-ranks
+worker measured **101.6077 ms** versus 103.2113 ms without retained
+ranks, paired geometric mean 0.97594 [0.96176, 0.99032]. The observed
+gap to 83.88 ms is 17.7277 ms for that parent, distinct from the
+14.672 ms gap in the default composition forecast. No part of that
+gap has yet been recovered by a new representation.
+
+* Verified the parent start and successful end at 274223792c2c95458e660e33a7be8a3f9be3497b
+  and bundle at 35be692ebe4f064b70d6e808c0344b5665fcd16e, SHA-256
+  6e6dc5567ba1c325afe3fd38fed8282f33c4169780b133202881d5f0fb2732c6.
+  The primitive catalogue final batch at 4f2394a87fdcb2b25cbf4a8e051e7c925d22e6da
+  matches c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b.
+* Correction to the inventory's W5 shorthand. The 763.5 ms ×4 figure
+  in the counterexample table is the **combined scaled scenario**
+  (decoder and text-hash proxy), not measured parse cost alone.
+  It supplies no i9 price here. Likewise #3813's level-two construction
+  estimate of 169.7–455.9 against a 106.9 ms ×4 budget and the
+  L08-R/L12-R/L13-R splice losses are historical stops only.
+* The [October move walk](2026-10-27-move-structure-walk.md) and
+  [whole-span §3](2026-12-19-whole-span-representation.md) warn about
+  the cost of n navigation steps. M specifically tests the existing
+  worker's cap boundaries with no subdivision or balancing pass.
+  Brown and Langmead's [length cap](https://doi.org/10.4230/LIPIcs.SEA.2026.9)
+  bounds average move work. It does not imply a cheap build or a
+  reduction in the number of dependent moves.
+* At evidence tip fcd77e116 there was no receipt for the new recipe.
+  No ready or hold tag and no row at 1c2a5e4b6. The independent review
+  continuation pins PR #3853 at 4dc7372fe0bf1eebfa3adb87e2c9136add77ca3e.
+  A missing-input test preserved exit 1 and a console log without a
+  score. Synthetic tie, single-build loss, duplicate, incomplete,
+  incorrect-order and failed-exactness cases passed the scorer tests.
+  All five price gates remain pending. The queue claim uses the slot freed by the completed
+  parent readback. It covers only review and dispatch. This investigation owns evidence readback.
+
+### Independent input and boundary checks
+
+The real compact scanner and the probe agree on all 431 blocks and
+24,978,868 symbol bytes, including the 198 non-Open blocks. The
+[test-only module](../../research/explorations/representation-programme/boundaries.rs)
+also checks symbol 256 explicitly, exhausts 9,840 ternary columns
+over bytes 0, 129 and 255, then tests cap splits, all 256 byte values,
+900,000 rows and shrinkage to one row. Stable sorting row numbers
+gives a second oracle independent of counting scatter. Three tests
+passed. These extra checks leave the timed source unchanged.
+
+The [algebra input ledger](../../research/composition-probes/decoder-algebra/constructor-inputs.json)
+cross-checks plan.py and the independent rank-gap census. Product bytes
+are sums of logical array sizes over 233 blocks, excluding common
+input and work buffers, not peak RSS. Each full price is null until
+the [receipt reader](../../research/explorations/representation-programme/receipts.py)
+replays the complete measured grid. The reader refuses changed bundle
+digests, wrong pins, missing ends, failed outcomes, incomplete exactness
+and inconsistent scores.
