@@ -133,6 +133,22 @@ trailing bytes and excessive false candidates. This is differential
 evidence over the specified inputs. The induction and streaming retry
 contracts themselves are unchanged.
 
+An additional [structured differential](../../research/composition-probes/post-mtf-dispatch/VERIFICATION.md)
+exercised both new retry paths on arbitrary columns, short cycles and
+incomplete runs. All 504 transcripts agreed at 1, 4 and 10 threads.
+In 345 cases delivery completed normally. All 159 failures agreed on
+the diagnostic, bytes delivered and entry to streaming recovery.
+
+## Follow-up on the unchanged column path
+
+The [remaining column walks](../../research/composition-probes/post-mtf-dispatch/COLUMNS.md)
+were priced from the same L and counts. The closest of five additional
+options, removing prefetch, cost 1.051 / 1.045 times the normal LF walk
+on the four training originals. None earned a nomination in either
+leave-one-file-out check. The optimistic, charged minimum over all
+six column originals saved 1.12% / approximately zero. This exhausts
+the local arm and sweep allocation. The frozen rule is unchanged.
+
 ## Physical decision
 
 The comparison uses the decoder from the paired test. Before any
@@ -151,3 +167,11 @@ five guards against both controls, with point ratios at most 1.015.
 The registered scorer also enforces memory and integrity gates. Until
 a complete i9 readback, the local result is only a reason to run that
 comparison. This says nothing about fresh-buffer `decode_parallel`.
+
+At 13:27 UTC a separate factorial guardrail follow-up on the i9 returned
+`RESOLVED_PASS` (evidence `5a251ddfb`, run `20261221T132440Z`, SHA-256
+`52f6330416f41ac641f6a0dd890036aeab5a35f1adbb9594363ce8093ea1de9a`).
+Its paired pattern ratios were 0.99721 / 0.99979 and runs ratios
+0.98933 / 0.98991 in its own comparison. This is further reason to
+measure both matched controls in the same rounds. These observations
+are separate from the frozen screen and do not enter the decision.
