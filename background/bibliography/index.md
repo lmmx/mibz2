@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-220 works cited and 528 screened, from 63 journal entries.
+220 works cited and 528 screened, from 64 journal entries.
 
 ## What the research used
 
@@ -293,7 +293,7 @@ Works the journal reads, discusses or relies on, newest first.
 - **Relaxing wheeler graphs for indexing reads**. T. Gagie, G. Gourdel, G. Manzini, G. Navarro, J. Simpson (2018).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>).
 - **Software Prefetching for Indirect Memory Accesses**. Sam Ainsworth, Timothy M. Jones (2018). ACM Transactions on Computer Systems. [doi:10.1109/cgo.2017.7863749](<https://doi.org/10.1109/cgo.2017.7863749>) · [doi:10.1145/3319393](<https://doi.org/10.1145/3319393>)  
-  Cited in [2026-10-27-mlp-scheduling-and-run-structures](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md>), [2026-10-29-expert-review](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-expert-review.md>), [2026-10-29-external-report-3](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-external-report-3.md>).  
+  Cited in [2026-10-27-mlp-scheduling-and-run-structures](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md>), [2026-10-29-expert-review](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-expert-review.md>), [2026-10-29-external-report-3](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-external-report-3.md>), [2026-12-21-primitive-catalogue](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-21-primitive-catalogue.md>).  
   Led to: Adopted conceptually, Obstruction established.  
   Software prefetch for indirect memory accesses, read through the TOCS version. Prefetch hints on the walk were swept and closed with no gain (the binding census).
 - **A combinatorial approach to Rauzy-type dynamics I: permutations and the Kontsevich--Zorich--Boissy classification theorem**. Quentin De Mourgues, Andrea Sportiello (2017). arXiv preprint. [arXiv:1705.01641](<https://arxiv.org/abs/1705.01641>)  

@@ -39,6 +39,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 
 - [Installation](<https://lmmx.github.io/mibz2/getting-started/installation/index.md>): Install mibz2 from PyPI or crates.io.
 - [Quickstart](<https://lmmx.github.io/mibz2/getting-started/quickstart/index.md>): Decode a .bz2 file with mibz2 from Python and from Rust.
+- [Which API should I use?](<https://lmmx.github.io/mibz2/getting-started/which-api/index.md>): Which mibz2 decoding API to use: decode_parallel, the in-memory reader, the streaming reader or lent blocks, with measured throughput for each.
 
 ## Optional
 

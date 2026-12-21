@@ -1353,6 +1353,14 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 21 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0534---2026-12-21>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.33...v0.5.34>)
 
+A decoder release with small Wikidata x4 gains.
+
+- `decode_parallel` (whole output, fresh buffer): x4 267.3 to 265.2 ms (0.994, 0.977–1.011: no clear change), 3.14 to 3.16 GB/s; x1 74.6 to 72.8 ms (0.970, 0.953–0.987).
+- `BzReader::parallel_in_memory`: x4 148.4 to 148.1 ms (0.984, 0.959–1.010: no clear change); x1 44.3 to 40.2 ms (0.915, 0.884–0.948), 4.74 to 5.22 GB/s, the release's largest gain.
+- `BzReader::parallel_in_memory` read through `fill_buf` (lent blocks): x4 146.1 to 141.0 ms (0.984, 0.944–1.026); x1 42.1 to 38.6 ms (0.917, 0.892–0.943).
+- `BzReader::parallel` (streaming; Python's `mibz2.open`): x4 152.8 to 152.5 ms (1.027, 0.990–1.064) and x1 43.5 to 42.8 ms (0.962, 0.924–1.001): no clear change.
+- File to file (decode a .bz2 file and write the output to a file): through the streaming reader, x4 1128 to 1159 ms (1.011, 0.996–1.027), and through `decode_parallel`, x4 1243 to 1240 ms (0.997, 0.993–1.001): no clear change either way.
+
 ### 0.5.33
 
 17 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0533---2026-12-17>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33>)

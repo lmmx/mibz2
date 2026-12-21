@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7d925807f76c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b0008e0011f6">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7d925807f76c">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -310,6 +310,8 @@
       
         
       
+        
+      
     
     
     
@@ -391,6 +393,33 @@
     
   
   Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/which-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Which API should I use?
 
     
   </span>
@@ -13642,6 +13671,14 @@ explains in its front matter (<code>releases: ["0.5.8"]</code>), and its header 
 figures behind each summary are in the CHANGELOG.</p>
 <h3 id="release-0-5-34">0.5.34<a class="headerlink" href="#release-0-5-34" title="Permanent link">&para;</a></h3>
 <p class="rn-meta">21 December 2026 · <a href="https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0534---2026-12-21">the CHANGELOG</a> · <a href="https://github.com/lmmx/mibz2/compare/v0.5.33...v0.5.34">its diff</a></p>
+<p>A decoder release with small Wikidata x4 gains.</p>
+<ul>
+<li><code>decode_parallel</code> (whole output, fresh buffer): x4 267.3 to 265.2 ms (0.994, 0.977–1.011: no clear change), 3.14 to 3.16 GB/s; x1 74.6 to 72.8 ms (0.970, 0.953–0.987).</li>
+<li><code>BzReader::parallel_in_memory</code>: x4 148.4 to 148.1 ms (0.984, 0.959–1.010: no clear change); x1 44.3 to 40.2 ms (0.915, 0.884–0.948), 4.74 to 5.22 GB/s, the release's largest gain.</li>
+<li><code>BzReader::parallel_in_memory</code> read through <code>fill_buf</code> (lent blocks): x4 146.1 to 141.0 ms (0.984, 0.944–1.026); x1 42.1 to 38.6 ms (0.917, 0.892–0.943).</li>
+<li><code>BzReader::parallel</code> (streaming; Python's <code>mibz2.open</code>): x4 152.8 to 152.5 ms (1.027, 0.990–1.064) and x1 43.5 to 42.8 ms (0.962, 0.924–1.001): no clear change.</li>
+<li>File to file (decode a .bz2 file and write the output to a file): through the streaming reader, x4 1128 to 1159 ms (1.011, 0.996–1.027), and through <code>decode_parallel</code>, x4 1243 to 1240 ms (0.997, 0.993–1.001): no clear change either way.</li>
+</ul>
 <h3 id="release-0-5-33">0.5.33<a class="headerlink" href="#release-0-5-33" title="Permanent link">&para;</a></h3>
 <p class="rn-meta">17 December 2026 · <a href="https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0533---2026-12-17">the CHANGELOG</a> · <a href="https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33">its diff</a></p>
 <p>A decoder release: Wikidata whole-output <code>decode_parallel</code> on the i9-10900K takes about 9% less API time at ten or more unpinned threads, from a deferred interval tour that learns each block's length early.</p>
@@ -14234,23 +14271,23 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/bench.js?v=7d925807f76c"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/couriers.js?v=7d925807f76c"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/blog.js?v=7d925807f76c"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/announce.js?v=7d925807f76c"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/frontier.js?v=7d925807f76c"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/observatory.js?v=7d925807f76c"></script>
       
-        <script src="../../assets/javascripts/health.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/health.js?v=7d925807f76c"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b0008e0011f6"></script>
+        <script src="../../assets/javascripts/katex.js?v=7d925807f76c"></script>
       
     
   </body>
