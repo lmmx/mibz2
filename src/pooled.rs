@@ -135,9 +135,11 @@ pub(crate) fn last_probe(len: usize) -> usize {
 pub(crate) fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
     #[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
     if std::arch::is_x86_feature_detected!("avx2") {
+        kernel_hit!(MagicAvx2);
         crate::magic_avx2::find_blocks_stride2(data, from, to, out);
         return;
     }
+    kernel_hit!(MagicScalar);
     find_blocks_scalar(data, from, to, out);
 }
 

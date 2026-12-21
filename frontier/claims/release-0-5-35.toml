@@ -29,6 +29,14 @@ Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails an
 done_when = """
 0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
 """
+routing_check = """
+21 December 2026, before registering or signalling gate (b) (owner direction): tests/kernel_routes.rs (--features kernel-hits, counters in src/kernel_hits.rs) decodes the Wikidata sample (SHA-256 82f65ace...) through each API under parallel::with_machine(Machine::of(10, 2, 20 MiB)), the i9's 10T unrestricted cell, on the S* default build (AVX2+CLMUL host). Of 431 blocks, 233 take Open construction on every route.
+- Factorial engine (pooled::par_fused::decode_into_with_stats) and BzReader::parallel_in_memory, lent: the same par_fused pool with recycled LIFO buffers. All 233 Open blocks run R (retained-ranks, no fallback), B (bm8), the eligible walk settle with S (settle-v6 AVX2+CLMUL: 22,355 chunks, 30 short portable), and M (190 AVX2 magic stripes, 0 scalar).
+- BzReader::parallel (streaming), lent: the stream decoder, 8 lazy OpenCells workers, recycled worker buffers. R, B and S run on all 233 Open blocks. M never runs: block boundaries come from the sequential stream::Scanner, so this route has no magic scan to replace.
+- decode_parallel: the direct contiguous route into one fresh demand-zero output per call. B and M run, but all 233 Open blocks are captured as Programs (the 0.5.33 deferred interval tour). try_program sets rle_meta.enabled, which turns retained-ranks off (open.rs try_rank), and the Program's own emit and CRC replace the walk settle. So R and S never run there.
+Prior evidence for the fresh-buffer route: spell-long-fresh-transfer (frontier/deltas/2026-12-21-spell-long-fresh-transfer.md) found spell-inline-long NO TRANSFER on decode_parallel x4 (0.9933 [0.9809, 1.0059]).
+Gate (b) is not registered or signalled until the owner decides how decode_parallel's gain requirement applies.
+"""
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",
   "https://github.com/lmmx/mibz2/pull/3812",

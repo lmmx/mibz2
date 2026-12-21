@@ -930,6 +930,14 @@ impl Kernel {
         let use_redesign = false;
         #[cfg(feature = "retained-ranks")]
         let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
+        if INDUCE {
+            kernel_hit!(OpenConstruct);
+            if self.rle_meta.enabled {
+                kernel_hit!(RankSkipProgram);
+            } else if self.wide(ns) {
+                kernel_hit!(RankSkipWide);
+            }
+        }
         let need = if INDUCE {
             let base = self.arena_words(ns, m as usize);
             #[cfg(feature = "retained-ranks")]
@@ -1191,8 +1199,10 @@ impl Kernel {
             {
                 #[cfg(feature = "retained-ranks")]
                 if let Some(c) = rank_cursors {
+                    kernel_hit!(RankBuilt);
                     c
                 } else if try_rank {
+                    kernel_hit!(RankFallback);
                     self.induced_inline_short(ns, n, &thin, &mut stats)
                 } else {
                     #[cfg(feature = "a6b-endpoint-redesign")]
@@ -3593,7 +3603,11 @@ impl OpenCellsOf<false> {
         );
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
     }
 }
 

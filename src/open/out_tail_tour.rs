@@ -916,8 +916,10 @@ impl Arena {
         k: Kernels,
     ) -> SettleOutcome {
         if !eligible {
+            kernel_hit!(WalkSettleIneligible);
             return SettleOutcome::NotApplied;
         }
+        kernel_hit!(WalkSettle);
         self.try_walk_direct_settle::<true>(
             links, root, bits, slots, widths, long, size, out, rle_runs, k,
         )

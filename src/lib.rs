@@ -78,10 +78,21 @@
 //! - a block whose **compressed form passes 64 MiB** is an error (a real block is at most
 //!   about 4.2 MB; only a code-length table padded with no-op steps could be longer).
 
+// Diagnostic only (`kernel-hits`): which kernels a decode executed. `kernel_hit!(Site)` is
+// nothing without the feature
+macro_rules! kernel_hit {
+    ($s:ident) => {
+        #[cfg(feature = "kernel-hits")]
+        $crate::kernel_hits::hit($crate::kernel_hits::Site::$s);
+    };
+}
 pub mod bits;
 pub mod block;
 pub mod bwt;
 mod cells;
+#[cfg(feature = "kernel-hits")]
+#[doc(hidden)]
+pub mod kernel_hits;
 // (research only: the grammar replay harness, with `grammar-replay`)
 #[cfg(feature = "grammar-replay")]
 #[doc(hidden)]

@@ -275,6 +275,7 @@ impl Kernel {
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
         while !if spirals {
+            kernel_hit!(ElimSpiral);
             e.eliminate::<true>(&mut remaining, &mut steps)
         } else {
             e.eliminate::<false>(&mut remaining, &mut steps)
@@ -630,6 +631,7 @@ impl Kernel {
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
         if spirals {
+            kernel_hit!(ElimSpiral);
             e.eliminate::<true>(&mut remaining, &mut steps);
             stats.steps = steps;
             if e.tape.failed {
@@ -1040,6 +1042,7 @@ impl Kernel {
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
         let non_empty_live = if spirals {
+            kernel_hit!(ElimSpiral);
             e.eliminate::<true>(&mut remaining, &mut steps);
             stats.steps = steps;
             if e.tape.failed {
@@ -1755,10 +1758,13 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
             // `set_bottom`, the only write that breaks it, runs after.
             #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
             if crate::Kernels::detect().avx2 {
+                kernel_hit!(ElimBm8);
                 return unsafe { self.eliminate_narrow_bm8_avx2(remaining, steps) };
             }
+            kernel_hit!(ElimNarrow);
             return unsafe { self.eliminate_narrow(remaining, steps) };
         }
+        kernel_hit!(ElimGeneral);
         self.eliminate::<false>(remaining, steps)
     }
 
