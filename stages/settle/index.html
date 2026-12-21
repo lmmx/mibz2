@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=555be6ab7ce1">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -881,6 +881,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Levers tried
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#external-primitive-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External primitive catalogue
       </span>
     </span>
   </a>
@@ -5105,6 +5116,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#external-primitive-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External primitive catalogue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#open-questions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5304,8 +5326,8 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 <td>Standalone 4-lane PCLMULQDQ CRC-32 kernel (12.0 Skylake port-5 cycles per 64 B).</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L628"><code>decode_block_compact</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L628">src/lib.rs:628</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L630"><code>decode_block_compact</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L630">src/lib.rs:630</a></td>
 <td>1T calling-thread path that still calls <code>invert_runs</code> followed by separate <code>finish</code> (<code>rle::unrle</code> + <code>crc::crc32</code>).</td>
 </tr>
 <tr>
@@ -5536,6 +5558,188 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 </table>
 <!-- stages:end settle-levers-table -->
 
+<h2 id="external-primitive-catalogue">External primitive catalogue<a class="headerlink" href="#external-primitive-catalogue" title="Permanent link">&para;</a></h2>
+<!-- stages:begin settle-catalogue-table -->
+<p>Measured on physical i9-10900K (233 Open Wikidata blocks; bundle <code>c7772c120512</code>). Full catalogue: <a href="https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/primitive-catalogue.json"><code>primitive-catalogue.json</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Arm (<code>primitive_id</code>)</th>
+<th>ISA</th>
+<th>Provenance (licence)</th>
+<th style="text-align: right;">Default ns/unit (ms)</th>
+<th style="text-align: right;"><code>jcc32</code> ns/unit (ms)</th>
+<th style="text-align: right;">vs track base</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b2i_bmi1</code> (<code>simdjson_bitmask_to_index_tzcnt</code>)</td>
+<td><code>bmi1_tzcnt_blsr</code></td>
+<td>simdjson (Apache-2.0)</td>
+<td style="text-align: right;">26.265 (6.22)</td>
+<td style="text-align: right;">26.505 (6.27)</td>
+<td style="text-align: right;">44.893× (<code>pxor_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>b2i_ref</code> (<code>simdjson_bitmask_to_index_tzcnt</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>simdjson (Apache-2.0)</td>
+<td style="text-align: right;">35.694 (8.45)</td>
+<td style="text-align: right;">32.918 (7.79)</td>
+<td style="text-align: right;">61.014× (<code>pxor_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>cmp8_ref</code> (<code>dp_stream_compact_vpshufb_u8</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>data-parallel / Lemire (public literature)</td>
+<td style="text-align: right;">0.763 (11.56)</td>
+<td style="text-align: right;">0.797 (12.06)</td>
+<td style="text-align: right;">2.142× (<code>psum_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>cmp8_ssse3</code> (<code>dp_stream_compact_vpshufb_u8</code>)</td>
+<td><code>ssse3_pshufb_lut</code></td>
+<td>data-parallel / Lemire (public literature)</td>
+<td style="text-align: right;">0.175 (2.64)</td>
+<td style="text-align: right;">0.180 (2.73)</td>
+<td style="text-align: right;">0.489× (<code>psum_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>count0_avx2</code> (<code>avx2_vpsadbw_byte_hist_reduce</code>)</td>
+<td><code>avx2_popcnt</code></td>
+<td>AVX2 idiom (clean-room idiom)</td>
+<td style="text-align: right;">0.050 (10.40)</td>
+<td style="text-align: right;">0.050 (10.40)</td>
+<td style="text-align: right;">0.142× (<code>mtf_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>count0_ref</code> (<code>avx2_vpsadbw_byte_hist_reduce</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>AVX2 idiom (clean-room idiom)</td>
+<td style="text-align: right;">0.117 (24.45)</td>
+<td style="text-align: right;">0.116 (24.35)</td>
+<td style="text-align: right;">0.333× (<code>mtf_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>crc_pclmul</code> (<code>avx2_pclmul_crc32_barrett</code>)</td>
+<td><code>pclmulqdq_sse4.1</code></td>
+<td>Intel CLMUL 2009 (public literature)</td>
+<td style="text-align: right;">0.062 (13.09)</td>
+<td style="text-align: right;">0.063 (13.21)</td>
+<td style="text-align: right;">0.036× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>crc_ref</code> (<code>avx2_pclmul_crc32_barrett</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>Intel CLMUL 2009 (public literature)</td>
+<td style="text-align: right;">1.743 (365.53)</td>
+<td style="text-align: right;">1.734 (363.69)</td>
+<td style="text-align: right;">1.000× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>nib_avx2</code> (<code>simdjson_nibble_vpshufb_classify</code>)</td>
+<td><code>avx2_vpshufb</code></td>
+<td>simdjson (Apache-2.0)</td>
+<td style="text-align: right;">0.062 (13.12)</td>
+<td style="text-align: right;">0.062 (12.94)</td>
+<td style="text-align: right;">0.178× (<code>mtf_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>nib_ref</code> (<code>simdjson_nibble_vpshufb_classify</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>simdjson (Apache-2.0)</td>
+<td style="text-align: right;">0.403 (84.55)</td>
+<td style="text-align: right;">0.403 (84.47)</td>
+<td style="text-align: right;">1.152× (<code>mtf_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>pxor_clmul</code> (<code>simdjson_prefix_xor_clmul</code>)</td>
+<td><code>pclmulqdq_sse2</code></td>
+<td>simdjson (Apache-2.0)</td>
+<td style="text-align: right;">0.273 (0.07)</td>
+<td style="text-align: right;">0.280 (0.07)</td>
+<td style="text-align: right;">0.468× (<code>pxor_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>pxor_ref</code> (<code>simdjson_prefix_xor_clmul</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>simdjson (Apache-2.0)</td>
+<td style="text-align: right;">0.585 (0.14)</td>
+<td style="text-align: right;">0.586 (0.14)</td>
+<td style="text-align: right;">1.000× (<code>pxor_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>repeat_ref</code> (<code>libdeflate_pshufb_repeat_copy</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>libdeflate (MIT)</td>
+<td style="text-align: right;">2.458 (515.33)</td>
+<td style="text-align: right;">2.270 (476.03)</td>
+<td style="text-align: right;">1.409× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>repeat_ssse3</code> (<code>libdeflate_pshufb_repeat_copy</code>)</td>
+<td><code>ssse3_pshufb</code></td>
+<td>libdeflate (MIT)</td>
+<td style="text-align: right;">0.025 (5.27)</td>
+<td style="text-align: right;">0.025 (5.25)</td>
+<td style="text-align: right;">0.014× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>rle1_avx2</code> (<code>avx2_rle1_quartet_scan</code>)</td>
+<td><code>avx2_bmi1</code></td>
+<td>AVX2 idiom / repo (clean-room idiom)</td>
+<td style="text-align: right;">0.529 (110.91)</td>
+<td style="text-align: right;">0.537 (112.71)</td>
+<td style="text-align: right;">0.303× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>rle1_ref</code> (<code>avx2_rle1_quartet_scan</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>AVX2 idiom / repo (clean-room idiom)</td>
+<td style="text-align: right;">0.952 (199.55)</td>
+<td style="text-align: right;">0.944 (197.94)</td>
+<td style="text-align: right;">0.546× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>wildcopy_avx2</code> (<code>zstd_wildcopy_16_32</code>)</td>
+<td><code>avx2_wildcopy32</code></td>
+<td>zstd (BSD-3-Clause)</td>
+<td style="text-align: right;">0.059 (12.48)</td>
+<td style="text-align: right;">0.061 (12.77)</td>
+<td style="text-align: right;">0.034× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>wildcopy_ref</code> (<code>zstd_wildcopy_16_32</code>)</td>
+<td><code>scalar_slice_copy</code></td>
+<td>zstd (BSD-3-Clause)</td>
+<td style="text-align: right;">0.057 (11.87)</td>
+<td style="text-align: right;">0.058 (12.10)</td>
+<td style="text-align: right;">0.033× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end settle-catalogue-table -->
+
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Porting fused <code>spell_settle</code> to single-thread <code>decode_block_compact</code> (Rank 2 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> This is the single largest pure-machine 1T gain visible in the <code>#3718</code> stage counters (~0.9 G cycles) and touches no abstract algorithm or parallel path: the <code>#3759</code> planner predicts <strong>−169 ms (−15.1%, 0.75 → 0.88 GB/s)</strong> (<code>0.8502×</code>, matching <code>m3</code>-anchored <code>0.8473×</code> within <code>0.29 pp</code>).</li>
@@ -5704,23 +5908,23 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/bench.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/couriers.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/blog.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/announce.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/frontier.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/observatory.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/health.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/health.js?v=555be6ab7ce1"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/katex.js?v=555be6ab7ce1"></script>
       
     
   </body>

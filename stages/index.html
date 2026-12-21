@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=555be6ab7ce1">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4870,6 +4870,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#external-primitive-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External primitive catalogue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#formal-verification-boundary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5423,6 +5434,62 @@ L_{\text{spell}} = n \quad (\text{and } L_{\text{tour}} = m \text{ on every sing
 <li><strong>Reaching 10 GB/s realistically pairs microarchitecture with a cheap algorithmic cut in <span class="arithmatex">\(m\)</span>.</strong> Reaching <code>10 GB/s</code> from <code>10t_par_fused</code> purely at fixed counts requires capturing 64% of all microarchitectural headroom simultaneously. Because <span class="arithmatex">\(m\)</span> (<code>tour_len</code>) drives <code>wiring + chase + spell_settle</code> (<code>427.5 ms</code>, 40.4% of 10T CPU, superlinearly through L2→L3 spill), a cheap 25–40% reduction in <span class="arithmatex">\(m\)</span> (added construction cost <span class="arithmatex">\(\le 0.35\)</span>–<span class="arithmatex">\(0.50\times\)</span> the <span class="arithmatex">\(m\)</span>-side saving) combined with stackable wins (<code>P6</code>/<code>T5</code>, <code>V6b</code>, zero-fill-free <code>pass1</code>, <code>wiring</code> BadSpec) clears 10 GB/s comfortably.</li>
 <li><strong>Shipped <code>(LIMIT = 16, INLINE = 16)</code> is already optimal, and dynamic scheduling/per-block tuning are screened out.</strong> Across all 233 Open blocks (<code>104</code> grid points), <code>LIMIT = 16</code> sits at the knee once Pass 1's single-YMM <code>w &lt;= 16</code> AVX2 store is priced, and <code>INLINE = 16</code> is the exact 10T optimum once Skylake's 32 KiB L1d (<code>inline+lens</code> mean <code>27.5 KiB</code> vs <code>53.4 KiB</code> spilling L1d at <code>INLINE = 32</code>) is priced. Cost-aware 10T scheduling saves <code>0.00%</code> realistically (<span class="arithmatex">\(\le 0.39\%\)</span> omniscient global LPT ceiling on Wikidata ×4), and per-block strategy choice adds <span class="arithmatex">\(&lt; 1\%\)</span> net headroom.</li>
 </ol>
+<h2 id="external-primitive-catalogue">External primitive catalogue<a class="headerlink" href="#external-primitive-catalogue" title="Permanent link">&para;</a></h2>
+<!-- stages:begin overview-catalogue-table -->
+<p>External primitive catalogue (47 measured i9 arms, bundle <code>c7772c120512</code>). Data: <a href="https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/primitive-catalogue.json"><code>primitive-catalogue.json</code></a> · Journal: <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-21-primitive-catalogue.md"><code>2026-12-21-primitive-catalogue.md</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th style="text-align: right;">Mapped arms</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>huffman</code></td>
+<td style="text-align: right;">0</td>
+<td><a href="huffman/">huffman.md</a></td>
+</tr>
+<tr>
+<td><code>mtf-and-runs</code></td>
+<td style="text-align: right;">18</td>
+<td><a href="mtf-and-runs/">mtf-and-runs.md</a></td>
+</tr>
+<tr>
+<td><code>pass-1</code></td>
+<td style="text-align: right;">29</td>
+<td><a href="pass-1/">pass-1.md</a></td>
+</tr>
+<tr>
+<td><code>induction</code></td>
+<td style="text-align: right;">19</td>
+<td><a href="induction/">induction.md</a></td>
+</tr>
+<tr>
+<td><code>wiring</code></td>
+<td style="text-align: right;">20</td>
+<td><a href="wiring/">wiring.md</a></td>
+</tr>
+<tr>
+<td><code>chase</code></td>
+<td style="text-align: right;">2</td>
+<td><a href="chase/">chase.md</a></td>
+</tr>
+<tr>
+<td><code>spelling</code></td>
+<td style="text-align: right;">6</td>
+<td><a href="spelling/">spelling.md</a></td>
+</tr>
+<tr>
+<td><code>settle</code></td>
+<td style="text-align: right;">18</td>
+<td><a href="settle/">settle.md</a></td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end overview-catalogue-table -->
+
 <h2 id="formal-verification-boundary">Formal verification boundary<a class="headerlink" href="#formal-verification-boundary" title="Permanent link">&para;</a></h2>
 <p>mibz2's two machine-checked Lean 4 proofs (<a href="../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/">Proving what unsafe Rust takes on trust</a>) attach to the middle of this pipeline:</p>
 <ol>
@@ -5590,23 +5657,23 @@ L_{\text{spell}} = n \quad (\text{and } L_{\text{tour}} = m \text{ on every sing
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/bench.js?v=555be6ab7ce1"></script>
       
-        <script src="../assets/javascripts/couriers.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/couriers.js?v=555be6ab7ce1"></script>
       
-        <script src="../assets/javascripts/blog.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/blog.js?v=555be6ab7ce1"></script>
       
-        <script src="../assets/javascripts/announce.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/announce.js?v=555be6ab7ce1"></script>
       
-        <script src="../assets/javascripts/frontier.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/frontier.js?v=555be6ab7ce1"></script>
       
-        <script src="../assets/javascripts/observatory.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/observatory.js?v=555be6ab7ce1"></script>
       
-        <script src="../assets/javascripts/health.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/health.js?v=555be6ab7ce1"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../assets/javascripts/katex.js?v=b9ea8b2033bc"></script>
+        <script src="../assets/javascripts/katex.js?v=555be6ab7ce1"></script>
       
     
   </body>

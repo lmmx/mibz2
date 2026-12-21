@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=555be6ab7ce1">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b9ea8b2033bc">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=555be6ab7ce1">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -854,6 +854,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Levers tried
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#external-primitive-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External primitive catalogue
       </span>
     </span>
   </a>
@@ -5105,6 +5116,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#external-primitive-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External primitive catalogue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#open-questions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5289,23 +5311,23 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1053"><code>Arena::spell_direct_no_settle</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1053">src/open/out_tail_tour.rs:1053</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1086"><code>Arena::spell_direct_no_settle</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1086">src/open/out_tail_tour.rs:1086</a></td>
 <td>Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1191"><code>Arena::spell_direct_settle</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1191">src/open/out_tail_tour.rs:1191</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1224"><code>Arena::spell_direct_settle</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1224">src/open/out_tail_tour.rs:1224</a></td>
 <td>10T streaming speller fusing 8 KiB L1-resident page settlement (<code>PageSettlement::settle</code>) into spelling.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L264"><code>spell_codes_until_long</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L264">src/open/out_tail_tour.rs:264</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L297"><code>spell_codes_until_long</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L297">src/open/out_tail_tour.rs:297</a></td>
 <td>2x scalar inner pair loop emitting short inline words until a <code>LONG</code> code triggers <code>ChunkHit::Long</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1003"><code>evacuate_to_edges_u16</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1003">src/open/out_tail_tour.rs:1003</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1036"><code>evacuate_to_edges_u16</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1036">src/open/out_tail_tour.rs:1036</a></td>
 <td>Copies remaining tour code pages into <code>edges</code> when the growing spelled output approaches the tour tail.</td>
 </tr>
 <tr>
@@ -5526,6 +5548,80 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 </table>
 <!-- stages:end spelling-levers-table -->
 
+<h2 id="external-primitive-catalogue">External primitive catalogue<a class="headerlink" href="#external-primitive-catalogue" title="Permanent link">&para;</a></h2>
+<!-- stages:begin spelling-catalogue-table -->
+<p>Measured on physical i9-10900K (233 Open Wikidata blocks; bundle <code>c7772c120512</code>). Full catalogue: <a href="https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/primitive-catalogue.json"><code>primitive-catalogue.json</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Arm (<code>primitive_id</code>)</th>
+<th>ISA</th>
+<th>Provenance (licence)</th>
+<th style="text-align: right;">Default ns/unit (ms)</th>
+<th style="text-align: right;"><code>jcc32</code> ns/unit (ms)</th>
+<th style="text-align: right;">vs track base</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>repeat_ref</code> (<code>libdeflate_pshufb_repeat_copy</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>libdeflate (MIT)</td>
+<td style="text-align: right;">2.458 (515.33)</td>
+<td style="text-align: right;">2.270 (476.03)</td>
+<td style="text-align: right;">1.409× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>repeat_ssse3</code> (<code>libdeflate_pshufb_repeat_copy</code>)</td>
+<td><code>ssse3_pshufb</code></td>
+<td>libdeflate (MIT)</td>
+<td style="text-align: right;">0.025 (5.27)</td>
+<td style="text-align: right;">0.025 (5.25)</td>
+<td style="text-align: right;">0.014× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>svb_ref</code> (<code>streamvbyte_unpack_vpshufb</code>)</td>
+<td><code>scalar_ref</code></td>
+<td>streamvbyte (Apache-2.0)</td>
+<td style="text-align: right;">4.381 (66.34)</td>
+<td style="text-align: right;">4.383 (66.36)</td>
+<td style="text-align: right;">12.290× (<code>psum_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>svb_ssse3</code> (<code>streamvbyte_unpack_vpshufb</code>)</td>
+<td><code>ssse3_pshufb_lut</code></td>
+<td>streamvbyte (Apache-2.0)</td>
+<td style="text-align: right;">0.240 (3.64)</td>
+<td style="text-align: right;">0.251 (3.80)</td>
+<td style="text-align: right;">0.675× (<code>psum_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>wildcopy_avx2</code> (<code>zstd_wildcopy_16_32</code>)</td>
+<td><code>avx2_wildcopy32</code></td>
+<td>zstd (BSD-3-Clause)</td>
+<td style="text-align: right;">0.059 (12.48)</td>
+<td style="text-align: right;">0.061 (12.77)</td>
+<td style="text-align: right;">0.034× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs">simd</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+<tr>
+<td><code>wildcopy_ref</code> (<code>zstd_wildcopy_16_32</code>)</td>
+<td><code>scalar_slice_copy</code></td>
+<td>zstd (BSD-3-Clause)</td>
+<td style="text-align: right;">0.057 (11.87)</td>
+<td style="text-align: right;">0.058 (12.10)</td>
+<td style="text-align: right;">0.033× (<code>crc_ref</code>)</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py">spec</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs">ref</a> · <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean">lean</a></td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end spelling-catalogue-table -->
+
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Landing <code>P6</code>/<code>T5</code> + <code>PB6</code> with placement-stable alignment on the i9 (Rank 4 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> <code>spell_settle_bundle</code> has the largest per-stage fixed-count headroom in the <code>#3759</code> planner (<code>106.5 ms</code> 10T CPU / <code>265.7 ms</code> 1T). In <code>v6-in-context</code> VM brackets, <code>T5</code> alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the <code>v6b_t5</code> composite and lost most of that default-build gain until aligned. Confirming <code>P6</code>/<code>T5</code> and <code>PB6</code>/<code>PB8</code> on the i9 (recording function offsets in <code>layout.tsv</code>) is the immediate next step.</li>
@@ -5694,23 +5790,23 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/bench.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/couriers.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/blog.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/announce.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/frontier.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/observatory.js?v=555be6ab7ce1"></script>
       
-        <script src="../../assets/javascripts/health.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/health.js?v=555be6ab7ce1"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b9ea8b2033bc"></script>
+        <script src="../../assets/javascripts/katex.js?v=555be6ab7ce1"></script>
       
     
   </body>

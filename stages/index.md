@@ -99,6 +99,21 @@ The planner's parameter sweeps and scheduling simulations narrow the path to 10 
 2. **Reaching 10 GB/s realistically pairs microarchitecture with a cheap algorithmic cut in \\(m\\).** Reaching `10 GB/s` from `10t_par_fused` purely at fixed counts requires capturing 64% of all microarchitectural headroom simultaneously. Because \\(m\\) (`tour_len`) drives `wiring + chase + spell_settle` (`427.5 ms`, 40.4% of 10T CPU, superlinearly through L2→L3 spill), a cheap 25–40% reduction in \\(m\\) (added construction cost \\(\\le 0.35\\)–\\(0.50\\times\\) the \\(m\\)-side saving) combined with stackable wins (`P6`/`T5`, `V6b`, zero-fill-free `pass1`, `wiring` BadSpec) clears 10 GB/s comfortably.
 3. **Shipped `(LIMIT = 16, INLINE = 16)` is already optimal, and dynamic scheduling/per-block tuning are screened out.** Across all 233 Open blocks (`104` grid points), `LIMIT = 16` sits at the knee once Pass 1's single-YMM `w <= 16` AVX2 store is priced, and `INLINE = 16` is the exact 10T optimum once Skylake's 32 KiB L1d (`inline+lens` mean `27.5 KiB` vs `53.4 KiB` spilling L1d at `INLINE = 32`) is priced. Cost-aware 10T scheduling saves `0.00%` realistically (\\(\\le 0.39\\%\\) omniscient global LPT ceiling on Wikidata ×4), and per-block strategy choice adds \\(\< 1\\%\\) net headroom.
 
+## External primitive catalogue
+
+External primitive catalogue (47 measured i9 arms, bundle `c7772c120512`). Data: [`primitive-catalogue.json`](<https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/primitive-catalogue.json>) · Journal: [`2026-12-21-primitive-catalogue.md`](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-21-primitive-catalogue.md>).
+
+| Stage | Mapped arms | Link |
+| --- | ---: | --- |
+| `huffman` | 0 | [huffman.md](<https://lmmx.github.io/mibz2/stages/huffman/index.md>) |
+| `mtf-and-runs` | 18 | [mtf-and-runs.md](<https://lmmx.github.io/mibz2/stages/mtf-and-runs/index.md>) |
+| `pass-1` | 29 | [pass-1.md](<https://lmmx.github.io/mibz2/stages/pass-1/index.md>) |
+| `induction` | 19 | [induction.md](<https://lmmx.github.io/mibz2/stages/induction/index.md>) |
+| `wiring` | 20 | [wiring.md](<https://lmmx.github.io/mibz2/stages/wiring/index.md>) |
+| `chase` | 2 | [chase.md](<https://lmmx.github.io/mibz2/stages/chase/index.md>) |
+| `spelling` | 6 | [spelling.md](<https://lmmx.github.io/mibz2/stages/spelling/index.md>) |
+| `settle` | 18 | [settle.md](<https://lmmx.github.io/mibz2/stages/settle/index.md>) |
+
 ## Formal verification boundary
 
 mibz2's two machine-checked Lean 4 proofs ([Proving what unsafe Rust takes on trust](<https://lmmx.github.io/mibz2/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/index.md>)) attach to the middle of this pipeline:
