@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=b0008e0011f6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=61f817308192">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b0008e0011f6">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5286,7 +5286,7 @@
 <!-- stages:end pass-1-rust-table -->
 
 <h2 id="cost-decomposition">Cost decomposition<a class="headerlink" href="#cost-decomposition" title="Permanent link">&para;</a></h2>
-<p>Pass 1 is retiring-capable on the i9 (64.4% Retiring at 1T, 66.3% at 10T streaming) and carries the largest unexplained residual in the per-block cost map (<span class="arithmatex">\(R^2 = 0.714\)</span>, intercept <span class="arithmatex">\(+23.4\%\)</span>). That intercept is not mysterious: it reflects the constant per-block floor of resizing and zero-initialising the output buffer (<code>out.resize(n + 16, 0)</code> on constant <span class="arithmatex">\(n \approx 900\text{k}\)</span>) together with queue-chunk management and thick-vs-thin branching.</p>
+<p>Pass 1 is retiring-capable on the i9 (64.4% Retiring at 1T, 66.3% at 10T streaming) and carries the largest unexplained residual in the per-block cost map (<span class="arithmatex">\(R^2 = 0.714\)</span>, intercept <span class="arithmatex">\(+23.4\%\)</span>). That intercept (<code>pass1_out_zero_byte = 0.045 ns/B</code>) reflects single-threaded <code>decode-1t</code>, where runt blocks shrink <code>Scratch::ll</code> and force <code>out.resize(n + 16, 0)</code> to refill <code>170.96 MB</code> (<code>0.815 B/B</code>, <code>6.38%</code> Ir), together with queue-chunk management and thick-vs-thin branching. It does not apply as a full-buffer fill to <code>10t_par_fused</code>, where pooled buffers keep their length (<code>0.037 B/B</code> cold+warm, <code>0.0016 B/B</code> steady state; <a href="https://github.com/lmmx/mibz2/pull/3840">#3840</a>); <code>research/cost-map/plan.py</code> now charges <code>pass1_out_zero_byte</code> using path-specific counts.</p>
 <!-- stages:begin pass-1-cost-table -->
 <h3 id="hardware-counters-on-intel-core-i9-10900k">Hardware counters on Intel Core i9-10900K<a class="headerlink" href="#hardware-counters-on-intel-core-i9-10900k" title="Permanent link">&para;</a></h3>
 <table>
@@ -5390,8 +5390,8 @@
 </tr>
 <tr>
 <td>Constant per-block floor (<code>out.resize(n + 16, 0)</code> &amp; queue setup)</td>
-<td>+23.4% intercept (+60.4 µs/block) on VM</td>
-<td>Explains why Pass 1 has the largest unexplained residual (R² = 0.714)</td>
+<td>+23.4% intercept (+60.4 µs/block) on VM 1T; 0.815 B/B in <code>decode-1t</code> vs 0.037 B/B cold / 0.0016 B/B steady in <code>10t_par_fused</code></td>
+<td>Audit <a href="https://github.com/lmmx/mibz2/pull/3840">#3840</a>: <code>0.045 ns/B</code> is a 1T runt-shrink effect (<code>Scratch::ll</code>), not a full-buffer 10T fill; <code>plan.py</code> now charges it path-specifically (R² = 0.714 on VM 1T)</td>
 </tr>
 </tbody>
 </table>
@@ -5455,6 +5455,13 @@
 <td>755,015 captures buy only 506 jumps and save 47,740 checks. Even a full misprediction per saved test buys 0.073 ms at ten threads.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
 </tr>
+<tr>
+<td>Pass 1 <code>out.resize(n + 16, 0)</code> zero-fill audit (#3840)</td>
+<td><strong>Stopped</strong></td>
+<td>Audited <code>src/open.rs:703</code> read-before-write safety and Callgrind-measured <code>memset</code> bytes across 1T and 10T routes.</td>
+<td>Not overwritten before read (<code>FlatSlice</code> over-reads up to 15 unwritten bytes into <code>[u8; 16]</code>, making <code>MaybeUninit</code>/<code>set_len</code> UB). <code>0.045 ns/B</code> came from 1T <code>Scratch::ll</code> runt-shrinking (<code>0.815 B/B</code> in <code>decode-1t</code>); pooled <code>10t_par_fused</code> keeps buffer lengths (<code>0.037 B/B</code> cold+warm, <code>0.0016 B/B</code> steady state, <code>-0.124%</code> wall). <code>plan.py</code> now charges it path-specifically.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/explorations/pass1-out-zero-audit/REPORT.md">pass1-out-zero-audit report</a></td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end pass-1-levers-table -->
@@ -5462,7 +5469,7 @@
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Breaking the per-record iteration cost on width-1 runs.</strong> Three quarters of all thin runs in Pass 1 have width 1, yet each pays a full ~18-µop loop iteration. Only a representation change—either grouping thin runs by byte earlier or encoding singleton runs in a denser form that <a href="../wiring/">wiring</a> can still drain cheaply—can cut iterations substantially.</li>
-<li><strong>Eliminating the constant buffer-zeroing floor.</strong> The <span class="arithmatex">\(+23.4\%\)</span> intercept in Pass 1's cost-map regression points directly at <code>out.resize(n + 16, 0)</code> (~28 ms of 10T CPU; <code>pass1</code> carries <code>52.7 ms</code> 10T / <code>54.5 ms</code> 1T total headroom in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>, Rank 6). An earlier un-zeroed prototype failed the 8.5% whole-decode bar on VM, leaving open whether recycled block buffers can avoid touching untouched regions on the i9.</li>
+<li><strong>Output-buffer zero-filling (<code>out.resize(n + 16, 0)</code>) — resolved by <a href="https://github.com/lmmx/mibz2/pull/3840">#3840</a>.</strong> The <span class="arithmatex">\(+23.4\%\)</span> VM 1T intercept (<code>pass1_out_zero_byte = 0.045 ns/B</code>) came from single-threaded <code>decode-1t</code>, where runt blocks shrink <code>Scratch::ll</code> (<code>0.815 B/B</code>, <code>170.96 MB</code> ×1, <code>6.38%</code> Ir). On <code>10t_par_fused</code>, pooled buffers keep their length (<code>0.037 B/B</code> cold+warm, <code>0.0016 B/B</code> steady state; <code>-0.124%</code> wall), and <code>FlatSlice::put</code> / <code>short_array</code> over-read up to 15 unwritten bytes into <code>[u8; 16]</code>, ruling out <code>MaybeUninit</code>/<code>set_len</code> without rewriting <code>FlatSlice</code>. <code>research/cost-map/plan.py</code> now charges <code>pass1_out_zero_byte</code> path-specifically; any remaining 1T runt-refill belongs to a safe <code>Scratch::small</code> buffer rather than <code>src/open.rs:703</code> (<code>pass1</code> still carries <code>52.7 ms</code> 10T / <code>54.5 ms</code> 1T total headroom in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>, Rank 6).</li>
 <li><strong>Thick/thin threshold (<code>LIMIT = 16</code> confirmed by <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> The <code>#3759</code> 233-block parameter sweep (<code>LIMIT ∈ {2..64}</code>) puts the continuous trough at <code>LIMIT = 16..24</code> (<code>L = 20</code> saves only <code>0.57%</code> 10T / <code>0.69%</code> 1T on paper before breaking <code>process_chunk_slot8_avx2</code>'s single-YMM <code>w &lt;= 16</code> store), while lowering <code>LIMIT &lt; 16</code> regresses steeply (<code>L = 8</code>: <code>+7.2%</code>, <code>L = 4</code>: <code>+18.9%</code>). Choosing <code>LIMIT</code> per block adds <span class="arithmatex">\(&lt; 1\%\)</span> net headroom (<code>0.78%</code> 1T / <code>0.96%</code> 10T zero-cost oracle over best fixed setting), ruling out dynamic per-block <code>LIMIT</code> tuning.</li>
 </ol>
 <hr />
@@ -5627,23 +5634,23 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/bench.js?v=b0008e0011f6"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/couriers.js?v=b0008e0011f6"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/blog.js?v=b0008e0011f6"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/announce.js?v=b0008e0011f6"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/frontier.js?v=b0008e0011f6"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/observatory.js?v=b0008e0011f6"></script>
       
-        <script src="../../assets/javascripts/health.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/health.js?v=b0008e0011f6"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=61f817308192"></script>
+        <script src="../../assets/javascripts/katex.js?v=b0008e0011f6"></script>
       
     
   </body>
