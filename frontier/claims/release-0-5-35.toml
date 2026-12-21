@@ -5,7 +5,6 @@ zone = "striated"
 needs = ["shell", "repo-write", "rust"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-needs_louis = "Gate (b) VALID FAIL (frontier/deltas/2026-12-21-release-0535-gate-b-readback.md): decode_parallel Wikidata x4 1.0533 [1.0344, 1.0726], a loss beyond CI after its direct route stopped capturing Programs (the deferred interval tour); streaming read x4 1.0027, no gain; lent in-memory 0.9493, gain. Choose: (1, recommended) restore Program capture on decode_parallel's direct route, keep R+B+S+M on the pooled and streaming routes, hold streaming read to no loss (its lent form gained 0.9626), and re-register gate (b) on that head; (2) the same re-route but keep a required streaming-read gain, which this run suggests will fail again; (3) shelve 0.5.35 and keep the composition opt-in."
 candidate_pin = ""
 previous_release = "49ca845b67fec72065650803fb8a789e8b0ddab6"
 owned_paths = ["bench/workstation-queue.txt"]
@@ -29,7 +28,7 @@ Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails an
 """
 done_when = """
 0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
-Runs: bench-release-0535-apis (gate b) and bench-recalibrate-0535 (the §5c sweep), queue rows pinned to PR #3858's reviewed green head; then bench-release-preflight on the master candidate through the release chain.
+Runs: bench-release-0535-apis-r2 (gate b, second registration) and bench-recalibrate-0535 (the §5c sweep), unpinned queue rows on the release branch signalled at PR #3858's green head; then bench-release-preflight on the master candidate through the release chain.
 """
 routing_check = """
 21 December 2026, before registering or signalling gate (b) (owner direction): tests/kernel_routes.rs (--features kernel-hits, counters in src/kernel_hits.rs) decodes the Wikidata sample (SHA-256 82f65ace...) through each API under parallel::with_machine(Machine::of(10, 2, 20 MiB)), the i9's 10T unrestricted cell, on the S* default build (AVX2+CLMUL host). Of 431 blocks, 233 take Open construction on every route.
@@ -52,6 +51,18 @@ change). Gate (a) satisfied: bench-factorial-sstar-guardrail-followup-i9 RESOLVE
 sweep as bench-recalibrate-0535 (docs/journal/2026-12-21-recalibration-0535-registration.md), both
 pinned to PR #3858's green head by queue rows; on PASS: merge, then the §3.5 preflight
 (bench-release-preflight) and Deploy Release through the release chain, without further owner approval.
+Gate (b) first run at 8f0c0224: VALID FAIL (#3866): lent in-memory x4 0.9493 [0.9099, 0.9904], streaming read
+1.0027 [0.9779, 1.0281], decode_parallel 1.0533 [1.0344, 1.0726]. Owner decision (21 December 2026): take every
+speedup that measures as one, route by route. S* stays on the pooled routes; decode_parallel's 0.5.34 direct
+route is restored (placed/contiguous.rs and out_tail_tour/program.rs byte-identical to master; witness::Forced
+removed). Route check on that head: decode_parallel captures all 233 Open blocks as Programs (the deferred
+interval tour) and runs B (bm8 233) and M (190 AVX2 stripes); R is skipped (RankSkipProgram 233) and S does not
+run (Program::emit's per-tile crc::update_with). Settle-v6 inside Program emit would be new B5-scope code: a
+follow-up, not this release. Pooled and streaming routes unchanged. Gate (b) re-registered before data as
+bench-release-0535-apis-r2 (docs/journal/2026-12-21-release-0535-apis-r2-registration.md): lent in-memory a
+Wikidata x4 gain beyond the CI; decode_parallel and the streaming reader no loss beyond it. The frozen stop_test
+names the first registration; under the owner decision its gate (b) clause is read as bench-release-0535-apis-r2
+and that registration's bar.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",
