@@ -121,6 +121,3 @@ jobs:
           # A fork's token cannot write: its run validates and checks, and no manifest means no signal.
           [ "${{ github.event.pull_request.head.repo.fork }}" = true ] && flags="$flags --no-publish"
           python3 bench/ab_recipe_ci.py aggregate "$RUNNER_TEMP/store" "$RUNNER_TEMP/legs" $flags
-      - name: A leg failed
-        if: needs.validate.result == 'failure'
-        run: echo "::error::a validate leg failed (see its log)"; exit 1

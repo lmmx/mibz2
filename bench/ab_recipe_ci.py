@@ -345,28 +345,43 @@ def _preamble(cwd, pin):
     return sorted(result.stdout.splitlines())
 
 
-def validation_key(cwd, pin, name):
-    """(key, components) for the recipe at the pin: every input its validator depends on.
+def _bench_tree(cwd, pin):
+    """Hash of every file under bench/ except the queue and the recipes' plans, which the key
+    takes per recipe (a queue row or another recipe's plan must not move every key)."""
+    listing = _git(cwd, "ls-tree", "-r", pin, "--", "bench").stdout.splitlines()
+    kept = [l for l in listing if not l.endswith(("\t" + QUEUE,)) and "\tbench/cooperative/" not in l]
+    return _sha("\n".join(kept))
 
-    A recipe with no entry in INPUTS is keyed by the pin's whole tree, which only an identical
-    commit tree reuses: the conservative default, never a gap."""
+
+def static_entry(cwd, pin, name):
+    """The default inputs entry: the research directories its definition names, and a build."""
+    text = "\n".join(_definition_closure(cwd, pin, name))
+    dirs = {os.path.dirname(m) for m in re.findall(r"\b(research/[A-Za-z0-9_./-]+\.(?:py|sh|json))", text)}
+    return {"paths": sorted(dirs), "builds": True}
+
+
+def validation_key(cwd, pin, name):
+    """(key, components) for the recipe at the pin.
+
+    Conservative and static (version one): the validator's Justfile definition (and the recipes
+    it calls), the plan JSON, the recipe's queue rows, its research directory, all of bench/, the
+    shared tooling and, always, the build inputs (src/ and the manifests). INPUTS may narrow a
+    recipe with an explicit entry; the daily full run is what catches a missed input."""
     spec = inputs_spec(cwd, pin)
-    entry = spec.get("recipes", {}).get(name)
+    entry = spec.get("recipes", {}).get(name) or static_entry(cwd, pin, name)
     parts = {
         "version": KEY_VERSION,
         "definition": _sha("\n".join(_definition_closure(cwd, pin, name))),
         "preamble": _sha("\n".join(_preamble(cwd, pin))),
         "plan": _object(cwd, pin, f"bench/cooperative/{name}.json"),
         "queue_rows": _sha("\n".join(live_rows(cwd, pin, name))),
+        "entry": _sha(json.dumps(entry, sort_keys=True)),
+        "paths": {p: _object(cwd, pin, p) for p in sorted(entry["paths"])},
+        "shared": {p: _object(cwd, pin, p) for p in sorted(spec["shared"])},
     }
-    if entry is None:
-        parts["tree"] = _git(cwd, "rev-parse", f"{pin}^{{tree}}").stdout.strip()
-    else:
-        parts["entry"] = _sha(json.dumps(entry, sort_keys=True))
-        parts["paths"] = {p: _object(cwd, pin, p) for p in sorted(entry["paths"])}
-        parts["shared"] = {p: _object(cwd, pin, p) for p in sorted(spec["shared"])}
-        if entry.get("builds"):
-            parts["build"] = {p: _object(cwd, pin, p) for p in BUILD_INPUTS}
+    parts["bench"] = _bench_tree(cwd, pin)
+    if entry.get("builds"):
+        parts["build"] = {p: _object(cwd, pin, p) for p in BUILD_INPUTS}
     return _sha(json.dumps(parts, sort_keys=True)), parts
 
 
@@ -512,15 +527,18 @@ def validate_one(root, name, out):
     key, _ = validation_key(root, pin, name)
     status, reads, builds, tail = run_traced(root, name)
     spec = inputs_spec(root, pin)
-    entry = spec.get("recipes", {}).get(name)
-    missed = uncovered_reads(reads, builds, spec, entry) if entry is not None and reads is not None else []
-    if status == "passed" and missed:
+    entry = spec.get("recipes", {}).get(name) or static_entry(root, pin, name)
+    missed = uncovered_reads(reads, builds, spec, entry) if reads is not None else []
+    missed = [m for m in missed if not (m == "bench" or m.startswith("bench/"))]  # bench/ is hashed whole
+    # Reuse is only as good as the key: a PR or push records the miss as a warning, the daily
+    # run (no reuse) fails on it and opens the issue that names the input.
+    if status == "passed" and missed and os.environ.get("FULL") == "true":
         status = "uncovered"
     result = {"recipe": name, "key": key, "commit": pin, "status": status, "uncovered": missed,
               "builds": builds, "tail": tail[-1500:], **_run_info()}
     Path(out).write_text(json.dumps(result, indent=1, sort_keys=True))
     if missed:
-        print(f"::error::{name} read inputs its key does not hash: {', '.join(missed)}; add them to {INPUTS}")
+        print(f"::warning::{name} read inputs its key does not hash: {', '.join(missed)}")
     return status == "passed"
 
 

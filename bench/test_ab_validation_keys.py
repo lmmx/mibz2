@@ -113,14 +113,22 @@ class Keys(unittest.TestCase):
         after = self.keys()
         self.assertEqual({n for n in before if before[n] != after[n]}, {"bench-b"})
 
-    def test_a_recipe_without_an_entry_is_keyed_by_the_whole_tree(self):
-        spec = dict(SPEC, recipes={})
-        self.put("bench/ab-validation-inputs.json", json.dumps(spec))
+    def test_a_recipe_without_an_entry_gets_the_conservative_static_key(self):
+        self.put("bench/ab-validation-inputs.json", json.dumps(dict(SPEC, recipes={})))
         self.commit("no entries")
         before = self.keys()
-        self.put("docs/index.md", "x\n")
-        self.commit("docs")
-        self.assertTrue(all(before[n] != self.keys()[n] for n in before))
+        for path, moved in (("docs/index.md", False), ("src/lib.rs", True), ("bench/other.py", True),
+                            ("research/a/validate.py", True), ("Cargo.lock", True)):
+            self.put(path, "changed\n")
+            self.commit(path)
+            after = self.keys()
+            self.assertEqual(after["bench-a"] != before["bench-a"], moved, path)
+            before = after
+        self.put("bench/workstation-queue.txt", QUEUE + "bench-b    master    args=x\n")
+        self.commit("row")
+        after = self.keys()
+        self.assertEqual(after["bench-a"], before["bench-a"])
+        self.assertNotEqual(after["bench-b"], before["bench-b"])
 
     def test_manifest_gate(self):
         pin = self.git("rev-parse", "HEAD")
