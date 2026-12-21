@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-release-0535-apis/20261221T184503Z-8f0c022435f1",
+ "branch": "claude/festive-hypatia-hv1odn",
+ "eta": "2026-12-21T20:15:03Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-0535-apis-20261221T184452Z.log",
+ "overdue_at": "2026-12-21T21:45:03Z",
+ "overrun_factor": 2,
+ "pin": "8f0c022435f10dd5c93a9cbbf4a3b33c62984cc3",
+ "recipe": "bench-release-0535-apis",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-21T18:45:03Z"
+}
