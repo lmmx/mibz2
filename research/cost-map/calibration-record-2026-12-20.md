@@ -49,23 +49,22 @@ Script & archived disassembly: [`../composition-probes/factorial-stack-compositi
 - **`#3838` (`bulk-operation-synthesis`)**: Pass 1 -> induction pilot; best candidate `fused_dom_compact` forecasts `-0.10% D / -0.25% J` vs `#3812` (below 3% gate); no flag.
 - **`#3840` (`pass1-out-zero-audit`)**: `out.resize(n + INLINE, 0)` zeroes only `0.302% Ir` (`0.0016 B/B` steady-state marginal) in `10t_par_fused`; removal forecasts `-0.124%` wall; keep as-is, no flag.
 
-## 4. Frozen 6-Factor Resolution-IV Factorial (`2^(6-2)_IV`, 16 Runs)
+## 4. Frozen 5-Factor Resolution-V Factorial (`2^(5-1)_V`, 16 Runs; `X` Dropped After Batch 0 Diagnosis)
 
-Following the physical i9 readbacks of `#3824` (`PASS`) and `#3814`/`#3835` (`D5` regressed `+1.75% D / +2.09% J`, dropped), the factorial design is **frozen** over 6 factors (`F = atlas-fused-seal-wire` held OFF in all 16 arms; Cargo feature kept intact for `#3814` compatibility):
+Following the physical i9 readbacks of `#3824` (`PASS`), `#3814`/`#3835` (`D5` regressed `+1.75% D / +2.09% J`, dropped), and the exploratory partial Batch 0 diagnosis of `bench-factorial-stack-i9` (`#3847`, `effort_seconds = 3857.6 s`, `overran = true`, `896` exact samples — **diagnosis only, NOT an acceptance verdict**; `frontier/deltas/2026-12-21-factorial-stack-batch0-diagnosis.md`), `X` (`spell-xmm8`) lost clearly in both builds (`+3.20% D / +3.47% J` on Wikidata ×4 10T, `+4.47% D / +4.00% J` on ×1 1T, `+3.76% D / +3.85% J` on ×4 1T) and is **dropped**. Both `F` (`atlas-fused-seal-wire`) and `X` (`spell-xmm8`) are held OFF in all 16 arms (Cargo features preserved for compatibility).
 
 | Factor | Cargo Feature | Source | Loop / Stage | Evidence Level | Same-Loop Merge / Interaction |
 |---|---|---|---|---|---|
-| **`R`** | `retained-ranks` | `#3812` (`90c711f87`) | Pass 1 + `elim_construct` | i9 KEEP (`#3822` + `#3824`) | Adjacent constructor -> elimination (`B`, `P`) |
+| **`R`** | `retained-ranks` | `#3812` (`90c711f87`) | Pass 1 + `elim_construct` | i9 KEEP (`#3822` + `#3824`; b0 `-2.76% D / -2.06% J`) | Unaliased 2FIs with `B, S, M, P` |
 | **`B`** | `atlas-elim-bm8` | `#3814` (`d0593bd3e`) | `elimination` | i9 win (`D1+D9`: `0.9905 D / 0.9820 J`) | Merged with `P` as `H33` (`eliminate_narrow_pair33_bm8_avx2`) |
-| **`S`** | `atlas-settle-v6` | `#3814` (`d0593bd3e`) + Step 3.1 | `spell_settle` (CRC/RLE1) | i9 win (`0.9833 D / 0.9888 J`) | Separate loop from `X` inside `out_tail_tour.rs`; LLC vs `M` |
-| **`M`** | `atlas-magic-avx2` | `#3814` (`d0593bd3e`) | `magic_scan` | i9 win (`0.9858 D / 0.9847 J`) | Helps all 6 corpora; LLC `+13-16%` interacts with `R`/`S` |
-| **`X`** | `spell-xmm8` | `#3821` (`a4625fcb9`) | `spelling` | Kernel near-tie (`0.988x D / 0.996x J`) | Merged into `P6` (`spell_inline_long_xmm8_avx2`) |
-| **`P`** | `elim-pair33` | `#3823` (`0d000a6a5`) | `elimination` + `assign_bottom` | Kernel near-tie as `H33` (`0.9985x D`) | `P33` (`B=0`) vs merged `H33` (`B=1`) |
+| **`S`** | `atlas-settle-v6` | `#3814` (`d0593bd3e`) + Step 3.1 | `spell_settle` (CRC/RLE1) | i9 win (`0.9833 D / 0.9888 J`) | Unaliased 2FI with `M` (LLC) and `R/B/P` |
+| **`M`** | `atlas-magic-avx2` | `#3814` (`d0593bd3e`) | `magic_scan` | i9 win (`0.9858 D / 0.9847 J`; b0 1T `-2.68% D / -1.91% J`) | Helps all 6 corpora; LLC `+13-16%` |
+| **`P`** | `elim-pair33` | `#3823` (`0d000a6a5`) | `elimination` + `assign_bottom` | Kernel near-tie as `H33` (`0.9985x D`) | `P33` (`B=0`) vs merged `H33` (`B=1`); unaliased `BP` 2FI |
 
-Defining relation & generator equations (Yates order `idx = R + 2B + 4S + 8M`, `arm00_BASE` all-OFF, `arm15_RBSMXP` all-ON):
-- Defining relation: **`I = R·B·M·X = R·B·S·P = S·M·X·P`** (Resolution IV)
+Defining relation & generator equations (Yates order `idx = R + 2B + 4S + 8M`, `arm00_BASE` all-OFF, `arm15_RBSM` all 4 i9-confirmed wins):
+- Defining relation: **`I = -R·B·S·M·P`** (Resolution **V**: all 5 main effects AND all 10 two-factor interactions `RB, RS, RM, RP, BS, BM, BP [H33], SM, SP, MP` are mutually orthogonal and completely unaliased!)
 - Base columns: `1 = R`, `2 = B`, `3 = S`, `4 = M`
-- Generators: `5 = X = R·B·M`, `6 = P = R·B·S` (in `{0,1}`: `X = R ^ B ^ M`, `P = R ^ B ^ S`)
-- All 7 physically interesting 2FIs sit in distinct alias sets: `RB=MX=SP`, `RM=BX`, `BP=RS` (`H33`), `BM=RX`, `RP=BS`, `SM=XP`, `SX=MP`.
-- Registered recipe & predictions: [`../composition-probes/factorial-stack-composition/README.md`](../composition-probes/factorial-stack-composition/README.md) (`bench/cooperative/bench-factorial-stack-i9.json`).
+- Generator: `5 = P = R ^ B ^ S ^ M`
+- Overhead-fixed recipe (16 global interleaved rounds, `4 batches × 4 rounds`, `batch_seconds: 1800`) & predictions: [`../composition-probes/factorial-stack-composition/v5/README.md`](../composition-probes/factorial-stack-composition/v5/README.md) (`bench/cooperative/bench-factorial-v5-i9.json`).
+
 
