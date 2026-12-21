@@ -38,6 +38,12 @@ Prior evidence for the fresh-buffer route: spell-long-fresh-transfer (frontier/d
 Owner direction (21 December 2026): every shipped route runs R+B+S+M, decode_parallel routed through them within this release's B5 scope. Done: placed::contiguous::direct_program() is off where retained-ranks is built, so the direct route takes invert_and_unrle_runs (R+B+S) for every run block. The route check now shows decode_parallel R 233/233, bm8 233, settle-v6 22,355 AVX2 chunks, M 190 stripes, 0 Program captures. This is safe code only; the Program path stays compiled and its tests force it (open::witness::Forced). The 0.5.33 deferred interval tour (learning block length early, emitting straight into the fresh output) is given up on decode_parallel; gate (b) prices that against v0.5.34.
 Streaming reader M: open owner question. That route has no magic scan (sequential stream::Scanner), so there is nothing for M to replace.
 B5 notes N1-N3 fixed (owner direction): bm8 honours the caller's Kernels (Kernels::scalar() takes the scalar elimination; default-feature test kernels_choose_the_elimination), N2 should-panic test retained_stale_image_id_is_refused, N3 miri.yml lists miri_retained_link_and_tape_bounds.
+Gates on the default build (branch head after 3ad1d1c6): cargo test --release 421/0 failed; clippy -D warnings
+default, all-features, no-default-features and aarch64 clean (aarch64 needed wire_with's dead_code allow);
+kernel_routes route and damaged-stream tests pass; fuzz-smoke 5x30 s 0 failures; #3820 asm parity ok; Miri
+default selection 86/86, AVX2 step 6/6, const-bits chase differential (new) pass. B5: S/M, R/B and
+worker-kernel-stack no objection (docs/journal/2026-12-21-release-0535-b5/); N-S1/N-S2 left as follow-ups.
+Gate (b) registration waits on the owner's streaming-M decision.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",
