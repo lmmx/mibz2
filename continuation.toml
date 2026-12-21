@@ -1,0 +1,11 @@
+action = "prepare-validation-row"
+by = "codex"
+claim = "decoder-composition--post-mtf-dispatch"
+critical = false
+declared_at = 1797861006
+dep = "hold-free:release-0-5-35"
+independent = false
+key = "decoder-composition--post-mtf-dispatch--prepare-validation-row"
+next = "Follow PR #3860 from 5013760c8fb5 and readback 9eb67081a. The first pin lacks a live validation row under #3854. Confirm current queue ownership, release priority and independent review. With ordinary queue authority prepare this recipe's row at the candidate, ensure exact head review, validation manifest and all signal gates, then check the archive with readback.py. The registered rule, budget and both controls stay fixed."
+priority = 1
+state = "waiting"
