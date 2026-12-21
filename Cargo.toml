@@ -250,9 +250,10 @@ worker-kernel-stack = [
   "wire-branchless",
 ]
 # Atlas hill-climb stack (I1b + D1 + D9 + D5 + H2). Since 0.5.35, bench-factorial-v5-i9's S* ships
-# atlas-elim-bm8 (B, D1+D9), atlas-settle-v6 (S) and atlas-magic-avx2 (M, I1b, runtime AVX2
-# dispatch) by default; atlas-elim-v6c and atlas-fused-seal-wire (F, +1.75% D / +2.09% J on the
-# i9) stay opt-in, and atlas-stack remains the research bundle. Original projection:
+# atlas-elim-bm8 (B, D1 only), atlas-settle-v6 (S) and atlas-magic-avx2 (M, I1b, runtime AVX2
+# dispatch) by default. atlas-elim-v6c (D9, which relaxes arena asserts to debug_assert!) and
+# atlas-fused-seal-wire (F, +1.75% D / +2.09% J on the i9) stay opt-in, and atlas-stack remains
+# the research bundle. Original projection:
 # Measured in isolated micro-kernels (default & jcc32) and projected with plan.py alpha=0.1641:
 #   - vs worker-kernel-stack (#3772, 101.13 D / 102.13 J): 97.57 D (-3.52%) / 98.66 J (-3.40%)
 #   - vs default par_fused (#3801, 111.36 D / 112.27 J):   107.72 D (-3.27%) / 108.73 J (-3.15%)
