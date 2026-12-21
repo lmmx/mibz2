@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Which cross-stage representation deletes more measured work than its exact constructor on the retained-ranks worker?"
 checkpoint = "representation-constructor"
 base = "f7e5998140d7c2273c8aefed02f4612bd907fe26"
-released = false
+released = true
