@@ -1,0 +1,9 @@
+exact: 4 arms x 233 blocks byte-exact; m = 26567581; absorbed plain/L2/I16/L2b = [0, 7128713, 11533530, 7128713]
+arm	wire_ms	tour_ms	total_ms	wire_ns/row	tour_ns/row(m)	vs_plain_total
+Plain	21.50	88.39	109.89	0.809	3.327	1.0000
+L2	98.46	71.89	170.35	3.706	2.706	1.5503
+I16	233.84	71.84	305.68	8.802	2.704	2.7818
+L2b	132.07	73.49	205.55	4.971	2.766	1.8706
+L2: paired total ratio min 1.3505 median 1.5810 max 1.6953; wire cost +76.05 ms, tour saving 15.40 ms (medians)
+I16: paired total ratio min 2.1155 median 2.5579 max 2.8538; wire cost +212.74 ms, tour saving 22.35 ms (medians)
+L2b: paired total ratio min 1.1699 median 1.9190 max 2.3579; wire cost +110.97 ms, tour saving 12.53 ms (medians)
