@@ -252,8 +252,9 @@ moves a tag that is already set, and fails unless the tag lands. A run is queued
 `git ls-remote --tags origin ready/<recipe>` shows the commit: a dispatch is not a tag.
 **Standing authorisation (Louis, 9 November 2026):** any agent may set up the queue run
 itself, without asking each time. That covers dispatching `run-signal.yml` (ready, hold or clear)
-and adding or removing queue entries, for any recipe that is frozen, reviewed and green. This is
-Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
+and adding or removing queue entries, for any recipe that is frozen, reviewed and green (the
+production lane; a research-only recipe may take [the exploratory lane](#the-exploratory-lane)
+instead). This is Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
 the green-recipe condition includes verified equivalent passing checks on unchanged inputs
 under RELEASING §2b; final-release CI that is not a prerequisite of safe, valid recipe execution
 may still be running. Frozen recipe identity, applicable substantive checks, ownership and
@@ -264,7 +265,70 @@ which needs no open-claim capacity. Before setting a ready tag, check the queue 
 `evidence` branch, so a run is never repeated by accident. A deliberate repeat (to confirm an
 effect, or because a run was noisy) is fine: say why in a delta and tag it (Louis, 16 November
 2026).
-**Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path to a frozen, reviewed, green recipe is P1 shared-bottleneck work. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
+**Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path is P1 shared-bottleneck work: to a frozen, reviewed, green recipe or, for a research-only recipe, to a pushed branch head that passes the exploratory lane's fast check. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
+
+### The exploratory lane
+
+Owner sign-off, Louis, 21 December 2026: production-grade gating cost about 75 minutes per
+research-only experiment. A recipe whose diff touches nothing the decoder is built from may be
+signalled ready directly from its pushed branch head, with no merge of the recipe to master, no
+independent review, no CI wait and no full `ab-recipe-validation`, once a fast check passes. The
+production lane above is unchanged and remains the only route to acceptance or adoption evidence.
+
+**Admission** (`bench/exploratory.py`, read from the default branch and never from the pin). The
+pin's diff against its merge-base with the default branch must touch nothing in `src/`,
+`Cargo.toml` or `Cargo.lock`. Also refused, because cargo reads them to build those sources: a
+`Cargo.toml` or `Cargo.lock` at any depth, a root `build.rs`, `rust-toolchain.toml` and `.cargo/`.
+Both sides of a rename count. The recipe must be a `bench-*` recipe with its own
+`validate-bench-*` recipe at the pin, and must not carry a cooperative plan
+(`bench/cooperative/<recipe>.json`): batched, budgeted evidence stays in the production lane. A
+pin refused here takes the production lane unchanged.
+
+**The fast check** is the whole of what the lane checks: the recipe resolves (`just --show`) and
+its own `validate-<recipe>` passes with each queue row's arguments. The Exploratory check
+workflow runs it on the default branch's copy of the rule, in a job that can only read and keeps
+no credentials, and a separate job sets `exploratory-ok/<recipe>/<pin>` once it passes. The
+reconciler and the waiter read that tag; neither runs the candidate.
+
+**The sequence.** (1) Push the branch. (2) In a queue-only PR (which waits for no CI), add the
+row `<recipe> <branch> expect=<N>m pin=<40 hex> claim=<queue claim> lane=exploratory <what it
+measures>`: the pin is the pushed head, `claim` is a workstation queue claim naming the recipe
+(not an investigation, whose plan is cooperative), and the row carries no `pr=` or `review=`.
+(3) Dispatch `exploratory-check.yml` with the recipe and the pin. (4) The next reconcile (a
+dispatch of `run-signal.yml` with `signal: reconcile`, or at most 15 minutes) signals the row, or
+`frontier.py brief` names the gate it failed (`exploratory-diff`, `exploratory-check`,
+`exploratory-claim`, or a gate below). A manual `run-signal.yml` `ready` with `lane: exploratory`
+applies the same rule and is refused for a recipe whose rows are not `lane=exploratory` (and a
+production `ready` for a recipe whose rows are).
+
+**Unchanged:** the claim's live, unreleased, exclusive hold and its flags and `needs_louis`, the
+queue row on the default branch, release references, one signal per pin (the receipt tombstone),
+holds, the one-run-at-a-time machine lock, housing, `expect=` and its overrun observer, the
+cooperative time and budget caps, custody and the release's priority.
+
+**Labelled everywhere.** The row's `lane=exploratory` is the label, read from the default
+branch's queue by every script and never from the pin or the environment. The ready receipt tag
+records `lane`; `started.json`, `ended.json` and `evidence.json` carry `"lane": "exploratory"`;
+the archive goes to `exploratory/<recipe>/<stamp>.tar.gz` on the `evidence` branch, apart from
+the recipe's own directory. **An exploratory run is never acceptance or adoption evidence:**
+nothing in it qualifies a production change, a C6 registration or an adoption verdict. To
+use its result that way, rerun the experiment through the production lane at a reviewed pin. Its
+claim reads it as a lightweight exploratory record ([CAPABILITIES.md](CAPABILITIES.md)).
+
+**The reset.** For a lane row the waiter, once the pin is admitted and before anything runs,
+resets the checkout to a clean copy of the pin: tracked files restored, an unfinished merge or
+rebase abandoned, every untracked file discarded, ignored or not. It does so again when the run
+ends, whatever the outcome. Kept: `corpora/`, `windows/`, `prefix/` (data inputs) and `target/`
+(the build cache, and a bundle `just submit` kept for a retry). A refusal resets nothing. A
+file the run leaves behind is discarded rather than failing the run (production still fails it).
+Housed, the host checkout is reset to the commit it already has, never to the pin. The queue
+runner still refuses a dirty checkout when it starts, to protect uncommitted work, and counts
+nothing an exploratory run leaves as the dirt it refuses further runs for.
+
+**Trust.** The lane runs a pushed, unreviewed branch's recipe on the workstation, under the
+requester's live hold. It narrows what that can change (the decoder's sources and manifests are
+out of reach of the diff), not who may push; housing (above) contains it where the owner
+configured it.
 
 ### Concurrent workstation submissions
 

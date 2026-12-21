@@ -1,0 +1,129 @@
+# The exploratory lane's fast check (owner sign-off, 21 December 2026; bench/exploratory.py,
+# frontier/OPERATIONS.md "The exploratory lane"): for a recipe whose queue rows on the default
+# branch carry lane=exploratory, at an exact pushed commit, the recipe resolves and its own
+# validate-bench-* recipe passes. Nothing else is checked: no review, no CI, no merge.
+#
+#   gh workflow run exploratory-check.yml -f recipe=bench-x -f sha=<40 hex>
+#
+# It sets the tag exploratory-ok/<recipe>/<sha> at the commit, which the run-signal reconciler
+# (and a manual `lane: exploratory` ready) reads and the waiter reads again before it runs
+# anything. The tag attests exactly one thing, the fast check, and never that the run is evidence:
+# an exploratory run is never acceptance or adoption evidence.
+#
+# Three jobs, so that no job both runs the candidate and holds a credential. `admit` reads Git data
+# only (the default branch's rule over the pin's diff and Justfiles). `check` runs the candidate's
+# own recipes and can only read: contents: read, no checkout keeps credentials, no secrets.
+# `attest` writes the tag and never checks the candidate out or runs anything from it: it
+# re-applies the admission rule with the default branch's copy of bench/exploratory.py first.
+# Runs only from the default branch, so the rule, the queue and the workflow are always its copies.
+name: Exploratory check
+run-name: exploratory check ${{ inputs.recipe }} ${{ inputs.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipe:
+        description: "the recipe, e.g. bench-fast-probe (its queue rows carry lane=exploratory)"
+        required: true
+        type: string
+      sha:
+        description: "the full 40-character commit on the recipe's branch"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: exploratory-check-${{ inputs.recipe }}
+  cancel-in-progress: false
+
+jobs:
+  admit:
+    # Git data only: the default branch's rule reads the pin's diff and Justfiles, runs nothing of
+    # the candidate. Credentials stay in this job's checkout (read-only token), which the
+    # candidate's recipes never share.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: true
+      - name: The queue rows declare the exploratory lane and the pin is admitted
+        env:
+          RECIPE: ${{ inputs.recipe }}
+          SHA: ${{ inputs.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$RECIPE" =~ ^bench-[a-z0-9-]+$ ]] || { echo "::error::bad recipe name"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the check needs the full 40-character commit"; exit 1; }
+          git fetch -q origin "$SHA"
+          lane=$(git show "origin/$DEFAULT_BRANCH:bench/workstation-queue.txt" \
+            | python3 bench/exploratory.py lane --recipe "$RECIPE" --queue -)
+          [[ "$lane" == exploratory ]] || { echo "::error::$RECIPE's queue rows on $DEFAULT_BRANCH are lane=$lane, not exploratory: merge the queue row first"; exit 1; }
+          python3 bench/exploratory.py admit --pin "$SHA" --recipe "$RECIPE" --base "origin/$DEFAULT_BRANCH"
+
+  check:
+    # The candidate's own recipes run here, and this job can only read: contents: read, no
+    # credentials kept by either checkout, no secrets.
+    needs: admit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: trusted
+          sparse-checkout: bench
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: candidate
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: candidate
+      - uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
+        with:
+          tool: just
+      - name: The recipe resolves and its own validate-bench-* recipe passes
+        env:
+          RECIPE: ${{ inputs.recipe }}
+        run: |
+          python3 trusted/bench/exploratory.py validate --root candidate --recipe "$RECIPE" \
+            --queue trusted/bench/workstation-queue.txt
+
+  attest:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: true
+      - name: Set exploratory-ok at the pin
+        env:
+          RECIPE: ${{ inputs.recipe }}
+          SHA: ${{ inputs.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$RECIPE" =~ ^bench-[a-z0-9-]+$ ]] || { echo "::error::bad recipe name"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the check needs the full 40-character commit"; exit 1; }
+          git fetch -q origin "$SHA"
+          # the same rule again, from the default branch's copy: the tag is only ever set for a pin it admits
+          python3 bench/exploratory.py admit --pin "$SHA" --recipe "$RECIPE" --base "origin/$DEFAULT_BRANCH"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git tag -f "exploratory-ok/$RECIPE/$SHA" "$SHA"
+          git push origin "refs/tags/exploratory-ok/$RECIPE/$SHA"
+          git ls-remote --tags origin "refs/tags/exploratory-ok/$RECIPE/$SHA"

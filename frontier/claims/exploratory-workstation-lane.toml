@@ -1,0 +1,24 @@
+id = "exploratory-workstation-lane"
+title = "An exploratory lane for the i9 workstation: research-only recipes signalled from their pushed head after a fast check"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "review"
+owned_paths = [".github/workflows/run-signal.yml", ".github/workflows/exploratory-check.yml", "bench/exploratory.py", "bench/test_exploratory.py", "bench/test_exploratory_lane.py", "bench/run_requests.py", "bench/test_run_requests.py", "bench/run-queue.sh", "bench/await-submit.sh", "bench/receipt.sh", "bench/submit.sh", "bench/test_submit.py", "bench/workstation-queue.txt", "docs/ops/run-requests.md", "frontier/OPERATIONS.md"]
+mechanisms = ["workstation-ready-signal", "workstation-exploratory-lane"]
+needs_louis = ""
+question = """
+Owner sign-off, Louis, 21 December 2026: production-grade gating (independent review, full CI, ab-recipe-validation, a merge to master) costs about 75 minutes per research-only experiment on the i9 workstation. A recipe whose diff touches nothing in src/, Cargo.toml or Cargo.lock may be signalled ready directly from its pushed branch head once a fast check passes: the recipe builds and its own validate-bench-* recipe passes, nothing else. Exploratory runs are labelled exploratory in the queue, the evidence branch and every record, and can never serve as acceptance or adoption evidence. The runner resets to a clean checkout of the signalled head before and after each exploratory run, discarding untracked files. Exclusive holds, the time cap and custody are unchanged.
+"""
+why = """
+A research-only recipe changes no decoder code, so the review, CI and merge of the production gate protect nothing the run could harm, yet they dominate the time to a measurement. The lane removes exactly those gates for exactly that class of diff and keeps every gate that bounds the machine's time, ownership and evidence.
+"""
+stop_test = """
+Refuse any change under which a diff touching src/, Cargo.toml or Cargo.lock (or what builds them) can take the lane; an exploratory run can be read as acceptance or adoption evidence, or lacks the label in any record; a production row loses a gate, or a recipe can be signalled in a lane its queue rows do not declare; the lane is chosen from a pin, a request or the environment rather than the default branch's queue; the reconciler, waiter or runner executes candidate code outside the fast check's read-only job; or the exclusive hold, the time cap, release priority or custody is weakened.
+"""
+done_when = """
+The rule, the fast check, the reconciler and manual-signal paths, the waiter, the queue runner and the labelled receipts and archive are on master with tests (admission rejecting src/ and Cargo diffs, the reset), after independent scrutiny of the gate change, and OPERATIONS.md describes the lane in place of the text it replaces.
+"""
+premises = ["frontier/claims/queue-row-signal.toml", "frontier/claims/declarative-ready-signal.toml"]
+links = ["bench/exploratory.py", "frontier/OPERATIONS.md", "docs/ops/run-requests.md"]

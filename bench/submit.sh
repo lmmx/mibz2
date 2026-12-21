@@ -39,6 +39,19 @@ queue_meta() {  # a "# <key>: <value>" line of the queue file
       || cat "$top/bench/workstation-queue.txt" 2>/dev/null || true; } \
     | sed -n "s/^#[[:space:]]*$1:[[:space:]]*\([^[:space:]]*\)[[:space:]]*\$/\1/p" | head -1
 }
+# The lane a recipe's queue rows put it in (a lane=<lane> column; none is the production lane),
+# from the same trusted queue copy: an exploratory run's archive lives under exploratory/ on the
+# evidence branch and its receipt says so, so nothing reading a recipe's directory there can take
+# it for acceptance or adoption evidence (frontier/OPERATIONS.md, "The exploratory lane").
+queue_lane() {  # <recipe>
+  local top def
+  top=$(git rev-parse --show-toplevel) || return 0
+  def=$(git symbolic-ref --quiet --short "refs/remotes/$remote/HEAD" 2>/dev/null || echo "$remote/master")
+  { git show "$def:bench/workstation-queue.txt" 2>/dev/null \
+      || cat "$top/bench/workstation-queue.txt" 2>/dev/null || true; } \
+    | awk -v r="$1" '!/^[[:space:]]*#/ && $1 == r {
+        for (k = 3; k <= NF && $k ~ /^[a-z]+=/; k++) if ($k ~ /^lane=/) {print substr($k, 6); exit} }' | head -1
+}
 tarball=$(realpath "${1:?usage: bench/submit.sh BUNDLE.tar.gz}")
 [ -f "$tarball" ] || die "no bundle at $tarball"
 case "$tarball" in *.tar.gz) ;; *) die "$tarball is not a .tar.gz bundle" ;; esac
@@ -76,6 +89,11 @@ fi
 # 1. the archive: one commit on the orphan branch adding $run.tar.gz and $run.tar.gz.sha256,
 #    made with git's plumbing, so neither the checkout nor its index is touched
 path="$run.tar.gz"
+lane=$(queue_lane "$recipe")
+[[ $lane =~ ^[a-z]*$ ]] || die "the queue gives $recipe an unreadable lane"
+[[ -z $lane ]] || path="$lane/$path"
+[[ -z $lane || -z $(member completeness.json) ]] \
+  || die "a cooperative bundle is not part of the $lane lane (nothing was archived)"
 blob=$(git hash-object -w "$tarball")
 for attempt in 1 2 3; do
   git fetch -q "$remote" "+refs/heads/$branch:refs/remotes/$remote/$branch" 2>/dev/null || true
@@ -185,7 +203,7 @@ elif [[ $receipts == evidence && -n ${WORKSTATION_ATTEMPT:-} ]]; then
   rec=$(mktemp)
   bash "$receipt_sh" json schema:int=1 event=evidence attempt="$WORKSTATION_ATTEMPT" run="$run" \
     bundle="$path" evidence_commit="$commit" sha256="$digest" size:int="$size" \
-    outcome="$(head -1 <<<"$outcome")" head="$head" repo="$repo" > "$rec" \
+    outcome="$(head -1 <<<"$outcome")" head="$head" repo="$repo" ${lane:+lane="$lane"} > "$rec" \
     && EVIDENCE_REMOTE=$remote bash "$receipt_sh" publish "$WORKSTATION_ATTEMPT" evidence "$rec" \
     || { rm -f "$rec"; die "the bundle is archived at $commit, but its evidence receipt was not published; run the same command again (with WORKSTATION_ATTEMPT=$WORKSTATION_ATTEMPT)"; }
   rm -f "$rec"

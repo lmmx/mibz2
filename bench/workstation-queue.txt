@@ -3,7 +3,8 @@
 # then suspends. Any participant maintains it under the standing queue authorisation
 # (frontier/OPERATIONS.md, "Workstation recipes"), with the run's claim:
 # - an entry is added only when its run needs no further decision: the recipe frozen,
-#   reviewed and green, and its ready tag set at the exact commit to run;
+#   reviewed and green, and its ready tag set at the exact commit to run (an exploratory
+#   row, below, has the fast check in place of review and green);
 # - an entry is removed once its bundle has been read.
 # An entry may declare its upper expected duration as expect=<N><s|m|min|h> (third to fifth
 # column): its started receipt then carries an ETA and an overdue time.
@@ -13,6 +14,11 @@
 # A row carrying pin=<40 hex> claim=<id> pr=<n> review=<id> (after expect=; queue_rows.py writes
 # them) is its own run request: once merged, the run-signal reconciler sets ready/<recipe> at the
 # pin under the request gates, with no manual signal (docs/ops/run-requests.md, "Queue rows").
+# A row carrying pin=<40 hex> claim=<id> lane=exploratory, with no pr= or review=, is a research-only
+# run signalled from its pushed branch head once its diff leaves src/, Cargo.toml and Cargo.lock alone
+# and the Exploratory check workflow has passed (frontier/OPERATIONS.md, "The exploratory lane"). It is
+# labelled exploratory in every record, runs on a checkout reset to the pin before and after, and is never
+# acceptance or adoption evidence. A recipe's rows are all in one lane.
 #
 # Where this repository's runs report (read by bench/submit.sh, bench/await-submit.sh and
 # bench/receipt.sh, so that those scripts name no repository; keep these two lines). Runs publish

@@ -56,6 +56,16 @@ docs/ops/run-requests.md). A pinned row left more than 20 minutes without ready/
 pin is recorded, with its failing gate and the fix, on refs/heads/queue-watch for
 `frontier.py brief`. run-signal.yml also runs the reconciler on pushes to the default branch
 that change the queue.
+
+The exploratory lane (owner sign-off, 21 December 2026; bench/exploratory.py, frontier/OPERATIONS.md):
+a queue row that carries `lane=exploratory` and `claim=` (and no pr= or review=) is decided by the
+row gates above with these changes, and only these: the pull request, review and CI gates are
+replaced by the lane's own two. The pin's diff against its merge-base with the default branch
+touches nothing in src/, Cargo.toml or Cargo.lock (and what builds them), and the exploratory-check
+workflow has set exploratory-ok/<recipe>/<pin> after the recipe resolved and its own
+validate-bench-* recipe passed. The claim, its live exclusive hold, flags, the queue and release
+references, tombstones and the one-signal-per-pin rule are unchanged, and the receipt is labelled
+`lane: exploratory`. Such a run is never acceptance or adoption evidence.
 """
 
 from __future__ import annotations
@@ -74,6 +84,8 @@ import sys
 import tomllib
 import urllib.error
 import urllib.request
+
+import exploratory
 
 RECIPE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -158,7 +170,8 @@ class Refused(Exception):
 # the fix the watchdog names for each gate a queue row can fail
 FIXES = {
     "row-fields": "give the row pin=<40 hex> claim=<id> pr=<n> review=<id> columns "
-    "(queue_rows.py writes them) in a queue-only PR",
+    "(queue_rows.py writes them) in a queue-only PR; an exploratory row is pin=<40 hex> "
+    "claim=<id> lane=exploratory, with no pr= or review=",
     "duplicate-row": "leave one row for the recipe on master",
     "hold": "hold/<recipe> is deliberate: clear it with run-signal.yml signal=clear only once "
     "the run should go ahead",
@@ -178,6 +191,14 @@ FIXES = {
     "ci": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
     "ready-moved": "ready/<recipe> is at another commit: after checking that run, dispatch "
     "run-signal.yml ready at the pin, or publish a request with supersedes",
+    "exploratory-claim": "an exploratory row names a plain workstation queue claim (mechanism "
+    "workstation-queue, its text naming the recipe), not an investigation: a cooperative plan is "
+    "not part of the lane",
+    "exploratory-diff": "keep the pin's diff off src/, Cargo.toml and Cargo.lock, or take the "
+    "production lane (drop lane=exploratory and add pr= and review=)",
+    "exploratory-check": "dispatch the Exploratory check workflow with the recipe and the pin; it "
+    "sets exploratory-ok/<recipe>/<pin> once the recipe resolves and its validate-bench-* recipe "
+    "passes, and the next reconcile signals the row",
     "unavailable": "a read failed; the next pass retries (check the Run signal workflow if it "
     "persists)",
 }
@@ -496,6 +517,7 @@ class World:
                 "refs/tags/ready/*",
                 "refs/tags/hold/*",
                 "refs/tags/run-receipt/*",
+                "refs/tags/exploratory-ok/*",
             ).stdout
             plain, peeled = {}, {}
             for line in out.splitlines():
@@ -546,6 +568,14 @@ class World:
             return json.loads(text)
         except ValueError:
             raise Refused(f"bench/cooperative/{recipe}.json at {sha[:12]} is not JSON") from None
+
+    def exploratory_refusal(self, sha, recipe):
+        """The exploratory lane's admission rule at the pin, against the default branch
+        (bench/exploratory.py). The branch is already fetched, so the pin's history is here."""
+        try:
+            return exploratory.admission_refusal(self.cwd, sha, recipe, "refs/reconcile/default")
+        except OSError as e:
+            raise Unavailable(f"exploratory admission: {e}") from None
 
     def attempts(self):
         """{attempt: {event: receipt}} from origin's evidence branch receipts (read once)."""
@@ -990,6 +1020,7 @@ class Row:
     pr: int = 0
     review: int = 0
     missing: str = ""  # why the row cannot be read as a request, if it cannot
+    lane: str = ""  # "" is the production lane; exploratory.LANE is the exploratory one
 
 
 def parse_row(line, number=0):
@@ -1028,6 +1059,16 @@ def parse_row(line, number=0):
         return missing("pin= is not a full 40-character commit")
     if not BRANCH.fullmatch(branch) or ".." in branch or branch.endswith((".lock", "/")):
         return missing("bad branch")
+    lane = cols.get("lane", "")
+    if lane and lane not in exploratory.LANES:
+        return missing(f"unknown lane={lane}")
+    if lane:
+        base = dataclasses.replace(base, lane=lane)
+        if "pr" in cols or "review" in cols:
+            return missing(f"a lane={lane} row is never reviewed: it carries no pr= or review=")
+        if not CLAIM.fullmatch(cols.get("claim", "")):
+            return missing(f"a lane={lane} row names its claim= (exclusive hold)")
+        return dataclasses.replace(base, claim=cols["claim"])
     named = [k for k in ("claim", "pr", "review") if k in cols]
     if named and len(named) < 3:
         return missing(f"only {', '.join(named)} of claim=, pr=, review=")
@@ -1129,6 +1170,12 @@ def evaluate_row(world, row, rows, now):
     # the same claim-to-recipe gates as a request (evaluate_ready): an investigation needs its
     # registered plan at the pin within its budget; any other claim must be a workstation
     # queue claim whose text names the recipe
+    if sep and row.lane:
+        raise Gate(
+            "exploratory-claim",
+            f"claim {row.claim} is an investigation: its cooperative plan is not part of the "
+            f"{row.lane} lane",
+        )
     if sep:
         req = {"claim": row.claim, "recipe": recipe, "sha": sha}
         _gated("registration", evaluate_investigation, world, req, claim)
@@ -1147,9 +1194,21 @@ def evaluate_row(world, row, rows, now):
     _gated("lease", check_lease, world, row.claim, now)
     if not world.on_branch(sha, row.branch):
         raise Gate("branch", f"{sha[:12]} is not on {row.branch}")
-    _gated("pr", check_pr, world, row.pr, sha, row.branch)
-    _gated("review", check_review, world, row.pr, row.review, sha)
-    _gated("ci", check_ci, world, sha)
+    if row.lane:
+        # the exploratory lane: neither a pull request, a review nor CI, but the admission rule
+        # (diff off src/ and Cargo files) and the fast check's attestation, both at this pin
+        why = world.exploratory_refusal(sha, recipe)
+        if why:
+            raise Gate("exploratory-diff", why)
+        if tags.get(exploratory.attestation_tag(recipe, sha)) != sha:
+            raise Gate(
+                "exploratory-check",
+                f"no {exploratory.attestation_tag(recipe, sha)}: the fast check has not passed at the pin",
+            )
+    else:
+        _gated("pr", check_pr, world, row.pr, sha, row.branch)
+        _gated("review", check_review, world, row.pr, row.review, sha)
+        _gated("ci", check_ci, world, sha)
     current = tags.get(f"ready/{recipe}")
     if current is not None:
         raise Gate("ready-moved", f"ready/{recipe} is at {current[:12]}, not the row's pin")
@@ -1169,6 +1228,7 @@ def _row_receipt(world, row, now, observed=False):
             "claim": row.claim,
             "pr": row.pr,
             "review": row.review,
+            "lane": row.lane or "production",
             "previous": None,
             "at": now.isoformat(),
         },

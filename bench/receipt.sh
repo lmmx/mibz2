@@ -68,6 +68,16 @@ expect() {  # seconds, nothing when unset, "malformed" when unreadable
     if (!m || n <= 0) { print "malformed"; exit }
     printf "%d\n", n * m + 0.5 }'
 }
+# The lane a recipe's queue rows put it in ("exploratory", or nothing for production), read from
+# the same trusted queue copy: a label every record of an exploratory run carries, never a claim
+# the run itself can make (frontier/OPERATIONS.md, "The exploratory lane").
+lane() { queue_text | awk -v r="$1" '!/^[[:space:]]*#/ && $1 == r {
+        for (k = 3; k <= NF && $k ~ /^[a-z]+=/; k++) if ($k ~ /^lane=/) {print substr($k, 6); exit} }' | head -1; }
+lane_kv() {  # "lane=<lane>" for a labelled recipe, nothing for the production lane
+  local l; l=$(lane "$1")
+  [[ $l =~ ^[a-z]+$ ]] && printf 'lane=%s' "$l"
+  return 0
+}
 publish_path() {  # <path> <file> <commit label>: append-only, idempotent, never forced
   local path=$1 file=$2 label=$3 blob try parent have index tree commit
   blob=$(git hash-object -w "$file")
@@ -124,7 +134,7 @@ start)
     args="$*" branch="$branch_name" pin="$pin" started_at="$started" host="$host" \
     expect_seconds:int="${exp//malformed/}" expect_declared="$([[ $exp == malformed ]] && echo malformed || echo "${exp:+yes}")" \
     eta="$eta" overdue_at="$overdue" overrun_factor:int="$factor" log="$log" \
-    repo="$(meta repo)" > "$rec"
+    repo="$(meta repo)" $(lane_kv "$recipe") > "$rec"
   # A cooperative recipe (its frozen plan bench/cooperative/<recipe>.json at this checkout, the
   # ready pin) records its registration in started.json (bench/cooperative/LIFECYCLE.md §4),
   # so every reader classifies the attempt as cooperative from its own receipts.
@@ -154,7 +164,7 @@ end)
   rec=$(mktemp)
   bash "$self" json schema:int=1 event=ended attempt="$attempt" recipe="$recipe" pin="$pin" \
     exit:int="$rc" outcome="${RECEIPT_OUTCOME:-$([[ $rc == 0 ]] && echo passed || echo failed)}" \
-    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" > "$rec"
+    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" $(lane_kv "$recipe") > "$rec"
   bash "$self" publish "$attempt" ended "$rec" || { rm -f "$rec"; exit 1; }
   rm -f "$rec"
   ;;
@@ -223,7 +233,7 @@ interrupted)
   rec=$(mktemp)
   bash "$self" json schema:int=1 event=ended attempt="$attempt" recipe="$recipe" pin="$pin" \
     exit:int= outcome=interrupted why="${why:0:200}" \
-    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" > "$rec"
+    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" $(lane_kv "$recipe") > "$rec"
   bash "$self" publish "$attempt" ended "$rec" || { rm -f "$rec"; exit 1; }
   rm -f "$rec"
   ;;

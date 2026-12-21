@@ -15,8 +15,9 @@ A workstation run starts when `ready/<recipe>` is on origin at the exact commit 
   row's ready tag follows its merge within minutes, with no further signal
   ([below](#queue-rows-are-requests)).
 
-Both act only under the 9 November standing authorisation: a frozen, reviewed, green recipe.
-The runner is unchanged; it still reads only the tags.
+Both act only under the 9 November standing authorisation: a frozen, reviewed, green recipe, or,
+for a research-only recipe, [the exploratory lane](#the-exploratory-lane) of queue rows. The
+runner still reads only the tags.
 
 ## Publishing a request
 
@@ -156,3 +157,26 @@ without `ready/<recipe>` at its pin is recorded with its failing gate and the fi
 workflow summary and in `frontier.py brief` under "Queue rows without their ready tag after 20
 minutes": recipe, pin, gate, reason and fix. A row the reconciler has not decided is shown with
 gate `unknown`, pointing at the Run signal workflow.
+
+## The exploratory lane
+
+Owner sign-off, 21 December 2026 ([OPERATIONS.md](../../frontier/OPERATIONS.md#the-exploratory-lane)
+has the procedure; `bench/exploratory.py` the rule). A queue row
+
+```
+bench-x-i9    research/x    expect=40m    pin=<40 hex>    claim=<queue claim>    lane=exploratory    what it measures
+```
+
+is decided by the gates above with the pull request, review and CI gates replaced by two. At
+the pin, **`exploratory-diff`**: the diff against the merge-base with master touches nothing in
+`src/`, `Cargo.toml` or `Cargo.lock` (nor a nested `Cargo.*`, a root `build.rs`,
+`rust-toolchain.toml` or `.cargo/`), the recipe is a `bench-*` recipe with a `validate-<recipe>`
+recipe, and it carries no cooperative plan. **`exploratory-check`**: the tag
+`exploratory-ok/<recipe>/<pin>` is on origin at the pin, set by the Exploratory check workflow
+once the recipe resolved and its own validate recipe passed, run on master's copy of the rule with
+the candidate in a read-only job. The claim must be a workstation queue claim (gate
+`exploratory-claim` for an investigation: its plan is cooperative), with its live, unreleased
+hold, flags and `needs_louis` read as for any row. The row carries no `pr=` or `review=` (one
+that does is `row-fields`). The ready receipt tag records `lane`. The other columns, tombstones
+and watchdog are as above, and `lane=` is read only from these master rows: never from a request,
+a pin or the environment. An exploratory run is never acceptance or adoption evidence.
