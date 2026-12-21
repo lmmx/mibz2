@@ -39,7 +39,7 @@ def measure_all(work, directory, cpu):
         home = work / layout / arm
         check = codegen.audit(home, layout, arm)
         dis = codegen.asm_check.disasm(home / "block_screen")
-        for name in ("dispatch::try_sparse", "dispatch::Routing::refused"):
+        for name in ("dispatch::try_sparse", "dispatch::Routing>::refused"):
             found, _ = codegen.asm_check.extract_fn(dis, name)
             assert found == (arm == ROUTE), (name, layout, arm)
         checks[layout + "/" + arm] = dict(**check, paid_consumer=arm == ROUTE)

@@ -9,3 +9,7 @@ bench-par-fused-i9:
 
 validate-bench-par-fused-i9:
     python3 research/composition-probes/par-fused-10t/validate.py
+
+# Post-MTF dispatcher, a six-arm cooperative comparison of the same recycled worker.
+validate-bench-post-mtf-dispatch-i9:
+    python3 -B research/composition-probes/post-mtf-dispatch/i9/validate.py

@@ -1,0 +1,270 @@
+{
+  "default/census": {
+    "exe": "9087c7c0fb41856caa580c71b0b1200ec2f35c63f17baeead7f01a1178112285",
+    "flags": [
+      "B",
+      "M",
+      "R",
+      "S"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (931 lines)",
+      "base:spell_inline_long_avx2": "ok (159 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+      "sym:retained-ranks": "present (marker=True, want present)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+      "avx512_regs": 0,
+      "align_nops": 2885
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "c88a392ead91e782",
+      "front_avx2_u8": "9bec5b8c6bb205ff",
+      "fill_avx2_trusted": "566d8a3804fc7ed9",
+      "room_segments::<32, 1, true>": "381d2682ee4e6e7e",
+      "mibz2::crc::clmul_update": "8f80c1a288a1259d",
+      "probe::first": "d56c652e36befeb7",
+      "probe::second": "4c5db096822c4266",
+      "PageSettlement<true>": "ca21064d4fafee03",
+      "spell_inline_long_avx2": "44fbaa7170dd1bca"
+    },
+    "paid_consumer": false
+  },
+  "default/base": {
+    "exe": "92aafdc341e5eaa83914ff14b87ee128ba79103221f38a2f02b6e3d095578aae",
+    "flags": [
+      "M"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (931 lines)",
+      "base:spell_inline_long_avx2": "ok (159 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+      "base:clmul_update_clean_rle1_avx2": "ok (372 lines)",
+      "sym:retained-ranks": "absent (marker=False, want absent)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "absent (want absent)",
+      "avx512_regs": 0,
+      "align_nops": 2866
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "52100c4ee49b0d72",
+      "front_avx2_u8": "2605ec46cf63201a",
+      "fill_avx2_trusted": "bf065d61cdfd20e6",
+      "room_segments::<32, 1, true>": "fd81d086a48b5aad",
+      "mibz2::crc::clmul_update": "a556b51b7de02973",
+      "probe::first": "4eab5af70eaa8271",
+      "probe::second": "54a5d91987170b89",
+      "PageSettlement<true>": "3967a4d23f63c0dc",
+      "spell_inline_long_avx2": "793558c1ccff2cc9"
+    },
+    "paid_consumer": false
+  },
+  "default/RBS": {
+    "exe": "5f1b1940757262de535c2a1230cb5c316cbd8b52c68e8a725ade555c05fe0031",
+    "flags": [
+      "B",
+      "M",
+      "R",
+      "S"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (931 lines)",
+      "base:spell_inline_long_avx2": "ok (159 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+      "sym:retained-ranks": "present (marker=True, want present)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+      "avx512_regs": 0,
+      "align_nops": 2873
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "cf103566f1b66ca0",
+      "front_avx2_u8": "4c329de396bd1d3d",
+      "fill_avx2_trusted": "90a1a6ccb7c6d395",
+      "room_segments::<32, 1, true>": "779b6b2e65d62171",
+      "mibz2::crc::clmul_update": "7b0d017d0299916b",
+      "probe::first": "9d8262fff63e4cbe",
+      "probe::second": "e1ed62ab3ffef0ee",
+      "PageSettlement<true>": "4a6f6f7ea04c5b5f",
+      "spell_inline_long_avx2": "692133d61aa54244"
+    },
+    "paid_consumer": false
+  },
+  "default/RBSD": {
+    "exe": "ecfa30aef192f2c4231caf02caf554f35b358990abd83b9b295c0997093c193e",
+    "flags": [
+      "B",
+      "D",
+      "M",
+      "R",
+      "S"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (931 lines)",
+      "base:spell_inline_long_avx2": "ok (159 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+      "sym:retained-ranks": "present (marker=True, want present)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+      "avx512_regs": 0,
+      "align_nops": 2927
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "a37f9d66333d5be8",
+      "front_avx2_u8": "0c49b5e6e57f99e7",
+      "fill_avx2_trusted": "9bdc112356bde735",
+      "room_segments::<32, 1, true>": "8fb155f64bf10888",
+      "mibz2::crc::clmul_update": "83383ca3e378fcf9",
+      "probe::first": "8f79634740fda689",
+      "probe::second": "a3d421b2b5790cf3",
+      "PageSettlement<true>": "5935ce5b5adcc4ae",
+      "spell_inline_long_avx2": "9e3383975a1d631a"
+    },
+    "paid_consumer": true
+  },
+  "jcc32/census": {
+    "exe": "381d1450d0479348133601c8e256faff9503330ed9d30850771d4a48599ba6ec",
+    "flags": [
+      "B",
+      "M",
+      "R",
+      "S"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (957 lines)",
+      "base:spell_inline_long_avx2": "ok (158 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+      "sym:retained-ranks": "present (marker=True, want present)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+      "avx512_regs": 0,
+      "align_nops": 5902
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "1afc725904605c41",
+      "front_avx2_u8": "b05977b091e3f9e6",
+      "fill_avx2_trusted": "22ad643a2564ab79",
+      "room_segments::<32, 1, true>": "75c74da14bb72e64",
+      "mibz2::crc::clmul_update": "5f935626d17fb484",
+      "probe::first": "e0dc1fbbae02f9dc",
+      "probe::second": "92a11575570e3383",
+      "PageSettlement<true>": "416e8d1e80459eb4",
+      "spell_inline_long_avx2": "d39cd2a47672266c"
+    },
+    "paid_consumer": false
+  },
+  "jcc32/base": {
+    "exe": "3f5dcccbe9a33a6d9321828a9723ee2c555e9c48e93fc1c77fce63086422e838",
+    "flags": [
+      "M"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (957 lines)",
+      "base:spell_inline_long_avx2": "ok (158 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+      "base:clmul_update_clean_rle1_avx2": "ok (369 lines)",
+      "sym:retained-ranks": "absent (marker=False, want absent)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "absent (want absent)",
+      "avx512_regs": 0,
+      "align_nops": 5888
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "e5103f42a0e2836f",
+      "front_avx2_u8": "d20f281ba078f0a0",
+      "fill_avx2_trusted": "013f540327fecf6a",
+      "room_segments::<32, 1, true>": "9a3b071935da2d67",
+      "mibz2::crc::clmul_update": "0bdf2ab81287b6d9",
+      "probe::first": "5dcdb1ea19c5a55e",
+      "probe::second": "f9301b66333b9e87",
+      "PageSettlement<true>": "baf2d4c185fabadc",
+      "spell_inline_long_avx2": "9f5855372747263a"
+    },
+    "paid_consumer": false
+  },
+  "jcc32/RBS": {
+    "exe": "72e8b8d4e744e40cc65f2d323fb1b04ee4a35a9154ef5eaddf880ce9e0bd8533",
+    "flags": [
+      "B",
+      "M",
+      "R",
+      "S"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (957 lines)",
+      "base:spell_inline_long_avx2": "ok (158 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+      "sym:retained-ranks": "present (marker=True, want present)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+      "avx512_regs": 0,
+      "align_nops": 5921
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "999dc09bb0aad8c0",
+      "front_avx2_u8": "beb3d5ecb0898302",
+      "fill_avx2_trusted": "8bcaae88b8c0b139",
+      "room_segments::<32, 1, true>": "18a1647b68f27f32",
+      "mibz2::crc::clmul_update": "af52f5e2e167481e",
+      "probe::first": "f1d9783a2b2eb6a8",
+      "probe::second": "2c418154bdbeb59d",
+      "PageSettlement<true>": "cda7e4cc4ade3f3d",
+      "spell_inline_long_avx2": "69509880571b2868"
+    },
+    "paid_consumer": false
+  },
+  "jcc32/RBSD": {
+    "exe": "c579298aeb8cae480899eab74664caac846a7ac2fd171fe2d2a531a5ed8d051e",
+    "flags": [
+      "B",
+      "D",
+      "M",
+      "R",
+      "S"
+    ],
+    "details": {
+      "base:front_avx2_u8": "ok (957 lines)",
+      "base:spell_inline_long_avx2": "ok (158 lines)",
+      "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+      "sym:retained-ranks": "present (marker=True, want present)",
+      "sym:find_blocks_avx2_stride2": "present (want present)",
+      "sym:seal_fused_avx2": "absent (want absent)",
+      "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+      "sym:spell_inline_long_xmm8_avx2": "absent (want absent)",
+      "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+      "avx512_regs": 0,
+      "align_nops": 5976
+    },
+    "function_disassembly_sha256_16": {
+      "find_blocks_avx2_stride2": "5ce3b431bf6ee85e",
+      "front_avx2_u8": "26753e4910c0a949",
+      "fill_avx2_trusted": "eb7485163f6043da",
+      "room_segments::<32, 1, true>": "95fcc5b8df12f421",
+      "mibz2::crc::clmul_update": "38832f25b2b93e26",
+      "probe::first": "d0a7b0f8419ac9a1",
+      "probe::second": "08bde6b9c6b22c76",
+      "PageSettlement<true>": "336189e467238080",
+      "spell_inline_long_avx2": "744d054351be817f"
+    },
+    "paid_consumer": true
+  }
+}
