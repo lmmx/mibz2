@@ -67,4 +67,15 @@ Defining relation & generator equations (Yates order `idx = R + 2B + 4S + 8M`, `
 - Generator: `5 = P = R ^ B ^ S ^ M`
 - Overhead-fixed recipe (16 global interleaved rounds, `4 batches × 4 rounds`, `batch_seconds: 1800`) & predictions: [`../composition-probes/factorial-stack-composition/v5/README.md`](../composition-probes/factorial-stack-composition/v5/README.md) (`bench/cooperative/bench-factorial-v5-i9.json`).
 
+## 5. Physical Readback (`bench-factorial-v5-i9`, `exit 0`, 35.8 min)
 
+Attempt `bench-factorial-v5-i9/20261221T093449Z-1b0559ded49b` (`origin/evidence` `9660fcf1529ebd408817a154158f1d6617020191`, SHA-256 `58a9c9570bed7d68d3668c000e614971c43ab3abc6b6e6fe3e586d15183d2a42`, pin `1b0559ded49b8db768ea1b15fd95e8f22ece7794`, PR `#3852`). Full record: [`../../frontier/deltas/2026-12-21-factorial-v5-readback.md`](../../frontier/deltas/2026-12-21-factorial-v5-readback.md).
+
+- **Batch durations (overhead fix confirmed, 0 overruns):** `17.1 m`, `5.5 m`, `5.5 m`, `5.4 m` (`35.8 min` total).
+- **Selected `S* = {R, B, S, M}` = `arm15_RBSM`** (`P` / `H33` excluded: `10T` `main_P + BP = -0.04% D / +0.81% J`):
+  - `default`: Wikidata ×4 10T **`102.97 -> 98.64 ms` (`8.50 GB/s`), `0.9592 [0.9421, 0.9766]` (`-4.08%`)** vs `emp_i9_ovlp` forecast `95.70 ms` (`0.9450`); ×1 1T **`0.9379 [0.9332, 0.9425]` (`-6.21%`)**.
+  - `jcc32`: Wikidata ×4 10T **`102.88 -> 98.73 ms` (`8.50 GB/s`), `0.9542 [0.9270, 0.9822]` (`-4.58%`)** vs `emp_i9_ovlp` forecast `94.64 ms` (`0.9320`); ×1 1T **`0.9411 [0.9233, 0.9592]` (`-5.89%`)**.
+- **Direct overlap measurement vs `plan.py` (`COMPOSITION_OVERLAP_ALPHA = 0.1641`):**
+  - `default`: `sum_pos_rbsm_log = 0.04333`, `actual_combo_saving_log = 0.04168`, `measured_rbsm_2fi_sum_log = -0.00716`, **`measured_alpha = 0.0380`** (`diff = -0.1261`). Significant **`SM` synergy** (`-1.24% [-2.09%, -0.38%]`): `S`'s LLC relief offsets `M`'s LLC increase.
+  - `jcc32`: `sum_pos_rbsm_log = 0.03973`, `actual_combo_saving_log = 0.04684`, `measured_rbsm_2fi_sum_log = +0.00796`, **`measured_alpha = -0.1789`** (`diff = -0.3430`, mildly super-additive).
+- **Verdict:** **`HOLD (guardrail > 1.5%)`** solely on noisy `default/runs:10T` (`1.0255 [0.9934, 1.0586]`) and `default/pattern:10T` (`1.0226 [0.9989, 1.0469]`); `jcc32` is `< 1.00` on both. Next: frozen paired confirmation `bench-factorial-sstar-confirm-i9` (`arm15_RBSM` vs `arm00_BASE`, exact registered cells/reps, Comet Lake `perf stat`).
