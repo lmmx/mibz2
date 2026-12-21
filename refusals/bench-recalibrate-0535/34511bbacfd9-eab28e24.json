@@ -1,0 +1,12 @@
+{
+ "args": "",
+ "branch": "claude/festive-hypatia-hv1odn",
+ "branch_head": "51e90cfda04d6b33f30792e98876d104d27cda6c",
+ "event": "refused",
+ "pin": "34511bbacfd96da79dbec36f2d53c9272f9eb352",
+ "reason": "benchmark validation check failed; nothing was run: bench-recalibrate-0535 has no live row in bench/workstation-queue.txt at 34511bbacfd9: ab-recipe-validation validates only recipes with a live row, so nothing validated it",
+ "recipe": "bench-recalibrate-0535",
+ "refused_at": "2026-12-21T17:40:39Z",
+ "schema": 1,
+ "stage": "admission"
+}
