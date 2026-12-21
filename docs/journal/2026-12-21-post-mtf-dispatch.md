@@ -117,6 +117,13 @@ therefore gets ordinary star plus the dispatch charge. The other folds
 retain the rule. A visible risk remains on random, where the unchanged
 column route measured slower locally.
 
+[Omitting each pair of opposite schedules](../../research/composition-probes/post-mtf-dispatch/VERIFICATION.md#sensitivity-of-the-local-totals)
+leaves random slower than star and records slower than the matched base
+in every subset. Neither runs the new record branch. Within each layout
+the four main column kernels match in disassembly after address
+normalisation across the three probes and three clocks. The physical
+test needs both controls even on files that always take the same route.
+
 ## Output and recovery
 
 With a private entry flag on the recovery path, the pre-change base

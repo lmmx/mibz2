@@ -174,6 +174,47 @@ All three project-step failures below are class A in
   passed. The exact-head checks command returned success. Neither
   registration card issues a signal.
 
+## Sensitivity of the local totals
+
+Each of the six shuffled schedules was followed by its reverse. Omit one
+such pair at a time from all three arms, keep every original, and recompute
+the sum of per-block medians on the other ten sweeps. Ranges over those
+six omissions describe sensitivity to a single pair. They give no
+confidence level and add no samples.
+
+| Local downstream ratio | Default range | jcc32 range |
+|---|---:|---:|
+| Wikidata / star | 0.9906–1.0010 | 0.9647–0.9868 |
+| Wikidata / base | 0.9238–0.9329 | 0.9281–0.9410 |
+| text / star | 0.9025–0.9442 | 0.8572–0.9129 |
+| runs / star | 0.5797–0.6709 | 0.6816–0.6899 |
+| pattern / star | 0.0892–0.0939 | 0.0850–0.0904 |
+| records / star | 0.9374–1.0077 | 0.9433–0.9998 |
+| records / base | 1.0341–1.0765 | 1.0148–1.0653 |
+| random / star | 1.0490–1.0687 | 1.0391–1.0797 |
+| random / base | 1.0335–1.0631 | 0.9841–1.0442 |
+
+Every numerator is the paid dispatcher on the indicated file. The
+records and random differences survive dropping any one pair against
+base and star respectively. Both use the column path, which never
+calls the new record dispatch. Its four main kernels have matching
+instruction listings and identical byte counts across all three
+instrumented arms and all three uninstrumented local clocks, within each
+layout. The check preserves instruction offsets, branch target labels,
+padding and operands except for link addresses and RIP displacements.
+It cannot compare referenced data, the callers, placement or cache state.
+For example the 6,714-byte reverse LF walk in default starts at offsets
+32, 48 and 48 modulo 64 for base, star and route in both sets of binaries.
+In jcc32 its 6,858 bytes start at 32 in all six. There is no basis here
+to assign the differences to an instruction, to induction or to alignment.
+
+Recompute all contrasts with `python3 -B "$P/sensitivity.py"`. To include
+the static check, add `--binaries "$work/final" target/post-mtf-i9` using
+the preserved [paired builds](paired/builds.json) and clocks from
+`5013760c8`. This only reads files. The four symbols are Segmented's
+`invert_in_place`, reverse `room_segments`, `unrle_avx2_2load` and
+`clmul_update`. Keep the original rule, timing limit and hardware gates.
+
 ## Current source and workstation gate
 
 All reported PR #3860 checks at `5013760c8` passed, including the Test,
@@ -183,6 +224,11 @@ lists 24 live recipes. It omits this one because the pin has no live
 row yet. Its local traced validation is useful for preparation only.
 Check the manifest again on the row-carrying reviewed head before
 requesting a signal. Keep the release reservation and priority intact.
+For an observed example, the workstation recorded admission refusals
+at evidence commits `8a168deb0` and `12d74652b` on 21 December at
+17:40 UTC. Both jobs had a ready tag but no live row on their pin.
+Neither was a dispatcher attempt. Check `refusals/<recipe>/` as well as
+`receipts/<recipe>/` on the evidence branch.
 
 If release preparation lands first, protect the matched controls.
 The release proposal at `73b4712404059afb695e0d37ea2fbfdedfda178a`
