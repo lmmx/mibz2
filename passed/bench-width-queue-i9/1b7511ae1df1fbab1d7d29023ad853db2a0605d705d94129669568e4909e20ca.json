@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-21T13:13:47Z",
+ "commit": "7b738283761724d55e96ae30a35976dfd5a2fde9",
+ "components": {
+  "bench": "a936c8e7fab542f467f220f377f3d70403939f9b9b9c531da252bc5a84a8a830",
+  "build": {
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "f6638e486522e34557ff98b254968f04e34c4fc7",
+   "tests": "7763d97d871704ae5e582dd6eb86c1187121273e"
+  },
+  "definition": "e73408fe9d9ca9a56edf94a440c9cc26773d4d22dab6a644441fba5f0ee4f2ca",
+  "entry": "31ecab106ebb54eea73fa167fe40bd971e29b945e3a701c4d05dc6bf66340a70",
+  "paths": {
+   "research/width-queue-transfer": "4ba6aa75da85c7e2123fed8afc756c8d593a8810"
+  },
+  "plan": "e870ca280309b74fdcd2d52e1eed18267073a521",
+  "preamble": "b2fa11e677fe36611f03c280dd0f4bfc9a85d157795dae82e18a63e42f07f447",
+  "queue_rows": "f97a96a4d84a244440ec8a363765a8a74c0e338b14d9449def4ef339c79fd658",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "1b7511ae1df1fbab1d7d29023ad853db2a0605d705d94129669568e4909e20ca",
+ "recipe": "bench-width-queue-i9",
+ "run_id": "50803552230",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/50803552230"
+}

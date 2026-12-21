@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-21T13:13:47Z",
+ "commit": "7b738283761724d55e96ae30a35976dfd5a2fde9",
+ "components": {
+  "bench": "a936c8e7fab542f467f220f377f3d70403939f9b9b9c531da252bc5a84a8a830",
+  "build": {
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "f6638e486522e34557ff98b254968f04e34c4fc7",
+   "tests": "7763d97d871704ae5e582dd6eb86c1187121273e"
+  },
+  "definition": "b127a8fd7fae82b02bb39a2bea570b280096e3b4826c8fe5c1f4b3436ddeb75e",
+  "entry": "dd78b9896ef1136d1b6785c42b6956b9ceb52032fdfc6c47413d4c39bb553b02",
+  "paths": {
+   "research/explorations/atlas-hill-climb-2026-12-20/i9": "61049c9ade498ec6dc9805f69b76e71287154c77"
+  },
+  "plan": "absent",
+  "preamble": "b2fa11e677fe36611f03c280dd0f4bfc9a85d157795dae82e18a63e42f07f447",
+  "queue_rows": "5fca9b083e7ab910e2659b7380f4e0d5af960d3fee28c00dd0da8e26fc361915",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "fd0543d767deac0a4655eca4b2dee15608a54445ac29a9ba0c51c7c640fa9aae",
+ "recipe": "bench-atlas-stack-i9",
+ "run_id": "50803552230",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/50803552230"
+}
