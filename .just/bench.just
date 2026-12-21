@@ -2758,6 +2758,27 @@ validate-bench-release-decode-parallel-x4 NEW OLD:
 validate-bench-release-decode-parallel-guards NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel-guards mibz2-whole {{NEW}} {{OLD}}
 
+# The in-memory History run (args=RELEASE): one release, so no pair to plan. The queue row must
+# pin RELEASE (refs=) and the tag must resolve to that commit; the release's own ab (or, before
+# the in-memory arms, this commit's harness, as the recipe does) is built there and plans the
+# recipe's four arms. Required since the recipe's settle-policy change (ab_recipe_ci.py).
+validate-bench-release-in-memory RELEASE:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    commit=$(python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, "bench"); import release_plan_validate as v; rows = [r for a, r in v.queue_rows(Path("bench/workstation-queue.txt").read_text(), "bench-release-in-memory") if a == sys.argv[1]]; assert len(rows) == 1, f"bench-release-in-memory: {len(rows)} queue rows with args={sys.argv[1]}"; pin = rows[0].get(sys.argv[1], ""); assert len(pin) == 40, f"bench-release-in-memory: the row does not pin {sys.argv[1]} (refs=)"; got = v.resolve(Path("."), sys.argv[1]); assert got == pin, f"{sys.argv[1]} is {got}, the queue row pins {pin}"; print(pin)' "{{RELEASE}}")
+    harness=$(git rev-parse HEAD)
+    T=$(mktemp -d)
+    trap 'git worktree remove --force "$T/build" 2>/dev/null || true; rm -rf "$T"' EXIT
+    git worktree add -q --detach "$T/build" "$commit"
+    if ! grep -q '"mibz2-inmem"' "$T/build/examples/ab.rs"; then
+      git show "$harness:examples/ab.rs" > "$T/build/examples/ab.rs"
+    fi
+    grep -q 'fn parallel_in_memory' "$T/build/src/read.rs" || { echo "bench-release-in-memory: {{RELEASE}} has no BzReader::parallel_in_memory (before 0.5.27)"; exit 1; }
+    (cd "$T/build" && RUSTUP_TOOLCHAIN=1.99.1 cargo build -q --release --example ab)
+    AB=$T/build/target/release/examples/ab
+    python3 bench/settle_policy.py args --driver "$AB" --family pinned --threads 1,2,4,8,10 >/dev/null
+    "$AB" validate --arms mibz2-inmem,mibz2-inmem-lent,mibz2-mem,mibz2-mem-lent
+
 # The pre-merge screen runs the guards recipe on this checkout, which no queue row can name as a
 # release argument; what can be checked in CI is the baseline pin and the guard corpora's presence.
 validate-bench-qbase-production-screen:
