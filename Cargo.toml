@@ -66,6 +66,16 @@ pooled-division = []
 # cooperative ordered delivery and streaming fallback. Turning it off
 # (--no-default-features --features out-scratch-flat) builds the previous whole-block pool
 par-fused = []
+# Opt-in post-MTF routing for the recycled par_fused worker. The scanner
+# and admitted Open implementation are fixed across the whole decode.
+post-mtf-dispatch = [
+  "par-fused",
+  "worker-kernel-stack",
+  "atlas-magic-avx2",
+  "retained-ranks",
+  "atlas-elim-bm8",
+  "atlas-settle-v6",
+]
 # Research: co-designed SplitMtf + Branchless FlatQ-u16 producer (src/runs/split16.rs,
 # src/open/flatq.rs; docs/journal/2026-12-19-whole-span-representation.md): splits maximal runs at
 # LIMIT=16 during MTF, emitting thin_runs + WordIET strips + exact thin_cnt[256] directly so Open's

@@ -2241,6 +2241,8 @@ pub type ForcedOpenCells = OpenCellsOf<true>;
 pub struct OpenCellsOf<const FORCED: bool> {
     open: Kernel,
     fallback: Segmented,
+    #[cfg(feature = "post-mtf-dispatch")]
+    routing: Option<dispatch::Routing>,
     /// The last run-route block used the open kernel, not the fallback T-vector.
     #[cfg(any(test, feature = "trace"))]
     took: bool,
@@ -2578,6 +2580,12 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
     fn buffers(&self) -> Vec<crate::trace::Buffer> {
         // The worker ledger validates the fallback T-vector and segmented scratch.
         // Keep that retained allocation history visible even after an open block.
+        #[cfg(feature = "post-mtf-dispatch")]
+        if let Some(routing) = &self.routing {
+            let mut buffers = self.fallback.buffers();
+            buffers.push(crate::trace::Buffer::of("post_mtf.raw", &routing.raw));
+            return buffers;
+        }
         self.fallback.buffers()
     }
     #[cfg(any(test, feature = "trace"))]
@@ -2674,7 +2682,14 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 self.took = false;
             }
             let recs = r.records();
-            if let Some(cap) = Self::cap(recs.len(), n, p) {
+            let admission = Self::cap(recs.len(), n, p);
+            #[cfg(feature = "post-mtf-dispatch")]
+            if let (None, Some(route)) = (admission, &mut self.routing) {
+                if let Some(done) = route.refused(&mut self.fallback, r, n, p, out, k) {
+                    return done;
+                }
+            }
+            if let Some(cap) = admission {
                 if cap.m != u32::MAX
                     && !crate::cells::lazy_counts_admit(recs.len(), n)
                     && !within_cap(recs, p, LIMIT, cap)
@@ -2682,6 +2697,12 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                     #[cfg(test)]
                     {
                         self.capped += 1;
+                    }
+                    #[cfg(feature = "post-mtf-dispatch")]
+                    if let Some(route) = &mut self.routing {
+                        if let Some(done) = route.refused(&mut self.fallback, r, n, p, out, k) {
+                            return done;
+                        }
                     }
                     return if self.fallback.invert_runs(r, n, p, out, k) {
                         crate::bwt::RunsInvertResult::Inverted
@@ -3251,6 +3272,8 @@ fn records_of(l: &[u8]) -> Vec<u16> {
     recs
 }
 
+#[cfg(feature = "post-mtf-dispatch")]
+mod dispatch;
 mod endpoint;
 #[cfg(feature = "split-flatq")]
 mod flatq;
