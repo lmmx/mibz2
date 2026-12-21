@@ -118,6 +118,9 @@ pub(super) struct Endpoint {
     /// Disjoint elimination arena used when `seal` fuses directly into `edges` (`atlas-fused-seal-wire`)
     #[cfg(feature = "atlas-fused-seal-wire")]
     arena: Vec<u32>,
+    /// Reusable deferred 33-byte flat-pair table (`elim-pair33`).
+    #[cfg(feature = "elim-pair33")]
+    pairs: Vec<[u32; 2]>,
     /// (test only) make every elimination take `Wide` links
     #[cfg(test)]
     pub(super) force_wide: bool,
@@ -164,13 +167,17 @@ impl Endpoint {
         let arena_bytes = 4 * self.arena.capacity();
         #[cfg(not(feature = "atlas-fused-seal-wire"))]
         let arena_bytes = 0;
+        #[cfg(feature = "elim-pair33")]
+        let pair_bytes = 8 * self.pairs.capacity();
+        #[cfg(not(feature = "elim-pair33"))]
+        let pair_bytes = 0;
         #[cfg(feature = "a6b-endpoint-redesign")]
         {
-            4 * self.stack.capacity() + self.redesign.scratch() + flat + arena_bytes
+            4 * self.stack.capacity() + self.redesign.scratch() + flat + arena_bytes + pair_bytes
         }
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         {
-            4 * self.stack.capacity() + flat + arena_bytes
+            4 * self.stack.capacity() + flat + arena_bytes + pair_bytes
         }
     }
 }

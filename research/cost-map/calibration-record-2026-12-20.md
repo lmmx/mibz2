@@ -1,0 +1,71 @@
+# Post-#3772 Inventory & Forecast Calibration Record (20 December 2026)
+
+Machine-readable table: [`results/calibration-record-2026-12-20.tsv`](results/calibration-record-2026-12-20.tsv).
+
+Parent baseline: **`worker-kernel-stack` (`#3772`, `a65ee40f2`)** — Wikidata ×4 (`838,800,784 B`, 10T unpinned) `101.13 ms` default / `102.13 ms` jcc32 (`#3800` paired control: `102.4245 ms` D / `102.782 ms` J).
+
+## 1. Key Calibration Finding: New vs Recombined Operations
+
+Today's forecasts separate cleanly into two regimes:
+
+- **Recombined operations** (re-porting or stacking already-measured loops with `plan.py`'s overlap correction `COMPOSITION_OVERLAP_ALPHA = 0.1641`) stayed within **~0.01–1.3 percentage points** of physical measurements:
+  - `#3772` `worker-kernel-stack`: forecast `101.57 ms` (overlap-adjusted) vs `101.13 ms` i9 (`-0.44 ms` error).
+  - `#3786` `A1 retained-ranks` (on `split-flatq`): forecast `0.9629 D / 0.9687 J` vs `0.9629 D / 0.9556 J` i9 (`-0.005 pp` D, `-1.31 pp` J).
+  - `#3812` `retained-ranks` (Candidate B on `worker-kernel-stack`): forecast `98.552 D / 98.646 J` (`99.187 / 99.325` conservative) vs `#3822` i9 readback (`jcc32` `100.43` vs `104.21 ms`, `0.9607 [0.949, 0.973]`; `default` x1 1T `0.9787`, x4 10T `1.0097 [0.963, 1.058]`) and `#3824` 40-round default rerun (`PASS`: `103.2113 -> 101.6077 ms`, **`0.97594 [0.96176, 0.99032]`**, `instr 0.94795`, `cycles 0.97616`).
+  - `#3823` `P33` prior (`100.055 ms` D / `100.181 ms` J) vs post-timing projection (`100.027 D / 101.408 J`, `-0.028 ms` D / `+1.227 ms` J).
+- **New operations** (paper-only forecasts of novel representations, fused stages, or microarchitectural claims) ran **30–150%+ optimistic** — often flipping sign:
+  - `#3800` `split-flatq`: forecast `-5.34 ms` vs `-0.894 ms` D / `-1.868 ms` J (`16.7%` / `35.0%` of forecast; L2 residency absent, `runs` 10T `+14.59%`).
+  - `#3791` `W1` width queues: paper `-0.771 ms`, VM `0.894x` D / `0.819x` J vs i9 `1.0029x` D / `1.0000x` J (STOP).
+  - `#3794` `R1` clean-word certs: kernel forecast `0.9727x` vs VM `1.2584x` D / `1.2147x` J (STOP).
+  - `#3815` `L05-R` / `L07-R` / `L14-R`: paper `-6.83%` / `-2.26%` / `-4.10%` vs VM real-data kernels `3.462x` / `1.604x` / `1.249x` D (STOP).
+  - `#3817` `B3-fuse` (`mtf-fold`): R3 pre-reg `-8.57%..-4.49%` vs VM `1.1860x` (`+4.31%` wall, STOP).
+  - `#3818` `rank/lanes` (`F1–F3`): forecast `+6.19 / +7.85 ms` vs VM `1.300–1.419x` (STOP).
+  - `#3813` `Bridge A/I` + `M1–M4`: paper `0.80–0.90x` vs VM `1.113–2.841x` (`M3` VM trap `0.879x` inverted on i9 L1d `167%` misses, STOP).
+  - `#3821` `law-aware-mathematics`: `A1`/`A2`/`B1`/`B3`/`C2` pre-reg `0.76–0.88x` vs real-data kernels `1.040–2.166x` (STOP); only `C1_spell8_xmm` (`0.988x D / 0.996x J`) beat `1.0x` in both builds.
+  - `#3814` `D5` fused seal+wire: R1 paper `-21%` vs single-thread kernel `-6.1% D / -4.5% J` (`29% / 21%` realized) vs **physical i9 full-decode regression `+1.75% D` (`1.0175 [0.9938, 1.0418]`) / `+2.09% J` (`1.0209 [0.9976, 1.0448]`)** (`cycles 1.0132 / 1.0178`, `LLC-load-misses 1.0391 / 1.0425`). Disjoint `endpoint.arena` bloated L2/LLC across 10 workers — textbook kernel-to-full-decode sign flip -> **dropped from factorial factors**.
+  - **Notable new-op exceptions that passed both real-data kernels and physical i9** (all uniform contiguous SIMD removing real instructions or LLC pressure):
+    - `I1b` (`atlas-magic-avx2`): R1 `0.45x` -> kernel `0.386x D / 0.396x J` -> **i9 `0.9858 [0.9638, 1.0083] D` / `0.9847 [0.9643, 1.0054] J`** (`instr 0.9742 / 0.9747`, `branches 0.9438 / 0.9440`, `LLC 1.1345 / 1.1567`).
+    - `D1` (`atlas-elim-bm8`): R1 `0.895x` -> kernel `0.910x D / 0.920x J` -> **i9 (`D1+D9`) `0.9905 [0.9723, 1.0089] D` / `0.9820 [0.9660, 0.9983] J`** (`instr 0.9910 / 0.9892`, `branches 0.9557 / 0.9557`, `br-miss 0.9758 / 0.9690`).
+    - `H2` (`atlas-settle-v6`, Step 3.1 kernel gate): kernel `0.9687x D (15/15)` / `0.9672x J (13/15)` -> **i9 `0.9833 [0.9698, 0.9970] D` / `0.9888 [0.9724, 1.0054] J`** (`LLC 0.9792 / 0.9876`).
+
+## 2. Step 3.1 Kernel Gates for Paper-Only Candidates (`H2` and `D9`)
+
+Script & archived disassembly: [`../composition-probes/factorial-stack-composition/kernel_gate/run_gates.py`](../composition-probes/factorial-stack-composition/kernel_gate/run_gates.py) (pinned CPU 0, Rust 1.99.1, `default` + `jcc32`, exact parity before timing, `#3820` `objdump -d -C`). Raw results: [`../composition-probes/factorial-stack-composition/kernel_gate/results/kernel_gate_summary.json`](../composition-probes/factorial-stack-composition/kernel_gate/results/kernel_gate_summary.json).
+
+| Candidate | Scope | `default` base -> cand (ratio, wins) | `jcc32` base -> cand (ratio, wins) | Parity / `#3820` | Admission |
+|---|---|---:|---:|---|---|
+| **`H2` (`atlas-settle-v6`)** | All 22,385 real `spell_settle` chunks (233 Open Wikidata blks, `209,495,219 B`) | `42.3411 -> 41.0879 ms` (**`0.968691`**, 15/15) | `42.6656 -> 41.3893 ms` (**`0.967163`**, 13/15) | Exact CRC; 3,198/3,392 quartet prefixes reused (`11.66 MB` saved); AVX2+CLMUL verified | **ADMIT (`S`)** |
+| **`D9` (`atlas-elim-v6c`)** | Classic Narrow construction (`retained-ranks` OFF, 233 Open blks) | `97.5853 -> 90.7018 ms` (**`0.920090`**, 14/15) | `89.2254 -> 84.2966 ms` (**`0.950971`**, 13/15) | 233/233 exact (`acc=9484769`); `#3820` verified | **EXCLUDED** (structurally 0 instructions whenever `R=1`) |
+
+## 3. Equivalence, Subsumption & Physical Readback Notes
+
+- **`capRank/tile` (`#3816`, `58dfb8f7e`)** is the e-graph algebraic twin of **`retained-ranks` (`#3812`, `90c711f87`)**. It is subsumed by `R` (`retained-ranks`) and does not receive a separate flag.
+- **`#3821` (`law-aware-mathematics`)** merged as `a4625fcb9`; **`#3823` (`flat-pair-price`)** merged as `0d000a6a5`; **`#3814` (`atlas-hill-climb`)** merged as `561bcddf3`.
+- **`#3826` (`seal-reference-census`, `b216addb3`)**: block-local dictionary code reuse census found only **1,139 / 106,866** long requests repeat a reference including suffix (all within 13 bands); misses 3% gate -> **STOP** (no flag).
+- **`#3824` (`bench-retained-rank-stack-x4-default-i9`, `PASS`):** `default` build Wikidata x4 10T (40 paired rounds, pin `274223792c2c`): `103.2113 -> 101.6077 ms`, **`0.97594 [0.96176, 0.99032]`**, RSS `1.0011`, `instructions 0.94795`, `cycles 0.97616`, `L1d-miss 0.99130`, `L2-miss 0.99431`, `LLC-miss 0.98984` (mechanism confirmed).
+- **`#3835` (`bench-atlas-stack-i9`, `HOLD`):** pin `61f817308192`, bundle `atlas-stack-i9/run-20261221T021321Z.tar.gz` (`origin/evidence` `ff21a06c1dba`). `pf_wk_d5` regressed `+1.75% D / +2.09% J` (`LLC +3.91% / +4.25%`) and is **dropped from factorial factors**; `pf_wk_h2` (`S`), `pf_wk_i1b` (`M`), and `pf_wk_d1d9` (`B+D9`) all won both builds. Bundled `pf_wk_atlas` (including `D5`) measured `0.9755 [0.9608, 0.9905] D` / `0.9998 [0.9635, 1.0374] J` with all 5 breadth guardrails `ok`.
+- **`#3836` (`bench-spell-long-fresh-i9`, `NO TRANSFER`):** fresh-buffer `decode_parallel` 10T (`7adb4a0d8` source): Wikidata x4 `0.9933 [0.9809, 1.0059]`, distinct-block corpus (3,532 blks, 2.67 GB) `0.9967 [0.9904, 1.0030]`, x1 `0.9958 [0.9819, 1.0098]`. Confirms P6's gain stays specific to the recycled-buffer `par_fused` route (separate from our factorial).
+- **`#3833` (`bounded-inversion`)**: theoretical sorting-cost/contraction bound (Lean 4 checked, 16 lemmas); no decoder or flag.
+- **`#3838` (`bulk-operation-synthesis`)**: Pass 1 -> induction pilot; best candidate `fused_dom_compact` forecasts `-0.10% D / -0.25% J` vs `#3812` (below 3% gate); no flag.
+- **`#3840` (`pass1-out-zero-audit`)**: `out.resize(n + INLINE, 0)` zeroes only `0.302% Ir` (`0.0016 B/B` steady-state marginal) in `10t_par_fused`; removal forecasts `-0.124%` wall; keep as-is, no flag.
+
+## 4. Frozen 6-Factor Resolution-IV Factorial (`2^(6-2)_IV`, 16 Runs)
+
+Following the physical i9 readbacks of `#3824` (`PASS`) and `#3814`/`#3835` (`D5` regressed `+1.75% D / +2.09% J`, dropped), the factorial design is **frozen** over 6 factors (`F = atlas-fused-seal-wire` held OFF in all 16 arms; Cargo feature kept intact for `#3814` compatibility):
+
+| Factor | Cargo Feature | Source | Loop / Stage | Evidence Level | Same-Loop Merge / Interaction |
+|---|---|---|---|---|---|
+| **`R`** | `retained-ranks` | `#3812` (`90c711f87`) | Pass 1 + `elim_construct` | i9 KEEP (`#3822` + `#3824`) | Adjacent constructor -> elimination (`B`, `P`) |
+| **`B`** | `atlas-elim-bm8` | `#3814` (`d0593bd3e`) | `elimination` | i9 win (`D1+D9`: `0.9905 D / 0.9820 J`) | Merged with `P` as `H33` (`eliminate_narrow_pair33_bm8_avx2`) |
+| **`S`** | `atlas-settle-v6` | `#3814` (`d0593bd3e`) + Step 3.1 | `spell_settle` (CRC/RLE1) | i9 win (`0.9833 D / 0.9888 J`) | Separate loop from `X` inside `out_tail_tour.rs`; LLC vs `M` |
+| **`M`** | `atlas-magic-avx2` | `#3814` (`d0593bd3e`) | `magic_scan` | i9 win (`0.9858 D / 0.9847 J`) | Helps all 6 corpora; LLC `+13-16%` interacts with `R`/`S` |
+| **`X`** | `spell-xmm8` | `#3821` (`a4625fcb9`) | `spelling` | Kernel near-tie (`0.988x D / 0.996x J`) | Merged into `P6` (`spell_inline_long_xmm8_avx2`) |
+| **`P`** | `elim-pair33` | `#3823` (`0d000a6a5`) | `elimination` + `assign_bottom` | Kernel near-tie as `H33` (`0.9985x D`) | `P33` (`B=0`) vs merged `H33` (`B=1`) |
+
+Defining relation & generator equations (Yates order `idx = R + 2B + 4S + 8M`, `arm00_BASE` all-OFF, `arm15_RBSMXP` all-ON):
+- Defining relation: **`I = R·B·M·X = R·B·S·P = S·M·X·P`** (Resolution IV)
+- Base columns: `1 = R`, `2 = B`, `3 = S`, `4 = M`
+- Generators: `5 = X = R·B·M`, `6 = P = R·B·S` (in `{0,1}`: `X = R ^ B ^ M`, `P = R ^ B ^ S`)
+- All 7 physically interesting 2FIs sit in distinct alias sets: `RB=MX=SP`, `RM=BX`, `BP=RS` (`H33`), `BM=RX`, `RP=BS`, `SM=XP`, `SX=MP`.
+- Registered recipe & predictions: [`../composition-probes/factorial-stack-composition/README.md`](../composition-probes/factorial-stack-composition/README.md) (`bench/cooperative/bench-factorial-stack-i9.json`).
+
