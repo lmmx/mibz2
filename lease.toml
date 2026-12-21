@@ -1,0 +1,13 @@
+id = "explore--pass1-out-zero-audit"
+holder = "pass1-out-zero-audit"
+instance = "0a84d2bd2b81c059"
+session = "f0f80052579e"
+claimed_at = "2026-12-21T00:43:09+00:00"
+expires = "2026-12-21T08:43:09+00:00"
+owned_paths = ["research/explorations/pass1-out-zero-audit/"]
+mechanisms = ["pass1-out-zero-audit"]
+programmes = ["explore"]
+question = "Audit src/open.rs:703 out.resize(n+INLINE, 0) read-before-write soundness, live byte/Ir census across production routes, and hot-path redundant zero-fills"
+checkpoint = "research/pass1-out-zero-audit"
+base = "bb7417c9ddf059f56614563561a107a48c794277"
+released = false
