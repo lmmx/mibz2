@@ -1,6 +1,6 @@
 claim: release-0-5-35
 by: release-0-5-35
-outcome: completed
+outcome: done
 evidence: recalibrate-0535/run-20261221T194639Z.tar.gz at 5f82bbea, SHA-256 2c6ef9dbc1130104c66e80d3f091a4377aeab6b92b6a8da154e460479c293b5b (checked against the bundle), attempt bench-recalibrate-0535/20261221T194634Z-8f0c022435f1, pin 8f0c022435f10dd5c93a9cbbf4a3b33c62984cc3, input digest e1442139...
 
 # 0.5.35 §5c worker-count sweep: no family adopts, every shipped count stays
