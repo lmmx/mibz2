@@ -164,8 +164,12 @@ def main() -> None:
         "target/atlas-stack-i9",
         "asm_check.py",
         "MALFORMED_DIR",
+        "# BEGIN_REF_BUILD",
+        "# END_REF_BUILD",
     ):
         assert token in src, f"run.sh missing required token: {token}"
+    ref_block = src.split("# BEGIN_REF_BUILD\n", 1)[1].split("# END_REF_BUILD", 1)[0]
+    assert "| tee" not in ref_block, "run.sh ref-building block must not pipe into tee (subshell drops REF_B_SHA/REF_B_BYTES)"
 
     pred = json.loads((HERE / "prediction.json").read_text())
     for key in ("parents", "non_open_behaviour", "arms", "predictions", "counter_predictions", "decision_rule"):
@@ -249,6 +253,44 @@ def main() -> None:
                 )
                 rec = json.loads(out)
                 assert rec["sha256"] == ref_sha
+
+        # Execute the exact verbatim ref-building block from run.sh so any subshell/unbound-array bug fails CI.
+        ref_b = td_path / "ref_test_b"
+        ref_gen = td_path / "ref_test_gen"
+        ref_o = td_path / "ref_test_o"
+        (ref_b / "bins").mkdir(parents=True)
+        ref_gen.mkdir(parents=True)
+        ref_o.mkdir(parents=True)
+        shutil.copy2(saved_bins["pf_wk"], ref_b / "bins/asb-default-pf_base")
+        for c in ("text", "runs", "pattern", "records", "random"):
+            shutil.copy2(bz2_path, ref_gen / f"{c}.bz2")
+        ref_script = (
+            "set -euo pipefail\n"
+            f'B="{ref_b}"\n'
+            f'O="{ref_o}"\n'
+            f'GEN_DIR="{ref_gen}"\n'
+            "THREADS=4\n"
+            "BREADTH_CORPORA=(text runs pattern records random)\n"
+            f'REF_X4_SHA="{ref_sha}"\n'
+            f'REF_X1_SHA="{ref_sha}"\n'
+            "declare -A REF_B_SHA REF_B_BYTES\n"
+            f"{ref_block}"
+            'for c in "${BREADTH_CORPORA[@]}"; do\n'
+            '  printf "REF_CHECK %s %s %s\\n" "$c" "${REF_B_BYTES[$c]}" "${REF_B_SHA[$c]}"\n'
+            "done\n"
+            'printf "REF_CHECK_TEXT %s %s\\n" "${REF_B_BYTES[text]}" "${REF_B_SHA[text]}"\n'
+        )
+        ref_out = run(["bash", "-c", ref_script], cwd=wt, env=env)
+        for c in ("text", "runs", "pattern", "records", "random"):
+            want_line = f"REF_CHECK {c} {len(raw_bytes)} {ref_sha}"
+            assert want_line in ref_out, f"missing {want_line!r} in ref-build stdout:\n{ref_out}"
+        want_text = f"REF_CHECK_TEXT {len(raw_bytes)} {ref_sha}"
+        assert want_text in ref_out, f"missing {want_text!r} in ref-build stdout:\n{ref_out}"
+        decoded_ref = (ref_o / "decoded-ref.sha256").read_text().splitlines()
+        assert len(decoded_ref) == 7, f"expected 7 lines in decoded-ref.sha256, got {decoded_ref!r}"
+        for want_tag in ("decoded-wikidata-x4", "decoded-wikidata-x1", "decoded-text", "decoded-runs", "decoded-pattern", "decoded-records", "decoded-random"):
+            assert any(ln == f"{ref_sha}  {want_tag}" for ln in decoded_ref), f"missing {want_tag} in {decoded_ref!r}"
+        print("OK ref-building path: all 5 breadth REF_B_SHA/REF_B_BYTES bound in parent shell")
 
         # Live malformed-input parity check (pf_wk vs pf_wk_atlas) excluding variable panic TIDs.
         mal_dir = ROOT / "research/composition-probes/fused-adaptive-open-stack/data/malformed"
