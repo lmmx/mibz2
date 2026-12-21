@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-atlas-stack-i9/20261221T021316Z-61f817308192",
+ "bundle": "atlas-stack-i9/run-20261221T021321Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "ff21a06c1dbabe3ca20630b44d7571ef657b18ee",
+ "head": "",
+ "outcome": "pf_wk_atlas: HOLD (directional or single-build win; review CIs and counters)",
+ "repo": "lmmx/mibz2",
+ "run": "atlas-stack-i9/run-20261221T021321Z",
+ "schema": 1,
+ "sha256": "42257b855b9f9d7b0c9292b3082dc2fa34dae81e74c3af7cfa5bc246faf65820",
+ "size": 32952
+}
