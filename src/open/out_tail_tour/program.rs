@@ -20,22 +20,6 @@ pub(crate) mod witness {
     pub(crate) static ACCEPTED: AtomicUsize = AtomicUsize::new(0);
     pub(crate) static BYPASS: AtomicBool = AtomicBool::new(false);
     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    /// Forces the direct route's Program capture where it is off (`retained-ranks` builds),
-    /// so the deferred interval tour keeps its tests; held with `LOCK`
-    pub(crate) static FORCE: AtomicBool = AtomicBool::new(false);
-    /// `FORCE` on until dropped
-    pub(crate) struct Forced;
-    impl Forced {
-        pub(crate) fn on() -> Forced {
-            FORCE.store(true, std::sync::atomic::Ordering::Relaxed);
-            Forced
-        }
-    }
-    impl Drop for Forced {
-        fn drop(&mut self) {
-            FORCE.store(false, std::sync::atomic::Ordering::Relaxed);
-        }
-    }
 }
 
 #[derive(Default)]

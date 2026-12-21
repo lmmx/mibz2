@@ -5388,7 +5388,6 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let _force = crate::open::witness::Forced::on();
         let i9 = Machine::of(10, 2, 20 << 20);
         let mut x = 0x2545f4914f6cdd1du64;
         let mut next = move || {
@@ -5459,7 +5458,6 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let _force = crate::open::witness::Forced::on();
         // two full blocks of word text with letter runs of many lengths, one stream
         let enc = include_bytes!("open/out_tail_tour/program/fixtures/runs-185k.bz2");
         // One worker decodes both blocks, so the second reuses the first's program and tape. The
@@ -5500,7 +5498,6 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let _force = crate::open::witness::Forced::on();
         let i9 = Machine::of(10, 2, 20 << 20);
         crate::open::witness::BYPASS.store(false, Relaxed);
         let before = crate::open::witness::ACCEPTED.load(Relaxed);
@@ -5529,7 +5526,6 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let _force = crate::open::witness::Forced::on();
         let i9 = Machine::of(10, 2, 20 << 20);
         let mut x = 0x9e3779b97f4a7c15u64;
         let mut next = move || {
