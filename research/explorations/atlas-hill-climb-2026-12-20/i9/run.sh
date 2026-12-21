@@ -165,6 +165,7 @@ REF_X4_SHA=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["sha256"
 ref_x1=$("$B/bins/asb-default-pf_base" --mode 1t_oneshot --threads 1 --file "$CORPUS" --verify-sha --expect-bytes "$X1_OUT_BYTES")
 REF_X1_SHA=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["sha256"])' "$ref_x1")
 declare -A REF_B_SHA REF_B_BYTES
+# BEGIN_REF_BUILD
 {
   printf '%s  decoded-wikidata-x4\n' "$REF_X4_SHA"
   printf '%s  decoded-wikidata-x1\n' "$REF_X1_SHA"
@@ -174,7 +175,9 @@ declare -A REF_B_SHA REF_B_BYTES
     REF_B_BYTES[$c]=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["out_bytes"])' "$rj")
     printf '%s  decoded-%s\n' "${REF_B_SHA[$c]}" "$c"
   done
-} | tee "$O/decoded-ref.sha256"
+} > "$O/decoded-ref.sha256"
+cat "$O/decoded-ref.sha256"
+# END_REF_BUILD
 
 for b in "${BUILDS[@]}"; do
   for arm in "${ARMS[@]}"; do

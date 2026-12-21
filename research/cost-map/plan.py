@@ -131,6 +131,8 @@ class IdeaSpec:
     overlap_alpha: float = COMPOSITION_OVERLAP_ALPHA
     # Registered hardware counter predictions checked alongside timing (e.g. {"l2_rqsts.miss": "0.95x"})
     counter_predictions: dict[str, str] = field(default_factory=dict)
+    # Use warm steady-state pooled zero-fill count (0.0016 B/B) on 10t_par_fused instead of cold+warm (0.037 B/B)
+    pass1_zero_steady_state: bool = False
 
 
 class CostPlanner:
@@ -170,6 +172,39 @@ class CostPlanner:
             breakdown[op] = ms
             total += ms
         return total, breakdown
+
+    def pass1_out_zero_bytes_x1(self, mode: str, steady_state: bool = False) -> float:
+        """Return Callgrind-measured pass1 out.resize zeroed bytes (1x Wikidata) for mode."""
+        entry = self.atlas_primitives["pass1_out_zero_byte"]
+        key = "10t_par_fused_steady" if (steady_state and mode == "10t_par_fused") else mode
+        by_mode = entry.get("bytes_x1_by_mode", {})
+        if key not in by_mode:
+            raise ValueError(f"Unknown mode {mode!r} for pass1_out_zero_byte; available: {sorted(by_mode)}")
+        return float(by_mode[key])
+
+    def pass1_out_zero_bytes_x4(self, mode: str, steady_state: bool = False) -> float:
+        """Return Callgrind-measured pass1 out.resize zeroed bytes (4x Wikidata) for mode."""
+        entry = self.atlas_primitives["pass1_out_zero_byte"]
+        key = "10t_par_fused_steady" if (steady_state and mode == "10t_par_fused") else mode
+        by_mode = entry.get("bytes_x4_by_mode", {})
+        if key not in by_mode:
+            raise ValueError(f"Unknown mode {mode!r} for pass1_out_zero_byte; available: {sorted(by_mode)}")
+        return float(by_mode[key])
+
+    def pass1_out_zero_ms_x4(self, mode: str, steady_state: bool = False) -> float:
+        """Return baseline pass1 out.resize zero-fill CPU ms (4x Wikidata) for mode."""
+        entry = self.atlas_primitives["pass1_out_zero_byte"]
+        ns_key = "ns_1t" if mode in ("1t", "1t_fused") else "ns_10t"
+        return (self.pass1_out_zero_bytes_x4(mode, steady_state=steady_state) * float(entry[ns_key])) / 1e6
+
+    def _pass1_zero_weight(self, mode: str, base_pass1_ms_x4: float, base_zero_bytes_x4: float) -> float:
+        """Fraction of baseline pass1 stage time attributable to actual out.resize zero-fill."""
+        if base_pass1_ms_x4 <= 0.0:
+            return 0.0
+        entry = self.atlas_primitives["pass1_out_zero_byte"]
+        ns_key = "ns_1t" if mode in ("1t", "1t_fused") else "ns_10t"
+        zero_ms_x4 = (base_zero_bytes_x4 * float(entry[ns_key])) / 1e6
+        return min(0.50, max(0.0, zero_ms_x4 / base_pass1_ms_x4))
 
     def _base_stage_table(self, mode: str) -> dict[str, dict[str, Any]]:
         """Return baseline stage table for a given execution mode on Wikidata x4.
@@ -395,6 +430,7 @@ class CostPlanner:
         counts_x4: dict[str, float],
         base_counts_x4: dict[str, float],
         idea: IdeaSpec,
+        mode: str = "1t",
     ) -> dict[str, dict[str, float]]:
         """Evaluate per-stage CPU ms (median, lo, hi) for Wikidata x4."""
         res: dict[str, dict[str, float]] = {}
@@ -441,11 +477,19 @@ class CostPlanner:
                 n_ratio = counts_x4["out_bytes"] / base_counts_x4["out_bytes"]
                 eff_scale = 0.24 * n_ratio + 0.45 * m_ratio + 0.31 * ls_ratio
             elif st == "pass1":
-                # cost-map pass1 R^2=0.71: 23% constant/n buffer zeroing + 41% mtf_runs + 7% m + 29% strips
+                # Path-specific pass1 scaling (#3840): charge out.resize zero-fill only for bytes
+                # actually zeroed on this route (0.815 B/B on 1T decode-1t vs 0.037 B/B cold+warm /
+                # 0.0016 B/B steady state on pooled 10t_par_fused), not a uniform 0.23 * out_bytes.
                 mtf_r = counts_x4["mtf_runs_all"] / base_counts_x4["mtf_runs_all"]
                 str_r = counts_x4["strips"] / base_counts_x4["strips"]
-                n_r = counts_x4["out_bytes_all"] / base_counts_x4["out_bytes_all"]
-                eff_scale = 0.23 * n_r + 0.41 * mtf_r + 0.07 * m_ratio + 0.29 * str_r
+                base_zero = base_counts_x4.get("pass1_out_zero_bytes", 0.0)
+                cand_zero = counts_x4.get("pass1_out_zero_bytes", base_zero)
+                z_r = (cand_zero / base_zero) if base_zero > 0 else 0.0
+                base_pass1_ms_x4 = base_cnt * info["ns"] / 1e6
+                w_zero = self._pass1_zero_weight(mode, base_pass1_ms_x4, base_zero)
+                w_loop = 1.0 - w_zero
+                loop_scale = (0.41 * mtf_r + 0.07 * m_ratio + 0.29 * str_r) / 0.77
+                eff_scale = w_zero * z_r + w_loop * loop_scale
 
             ms_med = (base_cnt * eff_scale) * info["ns"] / 1e6
             ms_lo = (base_cnt * eff_scale) * info["ns_lo"] / 1e6
@@ -577,8 +621,14 @@ class CostPlanner:
             cand_tbl[st]["ns_lo"] *= ratio
             cand_tbl[st]["ns_hi"] *= ratio
 
-        # Build candidate 1x -> 4x counts
-        c1_cand = dict(self.c1)
+        # Build mode-specific baseline & candidate 1x -> 4x counts
+        c1_base = dict(self.c1)
+        c1_base["pass1_out_zero_bytes"] = self.pass1_out_zero_bytes_x1(
+            mode, steady_state=idea.pass1_zero_steady_state
+        )
+        c4_base = {k: v * 4.0 for k, v in c1_base.items()}
+
+        c1_cand = dict(c1_base)
         for k, v in idea.counts_override_x1.items():
             c1_cand[k] = float(v)
         for k, spec in idea.count_deltas.items():
@@ -589,12 +639,25 @@ class CostPlanner:
         for base_k, all_k in (("huff_syms", "huff_syms_all"), ("mtf_runs", "mtf_runs_all"), ("out_bytes", "out_bytes_all"), ("n", "n_all")):
             if base_k in idea.count_deltas or base_k in idea.counts_override_x1:
                 if all_k not in idea.count_deltas and all_k not in idea.counts_override_x1:
-                    c1_cand[all_k] = c1_cand[base_k] + (self.c1[all_k] - self.c1[base_k])
+                    c1_cand[all_k] = c1_cand[base_k] + (c1_base[all_k] - c1_base[base_k])
+        # Scale path-specific pass1_out_zero_bytes proportionally when n/out_bytes changes
+        # without an explicit pass1_out_zero_bytes override or delta.
+        explicit_zero = (
+            "pass1_out_zero_bytes" in idea.count_deltas
+            or "pass1_out_zero_bytes" in idea.counts_override_x1
+        )
+        if not explicit_zero:
+            if "n" in idea.count_deltas or "n" in idea.counts_override_x1:
+                scale_n = c1_cand["n"] / c1_base["n"] if c1_base["n"] > 0 else 1.0
+                c1_cand["pass1_out_zero_bytes"] = c1_base["pass1_out_zero_bytes"] * scale_n
+            elif "out_bytes" in idea.count_deltas or "out_bytes" in idea.counts_override_x1:
+                scale_o = c1_cand["out_bytes"] / c1_base["out_bytes"] if c1_base["out_bytes"] > 0 else 1.0
+                c1_cand["pass1_out_zero_bytes"] = c1_base["pass1_out_zero_bytes"] * scale_o
         c4_cand = {k: v * 4.0 for k, v in c1_cand.items()}
 
-        base_idea = IdeaSpec(name="baseline")
-        base_stages = self._compute_stage_ms(base_tbl, self.c4, self.c4, base_idea)
-        cand_stages = self._compute_stage_ms(cand_tbl, c4_cand, self.c4, idea)
+        base_idea = IdeaSpec(name="baseline", pass1_zero_steady_state=idea.pass1_zero_steady_state)
+        base_stages = self._compute_stage_ms(base_tbl, c4_base, c4_base, base_idea, mode=mode)
+        cand_stages = self._compute_stage_ms(cand_tbl, c4_cand, c4_base, idea, mode=mode)
 
         # Optional direct constructor / consumer overrides for external atlas products (e.g. top-3gram, BandBipartite)
         if idea.constructor_override_x1_ms is not None:
@@ -675,12 +738,12 @@ class CostPlanner:
         saved_stages = []
         added_stages = []
         changed_counts = {
-            k: (c1_cand[k] / self.c1[k] if self.c1[k] > 0 else 1.0)
+            k: (c1_cand[k] / c1_base[k] if c1_base[k] > 0 else 1.0)
             for k in c1_cand
-            if abs(c1_cand[k] - self.c1[k]) > 1e-6
+            if abs(c1_cand[k] - c1_base[k]) > 1e-6
         }
         # Evaluate pure count-change impact at baseline prices to compute exact break-even price ratio
-        count_only_stages = self._compute_stage_ms(base_tbl, c4_cand, self.c4, idea)
+        count_only_stages = self._compute_stage_ms(base_tbl, c4_cand, c4_base, idea, mode=mode)
         for st in base_stages:
             d = count_only_stages[st]["ms"] - base_stages[st]["ms"]
             if d < -1e-6:
@@ -758,6 +821,22 @@ class CostPlanner:
                 "count_ratio": cand_stages[st]["count_x4"] / max(base_stages[st]["count_x4"], 1e-9),
             }
 
+        p1_zero_entry = self.atlas_primitives["pass1_out_zero_byte"]
+        p1_zero_ns = float(p1_zero_entry["ns_1t" if mode in ("1t", "1t_fused") else "ns_10t"])
+        base_zero_b4 = c4_base["pass1_out_zero_bytes"]
+        cand_zero_b4 = c4_cand["pass1_out_zero_bytes"]
+        base_pass1_ms_x4 = base_stages["pass1"]["ms"] if "pass1" in base_stages else 0.0
+        pass1_out_zero = {
+            "mode": mode,
+            "steady_state": bool(idea.pass1_zero_steady_state and mode == "10t_par_fused"),
+            "base_bytes_x4": base_zero_b4,
+            "cand_bytes_x4": cand_zero_b4,
+            "base_bytes_per_open_byte": (base_zero_b4 / c4_base["n"]) if c4_base["n"] > 0 else 0.0,
+            "base_ms_x4": (base_zero_b4 * p1_zero_ns) / 1e6,
+            "cand_ms_x4": (cand_zero_b4 * p1_zero_ns) / 1e6,
+            "stage_weight": self._pass1_zero_weight(mode, base_pass1_ms_x4, base_zero_b4),
+        }
+
         gb = OUT_BYTES_X4 / 1e9
         return {
             "idea": idea.name,
@@ -792,6 +871,7 @@ class CostPlanner:
                 "gb_s": gb / (cand_wall["wall_ms"] / 1e3) - gb / (base_wall["wall_ms"] / 1e3),
             },
             "extra_ops_ms_x1": ops_breakdown_x1,
+            "pass1_out_zero": pass1_out_zero,
             "breakeven": breakeven,
             "rank3": rank3,
             "stages": stage_diffs,
@@ -1815,6 +1895,7 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
             impls=raw.get("impls", {}),
             extra_ms_x1=float(raw.get("extra_ms_x1", 0.0)),
             extra_ops_x1=raw.get("extra_ops_x1", {}),
+            pass1_zero_steady_state=bool(raw.get("pass1_zero_steady_state", False)),
         )
     if args.counts_tsv:
         idea.counts_override_x1.update(load_counts_tsv(Path(args.counts_tsv)))
@@ -1836,6 +1917,8 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
         idea.extra_ms_x1 += args.extra_ms_x1
     if getattr(args, "no_composition_overlap", False):
         idea.composition_overlap = False
+    if getattr(args, "steady_state_zero", False):
+        idea.pass1_zero_steady_state = True
     for item in getattr(args, "extra_op", None) or []:
         k, v = item.split("=", 1)
         idea.extra_ops_x1[k.strip()] = float(v.strip())
@@ -1911,6 +1994,7 @@ def main() -> None:
     pp.add_argument("--extra-ms-x1", type=float, default=0.0, help="Extra fixed ms per 1x Wikidata decode")
     pp.add_argument("--extra-op", action="append", help="Extra atlas primitive op: OP=COUNT_X1 (e.g. conjugate_row_4b_l3=26567581)")
     pp.add_argument("--no-composition-overlap", action="store_true", help="Disable calibrated composition-overlap haircut on composed 10T stacks")
+    pp.add_argument("--steady-state-zero", action="store_true", help="Use warm steady-state pooled zero-fill count (0.0016 B/B) on 10t_par_fused")
     pp.add_argument("--verbose", "-v", action="store_true")
     pp.add_argument("--json", action="store_true")
 
