@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write", "rust"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
+needs_louis = "Gate (b) VALID FAIL (frontier/deltas/2026-12-21-release-0535-gate-b-readback.md): decode_parallel Wikidata x4 1.0533 [1.0344, 1.0726], a loss beyond CI after its direct route stopped capturing Programs (the deferred interval tour); streaming read x4 1.0027, no gain; lent in-memory 0.9493, gain. Choose: (1, recommended) restore Program capture on decode_parallel's direct route, keep R+B+S+M on the pooled and streaming routes, hold streaming read to no loss (its lent form gained 0.9626), and re-register gate (b) on that head; (2) the same re-route but keep a required streaming-read gain, which this run suggests will fail again; (3) shelve 0.5.35 and keep the composition opt-in."
 candidate_pin = ""
 previous_release = "49ca845b67fec72065650803fb8a789e8b0ddab6"
 owned_paths = ["bench/workstation-queue.txt"]
