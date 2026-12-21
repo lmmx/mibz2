@@ -1,0 +1,14 @@
+[package]
+name = "zero_audit_probe"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+retained-stack = ["mibz2/par-fused", "mibz2/worker-kernel-stack", "mibz2/retained-ranks"]
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+debug = 1

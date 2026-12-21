@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "overlap_alpha": 0.1641,
+  "pass1_out_zero_byte_ns": 0.045,
+  "parents_wall_ms": {
+    "retained_3812_worker_stack": {
+      "default": 98.552,
+      "jcc32": 98.646
+    },
+    "atlas_stack_standalone": {
+      "default": 97.57,
+      "jcc32": 98.66
+    },
+    "atlas_stack_plus_retained_est": {
+      "default": 94.917,
+      "jcc32": 95.772
+    }
+  },
+  "callgrind_construct_capped_ir": {
+    "par_fused_10t_x1": 30264779,
+    "par_fused_10t_x4": 31258404,
+    "par_fused_10t_marginal_3x": 993625,
+    "par_fused_4t_x1": 15499181,
+    "stream_4t_x1": 10604054,
+    "inmem_4t_x1": 11506895,
+    "decode_1t_x1": 170957570,
+    "reader_1t_write_owned_x1": 26772177
+  },
+  "vm_bench_deltas_x1_ms": {
+    "default_clear_minus_reused": 6.39,
+    "default_uninit_minus_reused": 0.014,
+    "jcc32_clear_minus_reused": 6.792,
+    "jcc32_uninit_minus_reused": 0.432,
+    "vm_ns_per_byte_default": 0.0305,
+    "vm_ns_per_byte_jcc32": 0.0324
+  },
+  "scenarios_10t_x4": {
+    "par_fused_10t_x4_actual_cold_plus_warm": {
+      "bytes_x4": 31258404,
+      "bytes_per_out_byte": 0.03727,
+      "delta_cpu_x4_ms": -1.407,
+      "description": "Actual Callgrind-measured zeroed bytes on 10T x4 Wikidata (includes ~34 cold pool buffers)",
+      "vs_parents": {
+        "retained_3812_worker_stack": {
+          "default": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -1.407,
+            "overlap_penalty_ms": 0.024,
+            "delta_wall_ms": -0.122,
+            "pred_wall_ms": 98.43,
+            "pred_pct": -0.124,
+            "pred_gb_s": 8.522,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -1.407,
+            "overlap_penalty_ms": 0.024,
+            "delta_wall_ms": -0.122,
+            "pred_wall_ms": 98.524,
+            "pred_pct": -0.124,
+            "pred_gb_s": 8.514,
+            "clears_3pct": false
+          }
+        },
+        "atlas_stack_standalone": {
+          "default": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -1.407,
+            "overlap_penalty_ms": 0.024,
+            "delta_wall_ms": -0.122,
+            "pred_wall_ms": 97.448,
+            "pred_pct": -0.125,
+            "pred_gb_s": 8.608,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -1.407,
+            "overlap_penalty_ms": 0.024,
+            "delta_wall_ms": -0.122,
+            "pred_wall_ms": 98.538,
+            "pred_pct": -0.124,
+            "pred_gb_s": 8.512,
+            "clears_3pct": false
+          }
+        },
+        "atlas_stack_plus_retained_est": {
+          "default": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -1.407,
+            "overlap_penalty_ms": 0.024,
+            "delta_wall_ms": -0.122,
+            "pred_wall_ms": 94.795,
+            "pred_pct": -0.129,
+            "pred_gb_s": 8.849,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -1.407,
+            "overlap_penalty_ms": 0.024,
+            "delta_wall_ms": -0.122,
+            "pred_wall_ms": 95.65,
+            "pred_pct": -0.128,
+            "pred_gb_s": 8.77,
+            "clears_3pct": false
+          }
+        }
+      }
+    },
+    "par_fused_10t_x4_steady_state_warm": {
+      "bytes_x4": 1324833,
+      "bytes_per_out_byte": 0.00158,
+      "delta_cpu_x4_ms": -0.06,
+      "description": "Extrapolated warm steady-state 4x from reps 2..4 marginal bytes (0.0016 B/B)",
+      "vs_parents": {
+        "retained_3812_worker_stack": {
+          "default": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -0.06,
+            "overlap_penalty_ms": 0.001,
+            "delta_wall_ms": -0.005,
+            "pred_wall_ms": 98.547,
+            "pred_pct": -0.005,
+            "pred_gb_s": 8.512,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -0.06,
+            "overlap_penalty_ms": 0.001,
+            "delta_wall_ms": -0.005,
+            "pred_wall_ms": 98.641,
+            "pred_pct": -0.005,
+            "pred_gb_s": 8.504,
+            "clears_3pct": false
+          }
+        },
+        "atlas_stack_standalone": {
+          "default": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -0.06,
+            "overlap_penalty_ms": 0.001,
+            "delta_wall_ms": -0.005,
+            "pred_wall_ms": 97.565,
+            "pred_pct": -0.005,
+            "pred_gb_s": 8.597,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -0.06,
+            "overlap_penalty_ms": 0.001,
+            "delta_wall_ms": -0.005,
+            "pred_wall_ms": 98.655,
+            "pred_pct": -0.005,
+            "pred_gb_s": 8.502,
+            "clears_3pct": false
+          }
+        },
+        "atlas_stack_plus_retained_est": {
+          "default": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -0.06,
+            "overlap_penalty_ms": 0.001,
+            "delta_wall_ms": -0.005,
+            "pred_wall_ms": 94.912,
+            "pred_pct": -0.005,
+            "pred_gb_s": 8.838,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -0.06,
+            "overlap_penalty_ms": 0.001,
+            "delta_wall_ms": -0.005,
+            "pred_wall_ms": 95.767,
+            "pred_pct": -0.005,
+            "pred_gb_s": 8.759,
+            "clears_3pct": false
+          }
+        }
+      }
+    },
+    "par_fused_10t_x4_upper_bound_all_zero_ns": {
+      "bytes_x4": 31258404,
+      "bytes_per_out_byte": 0.03727,
+      "delta_cpu_x4_ms": -3.126,
+      "description": "Conservative 2.2x bandwidth sensitivity (0.100 ns/B) on actual 10T x4 zeroed bytes",
+      "vs_parents": {
+        "retained_3812_worker_stack": {
+          "default": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -3.126,
+            "overlap_penalty_ms": 0.053,
+            "delta_wall_ms": -0.272,
+            "pred_wall_ms": 98.28,
+            "pred_pct": -0.276,
+            "pred_gb_s": 8.535,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -3.126,
+            "overlap_penalty_ms": 0.053,
+            "delta_wall_ms": -0.272,
+            "pred_wall_ms": 98.374,
+            "pred_pct": -0.275,
+            "pred_gb_s": 8.527,
+            "clears_3pct": false
+          }
+        },
+        "atlas_stack_standalone": {
+          "default": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -3.126,
+            "overlap_penalty_ms": 0.053,
+            "delta_wall_ms": -0.272,
+            "pred_wall_ms": 97.298,
+            "pred_pct": -0.279,
+            "pred_gb_s": 8.621,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -3.126,
+            "overlap_penalty_ms": 0.053,
+            "delta_wall_ms": -0.272,
+            "pred_wall_ms": 98.388,
+            "pred_pct": -0.275,
+            "pred_gb_s": 8.525,
+            "clears_3pct": false
+          }
+        },
+        "atlas_stack_plus_retained_est": {
+          "default": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -3.126,
+            "overlap_penalty_ms": 0.053,
+            "delta_wall_ms": -0.272,
+            "pred_wall_ms": 94.645,
+            "pred_pct": -0.286,
+            "pred_gb_s": 8.863,
+            "clears_3pct": false
+          },
+          "jcc32": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -3.126,
+            "overlap_penalty_ms": 0.053,
+            "delta_wall_ms": -0.272,
+            "pred_wall_ms": 95.5,
+            "pred_pct": -0.284,
+            "pred_gb_s": 8.783,
+            "clears_3pct": false
+          }
+        }
+      }
+    },
+    "counterfactual_every_block_zeroed_ols_bug": {
+      "bytes_x4": 838790648,
+      "bytes_per_out_byte": 1.0,
+      "delta_cpu_x4_ms": -37.746,
+      "description": "Misattributed 1T OLS intercept from i9-prices.json (NOT what runs in par_fused!)",
+      "vs_parents": {
+        "retained_3812_worker_stack": {
+          "default": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -37.746,
+            "overlap_penalty_ms": 0.644,
+            "delta_wall_ms": -3.281,
+            "pred_wall_ms": 95.271,
+            "pred_pct": -3.33,
+            "pred_gb_s": 8.804,
+            "clears_3pct": true
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -37.746,
+            "overlap_penalty_ms": 0.644,
+            "delta_wall_ms": -3.281,
+            "pred_wall_ms": 95.365,
+            "pred_pct": -3.326,
+            "pred_gb_s": 8.796,
+            "clears_3pct": true
+          }
+        },
+        "atlas_stack_standalone": {
+          "default": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -37.746,
+            "overlap_penalty_ms": 0.644,
+            "delta_wall_ms": -3.281,
+            "pred_wall_ms": 94.289,
+            "pred_pct": -3.363,
+            "pred_gb_s": 8.896,
+            "clears_3pct": true
+          },
+          "jcc32": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -37.746,
+            "overlap_penalty_ms": 0.644,
+            "delta_wall_ms": -3.281,
+            "pred_wall_ms": 95.379,
+            "pred_pct": -3.326,
+            "pred_gb_s": 8.794,
+            "clears_3pct": true
+          }
+        },
+        "atlas_stack_plus_retained_est": {
+          "default": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -37.746,
+            "overlap_penalty_ms": 0.644,
+            "delta_wall_ms": -3.281,
+            "pred_wall_ms": 91.636,
+            "pred_pct": -3.457,
+            "pred_gb_s": 9.154,
+            "clears_3pct": true
+          },
+          "jcc32": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -37.746,
+            "overlap_penalty_ms": 0.644,
+            "delta_wall_ms": -3.281,
+            "pred_wall_ms": 92.491,
+            "pred_pct": -3.426,
+            "pred_gb_s": 9.069,
+            "clears_3pct": true
+          }
+        }
+      }
+    }
+  },
+  "decode_1t_x1_context": {
+    "bytes_zeroed_x1": 170957570,
+    "ir_pct_of_decode_1t": 6.379,
+    "i9_stage_sum_ms_x1": 279.713,
+    "saved_at_0_045_ns_per_b_ms_x1": 7.693,
+    "saved_pct_1t": 2.75,
+    "note": "Safe fix is runt-ll-memset's Scratch::small (no unsafe); only helps serial 1T mibz2::decode, NOT 10T par_fused."
+  },
+  "any_real_10t_scenario_clears_3pct": false
+}
