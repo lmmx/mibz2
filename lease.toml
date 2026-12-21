@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Build a priced catalogue of external/literature decoder primitives on i9 and run generated-fusion bulk synthesis across decoder stages"
 checkpoint = "research/primitive-catalogue-synthesis"
 base = "6278bdc53cf3952460c929b894249ce023f3bded"
-released = false
+released = true
