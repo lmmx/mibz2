@@ -578,24 +578,25 @@ def plan(root, store, full):
     return {"commit": pin, "live": live, "todo": todo, "reused": sorted(reused), "skipped": sorted(set(recipes(root, pin)) - set(live))}
 
 
-def stale_report(name, key, record, result):
-    """The issue a failing full validation opens where a stored pass said the key was good."""
-    missed = result.get("uncovered") or []
-    lines = [
-        f"`{name}` failed its daily full validation, but key `{key[:16]}` had passed"
-        + (f" (run {record['run_url']})" if record and record.get("run_url") else "")
-        + ", so the commit-keyed reuse would have called it good.",
-        "",
-    ]
-    if missed:
-        lines += ["The input the key missed: " + ", ".join(f"`{m}`" for m in missed), "",
-                  f"Add it to `{name}` in `{INPUTS}` (or the shared list)."]
-    else:
-        lines += ["The validator read no repository file outside the declared inputs. The input the key "
-                  "missed is outside the tree: a git ref or tag, a pinned commit's contents, the network, "
-                  "the clock or the runner image. Find it in the log below and hash it into the key.", ""]
-    lines += ["", "```", (result.get("tail") or "").strip()[-1500:], "```", "", f"Failing run: {result.get('run_url')}"]
-    return f"{CHECK}: the key of {name} missed an input", "\n".join(lines)
+def stale_report(stale):
+    """One issue for a daily run: every recipe that failed where a stored pass said its key was good.
+
+    `stale` is a list of (name, key, record, result)."""
+    lines = [f"The daily full validation (no reuse) failed {len(stale)} recipe(s) whose key had passed, so "
+             "the commit-keyed reuse would have called them good. For each, the input the key missed:", ""]
+    for name, key, record, result in stale:
+        missed = result.get("uncovered") or []
+        was = f" (passed in {record['run_url']})" if record and record.get("run_url") else ""
+        lines.append(f"- `{name}`, key `{key[:16]}`{was}: " + (
+            "read " + ", ".join(f"`{m}`" for m in missed) + " outside its key"
+            if missed else "no file outside the key was observed; the input is outside the tree "
+            "(a git ref or tag, a pinned commit, the network, the clock or the runner image)"))
+    lines += ["", f"Add each file to the recipe's entry in `{INPUTS}` (or hash it into the key), or fix the recipe.", ""]
+    for name, key, record, result in stale:
+        lines += [f"<details><summary>{name} log tail</summary>", "", "```", (result.get("tail") or "").strip()[-800:], "```", "</details>", ""]
+    lines.append(f"Failing run: {stale[0][3].get('run_url')}")
+    names = ", ".join(n for n, *_ in stale)
+    return f"{CHECK}: the key missed an input ({names})"[:200], "\n".join(lines)
 
 
 def open_issue(repo, title, body):
@@ -624,7 +625,7 @@ def aggregate(root, store, results, full, repo):
     now = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
     manifest = {"commit": pin, "full": full, "at": now, "live": [], "recipes": {}, "skipped": []}
     manifest["skipped"] = sorted(set(recipes(root, pin)) - set(live_validators(root, pin)))
-    failures = []
+    failures, stale = [], []
     for name in live_validators(root, pin):
         key, parts = validation_key(root, pin, name)
         manifest["live"].append(name)
@@ -643,8 +644,9 @@ def aggregate(root, store, results, full, repo):
             if full and leg:
                 record = passed_record(store, name, key)
                 if record or leg["status"] == "uncovered":
-                    title, body = stale_report(name, key, record, leg)
-                    open_issue(repo, title, body)
+                    stale.append((name, key, record, leg))
+    if stale:
+        open_issue(repo, *stale_report(stale))
     if full:
         _write(store / "daily" / f"{now[:10]}.json", manifest)
     elif not failures:

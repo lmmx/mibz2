@@ -230,7 +230,7 @@ class Keys(unittest.TestCase):
         issues = []
         with mock.patch.object(ci, "open_issue", lambda repo, title, body: issues.append((title, body))):
             self.assertFalse(ci.aggregate(self.root, store, legs, True, "o/r"))
-        self.assertEqual(len(issues), 1)
+        self.assertEqual(len(issues), 1)  # one issue per run, however many recipes
         self.assertIn("bench-a", issues[0][0])
         self.assertIn("research/shared/data.txt", issues[0][1])
         self.assertIn("https://example/run/1", issues[0][1])
