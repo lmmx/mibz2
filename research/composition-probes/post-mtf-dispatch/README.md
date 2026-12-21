@@ -90,3 +90,29 @@ default, release, scanner or factorial-session edits.
 The full-decode decision must preserve fallback. The screen may price
 alternative total inversions to delimit room, independently of which
 are sensible to ship.
+
+## A second ceiling for the sparse refusal, before timing
+
+The census alone puts every pattern block below the 1/64 record gate.
+A different consumer may be necessary here. The [packet
+census](../../../docs/journal/2026-11-09-packet-census.md) found long
+packets specifically on periodic data. [Run
+GCD](../../../frontier/atlas/products/2026-12-02-run-gcd-quotient.md)
+did not give a whole-block quotient. The [affine
+repeat](../../../frontier/atlas/products/2026-12-02-affine-repeat-absorption.md)
+algebra allows translated repetitions without a whole-block quotient.
+Test the *primary orbit* only. We need neither global composition nor an
+assumption that a short cycle tiles the block.
+
+On training rows with records and 64r < n, use the full, supplied row
+permutation to measure how many unit steps can be replaced with certified
+copies. At most 64 maximal L runs, look ahead up to 32 steps, allow at most
+1,024 non-copied steps and stop at exactly n bytes. Each step's admissible
+shifts preserve its L run. Intersect those intervals over a prefix. If the
+displacement of the prefix and its next multiples belong to that interval,
+those copies emit the same bytes in order, with that same displacement.
+Require at least 95% rows covered by copies and at most 1,024 single steps
+on a training guard to justify implementing a paid attempt. This is a
+structural ceiling. It buys no time in the first screen. Charge merging,
+search, any abandonment and exact fallback in any paid attempt. Keep the
+same cost and sweep limits. No held-out predictions until the rule freeze.
