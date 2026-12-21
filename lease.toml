@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Combinatorial route-search session: does composing each retained link at a drop (target already final when written) remove enough Open tour visits on the 233 Wikidata blocks, under literal-pair / inline-16 / unlimited caps and in both row and actual wiring order, to beat its constructor price? Census, exactness, Lean statement, paper price only; no src/ or queue edits."
 checkpoint = "claude/youthful-feynman-eeq0qb"
 base = "3b82da11a2e112806595b00b0bb8606dd75232c5"
-released = false
+released = true
