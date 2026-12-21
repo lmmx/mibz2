@@ -40,45 +40,25 @@ FLAG_TO_FEATURE = {
 }
 
 
-def design_16(include_h2: bool) -> list[tuple[str, list[str]]]:
-    """Return 16 Resolution-IV fractional factorial runs in Yates order.
+def design_16() -> list[tuple[str, list[str]]]:
+    """Return the frozen 16-run 6-factor Resolution-IV fractional factorial 2^(6-2)_IV.
 
-    7-factor 2^(7-3)_IV (when H2/S admitted):
-      Base: 1=R, 2=B, 3=F, 4=S
-      Generators: 5=X=1*2*3, 6=P=2*3*4, 7=M=1*3*4
-    6-factor 2^(6-2)_IV (when H2/S excluded):
-      Base: 1=R, 2=B, 3=F, 4=P
-      Generators: 5=X=1*2*3, 6=M=2*3*4
+    Factors: R=retained-ranks, B=atlas-elim-bm8, S=atlas-settle-v6,
+             M=atlas-magic-avx2, X=spell-xmm8, P=elim-pair33 (F held OFF).
+    Defining relation: I = R*B*M*X = R*B*S*P = S*M*X*P
+    Base columns (Yates order idx = R + 2*B + 4*S + 8*M): 1=R, 2=B, 3=S, 4=M
+    Generators: X = R ^ B ^ M, P = R ^ B ^ S (so idx=0 is ALL-OFF, idx=15 is ALL-ON).
     """
     arms: list[tuple[str, list[str]]] = []
     for idx in range(16):
-        b1 = -1 if ((idx >> 0) & 1) == 0 else 1
-        b2 = -1 if ((idx >> 1) & 1) == 0 else 1
-        b3 = -1 if ((idx >> 2) & 1) == 0 else 1
-        b4 = -1 if ((idx >> 3) & 1) == 0 else 1
-        if include_h2:
-            # Flip signs so idx=0 is ALL-OFF and idx=15 is ALL-ON:
-            # With I = 1235 = 2346 = 1347, (+,+,+,+) gives (+,+,+,+,+,+,+) and (-,-,-,-) gives (-,-,-,-,-,-,-).
-            vals = {
-                "R": b1,
-                "B": b2,
-                "F": b3,
-                "S": b4,
-                "X": b1 * b2 * b3,
-                "P": b2 * b3 * b4,
-                "M": b1 * b3 * b4,
-            }
-            order = ["R", "B", "F", "S", "X", "P", "M"]
-        else:
-            vals = {
-                "R": b1,
-                "B": b2,
-                "F": b3,
-                "P": b4,
-                "X": b1 * b2 * b3,
-                "M": b2 * b3 * b4,
-            }
-            order = ["R", "B", "F", "P", "X", "M"]
+        r = (idx >> 0) & 1
+        b = (idx >> 1) & 1
+        s = (idx >> 2) & 1
+        m = (idx >> 3) & 1
+        x = r ^ b ^ m
+        p = r ^ b ^ s
+        vals = {"R": r, "B": b, "S": s, "M": m, "X": x, "P": p}
+        order = ["R", "B", "S", "M", "X", "P"]
         on = [k for k in order if vals[k] == 1]
         name = f"arm{idx:02d}_" + ("".join(on) if on else "BASE")
         arms.append((name, on))
@@ -175,15 +155,10 @@ def build_and_verify_one(
 
 
 def main() -> int:
-    include_h2 = "--include-h2" in sys.argv
-    if "--auto-h2" in sys.argv:
-        summary = json.loads((HERE / "kernel_gate" / "results" / "kernel_gate_summary.json").read_text())
-        h2_d = summary["H2"]["default"]["paired_median_ratio"]
-        h2_j = summary["H2"]["jcc32"]["paired_median_ratio"]
-        include_h2 = (min(h2_d, h2_j) < 1.0) and (max(h2_d, h2_j) <= 1.005)
-    print(f"Factorial design: {'7-factor 2^(7-3)_IV (with H2/S)' if include_h2 else '6-factor 2^(6-2)_IV (without H2/S)'}")
+    include_h2 = True
+    print("Factorial design: frozen 6-factor 2^(6-2)_IV over {R, B, S, M, X, P} (F held OFF)")
 
-    arms = design_16(include_h2)
+    arms = design_16()
     WORK.mkdir(parents=True, exist_ok=True)
     tree = WORK / "src"
     stage_tree(tree)

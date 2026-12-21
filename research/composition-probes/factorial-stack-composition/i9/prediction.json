@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "recipe": "bench-factorial-stack-i9",
+  "investigation": "decoder-composition--factorial-stack-composition",
+  "design": "2^(6-2)_IV",
+  "resolution": "IV",
+  "factors": {
+    "R": "retained-ranks",
+    "B": "atlas-elim-bm8",
+    "S": "atlas-settle-v6",
+    "M": "atlas-magic-avx2",
+    "X": "spell-xmm8",
+    "P": "elim-pair33"
+  },
+  "dropped_factors": {
+    "F": {
+      "feature": "atlas-fused-seal-wire",
+      "reason": "bench-atlas-stack-i9 physical i9 regression: default 1.0175 [0.9938, 1.0418], jcc32 1.0209 [0.9976, 1.0448], cycles 1.0132/1.0178, LLC 1.0391/1.0425"
+    }
+  },
+  "defining_relation": "I = R*B*M*X = R*B*S*P = S*M*X*P",
+  "base_columns": ["R", "B", "S", "M"],
+  "generators": {
+    "X": "R ^ B ^ M",
+    "P": "R ^ B ^ S"
+  },
+  "alias_2fi": [
+    {"label": "RB=MX=SP", "members": ["R*B", "M*X", "S*P"], "note": "adjacent constructor -> elimination"},
+    {"label": "RM=BX", "members": ["R*M", "B*X"], "note": "magic LLC increase vs retained-ranks L2 savings"},
+    {"label": "BP=RS", "members": ["B*P", "R*S"], "note": "merged same-loop H33 vs standalone B / P33"},
+    {"label": "BM=RX", "members": ["B*M", "R*X"], "note": "BM8 elim vs magic LLC"},
+    {"label": "RP=BS", "members": ["R*P", "B*S"], "note": "retained-ranks + pair33"},
+    {"label": "SM=XP", "members": ["S*M", "X*P"], "note": "settle V6 LLC drop vs magic LLC increase"},
+    {"label": "SX=MP", "members": ["S*X", "M*P"], "note": "both inside out_tail_tour.rs"}
+  ],
+  "residual_3fi": [
+    {"label": "BMS=RXP", "bits": [1, 2, 3]},
+    {"label": "RMS=BXP", "bits": [0, 2, 3]}
+  ],
+  "arms": [
+    {"idx": 0, "name": "arm00_BASE", "on": []},
+    {"idx": 1, "name": "arm01_RXP", "on": ["R", "X", "P"]},
+    {"idx": 2, "name": "arm02_BXP", "on": ["B", "X", "P"]},
+    {"idx": 3, "name": "arm03_RB", "on": ["R", "B"]},
+    {"idx": 4, "name": "arm04_SP", "on": ["S", "P"]},
+    {"idx": 5, "name": "arm05_RSX", "on": ["R", "S", "X"]},
+    {"idx": 6, "name": "arm06_BSX", "on": ["B", "S", "X"]},
+    {"idx": 7, "name": "arm07_RBSP", "on": ["R", "B", "S", "P"]},
+    {"idx": 8, "name": "arm08_MX", "on": ["M", "X"]},
+    {"idx": 9, "name": "arm09_RMP", "on": ["R", "M", "P"]},
+    {"idx": 10, "name": "arm10_BMP", "on": ["B", "M", "P"]},
+    {"idx": 11, "name": "arm11_RBMX", "on": ["R", "B", "M", "X"]},
+    {"idx": 12, "name": "arm12_SMXP", "on": ["S", "M", "X", "P"]},
+    {"idx": 13, "name": "arm13_RSM", "on": ["R", "S", "M"]},
+    {"idx": 14, "name": "arm14_BSM", "on": ["B", "S", "M"]},
+    {"idx": 15, "name": "arm15_RBSMXP", "on": ["R", "B", "S", "M", "X", "P"]}
+  ],
+  "overlap_alpha": 0.1641,
+  "secondary_loss_envelope": 1.015,
+  "rss_ceiling": 1.10,
+  "rounds": 12,
+  "df": 11,
+  "t_crit_df11": 2.200985,
+  "predictions": {
+    "default": {
+      "plan_base_ms": 105.223,
+      "i9_base_ms": 101.27,
+      "main_effects_plan_ovlp_pct": {
+        "R": -3.92,
+        "B": -0.70,
+        "S": -0.13,
+        "M": -1.21,
+        "X": -0.16,
+        "P": 0.01
+      },
+      "main_effects_emp_i9_ovlp_pct": {
+        "R": -2.02,
+        "B": -0.88,
+        "S": -1.40,
+        "M": -1.19,
+        "X": -0.18,
+        "P": 0.00
+      },
+      "arm15_plan_naive_ratio": 0.9270,
+      "arm15_plan_ovlp_ratio": 0.9390,
+      "arm15_emp_i9_ovlp_ms": 95.55,
+      "arm15_emp_i9_ovlp_ratio": 0.9435,
+      "arm15_emp_i9_ovlp_gb_s": 8.78
+    },
+    "jcc32": {
+      "plan_base_ms": 106.143,
+      "i9_base_ms": 101.54,
+      "main_effects_plan_ovlp_pct": {
+        "R": -4.18,
+        "B": -0.59,
+        "S": -0.14,
+        "M": -1.25,
+        "X": -0.05,
+        "P": 0.08
+      },
+      "main_effects_emp_i9_ovlp_pct": {
+        "R": -3.29,
+        "B": -1.48,
+        "S": -0.94,
+        "M": -1.28,
+        "X": -0.06,
+        "P": 0.19
+      },
+      "arm15_plan_naive_ratio": 0.9266,
+      "arm15_plan_ovlp_ratio": 0.9387,
+      "arm15_emp_i9_ovlp_ms": 94.58,
+      "arm15_emp_i9_ovlp_ratio": 0.9315,
+      "arm15_emp_i9_ovlp_gb_s": 8.87
+    }
+  }
+}

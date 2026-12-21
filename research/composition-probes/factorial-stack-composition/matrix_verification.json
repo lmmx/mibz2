@@ -6,11 +6,11 @@
       []
     ],
     [
-      "arm01_RXM",
+      "arm01_RXP",
       [
         "R",
         "X",
-        "M"
+        "P"
       ]
     ],
     [
@@ -22,118 +22,110 @@
       ]
     ],
     [
-      "arm03_RBPM",
+      "arm03_RB",
       [
         "R",
-        "B",
-        "P",
-        "M"
+        "B"
       ]
     ],
     [
-      "arm04_FXPM",
+      "arm04_SP",
       [
-        "F",
-        "X",
-        "P",
-        "M"
-      ]
-    ],
-    [
-      "arm05_RFP",
-      [
-        "R",
-        "F",
+        "S",
         "P"
       ]
     ],
     [
-      "arm06_BFM",
-      [
-        "B",
-        "F",
-        "M"
-      ]
-    ],
-    [
-      "arm07_RBFX",
+      "arm05_RSX",
       [
         "R",
-        "B",
-        "F",
-        "X"
-      ]
-    ],
-    [
-      "arm08_SPM",
-      [
-        "S",
-        "P",
-        "M"
-      ]
-    ],
-    [
-      "arm09_RSXP",
-      [
-        "R",
-        "S",
-        "X",
-        "P"
-      ]
-    ],
-    [
-      "arm10_BSXM",
-      [
-        "B",
-        "S",
-        "X",
-        "M"
-      ]
-    ],
-    [
-      "arm11_RBS",
-      [
-        "R",
-        "B",
-        "S"
-      ]
-    ],
-    [
-      "arm12_FSX",
-      [
-        "F",
         "S",
         "X"
       ]
     ],
     [
-      "arm13_RFSM",
+      "arm06_BSX",
       [
-        "R",
-        "F",
+        "B",
         "S",
-        "M"
+        "X"
       ]
     ],
     [
-      "arm14_BFSP",
+      "arm07_RBSP",
       [
+        "R",
         "B",
-        "F",
         "S",
         "P"
       ]
     ],
     [
-      "arm15_RBFSXPM",
+      "arm08_MX",
+      [
+        "M",
+        "X"
+      ]
+    ],
+    [
+      "arm09_RMP",
+      [
+        "R",
+        "M",
+        "P"
+      ]
+    ],
+    [
+      "arm10_BMP",
+      [
+        "B",
+        "M",
+        "P"
+      ]
+    ],
+    [
+      "arm11_RBMX",
       [
         "R",
         "B",
-        "F",
+        "M",
+        "X"
+      ]
+    ],
+    [
+      "arm12_SMXP",
+      [
         "S",
+        "M",
         "X",
-        "P",
+        "P"
+      ]
+    ],
+    [
+      "arm13_RSM",
+      [
+        "R",
+        "S",
         "M"
+      ]
+    ],
+    [
+      "arm14_BSM",
+      [
+        "B",
+        "S",
+        "M"
+      ]
+    ],
+    [
+      "arm15_RBSMXP",
+      [
+        "R",
+        "B",
+        "S",
+        "M",
+        "X",
+        "P"
       ]
     ]
   ],
@@ -151,17 +143,17 @@
     },
     {
       "arm_idx": 1,
-      "name": "arm01_RXM",
+      "name": "arm01_RXP",
       "build": "default",
       "flags": [
         "R",
         "X",
-        "M"
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,spell-xmm8,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,spell-xmm8,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3427,
+      "align_nops": 3437,
       "avx512_regs": 0
     },
     {
@@ -181,208 +173,200 @@
     },
     {
       "arm_idx": 3,
-      "name": "arm03_RBPM",
+      "name": "arm03_RB",
       "build": "default",
       "flags": [
         "R",
-        "B",
-        "P",
-        "M"
+        "B"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3424,
+      "align_nops": 3373,
       "avx512_regs": 0
     },
     {
       "arm_idx": 4,
-      "name": "arm04_FXPM",
+      "name": "arm04_SP",
       "build": "default",
       "flags": [
-        "F",
-        "X",
-        "P",
-        "M"
+        "S",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-fused-seal-wire,spell-xmm8,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-settle-v6,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3531,
+      "align_nops": 3367,
       "avx512_regs": 0
     },
     {
       "arm_idx": 5,
-      "name": "arm05_RFP",
+      "name": "arm05_RSX",
       "build": "default",
       "flags": [
         "R",
-        "F",
-        "P"
+        "S",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-fused-seal-wire,elim-pair33",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-settle-v6,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3470,
+      "align_nops": 3425,
       "avx512_regs": 0
     },
     {
       "arm_idx": 6,
-      "name": "arm06_BFM",
+      "name": "arm06_BSX",
       "build": "default",
       "flags": [
         "B",
-        "F",
-        "M"
+        "S",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-fused-seal-wire,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-settle-v6,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3498,
+      "align_nops": 3447,
       "avx512_regs": 0
     },
     {
       "arm_idx": 7,
-      "name": "arm07_RBFX",
+      "name": "arm07_RBSP",
       "build": "default",
       "flags": [
         "R",
         "B",
-        "F",
-        "X"
+        "S",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-fused-seal-wire,spell-xmm8",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3523,
+      "align_nops": 3422,
       "avx512_regs": 0
     },
     {
       "arm_idx": 8,
-      "name": "arm08_SPM",
+      "name": "arm08_MX",
       "build": "default",
       "flags": [
-        "S",
-        "P",
-        "M"
+        "M",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-settle-v6,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-magic-avx2,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3372,
+      "align_nops": 3420,
       "avx512_regs": 0
     },
     {
       "arm_idx": 9,
-      "name": "arm09_RSXP",
+      "name": "arm09_RMP",
       "build": "default",
       "flags": [
         "R",
-        "S",
-        "X",
+        "M",
         "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-settle-v6,spell-xmm8,elim-pair33",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-magic-avx2,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3440,
+      "align_nops": 3397,
       "avx512_regs": 0
     },
     {
       "arm_idx": 10,
-      "name": "arm10_BSXM",
+      "name": "arm10_BMP",
       "build": "default",
       "flags": [
         "B",
-        "S",
-        "X",
-        "M"
+        "M",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-settle-v6,spell-xmm8,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-magic-avx2,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3452,
+      "align_nops": 3396,
       "avx512_regs": 0
     },
     {
       "arm_idx": 11,
-      "name": "arm11_RBS",
+      "name": "arm11_RBMX",
       "build": "default",
       "flags": [
         "R",
         "B",
-        "S"
+        "M",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-magic-avx2,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3376,
+      "align_nops": 3423,
       "avx512_regs": 0
     },
     {
       "arm_idx": 12,
-      "name": "arm12_FSX",
+      "name": "arm12_SMXP",
       "build": "default",
       "flags": [
-        "F",
         "S",
-        "X"
+        "M",
+        "X",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-fused-seal-wire,atlas-settle-v6,spell-xmm8",
+      "features": "par-fused,worker-kernel-stack,atlas-settle-v6,atlas-magic-avx2,spell-xmm8,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3522,
+      "align_nops": 3417,
       "avx512_regs": 0
     },
     {
       "arm_idx": 13,
-      "name": "arm13_RFSM",
+      "name": "arm13_RSM",
       "build": "default",
       "flags": [
         "R",
-        "F",
         "S",
         "M"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-fused-seal-wire,atlas-settle-v6,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-settle-v6,atlas-magic-avx2",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3479,
+      "align_nops": 3385,
       "avx512_regs": 0
     },
     {
       "arm_idx": 14,
-      "name": "arm14_BFSP",
+      "name": "arm14_BSM",
       "build": "default",
       "flags": [
         "B",
-        "F",
         "S",
-        "P"
+        "M"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-fused-seal-wire,atlas-settle-v6,elim-pair33",
+      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3506,
+      "align_nops": 3407,
       "avx512_regs": 0
     },
     {
       "arm_idx": 15,
-      "name": "arm15_RBFSXPM",
+      "name": "arm15_RBSMXP",
       "build": "default",
       "flags": [
         "R",
         "B",
-        "F",
         "S",
+        "M",
         "X",
-        "P",
-        "M"
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-fused-seal-wire,atlas-settle-v6,spell-xmm8,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2,spell-xmm8,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 3537,
+      "align_nops": 3472,
       "avx512_regs": 0
     },
     {
@@ -398,17 +382,17 @@
     },
     {
       "arm_idx": 1,
-      "name": "arm01_RXM",
+      "name": "arm01_RXP",
       "build": "jcc32",
       "flags": [
         "R",
         "X",
-        "M"
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,spell-xmm8,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,spell-xmm8,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 6867,
+      "align_nops": 6866,
       "avx512_regs": 0
     },
     {
@@ -428,208 +412,200 @@
     },
     {
       "arm_idx": 3,
-      "name": "arm03_RBPM",
+      "name": "arm03_RB",
       "build": "jcc32",
       "flags": [
         "R",
-        "B",
-        "P",
-        "M"
+        "B"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 6885,
+      "align_nops": 6841,
       "avx512_regs": 0
     },
     {
       "arm_idx": 4,
-      "name": "arm04_FXPM",
+      "name": "arm04_SP",
       "build": "jcc32",
       "flags": [
-        "F",
-        "X",
-        "P",
-        "M"
+        "S",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-fused-seal-wire,spell-xmm8,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-settle-v6,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7046,
+      "align_nops": 6784,
       "avx512_regs": 0
     },
     {
       "arm_idx": 5,
-      "name": "arm05_RFP",
+      "name": "arm05_RSX",
       "build": "jcc32",
       "flags": [
         "R",
-        "F",
-        "P"
+        "S",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-fused-seal-wire,elim-pair33",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-settle-v6,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7080,
+      "align_nops": 6855,
       "avx512_regs": 0
     },
     {
       "arm_idx": 6,
-      "name": "arm06_BFM",
+      "name": "arm06_BSX",
       "build": "jcc32",
       "flags": [
         "B",
-        "F",
-        "M"
+        "S",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-fused-seal-wire,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-settle-v6,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7000,
+      "align_nops": 6841,
       "avx512_regs": 0
     },
     {
       "arm_idx": 7,
-      "name": "arm07_RBFX",
+      "name": "arm07_RBSP",
       "build": "jcc32",
       "flags": [
         "R",
         "B",
-        "F",
-        "X"
+        "S",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-fused-seal-wire,spell-xmm8",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7132,
+      "align_nops": 6873,
       "avx512_regs": 0
     },
     {
       "arm_idx": 8,
-      "name": "arm08_SPM",
+      "name": "arm08_MX",
       "build": "jcc32",
       "flags": [
-        "S",
-        "P",
-        "M"
+        "M",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-settle-v6,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-magic-avx2,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 6792,
+      "align_nops": 6841,
       "avx512_regs": 0
     },
     {
       "arm_idx": 9,
-      "name": "arm09_RSXP",
+      "name": "arm09_RMP",
       "build": "jcc32",
       "flags": [
         "R",
-        "S",
-        "X",
+        "M",
         "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-settle-v6,spell-xmm8,elim-pair33",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-magic-avx2,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 6862,
+      "align_nops": 6833,
       "avx512_regs": 0
     },
     {
       "arm_idx": 10,
-      "name": "arm10_BSXM",
+      "name": "arm10_BMP",
       "build": "jcc32",
       "flags": [
         "B",
-        "S",
-        "X",
-        "M"
+        "M",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-settle-v6,spell-xmm8,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-magic-avx2,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 6849,
+      "align_nops": 6840,
       "avx512_regs": 0
     },
     {
       "arm_idx": 11,
-      "name": "arm11_RBS",
+      "name": "arm11_RBMX",
       "build": "jcc32",
       "flags": [
         "R",
         "B",
-        "S"
+        "M",
+        "X"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-magic-avx2,spell-xmm8",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 6837,
+      "align_nops": 6890,
       "avx512_regs": 0
     },
     {
       "arm_idx": 12,
-      "name": "arm12_FSX",
+      "name": "arm12_SMXP",
       "build": "jcc32",
       "flags": [
-        "F",
         "S",
-        "X"
+        "M",
+        "X",
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-fused-seal-wire,atlas-settle-v6,spell-xmm8",
+      "features": "par-fused,worker-kernel-stack,atlas-settle-v6,atlas-magic-avx2,spell-xmm8,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7005,
+      "align_nops": 6833,
       "avx512_regs": 0
     },
     {
       "arm_idx": 13,
-      "name": "arm13_RFSM",
+      "name": "arm13_RSM",
       "build": "jcc32",
       "flags": [
         "R",
-        "F",
         "S",
         "M"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-fused-seal-wire,atlas-settle-v6,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-settle-v6,atlas-magic-avx2",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7084,
+      "align_nops": 6822,
       "avx512_regs": 0
     },
     {
       "arm_idx": 14,
-      "name": "arm14_BFSP",
+      "name": "arm14_BSM",
       "build": "jcc32",
       "flags": [
         "B",
-        "F",
         "S",
-        "P"
+        "M"
       ],
-      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-fused-seal-wire,atlas-settle-v6,elim-pair33",
+      "features": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7080,
+      "align_nops": 6808,
       "avx512_regs": 0
     },
     {
       "arm_idx": 15,
-      "name": "arm15_RBFSXPM",
+      "name": "arm15_RBSMXP",
       "build": "jcc32",
       "flags": [
         "R",
         "B",
-        "F",
         "S",
+        "M",
         "X",
-        "P",
-        "M"
+        "P"
       ],
-      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-fused-seal-wire,atlas-settle-v6,spell-xmm8,elim-pair33,atlas-magic-avx2",
+      "features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2,spell-xmm8,elim-pair33",
       "checks_ok": 26,
       "asm_ok": true,
-      "align_nops": 7203,
+      "align_nops": 6922,
       "avx512_regs": 0
     }
   ]

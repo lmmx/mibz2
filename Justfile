@@ -40,6 +40,7 @@ import ".just/par-fused-lowt-i9.just"
 import ".just/retained-rank-breadth.just"
 import ".just/retained-rank-stack-i9.just"
 import ".just/atlas-stack-i9.just"
+import ".just/factorial-stack-i9.just"
 
 default: clippy
 
