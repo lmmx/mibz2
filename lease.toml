@@ -1,10 +1,10 @@
-id = "post-mtf-dispatch-inputs"
+id = "post-mtf-dispatch-feature"
 holder = "codex"
 instance = "59e59753e28df341"
-session = "aeee3096c4c5"
-claimed_at = "2026-12-21T12:53:41+00:00"
-expires = "2026-12-22T11:32:00+00:00"
-owned_paths = ["bench/ab-validation-inputs.json"]
-mechanisms = ["post-mtf-validation-inputs"]
-base = "b83e00db8c0937c793e8818ab1a417b0d9ac9e53"
+session = "4252ee93dab0"
+claimed_at = "2026-12-21T12:20:32+00:00"
+expires = "2026-12-22T11:32:08+00:00"
+owned_paths = ["Cargo.toml", "src/pooled/par_fused.rs", "src/open.rs", "src/open/dispatch.rs", "tests/post_mtf_dispatch.rs", ".just/par-fused-i9.just", "bench/cooperative/bench-post-mtf-dispatch-i9.json"]
+mechanisms = ["post-mtf-paid-consumers"]
+base = "2a6417735125dc7c4d7319d7f97dd21192dc3432"
 released = false
