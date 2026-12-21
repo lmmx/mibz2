@@ -116,3 +116,41 @@ on a training guard to justify implementing a paid attempt. This is a
 structural ceiling. It buys no time in the first screen. Charge merging,
 search, any abandonment and exact fallback in any paid attempt. Keep the
 same cost and sweep limits. No held-out predictions until the rule freeze.
+
+## Training checkpoint, 12:17 UTC
+
+At 26306b006 the screen staged all 58 executables. Source review caught
+an alias before the jcc32 readback. Below `bwt::MIN_SEGMENTED` (65,536),
+Segmented calls `walk_back` itself. The preliminary default runs estimate
+of +7.35% saving picked between two versions of staged expansion with
+that same walk. Withdraw it. Retain the ordinary Segmented spelling
+regardless of measured time and exclude count-only refusals by legacy
+Cells. The corrected net split estimate is −1.81% on runs. Pattern
+(+6.81%) still earns a paid attempt. Default Wikidata training is +7.66%
+optimistic but +0.37% across sweeps, with switching base/S* alone at
+−1.88%. Text is +28.82%, principally out-of-place RLE1 after cap
+refusal. These percentages are savings of local downstream time only.
+
+### Additional lever for growing output
+
+The single runs block grows from 63,372 to 2,500,444 bytes. It is both
+below the segment/recycling cutoff and above the in-place shift limit.
+Even the first screen's staged alternative grows its output progressively.
+The current `rle::unrle_in_place` already calculates length and peak
+shift, then discards them on the large-growth path. Price this next
+intervention against the fixed controls and ordinary staged expansion.
+
+* First supply only the final size on the training block and charge the
+  actual allocation, Segmented inversion, ordinary `unrle` and CRC. An
+  optimistic saving of at least 1% vs S* in either layout earns a paid
+  calculation. The supplied length must never enter the decoder.
+* Paid candidates use `rle::plan` and either the existing `unrle` or
+  direct placement from the plan with tiled CRC. No unbounded reservation
+  from a run-density guess. Select the simpler implementation within 1%
+  of the best across layouts. Prefer staged or stock when no calculation
+  helps. Repeat on independent generated high-expansion blocks to probe
+  generalisation beyond the single runs block.
+* Use the same ordering, pinned CPU and paired timing method. Use eight
+  additional sweeps for these short diagnostic comparisons, followed by
+  twelve new sweeps for the integrated rule against both controls.
+  Every change stays under the original ceilings.

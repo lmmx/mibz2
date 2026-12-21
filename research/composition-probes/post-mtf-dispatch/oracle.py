@@ -35,9 +35,18 @@ class Block:
         # Do not mine layout differences in copies of the same fallback.
         if not self.r:
             return ("RBS", "plain")
-        other = ("plain", "plain_staged", "clean", "staged")
+        # Below MIN_SEGMENTED the standard Segmented already calls walk_back.
+        # Keep its staged measurement, never the better of two spellings.
+        other = ("clean", "staged")
+        if self.n >= 1 << 16:
+            other += ("plain", "plain_staged")
         if self.route.startswith("open"):
-            return (*screen.OPEN, "cells", "lazy", "w12", "seg", *other)
+            # Count-only refusals of Cells and its lazy variants are aliases
+            # of direct Segmented. Do not credit them as extra candidates.
+            legacy = ("cells",) if 10 * self.r < self.n else ()
+            if 20 * self.r < 3 * self.n:
+                legacy += ("lazy", "w12")
+            return (*screen.OPEN, *legacy, "seg", *other)
         # A direct Segmented call can skip a failed cap pre-pass when
         # 0.15 <= r/n < 0.21. Else it is the very same path as S*.
         cap_attempt = 20 * self.r >= 3 * self.n and 100 * self.r < 21 * self.n
