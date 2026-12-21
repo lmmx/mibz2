@@ -79,3 +79,12 @@ Attempt `bench-factorial-v5-i9/20261221T093449Z-1b0559ded49b` (`origin/evidence`
   - `default`: `sum_pos_rbsm_log = 0.04333`, `actual_combo_saving_log = 0.04168`, `measured_rbsm_2fi_sum_log = -0.00716`, **`measured_alpha = 0.0380`** (`diff = -0.1261`). Significant **`SM` synergy** (`-1.24% [-2.09%, -0.38%]`): `S`'s LLC relief offsets `M`'s LLC increase.
   - `jcc32`: `sum_pos_rbsm_log = 0.03973`, `actual_combo_saving_log = 0.04684`, `measured_rbsm_2fi_sum_log = +0.00796`, **`measured_alpha = -0.1789`** (`diff = -0.3430`, mildly super-additive).
 - **Verdict:** **`HOLD (guardrail > 1.5%)`** solely on noisy `default/runs:10T` (`1.0255 [0.9934, 1.0586]`) and `default/pattern:10T` (`1.0226 [0.9989, 1.0469]`); `jcc32` is `< 1.00` on both. Next: frozen paired confirmation `bench-factorial-sstar-confirm-i9` (`arm15_RBSM` vs `arm00_BASE`, exact registered cells/reps, Comet Lake `perf stat`).
+
+## 6. Frozen `S*` Paired Confirmation (`bench-factorial-sstar-confirm-i9`, `exit 0`, 7m 50s)
+
+Attempt `bench-factorial-sstar-confirm-i9/20261221T115743Z-626b89497a9d` (`origin/evidence` `c648034a181682e9c1e6f428f68624d301d1a727`, SHA-256 `8bc200ac0a12e3fc444d81cf197812a645bb3e95dfcbe3a3ed3ecccb00fdaedb`, pin `626b89497a9ddd0ba483cbdf2667c746affa39ec`, PR `#3857`). Full record: [`../../frontier/deltas/2026-12-21-factorial-sstar-confirm-readback.md`](../../frontier/deltas/2026-12-21-factorial-sstar-confirm-readback.md).
+
+- **Primary gain & mechanism CONFIRMED in both builds (`100.0%` enabled unmultiplexed Comet Lake `perf stat`):**
+  - `default`: Wikidata ×4 10T **`103.06 -> 99.13 ms`, `0.9542 [0.9225, 0.9870]`** (`-4.58%`), ×1 1T **`0.9533 [0.9391, 0.9677]`**; `instructions 0.9188`, `cycles 0.9665`, `branch-misses 0.9703`, `L1d-miss 0.9758`, `l2_miss 1.0184`, `LLC 1.3266`.
+  - `jcc32`: Wikidata ×4 10T **`103.64 -> 99.59 ms`, `0.9627 [0.9434, 0.9823]`** (`-3.73%`), ×1 1T **`0.9440 [0.9351, 0.9531]`**; `instructions 0.9139`, `cycles 0.9543`, `branch-misses 0.9592`, `L1d-miss 0.9757`, `l2_miss 0.9590`, `LLC 1.2696`.
+- **Frozen verdict: `HOLD` (strictly tied to this confirmation alone)** on ONE noisy cell: `default:runs_10t` `1.01555 [0.98656, 1.04539]` (`hw = 0.0294`, `0.00055` over `1.015`). `default:pattern_10t` is `1.00011 [0.97995, 1.02068]` (`hw = 0.0204`), `jcc32:runs_10t` `1.00924 [0.99309, 1.02565]`, `jcc32:pattern_10t` `1.01286 [0.99615, 1.02986]`. All 8 remaining cells are `<= 1.00` in both builds. Next: separate guardrail follow-up `bench-factorial-sstar-guardrail-followup-i9`.
