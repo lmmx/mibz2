@@ -3483,18 +3483,17 @@ validate-bench-release-0535-apis:
 
 # Owner direction, 21 December 2026 (release-0-5-35, gate (b); registration
 # docs/journal/2026-12-21-release-0535-apis-registration.md): 0.5.34's per-API comparison
-# repeated for 0.5.35's candidate against v0.5.34. The candidate is
-# frontier/claims/release-0-5-35.toml's candidate_pin at this recipe's commit (the release
-# branch head once green, which need not be on master); the recipe refuses an empty or
-# malformed pin. Same arms, corpora, placement, rounds and §3.5 rule per API, plus
+# repeated for 0.5.35's candidate against v0.5.34. The candidate is this checkout's own HEAD:
+# the queue row pins the release branch head once green (which need not be on master), and
+# the recipe refuses a checkout whose src, Cargo.toml or Cargo.lock differ from HEAD. Same arms, corpora, placement, rounds and §3.5 rule per API, plus
 # --require-gain: decode_parallel (mibz2-whole), the lent in-memory reader (mibz2-inmem-lent)
 # and the streaming reader (mibz2) must each show a Wikidata x4 gain beyond noise.
 bench-release-0535-apis ROUNDS="12" THREADS="10" DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
-    PIN=$(python3 -c 'import tomllib; print(tomllib.load(open("frontier/claims/release-0-5-35.toml", "rb"))["candidate_pin"])')
-    [[ "$PIN" =~ ^[0-9a-f]{40}$ ]] \
-      || { echo "bench-release-0535-apis: release-0-5-35's candidate_pin is not a full commit SHA: '$PIN'"; exit 1; }
+    PIN=$(git rev-parse HEAD)
+    git diff --quiet HEAD -- src Cargo.toml Cargo.lock \
+      || { echo "bench-release-0535-apis: the checkout's library differs from its HEAD $PIN"; exit 1; }
     BASE=49ca845b67fec72065650803fb8a789e8b0ddab6
     BASE_TAG=v0.5.34
     dry="{{DRY}}"
@@ -3551,7 +3550,7 @@ bench-release-0535-apis ROUNDS="12" THREADS="10" DRY="":
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
-    echo "bench-release-0535-apis (docs/journal/2026-12-20-release-0535-apis-registration.md): ${PIN:0:8} against $BASE_TAG (${BASE:0:8}) at $(git rev-parse HEAD), every public decode API paired, unrestricted at {{THREADS}} threads, {{ROUNDS}} rounds"
+    echo "bench-release-0535-apis (docs/journal/2026-12-21-release-0535-apis-registration.md): ${PIN:0:8} against $BASE_TAG (${BASE:0:8}) at $(git rev-parse HEAD), every public decode API paired, unrestricted at {{THREADS}} threads, {{ROUNDS}} rounds"
     date -u +%FT%TZ > "$O/started.txt"
     [ -z "$(git status --porcelain --untracked-files=no)" ] \
       || { echo "bench-release-0535-apis: the checkout has local changes"; exit 1; }
