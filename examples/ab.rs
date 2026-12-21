@@ -1,3 +1,4 @@
+// timing probe: shared-tooling change (ab-recipe-validation test, removed next)
 //! An interleaved A/B harness for whole decoders: each run is one process decoding one
 //! file from disk, end to end (headers, Huffman, MTF, the T-vector, the walk and its
 //! joining, RLE1, CRCs), its output hashed so every arm's bytes are compared.
