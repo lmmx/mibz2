@@ -241,3 +241,23 @@ release files nor any default were edited on either branch. The registered
 source checks and compiled control checks must still pass on the
 experiment's own head. In particular, a base built by enabling M on
 top of the proposed new defaults would already include RBS.
+
+Repeat the compatibility check on the revised proposal,
+`11f684fcbc71582033cd770a44cf5d801adeb94a`. Apply only the same five
+files from `git diff b83e00db8 5013760c8` to a private archive. Removing
+the added opt-in feature from the parsed manifest gave the original
+manifest exactly. Formatting and all four dispatcher unit tests passed.
+With the verified Wikidata file in `MIBZ2_WIKIDATA`, run the proposed
+route tests and the dispatcher tests without a timer.
+
+```sh
+cargo test --locked --offline --release --features kernel-hits,post-mtf-dispatch \
+  --test kernel_routes --test post_mtf_dispatch -- --nocapture --test-threads 1
+```
+
+All four tests passed with no skips, including 12 damaged-stream cases.
+The pooled engine and the lent in-memory reader used retained ranks,
+BM8 and V6 on all 233 Open blocks. The direct contiguous path captured
+233 Programs, built no retained ranks and did no V6 settlement. All
+three had 190 AVX2 scanner hits. This local routing test exercises the
+proposed API split. It has no weight in either hardware decision.
