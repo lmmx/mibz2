@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-220 works cited and 528 screened, from 65 journal entries.
+222 works cited and 528 screened, from 66 journal entries.
 
 ## What the research used
 
@@ -29,6 +29,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-mlp-scheduling-and-run-structures](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md>), [2026-10-27-move-structure-walk](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-move-structure-walk.md>), [2026-10-29-expert-review](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-expert-review.md>), [2026-10-29-external-report-3](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-external-report-3.md>), [2026-10-29-literature-study](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-literature-study.md>), [2026-11-18-astra-d-memory](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-18-astra-d-memory.md>), [2026-11-19-gemini-neon](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-11-19-gemini-neon>), [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>), [2026-12-02-adaptive-computational-assemblage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-adaptive-computational-assemblage.md>), [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>), [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>), [2026-12-08-routing-and-spelling](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-routing-and-spelling>), [2026-12-21-representation-programme](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-21-representation-programme.md>).  
   Led to: Adopted conceptually.  
   Length-capped move structures with a bounded average query. Read in full for the run-length ψ question ([\#42](<https://github.com/lmmx/mibz2/pull/42>); literature study, 29 October).
+- **Climbing Up the Semantic Tower — at Runtime**. (2026). arXiv preprint. [arXiv:2606.04034](<https://arxiv.org/abs/2606.04034>)  
+  Cited in [2026-12-21-reflection-migration-and-implementation-towers](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-21-reflection-migration-and-implementation-towers.md>).
 - **Col-bwt: Pangenomic seed chaining with maximal matches improves read classification**. N. K. Brown, V. S. Shivakumar, … (2026).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>), [2026-10-29-literature-study](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-literature-study.md>).
 - **Compact Representations of Pattern-Avoiding Permutations**. László Kozma, Michal Opler (2026). LIPIcs 388, ESA 2026, 92:1–92:18. [doi:10.4230/lipics.esa.2026.92](<https://doi.org/10.4230/lipics.esa.2026.92>) · [arXiv:2510.20382](<https://arxiv.org/abs/2510.20382>)  
@@ -87,6 +89,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
 - *Title not recorded.* (2026). arXiv preprint. [arXiv:2608.20432](<https://arxiv.org/abs/2608.20432>)  
   Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
+- *Title not recorded.* (2026). arXiv preprint. [arXiv:2612.24412](<https://arxiv.org/abs/2612.24412>)  
+  Cited in [2026-12-21-reflection-migration-and-implementation-towers](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-21-reflection-migration-and-implementation-towers.md>).
 - **A bijection for descent sets of permutations with only even and only odd cycles**. Sergi Elizalde (2025). arXiv preprint. [arXiv:2503.09972](<https://arxiv.org/abs/2503.09972>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **A Survey of the Bijective Burrows-Wheeler Transform**. Hideo Bannai, Dominik Köppl, Zsuzsanna Lipták (2025). OASIcs 131, Manzini's Festschrift, 2:1–2:26. [doi:10.4230/oasics.manzini.2](<https://doi.org/10.4230/oasics.manzini.2>)  
