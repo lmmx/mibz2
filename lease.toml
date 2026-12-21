@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Audit src/open.rs:703 out.resize(n+INLINE, 0) read-before-write soundness, live byte/Ir census across production routes, and hot-path redundant zero-fills"
 checkpoint = "research/pass1-out-zero-audit"
 base = "bb7417c9ddf059f56614563561a107a48c794277"
-released = false
+released = true
