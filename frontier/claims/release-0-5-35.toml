@@ -1,0 +1,37 @@
+id = "release-0-5-35"
+title = "Release 0.5.35: the factorial-selected worker-kernel composition (S* = R+B+S+M on worker-kernel-stack) as the default decoder path"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = ""
+previous_release = "49ca845b67fec72065650803fb8a789e8b0ddab6"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0535", "default-sstar-promotion"]
+question = """
+Prepare and, only when both owner gates pass, release mibz2 0.5.35 by docs/RELEASING.md, making the factorial-selected composition the default decoder path (owner direction, 21 December 2026).
+
+S* comes from bench-factorial-v5-i9 (receipts/bench-factorial-v5-i9/20261221T093449Z-1b0559ded49b, scored by research/composition-probes/factorial-stack-composition/v5/score.py): R retained-ranks, B atlas-elim-bm8, S atlas-settle-v6, M atlas-magic-avx2, with P elim-pair33, X spell-xmm8 and F atlas-fused-seal-wire excluded. Every factorial arm held par-fused + worker-kernel-stack (#3772) ON, so the measured composition is worker-kernel-stack + R + B + S + M; promoting R+B+S+M without worker-kernel-stack would ship an unmeasured composition. Wikidata x4 10T: 98.64 ms default / 98.73 ms jcc32, -4.1% / -4.6% against arm00_BASE, CI below 1 in both builds. Verdict HOLD only because default-build runs:10T (+2.6%) and pattern:10T (+2.3%) exceeded the 1.5% (#3822) guardrail; jcc32 showed neither.
+
+Preparation (now, in parallel with the factorial session's frozen paired S* confirmation): default features; previous path kept reachable for fallback/feature tests; independent B5 review of every unsafe block newly on the default path not already B5-reviewed; breadth, parity, malformed-input, fuzz-smoke and memory-safety gates on the default build plus the #3820 asm parity check; release PR with the changelog naming the mechanisms. Version is bumped by Deploy Release (release-plz, bump=patch), not by hand, per RELEASING section 4.1 and bench/sync_release_version.sh.
+
+Owner publication gates (both required, in addition to every RELEASING section 3 gate):
+(a) the factorial session's frozen S* confirmation clears HOLD, or a separately registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%;
+(b) a paired fresh-buffer run of the shipped API (lent reader, decode_parallel, streaming reader) of the candidate against v0.5.34 on the i9 shows the gain under the existing release gate.
+"""
+why = """
+S* measured 98.64 ms default / 98.73 ms jcc32 on Wikidata x4 10T against par-fused + worker-kernel-stack, -4.1% / -4.6% (CI below 1 in both builds), the largest composed worker-kernel gain since par_fused. None of worker-kernel-stack, R, B, S or M is on the 0.5.34 default path.
+"""
+stop_test = """
+Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails and no registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%; or (b) the paired fresh-buffer API run against v0.5.34 shows no gain or a Wikidata loss on any API, or a breadth loss outside PERFORMANCE-POLICY section 2. Also any unresolved B5 objection, a section 3.5 VALID FAIL, or a parity, malformed-input or memory-safety failure on the default build. On failure: record it, leave the release PR open with the reason, tell the owner; never re-run to chase a pass.
+"""
+done_when = """
+0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
+"""
+links = [
+  "https://github.com/lmmx/mibz2/pull/3852",
+  "https://github.com/lmmx/mibz2/pull/3812",
+  "https://github.com/lmmx/mibz2/pull/3814",
+  "https://github.com/lmmx/mibz2/pull/3772",
+]
