@@ -504,6 +504,7 @@ impl Kernel {
             inline16,
             lens,
             rle_meta,
+            elim_avx2,
             ..
         } = self;
         let collect_meta = rle_meta.enabled;
@@ -520,6 +521,7 @@ impl Kernel {
             a: arena,
             tape,
             nodes: 0,
+            avx2: *elim_avx2,
             _links: std::marker::PhantomData,
         };
         #[cfg(feature = "retained-ranks")]
@@ -945,6 +947,7 @@ impl Kernel {
             inline16,
             lens,
             spill,
+            elim_avx2,
             ..
         } = self;
         let nodes_words = Narrow::STRIDE * most;
@@ -962,6 +965,7 @@ impl Kernel {
             a: &mut endpoint.arena[..nodes_words],
             tape,
             nodes: 0,
+            avx2: *elim_avx2,
             _links: std::marker::PhantomData,
         };
         #[cfg(feature = "retained-ranks")]
@@ -1399,7 +1403,20 @@ struct FlatSliceElim<'a, 'b, L: Links> {
     a: &'a mut [u32],
     tape: FlatSlice<'b>,
     nodes: u32,
+    /// the caller's `Kernels::avx2` (`Kernel::elim_avx2`): permits the AVX2 elimination, which
+    /// also needs the CPU's AVX2 (`Kernels::detect`)
+    #[cfg_attr(
+        not(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri))),
+        allow(dead_code)
+    )]
+    avx2: bool,
     _links: std::marker::PhantomData<L>,
+}
+
+// Tests: which `Narrow` elimination `eliminate_plain` took on this thread, `[bm8, scalar]`
+#[cfg(test)]
+thread_local! {
+    pub(crate) static ELIM_TAKEN: std::cell::Cell<[u32; 2]> = const { std::cell::Cell::new([0; 2]) };
 }
 
 impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
@@ -1756,12 +1773,18 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
             // against `limit`), and nothing else writes the arena before the elimination:
             // `eliminate` and `power` keep it (links from links, words from `put`), and
             // `set_bottom`, the only write that breaks it, runs after.
+            // `self.avx2` is the caller's `Kernels::avx2` (so `Kernels::scalar()` takes the scalar
+            // kernel); the CPU check below is what makes the AVX2 kernel sound
             #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
-            if crate::Kernels::detect().avx2 {
+            if self.avx2 && crate::Kernels::detect().avx2 {
                 kernel_hit!(ElimBm8);
+                #[cfg(test)]
+                ELIM_TAKEN.with(|t| t.set([t.get()[0] + 1, t.get()[1]]));
                 return unsafe { self.eliminate_narrow_bm8_avx2(remaining, steps) };
             }
             kernel_hit!(ElimNarrow);
+            #[cfg(test)]
+            ELIM_TAKEN.with(|t| t.set([t.get()[0], t.get()[1] + 1]));
             return unsafe { self.eliminate_narrow(remaining, steps) };
         }
         kernel_hit!(ElimGeneral);
@@ -2789,6 +2812,7 @@ mod narrow_tests {
             a: &mut arena,
             tape: t,
             nodes: 0,
+            avx2: true,
             _links: std::marker::PhantomData,
         };
         e.node(0, 0);
@@ -2834,6 +2858,7 @@ mod narrow_tests {
                 failed: false,
             },
             nodes: c.nodes,
+            avx2: true,
             _links: std::marker::PhantomData,
         };
         let (mut left, mut steps) = (rows, 0);
@@ -2859,6 +2884,7 @@ mod narrow_tests {
                 failed: false,
             },
             nodes: c.nodes,
+            avx2: true,
             _links: std::marker::PhantomData,
         }
         .narrow_sound()
@@ -3014,6 +3040,7 @@ mod narrow_tests {
             a: &mut arena,
             tape: FlatSlice::create(&mut tape).unwrap(),
             nodes: 0,
+            avx2: true,
             _links: std::marker::PhantomData,
         };
         e.node(0, 0);
@@ -3039,6 +3066,7 @@ mod narrow_tests {
             a: &mut wide_arena,
             tape: FlatSlice::create(&mut wide_tape).unwrap(),
             nodes: 0,
+            avx2: true,
             _links: std::marker::PhantomData,
         };
         w.node(0, 0);
@@ -3092,6 +3120,7 @@ mod narrow_tests {
                             failed: false,
                         },
                         nodes: 0,
+                        avx2: true,
                         _links: std::marker::PhantomData,
                     };
                     e.node(0, 0);
@@ -3131,6 +3160,7 @@ mod narrow_tests {
                     failed: false,
                 },
                 nodes: 0,
+                avx2: true,
                 _links: std::marker::PhantomData,
             };
             e.node(0, 0);
@@ -3524,6 +3554,7 @@ mod elim_pair33_tests {
                         failed: false,
                     },
                     nodes: nodes as u32,
+                    avx2: true,
                     _links: std::marker::PhantomData,
                 };
                 let mut left = rows;
@@ -3553,6 +3584,7 @@ mod elim_pair33_tests {
                     failed: false,
                 },
                 nodes: nodes as u32,
+                avx2: true,
                 _links: std::marker::PhantomData,
             };
             e_ref.eliminate::<false>(&mut rem0, &mut st0);
@@ -3570,6 +3602,7 @@ mod elim_pair33_tests {
                     failed: false,
                 },
                 nodes: nodes as u32,
+                avx2: true,
                 _links: std::marker::PhantomData,
             };
             unsafe {
@@ -3614,6 +3647,7 @@ mod elim_pair33_tests {
                         failed: false,
                     },
                     nodes: nodes as u32,
+                    avx2: true,
                     _links: std::marker::PhantomData,
                 };
                 unsafe {
@@ -3636,5 +3670,67 @@ mod elim_pair33_tests {
             }
             let _ = (&mut arena_p32, &mut tape_p32);
         }
+    }
+}
+
+/// B5 note N1 (release-0-5-35): the caller's `Kernels` choose the `Narrow` elimination.
+/// `Kernels::scalar()` (`avx2 = false`) must take the scalar register-chain kernel even on an
+/// AVX2 CPU, so default-feature CI on AVX2 runners exercises it natively; detected kernels take
+/// `atlas-elim-bm8` where it is built and the CPU has AVX2. Both decode exactly.
+#[cfg(all(test, target_endian = "little"))]
+mod kernels_choose_the_elimination {
+    use super::ELIM_TAKEN;
+    use crate::open::b5::{plain, runs_column, Lcg};
+    use crate::open::{Cap, Kernel, LIMIT};
+    use crate::runs::Runs;
+
+    fn decode(avx2: bool, l: &[u8], p: u32) -> (Vec<u8>, [u32; 2]) {
+        ELIM_TAKEN.with(|t| t.set([0, 0]));
+        let r = Runs::of_column(l);
+        let (mut k, mut out) = (Kernel::default(), Vec::new());
+        k.try_run_with::<true, true>(
+            r.records(),
+            false,
+            l.len(),
+            p,
+            LIMIT,
+            Cap::NONE,
+            &mut out,
+            avx2,
+        )
+        .expect("no cap");
+        (out[..l.len()].to_vec(), ELIM_TAKEN.with(|t| t.get()))
+    }
+
+    #[test]
+    fn scalar_kernels_take_the_scalar_elimination() {
+        let detected = crate::Kernels::detect().avx2;
+        let bm8 = cfg!(all(
+            feature = "atlas-elim-bm8",
+            target_arch = "x86_64",
+            not(miri)
+        )) && detected;
+        let mut g = Lcg(0x5eed_0535);
+        let mut scalar = 0;
+        // mean run lengths past `LIMIT` (16), so blocks have thick strips to eliminate
+        for (n, alphabet, mean) in [(20_000, 4, 24), (120_000, 16, 20), (300_000, 64, 12)] {
+            let l = runs_column(&mut g, n, alphabet, mean);
+            let p = g.below(n as u32);
+            let want = plain(&l, p);
+            let (s, taken) = decode(false, &l, p);
+            assert_eq!(s, want, "scalar kernels decode exactly");
+            assert_eq!(taken[0], 0, "Kernels::scalar() took the AVX2 elimination");
+            scalar += taken[1];
+            let (v, taken) = decode(detected, &l, p);
+            assert_eq!(v, want, "detected kernels decode exactly");
+            // (a block whose rank construction falls back takes the stock elimination: neither)
+            if bm8 && taken != [0, 0] {
+                assert!(
+                    taken[0] > 0 && taken[1] == 0,
+                    "detected AVX2 kernels did not take bm8: {taken:?}"
+                );
+            }
+        }
+        assert!(scalar > 0, "no case reached the Narrow elimination");
     }
 }

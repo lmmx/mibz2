@@ -127,18 +127,15 @@ fn shipped_routes_and_their_sstar_kernels() {
             .1;
         s.iter().find(|(n, _)| *n == name).unwrap().1
     };
-    // What each route runs (true) or does not (false), as measured on Wikidata x1 at this cell
-    // (release-0-5-35 routing check, 21 December 2026). Two known misses:
-    // - decode_parallel's direct route captures every Open block as a Program (the deferred
-    //   interval tour, open.rs try_program: rle_meta.enabled turns retained-ranks off, and the
-    //   Program's own emit and CRC replace the walk settle), so neither R nor S runs there;
-    // - the streaming reader finds blocks with its sequential scanner (stream::Scanner), so
-    //   there is no magic scan for M to replace.
-    // A routing change must update this table.
+    // What each route runs (true) or does not (false), on Wikidata x1 at this cell. Since
+    // release-0-5-35 the direct route captures no Programs where retained-ranks is built
+    // (placed::contiguous::direct_program), so decode_parallel runs R, B and S like the readers.
+    // The streaming reader finds blocks with its sequential scanner (stream::Scanner): it has
+    // no magic scan for M to replace. A routing change must update this table.
     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
     let expect: [Row; 4] = [
         ("factorial engine", &factorial, [true, true, true, true]),
-        ("decode_parallel", &direct, [false, true, false, true]),
+        ("decode_parallel", &direct, [true, true, true, true]),
         ("parallel_in_memory lent", &lent, [true, true, true, true]),
         (
             "parallel (streaming) lent",
@@ -168,12 +165,8 @@ fn shipped_routes_and_their_sstar_kernels() {
             }
         }
     }
-    // every Open block on the direct route is a captured Program, and none fell back
-    assert_eq!(
-        get(&direct, Site::ProgramCaptured),
-        get(&direct, Site::OpenConstruct)
-    );
-    for s in [&factorial, &lent, &stream] {
+    assert_eq!(get(&direct, Site::ProgramCaptured), 0);
+    for s in [&factorial, &direct, &lent, &stream] {
         assert_eq!(
             get(s, Site::RankBuilt),
             get(s, Site::OpenConstruct),
@@ -183,4 +176,55 @@ fn shipped_routes_and_their_sstar_kernels() {
         assert_eq!(get(s, Site::WalkSettleIneligible), 0);
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Malformed input on the S* routes at the same cell: the Wikidata sample with one byte
+/// damaged, at offsets spread over the stream (headers, Huffman tables, payloads, CRCs).
+/// `decode_parallel` must return the sequential decoder's exact result (bytes or error);
+/// each reader must fail exactly when it does, and otherwise deliver the same bytes.
+#[test]
+fn damaged_streams_match_the_sequential_decoder_at_the_cell() {
+    let Some(data) = corpus() else { return };
+    let i9 = Machine::of(10, 2, 20 << 20);
+    let mut x = 0x9e37_79b9_7f4a_7c15u64;
+    for case in 0..12 {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        let mut bad = data.clone();
+        let at = 4 + (x as usize % (bad.len() - 4));
+        bad[at] ^= 1 << (case % 8);
+        let want = mibz2::decode(&bad);
+        let got = with_machine(i9.clone(), || mibz2::decode_parallel(&bad, THREADS));
+        assert_eq!(got, want, "decode_parallel, byte {at} damaged");
+        let lent = |r: Box<dyn BufRead>| -> Result<Vec<u8>, ()> {
+            let mut r = r;
+            let mut out = Vec::new();
+            loop {
+                let b = r.fill_buf().map_err(|_| ())?;
+                if b.is_empty() {
+                    return Ok(out);
+                }
+                out.extend_from_slice(b);
+                let l = b.len();
+                r.consume(l);
+            }
+        };
+        let want = want.map_err(|_| ());
+        let inmem = with_machine(i9.clone(), || {
+            lent(Box::new(BzReader::parallel_in_memory(bad.clone(), THREADS)))
+        });
+        assert_eq!(inmem, want, "parallel_in_memory, byte {at} damaged");
+        let stream = with_machine(i9.clone(), || {
+            lent(Box::new(BzReader::parallel(
+                Cursor::new(bad.clone()),
+                THREADS,
+            )))
+        });
+        assert_eq!(stream, want, "parallel (streaming), byte {at} damaged");
+        eprintln!(
+            "case {case}: byte {at}: {}",
+            if want.is_ok() { "decodes" } else { "refused" }
+        );
+    }
 }

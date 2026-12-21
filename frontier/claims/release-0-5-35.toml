@@ -35,7 +35,9 @@ routing_check = """
 - BzReader::parallel (streaming), lent: the stream decoder, 8 lazy OpenCells workers, recycled worker buffers. R, B and S run on all 233 Open blocks. M never runs: block boundaries come from the sequential stream::Scanner, so this route has no magic scan to replace.
 - decode_parallel: the direct contiguous route into one fresh demand-zero output per call. B and M run, but all 233 Open blocks are captured as Programs (the 0.5.33 deferred interval tour). try_program sets rle_meta.enabled, which turns retained-ranks off (open.rs try_rank), and the Program's own emit and CRC replace the walk settle. So R and S never run there.
 Prior evidence for the fresh-buffer route: spell-long-fresh-transfer (frontier/deltas/2026-12-21-spell-long-fresh-transfer.md) found spell-inline-long NO TRANSFER on decode_parallel x4 (0.9933 [0.9809, 1.0059]).
-Gate (b) is not registered or signalled until the owner decides how decode_parallel's gain requirement applies.
+Owner direction (21 December 2026): every shipped route runs R+B+S+M, decode_parallel routed through them within this release's B5 scope. Done: placed::contiguous::direct_program() is off where retained-ranks is built, so the direct route takes invert_and_unrle_runs (R+B+S) for every run block. The route check now shows decode_parallel R 233/233, bm8 233, settle-v6 22,355 AVX2 chunks, M 190 stripes, 0 Program captures. This is safe code only; the Program path stays compiled and its tests force it (open::witness::Forced). The 0.5.33 deferred interval tour (learning block length early, emitting straight into the fresh output) is given up on decode_parallel; gate (b) prices that against v0.5.34.
+Streaming reader M: open owner question. That route has no magic scan (sequential stream::Scanner), so there is nothing for M to replace.
+B5 notes N1-N3 fixed (owner direction): bm8 honours the caller's Kernels (Kernels::scalar() takes the scalar elimination; default-feature test kernels_choose_the_elimination), N2 should-panic test retained_stale_image_id_is_refused, N3 miri.yml lists miri_retained_link_and_tape_bounds.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",

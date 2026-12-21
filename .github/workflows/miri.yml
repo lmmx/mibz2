@@ -128,6 +128,7 @@ jobs:
           grep -q '^block::tests::miri_compact_decode_and_pos256_edges:' miri-list.txt
           grep -q '^mtf::compact_tests::miri_compact_mtf_pos256_edges:' miri-list.txt
           grep -q '^runs::tests::miri_compact_runs_front_parity:' miri-list.txt
+          grep -q '^open::endpoint::out_scratch_flat::retained::tests::miri_retained_link_and_tape_bounds:' miri-list.txt
       - name: Miri
         run: cargo miri test --lib -- miri_
       # the compact handover's AVX2 kernels (`runs::front_avx2_u8`, `mtf::mtf_avx2_compact`;

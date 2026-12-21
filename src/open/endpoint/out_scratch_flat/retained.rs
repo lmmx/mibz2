@@ -278,6 +278,7 @@ mod tests {
                 a: &mut buf,
                 tape: FlatSlice::create(&mut mem).unwrap(),
                 nodes,
+                avx2: true,
                 _links: std::marker::PhantomData,
             };
             let (mut remaining, mut steps) = (inp.n, 0usize);
@@ -351,6 +352,32 @@ mod tests {
     }
 
     #[cfg(not(miri))]
+    /// B5 note N2 (release-0-5-35): a `thick` table one short leaves the last image pair
+    /// unwritten. Prefilled with a valid rank (`m`) and a stale id, it passes the rank check and
+    /// must be refused by the stale-id guard (`pair[1] > 0 && pair[1] <= domain_end`), never
+    /// become a link out of the arena.
+    #[test]
+    #[should_panic(expected = "pair[1] > 0 && pair[1] <= domain_end")]
+    fn retained_stale_image_id_is_refused() {
+        let inp = build_edges(&[(1, 2), (3, 20), (9, 20), (1, 2)], 0);
+        assert_eq!((inp.ns, inp.thick[3], inp.thick[9]), (2, 1, 1));
+        let mut thick = inp.thick;
+        thick[3] -= 1;
+        let mut image: Vec<u32> = [inp.m, u32::MAX].repeat(inp.ns);
+        let mut a = vec![u32::MAX; 4 * (3 * inp.ns + 3)];
+        rank_nodes_from_edges(
+            inp.ns,
+            inp.n,
+            inp.m,
+            &inp.thin,
+            &thick,
+            &inp.strips_raw,
+            &mut image,
+            &mut a,
+            4096,
+        );
+    }
+
     #[test]
     fn retained_narrow_boundary_and_refusals() {
         let mut kernel = Kernel::default();

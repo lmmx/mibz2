@@ -122,6 +122,11 @@ pub struct Kernel {
     #[cfg(feature = "split-flatq")]
     flatq: flatq::FlatQ16,
     rle_meta: interval_rle::RleMeta,
+    /// The caller's `Kernels::avx2` for this construction (set by `construct_capped`): the
+    /// AVX2 elimination (`atlas-elim-bm8`) runs only when it is set and the CPU has AVX2, so
+    /// `Kernels::scalar()` gets the scalar elimination
+    #[cfg_attr(not(feature = "out-scratch-flat"), allow(dead_code))]
+    elim_avx2: bool,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -699,6 +704,7 @@ impl Kernel {
         out: &mut Vec<u8>,
         avx2: bool,
     ) -> Option<(Counts, u32, u32)> {
+        self.elim_avx2 = avx2;
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
         out.resize(n as usize + INLINE, 0);
         #[cfg(feature = "ideal-construction")]

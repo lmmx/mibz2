@@ -144,7 +144,7 @@ impl Decoder {
                 return None;
             }
             #[cfg(feature = "out-scratch-flat")]
-            if n >= 65_536 {
+            if direct_program() && n >= 65_536 {
                 let program = buf.program.get_or_insert_with(Box::default);
                 if let Some(len) =
                     s.inverse
@@ -210,6 +210,22 @@ impl Decoder {
             crc: b.crc,
         })
     }
+}
+
+/// Whether the direct route captures large run blocks as Programs (0.5.33's deferred interval
+/// tour: the block's length is known before it is emitted straight into the output). Off where
+/// `retained-ranks` is built (release-0-5-35): every run block then takes
+/// `invert_and_unrle_runs`, the retained-rank construction, bm8 elimination and the settle-v6
+/// walk, as the in-memory and streaming readers do. Tests can force the capture back on
+/// (`open::witness::Forced`) to keep the tour covered.
+#[cfg(feature = "out-scratch-flat")]
+#[inline(always)]
+fn direct_program() -> bool {
+    #[cfg(test)]
+    if crate::open::witness::FORCE.load(std::sync::atomic::Ordering::Relaxed) {
+        return true;
+    }
+    !cfg!(feature = "retained-ranks")
 }
 
 impl Buffer {
