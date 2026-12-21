@@ -160,6 +160,11 @@ found byte-identical text in each pair, with matching options and probe.
 That leaves two of the original 40 distinct arms for the remaining
 record consumers. Their [diagnostic plan](../../research/composition-probes/post-mtf-dispatch/RECORDS.md)
 keeps the 32-sweep bound and cannot change the workstation registration.
+On the original training groups [A6b and staged Cells](../../research/composition-probes/post-mtf-dispatch/RECORDS-results.md)
+cost 1.124 / 1.131 and 1.637 / 1.930 times RBSM, respectively,
+including the charge. Neither qualified for another comparison.
+These last two alternatives complete the 40 distinct local arms per
+layout. No further local block timing under this registration.
 
 ## Physical decision
 

@@ -1,0 +1,158 @@
+{
+  "default/census": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "retained-ranks",
+      "atlas-elim-bm8",
+      "atlas-settle-v6",
+      "trace"
+    ],
+    "rustflags": "",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "1e72bea3ca16d2b53c3ddcde886f2b8a6f271004e2e8e5e1cf81abdca78d564a"
+  },
+  "default/base": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2"
+    ],
+    "rustflags": "",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "3c83a12a531af5ccb8ca958f0b9f19de0c2d2fcbf04121dea5c810dfa74eff56"
+  },
+  "default/RBS": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "retained-ranks",
+      "atlas-elim-bm8",
+      "atlas-settle-v6"
+    ],
+    "rustflags": "",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "4289fb3404a0b7993abe06c975f4f347ce55d7ef87abeece741246c5c2ac60dc"
+  },
+  "default/AS": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "a6b-endpoint-redesign",
+      "atlas-settle-v6"
+    ],
+    "rustflags": "",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "525b8b16fc87247991f37a70731a6f2b097186c19dcb42d405e82bb0f2d58610"
+  },
+  "default/nt_cells": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "memory-lever",
+      "retained-ranks",
+      "atlas-elim-bm8",
+      "atlas-settle-v6"
+    ],
+    "rustflags": "",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "0fec8c7d9f844830163c7f8537a641429669eae0a22354d9ee4cef51b94312fb"
+  },
+  "jcc32/census": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "retained-ranks",
+      "atlas-elim-bm8",
+      "atlas-settle-v6",
+      "trace"
+    ],
+    "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "b00156d3dcb2308ce237054dcc16942927db5c59b65ab67b18078948f7f7dbf3"
+  },
+  "jcc32/base": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2"
+    ],
+    "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "0a033d4cdb4ead514cace01d24caceaa08a8b2611b410502ba43e7b0f8d68412"
+  },
+  "jcc32/RBS": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "retained-ranks",
+      "atlas-elim-bm8",
+      "atlas-settle-v6"
+    ],
+    "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "23704004698379a2b44b80ff9cc5a8f57938dba2fe99211c1a890dad2a0686b2"
+  },
+  "jcc32/AS": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "a6b-endpoint-redesign",
+      "atlas-settle-v6"
+    ],
+    "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "ba9e857b21dd9f6bc6d0db4ff1ec42edb365977bac222af2e5f05c17dcd82c4e"
+  },
+  "jcc32/nt_cells": {
+    "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+    "screen": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "probe": "5776efa3f92b85062ea7a33464edf7fb7bcea6da202844a86c5d3ba6bafdb229",
+    "features": [
+      "par-fused",
+      "worker-kernel-stack",
+      "atlas-magic-avx2",
+      "memory-lever",
+      "retained-ranks",
+      "atlas-elim-bm8",
+      "atlas-settle-v6"
+    ],
+    "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "exe": "947753d2db978ff15f52f4c557a0ca02763a10238e29fbe8fca919373a108cb1"
+  }
+}
