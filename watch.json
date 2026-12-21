@@ -1,6 +1,23 @@
 {
- "at": "2026-12-21T16:19:50+00:00",
- "blocked": [],
+ "at": "2026-12-21T17:29:15+00:00",
+ "blocked": [
+  {
+   "fix": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
+   "gate": "ci",
+   "pin": "34511bbacfd96da79dbec36f2d53c9272f9eb352",
+   "reason": "check 'macos (macos-15, x86_64)' is completed/cancelled",
+   "recipe": "bench-release-0535-apis",
+   "since": "2026-12-21T16:19:26+00:00"
+  },
+  {
+   "fix": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
+   "gate": "ci",
+   "pin": "34511bbacfd96da79dbec36f2d53c9272f9eb352",
+   "reason": "check 'macos (macos-15, x86_64)' is completed/cancelled",
+   "recipe": "bench-recalibrate-0535",
+   "since": "2026-12-21T16:19:26+00:00"
+  }
+ ],
  "default_head": "51e90cfda04d6b33f30792e98876d104d27cda6c",
  "rows": [
   {
