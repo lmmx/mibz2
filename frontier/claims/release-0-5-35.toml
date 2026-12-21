@@ -28,6 +28,7 @@ Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails an
 """
 done_when = """
 0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
+Runs: bench-release-0535-apis (gate b) and bench-recalibrate-0535 (the §5c sweep), queue rows pinned to PR #3858's reviewed green head; then bench-release-preflight on the master candidate through the release chain.
 """
 routing_check = """
 21 December 2026, before registering or signalling gate (b) (owner direction): tests/kernel_routes.rs (--features kernel-hits, counters in src/kernel_hits.rs) decodes the Wikidata sample (SHA-256 82f65ace...) through each API under parallel::with_machine(Machine::of(10, 2, 20 MiB)), the i9's 10T unrestricted cell, on the S* default build (AVX2+CLMUL host). Of 431 blocks, 233 take Open construction on every route.
