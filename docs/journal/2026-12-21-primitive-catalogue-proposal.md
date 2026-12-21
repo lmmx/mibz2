@@ -39,3 +39,11 @@ RULES
 ```
 
 This is a multi-day effort. The survey and head-to-head will be the first useful checkpoints. If `libsais` beats any of our stages on our own blocks, that changes priorities on its own.
+
+## Correction (00:31)
+
+Louis queried the claim that libsais's `unbwt` is "the best CPU inverse BWT around". The repo's own record corrects it. On 27 October libsais's cyclic inverse beat mibz2's plain walk by 16–34% on Wikidata, and its pair walk, once ported, was slower in mibz2's code (docs/journal/2026-10-27-pair-walk.md). By 29 October the two were at rough parity on the VM (5.62 against 5.32 ns/B), and libsais lost on CI's AMD runner at 1.44× mibz2's kernel time (docs/journal/2026-10-29-bz2ngrs.md, 2026-10-29-expert-review.md). Since then mibz2 has moved to the Open algorithm (induction and word-level spelling), and the whole decode now costs about 1.3 ns of CPU per output byte across all stages. libsais is the best mature implementation of the classic walk, not a competitor to the current decoder. Its role in the catalogue is as a source of well-engineered building blocks (bucket handling, multi-step tables, prefetching patterns), and the head-to-head step is a brief reference point rather than something that could change priorities. Step 2 of the prompt above should read:
+
+```
+2. REFERENCE POINTS (brief): mibz2 has outpaced libsais's whole inverse BWT since moving to the Open algorithm (October comparisons: docs/journal/2026-10-27-pair-walk.md, 2026-10-29-bz2ngrs.md, 2026-10-29-expert-review.md). Rerun libsais and libbsc briefly on the 233 Open Wikidata blocks in a research-only harness, only to confirm where we stand and to time their individual components; treat them as sources of building blocks, not competitors.
+```
