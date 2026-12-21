@@ -3731,6 +3731,10 @@ mod kernels_choose_the_elimination {
                 );
             }
         }
-        assert!(scalar > 0, "no case reached the Narrow elimination");
+        // `a6b-endpoint-redesign` (research, never default) constructs every narrow block with
+        // `induced_redesigned`, which has no Narrow elimination to choose
+        if !cfg!(feature = "a6b-endpoint-redesign") {
+            assert!(scalar > 0, "no case reached the Narrow elimination");
+        }
     }
 }
