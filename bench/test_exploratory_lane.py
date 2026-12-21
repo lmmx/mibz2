@@ -133,7 +133,9 @@ exit "${STUB_EXIT:-0}"
     def env(self, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         env.update(PATH=f"{self.bin}:{env['PATH']}", XDG_STATE_HOME=str(self.state),
-                   XDG_CONFIG_HOME=str(self.tmp / "cfg"), STUB_LOG=str(self.log))
+                   XDG_CONFIG_HOME=str(self.tmp / "cfg"), STUB_LOG=str(self.log),
+                   GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
         env.update(extra)
         return env
 
