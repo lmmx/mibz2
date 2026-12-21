@@ -213,5 +213,71 @@ class RenderStagesTests(unittest.TestCase):
         self.assertIsNone(rs.resolve_rust_function_line(sample, "Second::vanished"))
 
 
+    def test_catalogue_table_renderers(self) -> None:
+        """Catalogue renderers cover all 8 stages plus fallback-bwt-only primitives."""
+        slugs = (
+            "huffman",
+            "mtf-and-runs",
+            "pass-1",
+            "induction",
+            "wiring",
+            "chase",
+            "spelling",
+            "settle",
+        )
+        entries = []
+        for idx, slug in enumerate(slugs):
+            entries.append(
+                {
+                    "arm": f"arm_{slug.replace('-', '_')}",
+                    "primitive_id": f"prim_{slug.replace('-', '_')}",
+                    "isa": "avx2_test" if idx % 2 == 0 else "scalar_ref",
+                    "stages": [slug],
+                    "provenance": {"project": f"proj-{slug}", "licence": "MIT"},
+                    "ms_233_default": 10.0 + idx,
+                    "ns_per_unit_default": 0.5 + idx * 0.1,
+                    "ms_233_jcc32": 10.2 + idx,
+                    "ns_per_unit_jcc32": 0.52 + idx * 0.1,
+                    "paired_default": {"min": 0.84, "median": 0.85, "max": 0.86},
+                }
+            )
+        entries.append(
+            {
+                "arm": "bipsi_rows",
+                "primitive_id": "libsais_bipsi_symbol_rows",
+                "isa": "portable_ref",
+                "stages": ["fallback-bwt"],
+                "provenance": {"project": "libsais", "licence": "Apache-2.0"},
+                "ms_233_default": 290.1,
+                "ns_per_unit_default": 1.38,
+                "ms_233_jcc32": 291.0,
+                "ns_per_unit_jcc32": 1.39,
+                "paired_default": 1.0,
+            }
+        )
+        catalogue = {
+            "evidence_sha256": "abcd1234" * 8,
+            "entries": entries,
+        }
+        blob_base = "https://github.com/lmmx/mibz2/blob/master"
+        for slug in slugs:
+            table = rs.render_stage_catalogue_table(slug, catalogue, blob_base)
+            self.assertIn(f"proj-{slug} (MIT)", table)
+            self.assertIn("0.850×", table)
+            self.assertIn("Default ns/unit (ms)", table)
+            self.assertIn("`jcc32` ns/unit (ms)", table)
+            self.assertIn("catalogue_spec.py", table)
+            self.assertIn("Catalogue.lean", table)
+            self.assertIn("abcd1234abcd", table)
+
+        overview = rs.render_overview_catalogue_table(catalogue, blob_base)
+        self.assertIn("9 measured i9 arms", overview)
+        self.assertIn("libsais_bipsi_symbol_rows", overview)
+        self.assertIn("libsais (Apache-2.0)", overview)
+        self.assertIn("primitive-catalogue.json", overview)
+        for slug in slugs:
+            self.assertIn(f"[{slug}.md]({slug}.md)", overview)
+
+
 if __name__ == "__main__":
     unittest.main()

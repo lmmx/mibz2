@@ -79,9 +79,9 @@ Both the single-thread/streaming route (`phase1_setup`) and the 10T direct defer
 <!-- stages:begin chase-rust-table -->
 | Function | Source | Role |
 |---|---|---|
-| [`Arena::run_out_u16_v2_fast`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1343) | [src/open/out_tail_tour.rs:1343](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1343) | 8-lane interleaved pointer-chase kernel writing 32-step quanta of 16-bit word codes to tour pages. |
-| [`Arena::phase1_setup`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L792) | [src/open/out_tail_tour.rs:792](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L792) | Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming. |
-| [`Arena::chase_pages`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L830) | [src/open/out_tail_tour.rs:830](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L830) | Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route. |
+| [`Arena::run_out_u16_v2_fast`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1376) | [src/open/out_tail_tour.rs:1376](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1376) | 8-lane interleaved pointer-chase kernel writing 32-step quanta of 16-bit word codes to tour pages. |
+| [`Arena::phase1_setup`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L825) | [src/open/out_tail_tour.rs:825](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L825) | Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming. |
+| [`Arena::chase_pages`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L863) | [src/open/out_tail_tour.rs:863](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L863) | Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route. |
 | [`Program::record`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L92) | [src/open/out_tail_tour/program.rs:92](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L92) | Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling. |
 | [`count::cache`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162) | [research/composition-probes/carried-facts/count.rs:162](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162) | Research model. Replay canonical visit addresses without interleaving or prefetch. |
 <!-- stages:end chase-rust-table -->
@@ -141,6 +141,17 @@ The 8-lane spill-free decoupled chase (`run_out_u16_v2_fast`) and v0.5.33's defe
 | Offline atlas consumers (F1a / F4a / top-3gram-flat) | **Killed** | Aggressive permutation compression cutting held-out walk time from 80 ms to 26–40 ms (21 ms on top-3gram-flat). | Constructors cost 2.2–2.6× (online) or 27–37× (offline) the entire control. | [Stage docs & atlas journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-stage-docs-and-paper-priced-atlas.md) |
 | Change physical order or anchor placement | **Stopped** | V1–V5 test successor mailboxes, epoch colouring, local contractions, paired page literals and seeding windows from singleton writes. | Colouring adds 6,148 model misses. Only three disjoint unit translations qualify. Even at a cold L3 price the 17,561 singleton seeds save under 0.04 ms before probes. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
 <!-- stages:end chase-levers-table -->
+
+## External primitive catalogue
+
+<!-- stages:begin chase-catalogue-table -->
+Measured on physical i9-10900K (233 Open Wikidata blocks; bundle `c7772c120512`). Full catalogue: [`primitive-catalogue.json`](https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/primitive-catalogue.json).
+
+| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | vs track base | Source |
+|---|---|---|---:|---:|---:|---|
+| `chase_k4` (`avx2_gather_step_k4`) | `scalar_k4` | Ainsworth & Jones 2017 (public literature) | 0.450 (1.72) | 0.451 (1.72) | 0.368× (`pbig_ref`) | [spec](https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py) · [ref](https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs) · [lean](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean) |
+| `chase_k8_gather` (`avx2_gather_step_k8_vpgather`) | `avx2_vpgatherdd_k8` | Intel AVX2 ISA (clean-room idiom) | 0.951 (3.63) | 0.952 (3.63) | 0.778× (`pbig_ref`) | [spec](https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py) · [simd](https://github.com/lmmx/mibz2/blob/master/research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs) · [lean](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Primitives/Catalogue.lean) |
+<!-- stages:end chase-catalogue-table -->
 
 ## Open questions
 

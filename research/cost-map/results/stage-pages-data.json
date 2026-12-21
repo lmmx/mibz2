@@ -717,25 +717,25 @@
         {
           "name": "induced_out_scratch_flat_with",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 407,
+          "line": 484,
           "role": "Builds the open-complement auxiliary arena, executes elimination, and seals final bands."
         },
         {
           "name": "FlatSliceElim::eliminate",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 843,
+          "line": 1471,
           "role": "Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins."
         },
         {
           "name": "FlatTape::put",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 83,
+          "line": 86,
           "role": "Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`)."
         },
         {
           "name": "FlatSliceElim::assign_bottom",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 725,
+          "line": 1311,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
         },
         {
@@ -946,13 +946,13 @@
         {
           "name": "wire_fwd_edges",
           "file": "src/open.rs",
-          "line": 1617,
+          "line": 1842,
           "role": "Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues."
         },
         {
           "name": "wire_xor_edges",
           "file": "src/open.rs",
-          "line": 1575,
+          "line": 1800,
           "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends."
         },
         {
@@ -1150,19 +1150,19 @@
         {
           "name": "Arena::run_out_u16_v2_fast",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1343,
+          "line": 1376,
           "role": "8-lane interleaved pointer-chase kernel writing 32-step quanta of 16-bit word codes to tour pages."
         },
         {
           "name": "Arena::phase1_setup",
           "file": "src/open/out_tail_tour.rs",
-          "line": 792,
+          "line": 825,
           "role": "Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming."
         },
         {
           "name": "Arena::chase_pages",
           "file": "src/open/out_tail_tour.rs",
-          "line": 830,
+          "line": 863,
           "role": "Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route."
         },
         {
@@ -1340,25 +1340,25 @@
         {
           "name": "Arena::spell_direct_no_settle",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1053,
+          "line": 1086,
           "role": "Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC."
         },
         {
           "name": "Arena::spell_direct_settle",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1191,
+          "line": 1224,
           "role": "10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling."
         },
         {
           "name": "spell_codes_until_long",
           "file": "src/open/out_tail_tour.rs",
-          "line": 264,
+          "line": 297,
           "role": "2x scalar inner pair loop emitting short inline words until a `LONG` code triggers `ChunkHit::Long`."
         },
         {
           "name": "evacuate_to_edges_u16",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1003,
+          "line": 1036,
           "role": "Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail."
         },
         {
@@ -1538,7 +1538,7 @@
         {
           "name": "decode_block_compact",
           "file": "src/lib.rs",
-          "line": 628,
+          "line": 630,
           "role": "1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`)."
         },
         {

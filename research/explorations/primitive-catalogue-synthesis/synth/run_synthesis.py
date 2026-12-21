@@ -86,6 +86,10 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
         # Only audit floor on actual throughput units (bytes/runs/syms) where ns/unit is meaningful.
         r_u = spec.reads_per_unit if spec else 1
         w_u = spec.writes_per_unit if spec else 0
+        # `libsais_transpose_bucket2` declares 65,536 reads/writes per block (one 256x256 matrix),
+        # while catalogue-kernels reports ns/elem (1 read + 1 write per element).
+        if spec and spec.unit == "block" and e.get("unit") == "elem" and pid == "libsais_transpose_bucket2":
+            r_u, w_u = 1, 1
         # For scalar refs we pass full floor; for pure logical ops set is_barrier if no mem traffic.
         audited[arm] = AuditedPrice(
             id=arm,
@@ -104,7 +108,7 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
     # Also compute x1 CPU stage totals for clear per-stage comparison
     cpu_stage_x1_ms = {k: v["ms_x4"]["median"] / 4.0 for k, v in sc10.items()}
     total_cpu_x1_ms = sum(v for k, v in cpu_stage_x1_ms.items() if k != "other_overhead")
-    gate_3pct_wall_x4_ms = 0.03 * wall_10t_ms_x4
+    gate_3pct_cpu_x1_ms = 0.03 * total_cpu_x1_ms
 
     def eval_candidate(
         stage: str,
@@ -119,12 +123,13 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
         # Enforce mandatory measured i9 price gate on any generated fusion
         admit_winner(primitives, {})
         delta_x1 = cand_ms_x1 - parent_ms_x1
-        # Conservative full-decode impact (overlap-attenuated saving at 10T)
-        naive_wall = wall_10t_ms_x4 + delta_x1 * 4.0
-        adj_wall, penalty = apply_composition_overlap(
-            wall_10t_ms_x4, naive_wall, alpha=COMPOSITION_OVERLAP_ALPHA
+        # Unit-consistent full-decode CPU impact (equals ideal 10t_par_fused wall % delta;
+        # on scanner-bound 10t_stream, worker-side gains have kappa=0).
+        naive_cpu_x1 = total_cpu_x1_ms + delta_x1
+        adj_cpu_x1, penalty_x1 = apply_composition_overlap(
+            total_cpu_x1_ms, naive_cpu_x1, alpha=COMPOSITION_OVERLAP_ALPHA
         )
-        pct_full_decode = (adj_wall - wall_10t_ms_x4) / wall_10t_ms_x4 * 100.0
+        pct_full_decode = (adj_cpu_x1 - total_cpu_x1_ms) / total_cpu_x1_ms * 100.0
         wcls = classify_winner(*parent_rw, *cand_rw)
         return {
             "stage": stage,
@@ -134,7 +139,7 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
             "cand_ms_x1": round(cand_ms_x1, 3),
             "delta_ms_x1": round(delta_x1, 3),
             "full_decode_pct_delta_attenuated": round(pct_full_decode, 3),
-            "overlap_penalty_ms_x4": round(penalty, 3),
+            "overlap_penalty_ms_x4": round(penalty_x1 * 4.0, 3),
             "clears_3pct_gate": (delta_x1 < 0 and abs(pct_full_decode) >= 3.0),
             "work_classification": wcls,
             "note": note,
@@ -220,23 +225,25 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
         )
     )
 
-    # 3. MTF & runs (~12% CPU) — featuring row 140's 3-shuffle branchless near move!
+    # 3. MTF & runs (~12% CPU) — featuring hot-loop-chain-mtf-front V3/V3b 3-shuffle branchless near move!
     mtf_x1 = cpu_stage_x1_ms["mtf_rle2"]
-    # Upper-bound impact: apply measured mtf_ssse3/mtf_ref ratio to the list-move share of mtf_rle2
-    # Dead-end row 135 established deleting ALL MTF list moves caps at 2.97% 1T (~22% of mtf_rle2).
+    # Upper-bound impact: apply measured mtf_ssse3/mtf_ref ratio to the list-move share of mtf_rle2.
+    # mtf-dense-ranks-wikidata established deleting ALL MTF list moves caps at 2.97% 1T (~22% of mtf_rle2).
     mtf_list_move_share_x1 = mtf_x1 * 0.22
     mtf_saved_x1 = mtf_list_move_share_x1 * max(0.0, 1.0 - mtf_move_ratio)
     candidates.append(
         eval_candidate(
             "3_mtf_runs",
-            "ssse3_3shuffle_mtf_near32_row140",
+            "ssse3_3shuffle_mtf_near32_v3b",
             ["avx2_mtf_front_shift_32"],
             mtf_x1,
             mtf_x1 - mtf_saved_x1,
             (1, 1, 0),
             (1, 1, 0),
             f"Physical i9 measured mtf_ssse3/mtf_ref = {mtf_move_ratio:.3f}x on 233 Open Wikidata blocks "
-            f"({mtf_move_ms_x1:.2f} vs {mtf_ref_ms_x1:.2f} ms x1). Applied to dead-end row 135's list-move share (~{mtf_list_move_share_x1:.2f} ms x1).",
+            f"({mtf_move_ms_x1:.2f} vs {mtf_ref_ms_x1:.2f} ms x1; hot-loop-chain-mtf-front V3/V3b). "
+            f"Applied to mtf-dense-ranks-wikidata list-move share (~{mtf_list_move_share_x1:.2f} ms x1); "
+            f"shipped runs::front_avx2_u8 already keeps (f0,f1) in registers.",
         )
     )
 
@@ -252,7 +259,7 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
             (1, 1, 0),
             (1, 1, 0),
             f"i9 measured chase_k8_gather/chase_k4 = {chase_k8_ms_x1/chase_k4_ms_x1:.3f}x "
-            f"(dead-end rows 44,126 confirmed: serial pointer-chasing resists SIMD gather).",
+            f"(serial pointer-chasing resists SIMD gather).",
         )
     )
 
@@ -277,6 +284,7 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
 
     # Enumeration telemetry for Phase 5 fusion space
     proposals = propose_fusions(specs, max_arity=2)
+    elim_proposals = [p for p in proposals if p.eliminated_intermediates]
     any_clears_3pct = any(c["clears_3pct_gate"] for c in candidates)
 
     report = {
@@ -290,13 +298,21 @@ def run_synthesis(catalogue_json: Path, out_json: Path) -> dict:
             "wall_ms_x4": wall_10t_ms_x4,
             "total_cpu_excl_overhead_ms_x1": round(total_cpu_x1_ms, 3),
             "overlap_alpha": COMPOSITION_OVERLAP_ALPHA,
-            "gate_3pct_wall_ms_x4": round(gate_3pct_wall_x4_ms, 3),
+            "gate_3pct_cpu_ms_x1": round(gate_3pct_cpu_x1_ms, 3),
             "stage_cpu_ms_x1": {k: round(v, 3) for k, v in cpu_stage_x1_ms.items()},
         },
         "catalogue_audit": {
             "atomic_primitives": len(specs),
             "hand_fused_primitives": 0,
             "legal_arity2_fusion_proposals": len(proposals),
+            "intermediate_eliminating_proposals": [
+                {"ops": list(p.ops), "sequence_id": p.sequence_id, "eliminated": list(p.eliminated_intermediates)}
+                for p in elim_proposals
+            ],
+            "intermediate_eliminating_note": (
+                "All 3 intermediate-eliminating arity-2 proposals are u32_stream codec round-trips "
+                "(bp128_unpack <-> svb_pack <-> svb_unpack) that delete no mibz2 work."
+            ),
             "measured_i9_arms": len(audited),
             "pr3838_loophole_guard_ok": True,
             "evidence_sha256": cat_data["evidence_sha256"],
