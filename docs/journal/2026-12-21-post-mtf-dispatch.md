@@ -201,3 +201,13 @@ Its paired pattern ratios were 0.99721 / 0.99979 and runs ratios
 0.98933 / 0.98991 in its own comparison. This is further reason to
 measure both matched controls in the same rounds. These observations
 are separate from the frozen screen and do not enter the decision.
+
+Master subsequently incorporated the new defaults in `be447b48a`
+(#3858). That change was external to this experiment. The comparison
+still requires the original feature graph. Enabling just the scanner on
+top of the new defaults would leave R+B+S enabled in the base arm.
+The workstation registration binds the old defaults, both fixed feature
+lists and the decoder source, including the opt-in code. Use the
+experiment branch for the measurements. The separate
+[compatibility check](../../research/composition-probes/post-mtf-dispatch/VERIFICATION.md#current-source-and-workstation-gate)
+exercises the revised route split on the source tree merged by #3858.
