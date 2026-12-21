@@ -132,56 +132,80 @@ Per the 00:31 owner correction, `libsais` and `libbsc` are treated strictly as *
 
 ---
 
-## Phase 4 Checkpoint — i9 Pricing Sweep Queued & Signalled (Awaiting Physical Receipts)
+## Phase 4 Checkpoint — Physical Intel Core i9-10900K Pricing & Stage-Page Integration
 
-### 4.1 Merged Infrastructure & Verified Signal
+### 4.1 Run Provenance & Integrity
 
 - **PR #3841 (`b0008e0011f6c26953f3b449b0a1c1a34ed9f294`):** Added multi-track `kind: "generic"` in `bench/coop_kernel_bench.py` + `TestGenericTarget` in `bench/test_coop_kernel_bench.py` (41/41 bench tests pass).
-- **PR #3839 (`0433206d058fda135d22db0497c87ee52273f94e` = `PIN_BENCH`):** Merged Phases 1–3, 5, `catalogue-kernels/`, `bwt-ref-points/`, `LeanBwt/Primitives/Catalogue.lean` (`lean-docs` green under Lean 4.37.1), `synth/`, `parse_i9_bundle.py`, and `asm_check.py`.
-- **PR #3846 (`ea8c2507632f04596a8d4730fce7c827ccb862a0` = `PIN_RECIPE`):** Queued `bench/cooperative/bench-primitive-catalogue-i9.json` (schema-2 `mechanism`, `default` + `jcc32`, 5 tracks covering all 47 arms, 1 batch × 9 rotated rounds, 1 warmup, `batch_seconds=600`, `budget_seconds=600`, `counters.enabled=false`) and appended its row to `bench/workstation-queue.txt`. All CI green (including `ab-recipe-validation` in 30m47s).
-- **Ready signal verified on `origin`:** `run-signal.yml` run `50717276037` succeeded; `git ls-remote --tags origin refs/tags/ready/bench-primitive-catalogue-i9` returns `ea8c2507632f04596a8d4730fce7c827ccb862a0`.
-- **Machine-code parity:** `research/explorations/primitive-catalogue-synthesis/results/asm-check.json` reports `"all_ok": true` (`failures: []`, `missing_symbols: []`) across the 19 checked SIMD/BMI/PCLMUL symbols on both `default` and `jcc32` (`mtf_front_shift_ssse3` was added after that snapshot).
-- **Planner & docs integration ready:** `research/cost-map/plan.py` now provides `load_primitive_catalogue()` and the `catalogue` subcommand (`--stage`, `--path`); `docs/scripts/render_stages.py` now provides `render_stage_catalogue_table()` and `render_overview_catalogue_table()` (covering all 8 stages plus `fallback-bwt`-only primitives such as `libsais_bipsi_symbol_rows`). No placeholder markers were inserted into `docs/site/stages/*.md` prior to real physical i9 data.
+- **PR #3839 (`0433206d058fda135d22db0497c87ee52273f94e` = `PIN_BENCH`):** Phases 1–3, 5, `catalogue-kernels/`, `bwt-ref-points/`, `LeanBwt/Primitives/Catalogue.lean` (`lean-docs` green under Lean 4.37.1), `synth/`, `parse_i9_bundle.py`, and `asm_check.py`.
+- **PR #3846 (`ea8c2507632f04596a8d4730fce7c827ccb862a0` = `PIN_RECIPE`):** Queued frozen schema-2 recipe `bench/cooperative/bench-primitive-catalogue-i9.json` (5 tracks, 47 arms, `default` + `jcc32`, 1 batch × 9 rotated rounds, 1 warmup, `counters.enabled=false`). All CI green (including `ab-recipe-validation` in 30m47s).
+- **Ready tag verified:** `refs/tags/ready/bench-primitive-catalogue-i9` -> `ea8c2507632f04596a8d4730fce7c827ccb862a0` (`run-signal.yml` run `50717276037`).
+- **Physical i9 run (`origin/evidence`):**
+  - Attempt: `bench-primitive-catalogue-i9/20261221T025612Z-ea8c2507632f` (`started_at: 2026-12-21T02:56:12Z`, `ended_at: 2026-12-21T02:57:53Z`, `exit: 0`, `outcome: "passed"`, 1m41s wall)
+  - Evidence commit: `4f2394a87fdcb2b25cbf4a8e051e7c925d22e6da` (`completeness: "final"`)
+  - Bundle: `bench-primitive-catalogue-i9/20261221T025612Z-ea8c2507632f-batch-0000.tar.gz`
+  - SHA-256 (verified): `c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b`
+  - Coverage: **94/94 samples** (47 arms × `default` & `jcc32`), **233/233 Open Wikidata blocks exact** on every arm in both builds, tight `default`/`jcc32` parity across all tracks.
+- **Machine-code parity:** `results/asm-check.json` reports `"all_ok": true` (`failures: []`, `missing_symbols: []`) across the 19 checked SIMD/BMI/PCLMUL symbols on both `default` and `jcc32` (`mtf_front_shift_ssse3` was added after that snapshot).
+- **Cost-map & stage-page integration:**
+  - `research/cost-map/results/primitive-catalogue.json` (47 priced arms, full provenance & licence metadata, verified bundle SHA-256).
+  - `research/cost-map/plan.py` provides `load_primitive_catalogue()` and `plan.py catalogue [--stage <slug>] [--path <file>]`.
+  - All 9 stage pages (`docs/site/stages/{index,huffman,mtf-and-runs,pass-1,induction,wiring,chase,spelling,settle}.md`) link every catalogue primitive (including `fallback-bwt`-only `libsais_bipsi_symbol_rows` on `index.md`) via `docs/scripts/render_stages.py`.
 
-### 4.2 Receipt Status (`origin/evidence`)
+### 4.2 Physical Intel Core i9-10900K Highlights (Paired SIMD vs Scalar Ref, 233 Open Wikidata Blocks)
 
-Polled `origin/evidence` from `02:55Z` through `03:00Z` after `ready/bench-primitive-catalogue-i9` landed: **zero receipts** under `receipts/bench-primitive-catalogue-i9/` (no refusal, no `started.json`). Latest `origin/evidence` commit was `fe0c1cc58` (`bench-atlas-stack-i9/20261220T231829Z-561bcddf3198 ended`, 23:18Z); `ready/bench-atlas-stack-i9` at `61f817308` is also waiting ahead of us.
+| SIMD arm | Scalar ref | Default ms (vs ref) | `D` ratio | `J` ratio | Def ns/unit | GB/s (`byte` unit) | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `mtf_ssse3` | `mtf_ref` | `42.98` vs `73.39` | **`0.586×`** | **`0.578×`** | `2.839` | — | Confirms `hot-loop-chain-mtf-front V3/V3b` 3-shuffle near-move speedup on Comet Lake Port-5 |
+| `crc_pclmul` | `crc_ref` | `13.09` vs `365.53` | **`0.036×`** | `0.036×` | `0.062` | `16.03` | 128-bit `PCLMULQDQ` + Barrett reduction |
+| `repeat_ssse3` | `repeat_ref` | `5.27` vs `515.33` | **`0.010×`** | `0.011×` | `0.025` | `39.81` | SSSE3 `pshufb` periodic repeat fill |
+| `rle1_avx2` | `rle1_ref` | `110.91` vs `199.55` | **`0.556×`** | `0.569×` | `0.529` | `1.89` | AVX2 quartet detector |
+| `wildcopy_avx2` | `wildcopy_ref` | `12.48` vs `11.87` | `1.051×` | `1.055×` | `0.059` | `16.80` | Slower than i9 ERMS slice copy |
+| `zr_avx2` | `zr_ref` | `11.07` vs `83.70` | **`0.132×`** | `0.133×` | `0.053` | `18.94` | AVX2 zero-run scan |
+| `nib_avx2` | `nib_ref` | `13.12` vs `84.55` | **`0.155×`** | `0.153×` | `0.062` | `15.99` | AVX2 `vpshufb` nibble classify |
+| `count0_avx2` | `count0_ref` | `10.40` vs `24.45` | **`0.425×`** | `0.427×` | `0.050` | `20.16` | AVX2 equality count |
+| `psum_avx2` | `psum_ref` | `4.49` vs `5.40` | `0.831×` | `0.840×` | `0.296` | — | AVX2 lane-doubling exclusive prefix sum |
+| `cmp8_ssse3` | `cmp8_ref` | `2.64` vs `11.56` | **`0.229×`** | `0.226×` | `0.175` | — | SSSE3 `pshufb` stream compaction |
+| `cmp32_avx2` | `cmp32_ref` | `4.26` vs `12.93` | **`0.330×`** | `0.333×` | `0.281` | — | AVX2 `vpermd` stream compaction |
+| `svb_ssse3` | `svb_ref` | `3.64` vs `66.34` | **`0.055×`** | `0.057×` | `0.240` | — | StreamVByte `pshufb` unpack |
+| `pxor_clmul` | `pxor_ref` | `0.07` vs `0.14` | `0.468×` | `0.475×` | `0.273` | — | `PCLMULQDQ` prefix XOR |
+| `b2i_bmi1` | `b2i_ref` | `6.22` vs `8.45` | `0.736×` | `0.805×` | `26.265` | — | BMI1 `tzcnt`/`blsr` bitmask-to-index |
+| `sel64_bmi2` | `sel64_ref` | `0.45` vs `0.18` | `2.562×` | `2.126×` | `1.906` | — | Slower than scalar popcount select64 |
+| `pdep_bmi2` | `pdep_ref` | `0.10` vs `9.58` | **`0.011×`** | `0.011×` | `0.443` | — | Hardware BMI2 `pdep` (fast on Intel) |
+| `pext_bmi2` | `pext_ref` | `0.10` vs `9.69` | **`0.011×`** | `0.011×` | `0.444` | — | Hardware BMI2 `pext` (fast on Intel) |
+| `pbig_sse2` | `pbig_ref` | `3.85` vs `4.66` | `0.826×` | `0.835×` | `0.252` | — | `libsais` SSE2 16-lane bigram prefix sum |
+| `run_lanes_sse2` | `run_lanes_ref` | `83.23` vs `219.12` | **`0.380×`** | `0.356×` | `0.397` | `2.52` | `libsais` uniform-run 16-lane scatter |
+| `chase_k8_gather` | `chase_k4` | `3.63` vs `1.72` | `2.113×` | `2.112×` | `0.951` | — | Slower; serial chase resists `vpgatherdd` |
 
-### 4.3 VM Dry-Run Reference *(VM dry-run only — NOT physical i9 prices)*
+Single-arm utilities on physical i9 (`default` / `jcc32` ms across 233 Open blocks): `hist_tiled` `74.22`/`73.93`, `segscan_ref` `9.74`/`9.81`, `p1_gap_ref` `11.30`/`12.99`, `p1_thist_ref` `11.19`/`11.19`, `trans256` `12.79`/`12.96`, `rank512` `4.84`/`4.83`, `wavelet_step` `5.18`/`5.20`. Complete 47-arm dataset lives in `research/cost-map/results/primitive-catalogue.json`.
 
-Every arm passed 233/233 Open Wikidata exactness prior to timing. Highlighted VM paired ratios vs scalar reference (directional only; physical i9 numbers will replace these once `evidence.json` arrives):
+---
 
-| Arm | Paired ratio (VM) | Notes |
-| --- | ---: | --- |
-| `mtf_ssse3` vs `mtf_ref` | `0.569×` (`84.86` vs `149.26 ms`) | Dead-end row 140 3-shuffle near-move (still awaiting i9 measurement) |
-| `chase_k8_gather` vs `chase_k4` | `1.810×` (`6.84` vs `3.78 ms`) | Slower; confirms dead-end rows 44/126 (serial chase resists SIMD gather) |
-| `crc_pclmul` vs `crc_ref` | `0.047×` | 128-bit `PCLMULQDQ` + Barrett reduction |
-| `rle1_avx2` vs `rle1_ref` | `0.402×` | AVX2 quartet detector |
-| `repeat_ssse3` vs `repeat_ref` | `0.012×` | SSSE3 `pshufb` periodic repeat fill |
-| `wildcopy_avx2` vs `wildcopy_ref` | `0.936×` | AVX2 32B wildcopy |
-| `zr_avx2` / `nib_avx2` | `0.246×` / `0.227×` | Zero-run & nibble `vpshufb` classification |
-| `cmp8_ssse3` / `cmp32_avx2` | `0.232×` / `0.409×` | Stream compaction LUTs |
-| `svb_ssse3` vs `svb_ref` | `0.072×` | StreamVByte `pshufb` unpack |
-| `run_lanes_sse2` vs `run_lanes_ref` | `0.385×` | Uniform-run 16-lane scatter |
-| `pdep_bmi2` / `pext_bmi2` | `0.013×` / `0.012×` | BMI2 bit scatter/extract |
+## Phase 6 Checkpoint — Bulk Synthesis Over the Full Priced Catalogue (Amendment 2)
 
-### 4.4 Deterministic Resume Steps
+Per Amendment 2, synthesis started on the high-CPU stages (Spelling+Settle, Huffman, MTF, Chase) rather than `Pass 1 -> induction`, reusing PR #3838's synthesis language, `FusionState`, and full-work price-audit rule.
 
-Once `receipts/bench-primitive-catalogue-i9/*/evidence.json` (`completeness == "final"`) lands on `origin/evidence`:
+- **Parent baseline (`research/cost-map/results/i9-prices.json`, `10t_stream` default):** `251.98 ms x1` active CPU (excl. `other_overhead`); `3%` gate = **`7.559 ms x1` CPU**; composition-overlap attenuation `alpha = 0.1641`.
+- **Unit fix applied:** `synth/run_synthesis.py::eval_candidate` initially subtracted summed 10T CPU deltas from `wall_10t_ms_x4` (`149.1575 ms`). Fixed to evaluate `delta_ms_x1` consistently against `total_cpu_excl_overhead_ms_x1` (`251.98 ms x1`). Also normalized `libsais_transpose_bucket2` (`trans256`) from block-scale (`65,536` reads/writes per matrix) to element-scale (`1` read + `1` write per `elem`) to match `catalogue-kernels` units.
+- **Full-work price audit:** Passed all 47 physical i9 arms with zero loopholes (`pr3838_loophole_guard_ok: true`).
+- **Fusion space audit (Phase 5):** `43` atomic primitives, `0` hand-fused, `116` legal arity-2 traversal-order proposals. The 3 intermediate-eliminating pairs (`fastpfor_simd_bp128_unpack <-> streamvbyte_pack_vpshufb <-> streamvbyte_unpack_vpshufb`) are all `u32_stream` codec round-trips that delete no mibz2 work; **zero** unmeasured `gen_fuse_*` fusions entered any winner.
+- **Machine-readable output:** `research/explorations/primitive-catalogue-synthesis/results/synthesis-results.json`.
 
-1. Fetch and parse into the cost map (verifies bundle SHA-256 and `completeness == "final"`):
-   ```bash
-   git fetch origin evidence
-   python3 research/explorations/primitive-catalogue-synthesis/parse_i9_bundle.py
-   ```
-2. Insert `<!-- stages:begin {slug}-catalogue-table -->` / `<!-- stages:end {slug}-catalogue-table -->` markers in the 8 stage pages (`docs/site/stages/{huffman,mtf-and-runs,pass-1,induction,wiring,chase,spelling,settle}.md`) and `overview-catalogue-table` in `docs/site/stages/index.md`, then run:
-   ```bash
-   python3 docs/scripts/render_stages.py --write
-   python3 docs/scripts/render_stages.py --check
-   ```
-3. Run Phase 6 bulk synthesis over the physical i9 prices (starting with Spelling+Settle, Huffman, MTF, and Chase per Amendment 2):
-   ```bash
-   python3 research/explorations/primitive-catalogue-synthesis/synth/run_synthesis.py
-   ```
-4. If any winner uses a `gen_fuse_*` generated fusion, compile/price it on i9 before admission; if any verified winner clears the **>= 3% full-decode gate** on paper against the actual parent (`alpha = 0.1641`), follow with Lean certification and a real-data `src/` kernel.
-5. Append final Phase 4 (physical i9 numbers + bundle SHA-256) and Phase 6 checkpoints here, write the final delta, run `frontier.py check`, and merge via PR.
+### 6.1 Evaluated Candidates (Descending CPU Share)
+
+| Stage | Candidate | `delta_ms_x1` (CPU) | Attenuated full-decode CPU % | Work classification | >= 3% gate |
+| --- | --- | ---: | ---: | --- | --- |
+| `1_spelling_settle` | `zstd_wildcopy_32_avx2_on_LONG` | `+0.494` | `+0.196%` | `microarch_only` (`+0/+0/+0`) | `False` |
+| `1_spelling_settle` | `libdeflate_pshufb_repeat_fill_10pct_bytes` | `-0.660` | `-0.219%` | `microarch_only` (`+0/+0/+0`) | `False` |
+| `1_spelling_settle` | `pclmul_crc32_plus_avx2_rle1_standalone_settle` | `+123.831` | `+49.143%` | `microarch_only` (`+0/+0/+0`) | `False` |
+| `2_huffman` | `libdeflate_two_level_huff_ceiling` | `+0.000` | `+0.000%` | `microarch_only` (`+0/+0/+0`) | `False` |
+| `3_mtf_runs` | `ssse3_3shuffle_mtf_near32_v3b` | `-2.798` | **`-0.928%`** | `microarch_only` (`+0/+0/+0`) | `False` |
+| `4_chase` | `avx2_vpgatherdd_k8_vs_k4` | `+41.107` | `+16.314%` | `microarch_only` (`+0/+0/+0`) | `False` |
+| `5_pass1_induction_settled_ref` | `pr3838_retained_ranks_ceiling` | `+0.000` | `+0.000%` | `microarch_only` (`+0/+0/+0`) | `False` |
+
+### 6.2 Context from Concurrent Findings & Final Verdict
+
+- **PR #3838 (`Pass 1 -> induction`):** Remaining `rank_nodes_from_edges` is `5.39 ms x1` (`2.2%` ceiling even if free); best candidate `fused_dom_compact` was `-0.10%` D / `-0.25%` J vs `#3812`.
+- **PR #3840 (`Pass 1 out.resize(n + INLINE, 0)`):** Worker pools already skip the zero-fill (`0.302% Ir`, `-0.124%` wall); kept `src/open.rs:703`.
+- **Work deletion vs write relocation:** Every external building-block substitution evaluated here is `microarch_only` (`0` reads/writes/intermediates deleted); none deletes algorithmic work on Open's pipeline.
+- **Verdict:** **No candidate clears the 3% full-decode paper gate** (best: `ssse3_3shuffle_mtf_near32_v3b` at **`-0.928%` attenuated CPU** against a scalar `copy_within` baseline, whereas shipped `runs::front_avx2_u8` already keeps `(f0, f1)` in registers; `mtf_ssse3` remains a valid physical i9 micro-kernel confirmation of `hot-loop-chain-mtf-front V3/V3b`). The priced external primitive catalogue (`research/cost-map/results/primitive-catalogue.json`, `plan.py catalogue`, all 9 rendered stage pages, `LeanBwt/Primitives/Catalogue.lean`, clean-room `catalogue-kernels/`, and traversal-order fusion codegen) stands complete as a verified, reusable deliverable.

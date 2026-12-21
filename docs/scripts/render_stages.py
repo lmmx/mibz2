@@ -1054,6 +1054,15 @@ def _fmt_cat_num(val: object, digits: int = 3) -> str:
     return "—"
 
 
+def _fmt_cat_ratio(val: object, baseline: object = None) -> str:
+    if isinstance(val, dict):
+        val = val.get("median")
+    if isinstance(val, (int, float)):
+        base = f" (`{baseline}`)" if baseline else ""
+        return f"{float(val):.3f}×{base}"
+    return "—"
+
+
 def render_stage_catalogue_table(slug: str, catalogue: dict, blob_base: str) -> str:
     """Render external primitive catalogue rows serving one stage page."""
     entries = [e for e in catalogue.get("entries", []) if slug in (e.get("stages") or [])]
@@ -1064,7 +1073,7 @@ def render_stage_catalogue_table(slug: str, catalogue: dict, blob_base: str) -> 
         f"Measured on physical i9-10900K (233 Open Wikidata blocks; bundle `{sha_short}`). "
         f"Full catalogue: [`primitive-catalogue.json`]({blob_base}/research/cost-map/results/primitive-catalogue.json).",
         "",
-        "| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | Ratio vs base | Source |",
+        "| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | vs track base | Source |",
         "|---|---|---|---:|---:|---:|---|",
     ]
     for e in entries:
@@ -1072,7 +1081,7 @@ def render_stage_catalogue_table(slug: str, catalogue: dict, blob_base: str) -> 
         prov_str = f"{prov.get('project', '—')} ({prov.get('licence', '—')})" if prov else "—"
         def_cell = f"{_fmt_cat_num(e.get('ns_per_unit_default'))} ({_fmt_cat_num(e.get('ms_233_default'), 2)})"
         jcc_cell = f"{_fmt_cat_num(e.get('ns_per_unit_jcc32'))} ({_fmt_cat_num(e.get('ms_233_jcc32'), 2)})"
-        ratio_cell = f"{_fmt_cat_num(e.get('paired_default'))}×" if isinstance(e.get("paired_default"), (int, float)) else "—"
+        ratio_cell = _fmt_cat_ratio(e.get("paired_default"), e.get("baseline_arm"))
         lines.append(
             f"| `{e['arm']}` (`{e.get('primitive_id', e['arm'])}`) | `{e.get('isa', '—')}` | "
             f"{prov_str} | {def_cell} | {jcc_cell} | {ratio_cell} | {_catalogue_source_link(e, blob_base)} |"
@@ -1114,14 +1123,14 @@ def render_overview_catalogue_table(catalogue: dict, blob_base: str) -> str:
         lines.append("")
         lines.append("### Fallback-BWT-only catalogue primitives")
         lines.append("")
-        lines.append("| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | Ratio vs base | Source |")
+        lines.append("| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | vs track base | Source |")
         lines.append("|---|---|---|---:|---:|---:|---|")
         for e in fallback_only:
             prov = e.get("provenance") or {}
             prov_str = f"{prov.get('project', '—')} ({prov.get('licence', '—')})" if prov else "—"
             def_cell = f"{_fmt_cat_num(e.get('ns_per_unit_default'))} ({_fmt_cat_num(e.get('ms_233_default'), 2)})"
             jcc_cell = f"{_fmt_cat_num(e.get('ns_per_unit_jcc32'))} ({_fmt_cat_num(e.get('ms_233_jcc32'), 2)})"
-            ratio_cell = f"{_fmt_cat_num(e.get('paired_default'))}×" if isinstance(e.get("paired_default"), (int, float)) else "—"
+            ratio_cell = _fmt_cat_ratio(e.get("paired_default"), e.get("baseline_arm"))
             lines.append(
                 f"| `{e['arm']}` (`{e.get('primitive_id', e['arm'])}`) | `{e.get('isa', '—')}` | "
                 f"{prov_str} | {def_cell} | {jcc_cell} | {ratio_cell} | {_catalogue_source_link(e, blob_base)} |"

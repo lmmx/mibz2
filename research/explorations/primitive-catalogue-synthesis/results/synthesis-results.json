@@ -1,0 +1,254 @@
+{
+  "amendment2_note": "Started with Spelling+Settle, Huffman, MTF, and Chase per Amendment 2. Pass 1 -> induction already settled by PR #3838.",
+  "any_clears_3pct_gate": false,
+  "atlas_primitives_count": 47,
+  "bwt_ref_points_vm_ms": {
+    "libbsc_2122_nofreq": {
+      "mb_per_s": 265.15,
+      "median_ms": 790.877,
+      "ns_per_byte": 3.7715
+    },
+    "libsais_2123_freq": {
+      "mb_per_s": 281.68,
+      "median_ms": 744.444,
+      "ns_per_byte": 3.5501
+    },
+    "libsais_2123_nofreq": {
+      "mb_per_s": 264.85,
+      "median_ms": 791.759,
+      "ns_per_byte": 3.7757
+    },
+    "mibz2_open": {
+      "mb_per_s": 307.13,
+      "median_ms": 682.774,
+      "ns_per_byte": 3.256
+    },
+    "mibz2_segmented": {
+      "mb_per_s": 280.21,
+      "median_ms": 748.358,
+      "ns_per_byte": 3.5687
+    }
+  },
+  "candidates": [
+    {
+      "cand_ms_x1": 58.409,
+      "candidate": "zstd_wildcopy_32_avx2_on_LONG",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": 0.494,
+      "full_decode_pct_delta_attenuated": 0.196,
+      "note": "Replaces LONG copy slice with AVX2 32B wildcopy on ~81% of output bytes; standalone ratio=1.051x on i9. Shipped spell_settle already fuses RLE1+CRC inside L1 (rle1=0.14 ms, crc=0.02 ms).",
+      "overlap_penalty_ms_x4": 0.0,
+      "parent_ms_x1": 57.914,
+      "primitives": [
+        "zstd_wildcopy_16_32"
+      ],
+      "stage": "1_spelling_settle",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    },
+    {
+      "cand_ms_x1": 57.254,
+      "candidate": "libdeflate_pshufb_repeat_fill_10pct_bytes",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": -0.66,
+      "full_decode_pct_delta_attenuated": -0.219,
+      "note": "Only applicable to short-period (1..15) runs; standalone repeat_ssse3=5.27 ms vs wildcopy_ref=11.87 ms.",
+      "overlap_penalty_ms_x4": 0.433,
+      "parent_ms_x1": 57.914,
+      "primitives": [
+        "libdeflate_pshufb_repeat_copy"
+      ],
+      "stage": "1_spelling_settle",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    },
+    {
+      "cand_ms_x1": 123.995,
+      "candidate": "pclmul_crc32_plus_avx2_rle1_standalone_settle",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": 123.831,
+      "full_decode_pct_delta_attenuated": 49.143,
+      "note": "Separate post-spell full-buffer scan regresses badly vs shipped L1-fused spell_settle (rle1+crc = 0.16 ms x1).",
+      "overlap_penalty_ms_x4": 0.0,
+      "parent_ms_x1": 0.164,
+      "primitives": [
+        "avx2_pclmul_crc32_barrett",
+        "avx2_rle1_quartet_scan"
+      ],
+      "stage": "1_spelling_settle",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    },
+    {
+      "cand_ms_x1": 36.195,
+      "candidate": "libdeflate_two_level_huff_ceiling",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": 0.0,
+      "full_decode_pct_delta_attenuated": 0.0,
+      "note": "Shipped Huff::decode_run already packs K=3 symbols per 10-bit root LUT; larger LUTs spill 32 KiB L1d across 6 groups (dead-end rows 18,43,70,98).",
+      "overlap_penalty_ms_x4": 0.0,
+      "parent_ms_x1": 36.195,
+      "primitives": [
+        "libdeflate_two_level_huff"
+      ],
+      "stage": "2_huffman",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    },
+    {
+      "cand_ms_x1": 27.896,
+      "candidate": "ssse3_3shuffle_mtf_near32_v3b",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": -2.798,
+      "full_decode_pct_delta_attenuated": -0.928,
+      "note": "Physical i9 measured mtf_ssse3/mtf_ref = 0.586x on 233 Open Wikidata blocks (42.98 vs 73.39 ms x1; hot-loop-chain-mtf-front V3/V3b). Applied to mtf-dense-ranks-wikidata list-move share (~6.75 ms x1); shipped runs::front_avx2_u8 already keeps (f0,f1) in registers.",
+      "overlap_penalty_ms_x4": 1.836,
+      "parent_ms_x1": 30.694,
+      "primitives": [
+        "avx2_mtf_front_shift_32"
+      ],
+      "stage": "3_mtf_runs",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    },
+    {
+      "cand_ms_x1": 78.043,
+      "candidate": "avx2_vpgatherdd_k8_vs_k4",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": 41.107,
+      "full_decode_pct_delta_attenuated": 16.314,
+      "note": "i9 measured chase_k8_gather/chase_k4 = 2.113x (serial pointer-chasing resists SIMD gather).",
+      "overlap_penalty_ms_x4": 0.0,
+      "parent_ms_x1": 36.936,
+      "primitives": [
+        "avx2_gather_step_k8_vpgather"
+      ],
+      "stage": "4_chase",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    },
+    {
+      "cand_ms_x1": 47.261,
+      "candidate": "pr3838_retained_ranks_ceiling",
+      "clears_3pct_gate": false,
+      "delta_ms_x1": 0.0,
+      "full_decode_pct_delta_attenuated": 0.0,
+      "note": "Settled by PR #3838 (NOT rerun as primary target): remaining rank_nodes_from_edges is 5.39 ms x1 (2.2% ceiling even if free); best candidate fused_dom_compact was -0.10% D / -0.25% J vs #3812.",
+      "overlap_penalty_ms_x4": 0.0,
+      "parent_ms_x1": 47.261,
+      "primitives": [],
+      "stage": "5_pass1_induction_settled_ref",
+      "work_classification": {
+        "classification": "microarch_only",
+        "delta_intermediates": 0,
+        "delta_reads": 0,
+        "delta_writes": 0,
+        "summary": "microarch_only (reads +0, writes +0, intermediates +0)"
+      }
+    }
+  ],
+  "catalogue_audit": {
+    "atomic_primitives": 43,
+    "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+    "hand_fused_primitives": 0,
+    "intermediate_eliminating_note": "All 3 intermediate-eliminating arity-2 proposals are u32_stream codec round-trips (bp128_unpack <-> svb_pack <-> svb_unpack) that delete no mibz2 work.",
+    "intermediate_eliminating_proposals": [
+      {
+        "eliminated": [
+          "vals"
+        ],
+        "ops": [
+          "fastpfor_simd_bp128_unpack",
+          "streamvbyte_pack_vpshufb"
+        ],
+        "sequence_id": "u32_stream"
+      },
+      {
+        "eliminated": [
+          "data",
+          "keys"
+        ],
+        "ops": [
+          "streamvbyte_pack_vpshufb",
+          "streamvbyte_unpack_vpshufb"
+        ],
+        "sequence_id": "u32_stream"
+      },
+      {
+        "eliminated": [
+          "vals"
+        ],
+        "ops": [
+          "streamvbyte_unpack_vpshufb",
+          "streamvbyte_pack_vpshufb"
+        ],
+        "sequence_id": "u32_stream"
+      }
+    ],
+    "legal_arity2_fusion_proposals": 116,
+    "measured_i9_arms": 47,
+    "pr3838_loophole_guard_ok": true
+  },
+  "counts_x1": {
+    "m_codes": 26567581.0,
+    "mtf_syms": 24970771.0,
+    "n_bytes": 209697662.0,
+    "rle1_runs": 12026.0,
+    "strips": 755021.0
+  },
+  "parent_baseline": {
+    "gate_3pct_cpu_ms_x1": 7.559,
+    "overlap_alpha": 0.1641,
+    "source": "research/cost-map/results/i9-prices.json (10t_stream default)",
+    "stage_cpu_ms_x1": {
+      "chase_or_walk": 36.936,
+      "crc": 0.025,
+      "fallback_bwt": 0.222,
+      "huffman_scan": 36.195,
+      "induction": 47.261,
+      "magic_scan": 0.0,
+      "mtf_rle2": 30.694,
+      "other_overhead": 145.236,
+      "pass1": 30.572,
+      "rle1": 0.139,
+      "spell_settle": 57.914,
+      "spelling": 0.0,
+      "wiring": 12.022
+    },
+    "total_cpu_excl_overhead_ms_x1": 251.98,
+    "wall_ms_x4": 149.1575
+  },
+  "pr3838_reused_prices_count": 0,
+  "schema_version": 1,
+  "svb_ssse3_vs_ref_ratio": 0.0549
+}

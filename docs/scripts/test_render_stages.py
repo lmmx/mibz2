@@ -238,7 +238,7 @@ class RenderStagesTests(unittest.TestCase):
                     "ns_per_unit_default": 0.5 + idx * 0.1,
                     "ms_233_jcc32": 10.2 + idx,
                     "ns_per_unit_jcc32": 0.52 + idx * 0.1,
-                    "paired_default": 0.85,
+                    "paired_default": {"min": 0.84, "median": 0.85, "max": 0.86},
                 }
             )
         entries.append(
@@ -263,6 +263,7 @@ class RenderStagesTests(unittest.TestCase):
         for slug in slugs:
             table = rs.render_stage_catalogue_table(slug, catalogue, blob_base)
             self.assertIn(f"proj-{slug} (MIT)", table)
+            self.assertIn("0.850×", table)
             self.assertIn("Default ns/unit (ms)", table)
             self.assertIn("`jcc32` ns/unit (ms)", table)
             self.assertIn("catalogue_spec.py", table)

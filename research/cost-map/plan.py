@@ -1999,6 +1999,8 @@ def cmd_catalogue(args: argparse.Namespace) -> None:
         return
 
     def _fmt(v: Any, digits: int = 3) -> str:
+        if isinstance(v, dict):
+            v = v.get("median")
         return f"{float(v):.{digits}f}" if isinstance(v, (int, float)) else "-"
 
     print(

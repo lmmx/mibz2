@@ -187,7 +187,7 @@ def test_primitive_catalogue_loader_and_cli() -> None:
                     "ns_per_unit_default": 3.22,
                     "ms_233_jcc32": 81.2,
                     "ns_per_unit_jcc32": 3.25,
-                    "paired_default": 0.57,
+                    "paired_default": {"min": 0.57, "median": 0.585, "max": 0.60},
                 },
                 {
                     "arm": "crc_pclmul",
@@ -216,6 +216,7 @@ def test_primitive_catalogue_loader_and_cli() -> None:
             check=True,
         )
         assert "mtf_ssse3" in res_all.stdout
+        assert "0.585" in res_all.stdout
         assert "crc_pclmul" in res_all.stdout
         assert "deadbeef" in res_all.stdout
         assert "Gopal et al. 2009" in res_all.stdout

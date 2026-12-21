@@ -132,6 +132,12 @@ The three kept levers established the register-resident bit buffer, compact one-
 | Crossover roots and shared symbols | **Stopped** | H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table. | On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
 <!-- stages:end huffman-levers-table -->
 
+## External primitive catalogue
+
+<!-- stages:begin huffman-catalogue-table -->
+_No external catalogue arms mapped to this stage._
+<!-- stages:end huffman-catalogue-table -->
+
 ## Open questions
 
 1. **Paying down the selector-run boundary without spilling registers.** Coalesced run boundaries account for roughly a quarter of Wikidata Huffman time, yet every in-loop check (`V7`–`V9`) added live values that spilled the table or batch pointer. Can a run-aware table switch live outside the register-bound batch loop—for instance by batching only full 50-symbol groups before a compact boundary handler?
