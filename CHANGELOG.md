@@ -23,6 +23,7 @@ Each public decode API was timed against 0.5.33 on an Intel i9-10900K at ten unr
 The comparison's frozen rule failed the two trade-offs above. The maintainer accepted both for this release (docs/journal/decisions.md, 20 December 2026). The other six APIs passed. Everywhere else the changes are V6b register-resident elimination of the Narrow endpoint's work, and routes chosen from core counts and CPU affinity rather than the CPU's identity.
 
 - The standard release gate, the streaming reader on the regular Wikidata corpus at 1 to 20 threads, passed: Wikidata 0.959x of 0.5.33 at ten threads.
+- After release, the published tags on the same i9: the streaming reader at 0.980x of 0.5.33 at ten threads (release scaling), and `decode_parallel` at 0.974x on Wikidata x4 (144.8 to 142.4 ms for the call alone, each release in its own harness) and 0.949x on x1.
 - Narrow elimination in Open construction uses register-resident chains with direct link-word stores, on every route (-1.46% default / -0.93% jcc32 wall on Wikidata 1T, i9, measured in its own change).
 - ARMv8 NEON and PMULL SIMD kernels for CRC-32, MTF, run-record fronts and RLE1 on little-endian aarch64 cut Wikidata 1-thread wall time to 0.39x of scalar (2.59x faster) and 4-thread wall time to 0.58x on Linux Arm (text 1-thread 0.70x), with peak 1-thread RSS within 0.8%
 
