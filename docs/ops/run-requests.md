@@ -169,8 +169,9 @@ bench-x-i9    research/x    expect=40m    pin=<40 hex>    claim=<queue claim>   
 
 is decided by the gates above with the pull request, review and CI gates replaced by two. At
 the pin, **`exploratory-diff`**: the diff against the merge-base with master touches nothing in
-`src/`, `Cargo.toml` or `Cargo.lock` (nor a nested `Cargo.*`, a root `build.rs`,
-`rust-toolchain.toml` or `.cargo/`), the recipe is a `bench-*` recipe with a `validate-<recipe>`
+`src/`, `Cargo.toml` or `Cargo.lock` (nor a nested `Cargo.*`, or `build.rs`,
+`rust-toolchain(.toml)` or `.cargo/` at any depth), the pin carries master's own copy of the
+runner's files (`TRUSTED_PATHS`: rebase if stale), the row has `expect=`, the recipe is a `bench-*` recipe with a `validate-<recipe>`
 recipe, and it carries no cooperative plan. **`exploratory-check`**: the tag
 `exploratory-ok/<recipe>/<pin>` is on origin at the pin, set by the Exploratory check workflow
 once the recipe resolved and its own validate recipe passed, run on master's copy of the rule with

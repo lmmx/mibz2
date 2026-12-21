@@ -278,8 +278,11 @@ production lane above is unchanged and remains the only route to acceptance or a
 **Admission** (`bench/exploratory.py`, read from the default branch and never from the pin). The
 pin's diff against its merge-base with the default branch must touch nothing in `src/`,
 `Cargo.toml` or `Cargo.lock`. Also refused, because cargo reads them to build those sources: a
-`Cargo.toml` or `Cargo.lock` at any depth, a root `build.rs`, `rust-toolchain.toml` and `.cargo/`.
-Both sides of a rename count. The recipe must be a `bench-*` recipe with its own
+`Cargo.toml` or `Cargo.lock`, `build.rs`, `rust-toolchain(.toml)` or a `.cargo/` directory at any
+depth. Both sides of a rename count. The pin must also carry the default branch's own copy of the
+files the run executes from its checkout (`just submit`, the submit and receipt scripts, this rule;
+`TRUSTED_PATHS` in `bench/exploratory.py`), so a branch that is stale on one of them rebases first
+(the merge-base diff alone would pass a stale copy). `expect=` is required on the row. The recipe must be a `bench-*` recipe with its own
 `validate-bench-*` recipe at the pin, and must not carry a cooperative plan
 (`bench/cooperative/<recipe>.json`): batched, budgeted evidence stays in the production lane. A
 pin refused here takes the production lane unchanged.
@@ -321,12 +324,23 @@ delta, as above). Its claim reads it as a lightweight exploratory record
 **The reset.** For a lane row the waiter, once the pin is admitted and before anything runs,
 resets the checkout to a clean copy of the pin: tracked files restored, an unfinished merge or
 rebase abandoned, every untracked file discarded, ignored or not. It does so again when the run
-ends, whatever the outcome. Kept: `corpora/`, `windows/`, `prefix/` (data inputs) and `target/`
-(the build cache, and a bundle `just submit` kept for a retry). A refusal resets nothing. A
+ends, whatever the outcome. Kept: `corpora/`, `windows/`, `prefix/` (data inputs, whether
+directories or symlinks), a `target` that is itself a symlink, and otherwise only the bundles
+`just submit` keeps for a retry (`target/<recipe>/*.tar.gz`). The rest of `target/`, the build
+cache, is wiped, because an unreviewed recipe can write there what a production run would
+consume: the cost is one rebuild after each exploratory run. Ignored root result files
+(for example `/occupancy-*.json`) go with the rest; a recipe that needs one to survive must
+archive it. The data inputs are not rebuilt, so a production run after an exploratory one
+verifies the corpora by hash as the housed path does. A hard kill (SIGKILL, power loss) skips the
+post-run reset, so the next waiter's pre-run reset is what bounds the leftovers. A refusal resets nothing. A
 file the run leaves behind is discarded rather than failing the run (production still fails it).
 Housed, the host checkout is reset to the commit it already has, never to the pin. The queue
 runner still refuses a dirty checkout when it starts, to protect uncommitted work, and counts
 nothing an exploratory run leaves as the dirt it refuses further runs for.
+
+**Readers.** `experiment_lifecycle.evidence_matches`/`evidence_state` and the archive readers in
+`frontier.py` skip any attempt carrying a `lane` label and any bundle under `exploratory/`, so an
+exploratory attempt neither completes a pin's evidence nor hides a production run still owed.
 
 **Trust.** The lane runs a pushed, unreviewed branch's recipe on the workstation, under the
 requester's live hold. It narrows what that can change (the decoder's sources and manifests are

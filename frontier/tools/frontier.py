@@ -3716,7 +3716,7 @@ def _recipe_bundles(queue_state, recipe):
             isinstance(rel, str)
             and rel.endswith(".tar.gz")
             and "/" in rel
-            and rel.split("/", 1)[0] != "cooperative"
+            and rel.split("/", 1)[0] not in ("cooperative", "exploratory")
             and (tree is None or rel in tree)
             and rel not in seen
         ):

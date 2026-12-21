@@ -527,7 +527,7 @@ link_legacy_evidence() {
     bash "$receipt_sh" json schema:int=1 event=evidence attempt="$attempt" run="$run" \
       bundle="$run.tar.gz" evidence_commit="$commit" sha256="$digest" \
       size:int="$(git cat-file -s "refs/remotes/origin/evidence:$run.tar.gz" 2>/dev/null)" \
-      outcome="$(sed -n 's/^- \*\*Outcome:\*\* //p' "$f" | head -1)" head="$ready" repo="$repo" \
+      outcome="$(sed -n 's/^- \*\*Outcome:\*\* //p' "$f" | head -1)" head="$ready" repo="$repo" ${lane:+lane=$lane} \
       linked_from=captured-notice > "$rec"
     timeout 120 bash "$receipt_sh" publish "$attempt" evidence "$rec" 2>&1 | sed 's/^/  /'
     rm -f "$rec"

@@ -1714,6 +1714,8 @@ class ExploratoryRows(Fixture):
         row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=express the run\n")
         self.assertIn("unknown lane", row.missing)
         row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory the run\n")
+        self.assertIn("expect", row.missing)
+        row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory expect=30m the run\n")
         self.assertEqual((row.missing, row.lane, row.claim, row.pr, row.review), ("", "exploratory", CLAIM, 0, 0))
 
     def test_a_production_row_is_still_gated_by_review_and_ci(self):

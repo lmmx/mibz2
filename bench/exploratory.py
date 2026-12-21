@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from pathlib import Path
 import subprocess
 import sys
 
@@ -52,17 +53,51 @@ JUSTFILES = ("Justfile", ".just")
 # this list is what cargo reads to decide how those sources compile, so a diff in it is a diff
 # in the decoder as built (stricter than the sign-off, never looser; a pin refused here takes
 # the production lane as before).
-FORBIDDEN_ROOT_DIRS = ("src/", ".cargo/")
-FORBIDDEN_ROOT_FILES = {"src", "build.rs", "rust-toolchain.toml", "rust-toolchain"}
-FORBIDDEN_ANYWHERE = {"Cargo.toml", "Cargo.lock"}
+# (cargo reads `.cargo/` config, `rust-toolchain*` and `build.rs` from the working directory and
+# its ancestors, so those are refused at any depth.)
+FORBIDDEN_ROOT_DIRS = ("src/",)
+FORBIDDEN_ROOT_FILES = {"src"}
+FORBIDDEN_ANYWHERE = {"Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml", "rust-toolchain"}
+FORBIDDEN_COMPONENTS = {".cargo"}
 
+# What the trusted runner executes or labels from the pin's own checkout (`just submit` is the pin's
+# `.just/submit.just` and bench/submit.sh, natively). A pin must carry the default branch's copy of
+# each, so an unreviewed branch can neither write the evidence branch its own way nor, being stale,
+# archive without the label. A branch behind the default branch on any of them rebases first.
+TRUSTED_PATHS = (
+    ".just/submit.just",
+    "bench/submit.sh",
+    "bench/receipt.sh",
+    "bench/bundle.sh",
+    "bench/await-submit.sh",
+    "bench/run-queue.sh",
+    "bench/ab_recipe_ci.py",
+    "bench/exploratory.py",
+    "bench/run_requests.py",
+)
 # Files an exploratory checkout reset never removes: the workstation's data inputs and its build
 # cache, all ignored by the repository. Everything else untracked, ignored or not, is discarded.
 # (`target/` also holds a bundle `just submit` kept for a retry after a failed archive.)
-PRESERVE = ("/corpora/", "/windows/", "/prefix/", "/target/")
-# the same paths as pathspecs, so that a kept directory a checkout does not ignore is neither
-# reported as discarded nor counted as the reset's leftovers
-KEPT = [f":(exclude){p.strip('/')}" for p in PRESERVE]
+# Data inputs only (kept as a directory or as a symlink to one on another disk). `target/` is not
+# kept: an unreviewed recipe can write there what a later production run would consume. Only the
+# bundles `just submit` keeps for a retry survive (target/<recipe>/<stamp>.tar.gz), and a `target`
+# that is itself a symlink is left alone, as the workstation's own arrangement.
+DATA = ("corpora", "windows", "prefix")
+BUNDLES = "/target/*/*.tar.gz"
+
+
+def preserve(cwd) -> list[str]:
+    """The `git clean -e` patterns, both forms of each name (a `name/` pattern matches only a
+    directory, so a symlinked `corpora` would otherwise be removed)."""
+    keep = [f"/{n}{suffix}" for n in DATA for suffix in ("", "/")]
+    target = Path(cwd) / "target"
+    keep += ["/target"] if target.is_symlink() else [BUNDLES]
+    return keep
+
+
+def kept_pathspecs(cwd) -> list[str]:
+    names = list(DATA) + (["target"] if (Path(cwd) / "target").is_symlink() else [])
+    return [f":(exclude){n}" for n in names]
 
 
 class Refusal(Exception):
@@ -85,7 +120,8 @@ def forbidden(path: str) -> bool:
     """Whether a repository path (as git prints it, relative to the root) is off limits."""
     if path in FORBIDDEN_ROOT_FILES or path.startswith(FORBIDDEN_ROOT_DIRS):
         return True
-    return path.rsplit("/", 1)[-1] in FORBIDDEN_ANYWHERE
+    parts = path.split("/")
+    return parts[-1] in FORBIDDEN_ANYWHERE or bool(FORBIDDEN_COMPONENTS & set(parts[:-1]))
 
 
 def inadmissible(paths) -> list[str]:
@@ -135,6 +171,14 @@ def admission_refusal(cwd, pin: str, recipe: str, base: str):
         return (
             f"{pin[:12]} touches {shown}: the exploratory lane is for a diff that leaves src/, "
             "Cargo.toml and Cargo.lock (and what builds them) alone; take the production lane"
+        )
+    drift = git(cwd, "diff", "--name-only", "--no-renames", base, pin, "--", *TRUSTED_PATHS, check=False)
+    if drift.returncode:
+        return f"cannot compare the runner's files at {pin[:12]} with {base}: {drift.stderr.strip()[:200]}"
+    if drift.stdout.strip():
+        return (
+            f"{pin[:12]} carries its own copy of {', '.join(drift.stdout.split())}, which the run "
+            f"executes from the checkout: rebase onto {base} so they match it"
         )
     if git(cwd, "cat-file", "-e", f"{pin}:bench/cooperative/{recipe}.json", check=False).returncode == 0:
         return (
@@ -237,7 +281,8 @@ def reset(cwd, pin: str):
         raise Refusal(f"{cwd} is not the top level of a git checkout; nothing was reset")
     if git(cwd, "cat-file", "-e", f"{pin}^{{commit}}", check=False).returncode:
         raise Refusal(f"{pin[:12]} is not a commit this checkout has; nothing was reset")
-    before = git(cwd, "status", "--porcelain", "--", ".", *KEPT).stdout.splitlines()
+    kept = kept_pathspecs(cwd)
+    before = git(cwd, "status", "--porcelain", "--", ".", *kept).stdout.splitlines()
     if before:
         print(f"exploratory reset: discarding {len(before)} change(s):", file=sys.stderr)
         for line in before[:40]:
@@ -248,10 +293,10 @@ def reset(cwd, pin: str):
         git(cwd, op, "--abort", check=False)
     git(cwd, "checkout", "--quiet", "--force", "--detach", pin)
     git(cwd, "reset", "--quiet", "--hard", pin)
-    excludes = [x for p in PRESERVE for x in ("-e", p)]
+    excludes = [x for p in preserve(cwd) for x in ("-e", p)]
     git(cwd, "clean", "--quiet", "-ffdx", *excludes)
     head = git(cwd, "rev-parse", "HEAD").stdout.strip()
-    left = git(cwd, "status", "--porcelain", "--", ".", *KEPT).stdout.strip()
+    left = git(cwd, "status", "--porcelain", "--", ".", *kept).stdout.strip()
     if head != pin or left:
         raise Refusal(f"the reset left HEAD at {head[:12]} with:\n{left[:500]}")
 

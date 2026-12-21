@@ -85,7 +85,8 @@ import tomllib
 import urllib.error
 import urllib.request
 
-import exploratory
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # for a caller that loads this file by path
+import exploratory  # noqa: E402
 
 RECIPE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -1068,6 +1069,8 @@ def parse_row(line, number=0):
             return missing(f"a lane={lane} row is never reviewed: it carries no pr= or review=")
         if not CLAIM.fullmatch(cols.get("claim", "")):
             return missing(f"a lane={lane} row names its claim= (exclusive hold)")
+        if "expect" not in cols:
+            return missing(f"a lane={lane} row declares expect= (its overrun observation)")
         return dataclasses.replace(base, claim=cols["claim"])
     named = [k for k in ("claim", "pr", "review") if k in cols]
     if named and len(named) < 3:

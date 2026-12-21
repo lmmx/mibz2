@@ -81,6 +81,7 @@ class Forbidden(unittest.TestCase):
         for path in (
             "src/lib.rs", "src/a/b/c.rs", "Cargo.toml", "Cargo.lock", "research/lab/Cargo.toml",
             "fuzz/Cargo.lock", "build.rs", "rust-toolchain.toml", ".cargo/config.toml", "src",
+            "bench/build.rs", "research/lab/rust-toolchain.toml", "research/lab/.cargo/config.toml", "bench/rust-toolchain",
         ):
             self.assertTrue(ex.forbidden(path), path)
 
@@ -88,7 +89,7 @@ class Forbidden(unittest.TestCase):
         for path in (
             "bench/run_requests.py", "Justfile", "research/lab/notes.md", "research/lab/src/x.rs",
             "docs/src/a.md", "frontier/deltas/x.md", "bench/cooperative/x.json", "srcs/a.rs",
-            "mysrc/a.rs", "Cargo.toml.bak", "CARGO.TOML", "tests/a.rs", "build.rs.md",
+            "mysrc/a.rs", "Cargo.toml.bak", "CARGO.TOML", "tests/a.rs", "build.rs.md", "docs/cargo/a.md", "bench/.cargo.md",
         ):
             self.assertFalse(ex.forbidden(path), path)
 
@@ -118,9 +119,30 @@ class Admission(Repo):
             "build-rs": lambda r: write(r, "build.rs"),
             "toolchain": lambda r: write(r, "rust-toolchain.toml"),
             "cargo-config": lambda r: write(r, ".cargo/config.toml"),
+            "nested-cargo-config": lambda r: write(r, "research/lab/.cargo/config.toml"),
+            "nested-build-rs": lambda r: write(r, "research/lab/build.rs"),
+            "nested-toolchain": lambda r: write(r, "bench/rust-toolchain.toml"),
         }.items():
             pin = self.branch(f"cargo-{name}", edit)
             self.assertIsNotNone(self.refusal(pin), name)
+
+    def test_a_pin_carrying_its_own_runner_files_is_refused(self):
+        for path in ex.TRUSTED_PATHS:
+            pin = self.branch("own-" + path.replace("/", "-"), lambda r, path=path: write(r, path, "# the branch's own\n"))
+            why = self.refusal(pin)
+            self.assertIn(path, why or "", path)
+            self.assertIn("rebase", why)
+
+    def test_a_pin_stale_on_a_runner_file_is_refused_until_it_matches(self):
+        stale = self.branch("stale", lambda r: write(r, "bench/notes2.txt"))
+        git(self.repo, "checkout", "-q", "master")
+        write(self.repo, "bench/submit.sh", "# newer on master\n")
+        commit(self.repo, "master moves")
+        self.assertIn("bench/submit.sh", self.refusal(stale) or "")
+        git(self.repo, "checkout", "-q", "-b", "rebased", stale)
+        git(self.repo, "merge", "-q", "--no-edit", "master")
+        self.assertIsNone(self.refusal(git(self.repo, "rev-parse", "HEAD")))
+        git(self.repo, "checkout", "-q", "master")
 
     def test_one_forbidden_path_among_many_allowed_ones_refuses(self):
         pin = self.branch("mixed", lambda r: (write(r, "bench/a.py"), write(r, "research/b.md"), write(r, "src/lib.rs", "x\n")))
@@ -334,13 +356,29 @@ class Reset(Repo):
 
     def test_data_inputs_and_the_build_cache_survive(self):
         pin = self.pinned()
-        for keep in ("corpora/wikidata.bz2", "windows/w0", "prefix/p0", "target/release/bench", "target/probe/20261221.tar.gz"):
+        for keep in ("corpora/wikidata.bz2", "windows/w0", "prefix/p0", "target/probe/20261221.tar.gz"):
             write(self.repo, keep)
+        write(self.repo, "target/release/bench")  # build cache: an unreviewed recipe may have written it
+        write(self.repo, "target/probe/scratch.bin")
         ex.reset(self.repo, pin)
-        for keep in ("corpora/wikidata.bz2", "windows/w0", "prefix/p0", "target/release/bench", "target/probe/20261221.tar.gz"):
+        for keep in ("corpora/wikidata.bz2", "windows/w0", "prefix/p0", "target/probe/20261221.tar.gz"):
             self.assertTrue((self.repo / keep).exists(), keep)
+        for gone in ("target/release/bench", "target/probe/scratch.bin"):
+            self.assertFalse((self.repo / gone).exists(), gone)
         # (windows/ and prefix/ are not ignored in this fixture: kept, and not the reset's leftovers)
         self.assertEqual(git(self.repo, "status", "--porcelain", "--", ".", ":(exclude)windows", ":(exclude)prefix"), "")
+
+    def test_symlinked_data_directories_survive(self):
+        pin = self.pinned()
+        disk = self.tmp / "other-disk"
+        for name in ("corpora", "windows", "prefix", "target"):
+            (disk / name).mkdir(parents=True)
+            (disk / name / "data").write_text("x\n")
+            (self.repo / name).symlink_to(disk / name)
+        ex.reset(self.repo, pin)
+        for name in ("corpora", "windows", "prefix", "target"):
+            self.assertTrue((self.repo / name).is_symlink(), name)
+            self.assertTrue((disk / name / "data").exists(), name)
 
     def test_a_checkout_left_at_another_commit_moves_to_the_pin(self):
         pin = self.pinned()

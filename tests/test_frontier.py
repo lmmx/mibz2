@@ -6824,6 +6824,15 @@ class TestReceiptDeclaredBundles(unittest.TestCase):
         q["attempts"] = {}
         self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), q["bundles_by_dir"]["x"])
 
+    def test_exploratory_archives_never_count(self) -> None:
+        rel = "exploratory/run-20261203T120000Z.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel)
+        for r in q["attempts"].values():  # the lane labels every receipt of the attempt
+            r["started"]["lane"] = r["evidence"]["lane"] = "exploratory"
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertNotEqual(self.mod.pin_lifecycle(q, "bench-x", FAKE_PIN)[0], "complete")
+
     def test_cooperative_and_partial_never_count(self) -> None:
         q = self.qs("bench-x", FAKE_PIN, "cooperative/run-1.tar.gz")
         self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
