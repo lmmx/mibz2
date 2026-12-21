@@ -560,3 +560,5 @@ The first worked example is [the memory and forward-lanes reader exposition](jou
 it records the actual reader's follow-up questions, explanations, and figure descriptions.
 It is a source for editorial work, not itself evidence that the experimental mechanisms
 have shipped.
+
+<!-- docs-only timing probe -->
