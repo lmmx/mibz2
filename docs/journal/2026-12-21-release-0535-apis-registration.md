@@ -25,7 +25,7 @@ fresh-process run of each shipped API against 0.5.34 on the i9.
   needed: v0.5.34 has the general dispatch.
 - **The rest is unchanged:** the same arms, the eight registered corpora (Wikidata x1 and x4,
   text, records, random, pattern, onebyte and runs), 10 unrestricted threads, 12 paired rounds
-  in both builds (default and jcc32), byte parity on every run, and VOID for anything missing.
+  of the release build (no jcc32 build, as in 0.5.34), byte parity on every run, and VOID for anything missing.
 
 ## Frozen decision rule
 

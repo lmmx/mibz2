@@ -96,11 +96,6 @@ def test_missing_api_is_void():
     assert verdict(rs)["verdict"] == "VOID"
 
 
-if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-    print("release_apis: all checks pass")
 
 
 GAIN = ("mibz2-whole", "mibz2-inmem-lent", "mibz2")
@@ -126,3 +121,10 @@ def test_required_gain_missing_is_fail_not_void():
 def test_required_gain_unknown_arm_is_void():
     res = release_apis.judge(rows(), threads=10, rounds=12, unreadable=[], require_gain=("mibz2-nope",))
     assert res["verdict"] == "VOID"
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+    print("release_apis: all checks pass")

@@ -31,7 +31,7 @@ against `mibz2-mem`) covers the routes' relative costs.
 - the same pinned and unpinned grids, corpora, guards, rounds, placements and memory gate;
 - every settle from `bench/settle_policy.json` by family;
 - each placement one Holm family at alpha 0.025;
-- the dispatch family scored by `bench/two_arm.py --primary-rule 2026-12-14`.
+- the dispatch family scored by `bench/two_arm.py` with its default primary rule (`absolute`), as the 0.5.34 recipe ran it. 0.5.34's registration named `--primary-rule 2026-12-14`, which its recipe never passed; this text follows the recipe.
 
 Only these change:
 
