@@ -56,7 +56,9 @@ theorem filterPack_length_eq_count {α : Type} (xs : List α) (mask : List Bool)
     | nil => simp at h
     | cons b bs =>
       have h' : rest.length = bs.length := by simpa using h
-      cases b <;> simp [filterPack, ih bs h', List.count_cons]
+      have ih' := ih bs h'
+      unfold filterPack at ih' ⊢
+      cases b <;> simp [ih', List.count_cons]
 
 /-- Head-flagged inclusive segmented prefix sum (Blelloch 1990). -/
 def segmentedScanAdd (vals : List Nat) (heads : List Bool) : List Nat :=
@@ -165,7 +167,10 @@ theorem gapProfile_sum_add_thick (widths : List Nat) (limit : Nat) :
     · have hgt : ¬ (w > limit) := by omega
       simp [gapProfile.go, h, hgt, ih]; omega
     · have hgt : w > limit := by omega
-      simp [gapProfile.go, h, hgt, ih]; omega
+      have ih' := ih 0
+      simp only [gapProfile.go, h, hgt, ↓reduceIte, decide_true, List.filter_cons, List.sum_cons]
+      dsimp only [GT.gt] at ih' ⊢
+      omega
 
 /-- Wiring's required thin-run order stream. -/
 def thinOrder (runs : List (Nat × Nat)) (limit : Nat := 16) : List (Nat × Nat) :=
