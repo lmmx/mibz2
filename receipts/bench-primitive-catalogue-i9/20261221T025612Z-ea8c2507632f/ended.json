@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-primitive-catalogue-i9/20261221T025612Z-ea8c2507632f",
+ "ended_at": "2026-12-21T02:57:53Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-primitive-catalogue-i9-20261221T025602Z.log",
+ "outcome": "passed",
+ "pin": "ea8c2507632f04596a8d4730fce7c827ccb862a0",
+ "recipe": "bench-primitive-catalogue-i9",
+ "schema": 1,
+ "started_at": "2026-12-21T02:56:12Z"
+}
