@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-0535-apis-r2/20261221T213958Z-11f684fcbc71",
+ "bundle": "release-0535-apis-r2/run-20261221T214003Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "76c09da209c6ad63478d7ba878bea6e5911be90e",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-0535-apis-r2/run-20261221T214003Z",
+ "schema": 1,
+ "sha256": "82397a7c08cea9135186d63ac9ce51ca668ac3ad7e3971594eb6078f648cfd2f",
+ "size": 406371
+}
