@@ -1134,6 +1134,7 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
     /// full remaining chunk slice `cur` (with `cur.len() >= 2 * span`) and `hi = pack | (epoch << 16)`
     /// when the band lies within the current chunk, otherwise delegates to `wire_fwd_slow`.
     #[cfg(any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"))]
+    #[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))] // callers are x86_64-only
     #[inline(always)]
     pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
         &mut self,

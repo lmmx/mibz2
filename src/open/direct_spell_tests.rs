@@ -589,17 +589,18 @@ fn miri_spell_inline_long_boundaries_and_bailout() {
     }
 }
 
-/// Verifies `wire-branchless` (`wire_fwd_edges_plain_avx2` + safe `fill_fwd_overlap_branchless`)
-/// and `chase-wide-const-bits` (`BITS = 17` / `18` 12-lane scalar chase) against `Segmented` on
-/// a real large Open block (`m > 65536`, exercising `BITS = 17`, spans `1..=40`, chunk-end and
-/// `edges`-end boundaries) under both AVX2 and scalar kernels.
+/// Whole-decode parity on a ~420 KiB repetitive JSON-like block, OpenCells (detected and scalar
+/// kernels), sequential and `decode_parallel` against `Segmented`. It was written to exercise
+/// `wire-branchless` and `chase-wide-const-bits`, but the 0.5.35 B5 review's counters found it
+/// reaches neither the const-bits chase, the AVX2 wire band nor the inline-long speller: it is a
+/// parity check only. The chase's direct differential is
+/// `out_tail_tour::const_bits_chase_tests::miri_const_bits_chase_matches_v2_fast`.
 #[test]
 fn worker_kernel_stack_large_open_block_parity() {
     if cfg!(miri) {
         return;
     }
-    // ~420 KiB semi-structured repetitive JSON-like payload -> single bzip2-9 Open block with
-    // `m > 70_000` (so `BITS = 17` triggers `run_out_u16_const_bits::<17, 12>` and wide band spans).
+    // ~420 KiB semi-structured repetitive JSON-like payload -> single bzip2-9 block.
     let mut raw = Vec::with_capacity(420_000);
     let mut seed = 0x1234_5678u32;
     let keys = [

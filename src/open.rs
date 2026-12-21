@@ -122,6 +122,11 @@ pub struct Kernel {
     #[cfg(feature = "split-flatq")]
     flatq: flatq::FlatQ16,
     rle_meta: interval_rle::RleMeta,
+    /// The caller's `Kernels::avx2` for this construction (set by `construct_capped`): the
+    /// AVX2 elimination (`atlas-elim-bm8`) runs only when it is set and the CPU has AVX2, so
+    /// `Kernels::scalar()` gets the scalar elimination
+    #[cfg_attr(not(feature = "out-scratch-flat"), allow(dead_code))]
+    elim_avx2: bool,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -699,6 +704,7 @@ impl Kernel {
         out: &mut Vec<u8>,
         avx2: bool,
     ) -> Option<(Counts, u32, u32)> {
+        self.elim_avx2 = avx2;
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
         out.resize(n as usize + INLINE, 0);
         #[cfg(feature = "ideal-construction")]
@@ -930,6 +936,14 @@ impl Kernel {
         let use_redesign = false;
         #[cfg(feature = "retained-ranks")]
         let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
+        if INDUCE {
+            kernel_hit!(OpenConstruct);
+            if self.rle_meta.enabled {
+                kernel_hit!(RankSkipProgram);
+            } else if self.wide(ns) {
+                kernel_hit!(RankSkipWide);
+            }
+        }
         let need = if INDUCE {
             let base = self.arena_words(ns, m as usize);
             #[cfg(feature = "retained-ranks")]
@@ -1191,8 +1205,10 @@ impl Kernel {
             {
                 #[cfg(feature = "retained-ranks")]
                 if let Some(c) = rank_cursors {
+                    kernel_hit!(RankBuilt);
                     c
                 } else if try_rank {
+                    kernel_hit!(RankFallback);
                     self.induced_inline_short(ns, n, &thin, &mut stats)
                 } else {
                     #[cfg(feature = "a6b-endpoint-redesign")]
@@ -3593,7 +3609,11 @@ impl OpenCellsOf<false> {
         );
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
     }
 }
 

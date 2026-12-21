@@ -63,6 +63,10 @@ bench-release-0535-apis-r2 (docs/journal/2026-12-21-release-0535-apis-r2-registr
 Wikidata x4 gain beyond the CI; decode_parallel and the streaming reader no loss beyond it. The frozen stop_test
 names the first registration; under the owner decision its gate (b) clause is read as bench-release-0535-apis-r2
 and that registration's bar.
+Gate (b) r2 at 11f684fc: PASS (frontier/deltas/2026-12-21-release-0535-gate-b-r2-readback.md): lent in-memory x4
+0.9274 [0.8956, 0.9604], decode_parallel 0.9939 [0.9746, 1.0136], streaming read 0.9584 [0.9215, 0.9968]. The 8f0c0224
+§5c sweep is stale for the release chain and Deploy (worker-cost paths changed since), so bench-recalibrate-0535 runs
+again on the merged master candidate before the chain is armed; the 8f0c0224 verdicts are not a waiver.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",

@@ -1,0 +1,10 @@
+[package]
+name = "b5h"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+mibz2 = { path = "../../../.." }
+[profile.release]
+debug-assertions = true
+overflow-checks = true
+[workspace]

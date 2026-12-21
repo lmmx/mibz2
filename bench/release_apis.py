@@ -6,6 +6,7 @@ release candidate against the last release, each API on its own, from one `ab ru
 every arm is paired with the same arm built from the base release (`ARM@<base ab>`):
 
     python3 bench/release_apis.py judge RUNS.jsonl [--threads 10] [--rounds 12] [--json OUT]
+        [--require-gain ARM[,ARM...]]
 
 Each API is judged twice with `release_preflight.judge_runs`, the §3.5 rule unchanged
 (PERFORMANCE-POLICY §2 rules 2-4: any Wikidata loss is a regression; a text loss is weighed by
@@ -21,6 +22,12 @@ random, pattern, onebyte, runs) is required for every API at the registered thre
 at least the registered rounds complete in both builds (owner amendment, 20 December 2026). Anything missing, incomplete or unreadable is VOID, never
 a pass. The table reports each API's medians in both builds, so the release notes can say which
 API gained what.
+
+`--require-gain` (owner direction for 0.5.35, 21 December 2026;
+docs/journal/2026-12-21-release-0535-apis-registration.md) adds one condition and changes nothing
+else: each named arm's Wikidata x4 paired wall ratio must lie wholly below 1 (upper 95% bound
+< 1). A valid run that otherwise passes but lacks a required gain is a FAIL, never a VOID, and
+names the arm (`gain_failures`).
 """
 
 from __future__ import annotations
@@ -105,7 +112,8 @@ def _medians(rows: list[dict], arm: str, corpus: str, threads: int) -> dict | No
     }
 
 
-def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int]) -> dict:
+def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
+          require_gain: tuple[str, ...] = ()) -> dict:
     problems: list[str] = [f"unreadable line {i}" for i in unreadable]
     # byte parity over every run of every arm and build, per corpus
     sigs: dict[str, set] = {}
@@ -154,13 +162,30 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int])
         entry["cells"] = cells
         apis.append(entry)
 
+    known = {arm for _, arm in APIS}
+    for arm in require_gain:
+        if arm not in known:
+            problems.append(f"--require-gain names no registered API arm: {arm}")
+    gain_failures: list[str] = []
+    for a in apis:
+        if a["arm"] not in require_gain:
+            continue
+        r = (a.get("cells") or {}).get(X4, {}).get("ratio")
+        if not r:
+            gain_failures.append(f"{a['arm']}: no paired Wikidata x4 cell to show a gain")
+        elif not r["wall_hi95"] < 1.0:
+            gain_failures.append(
+                f"{a['arm']}: Wikidata x4 wall {r['wall_ratio']:.4f} [{r['wall_lo95']:.4f}, "
+                f"{r['wall_hi95']:.4f}] is not a gain beyond noise")
     valid = not problems and all(a.get("valid") for a in apis)
-    passed = valid and all(a.get("passed") for a in apis)
+    passed = valid and all(a.get("passed") for a in apis) and not gain_failures
     return {
         "verdict": "PASS" if passed else ("FAIL" if valid else "VOID"),
         "threads": threads,
         "rounds": rounds,
         "problems": problems,
+        "require_gain": list(require_gain),
+        "gain_failures": gain_failures,
         "apis": apis,
     }
 
@@ -174,6 +199,9 @@ def _fmt_ratio(c: dict | None) -> str:
 def report(res: dict) -> str:
     out = [f"VERDICT={res['verdict']} (threads={res['threads']}, rounds>={res['rounds']})"]
     out += [f"problem: {p}" for p in res["problems"]]
+    if res.get("require_gain"):
+        out.append(f"required Wikidata x4 gain: {', '.join(res['require_gain'])}")
+    out += [f"gain failure: {g}" for g in res.get("gain_failures", [])]
     for a in res["apis"]:
         state = "PASS" if a.get("passed") else ("FAIL" if a.get("valid") else "VOID")
         out.append(f"\n## {a['api']} [{a['arm']}]: {state}")
@@ -201,9 +229,12 @@ def main(argv: list[str] | None = None) -> int:
     j.add_argument("--threads", type=int, default=10)
     j.add_argument("--rounds", type=int, default=12)
     j.add_argument("--json", type=Path)
+    j.add_argument("--require-gain", default="",
+                   help="comma-separated API arms whose Wikidata x4 wall must be a gain beyond noise")
     a = ap.parse_args(argv)
     rows, bad = _rows(a.runs)
-    res = judge(rows, threads=a.threads, rounds=a.rounds, unreadable=bad)
+    need = tuple(x for x in a.require_gain.split(",") if x)
+    res = judge(rows, threads=a.threads, rounds=a.rounds, unreadable=bad, require_gain=need)
     if a.json:
         a.json.write_text(json.dumps(res, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
     print(report(res))

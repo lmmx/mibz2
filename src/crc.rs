@@ -458,10 +458,12 @@ pub fn try_update_clean_rle1_v6_with(s: u32, data: &[u8], k: Kernels) -> CleanRl
     #[cfg(target_arch = "x86_64")]
     {
         if k.avx2 && k.clmul && data.len() >= 129 {
+            kernel_hit!(SettleV6Avx2);
             // SAFETY: `k.avx2 && k.clmul` guarantees AVX2, PCLMULQDQ, SSE4.1, SSSE3, SSE2.
             return unsafe { clmul_update_clean_rle1_v6_avx2(s, data) };
         }
     }
+    kernel_hit!(SettleV6Scalar);
     let _ = k;
     if has_rle1_quartet(data) {
         CleanRle1Result::Quartet {

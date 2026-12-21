@@ -916,8 +916,10 @@ impl Arena {
         k: Kernels,
     ) -> SettleOutcome {
         if !eligible {
+            kernel_hit!(WalkSettleIneligible);
             return SettleOutcome::NotApplied;
         }
+        kernel_hit!(WalkSettle);
         self.try_walk_direct_settle::<true>(
             links, root, bits, slots, widths, long, size, out, rle_runs, k,
         )
@@ -2114,5 +2116,147 @@ mod spell_xmm8_tests {
             panic!("expected Done")
         };
         assert_eq!(&out[..d], &want_bytes[..]);
+    }
+}
+
+/// B5 differential for `chase-wide-const-bits` (release 0.5.35 review): the 12-lane
+/// `run_out_u16_const_bits::<17 | 18, 12>` against the 8-lane `run_out_u16_v2_fast` on the same
+/// links, comparing the accepted path and each segment's logical code sequence (page layout
+/// differs legitimately). Before this, no library test reached the const-bits chase.
+#[cfg(all(test, feature = "chase-wide-const-bits"))]
+mod const_bits_chase_tests {
+    use super::*;
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+    }
+
+    fn run(links0: &[u32], root: u32, bits: u32, konst: bool) -> R {
+        let mut links = links0.to_vec();
+        let m = links.len();
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        let max_pages = m / PAGE_CODES + N + 2;
+        let n = max_pages * U16_PAGE_BYTES + 64;
+        let mut out = vec![0u8; n];
+        let mut arena = Arena::default();
+        arena.next_page.clear();
+        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
+        let initial: [u32; N] = std::array::from_fn(|i| {
+            std::mem::replace(&mut links[at[i]], (stop << bits) | at[i] as u32)
+        });
+        let (mut sh, mut st, mut sl) = ([NONE_PAGE; N], [NONE_PAGE; N], [0u16; N]);
+        let r = unsafe {
+            if konst {
+                match bits {
+                    17 => arena.run_out_u16_const_bits::<17, 12>(
+                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                        &mut sl,
+                    ),
+                    18 => arena.run_out_u16_const_bits::<18, 12>(
+                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                        &mut sl,
+                    ),
+                    _ => unreachable!(),
+                }
+            } else {
+                arena.run_out_u16_v2_fast(
+                    &links, &initial, root, bits, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                    &mut sl,
+                )
+            }
+        };
+        (r, out, arena.next_page.clone(), sh, st, sl)
+    }
+
+    type R = (
+        Option<([usize; N], usize)>,
+        Vec<u8>,
+        Vec<u16>,
+        [u16; N],
+        [u16; N],
+        [u16; N],
+    );
+    fn logical(r: &R) -> Vec<Vec<u16>> {
+        let (path, _) = r.0.unwrap();
+        let n = r.1.len();
+        let mut v = Vec::new();
+        for &seg in &path {
+            let mut codes = Vec::new();
+            let mut p = r.3[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == r.4[seg] {
+                    usize::from(r.5[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let base = page_start(n, p, U16_PAGE_BYTES);
+                for i in 0..cnt {
+                    codes.push(u16::from_le_bytes([
+                        r.1[base + 2 * i],
+                        r.1[base + 2 * i + 1],
+                    ]));
+                }
+                p = r.2[usize::from(p)];
+            }
+            v.push(codes);
+        }
+        v
+    }
+    #[test]
+    fn miri_const_bits_chase_matches_v2_fast() {
+        let mut rng = Rng(0xfeed_beef_1234_5678);
+        let mut some = 0;
+        let ms: &[usize] = if cfg!(miri) {
+            &[65_537, 131_073]
+        } else {
+            &[65_537, 70_001, 100_003, 131_072, 131_073, 200_000, 262_144]
+        };
+        for &m in ms {
+            let bits = (u32::BITS - ((m as u32) - 1).leading_zeros()).max(1);
+            assert!(bits == 17 || bits == 18);
+            let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+            for shape in 0..(if cfg!(miri) { 1 } else { 4 }) {
+                // permutation
+                let mut perm: Vec<u32> = (0..m as u32).collect();
+                for i in (1..m).rev() {
+                    let j = (rng.next() % (i as u64 + 1)) as usize;
+                    perm.swap(i, j);
+                }
+                let mut links = vec![0u32; m];
+                let ncycles = match shape {
+                    0 | 1 => 1,
+                    2 => 2,
+                    _ => 7,
+                };
+                let seg = m / ncycles;
+                for c in 0..ncycles {
+                    let lo = c * seg;
+                    let hi = if c + 1 == ncycles { m } else { (c + 1) * seg };
+                    for i in lo..hi {
+                        let nxt = if i + 1 == hi { perm[lo] } else { perm[i + 1] };
+                        let mut code = (rng.next() % u64::from(stop)) as u32;
+                        if shape == 1 && rng.next() % 50 == 0 {
+                            code = stop;
+                        } // embedded sentinel code
+                        links[perm[i] as usize] = (code << bits) | nxt;
+                    }
+                }
+                let root = (rng.next() % m as u64) as u32;
+                let a = run(&links, root, bits, false);
+                let b = run(&links, root, bits, true);
+                assert_eq!(a.0, b.0, "m {m} shape {shape}");
+                if a.0.is_some() {
+                    some += 1;
+                    assert_eq!(logical(&a), logical(&b), "m {m} shape {shape}");
+                }
+            }
+        }
+        eprintln!("const-bits differential: {some} accepted cases");
+        assert!(some > 0);
     }
 }

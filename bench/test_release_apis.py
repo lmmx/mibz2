@@ -96,6 +96,33 @@ def test_missing_api_is_void():
     assert verdict(rs)["verdict"] == "VOID"
 
 
+
+
+GAIN = ("mibz2-whole", "mibz2-inmem-lent", "mibz2")
+
+
+def test_required_gain_passes_when_shown():
+    res = release_apis.judge(rows(), threads=10, rounds=12, unreadable=[], require_gain=GAIN)
+    assert res["verdict"] == "PASS", release_apis.report(res)
+    assert res["gain_failures"] == []
+
+
+def test_required_gain_missing_is_fail_not_void():
+    # x4 neutral on decode_parallel: no regression, so 0.5.34's rule passes, but no gain
+    res = release_apis.judge(rows({("mibz2-whole", "wikidata-x4"): 1.0}), threads=10, rounds=12,
+                             unreadable=[], require_gain=GAIN)
+    assert res["verdict"] == "FAIL", release_apis.report(res)
+    assert len(res["gain_failures"]) == 1 and res["gain_failures"][0].startswith("mibz2-whole:")
+    assert all(a["passed"] for a in res["apis"])
+    # the same rows without the requirement: the unchanged rule
+    assert verdict(rows({("mibz2-whole", "wikidata-x4"): 1.0}))["verdict"] == "PASS"
+
+
+def test_required_gain_unknown_arm_is_void():
+    res = release_apis.judge(rows(), threads=10, rounds=12, unreadable=[], require_gain=("mibz2-nope",))
+    assert res["verdict"] == "VOID"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
