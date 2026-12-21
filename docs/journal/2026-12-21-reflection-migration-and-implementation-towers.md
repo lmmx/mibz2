@@ -149,3 +149,18 @@ The exploratory lane approved today is this table's first row made into process.
 - **Porting the theorem.** State the observability-plus-completeness composition result in Lean for the 3–4-layer tower. At that depth setoid bookkeeping is affordable without changing proof assistant.
 - **Executable interpretation checks.** A debug build that maps Rust state to the Lean model at each safe point in §3.3 and checks agreement, before any proof.
 - **Kernel choice as part of the contract.** Make the requested `Kernels` observable at the API layer and test it, closing the class of fault N1 found.
+
+## 5. Addendum: corrections from a second review (about 11:28)
+
+A second advisory session read the paper and this entry. Three points refine the analysis above.
+
+**A stage contract, not an equivalence.** The practical use at Pass 1 → induction is one Lean contract stating what the downstream stages need: the thin-run symbols in their original order (B3b) plus the counts induction consumes. The current two-pass producer and a candidate one-traversal producer would each be proved to supply that contract, and the consumer proofs would refer only to it. Swapping the producer then leaves the consumer proof untouched. This is Rideau's picture of two implementations of one hyper-state, not univalent transport: the two producers have no reversible correspondence between their intermediate states, so §3.4's "implementation" row applies. The decoder algebra already separates semantic proofs from count equations; this extends that separation across a stage boundary. The value is in reusing the correctness proof, not the price. The bulk-synthesis pilot (#3838) capped Pass 1 → induction at about 2.2%, so this boundary tests the method rather than promising speed.
+
+**The transport example needs the whole structure.** For a renumbering of chase rows, an old-to-new map with its inverse is not enough. Transport works only when links and labels are carried across too, so that stepping then translating equals translating then stepping, and the same bytes are emitted. A bijection on row identifiers alone proves nothing about the table.
+
+**Additivity is an analogy, not a theorem.** §3.5 calls the factorial's near-additivity the cost-side counterpart of Rideau's composition theorem. That overstates it. It held for the 16 combinations of R, B, S, M and P measured on the i9 on 21 December, on those corpora and builds, and supports nothing beyond them. A stated composition law for cost would still need its own conditions and its own evidence.
+
+Two priorities follow from the review and are adopted:
+
+- N1 (§3.2) is fixed first, with a test that asserts which kernel ran, not only which bytes came out. No new Lean work is needed for that.
+- Of the migration points in §3.6, the checkpoint after MTF/RLE2 is investigated first. Mid-induction switching waits until a block-level dispatcher has shown there is a gain worth the cost of translating live state.
