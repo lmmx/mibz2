@@ -370,6 +370,7 @@ pub unsafe fn exclusive_prefix_sum_u32_avx2(vals: &[u32], out: &mut [u32]) -> u3
 /// # Safety
 /// Caller must ensure `sse2` is enabled.
 #[cfg(target_arch = "x86_64")]
+#[inline(never)]
 #[target_feature(enable = "sse2")]
 pub unsafe fn prefix_bigrams_16_sse2(vals: &[u32; 16], sum: &mut u32, out: &mut [u32; 16]) -> u16 {
     let p = vals.as_ptr() as *const __m128i;

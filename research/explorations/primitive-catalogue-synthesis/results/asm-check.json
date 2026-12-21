@@ -1,0 +1,313 @@
+{
+  "all_ok": true,
+  "results": [
+    {
+      "binary": "target/cat-default/release/catalogue-kernels",
+      "failures": [],
+      "missing_symbols": [],
+      "ok": true,
+      "symbols": {
+        "bitmask_to_indices_bmi1": {
+          "found_insns": {
+            "blsr": true,
+            "tzcnt": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "chase_vpgatherdd_k8": {
+          "found_insns": {
+            "vpgatherdd": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "compact_u32_vpermd": {
+          "found_insns": {
+            "popcnt": true,
+            "vpermd": true
+          },
+          "ok": true,
+          "vzeroupper_count": 2
+        },
+        "compact_u8_pshufb": {
+          "found_insns": {
+            "popcnt": true,
+            "pshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "count_eq_u8_avx2": {
+          "found_insns": {
+            "popcnt": true,
+            "vpcmpeqb": true,
+            "vpmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "crc32_bzip2_pclmul": {
+          "found_insns": {
+            "pclmul": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "exclusive_prefix_sum_u32_avx2": {
+          "found_insns": {
+            "vpaddd": true,
+            "vpslldq": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "nibble_classify_avx2": {
+          "found_insns": {
+            "vpshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 2
+        },
+        "pdep64_bmi2_batch": {
+          "found_insns": {
+            "pdep": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "periodic_repeat_fill_ssse3": {
+          "found_insns": {
+            "pshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "pext64_bmi2_batch": {
+          "found_insns": {
+            "pext": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "prefix_bigrams_16_sse2": {
+          "found_insns": {
+            "paddd": true,
+            "pslldq": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "prefix_xor_clmul_batch": {
+          "found_insns": {
+            "pclmul": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "rle1_quartet_scan_avx2": {
+          "found_insns": {
+            "tzcnt": true,
+            "vpcmpeqb": true,
+            "vpmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 7
+        },
+        "run_lanes_scatter_sse2": {
+          "found_insns": {
+            "pcmpeqb": true,
+            "pmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "select64_bmi2": {
+          "found_insns": {
+            "pdep": true,
+            "tzcnt": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "streamvbyte_unpack_ssse3": {
+          "found_insns": {
+            "pshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "wildcopy_32_avx2": {
+          "found_insns": {
+            "vmovups|vmovdqu": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "zero_run_scan_avx2": {
+          "found_insns": {
+            "tzcnt": true,
+            "vpcmpeqb": true,
+            "vpmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 6
+        }
+      }
+    },
+    {
+      "binary": "target/cat-jcc32/release/catalogue-kernels",
+      "failures": [],
+      "missing_symbols": [],
+      "ok": true,
+      "symbols": {
+        "bitmask_to_indices_bmi1": {
+          "found_insns": {
+            "blsr": true,
+            "tzcnt": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "chase_vpgatherdd_k8": {
+          "found_insns": {
+            "vpgatherdd": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "compact_u32_vpermd": {
+          "found_insns": {
+            "popcnt": true,
+            "vpermd": true
+          },
+          "ok": true,
+          "vzeroupper_count": 2
+        },
+        "compact_u8_pshufb": {
+          "found_insns": {
+            "popcnt": true,
+            "pshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "count_eq_u8_avx2": {
+          "found_insns": {
+            "popcnt": true,
+            "vpcmpeqb": true,
+            "vpmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "crc32_bzip2_pclmul": {
+          "found_insns": {
+            "pclmul": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "exclusive_prefix_sum_u32_avx2": {
+          "found_insns": {
+            "vpaddd": true,
+            "vpslldq": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "nibble_classify_avx2": {
+          "found_insns": {
+            "vpshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 2
+        },
+        "pdep64_bmi2_batch": {
+          "found_insns": {
+            "pdep": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "periodic_repeat_fill_ssse3": {
+          "found_insns": {
+            "pshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "pext64_bmi2_batch": {
+          "found_insns": {
+            "pext": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "prefix_bigrams_16_sse2": {
+          "found_insns": {
+            "paddd": true,
+            "pslldq": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "prefix_xor_clmul_batch": {
+          "found_insns": {
+            "pclmul": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "rle1_quartet_scan_avx2": {
+          "found_insns": {
+            "tzcnt": true,
+            "vpcmpeqb": true,
+            "vpmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 7
+        },
+        "run_lanes_scatter_sse2": {
+          "found_insns": {
+            "pcmpeqb": true,
+            "pmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "select64_bmi2": {
+          "found_insns": {
+            "pdep": true,
+            "tzcnt": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "streamvbyte_unpack_ssse3": {
+          "found_insns": {
+            "pshufb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 0
+        },
+        "wildcopy_32_avx2": {
+          "found_insns": {
+            "vmovups|vmovdqu": true
+          },
+          "ok": true,
+          "vzeroupper_count": 1
+        },
+        "zero_run_scan_avx2": {
+          "found_insns": {
+            "tzcnt": true,
+            "vpcmpeqb": true,
+            "vpmovmskb": true
+          },
+          "ok": true,
+          "vzeroupper_count": 6
+        }
+      }
+    }
+  ]
+}
