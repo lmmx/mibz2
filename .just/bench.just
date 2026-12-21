@@ -3478,6 +3478,138 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
     date -u +%FT%TZ > "$O/finished.txt"
     bash bench/bundle.sh "$O"
 
+validate-bench-release-0535-apis:
+    just bench-release-0535-apis 12 10 validate
+
+# Owner direction, 21 December 2026 (release-0-5-35, gate (b); registration
+# docs/journal/2026-12-21-release-0535-apis-registration.md): 0.5.34's per-API comparison
+# repeated for 0.5.35's candidate against v0.5.34. The candidate is
+# frontier/claims/release-0-5-35.toml's candidate_pin at this recipe's commit (the release
+# branch head once green, which need not be on master); the recipe refuses an empty or
+# malformed pin. Same arms, corpora, placement, rounds and §3.5 rule per API, plus
+# --require-gain: decode_parallel (mibz2-whole), the lent in-memory reader (mibz2-inmem-lent)
+# and the streaming reader (mibz2) must each show a Wikidata x4 gain beyond noise.
+bench-release-0535-apis ROUNDS="12" THREADS="10" DRY="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    PIN=$(python3 -c 'import tomllib; print(tomllib.load(open("frontier/claims/release-0-5-35.toml", "rb"))["candidate_pin"])')
+    [[ "$PIN" =~ ^[0-9a-f]{40}$ ]] \
+      || { echo "bench-release-0535-apis: release-0-5-35's candidate_pin is not a full commit SHA: '$PIN'"; exit 1; }
+    BASE=49ca845b67fec72065650803fb8a789e8b0ddab6
+    BASE_TAG=v0.5.34
+    dry="{{DRY}}"
+    export RUSTUP_TOOLCHAIN=1.99.1
+    W=$PWD/target/release-0535-apis
+    mkdir -p "$W"
+    # the candidate: PIN's library, built in its own worktree under this commit's harness (so
+    # nothing on master after the pin, a test fix included, reaches what is measured)
+    CW=$W/cand
+    AB=$CW/target/release/examples/ab
+    B=$W/base
+    arms="mibz2-whole mibz2-inmem mibz2-inmem-lent mibz2 mibz2-mem-lent mibz2-file mibz2-file-inmem mibz2-file-whole"
+    git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$BASE"
+    # the base build: v0.5.34's library under this commit's harness (0.5.34 has every API the
+    # harness's arms here call, so unlike 0.5.34's recipe the base copy is not patched)
+    base_build() {
+      if [ -d "$B" ] && [ ! -e "$B/.git" ]; then rm -rf "$B"; fi
+      if [ -d "$B" ]; then
+        [ "$(git -C "$B" rev-parse HEAD)" = "$BASE" ] || { echo "bench-release-0535-apis: $B is not at $BASE"; return 1; }
+      else
+        git worktree add -q --detach "$B" "$BASE"
+      fi
+      git -C "$B" checkout -q "$BASE" -- examples/ab.rs
+      git -C "$B" diff --quiet "$BASE" -- src Cargo.toml Cargo.lock \
+        || { echo "bench-release-0535-apis: the base worktree's library differs from $BASE"; return 1; }
+      cp examples/ab.rs "$B/examples/ab.rs"
+      (cd "$B" && cargo build -q --locked --release --example ab)
+    }
+    cand_build() {
+      git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PIN"
+      if [ -d "$CW" ] && [ ! -e "$CW/.git" ]; then rm -rf "$CW"; fi
+      if [ -d "$CW" ]; then
+        [ "$(git -C "$CW" rev-parse HEAD)" = "$PIN" ] || { echo "bench-release-0535-apis: $CW is not at $PIN"; return 1; }
+      else
+        git worktree add -q --detach "$CW" "$PIN"
+      fi
+      git -C "$CW" checkout -q "$PIN" -- examples/ab.rs
+      git -C "$CW" diff --quiet "$PIN" -- src Cargo.toml Cargo.lock \
+        || { echo "bench-release-0535-apis: the candidate worktree's library differs from $PIN"; return 1; }
+      cp examples/ab.rs "$CW/examples/ab.rs"
+      (cd "$CW" && cargo build -q --locked --release --example ab)
+    }
+    all_arms() {
+      local a out=""
+      for a in $arms; do out="$out,$a,$a@$B/target/release/examples/ab"; done
+      echo "${out#,}"
+    }
+    if [ "$dry" = validate ]; then
+      cand_build
+      base_build
+      "$AB" validate --arms "$(all_arms)"
+      exit 0
+    fi
+    O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-release-0535-apis (docs/journal/2026-12-20-release-0535-apis-registration.md): ${PIN:0:8} against $BASE_TAG (${BASE:0:8}) at $(git rev-parse HEAD), every public decode API paired, unrestricted at {{THREADS}} threads, {{ROUNDS}} rounds"
+    date -u +%FT%TZ > "$O/started.txt"
+    [ -z "$(git status --porcelain --untracked-files=no)" ] \
+      || { echo "bench-release-0535-apis: the checkout has local changes"; exit 1; }
+    git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q --no-tags origin $PIN
+    git fetch -q origin "+refs/tags/$BASE_TAG:refs/tags/$BASE_TAG"
+    [ "$(git rev-parse --verify "$BASE_TAG^{commit}")" = "$BASE" ] \
+      || { echo "bench-release-0535-apis: $BASE_TAG is not $BASE"; exit 1; }
+    rustc -V | grep -q '^rustc 1\.99\.1 ' \
+      || { echo "bench-release-0535-apis: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
+    cargo build -q --locked --release --target-dir "$PWD/target" --example windows
+    cand_build
+    echo "candidate src, Cargo.toml and Cargo.lock: $PIN's (worktree $CW)" | tee "$O/pin.txt"
+    base_build
+    git rev-parse HEAD > "$O/commit.txt"
+    diff <(git show "$PIN:examples/ab.rs") "$CW/examples/ab.rs" > "$O/cand-harness.diff" || true
+    diff <(git show HEAD:examples/ab.rs) "$B/examples/ab.rs" > "$O/base-harness.diff" || true
+    { rustc -vV; cargo -vV; } | tee "$O/toolchain.txt"
+    sha256sum "$AB" "$B/target/release/examples/ab" | tee "$O/binaries.sha256"
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    C=$W/corpora-${O##*/}
+    mkdir "$C"
+    python3 bench/wikidata.py build bench/wikidata.json "$dir" "$PWD/target/release/examples/windows" "$C/wikidata.bz2"
+    cat "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" > "$C/wikidata-x4.bz2"
+    "$AB" gen "$C" 16 >/dev/null
+    files=("$C/wikidata.bz2" "$C/wikidata-x4.bz2")
+    for g in text records random pattern onebyte runs; do files+=("$C/$g.bz2"); done
+    sha256sum "${files[@]}" | tee "$O/inputs.sha256"
+    "$AB" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    grep Cpus_allowed_list /proc/self/status > "$O/cpus-allowed.txt"
+    "$AB" validate --arms "$(all_arms)" | tail -1 | tee "$O/plan.txt"
+    # unrestricted, as a user's process runs: every online CPU, nothing held (the x4 release
+    # recipe's placement), the settle from bench/settle_policy.json's unpinned family
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$AB" --family unpinned --threads "{{THREADS}}")
+    if [ "${#settle[@]}" -gt 0 ] && [ "$(python3 bench/settle_policy.py settle-free --driver "$AB" --family unpinned --threads "{{THREADS}}")" = yes ]; then
+      placement=(--unpinned --sysfs-state "${settle[@]}")
+    elif [ "${#settle[@]}" -gt 0 ]; then
+      placement=(--unpinned --prespin-ms 100 --sysfs-state "${settle[@]}")
+    else
+      placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+    fi
+    python3 bench/settle_policy.py describe --driver "$AB" --family unpinned --threads "{{THREADS}}"
+    [ -z "$dry" ] || { echo "bench-release-0535-apis: DRY RUN: no timing kept; not evidence" | tee "$O/DRY-RUN.txt"; bash bench/bundle.sh "$O"; exit 0; }
+    "$AB" run "$O/runs.jsonl" --arms "$(all_arms)" --threads "{{THREADS}}" --rounds {{ROUNDS}} \
+      "${placement[@]}" "${files[@]}"
+    date -u +%FT%TZ > "$O/timed.txt"
+    "$AB" summary "$O/runs.jsonl" --ref mibz2 > "$O/summary.txt" || true
+    python3 bench/release_apis.py judge "$O/runs.jsonl" --threads "{{THREADS}}" --rounds {{ROUNDS}} \
+      --require-gain mibz2-whole,mibz2-inmem-lent,mibz2 --json "$O/verdict.json" | tee "$O/verdict.txt" \
+      || echo "bench-release-0535-apis: not a pass (verdict.txt says which API and why); the bundle is kept"
+    date -u +%FT%TZ > "$O/finished.txt"
+    bash bench/bundle.sh "$O"
+
 # The fresh-buffer transfer test of spell-inline-long (owner direction, 20 December 2026, item 4;
 # docs/journal/2026-12-20-spell-long-fresh-registration.md): decode_parallel at 10 threads,
 # unrestricted, on Wikidata x4, beside the distinct-block corpus (bench/wikidata-distinct.json)
