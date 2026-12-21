@@ -68,6 +68,20 @@ expect() {  # seconds, nothing when unset, "malformed" when unreadable
     if (!m || n <= 0) { print "malformed"; exit }
     printf "%d\n", n * m + 0.5 }'
 }
+# The lane a recipe's queue rows put it in ("exploratory", or nothing for production), read from
+# the same trusted queue copy: a label every record of an exploratory run carries, never a claim
+# the run itself can make (frontier/OPERATIONS.md, "The exploratory lane").
+lane() {
+  # the waiter's own decision (WORKSTATION_LANE, from the queue it read) can only add the label; the queue's row is the other source, so a row removed mid-run does not drop it
+  [[ ${WORKSTATION_LANE:-} == exploratory ]] && { echo exploratory; return 0; }
+  queue_text | awk -v r="$1" '!/^[[:space:]]*#/ && $1 == r {
+        for (k = 3; k <= NF && $k ~ /^[a-z]+=/; k++) if ($k ~ /^lane=/) {print substr($k, 6); exit} }' | head -1
+}
+lane_kv() {  # "lane=<lane>" for a labelled recipe, nothing for the production lane
+  local l; l=$(lane "$1")
+  [[ $l =~ ^[a-z]+$ ]] && printf 'lane=%s' "$l"
+  return 0
+}
 publish_path() {  # <path> <file> <commit label>: append-only, idempotent, never forced
   local path=$1 file=$2 label=$3 blob try parent have index tree commit
   blob=$(git hash-object -w "$file")
@@ -124,7 +138,7 @@ start)
     args="$*" branch="$branch_name" pin="$pin" started_at="$started" host="$host" \
     expect_seconds:int="${exp//malformed/}" expect_declared="$([[ $exp == malformed ]] && echo malformed || echo "${exp:+yes}")" \
     eta="$eta" overdue_at="$overdue" overrun_factor:int="$factor" log="$log" \
-    repo="$(meta repo)" > "$rec"
+    repo="$(meta repo)" $(lane_kv "$recipe") > "$rec"
   # A cooperative recipe (its frozen plan bench/cooperative/<recipe>.json at this checkout, the
   # ready pin) records its registration in started.json (bench/cooperative/LIFECYCLE.md §4),
   # so every reader classifies the attempt as cooperative from its own receipts.
@@ -154,7 +168,7 @@ end)
   rec=$(mktemp)
   bash "$self" json schema:int=1 event=ended attempt="$attempt" recipe="$recipe" pin="$pin" \
     exit:int="$rc" outcome="${RECEIPT_OUTCOME:-$([[ $rc == 0 ]] && echo passed || echo failed)}" \
-    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" > "$rec"
+    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" $(lane_kv "$recipe") > "$rec"
   bash "$self" publish "$attempt" ended "$rec" || { rm -f "$rec"; exit 1; }
   rm -f "$rec"
   ;;
@@ -200,6 +214,7 @@ refuse)
   python3 -I -c '
 import datetime, hashlib, json, os, re, sys
 recipe, pin, stage, reason, branch_head, branch, *args = sys.argv[1:]
+lane = os.environ.get("REFUSAL_LANE", "")
 home = os.environ.get("HOME", "")
 text = reason
 if home and home != "/":
@@ -211,7 +226,8 @@ now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"
 print(f"{recipe}/{pin[:12]}-{key}")
 print(json.dumps({"schema": 1, "event": "refused", "recipe": recipe, "pin": pin, "stage": stage,
                   "reason": text, "args": ",".join(args), "branch": branch,
-                  "branch_head": branch_head, "refused_at": now}, indent=1, sort_keys=True))
+                  "branch_head": branch_head, "refused_at": now,
+                  **({"lane": lane} if re.fullmatch(r"[a-z]+", lane) else {})}, indent=1, sort_keys=True))
 ' "$recipe" "$pin" "$stage" "$reason" "${REFUSAL_BRANCH_HEAD:-}" "${REFUSAL_BRANCH:-}" "$@" > "$rec" || { rm -f "$rec"; die "could not build the refusal"; }
   id=$(head -1 "$rec"); sed -i 1d "$rec"
   publish_path "refusals/$id.json" "$rec" "refusal $id"
@@ -223,7 +239,7 @@ interrupted)
   rec=$(mktemp)
   bash "$self" json schema:int=1 event=ended attempt="$attempt" recipe="$recipe" pin="$pin" \
     exit:int= outcome=interrupted why="${why:0:200}" \
-    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" > "$rec"
+    started_at="$started" ended_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" log="$log" $(lane_kv "$recipe") > "$rec"
   bash "$self" publish "$attempt" ended "$rec" || { rm -f "$rec"; exit 1; }
   rm -f "$rec"
   ;;

@@ -6824,6 +6824,15 @@ class TestReceiptDeclaredBundles(unittest.TestCase):
         q["attempts"] = {}
         self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), q["bundles_by_dir"]["x"])
 
+    def test_exploratory_archives_never_count(self) -> None:
+        rel = "exploratory/run-20261203T120000Z.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel)
+        for r in q["attempts"].values():  # the lane labels every receipt of the attempt
+            r["started"]["lane"] = r["evidence"]["lane"] = "exploratory"
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertNotEqual(self.mod.pin_lifecycle(q, "bench-x", FAKE_PIN)[0], "complete")
+
     def test_cooperative_and_partial_never_count(self) -> None:
         q = self.qs("bench-x", FAKE_PIN, "cooperative/run-1.tar.gz")
         self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
@@ -6876,6 +6885,26 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         q["bundle_cache"][q["bundles_by_dir"]["x"][0]]["final"] = False  # one batch of several
         self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
         self.assertEqual(self.mod.workstation_ledger(q)["outstanding"], [("bench-x", FAKE_PIN)])
+
+    def test_a_finished_exploratory_run_is_consumed_not_occupied_capacity(self) -> None:
+        rel = "exploratory/bench-x/20261203T120000Z.tar.gz"
+        att = _receipts("bench-x", FAKE_PIN, started={"lane": "exploratory"},
+                        evidence={"bundle": rel, "run": rel[:-7], "lane": "exploratory"})
+        q = self.qs(att, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual((led["outstanding"], led["evidenced"]), ([], []))
+        self.assertEqual([c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "exploratory")])
+
+    def test_a_running_exploratory_run_still_occupies_the_workstation(self) -> None:
+        att = _receipts("bench-x", FAKE_PIN, started={"lane": "exploratory"})
+        q = self.qs(att, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual((led["outstanding"], led["consumed"]), ([("bench-x", FAKE_PIN)], []))
+
+    def test_a_recipe_named_exploratory_does_not_read_the_exploratory_archive(self) -> None:
+        q = _qs()
+        q["bundles_by_dir"]["exploratory"] = ["exploratory/bench-y/1.tar.gz"]
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-exploratory"), [])
 
     def test_failed_and_superseded_attempts_are_consumed_not_supply(self) -> None:
         failed = _receipts("bench-x", FAKE_PIN, ended={"exit": 1, "ended_at": "2026-12-03T12:30:00Z"})

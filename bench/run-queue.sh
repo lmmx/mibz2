@@ -72,6 +72,12 @@
 # an entry refused this run still counts as waiting (it errs towards the allowance). Each
 # run is given the command as WORKSTATION_WAITING_PROBE (frontier/OPERATIONS.md).
 #
+# The exploratory lane (owner sign-off, 21 December 2026; frontier/OPERATIONS.md): an entry whose
+# row carries lane=exploratory is labelled so in this runner's log and summary. Its waiter admits it
+# by bench/exploratory.py's rule instead of the production validation, resets the checkout to a
+# clean copy of the pin before and after the run, and labels its receipts and archive; this runner
+# does not count what that run leaves in the checkout as the dirt it refuses further runs for. Holds,
+# the one-run-at-a-time lock, the turn order and every allowance apply to it exactly as to any entry.
 # Nothing here names a repository: the file is the same in every repository that uses it.
 set -uo pipefail
 
@@ -386,6 +392,12 @@ run_one() {
   local i=$1 recipe branch args ready rc what with=()
   read -r recipe branch args ready <<<"$2"
   [[ -n $args && $args != - ]] && with=(--args "$args")
+  # the lane the entry's row declares (a lane=<lane> column among its leading key=value fields)
+  local lane
+  lane=$(awk -v r="$recipe" '!/^[[:space:]]*#/ && $1 == r {
+      for (k = 3; k <= NF && $k ~ /^[a-z]+=/; k++) if ($k ~ /^lane=/) { print substr($k, 6); exit } }' \
+    <<<"${R_QUEUE[i]:-}" | head -1)
+  [[ $lane =~ ^[a-z]+$ ]] || lane=""
   [[ -z "$recipe" ]] && return 1
   cd "${R_DIR[i]}" || { summary+=("$(label "$i")$recipe: refused: could not enter ${R_DIR[i]}"); return 1; }
   [[ -z "$ready" ]] && ready=$(ready_of "$recipe" "$i")
@@ -393,7 +405,7 @@ run_one() {
   local entry="$recipe $branch $args $ready" was_pending=0 had_pending=0
   [[ -n ${pending[$i]:-} ]] && had_pending=1
   grep -Fxq "$entry" <<<"${pending[$i]:-}" && was_pending=1
-  say "== $(label "$i")$recipe ($branch)"
+  say "== $(label "$i")$recipe ($branch)${lane:+ [$lane lane]}"
   if [[ $housing != native ]] && ! git -C "${R_DIR[i]}" cat-file -e "origin/${R_BRANCH[i]}:bench/podman/housing.py" 2>/dev/null; then
     say "$(label "$i")REFUSED: housing '$housing' is selected but ${R_NAME[i]}'s ${R_BRANCH[i]} has no bench/podman/housing.py; not run natively"
     summary+=("$(label "$i")$recipe: refused: housing unsupported")
@@ -409,7 +421,7 @@ run_one() {
     WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
   rq_status_after=$(git -C "${R_DIR[i]}" status --porcelain)
-  if [[ "$rq_status_after" != "$rq_status_before" ]]; then
+  if [[ -z $lane && "$rq_status_after" != "$rq_status_before" ]]; then
     rq_dirty=1
     R_DIRTY[i]=1
     say "$(label "$i")DIRTY: recipe $recipe changed git status in ${R_DIR[i]}; refusing further runs in this checkout"
@@ -437,7 +449,7 @@ run_one() {
     4) what="not ready: not run" ;; 5) what="refused: not run" ;; *) what="exit $rc" ;;
   esac
   ((rq_dirty)) && what="ran: failed (checkout left dirty)"
-  summary+=("$(label "$i")$recipe: $what")
+  summary+=("$(label "$i")$recipe${lane:+ [$lane]}: $what")
   (( rc == 1 )) && worst=1
   (( rc == 0 || rc == 1 )) || return 1
   ran=1

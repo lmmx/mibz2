@@ -369,6 +369,12 @@ jobs:
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals
         run: python3 bench/test_run_requests.py
+      # the exploratory lane (frontier/OPERATIONS.md): bench/exploratory.py's admission rule, lane,
+      # fast check and reset, and the lane through the real waiter and queue runner on a scratch origin
+      - name: The exploratory lane's admission and reset
+        run: |
+          python3 bench/test_exploratory.py
+          python3 bench/test_exploratory_lane.py
       # bench-cells-dose's statistic, rule and validity (bench/dose.py) on synthetic grids
       - name: The dose experiment's verdict
         run: python3 bench/test_dose.py
