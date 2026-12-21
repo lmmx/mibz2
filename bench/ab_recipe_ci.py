@@ -554,6 +554,8 @@ def fetch_store(root, dest):
     else:
         dest.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "init", "-q", "-b", STORE], cwd=dest, check=True)
+        url = _git(root, "remote", "get-url", "origin").stdout.strip()
+        subprocess.run(["git", "remote", "add", "origin", url], cwd=dest, check=True)
     return dest
 
 
@@ -669,8 +671,10 @@ def publish_store(store):
     ident = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
     subprocess.run(["git", *ident, "commit", "-q", "-m", "ab-recipe-validation: passed keys and manifest"], cwd=store, check=True)
     for attempt in range(6):
-        if _git(store, "push", "-q", "origin", f"HEAD:refs/heads/{STORE}").returncode == 0:
+        pushed = _git(store, "push", "-q", "origin", f"HEAD:refs/heads/{STORE}")
+        if pushed.returncode == 0:
             return
+        print(pushed.stderr.strip())
         if _git(store, "fetch", "-q", "origin", STORE).returncode == 0:
             subprocess.run(["git", *ident, "rebase", "-q", "FETCH_HEAD"], cwd=store, check=True)
     raise SystemExit(f"could not push {STORE}")

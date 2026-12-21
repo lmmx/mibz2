@@ -130,6 +130,32 @@ class Keys(unittest.TestCase):
         self.assertEqual(after["bench-a"], before["bench-a"])
         self.assertNotEqual(after["bench-b"], before["bench-b"])
 
+    def test_a_squash_merge_of_an_up_to_date_pr_is_all_cache_hits(self):
+        """The squash commit has the PR head's tree and a different sha, parent and message: every key
+        matches, so the default-branch run plans nothing and the manifest records only reuse."""
+        self.git("checkout", "-q", "-b", "pr")
+        self.put("research/a/validate.py", "pr change\n")
+        self.put("bench/workstation-queue.txt", QUEUE + "bench-a    master    args=x\n")
+        head = self.commit("pr head")
+        store, legs = self.tmp / "store", self.tmp / "legs"
+        legs.mkdir()
+        for name in ("bench-a", "bench-b"):
+            (legs / f"{name}.json").write_text(json.dumps(self.leg(name)))
+        self.assertTrue(ci.aggregate(self.root, store, legs, False, "o/r"))
+        self.git("checkout", "-q", "master")
+        self.git("merge", "--squash", "pr")
+        self.git("commit", "-qm", "squash of the PR (#1)")
+        squash = self.git("rev-parse", "HEAD")
+        self.assertNotEqual(squash, head)
+        self.assertEqual(self.git("rev-parse", f"{squash}^{{tree}}"), self.git("rev-parse", f"{head}^{{tree}}"))
+        self.assertEqual(self.keys(squash), self.keys(head))
+        planned = ci.plan(self.root, store, False)
+        self.assertEqual((planned["todo"], planned["reused"]), ([], ["bench-a", "bench-b"]))
+        self.assertTrue(ci.aggregate(self.root, store, legs.parent / "none", False, "o/r"))
+        manifest = json.loads((store / "manifests" / f"{squash}.json").read_text())
+        self.assertTrue(all(r["reused"] for r in manifest["recipes"].values()))
+        self.assertIsNone(ci.manifest_refusal(self.root, squash, "bench-a", lambda: manifest))
+
     def test_manifest_gate(self):
         pin = self.git("rev-parse", "HEAD")
         key = ci.validation_key(self.root, pin, "bench-a")[0]
