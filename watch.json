@@ -1,7 +1,7 @@
 {
- "at": "2026-12-21T01:24:18+00:00",
+ "at": "2026-12-21T16:19:50+00:00",
  "blocked": [],
- "default_head": "61f817308192eeee9728fbcdb44233ba8aba21e6",
+ "default_head": "51e90cfda04d6b33f30792e98876d104d27cda6c",
  "rows": [
   {
    "gate": "",
@@ -94,16 +94,16 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "",
-   "outcome": "done",
-   "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
-   "recipe": "bench-retained-rank-stack-i9"
+   "gate": "ci",
+   "outcome": "refused",
+   "pin": "34511bbacfd96da79dbec36f2d53c9272f9eb352",
+   "recipe": "bench-release-0535-apis"
   },
   {
-   "gate": "",
-   "outcome": "done",
-   "pin": "274223792c2c95458e660e33a7be8a3f9be3497b",
-   "recipe": "bench-retained-rank-stack-x4-default-i9"
+   "gate": "ci",
+   "outcome": "refused",
+   "pin": "34511bbacfd96da79dbec36f2d53c9272f9eb352",
+   "recipe": "bench-recalibrate-0535"
   }
  ],
  "version": 1
