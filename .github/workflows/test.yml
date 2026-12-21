@@ -232,6 +232,7 @@ jobs:
           python3 bench/test_ab_validation.py target/debug/examples/ab
           python3 bench/test_legacy_ab.py
           python3 bench/test_release_plan_validate.py
+          python3 bench/test_ab_validation_keys.py
           SG_AB=target/debug/examples/ab SG_REQUIRE_AB=1 python3 bench/test_service_guarded.py
       # the scanner diagnostic's harness (examples/par_scan.rs): a panic at each role of each
       # arm ends the decode, and the finder against the bit-by-bit reference

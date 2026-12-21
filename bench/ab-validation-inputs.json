@@ -8,5 +8,158 @@
   "bench/ab_recipe_ci.py",
   ".github/workflows/ab-recipe-validation.yml"
  ],
- "recipes": {}
+ "recipes": {
+  "bench-atlas-stack-i9": {
+   "paths": [
+    ".cargo",
+    ".claude",
+    ".github",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CHATGPT.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "README.md",
+    "bench",
+    "docs",
+    "frontier",
+    "pyproject.toml",
+    "python",
+    "release-plz.toml",
+    "research",
+    "taplo.toml",
+    "uv.lock",
+    "zensical.toml"
+   ],
+   "builds": true
+  },
+  "bench-cross-stage-spell-direct-i9": {
+   "paths": [
+    "bench",
+    "frontier/tools/experiment_lifecycle.py",
+    "research/composition-probes"
+   ],
+   "builds": true
+  },
+  "bench-direct-spell-fused-clmul-i9": {
+   "paths": [
+    "research/composition-probes/direct-spell-fused-clmul-settlement"
+   ],
+   "builds": false
+  },
+  "bench-factorial-stack-i9": {
+   "paths": [
+    "bench",
+    "frontier/tools/experiment_lifecycle.py",
+    "research/composition-probes/factorial-stack-composition"
+   ],
+   "builds": false
+  },
+  "bench-general-dispatch-i9": {
+   "paths": [
+    "bench",
+    "frontier/tools",
+    "research/composition-probes"
+   ],
+   "builds": true
+  },
+  "bench-general-dispatch-x4-i9": {
+   "paths": [
+    "bench",
+    "frontier/tools",
+    "research/composition-probes"
+   ],
+   "builds": true
+  },
+  "bench-par-fused-lowt-i9": {
+   "paths": [
+    "research/composition-probes"
+   ],
+   "builds": true
+  },
+  "bench-prefix-budget-placement-i9": {
+   "paths": [
+    "bench",
+    "frontier/tools/experiment_lifecycle.py",
+    "research/composition-probes"
+   ],
+   "builds": true
+  },
+  "bench-qbase-production-screen": {
+   "paths": [],
+   "builds": false
+  },
+  "bench-recalibrate-0534": {
+   "paths": [
+    "bench"
+   ],
+   "builds": true
+  },
+  "bench-release-decode-parallel": {
+   "paths": [
+    "bench"
+   ],
+   "builds": true
+  },
+  "bench-release-decode-parallel-x4": {
+   "paths": [
+    "bench"
+   ],
+   "builds": true
+  },
+  "bench-release-scaling": {
+   "paths": [
+    "bench"
+   ],
+   "builds": true
+  },
+  "bench-retained-rank-i9": {
+   "paths": [
+    "bench",
+    "frontier/tools/experiment_lifecycle.py",
+    "research/retained-rank-transfer"
+   ],
+   "builds": true
+  },
+  "bench-retained-rank-stack-x4-default-i9": {
+   "paths": [
+    "README.md",
+    "bench",
+    "research/retained-rank-stack"
+   ],
+   "builds": true
+  },
+  "bench-worker-kernel-stack-i9": {
+   "paths": [
+    ".cargo",
+    ".claude",
+    ".github",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CHATGPT.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "README.md",
+    "bench",
+    "docs",
+    "frontier",
+    "pyproject.toml",
+    "python",
+    "release-plz.toml",
+    "research",
+    "taplo.toml",
+    "uv.lock",
+    "zensical.toml"
+   ],
+   "builds": true
+  }
+ }
 }

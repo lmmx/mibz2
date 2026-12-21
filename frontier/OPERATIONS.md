@@ -329,6 +329,18 @@ command, `just workstation-queue`, runs every ready entry once, then suspends.
 `bench-team-size` and `bench-release-scaling` follow it; give any older recipe the same
 shape when it is next used.
 
+## Recipe validation: keys, reuse and the daily check
+
+`ab-recipe-validation` (`.github/workflows/ab-recipe-validation.yml`, `bench/ab_recipe_ci.py`) keeps one guarantee: a signalled commit's recipe was validated against exactly the inputs at that commit. It no longer runs every `validate-bench-*` recipe serially.
+
+- **Only live recipes.** A validator runs only when its recipe has a live (uncommented) row in `bench/workstation-queue.txt` at the commit. The signal and admit paths refuse a recipe without one.
+- **Key.** Per recipe, a hash of: its `validate-*` Justfile definition and every recipe it runs or depends on, the Justfile settings and assignments, `bench/cooperative/<recipe>.json`, the recipe's live queue rows (which carry `args=` and the `refs=tag@commit` pins), the git objects of the paths declared for it in `bench/ab-validation-inputs.json`, the shared tooling listed there (`examples/ab.rs`, `Cargo.lock`, `Cargo.toml`, `rust-toolchain.toml`, `bench/ab_recipe_ci.py`, the workflow), and, when the validator builds, `src/`, `benches/`, `examples/`, `tests/`, the manifests and `build.rs`. A recipe with no entry is keyed by the whole commit tree: never a gap, only no reuse. Anything outside the tree (a git tag or ref, a pinned commit's contents, the network, the runner image) is not hashed; the daily run covers it.
+- **Derived, not guessed.** Each entry was recorded by `python3 bench/ab_recipe_ci.py trace RECIPE [--write]`, which runs the validator under `strace` and lists the repository files it opened or executed (stats and `git status`-style tree walks excluded) and whether it ran `rustc`. Every real validation repeats the trace and **fails naming any file read that the key does not hash**, so an incomplete entry cannot pass silently. Add a new live recipe's entry with `trace --write`.
+- **Reuse and store.** Passed keys live as JSON on the `ab-validation` branch (`passed/<recipe>/<key>.json`; no cache that can evict). A recipe whose key is stored is not rerun; the manifest records it as `reused` with the run that validated the key.
+- **Shape.** `plan` lists live recipes without a stored pass; a `validate (<recipe>)` matrix leg per recipe runs in parallel; the aggregating job, still named `ab-recipe-validation`, stores the passed keys and writes `manifests/<commit>.json` (recipe, key, run that validated it). A failed leg leaves no manifest.
+- **Signal and admit.** After the check run, `ab_recipe_ci.py signal|admit` reads the manifest of the exact pin, requires the recipe live and `passed`, and recomputes the key from the pin's git objects: it must equal the manifest's. A commit that predates `bench/ab-validation-inputs.json` keeps the check-run gate alone.
+- **Daily full run.** A scheduled run (03:41 UTC; also `workflow_dispatch` with `full`) validates every live recipe with no reuse. Where a recipe fails (or reads an unhashed file) and its key had a stored pass, it opens an issue naming the input the key missed: the unhashed files observed, otherwise a note that the input is outside the tree.
+
 ## Site URLs: no redirects, ever
 
 **Never add a redirect, a "this page has moved" stub, a meta refresh or a redirect plugin** when a
