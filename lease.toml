@@ -1,0 +1,13 @@
+id = "explore--primitive-catalogue-synthesis"
+holder = "antigravity"
+instance = "9242eb4bd3b36fcf"
+session = "764f4c630e09"
+claimed_at = "2026-12-21T00:30:58+00:00"
+expires = "2026-12-21T08:30:58+00:00"
+owned_paths = ["research/explorations/primitive-catalogue-synthesis/"]
+mechanisms = ["primitive-catalogue-bulk-synthesis"]
+programmes = ["explore"]
+question = "Build a priced catalogue of external/literature decoder primitives on i9 and run generated-fusion bulk synthesis across decoder stages"
+checkpoint = "research/primitive-catalogue-synthesis"
+base = "6278bdc53cf3952460c929b894249ce023f3bded"
+released = false
