@@ -1,0 +1,22 @@
+id = "post-mtf-dispatch-review"
+title = "Review PR #3860 for the post-MTF workstation comparison"
+kind = "review"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 1
+status = "open"
+owned_paths = []
+mechanisms = ["post-mtf-dispatch-i9-review"]
+needs_louis = ""
+question = """
+Independently review the current exact tip of PR #3860 (post-mtf-dispatch) for bench-post-mtf-dispatch-i9. Producers of decoder-composition--post-mtf-dispatch are ineligible. Read the pre-data rule, check the admission point and exact replay after refusal, the safe translated-word proof on arbitrary columns, byte and malformed-data tests, scanner and control parity, compiled code checks, budget and scorer. The decision concerns running comparative development only. Leave integration and the run to the holder. Queue authority and the live validation manifest are separate gates. A later change of pin requires a fresh review.
+"""
+why = """
+A live investigation needs an exact-head independent review for a completion row under bench/cooperative/LIFECYCLE.md §3. The existing versioned release retains its queue priority.
+"""
+stop_test = """
+A single exact-head review at the tip that is ready for evaluation. If fit, submit a GitHub COMMENT review at that commit with its own lines 'Verdict: FIT TO RUN' and 'Reviewer instance: <16 hex>' from python3 frontier/tools/frontier.py instance. Give substantive reasons. If unfit, identify the blocking issue and record the repair needed. Never attest on behalf of another participant.
+"""
+done_when = "The independent verdict, commit and review ID are recorded. No workstation action."
+premises = ["bench/cooperative/LIFECYCLE.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3860"]

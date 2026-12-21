@@ -1,0 +1,24 @@
+id = "post-mtf-dispatch-i9"
+title = "Read back the two matched fixed controls and the recycled post-MTF dispatcher"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Run bench-post-mtf-dispatch-i9 for decoder-composition--post-mtf-dispatch at the reviewed, green tip of post-mtf-dispatch. This waiting card binds that comparison to the investigation under bench/cooperative/LIFECYCLE.md §3. The plan on PR #3860 freezes the measurement. Its candidate source pin and its ready pin have distinct roles. Use a verified completion grant where eligible. A post-#3854 ready pin must also have its own live validation row and matching manifest. If a first row cannot be prepared through that grant, wait for ordinary queue ownership before preparing the row. No run has been requested by this card alone.
+"""
+why = """
+A paired local screen found different costs on Open and non-Open records. Only the physical recycled-buffer ten-thread comparison can establish retention or a gain on Wikidata with the five guardrails.
+"""
+stop_test = """
+One reviewed green pin through the normal cooperative run-signal gates, on both layouts with the AVX2 scanner in every arm. Follow the committed RULE.md, the registration and its 1,800 active-second bound. The investigation budget is 7,200 seconds. No change to another holder's row, any release decision or the factorial confirmation.
+"""
+done_when = """
+An archived, verified complete-grid readback or a precise account of the failed gate, with a journal entry and frontier delta.
+"""
+premises = ["bench/cooperative/LIFECYCLE.md", "frontier/OPERATIONS.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3860"]
