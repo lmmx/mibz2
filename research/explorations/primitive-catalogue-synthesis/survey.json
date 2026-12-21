@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "created": "2026-12-21",
+  "owner_direction": "docs/journal/2026-12-21-primitive-catalogue-proposal.md",
+  "correction_0031": "libsais and libbsc are treated strictly as reference points and sources of building blocks, not competitors to mibz2's Open decoder (October comparisons: docs/journal/2026-10-27-pair-walk.md, 2026-10-29-bz2ngrs.md, 2026-10-29-expert-review.md).",
+  "sources": {
+    "libsais": {
+      "repo": "https://github.com/IlyaGrebnov/libsais",
+      "pinned_oct": "c284ba843dd16c159acb976f17bc19382793ea75 (v2.12.1)",
+      "head": "9dfb327003f4fd62a649ff31e5538e7f7b734cba (v2.12.3, 2026-11-30)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "note": "v2.12.2 (2026-11-09) improved single- and multi-threaded unbwt (chains_threads, chain_marks, NOINLINE, prefetch casts); v2.12.3 improved PLCP only."
+    },
+    "libbsc": {
+      "repo": "https://github.com/IlyaGrebnov/libbsc",
+      "head": "6542faafd0c235975e77e219c77f8227f770fe91 (v3.4.1, 2026-11-19)",
+      "licence": "Apache-2.0",
+      "note": "libbsc/bwt/bwt.cpp has NO independent CPU inverse BWT: bsc_bwt_decode calls bundled libsais v2.12.2 (libsais_unbwt with freq=NULL, or libsais_unbwt_aux with sidecar indexes which bzip2 lacks)."
+    },
+    "libdeflate": {
+      "repo": "https://github.com/ebiggers/libdeflate",
+      "head": "01c8a30f8263d01ba628f8a095a4e18b7895d5b9 (2026-12-13)",
+      "licence": "MIT"
+    },
+    "zstd": {
+      "repo": "https://github.com/facebook/zstd",
+      "head": "6b69fd7c7df1e3568d25217e1f1ca14e128c5718 (2026-12-19)",
+      "licence": "BSD-3-Clause (dual GPL-2.0; BSD selected)"
+    },
+    "simdjson": {
+      "repo": "https://github.com/simdjson/simdjson",
+      "head": "3964a5a2d113edbd2783645ac4fa0dbe7217e0be (2026-12-20)",
+      "licence": "Apache-2.0"
+    },
+    "streamvbyte": {
+      "repo": "https://github.com/lemire/streamvbyte",
+      "head": "089549994faf3657c13e62f6a1a7b2f544308922 (v3.2.1, 2026-11-14)",
+      "licence": "Apache-2.0"
+    },
+    "FastPFor": {
+      "repo": "https://github.com/fast-pack/FastPFor",
+      "head": "f6afa88940365002b5d63e13dbf962fb53237b0e (2026-12-01)",
+      "licence": "Apache-2.0"
+    },
+    "sdsl-lite": {
+      "repo": "https://github.com/simongog/sdsl-lite",
+      "head": "c32874cb2d8524119f25f3b501526fe692df29f4 (2019-12-11)",
+      "licence": "GPL-3.0 (verified from COPYING; NOT BSD-3-Clause)",
+      "note": "Algorithms reimplemented strictly from published papers (Vigna WEA 2008, Clark 1996, Claude & Navarro SPIRE 2012, BMI2 pdep/tzcnt); zero code derived from sdsl-lite."
+    },
+    "libcubwt": {
+      "repo": "https://github.com/IlyaGrebnov/libcubwt",
+      "head": "aa386cbb3530bc73d334a0caa8d8ad1de93b4f67 (v1.6.3, 2025-08-14)",
+      "licence": "Apache-2.0",
+      "note": "GPU-only CUDA library; surveyed strictly for CPU-adaptable algorithms (decoupled look-back scan, segmented rank/suffix bucketing). Zero GPU code."
+    }
+  },
+  "dead_end_summary": {
+    "huffman": [
+      "row 18: B=10 K=3 packed 4B (24 KiB) fails 8% A3 gate; K=4 48 KiB spills 32 KiB L1d (+14.6..19.0%)",
+      "row 43: B=9 K=3 flat-to-slower, B=11 K=2 spills 32 KiB L1d (+20.7..22.7% records)",
+      "row 49 & 105: speculative within-block self-sync fails (index drift)",
+      "row 70: B=10 K=4 u64 and B=11 K=3 u32 spill 32 KiB L1d on 6 active groups",
+      "row 98: compact u16 B=10 root LUTs lose on skewed multi tables (load/pdep/spill overhead)",
+      "row 108: lane-parallel AVX2 8-24 block Huffman >= 1.23x slower (variable output + gather)",
+      "row 120: fixed-window combined operand direct u8 decode 1.55-1.63x slower",
+      "row 121: stateful RLE2-executing Huffman LUT 1.50-1.61x slower (11->56 insns/step)",
+      "row 174-182: hot-loop-chain-huffman V1-V9 killed (7-cycle serial bit-buffer dependency chain)"
+    ],
+    "mtf_and_runs": [
+      "row 2 & 59: L1d-batched MTF fold fast on Wikidata (-3.4..-7.8%) but regresses text/runs via late refusal",
+      "row 3: dated-mtf AVX2+BMI2 PDEP cuts dense MTF CPU (0.79x random, 0.89x records) but 4T guard 1.105x",
+      "row 31 & 58: branchless RLE2 and full 8xYMM MTF lose on Port-5/mux latency",
+      "row 34 & 46: mtf_avx2 2-level list regresses Column blocks (87.5% nn>=32)",
+      "row 104: 2-chain symbolic MTF 1.15-1.27x slower (branch/memmove bound)",
+      "row 135: removing all MTF list moves caps at 2.97% 1T Wikidata",
+      "row 139-142: hot-loop-chain-mtf-front V1-V5w (branchless 3-shuffle V3 -17% MCA skylake, neutral on Golden Cove; V5w expansion 1.25-1.34x slower)"
+    ],
+    "pass_1": [
+      "row 32: OutQ32 run-encoded destroys SIMD Reader::wire (+35..41%)",
+      "row 161-170: hot-loop-chain-pass1 V1-V16 (V12 0.916/0.929, V14 PTR 0.892/0.974)"
+    ],
+    "induction_and_wiring": [
+      "row 14-16: Rauzy LIMIT sweep confirms LIMIT=16; SLP-during-emission slower",
+      "row 20-26, 28, 37, 42, 45: row conjugation, post-Open contraction, F-bucket elim, fixed-64K SoA RSS",
+      "row 129, 134, 171, 183: Elim V6/BM8 isolated wins vs in-situ 0.993/0.996 (store_forward -61% but cycles -0.2..-0.5%)",
+      "row 184-186: width-queue-transfer W1 and RankGapIntervals B1/B2 stop (<1%)"
+    ],
+    "chase_and_spelling": [
+      "row 35-36: direct-literal branching & K>4 unrolled coupled lanes spill 15 GPRs",
+      "row 67, 73, 123, 130, 157-160, 173: Walk::run<4> near GPR Pareto optimum; P6/PB6/T5 kept; PB2-PB4 2-pass batching slower",
+      "row 134 & 138: inline LONG copy in Program::spell vs GLIBC __memcpy_avx_unaligned_erms"
+    ],
+    "settle": [
+      "row 19, 30, 47, 50, 57, 68, 84, 88, 89, 106, 143-148: RLE1+CRC fusion, PCLMULQDQ Barrett, V2 clmul finish, VPCLMULQDQ ymm (not on Comet Lake i9-10900K)"
+    ],
+    "fallback_bwt": [
+      "row 29: KKP LF2 u64 build explodes 3.9-4.2x in Segmented",
+      "row 44: room_segments::<32, PF_L1, true> optimal on unchanged 32-bit LF",
+      "row 72: Column BWT is 62-67% MTF, build_lf 8%, post-walk 4%"
+    ]
+  },
+  "primitives": [
+    {
+      "id": "libsais_bigram_histogram",
+      "name": "Bigram Histogram (per-first-symbol count of L slices)",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_compute_bigram_histogram), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt", "pass-1", "wiring"],
+      "dead_end_check": "clear (part of libsais build; prior pair-walk #6 noted 65536 counters cost 3x plain build on EPYC)",
+      "disposition": "implement",
+      "rationale": "Building block for 2-byte/bigram counting and super-interval bucketing; measured individually as reference component."
+    },
+    {
+      "id": "libsais_transpose_bucket2",
+      "name": "256x256 Bucket Matrix Transpose (cache-blocked u32)",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_transpose_bucket2), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt", "wiring"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Cache-friendly 256x256 u32 matrix transpose turning (second, first) counts into (first, second) write cursors."
+    },
+    {
+      "id": "libsais_prefix_bigrams_simd",
+      "name": "SIMD 16-lane Prefix Sum with Non-Zero Bitmask",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_prefix_bigrams), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["pass-1", "wiring", "fallback-bwt"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "All-zero fast-skip + SSE2/AVX2 inclusive/exclusive prefix sum emitting a 16-bit non-empty lane bitmask."
+    },
+    {
+      "id": "libsais_first_symbols_coarse",
+      "name": "Coarse First-Symbol LUT (row >> 5) + symbol_ends Correction",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_calculate_first_symbols), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt", "wiring", "chase"],
+      "dead_end_check": "clear (used in libsais symbol-rows decode; 28 KiB L1d-fit for n=900k)",
+      "disposition": "implement",
+      "rationale": "Compact 28 KiB O(1) inverse-F map from row index to first-column byte without 256-way binary search."
+    },
+    {
+      "id": "libsais_bipsi_symbol_rows",
+      "name": "Bigram LF^2 Packed Scatter ((psi2 << 8) | mid_sym)",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_calculate_biPSI_marks_symbol_rows), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt"],
+      "dead_end_check": "row 29 (KKP LF2 u64 3.9-4.2x slower build) & pair-walk (EPYC 1.44x slower; i9 > knee 1.12x)",
+      "disposition": "implement",
+      "rationale": "Implement u32 packed form strictly for catalogue pricing and i9 component reference; note pair-walk dead-end."
+    },
+    {
+      "id": "libsais_run_lanes_scatter",
+      "name": "Vectorized 16-Row Uniform-Run Scatter",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (RUN_LANES), 9dfb3270 (v2.12.3); cf. docs/journal/2026-11-05-build-run-vectors.md",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt", "wiring"],
+      "dead_end_check": "clear (already partially shipped as SSE2 run16 in src/bwt.rs; AVX2 16/32-row variant priced here)",
+      "disposition": "implement",
+      "rationale": "AVX2 uniform-run check + widened (byte | (base + j<<8)) scatter for contiguous L runs."
+    },
+    {
+      "id": "libsais_fib_chain_marks",
+      "name": "Fibonacci-Hashed Per-Window Chain Mark Generation",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_mark_row), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt", "chase"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Deterministic zero-RNG segment mark placement across 256-row windows."
+    },
+    {
+      "id": "libsais_chains_symbol_rows_24",
+      "name": "24-Lane Lockstep Prefetched 2-Byte Symbol-Rows Walk",
+      "source": "libsais",
+      "source_file_or_paper": "src/libsais.c (libsais_unbwt_decode_chains_symbol_rows), 9dfb3270 (v2.12.3)",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "stages": ["fallback-bwt"],
+      "dead_end_check": "pair-walk journal (2026-10-27) & expert-review E1 (0.856x best, 1.117x at 10T)",
+      "disposition": "already-priced-in-repo",
+      "rationale": "Measured as full component in Phase 2 reference harness; not re-ported as standalone primitive."
+    },
+    {
+      "id": "libbsc_bwt_decode_ref",
+      "name": "libbsc bsc_bwt_decode (delegates to libsais 2.12.2)",
+      "source": "libbsc",
+      "source_file_or_paper": "libbsc/bwt/bwt.cpp, 6542faaf (v3.4.1)",
+      "licence": "Apache-2.0",
+      "stages": ["fallback-bwt"],
+      "dead_end_check": "clear",
+      "disposition": "already-priced-in-repo",
+      "rationale": "Primary source confirmed libbsc has no independent CPU unbwt; aux-index path requires stored sidecars (forbidden)."
+    },
+    {
+      "id": "libbsc_qlfc_rank_decode",
+      "name": "QLFC Quantized Local Frequency Coding Rank/Run Model",
+      "source": "libbsc",
+      "source_file_or_paper": "libbsc/coder/qlfc/qlfc_model.cpp, 6542faaf (v3.4.1)",
+      "licence": "Apache-2.0",
+      "stages": ["mtf-and-runs"],
+      "dead_end_check": "clear",
+      "disposition": "excluded-format-mismatch",
+      "rationale": "Entropy/rank coder replacing bzip2's MTF+Huffman bitstream format; cannot decode standard .bz2 blocks."
+    },
+    {
+      "id": "libdeflate_two_level_huff",
+      "name": "Two-Level Root+Subtable Huffman Lookup (BMI2 bzhi/shrx)",
+      "source": "libdeflate",
+      "source_file_or_paper": "lib/decompress_template.h, lib/x86/decompress_impl.h, 01c8a30f",
+      "licence": "MIT",
+      "stages": ["huffman"],
+      "dead_end_check": "rows 18, 43, 70 (must stay <= 32 KiB L1d across 6 active groups)",
+      "disposition": "implement",
+      "rationale": "Clean L1d-bounded (B=10 root + subtable) BMI2 bzhi/shrx Huffman step primitive for catalogue pricing."
+    },
+    {
+      "id": "libdeflate_pshufb_repeat_copy",
+      "name": "SSSE3 pshufb Periodic-Offset Repeat Copy (offset 1..15)",
+      "source": "libdeflate",
+      "source_file_or_paper": "lib/x86/decompress_impl.h (repeat_table + copy_match_ssse3), 01c8a30f",
+      "licence": "MIT",
+      "stages": ["spelling", "settle"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Branchless 16-byte periodic/RLE fill using a 256-byte aligned pshufb mask+stride table."
+    },
+    {
+      "id": "libdeflate_bmi2_bit_extract",
+      "name": "Branchless BMI2 Bit-Buffer Extract & Refill (bzhi + shrx)",
+      "source": "libdeflate",
+      "source_file_or_paper": "lib/x86/decompress_impl.h (EXTRACT_VARBITS), 01c8a30f",
+      "licence": "MIT",
+      "stages": ["huffman"],
+      "dead_end_check": "row 175 (V2 shrx alone killed inside existing 4-step batch)",
+      "disposition": "implement",
+      "rationale": "Isolated atomic primitive for Huffman synthesis pricing against shift-mask baseline."
+    },
+    {
+      "id": "zstd_huf_4x1_interleaved",
+      "name": "4-Stream Interleaved Single-Symbol Huffman Decode",
+      "source": "zstd",
+      "source_file_or_paper": "lib/decompress/huf_decompress.c (HUF_decompress4X1_usingDTable_internal_body), 6b69fd7c",
+      "licence": "BSD-3-Clause",
+      "stages": ["huffman"],
+      "dead_end_check": "row 108 (8-24 block AVX2 gather slower), row 174 (single-stream bit-buffer latency bound)",
+      "disposition": "implement",
+      "rationale": "4-way scalar ILP bit-buffer hiding (no gather, shared L1d table); tests whether breaking the 7-cycle chain helps when 4 independent offsets exist."
+    },
+    {
+      "id": "zstd_huf_dtable_x2_step",
+      "name": "2-Symbol Packed Huffman DTableX2 Step",
+      "source": "zstd",
+      "source_file_or_paper": "lib/decompress/huf_decompress.c (HUF_DEltX2, HUF_decodeSymbolX2), 6b69fd7c",
+      "licence": "BSD-3-Clause",
+      "stages": ["huffman"],
+      "dead_end_check": "rows 18, 43, 70, 98 (must size table <= 4 KiB/group for 32 KiB L1d)",
+      "disposition": "implement",
+      "rationale": "4-byte (u16 seq, u8 nbBits, u8 len) 2-symbol lookup primitive for direct comparison against repo's K=3 packing."
+    },
+    {
+      "id": "zstd_fse_tans_step",
+      "name": "FSE / tANS Packed Table-State Decode Step",
+      "source": "zstd",
+      "source_file_or_paper": "lib/common/fse.h (FSE_decodeSymbolFast) & fse_decompress.c, 6b69fd7c",
+      "licence": "BSD-3-Clause",
+      "stages": ["huffman", "mtf-and-runs"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Fundamental entropy-table building block (newState + symbol + nbBits) included per owner direction for catalogue completeness & synthesis comparison."
+    },
+    {
+      "id": "zstd_wildcopy_16_32",
+      "name": "Branchless Overlapping Wildcopy (16B/32B slack copy)",
+      "source": "zstd",
+      "source_file_or_paper": "lib/common/zstd_internal.h / decompress (ZSTD_wildcopy), 6b69fd7c",
+      "licence": "BSD-3-Clause",
+      "stages": ["spelling", "settle"],
+      "dead_end_check": "row 138 (must beat or match __memcpy_avx_unaligned_erms on 99.8 B LONG mean)",
+      "disposition": "implement",
+      "rationale": "Fixed-width unaligned 16B/32B slack copy for word emission and RLE1 literal runs."
+    },
+    {
+      "id": "simdjson_bitmask_to_index_tzcnt",
+      "name": "Unrolled Bitmask-to-Index Extraction (vpmovmskb + tzcnt + blsr)",
+      "source": "simdjson",
+      "source_file_or_paper": "include/simdjson/haswell/bitmanipulation.h & src/generic/stage1/json_structural_indexer.h (bit_indexer), 3964a5a2",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "mtf-and-runs", "settle"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Directly extracts sparse thick-strip positions (5% of runs), RLE2 nonzero positions, and RLE1 quartet positions without per-element branches."
+    },
+    {
+      "id": "simdjson_prefix_xor_clmul",
+      "name": "Carryless Prefix-XOR Parity (vpclmulqdq / pclmulqdq * ~0ULL)",
+      "source": "simdjson",
+      "source_file_or_paper": "include/simdjson/haswell/bitmask.h (prefix_xor), 3964a5a2",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "mtf-and-runs", "settle"],
+      "dead_end_check": "row 148 (VPCLMULQDQ ymm unavailable on Comet Lake; 128-bit PCLMULQDQ IS available)",
+      "disposition": "implement",
+      "rationale": "128-bit PCLMULQDQ cumulative XOR over 64-bit masks for run-parity / quote-like alternating-state scanning."
+    },
+    {
+      "id": "simdjson_nibble_vpshufb_classify",
+      "name": "Two-Nibble vpshufb Byte-Class Classifier (32B/64B)",
+      "source": "simdjson",
+      "source_file_or_paper": "Langdale & Lemire, Parsing Gigabytes of JSON per Second, VLDB 2019; simdjson haswell/simd.h, 3964a5a2",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "mtf-and-runs", "settle"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Branchless 32-byte parallel classification of byte classes (e.g. w>16, RUNA/RUNB, special symbols, byte-mask buckets) via dual 16-byte vpshufb."
+    },
+    {
+      "id": "streamvbyte_unpack_vpshufb",
+      "name": "StreamVByte 2-Bit Control-Byte vpshufb 4x-u32 Unpack",
+      "source": "streamvbyte",
+      "source_file_or_paper": "src/streamvbyte_decode.c & streamvbyte_x64_decode.c, 08954999 (v3.2.1)",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "induction", "wiring", "spelling"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Decodes 4 variable-width integers (1..4B) per single pshufb from a packed control byte; useful for variable-width run/gap/offset streams."
+    },
+    {
+      "id": "streamvbyte_pack_vpshufb",
+      "name": "StreamVByte 2-Bit Control-Byte vpshufb 4x-u32 Pack",
+      "source": "streamvbyte",
+      "source_file_or_paper": "src/streamvbyte_x64_encode.c, 08954999 (v3.2.1)",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "induction", "wiring"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Compacts 4 u32 run widths or gaps into minimal bytes with an emitted 1-byte length tag (no stored sidecar across blocks)."
+    },
+    {
+      "id": "fastpfor_simd_prefix_sum_u32",
+      "name": "AVX2 SIMD Inclusive/Exclusive Prefix Sum (u32)",
+      "source": "FastPFor",
+      "source_file_or_paper": "Lemire & Boytsov, SPE 2015; FastPFor headers/deltautil.h, f6afa889",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "induction", "wiring", "fallback-bwt"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Fast 8-wide lane-doubling SIMD scan (slli_si256 + permute + add) for bucket offsets, run positions, and cumulative ends."
+    },
+    {
+      "id": "fastpfor_simd_bp128_unpack",
+      "name": "SIMD-BP128 Fixed-Width Bit-Unpack (b=4,8,12,16)",
+      "source": "FastPFor",
+      "source_file_or_paper": "Lemire & Boytsov, SPE 2015; FastPFor headers/simdbitpacking.h, f6afa889",
+      "licence": "Apache-2.0",
+      "stages": ["pass-1", "wiring", "spelling"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Branchless SIMD unpack of packed 128-integer frames (e.g. packed widths/ranks/link deltas)."
+    },
+    {
+      "id": "succinct_rank512_popcnt",
+      "name": "512-bit/64-bit Popcount Rank Directory (Vigna rank9-style)",
+      "source": "paper (Vigna 2008; cf. sdsl-lite GPL-3.0)",
+      "source_file_or_paper": "S. Vigna, Broadword Implementation of Rank/Select Queries, WEA 2008, pp. 154-168 (NOT copied from GPL-3.0 sdsl-lite)",
+      "licence": "clean-room from paper",
+      "stages": ["induction", "wiring", "pass-1"],
+      "dead_end_check": "row 114 (wavefront-rank-popcnt-dispatch proved POPCNT mandatory; table rank lost 11.5%)",
+      "disposition": "implement",
+      "rationale": "O(1) bitvector rank over 512-bit superblocks + 9-bit relative offsets using hardware POPCNT (clean-room from paper)."
+    },
+    {
+      "id": "succinct_select64_pdep_tzcnt",
+      "name": "In-Word select64(word, k) via BMI2 pdep + tzcnt",
+      "source": "paper (Pandey et al. / Vigna 2008; cf. sdsl-lite GPL-3.0)",
+      "source_file_or_paper": "P. Pandey et al., A General-Purpose Counting Filter, SIGMOD 2017 (pdep 1<<k + tzcnt); clean-room",
+      "licence": "clean-room from paper",
+      "stages": ["induction", "wiring", "mtf-and-runs"],
+      "dead_end_check": "row 3 (dated-mtf PDEP unmeasured on Zen 1/2; runtime BMI2 check, never CPU model gating)",
+      "disposition": "implement",
+      "rationale": "Single-cycle-class in-register k-th set bit location for rank/select and dense-rank MTF."
+    },
+    {
+      "id": "succinct_wavelet_matrix_step",
+      "name": "Wavelet Matrix Single-Level Bitvector LF Step",
+      "source": "paper (Claude & Navarro 2012; cf. sdsl-lite GPL-3.0)",
+      "source_file_or_paper": "F. Claude & G. Navarro, The Wavelet Matrix, SPIRE 2012 (clean-room from paper)",
+      "licence": "clean-room from paper",
+      "stages": ["induction", "fallback-bwt"],
+      "dead_end_check": "row 103 & 105 (wavefront LF steps need compact cost < 24 ns; priced explicitly to test against table LF)",
+      "disposition": "implement",
+      "rationale": "8-level byte wavelet matrix single-level rank/LF primitive for catalogue completeness and bulk induction pricing."
+    },
+    {
+      "id": "libcubwt_tiled_histogram_scan",
+      "name": "Tiled Chunked Histogram + Decoupled Look-Back Prefix Scan",
+      "source": "libcubwt (algorithm only, zero GPU code)",
+      "source_file_or_paper": "I. Grebnov, libcubwt libcubwt.cu (aa386cbb); Merrill & Garland 2016 decoupled look-back scan",
+      "licence": "Apache-2.0 (concept/algorithm only)",
+      "stages": ["pass-1", "wiring", "fallback-bwt"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "CPU-adapted 4-way/8-way bank-conflict-free tiled histogram + chunk prefix scan (avoids serial histogram dependency)."
+    },
+    {
+      "id": "dp_segmented_scan_add",
+      "name": "Segmented Prefix Sum (head-flagged Blelloch/Hillis-Steele)",
+      "source": "data-parallel literature",
+      "source_file_or_paper": "G. Blelloch, Vector Models for Data-Parallel Computing (MIT Press 1990); Sengupta et al. 2007",
+      "licence": "public literature",
+      "stages": ["pass-1", "induction", "wiring"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Accumulates gap profiles, strip sums, or per-bucket counts across head-flagged maximal runs in one linear pass."
+    },
+    {
+      "id": "dp_stream_compact_vpshufb_u8",
+      "name": "AVX2 Stream Compaction (filter_pack u8 via 256-entry pshufb LUT)",
+      "source": "data-parallel literature / AVX2 idiom",
+      "source_file_or_paper": "S. Karp / D. Lemire byte-compaction LUT (256x8B/16B pshufb mask table + popcnt advance)",
+      "licence": "public literature",
+      "stages": ["pass-1", "settle", "induction"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Branchless filtering of thin vs thick runs or RLE1 literal compaction without unpredictable per-element branches."
+    },
+    {
+      "id": "dp_stream_compact_vpermd_u32",
+      "name": "AVX2 Stream Compaction (filter_pack u32 via 256-entry vpermd LUT)",
+      "source": "data-parallel literature / AVX2 idiom",
+      "source_file_or_paper": "D. Lemire / Intel AVX2 compressstore emulation (vpermd 256x8x4B LUT + popcnt)",
+      "licence": "public literature",
+      "stages": ["pass-1", "induction", "wiring"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Branchless compaction of u32 run descriptors/indices/retained rows matching a predicate mask."
+    },
+    {
+      "id": "dp_kway_multisplit_l1buf",
+      "name": "L1d Micro-Buffered k-Way Partition / Multisplit (16/256 buckets)",
+      "source": "data-parallel literature",
+      "source_file_or_paper": "S. Ashkiani et al., GPU Multisplit, PPoPP 2016 (CPU-adapted); Satish et al., Fast Sort on CPUs, SIGMOD 2010",
+      "licence": "public literature",
+      "stages": ["pass-1", "wiring", "fallback-bwt"],
+      "dead_end_check": "row 2 (OutQ16 buffered push_slow fast), row 32 (OutQ32 breaks wire)",
+      "disposition": "implement",
+      "rationale": "Software write-combining L1d buffers for 16-bucket/256-bucket radix partitioning (compare against OutQ16 and direct scatter)."
+    },
+    {
+      "id": "dp_merge_path_sorted",
+      "name": "Merge-Path Binary-Search Diagonal Partition + Sorted Merge",
+      "source": "data-parallel literature",
+      "source_file_or_paper": "O. Green, R. McColl & D. Bader, GPU Merge Path, ICS 2012 (CPU-adapted); S. Odeh et al. IPDPS 2012",
+      "licence": "public literature",
+      "stages": ["induction", "wiring"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Merges/intersects two sorted interval or run-boundary arrays in O(log(n+m)) partition + linear scan."
+    },
+    {
+      "id": "avx2_mtf_front_shift_32",
+      "name": "AVX2 vpshufb + vpalignr 32-Byte MTF Move-to-Front Shift",
+      "source": "AVX2 idiom / repo comparison",
+      "source_file_or_paper": "Intel AVX2 vpshufb/vpalignr idiom; cf. dead-end row 140 (V3/V3b)",
+      "licence": "clean-room idiom",
+      "stages": ["mtf-and-runs"],
+      "dead_end_check": "row 140 (neutral on Golden Cove; -17% MCA on Skylake/Comet Lake Port-5, unmeasured on i9)",
+      "disposition": "implement",
+      "rationale": "Branchless 3-shuffle MTF near-move primitive explicitly unmeasured on Comet Lake i9-10900K (per dead-end row 140)."
+    },
+    {
+      "id": "avx2_rle2_zero_run_scan",
+      "name": "AVX2 vpmovmskb + tzcnt Zero-Run (RLE2) Scanner",
+      "source": "AVX2 / BMI1 idiom",
+      "source_file_or_paper": "Standard AVX2 vcmpeqb + vpmovmskb + tzcnt run-length scanner",
+      "licence": "clean-room idiom",
+      "stages": ["mtf-and-runs", "pass-1"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Finds exact length of consecutive RUNA/RUNB or equal-byte runs 32 bytes at a time."
+    },
+    {
+      "id": "avx2_gather_step_k4_k8",
+      "name": "Multi-Lane Prefetched Dependent Gather (K=4 / K=8 scalar vs vpgatherdd)",
+      "source": "AVX2 / Ainsworth & Jones 2017",
+      "source_file_or_paper": "S. Ainsworth & T. Jones, Software Prefetching for Indirect Memory Accesses, CGO 2017",
+      "licence": "public literature",
+      "stages": ["chase", "fallback-bwt"],
+      "dead_end_check": "row 44 & 126 (vpgatherdd slower on GDS cores; scalar prefetched K=4/K=8 optimal)",
+      "disposition": "implement",
+      "rationale": "Explicitly prices K=4/K=8 scalar prefetched chase step vs vpgatherdd for catalogue ground truth on i9."
+    },
+    {
+      "id": "dp_pointer_jump_doubling",
+      "name": "Pointer-Jumping / Labelled Doubling Step (next[i] = next[next[i]])",
+      "source": "data-parallel literature",
+      "source_file_or_paper": "J. JáJá, An Introduction to Parallel Algorithms (1992); Wyllie 1979 list ranking",
+      "licence": "public literature",
+      "stages": ["chase", "fallback-bwt"],
+      "dead_end_check": "row 26 (word-capped doubling 4.9-5.8 ns/row, lost 2.3-4.9x to 4-lane walk)",
+      "disposition": "implement",
+      "rationale": "Explicitly priced bulk-chase candidate so synthesis can test chase resistance empirically (per bulk-operation-synthesis journal §3)."
+    },
+    {
+      "id": "avx2_rle1_quartet_scan",
+      "name": "AVX2 2-Load Equal-Quartet Detector (RLE1 scan + mask)",
+      "source": "AVX2 idiom / repo comparison",
+      "source_file_or_paper": "128B-unrolled 2-load m1 equal-4-byte detector (cf. dead-end row 50 / row 79)",
+      "licence": "clean-room idiom",
+      "stages": ["settle"],
+      "dead_end_check": "row 50 (1-load alignr Port-5 bound; 2-load m1 fast)",
+      "disposition": "implement",
+      "rationale": "Isolated 32B/128B RLE1 run-quartet scanner for Spelling+Settle synthesis."
+    },
+    {
+      "id": "avx2_pclmul_crc32_barrett",
+      "name": "PCLMULQDQ Fold + Zero-Table Barrett CRC-32/BZIP2 Step",
+      "source": "Intel CLMUL whitepaper / repo comparison",
+      "source_file_or_paper": "V. Gopal et al., Fast CRC Computation for Generic Polynomials Using PCLMULQDQ, Intel 2009",
+      "licence": "public literature",
+      "stages": ["settle"],
+      "dead_end_check": "row 47, 60, 68, 148 (8-slot ring + Barrett fast in isolation; VPCLMULQDQ ymm absent on Comet Lake)",
+      "disposition": "implement",
+      "rationale": "128-bit PCLMULQDQ carryless fold primitive for Settle synthesis pricing on i9."
+    },
+    {
+      "id": "avx2_pdep_pext_scatter_extract",
+      "name": "BMI2 pdep/pext Bit-Mask Scatter & Gather (64-bit)",
+      "source": "BMI2 idiom",
+      "source_file_or_paper": "Intel Architecture Instruction Set Extensions (BMI2 PDEP/PEXT)",
+      "licence": "clean-room idiom",
+      "stages": ["mtf-and-runs", "pass-1", "induction", "wiring"],
+      "dead_end_check": "row 3 (fast on Intel Haswell/Comet Lake; unmeasured on AMD Zen 1/2 — runtime BMI2 feature check only)",
+      "disposition": "implement",
+      "rationale": "Atomic BMI2 bit-mask extraction/deposition primitive for synthesis pricing (no CPU model gating)."
+    },
+    {
+      "id": "avx2_vpsadbw_byte_hist_reduce",
+      "name": "SIMD Byte-Mask Match Count (vpcmpeqb + vpsadbw / popcnt)",
+      "source": "AVX2 idiom",
+      "source_file_or_paper": "Standard AVX2 byte-predicate match counter (256-bit predicate + popcnt)",
+      "licence": "clean-room idiom",
+      "stages": ["pass-1", "mtf-and-runs", "settle"],
+      "dead_end_check": "clear",
+      "disposition": "implement",
+      "rationale": "Vectorized count of thick runs / zeros / equal-byte matches without branching."
+    }
+  ]
+}
