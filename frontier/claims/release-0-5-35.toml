@@ -1,0 +1,60 @@
+id = "release-0-5-35"
+title = "Release 0.5.35: the factorial-selected worker-kernel composition (S* = R+B+S+M on worker-kernel-stack) as the default decoder path"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = ""
+previous_release = "49ca845b67fec72065650803fb8a789e8b0ddab6"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0535", "default-sstar-promotion"]
+question = """
+Prepare and, only when both owner gates pass, release mibz2 0.5.35 by docs/RELEASING.md, making the factorial-selected composition the default decoder path (owner direction, 21 December 2026).
+
+S* comes from bench-factorial-v5-i9 (receipts/bench-factorial-v5-i9/20261221T093449Z-1b0559ded49b, scored by research/composition-probes/factorial-stack-composition/v5/score.py): R retained-ranks, B atlas-elim-bm8, S atlas-settle-v6, M atlas-magic-avx2, with P elim-pair33, X spell-xmm8 and F atlas-fused-seal-wire excluded. Every factorial arm held par-fused + worker-kernel-stack (#3772) ON, so the measured composition is worker-kernel-stack + R + B + S + M; promoting R+B+S+M without worker-kernel-stack would ship an unmeasured composition. Wikidata x4 10T: 98.64 ms default / 98.73 ms jcc32, -4.1% / -4.6% against arm00_BASE, CI below 1 in both builds. Verdict HOLD only because default-build runs:10T (+2.6%) and pattern:10T (+2.3%) exceeded the 1.5% (#3822) guardrail; jcc32 showed neither.
+
+Preparation (now, in parallel with the factorial session's frozen paired S* confirmation): default features; previous path kept reachable for fallback/feature tests; independent B5 review of every unsafe block newly on the default path not already B5-reviewed; breadth, parity, malformed-input, fuzz-smoke and memory-safety gates on the default build plus the #3820 asm parity check; release PR with the changelog naming the mechanisms. Version is bumped by Deploy Release (release-plz, bump=patch), not by hand, per RELEASING section 4.1 and bench/sync_release_version.sh.
+
+Owner publication gates (both required, in addition to every RELEASING section 3 gate):
+(a) the factorial session's frozen S* confirmation clears HOLD, or a separately registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%;
+(b) a paired fresh-buffer run of the shipped API (lent reader, decode_parallel, streaming reader) of the candidate against v0.5.34 on the i9 shows the gain under the existing release gate.
+"""
+why = """
+S* measured 98.64 ms default / 98.73 ms jcc32 on Wikidata x4 10T against par-fused + worker-kernel-stack, -4.1% / -4.6% (CI below 1 in both builds), the largest composed worker-kernel gain since par_fused. None of worker-kernel-stack, R, B, S or M is on the 0.5.34 default path.
+"""
+stop_test = """
+Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails and no registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%; or (b) bench-release-0535-apis (docs/journal/2026-12-21-release-0535-apis-registration.md) against v0.5.34 does not PASS: the owner bar is a Wikidata x4 gain beyond the 95% CI for the lent in-memory reader and the streaming reader, and no Wikidata loss beyond it for decode_parallel or any API, or a breadth loss outside PERFORMANCE-POLICY section 2. Also any unresolved B5 objection, a section 3.5 VALID FAIL, or a parity, malformed-input or memory-safety failure on the default build. On failure: record it, leave the release PR open with the reason, tell the owner; never re-run to chase a pass.
+"""
+done_when = """
+0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
+Runs: bench-release-0535-apis (gate b) and bench-recalibrate-0535 (the §5c sweep), queue rows pinned to PR #3858's reviewed green head; then bench-release-preflight on the master candidate through the release chain.
+"""
+routing_check = """
+21 December 2026, before registering or signalling gate (b) (owner direction): tests/kernel_routes.rs (--features kernel-hits, counters in src/kernel_hits.rs) decodes the Wikidata sample (SHA-256 82f65ace...) through each API under parallel::with_machine(Machine::of(10, 2, 20 MiB)), the i9's 10T unrestricted cell, on the S* default build (AVX2+CLMUL host). Of 431 blocks, 233 take Open construction on every route.
+- Factorial engine (pooled::par_fused::decode_into_with_stats) and BzReader::parallel_in_memory, lent: the same par_fused pool with recycled LIFO buffers. All 233 Open blocks run R (retained-ranks, no fallback), B (bm8), the eligible walk settle with S (settle-v6 AVX2+CLMUL: 22,355 chunks, 30 short portable), and M (190 AVX2 magic stripes, 0 scalar).
+- BzReader::parallel (streaming), lent: the stream decoder, 8 lazy OpenCells workers, recycled worker buffers. R, B and S run on all 233 Open blocks. M never runs: block boundaries come from the sequential stream::Scanner, so this route has no magic scan to replace.
+- decode_parallel: the direct contiguous route into one fresh demand-zero output per call. B and M run, but all 233 Open blocks are captured as Programs (the 0.5.33 deferred interval tour). try_program sets rle_meta.enabled, which turns retained-ranks off (open.rs try_rank), and the Program's own emit and CRC replace the walk settle. So R and S never run there.
+Prior evidence for the fresh-buffer route: spell-long-fresh-transfer (frontier/deltas/2026-12-21-spell-long-fresh-transfer.md) found spell-inline-long NO TRANSFER on decode_parallel x4 (0.9933 [0.9809, 1.0059]).
+Owner direction (21 December 2026): every shipped route runs R+B+S+M, decode_parallel routed through them within this release's B5 scope. Done: placed::contiguous::direct_program() is off where retained-ranks is built, so the direct route takes invert_and_unrle_runs (R+B+S) for every run block. The route check now shows decode_parallel R 233/233, bm8 233, settle-v6 22,355 AVX2 chunks, M 190 stripes, 0 Program captures. This is safe code only; the Program path stays compiled and its tests force it (open::witness::Forced). The 0.5.33 deferred interval tour (learning block length early, emitting straight into the fresh output) is given up on decode_parallel; gate (b) prices that against v0.5.34.
+Streaming reader M: open owner question. That route has no magic scan (sequential stream::Scanner), so there is nothing for M to replace.
+B5 notes N1-N3 fixed (owner direction): bm8 honours the caller's Kernels (Kernels::scalar() takes the scalar elimination; default-feature test kernels_choose_the_elimination), N2 should-panic test retained_stale_image_id_is_refused, N3 miri.yml lists miri_retained_link_and_tape_bounds.
+Gates on the default build (branch head after 3ad1d1c6): cargo test --release 421/0 failed; clippy -D warnings
+default, all-features, no-default-features and aarch64 clean (aarch64 needed wire_with's dead_code allow);
+kernel_routes route and damaged-stream tests pass; fuzz-smoke 5x30 s 0 failures; #3820 asm parity ok; Miri
+default selection 86/86, AVX2 step 6/6, const-bits chase differential (new) pass. B5: S/M, R/B and
+worker-kernel-stack no objection (docs/journal/2026-12-21-release-0535-b5/); N-S1/N-S2 left as follow-ups.
+Gate (b) registration waits on the owner's streaming-M decision.
+Owner, 21 December 2026 (after 13:27Z): option 1, M is not applicable on the streaming reader (no code
+change). Gate (a) satisfied: bench-factorial-sstar-guardrail-followup-i9 RESOLVED_PASS (#3863; runs_10t
+0.989 D / 0.990 J, pattern_10t 0.997 / 1.000). Gate (b) registered as bench-release-0535-apis; the §5c
+sweep as bench-recalibrate-0535 (docs/journal/2026-12-21-recalibration-0535-registration.md), both
+pinned to PR #3858's green head by queue rows; on PASS: merge, then the §3.5 preflight
+(bench-release-preflight) and Deploy Release through the release chain, without further owner approval.
+"""
+links = [
+  "https://github.com/lmmx/mibz2/pull/3852",
+  "https://github.com/lmmx/mibz2/pull/3812",
+  "https://github.com/lmmx/mibz2/pull/3814",
+  "https://github.com/lmmx/mibz2/pull/3772",
+]
