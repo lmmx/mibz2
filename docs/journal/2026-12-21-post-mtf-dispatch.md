@@ -138,6 +138,11 @@ exercised both new retry paths on arbitrary columns, short cycles and
 incomplete runs. All 504 transcripts agreed at 1, 4 and 10 threads.
 In 345 cases delivery completed normally. All 159 failures agreed on
 the diagnostic, bytes delivered and entry to streaming recovery.
+An [untimed 10-thread trace](../../research/composition-probes/post-mtf-dispatch/routes.json)
+found the same paths for all copies of each original in both layouts.
+Runs took the bounded reserve after a capacity refusal. All six pattern
+blocks took the sparse path. Text had four count and four capacity
+refusals. Neither new consumer needed a retry on the registered inputs.
 
 ## Follow-up on the unchanged column path
 
@@ -147,7 +152,14 @@ options, removing prefetch, cost 1.051 / 1.045 times the normal LF walk
 on the four training originals. None earned a nomination in either
 leave-one-file-out check. The optimistic, charged minimum over all
 six column originals saved 1.12% / approximately zero. This exhausts
-the local arm and sweep allocation. The frozen rule is unchanged.
+the column sweeps. The frozen rule is unchanged.
+
+The initial accounting in COLUMNS conservatively counted the two
+integrated controls again. A [comparison of the actual timed code](../../research/composition-probes/post-mtf-dispatch/control_pairs.json)
+found byte-identical text in each pair, with matching options and probe.
+That leaves two of the original 40 distinct arms for the remaining
+record consumers. Their [diagnostic plan](../../research/composition-probes/post-mtf-dispatch/RECORDS.md)
+keeps the 32-sweep bound and cannot change the workstation registration.
 
 ## Physical decision
 
@@ -157,6 +169,8 @@ feature at `bfec3a06e`. The candidate pin and source hashes were
 refreshed for this formatting change. The decoder tree
 (`82ebc3deb2f2b312931123e46dae55826d0d45ec`), dependency set,
 lockfile, contrasts, budget, scoring code and thresholds are unchanged.
+For both fixed strategies and both layouts the local clock's entire
+compiled `.text` section [matched the original parent byte for byte](../../research/composition-probes/post-mtf-dispatch/control_code.json).
 
 [Registration](../../bench/cooperative/bench-post-mtf-dispatch-i9.json)
 for 144 paired 10-thread rounds in two layouts. Require a clear Wikidata

@@ -60,6 +60,33 @@ and reusing the verified binaries gave identical JSON, including
 the coverage counts. The digest of the wire inputs and delivery
 transcripts excludes the private coverage masks.
 
+## Repeated files with ten workers requested
+
+[Observe the actual routes](routes.py) in private copies of the
+registered source. Record the result of the count check, early cap
+prepass and attempted consumer at each compressed marker. Refuse a
+different path on a later repetition or a mismatch to any original's
+row count, output length or predicted family. Compute no block times.
+Compare every byte to the reference and require no streaming retry.
+
+```sh
+python3 -B "$P/routes.py" "$work/routes" "$work/routes.json"
+cmp "$P/routes.json" "$work/routes.json"
+```
+
+The [two layouts](routes.json) agreed on all 1,868 delivered blocks
+per layout and 979,105,736 bytes. Counts below are per original file.
+All attempts of the two new consumers succeeded.
+
+| Corpus | Observed route |
+|---|---|
+| Wikidata | 233 fused Open, 150 small count refusals, 48 columns |
+| text | 4 staged after a cap refusal, 4 staged after a count refusal |
+| runs | 1 staged with the bounded reserve after a cap refusal |
+| pattern | 6 sparse inversions after a count refusal |
+| records | 3 columns |
+| random | 3 columns |
+
 ## Build checks
 
 The VM exposes five logical CPUs under a four-CPU quota. The default
@@ -73,6 +100,45 @@ The strict traced recipe validator reported zero uncovered inputs.
 Local native clock checks and two stock driver rounds verified the
 output checks and stable executable identities. Those runs have no
 workstation decision weight.
+
+## Matched clocks
+
+Using the same Rust 1.99.1 toolchain, [rebuild both fixed controls](control_code.py)
+from the untouched parent and from PR #3860 at `5013760c8` with the
+dispatch feature off. Require the v5 machine-code checks on both sides,
+identical feature lists, instruction flags and inspected functions,
+then compare the complete ELF `.text` sections byte by byte. All four
+pairs agreed. The [section digests](control_code.json) cover 864,182
+and 870,374 bytes for default M and RBSM, and 892,998 and 899,462
+bytes for jcc32. This is a local control check. On the i9 the registered
+build separately audits all six clocks.
+
+```sh
+P=research/composition-probes/post-mtf-dispatch
+python3 -B "$P/control_code.py" | cmp - "$P/control_code.json"
+```
+
+## Archive checks
+
+[The reader](readback.py) checks the started, batch, evidence and ended
+receipts, source head, roles, registration and budget. It verifies each
+bundle at its cited evidence commit and compares the earlier batch files
+to the final ones byte for byte. Only the full, matching dispatch grid
+can reach the unchanged [decision code](i9/score.py). Rehearsal on the
+original v5 archive verified all four bundles and 6,144 samples. It
+returned no dispatch verdict. All 13 changes to metadata or partial bytes
+in the [negative tests](test_readback.py) were rejected.
+
+Use Python with tar extraction filters and a checkout containing the
+source pin, the reviewed head and the evidence branch.
+
+```sh
+git fetch origin evidence:refs/remotes/origin/evidence
+python3 -B "$P/readback.py" --check-v5
+python3 -B "$P/test_readback.py"
+# Once the exact attempt ends, supply its recipe/timestamp-head and ready SHA.
+python3 -B "$P/readback.py" "$attempt" --pin "$ready_head"
+```
 
 ## CI incident record
 
@@ -104,4 +170,6 @@ All three project-step failures below are class A in
   passed. Frontier-only scope skipped packaging, Rust, Python, typing,
   submit, moonshot, fuzz smoke and release. The squash record in
   `268015598` names the remaining AB legs with identical inputs to
-  green parent `b83e00db8`. Neither registration card issues a signal.
+  green parent `b83e00db8`. All 26 jobs in run 50805692216 subsequently
+  passed. The exact-head checks command returned success. Neither
+  registration card issues a signal.

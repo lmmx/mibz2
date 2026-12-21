@@ -1,0 +1,71 @@
+{
+  "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+  "candidate_head": "5013760c8fb5fc0fb286a0b7ed598c8e3904c1a4",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "controls": {
+    "d_base": {
+      "flags": [
+        "M"
+      ],
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2"
+      ],
+      "rustflags": "",
+      "text_bytes": 864182,
+      "text_sha256": "b0d26574198114af4d0f2f554ea04c33c6675920bff1bc60af6681b2cf1f0785"
+    },
+    "d_star": {
+      "flags": [
+        "B",
+        "M",
+        "R",
+        "S"
+      ],
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6"
+      ],
+      "rustflags": "",
+      "text_bytes": 870374,
+      "text_sha256": "caf07c3cf9702752a642443633ea4a655e3a66a3e5147ddc9e2b4990931ef025"
+    },
+    "j_base": {
+      "flags": [
+        "M"
+      ],
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2"
+      ],
+      "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+      "text_bytes": 892998,
+      "text_sha256": "6b7af8688a39aa11596b4455dbc8c228a16f60ce4ffb5d15daa2a7f278494ec0"
+    },
+    "j_star": {
+      "flags": [
+        "B",
+        "M",
+        "R",
+        "S"
+      ],
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6"
+      ],
+      "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+      "text_bytes": 899462,
+      "text_sha256": "3ccce418ab657620524140c08e3c28b8ddae52907075b64aacd6585f09c1e80e"
+    }
+  }
+}
