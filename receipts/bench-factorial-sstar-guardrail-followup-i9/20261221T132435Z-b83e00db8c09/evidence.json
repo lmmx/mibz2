@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-factorial-sstar-guardrail-followup-i9/20261221T132435Z-b83e00db8c09",
+ "bundle": "factorial-sstar-guardrail-followup-i9/run-20261221T132440Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5a251ddfbf3c8f7f546195da1253b36be1820e55",
+ "head": "",
+ "outcome": "RESOLVED_PASS",
+ "repo": "lmmx/mibz2",
+ "run": "factorial-sstar-guardrail-followup-i9/run-20261221T132440Z",
+ "schema": 1,
+ "sha256": "52f6330416f41ac641f6a0dd890036aeab5a35f1adbb9594363ce8093ea1de9a",
+ "size": 12399
+}
