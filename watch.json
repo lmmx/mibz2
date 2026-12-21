@@ -1,7 +1,7 @@
 {
- "at": "2026-12-20T23:58:49+00:00",
+ "at": "2026-12-21T01:24:18+00:00",
  "blocked": [],
- "default_head": "18384ce961a92b50edfcad7837b09288fc2fa322",
+ "default_head": "61f817308192eeee9728fbcdb44233ba8aba21e6",
  "rows": [
   {
    "gate": "",
@@ -104,12 +104,6 @@
    "outcome": "done",
    "pin": "274223792c2c95458e660e33a7be8a3f9be3497b",
    "recipe": "bench-retained-rank-stack-x4-default-i9"
-  },
-  {
-   "gate": "",
-   "outcome": "done",
-   "pin": "561bcddf319890fee68233320693b4cee6bdb560",
-   "recipe": "bench-atlas-stack-i9"
   }
  ],
  "version": 1
