@@ -33,6 +33,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,32 @@ import time
 HERE = Path(__file__).resolve().parent
 LIFECYCLE = HERE.parent / "frontier" / "tools" / "experiment_lifecycle.py"
 OVERRAN = 3  # exit status of an attempt whose batch exceeded its registered batch_seconds
+# The queue runner (bench/run-queue.sh) names, in this variable, a command that answers whether any
+# other recipe is waiting for the machine: exit 0 with one waiting entry a line, exit 1 with no
+# output when none is, anything else when it cannot tell.
+WAITING_PROBE = "WORKSTATION_WAITING_PROBE"
+
+
+def others_waiting(timeout=180):
+    """Asked once, after a batch ran past batch_seconds: ("none", []), ("waiting", entries) or
+    ("unknown", why). Unknown, including no probe (a run outside the queue runner), counts as
+    waiting, so the allowance applies whenever the answer is not a definite none."""
+    command = os.environ.get(WAITING_PROBE, "").strip()
+    if not command:
+        return "unknown", ["no queue probe: not run by run-queue.sh"]
+    try:
+        done = subprocess.run(
+            shlex.split(command), capture_output=True, text=True, timeout=timeout,
+            stdin=subprocess.DEVNULL,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return "unknown", [f"queue probe failed: {type(e).__name__}"]
+    lines = [line.strip()[:200] for line in done.stdout.splitlines() if line.strip()][:20]
+    if done.returncode == 1 and not lines:
+        return "none", []
+    if done.returncode == 0 and lines:
+        return "waiting", lines
+    return "unknown", [f"queue probe exit {done.returncode}", *lines]
 
 
 def digest(data):
@@ -301,6 +328,8 @@ def batch_receipt(row, plan, attempt, occupancy):
         "occupancy_seconds": round(occupancy, 3),
         "overran": bool(row.get("overran")),
     }
+    if "allowance" in row:
+        rec["allowance"] = row["allowance"]
     if schema(plan) == 2:
         rec["batch_seconds"] = plan["batch_seconds"]
     return rec
@@ -337,6 +366,8 @@ def publish_batch(
         if final
         else ("OVERRAN batch_seconds; partial evidence only" if row.get("overran") else "PARTIAL balanced batch")
     )
+    if "allowance" in row and not row.get("overran"):
+        outcome += " (batch past batch_seconds with no other recipe waiting: counted complete)"
     (bundle / "outcome.txt").write_text(f"{outcome}; no acceptance verdict\n")
     if housed is not None:
         (bundle / "housing.json").write_text(json.dumps(housed.regime(), indent=1, sort_keys=True))
@@ -496,10 +527,20 @@ def step(plan_path, state, pin, publish=True, attempt=None):
     }
     if machine is not None:
         row["machine"] = machine
-    # A batch is never interrupted at its bound: one that ran past batch_seconds is archived as
-    # partial evidence and ends the attempt (its cooperative divisibility claim was false).
+    # A batch is never interrupted at its bound. One that ran past batch_seconds while another
+    # recipe was waiting for the machine (or when that cannot be told) is archived as partial
+    # evidence and ends the attempt. With nothing waiting it held the machine from no one: it
+    # counts as a complete batch, the excess recorded (owner rule, frontier/OPERATIONS.md).
     if schema(plan) == 2 and effort > plan["batch_seconds"]:
-        row["overran"] = True
+        waiting, entries = others_waiting()
+        row["allowance"] = {
+            "batch_seconds": plan["batch_seconds"],
+            "effort_seconds": round(effort, 3),
+            "others_waiting": waiting,
+            "entries": entries,
+        }
+        if waiting != "none":
+            row["overran"] = True
     prepared_at = time.monotonic()
     path = state / f"batch-{index:04d}.json"
     save(path, row)

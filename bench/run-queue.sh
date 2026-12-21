@@ -61,6 +61,14 @@
 # A repository whose default branch has no bench/podman/housing.py cannot honour that, so its
 # entries are refused, never run natively instead.
 #
+# The waiting probe: --waiting-probe answers, for the cooperative batch runner at a batch that ran
+# past its batch_seconds, whether any other entry is waiting for the machine. It reads the same
+# repositories (WORKSTATION_QUEUE_REPOS, one checkout a line) as the runner that started it,
+# takes no lock and runs nothing, and leaves out the attempt asking (WORKSTATION_QUEUE_CURRENT,
+# "checkout recipe pin"). It prints each runnable entry ("repository recipe pin") and exits 0,
+# exits 1 with no output when none is runnable, and 2 when a repository cannot be read. Each
+# run is given the command as WORKSTATION_WAITING_PROBE (frontier/OPERATIONS.md).
+#
 # Nothing here names a repository: the file is the same in every repository that uses it.
 set -uo pipefail
 
@@ -69,7 +77,7 @@ if [[ "${RUN_QUEUE_COPY:-}" != 1 ]]; then
   RUN_QUEUE_COPY=1 exec bash "$tmp" "$@"
 fi
 
-suspend=1; hours=0; wait=0; repo_args=()
+suspend=1; hours=0; wait=0; repo_args=(); probe=0
 poll=${RUN_QUEUE_POLL:-60}  # seconds between checks under --wait
 heartbeat=${RUN_QUEUE_HEARTBEAT:-1800}  # seconds between unchanged idle summaries under --wait
 while (($#)); do
@@ -78,6 +86,7 @@ while (($#)); do
     --hours) hours=$2; shift ;;
     --wait) wait=$2; shift ;;
     --repo) repo_args+=("$2"); shift ;;
+    --waiting-probe) probe=1 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
   shift
@@ -99,7 +108,11 @@ housing=${WORKSTATION_HOUSING:-$(sed -n 's/^[[:space:]]*backend[[:space:]]*=[[:s
 housing=${housing:-native}
 
 # The machine-wide lock, held (fd 9) until this runner exits; its children inherit it.
+# (The waiting probe runs under a runner that holds it, and only reads: it takes none.)
 lock=$state_home/workstation/queue.lock
+if ((probe)); then
+  :
+else
 mkdir -p "${lock%/*}" || { echo "could not make ${lock%/*}"; exit 2; }
 exec 9>>"$lock" || { echo "could not open $lock"; exit 2; }
 if ! flock -n 9; then
@@ -110,10 +123,14 @@ if ! flock -n 9; then
 fi
 echo "pid $$, run-queue.sh, since $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$lock"
 export WORKSTATION_LOCK_FD=9
+fi
 
 # The repositories: --repo, else the config file, else the current checkout.
 multi=1
-if ((${#repo_args[@]})); then
+if ((probe)); then
+  mapfile -t repos < <(grep . <<<"${WORKSTATION_QUEUE_REPOS:-}")
+  ((${#repos[@]})) || { echo "--waiting-probe needs WORKSTATION_QUEUE_REPOS" >&2; exit 2; }
+elif ((${#repo_args[@]})); then
   repos=("${repo_args[@]}")
 elif [[ -f $config ]]; then
   mapfile -t repos < <(sed -e 's/[[:space:]]*#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$config" | grep .)
@@ -134,9 +151,14 @@ else
   name=$(origin_name "${repos[0]}") || { echo "${repos[0]} has no origin remote"; exit 2; }
   log_dir=$state_home/$name/workstation/logs
 fi
+if ((probe)); then
+  # the answer alone on stdout; anything said goes to stderr, and no log is written
+  exec 3>&1 1>&2
+else
 mkdir -p "$log_dir" || { echo "could not make $log_dir"; exit 2; }
 log=$log_dir/workstation-queue-$(date -u +%Y%m%dT%H%M%SZ).log
 exec > >(tee -a "$log" 9>&-) 2>&1
+fi
 say() { echo "[$(date -u +%H:%M:%S)] $*"; }
 obs=$(mktemp /tmp/run-queue-states.XXXXXX)
 indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3; if ($4 != "") printf " %s", $4; print ""}'; }
@@ -161,7 +183,7 @@ for path in "${repos[@]}"; do
   if [[ -n ${seen[$name]:-} ]]; then
     refuse_repo "$dir: $name is already served from ${seen[$name]}; left out"; continue
   fi
-  if [[ -n "$(git -C "$dir" status --porcelain)" ]]; then
+  if ((!probe)) && [[ -n "$(git -C "$dir" status --porcelain)" ]]; then
     git -C "$dir" status --short
     if ((multi)); then
       refuse_repo "$name: the checkout $dir has uncommitted changes; none of its entries were run"
@@ -181,7 +203,7 @@ for path in "${repos[@]}"; do
   R_DIR[i]=$dir; R_NAME[i]=$name; R_STATE[i]=$state_home/$name/workstation; R_BRANCH[i]=$branch
   R_WAITER[i]=$(mktemp /tmp/await-submit.XXXXXX.sh); R_ENTRIES[i]=""; R_TODO[i]=""; R_DIRTY[i]=0
 done
-((multi)) && say "serving ${#R_DIR[@]} of ${#repos[@]} repositories (machine lock $lock)"
+((multi && !probe)) && say "serving ${#R_DIR[@]} of ${#repos[@]} repositories (machine lock $lock)"
 [[ $housing == native ]] || say "housing: $housing (each repository's waiter runs its experiments housed)"
 
 # Read repository i's queue and waiter afresh from its origin's default branch. On failure the
@@ -377,7 +399,11 @@ run_one() {
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
   local rq_status_before rq_status_after rq_dirty=0
   rq_status_before=$(git -C "${R_DIR[i]}" status --porcelain)
-  WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
+  # The waiting probe for the batch runner (this runner's own copy, the same repositories).
+  WORKSTATION_WAITING_PROBE="bash $0 --waiting-probe" \
+    WORKSTATION_QUEUE_REPOS=$(printf '%s\n' "${R_DIR[@]}") \
+    WORKSTATION_QUEUE_CURRENT="${R_DIR[i]} $recipe $ready" \
+    WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
   rq_status_after=$(git -C "${R_DIR[i]}" status --porcelain)
   if [[ "$rq_status_after" != "$rq_status_before" ]]; then
@@ -565,6 +591,25 @@ gather_new() {
   done
   return $any
 }
+
+# The waiting probe's answer (see the header): read every repository afresh, as at a boundary.
+if ((probe)); then
+  read -r cur_dir cur_recipe cur_pin <<<"${WORKSTATION_QUEUE_CURRENT:-}"
+  unknown=0; out=""
+  ((${#R_DIR[@]} == ${#repos[@]})) || unknown=1  # a repository left out cannot be read
+  for i in "${!R_DIR[@]}"; do
+    if ! read_queue "$i"; then say "$(label "$i")$rq_err"; unknown=1; continue; fi
+    while read -r recipe branch args ready; do
+      [[ -n $recipe ]] || continue
+      [[ ${R_DIR[i]} == "$cur_dir" && $recipe == "$cur_recipe" && $ready == "$cur_pin" ]] && continue
+      out+="${R_NAME[i]} $recipe $ready"$'\n'
+    done < <(new_entries "$i")
+  done
+  rm -f "${R_WAITER[@]}" "$obs" "$obs.err"
+  if [[ -n $out ]]; then printf '%s' "$out" >&3; exit 0; fi
+  ((unknown)) && exit 2
+  exit 1
+fi
 
 # The first pass: every entry of every repository's queue, through its waiter.
 for i in "${!R_DIR[@]}"; do

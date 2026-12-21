@@ -158,6 +158,29 @@ unreadable origin once per reason and on recovery; and an `idle, nothing runnabl
 when the picture changes or every `RUN_QUEUE_HEARTBEAT` seconds (default 1800).
 Legacy experiments and release qualification retain their complete atomic execution.
 
+**A batch past its allowance with nothing waiting** (owner sign-off, 21 December 2026). A
+cooperative batch is never interrupted at `batch_seconds`. When one runs past it, the batch
+runner asks the queue runner, once and after measurement has ended, whether any other entry is
+waiting for the machine. The runner passes each run the command for this as
+`WORKSTATION_WAITING_PROBE` (`run-queue.sh --waiting-probe`). The probe reads every served
+repository afresh, as at a boundary. Waiting means:
+- a ready tag with no hold, at a pin not yet attempted;
+- or another attempt's pending cooperative turn.
+
+The asking attempt itself is left out.
+- **Nothing waiting:** the batch held the machine from no one. It is not marked `overran`, and
+  its evidence counts as complete, a final bundle included.
+- **Another entry waiting, or the answer unknown:** the allowance applies, as before. The batch
+  is archived as partial evidence with `overran: true`, and the attempt ends. Unknown covers a
+  probe that fails, an unreadable repository, and a run outside the queue runner, which has no
+  probe.
+
+Either way the batch row records an `allowance` object: `batch_seconds`, the batch's effort, the
+answer (`none`, `waiting` or `unknown`) and the waiting entries. The cumulative
+`budget_seconds` is a separate finite-spend bound, and this rule does not relax it. The rule
+applies to attempts whose pin carries it: native runs use `bench/cooperative.py` at the
+pin, and housed runs use the trusted copy. The overrun observer stays observational.
+
 **Execution-duration observations.** A queue row may declare `expect=25m` (seconds,
 minutes or hours, including fractional values). The waiter starts a cheap observer for the
 active invocation, independent of blocked benchmark completion, at twice that estimate
