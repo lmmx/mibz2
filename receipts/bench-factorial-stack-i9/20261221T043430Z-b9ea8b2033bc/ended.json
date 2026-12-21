@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-factorial-stack-i9/20261221T043430Z-b9ea8b2033bc",
+ "ended_at": "2026-12-21T05:39:46Z",
+ "event": "ended",
+ "exit": 3,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-factorial-stack-i9-20261221T043420Z.log",
+ "outcome": "failed",
+ "pin": "b9ea8b2033bc618044b1076fa0706d73ed959e46",
+ "recipe": "bench-factorial-stack-i9",
+ "schema": 1,
+ "started_at": "2026-12-21T04:34:30Z"
+}
