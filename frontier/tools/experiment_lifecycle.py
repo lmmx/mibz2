@@ -341,6 +341,11 @@ def continuation_observation(state):
     return CONTINUATION.get(state, ("unknown", f"unknown lifecycle state {state!r}"))
 
 
+def exploratory_attempt(*receipts):
+    """Whether any receipt of an attempt carries a lane label (the exploratory lane)."""
+    return any(isinstance(r, dict) and r.get("lane") for r in receipts)
+
+
 def evidence_matches(evidence, started, recipe, pin, role="candidate"):
     """Whether an attempt's final evidence is exactly `recipe` with `pin` in `role`.
 
@@ -350,6 +355,8 @@ def evidence_matches(evidence, started, recipe, pin, role="candidate"):
     """
     if not evidence or not started or started.get("recipe") != recipe:
         return False
+    if exploratory_attempt(started, evidence):
+        return False  # never acceptance or adoption evidence (frontier/OPERATIONS.md)
     if started.get("cooperative") and evidence.get("completeness") != "final":
         return False
     return pin in role_pins(started, evidence, role)
@@ -484,6 +491,8 @@ def evidence_state(attempts, recipe, pin, now, role="candidate"):
         if a.split("/", 1)[0] != recipe:
             continue
         st = events.get("started") or {}
+        if exploratory_attempt(st, events.get("evidence"), events.get("ended")):
+            continue  # a labelled run is no one's evidence: the production run it was not is still owed
         if not st or st.get("malformed"):
             # unreadable start: only an exact pin12 match is ours, and then it is malformed
             if role == "candidate" and a.endswith("-" + pin[:12]):

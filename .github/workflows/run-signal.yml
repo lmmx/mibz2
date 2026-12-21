@@ -18,6 +18,14 @@
 # reconciler at once (the pushed, master-trusted file; rows are parsed, never executed); the
 # schedule remains the sweep. A pinned row left for over 20 minutes without its ready tag is
 # recorded with its failing gate on refs/heads/queue-watch, which `frontier.py brief` shows.
+#
+# The exploratory lane (owner sign-off, 21 December 2026; bench/exploratory.py, OPERATIONS.md "The
+# exploratory lane"): a row with lane=exploratory and claim= (no pr=, review=) is signalled from its
+# pushed branch head once the diff admission rule and the Exploratory check workflow's
+# exploratory-ok/<recipe>/<pin> tag hold, in place of the review, CI and ab-recipe-validation
+# gates. The manual `ready` dispatch takes the same lane with `lane: exploratory`, and only for a
+# recipe whose queue rows say so (a production ready is refused for such a recipe, and the reverse).
+# Such a run is never acceptance or adoption evidence.
 name: Run signal
 
 on:
@@ -41,6 +49,12 @@ on:
         description: "for ready: the full 40-character commit to run"
         required: false
         type: string
+      lane:
+        description: "for ready: production (default) or exploratory; it must be the lane the recipe's queue rows declare"
+        required: false
+        default: production
+        type: choice
+        options: [production, exploratory]
 
 permissions:
   contents: write
@@ -64,6 +78,8 @@ jobs:
           SIGNAL: ${{ inputs.signal }}
           RECIPE: ${{ inputs.recipe }}
           SHA: ${{ inputs.sha }}
+          LANE: ${{ inputs.lane }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -74,6 +90,31 @@ jobs:
             ready)
               [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "ready needs a full 40-character sha"; exit 1; }
               git cat-file -e "$SHA^{commit}" || { echo "no such commit: $SHA"; exit 1; }
+              # the lane is the queue's, not the dispatcher's: the default branch's rows for the
+              # recipe must declare the lane this dispatch asks for (bench/exploratory.py lane)
+              if [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+                git fetch -q origin "$DEFAULT_BRANCH"
+                row_lane=$(git show "origin/$DEFAULT_BRANCH:bench/workstation-queue.txt" \
+                  | python3 bench/exploratory.py lane --recipe "$RECIPE" --queue -)
+              else
+                row_lane=unchecked
+              fi
+              if [[ "${LANE:-production}" == exploratory ]]; then
+                # the trusted copy only: an exploratory signal is dispatched on the default branch
+                [[ "$row_lane" == exploratory ]] || { echo "::error::$RECIPE's queue rows are not lane=exploratory on $DEFAULT_BRANCH (dispatch from $DEFAULT_BRANCH)"; exit 1; }
+                python3 bench/run_requests.py check-refs --recipe "$RECIPE"
+                git fetch -q origin "$DEFAULT_BRANCH" '+refs/tags/exploratory-ok/*:refs/tags/exploratory-ok/*'
+                python3 bench/exploratory.py admit --pin "$SHA" --recipe "$RECIPE" --base "origin/$DEFAULT_BRANCH"
+                [[ "$(git rev-parse -q --verify "refs/tags/exploratory-ok/$RECIPE/$SHA^{commit}" || true)" == "$SHA" ]] \
+                  || { echo "::error::no exploratory-ok/$RECIPE/$SHA: dispatch the Exploratory check workflow first"; exit 1; }
+                git tag -f "ready/$RECIPE" "$SHA"
+                git push -f origin "refs/tags/ready/$RECIPE"
+                git ls-remote --tags origin "refs/tags/ready/$RECIPE" "refs/tags/hold/$RECIPE"
+                got=$(git ls-remote --tags origin "refs/tags/ready/$RECIPE" | awk '{print $1}')
+                [[ "$got" == "$SHA" ]] || { echo "::error::ready/$RECIPE is at '${got:-nothing}' on origin, not $SHA"; exit 1; }
+                exit 0
+              fi
+              [[ "$row_lane" != exploratory ]] || { echo "::error::$RECIPE's queue rows are lane=exploratory: signal it with lane=exploratory, or move the row to the production lane"; exit 1; }
               # every release reference the recipe's queue row names (refs= beside args=) must be
               # on origin at its declared commit before the signal exists (claim
               # release-ready-ref-gate); fail closed, no override

@@ -160,6 +160,10 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
         }
         cooperative = bool(st.get("cooperative")) or any(k.startswith("batch-") for k in ev)
         row["cooperative"] = cooperative
+        # the exploratory lane (frontier/OPERATIONS.md): a run labelled so is never acceptance or
+        # adoption evidence, whatever its state; the label is in the receipts, read as written
+        lane = st.get("lane") or (evd.get("lane") if evd else None) or end.get("lane") or ""
+        row["lane"] = lane if isinstance(lane, str) else ""
         if cooperative and not bad:
             res = _lifecycle().interpret(ev, now, attempt, overrun_hours=unended_hours)
             row["state"] = COOPERATIVE_STATES.get(res["state"], res["state"])
@@ -209,6 +213,8 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             row["detail"] = f"no end receipt {_age(now - start)} after its start; no estimate declared"
         else:
             row["state"], row["detail"] = "running", "no estimate declared (expect= on its queue line)"
+        if row["lane"]:
+            row["detail"] = f"[{row['lane']} lane: never acceptance or adoption evidence] {row['detail']}"
         rows.append(row)
     rows.sort(key=lambda r: r["start"], reverse=True)
     # one machine lock: a later start means an earlier unended attempt is not still running

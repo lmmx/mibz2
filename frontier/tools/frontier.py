@@ -3704,7 +3704,7 @@ def _recipe_bundles(queue_state, recipe):
     tree = queue_state.get("tree_files")
     out = []
     for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
-        if d != "cooperative":
+        if d not in ("cooperative", "exploratory"):
             out.extend(by_dir.get(d, []))
     seen = set(out)
     attempts = queue_state.get("attempts") or {}
@@ -3716,7 +3716,7 @@ def _recipe_bundles(queue_state, recipe):
             isinstance(rel, str)
             and rel.endswith(".tar.gz")
             and "/" in rel
-            and rel.split("/", 1)[0] != "cooperative"
+            and rel.split("/", 1)[0] not in ("cooperative", "exploratory")
             and (tree is None or rel in tree)
             and rel not in seen
         ):
@@ -3848,6 +3848,21 @@ def _evidence_commits(run_ids, ref="origin/evidence", deltas_ref="origin/master"
     return {"by_run": by_run, "paths": paths}
 
 
+def _exploratory_attempt(queue_state, recipe, sha):
+    """The newest finished lane-labelled attempt of `recipe` at `sha`, or None."""
+    found = None
+    for attempt, events in sorted((queue_state.get("attempts") or {}).items()):
+        events = events or {}
+        started = events.get("started") or {}
+        if not (events.get("ended") or events.get("evidence")):
+            continue  # still running (or unread): the workstation is occupied, as for any run
+        if started.get("recipe") == recipe and started.get("pin") == sha and _lifecycle_module().exploratory_attempt(
+            started, events.get("evidence"), events.get("ended")
+        ):
+            found = attempt
+    return found
+
+
 def workstation_ledger(queue_state):
     """The whole repository queue's exact-pin ledger, for barriers and ready-tag hygiene.
 
@@ -3890,8 +3905,13 @@ def workstation_ledger(queue_state):
                 continue
             sha = ready_tags[r]
             state, attempt, _ = pin_lifecycle(queue_state, r, sha)
+            lane_attempt = None if state == "complete" else _exploratory_attempt(queue_state, r, sha)
             if state == "complete":
                 out["evidenced"].append((r, sha))
+            elif lane_attempt:
+                # an exploratory run used the pin up and is no one's evidence: neither supply nor
+                # occupied capacity; the row is removed by hand (frontier/OPERATIONS.md)
+                out["consumed"].append((r, sha, "exploratory", lane_attempt))
             elif state in CONSUMED_STATES:
                 out["consumed"].append((r, sha, state, attempt))
             else:

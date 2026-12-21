@@ -1518,5 +1518,224 @@ class QueueRows(Fixture):
         self.assertEqual(self.brief(), [])
 
 
+class ExploratoryRows(Fixture):
+    """The exploratory lane (owner sign-off, 21 December 2026): a row `lane=exploratory claim=C`
+    is signalled from its pushed head with no pull request, review or CI, once the pin's diff
+    leaves src/ and the Cargo files alone and the fast check's tag is on origin. The fake API has
+    no pull request, review or check run for these pins, so any consult of them would refuse."""
+
+    JUSTFILE = f"{RECIPE}:\n    echo run\n\nvalidate-{RECIPE}:\n    echo validate\n"
+    # the queue-row fixtures' helpers, without their tests
+    merge, rows_report, ready_tags, row = (
+        QueueRows.merge, QueueRows.rows_report, QueueRows.ready_tags, QueueRows.row,
+    )
+
+    def candidate(self, name, **files):
+        """A branch off master with the recipe's Justfile and these files; returns its head."""
+        w = self.work
+        git(w, "checkout", "-qb", name, "master")
+        (w / "Justfile").write_text(self.JUSTFILE)
+        for path, text in files.items():
+            target = w / path.replace("__", "/")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", name)
+        head = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", name)
+        git(w, "checkout", "-q", "master")
+        return head
+
+    def xrow(self, branch, pin, claim=CLAIM, recipe=RECIPE, extra=""):
+        return (f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} "
+                f"lane=exploratory{extra} exploratory probe\n")
+
+    def merge_row(self, pin, branch="exp/probe", **kw):
+        self.merge(self.xrow(branch, pin, **kw))
+        # the queue names the recipe on this branch: the fixture's own row for it is replaced
+        q = self.work / "bench" / "workstation-queue.txt"
+        lines = [l for l in q.read_text().splitlines(keepends=True)
+                 if not (l.startswith(f"{RECIPE} ") and "pin=" not in l)]
+        q.write_text("".join(lines))
+        git(self.work, "commit", "-qam", "drop the plain row", )
+        git(self.work, "push", "-q", "origin", "master")
+
+    def attest(self, pin, recipe=RECIPE, at=None):
+        git(self.work, "push", "-q", "origin", f"{at or pin}:refs/tags/exploratory-ok/{recipe}/{pin}")
+
+    def one(self, apply=True):
+        report = self.rows_report(apply=apply)
+        self.assertEqual(len(report), 1, report)
+        return report[0]
+
+    def setUp(self):
+        super().setUp()
+        self.api.prs.clear(), self.api.reviews.clear()
+        self.api.checks.clear(), self.api.suites.clear(), self.api.statuses.clear()
+
+    def test_an_admitted_attested_row_is_signalled_with_no_pr_review_or_ci(self):
+        pin = self.candidate("exp/probe", **{"bench__probe.py": "print(1)\n"})
+        self.merge_row(pin)
+        self.attest(pin)
+        d = self.one()
+        self.assertEqual(d.outcome, "activated", d)
+        self.assertEqual(self.ready_tags(), {RECIPE: pin})
+        self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{pin}"), pin)
+
+    def test_the_receipt_is_labelled_exploratory(self):
+        pin = self.candidate("exp/probe", **{"bench__probe.py": "x\n"})
+        self.merge_row(pin)
+        self.attest(pin)
+        self.one()
+        git(self.work, "fetch", "-q", "origin", f"+refs/tags/run-receipt/{RECIPE}/{pin}:refs/tags/rr")
+        body = git(self.work, "cat-file", "-p", "refs/tags/rr")
+        self.assertIn('"lane": "exploratory"', body)
+
+    def test_a_row_signals_once_and_a_cleared_tag_is_not_reissued(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin)
+        self.attest(pin)
+        self.assertEqual(self.one().outcome, "activated")
+        self.assertEqual(self.one().outcome, "done")
+        git(self.work, "push", "-q", "origin", f":refs/tags/ready/{RECIPE}")
+        d = self.one()
+        self.assertEqual((d.outcome, d.gate), ("refused", "receipt"), d)
+
+    def test_without_the_fast_checks_tag_it_waits_and_says_what_to_run(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin)
+        d = self.one()
+        self.assertEqual((d.outcome, d.gate), ("refused", "exploratory-check"), d)
+        self.assertNotIn(RECIPE, self.ready_tags())
+        self.assertIn("Exploratory check", rr.FIXES["exploratory-check"])
+
+    def test_a_tag_for_the_pin_that_names_another_commit_is_not_the_check(self):
+        pin = self.candidate("exp/probe", **{"bench__a.py": "a\n"})
+        other = self.candidate("exp/other", **{"bench__b.py": "b\n"})
+        self.merge_row(pin)
+        self.attest(pin, at=other)
+        self.assertEqual(self.one().gate, "exploratory-check")
+
+    def test_a_tag_for_another_recipe_is_not_the_check(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin)
+        self.attest(pin, recipe="bench-other")
+        self.assertEqual(self.one().gate, "exploratory-check")
+
+    def test_a_diff_touching_src_or_cargo_files_is_refused_even_when_attested(self):
+        for i, files in enumerate((
+            {"src__lib.rs": "pub fn f() {}\n"},
+            {"Cargo.toml": "[package]\n"},
+            {"Cargo.lock": "# lock\n"},
+            {"bench__ok.py": "fine\n", "research__lab__Cargo.toml": "[package]\n"},
+        )):
+            with self.subTest(files=sorted(files)):
+                pin = self.candidate(f"exp/touch{i}", **files)
+                self.merge_row(pin, branch=f"exp/touch{i}")
+                self.attest(pin)
+                d = self.one()
+                self.assertEqual((d.outcome, d.gate), ("refused", "exploratory-diff"), d)
+                self.assertNotIn(RECIPE, self.ready_tags())
+                self.assertIn("production lane", d.reason)
+                git(self.work, "checkout", "-q", "master")
+                git(self.work, "reset", "-q", "--hard", "origin/master~2")
+                git(self.work, "push", "-qf", "origin", "master")
+
+    def test_a_recipe_without_a_validator_or_with_a_cooperative_plan_is_refused(self):
+        w = self.work
+        git(w, "checkout", "-qb", "exp/novalidator", "master")
+        (w / "Justfile").write_text(f"{RECIPE}:\n    echo run\n")
+        git(w, "add", "-A"), git(w, "commit", "-qm", "no validator")
+        bare = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", "exp/novalidator"), git(w, "checkout", "-q", "master")
+        self.merge_row(bare, branch="exp/novalidator")
+        self.attest(bare)
+        d = self.one()
+        self.assertEqual((d.gate, "validate-" in d.reason), ("exploratory-diff", True), d)
+
+    def test_a_cooperative_plan_at_the_pin_is_refused(self):
+        pin = self.candidate("exp/coop", **{f"bench__cooperative__{RECIPE}.json": "{}\n"})
+        self.merge_row(pin, branch="exp/coop")
+        self.attest(pin)
+        d = self.one()
+        self.assertEqual(d.gate, "exploratory-diff", d)
+        self.assertIn("cooperative", d.reason)
+
+    def test_an_investigation_claim_is_refused_with_its_own_gate(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin, claim="demo-queue--probe")
+        self.attest(pin)
+        d = self.one()
+        self.assertEqual((d.outcome, d.gate), ("refused", "exploratory-claim"), d)
+
+    def test_the_exclusive_hold_and_claim_gates_are_unchanged(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin)
+        self.attest(pin)
+        self.set_lease(expires="2026-11-27T08:00:00+00:00")  # lapsed before NOW
+        self.assertEqual(self.one(apply=False).gate, "lease")
+        self.set_lease()
+        self.write_claim(needs_louis="decide")
+        git(self.work, "commit", "-qam", "claim needs louis"), git(self.work, "push", "-q", "origin", "master")
+        self.assertEqual(self.one(apply=False).gate, "claim")
+        self.write_claim(status="closed")
+        git(self.work, "commit", "-qam", "claim closed"), git(self.work, "push", "-q", "origin", "master")
+        self.assertEqual(self.one(apply=False).gate, "claim")
+        self.assertNotIn(RECIPE, self.ready_tags())
+
+    def test_a_hold_tag_and_a_moved_ready_tag_still_stop_it(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin)
+        self.attest(pin)
+        git(self.work, "push", "-q", "origin", f"{self.sha}:refs/tags/ready/{RECIPE}")
+        self.assertEqual(self.one(apply=False).gate, "ready-moved")
+        git(self.work, "push", "-q", "origin", f":refs/tags/ready/{RECIPE}")
+        git(self.work, "push", "-q", "origin", f"{self.sha}:refs/tags/hold/{RECIPE}")
+        self.assertEqual(self.one(apply=False).gate, "hold")
+
+    def test_a_pin_not_on_the_rows_branch_is_refused(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin, branch="exp/other-branch")
+        self.attest(pin)
+        self.assertEqual(self.one().gate, "branch")
+
+    def test_an_exploratory_row_never_carries_a_review_or_a_pull_request(self):
+        pin = self.candidate("exp/probe")
+        for extra in (" pr=7", " review=99", " pr=7 review=99"):
+            with self.subTest(extra=extra):
+                row = parse(self.xrow("exp/probe", pin, extra=extra))
+                self.assertIn("never reviewed", row.missing)
+                self.assertEqual(row.lane, "exploratory")
+
+    def test_an_exploratory_row_must_name_its_claim_and_a_known_lane(self):
+        pin = "a" * 40
+        row = parse(f"{RECIPE} exp/probe pin={pin} lane=exploratory the run\n")
+        self.assertIn("claim", row.missing)
+        row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=express the run\n")
+        self.assertIn("unknown lane", row.missing)
+        row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory the run\n")
+        self.assertIn("expect", row.missing)
+        row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory expect=30m the run\n")
+        self.assertEqual((row.missing, row.lane, row.claim, row.pr, row.review), ("", "exploratory", CLAIM, 0, 0))
+
+    def test_a_production_row_is_still_gated_by_review_and_ci(self):
+        self.api.prs[7] = {"state": "open", "draft": False, "merged": False, "base": {"ref": "master"},
+                           "head": {"sha": self.sha, "ref": BRANCH, "repo": {"full_name": "o/r"}}}
+        self.api.reviews[7] = [{"id": 99, "commit_id": self.sha, "state": "COMMENTED", "body": "ok"}]
+        self.merge(self.row(RECIPE, BRANCH, self.sha, 7, 99))
+        self.attest(self.sha)  # the exploratory tag buys a production row nothing
+        d = self.one()
+        self.assertEqual((d.outcome, d.gate), ("refused", "unavailable"), d)  # no CI to read: not green
+
+    def test_the_lane_is_also_required_by_the_reconciler_for_the_tag_namespace(self):
+        pin = self.candidate("exp/probe")
+        self.merge_row(pin)
+        self.attest(pin)
+        self.assertEqual(rr.exploratory.attestation_tag(RECIPE, pin), f"exploratory-ok/{RECIPE}/{pin}")
+
+
+parse = rr.parse_row
+
+
 if __name__ == "__main__":
     unittest.main()

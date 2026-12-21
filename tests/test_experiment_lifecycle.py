@@ -184,6 +184,13 @@ class Evidence(unittest.TestCase):
         self.assertFalse(el.evidence_matches(final, st, "bench-y", PIN))
         self.assertFalse(el.evidence_matches({"roles": final["roles"]}, st, "bench-x", PIN))
 
+    def test_a_labelled_exploratory_attempt_is_never_evidence(self):
+        st = started(cooperative=False)
+        ev = {"run": "exploratory/x"}
+        self.assertTrue(el.evidence_matches(ev, st, "bench-x", PIN))
+        for s_, e_ in (({**st, "lane": "exploratory"}, ev), (st, {**ev, "lane": "exploratory"})):
+            self.assertFalse(el.evidence_matches(e_, s_, "bench-x", PIN))
+
     def test_historical_receipt_only_candidate(self):
         st = {"recipe": "bench-x", "pin": PIN}
         self.assertTrue(el.evidence_matches({"run": "x"}, st, "bench-x", PIN))
@@ -278,6 +285,18 @@ class EvidenceState(unittest.TestCase):
         st, a, evd = el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW)
         self.assertEqual((st, a), ("complete", ATTEMPT))
         self.assertEqual(evd["completeness"], "final")
+
+    def test_an_exploratory_attempt_leaves_the_production_run_owed(self):
+        for where in ("started", "evidence"):
+            ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+                  "evidence": self.final()}
+            ev[where] = {**ev[where], "lane": "exploratory"}
+            self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW), (None, None, None), where)
+        plain = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+                 "evidence": self.final()}
+        labelled = {**plain, "started": {**plain["started"], "lane": "exploratory"}}
+        got = el.evidence_state({ATTEMPT: labelled, self.A2: plain}, "bench-x", PIN, NOW)
+        self.assertEqual(got[:2], ("complete", self.A2))  # the production attempt still counts
 
     def test_baseline_pin_never_candidate_evidence(self):
         ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
