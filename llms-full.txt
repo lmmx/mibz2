@@ -1194,6 +1194,36 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
 
+### 0.5.34: the public in-memory reader, 2026-12-21, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.34), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 608 | 607 | 600 | 602 | \+0.5% (−3.2, +4.3) | \+0.1% (−3.4, +3.6) |
+| 2 | 1,042 | 1,030 | 1,055 | 1,046 | \+2.8% (−2.1, +7.9) | \+1.5% (−2.7, +5.9) |
+| 4 | 2,748 | 2,725 | 2,732 | 2,719 | −0.7% (−2.2, +0.8) | \+0.0% (−1.6, +1.7) |
+| 8 | 5,469 | 5,421 | 4,994 | 4,927 | −8.9% (−10.2, −7.6) **faster** | −6.5% (−11.9, −0.8) **faster** |
+| 10 | 6,365 | 6,055 | 5,199 | 5,155 | −14.4% (−15.4, −13.3) **faster** | −18.6% (−19.3, −17.8) **faster** |
+| 12 | 6,295 | 5,945 | 5,025 | 5,080 | −15.0% (−18.1, −11.8) **faster** | −22.7% (−27.1, −18.1) **faster** |
+| 16 | 6,340 | 6,056 | 5,090 | 4,993 | −17.5% (−20.0, −14.9) **faster** | −21.8% (−25.6, −17.8) **faster** |
+| 20 | 6,281 | 5,965 | 5,036 | 4,358 | −22.0% (−26.8, −16.8) **faster** | −20.5% (−23.3, −17.6) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 638 | 627 | 632 | 627 | \+0.0% (−0.7, +0.7) | −0.7% (−1.3, −0.1) **faster** |
+| 2 | 1,082 | 1,078 | 1,092 | 1,084 | \+0.3% (−1.4, +2.0) | \+0.9% (+0.4, +1.4) **slower** |
+| 4 | 2,862 | 2,881 | 2,876 | 2,854 | −0.7% (−2.4, +1.0) | \+1.0% (−0.2, +2.2) |
+| 8 | 6,054 | 5,935 | 5,430 | 5,402 | −8.8% (−9.5, −8.2) **faster** | −10.1% (−10.6, −9.6) **faster** |
+| 10 | 7,102 | 6,845 | 5,658 | 5,635 | −17.5% (−18.3, −16.6) **faster** | −20.4% (−20.8, −20.0) **faster** |
+| 12 | 7,106 | 6,739 | 5,416 | 5,614 | −17.1% (−20.5, −13.5) **faster** | −23.9% (−26.3, −21.3) **faster** |
+| 16 | 7,062 | 6,773 | 5,602 | 5,577 | −19.2% (−23.0, −15.3) **faster** | −22.7% (−25.5, −19.7) **faster** |
+| 20 | 7,083 | 6,756 | 5,592 | 5,582 | −18.0% (−22.0, −13.8) **faster** | −21.4% (−23.9, −18.7) **faster** |
+
 ### 0.5.33: the public in-memory reader, 2026-12-17, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
 
 One release build (0.5.33), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
@@ -5066,6 +5096,8 @@ The whole-block decoder is not a general replacement. It was adopted on evidence
 Then it always uses nine workers beside the calling thread, whatever the request above ten. Those nine are the eight workers the ordinary reader runs in that configuration plus the thread its scanner would have used. Anywhere else, including another CPU of the same shape, the reader [falls through](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/read.rs#L181-L196>) to `BzReader::parallel` on the same bytes, with nothing else changed.
 
 The third condition explains the shape of the chart. The release benchmark pins thread counts up to ten to one CPU on each of the first physical cores, so that a ten-thread run has exactly one CPU on every core. That is ten of the machine's twenty CPUs, so the affinity is not the whole machine and the [check](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/parallel.rs#L3786-L3791>) declines. Above ten threads the harness has no one-per-core placement to offer and leaves the process unrestricted, and the pool engages. The step at twelve threads is therefore a change of decoder and of affinity at once. It is not evidence that the second logical CPU on each core (simultaneous multithreading) suddenly helps, since the pool runs nine workers at twelve, sixteen and twenty alike. The research screen's 6.30 GB/s at ten threads was measured unpinned, which is why that ten-thread figure exceeds the release run's.
+
+*Update (21 December 2026).* [mibz2 0.5.34](<https://github.com/lmmx/mibz2/releases/tag/v0.5.34>) no longer identifies the processor. The whole-block decoder is now chosen from the AVX2 and carry-less-multiply instruction sets, the physical cores and simultaneous-multithreading siblings in the process's CPU affinity, and the CPU quota. It runs on six or more cores pinned one CPU per core, or on eight or more cores with both of each core's CPUs available at eight or more threads; anywhere else the reader still falls through as described above. The release benchmark's pinned ten-thread runs now take the pool, so the step at twelve threads is gone. In [0.5.34's release record](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory/2026-12-21-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.34>) on the same machine, Wikidata ×4 lent at ten pinned threads went from 5.61 GB/s in 0.5.33 to 7.10 GB/s. That is 20% less time than the ordinary reader in the same run (19.97% to 20.79%), and 7.06 to 7.11 GB/s from twelve to twenty threads. Where 0.5.33 already used the pool, with ten unrestricted threads, the paired per-API release gate found Wikidata ×4 unchanged (148.4 to 148.1 ms) and the single copy 8.5% faster. That gate also found one cost, accepted for the release: lent text 2.5% slower at ten threads. These cross-release throughputs are each release's median in its own run, not paired ratios.
 
 Falling through is not quite free. At ten pinned threads, where both readers run the same decoder, the in-memory reader was measurably slower on the single copy in every release. In 0.5.32 it took 1.3% more time lent (0.7% to 1.9%) and 1.8% more through `Read` (0.9% to 2.6%). Releases 0.5.27 to 0.5.30 show the same lent penalty, between 1.2% and 1.8%, with each interval above zero. In 0.5.31 the interval is wide and includes zero. On Wikidata ×4 the 0.5.32 difference at ten pinned threads was not distinguishable from none (0.02%, −0.6% to 0.6%), though some earlier releases recorded up to 0.7% more time. At ten pinned threads the in-memory reader's only extra work is deciding whether to run the pool, which reads the machine's description before building the same decoder; we have not measured whether that check accounts for the half-millisecond (of about 42 ms) on the single copy. Anyone who pins a process to one CPU per core should expect the ordinary reader's speed, or a little less, from this API.
 
