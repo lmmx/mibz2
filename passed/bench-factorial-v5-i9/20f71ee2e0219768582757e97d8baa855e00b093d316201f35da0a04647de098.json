@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-21T13:44:33Z",
+ "commit": "5013760c8fb5fc0fb286a0b7ed598c8e3904c1a4",
+ "components": {
+  "bench": "ae16359b1b983f96a23de4c47c709aeeecad92e7ca7cf0cc706029ba300463f8",
+  "build": {
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "9fc2291f5cedb106966ddef02e3c252a9881758c",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "82ebc3deb2f2b312931123e46dae55826d0d45ec",
+   "tests": "9925c6708e5222f6c54e82d223a1bd8f86322952"
+  },
+  "definition": "82fe45e0368fc7037becc414dcb3cfa4a58b845e9c039f80a3b443ec15a8204b",
+  "entry": "f7a481cdfd36a4d7d4eaf5882874fe2ecf53a8509ba8e8c9636574ad24557e66",
+  "paths": {
+   "research/composition-probes/factorial-stack-composition/v5": "ee85573b76fa24bcc61aa5c19d64c9f269f41d08"
+  },
+  "plan": "b9c8e2b5309e1571d11a3eb4db08cde0f02379d4",
+  "preamble": "0ff9e58bbcf083f932c983fe86007ff080a696577d54fc70967b5f75a8472811",
+  "queue_rows": "f40c32f3bac3a236499e7b4cdb717befdf974220e322656ba99ef9cb0fe3fa0d",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "9fc2291f5cedb106966ddef02e3c252a9881758c",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "20f71ee2e0219768582757e97d8baa855e00b093d316201f35da0a04647de098",
+ "recipe": "bench-factorial-v5-i9",
+ "run_id": "50808140869",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/50808140869"
+}
