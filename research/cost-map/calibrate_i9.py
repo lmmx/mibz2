@@ -650,7 +650,7 @@ def build_floors_and_headroom(
             "floor_10t_ns": 5.20 / ghz_10t,
             "hard_floor_cyc": 3.97,
             "plausible_floor_cyc": 5.20,
-            "basis": "llvm-mca thin path 4.28 cyc/iter (3.97 cyc/run) + inlined 5% thick runs, dropping out.resize zero-fill (~5.2 cyc/run)",
+            "basis": "llvm-mca thin path 4.28 cyc/iter (3.97 cyc/run) + inlined 5% thick runs; 1T includes 0.815 B/B out.resize runt-refill while pooled 10t_par_fused already avoids it (0.037 B/B cold, 0.0016 B/B steady; #3840)",
         },
         {
             "stage": "elim_construct",
@@ -863,6 +863,35 @@ def extract_atlas_primitives(
     s10d = sc["default"]["10t_direct"]["stages"]
     m3_1t_long = m3["default-w1"]["ols_3term_min"]["coeffs"]["long_spells"]["est"]
     m3_10t_long = m3["default-w10"]["ols_3term_min"]["coeffs"]["long_spells"]["est"]
+
+    cg_path = ROOT / "research/explorations/pass1-out-zero-audit/results/callgrind-census.json"
+    cg = json.loads(cg_path.read_text())
+
+    def _construct_capped_ir(route: str) -> int:
+        for row in cg[route]["callers"]:
+            if "construct_capped" in row["caller"]:
+                return int(row["ir"])
+        raise KeyError(f"construct_capped caller not found in callgrind-census.json for {route!r}")
+
+    ir_dec1t = _construct_capped_ir("decode-1t")
+    ir_stream = _construct_capped_ir("stream")
+    ir_inmem = _construct_capped_ir("inmem")
+    ir_pf10_x1 = _construct_capped_ir("par-fused-10t-x1")
+    ir_pf10_x4 = _construct_capped_ir("par-fused-10t-x4")
+    steady_4x = float(round((4.0 / 3.0) * max(0, ir_pf10_x4 - ir_pf10_x1)))
+    p1_zero_ns = 0.045
+    p1_zero_bytes_x4_by_mode = {
+        "1t": float(ir_dec1t) * 4.0,
+        "1t_fused": float(ir_dec1t) * 4.0,
+        "10t_stream": float(ir_stream) * 4.0,
+        "10t_direct": float(ir_inmem) * 4.0,
+        "10t_par_fused": float(ir_pf10_x4),
+        "10t_par_fused_steady": steady_4x,
+    }
+    p1_zero_bytes_x1_by_mode = {m: v / 4.0 for m, v in p1_zero_bytes_x4_by_mode.items()}
+    n_open_x4 = c1["n"] * 4.0
+    p1_zero_frac_by_mode = {m: round(v / n_open_x4, 6) for m, v in p1_zero_bytes_x4_by_mode.items()}
+    p1_zero_eff_ns_by_mode = {m: round(p1_zero_ns * frac, 6) for m, frac in p1_zero_frac_by_mode.items()}
 
     # Helper for L3-curve entry (default build; keys are int 1/10 in memory)
     def l3_ns(threads: int, col: str) -> float:
@@ -1182,11 +1211,15 @@ def extract_atlas_primitives(
             "confidence": "MEDIUM",
         },
         "pass1_out_zero_byte": {
-            "unit": "byte zeroed in pass1 out.resize(n+16, 0)",
-            "ns_1t": 0.045,
-            "ns_10t": 0.045,
-            "source": "cost-map pass1 constant floor (~40 us/blk i9 = 9.4 ms / 209.7 MB)",
-            "confidence": "MEDIUM",
+            "unit": "byte actually zeroed in pass1 out.resize(n+16, 0) (count is path-specific; NOT full out_bytes on pooled 10T)",
+            "ns_1t": p1_zero_ns,
+            "ns_10t": p1_zero_ns,
+            "bytes_x1_by_mode": p1_zero_bytes_x1_by_mode,
+            "bytes_x4_by_mode": p1_zero_bytes_x4_by_mode,
+            "bytes_per_out_byte_by_mode": p1_zero_frac_by_mode,
+            "effective_ns_per_out_byte_by_mode": p1_zero_eff_ns_by_mode,
+            "source": "0.045 ns/B came from a 1T OLS intercept where runt blocks shrink Scratch::ll (decode-1t refills 0.815 B/B = 170.96 MB x1); does NOT apply as a full-buffer fill to 10t_par_fused where pooled buffers keep their length (0.037 B/B cold+warm, 0.0016 B/B steady state; #3840, research/explorations/pass1-out-zero-audit/REPORT.md)",
+            "confidence": "HIGH",
         },
         "settle_l1_byte": {
             "unit": "byte settled by L1-tiled fused RLE1+CRC (spell_settle)",

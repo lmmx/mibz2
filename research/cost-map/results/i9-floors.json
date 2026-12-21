@@ -128,7 +128,7 @@
       "floor_10t_ns": 1.0653554599467323,
       "hard_floor_cyc": 3.97,
       "plausible_floor_cyc": 5.2,
-      "basis": "llvm-mca thin path 4.28 cyc/iter (3.97 cyc/run) + inlined 5% thick runs, dropping out.resize zero-fill (~5.2 cyc/run)",
+      "basis": "llvm-mca thin path 4.28 cyc/iter (3.97 cyc/run) + inlined 5% thick runs; 1T includes 0.815 B/B out.resize runt-refill while pooled 10t_par_fused already avoids it (0.037 B/B cold, 0.0016 B/B steady; #3840)",
       "cur_1t_ms": 118.670576,
       "floor_1t_ms": 64.14821367585947,
       "headroom_1t_ms": 54.52236232414053,

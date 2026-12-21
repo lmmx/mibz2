@@ -5179,11 +5179,43 @@
       "confidence": "MEDIUM"
     },
     "pass1_out_zero_byte": {
-      "unit": "byte zeroed in pass1 out.resize(n+16, 0)",
+      "unit": "byte actually zeroed in pass1 out.resize(n+16, 0) (count is path-specific; NOT full out_bytes on pooled 10T)",
       "ns_1t": 0.045,
       "ns_10t": 0.045,
-      "source": "cost-map pass1 constant floor (~40 us/blk i9 = 9.4 ms / 209.7 MB)",
-      "confidence": "MEDIUM"
+      "bytes_x1_by_mode": {
+        "1t": 170957570.0,
+        "1t_fused": 170957570.0,
+        "10t_stream": 10604054.0,
+        "10t_direct": 11506895.0,
+        "10t_par_fused": 7814601.0,
+        "10t_par_fused_steady": 331208.25
+      },
+      "bytes_x4_by_mode": {
+        "1t": 683830280.0,
+        "1t_fused": 683830280.0,
+        "10t_stream": 42416216.0,
+        "10t_direct": 46027580.0,
+        "10t_par_fused": 31258404.0,
+        "10t_par_fused_steady": 1324833.0
+      },
+      "bytes_per_out_byte_by_mode": {
+        "1t": 0.815257,
+        "1t_fused": 0.815257,
+        "10t_stream": 0.050568,
+        "10t_direct": 0.054874,
+        "10t_par_fused": 0.037266,
+        "10t_par_fused_steady": 0.001579
+      },
+      "effective_ns_per_out_byte_by_mode": {
+        "1t": 0.036687,
+        "1t_fused": 0.036687,
+        "10t_stream": 0.002276,
+        "10t_direct": 0.002469,
+        "10t_par_fused": 0.001677,
+        "10t_par_fused_steady": 7.1e-05
+      },
+      "source": "0.045 ns/B came from a 1T OLS intercept where runt blocks shrink Scratch::ll (decode-1t refills 0.815 B/B = 170.96 MB x1); does NOT apply as a full-buffer fill to 10t_par_fused where pooled buffers keep their length (0.037 B/B cold+warm, 0.0016 B/B steady state; #3840, research/explorations/pass1-out-zero-audit/REPORT.md)",
+      "confidence": "HIGH"
     },
     "settle_l1_byte": {
       "unit": "byte settled by L1-tiled fused RLE1+CRC (spell_settle)",

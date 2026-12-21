@@ -108,6 +108,50 @@ def test_atlas_primitives_and_rank3_gate() -> None:
     assert ranked[2]["predicted"]["wall_ms"] > ranked[1]["predicted"]["wall_ms"] + 50.0
 
 
+def test_pass1_out_zero_byte_path_specific() -> None:
+    p = CostPlanner(build="default")
+    entry = p.atlas_primitives["pass1_out_zero_byte"]
+    fracs = entry["bytes_per_out_byte_by_mode"]
+    assert 0.80 < fracs["1t"] < 0.83
+    assert 0.030 < fracs["10t_par_fused"] < 0.045
+    assert 0.001 < fracs["10t_par_fused_steady"] < 0.003
+
+    # 10t_par_fused (cold+warm): must NOT charge a full-buffer zero-fill (~28-38 ms x4 / ~3% wall)
+    r10 = p.predict(IdeaSpec(name="no_zero_10t", count_deltas={"pass1_out_zero_bytes": "=0"}), mode="10t_par_fused")
+    d10_ms = r10["stages"]["pass1"]["delta_ms"]
+    assert -2.0 < d10_ms < -1.0, f"expected ~-1.41 ms x4 on 10t_par_fused, got {d10_ms}"
+    assert abs(r10["delta"]["wall_pct"]) < 0.25, f"unexpected wall_pct on 10t_par_fused: {r10['delta']['wall_pct']}"
+    assert r10["pass1_out_zero"]["stage_weight"] < 0.02
+
+    # 10t_par_fused (steady-state warm): marginal fill is ~0.06 ms x4
+    r10s = p.predict(
+        IdeaSpec(name="no_zero_10t_ss", count_deltas={"pass1_out_zero_bytes": "=0"}, pass1_zero_steady_state=True),
+        mode="10t_par_fused",
+    )
+    d10s_ms = r10s["stages"]["pass1"]["delta_ms"]
+    assert -0.10 < d10s_ms < -0.02, f"expected ~-0.06 ms x4 steady-state, got {d10s_ms}"
+    assert abs(r10s["delta"]["wall_pct"]) < 0.02
+
+    # 10t_stream and 10t_direct also must NOT charge a full-buffer fill
+    for m in ("10t_stream", "10t_direct"):
+        rm = p.predict(IdeaSpec(name=f"no_zero_{m}", count_deltas={"pass1_out_zero_bytes": "=0"}), mode=m)
+        dm = rm["stages"]["pass1"]["delta_ms"]
+        assert abs(dm) < 2.5, f"mode {m} charged unexpected full-buffer zero-fill: {dm}"
+
+    # Scaling out_bytes / n to 0 on 10t_par_fused must only drop pass1 by ~-1.41 ms x4 (not old 0.23 * pass1)
+    rn = p.predict(IdeaSpec(name="zero_out_bytes", count_deltas={"out_bytes": "=0", "n": "=0"}), mode="10t_par_fused")
+    assert -2.0 < rn["stages"]["pass1"]["delta_ms"] < -1.0, (
+        f"scaling n/out_bytes to 0 charged old 0.23*pass1 weight: {rn['stages']['pass1']['delta_ms']}"
+    )
+
+    # 1t decode-1t DOES pay the runt-shrink refill (0.815 B/B -> ~-30.77 ms x4)
+    r1 = p.predict(IdeaSpec(name="no_zero_1t", count_deltas={"pass1_out_zero_bytes": "=0"}), mode="1t")
+    d1_ms = r1["stages"]["pass1"]["delta_ms"]
+    assert 0.80 < r1["pass1_out_zero"]["base_bytes_per_open_byte"] < 0.83
+    assert -33.0 < d1_ms < -28.0, f"expected ~-30.77 ms x4 on 1t, got {d1_ms}"
+    assert abs(d1_ms) > 15.0 * abs(d10_ms)
+
+
 if __name__ == "__main__":
     test_baseline_modes_reconcile()
     test_scanner_bound_kappa_zero()
@@ -116,4 +160,5 @@ if __name__ == "__main__":
     test_retrospective_validation_matches_key_cases()
     test_cli_smoke()
     test_atlas_primitives_and_rank3_gate()
+    test_pass1_out_zero_byte_path_specific()
     print("All plan.py tests passed.")
