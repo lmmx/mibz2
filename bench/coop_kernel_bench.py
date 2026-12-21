@@ -440,7 +440,11 @@ def prepare_batch(plan: dict, timeout: float = 1800) -> dict:
             exe = _cargo_build(crate_unmod, td, b, timeout=timeout)
             bins[b] = {"unmod": str(exe), "unmod_sha256": sha256_file(exe)}
 
-        if want_counters and t["kind"] in ("elim-screen", "spell-screen"):
+        if want_counters and t["kind"] == "generic":
+            for b in builds:
+                bins[b]["counter"] = bins[b]["unmod"]
+                bins[b]["counter_sha256"] = bins[b]["unmod_sha256"]
+        elif want_counters and t["kind"] in ("elim-screen", "spell-screen"):
             src_cnt = troot / "src-counter"
             crate_cnt = _export_crate_at_pin(repo_root, t["pin"], t["branch"], t["crate"], src_cnt)
             hooked = _inject_counter_hook(crate_cnt / "src" / "main.rs", t["kind"])
@@ -712,6 +716,87 @@ def measure_batch(plan: dict, index: int, remaining_seconds: float) -> dict:
                                     "min": row["paired_min"],
                                     "max": row["paired_max"],
                                 },
+                                "counters": hw,
+                            }
+                        )
+            elif kind == "generic":
+                corpus_path = manifest["corpus"]
+                for tr in tracks:
+                    tr_id = tr["id"]
+                    base_arm = tr["baseline"]
+                    arms_csv = ",".join(tr["variants"])
+                    cmd = [exe, corpus_path, str(rounds), arms_csv]
+                    res = subprocess.run(
+                        cmd,
+                        capture_output=True,
+                        text=True,
+                        timeout=remaining_seconds,
+                        check=False,
+                    )
+                    if res.returncode != 0:
+                        raise KernelBenchError(
+                            f"{tid}/{tr_id} ({b}) failed ({res.returncode}): {res.stderr.strip()[-400:]}"
+                        )
+                    parsed = parse_elim_output(res.stdout, res.stderr, exp_blocks)
+
+                    hw_by_arm: dict[str, dict] = {}
+                    for arm in tr["variants"]:
+                        if pmu_plan.get("available"):
+                            hw_by_arm[arm] = kb_counters.measure_variant_counters(
+                                pmu_plan,
+                                [cnt_exe, corpus_path, "1", arm],
+                                {"KERNEL_BENCH_COUNTER_ARM": arm},
+                                reps=cnt_reps,
+                                inner_rounds=cnt_inner,
+                                pin_cpu=cnt_pin,
+                            )
+                        else:
+                            hw_by_arm[arm] = {
+                                "available": False,
+                                "reason": pmu_plan.get("reason", ""),
+                            }
+
+                    base_hw = hw_by_arm.get(base_arm, {})
+                    for arm in tr["variants"]:
+                        if arm not in parsed["arms"]:
+                            raise KernelBenchError(
+                                f"{tid}/{tr_id} ({b}): missing timing row for variant {arm}"
+                            )
+                        row = parsed["arms"][arm]
+                        p_vs_base = parsed["paired"].get(arm, {}).get(base_arm)
+                        if arm == base_arm:
+                            p_vs_base = {"min": 1.0, "median": 1.0, "max": 1.0}
+                        hw = dict(hw_by_arm[arm])
+                        if hw.get("available") and base_hw.get("available"):
+                            if hw.get("cycles") and base_hw.get("cycles"):
+                                hw["cycles_ratio_vs_baseline"] = round(
+                                    hw["cycles"] / base_hw["cycles"], 4
+                                )
+                            if hw.get("instructions") and base_hw.get("instructions"):
+                                hw["insns_ratio_vs_baseline"] = round(
+                                    hw["instructions"] / base_hw["instructions"], 4
+                                )
+                            if hw.get("ipc") is not None and base_hw.get("ipc") is not None:
+                                hw["ipc_delta_vs_baseline"] = round(
+                                    hw["ipc"] - base_hw["ipc"], 4
+                                )
+                        samples.append(
+                            {
+                                "batch": index,
+                                "target": tid,
+                                "track": tr_id,
+                                "branch": t["branch"],
+                                "pin": t["pin"],
+                                "build": b,
+                                "variant": arm,
+                                "baseline": base_arm,
+                                "exact_blocks": parsed["exact_blocks"],
+                                "rounds": rounds,
+                                "median_ms": row["median_ms"],
+                                "min_ms": row["min_ms"],
+                                "max_ms": row["max_ms"],
+                                "ns_per_step": row["ns_per_step"],
+                                "paired_vs_baseline": p_vs_base,
                                 "counters": hw,
                             }
                         )
