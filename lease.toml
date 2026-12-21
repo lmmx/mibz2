@@ -1,13 +1,13 @@
-id = "explore--pass1-out-zero-audit"
-holder = "pass1-out-zero-audit"
-instance = "0a84d2bd2b81c059"
-session = "f0f80052579e"
-claimed_at = "2026-12-21T00:43:09+00:00"
-expires = "2026-12-21T08:43:09+00:00"
-owned_paths = ["research/explorations/pass1-out-zero-audit/"]
-mechanisms = ["pass1-out-zero-audit"]
-programmes = ["explore"]
-question = "Audit src/open.rs:703 out.resize(n+INLINE, 0) read-before-write soundness, live byte/Ir census across production routes, and hot-path redundant zero-fills"
-checkpoint = "research/pass1-out-zero-audit"
-base = "bb7417c9ddf059f56614563561a107a48c794277"
+id = "decoder-composition--factorial-stack-composition"
+holder = "antigravity"
+instance = "5a9bfb7783b727dd"
+session = "66bae6b6fa10"
+claimed_at = "2026-12-20T19:15:54+00:00"
+expires = "2026-12-21T09:14:01+00:00"
+owned_paths = ["research/composition-probes/factorial-stack-composition/"]
+mechanisms = ["factorial-flag-composition"]
+programmes = ["decoder-composition"]
+question = "Put admitted post-#3772 speed candidates behind individual Cargo feature flags on the merged worker stack, run a Resolution IV fractional factorial on the i9-10900K (Wikidata x4 10T, x1 1T, default + jcc32, breadth guardrails), compare measured interactions against plan.py overlap (alpha=0.1641), select the best combination, and confirm it paired against worker-kernel-stack."
+draws_on = ["90c711f875f14a39f96aa0f709f6cbe6b8cb3410:src/open/endpoint/out_scratch_flat/retained.rs", "d0593bd3e77b4b71c695989356c4d8e2db255773:docs/journal/2026-12-20-atlas-hill-climb.md", "ebb1422cf5f1de8b2b115a91b67de43043b71731:docs/journal/2026-12-20-law-aware-mathematics.md", "d90e205a19150478bbd6670f7458e10cf912c958:research/composition-probes/flat-pair-price/README.md"]
+base = "0d000a6a585c88161c3834f156d746381d2ae374"
 released = false
