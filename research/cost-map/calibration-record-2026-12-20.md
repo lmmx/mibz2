@@ -88,3 +88,12 @@ Attempt `bench-factorial-sstar-confirm-i9/20261221T115743Z-626b89497a9d` (`origi
   - `default`: Wikidata ×4 10T **`103.06 -> 99.13 ms`, `0.9542 [0.9225, 0.9870]`** (`-4.58%`), ×1 1T **`0.9533 [0.9391, 0.9677]`**; `instructions 0.9188`, `cycles 0.9665`, `branch-misses 0.9703`, `L1d-miss 0.9758`, `l2_miss 1.0184`, `LLC 1.3266`.
   - `jcc32`: Wikidata ×4 10T **`103.64 -> 99.59 ms`, `0.9627 [0.9434, 0.9823]`** (`-3.73%`), ×1 1T **`0.9440 [0.9351, 0.9531]`**; `instructions 0.9139`, `cycles 0.9543`, `branch-misses 0.9592`, `L1d-miss 0.9757`, `l2_miss 0.9590`, `LLC 1.2696`.
 - **Frozen verdict: `HOLD` (strictly tied to this confirmation alone)** on ONE noisy cell: `default:runs_10t` `1.01555 [0.98656, 1.04539]` (`hw = 0.0294`, `0.00055` over `1.015`). `default:pattern_10t` is `1.00011 [0.97995, 1.02068]` (`hw = 0.0204`), `jcc32:runs_10t` `1.00924 [0.99309, 1.02565]`, `jcc32:pattern_10t` `1.01286 [0.99615, 1.02986]`. All 8 remaining cells are `<= 1.00` in both builds. Next: separate guardrail follow-up `bench-factorial-sstar-guardrail-followup-i9`.
+
+## 7. High-Precision Guardrail Follow-Up (`bench-factorial-sstar-guardrail-followup-i9`, `exit 0`, 2m 45s)
+
+Attempt `bench-factorial-sstar-guardrail-followup-i9/20261221T132435Z-b83e00db8c09` (`origin/evidence` `5a251ddfbf3c8f7f546195da1253b36be1820e55`, SHA-256 `52f6330416f41ac641f6a0dd890036aeab5a35f1adbb9594363ce8093ea1de9a`, pin `b83e00db8c0937c793e8818ab1a417b0d9ac9e53`, PR `#3859`). Full record: [`../../frontier/deltas/2026-12-21-factorial-sstar-guardrail-followup-readback.md`](../../frontier/deltas/2026-12-21-factorial-sstar-guardrail-followup-readback.md).
+
+- **Verdict: `RESOLVED_PASS`** (frozen confirmation `HOLD` stays untouched per owner amendment; `36/36` exactness + malformed `OK`, `4/4` `#3820` `asm_check.py` `OK`, `28/28` Comet Lake counters `100.0%` enabled):
+  - `runs_10t` (`file_mult=8, inner_reps=32, ROUNDS=30`): **`default 0.98933 [0.97955, 0.99921]`** (`instr 0.9811`, `br-miss 0.9512`, `LLC 0.6912`), **`jcc32 0.98991 [0.98215, 0.99773]`** (`instr 0.9828`, `br-miss 0.9807`, `LLC 0.7799`) — **faster beyond 95% CI in both builds**.
+  - `pattern_10t` (`file_mult=8, inner_reps=4, ROUNDS=30`): **`default 0.99721 [0.98987, 1.00460]`** (`instr 0.9884`, `br-miss 0.9754`), **`jcc32 0.99979 [0.98718, 1.01256]`** (`instr 1.0192`, `br-miss 1.0097`) — both strictly below `1.015`.
+- **Recommendation (`needs_louis`):** ACCEPT & PROMOTE `S* = arm15_RBSM` (`retained-ranks,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2`; `P`/`F`/`X` excluded) as default on `worker-kernel-stack`.
