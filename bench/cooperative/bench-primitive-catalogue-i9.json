@@ -1,0 +1,121 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "explore--primitive-catalogue-synthesis",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "0433206d058fda135d22db0497c87ee52273f94e"
+  },
+  "question": "What are the physical Intel Core i9-10900K unit prices (ns/unit and ms across 233 Open Wikidata blocks, default and jcc32 builds) for all 47 scalar-reference and SIMD/BMI/PCLMUL catalogue arms, including the unmeasured 3-shuffle MTF near-move (dead-end row 140) and AVX2 vpgatherdd K=8 chase?",
+  "decision_rule": "Mechanism pricing recipe (research tooling only; no production acceptance verdict). Every arm must pass 233/233 Open Wikidata exactness before timing in both default and jcc32 builds. Record all measured i9 medians, ranges, and paired ratios into research/cost-map/results/primitive-catalogue.json with full provenance and bundle SHA-256, link each primitive from its stage page, and feed the verified table into Phase 6 bulk synthesis (3% paper gate vs actual parent).",
+  "batches": 1,
+  "rounds_per_batch": 9,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 600,
+  "kernel_bench": {
+    "builds": [
+      "default",
+      "jcc32"
+    ],
+    "corpus": {
+      "path": "corpora/wikidata.bz2",
+      "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "expected_open_blocks": 233,
+    "counters": {
+      "enabled": false,
+      "reps": 1,
+      "inner_rounds": 1,
+      "pin_cpu": true
+    },
+    "targets": [
+      {
+        "id": "catalogue-kernels",
+        "branch": "master",
+        "pin": "0433206d058fda135d22db0497c87ee52273f94e",
+        "crate": "research/explorations/primitive-catalogue-synthesis/catalogue-kernels",
+        "kind": "generic",
+        "tracks": [
+          {
+            "id": "settle_spell",
+            "baseline": "crc_ref",
+            "variants": [
+              "crc_ref",
+              "crc_pclmul",
+              "rle1_ref",
+              "rle1_avx2",
+              "wildcopy_ref",
+              "wildcopy_avx2",
+              "repeat_ref",
+              "repeat_ssse3"
+            ]
+          },
+          {
+            "id": "mtf_bytes",
+            "baseline": "mtf_ref",
+            "variants": [
+              "mtf_ref",
+              "mtf_ssse3",
+              "zr_ref",
+              "zr_avx2",
+              "count0_ref",
+              "count0_avx2",
+              "nib_ref",
+              "nib_avx2",
+              "hist_tiled"
+            ]
+          },
+          {
+            "id": "runs_scan",
+            "baseline": "psum_ref",
+            "variants": [
+              "psum_ref",
+              "psum_avx2",
+              "cmp8_ref",
+              "cmp8_ssse3",
+              "cmp32_ref",
+              "cmp32_avx2",
+              "svb_ref",
+              "svb_ssse3",
+              "segscan_ref",
+              "p1_gap_ref",
+              "p1_thist_ref"
+            ]
+          },
+          {
+            "id": "bitmask_bmi2",
+            "baseline": "pxor_ref",
+            "variants": [
+              "pxor_ref",
+              "pxor_clmul",
+              "b2i_ref",
+              "b2i_bmi1",
+              "sel64_ref",
+              "sel64_bmi2",
+              "pdep_ref",
+              "pdep_bmi2",
+              "pext_ref",
+              "pext_bmi2"
+            ]
+          },
+          {
+            "id": "bwt_chase_succinct",
+            "baseline": "pbig_ref",
+            "variants": [
+              "pbig_ref",
+              "pbig_sse2",
+              "trans256",
+              "run_lanes_ref",
+              "run_lanes_sse2",
+              "chase_k4",
+              "chase_k8_gather",
+              "rank512",
+              "wavelet_step"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
