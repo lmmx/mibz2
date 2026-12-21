@@ -14,5 +14,4 @@ KEEP decision in docs/journal/decisions.md. At the follow-up pin
 Wikidata x4 10T rerun passed, 103.2113 to 101.6077 ms, paired ratio
 0.97594 [0.96176, 0.99032]. See the two 20 December readbacks.
 No rerun or adoption change. This closes the run card left open after
-the second readback. The separate constructor comparison has its own
-queue claim and still needs review.
+the second readback.

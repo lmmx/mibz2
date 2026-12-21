@@ -1,6 +1,7 @@
 # Reproduce the constructor gates
 
-Run from the repository root at PR #3853 or its unchanged source tree.
+**STOP.** The consumer screen supersedes dispatch of the frozen grid.
+The constructor-only code is from #3853. Run the audit from this tree.
 Use Rust 1.99.1 and Lean 4.37.1. The [journal](../../../docs/journal/2026-12-21-representation-programme.md)
 contains the comparisons and decision rules. No build modifies src/.
 The exactness-only run takes a pinned corpora/wikidata.bz2 built with
@@ -24,7 +25,10 @@ WIKIDATA_BZ2="$PWD/corpora/wikidata.bz2" CARGO_TARGET_DIR="$tmp/target" \
     cargo test --locked --manifest-path "$tmp/tree/Cargo.toml" \
     --features par-fused,worker-kernel-stack,retained-ranks --lib constructor_boundaries
 lean "$p/Affine.lean"
-python3 "$p/audit.py"
+bash "$p/trace.sh" corpora/wikidata.bz2 > "$tmp/access.tsv"
+diff -u "$p/access.tsv" "$tmp/access.tsv"
+python3 "$p/consumer.py" | diff -u "$p/consumer.json" -
+python3 "$p/audit.py" | diff -u research/composition-probes/decoder-algebra/constructor-inputs.json -
 (cd "$p" && python3 -m unittest)
 ```
 
@@ -34,6 +38,14 @@ ternary columns through length eight and check repeated buffer use at
 the width and row limits. The reference for those columns is a stable
 sort of labelled row numbers. The test module is absent from both
 measured builds.
+
+The trace replays the checked permutations without timing. It counts
+table probes under a 32-lane segment schedule. The model uses the
+pinned price books, simulated cache hits and a hot four-lane service
+proxy. M depends on this last assumption. See the journal for the
+sensitivity with that term removed.
+
+## Archived grid (do not dispatch)
 
 The standalone research recipe is bench-representation-constructors-i9.
 The official timing path is the reviewed workstation queue. The stage
@@ -50,4 +62,4 @@ the actual receipt. Missing, ambiguous, failed or incomplete attempts
 are errors. The reader verifies the bundle digest, commit and successful
 end, recomputes the price laws from raw rounds and compares them with the
 archived laws. Keep the full returned record with the journal, including
-losses. Only a paired PASS permits studying the corresponding consumer.
+losses. No constructor price was obtained for this family.

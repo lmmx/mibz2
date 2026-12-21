@@ -1,5 +1,10 @@
 # Constructor-first inversion programme, 21 December 2026
 
+**STOP before dispatch.** The [consumer gate](#consumer-gate-before-dispatch-21-december)
+supersedes the grid and review request below. No i9 run. M is the only
+case sensitive to the assumed service rate. Its required rate has no
+support in either measurement book.
+
 ## Entry and freeze, before the comparison
 
 Question for explore--representation-programme, base f7e599814. Can a
@@ -190,8 +195,9 @@ gap has yet been recovered by a new representation.
   A missing-input test preserved exit 1 and a console log without a
   score. Synthetic tie, single-build loss, duplicate, incomplete,
   incorrect-order and failed-exactness cases passed the scorer tests.
-  All five price gates remain pending. The queue claim uses the slot freed by the completed
-  parent readback. It covers only review and dispatch. This investigation owns evidence readback.
+  At this checkpoint all five constructor prices remained unknown.
+  The later consumer gate supersedes the review request and the
+  proposed queue claim before any dispatch.
 
 ### Independent input and boundary checks
 
@@ -212,3 +218,149 @@ the [receipt reader](../../research/explorations/representation-programme/receip
 replays the complete measured grid. The reader refuses changed bundle
 digests, wrong pins, missing ends, failed outcomes, incomplete exactness
 and inconsistent scores.
+
+## Consumer gate before dispatch, 21 December
+
+Owner amendment after the constructor freeze. Test whether visiting a
+row per emitted pre-RLE1 byte can pay **even with a free constructor**.
+PR [#3853](https://github.com/lmmx/mibz2/pull/3853) merged as 9f19bc013
+with the exact head verified on both sides of the merge. No ready signal
+or queue row followed from integration.
+
+### Budget
+
+Open takes 838,790,648 steps on four copies, versus 106,270,324 retained
+visits plus word copies in the current decoder. RLE1 changes the length.
+Use 838,800,784 decoded bytes including fallback for the throughput
+denominator. At exactly ten balanced workers the whole allowance is
+838.8 million core-ns. Sum main and worker medians from the same
+10t_direct run in i9-prices.json. The smaller complete four-stage bill
+is jcc32, at 142.535 Huffman, 128.886 MTF/RLE2, 14.523 RLE1 and 50.640
+CRC active CPU ms ×4. Default totals 337.715 ms. Use 33.658 ms wall,
+leaving 50.222 ms or **0.59874 core-ns per step**. This is a favorable
+stage transfer. D uses a column front, so also test deleting all MTF
+charges. Give away magic scan, setup, work imbalance, fallback inversion,
+constructor, start discovery, segment joins, reverse writes, final copies
+and all spelling. All five constructors are priced at zero for this screen.
+
+### Which hops and how many lanes
+
+[Untimed access trace](../../research/explorations/representation-programme/trace.rs)
+and [per-block ledger](../../research/explorations/representation-programme/access.tsv).
+Take the decoder's 511 pseudorandom cuts plus the primary, deduplicate,
+walk 32 concurrent chains per block and refill at segment boundaries.
+For D this is the flagged room strategy in src/bwt.rs, translated to
+the probe's F-labelled Psi convention. For the directories grant
+equivalent free row markers and free assembly in text order. A and W
+run LF backwards. Q, M and D run Psi forwards. Every row is covered
+exactly once, checked per block. No copied block supplies a starting
+position. A chain's next lookup depends on its current result. The
+32 are independent segments, never a 32-byte SIMD lookup. More cuts
+are possible. No assumption that 32 is a mathematical maximum.
+
+A/Q search the actual sorted piece starts, charging a binary predecessor
+but granting the final payload for free. M carries the current piece
+index, reads its piece and the separate destination hint, and checks
+successive boundaries. Count an unsuccessful final boundary test when
+present. W gets predecessor, symbol bias and offsets free, charging
+only eight rank probes and final mass. D charges one labelled row.
+Replay table lines alone in separate 64-byte-line LRU simulations,
+32 KiB 8-way, 256 KiB 4-way and a 2 MiB 16-way share of 20 MiB.
+No competition from input, output or scratch. Subtract the full line
+count from cold-inclusive miss totals where service and traffic are
+priced. All prices come from the two i9 books. The hit counts are
+simulated.
+
+### Meaning of the floor
+
+Use the maximum of three charges per output byte, so latency, service
+and bandwidth can overlap completely. The [calculation](../../research/explorations/representation-programme/consumer.py)
+and [unrounded values](../../research/explorations/representation-programme/consumer.json)
+keep each term separately.
+
+* For latency, even L1 hits are free. Divide each remaining dependent
+  path's measured ten-core reference prices by 32, giving full lane
+  occupancy through the tail. L2 uses 3.91 ns, L3 uses 21.27, 24.55
+  or 33.50 ns at the 1, 2 and 4 MiB points, DRAM uses 87.83 ns.
+  Use the next smaller measured L3 size, clamping sub-MiB L3 hits
+  to the smallest L3 reference. These are random-chain medians at
+  the quoted sizes, not exact hit latencies for every intermediate
+  footprint. M's hint and piece issue together.
+  Only the slower tier of each pair contributes to the latency path.
+* For service, charge only post-cold L1 misses, each at the fastest
+  measured catalogue scalar chase throughput, 0.450 ns. That price is
+  already per completed hop across four chains on a 64 KiB graph.
+  Replaying its deterministic starts and masked transitions reaches
+  just 296 aligned lines (18.5 KiB), a particularly hot reference.
+  The books do not measure further throughput gains at 32 lanes.
+  Give every larger, colder lookup the hot
+  graph rate. The rate is a **transfer assumption**, not a measured
+  32-lane ceiling. Report the break-even rate and remove this term
+  entirely in a sensitivity test.
+* For memory, charge repeated last-level misses at the measured
+  ten-thread sequential read rate, 0.3035 core-ns per byte of a
+  64-byte line. Ignore all other traffic. Use the rate once across
+  the machine, with no second lane discount.
+
+### Gate results
+
+The [Lean split and work laws](../../research/explorations/representation-programme/Affine.lean)
+preserve the ordered visit list and its length given a correct second
+start and join. The tour check establishes coverage on these blocks
+only. Periodic inputs would still need the existing handling.
+
+KiB are minimum / mean / maximum logical product per block. All
+per-step counts use sums over the corpus, weighted by the number of
+rows. Charged probes exclude L1 hits and the cold allowance. L2 misses
+include cold lines.
+
+| Arm | KiB | Probes/step | Charged/step | L2 misses/step | Ideal lanes needed for latency alone |
+|---|---:|---:|---:|---:|---:|
+| A | 415.1 / 547.2 / 1447.3 | 16.0877 | 3.8708 | 0.3662 | 35.61 |
+| Q | 415.1 / 547.2 / 1447.3 | 16.0875 | 3.8442 | 0.3643 | 35.38 |
+| M | 622.6 / 820.9 / 2170.9 | 3.5705 | 1.6356 | 0.2967 | 18.23 |
+| W | 2076.5 / 2737.3 / 7237.4 | 9.0000 | 8.2933 | 4.4630 | 228.71 |
+| D | 3514.9 / 3515.6 / 3515.6 | 1.0000 | 0.9268 | 0.9208 | 70.78 |
+
+The lane requirement fixes the observed 32-lane cache mix and divides
+the serialized latency by the available time. Changing the number of
+lanes could also change locality. The first four numeric cost columns
+are core ns per decoded byte. Wall ms equal that cost times 838,800,784
+divided by ten million, plus 33.658 ms for full decode. The last column
+drops the entire lookup service constraint, keeping latency and traffic.
+
+| Arm | Latency / 32 | Service | Memory | Consumer max | Consumer ms | Decode ms | Decode ms without service |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 0.6663 | 1.7419 | 0.0000 | **1.7419** | 146.11 | **179.77** | 89.55 |
+| Q | 0.6621 | 1.7299 | 0.0000 | **1.7299** | 145.10 | **178.76** | 89.19 |
+| M | 0.3410 | 0.7360 | 0.0016 | **0.7360** | 61.74 | **95.40** | 62.26 |
+| W | 4.2792 | 3.7319 | 2.9739 | **4.2792** | 358.94 | **392.60** | 392.60 |
+| D | 1.3244 | 0.4170 | 6.4587 | **6.4587** | 541.76 | **575.42** | 575.42 |
+
+**STOP A, Q, W, D.** Even removing the service term leaves each above
+83.88 ms. D alone re-fetches 17.850 GB of lines in the simulated
+equal-share LLC. Granting D free MTF still gives 562.53 ms.
+Ignoring the DRAM bandwidth term too would leave its 32-lane latency
+at 1.3244 ns/B before shared stages.
+
+**M stops on measured service, conditionally.** The hints skip 0.5705
+pieces per step on average. This is the one layout that fits on
+latency and bandwidth alone, at 62.26 ms. With
+the catalogue service rate it takes 95.40 ms. Even granting
+a single service charge whenever the piece and hint both miss L1 gives
+93.04 ms. With the original two arrays the break-even
+rate is **0.3661 ns per charged access** or
+0.1677 ns across all probes, including hot ones.
+This requires 1.23 times the throughput of the fastest measured
+scalar chase while still paying zero for construction. Reopen M only
+with evidence for that rate on this footprint or a way to delete
+lookups. The books cannot establish a hardware lower bound at 32 lanes.
+
+**Dispatch decision.** No arm clears the empirical admission screen.
+Skip bench-representation-constructors-i9. Supersede the review request
+and withdraw the proposed queue claim. No ready tag, queue entry or
+receipt at evidence fcd77e116. All five paired constructor prices stay
+unknown, with no pass to plan.py, feature work or a breadth run.
+The [priced laws](../../research/composition-probes/decoder-algebra/README.md#per-byte-inversion-laws-pre-dispatch-stop)
+apply to these layouts and lookup schedules. The next representation
+should delete row visits or supply evidence for a faster schedule.
