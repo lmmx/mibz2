@@ -919,3 +919,12 @@ The waiver covers only that candidate, or a head whose difference from it is ent
   Publication of 0.5.34 (`bump=patch`, candidate `7adb4a0d`) is approved on the §3.5 streaming preflight passing. The release notes report each API's before and after from this run, state that the Wikidata x4 gains are small and the larger in-memory gain is at Wikidata x1, and name both accepted trade-offs.
 - **Applies:** `release-0-5-34` (publication condition), the 0.5.34 CHANGELOG and release notes; no standing change to PERFORMANCE-POLICY.
 
+
+## 2026-12-21: a cooperative batch may run past batch_seconds when nothing else is waiting
+
+- **Source:** Louis, in his own words:
+
+  > Owner sign-off for a change to bench/run-queue.sh and the cooperative batch runner: a batch may run past its batch_seconds allowance when no other recipe has a ready tag waiting, and its evidence then counts as complete rather than partial. The allowance still applies whenever another ready recipe is waiting. Record the rule in frontier/OPERATIONS.md, test both cases, and land it as a PR.
+
+- **Why:** `bench-retained-rank-breadth-i9` overran its 15-minute allowance (28m40s against 15 minutes) and produced no score. The allowance exists to keep the machine free for waiting work; with none waiting, an overrun costs no one.
+- **Applies:** `bench/cooperative.py` and `bench/run-queue.sh` (the waiting probe), from the commit that carries them. "Waiting" means a ready tag with no hold at an unattempted pin, or another attempt's pending turn; an unknown answer counts as waiting. `budget_seconds` is unchanged. The rule is in `frontier/OPERATIONS.md`, "A batch past its allowance with nothing waiting".

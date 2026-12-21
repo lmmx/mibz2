@@ -117,8 +117,11 @@ ready pin), so no caller passes them. `batch-NNNN.json` carries `index`, `regist
 supersession are explicit `suspended.json` receipts with a `reason` (`held`, `removed`, `moved`
 are resumable suspensions; `superseded`, `abandoned` are terminal) published by the runner at
 the boundary where it observes them, or by the investigation owner. A batch that exceeds
-`batch_seconds` is not interrupted: it is archived with `overran: true` and the attempt ends
-(its cooperative label was false); its data stay partial evidence for a redesigned experiment.
+`batch_seconds` is not interrupted. If another entry was waiting for the machine (or that
+cannot be told), it is archived with `overran: true` and the attempt ends (its cooperative label
+was false); its data stay partial evidence for a redesigned experiment. If nothing was waiting,
+it counts as a complete batch, with the excess recorded in its `allowance`
+([OPERATIONS.md](../../frontier/OPERATIONS.md), "A batch past its allowance with nothing waiting").
 
 ## 5. Partial versus final evidence
 

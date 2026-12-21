@@ -454,6 +454,72 @@ def prepare_batch(plan):
         self.assertFalse((self.state.parent / "resumable").exists())
         with self.assertRaisesRegex(ValueError, "overran"):
             batch.step(self.plan_path, self.state, self.pin, publish=False)
+        # with no queue probe (a run outside the queue runner) the allowance applies
+        self.assertEqual(row["allowance"]["others_waiting"], "unknown")
+
+    def _overrunning(self, probe_exit, probe_out=""):
+        """Every batch runs past batch_seconds; the queue's waiting probe answers as given."""
+        # past batch_seconds (0.07 s of 0.05) while within the cumulative budget (two of 0.2 s):
+        # the budget is a separate bound, which this rule does not relax
+        self.plan.update(batch_seconds=0.05, budget_seconds=0.2)
+        self.plan_path.write_text(json.dumps(self.plan))
+        probe = self.tmp / "probe.sh"
+        answer = self.tmp / "probe.out"
+        answer.write_text(probe_out)
+        probe.write_text(f"#!/bin/bash\ncat {answer}\nexit {probe_exit}\n")
+        probe.chmod(0o755)
+        real = batch.measure
+
+        def slow(*a, **k):
+            import time
+            time.sleep(0.07)
+            return real(*a, **k)
+
+        return patch.object(batch, "measure", side_effect=slow), patch.dict(
+            os.environ, {batch.WAITING_PROBE: f"bash {probe}"}
+        )
+
+    def test_overrun_with_nothing_waiting_counts_as_complete(self):
+        slow, env = self._overrunning(1)
+        with slow, env:
+            self.assertEqual(batch.step(self.plan_path, self.state, self.pin, publish=False), 75)
+            self.assertEqual(batch.step(self.plan_path, self.state, self.pin, publish=False), 0)
+        identity = json.loads((self.state / "identity.json").read_text())
+        rows = batch.verify(self.state, self.plan, identity)  # complete: no partial-only refusal
+        for row in rows:
+            self.assertNotIn("overran", row)
+            self.assertEqual(row["allowance"]["others_waiting"], "none")
+            self.assertGreater(row["allowance"]["effort_seconds"], row["allowance"]["batch_seconds"])
+        self.assertTrue((self.state / "complete").exists())
+
+    def test_overrun_while_another_recipe_waits_is_partial(self):
+        slow, env = self._overrunning(0, "alpha bench-other " + "c" * 40 + "\n")
+        with slow, env:
+            self.assertEqual(batch.step(self.plan_path, self.state, self.pin, publish=False), batch.OVERRAN)
+        row = json.loads((self.state / "batch-0000.json").read_text())
+        self.assertTrue(row["overran"])
+        self.assertEqual(row["allowance"]["others_waiting"], "waiting")
+        self.assertEqual(row["allowance"]["entries"], ["alpha bench-other " + "c" * 40])
+        self.assertFalse((self.state.parent / "resumable").exists())
+
+    def test_overrun_with_an_unreadable_queue_is_partial(self):
+        for code, out in ((2, ""), (1, "unexpected\n"), (0, "")):
+            shutil.rmtree(self.tmp / "attempt", ignore_errors=True)
+            slow, env = self._overrunning(code, out)
+            with slow, env:
+                self.assertEqual(
+                    batch.step(self.plan_path, self.state, self.pin, publish=False), batch.OVERRAN
+                )
+            row = json.loads((self.state / "batch-0000.json").read_text())
+            self.assertEqual(row["allowance"]["others_waiting"], "unknown")
+
+    def test_within_allowance_the_queue_is_not_asked(self):
+        probe = self.tmp / "asked"
+        with patch.dict(os.environ, {batch.WAITING_PROBE: f"touch {probe}"}):
+            self.assertEqual(batch.step(self.plan_path, self.state, self.pin, publish=False), 75)
+        self.assertFalse(probe.exists())
+        row = json.loads((self.state / "batch-0000.json").read_text())
+        self.assertNotIn("allowance", row)
 
 
 if __name__ == "__main__":
