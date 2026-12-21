@@ -64,9 +64,12 @@
 # The waiting probe: --waiting-probe answers, for the cooperative batch runner at a batch that ran
 # past its batch_seconds, whether any other entry is waiting for the machine. It reads the same
 # repositories (WORKSTATION_QUEUE_REPOS, one checkout a line) as the runner that started it,
-# takes no lock and runs nothing, and leaves out the attempt asking (WORKSTATION_QUEUE_CURRENT,
-# "checkout recipe pin"). It prints each runnable entry ("repository recipe pin") and exits 0,
-# exits 1 with no output when none is runnable, and 2 when a repository cannot be read. Each
+# afresh (fetching each origin, as at a boundary), takes no lock and runs no recipe, and leaves
+# out the attempt asking (WORKSTATION_QUEUE_CURRENT, "checkout recipe pin"). It prints each
+# runnable entry of the asking repository ("repository recipe pin") and a count of any other
+# repository's, and exits 0; it exits 1 with no output when none is runnable, and 2 when a
+# repository cannot be read. It starts without the runner's memory of this run's refusals, so
+# an entry refused this run still counts as waiting (it errs towards the allowance). Each
 # run is given the command as WORKSTATION_WAITING_PROBE (frontier/OPERATIONS.md).
 #
 # Nothing here names a repository: the file is the same in every repository that uses it.
@@ -595,16 +598,23 @@ gather_new() {
 # The waiting probe's answer (see the header): read every repository afresh, as at a boundary.
 if ((probe)); then
   read -r cur_dir cur_recipe cur_pin <<<"${WORKSTATION_QUEUE_CURRENT:-}"
-  unknown=0; out=""
+  unknown=0; out=""; others=0
   ((${#R_DIR[@]} == ${#repos[@]})) || unknown=1  # a repository left out cannot be read
   for i in "${!R_DIR[@]}"; do
     if ! read_queue "$i"; then say "$(label "$i")$rq_err"; unknown=1; continue; fi
     while read -r recipe branch args ready; do
       [[ -n $recipe ]] || continue
       [[ ${R_DIR[i]} == "$cur_dir" && $recipe == "$cur_recipe" && $ready == "$cur_pin" ]] && continue
-      out+="${R_NAME[i]} $recipe $ready"$'\n'
+      if [[ ${R_DIR[i]} == "$cur_dir" ]]; then
+        out+="${R_NAME[i]} $recipe $ready"$'\n'
+      else
+        others=$((others + 1))
+      fi
     done < <(new_entries "$i")
   done
+  # The answer is published in the asking repository's evidence: another repository's entries
+  # are counted, never named.
+  ((others)) && out+="$others entr$( ((others == 1)) && echo y || echo ies) in another served repository"$'\n'
   rm -f "${R_WAITER[@]}" "$obs" "$obs.err"
   if [[ -n $out ]]; then printf '%s' "$out" >&3; exit 0; fi
   ((unknown)) && exit 2

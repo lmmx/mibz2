@@ -517,7 +517,9 @@ fi
         code, lines = self.probe_answer()
         # the asking attempt and the held entry are left out; the rest are waiting
         self.assertEqual(code, 0, (self.tmp / "probe.err").read_text())
-        self.assertEqual(sorted(lines), [f"alpha a2 {self.a.head}", f"beta b1 {self.b.head}"])
+        # another repository's entries are counted, never named (the answer is published in
+        # the asking repository's evidence)
+        self.assertEqual(lines, [f"alpha a2 {self.a.head}", "1 entry in another served repository"])
         # the probe took no lock and ran nothing: the runs are the queue's own
         self.assertEqual(self.runs(), [("alpha", "a1"), ("beta", "b1"), ("alpha", "a2")])
 
@@ -527,6 +529,27 @@ fi
         r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(self.probe_during("a1")))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.probe_answer(), (1, []))
+
+    def test_waiting_probe_leaves_out_the_asking_attempt_by_name(self):
+        # with no ran/ marker to hide it, the asking attempt is left out by
+        # WORKSTATION_QUEUE_CURRENT alone; any other runnable entry is still named
+        self.a.set_queue("a1", "a2")
+        self.a.ready("a1", "a2")
+        probe = lambda current: subprocess.run(
+            ["bash", str(HERE / "run-queue.sh"), "--waiting-probe"],
+            cwd=self.tmp, capture_output=True, text=True, timeout=120,
+            env={**self.env, "WORKSTATION_QUEUE_REPOS": f"{self.a.ws}\n",
+                 "WORKSTATION_QUEUE_CURRENT": current},
+        )
+        r = probe(f"{self.a.ws} a1 {self.a.head}")
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [f"alpha a2 {self.a.head}"]), r.stderr)
+        git(self.a.dev, "tag", "hold/a2", env=self.env)
+        git(self.a.dev, "push", "-q", "origin", "refs/tags/hold/a2", env=self.env)
+        r = probe(f"{self.a.ws} a1 {self.a.head}")
+        self.assertEqual((r.returncode, r.stdout), (1, ""), r.stderr)
+        # a different pin of the same recipe is not the asking attempt
+        r = probe(f"{self.a.ws} a1 {'f' * 40}")
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [f"alpha a1 {self.a.head}"]), r.stderr)
 
     def test_waiting_probe_cannot_tell_without_its_repositories(self):
         r = subprocess.run(

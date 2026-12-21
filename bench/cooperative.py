@@ -367,7 +367,7 @@ def publish_batch(
         else ("OVERRAN batch_seconds; partial evidence only" if row.get("overran") else "PARTIAL balanced batch")
     )
     if "allowance" in row and not row.get("overran"):
-        outcome += " (batch past batch_seconds with no other recipe waiting: counted complete)"
+        outcome += "; this batch ran past batch_seconds with no other recipe waiting, so it stands"
     (bundle / "outcome.txt").write_text(f"{outcome}; no acceptance verdict\n")
     if housed is not None:
         (bundle / "housing.json").write_text(json.dumps(housed.regime(), indent=1, sort_keys=True))

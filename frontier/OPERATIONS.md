@@ -167,7 +167,10 @@ repository afresh, as at a boundary. Waiting means:
 - a ready tag with no hold, at a pin not yet attempted;
 - or another attempt's pending cooperative turn.
 
-The asking attempt itself is left out.
+The asking attempt itself is left out. The probe starts without the runner's memory of this
+run's refusals, so an entry refused this run still counts as waiting, which errs towards the
+allowance. Another repository's waiting entries are counted, never named, because the answer is
+published in the asking repository's evidence.
 - **Nothing waiting:** the batch held the machine from no one. It is not marked `overran`, and
   its evidence counts as complete, a final bundle included.
 - **Another entry waiting, or the answer unknown:** the allowance applies, as before. The batch
