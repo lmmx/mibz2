@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-factorial-sstar-confirm-i9/20261221T115743Z-626b89497a9d",
+ "bundle": "factorial-sstar-confirm-i9/run-20261221T115748Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "c648034a181682e9c1e6f428f68624d301d1a727",
+ "head": "",
+ "outcome": "HOLD",
+ "repo": "lmmx/mibz2",
+ "run": "factorial-sstar-confirm-i9/run-20261221T115748Z",
+ "schema": 1,
+ "sha256": "8bc200ac0a12e3fc444d81cf197812a645bb3e95dfcbe3a3ed3ecccb00fdaedb",
+ "size": 18411
+}
