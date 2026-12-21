@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--post-mtf-dispatch",
   "investigation_budget_seconds": 7200,
   "roles": {
-    "candidate": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b",
+    "candidate": "bfec3a06e3ba0d441a2131bbf91120a4531afb79",
     "baseline": "d22f44bb18ea848585a7be6b99039d8076167fc2"
   },
   "source_tree": "82ebc3deb2f2b312931123e46dae55826d0d45ec",
@@ -22,9 +22,9 @@
     "research/composition-probes/post-mtf-dispatch/i9/build.py": "3ed8f72415006518c1addcda81a6a61ec24a8dd6fc2af2c8b4709a176db19064",
     "research/composition-probes/post-mtf-dispatch/i9/score.py": "dec5ae12b488f1fa0469bbbfa4fd80fcb5f7abe77551a0c5c31d37f8ecbb0f41",
     "research/composition-probes/post-mtf-dispatch/i9/validate.py": "1f924858805b3f46aa722b178a7348044d6b808b85944073de5e206864183ac1",
-    "research/composition-probes/post-mtf-dispatch/i9/register.py": "9b1123752670ff83088e9bc88ea728c98edc0ded1467cec994e59bb085490a14",
+    "research/composition-probes/post-mtf-dispatch/i9/register.py": "5ce2b6bc5f4a3abac6839b4ce4dd2ad24821f3a5f42b62a4980b80c2ef3b01be",
     "Cargo.lock": "8b95a67bc19f9ea1ca36e521891a020690071e9a814beb3b59c96202a26a94b3",
-    "Cargo.toml": "57d2f4e72dc78d50dcb38548ee67e88e473f11dd3ec0acde103b8059c59c5af6",
+    "Cargo.toml": "5f19b95d021de264eb05bfcda56ba49c145f56a3c57e9399c2367a0c3610266d",
     "rust-toolchain.toml": "9ee862cf35ecb2ea2f85d3bece116d16adf505a0bba3c7ef3b483e048e31ace5",
     "src/open.rs": "d04667f50fe3859bfbae0d98d547995b3c29e1feb204dbad44e921a8ee56c26b",
     "src/open/dispatch.rs": "5b9a768fcff6488d4a1fdc6c726a3fce6682f2679012e947ff4b4bd764aa70b7",
