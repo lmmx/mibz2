@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Synthesise a cheaper Pass 1 -> induction (+ wiring inputs) from whole-array operations with FusionState deduplication"
 checkpoint = "research/bulk-operation-synthesis"
 base = "18384ce961a92b50edfcad7837b09288fc2fa322"
-released = false
+released = true
