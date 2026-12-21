@@ -330,8 +330,8 @@ directories or symlinks), a `target` that is itself a symlink, and otherwise onl
 cache, is wiped, because an unreviewed recipe can write there what a production run would
 consume: the cost is one rebuild after each exploratory run. Ignored root result files
 (for example `/occupancy-*.json`) go with the rest; a recipe that needs one to survive must
-archive it. The data inputs are not rebuilt, so a production run after an exploratory one
-verifies the corpora by hash as the housed path does. A hard kill (SIGKILL, power loss) skips the
+archive it. Housed, corpora are mounted read-only, so a recipe cannot change them; run natively
+it can alter the kept data inputs, so verify them before a production run follows. A hard kill (SIGKILL, power loss) skips the
 post-run reset, so the next waiter's pre-run reset is what bounds the leftovers. A refusal resets nothing. A
 file the run leaves behind is discarded rather than failing the run (production still fails it).
 Housed, the host checkout is reset to the commit it already has, never to the pin. The queue
@@ -340,7 +340,12 @@ nothing an exploratory run leaves as the dirt it refuses further runs for.
 
 **Readers.** `experiment_lifecycle.evidence_matches`/`evidence_state` and the archive readers in
 `frontier.py` skip any attempt carrying a `lane` label and any bundle under `exploratory/`, so an
-exploratory attempt neither completes a pin's evidence nor hides a production run still owed.
+exploratory attempt neither completes a pin's evidence nor hides a production run still owed. The
+ledger lists a pin whose newest attempt is exploratory as `consumed` (not occupied capacity). After
+the run, remove the row by hand, then dispatch `run-signal.yml` with `signal: clear` for the
+recipe so the next row can be signalled. A production queue-row grant for a recipe with any
+exploratory receipts needs its usual confirm step. `TRUSTED_PATHS` is stale-branch protection:
+a pin's recipe still runs arbitrary code, which the Trust paragraph covers.
 
 **Trust.** The lane runs a pushed, unreviewed branch's recipe on the workstation, under the
 requester's live hold. It narrows what that can change (the decoder's sources and manifests are
