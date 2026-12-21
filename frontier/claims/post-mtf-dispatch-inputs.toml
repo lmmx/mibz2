@@ -1,0 +1,16 @@
+id = "post-mtf-dispatch-inputs"
+title = "Bind the post-MTF validator's external inputs to its validation key"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/ab-validation-inputs.json"]
+mechanisms = ["post-mtf-validation-inputs"]
+needs_louis = ""
+question = "Account for the files read by validate-bench-post-mtf-dispatch-i9 under the new key scheme of #3854, including the fixed scanner checks and all corpus paths."
+why = "The strict traced check at 8cfae24c5 found uncovered dependencies on other research paths. The prepared comparison needs all reads covered before its run."
+stop_test = "Change only this recipe's declared inputs. Keep the default build-input coverage and pass the full traced validator with no undeclared read. No change to gate logic, another recipe or the queue."
+done_when = "The key hashes the observed files and the strict local check passes."
+premises = ["frontier/OPERATIONS.md", "bench/ab_recipe_ci.py"]
+links = ["research/composition-probes/post-mtf-dispatch/README.md"]
