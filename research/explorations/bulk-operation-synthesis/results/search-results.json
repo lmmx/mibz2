@@ -1,0 +1,3944 @@
+{
+  "schema": 1,
+  "fixed_suite_size": 40,
+  "exhaustive_suite_size": 4476,
+  "wikidata_sample_size": 20,
+  "verify_elapsed_s": 24.485,
+  "reference_costs_x4_ms_default": {
+    "REF_CLASSIC": 278.5683,
+    "REF_RETAINED_RANKS_3812": 261.7773,
+    "REF_ATLAS_STACK_CLASSIC": 258.0883,
+    "REF_ATLAS_STACK_RETAINED": 241.2973
+  },
+  "cost_cap_x4_ms": 320.3535,
+  "fusion_state_search": {
+    "use_fusion_state": true,
+    "elapsed_s": 0.295,
+    "pops": 1635,
+    "pushes": 1634,
+    "unique_obs_classes": 1488,
+    "final_live_per_fusion_state": {
+      "Closed": 1480,
+      "RunStream": 2,
+      "RunStreamWithThinOrder": 8
+    },
+    "peak_live_per_fusion_state": {
+      "Closed": 1480,
+      "RunStream": 2,
+      "RunStreamWithThinOrder": 8
+    },
+    "dedup_hits": 4253,
+    "dominance_prunes": 12,
+    "dominance_evictions": 145,
+    "target_matches": [
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.1345,
+        "cost_x1_ms": 60.0336,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.2592,
+        "cost_x1_ms": 60.0648,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.2592,
+        "cost_x1_ms": 60.0648,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.2592,
+        "cost_x1_ms": 60.0648,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.2973,
+        "cost_x1_ms": 60.3243,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.5466,
+        "cost_x1_ms": 60.3866,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.5466,
+        "cost_x1_ms": 60.3866,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.3913,
+        "cost_x1_ms": 61.0978,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.6406,
+        "cost_x1_ms": 61.1602,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.6406,
+        "cost_x1_ms": 61.1602,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.6406,
+        "cost_x1_ms": 61.1602,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.7874,
+        "cost_x1_ms": 61.1969,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.9121,
+        "cost_x1_ms": 61.228,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 245.2544,
+        "cost_x1_ms": 61.3136,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 245.3791,
+        "cost_x1_ms": 61.3448,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 247.8815,
+        "cost_x1_ms": 61.9704,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 248.0061,
+        "cost_x1_ms": 62.0015,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 248.0061,
+        "cost_x1_ms": 62.0015,
+        "depth": 8,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 248.7446,
+        "cost_x1_ms": 62.1861,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.6145,
+        "cost_x1_ms": 65.1536,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.7392,
+        "cost_x1_ms": 65.1848,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.7392,
+        "cost_x1_ms": 65.1848,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.7392,
+        "cost_x1_ms": 65.1848,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.7773,
+        "cost_x1_ms": 65.4443,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 262.0266,
+        "cost_x1_ms": 65.5066,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 262.0266,
+        "cost_x1_ms": 65.5066,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "fused_close_arena_buckets",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 262.9941,
+        "cost_x1_ms": 65.7485,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_buckets",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 263.1187,
+        "cost_x1_ms": 65.7797,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.8713,
+        "cost_x1_ms": 66.2178,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.1206,
+        "cost_x1_ms": 66.2802,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.1206,
+        "cost_x1_ms": 66.2802,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.1206,
+        "cost_x1_ms": 66.2802,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.2674,
+        "cost_x1_ms": 66.3169,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.3921,
+        "cost_x1_ms": 66.348,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.7344,
+        "cost_x1_ms": 66.4336,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.8591,
+        "cost_x1_ms": 66.4648,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 268.3615,
+        "cost_x1_ms": 67.0904,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 268.4861,
+        "cost_x1_ms": 67.1215,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 268.4861,
+        "cost_x1_ms": 67.1215,
+        "depth": 8,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 269.2246,
+        "cost_x1_ms": 67.3061,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "fused_close_arena_buckets",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 283.4741,
+        "cost_x1_ms": 70.8685,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_buckets",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 283.5987,
+        "cost_x1_ms": 70.8997,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.8122,
+        "cost_x1_ms": 79.2031,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.9369,
+        "cost_x1_ms": 79.2342,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.9369,
+        "cost_x1_ms": 79.2342,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.9369,
+        "cost_x1_ms": 79.2342,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 317.975,
+        "cost_x1_ms": 79.4937,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.2243,
+        "cost_x1_ms": 79.5561,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.2243,
+        "cost_x1_ms": 79.5561,
+        "depth": 6,
+        "fusion_state": "Closed"
+      }
+    ]
+  },
+  "naive_obs_only_ablation": {
+    "use_fusion_state": false,
+    "elapsed_s": 0.273,
+    "pops": 1485,
+    "pushes": 1484,
+    "unique_obs_classes": 1373,
+    "final_live_per_fusion_state": {
+      "Closed": 1365,
+      "RunStream": 4,
+      "RunStreamWithThinOrder": 4
+    },
+    "peak_live_per_fusion_state": {
+      "Closed": 1365,
+      "RunStream": 4,
+      "RunStreamWithThinOrder": 4
+    },
+    "dedup_hits": 4020,
+    "dominance_prunes": 12,
+    "dominance_evictions": 112,
+    "target_matches": [
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.1345,
+        "cost_x1_ms": 60.0336,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.2592,
+        "cost_x1_ms": 60.0648,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.2592,
+        "cost_x1_ms": 60.0648,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 240.2592,
+        "cost_x1_ms": 60.0648,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.2973,
+        "cost_x1_ms": 60.3243,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.4219,
+        "cost_x1_ms": 60.3555,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.5466,
+        "cost_x1_ms": 60.3866,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 241.5466,
+        "cost_x1_ms": 60.3866,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.3913,
+        "cost_x1_ms": 61.0978,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.5159,
+        "cost_x1_ms": 61.129,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.6406,
+        "cost_x1_ms": 61.1602,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.6406,
+        "cost_x1_ms": 61.1602,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.6406,
+        "cost_x1_ms": 61.1602,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.7874,
+        "cost_x1_ms": 61.1969,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 244.9121,
+        "cost_x1_ms": 61.228,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 245.2544,
+        "cost_x1_ms": 61.3136,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 245.3791,
+        "cost_x1_ms": 61.3448,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 247.8815,
+        "cost_x1_ms": 61.9704,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 248.0061,
+        "cost_x1_ms": 62.0015,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 248.0061,
+        "cost_x1_ms": 62.0015,
+        "depth": 8,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 248.7446,
+        "cost_x1_ms": 62.1861,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.6145,
+        "cost_x1_ms": 65.1536,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.7392,
+        "cost_x1_ms": 65.1848,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.7392,
+        "cost_x1_ms": 65.1848,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 260.7392,
+        "cost_x1_ms": 65.1848,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.7773,
+        "cost_x1_ms": 65.4443,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 261.9019,
+        "cost_x1_ms": 65.4755,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 262.0266,
+        "cost_x1_ms": 65.5066,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 262.0266,
+        "cost_x1_ms": 65.5066,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "fused_close_arena_buckets",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 262.9941,
+        "cost_x1_ms": 65.7485,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_buckets",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 263.1187,
+        "cost_x1_ms": 65.7797,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.8713,
+        "cost_x1_ms": 66.2178,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 264.9959,
+        "cost_x1_ms": 66.249,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.1206,
+        "cost_x1_ms": 66.2802,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.1206,
+        "cost_x1_ms": 66.2802,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.1206,
+        "cost_x1_ms": 66.2802,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.2674,
+        "cost_x1_ms": 66.3169,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.3921,
+        "cost_x1_ms": 66.348,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.7344,
+        "cost_x1_ms": 66.4336,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 265.8591,
+        "cost_x1_ms": 66.4648,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 268.3615,
+        "cost_x1_ms": 67.0904,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 268.4861,
+        "cost_x1_ms": 67.1215,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 268.4861,
+        "cost_x1_ms": 67.1215,
+        "depth": 8,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 269.2246,
+        "cost_x1_ms": 67.3061,
+        "depth": 7,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "fused_close_arena_buckets",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 283.4741,
+        "cost_x1_ms": 70.8685,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_buckets_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_buckets",
+          "elim_and_seal"
+        ],
+        "cost_x4_ms": 283.5987,
+        "cost_x1_ms": 70.8997,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.8122,
+        "cost_x1_ms": 79.2031,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.9369,
+        "cost_x1_ms": 79.2342,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.9369,
+        "cost_x1_ms": 79.2342,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 316.9369,
+        "cost_x1_ms": 79.2342,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 317.975,
+        "cost_x1_ms": 79.4937,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.0996,
+        "cost_x1_ms": 79.5249,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.2243,
+        "cost_x1_ms": 79.5561,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges",
+          "split_primary",
+          "elim_and_fused_seal_wire"
+        ],
+        "cost_x4_ms": 318.2243,
+        "cost_x1_ms": 79.5561,
+        "depth": 6,
+        "fusion_state": "Closed"
+      }
+    ]
+  },
+  "lost_without_fusion_state": [],
+  "composable_stream_ablation": {
+    "cost_cap_x4_ms": 550.0,
+    "fusion_state_on": {
+      "use_fusion_state": true,
+      "elapsed_s": 0.012,
+      "pops": 69,
+      "pushes": 68,
+      "unique_obs_classes": 46,
+      "final_live_per_fusion_state": {
+        "Closed": 44,
+        "RunStream": 1,
+        "RunStreamWithThinOrder": 2
+      },
+      "peak_live_per_fusion_state": {
+        "Closed": 44,
+        "RunStream": 1,
+        "RunStreamWithThinOrder": 2
+      },
+      "dedup_hits": 22,
+      "dominance_prunes": 3,
+      "dominance_evictions": 22,
+      "match_count": 1,
+      "cheapest_5": [
+        {
+          "prog": [
+            "stream_open_gap_profile_keep_thin",
+            "stream_attach_outq",
+            "fused_hist_prefix_rank",
+            "counting_sort_strips_rank",
+            "build_arena_from_dom_img",
+            "elim_and_seal"
+          ],
+          "cost_x4_ms": 512.637,
+          "cost_x1_ms": 128.1592,
+          "depth": 6,
+          "fusion_state": "Closed"
+        }
+      ]
+    },
+    "fusion_state_off": {
+      "use_fusion_state": false,
+      "elapsed_s": 0.011,
+      "pops": 56,
+      "pushes": 55,
+      "unique_obs_classes": 41,
+      "final_live_per_fusion_state": {
+        "Closed": 39,
+        "RunStream": 1,
+        "RunStreamWithThinOrder": 1
+      },
+      "peak_live_per_fusion_state": {
+        "Closed": 39,
+        "RunStream": 1,
+        "RunStreamWithThinOrder": 1
+      },
+      "dedup_hits": 22,
+      "dominance_prunes": 3,
+      "dominance_evictions": 15,
+      "match_count": 0,
+      "cheapest_5": []
+    },
+    "lost_without_fusion_state": [
+      [
+        "stream_open_gap_profile_keep_thin",
+        "stream_attach_outq",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ]
+    ]
+  },
+  "pre_elim_search": {
+    "use_fusion_state": true,
+    "elapsed_s": 0.032,
+    "pops": 139,
+    "pushes": 138,
+    "unique_obs_classes": 132,
+    "final_live_per_fusion_state": {
+      "Closed": 128,
+      "RunStream": 1,
+      "RunStreamWithThinOrder": 4
+    },
+    "peak_live_per_fusion_state": {
+      "Closed": 128,
+      "RunStream": 1,
+      "RunStreamWithThinOrder": 4
+    },
+    "dedup_hits": 152,
+    "dominance_prunes": 5,
+    "dominance_evictions": 6,
+    "target_matches": [
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_close_arena_compact"
+        ],
+        "cost_x4_ms": 106.4301,
+        "cost_x1_ms": 26.6075,
+        "depth": 2,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thick",
+          "fused_close_arena_compact"
+        ],
+        "cost_x4_ms": 106.5548,
+        "cost_x1_ms": 26.6387,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "exclusive_prefix_thin",
+          "fused_close_arena_compact"
+        ],
+        "cost_x4_ms": 106.5548,
+        "cost_x1_ms": 26.6387,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_run_traverse_dom_compact_and_outq",
+          "fused_hist_prefix_rank",
+          "fused_close_arena_compact"
+        ],
+        "cost_x4_ms": 106.5548,
+        "cost_x1_ms": 26.6387,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.5929,
+        "cost_x1_ms": 26.8982,
+        "depth": 2,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.7176,
+        "cost_x1_ms": 26.9294,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.7176,
+        "cost_x1_ms": 26.9294,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.7176,
+        "cost_x1_ms": 26.9294,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.7176,
+        "cost_x1_ms": 26.9294,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.7176,
+        "cost_x1_ms": 26.9294,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.8422,
+        "cost_x1_ms": 26.9606,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 107.8422,
+        "cost_x1_ms": 26.9606,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.6869,
+        "cost_x1_ms": 27.6717,
+        "depth": 3,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.8116,
+        "cost_x1_ms": 27.7029,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thick",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.8116,
+        "cost_x1_ms": 27.7029,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.8116,
+        "cost_x1_ms": 27.7029,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.8116,
+        "cost_x1_ms": 27.7029,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.8116,
+        "cost_x1_ms": 27.7029,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img"
+        ],
+        "cost_x4_ms": 110.8116,
+        "cost_x1_ms": 27.7029,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "exclusive_prefix_thin",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.9362,
+        "cost_x1_ms": 27.7341,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 110.9362,
+        "cost_x1_ms": 27.7341,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "seg_scan_dom_gaps",
+          "counting_sort_strips_rank",
+          "build_arena_from_dom_img"
+        ],
+        "cost_x4_ms": 110.9362,
+        "cost_x1_ms": 27.7341,
+        "depth": 6,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_all",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 111.0831,
+        "cost_x1_ms": 27.7708,
+        "depth": 4,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "exclusive_prefix_all",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_abs",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 111.2077,
+        "cost_x1_ms": 27.8019,
+        "depth": 5,
+        "fusion_state": "Closed"
+      },
+      {
+        "prog": [
+          "fused_pass1_shipped",
+          "fused_hist_prefix_rank",
+          "counting_sort_strips_rank",
+          "fused_rank_nodes_from_edges"
+        ],
+        "cost_x4_ms": 111.55,
+        "cost_x1_ms": 27.8875,
+        "depth": 4,
+        "fusion_state": "Closed"
+      }
+    ]
+  },
+  "verified_candidates": [
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_close_arena_compact",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 240.1345,
+      "cost_x1_ms": 60.0336,
+      "depth": 3,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": true
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thick",
+        "fused_close_arena_compact",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 240.2592,
+      "cost_x1_ms": 60.0648,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": true
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_compact",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 240.2592,
+      "cost_x1_ms": 60.0648,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": true
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_hist_prefix_rank",
+        "fused_close_arena_compact",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 240.2592,
+      "cost_x1_ms": 60.0648,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": true
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.2973,
+      "cost_x1_ms": 60.3243,
+      "depth": 3,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.4219,
+      "cost_x1_ms": 60.3555,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.4219,
+      "cost_x1_ms": 60.3555,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.4219,
+      "cost_x1_ms": 60.3555,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.4219,
+      "cost_x1_ms": 60.3555,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.4219,
+      "cost_x1_ms": 60.3555,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.5466,
+      "cost_x1_ms": 60.3866,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 241.5466,
+      "cost_x1_ms": 60.3866,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.3913,
+      "cost_x1_ms": 61.0978,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.5159,
+      "cost_x1_ms": 61.129,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.5159,
+      "cost_x1_ms": 61.129,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.5159,
+      "cost_x1_ms": 61.129,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.5159,
+      "cost_x1_ms": 61.129,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.5159,
+      "cost_x1_ms": 61.129,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.5159,
+      "cost_x1_ms": 61.129,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Unfused / intermediate bulk-operation pipeline",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.6406,
+      "cost_x1_ms": 61.1602,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.6406,
+      "cost_x1_ms": 61.1602,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.6406,
+      "cost_x1_ms": 61.1602,
+      "depth": 7,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Unfused / intermediate bulk-operation pipeline",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.7874,
+      "cost_x1_ms": 61.1969,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 244.9121,
+      "cost_x1_ms": 61.228,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 245.2544,
+      "cost_x1_ms": 61.3136,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 245.3791,
+      "cost_x1_ms": 61.3448,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 247.8815,
+      "cost_x1_ms": 61.9704,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 248.0061,
+      "cost_x1_ms": 62.0015,
+      "depth": 7,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 248.0061,
+      "cost_x1_ms": 62.0015,
+      "depth": 8,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Unfused / intermediate bulk-operation pipeline",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_abs",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 248.7446,
+      "cost_x1_ms": 62.1861,
+      "depth": 7,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 260.6145,
+      "cost_x1_ms": 65.1536,
+      "depth": 3,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thick",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 260.7392,
+      "cost_x1_ms": 65.1848,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 260.7392,
+      "cost_x1_ms": 65.1848,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_hist_prefix_rank",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 260.7392,
+      "cost_x1_ms": 65.1848,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": true,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 261.7773,
+      "cost_x1_ms": 65.4443,
+      "depth": 3,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 261.9019,
+      "cost_x1_ms": 65.4755,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 261.9019,
+      "cost_x1_ms": 65.4755,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 261.9019,
+      "cost_x1_ms": 65.4755,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 261.9019,
+      "cost_x1_ms": 65.4755,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 261.9019,
+      "cost_x1_ms": 65.4755,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 262.0266,
+      "cost_x1_ms": 65.5066,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 262.0266,
+      "cost_x1_ms": 65.5066,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_buckets_and_outq",
+        "fused_close_arena_buckets",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 262.9941,
+      "cost_x1_ms": 65.7485,
+      "depth": 3,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + per-byte FIFO strip buckets (deletes strips_raw, thick prefix sum, and image scatter)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_buckets_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_buckets",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 263.1187,
+      "cost_x1_ms": 65.7797,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + per-byte FIFO strip buckets (deletes strips_raw, thick prefix sum, and image scatter)",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.8713,
+      "cost_x1_ms": 66.2178,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.9959,
+      "cost_x1_ms": 66.249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.9959,
+      "cost_x1_ms": 66.249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.9959,
+      "cost_x1_ms": 66.249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.9959,
+      "cost_x1_ms": 66.249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.9959,
+      "cost_x1_ms": 66.249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 264.9959,
+      "cost_x1_ms": 66.249,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Unfused / intermediate bulk-operation pipeline",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.1206,
+      "cost_x1_ms": 66.2802,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.1206,
+      "cost_x1_ms": 66.2802,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.1206,
+      "cost_x1_ms": 66.2802,
+      "depth": 7,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Unfused / intermediate bulk-operation pipeline",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.2674,
+      "cost_x1_ms": 66.3169,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.3921,
+      "cost_x1_ms": 66.348,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.7344,
+      "cost_x1_ms": 66.4336,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 265.8591,
+      "cost_x1_ms": 66.4648,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 268.3615,
+      "cost_x1_ms": 67.0904,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 268.4861,
+      "cost_x1_ms": 67.1215,
+      "depth": 7,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 268.4861,
+      "cost_x1_ms": 67.1215,
+      "depth": 8,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Unfused / intermediate bulk-operation pipeline",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_abs",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 269.2246,
+      "cost_x1_ms": 67.3061,
+      "depth": 7,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": true,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_buckets_and_outq",
+        "fused_close_arena_buckets",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 283.4741,
+      "cost_x1_ms": 70.8685,
+      "depth": 3,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + per-byte FIFO strip buckets (deletes strips_raw, thick prefix sum, and image scatter)",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_buckets_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_buckets",
+        "elim_and_seal"
+      ],
+      "cost_x4_ms": 283.5987,
+      "cost_x1_ms": 70.8997,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + per-byte FIFO strip buckets (deletes strips_raw, thick prefix sum, and image scatter)",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_close_arena_compact",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 316.8122,
+      "cost_x1_ms": 79.2031,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thick",
+        "fused_close_arena_compact",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 316.9369,
+      "cost_x1_ms": 79.2342,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_compact",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 316.9369,
+      "cost_x1_ms": 79.2342,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_hist_prefix_rank",
+        "fused_close_arena_compact",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 316.9369,
+      "cost_x1_ms": 79.2342,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 317.975,
+      "cost_x1_ms": 79.4937,
+      "depth": 4,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.0996,
+      "cost_x1_ms": 79.5249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.0996,
+      "cost_x1_ms": 79.5249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.0996,
+      "cost_x1_ms": 79.5249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.0996,
+      "cost_x1_ms": 79.5249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.0996,
+      "cost_x1_ms": 79.5249,
+      "depth": 5,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.2243,
+      "cost_x1_ms": 79.5561,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    },
+    {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "split_primary",
+        "elim_and_fused_seal_wire"
+      ],
+      "cost_x4_ms": 318.2243,
+      "cost_x1_ms": 79.5561,
+      "depth": 6,
+      "fusion_state": "Closed",
+      "verified_exhaustive": true,
+      "exhaustive_blocks_checked": 4476,
+      "wikidata_sample_checked": 20,
+      "change_summary": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "cheaper_than_classic": false,
+      "cheaper_than_3812": false,
+      "cheaper_than_atlas_retained": false
+    }
+  ],
+  "counterexamples": [],
+  "unverified_not_cheaper_notes": {
+    "direct_lf_lower_bound_x4_ms": 4381.77,
+    "unfused_pieces_pipeline_x4_ms": 674.31,
+    "scalar_fused_gap_outq_x4_ms": 512.64
+  }
+}

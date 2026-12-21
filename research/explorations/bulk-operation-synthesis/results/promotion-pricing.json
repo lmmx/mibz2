@@ -1,0 +1,3832 @@
+{
+  "schema": 1,
+  "census_reconciliation": {
+    "blocks_open": 233,
+    "residuals": {
+      "n": 0,
+      "mtf_runs": 0,
+      "m": 0,
+      "strips": 0,
+      "init_nodes": 0,
+      "steps": 0,
+      "bot_wins": 0,
+      "top_wins": 0,
+      "equal": 0,
+      "self_close": 0,
+      "bands": 0,
+      "bands_long": 0
+    }
+  },
+  "overlap_alpha": 0.1641,
+  "parents_wall_ms": {
+    "retained_3812_worker_stack": {
+      "default": 98.552,
+      "jcc32": 98.646
+    },
+    "atlas_stack_standalone": {
+      "default": 97.57,
+      "jcc32": 98.66
+    },
+    "atlas_stack_plus_retained_est": {
+      "default": 94.917,
+      "jcc32": 95.772
+    }
+  },
+  "candidates": {
+    "ref_classic": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "counting_sort_strips_abs",
+        "build_arena_classic_3pass",
+        "elim_and_seal"
+      ],
+      "description": "Classic Pass 1 + finish_with + 3-pass arena (baseline)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 38.351,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 16.791,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 16.791
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 1.746,
+            "pred_wall_ms": 100.298,
+            "pred_pct": 1.772,
+            "pred_gb_s": 8.363,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": 0.0,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.0
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.0,
+            "pred_wall_ms": 97.57,
+            "pred_pct": 0.0,
+            "pred_gb_s": 8.597,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 16.791,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 16.791
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 1.746,
+            "pred_wall_ms": 96.663,
+            "pred_pct": 1.84,
+            "pred_gb_s": 8.678,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 39.444,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 12.972,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 12.972
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 1.349,
+            "pred_wall_ms": 99.995,
+            "pred_pct": 1.368,
+            "pred_gb_s": 8.388,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": 0.0,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.0
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.0,
+            "pred_wall_ms": 98.66,
+            "pred_pct": 0.0,
+            "pred_gb_s": 8.502,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 12.972,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 12.972
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 1.349,
+            "pred_wall_ms": 97.121,
+            "pred_pct": 1.409,
+            "pred_gb_s": 8.637,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "ref_retained_3812": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks on worker-kernel-stack (Parent 1)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.56,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.0,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.0
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.0,
+            "pred_wall_ms": 98.552,
+            "pred_pct": 0.0,
+            "pred_gb_s": 8.511,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.791,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.791
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.746,
+            "pred_wall_ms": 95.824,
+            "pred_pct": -1.79,
+            "pred_gb_s": 8.754,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.0,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.0
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.0,
+            "pred_wall_ms": 94.917,
+            "pred_pct": 0.0,
+            "pred_gb_s": 8.837,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.472,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.0,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.0
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.0,
+            "pred_wall_ms": 98.646,
+            "pred_pct": 0.0,
+            "pred_gb_s": 8.503,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.972,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.972
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.349,
+            "pred_wall_ms": 97.311,
+            "pred_pct": -1.367,
+            "pred_gb_s": 8.62,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.0,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.0
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.0,
+            "pred_wall_ms": 95.772,
+            "pred_pct": 0.0,
+            "pred_gb_s": 8.758,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "fused_dom_compact": {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "description": "Single AVX2 Pass 1 emitting DomNodes + 8B CompactStrips + close (deletes strips_raw & domain pass)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 93.727,
+          "elim_construct_x4_ms": 12.703,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -1.163,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.857
+            },
+            "overlap_penalty_ms": 0.02,
+            "delta_wall_ms": -0.101,
+            "pred_wall_ms": 98.451,
+            "pred_pct": -0.103,
+            "pred_gb_s": 8.52,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -17.954,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -25.648
+            },
+            "overlap_penalty_ms": 0.306,
+            "delta_wall_ms": -1.561,
+            "pred_wall_ms": 96.009,
+            "pred_pct": -1.6,
+            "pred_gb_s": 8.737,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -1.163,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.857
+            },
+            "overlap_penalty_ms": 0.02,
+            "delta_wall_ms": -0.101,
+            "pred_wall_ms": 94.816,
+            "pred_pct": -0.106,
+            "pred_gb_s": 8.847,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": {
+            "vm_cand_ms_x1": 67.61,
+            "vm_ref_3812_ms_x1": 67.814,
+            "vm_delta_ms_x1": -0.204,
+            "vm_ratio": 0.997,
+            "uniform_anchor_ratio": 0.3891,
+            "vs_3812": {
+              "parent_wall_ms": 98.552,
+              "delta_cpu_x4_ms": -0.317,
+              "delta_cpu_by_stage_x4_ms": {
+                "pass1": 7.694,
+                "elim_construct": -8.011
+              },
+              "overlap_penalty_ms": 0.005,
+              "delta_wall_ms": -0.028,
+              "pred_wall_ms": 98.524,
+              "pred_pct": -0.028,
+              "pred_gb_s": 8.514,
+              "clears_3pct": false
+            }
+          }
+        },
+        "jcc32": {
+          "pass1_x4_ms": 94.363,
+          "elim_construct_x4_ms": 15.332,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -2.81,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -11.14
+            },
+            "overlap_penalty_ms": 0.048,
+            "delta_wall_ms": -0.244,
+            "pred_wall_ms": 98.402,
+            "pred_pct": -0.248,
+            "pred_gb_s": 8.524,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -15.782,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -24.112
+            },
+            "overlap_penalty_ms": 0.269,
+            "delta_wall_ms": -1.372,
+            "pred_wall_ms": 97.288,
+            "pred_pct": -1.391,
+            "pred_gb_s": 8.622,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -2.81,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -11.14
+            },
+            "overlap_penalty_ms": 0.048,
+            "delta_wall_ms": -0.244,
+            "pred_wall_ms": 95.528,
+            "pred_pct": -0.255,
+            "pred_gb_s": 8.781,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": {
+            "vm_cand_ms_x1": 66.649,
+            "vm_ref_3812_ms_x1": 66.21,
+            "vm_delta_ms_x1": 0.439,
+            "vm_ratio": 1.0066,
+            "uniform_anchor_ratio": 0.3934,
+            "vs_3812": {
+              "parent_wall_ms": 98.646,
+              "delta_cpu_x4_ms": 0.691,
+              "delta_cpu_by_stage_x4_ms": {
+                "pass1": 8.33,
+                "elim_construct": -7.639
+              },
+              "overlap_penalty_ms": 0.0,
+              "delta_wall_ms": 0.072,
+              "pred_wall_ms": 98.718,
+              "pred_pct": 0.073,
+              "pred_gb_s": 8.497,
+              "clears_3pct": false
+            }
+          }
+        }
+      }
+    },
+    "fused_dom_buckets": {
+      "prog": [
+        "fused_run_traverse_dom_buckets_and_outq",
+        "fused_close_arena_buckets",
+        "elim_and_seal"
+      ],
+      "description": "Single AVX2 Pass 1 emitting DomNodes + per-byte FIFO buckets + close (deletes image scatter)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 112.172,
+          "elim_construct_x4_ms": 17.118,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 21.697,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 26.139,
+              "elim_construct": -4.442
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 2.256,
+            "pred_wall_ms": 100.808,
+            "pred_pct": 2.29,
+            "pred_gb_s": 8.321,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": 4.906,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 26.139,
+              "elim_construct": -21.233
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.51,
+            "pred_wall_ms": 98.08,
+            "pred_pct": 0.523,
+            "pred_gb_s": 8.552,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 21.697,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 26.139,
+              "elim_construct": -4.442
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 2.256,
+            "pred_wall_ms": 97.173,
+            "pred_pct": 2.377,
+            "pred_gb_s": 8.632,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": {
+            "vm_cand_ms_x1": 82.028,
+            "vm_ref_3812_ms_x1": 67.814,
+            "vm_delta_ms_x1": 14.214,
+            "vm_ratio": 1.2096,
+            "uniform_anchor_ratio": 0.3891,
+            "vs_3812": {
+              "parent_wall_ms": 98.552,
+              "delta_cpu_x4_ms": 22.121,
+              "delta_cpu_by_stage_x4_ms": {
+                "pass1": 26.139,
+                "elim_construct": -4.018
+              },
+              "overlap_penalty_ms": 0.0,
+              "delta_wall_ms": 2.301,
+              "pred_wall_ms": 100.853,
+              "pred_pct": 2.334,
+              "pred_gb_s": 8.317,
+              "clears_3pct": false
+            }
+          }
+        },
+        "jcc32": {
+          "pass1_x4_ms": 96.234,
+          "elim_construct_x4_ms": 22.95,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 6.68,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 10.201,
+              "elim_construct": -3.522
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.695,
+            "pred_wall_ms": 99.341,
+            "pred_pct": 0.704,
+            "pred_gb_s": 8.444,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -6.292,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 10.201,
+              "elim_construct": -16.493
+            },
+            "overlap_penalty_ms": 0.107,
+            "delta_wall_ms": -0.547,
+            "pred_wall_ms": 98.113,
+            "pred_pct": -0.554,
+            "pred_gb_s": 8.549,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 6.68,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 10.201,
+              "elim_construct": -3.522
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.695,
+            "pred_wall_ms": 96.467,
+            "pred_pct": 0.725,
+            "pred_gb_s": 8.695,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": {
+            "vm_cand_ms_x1": 71.159,
+            "vm_ref_3812_ms_x1": 66.21,
+            "vm_delta_ms_x1": 4.948,
+            "vm_ratio": 1.0747,
+            "uniform_anchor_ratio": 0.3934,
+            "vs_3812": {
+              "parent_wall_ms": 98.646,
+              "delta_cpu_x4_ms": 7.786,
+              "delta_cpu_by_stage_x4_ms": {
+                "pass1": 10.201,
+                "elim_construct": -2.415
+              },
+              "overlap_penalty_ms": 0.0,
+              "delta_wall_ms": 0.81,
+              "pred_wall_ms": 99.456,
+              "pred_pct": 0.821,
+              "pred_gb_s": 8.434,
+              "clears_3pct": false
+            }
+          }
+        }
+      }
+    },
+    "fused_gap_and_outq_scalar": {
+      "prog": [
+        "stream_open_gap_profile_keep_thin",
+        "stream_attach_outq",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "description": "Single scalar run traversal accumulating GapProfile + OutQ16 (shows scalar regression vs AVX2)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 336.768,
+          "elim_construct_x4_ms": 21.685,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 250.86,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 250.735,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 26.089,
+            "pred_wall_ms": 124.641,
+            "pred_pct": 26.473,
+            "pred_gb_s": 6.73,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": 234.069,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 250.735,
+              "elim_construct": -16.666
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 24.343,
+            "pred_wall_ms": 121.913,
+            "pred_pct": 24.949,
+            "pred_gb_s": 6.88,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 250.86,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 250.735,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 26.089,
+            "pred_wall_ms": 121.006,
+            "pred_pct": 27.487,
+            "pred_gb_s": 6.932,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 290.584,
+          "elim_construct_x4_ms": 26.699,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 204.778,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 204.551,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 21.297,
+            "pred_wall_ms": 119.943,
+            "pred_pct": 21.589,
+            "pred_gb_s": 6.993,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": 191.806,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 204.551,
+              "elim_construct": -12.745
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 19.948,
+            "pred_wall_ms": 118.608,
+            "pred_pct": 20.219,
+            "pred_gb_s": 7.072,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 204.778,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 204.551,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 21.297,
+            "pred_wall_ms": 117.069,
+            "pred_pct": 22.237,
+            "pred_gb_s": 7.165,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "unfused_pieces_rank": {
+      "prog": [
+        "split_primary",
+        "histogram_all",
+        "filter_strips",
+        "seg_scan_dom_gaps",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "scatter_thin_outq",
+        "elim_and_seal"
+      ],
+      "description": "Unfused whole-array pieces pipeline (loss control)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 495.346,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 412.532,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 409.313,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 42.903,
+            "pred_wall_ms": 141.455,
+            "pred_pct": 43.534,
+            "pred_gb_s": 5.93,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": 395.741,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 409.313,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 41.157,
+            "pred_wall_ms": 138.727,
+            "pred_pct": 42.182,
+            "pred_gb_s": 6.046,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 412.532,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 409.313,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 42.903,
+            "pred_wall_ms": 137.82,
+            "pred_pct": 45.201,
+            "pred_gb_s": 6.086,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 490.082,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 408.215,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 404.05,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 42.454,
+            "pred_wall_ms": 141.1,
+            "pred_pct": 43.037,
+            "pred_gb_s": 5.945,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": 395.243,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 404.05,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 41.105,
+            "pred_wall_ms": 139.765,
+            "pred_pct": 41.664,
+            "pred_gb_s": 6.001,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 408.215,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 404.05,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 42.454,
+            "pred_wall_ms": 138.226,
+            "pred_pct": 44.329,
+            "pred_gb_s": 6.068,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_6": {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thick",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "description": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 93.727,
+          "elim_construct_x4_ms": 12.828,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -1.038,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.732
+            },
+            "overlap_penalty_ms": 0.018,
+            "delta_wall_ms": -0.09,
+            "pred_wall_ms": 98.462,
+            "pred_pct": -0.092,
+            "pred_gb_s": 8.519,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -17.829,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -25.523
+            },
+            "overlap_penalty_ms": 0.304,
+            "delta_wall_ms": -1.55,
+            "pred_wall_ms": 96.02,
+            "pred_pct": -1.589,
+            "pred_gb_s": 8.736,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -1.038,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.732
+            },
+            "overlap_penalty_ms": 0.018,
+            "delta_wall_ms": -0.09,
+            "pred_wall_ms": 94.827,
+            "pred_pct": -0.095,
+            "pred_gb_s": 8.846,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 94.363,
+          "elim_construct_x4_ms": 15.559,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -2.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -10.913
+            },
+            "overlap_penalty_ms": 0.044,
+            "delta_wall_ms": -0.225,
+            "pred_wall_ms": 98.421,
+            "pred_pct": -0.228,
+            "pred_gb_s": 8.523,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -15.555,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -23.885
+            },
+            "overlap_penalty_ms": 0.265,
+            "delta_wall_ms": -1.352,
+            "pred_wall_ms": 97.308,
+            "pred_pct": -1.371,
+            "pred_gb_s": 8.62,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -2.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -10.913
+            },
+            "overlap_penalty_ms": 0.044,
+            "delta_wall_ms": -0.225,
+            "pred_wall_ms": 95.547,
+            "pred_pct": -0.234,
+            "pred_gb_s": 8.779,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_7": {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "description": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 93.727,
+          "elim_construct_x4_ms": 12.828,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -1.038,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.732
+            },
+            "overlap_penalty_ms": 0.018,
+            "delta_wall_ms": -0.09,
+            "pred_wall_ms": 98.462,
+            "pred_pct": -0.092,
+            "pred_gb_s": 8.519,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -17.829,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -25.523
+            },
+            "overlap_penalty_ms": 0.304,
+            "delta_wall_ms": -1.55,
+            "pred_wall_ms": 96.02,
+            "pred_pct": -1.589,
+            "pred_gb_s": 8.736,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -1.038,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.732
+            },
+            "overlap_penalty_ms": 0.018,
+            "delta_wall_ms": -0.09,
+            "pred_wall_ms": 94.827,
+            "pred_pct": -0.095,
+            "pred_gb_s": 8.846,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 94.363,
+          "elim_construct_x4_ms": 15.559,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -2.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -10.913
+            },
+            "overlap_penalty_ms": 0.044,
+            "delta_wall_ms": -0.225,
+            "pred_wall_ms": 98.421,
+            "pred_pct": -0.228,
+            "pred_gb_s": 8.523,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -15.555,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -23.885
+            },
+            "overlap_penalty_ms": 0.265,
+            "delta_wall_ms": -1.352,
+            "pred_wall_ms": 97.308,
+            "pred_pct": -1.371,
+            "pred_gb_s": 8.62,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -2.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -10.913
+            },
+            "overlap_penalty_ms": 0.044,
+            "delta_wall_ms": -0.225,
+            "pred_wall_ms": 95.547,
+            "pred_pct": -0.234,
+            "pred_gb_s": 8.779,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_8": {
+      "prog": [
+        "fused_run_traverse_dom_compact_and_outq",
+        "fused_hist_prefix_rank",
+        "fused_close_arena_compact",
+        "elim_and_seal"
+      ],
+      "description": "Fuses Pass 1 + domain node emit + 8B compact strips (deletes strips_raw 12B->8B and domain pass of rank_nodes)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 93.727,
+          "elim_construct_x4_ms": 12.828,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": -1.038,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.732
+            },
+            "overlap_penalty_ms": 0.018,
+            "delta_wall_ms": -0.09,
+            "pred_wall_ms": 98.462,
+            "pred_pct": -0.092,
+            "pred_gb_s": 8.519,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -17.829,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -25.523
+            },
+            "overlap_penalty_ms": 0.304,
+            "delta_wall_ms": -1.55,
+            "pred_wall_ms": 96.02,
+            "pred_pct": -1.589,
+            "pred_gb_s": 8.736,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": -1.038,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 7.694,
+              "elim_construct": -8.732
+            },
+            "overlap_penalty_ms": 0.018,
+            "delta_wall_ms": -0.09,
+            "pred_wall_ms": 94.827,
+            "pred_pct": -0.095,
+            "pred_gb_s": 8.846,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 94.363,
+          "elim_construct_x4_ms": 15.559,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": -2.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -10.913
+            },
+            "overlap_penalty_ms": 0.044,
+            "delta_wall_ms": -0.225,
+            "pred_wall_ms": 98.421,
+            "pred_pct": -0.228,
+            "pred_gb_s": 8.523,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -15.555,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -23.885
+            },
+            "overlap_penalty_ms": 0.265,
+            "delta_wall_ms": -1.352,
+            "pred_wall_ms": 97.308,
+            "pred_pct": -1.371,
+            "pred_gb_s": 8.62,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": -2.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 8.33,
+              "elim_construct": -10.913
+            },
+            "overlap_penalty_ms": 0.044,
+            "delta_wall_ms": -0.225,
+            "pred_wall_ms": 95.547,
+            "pred_pct": -0.234,
+            "pred_gb_s": 8.779,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_9": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.685,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 98.565,
+            "pred_pct": 0.013,
+            "pred_gb_s": 8.51,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.666,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.666
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.733,
+            "pred_wall_ms": 95.837,
+            "pred_pct": -1.776,
+            "pred_gb_s": 8.752,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 94.93,
+            "pred_pct": 0.014,
+            "pred_gb_s": 8.836,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.699,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 98.67,
+            "pred_pct": 0.024,
+            "pred_gb_s": 8.501,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.745,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.745
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.325,
+            "pred_wall_ms": 97.335,
+            "pred_pct": -1.343,
+            "pred_gb_s": 8.618,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 95.796,
+            "pred_pct": 0.025,
+            "pred_gb_s": 8.756,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_10": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.685,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 98.565,
+            "pred_pct": 0.013,
+            "pred_gb_s": 8.51,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.666,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.666
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.733,
+            "pred_wall_ms": 95.837,
+            "pred_pct": -1.776,
+            "pred_gb_s": 8.752,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 94.93,
+            "pred_pct": 0.014,
+            "pred_gb_s": 8.836,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.699,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 98.67,
+            "pred_pct": 0.024,
+            "pred_gb_s": 8.501,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.745,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.745
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.325,
+            "pred_wall_ms": 97.335,
+            "pred_pct": -1.343,
+            "pred_gb_s": 8.618,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 95.796,
+            "pred_pct": 0.025,
+            "pred_gb_s": 8.756,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_11": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.685,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 98.565,
+            "pred_pct": 0.013,
+            "pred_gb_s": 8.51,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.666,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.666
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.733,
+            "pred_wall_ms": 95.837,
+            "pred_pct": -1.776,
+            "pred_gb_s": 8.752,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 94.93,
+            "pred_pct": 0.014,
+            "pred_gb_s": 8.836,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.699,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 98.67,
+            "pred_pct": 0.024,
+            "pred_gb_s": 8.501,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.745,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.745
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.325,
+            "pred_wall_ms": 97.335,
+            "pred_pct": -1.343,
+            "pred_gb_s": 8.618,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 95.796,
+            "pred_pct": 0.025,
+            "pred_gb_s": 8.756,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_12": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.685,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 98.565,
+            "pred_pct": 0.013,
+            "pred_gb_s": 8.51,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.666,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.666
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.733,
+            "pred_wall_ms": 95.837,
+            "pred_pct": -1.776,
+            "pred_gb_s": 8.752,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 94.93,
+            "pred_pct": 0.014,
+            "pred_gb_s": 8.836,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.699,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 98.67,
+            "pred_pct": 0.024,
+            "pred_gb_s": 8.501,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.745,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.745
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.325,
+            "pred_wall_ms": 97.335,
+            "pred_pct": -1.343,
+            "pred_gb_s": 8.618,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 95.796,
+            "pred_pct": 0.025,
+            "pred_gb_s": 8.756,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_13": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.685,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 98.565,
+            "pred_pct": 0.013,
+            "pred_gb_s": 8.51,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.666,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.666
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.733,
+            "pred_wall_ms": 95.837,
+            "pred_pct": -1.776,
+            "pred_gb_s": 8.752,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.125,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.125
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.013,
+            "pred_wall_ms": 94.93,
+            "pred_pct": 0.014,
+            "pred_gb_s": 8.836,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.699,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 98.67,
+            "pred_pct": 0.024,
+            "pred_gb_s": 8.501,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.745,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.745
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.325,
+            "pred_wall_ms": 97.335,
+            "pred_pct": -1.343,
+            "pred_gb_s": 8.618,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.227,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.227
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.024,
+            "pred_wall_ms": 95.796,
+            "pred_pct": 0.025,
+            "pred_gb_s": 8.756,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_14": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.809,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.249,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.249
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.026,
+            "pred_wall_ms": 98.578,
+            "pred_pct": 0.026,
+            "pred_gb_s": 8.509,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.542,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.542
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.72,
+            "pred_wall_ms": 95.85,
+            "pred_pct": -1.763,
+            "pred_gb_s": 8.751,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.249,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.249
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.026,
+            "pred_wall_ms": 94.943,
+            "pred_pct": 0.027,
+            "pred_gb_s": 8.835,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.926,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.454,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.454
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.047,
+            "pred_wall_ms": 98.693,
+            "pred_pct": 0.048,
+            "pred_gb_s": 8.499,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.518,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.518
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.302,
+            "pred_wall_ms": 97.358,
+            "pred_pct": -1.32,
+            "pred_gb_s": 8.616,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.454,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.454
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.047,
+            "pred_wall_ms": 95.819,
+            "pred_pct": 0.049,
+            "pred_gb_s": 8.754,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_15": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 21.809,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 0.249,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.249
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.026,
+            "pred_wall_ms": 98.578,
+            "pred_pct": 0.026,
+            "pred_gb_s": 8.509,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -16.542,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -16.542
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.72,
+            "pred_wall_ms": 95.85,
+            "pred_pct": -1.763,
+            "pred_gb_s": 8.751,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 0.249,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.249
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.026,
+            "pred_wall_ms": 94.943,
+            "pred_pct": 0.027,
+            "pred_gb_s": 8.835,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 26.926,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 0.454,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.454
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.047,
+            "pred_wall_ms": 98.693,
+            "pred_pct": 0.048,
+            "pred_gb_s": 8.499,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -12.518,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.518
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.302,
+            "pred_wall_ms": 97.358,
+            "pred_pct": -1.32,
+            "pred_gb_s": 8.616,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 0.454,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 0.454
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.047,
+            "pred_wall_ms": 95.819,
+            "pred_pct": 0.049,
+            "pred_gb_s": 8.754,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_16": {
+      "prog": [
+        "fused_pass1_shipped",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.654,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.094,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.094
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.322,
+            "pred_wall_ms": 98.874,
+            "pred_pct": 0.327,
+            "pred_gb_s": 8.484,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.697,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.697
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.424,
+            "pred_wall_ms": 96.146,
+            "pred_pct": -1.46,
+            "pred_gb_s": 8.724,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.094,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.094
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.322,
+            "pred_wall_ms": 95.239,
+            "pred_pct": 0.339,
+            "pred_gb_s": 8.807,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.41,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 3.938,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.938
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.41,
+            "pred_wall_ms": 99.056,
+            "pred_pct": 0.415,
+            "pred_gb_s": 8.468,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -9.034,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -9.034
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.939,
+            "pred_wall_ms": 97.721,
+            "pred_pct": -0.952,
+            "pred_gb_s": 8.584,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 3.938,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.938
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.41,
+            "pred_wall_ms": 96.182,
+            "pred_pct": 0.428,
+            "pred_gb_s": 8.721,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_17": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 98.887,
+            "pred_pct": 0.34,
+            "pred_gb_s": 8.482,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.572,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.412,
+            "pred_wall_ms": 96.158,
+            "pred_pct": -1.447,
+            "pred_gb_s": 8.723,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 95.252,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.806,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 99.079,
+            "pred_pct": 0.439,
+            "pred_gb_s": 8.466,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.807,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.916,
+            "pred_wall_ms": 97.744,
+            "pred_pct": -0.928,
+            "pred_gb_s": 8.582,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 96.205,
+            "pred_pct": 0.452,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_18": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thick",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 98.887,
+            "pred_pct": 0.34,
+            "pred_gb_s": 8.482,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.572,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.412,
+            "pred_wall_ms": 96.158,
+            "pred_pct": -1.447,
+            "pred_gb_s": 8.723,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 95.252,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.806,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 99.079,
+            "pred_pct": 0.439,
+            "pred_gb_s": 8.466,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.807,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.916,
+            "pred_wall_ms": 97.744,
+            "pred_pct": -0.928,
+            "pred_gb_s": 8.582,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 96.205,
+            "pred_pct": 0.452,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_19": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_thin",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 98.887,
+            "pred_pct": 0.34,
+            "pred_gb_s": 8.482,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.572,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.412,
+            "pred_wall_ms": 96.158,
+            "pred_pct": -1.447,
+            "pred_gb_s": 8.723,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 95.252,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.806,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 99.079,
+            "pred_pct": 0.439,
+            "pred_gb_s": 8.466,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.807,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.916,
+            "pred_wall_ms": 97.744,
+            "pred_pct": -0.928,
+            "pred_gb_s": 8.582,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 96.205,
+            "pred_pct": 0.452,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_20": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 98.887,
+            "pred_pct": 0.34,
+            "pred_gb_s": 8.482,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.572,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.412,
+            "pred_wall_ms": 96.158,
+            "pred_pct": -1.447,
+            "pred_gb_s": 8.723,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 95.252,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.806,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 99.079,
+            "pred_pct": 0.439,
+            "pred_gb_s": 8.466,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.807,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.916,
+            "pred_wall_ms": 97.744,
+            "pred_pct": -0.928,
+            "pred_gb_s": 8.582,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 96.205,
+            "pred_pct": 0.452,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_21": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 98.887,
+            "pred_pct": 0.34,
+            "pred_gb_s": 8.482,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.572,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.412,
+            "pred_wall_ms": 96.158,
+            "pred_pct": -1.447,
+            "pred_gb_s": 8.723,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 95.252,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.806,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 99.079,
+            "pred_pct": 0.439,
+            "pred_gb_s": 8.466,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.807,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.916,
+            "pred_wall_ms": 97.744,
+            "pred_pct": -0.928,
+            "pred_gb_s": 8.582,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 96.205,
+            "pred_pct": 0.452,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_22": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "description": "Unfused / intermediate bulk-operation pipeline",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.779,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 98.887,
+            "pred_pct": 0.34,
+            "pred_gb_s": 8.482,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.572,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.572
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.412,
+            "pred_wall_ms": 96.158,
+            "pred_pct": -1.447,
+            "pred_gb_s": 8.723,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.219,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.219
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.335,
+            "pred_wall_ms": 95.252,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.806,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.637,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 99.079,
+            "pred_pct": 0.439,
+            "pred_gb_s": 8.466,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.807,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.807
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.916,
+            "pred_wall_ms": 97.744,
+            "pred_pct": -0.928,
+            "pred_gb_s": 8.582,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.165,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.165
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.433,
+            "pred_wall_ms": 96.205,
+            "pred_pct": 0.452,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_23": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "exclusive_prefix_thin",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.903,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.343,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.343
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.348,
+            "pred_wall_ms": 98.9,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.481,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.448,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.448
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.399,
+            "pred_wall_ms": 96.171,
+            "pred_pct": -1.433,
+            "pred_gb_s": 8.722,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.343,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.343
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.348,
+            "pred_wall_ms": 95.265,
+            "pred_pct": 0.366,
+            "pred_gb_s": 8.805,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.864,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.392,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.392
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.457,
+            "pred_wall_ms": 99.103,
+            "pred_pct": 0.463,
+            "pred_gb_s": 8.464,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.58,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.58
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.892,
+            "pred_wall_ms": 97.768,
+            "pred_pct": -0.904,
+            "pred_gb_s": 8.58,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.392,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.392
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.457,
+            "pred_wall_ms": 96.229,
+            "pred_pct": 0.477,
+            "pred_gb_s": 8.717,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_24": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.903,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.343,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.343
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.348,
+            "pred_wall_ms": 98.9,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.481,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.448,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.448
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.399,
+            "pred_wall_ms": 96.171,
+            "pred_pct": -1.433,
+            "pred_gb_s": 8.722,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.343,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.343
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.348,
+            "pred_wall_ms": 95.265,
+            "pred_pct": 0.366,
+            "pred_gb_s": 8.805,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.864,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.392,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.392
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.457,
+            "pred_wall_ms": 99.103,
+            "pred_pct": 0.463,
+            "pred_gb_s": 8.464,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.58,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.58
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.892,
+            "pred_wall_ms": 97.768,
+            "pred_pct": -0.904,
+            "pred_gb_s": 8.58,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.392,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.392
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.457,
+            "pred_wall_ms": 96.229,
+            "pred_pct": 0.477,
+            "pred_gb_s": 8.717,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_25": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "description": "Unfused / intermediate bulk-operation pipeline",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 24.903,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.343,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.343
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.348,
+            "pred_wall_ms": 98.9,
+            "pred_pct": 0.353,
+            "pred_gb_s": 8.481,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.448,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.448
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.399,
+            "pred_wall_ms": 96.171,
+            "pred_pct": -1.433,
+            "pred_gb_s": 8.722,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.343,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.343
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.348,
+            "pred_wall_ms": 95.265,
+            "pred_pct": 0.366,
+            "pred_gb_s": 8.805,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 30.864,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.392,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.392
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.457,
+            "pred_wall_ms": 99.103,
+            "pred_pct": 0.463,
+            "pred_gb_s": 8.464,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.58,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.58
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.892,
+            "pred_wall_ms": 97.768,
+            "pred_pct": -0.904,
+            "pred_gb_s": 8.58,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.392,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.392
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.457,
+            "pred_wall_ms": 96.229,
+            "pred_pct": 0.477,
+            "pred_gb_s": 8.717,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_26": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 25.05,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.49,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.49
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.363,
+            "pred_wall_ms": 98.915,
+            "pred_pct": 0.368,
+            "pred_gb_s": 8.48,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.301,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.301
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.383,
+            "pred_wall_ms": 96.187,
+            "pred_pct": -1.418,
+            "pred_gb_s": 8.721,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.49,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.49
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.363,
+            "pred_wall_ms": 95.28,
+            "pred_pct": 0.382,
+            "pred_gb_s": 8.804,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 31.055,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.583
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.477,
+            "pred_wall_ms": 99.123,
+            "pred_pct": 0.483,
+            "pred_gb_s": 8.462,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.389,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.389
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.872,
+            "pred_wall_ms": 97.788,
+            "pred_pct": -0.884,
+            "pred_gb_s": 8.578,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.583,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.583
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.477,
+            "pred_wall_ms": 96.249,
+            "pred_pct": 0.498,
+            "pred_gb_s": 8.715,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_27": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 25.175,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.615,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.615
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.376,
+            "pred_wall_ms": 98.928,
+            "pred_pct": 0.381,
+            "pred_gb_s": 8.479,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -13.176,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -13.176
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.37,
+            "pred_wall_ms": 96.2,
+            "pred_pct": -1.404,
+            "pred_gb_s": 8.719,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.615,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.615
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.376,
+            "pred_wall_ms": 95.293,
+            "pred_pct": 0.396,
+            "pred_gb_s": 8.802,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 31.282,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 4.81,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.81
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.5,
+            "pred_wall_ms": 99.146,
+            "pred_pct": 0.507,
+            "pred_gb_s": 8.46,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -8.162,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -8.162
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.849,
+            "pred_wall_ms": 97.811,
+            "pred_pct": -0.86,
+            "pred_gb_s": 8.576,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 4.81,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.81
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.5,
+            "pred_wall_ms": 96.272,
+            "pred_pct": 0.522,
+            "pred_gb_s": 8.713,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_28": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 25.517,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 3.957,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.957
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.412,
+            "pred_wall_ms": 98.964,
+            "pred_pct": 0.418,
+            "pred_gb_s": 8.476,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -12.834,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.834
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.335,
+            "pred_wall_ms": 96.235,
+            "pred_pct": -1.368,
+            "pred_gb_s": 8.716,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 3.957,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 3.957
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.412,
+            "pred_wall_ms": 95.329,
+            "pred_pct": 0.434,
+            "pred_gb_s": 8.799,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 32.13,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 5.658,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 5.658
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.588,
+            "pred_wall_ms": 99.234,
+            "pred_pct": 0.597,
+            "pred_gb_s": 8.453,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -7.313,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -7.313
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.761,
+            "pred_wall_ms": 97.899,
+            "pred_pct": -0.771,
+            "pred_gb_s": 8.568,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 5.658,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 5.658
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.588,
+            "pred_wall_ms": 96.36,
+            "pred_pct": 0.614,
+            "pred_gb_s": 8.705,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_29": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 25.642,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 4.082,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.082
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.425,
+            "pred_wall_ms": 98.977,
+            "pred_pct": 0.431,
+            "pred_gb_s": 8.475,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -12.709,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -12.709
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.322,
+            "pred_wall_ms": 96.248,
+            "pred_pct": -1.355,
+            "pred_gb_s": 8.715,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 4.082,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 4.082
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.425,
+            "pred_wall_ms": 95.342,
+            "pred_pct": 0.447,
+            "pred_gb_s": 8.798,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 32.357,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 5.885,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 5.885
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.612,
+            "pred_wall_ms": 99.258,
+            "pred_pct": 0.62,
+            "pred_gb_s": 8.451,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -7.086,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -7.086
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.737,
+            "pred_wall_ms": 97.923,
+            "pred_pct": -0.747,
+            "pred_gb_s": 8.566,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 5.885,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 5.885
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.612,
+            "pred_wall_ms": 96.384,
+            "pred_pct": 0.639,
+            "pred_gb_s": 8.703,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_30": {
+      "prog": [
+        "fused_pass1_shipped",
+        "fused_hist_prefix_all",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 28.144,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 6.584,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 6.584
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.685,
+            "pred_wall_ms": 99.237,
+            "pred_pct": 0.695,
+            "pred_gb_s": 8.453,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -10.207,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -10.207
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.062,
+            "pred_wall_ms": 96.508,
+            "pred_pct": -1.088,
+            "pred_gb_s": 8.691,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 6.584,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 6.584
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.685,
+            "pred_wall_ms": 95.602,
+            "pred_pct": 0.721,
+            "pred_gb_s": 8.774,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 34.993,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 8.521,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 8.521
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.886,
+            "pred_wall_ms": 99.532,
+            "pred_pct": 0.898,
+            "pred_gb_s": 8.427,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -4.451,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -4.451
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.463,
+            "pred_wall_ms": 98.197,
+            "pred_pct": -0.469,
+            "pred_gb_s": 8.542,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 8.521,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 8.521
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.886,
+            "pred_wall_ms": 96.658,
+            "pred_pct": 0.925,
+            "pred_gb_s": 8.678,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_31": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 28.269,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 6.709,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 6.709
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.698,
+            "pred_wall_ms": 99.25,
+            "pred_pct": 0.708,
+            "pred_gb_s": 8.451,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -10.082,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -10.082
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.049,
+            "pred_wall_ms": 96.521,
+            "pred_pct": -1.075,
+            "pred_gb_s": 8.69,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 6.709,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 6.709
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.698,
+            "pred_wall_ms": 95.615,
+            "pred_pct": 0.735,
+            "pred_gb_s": 8.773,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 35.22,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 8.748,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 8.748
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.91,
+            "pred_wall_ms": 99.556,
+            "pred_pct": 0.922,
+            "pred_gb_s": 8.425,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -4.224,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -4.224
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.439,
+            "pred_wall_ms": 98.221,
+            "pred_pct": -0.445,
+            "pred_gb_s": 8.54,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 8.748,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 8.748
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.91,
+            "pred_wall_ms": 96.682,
+            "pred_pct": 0.95,
+            "pred_gb_s": 8.676,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_32": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "seg_scan_dom_gaps",
+        "counting_sort_strips_abs",
+        "counting_sort_strips_rank",
+        "build_arena_from_dom_img",
+        "elim_and_seal"
+      ],
+      "description": "Unfused / intermediate bulk-operation pipeline",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 28.269,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 6.709,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 6.709
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.698,
+            "pred_wall_ms": 99.25,
+            "pred_pct": 0.708,
+            "pred_gb_s": 8.451,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -10.082,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -10.082
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -1.049,
+            "pred_wall_ms": 96.521,
+            "pred_pct": -1.075,
+            "pred_gb_s": 8.69,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 6.709,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 6.709
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.698,
+            "pred_wall_ms": 95.615,
+            "pred_pct": 0.735,
+            "pred_gb_s": 8.773,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 35.22,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 8.748,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 8.748
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.91,
+            "pred_wall_ms": 99.556,
+            "pred_pct": 0.922,
+            "pred_gb_s": 8.425,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -4.224,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -4.224
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.439,
+            "pred_wall_ms": 98.221,
+            "pred_pct": -0.445,
+            "pred_gb_s": 8.54,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 8.748,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 8.748
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.91,
+            "pred_wall_ms": 96.682,
+            "pred_pct": 0.95,
+            "pred_gb_s": 8.676,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_33": {
+      "prog": [
+        "fused_pass1_shipped",
+        "exclusive_prefix_all",
+        "fused_hist_prefix_rank",
+        "counting_sort_strips_abs",
+        "counting_sort_strips_rank",
+        "fused_rank_nodes_from_edges",
+        "elim_and_seal"
+      ],
+      "description": "#3812 retained-ranks: deletes finish_with first[a]+thick_seen+image_order and classic 3-pass random gather",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 29.007,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 7.447,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 7.447
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.775,
+            "pred_wall_ms": 99.327,
+            "pred_pct": 0.786,
+            "pred_gb_s": 8.445,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": -9.344,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -9.344
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.972,
+            "pred_wall_ms": 96.598,
+            "pred_pct": -0.996,
+            "pred_gb_s": 8.683,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 7.447,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 7.447
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.775,
+            "pred_wall_ms": 95.692,
+            "pred_pct": 0.816,
+            "pred_gb_s": 8.766,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 86.033,
+          "elim_construct_x4_ms": 36.713,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 10.241,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 10.241
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 1.065,
+            "pred_wall_ms": 99.711,
+            "pred_pct": 1.08,
+            "pred_gb_s": 8.412,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -2.731,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": -2.731
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": -0.284,
+            "pred_wall_ms": 98.376,
+            "pred_pct": -0.288,
+            "pred_gb_s": 8.526,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 10.241,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 0.0,
+              "elim_construct": 10.241
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 1.065,
+            "pred_wall_ms": 96.837,
+            "pred_pct": 1.112,
+            "pred_gb_s": 8.662,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    },
+    "synth_34": {
+      "prog": [
+        "fused_run_traverse_dom_buckets_and_outq",
+        "exclusive_prefix_thin",
+        "fused_close_arena_buckets",
+        "elim_and_seal"
+      ],
+      "description": "Fuses Pass 1 + domain node emit + per-byte FIFO strip buckets (deletes strips_raw, thick prefix sum, and image scatter)",
+      "builds": {
+        "default": {
+          "pass1_x4_ms": 112.172,
+          "elim_construct_x4_ms": 17.243,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.552,
+            "delta_cpu_x4_ms": 21.821,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 26.139,
+              "elim_construct": -4.317
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 2.269,
+            "pred_wall_ms": 100.821,
+            "pred_pct": 2.303,
+            "pred_gb_s": 8.32,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 97.57,
+            "delta_cpu_x4_ms": 5.03,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 26.139,
+              "elim_construct": -21.108
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.523,
+            "pred_wall_ms": 98.093,
+            "pred_pct": 0.536,
+            "pred_gb_s": 8.551,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 94.917,
+            "delta_cpu_x4_ms": 21.821,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 26.139,
+              "elim_construct": -4.317
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 2.269,
+            "pred_wall_ms": 97.186,
+            "pred_pct": 2.391,
+            "pred_gb_s": 8.631,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        },
+        "jcc32": {
+          "pass1_x4_ms": 96.234,
+          "elim_construct_x4_ms": 23.177,
+          "vs_3812_worker_stack": {
+            "parent_wall_ms": 98.646,
+            "delta_cpu_x4_ms": 6.906,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 10.201,
+              "elim_construct": -3.295
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.718,
+            "pred_wall_ms": 99.364,
+            "pred_pct": 0.728,
+            "pred_gb_s": 8.442,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_standalone": {
+            "parent_wall_ms": 98.66,
+            "delta_cpu_x4_ms": -6.065,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 10.201,
+              "elim_construct": -16.266
+            },
+            "overlap_penalty_ms": 0.104,
+            "delta_wall_ms": -0.527,
+            "pred_wall_ms": 98.133,
+            "pred_pct": -0.534,
+            "pred_gb_s": 8.548,
+            "clears_3pct": false
+          },
+          "vs_atlas_stack_plus_retained": {
+            "parent_wall_ms": 95.772,
+            "delta_cpu_x4_ms": 6.906,
+            "delta_cpu_by_stage_x4_ms": {
+              "pass1": 10.201,
+              "elim_construct": -3.295
+            },
+            "overlap_penalty_ms": 0.0,
+            "delta_wall_ms": 0.718,
+            "pred_wall_ms": 96.49,
+            "pred_pct": 0.75,
+            "pred_gb_s": 8.693,
+            "clears_3pct": false
+          },
+          "uniform_vm_ratio_sensitivity": null
+        }
+      }
+    }
+  },
+  "any_clears_3pct": false
+}
