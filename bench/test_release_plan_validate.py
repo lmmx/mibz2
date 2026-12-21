@@ -280,12 +280,15 @@ class ValidationWorkflow(unittest.TestCase):
 
     # The workflow's two expressions, pinned verbatim and evaluated with GitHub's `a && b || c`
     # short-circuit semantics (github.ref and github.sha are never empty).
-    GROUP = "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}"
+    GROUP = (
+        "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}"
+        "-${{ github.event_name == 'schedule' && 'daily' || 'commit' }}"
+    )
     CANCEL = "${{ github.event_name == 'pull_request' }}"
 
     def group(self, text, event, ref, sha):
         self.assertEqual(text, self.GROUP)
-        return f"AB recipe validation-{ref if event == 'pull_request' else sha}"
+        return f"AB recipe validation-{ref if event == 'pull_request' else sha}-{'daily' if event == 'schedule' else 'commit'}"
 
     def evaluate(self, text, event, ref, sha):
         self.assertEqual(text, self.CANCEL)
@@ -298,7 +301,7 @@ class ValidationWorkflow(unittest.TestCase):
         self.assertNotIn("name", job)  # the check run is named by the job id
         checkout = job["steps"][0]
         self.assertEqual(checkout["with"]["ref"], "${{ github.event.pull_request.head.sha || github.sha }}")
-        self.assertEqual(job["steps"][-1]["run"], "python3 bench/ab_recipe_ci.py")
+        self.assertIn("ab_recipe_ci.py aggregate", job["steps"][-1]["run"])  # the aggregate of the matrix
         on = flow[True]  # YAML 1.1 reads `on` as true
         self.assertEqual(on["push"]["branches"], ["main", "master"])
         self.assertNotIn("paths", on["push"])  # every default-branch commit gets its own check
