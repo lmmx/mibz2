@@ -154,3 +154,12 @@ intervention against the fixed controls and ordinary staged expansion.
   additional sweeps for these short diagnostic comparisons, followed by
   twelve new sweeps for the integrated rule against both controls.
   Every change stays under the original ceilings.
+
+The first four of eight growth sweeps range from 0.74 to 6.67 ms per
+block and disagree even between controls on the same Segmented walk.
+Keep the measurements. In sweeps 4–7 include 24 independent long-run
+blocks of equal final length, changing alphabet, run length and seed.
+Report the original eight pooled by arm and the sum of the 24 new
+per-block medians separately. A 1% saving on either set in either
+layout earns a paid trial on the synthetic set only. Do not spend the
+integrated comparison's remaining twelve control sweeps on tuning.
