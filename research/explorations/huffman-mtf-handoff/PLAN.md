@@ -36,3 +36,17 @@ the list moves, labels, counts and record writes, which the handoff cannot delet
    and errors.
 
 15 rotated rounds, one pinned core. Everything measured here is a VM result.
+
+## Addendum 1: after the first default-build Wikidata run, before timing the arms it adds
+
+The first run is `results/ceilings-default-wikidata.txt`: `S1` 0.26%, `S2` 0.62%, `S3` 2.30% of `W` on
+Open. `S1` and `S2` stop under rule 2. `S3` goes to rule 3.
+
+- `S4`: as `S3`, but the Huffman loop keeps its one store a lookup (still no copy out of the staging
+  chunk). `S3` lets a producer emit nothing, which none can do. `S4` lets it compute every pair for
+  free and write it for the price of today's symbol store. `S4` is the budget rule 3 spends.
+- Column route (`records`, `random`, runts): the handoff is already one byte rank a literal. Arm `C`
+  is shipped Huffman plus `mtf_compact`. Ceiling `C1` deletes every symbol store and supplies the
+  symbols warm.
+
+The first run's table is kept; the full set is rerun in both builds.
