@@ -1,6 +1,6 @@
 # B5 review: `retained-ranks` (R) and `atlas-elim-bm8` (B) as defaults (mibz2 0.5.35)
 
-Reviewer: an independent adversarial agent (not the implementer). Tree: HEAD `55a0ea1ec1` plus the uncommitted `Cargo.toml` default promotion. Repository files: read-only. Builds used `CARGO_TARGET_DIR=/tmp/claude-0/s/284127576866/scratchpad/b5-rb-target`, and mutants were built in a scratch copy of the crate.
+Reviewer: an independent adversarial agent (not the implementer). Tree: HEAD `55a0ea1ec1` plus the uncommitted `Cargo.toml` default promotion. Repository files: read-only. Builds used `CARGO_TARGET_DIR=(a temporary build directory)`, and mutants were built in a scratch copy of the crate.
 
 **Overall verdict: PASS-WITH-NOTES. There are no objections.** Each unsafe item that R or B puts on the default path already has an independent B5 PASS. The code is byte-identical to the reviewed heads. I re-derived every argument for the new context: a default build, generic x86_64, malformed input, and R and B composed. All of them hold.
 

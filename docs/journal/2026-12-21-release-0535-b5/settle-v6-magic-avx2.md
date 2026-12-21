@@ -83,7 +83,7 @@ Completeness: a magic at `bit` owned by stripe `(from, to]` has even `q2 = (bit+
 S consumes only the safe slice `&out[at..*d]` that the speller produced, plus `Kernels`. M consumes only the raw input slice. Neither has a precondition that the other default pieces establish, so the composition introduces no new obligation.
 
 ### Differential and guard-page harness (mine)
-Harness: /tmp/claude-0/s/284127576866/scratchpad/b5h/src/main.rs. It links to mibz2 with default features, builds with release opt-level and debug-assertions plus overflow-checks, and places every buffer with a PROT_NONE page immediately **before** (head placement) or **after** (tail placement), so any over- or under-read faults.
+Harness: docs/journal/2026-12-21-release-0535-b5/guard-page-harness/src/main.rs. It links to mibz2 with default features, builds with release opt-level and debug-assertions plus overflow-checks, and places every buffer with a PROT_NONE page immediately **before** (head placement) or **after** (tail placement), so any over- or under-read faults.
 
 - **M through the public `pooled::block_magics`:**
   - Inputs: random, magic-byte-dense (bloom-saturating), all-zero, all-0xFF, and 3-symbol data. Each has up to 12 planted 48-bit magics at random bit offsets, and half also have a magic truncated across the buffer end.
