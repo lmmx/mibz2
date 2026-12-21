@@ -24,7 +24,7 @@ why = """
 S* measured 98.64 ms default / 98.73 ms jcc32 on Wikidata x4 10T against par-fused + worker-kernel-stack, -4.1% / -4.6% (CI below 1 in both builds), the largest composed worker-kernel gain since par_fused. None of worker-kernel-stack, R, B, S or M is on the 0.5.34 default path.
 """
 stop_test = """
-Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails and no registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%; or (b) bench-release-0535-apis-r2 (docs/journal/2026-12-21-release-0535-apis-r2-registration.md; the first registration, bench-release-0535-apis, was a VALID FAIL, #3866) against v0.5.34 does not PASS: the owner bar is a Wikidata x4 gain beyond the 95% CI for the lent in-memory reader, and no Wikidata loss beyond it for decode_parallel, the streaming reader or any API, or a breadth loss outside PERFORMANCE-POLICY section 2. Also any unresolved B5 objection, a section 3.5 VALID FAIL, or a parity, malformed-input or memory-safety failure on the default build. On failure: record it, leave the release PR open with the reason, tell the owner; never re-run to chase a pass.
+Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails and no registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%; or (b) bench-release-0535-apis (docs/journal/2026-12-21-release-0535-apis-registration.md) against v0.5.34 does not PASS: the owner bar is a Wikidata x4 gain beyond the 95% CI for the lent in-memory reader and the streaming reader, and no Wikidata loss beyond it for decode_parallel or any API, or a breadth loss outside PERFORMANCE-POLICY section 2. Also any unresolved B5 objection, a section 3.5 VALID FAIL, or a parity, malformed-input or memory-safety failure on the default build. On failure: record it, leave the release PR open with the reason, tell the owner; never re-run to chase a pass.
 """
 done_when = """
 0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
@@ -60,7 +60,9 @@ interval tour) and runs B (bm8 233) and M (190 AVX2 stripes); R is skipped (Rank
 run (Program::emit's per-tile crc::update_with). Settle-v6 inside Program emit would be new B5-scope code: a
 follow-up, not this release. Pooled and streaming routes unchanged. Gate (b) re-registered before data as
 bench-release-0535-apis-r2 (docs/journal/2026-12-21-release-0535-apis-r2-registration.md): lent in-memory a
-Wikidata x4 gain beyond the CI; decode_parallel and the streaming reader no loss beyond it.
+Wikidata x4 gain beyond the CI; decode_parallel and the streaming reader no loss beyond it. The frozen stop_test
+names the first registration; under the owner decision its gate (b) clause is read as bench-release-0535-apis-r2
+and that registration's bar.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",
