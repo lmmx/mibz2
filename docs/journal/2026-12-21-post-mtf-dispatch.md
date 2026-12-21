@@ -135,6 +135,13 @@ contracts themselves are unchanged.
 
 ## Physical decision
 
+The comparison uses the decoder from the paired test. Before any
+workstation request, Taplo sorted the six Cargo dependencies of the
+feature at `bfec3a06e`. The candidate pin and source hashes were
+refreshed for this formatting change. The decoder tree
+(`82ebc3deb2f2b312931123e46dae55826d0d45ec`), dependency set,
+lockfile, contrasts, budget, scoring code and thresholds are unchanged.
+
 [Registration](../../bench/cooperative/bench-post-mtf-dispatch-i9.json)
 for 144 paired 10-thread rounds in two layouts. Require a clear Wikidata
 win over the matched base. Either beat star clearly too, or retain its

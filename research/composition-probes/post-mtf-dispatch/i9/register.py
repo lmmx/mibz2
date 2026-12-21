@@ -4,7 +4,7 @@ from pathlib import Path
 
 import build
 
-CANDIDATE = "2a8961ca5d2b7d048f633b2a1a71f76ca517542b"
+CANDIDATE = "bfec3a06e3ba0d441a2131bbf91120a4531afb79"
 TREE = "82ebc3deb2f2b312931123e46dae55826d0d45ec"
 
 
