@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-factorial-sstar-confirm-i9/20261221T115743Z-626b89497a9d",
+ "ended_at": "2026-12-21T12:05:33Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-factorial-sstar-confirm-i9-20261221T115733Z.log",
+ "outcome": "passed",
+ "pin": "626b89497a9ddd0ba483cbdf2667c746affa39ec",
+ "recipe": "bench-factorial-sstar-confirm-i9",
+ "schema": 1,
+ "started_at": "2026-12-21T11:57:43Z"
+}
