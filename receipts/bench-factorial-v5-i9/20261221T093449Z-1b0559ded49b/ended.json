@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-factorial-v5-i9/20261221T093449Z-1b0559ded49b",
+ "ended_at": "2026-12-21T10:10:37Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-factorial-v5-i9-20261221T100438Z.log",
+ "outcome": "passed",
+ "pin": "1b0559ded49b8db768ea1b15fd95e8f22ece7794",
+ "recipe": "bench-factorial-v5-i9",
+ "schema": 1,
+ "started_at": "2026-12-21T09:34:49Z"
+}
