@@ -1,11 +1,14 @@
 """Discover compiled-harness dry runs from the recipe definitions at a pinned commit."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 
 CHECK = "ab-recipe-validation"
@@ -13,6 +16,17 @@ VALIDATOR = r"^validate-(bench-[a-z0-9-]+)((?: [A-Za-z_][A-Za-z0-9_-]*)*):"
 GIT_VALIDATOR = r"^validate-bench-[a-z0-9-]+( [A-Za-z_][A-Za-z0-9_-]*)*:"
 QUEUE = "bench/workstation-queue.txt"
 JUSTFILES = ("Justfile", ".just")
+# Content-addressed validation (frontier/OPERATIONS.md, "Recipe validation: keys, reuse and the
+# daily check"). A recipe's key hashes everything its validator reads; a passed key is stored on
+# the STORE branch and a commit whose recipe has a stored key is not revalidated. The manifest of
+# a commit (manifests/<sha>.json there) is what a ready signal and the workstation's admission
+# read, and both recompute the key from the pin's git objects before trusting it.
+INPUTS = "bench/ab-validation-inputs.json"
+STORE = "ab-validation"
+KEY_VERSION = 1
+# What a validator that builds compiles, hashed whole whenever it builds (err towards too much).
+BUILD_INPUTS = ("src", "benches", "examples", "tests", "Cargo.toml", "Cargo.lock", "build.rs",
+                "rust-toolchain.toml")
 # Existing recipe definitions, including the release drivers which accept historical
 # harnesses. Carry these exact definitions forward until their plans change.
 LEGACY_RECIPES = "4d9f74d8508caa282f78a20bf35868e036936a99"
@@ -109,7 +123,7 @@ def queue_args(cwd, pin, recipe):
     return rows
 
 
-def refusal(cwd, pin, recipe, args, read_checks):
+def refusal(cwd, pin, recipe, args, read_checks, read_manifest=None):
     """Return the mechanical reason a compiled-harness recipe cannot be admitted."""
     if not re.fullmatch(r"bench-[a-z0-9-]+", recipe):
         return None
@@ -138,6 +152,8 @@ def refusal(cwd, pin, recipe, args, read_checks):
     latest = max(matching, key=lambda check: check["id"], default={})
     if (latest.get("status"), latest.get("conclusion")) != ("completed", "success"):
         return f"{CHECK} must succeed for {recipe} at {pin[:12]}"
+    if read_manifest is not None:
+        return manifest_refusal(cwd, pin, recipe, read_manifest)
     return None
 
 
@@ -159,7 +175,7 @@ def queue_rows(cwd, at, recipe):
     return rows
 
 
-def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD"):
+def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD", read_manifest=None):
     """Refuse a ready signal whose pin does not carry the queue rows the workstation will run.
 
     The runner takes a recipe's arguments from the default branch's queue but admits the pin only
@@ -185,7 +201,7 @@ def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD"):
                 )
     rows = queue_args(cwd, queue_at, recipe) or [[]]
     for args in rows:
-        problem = refusal(cwd, pin, recipe, args, read_checks)
+        problem = refusal(cwd, pin, recipe, args, read_checks, read_manifest)
         if problem:
             return f"{problem}; signal a commit that carries the queue rows (the queue-row merge, not the tag commit)"
     return None
@@ -240,7 +256,9 @@ def admit(pin, recipe, repo, args):
     if not re.fullmatch(r"[0-9a-f]{40}", pin):
         raise SystemExit("benchmark admission needs the exact ready commit")
     try:
-        problem = refusal(Path.cwd(), pin, recipe, args, lambda: _checks(repo, pin))
+        problem = refusal(
+            Path.cwd(), pin, recipe, args, lambda: _checks(repo, pin), lambda: _manifest(repo, pin)
+        )
     except (ValueError, OSError, subprocess.SubprocessError) as e:
         raise SystemExit(f"cannot verify benchmark validation: {e}") from None
     if problem:
@@ -253,7 +271,7 @@ def signal(pin, recipe, repo):
         raise SystemExit("a ready signal needs the exact commit")
     try:
         problem = ancestry_refusal(Path.cwd(), pin, recipe) or signal_refusal(
-            Path.cwd(), pin, recipe, lambda: _checks(repo, pin)
+            Path.cwd(), pin, recipe, lambda: _checks(repo, pin), read_manifest=lambda: _manifest(repo, pin)
         )
     except (ValueError, OSError, subprocess.SubprocessError) as e:
         raise SystemExit(f"cannot verify benchmark validation: {e}") from None
@@ -261,28 +279,453 @@ def signal(pin, recipe, repo):
         raise SystemExit(problem)
 
 
-def run_validators(root):
-    """Run each declared dry run with the recipe checkout and its own build."""
-    taken = parameterised(root, "HEAD")
-    for recipe in recipes(root, "HEAD"):
-        if recipe not in taken:
-            subprocess.run(["just", f"validate-{recipe}"], cwd=root, check=True)
+# ---- content-addressed validation: keys, reuse, manifests ---------------------------------------
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def live_rows(cwd, at, recipe):
+    """The text of every live (uncommented) queue row of the recipe at `at`."""
+    queue = _git(cwd, "show", f"{at}:{QUEUE}")
+    if queue.returncode:
+        return []
+    return [
+        line
+        for line in queue.stdout.splitlines()
+        if len(line.split()) >= 2 and line.split()[0] == recipe and not line.lstrip().startswith("#")
+    ]
+
+
+def live_validators(cwd, pin):
+    """Validators whose recipe has a live queue row at the pin: the only ones that are validated."""
+    return [name for name in recipes(cwd, pin) if live_rows(cwd, pin, name)]
+
+
+def inputs_spec(cwd, pin):
+    raw = _git(cwd, "show", f"{pin}:{INPUTS}")
+    if raw.returncode:
+        raise ValueError(f"cannot read {INPUTS} at {pin[:12]}: {raw.stderr.strip()}")
+    spec = json.loads(raw.stdout)
+    if spec.get("version") != KEY_VERSION:
+        raise ValueError(f"{INPUTS} at {pin[:12]} is not key version {KEY_VERSION}")
+    return spec
+
+
+def _object(cwd, pin, path):
+    """The git object id of a file or directory at the pin ("absent" when it does not exist)."""
+    found = _git(cwd, "rev-parse", "-q", "--verify", f"{pin}:{path}")
+    return found.stdout.strip() if found.returncode == 0 else "absent"
+
+
+def _definition_closure(cwd, pin, name):
+    """The validator's Justfile definition and every recipe it runs or depends on, transitively."""
+    seen, found, todo = set(), [], [f"validate-{name}"]
+    while todo:
+        recipe = todo.pop()
+        if recipe in seen:
             continue
-        for args in queue_args(root, "HEAD", recipe):
-            if len(args) != taken[recipe]:
-                raise SystemExit(f"{recipe}: queue args {args} do not fit its validator")
-            subprocess.run(["just", f"validate-{recipe}", *args], cwd=root, check=True)
+        seen.add(recipe)
+        for definition in _just_definitions(cwd, pin, recipe):
+            found.append(definition)
+            body = definition.replace("\\\n", " ")
+            todo += re.findall(r"\bjust\s+(?:--\S+\s+)*([A-Za-z_][A-Za-z0-9_-]*)", body)
+            header = body.split("\n", 1)[0]
+            if ":" in header and not header.split(":", 1)[1].startswith("="):
+                todo += re.findall(r"[A-Za-z_][A-Za-z0-9_-]*", header.split(":", 1)[1])
+    return sorted(found)
+
+
+def _preamble(cwd, pin):
+    """Settings, imports and variable assignments that every recipe is evaluated under."""
+    result = _git(
+        cwd, "grep", "-h", "-E", r"^(set |export |import |mod |[A-Za-z_][A-Za-z0-9_-]* *:=)", pin, "--", *JUSTFILES
+    )
+    return sorted(result.stdout.splitlines())
+
+
+def validation_key(cwd, pin, name):
+    """(key, components) for the recipe at the pin: every input its validator depends on.
+
+    A recipe with no entry in INPUTS is keyed by the pin's whole tree, which only an identical
+    commit tree reuses: the conservative default, never a gap."""
+    spec = inputs_spec(cwd, pin)
+    entry = spec.get("recipes", {}).get(name)
+    parts = {
+        "version": KEY_VERSION,
+        "definition": _sha("\n".join(_definition_closure(cwd, pin, name))),
+        "preamble": _sha("\n".join(_preamble(cwd, pin))),
+        "plan": _object(cwd, pin, f"bench/cooperative/{name}.json"),
+        "queue_rows": _sha("\n".join(live_rows(cwd, pin, name))),
+    }
+    if entry is None:
+        parts["tree"] = _git(cwd, "rev-parse", f"{pin}^{{tree}}").stdout.strip()
+    else:
+        parts["entry"] = _sha(json.dumps(entry, sort_keys=True))
+        parts["paths"] = {p: _object(cwd, pin, p) for p in sorted(entry["paths"])}
+        parts["shared"] = {p: _object(cwd, pin, p) for p in sorted(spec["shared"])}
+        if entry.get("builds"):
+            parts["build"] = {p: _object(cwd, pin, p) for p in BUILD_INPUTS}
+    return _sha(json.dumps(parts, sort_keys=True)), parts
+
+
+def manifest_refusal(cwd, pin, recipe, read_manifest):
+    """Refuse a pin whose manifest does not show the recipe validated against the pin's own inputs.
+
+    Commits that predate the inputs file have no manifest and keep the check-run gate alone."""
+    if _git(cwd, "cat-file", "-e", f"{pin}:{INPUTS}").returncode:
+        return None
+    if recipe not in live_validators(cwd, pin):
+        return (
+            f"{recipe} has no live row in {QUEUE} at {pin[:12]}: {CHECK} validates only recipes "
+            "with a live row, so nothing validated it"
+        )
+    manifest = read_manifest()
+    if not isinstance(manifest, dict) or manifest.get("commit") != pin:
+        return f"{CHECK} wrote no manifest for {pin[:12]} on {STORE}"
+    entry = (manifest.get("recipes") or {}).get(recipe) or {}
+    if entry.get("status") != "passed":
+        return f"the {CHECK} manifest at {pin[:12]} does not show {recipe} passed"
+    if entry.get("key") != validation_key(cwd, pin, recipe)[0]:
+        return f"the {CHECK} manifest's key for {recipe} is not the key of the inputs at {pin[:12]}"
+    return None
+
+
+def _manifest(repo, pin):
+    """The pin's manifest from the store branch, None when it has none."""
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ValueError("workstation queue does not name a GitHub repository")
+    result = subprocess.run(
+        [os.environ.get("GH", "gh"), "api", "-H", "Accept: application/vnd.github.raw",
+         f"repos/{repo}/contents/manifests/{pin}.json?ref={STORE}"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    if result.returncode:
+        if "404" in result.stderr or "Not Found" in result.stderr:
+            return None
+        raise ValueError(f"cannot read the manifest: {result.stderr.strip()}")
+    return json.loads(result.stdout)
+
+
+# ---- what a validator actually reads (strace) ---------------------------------------------------
+
+IGNORED = (".git", "target", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".just", "Justfile")
+# Content reads only: a stat is not counted (`git status` stats the whole tree), and neither is
+# anything the tree-walking git subcommands open (racy index entries make them hash files).
+CONTENT = ("open", "openat", "openat2", "execve", "creat")
+WALKERS = ("status", "diff", "ls-files", "update-index", "rev-parse", "worktree", "fetch", "gc", "stash")
+_LINE = re.compile(r'^(?:(\d+)\s+)?(\w+)\((?:(?:AT_FDCWD|\d+<([^>]*)>),\s*)?"((?:[^"\\]|\\.)*)"(.*)')
+
+
+def _strace_reads(log, root):
+    """(files, builds): repo files a traced run opened or executed, and whether it ran rustc."""
+    root = os.path.realpath(root)
+    reads, builds, walker = set(), False, {}
+    for line in Path(log).read_text(errors="replace").splitlines():
+        if " = -1 " in line:
+            continue
+        found = _LINE.match(line)
+        if not found:
+            continue
+        pid, call, dirfd, path, rest = found.groups()
+        path = path.encode().decode("unicode_escape", "ignore")
+        if call == "execve":
+            argv = re.findall(r'"((?:[^"\\]|\\.)*)"', rest)
+            walker[pid] = Path(path).name == "git" and any(a in WALKERS for a in argv[1:3])
+            if Path(path).name in ("rustc", "cargo"):
+                builds = True
+        if call not in CONTENT or walker.get(pid):
+            continue
+        if not os.path.isabs(path):
+            path = os.path.join(dirfd or root, path)
+        path = os.path.realpath(path)
+        if path != root and not path.startswith(root + os.sep):
+            continue
+        rel = os.path.relpath(path, root)
+        if rel == "." or any(part in IGNORED for part in rel.split(os.sep)) or rel == QUEUE:
+            continue
+        if os.path.isdir(path) and "O_DIRECTORY" not in line:
+            continue
+        reads.add(rel)
+    return reads, builds
+
+
+def _covered(rel, spec, entry):
+    declared = list(entry["paths"]) + list(spec["shared"]) + (list(BUILD_INPUTS) if entry.get("builds") else [])
+    return any(rel == d or rel.startswith(d.rstrip("/") + "/") for d in declared)
+
+
+def uncovered_reads(reads, builds, spec, entry):
+    """Reads the key does not hash. A build the entry does not declare is itself one."""
+    missed = sorted(rel for rel in reads if not _covered(rel, spec, entry) and not rel.startswith("bench/cooperative/"))
+    if builds and not entry.get("builds"):
+        missed.append("(a rustc build: the entry must declare builds)")
+    return missed
+
+
+def validator_commands(root, name):
+    taken = parameterised(root, "HEAD")
+    if name not in taken:
+        return [["just", f"validate-{name}"]]
+    commands = []
+    for args in queue_args(root, "HEAD", name):
+        if len(args) != taken[name]:
+            raise SystemExit(f"{name}: queue args {args} do not fit its validator")
+        commands.append(["just", f"validate-{name}", *args])
+    return commands
+
+
+def run_traced(root, name):
+    """Run the recipe's validators under strace: (status, reads or None, builds, output tail)."""
+    tracer = shutil.which("strace")
+    if tracer is None and os.environ.get("AB_REQUIRE_TRACE"):
+        raise SystemExit("strace is required to verify the declared inputs")
+    reads, builds, tail = set(), False, ""
+    for command in validator_commands(root, name):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp, "strace.log")
+            argv = [tracer, "-f", "-y", "-qq", "-s", "512", "-e", "trace=%file,%process", "-o", str(log), *command] if tracer else command
+            run = subprocess.run(argv, cwd=root, capture_output=True, text=True)
+            tail = (run.stdout + run.stderr)[-4000:]
+            sys.stderr.write(tail)
+            if tracer and log.exists():
+                got, built = _strace_reads(log, root)
+                reads |= got
+                builds |= built
+        if run.returncode:
+            return "failed", (reads if tracer else None), builds, tail
+    return "passed", (reads if tracer else None), builds, tail
+
+
+def _run_info():
+    run, repo, server = os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    return {"run_id": run, "run_url": f"{server}/{repo}/actions/runs/{run}" if run and repo else None,
+            "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "event": os.environ.get("GITHUB_EVENT_NAME")}
+
+
+def validate_one(root, name, out):
+    """One matrix leg: validate the recipe at HEAD and report the key, status and unhashed reads."""
+    pin = _git(root, "rev-parse", "HEAD").stdout.strip()
+    key, _ = validation_key(root, pin, name)
+    status, reads, builds, tail = run_traced(root, name)
+    spec = inputs_spec(root, pin)
+    entry = spec.get("recipes", {}).get(name)
+    missed = uncovered_reads(reads, builds, spec, entry) if entry is not None and reads is not None else []
+    if status == "passed" and missed:
+        status = "uncovered"
+    result = {"recipe": name, "key": key, "commit": pin, "status": status, "uncovered": missed,
+              "builds": builds, "tail": tail[-1500:], **_run_info()}
+    Path(out).write_text(json.dumps(result, indent=1, sort_keys=True))
+    if missed:
+        print(f"::error::{name} read inputs its key does not hash: {', '.join(missed)}; add them to {INPUTS}")
+    return status == "passed"
+
+
+# ---- plan, aggregate, the store -----------------------------------------------------------------
+
+
+def fetch_store(root, dest):
+    """A checkout of the STORE branch at `dest`, a new orphan one when the branch does not exist."""
+    dest = Path(dest)
+    fetched = _git(root, "fetch", "-q", "--no-tags", "origin", f"+{STORE}:refs/remotes/origin/{STORE}")
+    if fetched.returncode == 0:
+        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(dest), f"refs/remotes/origin/{STORE}"], cwd=root, check=True)
+    else:
+        dest.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-q", "-b", STORE], cwd=dest, check=True)
+    return dest
+
+
+def passed_record(store, name, key):
+    path = Path(store, "passed", name, f"{key}.json")
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def plan(root, store, full):
+    """Which live recipes need validating at HEAD, which reuse a stored pass."""
+    pin = _git(root, "rev-parse", "HEAD").stdout.strip()
+    live, todo, reused = live_validators(root, pin), [], {}
+    for name in live:
+        key, _ = validation_key(root, pin, name)
+        record = None if full else passed_record(store, name, key)
+        if record:
+            reused[name] = record
+        else:
+            todo.append(name)
+    return {"commit": pin, "live": live, "todo": todo, "reused": sorted(reused), "skipped": sorted(set(recipes(root, pin)) - set(live))}
+
+
+def stale_report(name, key, record, result):
+    """The issue a failing full validation opens where a stored pass said the key was good."""
+    missed = result.get("uncovered") or []
+    lines = [
+        f"`{name}` failed its daily full validation, but key `{key[:16]}` had passed"
+        + (f" (run {record['run_url']})" if record and record.get("run_url") else "")
+        + ", so the commit-keyed reuse would have called it good.",
+        "",
+    ]
+    if missed:
+        lines += ["The input the key missed: " + ", ".join(f"`{m}`" for m in missed), "",
+                  f"Add it to `{name}` in `{INPUTS}` (or the shared list)."]
+    else:
+        lines += ["The validator read no repository file outside the declared inputs. The input the key "
+                  "missed is outside the tree: a git ref or tag, a pinned commit's contents, the network, "
+                  "the clock or the runner image. Find it in the log below and hash it into the key.", ""]
+    lines += ["", "```", (result.get("tail") or "").strip()[-1500:], "```", "", f"Failing run: {result.get('run_url')}"]
+    return f"{CHECK}: the key of {name} missed an input", "\n".join(lines)
+
+
+def open_issue(repo, title, body):
+    if os.environ.get("AB_ISSUE_DRY"):
+        print(f"ISSUE {title}\n{body}")
+        return
+    subprocess.run([os.environ.get("GH", "gh"), "issue", "create", "-R", repo, "--title", title, "--body", body], check=True)
+
+
+def _write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+
+
+def aggregate(root, store, results, full, repo):
+    """Gather the matrix legs, write passed keys and the commit's manifest into the store.
+
+    Returns (ok, wrote). A recipe is validated by a leg of this run or by a stored pass of its
+    key; a full run takes no stored pass."""
+    pin = _git(root, "rev-parse", "HEAD").stdout.strip()
+    store, results = Path(store), Path(results)
+    found = {}
+    for path in sorted(results.rglob("*.json")) if results.is_dir() else []:
+        leg = json.loads(path.read_text())
+        found[leg["recipe"]] = leg
+    now = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
+    manifest = {"commit": pin, "full": full, "at": now, "live": [], "recipes": {}, "skipped": []}
+    manifest["skipped"] = sorted(set(recipes(root, pin)) - set(live_validators(root, pin)))
+    failures = []
+    for name in live_validators(root, pin):
+        key, parts = validation_key(root, pin, name)
+        manifest["live"].append(name)
+        leg, stored = found.get(name), passed_record(store, name, key)
+        if leg and leg["status"] == "passed" and leg["key"] == key and leg["commit"] == pin:
+            record = {"recipe": name, "key": key, "commit": pin, "at": now, "full": full,
+                      "run_id": leg["run_id"], "run_url": leg["run_url"], "components": parts}
+            if not stored:
+                _write(store / "passed" / name / f"{key}.json", record)
+            manifest["recipes"][name] = {"key": key, "status": "passed", "reused": False, "validated_by": record["run_url"] or record["run_id"], "run_id": leg["run_id"]}
+        elif stored and not full and not leg:
+            manifest["recipes"][name] = {"key": key, "status": "passed", "reused": True, "validated_by": stored.get("run_url") or stored.get("run_id"), "run_id": stored.get("run_id"), "validated_at": stored.get("commit")}
+        else:
+            failures.append(name)
+            manifest["recipes"][name] = {"key": key, "status": "failed" if leg else "missing"}
+            if full and leg:
+                record = passed_record(store, name, key)
+                if record or leg["status"] == "uncovered":
+                    title, body = stale_report(name, key, record, leg)
+                    open_issue(repo, title, body)
+    if full:
+        _write(store / "daily" / f"{now[:10]}.json", manifest)
+    elif not failures:
+        _write(store / "manifests" / f"{pin}.json", manifest)
+    summary = f"{len(manifest['live'])} live, {sum(1 for r in manifest['recipes'].values() if r.get('reused'))} reused, " \
+              f"{sum(1 for r in manifest['recipes'].values() if r['status'] == 'passed' and not r.get('reused'))} validated, {len(failures)} failed, {len(manifest['skipped'])} without a live row"
+    print(summary)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            out.write(f"### {CHECK}\n\n{summary}\n\n| recipe | key | |\n|---|---|---|\n")
+            for name, row in sorted(manifest["recipes"].items()):
+                out.write(f"| {name} | `{row['key'][:12]}` | {'reused' if row.get('reused') else row['status']} |\n")
+    if failures:
+        print(f"::error::not validated: {', '.join(failures)}")
+    return not failures
+
+
+def publish_store(store):
+    """Commit and push the store, retrying when another run pushed first (every path is unique)."""
+    store = Path(store)
+    subprocess.run(["git", "add", "-A"], cwd=store, check=True)
+    if not _git(store, "status", "--porcelain").stdout.strip():
+        return
+    ident = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
+    subprocess.run(["git", *ident, "commit", "-q", "-m", "ab-recipe-validation: passed keys and manifest"], cwd=store, check=True)
+    for attempt in range(6):
+        if _git(store, "push", "-q", "origin", f"HEAD:refs/heads/{STORE}").returncode == 0:
+            return
+        if _git(store, "fetch", "-q", "origin", STORE).returncode == 0:
+            subprocess.run(["git", *ident, "rebase", "-q", "FETCH_HEAD"], cwd=store, check=True)
+    raise SystemExit(f"could not push {STORE}")
+
+
+def trace(root, name, write):
+    """Run the validator under strace and propose (or write) its inputs entry."""
+    status, reads, builds, _ = run_traced(root, name)
+    if reads is None:
+        raise SystemExit("strace is not available")
+    paths = set()
+    for rel in reads:
+        parent = os.path.dirname(rel)
+        if rel.startswith("research/") and parent.count("/") >= 1:
+            paths.add(parent)  # a research directory whole
+        elif not any(rel == b or rel.startswith(b + "/") for b in BUILD_INPUTS):
+            paths.add(rel)
+    paths = {p for p in paths if not any(p != q and p.startswith(q + "/") for q in paths)}
+    entry = {"paths": sorted(paths), "builds": builds}
+    print(json.dumps({name: entry, "status": status}, indent=1))
+    if write:
+        spec_path = Path(root, INPUTS)
+        spec = json.loads(spec_path.read_text())
+        spec["recipes"][name] = entry
+        spec["recipes"] = dict(sorted(spec["recipes"].items()))
+        spec_path.write_text(json.dumps(spec, indent=1) + "\n")
+    return status == "passed"
+
+
+def run_validators(root, only=None):
+    """Run each declared dry run with the recipe checkout and its own build."""
+    for recipe in recipes(root, "HEAD"):
+        if only is None or recipe in only:
+            for command in validator_commands(root, recipe):
+                subprocess.run(command, cwd=root, check=True)
+
+
+def _out(**values):
+    path = os.environ.get("GITHUB_OUTPUT")
+    for k, v in values.items():
+        line = f"{k}={json.dumps(v) if not isinstance(v, str) else v}"
+        print(line)
+        if path:
+            with open(path, "a") as f:
+                f.write(line + "\n")
 
 
 if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
     match sys.argv[1:]:
         case []:
-            run_validators(Path(__file__).resolve().parents[1])
+            run_validators(root)
         case ["admit", pin, recipe, repo, *args]:
             admit(pin, recipe, repo, args)
         case ["signal", pin, recipe, repo]:
             signal(pin, recipe, repo)
+        case ["store", dest]:
+            fetch_store(root, dest)
+        case ["plan", store, *flags]:
+            p = plan(root, store, "--full" in flags)
+            _out(todo=p["todo"], live=str(len(p["live"])), reused=str(len(p["reused"])))
+            print(json.dumps(p, indent=1))
+        case ["validate", name, out]:
+            sys.exit(0 if validate_one(root, name, out) else 1)
+        case ["aggregate", store, results, *flags]:
+            ok = aggregate(root, store, results, "--full" in flags, os.environ.get("GITHUB_REPOSITORY", ""))
+            if "--no-publish" not in flags:
+                publish_store(store)
+            sys.exit(0 if ok else 1)
+        case ["trace", name, *flags]:
+            sys.exit(0 if trace(root, name, "--write" in flags) else 1)
         case _:
             raise SystemExit(
-                "usage: ab_recipe_ci.py [admit PIN RECIPE REPO [ARGS...] | signal PIN RECIPE REPO]"
+                "usage: ab_recipe_ci.py [admit PIN RECIPE REPO [ARGS...] | signal PIN RECIPE REPO | "
+                "store DIR | plan STORE [--full] | validate RECIPE OUT | aggregate STORE RESULTS [--full] | trace RECIPE [--write]]"
             )
