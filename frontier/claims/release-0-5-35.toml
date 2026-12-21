@@ -24,7 +24,7 @@ why = """
 S* measured 98.64 ms default / 98.73 ms jcc32 on Wikidata x4 10T against par-fused + worker-kernel-stack, -4.1% / -4.6% (CI below 1 in both builds), the largest composed worker-kernel gain since par_fused. None of worker-kernel-stack, R, B, S or M is on the 0.5.34 default path.
 """
 stop_test = """
-Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails and no registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%; or (b) the paired fresh-buffer API run against v0.5.34 shows no gain or a Wikidata loss on any API, or a breadth loss outside PERFORMANCE-POLICY section 2. Also any unresolved B5 objection, a section 3.5 VALID FAIL, or a parity, malformed-input or memory-safety failure on the default build. On failure: record it, leave the release PR open with the reason, tell the owner; never re-run to chase a pass.
+Either owner gate failing: (a) the frozen S* confirmation keeps HOLD or fails and no registered guardrail follow-up resolves runs:10T and pattern:10T within 1.5%; or (b) bench-release-0535-apis (docs/journal/2026-12-21-release-0535-apis-registration.md) against v0.5.34 does not PASS: the owner bar is a Wikidata x4 gain beyond the 95% CI for the lent in-memory reader and the streaming reader, and no Wikidata loss beyond it for decode_parallel or any API, or a breadth loss outside PERFORMANCE-POLICY section 2. Also any unresolved B5 objection, a section 3.5 VALID FAIL, or a parity, malformed-input or memory-safety failure on the default build. On failure: record it, leave the release PR open with the reason, tell the owner; never re-run to chase a pass.
 """
 done_when = """
 0.5.35 is on crates.io, PyPI and docs.rs with S* on the default path, both owner gates and every RELEASING section 3 gate recorded as passed, and the released-tag History runs read back; or a documented terminal disposition (hold or revert) with the evidence and the release PR left open with the reason.
@@ -44,6 +44,12 @@ kernel_routes route and damaged-stream tests pass; fuzz-smoke 5x30 s 0 failures;
 default selection 86/86, AVX2 step 6/6, const-bits chase differential (new) pass. B5: S/M, R/B and
 worker-kernel-stack no objection (docs/journal/2026-12-21-release-0535-b5/); N-S1/N-S2 left as follow-ups.
 Gate (b) registration waits on the owner's streaming-M decision.
+Owner, 21 December 2026 (after 13:27Z): option 1, M is not applicable on the streaming reader (no code
+change). Gate (a) satisfied: bench-factorial-sstar-guardrail-followup-i9 RESOLVED_PASS (#3863; runs_10t
+0.989 D / 0.990 J, pattern_10t 0.997 / 1.000). Gate (b) registered as bench-release-0535-apis; the §5c
+sweep as bench-recalibrate-0535 (docs/journal/2026-12-21-recalibration-0535-registration.md), both
+pinned to PR #3858's green head by queue rows; on PASS: merge, then the §3.5 preflight
+(bench-release-preflight) and Deploy Release through the release chain, without further owner approval.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",
