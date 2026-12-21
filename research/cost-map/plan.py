@@ -83,6 +83,14 @@ def load_calibrated() -> tuple[dict[str, Any], dict[str, Any]]:
     return json.loads(p_path.read_text()), json.loads(f_path.read_text())
 
 
+def load_primitive_catalogue(path: Path | None = None) -> dict[str, Any] | None:
+    """Load the priced external primitive catalogue JSON, or None if not yet produced."""
+    c_path = path if path is not None else (RES / "primitive-catalogue.json")
+    if not c_path.exists():
+        return None
+    return json.loads(c_path.read_text())
+
+
 def parse_delta_spec(spec: str, base_val: float) -> float:
     """Parse '+20%', '-15%', '0.73x', '+100000', '-5000', or '=12345' into a new value."""
     s = spec.strip()
@@ -1961,6 +1969,55 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
                     )
 
 
+def cmd_catalogue(args: argparse.Namespace) -> None:
+    cat_path = Path(args.path) if args.path else None
+    cat = load_primitive_catalogue(cat_path)
+    if cat is None:
+        target = cat_path if cat_path is not None else (RES / "primitive-catalogue.json")
+        print(
+            f"No priced external primitive catalogue at {target}.\n"
+            "bench-primitive-catalogue-i9 is queued/awaiting physical i9 receipts on origin/evidence.\n"
+            "Once final evidence.json arrives, run:\n"
+            "  python3 research/explorations/primitive-catalogue-synthesis/parse_i9_bundle.py"
+        )
+        return
+
+    entries = cat.get("entries", [])
+    if args.stage:
+        entries = [e for e in entries if args.stage in (e.get("stages") or [])]
+
+    print(
+        f"External primitive catalogue ({len(entries)} arms"
+        + (f", stage={args.stage}" if args.stage else "")
+        + ")"
+    )
+    print(f"  recipe: {cat.get('recipe', 'unknown')}  host: {cat.get('host', 'unknown')}")
+    print(f"  corpus: {cat.get('corpus', 'unknown')}")
+    print(f"  evidence_sha256: {cat.get('evidence_sha256', 'unknown')}")
+    if not entries:
+        print("  (no matching entries)")
+        return
+
+    def _fmt(v: Any, digits: int = 3) -> str:
+        return f"{float(v):.{digits}f}" if isinstance(v, (int, float)) else "-"
+
+    print(
+        f"\n  {'Arm':16s} {'ISA':22s} {'Unit':6s} "
+        f"{'Def ms':>8s} {'Def ns/u':>8s} {'Jcc ms':>8s} {'Jcc ns/u':>8s} {'Ratio':>7s}  "
+        f"{'Stages':28s} Provenance (licence)"
+    )
+    for e in entries:
+        prov = e.get("provenance") or {}
+        prov_str = f"{prov.get('project', '-')} ({prov.get('licence', '-')})" if prov else "-"
+        stages_str = ",".join(e.get("stages") or [])
+        print(
+            f"  {str(e.get('arm', '-')):16s} {str(e.get('isa', '-')):22s} {str(e.get('unit', '-')):6s} "
+            f"{_fmt(e.get('ms_233_default'), 2):>8s} {_fmt(e.get('ns_per_unit_default'), 3):>8s} "
+            f"{_fmt(e.get('ms_233_jcc32'), 2):>8s} {_fmt(e.get('ns_per_unit_jcc32'), 3):>8s} "
+            f"{_fmt(e.get('paired_default'), 3):>7s}  {stages_str:28s} {prov_str}"
+        )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="mibz2 i9-10900K cost-map performance planner")
     ap.add_argument("--build", choices=["default", "jcc32"], default="default")
@@ -1968,6 +2025,9 @@ def main() -> None:
 
     p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
     p_prices.add_argument("--primitives", action="store_true", help="Also print permutation-atlas primitive operation extensions")
+    p_cat = sub.add_parser("catalogue", help="Print priced external primitive catalogue with provenance")
+    p_cat.add_argument("--stage", default=None, help="Filter primitives serving a specific stage slug")
+    p_cat.add_argument("--path", default=None, help="Override path to primitive-catalogue.json")
     sub.add_parser("headroom", help="Print floor prices and headroom table")
     sub.add_parser("validate", help="Run retrospective validation against measured changes")
     sub.add_parser("validate-corpora", help="Validate single shared Open+non-Open model on all 6 corpora and reproduce #3800 FlatQ STOP")
@@ -1999,6 +2059,9 @@ def main() -> None:
     pp.add_argument("--json", action="store_true")
 
     args = ap.parse_args()
+    if args.cmd == "catalogue":
+        cmd_catalogue(args)
+        return
     planner = CostPlanner(build=args.build)
     if args.cmd == "prices":
         cmd_prices(planner, show_primitives=args.primitives)

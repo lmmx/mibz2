@@ -152,6 +152,85 @@ def test_pass1_out_zero_byte_path_specific() -> None:
     assert abs(d1_ms) > 15.0 * abs(d10_ms)
 
 
+def test_primitive_catalogue_loader_and_cli() -> None:
+    from plan import load_primitive_catalogue
+
+    # Missing file returns None cleanly and CLI exits 0
+    with tempfile.TemporaryDirectory() as td:
+        missing = Path(td) / "missing-catalogue.json"
+        assert load_primitive_catalogue(missing) is None
+        res_missing = subprocess.run(
+            [sys.executable, str(HERE / "plan.py"), "catalogue", "--path", str(missing)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert "bench-primitive-catalogue-i9" in res_missing.stdout
+        assert "parse_i9_bundle.py" in res_missing.stdout
+
+        # Synthetic fixture loads, filters by --stage, and prints prices + provenance
+        fixture = {
+            "schema_version": 1,
+            "recipe": "bench-primitive-catalogue-i9",
+            "evidence_sha256": "deadbeef" * 8,
+            "host": "Intel Core i9-10900K (physical)",
+            "corpus": "corpora/wikidata.bz2 (233 Open blocks)",
+            "entries": [
+                {
+                    "arm": "mtf_ssse3",
+                    "primitive_id": "avx2_mtf_front_shift_32",
+                    "isa": "ssse3_3shuffle_near32",
+                    "unit": "sym",
+                    "stages": ["mtf-and-runs"],
+                    "provenance": {"project": "mibz2/row140", "licence": "MIT"},
+                    "ms_233_default": 80.5,
+                    "ns_per_unit_default": 3.22,
+                    "ms_233_jcc32": 81.2,
+                    "ns_per_unit_jcc32": 3.25,
+                    "paired_default": 0.57,
+                },
+                {
+                    "arm": "crc_pclmul",
+                    "primitive_id": "avx2_pclmul_crc32_barrett",
+                    "isa": "pclmulqdq_sse4.1",
+                    "unit": "byte",
+                    "stages": ["settle"],
+                    "provenance": {"project": "Gopal et al. 2009", "licence": "public"},
+                    "ms_233_default": 30.1,
+                    "ns_per_unit_default": 0.14,
+                    "ms_233_jcc32": 30.3,
+                    "ns_per_unit_jcc32": 0.14,
+                    "paired_default": 0.05,
+                },
+            ],
+        }
+        cat_path = Path(td) / "primitive-catalogue.json"
+        cat_path.write_text(json.dumps(fixture))
+        loaded = load_primitive_catalogue(cat_path)
+        assert loaded is not None and len(loaded["entries"]) == 2
+
+        res_all = subprocess.run(
+            [sys.executable, str(HERE / "plan.py"), "catalogue", "--path", str(cat_path)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert "mtf_ssse3" in res_all.stdout
+        assert "crc_pclmul" in res_all.stdout
+        assert "deadbeef" in res_all.stdout
+        assert "Gopal et al. 2009" in res_all.stdout
+
+        res_mtf = subprocess.run(
+            [sys.executable, str(HERE / "plan.py"), "catalogue", "--path", str(cat_path), "--stage", "mtf-and-runs"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert "mtf_ssse3" in res_mtf.stdout
+        assert "crc_pclmul" not in res_mtf.stdout
+        assert "mibz2/row140" in res_mtf.stdout
+
+
 if __name__ == "__main__":
     test_baseline_modes_reconcile()
     test_scanner_bound_kappa_zero()
@@ -161,4 +240,5 @@ if __name__ == "__main__":
     test_cli_smoke()
     test_atlas_primitives_and_rank3_gate()
     test_pass1_out_zero_byte_path_specific()
+    test_primitive_catalogue_loader_and_cli()
     print("All plan.py tests passed.")

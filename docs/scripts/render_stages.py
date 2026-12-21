@@ -1022,6 +1022,113 @@ def sync_rust_lines(meta: dict, resolved_rust: dict[tuple[str, str], int]) -> in
     return updated
 
 
+def load_primitive_catalogue(results_dir: Path = RESULTS_DIR) -> dict | None:
+    """Load the priced external primitive catalogue JSON, or None if not yet produced."""
+    path = results_dir / "primitive-catalogue.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text())
+
+
+def _catalogue_source_link(entry: dict, blob_base: str) -> str:
+    """Format compact source links for a catalogue primitive entry."""
+    spec_path = "research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py"
+    isa = str(entry.get("isa", ""))
+    if "scalar" in isa or "portable" in isa:
+        rust_path = "research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs"
+        rust_label = "ref"
+    else:
+        rust_path = "research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs"
+        rust_label = "simd"
+    lean_path = "research/lean-bwt/LeanBwt/Primitives/Catalogue.lean"
+    return (
+        f"[spec]({blob_base}/{spec_path}) · "
+        f"[{rust_label}]({blob_base}/{rust_path}) · "
+        f"[lean]({blob_base}/{lean_path})"
+    )
+
+
+def _fmt_cat_num(val: object, digits: int = 3) -> str:
+    if isinstance(val, (int, float)):
+        return f"{float(val):.{digits}f}"
+    return "—"
+
+
+def render_stage_catalogue_table(slug: str, catalogue: dict, blob_base: str) -> str:
+    """Render external primitive catalogue rows serving one stage page."""
+    entries = [e for e in catalogue.get("entries", []) if slug in (e.get("stages") or [])]
+    if not entries:
+        return "_No external catalogue arms mapped to this stage._"
+    sha_short = str(catalogue.get("evidence_sha256", "unknown"))[:12]
+    lines = [
+        f"Measured on physical i9-10900K (233 Open Wikidata blocks; bundle `{sha_short}`). "
+        f"Full catalogue: [`primitive-catalogue.json`]({blob_base}/research/cost-map/results/primitive-catalogue.json).",
+        "",
+        "| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | Ratio vs base | Source |",
+        "|---|---|---|---:|---:|---:|---|",
+    ]
+    for e in entries:
+        prov = e.get("provenance") or {}
+        prov_str = f"{prov.get('project', '—')} ({prov.get('licence', '—')})" if prov else "—"
+        def_cell = f"{_fmt_cat_num(e.get('ns_per_unit_default'))} ({_fmt_cat_num(e.get('ms_233_default'), 2)})"
+        jcc_cell = f"{_fmt_cat_num(e.get('ns_per_unit_jcc32'))} ({_fmt_cat_num(e.get('ms_233_jcc32'), 2)})"
+        ratio_cell = f"{_fmt_cat_num(e.get('paired_default'))}×" if isinstance(e.get("paired_default"), (int, float)) else "—"
+        lines.append(
+            f"| `{e['arm']}` (`{e.get('primitive_id', e['arm'])}`) | `{e.get('isa', '—')}` | "
+            f"{prov_str} | {def_cell} | {jcc_cell} | {ratio_cell} | {_catalogue_source_link(e, blob_base)} |"
+        )
+    return "\n".join(lines)
+
+
+def render_overview_catalogue_table(catalogue: dict, blob_base: str) -> str:
+    """Render an overview summary across all 8 stages plus fallback-BWT-only primitives."""
+    stage_slugs = (
+        "huffman",
+        "mtf-and-runs",
+        "pass-1",
+        "induction",
+        "wiring",
+        "chase",
+        "spelling",
+        "settle",
+    )
+    entries = catalogue.get("entries", [])
+    sha_short = str(catalogue.get("evidence_sha256", "unknown"))[:12]
+    lines = [
+        f"External primitive catalogue ({len(entries)} measured i9 arms, bundle `{sha_short}`). "
+        f"Data: [`primitive-catalogue.json`]({blob_base}/research/cost-map/results/primitive-catalogue.json) · "
+        f"Journal: [`2026-12-21-primitive-catalogue.md`]({blob_base}/docs/journal/2026-12-21-primitive-catalogue.md).",
+        "",
+        "| Stage | Mapped arms | Link |",
+        "|---|---:|---|",
+    ]
+    stage_set = set(stage_slugs)
+    for slug in stage_slugs:
+        cnt = sum(1 for e in entries if slug in (e.get("stages") or []))
+        lines.append(f"| `{slug}` | {cnt} | [{slug}.md]({slug}.md) |")
+
+    fallback_only = [
+        e for e in entries if "fallback-bwt" in (e.get("stages") or []) and not (set(e.get("stages") or []) & stage_set)
+    ]
+    if fallback_only:
+        lines.append("")
+        lines.append("### Fallback-BWT-only catalogue primitives")
+        lines.append("")
+        lines.append("| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | Ratio vs base | Source |")
+        lines.append("|---|---|---|---:|---:|---:|---|")
+        for e in fallback_only:
+            prov = e.get("provenance") or {}
+            prov_str = f"{prov.get('project', '—')} ({prov.get('licence', '—')})" if prov else "—"
+            def_cell = f"{_fmt_cat_num(e.get('ns_per_unit_default'))} ({_fmt_cat_num(e.get('ms_233_default'), 2)})"
+            jcc_cell = f"{_fmt_cat_num(e.get('ns_per_unit_jcc32'))} ({_fmt_cat_num(e.get('ms_233_jcc32'), 2)})"
+            ratio_cell = f"{_fmt_cat_num(e.get('paired_default'))}×" if isinstance(e.get("paired_default"), (int, float)) else "—"
+            lines.append(
+                f"| `{e['arm']}` (`{e.get('primitive_id', e['arm'])}`) | `{e.get('isa', '—')}` | "
+                f"{prov_str} | {def_cell} | {jcc_cell} | {ratio_cell} | {_catalogue_source_link(e, blob_base)} |"
+            )
+    return "\n".join(lines)
+
+
 def build_blocks(
     resolve_rust_lines: bool = False,
     meta: dict | None = None,
@@ -1037,6 +1144,7 @@ def build_blocks(
     i9 = json.loads((RESULTS_DIR / "i9-stage-counters.json").read_text())
     summary = json.loads((RESULTS_DIR / "analysis-summary.json").read_text())
     floors = json.loads((RESULTS_DIR / "i9-floors.json").read_text())
+    catalogue = load_primitive_catalogue(RESULTS_DIR)
     if meta is None:
         meta = json.loads((RESULTS_DIR / "stage-pages-data.json").read_text())
     rows, stats = load_block_costs()
@@ -1055,6 +1163,8 @@ def build_blocks(
         "overview-headroom-table": render_overview_headroom_table(floors),
         "overview-counts-table": render_overview_counts_table(rows, stats),
     }
+    if catalogue is not None:
+        blocks["overview-catalogue-table"] = render_overview_catalogue_table(catalogue, blob_base)
 
     rust_line_map = resolved_rust if resolve_rust_lines else None
     for st in meta["stages"]:
@@ -1065,6 +1175,8 @@ def build_blocks(
         blocks[f"{slug}-lean-table"] = render_lean_table(st, blob_base, lean_docs_base)
         blocks[f"{slug}-rust-table"] = render_rust_table(st, blob_base, rust_line_map)
         blocks[f"{slug}-levers-table"] = render_levers_table(st)
+        if catalogue is not None:
+            blocks[f"{slug}-catalogue-table"] = render_stage_catalogue_table(slug, catalogue, blob_base)
 
     return blocks, errors
 
