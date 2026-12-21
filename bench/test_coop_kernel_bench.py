@@ -214,5 +214,89 @@ def measure_batch(plan, index, remaining):
                     os.environ["COOP_KERNEL_BENCH_MODULE"] = old_env
 
 
+class TestGenericTarget(unittest.TestCase):
+    def test_generic_multi_track_measure_and_verify_grid(self):
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            fake_exe = tmp / "fake_generic.py"
+            fake_exe.write_text(
+                "#!/usr/bin/env python3\n"
+                "import sys\n"
+                "arms = sys.argv[3].split(',')\n"
+                "base = arms[0]\n"
+                "sys.stderr.write('exact: 233 blocks\\n')\n"
+                "print('arm\\tmedian_ms\\tmin_ms\\tmax_ms\\tratio_median_vs_base\\tns_per_step')\n"
+                "for i, a in enumerate(arms):\n"
+                "    ms = 10.0 if i == 0 else 7.5\n"
+                "    print(f'{a}\\t{ms:.3f}\\t{ms-0.1:.3f}\\t{ms+0.1:.3f}\\t{ms/10.0:.4f}\\t1.25')\n"
+                "for a in arms[1:]:\n"
+                "    print(f'paired {a}/{base}: min 0.7400 median 0.7500 max 0.7600')\n"
+            )
+            fake_exe.chmod(0o755)
+            corpus = tmp / "corpora.bz2"
+            corpus.write_bytes(b"BZh9")
+            plan = {
+                "schema": 2,
+                "purpose": "mechanism",
+                "investigation": "generic-test",
+                "investigation_budget_seconds": 600,
+                "roles": {"candidate": "a" * 40},
+                "question": "Does the generic kernel_bench target run multi-track binaries cleanly?",
+                "decision_rule": "Verify exactness on all 233 blocks and check paired medians.",
+                "batches": 1,
+                "rounds_per_batch": 5,
+                "warmups": 1,
+                "batch_seconds": 300,
+                "budget_seconds": 300,
+                "kernel_bench": {
+                    "builds": ["default", "jcc32"],
+                    "corpus": {"path": "corpora/wikidata.bz2", "sha256": "0" * 64},
+                    "expected_open_blocks": 233,
+                    "counters": {"enabled": False, "reps": 1, "inner_rounds": 1, "pin_cpu": False},
+                    "targets": [
+                        {
+                            "id": "gen-sample",
+                            "branch": "master",
+                            "pin": "a" * 40,
+                            "crate": "research/fake",
+                            "kind": "generic",
+                            "tracks": [
+                                {"id": "T1", "baseline": "ref1", "variants": ["ref1", "opt1"]},
+                                {"id": "T2", "baseline": "ref2", "variants": ["ref2", "opt2"]},
+                            ],
+                        }
+                    ],
+                },
+            }
+            self.assertEqual(ckb.validate_kernel_bench(plan), [])
+            manifest = {
+                "corpus": str(corpus),
+                "dumps": {},
+                "targets": {
+                    "gen-sample": {
+                        "default": {"unmod": str(fake_exe)},
+                        "jcc32": {"unmod": str(fake_exe)},
+                    }
+                },
+            }
+            old_cwd = Path.cwd()
+            try:
+                os.chdir(tmp)
+                broot = ckb._build_root()
+                broot.mkdir(parents=True, exist_ok=True)
+                (broot / "manifest.json").write_text(json.dumps(manifest))
+                rec = ckb.measure_batch(plan, 0, 60.0)
+                rec["index"] = 0
+                samples = ckb.verify_grid(plan, [rec])
+                self.assertEqual(len(samples), 8)
+                opt = [s for s in samples if s["variant"] == "opt1" and s["build"] == "default"][0]
+                self.assertAlmostEqual(opt["paired_vs_baseline"]["median"], 0.75)
+                md = kb_score.render(plan, [rec])
+                self.assertIn("`opt1`", md)
+                self.assertIn("`opt2`", md)
+            finally:
+                os.chdir(old_cwd)
+
+
 if __name__ == "__main__":
     unittest.main()
