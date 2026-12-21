@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-factorial-sstar-guardrail-followup-i9/20261221T132435Z-b83e00db8c09",
+ "ended_at": "2026-12-21T13:27:20Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-factorial-sstar-guardrail-followup-i9-20261221T132424Z.log",
+ "outcome": "passed",
+ "pin": "b83e00db8c0937c793e8818ab1a417b0d9ac9e53",
+ "recipe": "bench-factorial-sstar-guardrail-followup-i9",
+ "schema": 1,
+ "started_at": "2026-12-21T13:24:35Z"
+}
