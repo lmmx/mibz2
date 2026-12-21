@@ -163,3 +163,20 @@ Report the original eight pooled by arm and the sum of the 24 new
 per-block medians separately. A 1% saving on either set in either
 layout earns a paid trial on the synthetic set only. Do not spend the
 integrated comparison's remaining twelve control sweeps on tuning.
+
+### Bounded reservation, last diagnostic before rule selection
+
+On the 24 generated blocks the supplied-size arm saved 26.7% and 19.8%
+vs S* (default and jcc32). Computing the length with `rle::plan` cost
+that advantage. The sized / tiled ratios are 1.0002 / 0.9946 and
+1.0409 / 1.0518. Choose neither. Test a cheaper bound on the same 24
+synthetic inputs with twelve shifted forward/reverse sweeps, the last
+permitted on these inputs (4 + 8 + 12). Every five RLE1 bytes can yield
+at most 259 bytes. Below MIN_SEGMENTED, reserving this worst-case size
+plus SIMD headroom fits below the existing 4 MiB pool limit. Apply it
+only after observing a large expansion token in the first 256 bytes,
+as an allocation hint within the consumer. No match means ordinary
+out-of-place expansion. The length and validation still come entirely
+from the normal decoder. Advance if it beats the measured staged arm
+on the sum of short-block medians across layouts. Otherwise keep
+ordinary staging. Count density and admission alone select the consumer.

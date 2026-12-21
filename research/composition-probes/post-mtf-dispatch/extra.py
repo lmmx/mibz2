@@ -24,6 +24,13 @@ def change(src, arm):
     if arm == "supplied":
         # Calibration only, supplied for the one training block.
         return screen.change(src, CUT, "            out.reserve_exact(2_500_444 + 384);\n" + CUT)
+    if arm == "bounded":
+        hint = """            if n < bwt::MIN_SEGMENTED && self.raw[..n.min(256)].windows(5)
+                    .any(|w| w[4] >= 128 && w[0] == w[1] && w[0] == w[2] && w[0] == w[3]) {
+                out.reserve_exact(n / 5 * 259 + n % 5 + 384);
+            }
+"""
+        return screen.change(src, CUT, hint + CUT)
     if arm in ("sized", "tiled"):
         plan = """
             let Ok(len) = rle::plan(&self.raw, _runs, k) else { return NotHandled; };
@@ -131,7 +138,7 @@ def experiment(work, result, new, paths, cpu, start=0, rounds=4):
                 if arm == arms[0]:
                     out.setdefault("blocks", ids)
                 assert ids == out["blocks"]
-            for i, order in enumerate(screen.order(arms)):
+            for i, order in enumerate(screen.order(arms[1:] + arms[:1] if "bounded" in new else arms)):
                 if i < start:
                     continue
                 if i == start + rounds:
@@ -158,13 +165,16 @@ def main():
     parser.add_argument("work", type=Path)
     parser.add_argument("result", type=Path)
     parser.add_argument("--cpu", type=int, default=1)
+    parser.add_argument("--bounded", action="store_true")
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--second", action="store_true")
     args = parser.parse_args()
     work = args.work.resolve()
     path, digest = screen.FILES["runs"]
     assert screen.sha(path) == digest and len((work / "reference/runs").read_bytes()) == 2_500_444
-    if args.paid:
+    if args.bounded:
+        experiment(work, args.result, ["bounded"], growth_inputs(work), args.cpu, rounds=12)
+    elif args.paid:
         experiment(work, args.result, ["sized", "tiled"], growth_inputs(work), args.cpu, rounds=8)
     elif args.second:
         experiment(work, args.result, ["supplied"], [path, *growth_inputs(work)], args.cpu, start=4)
