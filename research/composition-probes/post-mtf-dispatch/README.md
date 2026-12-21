@@ -1,0 +1,92 @@
+# Routing after MTF/RLE2
+
+Investigation `decoder-composition--post-mtf-dispatch`, opened 21 December 2026.
+This record starts before the first local comparison. Parent
+`d22f44bb18ea848585a7be6b99039d8076167fc2` has identical Cargo and decoder
+sources to the v5 head `1b0559ded49b8db768ea1b15fd95e8f22ece7794`.
+The [v5 scorer](../factorial-stack-composition/v5/score.py) on the final
+four-batch bundle at `9660fcf1529ebd408817a154158f1d6617020191` reproduces
+the HOLD (default runs 1.0255 and pattern 1.0226). Its BASE has M off.
+Neither that comparison nor its separate confirmation measures our base.
+
+## First screen, frozen before timing
+
+Can a decision made *after* the compact front pay for itself on the actual
+recycled worker? The [prior probe](../../explorations/representation-programme)
+measured construction on Open blocks. Here the cut is earlier, and the
+timer runs through settlement and block CRC on every original block.
+Use Rust 1.99.1, locked release in default and jcc32 layouts, one pinned
+CPU. Local times are diagnostic only. The experiment expires by
+2026-12-22 11:36 UTC. Bound local development to 12 CPU-hours for builds
+and measurements, up to 40 distinct screen arms per layout and 32 timed
+sweeps per arm. Bound any physical work to 7,200 cumulative seconds under
+the usual separate frozen, reviewed, green queue and signal gates. No
+default, release, scanner or factorial-session edits.
+
+* Keep `par-fused,worker-kernel-stack,atlas-magic-avx2` throughout. Match
+  v5's six SHA-pinned files, each once. Never count the x4 repeats as
+  different observations. Validate complete bytes against libbzip2, no
+  stream fallback, checked per-block CRC and block identities. Any mismatch
+  voids the comparison. Keep the existing compact front, `BadOrigPtr`,
+  output pool and retry/error contract. No change to unsafe code.
+* Instrument scratch copies only. Start in `decode_owned`'s take callback
+  after MTF and pointer validation, include the real pool take and stop
+  on return. Measure fixed base, S* (RBS), all combinations of R, B, S
+  and P, and individual same-state extensions to S* (fused seal/wire,
+  XMM spelling, literal-prefix spelling and v6c). Include distinct
+  alternatives for the other routes. Do not award a win for another
+  binary executing the same body. Verify the actual route separately.
+* Pair by build, original file, block and round. Warm, then use 12
+  balanced forward/reverse shuffled sweeps (seed 3853). Sum costs across
+  original blocks, weighting by their time. Report the optimistic minimum
+  of per-block medians and also choose on even sweeps and price on odd
+  ones, and conversely. The latter estimates repeatability of the screen.
+  Measure the cost of reading counts and branching separately on the same
+  blocks and deduct it. No projection to parallel wall time.
+* Advance if even one layout has a repeatable net saving of at least 0.5%
+  of Wikidata downstream time vs S*, or 1% on either vulnerable guard
+  with a credible way to retain S*. Otherwise test a cheaper decision or
+  a distinct same-state consumer if the optimistic ceiling warrants it.
+  Never stop because a local breadth forecast misses. A failed rule with
+  a positive ceiling does not establish absence of headroom.
+* For rule design, hold out every third source window (zero-based indices
+  2, 5, 8, 11) on Wikidata and original block indices 2 modulo 3 elsewhere.
+  Single-block files stay intact. Compute the ceiling separately. Fit
+  without held rows, freeze before evaluating held predictions, stress
+  with leave-one-file-out. Start with the row and record counts and
+  alphabet already available. Charge any additional scan. No identity,
+  hash, saved index, file, timing, CPU-model or address based decision.
+  Statistics may select a correct implementation, never prove validity.
+* The full 10-thread comparison, if earned, needs its own rule, margin,
+  decision criteria and exact pins frozen before the i9 run. It must pay
+  every cost on `pooled::par_fused::decode_into_with_stats`, verify the
+  six corpora, exercise corrupt input and compare both matched controls
+  in both builds. This cannot speak for fresh-buffer `decode_parallel`
+  or change 0.5.35 qualification.
+
+## What reaches the cut
+
+`pooled::find_blocks` chooses M while constructing the candidate list.
+`par_fused::decode_candidate` reads compact symbols and calls `decode_owned`.
+`takes_runs_compact` has **already** selected one of two different states.
+
+1. Capped records, row counts, n and primary row. The number of records
+   includes CAP=127 splits. Exact thin counts require merging adjacent
+   pieces and walking the records or waiting until Pass 1. R must switch
+   Pass 1's edge coordinate together with its consuming constructor.
+   B and P share the narrow elimination loop (BP selects H33). F changes
+   seal/wire, X and literal-prefix alter spelling, S applies in
+   `PageSettlement` only. Open admission, caps, short cycles and clean
+   rebuilds are real work. On refusal, Segmented fills the LF table,
+   walks backwards and runs ordinary in-place RLE1/CRC. The old Cells,
+   LazyCells and W12 consumers also accept these records. A plain backward
+   walk, direct out-of-place expansion or a checked clean CRC pass can use
+   the same state. Forced test kernels are outside normal admission.
+2. The column front leaves L, n and its histogram. Segmented can invert in
+   place followed by `finish`. Plain can consume this column. R/B/S/P
+   cannot run here. Cooperative checkpoints, split records and MTF-fold
+   require a different front. No arm manufactures missing state for free.
+
+The full-decode decision must preserve fallback. The screen may price
+alternative total inversions to delimit room, independently of which
+are sensible to ship.
