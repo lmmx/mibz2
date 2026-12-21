@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-21T13:18:20Z",
+ "commit": "b83e00db8c0937c793e8818ab1a417b0d9ac9e53",
+ "components": {
+  "bench": "a936c8e7fab542f467f220f377f3d70403939f9b9b9c531da252bc5a84a8a830",
+  "build": {
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "f6638e486522e34557ff98b254968f04e34c4fc7",
+   "tests": "7763d97d871704ae5e582dd6eb86c1187121273e"
+  },
+  "definition": "f3fb642d7c0e0233df34bd2df5758319caba7deaa31b7be70ca0e77f5b59937f",
+  "entry": "da1bc0879a0eaec639a8a8cc322806870668ec28a012fa87aba08e950fe89288",
+  "paths": {
+   "research/composition-probes/factorial-stack-composition/guardrail_followup": "ddbbdae352a5fe661d1fbe35668b3a100c4c9681"
+  },
+  "plan": "absent",
+  "preamble": "0ff9e58bbcf083f932c983fe86007ff080a696577d54fc70967b5f75a8472811",
+  "queue_rows": "f6e5eb6d9b8a7770696813ec2ce8ba4b19a54165057ab15fb2c43f3e5735a4b2",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "60082f1ba86f0cb7c1f4fcb5f272dd9fa1829829",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "5cc63556687157c18fd2366f689f6ed6329c798e02f60ebfcb5072c234f8028b",
+ "recipe": "bench-factorial-sstar-guardrail-followup-i9",
+ "run_id": "50804660212",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/50804660212"
+}
