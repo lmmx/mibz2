@@ -117,4 +117,27 @@ theorem bias32 (base offset before : Nat) (hb : before < 2^32) (h : base + offse
     := by
   omega
 
+-- A free split grants the second start and the join position. The
+-- cut changes the dependence depth, but preserves every row visit.
+def visit (next : Nat → Nat) (i : Nat) : Nat → List Nat
+  | 0 => []
+  | n+1 => i :: visit next (next i) n
+
+def afterRows (next : Nat → Nat) (i : Nat) : Nat → Nat
+  | 0 => i
+  | n+1 => afterRows next (next i) n
+
+theorem segmentSplit (next : Nat → Nat) (i a b : Nat) :
+    visit next i (a+b) =
+      visit next i a ++ visit next (afterRows next i a) b := by
+  induction a generalizing i with
+  | zero => simp [visit, afterRows]
+  | succ a ih => simp [Nat.succ_add, visit, afterRows, ih]
+
+theorem segmentWork (next : Nat → Nat) (i n : Nat) :
+    (visit next i n).length = n := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih => simp [visit, ih]
+
 end Decoder.Representation

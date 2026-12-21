@@ -270,3 +270,29 @@ The existing run_lanes_sse2 primitive costs 83.233 / 78.534 ms per 233
 blocks with an expanded input. It is one term of the dense rule.
 Missing paired prices are unknown. No constructor-only rule is a
 whole-decoder rewrite. See the [gate ledger](../../../docs/journal/2026-12-21-representation-programme.md).
+
+### Per-byte inversion laws, pre-dispatch stop
+
+Each law replaces Pass 1, induction, wiring and retained-word traversal
+with a transient constructor and a navigation schedule over n rows.
+A, Q, M and W keep the run front. D starts at compact symbols and
+includes column expansion. Carry fallback and settlement through.
+[Per-law prices](../../explorations/representation-programme/consumer.json)
+give the screen with 32 concurrent segments at Wikidata ×4 10T, in core ns per
+decoded byte and wall ms. Take the maximum of latency, lookup service
+and traffic, add the four shared stages and give construction away.
+
+| Rule | Consumer ns/B | Wall ms including shared stages | Gate |
+|---|---:|---:|---|
+| runs.affineLF | 1.7419 | 179.77 | STOP |
+| runs.affinePsi | 1.7299 | 178.76 | STOP |
+| runs.affinePsi.move | 0.7360 | 95.40 | STOP under service transfer |
+| runs.weightedMatrix | 4.2792 | 392.60 | STOP |
+| symbols.column.densePsi | 6.4587 | 575.42 | STOP |
+
+M alone fits the latency and traffic screen. It requires service below
+0.3661 ns per charged lookup. The fastest measured scalar chase is
+0.4500 ns on a smaller hot table. Its transfer to the move table is
+conditional. No 32-lane rate was measured. Preserve the null constructor
+prices in [constructor-inputs.json](constructor-inputs.json). These
+pointwise rules do not enter the executable equivalence search.
