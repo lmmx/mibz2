@@ -33,6 +33,7 @@ nav = [
   { "Get started" = [
     { "Installation" = "getting-started/installation.md" },
     { "Quickstart" = "getting-started/quickstart.md" },
+    { "Which API should I use?" = "getting-started/which-api.md" },
   ] },
   { "Stages" = [
     "stages/index.md",
@@ -357,6 +358,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 "Get started" = [
   { "getting-started/installation.md" = "Install mibz2 from PyPI or crates.io." },
   { "getting-started/quickstart.md" = "Decode a .bz2 file with mibz2 from Python and from Rust." },
+  { "getting-started/which-api.md" = "Which mibz2 decoding API to use for each job, with i9 measurements of each from the 0.5.34 release gate." },
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
