@@ -6895,6 +6895,12 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         self.assertEqual((led["outstanding"], led["evidenced"]), ([], []))
         self.assertEqual([c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "exploratory")])
 
+    def test_a_running_exploratory_run_still_occupies_the_workstation(self) -> None:
+        att = _receipts("bench-x", FAKE_PIN, started={"lane": "exploratory"})
+        q = self.qs(att, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual((led["outstanding"], led["consumed"]), ([("bench-x", FAKE_PIN)], []))
+
     def test_a_recipe_named_exploratory_does_not_read_the_exploratory_archive(self) -> None:
         q = _qs()
         q["bundles_by_dir"]["exploratory"] = ["exploratory/bench-y/1.tar.gz"]

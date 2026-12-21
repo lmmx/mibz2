@@ -3849,10 +3849,13 @@ def _evidence_commits(run_ids, ref="origin/evidence", deltas_ref="origin/master"
 
 
 def _exploratory_attempt(queue_state, recipe, sha):
-    """The newest lane-labelled attempt of `recipe` at `sha`, or None."""
+    """The newest finished lane-labelled attempt of `recipe` at `sha`, or None."""
     found = None
     for attempt, events in sorted((queue_state.get("attempts") or {}).items()):
-        started = (events or {}).get("started") or {}
+        events = events or {}
+        started = events.get("started") or {}
+        if not (events.get("ended") or events.get("evidence")):
+            continue  # still running (or unread): the workstation is occupied, as for any run
         if started.get("recipe") == recipe and started.get("pin") == sha and _lifecycle_module().exploratory_attempt(
             started, events.get("evidence"), events.get("ended")
         ):
