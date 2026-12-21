@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.34](https://github.com/lmmx/mibz2/compare/v0.5.33...v0.5.34) - 2026-12-21
+
+### Performance
+
+- BzReader::parallel_in_memory uses par_fused by default on 6+ pinned cores (6c_6t+) and 8+ shared cores at 8+ threads (all_8t, all_10t+): -6% to -12% wall vs prior in-memory pool and -27% vs streaming on Wikidata x4 10T (7.53-7.71 GB/s, -2.8 to -5.8 MiB RSS, i9).
+- Narrow elimination in Open construction uses register-resident chains with direct link-word stores (-1.46% default / -0.93% jcc32 wall on Wikidata 1T, i9).
+- ARMv8 NEON and PMULL SIMD kernels for CRC-32, MTF, run-record fronts and RLE1 on little-endian aarch64 cut Wikidata 1-thread wall time to 0.39x of scalar (2.59x faster) and 4-thread wall time to 0.58x on Linux Arm (text 1-thread 0.70x), with peak 1-thread RSS within 0.8%
+
+### Features and API
+
+- StreamDecoder::next_block lends each decoded block without a copy through a BlockGuard that recycles its buffer on drop.
+
+### Compatibility and distribution
+
+- The library no longer reads /proc/cpuinfo or recognises the Intel i9-10900K by vendor, family, model or name: its tuned routes are chosen from the AVX2 and carry-less-multiply instruction sets, the physical cores and SMT siblings in the process's CPU affinity, and the CPU quota (none under any cpu.max limit, or where it cannot be read). One CPU a core on exactly the threads asked, from four cores, takes the trimmed lazy workers (3 at four threads, 5 at six, 6 at seven and eight, 7 at nine and ten); every SMT sibling of at least ten cores with at least as many threads as cores, where the plan runs a worker a core, takes two lazy workers fewer than the cores; and whole outputs (decode_parallel, BzReader::parallel_in_memory) on every SMT sibling of at least eight cores, with at least as many threads as cores, take the whole-block routes on one worker a core (on the i9's eight cores at sixteen threads 0.964x of the previous wall time on Wikidata x4). Fewer cores, other affinities, other instruction sets or a CPU quota keep the plan's decoder and the stream route, as before. At the i9's other placements these rules take 0.5.33's routes; other CPUs with eight or more cores, and other machines one CPU a core, now take them too and are unmeasured. A user who finds another plan faster can select it: BzReader::parallel_planned(reader, Plan::Workers(n), slots, Kernels::detect()) (or Plan::Teams { teams, k }) for the streaming reader, StreamDecoder::planned or StreamDecoder::workers for the decoder itself; reading such a reader to the end gives a whole output without the whole-block routes.
 ## [0.5.33](https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33) - 2026-12-17
 
 A decoder release: Wikidata whole-output `decode_parallel` on the i9-10900K takes about 9% less API time at ten or more unpinned threads, from a deferred interval tour that learns each block's length early.

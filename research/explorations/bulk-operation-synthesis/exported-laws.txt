@@ -1,0 +1,35 @@
+# Exported joint constructor laws (Pass 1 -> induction + wiring inputs)
+# Schema matches research/composition-probes/decoder-algebra/equations.txt:
+#   <law_name> <lhs_spec> <rhs_spec>
+# Each spec has 12 comma-separated fields:
+#   label,pipeline,steps,visits,spelled,cap127,strips,m,buffer_bytes,renumber_entries,lane_batches,lane_bytes
+# Counts are exact 1x Open Wikidata totals (233 blocks, 0 residual vs census-233.json).
+# Promotion status: NONE of the new laws cleared the >=3% plan.py paper gate against
+# #3812 retained-ranks (98.552 ms D / 98.646 ms J). Formal Lean certification in lake
+# is ready-to-check (exported-laws.lean); lean/lake are not installed on this VM.
+
+# 1. fusedDomCompact: single traversal emits OutQ16 + DomNodes + 8B CompactStrips, then closes arena
+#    (deletes 12B strips_raw buffer and the domain pass over strips).
+#    Verified: 4,476 exhaustive small blocks + 20 Wikidata sample + 233/233 Rust (default & jcc32).
+#    plan.py vs #3812: -0.10% D (98.451 ms) / -0.25% J (98.402 ms) [sensitivity J: +0.07%]. NOT PROMOTED.
+fusedDomCompact capRank/buffer,symbols.mtf.cap127.merge.split16.retained.induce.wire.chase.spell.settle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,0,0,0 capDomCompact/buffer,symbols.mtf.cap127.merge.split16.domCompactOutq.closeCompact.induce.wire.chase.spell.settle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,0,0,0
+fusedDomCompact capRank/tile,symbols.mtf.cap127.merge.split16.retained.induce.wire.chase.tiledSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,0,0,0,0 capDomCompact/tile,symbols.mtf.cap127.merge.split16.domCompactOutq.closeCompact.induce.wire.chase.tiledSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,0,0,0,0
+fusedDomCompact capRank/inline,symbols.mtf.cap127.merge.split16.retained.induce.wire.inlineSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,0,0 capDomCompact/inline,symbols.mtf.cap127.merge.split16.domCompactOutq.closeCompact.induce.wire.inlineSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,0,0
+fusedDomCompact capRank/permute,symbols.mtf.cap127.merge.split16.retained.induce.wire.renumberRead.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,26567581,0,0 capDomCompact/permute,symbols.mtf.cap127.merge.split16.domCompactOutq.closeCompact.induce.wire.renumberRead.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,26567581,0,0
+fusedDomCompact capRank/lanes,symbols.mtf.cap127.merge.split16.retained.induce.wire.orderedLaneSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,22368,209697662 capDomCompact/lanes,symbols.mtf.cap127.merge.split16.domCompactOutq.closeCompact.induce.wire.orderedLaneSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,22368,209697662
+
+# 2. fusedDomBuckets: single traversal emits OutQ16 + DomNodes + per-byte FIFO strip buckets, then closes arena
+#    (deletes image counting-sort scatter; intrusive FIFO chain hurts close).
+#    Verified: 4,476 exhaustive small blocks + 20 Wikidata sample + 233/233 Rust (default & jcc32).
+#    plan.py vs #3812: +2.29% D (100.808 ms) / +0.70% J (99.341 ms). NOT PROMOTED.
+fusedDomBuckets capRank/buffer,symbols.mtf.cap127.merge.split16.retained.induce.wire.chase.spell.settle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,0,0,0 capDomBuckets/buffer,symbols.mtf.cap127.merge.split16.domBucketsOutq.closeBuckets.induce.wire.chase.spell.settle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,0,0,0
+fusedDomBuckets capRank/tile,symbols.mtf.cap127.merge.split16.retained.induce.wire.chase.tiledSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,0,0,0,0 capDomBuckets/tile,symbols.mtf.cap127.merge.split16.domBucketsOutq.closeBuckets.induce.wire.chase.tiledSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,0,0,0,0
+fusedDomBuckets capRank/inline,symbols.mtf.cap127.merge.split16.retained.induce.wire.inlineSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,0,0 capDomBuckets/inline,symbols.mtf.cap127.merge.split16.domBucketsOutq.closeBuckets.induce.wire.inlineSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,0,0
+fusedDomBuckets capRank/permute,symbols.mtf.cap127.merge.split16.retained.induce.wire.renumberRead.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,26567581,0,0 capDomBuckets/permute,symbols.mtf.cap127.merge.split16.domBucketsOutq.closeBuckets.induce.wire.renumberRead.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,26567581,0,0
+fusedDomBuckets capRank/lanes,symbols.mtf.cap127.merge.split16.retained.induce.wire.orderedLaneSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,22368,209697662 capDomBuckets/lanes,symbols.mtf.cap127.merge.split16.domBucketsOutq.closeBuckets.induce.wire.orderedLaneSettle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,0,0,0,22368,209697662
+
+# 3. jointStreamGapOutq: composable RunStreamWithThinOrder traversal feeding both GapProfile and OutQ16.
+#    Discovered ONLY with FusionState enabled in the composable-stream ablation (FS=ON: 1 vs FS=OFF: 0).
+#    Verified: 4,476 exhaustive small blocks + 20 Wikidata sample.
+#    plan.py vs #3812: +26.47% D (124.641 ms) / +21.59% J (119.943 ms) [scalar reference]. NOT PROMOTED.
+jointStreamGapOutq capRank/buffer,symbols.mtf.cap127.merge.split16.retained.induce.wire.chase.spell.settle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,0,0,0 capGapOutq/buffer,symbols.mtf.cap127.merge.split16.streamGapKeepThin.attachOutq.rankSort.emitArena.induce.wire.chase.spell.settle.checkCRC.orCheckedWalk,2668970,26567581,209697662,16320934,0,26567581,209697662,0,0,0
