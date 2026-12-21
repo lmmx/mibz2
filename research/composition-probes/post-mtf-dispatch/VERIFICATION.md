@@ -173,3 +173,25 @@ All three project-step failures below are class A in
   green parent `b83e00db8`. All 26 jobs in run 50805692216 subsequently
   passed. The exact-head checks command returned success. Neither
   registration card issues a signal.
+
+## Current source and workstation gate
+
+All reported PR #3860 checks at `5013760c8` passed, including the Test,
+CI, Miri, documentation and AB workflows. The repository's exact-head
+checks command returned success. The actual AB manifest for this head
+lists 24 live recipes. It omits this one because the pin has no live
+row yet. Its local traced validation is useful for preparation only.
+Check the manifest again on the row-carrying reviewed head before
+requesting a signal. Keep the release reservation and priority intact.
+
+If release preparation lands first, protect the matched controls.
+The release proposal at `73b4712404059afb695e0d37ea2fbfdedfda178a`
+adds the star features to its defaults. Applying just the decoder,
+manifest and integration-test diff of #3860 to a private archive of
+that proposal preserved every existing feature and default. All four
+dispatcher unit tests, both integration tests and formatting passed.
+This check also found a pending shared ledger append conflict. Neither
+release files nor any default were edited on either branch. The registered
+source checks and compiled control checks must still pass on the
+experiment's own head. In particular, a base built by enabling M on
+top of the proposed new defaults would already include RBS.
