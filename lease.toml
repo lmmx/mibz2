@@ -1,0 +1,13 @@
+id = "explore--distinct-block-retention"
+holder = "claude-code"
+instance = "786c81e9e0ea005e"
+session = "3eae4b75e6c3"
+claimed_at = "2026-12-22T09:43:31+00:00"
+expires = "2026-12-22T17:43:31+00:00"
+owned_paths = ["research/explorations/distinct-block-retention/"]
+mechanisms = ["distinct-block-retention-census"]
+programmes = ["explore"]
+question = "Why distinct Wikidata blocks retain about 2x rows per byte vs the repeated benchmark (Open vs Open, several windows), and whether that structure opens a cheaper algorithm; research only"
+checkpoint = "origin/claude/zen-ritchie-51pp5x"
+base = "4d84d9448edd36b86dda62a448cad677af9017c6"
+released = false
