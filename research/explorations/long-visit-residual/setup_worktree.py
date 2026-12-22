@@ -49,6 +49,8 @@ with open(wt / 'src/open/out_tail_tour/program.rs', 'a') as f:
 #[doc(hidden)]
 pub struct LvProg(Program);
 #[doc(hidden)]
+/// Research hook (throwaway copy only). Precondition kept by every caller: real captured codes, `widths` and
+/// `slots` as captured or edited only so each LONG slot's range stays inside `long`, `len` the output size.
 pub fn lv_build(segments: Vec<(u16, u16, u16)>, next_page: Vec<u16>, slots: Vec<[u8; INLINE]>, widths: Vec<u8>, long: Vec<u8>, len: usize) -> LvProg {
     let mut p = Program::default();
     p.segments = segments; p.arena.next_page = next_page; p.slots = slots; p.widths = widths; p.long = long; p.len = len;

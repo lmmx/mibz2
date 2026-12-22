@@ -4,13 +4,29 @@
   score.py COUNTS.jsonl [--time TIME_default_x1.tsv ...]
   score.py --selftest
 
+Readings of PREDICTIONS.md fixed before the run (they restate its text, they do not change it):
+  * transfer = fresh price / warm price of `real - short` user cycles (P11's ratio), capped at 1 and
+    floored at 0: a fresh price above the warm one gives transfer 1.
+  * "below 5% (upper CI)": Cw's upper bound is the 95th percentile of 2000 block-resamples (seed
+    20261222) of sum(fix64 - sorted64 ns) / sum(visits) over the corpus's blocks in the time-mode
+    file. CLOSE_AND_MERGE needs that upper bound x transfer below 0.05 on x1 and both chunks.
+    NAME_CANDIDATE needs the point Cf at or above 0.05 on any corpus. A point below 0.05 with an upper
+    bound at or above it, on a corpus where nothing above fires, is INCONCLUSIVE: nothing is named, nothing
+    is merged on this reading, and the numbers are recorded as measured headroom.
+  * Precedence: a miss of P1, P4 or P5 on any corpus (rule 3) pre-empts rules 1 and 2; a missing counter is
+    UNMEASURED, never a miss. Rule 2's "P1 and P5 hold" is therefore read with P4 as rule 3 reads it.
+  * The tight ceiling (fix64 - sorted64: the entry branch) decides. The looser one (real - sorted64: also
+    length classes and bytes) is printed beside it and is headroom, not the decision.
+  * x4 visits are 4 x the visits measured on x1 (printed against 1,708,051 from the earlier captures).
+
 Per corpus and build: per-visit price = (counter(real) - counter(short)) / (visits x reps), with both
 streams measured on the same blocks, reps, buffer state and core. Numbers are medians over repeats.
 """
-import json, statistics, sys
+import json, random, statistics, sys
 from collections import defaultdict
 
-X4_VISITS = 4 * 1_708_051
+X4_VISITS = 4 * 1_708_051  # the earlier capture's x4; the scorer uses 4 x the measured x1 visits
+BOOT, SEED = 2000, 20261222
 FRESH_API_MS = 143.6
 THREADS = 10
 MISP_CYC = 17.0
@@ -114,7 +130,7 @@ def derive(t, b, cn, time_ns=None):
     m["split_st_pv"] = pv("real", "short", "split_st")
     m["uops_pv"] = pv("real", "short", "uops_ret")
     cy, tc = t.c(b, cn, "count-warm", "real", "cycles"), t.c(b, cn, "count-warm", "real", "task-clock")
-    m["ghz"] = None if not cy or not tc else cy / tc   # task-clock counts ns
+    m["ghz"] = None if not cy or not tc else cy / (tc * 1e6)   # perf -x, prints task-clock in msec
     m["ns_cyc"] = None if not m["ghz"] or m["cyc_pv"] is None else m["cyc_pv"] / m["ghz"]
     m["ns_pv"] = time_ns if time_ns is not None else m["ns_cyc"]
     # fresh accounting
@@ -139,26 +155,44 @@ def derive(t, b, cn, time_ns=None):
     return m
 
 
-def decide(ms):
+def transfer(m):
+    fd = m.get("fresh_dev")
+    return 1.0 if fd is None else max(0.0, min(1.0, 1.0 + fd))
+
+
+def boot_upper(d, v):
+    """95th percentile of sum(d)/sum(v) over block resamples; d, v per block."""
+    rng, n, out = random.Random(SEED), len(d), []
+    for _ in range(BOOT):
+        idx = [rng.randrange(n) for _ in range(n)]
+        out.append(sum(d[i] for i in idx) / sum(v[i] for i in idx))
+    out.sort()
+    return out[int(0.95 * BOOT) - 1]
+
+
+def decide(ms, x4=None):
     """ms: {corpus: derived default-build dict with ns_ctl} -> (verdict, text)"""
-    rows, cf = [], []
-    for cn, m in ms.items():
+    x4 = x4 or X4_VISITS
+    cw_of = lambda ns: x4 * ns * 1e-6 / THREADS / FRESH_API_MS
+    for m in ms.values():
         if m.get("ns_ctl") is None:
-            return "UNMEASURED", f"{cn}: no control-flow price (no PMU or no time data)"
-        cw = X4_VISITS * m["ns_ctl"] * 1e-6 / THREADS / FRESH_API_MS
-        tr = 1.0 if m.get("fresh_dev") is None else min(1.0, max(0.0, 1.0 - abs(m["fresh_dev"])))
-        rows.append((cn, m["ns_ctl"], cw, tr, cw * tr))
-        cf.append(cw * tr)
+            return "UNMEASURED", "no control-flow price (no time data)"
     if any(ms[c].get("held") is None for c in ms):
         return "UNMEASURED", "P1, P4 or P5 has no counter data (no PMU on this host); time-only: " + "; ".join(
-            f"{c}: ctl {m['ns_ctl']:.2f} ns/visit, Cw {X4_VISITS * m['ns_ctl'] * 1e-6 / THREADS / FRESH_API_MS:.3f}" for c, m in ms.items())
-    held = all(ms[c]["held"] for c in ms)
-    text = "; ".join(f"{cn}: ctl {n:.2f} ns/visit, Cw {cw:.3f}, transfer {tr:.2f}, Cf {c:.3f}" for cn, n, cw, tr, c in rows)
-    if not held:
+            f"{c}: ctl {m['ns_ctl']:.2f} ns/visit, Cw {cw_of(m['ns_ctl']):.3f}" for c, m in ms.items())
+    rows = []
+    for cn, m in ms.items():
+        tr = transfer(m)
+        up = m.get("ns_ctl_up", m["ns_ctl"])
+        rows.append((cn, m["ns_ctl"], cw_of(m["ns_ctl"]), tr, cw_of(m["ns_ctl"]) * tr, cw_of(up) * tr, cw_of(m.get("ns_loose", m["ns_ctl"])) * tr))
+    text = "; ".join(f"{cn}: ctl {n:.2f} ns/visit, Cw {cw:.3f}, transfer {tr:.2f}, Cf {c:.3f} (upper {u:.3f}; looser real-sorted64 {lo:.3f})" for cn, n, cw, tr, c, u, lo in rows)
+    if not all(ms[c]["held"] for c in ms):
         return "EXPLANATION_REJECTED", text + " (P1/P4/P5 did not all hold)"
-    if max(cf) < 0.05:
+    if any(r[4] >= 0.05 for r in rows):
+        return "NAME_CANDIDATE", text
+    if all(r[5] < 0.05 for r in rows):
         return "CLOSE_AND_MERGE", text
-    return "NAME_CANDIDATE", text
+    return "INCONCLUSIVE", text + " (point below 0.05, upper bound at or above it: nothing named, headroom recorded)"
 
 
 def report(path, time_files):
@@ -174,13 +208,21 @@ def report(path, time_files):
         for ln in open(tf).read().splitlines()[1:]:
             f = ln.split("\t")
             rows[int(f[0])][f[1]] = (int(f[2]), int(f[3]), int(f[5]))
-        per = lambda a, z: med([(r[a][0] - r[z][0]) / r["real"][2] for r in rows.values() if r["real"][2] and a in r and z in r])
-        tn[(b, cn)] = dict(ns=per("real", "short"), ctl=per("fix64", "sorted64"), fresh=med([(r["real"][1] - r["short"][1]) / r["real"][2] for r in rows.values() if r["real"][2]]))
+        blk = [r for r in rows.values() if r["real"][2]]
+        per = lambda a, z: med([(r[a][0] - r[z][0]) / r["real"][2] for r in blk])
+        v = [r["real"][2] for r in blk]
+        d_ctl = [r["fix64"][0] - r["sorted64"][0] for r in blk]
+        d_loose = [r["real"][0] - r["sorted64"][0] for r in blk]
+        tn[(b, cn)] = dict(ns=per("real", "short"), ctl=sum(d_ctl) / sum(v), ctl_up=boot_upper(d_ctl, v), loose=sum(d_loose) / sum(v),
+                           fresh=med([(r["real"][1] - r["short"][1]) / r["real"][2] for r in blk]), blocks=len(blk), visits=sum(v))
     ms, held = {}, {}
     for b, cn in sorted({(r["build"], r["corpus"]) for r in recs if r["mode"] == "count-warm"}):
         m = derive(t, b, cn, (tn.get((b, cn)) or {}).get("ns"))
         if tn.get((b, cn)):
             m["ns_ctl"] = tn[(b, cn)]["ctl"]
+            m["ns_ctl_up"] = tn[(b, cn)]["ctl_up"]
+            m["ns_loose"] = tn[(b, cn)]["loose"]
+            m["blocks_timed"], m["visits_timed"] = tn[(b, cn)]["blocks"], tn[(b, cn)]["visits"]
             m["fresh_ns_pv"] = tn[(b, cn)]["fresh"]
         elif m.get("order_pv") is not None and m.get("ghz"):
             m["ns_ctl"] = m["order_pv"] / m["ghz"]
@@ -211,7 +253,11 @@ def report(path, time_files):
             kp = {r[0]: r[3] for r in res}
             m["held"] = None if any(kp.get(k) is None for k in ("P1", "P4", "P5")) else bool(kp["P1"] and kp["P4"] and kp["P5"])
             wins[cn] = m
-    verdict, text = decide(wins) if wins else ("UNMEASURED", "no default-build counts")
+    x1v = (ms.get(("default", "x1")) or {}).get("visits_timed")
+    x4 = 4 * x1v if x1v else None
+    if x1v:
+        out.append(f"x1 visits measured {x1v} (earlier captures 1,708,051); x4 visits used {x4}")
+    verdict, text = decide(wins, x4) if wins else ("UNMEASURED", "no default-build counts")
     out += ["", f"VERDICT {verdict}: {text}"]
     return "\n".join(out), verdict
 
@@ -221,7 +267,7 @@ def selftest():
     def rec(b, cn, mode, s, V, reps, cnt, bytes_=900000):
         base = {"cycles": 1e6, "instructions": 3e6, "task-clock": 1e6 / 4.7, "cycles:u": 1e6, "cycles:k": 0, "minor-faults": 0}
         base.update(cnt)
-        base["task-clock"] = base["cycles"] / 4.7
+        base["task-clock"] = base["cycles"] / 4.7 / 1e6  # perf prints msec
         return {"build": b, "corpus": cn, "mode": mode, "stream": s, "rep": 0, "group": "x", "counts": base, "enabled": {k: 100.0 for k in base},
                 "region": {"visits": V if s not in ("short",) else 0, "reps": reps, "blocks": 1, "out_bytes": bytes_, "codes": 1}}
     def build(misp, cyc, ctl_cyc, sorted_misp=0.05):
@@ -244,7 +290,22 @@ def selftest():
         text, verdict = report(f.name, [])
         os.unlink(f.name)
         assert verdict == want, (want, verdict, text[-700:])
-    print("score.py selftest: ok (close/merge, explanation rejected, name candidate)")
+    # the frozen transfer: a fresh price above the warm one gives 1 (review of #3877, blocking item 1)
+    assert transfer({"fresh_dev": 0.10}) == 1.0 and abs(transfer({"fresh_dev": -0.10}) - 0.9) < 1e-12 and transfer({}) == 1.0
+    ns_for = lambda cw: cw * THREADS * FRESH_API_MS * 1e6 / X4_VISITS
+    def three(point, upper, fd):
+        return {c: {"ns_ctl": ns_for(point), "ns_ctl_up": ns_for(upper), "fresh_dev": fd, "held": True} for c in ("x1", "c00", "c07")}
+    assert decide(three(0.052, 0.052, 0.10))[0] == "NAME_CANDIDATE"          # not cut by a higher fresh price
+    assert decide(three(0.040, 0.047, 0.0))[0] == "CLOSE_AND_MERGE"
+    assert decide(three(0.047, 0.056, 0.0))[0] == "INCONCLUSIVE"            # point under, upper over
+    assert decide(three(0.040, 0.047, -0.10))[0] == "CLOSE_AND_MERGE"       # lower fresh price only lowers Cf
+    m = three(0.052, 0.052, 0.0)
+    m["c00"]["held"] = False
+    assert decide(m)[0] == "EXPLANATION_REJECTED"                          # rule 3 pre-empts rule 2
+    assert abs(boot_upper([5.0] * 9, [1] * 9) - 5.0) < 1e-9
+    d, v = [float(x) for x in range(1, 41)], [1] * 40
+    assert sum(d) / sum(v) < boot_upper(d, v) < max(d)
+    print("score.py selftest: ok (close/merge, explanation rejected, name candidate, transfer, inconclusive, bootstrap)")
 
 
 if __name__ == "__main__":

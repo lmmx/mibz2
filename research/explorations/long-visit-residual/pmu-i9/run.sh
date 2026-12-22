@@ -90,6 +90,12 @@ echo "$PIN" > "$O/pin.txt"
   lscpu | grep -E 'Model name|L1d|L2|L3|MHz'
 } | tee "$O/machine.txt"
 
+# the single attempt must not be spent without counters: every registered group has to count here
+probe=$(python3 -B -I "$here/pmu_run.py" probe)
+echo "$probe" | tee "$O/probe.json"
+echo "$probe" | python3 -I -c 'import json, sys; g = json.load(sys.stdin)["groups"]; sys.exit(0 if g and all(g.values()) else 1)' ||
+  { echo "perf cannot count every registered group on this host: refusing to spend the attempt"; exit 1; }
+
 # builds: default (0.5.35 Cargo default), jcc32 (as every i9 kernel comparison), b034 (0.5.34 Program::spell)
 build default
 build jcc32 RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'
@@ -136,6 +142,7 @@ for c in x1 c00 c07; do
   echo "verify $c: $(wc -l < "$O/verify-default-$c.tsv") Open blocks exact in all three builds"
 done
 nx=$(wc -l < "$O/verify-default-x1.tsv")
+echo "x1: $nx Open blocks, $(awk -F'\t' '{s += $5} END {print s}' "$O/verify-default-x1.tsv") LONG visits (earlier captures: 233 and 1,708,051; the scorer uses the measured visits)"
 
 # counted runs (warm and fresh), then interleaved per-block times (warm and fresh minima)
 python3 -B -I "$here/pmu_run.py" run --out "$O/counts.jsonl" \
