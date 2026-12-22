@@ -115,7 +115,13 @@ fi
 sha256sum corpora/wikidata.bz2 "$ddir/c00.bin" "$ddir/c07.bin" | tee "$O/inputs.sha256"
 D=$W/dumps-$stamp
 mkdir -p "$D"
-cap() { [ -s "$D/$1.dump" ] || KERNEL_BENCH_PROG_DUMP="$D/$1.dump" "$(bin default lv_capture)" "$2" 2>&1 | tail -1; }
+# The last chunk's final block is cut by the 32 MiB boundary, so the contiguous route panics after the
+# complete blocks have been dumped: tolerate that, and refuse an empty dump (verify reads every record).
+cap() {
+  [ -s "$D/$1.dump" ] ||
+    { KERNEL_BENCH_PROG_DUMP="$D/$1.dump" "$(bin default lv_capture)" "$2" 2>&1 | tail -2 || true; }
+  [ -s "$D/$1.dump" ] || { echo "capture of $1 produced no dump"; exit 1; }
+}
 cap x1 corpora/wikidata.bz2
 cap c00 "$ddir/c00.bin"
 cap c07 "$ddir/c07.bin"
