@@ -11,4 +11,4 @@ question = "Can a paid per-block choice between same-state implementations after
 draws_on = ["research/composition-probes/factorial-stack-composition/v5/score.py@d22f44bb18ea848585a7be6b99039d8076167fc2", "docs/journal/2026-12-21-reflection-migration-and-implementation-towers.md@d22f44bb18ea848585a7be6b99039d8076167fc2"]
 checkpoint = "post-mtf-dispatch-readback"
 base = "d22f44bb18ea848585a7be6b99039d8076167fc2"
-released = false
+released = true
