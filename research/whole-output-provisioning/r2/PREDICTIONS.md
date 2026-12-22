@@ -68,3 +68,9 @@ the buffer's end, thrown away and decoded again, so `into` should lose badly whe
 **Rule.** The slice-only function is good enough to propose alone only if `into` is no slower than
 `fresh` in total, beyond noise, in all three orders and both builds. If it is slower in any, the API
 needs a way to size or grow the buffer without decoding twice, and that is tested before a choice.
+
+## Outcome of part B, added after the i9 run
+
+Wrong. Call time was 1.0373 [1.0181, 1.0568] on Wikidata x4 and 1.0289 [1.0143, 1.0438] on distinct
+blocks, against 0.97 for both. Peak RSS (within 1%) and text and random (within 0.98-1.03) held.
+Verdict SLOWER; `results/i9/verdict.txt`.

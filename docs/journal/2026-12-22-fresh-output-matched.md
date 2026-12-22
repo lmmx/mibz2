@@ -1,8 +1,9 @@
 # What fresh output memory costs `decode_parallel`, measured with everything else held still
 
 22 December 2026. Research only: no production source, default or public API changes. All
-timings here are from a 4-vCPU VM with the direct route forced. The i9 test is registered and
-dry-run, not queued.
+timings in sections 1 to 9 are from a 4-vCPU VM with the direct route forced. Section 10 is the
+i9 result: asking for pages a block at a time makes `decode_parallel` slower there, and the arm is
+closed.
 
 Owner direction: prioritise the fresh-buffer i9 test; measure caller-owned buffer reuse apart
 from persistent workers and scratch; use matched runs, not 257 against 131 ms across two APIs.
@@ -193,3 +194,50 @@ avoid the second decode. The test is the same three orders with a `&mut Vec<u8>`
 epochs, charging the copy of the finished prefix and the zeroing of new room.
 
 Every arm gives the same bytes for each file, and each length matches the piece that was compressed.
+
+## 10. The i9 result: SLOWER, and the arm is closed
+
+`bench-direct-prefault-r2-i9` ran once on the i9-10900K, 12:28 to 12:36 UTC, at pin
+`c866db5fb420d8167fdd89e6f4b2aa44fd9dba2d` (decoder source `f90814c8`, the same code as v0.5.35
+apart from the version line). Bundle `direct-prefault-r2/run-20261222T122812Z.tar.gz` on `evidence`,
+sha256 `1e108ba4a0ea2053a9c776941d29da57ca42cbd0b6330d3119d82d0e047f4702`. The reviewed scorer,
+rerun on the raw rows, gives the same verdict. Rows and verdict: `r2/results/i9/`.
+
+Default build, 10 threads, 16 paired rounds, batched requests over first touch:
+
+| corpus | call ms | call time | process wall | CPU | peak RSS |
+|---|--:|---|---|---|--:|
+| Wikidata x4 | 136.5 to 142.8 | **1.0373 [1.0181, 1.0568]** | 1.0308 [1.0171, 1.0446] | 1.0027 | 0.9997 |
+| 1,200 distinct blocks | 230.1 to 235.2 | **1.0289 [1.0143, 1.0438]** | 1.0184 [1.0071, 1.0298] | 1.0068 | 1.0008 |
+| text-x8 | 64.9 to 65.0 | 1.0007 [0.9802, 1.0216] | 0.9958 [0.9797, 1.0120] | 0.9753 | 1.0010 |
+| text (switch off) | 14.4 to 14.5 | 1.0154 [0.9825, 1.0495] | 1.0140 [0.9822, 1.0467] | 1.0089 | 1.0000 |
+| random (switch off) | 14.0 to 14.1 | 1.0090 [0.9940, 1.0243] | 1.0054 [0.9909, 1.0200] | 1.0037 | 0.9937 |
+
+- **Verdict:** SLOWER by the frozen rule, on both Wikidata corpora. The registration says that
+  closes the arm, so there is no production candidate.
+- **Aligned build** (reported, never deciding): 1.0388 [1.0215, 1.0564] and 1.0226 [1.0171, 1.0282].
+- **Parity:** every row has libbzip2's bytes, and every row's arm checks passed.
+- **Other load:** a median of at most 0.11 of a CPU on the Wikidata cells, about the same in both arms.
+- **Against the prediction:** wrong. It was 0.97 on both, with 0.94-1.00 for x4. It also called the VM
+  ratio an upper bound on the gain, but did not allow for a loss.
+
+**What it shows.** System time fell, by 11 ms of CPU on x4 and 27 ms on distinct blocks, so the
+requests did make page provisioning cheaper. Total CPU did not fall, because user time rose, and
+the call took longer. The cause was not measured. Two candidates: the request zeroes about 880 KiB
+before the copy, more than this CPU's 256 KiB L2, so the copy misses on lines first touch would have
+left warm; and the request takes the process's memory-map lock, where ordinary faults on this
+kernel can usually avoid it. The 128 KiB arm (#3882, #3884) bears on the first.
+
+**A ceiling for the i9.** All system time in the plain call is 238 ms of CPU on x4. Spread evenly
+over 10 threads that is about 24 ms of a 136.5 ms call, and it includes more than page provisioning.
+That is arithmetic, not a matched measurement: the i9 cost of fresh memory still needs the
+kept-buffer arm of section 1 run there. The 70 ms VM figure does not transfer.
+
+**Not ruled out:** smaller requests, huge pages, and reused buffers, which remove the zeroing as
+well as the faults. The one-thread combination's exploratory gain used this same whole-block
+request on a VM, so it stays parked; it should not go to the i9 in that form.
+
+**Queue order.** The owner asked for this run to follow the four 0.5.35 History rows. Its row was
+placed after them, but the runner skips rows with no current ready signal, and theirs had not been
+set, so this ran first, for 10 minutes. The author should have checked their signals, or held this
+recipe, before merging the row. None of the four was signalled during the run.
