@@ -1,0 +1,14 @@
+id = "explore--first-call-output-memory"
+holder = "antigravity"
+instance = "f3a843a51300c1fc"
+session = "be72bd03659b"
+claimed_at = "2026-12-22T09:58:45+00:00"
+expires = "2026-12-22T17:58:45+00:00"
+owned_paths = ["research/explorations/first-call-output-memory/"]
+mechanisms = ["first-call-output-cost-model-and-kernels"]
+programmes = ["explore"]
+question = "Decompose first-call fresh-output memory cost of decode_parallel (provisioning, zero-fill, stores, copies, overlap vs #3872's 16.14 GB/s estimate) and evaluate single-call research kernels with frozen predictions on Wikidata x4, distinct blocks, and breadth guards."
+draws_on = ["whole-output-provisioning@4d84d9448edd36b86dda62a448cad677af9017c6", "decoder-composition--i9-bandwidth-budget@0eae051911c6385454ca62a7b3229a58de4cf5bf", "decoder-composition--output-write-allocate@e78d722146bd72c5e06237e1122489ee1b34d48d"]
+checkpoint = "research/first-call-output-memory"
+base = "4d84d9448edd36b86dda62a448cad677af9017c6"
+released = false
