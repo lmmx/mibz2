@@ -73,6 +73,7 @@ impl Room for Plain {
     target_pointer_width = "64",
     not(target_arch = "mips64")
 ))]
+#[cfg_attr(mibz2_plain_room, allow(dead_code))]
 mod sys {
     use core::ffi::{c_int, c_long, c_void};
     // On 64-bit Linux `off_t` is `long`, and these flag values hold on every architecture but

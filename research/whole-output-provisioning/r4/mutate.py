@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""mutate.py WORKDIR: single edits to the prototype's own code; the `into::b5` tests must reject each.
+
+Edits that only change cost (how far to grow, what to keep) are listed as expected survivors.
+"""
+
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+INTO, KEPT, WHOLE = "src/into.rs", "src/placed/contiguous/kept.rs", "src/whole.rs"
+EDITS = [
+    ("map: extend when already long enough", INTO, "if len <= self.len {", "if len < self.len / 2 {"),
+    ("map: record the length asked, not the mapping's", INTO, "self.len = new;", "self.len = new + 4096;"),
+    ("map: never extend", INTO, "if len <= self.len {", "if self.len > 0 || len <= self.len {"),
+    ("map: ignore a refusal", INTO, "if p as isize == -1 {", "if p as isize == -2 {"),
+    ("map: a fresh mapping instead of an extension", INTO, "if self.len == 0 {\n                sys::mmap(", "if self.len < usize::MAX {\n                sys::mmap("),
+    ("map: only the target, never the need", INTO, "self.extend(target.max(want)).or_else(|| self.extend(want))", "self.extend(target)"),
+    ("map: release unmaps nothing", INTO, "self.room = Held::default();", ""),
+    ("plain: the prefix is not copied", INTO, "new[..at].copy_from_slice(&self.0[..at]);", ""),
+    ("plain: a short prefix", INTO, "new[..at].copy_from_slice(&self.0[..at]);", "new[..at / 2].copy_from_slice(&self.0[..at / 2]);"),
+    ("plain: never fits", INTO, "if self.0.len() < len {", "if self.0.is_empty() && self.0.len() < len {"),
+    ("dispatch: the direct trace is lost", INTO, "trace.direct = true;", ""),
+    ("public: one byte too few", INTO, "Ok(&out.room.bytes()[..n])", "Ok(&out.room.bytes()[..n.saturating_sub(1)])"),
+    ("direct: the next epoch restarts at 0", KEPT, "carry.rebind(&mut dst[at..])", "carry.rebind(&mut dst[at / 2..])"),
+    ("direct: the length forgets the prefix", KEPT, "at = end - state.tail.len();", "at = end - state.tail.len() - at;"),
+    ("direct: grows by too little", KEPT, "at.checked_add(need)?", "at.checked_add(need / 2)?"),
+    ("direct: a growth ends the decode", KEPT, "if need == 0 {", "if need == 0 || trace.grows > 0 {"),
+    ("general: the epoch restarts", WHOLE, "at += fill_epoch(&mut room.bytes()[at..]", "at += fill_epoch(&mut room.bytes()[at / 2..]"),
+    ("general: an error is dropped", WHOLE, "return r.map(|()| at);", "return Ok(at);"),
+    ("general: growth keeps no prefix", WHOLE, "room.grow(at, want, len.saturating_mul(2))", "room.grow(0, want, len.saturating_mul(2))"),
+]
+
+
+def run(job: tuple) -> tuple:
+    work, i, (name, path, old, new) = job
+    d = work / f"m{i % 3}"
+    f = d / path
+    text = f.read_text()
+    if text.count(old) != 1:
+        return name, f"BAD EDIT ({text.count(old)} matches)"
+    f.write_text(text.replace(old, new))
+    try:
+        p = subprocess.run(
+            ["cargo", "test", "-q", "--release", "--lib", "--", "into::"],
+            cwd=d, capture_output=True, text=True, timeout=300,
+        )
+        said = p.stdout + p.stderr
+        if "could not compile" in said:
+            return name, "BAD EDIT (does not compile)"
+        return name, "SURVIVED" if p.returncode == 0 else "killed"
+    except subprocess.TimeoutExpired:
+        return name, "killed (hangs)"
+    finally:
+        f.write_text(text)
+
+
+def lane(jobs: list) -> list:
+    return [run(j) for j in jobs]
+
+
+def main() -> None:
+    work = Path(sys.argv[1])
+    root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
+    for k in range(3):
+        (work / f"m{k}").mkdir(parents=True)
+        subprocess.run(
+            f"git -C {root} archive HEAD Cargo.toml Cargo.lock rust-toolchain.toml README.md src examples tests benches | tar -x -C {work}/m{k}",
+            shell=True, check=True,
+        )
+    jobs = [(work, i, e) for i, e in enumerate(EDITS)]
+    with ThreadPoolExecutor(3) as pool:
+        done = [r for part in pool.map(lane, [jobs[k::3] for k in range(3)]) for r in part]
+    for name, what in done:
+        print(f"{what:10} {name}")
+    if any(w.startswith(("BAD", "SURVIVED")) for _, w in done):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
