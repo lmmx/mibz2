@@ -211,3 +211,57 @@ Skylake-SP; its L2 is 2 MB/core, so it behaves more like a newer core); no PMU h
 mispredict figures are callgrind's simulated predictor on one block (it cannot learn the period-16
 pattern the CPU does) and the timing ablations; ablated streams write wrong bytes (timing only, the
 production stream is byte-exact on all 233 blocks); distinct samples are 120 of ~600 blocks each.
+
+## Round 3: the registered i9 PMU split, prepared (not run)
+
+Owner direction: replace the stale LONG coefficient with a properly identified machine price and test
+the control-flow account on the i9, with fresh-page cost accounted separately, coordinated with #3884 and
+the output-memory claim. The STOP rows above stand unchanged until that evidence is read.
+
+**What the recipe is.** `bench-long-visit-pmu-i9`
+(`research/explorations/long-visit-residual/pmu-i9/`, frozen at registration commit `51d34a00`) builds the
+v0.5.35 source (`de62367f`, `src/` identical to candidate `f90814c8`) in a throwaway copy with the
+research hooks, captures the Open blocks of Wikidata x1 (233) and two distinct-block chunks (c00, c07;
+150 evenly strided blocks each), proves every block exact in all three builds before anything is counted
+(default, jcc32, and the 0.5.34 `Program::spell` kernel), then counts with `perf stat --delay=-1
+--control fifo` so only the kernel bracket is measured. Seven streams differ from the real tape only in
+the code tape or the per-code tables, so the kernel is the production kernel:
+
+| stream | contrast it buys |
+|---|---|
+| `short` | the floor: same shorts, no visits |
+| `real - short` | the visit's price, shorts cancelling exactly (replaces the 3-term fit, `corr(rows, LONG) = 0.86`) |
+| `fix64 - sorted64` | pure ordering: same visits, bytes and work, branches predictable vs not |
+| `real - fix64` | bytes; `real - hot` source locality |
+
+Twelve predictions are registered with intervals and a frozen three-way rule (close and merge, name a
+candidate, explanation rejected). The rule's yardstick is `Cw = 4 x 1,708,051 x (fix64 - sorted64) ns
+/ 10 threads / 143.6 ms`, the warm whole-decoder ceiling of making every LONG entry and length branch
+free, times the measured warm-to-fresh transfer: below 5% on x1 and both distinct chunks the research
+closes and merges. This refines the one registration above (L2 misses per visit 1.0 to 3.0 as a
+difference of totals rather than 1.5 to 3 per visit).
+
+**Fresh pages.** `count-fresh` maps a new anonymous region per block repeat and brackets the first touch
+inside the counted region: `cycles:k` per 4 KiB page (P10: 2,500 to 6,500, equal across streams, because
+first touch follows bytes, not visits), `cycles:u` fresh minus warm of `real - short` (P11: within 10%),
+minor faults, and the #3884 RFO/L2 group with its encodings, so the two records join. No provisioning
+arm is repeated and the 4-thread shared-mapping effect is left to the output-memory claim; its journal
+(`fresh-output-matched.md` section 10) still says the matched i9 cost is unmeasured, and this adds only
+the single-thread kernel cycles per page.
+
+**Dry run (VM, no PMU; plumbing only, nothing re-fitted).** The whole pipeline ran end to end: 306
+counted runs with `perf` absent (`counts: null`, scorer verdict UNMEASURED), exactness on 233 + 150 +
+150 blocks with identical CRC lines in the three builds, and a protocol test with a fake `perf` that
+proves one `enable` per warm bracket and one per block repeat in the fresh bracket. Two defects found
+and fixed: a chunk's cut final block makes the contiguous route panic after the complete blocks are
+dumped (now tolerated, empty dumps refused), and a no-PMU host first scored as "explanation rejected"
+(now UNMEASURED). The VM's own time-mode numbers (control-flow price 7 to 9 ns per visit, `Cw` 3.4 to
+4.4%) are not used: a different host from the earlier rounds (2.1 GHz Xeon today) and no counters.
+
+**Coverage that is not here.** Track P only. `spell_codes_fast` is shared with Track T
+(`spell_direct_settle`, evacuation, `PageSettlement`), but evacuation (about 30.6% of codes) and the
+per-tile RLE1+CRC around it are not counted; if the refreshed price moves a verdict, a Track-T
+in-context capture (the distillate recorder pattern) is the follow-up. The recipe is prepared and
+validated but not queued: the exploratory lane needs a queue claim on master naming the recipe, which
+needs a queue-only change the authoring session may not push (`pmu-i9/QUEUE.md` has the exact claim
+and row). Until the evidence is read, #3877 stays open.

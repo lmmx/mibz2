@@ -149,7 +149,10 @@ def decide(ms):
         tr = 1.0 if m.get("fresh_dev") is None else min(1.0, max(0.0, 1.0 - abs(m["fresh_dev"])))
         rows.append((cn, m["ns_ctl"], cw, tr, cw * tr))
         cf.append(cw * tr)
-    held = all(ms[c].get("held", False) for c in ms)
+    if any(ms[c].get("held") is None for c in ms):
+        return "UNMEASURED", "P1, P4 or P5 has no counter data (no PMU on this host); time-only: " + "; ".join(
+            f"{c}: ctl {m['ns_ctl']:.2f} ns/visit, Cw {X4_VISITS * m['ns_ctl'] * 1e-6 / THREADS / FRESH_API_MS:.3f}" for c, m in ms.items())
+    held = all(ms[c]["held"] for c in ms)
     text = "; ".join(f"{cn}: ctl {n:.2f} ns/visit, Cw {cw:.3f}, transfer {tr:.2f}, Cf {c:.3f}" for cn, n, cw, tr, c in rows)
     if not held:
         return "EXPLANATION_REJECTED", text + " (P1/P4/P5 did not all hold)"
@@ -206,7 +209,7 @@ def report(path, time_files):
             for pid, text, v, ok in res:
                 out.append(f"   {pid:5s} {'HIT ' if ok else ('MISS' if ok is False else 'N/A ')} {text}: {'-' if v is None else format(v, '.4g')}")
             kp = {r[0]: r[3] for r in res}
-            m["held"] = bool(kp.get("P1") and kp.get("P4") and kp.get("P5"))
+            m["held"] = None if any(kp.get(k) is None for k in ("P1", "P4", "P5")) else bool(kp["P1"] and kp["P4"] and kp["P5"])
             wins[cn] = m
     verdict, text = decide(wins) if wins else ("UNMEASURED", "no default-build counts")
     out += ["", f"VERDICT {verdict}: {text}"]
