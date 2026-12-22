@@ -1,0 +1,92 @@
+# Miri receipt for prov128::tests (staged v0.5.35 pin de62367f42d7912b58bc93cbffe32e556aa2a11a)
+rustc: rustc 1.103.0-nightly (bd0fb336e 2026-12-21)
+miri: miri 0.1.0 (bd0fb336e8 2026-12-21)
+cmd: cargo +nightly miri test --locked --manifest-path target/direct-prefault-128k-i9/build-de62367f42d7-85273e12179a/src/Cargo.toml --target-dir target/direct-prefault-128k-i9/build-de62367f42d7-85273e12179a/miri --lib -- prov128::tests
+
+Preparing a sysroot for Miri (target: x86_64-unknown-linux-gnu)... done
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling libc v0.2.191
+   Compiling bytemuck v1.25.2
+   Compiling fearless_simd v1.2.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.35 (/home/antigravity/lmmx/mibz2/target/direct-prefault-128k-i9/build-de62367f42d7-85273e12179a/src)
+    Finished `test` profile [optimized + partial debuginfo] target(s) in 13.71s
+     Running unittests src/lib.rs (target/direct-prefault-128k-i9/build-de62367f42d7-85273e12179a/miri/miri/x86_64-unknown-linux-gnu/debug/build/mibz2/b68c3a2a17719dee/out/mibz2-b68c3a2a17719dee)
+warning: method `wire_with` is never used
+    --> src/open/outq.rs:1139:19
+     |
+1099 | impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
+     | --------------------------------------------------------------------- method in this implementation
+...
+1139 |     pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
+     |                   ^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `ALL` is never used
+  --> src/parallel/service_unwind_tests.rs:44:7
+   |
+44 | const ALL: [OuterAt; 9] = [
+   |       ^^^
+
+warning: fields `wrote` and `pooled` are never read
+   --> src/parallel/service_unwind_tests.rs:106:5
+    |
+103 | struct Ran {
+    |        --- fields in this struct
+...
+106 |     wrote: Result<(), Stopped>,
+    |     ^^^^^
+...
+114 |     pooled: u64,
+    |     ^^^^^^
+
+warning: function `every_point` is never used
+   --> src/parallel/service_unwind_tests.rs:259:4
+    |
+259 | fn every_point(input: (Vec<u8>, Vec<u8>)) -> u64 {
+    |    ^^^^^^^^^^^
+
+warning: function `parked` is never used
+   --> src/parallel/service_unwind_tests.rs:296:4
+    |
+296 | fn parked(z: &[u8], want: &[u8], last: u64) {
+    |    ^^^^^^
+
+warning: method `finish` is never used
+   --> src/placed/contiguous.rs:217:8
+    |
+215 | impl Buffer {
+    | ----------- method in this implementation
+216 |     #[cfg(test)]
+217 |     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+    |        ^^^^^^
+
+warning: Miri does not support optimizations: the opt-level is ignored. The only effect of selecting a Cargo profile that enables optimizations (such as --release) is to apply its remaining settings, such as whether debug assertions and overflow checks are enabled.
+
+
+running 6 tests
+test prov128::tests::block_range_edge_cases ... ok
+test prov128::tests::chunk_range_stepping_and_overflow ... ok
+test prov128::tests::miri_aligned_block_range_provenance ... ok
+test prov128::tests::miri_mode_and_counters_scoped_threads ... ok
+test prov128::tests::miri_next_chunk_range_provenance_and_step ... ok
+test prov128::tests::mode_for_fresh_respects_min_cap ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 296 filtered out; finished in 114.30s
+
+warning: 7 warnings emitted
+
