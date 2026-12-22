@@ -14,6 +14,14 @@ export RUSTUP_TOOLCHAIN=1.99.1
 unset GLIBC_TUNABLES MALLOC_MMAP_MAX_ MALLOC_TRIM_THRESHOLD_ MALLOC_TOP_PAD_ RUSTFLAGS
 [ "$mode" = validate ] || unset WOP_FORCE_WORKERS
 git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
+# CI's machine has no lbzip2, and sudo does not work under its strace: the dry run alone unpacks
+# the distribution's package under target/. The i9 run needs it installed.
+if [ "$mode" = validate ] && ! command -v lbzip2 > /dev/null; then
+  L=$PWD/target/direct-prefault-r2/lbzip2
+  mkdir -p "$L"
+  (cd "$L" && apt-get download -qq lbzip2 && dpkg -x lbzip2_*.deb .)
+  export PATH=$L/usr/bin:$PATH
+fi
 for t in lbzip2 python3 cargo; do
   command -v $t > /dev/null || { echo "$t is not installed: the build or corpus step needs it"; exit 1; }
 done

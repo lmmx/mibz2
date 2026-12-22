@@ -133,6 +133,12 @@ guards, and makes a missing `lbzip2` stop the run with a message. No arm, thresh
 changed, and there is still no i9 data. The corpus step needs the network the first time, so the
 recipe cannot build its inputs under Podman housing.
 
+**The admission gate.** Review 6457673062 at `b34494a1` said FIT TO QUEUE, but the workstation would
+have refused that commit: since #3854 it takes only a recipe that CI validated at the pin, and CI
+validates only recipes listed in the pin's own queue file. `python3 bench/ab_recipe_ci.py admit`
+shows it without queueing anything. The branch now lists the recipe, without a pin, and the dry run
+fetches `lbzip2` when the machine has none. The i9 run itself is unchanged.
+
 ## 6. Checks on the staged arm
 
 - libbzip2's bytes on all five corpora in both builds, and across all nine reuse arms.

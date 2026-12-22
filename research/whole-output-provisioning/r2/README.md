@@ -40,6 +40,11 @@ Linux counts the pages a populate request makes present. Any failure voids the r
 in both; the pin still says 0.5.34). Otherwise this is re-pinned and reviewed again. The first pin was
 `7dd82f53`; the only `src/` change since (#3873) is to the stream decoder's workers at 10 threads.
 
+**Why this branch's queue file lists the recipe.** The workstation admits a commit only if CI's
+`ab-recipe-validation` ran the recipe's dry run at that very commit, and it does so only for recipes
+the commit's own `bench/workstation-queue.txt` lists. The row here carries no pin and signals
+nothing. The row that does is added to master, pinned to the reviewed commit.
+
 ## The rule (`score.py`, `test_score.py`)
 
 Ratios are switched over plain, paired by round, geometric mean with a 95% t interval.
