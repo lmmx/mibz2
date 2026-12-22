@@ -758,7 +758,7 @@ impl StreamDecoder {
     /// (`Plan::for_threads`), the same window, the same threads, so that a bench arm built
     /// this way differs from production in the kernel alone (the 12-byte rules arm,
     /// `bwt::W12LazyCells`). That includes `new`'s trimmed lazy workers on the measured i9
-    /// (`trimmed`: 7 pinned and 8 unpinned from 10 threads, 6 pinned at 8, 5 pinned at 6, the
+    /// (`trimmed`: 7 pinned from 10 threads, 6 unpinned at 10 and 8 from 11, 6 pinned at 8, 5 pinned at 6, the
     /// plan's own 4 to 7 unpinned at 4 to 7, 3 pinned at 4 from 0.5.26). Where production's
     /// decoder is not lazy workers, this is `new`.
     #[doc(hidden)]
@@ -3870,8 +3870,9 @@ pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(u
 ///   0.5.26, lazy 3/12 (`OpenCells`) over eager 3/12: 0.6707 [0.6604, 0.6812]
 ///   (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z).
 ///
-/// **Shared** (`shared_cores`, `shared_cell`): on ten cores from 10 threads asked, lazy
-/// 8/32 (journal §76: lazy 7/28 took 1.049 [1.002, 1.098] of 8/32's wall); before it lazy
+/// **Shared** (`shared_cores`, `shared_cell`): on ten cores at exactly 10 threads asked,
+/// lazy 6/24 (`shared_workers_at`, the 0.5.35 §5c sweep: 0.9841 [0.9795, 0.9888] of 8/32's
+/// wall on Wikidata x4); from 11 threads asked, lazy 8/32 (journal §76: lazy 7/28 took 1.049 [1.002, 1.098] of 8/32's wall); before it lazy
 /// 7/28, measured unpinned at 10 threads at 0.873 [0.866, 0.880] of lazy 10/40
 /// (`bench-unpinned`, LOG 6949008682), and by #524 at 12 to 20.
 pub fn trimmed_workers(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<usize> {
