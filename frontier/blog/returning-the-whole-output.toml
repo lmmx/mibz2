@@ -4,14 +4,17 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "idea"
+stage = "review"
+post = "docs/site/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md"
+drafted_by = "claude-code"
+reviewed_by = ""
 rank = 2
 news_kind = "advance"
-news = "Once mibz2's workers decoded fast enough, handing a caller one fresh contiguous result became the slowest step, because every new page of a multi-hundred-megabyte buffer must be faulted in and written; spreading that work across threads, then placing each block at its final offset, and finally decoding straight into the result took whole-output decompression of four copies of the Wikidata extract from 4.58 to 5.22 GB/s across two releases on the measured ten-core workstation."
-changes = [3294, 3366, 3528, 3577, 3394, 3405]
+news = "Once mibz2's workers decoded fast enough, handing a caller one fresh contiguous result became the slowest step, because every new page of a multi-hundred-megabyte buffer must be faulted in and written; spreading that work across threads, then placing each block at its final offset, and finally decoding straight into the result took whole-output decompression of four copies of the Wikidata extract from 4.58 to 5.89 GB/s across four releases (0.5.31 to 0.5.34) on the measured ten-core workstation."
+changes = [3294, 3366, 3528, 3577, 3612, 3394, 3405]
 evidence = [
   "frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md",
   "research/composition-probes/whole-output-first-touch-production/README.md",
@@ -23,6 +26,8 @@ evidence = [
   "frontier/deltas/2026-12-16-direct-spell-fused-clmul-readback.md",
   "frontier/deltas/2026-12-17-release-0-5-32-x4-released.md",
   "frontier/deltas/2026-12-17-qbase-production-screen-readback.md",
+  "frontier/deltas/2026-12-17-release-0-5-33-x4-released.md",
+  "frontier/deltas/2026-12-21-release-0-5-34-history-readback.md",
   "docs/notebook/2026-12-15-python-uninit-bytes-handover.md",
   "docs/notebook/2026-12-15-python-handover-parallel-fill/README.md",
   "src/lib.rs",
@@ -43,19 +48,20 @@ One finding, told as a chain in which each step removes the cost the previous on
 The steps, each default and released (i9-10900K unless stated):
 1. A helper thread first-touches output pages ahead of the copies (0.5.26): Wikidata wall 0.884 at 8 threads to 0.765 at 12, at most about 3 MiB more memory; the release check found text up to 3% slower at 2, 12 and 20 threads (about 0.3 to 0.6 ms). Any machine.
 2. Each block placed at its final offset and written by two to four copier threads (0.5.27): API time 0.915 [0.898, 0.933] at 10 threads and 0.862 at 12 (4.05 GB/s at 10), 2.1% slower at 4 threads (about 1.9 ms), measured with one CPU per core. Any machine.
-3. Direct contiguous placement (0.5.31): workers decode each block straight into its final place in one vector, with no per-block buffer or copy; Wikidata x4 at 10 unrestricted threads 183.1 to 170.8 ms, 4.580 to 4.912 GB/s (API 0.936 [0.926, 0.946], released tags).
-4. Direct-page spelling with fused run-length and checksum settlement (0.5.32): 170.8 to 160.6 ms, 4.912 to 5.222 GB/s (0.949 [0.935, 0.962], released tags).
-5. Pending, add once 0.5.33 is published: the deferred interval tour (merged but unreleased) measured 160.4 to 145.6 ms, 5.76 against 5.22 GB/s (0.910 [0.895, 0.925]) in its pre-merge screen against 0.5.32; the merged build itself is not yet measured. Add its PR to changes only after publication.
+3. Direct contiguous placement (0.5.31): workers decode each block straight into its final place in one vector, with no finished block copied (a private buffer still holds the text before its last run-length expansion); Wikidata x4 at 10 unrestricted threads 183.1 to 170.8 ms, 4.580 to 4.912 GB/s (API 0.936 [0.926, 0.946], released tags).
+4. Run-length expansion and checksum a few KiB at a time while the text is in cache (0.5.32; these blocks are finished in the private buffer and then copied): 170.8 to 160.6 ms, 4.912 to 5.222 GB/s (0.949 [0.935, 0.962], released tags).
+5. The deferred interval tour (0.5.33): a block's exact length is found from its word list, then the text is spelled once, straight into the result. Released tags: 160.0 to 145.3 ms, 0.907 [0.889, 0.924].
+0.5.34 (decoding gains, not memory): 144.8 to 142.4 ms, 0.974 [0.960, 0.989], 5.89 GB/s. Its release notes' 265 ms is another clock: file read, serial hash and freeing are inside it.
 Python applies the same lesson to its own result object (VM, 4 vCPU, Wikidata 210 MB): the decoded buffer is moved into an uninitialised bytes object instead of a second copy (peak memory 436 to 241 MiB at one thread, wall unchanged), then that fill is spread over up to four copiers (wall 0.799 [0.766, 0.848] at four threads).
 
 Accuracy the post must keep:
-- Steps 3 to 5 run only on the measured workstation: an i9-10900K identified by vendor, family, model and name, 10 cores and 20 CPUs online, 20 MiB L3, AVX2 and carry-less multiply, no CPU quota, from ten requested threads, unpinned. They use the requested number of workers capped at ten including the caller, eight on dense streams. Below ten threads, pinned, or on any other machine, decode_parallel takes steps 1 and 2.
+- Until 0.5.33, steps 3 to 5 ran only on the measured workstation (since 0.5.34: at least eight cores with every SMT sibling available, at least as many threads as cores, AVX2 and carry-less multiply, no CPU quota; measured only on the i9): an i9-10900K identified by vendor, family, model and name, 10 cores and 20 CPUs online, 20 MiB L3, AVX2 and carry-less multiply, no CPU quota, from ten requested threads, unpinned. They use the requested number of workers capped at ten including the caller, eight on dense streams. Below ten threads, pinned, or on any other machine, decode_parallel takes steps 1 and 2.
 - The direct route does not serve outputs above 1 GiB: its destination is capped at 1 GiB (and at an estimate from the compressed size), and any refusal drops the attempt whole and falls back to the copier route.
 - The figures are whole-output API times for one owned contiguous result. Never compare them with the in-memory reader's lent throughput as if they were the same task.
 - Python's figures are from a 4-vCPU VM, not the i9.
 """
 unproven = """
-The merged deferred-tour build has not been measured; 0.5.33's preflight decides it. What a refused direct attempt costs on outputs above 1 GiB, which may decode up to the cap before falling back, is not measured. The first two steps' share of the whole-output gap on other machines is unmeasured. Whether a contiguous result can ever match the lent reader's speed is open: the two tasks differ, and no matched comparison separates their costs.
+The matched cost of fresh output memory on the i9 is not measured (about 70 ms a call on a VM, #3871). Whether a growing buffer keeps the gain of reuse is open. What a refused direct attempt costs on outputs above 1 GiB, which may decode up to the cap before falling back, is not measured. The first two steps' share of the whole-output gap on other machines is unmeasured. Whether a contiguous result can ever match the lent reader's speed is open: the two tasks differ, and no matched comparison separates their costs.
 """
 why = """
 A general systems lesson with a measured chain behind it: after decoding gets fast, the cost of materialising the result dominates, and removing it takes a change of where the decoder writes, not a faster kernel. It answers the question readers of the in-memory reader post will ask next.
@@ -64,5 +70,5 @@ stop_test = """
 Every figure checked against the readbacks and released-tag comparisons; the i9-only steps, thread counts and the 1 GiB limit stated where the speeds are; no reader-versus-whole-output comparison; the unreleased step written as pending until 0.5.33 is published; ordinary strict build, render check and reader gate; one card in progress.
 """
 done_when = """
-Published on master under ordinary publishing authority after 0.5.33 is published (or without its step if 0.5.33 does not carry it), linked both ways with the in-memory reader post.
+Published on master under ordinary publishing authority, linked both ways with the in-memory reader post.
 """

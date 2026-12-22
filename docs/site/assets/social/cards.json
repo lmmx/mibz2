@@ -573,6 +573,13 @@
     "section": " · Research blog",
     "title": "Proving what unsafe Rust takes on trust"
   },
+  "assets/social/blog-2026-12-22-when-returning-the-output-becomes-the-bottleneck.png": {
+    "description": "When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy.",
+    "foot": "lmmx.github.io/mibz2 · 22 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "When returning the output becomes the bottleneck"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
