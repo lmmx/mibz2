@@ -7,4 +7,4 @@ expires = "2026-12-22T11:32:08+00:00"
 owned_paths = ["Cargo.toml", "src/pooled/par_fused.rs", "src/open.rs", "src/open/dispatch.rs", "tests/post_mtf_dispatch.rs", ".just/par-fused-i9.just", "bench/cooperative/bench-post-mtf-dispatch-i9.json"]
 mechanisms = ["post-mtf-paid-consumers"]
 base = "2a6417735125dc7c4d7319d7f97dd21192dc3432"
-released = false
+released = true
