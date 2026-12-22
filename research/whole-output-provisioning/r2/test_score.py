@@ -82,6 +82,7 @@ class Judge(unittest.TestCase):
             return d
 
         for kw in (
+            dict(err="exit 1"),
             dict(hash="0"),
             dict(out=1),
             dict(used_direct=False),

@@ -100,7 +100,7 @@ def harness(ab: Path) -> None:
         "type Pages = (f64, f64, i64, i64);\n"
         "static PAGES: std::sync::Mutex<Option<(Pages, Pages)>> = std::sync::Mutex::new(None);\n"
         "static HUGE: std::sync::Mutex<Option<u64>> = std::sync::Mutex::new(None);\n\n"
-        "/// Read after the output is verified and before it is freed, outside every timed span\n"
+        "/// Read after the output is verified and before it is freed: outside `api_s`, inside `wall`\n"
         "fn huge_now() {\n"
         '    *HUGE.lock().unwrap() = std::fs::read_to_string("/proc/self/smaps_rollup").ok().and_then(|s| {\n'
         '        s.lines().find_map(|l| l.strip_prefix("AnonHugePages:")?.split_whitespace().next()?.parse::<u64>().ok())\n'

@@ -19,3 +19,4 @@ Ok((27900000, "a63d56f652e736d4")) direct=true calls=31 bytes=0 failed=31 errno=
 5300..5600: 0 decode, 300 refuse, switch acted on 265, direct accepted 0; all agree
 b48 exact with the switch off and on, and with every request refused (12, 14, 22)
 just validate-bench-direct-prefault-r2-i9: exit 0
+Repeated after review 6457530613's corrections: scorer tests pass, and just validate-bench-direct-prefault-r2-i9 exits 0

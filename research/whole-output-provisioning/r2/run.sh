@@ -14,6 +14,9 @@ export RUSTUP_TOOLCHAIN=1.99.1
 unset GLIBC_TUNABLES MALLOC_MMAP_MAX_ MALLOC_TRIM_THRESHOLD_ MALLOC_TOP_PAD_ RUSTFLAGS
 [ "$mode" = validate ] || unset WOP_FORCE_WORKERS
 git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
+for t in lbzip2 python3 cargo; do
+  command -v $t > /dev/null || { echo "$t is not installed: the build or corpus step needs it"; exit 1; }
+done
 W=$PWD/target/direct-prefault-r2
 stamp=$(cat "$here"/{stage.py,wop.rs,kept.rs,reuse_probe.rs,checks.rs,sequence_probe.rs,build.sh} | sha256sum | cut -c1-12)
 B=$W/build-${PIN:0:12}-$stamp

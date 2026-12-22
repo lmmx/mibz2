@@ -124,6 +124,15 @@ queue row and ready signal.
 names the recipe. The `whole-output-provisioning` card is neither, so that card edit has to land
 with the row.
 
+**Review.** Independent review 6457530613 at `7f36fa81` said NOT FIT TO QUEUE for one reason: the
+registration demanded an unchanged `Cargo.lock`, which a release bump always changes. The arms,
+`unsafe`, timing, scorer and run script held up. The condition now allows `mibz2`'s own version line
+and nothing else. The same change makes the scorer read the harness's `err` field (it read `error`,
+so that check did nothing), says what process wall covers, says that only a rise in peak RSS
+guards, and makes a missing `lbzip2` stop the run with a message. No arm, threshold or prediction
+changed, and there is still no i9 data. The corpus step needs the network the first time, so the
+recipe cannot build its inputs under Podman housing.
+
 ## 6. Checks on the staged arm
 
 - libbzip2's bytes on all five corpora in both builds, and across all nine reuse arms.

@@ -100,8 +100,10 @@ impl Crew {
 
     pub fn run(&self, n: usize, f: &(dyn Fn(usize) + Sync)) {
         assert!(n >= 1 && n <= self.to.len() + 1);
-        // SAFETY: only the lifetime changes; every borrow ends before this function returns or
-        // unwinds, because it first waits for all n - 1 reports.
+        // SAFETY: only the lifetime changes; every borrow ends before this function returns,
+        // because it first waits for all n - 1 reports. The one gap is a failed `send` below, which
+        // would unwind with earlier jobs running. It needs a dead crew thread, and those catch
+        // their tasks' panics and exit only once the crew is dropped. Research use only.
         let task: *const Task = unsafe { std::mem::transmute::<*const (dyn Fn(usize) + Sync), *const Task>(f) };
         for tx in &self.to[..n - 1] {
             tx.send(Job(task)).expect("crew thread");

@@ -35,8 +35,9 @@ huge-page policy throughout. Minor faults are recorded but cannot tell the arms 
 Linux counts the pages a populate request makes present. Any failure voids the run.
 
 **The pin must be what shipped.** Before the row is queued, `v0.5.35` has to exist and
-`git diff f90814c8 v0.5.35 -- src Cargo.lock rust-toolchain.toml` has to be empty, with `Cargo.toml`
-differing at most in the version. Otherwise this is re-pinned and reviewed again. The first pin was
+`git diff f90814c8 v0.5.35` has to show nothing in `src/` or `rust-toolchain.toml`, and in
+`Cargo.toml` and `Cargo.lock` nothing but `mibz2`'s own version line (the release bump rewrites it
+in both; the pin still says 0.5.34). Otherwise this is re-pinned and reviewed again. The first pin was
 `7dd82f53`; the only `src/` change since (#3873) is to the stream decoder's workers at 10 threads.
 
 ## The rule (`score.py`, `test_score.py`)
@@ -47,8 +48,17 @@ Ratios are switched over plain, paired by round, geometric mean with a 95% t int
 2. **NOT ESTABLISHED:** otherwise, the Wikidata x4 call-time interval reaches 1.
 3. **GAIN:** the x4 call-time interval is wholly below 1, and so are the distinct corpus's
    call-time and x4's process-wall intervals; no Wikidata or text loss that the performance
-   policy sends to the owner; random no more than 5% slower beyond noise; peak RSS within 1%.
+   policy sends to the owner; random no more than 5% slower beyond noise; peak RSS no more than
+   1% higher (a fall is reported and does not guard).
 4. **GAIN WITH GUARDS:** call time gains on x4 but something in 3 fails. The reasons are listed.
+
+**What is timed.** Call time (`api_s`) is the `decode_parallel` call alone. Process wall (`wall`) is
+taken inside the process: reading the input, the call, hashing the output, one `smaps_rollup` read
+and freeing the buffers. It leaves out process start and exit. Both arms carry the same extras, so
+they pull its ratio towards 1.
+
+**Reported, never judged:** other processes' load during a run (`others_busy`) and the aligned
+build, including any loss there. The readback has to state both.
 
 One run. It is not repeated to chase a class; a void run is repeated only for a named, fixed cause.
 

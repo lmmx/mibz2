@@ -45,7 +45,7 @@ def load(path):
 def check(r, forced):
     name = f"{r.get('corpus')} {r.get('arm')} round {r.get('round')}"
     need(r.get("corpus") in KNOWN and r.get("arm") in (PLAIN, ASK), f"unexpected row {name}")
-    need(not r.get("error") and r.get("termination", "success") == "success", f"failed: {name}")
+    need(not r.get("err") and r.get("termination", "success") == "success", f"failed: {name}")
     digest, size, big = KNOWN[r["corpus"]]
     need(r.get("hash") == digest and r.get("out") == size, f"wrong bytes: {name}")
     need(r.get("used_direct") is True, f"not the direct route: {name}")
