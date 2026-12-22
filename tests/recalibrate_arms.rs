@@ -47,8 +47,9 @@ const CELLS: [(bool, usize, &str, &str); 11] = [
     (false, 4, "mibz2-occ-4-16", "mibz2-oce-4-16"),
     (false, 6, "mibz2-occ-6-24", "mibz2-oce-6-24"),
     (false, 8, "mibz2-occ-8-32", "mibz2-occ-8-32"),
-    // unpinned from 10 threads: lazy 8/32 (`UNPINNED_FROM_TEN = 8`, journal §76)
-    (false, 10, "mibz2-occ-8-32", "mibz2-occ-10-40"),
+    // unpinned at exactly 10 threads: lazy 6/24 (`shared_workers_at`, the 0.5.35 §5c sweep);
+    // from 11, lazy 8/32 (`shared_workers(10)`, journal §76)
+    (false, 10, "mibz2-occ-6-24", "mibz2-occ-10-40"),
     (false, 12, "mibz2-occ-8-32", "mibz2-occ-10-48"),
     (false, 16, "mibz2-occ-8-32", "mibz2-occ-10-64"),
     (false, 20, "mibz2-occ-8-32", "mibz2-occ-10-80"),
