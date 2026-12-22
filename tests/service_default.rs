@@ -143,10 +143,11 @@ fn the_entry_points_reach_the_service_core() {
             assert!(got == *data, "{name}: {e:?}: the bytes");
             let Some(b) = b else { continue };
             // (lazy workers beat the service core at 10 threads, #145 LOG 6905312941, so
-            // it is no longer the default: lazy workers of a block each, eight of them
-            // unpinned from journal §76; seven before, #515 and REVIEW 6943617731)
+            // it is no longer the default: lazy workers of a block each, six of them
+            // unpinned at exactly 10 from the 0.5.35 §5c sweep; eight from journal §76,
+            // seven before, #515 and REVIEW 6943617731)
             assert!(!b.service && !b.pipelined, "{name}: {e:?}: {b:?}");
-            assert_eq!(b.threads, 8, "{name}: {e:?}");
+            assert_eq!(b.threads, 6, "{name}: {e:?}");
             assert!(b.counts.is_none(), "{name}: {e:?}");
         }
     }
@@ -230,7 +231,8 @@ fn the_existing_plan_otherwise() {
         (i9.clone(), 7, false, 7, false),
         (i9.clone(), 8, false, 8, false),
         (i9.clone(), 9, false, 9, false),
-        (i9.clone(), 10, false, 8, true),
+        // (exactly 10 threads: lazy 6/24, the 0.5.35 §5c sweep; 8/32 from 11, journal §76)
+        (i9.clone(), 10, false, 6, true),
         (i9.clone(), 11, false, 8, true),
         (i9.clone(), 20, false, 8, true),
         (limited.clone(), 6, false, 6, false),
