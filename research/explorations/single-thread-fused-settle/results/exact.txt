@@ -1,0 +1,7 @@
+exact	text.bz2	55563809 bytes, both paths
+exact	records.bz2	38400000 bytes, both paths
+exact	runs.bz2	40000041 bytes, both paths
+exact	random.bz2	32000000 bytes, both paths
+exact	pattern.bz2	78400000 bytes, both paths
+exact	onebyte.bz2	80000000 bytes, both paths
+exact	wikidata.bz2	209700196 bytes, both paths

@@ -4,10 +4,12 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 3
-status = "idea"
+status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "idea"
+stage = "review"
+post = "docs/site/blog/2026-12-22-unwritten-output-as-scratch-space.md"
+drafted_by = "claude-code"
 rank = 3
 news_kind = "advance"
 news = "mibz2 now spells each run-heavy block's intermediate words into the part of the block's own output buffer that has not been written yet, then walks that output in pages, so this step needs no separate scratch and Wikidata decodes 6 to 12% faster at eight to twelve threads on the measured ten-core workstation."
@@ -21,7 +23,7 @@ evidence = [
   "src/open/out_tail_tour.rs",
 ]
 premises = ["frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md"]
-links = ["docs/site/blog/2026-11-19-open-returns.md", "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md"]
+links = ["docs/site/blog/2026-11-19-open-returns.md", "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md", "docs/site/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md"]
 reader = """
 A systems programmer who knows caches and scratch buffers. The general idea (an output buffer that will be overwritten anyway is free working memory until then) transfers beyond bzip2; the post needs only enough of the Open kernel to show what is built there.
 """
@@ -35,7 +37,7 @@ Checked figures (i9-10900K, default build, any machine):
 It is also the base the later direct whole-output steps build on: their page tour is this tour.
 """
 unproven = """
-The two harnesses disagree at four threads (adoption panel 0.854 against 0.985 [0.962, 1.009] in the release check), and the cause (inputs, placement, worker trims) is not isolated. The cache-contention explanation is inferred from CPU and memory-traffic figures, not measured as cache misses on the default build. Nothing is measured off the i9 beyond CI's paired bench.
+The four-thread disagreement (adoption panel 0.854 against 0.985 [0.962, 1.009] in the release check) was explained from source while drafting: the panel ran unpinned, where 0.5.25 runs four workers on the Open kernel, and the release check ran pinned to four cores, where it ran three workers on the eager Cells kernel, which this change does not touch (`trimmed` in src/parallel.rs at v0.5.25). The medians agree (76 ms against 133 ms for the base); no single experiment runs both placements. By workers on the Open kernel, the CPU saving is flat at 10 to 14% and the wall saving falls from 15% at four workers to 1 to 6% at eight; the serial scanner as the cause is inferred. The cache-contention explanation is inferred from CPU and memory-traffic figures, not measured as cache misses on the default build. Nothing is measured off the i9 beyond CI's paired bench.
 """
 why = """
 A transferable systems idea with a released, measured default-path gain, and the foundation of the later whole-output work.

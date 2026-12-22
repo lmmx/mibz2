@@ -286,8 +286,8 @@ the rest is bounded by the 36-block window and each worker's working tables. The
 call's peak is dominated by the output it must return, 838.8 MB or 800 MiB. That is the memory a consumer
 avoids when it only needs to see each byte once. This was one development run, not a release
 measurement, and it compares two calls that do different work, so its timings are not a speed
-comparison and are not quoted here; the whole-output call's own speed is the subject of a separate
-post.
+comparison and are not quoted here; the whole-output call's own speed is the subject of
+[When returning the output becomes the bottleneck](2026-12-22-when-returning-the-output-becomes-the-bottleneck.md).
 
 ## 6. What we do not know yet
 

@@ -1,0 +1,13 @@
+arm	decode_ms	finish_ms	drop_ms	minor_faults
+fresh	302.7	87.5	6.8	51926
+populate	284.5	69.6	6.5	51926
+huge	367.4	152.3	3.9	59288
+reuse	255.0	42.4	0.0	0
+fresh	300.9	86.4	6.8	51926
+populate	283.6	68.9	6.9	51926
+huge	366.0	151.7	3.8	59090
+reuse	290.1	41.6	0.0	107
+fresh	302.0	85.4	6.7	51926
+populate	289.2	70.2	6.3	52696
+huge	367.7	151.9	4.1	59090
+reuse	256.9	42.5	0.0	0

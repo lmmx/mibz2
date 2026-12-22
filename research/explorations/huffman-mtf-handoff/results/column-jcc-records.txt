@@ -1,0 +1,5 @@
+# records.bz2: 0 records-route blocks (0 Open); column route 43 blocks, 38399687 symbols, 121191 run digits
+route	arm	median_ms	paired_vs_C	saving_as_%_of_W
+column	C	327.442	1.0000	0.00
+column	C1	330.816	1.0072	-0.55
+column	W	428.307	1.3062	-23.44
