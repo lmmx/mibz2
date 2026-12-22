@@ -1,0 +1,13 @@
+# text.bz2: 52 records-route blocks (0 Open); column route 0 blocks, 0 symbols, 0 run digits
+# ceilings exact on 52 blocks
+route	arm	median_ms	paired_vs_A	min	max	saving_vs_A_as_%_of_W
+nonopen	A	50.484	1.0000	1.0000	1.0000	0.00
+nonopen	S1	49.814	0.9869	0.9697	1.0018	0.25
+nonopen	S2	49.572	0.9815	0.9448	1.0072	0.35
+nonopen	S3	46.503	0.9208	0.8949	0.9584	1.52
+nonopen	S4	47.279	0.9412	0.9078	0.9819	1.13
+nonopen	H	28.445	0.5631	0.5328	0.5969	8.39
+nonopen	N	26.879	0.5324	0.5023	0.5665	8.96
+nonopen	N4	27.996	0.5573	0.5250	0.5780	8.48
+nonopen	HD	1.914	0.0381	0.0355	0.0396	18.36
+nonopen	W	264.757	5.2371	3.6959	5.4751	-80.91
