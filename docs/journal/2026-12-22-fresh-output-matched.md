@@ -59,7 +59,7 @@ time. On the small set the "first" pass is 64 calls, so later files in it alread
 Keeping the buffer does not raise peak memory (882 MiB either way on x4), but the caller goes
 on holding it between calls.
 
-## 3. The smallest API that exposes it (a proposal; nothing is built)
+## 3. The smallest API that exposes it (withdrawn as it stands: section 9)
 
 ```rust
 /// Decodes into `out` and returns the bytes written. On error `out`'s contents are unspecified.
@@ -92,6 +92,11 @@ idea on 0.5.33.
 
 ## 5. The i9 test, and what stands between it and the queue
 
+The recipe was re-pinned the same day to `f90814c81981a79478f63ddde203ea283016a7bf`, the 0.5.35
+release candidate, still before any i9 data. #3873, the only `src/` change between the pins, sets
+the stream decoder's workers at 10 threads and does not touch the direct route. The mutant,
+refusal and dry-run checks were repeated there and pass.
+
 `bench-direct-prefault-r2-i9` replaces #3709's recipe, which could not have run usefully:
 
 - **Its pin is 0.5.33.** On 0.5.35 its staging would also have asked the lent reader's
@@ -115,6 +120,10 @@ drop that path. If #3628 merges first, `attempt_budget` changes and this pin sho
 independent review of the recipe's exact head; a live hold on `whole-output-provisioning`; the
 queue row and ready signal.
 
+**The queue row's claim.** The run-signal gate takes a row only from a workstation-queue claim that
+names the recipe. The `whole-output-provisioning` card is neither, so that card edit has to land
+with the row.
+
 ## 6. Checks on the staged arm
 
 - libbzip2's bytes on all five corpora in both builds, and across all nine reuse arms.
@@ -137,3 +146,35 @@ clear departure appears, but the intervals are too wide to confirm it.
 
 The one-thread production change waits for the i9 result above. Fusion alone was flat, so no
 workstation slot goes to the one-thread combination before then.
+
+## 9. Different files in sequence: the slice alone is not enough
+
+Section 2 repeats one file, which is the best case for a kept buffer. Here six different pieces of
+the distinct corpus (250 to 700 MB decoded) are each decoded once in one process, at `f90814c8`,
+six paired rounds. `into` uses the proposed function as documented: keep the first output, decode
+into it, and when a file does not fit, decode it fresh and keep that. `roomy` starts with a 1 GiB
+buffer. Total time, calls and frees, against a fresh output every time (default, aligned build):
+
+| order | `into` | `roomy` |
+|---|---|---|
+| largest first | 0.872 [0.831, 0.915], 0.914 [0.843, 0.991] | 0.866 [0.831, 0.903], 0.886 [0.789, 0.995] |
+| mixed | 1.002 [0.955, 1.050], 1.009 [0.955, 1.065] | 0.850 [0.827, 0.874], 0.839 [0.795, 0.886] |
+| smallest first | **1.645 [1.597, 1.694], 1.660 [1.578, 1.747]** | 0.880 [0.837, 0.925], 0.905 [0.869, 0.943] |
+
+- **First call:** no arm shows a gain or loss beyond noise. Reuse pays from the second file.
+- **A file that does not fit is decoded twice.** The route fills the buffer, finds no room and
+  throws the work away: in mixed order the 700 MB file takes 816 ms against 534 ms fresh.
+- **With room, different files keep the gain:** 10-16% of total time here.
+- **Peak memory** is about the same in every arm (976-1,000 MiB, inputs included), but a kept
+  buffer stays resident between calls.
+
+The frozen rule required `into` to be no slower in all three orders. It fails in smallest-first, so
+**the slice-only function is not proposed on its own.** The predictions were 0.84, 0.98 and 1.45;
+the loss when files grow is larger than predicted.
+
+**Next, before any API is chosen:** grow the buffer and continue instead of refusing. The route
+already keeps its plans and block buffers when an epoch stops for room, and #3628 uses that to
+avoid the second decode. The test is the same three orders with a `&mut Vec<u8>` that grows between
+epochs, charging the copy of the finished prefix and the zeroing of new room.
+
+Every arm gives the same bytes for each file, and each length matches the piece that was compressed.

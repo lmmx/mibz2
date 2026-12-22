@@ -13,3 +13,9 @@ Ok((27900000, "a63d56f652e736d4")) direct=true calls=31 bytes=0 failed=31 errno=
 600..1200: 0 decode, 600 refuse, switch acted on 514, direct accepted 0; all agree
 ## RLIMIT_AS on wikidata-x4: both arms abort on a failed allocation at 60000-1200000 KiB and decode exactly at 1400000 and 1800000
 ## not run: a hard physical-memory limit (memory cgroup)
+
+# Repeated at source f90814c8 (the re-pinned i9 arm), default build
+5000..5300: 0 decode, 300 refuse, switch acted on 255, direct accepted 0; all agree
+5300..5600: 0 decode, 300 refuse, switch acted on 265, direct accepted 0; all agree
+b48 exact with the switch off and on, and with every request refused (12, 14, 22)
+just validate-bench-direct-prefault-r2-i9: exit 0

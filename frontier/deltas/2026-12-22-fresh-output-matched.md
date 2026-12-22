@@ -11,4 +11,7 @@ evidence: docs/journal/2026-12-22-fresh-output-matched.md; research/whole-output
 - **Reservation:** the recipe avoids every path the parked #3628 lease holds. #3628's head no longer changes `.just/bench.just`.
 - **Corpus:** `wikidata-distinct` (2.67 GB) exceeds the direct route's 1 GiB limit and measures the fallback; use a cut below the limit for direct-route work.
 
-Next: independent review of the recipe's exact head, then the queue row behind the 0.5.35 recalibration. The one-thread change stays parked until the readback.
+- **Different files in sequence:** a caller's slice used as documented takes 0.87-0.91 of fresh total time largest first, 1.00-1.01 mixed and 1.65-1.66 smallest first, because a file that does not fit is decoded twice. The slice-only API is not proposed. A buffer with room from the start takes 0.84-0.91 in all three orders.
+- **Pin:** the i9 recipe measures `f90814c8`, the 0.5.35 candidate.
+
+Next: independent review of the recipe's exact head. Once 0.5.35 is tagged with the same source, the hold, then the queue row with the card edit its claim gate needs. The API question continues with a buffer that grows without decoding twice. The one-thread change stays parked until the readback.
