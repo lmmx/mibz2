@@ -1,0 +1,45 @@
+=== exact (all 8 corpora, arms 0/1/2) ===
+exact PASS target/direct-prefault-128k-i9/corpora/wikidata-x4.bz2 out=838800784 hash=f55c7b77f4962d85 direct=[true, true, true] calls=[0, 932, 6524] bytes=[0, 834957312, 834957312]
+exact PASS target/direct-prefault-128k-i9/corpora/wikidata-distinct-1200.bz2 out=853199974 hash=dd731c63ebf3ab52 direct=[true, true, true] calls=[0, 948, 6627] bytes=[0, 849297408, 847286272]
+exact PASS research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 out=63501400 hash=afaf731ba5c0ce55 direct=[true, true, true] calls=[0, 64, 520] bytes=[0, 63238144, 63238144]
+exact PASS research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 out=7937675 hash=33ac74a676e28dff direct=[true, true, true] calls=[0, 0, 0] bytes=[0, 0, 0]
+exact PASS research/pooled-division/corpora/random.bz2 out=2000000 hash=3e78bb7f9fbf943c direct=[true, true, true] calls=[0, 0, 0] bytes=[0, 0, 0]
+exact PASS research/pooled-division/corpora/records.bz2 out=2400000 hash=b340f4a2e3237f50 direct=[true, true, true] calls=[0, 0, 0] bytes=[0, 0, 0]
+exact PASS research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2 out=2500444 hash=4d641737bfaa9f50 direct=[false, false, false] calls=[0, 0, 0] bytes=[0, 0, 0]
+exact PASS research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2 out=4900000 hash=0fe6d4ffb1baa405 direct=[false, false, false] calls=[0, 0, 0] bytes=[0, 0, 0]
+
+=== reusable-buffer try_decode_into zero-provisioning (arms 1/2 x 3 passes) ===
+reuse PASS target/direct-prefault-128k-i9/corpora/wikidata-x4.bz2 out=838800784 hash=f55c7b77f4962d85 calls=0 bytes=0 (arms 1,2 x 3 passes)
+reuse PASS target/direct-prefault-128k-i9/corpora/wikidata-distinct-1200.bz2 out=853199974 hash=dd731c63ebf3ab52 calls=0 bytes=0 (arms 1,2 x 3 passes)
+reuse PASS research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 out=63501400 hash=afaf731ba5c0ce55 calls=0 bytes=0 (arms 1,2 x 3 passes)
+
+=== LD_PRELOAD madvise refusal (text-x8) ===
+refusal PASS EINVAL arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 calls=1 bytes=0 failed=1 errno=22 unsupported=true
+refusal PASS EINVAL arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls=1 bytes=0 failed=1 errno=22 unsupported=true
+refusal PASS ENOSYS arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 calls=1 bytes=0 failed=1 errno=38 unsupported=true
+refusal PASS ENOSYS arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls=1 bytes=0 failed=1 errno=38 unsupported=true
+refusal PASS ENOMEM arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=0 failed=64 errno=12 unsupported=false
+refusal PASS ENOMEM arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=0 failed=64 errno=12 unsupported=false
+refusal PASS EFAULT arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=0 failed=64 errno=14 unsupported=false
+refusal PASS EFAULT arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=0 failed=64 errno=14 unsupported=false
+refusal PASS PARTIAL_ENOMEM_AFTER_3 arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=3100672 failed=61 errno=12 unsupported=false
+refusal PASS PARTIAL_ENOMEM_AFTER_3 arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=0 failed=64 errno=12 unsupported=false
+
+=== seeded malformed-input parity (1200 mutants, arms 0/1/2 vs 1T) ===
+mutants PASS research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 total=1200 ok=1 err=1199 calls=[0, 0, 0]
+
+=== RLIMIT_AS parity ===
+RLIMIT_AS 384MiB text-x8 direct-plain rc=0 single OK arm=direct-plain out=63501400 hash=afaf731ba5c0ce55 direct=true calls=0 bytes=0 failed=0 errno=0 vmhwm_kib=113428
+RLIMIT_AS 512MiB wikidata-x4 direct-plain rc=134 memory allocation of 189678928 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RLIMIT_AS 384MiB text-x8 direct-mpw-block rc=0 single OK arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 direct=true calls=64 bytes=63238144 failed=0 errno=0 vmhwm_kib=114404
+RLIMIT_AS 512MiB wikidata-x4 direct-mpw-block rc=134 memory allocation of 956305 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RLIMIT_AS 384MiB text-x8 direct-mpw-128k rc=0 single OK arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 direct=true calls=520 bytes=63238144 failed=0 errno=0 vmhwm_kib=113172
+RLIMIT_AS 512MiB wikidata-x4 direct-mpw-128k rc=134 memory allocation of 189678928 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+=== standalone partial mid-block refusal on direct-mpw-128k (REFUSE_AFTER=3, ENOMEM) ===
+single OK arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 direct=true calls=67 bytes=393216 failed=64 errno=12 vmhwm_kib=112988
+
+=== seeded malformed-input parity above 16 MiB gate (text-x8, 200 mutants) ===
