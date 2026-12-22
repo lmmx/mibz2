@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-direct-prefault-r2-i9/20261222T122634Z-c866db5fb420",
+ "branch": "claude/dreamy-keller-w8fxwc",
+ "eta": "2026-12-22T12:46:34Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-direct-prefault-r2-i9-20261222T122623Z.log",
+ "overdue_at": "2026-12-22T13:06:34Z",
+ "overrun_factor": 2,
+ "pin": "c866db5fb420d8167fdd89e6f4b2aa44fd9dba2d",
+ "recipe": "bench-direct-prefault-r2-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-22T12:26:34Z"
+}
