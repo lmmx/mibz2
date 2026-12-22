@@ -159,7 +159,7 @@ def main() -> None:
     subprocess.run(["tar", "-x", "-C", str(dest)], input=tar, check=True)
     direct_route(dest / "src")
     harness(dest / "examples" / "ab.rs")
-    for probe in ("reuse_probe.rs", "checks.rs"):
+    for probe in ("reuse_probe.rs", "checks.rs", "sequence_probe.rs"):
         shutil.copy(HERE / probe, dest / "examples" / probe)
 
 

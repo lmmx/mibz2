@@ -40,3 +40,31 @@ finish job first asks for its block's pages in one request.
 Prediction: call time 0.97 on Wikidata x4 (0.94-1.00) and 0.97 on distinct blocks. A bare-metal
 fault costs less than a VM's, so the VM ratio is an upper bound on the gain. Peak RSS unchanged
 within 1%. Text and random within 0.98-1.03. The rule is in README.md.
+
+## Re-pin, 22 December 2026, before any i9 data
+
+The i9 recipe's source moves from `7dd82f53` to `f90814c81981a79478f63ddde203ea283016a7bf`, the
+0.5.35 release candidate. The only `src/` change between them (#3873) sets the stream decoder's
+workers at exactly 10 unpinned threads. The direct route, which both arms use, is untouched, so
+part B's prediction stands. Part A's results stay at `7dd82f53`.
+
+## C. Different files in sequence (VM), written before any sequence run
+
+Six different pieces of the distinct Wikidata corpus, 250 to 700 MB decoded, each decoded once in
+one process, at `f90814c8`. Arms: `fresh`; `into`, the proposed function used as documented (keep
+the first output, decode into it, and on a refusal decode fresh and keep that); `roomy`, the same
+with a 1 GiB buffer from the start. Orders: mixed (400, 250, 700, 300, 550, 470), largest first,
+smallest first. Six paired rounds, default and aligned builds. Total is every call plus every free.
+
+| order | `into` total / fresh | `roomy` total / fresh |
+|---|--:|--:|
+| largest first | 0.84 | 0.86 |
+| mixed | 0.98 | 0.86 |
+| smallest first | 1.45 | 0.86 |
+
+First call: `into` and `fresh` equal; `roomy` within 2%. A file that does not fit is decoded up to
+the buffer's end, thrown away and decoded again, so `into` should lose badly when files grow.
+
+**Rule.** The slice-only function is good enough to propose alone only if `into` is no slower than
+`fresh` in total, beyond noise, in all three orders and both builds. If it is slower in any, the API
+needs a way to size or grow the buffer without decoding twice, and that is tested before a choice.

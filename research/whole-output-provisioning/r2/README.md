@@ -1,6 +1,6 @@
 # `bench-direct-prefault-r2-i9`: does asking for output pages a block at a time pay on the i9?
 
-Claim `whole-output-provisioning`. Written 22 December 2026, before any i9 data. This replaces
+Claim `whole-output-provisioning`. Written 22 December 2026 and re-pinned the same day, both before any i9 data. This replaces
 the registration in #3709 (`bench-direct-prefault-i9`, reviewed at `b670927f`), which can no
 longer answer the question: its source pin is 0.5.33, and on 0.5.35 its staging would ask
 `pool_workers_here`, now the lent reader's admission rule, where `decode_parallel` asks
@@ -14,7 +14,7 @@ Wikidata blocks and the existing guardrails; keep output parity and peak RSS in 
 
 | | |
 |---|---|
-| source | `7dd82f53c5ea4aa477bbfb821487083e19020d2f`: master after 0.5.35 merged; `stage.py` copies it and refuses if the direct route has moved |
+| source | `f90814c81981a79478f63ddde203ea283016a7bf`, the 0.5.35 release candidate; `stage.py` copies it and refuses if the direct route has moved |
 | arms | `direct-plain`, `direct-provision`. Both call the public `decode_parallel` in the same binary |
 | the one difference | in `Work::Finish`, before a block is copied out, `direct-provision` calls `madvise(MADV_POPULATE_WRITE)` once on the whole pages inside that block's destination. Both arms read the switch. It acts only when the reservation is at least 16 MiB |
 | threads | 10, unrestricted, 2 s settle |
@@ -33,6 +33,11 @@ forced workers; the switch as the arm asks; over 98% of the output's bytes reque
 in the switched arm on the three large corpora and none anywhere else; no refused request; one
 huge-page policy throughout. Minor faults are recorded but cannot tell the arms apart, because
 Linux counts the pages a populate request makes present. Any failure voids the run.
+
+**The pin must be what shipped.** Before the row is queued, `v0.5.35` has to exist and
+`git diff f90814c8 v0.5.35 -- src Cargo.lock rust-toolchain.toml` has to be empty, with `Cargo.toml`
+differing at most in the version. Otherwise this is re-pinned and reviewed again. The first pin was
+`7dd82f53`; the only `src/` change since (#3873) is to the stream decoder's workers at 10 threads.
 
 ## The rule (`score.py`, `test_score.py`)
 
@@ -59,7 +64,9 @@ Prediction: `PREDICTIONS.md`, part B.
 `checks.rs` and `refuse_madvise.c`; output in `results/checks.txt`. They cover this research
 binary, not a production candidate.
 
-## The reuse study
+## The reuse and sequence studies
 
 `reuse_probe.rs`, `reuse_run.py` and `score_reuse.py`; predictions in `PREDICTIONS.md`, part A;
-results in `results/reuse.md`. It is VM only and queues nothing.
+results in `results/reuse.md`, at source `7dd82f53`. `sequence_probe.rs`, `sequence_run.py` and
+`score_sequence.py`: part C, results in `results/sequence.md`, at `f90814c8`. Both are VM only and
+queue nothing.

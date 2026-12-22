@@ -5,7 +5,7 @@
 #                      the scorer's tests, then one untimed smoke with its route forced
 # The library measured is PIN's, staged by stage.py; this checkout's src/ is never built.
 set -euo pipefail
-PIN=7dd82f53c5ea4aa477bbfb821487083e19020d2f
+PIN=f90814c81981a79478f63ddde203ea283016a7bf
 ROUNDS=16 THREADS=10
 mode=${1:-run}
 here=research/whole-output-provisioning/r2
@@ -15,7 +15,7 @@ unset GLIBC_TUNABLES MALLOC_MMAP_MAX_ MALLOC_TRIM_THRESHOLD_ MALLOC_TOP_PAD_ RUS
 [ "$mode" = validate ] || unset WOP_FORCE_WORKERS
 git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
 W=$PWD/target/direct-prefault-r2
-stamp=$(cat "$here"/{stage.py,wop.rs,kept.rs,reuse_probe.rs,checks.rs,build.sh} | sha256sum | cut -c1-12)
+stamp=$(cat "$here"/{stage.py,wop.rs,kept.rs,reuse_probe.rs,checks.rs,sequence_probe.rs,build.sh} | sha256sum | cut -c1-12)
 B=$W/build-${PIN:0:12}-$stamp
 mkdir -p "$W"
 if [ ! -e "$B/binaries.sha256" ]; then
