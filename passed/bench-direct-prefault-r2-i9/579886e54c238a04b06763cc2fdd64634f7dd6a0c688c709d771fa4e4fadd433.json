@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-22T11:15:00Z",
+ "commit": "c866db5fb420d8167fdd89e6f4b2aa44fd9dba2d",
+ "components": {
+  "bench": "4eb5b13a04b035a8ea8f305b6a514a632ea810c486a1e8ae71765fa34c69adf3",
+  "build": {
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "31e32650fa762b9b6c9185dae61730feafe20704",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "b83a0e40c0f865d1c7e7e561d6f7e4e7f5a848ed",
+   "tests": "bff47bb3aaa5c0301a4dd4d97366049bb4ca5855"
+  },
+  "definition": "0e38f638739154bee2275bc8552c56a4c3e2a3b3e0e32da9b095924dc3f548d0",
+  "entry": "97f2e87374b90484d7e5bc641fe1908228c2b22e78c030331ad75ce189681401",
+  "paths": {
+   "research/whole-output-provisioning/r2": "9551557f0ad3c75ef2f3efb5aeb7d8823695b0ef"
+  },
+  "plan": "absent",
+  "preamble": "0ff9e58bbcf083f932c983fe86007ff080a696577d54fc70967b5f75a8472811",
+  "queue_rows": "16f7063907587f5c3e55636174eac2dc635acfb299e427ea749fa617bf97359e",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "8d9db40bce076cb50abce4ddbb12b80502b645f5",
+   "Cargo.toml": "31e32650fa762b9b6c9185dae61730feafe20704",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "579886e54c238a04b06763cc2fdd64634f7dd6a0c688c709d771fa4e4fadd433",
+ "recipe": "bench-direct-prefault-r2-i9",
+ "run_id": "51041125548",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51041125548"
+}
