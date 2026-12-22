@@ -113,7 +113,7 @@ The research screen that qualified the reader cannot settle it. In that screen e
 | Blocks lent one at a time (`parallel_in_memory`) | 107.5 MiB |
 | One vector of the whole output (`decode_parallel`) | 922.0 MiB |
 
-About 45 MiB of the reader's peak is the compressed input itself (four copies of an 11.9 MB file); the rest is bounded by the 36-block window and each worker's working tables. The whole-output call's peak is dominated by the output it must return, 838.8 MB or 800 MiB. That is the memory a consumer avoids when it only needs to see each byte once. This was one development run, not a release measurement, and it compares two calls that do different work, so its timings are not a speed comparison and are not quoted here; the whole-output call's own speed is the subject of a separate post.
+About 45 MiB of the reader's peak is the compressed input itself (four copies of an 11.9 MB file); the rest is bounded by the 36-block window and each worker's working tables. The whole-output call's peak is dominated by the output it must return, 838.8 MB or 800 MiB. That is the memory a consumer avoids when it only needs to see each byte once. This was one development run, not a release measurement, and it compares two calls that do different work, so its timings are not a speed comparison and are not quoted here; the whole-output call's own speed is the subject of [When returning the output becomes the bottleneck](<https://lmmx.github.io/mibz2/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/index.md>).
 
 ## 6\. What we do not know yet
 
