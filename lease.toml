@@ -11,4 +11,4 @@ question = "Frozen three-arm i9 follow-up (stock vs block-sized vs 128 KiB chunk
 draws_on = ["whole-output-provisioning@15a6cbd44bb915777ada4a4698ca70af7145c8bd", "explore--first-call-output-memory@613b38cc364734b20f2e33ad3e56a37c51e70483"]
 checkpoint = "research/direct-prefault-128k-i9"
 base = "15a6cbd44bb915777ada4a4698ca70af7145c8bd"
-released = false
+released = true
