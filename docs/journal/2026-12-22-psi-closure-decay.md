@@ -2,6 +2,8 @@
 
 Owner direction: find a genuinely new combinatorial route to a large speedup, separate from 0.5.35, starting from the decoder and not from a list of mathematics. This is the checkpoint for the first pass: no production edits, no i9 queue work, release untouched. Harness and raw output: `research/explorations/psi-closure-decay/` (claim `explore--psi-closure-decay`).
 
+**Update (later the same day): §6 follows up lead 1. The class lookup is eliminated and the patch still does not pay (net 1.5–1.9 ms wall, free ceiling 4.2 ms). STOP. The "17.26 ms" ceiling quoted below is in atlas-ms and counts stages the patch cannot save; see §6.5.**
+
 **Verdict first.** After auditing the six named families against the 20–21 December records and re-measuring the one object they all depend on, nothing reaches the 15.25 ms gap (S* parent 99.13 ms → 83.88 ms) on its own. One lead stays alive with a named, cheap decisive test (a pull-form literal-pair patch, ceiling 17.3 ms free, credible net 0–5 ms). One quantity that looked like a lead (dead tape and survivor-first induction) prices out at about 1 ms wall and is closed. One new exact law (closure decay) explains in one table why every squaring, doubling and nesting route lost, and is the falsifier to bring to the next such proposal.
 
 ## 1. Where the decoder builds a thing and throws it away
@@ -95,3 +97,74 @@ cargo run --release --manifest-path research/explorations/psi-closure-decay/harn
 ```
 
 Run from the repository root; both read `research/cost-map/results/block-costs.tsv` for the 233 Open ids.
+
+## 6. Follow-up (22 December, later): the class lookup is gone, the patch still does not pay. STOP.
+
+The owner asked for the pull-form literal-pair patch to be taken further, aimed at the class lookup rather than at the extra pass. Registered before any timing in `research/explorations/psi-closure-decay/PREDICTION.md` (commit b4b1abeb803). Everything below is in `research/explorations/psi-closure-decay/`; no file under `src/` changed, nothing was queued, the release is untouched.
+
+### 6.1 The theorem, in Lean, with its exact hypotheses
+
+`lean/LiteralMonotone.lean` compiles against `research/lean-bwt` (Lean 4.37.1, `lake env lean`), no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound` only. With `lf L` the backward map, Ψ = `(lf L).symm`, `firstReturn (lf L) S : Perm S` the retained map LF_m and Ψ_m its inverse:
+
+- `psi_m_eq_psi_of_forward_literal`: if Ψ(k) ∈ S then Ψ_m(k) = Ψ(k). The first return of a row whose successor is retained is one step, so its return word is that row's one emitted byte.
+- `psi_m_strictMono_on_literal_bucket`: for k < k′ in S with Ψ(k) ∈ S and Ψ(k′) ∈ S and the same F-bucket (`FCol` equal), Ψ_m(k) < Ψ_m(k′).
+- `no_descent_between_adjacent_literals`: the contrapositive.
+
+Hypotheses and what plays no part: S is arbitrary; the two rows must both be forward-literal (successor in S) and share an F-bucket; the primary row, thin or thick status and `mark` are not used; the alphabet needs a linear order. Strict monotonicity is the property the wiring queues already rely on (each bucket's literal sources are consecutive in an increasing queue slice). The deletion itself is the existing `bipartite1Elim` with its validity theorems `bipartite1Elim_isTwoStepLitElim` and `twoStepLitElim_valid` in `TwoStepSelection.lean`; independence comes from A ∩ B = ∅. The one new Lean fact is the monotonicity above. The census it explains (0 descents among 21,571,902 adjacent literal pairs) stays in §2 and in `output-wikidata-233-open.txt` as evidence for later representation searches: closure decay 0.80% → 3.3% → 25.6%, the 0.412 lines per row gather traffic, and the capped-partition table (|A| ≤ 64, |B| ≤ 64 keeps 19.69%).
+
+### 6.2 How the class lookup disappears
+
+Production wiring (`src/open/flatq.rs::wire_fwd_flatq_u16_avx2`) writes `edges[dst..dst+span]` from the contiguous slice `out[q..q+span]` of bucket a's increasing queue, one band at a time, all rows of a band sharing one code. So the class of the row at position v is a property of the band that covers v, fixed before any Ψ value is looked at, and the producer knows it when it writes the band. The construction:
+
+1. Wire the B-byte buckets first, then the neutral bytes, then the A-byte buckets (a change of bucket loop order only). While wiring a literal band of a B byte, set the bits `[dst, dst+span)` of a band-level bitset `isB` (m bits, 14 KB on average, L1 resident).
+2. Wiring an A-byte literal band, each 8-lane chunk already has its successors v in a register. Classification is one L1 bit gather on `isB`; the masked `edges[v]` gather and the arithmetic pair code `p0 + 64·ia[byte(u)] + ib[byte(v)]` (two 256-entry byte tables) run only for eligible lanes, then a blend. Because a literal code is the byte, `edges[v]` yields both Ψ(v) and byte(v). There is no dictionary and nothing is minted.
+3. Only rows in B literal bands can die, so the chase anchors are drawn from rows with `isB = 0`. No dead bitmap is written. The start row's bit is cleared.
+
+No gather from a class-byte array exists; the class acquisition is a bit read of a bitset the producer was writing anyway.
+
+### 6.3 Against #3869 (drop composition, stopped)
+
+| | #3869 | this patch |
+|---|---|---|
+| what is tested | every literal row at a drop, against a dynamic "target link already final" state | a static A/B partition, fixed by the band's byte |
+| tests per absorption | 3.04 | 2.09 candidates per removal (41.1% of m are candidates, 19.7% die) |
+| reads `edges[t]` | for each test | only for lanes already classified eligible |
+| mints codes | yes (pair codes) | no (arithmetic code, 4,096 reserved entries per block) |
+| class acquisition | read the target's state | one L1 bit gather on a bitset written while wiring B bands |
+
+Still paid: one bit gather per candidate, one `edges[v]` gather per removal, the B-first loop order, the bitset build, and a 69 KB pair-word template copy per block. Avoided: the dynamic-state read, the per-literal-row test (3.04 → 2.09 per removal), and the minting.
+
+### 6.4 Result against the registered prediction
+
+Replica harness `wirepatch/` (the production band structure rebuilt from the exact state, production fill kernel shape, epoch handling simplified, the pair-code fit rule taken from `lanes::fits`). One pinned VM core, rounds rotated through five arms, paired per round, anchored to production wiring's 0.453 ns/row on the i9 as the atlas does. `wirepatch-wikidata-x1.txt`, `wirepatch-distinct.txt`.
+
+| quantity | registered | Wikidata ×1, 233 Open blocks | distinct corpus, 2,682 Open-shaped blocks |
+|---|---|---|---|
+| exact output | 100% of blocks | 233/233, 699 tours (3 start rows each); `hops + eliminated = m` | 2,682/2,682, 8,046 tours; 850 non-Open-shaped blocks skipped (n/m < 4) |
+| pair-code space fits beside `bits` | — | 0 overflow blocks | 0 overflow blocks |
+| m reduction, frozen partition | ≥ 17% | 19.79% | 17.75% (stride-20 timed subset 17.65%) |
+| wiring increment, i9-anchored | 0.33 (0.25–0.50), gate ≤ 0.325 | **0.242** (VM raw 0.373 ns/row = 0.531× replica wiring; 0.52–0.55× over four runs) | **0.196** (0.424×) |
+| consumer-side net | ≥ 2 ms wall | **1.5 ms** (below) | **1.9 ms** (below) |
+
+Where the 0.242 goes (paired, fraction of replica wiring × 0.453): B-first order and bitset build 0.088; L1 bit-gather classification 0.057; eligible patch (masked gather, code, blend) 0.097. The i9-sized cache replay of the `edges[v]` gathers (256 KiB L2): 42% leave L1, 14.6% leave L2 on Wikidata (0.029 per retained row), 25% on the distinct corpus (0.044). The L2 misses are what the VM cannot price; the distinct corpus is the worse case and the paired increment there was still lower.
+
+### 6.5 The saving is smaller than §3 said
+
+Two corrections to §3. First, the "17.26 ms" free ceiling was in atlas-ms (×1-corpus effective ms), not wall: wall = net × 0.416, so S_m is about 7.2 ms wall, not 17. Second, and larger: S_m is the saving of removing 19.3% of the rows *before the pipeline is built*, so it contains induction and wiring. The pull patch runs inside wiring, after induction, and wiring still writes all m rows. It can only remove the chase and spelling visits of the eliminated rows:
+
+- Chase: 19.79% × 1.39 ns = 0.275 ns per retained row, assuming chase time scales with hops (not measured here).
+- Spelling: measured on a replica of the production spelling loop (16-byte inline slots, long words by memcpy; `spell-literal-prefix` is never a default and is reported separately): 19.79% fewer codes, but only −4.9% on the clock on Wikidata (−0.102 ns/row on the VM, about −0.107 on the i9 scale) and −5.6% on the distinct corpus. Long-word copies and the per-code slot copy do not shrink in proportion to codes. With the non-default 4-literal fast path the patch is a regression (+11.4%): its coverage falls from 59.9% to 6.6% of codes, because pair codes are ≥ 256.
+
+Free ceiling of this route: 0.275 + 0.107 = 0.382 ns per retained row = 4.2 ms wall (11.05 ms wall per ns per row). Net of the wiring increment: 0.382 − 0.242 = 0.140 ns/row = 1.5 ms wall on Wikidata; distinct 0.247 + 0.122 − 0.196 = 0.173 = 1.9 ms wall. Against a 15.25 ms gap that is 10–12%.
+
+### 6.6 Verdict and the precise remaining cost
+
+**STOP.** The class lookup is eliminated, and the wiring increment (0.45 → 0.24 ns/row) now passes the 0.325 gate, so the objection in the first checkpoint is answered. But the frozen rule's third condition (consumer-side net ≥ 2 ms wall) fails on both corpora, and the free ceiling (4.2 ms) is a fraction of the gap. No i9 kernel is queued. A second contraction round is not attempted, since the first does not pay for itself.
+
+What remains, in ns per retained row: the wiring increment 0.242 against a post-wiring saving of 0.382. Reaching 2 ms wall needs an increment at or below about 0.20, i.e. cutting the construction by a further 0.04. The 0.088 spent on the order change and bitset build is the part that buys no elimination; that is the only visible target, and it is also the part the VM anchoring prices least reliably. Reopen only if one of these changes:
+
+- a producer that already knows the B-band extents (so the bitset is free), which would cut about 0.09;
+- a spelling inner loop whose cost scales with codes (a pair-code fast path), which would turn the 4.9% into most of the 19.8%, worth about 0.3 ns/row;
+- a chase whose cost is measured, not assumed, to scale with hops.
+
+Caveats: the replica's absolute wiring is slower than production's (0.70 vs 0.453 ns/row), so the i9 figures use a ratio and carry the assumption that the VM and i9 ratios agree; the chase saving is an assumption; the spelling replica does not include the real stage's other work; `interval_rle::edited_length` and `rle_meta` read the unpatched structure and would have to be told about it. The tests above are exact; the prices are an estimate, and none is an i9 measurement.

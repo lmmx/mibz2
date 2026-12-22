@@ -258,7 +258,7 @@ fn sweep_lines(q: &[u32], f: &[u8], nonmono_in_bucket: &mut u64) -> (u64, u64) {
     (bucket_lines, nat)
 }
 
-fn main() {
+fn census_main() {
     let corpus_path = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "corpora/wikidata.bz2".to_string());
@@ -380,4 +380,335 @@ fn main() {
     println!("same-bucket descents by the same classes                        : {:?}", desc_class);
     assert_eq!(desc_class[3], 0, "theorem: two adjacent literal rows of one F-bucket never descend");
     println!("max F-buckets per block among kept rows = {}", max_fbucket_runs);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pull-form literal-pair contraction ("compose in k-order"), exactness + counts.
+// Edge x -> Psi_m(x) emits word W(x). For u with v = Psi_m(u): if both W(u), W(v) are single bytes
+// and side[byte(u)] = A, side[byte(v)] = B (A, B disjoint byte sets), delete row v and give u the
+// edge u -> Psi_m(v) with word W(u) || W(v) (two bytes). A and B disjoint => no eliminated row is a
+// contraction source and no two adjacent rows are eliminated (independence by construction).
+// ---------------------------------------------------------------------------------------------
+
+fn bigram_counts(psi: &[u32], wlen: &[u32], f: &[u8]) -> Vec<u32> {
+    let mut cnt = vec![0u32; 256 * 256];
+    for u in 0..psi.len() {
+        let v = psi[u] as usize;
+        if wlen[u] == 1 && wlen[v] == 1 {
+            cnt[f[u] as usize * 256 + f[v] as usize] += 1;
+        }
+    }
+    cnt
+}
+
+fn cut_value(cnt: &[u32], side: &[u8; 256]) -> u64 {
+    let mut s = 0u64;
+    for a in 0..256 {
+        if side[a] != 1 {
+            continue;
+        }
+        for b in 0..256 {
+            if side[b] == 2 {
+                s += cnt[a * 256 + b] as u64;
+            }
+        }
+    }
+    s
+}
+
+fn best_partition(cnt: &[u32]) -> [u8; 256] {
+    let mut side = [0u8; 256];
+    for b in 0..256 {
+        let out: u64 = (0..256).map(|c| cnt[b * 256 + c] as u64).sum();
+        let inn: u64 = (0..256).map(|c| cnt[c * 256 + b] as u64).sum();
+        side[b] = if out >= inn { 1 } else { 2 };
+    }
+    let mut best = cut_value(cnt, &side);
+    loop {
+        let mut improved = false;
+        for b in 0..256 {
+            let cur = side[b];
+            for cand in 0..3u8 {
+                if cand == cur {
+                    continue;
+                }
+                side[b] = cand;
+                let v = cut_value(cnt, &side);
+                if v > best {
+                    best = v;
+                    improved = true;
+                    break;
+                } else {
+                    side[b] = cur;
+                }
+            }
+            let _ = cur;
+        }
+        if !improved {
+            break;
+        }
+    }
+    side
+}
+
+fn capped_partition(cnt: &[u32], ka: usize, kb: usize) -> [u8; 256] {
+    let mut best_side = [0u8; 256];
+    let mut best_val = 0u64;
+    // several initialisations: unconstrained best, then alternate top-k selection
+    let init = best_partition(cnt);
+    for restart in 0..3 {
+        let mut side = init;
+        if restart == 1 {
+            for b in 0..256 { side[b] = if side[b] == 1 { 2 } else if side[b] == 2 { 1 } else { 0 }; }
+        }
+        if restart == 2 {
+            for b in 0..256 { side[b] = 0; }
+            side[b'"' as usize] = 1;
+        }
+        for _ in 0..30 {
+            // choose A from scores against current B
+            let mut sa: Vec<(u64, usize)> = (0..256).filter(|&c| side[c] != 2).map(|c| ((0..256).filter(|&b| side[b] == 2).map(|b| cnt[c*256+b] as u64).sum::<u64>(), c)).collect();
+            sa.sort_by(|x, y| y.cmp(x));
+            let mut ns = [0u8; 256];
+            for b in 0..256 { if side[b] == 2 { ns[b] = 2; } }
+            for &(sc, c) in sa.iter().take(ka) { if sc > 0 { ns[c] = 1; } }
+            // choose B from scores against new A
+            let mut sb: Vec<(u64, usize)> = (0..256).filter(|&c| ns[c] != 1).map(|c| ((0..256).filter(|&a| ns[a] == 1).map(|a| cnt[a*256+c] as u64).sum::<u64>(), c)).collect();
+            sb.sort_by(|x, y| y.cmp(x));
+            let mut ns2 = [0u8; 256];
+            for a in 0..256 { if ns[a] == 1 { ns2[a] = 1; } }
+            for &(sc, c) in sb.iter().take(kb) { if sc > 0 { ns2[c] = 2; } }
+            if ns2 == side { break; }
+            side = ns2;
+        }
+        let v = cut_value(cnt, &side);
+        if v > best_val { best_val = v; best_side = side; }
+    }
+    best_side
+}
+
+struct ContractReport {
+    m: usize,
+    m_new: usize,
+    p1_lines: u64,
+    p3_lines: u64,
+    p3_rows: u64,
+    cand: u64,
+    ok: bool,
+}
+
+fn contract_and_verify(
+    psi: &[u32],
+    wlen: &[u32],
+    f: &[u8],
+    wb: &[u8],
+    wo: &[u32],
+    side: &[u8; 256],
+    s: usize,
+) -> ContractReport {
+    let m = psi.len();
+    let mut elig = vec![false; m];
+    let mut gone = vec![false; m];
+    let mut p1_lines = 0u64;
+    let mut p3_lines = 0u64;
+    let mut p3_rows = 0u64;
+    let mut cand = 0u64;
+    let (mut last1, mut last3) = (u32::MAX, u32::MAX);
+    for u in 0..m {
+        let v = psi[u] as usize;
+        let l1 = (v >> 6) as u32; // u8 class array: 64 entries per 64B line
+        if l1 != last1 {
+            p1_lines += 1;
+            last1 = l1;
+        }
+        if wlen[u] == 1 && side[f[u] as usize] == 1 { cand += 1; }
+        if wlen[u] == 1 && wlen[v] == 1 && side[f[u] as usize] == 1 && side[f[v] as usize] == 2 && v != s {
+            elig[u] = true;
+            gone[v] = true;
+            p3_rows += 1;
+            let l3 = (v >> 4) as u32; // gather psi[v]: 16 u32 per line
+            if l3 != last3 {
+                p3_lines += 1;
+                last3 = l3;
+            }
+        }
+    }
+    // independence: no row is both a contraction source and eliminated
+    let mut ok = true;
+    for x in 0..m {
+        if elig[x] && gone[x] {
+            ok = false;
+        }
+    }
+    // rank (the production form would use a bitset + block counts; a plain prefix array is the oracle)
+    let mut rho = vec![0u32; m];
+    let mut c = 0u32;
+    for x in 0..m {
+        rho[x] = c;
+        if !gone[x] {
+            c += 1;
+        }
+    }
+    let m_new = c as usize;
+    let mut psi2 = vec![0u32; m_new];
+    let mut wnew: Vec<[u8; 2]> = vec![[0, 0]; m_new];
+    let mut wlen2 = vec![0u8; m_new];
+    for x in 0..m {
+        if gone[x] {
+            continue;
+        }
+        let i = rho[x] as usize;
+        if elig[x] {
+            let v = psi[x] as usize;
+            let w = psi[v] as usize;
+            psi2[i] = rho[w];
+            wnew[i] = [f[x], f[v]];
+            wlen2[i] = 2;
+        } else {
+            psi2[i] = rho[psi[x] as usize];
+            wlen2[i] = 0; // original word, read from wb/wo through the kept row's original index
+        }
+    }
+    // kept index -> original index
+    let mut orig_of = vec![0u32; m_new];
+    for x in 0..m {
+        if !gone[x] {
+            orig_of[rho[x] as usize] = x as u32;
+        }
+    }
+    // reference tour
+    let mut ref_bytes: Vec<u8> = Vec::new();
+    let mut x = s;
+    loop {
+        ref_bytes.extend_from_slice(&wb[wo[x] as usize..wo[x + 1] as usize]);
+        x = psi[x] as usize;
+        if x == s {
+            break;
+        }
+    }
+    // contracted tour
+    let mut out: Vec<u8> = Vec::with_capacity(ref_bytes.len());
+    let s2 = rho[s] as usize;
+    let mut y = s2;
+    let mut hops = 0usize;
+    loop {
+        if wlen2[y] == 2 {
+            out.extend_from_slice(&wnew[y]);
+        } else {
+            let o = orig_of[y] as usize;
+            out.extend_from_slice(&wb[wo[o] as usize..wo[o + 1] as usize]);
+        }
+        y = psi2[y] as usize;
+        hops += 1;
+        if y == s2 {
+            break;
+        }
+    }
+    ok &= hops == m_new && out == ref_bytes && !gone[s];
+    ContractReport { m, m_new, p1_lines, p3_lines, p3_rows, cand, ok }
+}
+
+fn contract_main() {
+    let corpus_path = std::env::args().nth(1).unwrap_or_else(|| "corpora/wikidata.bz2".to_string());
+    let cost_tsv = Path::new("research/cost-map/results/block-costs.tsv");
+    let is_open = load_open_block_ids(cost_tsv);
+    let data = std::fs::read(&corpus_path).expect("read corpus");
+    let kern = Kernels::detect();
+
+    // pass 1: bigram counts per Open block
+    let mut cnts: Vec<Vec<u32>> = Vec::new();
+    {
+        let mut sc = Scanner::new(SliceSource(&data));
+        let (mut syms, mut ll, mut counts, mut idx) = (Vec::new(), Vec::new(), [0u32; 256], 0usize);
+        while let Event::Block { symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
+            mtf::mtf(&b, &mut ll, &mut counts, kern).unwrap();
+            if idx < is_open.len() && is_open[idx] {
+                let bd = BlockData { _idx: idx, l: ll.clone(), counts, n: ll.len(), p: b.orig_ptr };
+                let (psi, f, wlen, _a, _b, _c) = build_open_state(&bd);
+                cnts.push(bigram_counts(&psi, &wlen, &f));
+            }
+            idx += 1;
+            syms = b.syms;
+        }
+    }
+    assert_eq!(cnts.len(), 233);
+    let half = 117; // frozen: blocks 0..117 train, 117..233 held out
+    let mut train = vec![0u32; 256 * 256];
+    for c in &cnts[..half] {
+        for (a, b) in train.iter_mut().zip(c.iter()) {
+            *a += *b;
+        }
+    }
+    let ka: usize = std::env::var("KA").ok().and_then(|s| s.parse().ok()).unwrap_or(256);
+    let kb: usize = std::env::var("KB").ok().and_then(|s| s.parse().ok()).unwrap_or(256);
+    let side = if ka >= 256 && kb >= 256 { best_partition(&train) } else { capped_partition(&train, ka, kb) };
+    if let Ok(pth) = std::env::var("PARTITION_OUT") {
+        let mut s = String::from("# byte\tside (1 = A source byte, 2 = B target byte, 0 = neither); frozen on Wikidata x1 blocks 0..117\n");
+        for b in 0..256 { s.push_str(&format!("{}\t{}\n", b, side[b])); }
+        std::fs::write(pth, s).unwrap();
+    }
+    let na = side.iter().filter(|&&x| x == 1).count();
+    let nb = side.iter().filter(|&&x| x == 2).count();
+    println!("frozen static partition from train blocks: |A|={} |B|={} train cut={}", na, nb, cut_value(&train, &side));
+
+    // pass 2: exactness + counts, train and held-out separately
+    let mut sc = Scanner::new(SliceSource(&data));
+    let (mut syms, mut ll, mut counts, mut idx, mut oi) = (Vec::new(), Vec::new(), [0u32; 256], 0usize, 0usize);
+    let mut tot = [[0u64; 7]; 2]; // [train/test][m, m_new, p1_lines, p3_lines, p3_rows, all_ok_blocks]
+    let mut blocks = [0u64; 2];
+    let mut failures = 0u64;
+    while let Event::Block { symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
+        mtf::mtf(&b, &mut ll, &mut counts, kern).unwrap();
+        if idx < is_open.len() && is_open[idx] {
+            let bd = BlockData { _idx: idx, l: ll.clone(), counts, n: ll.len(), p: b.orig_ptr };
+            let (psi, f, wlen, _fr, wb, wo) = build_open_state(&bd);
+            let m = psi.len();
+            // several start rows: row 0, a middle row, and the last row (primary-row stand-ins)
+            let mut all_ok = true;
+            let mut rep = None;
+            for &s in &[0usize, m / 2, m - 1] {
+                let r = contract_and_verify(&psi, &wlen, &f, &wb, &wo, &side, s);
+                all_ok &= r.ok;
+                if s == 0 {
+                    rep = Some(r);
+                }
+            }
+            let r = rep.unwrap();
+            let g = if oi < half { 0 } else { 1 };
+            blocks[g] += 1;
+            tot[g][0] += r.m as u64;
+            tot[g][1] += r.m_new as u64;
+            tot[g][2] += r.p1_lines;
+            tot[g][3] += r.p3_lines;
+            tot[g][4] += r.p3_rows;
+            tot[g][5] += all_ok as u64;
+            tot[g][6] += r.cand;
+            if !all_ok {
+                failures += 1;
+                println!("EXACTNESS FAILURE open block {} (file block {})", oi, idx);
+            }
+            oi += 1;
+        }
+        idx += 1;
+        syms = b.syms;
+    }
+    for g in 0..2 {
+        let t = tot[g];
+        println!(
+            "{}: blocks={} exact_ok={} m={} m_new={} reduction={:.2}% cand(A-literal rows)={:.2}% of m, cand/elim={:.2} | P1 u8-class lines/row={:.4} | P3 gather psi[v]: eligible rows={} ({:.2}% of m) lines={} = {:.3} lines/eligible row, {:.4} lines/m-row",
+            if g == 0 { "train   " } else { "held-out" },
+            blocks[g], t[5], t[0], t[1], 100.0 * (t[0] - t[1]) as f64 / t[0] as f64, 100.0 * t[6] as f64 / t[0] as f64, t[6] as f64 / (t[0] - t[1]) as f64,
+            t[2] as f64 / t[0] as f64, t[4], 100.0 * t[4] as f64 / t[0] as f64, t[3],
+            t[3] as f64 / t[4] as f64, t[3] as f64 / t[0] as f64
+        );
+    }
+    println!("failures={}", failures);
+    assert_eq!(failures, 0);
+}
+
+fn main() {
+    match std::env::args().nth(2).as_deref() {
+        Some("contract") => contract_main(),
+        _ => census_main(),
+    }
 }
