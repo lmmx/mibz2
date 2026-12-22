@@ -11,10 +11,10 @@ mode=${1:-run}
 here=$(cd "$(dirname "$0")" && pwd)
 lvdir=$(dirname "$here")
 PIN=de62367f42d7912b58bc93cbffe32e556aa2a11a # v0.5.35 (src/ identical to f90814c8)
-REPEATS=3
-WARM_REPS=5
-FRESH_REPS=3
-TIME_REPS=7
+REPEATS=${LVPMU_REPEATS:-3} # the overrides are for VM dry runs only; the queued recipe sets none
+WARM_REPS=${LVPMU_WARM_REPS:-5}
+FRESH_REPS=${LVPMU_FRESH_REPS:-3}
+TIME_REPS=${LVPMU_TIME_REPS:-7}
 X1_SHA=82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 # corpora/wikidata.bz2
 
 git cat-file -e "$PIN^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
