@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=32f98aa8b214">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=decf98cffda4">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=32f98aa8b214">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5121,8 +5121,8 @@ not shrink when the decoder gets better.</p>
 <p>mibz2, our parallel decoder for bzip2 files, reached this point in December. With eight threads it
 took <em>longer</em> to return 210 MB than with four. Most of what we gained over the
 following week came from changing which thread writes the result, and where. On a ten-core
-workstation, the call that returns an 839 MB output went from 183 to 142 ms between releases 0.5.30
-and 0.5.34. What remains includes a cost no arrangement of threads removes. In a
+workstation, the call that returns an 839 MB output went from 183 to 138 ms between releases 0.5.30
+and 0.5.35. What remains includes a cost no arrangement of threads removes. In a
 matched experiment on a virtual machine, giving the decoder a buffer whose memory was already present
 saved about 70 ms a call, roughly a fifth of the time, with the decoding work unchanged.</p>
 <p>So how can returning bytes that have already been computed be the slow part?</p>
@@ -5272,15 +5272,23 @@ larger file, so the two groups cannot be joined into one series.</p>
 <td style="text-align: right;">144.8 → 142.4</td>
 <td style="text-align: right;">0.974 (0.960–0.989)</td>
 </tr>
+<tr>
+<td>0.5.35</td>
+<td>call only, 839 MB</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">143.7 → 137.8</td>
+<td style="text-align: right;">0.962 (0.950–0.974)</td>
+</tr>
 </tbody>
 </table>
 <p>Each row is a separate experiment comparing a release with the one before it, in 10 to 16 paired rounds
 with every CPU available. Each run is a new process that makes one call and gets a fresh result, so
 no row includes any reuse of memory. Every row but the first compares the
 published releases; the first runs 0.5.25's way of assembling the output inside 0.5.26. The gain in
-0.5.34 comes from the decoding itself, not from memory. Release 0.5.35 came out on the day of this
-post. Its notes list no change to this call, and it has not been measured here yet.</p>
-<p>At 142.4 ms the call returns 5.89 GB of output a second. The
+0.5.34 comes from the decoding itself, not from memory. We have not isolated the cause of the smaller time in
+0.5.35. A comparison made before that release found no clear change (0.994, interval 0.975–1.014), on a
+longer clock that also covers reading the file, checking the output and freeing it.</p>
+<p>At 137.8 ms the call returns 6.09 GB of output a second, into a buffer that is new each time. The
 <a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.34">release notes</a> give 265 ms for the same function
 in 0.5.34, because the clock in that comparison also covers reading the compressed file, hashing the output on one thread, and
 releasing the memory.</p>
@@ -5370,19 +5378,21 @@ hidden pass over memory in our own code. This one is in the kernel's, where a pr
 can miss it. Two measurements reveal it: the share of processor time spent in
 the kernel, and whether there is about one page fault for each page of output. If both are high and
 one thread does the writing, adding threads to the computation will not help.</p>
-<p>Three things are still unknown. The first is the matched cost on the i9. The experiment prepared
-for that machine tests only the cheaper way of requesting pages, so it will not settle this by itself. The second is whether a buffer that grows can keep the
+<p>Three things are still unknown. The first is the matched cost on the i9. An experiment
+on that machine tested only the cheaper way of requesting pages, a block at a time, and it made the call 3 to
+4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the
 gain across files of rising size. The third is what giving up at 1 GiB costs
 on real files larger than that.</p>
 <hr />
 <p><strong>Sources:</strong></p>
 <ul>
-<li>Released comparisons of the call alone on the 839 MB output, one archive per release: <a href="https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel-x4"><code>bench/release-decode-parallel-x4/</code></a>. Readbacks: <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-16-release-0-5-31-x4-unrestricted.md">0.5.31</a>, <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-32-x4-released.md">0.5.32</a>, <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-33-x4-released.md">0.5.33</a>, <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-21-release-0-5-34-history-readback.md">0.5.34</a>.</li>
+<li>Released comparisons of the call alone on the 839 MB output, one archive per release: <a href="https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel-x4"><code>bench/release-decode-parallel-x4/</code></a>. Readbacks: <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-16-release-0-5-31-x4-unrestricted.md">0.5.31</a>, <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-32-x4-released.md">0.5.32</a>, <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-33-x4-released.md">0.5.33</a>, <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-21-release-0-5-34-history-readback.md">0.5.34</a>, <a href="https://github.com/lmmx/mibz2/blob/decf98cffda466a401dbb7cdfcd8059c46e96ded/frontier/deltas/2026-12-22-release-0-5-35-history-readback.md">0.5.35</a> (<a href="https://github.com/lmmx/mibz2/blob/decf98cffda466a401dbb7cdfcd8059c46e96ded/frontier/deltas/2026-12-21-release-0535-gate-b-r2-readback.md">its pre-release comparison</a>).</li>
 <li>The whole-run records on the 210 MB output for 0.5.26 and 0.5.27: <a href="https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel"><code>bench/release-decode-parallel/</code></a>. The <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-release-0-5-26-decode-parallel-fail.md">0.5.26 readback</a> has the cost on text, and the <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-whole-output-parallel-placement-readback.md">0.5.27 screen</a> the cost at four threads.</li>
 <li>The finding that a different decoder returned the output no sooner: <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md">readback, 14 December</a>.</li>
 <li>The blocks that take the deferred route and the bytes they hold, the experiment on the slower virtual machine, and the 128 KiB requests: <a href="https://github.com/lmmx/mibz2/blob/79d45962b0d8e77739f75e0ea83cafea92ad0f3e/docs/journal/2026-12-22-first-call-output-memory.md">research journal, 22 December</a>.</li>
 <li>The test of writing new memory with one to four threads: <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/research/composition-probes/whole-output-parallel-placement/fault_scaling.rs">program</a> and <a href="https://github.com/lmmx/mibz2/blob/908b157b4809/research/composition-probes/whole-output-parallel-placement/results/vm-fault-scaling.txt">results</a>.</li>
-<li>The virtual-machine research, in review: <a href="https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-output-memory-is-the-lever.md">the one-thread measurement</a>, <a href="https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-fresh-output-matched.md">the matched runs and the sequence of files</a>, and <a href="https://github.com/lmmx/mibz2/tree/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/research/whole-output-provisioning/r2/results">their raw results</a>.</li>
+<li>The page-request experiment on the i9: <a href="https://github.com/lmmx/mibz2/blob/9050cb757794491e4f011f583ff318ce4f5c75ff/frontier/deltas/2026-12-22-fresh-output-matched.md">result</a>.</li>
+<li>The virtual-machine research: <a href="https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-output-memory-is-the-lever.md">the one-thread measurement</a>, <a href="https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-fresh-output-matched.md">the matched runs and the sequence of files</a>, and <a href="https://github.com/lmmx/mibz2/tree/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/research/whole-output-provisioning/r2/results">their raw results</a>.</li>
 <li>The changes: <a href="https://github.com/lmmx/mibz2/pull/3294">#3294</a> (0.5.26), <a href="https://github.com/lmmx/mibz2/pull/3366">#3366</a> (0.5.27), <a href="https://github.com/lmmx/mibz2/pull/3528">#3528</a> (0.5.31), <a href="https://github.com/lmmx/mibz2/pull/3577">#3577</a> (0.5.32) and <a href="https://github.com/lmmx/mibz2/pull/3612">#3612</a> (0.5.33). The code at 0.5.34: <a href="https://github.com/lmmx/mibz2/blob/v0.5.34/src/whole.rs"><code>src/whole.rs</code></a> and <a href="https://github.com/lmmx/mibz2/blob/v0.5.34/src/placed/contiguous.rs"><code>src/placed/contiguous.rs</code></a>.</li>
 </ul>
 
@@ -5545,23 +5555,23 @@ on real files larger than that.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/bench.js?v=32f98aa8b214"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/couriers.js?v=32f98aa8b214"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/blog.js?v=32f98aa8b214"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/announce.js?v=32f98aa8b214"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/frontier.js?v=32f98aa8b214"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/observatory.js?v=32f98aa8b214"></script>
       
-        <script src="../../assets/javascripts/health.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/health.js?v=32f98aa8b214"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=decf98cffda4"></script>
+        <script src="../../assets/javascripts/katex.js?v=32f98aa8b214"></script>
       
     
   </body>
