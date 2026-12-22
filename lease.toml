@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Which exact structure of the retained first-return map Psi_m (descent law, closure decay under squaring, monotone-sweep line traffic) survives as a cheaper representation than the flat links, and does it reprice any STOP (squaring, nested returns, contraction constructors) under the S* parent?"
 checkpoint = "claude/serene-clarke-kvcp02"
 base = "908b157b48099d8105f259ecbdccf0bc837bfbbe"
-released = false
+released = true
