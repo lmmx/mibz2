@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "From one bzip2 block to exact bytes and CRC, invent three end-to-end decoder algorithms (at least one changing learning order), kill each against charged real-block counts and i9 prices on fresh decode_parallel, take any survivor to reference, Lean statement, census and cheapest settling experiment. Research only."
 checkpoint = "claude/zen-ritchie-51pp5x"
 base = "be447b48ada6735476cbccbee3231735f9b127e2"
-released = false
+released = true
