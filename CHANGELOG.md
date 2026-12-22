@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
+- Four worker kernels are now on by default: rank cursors retained from the block's sort instead of rebuilt (retained ranks), an AVX2 narrow-run elimination over 8-entry bitmasks (bm8), a vectorised CRC and RLE1 settle (settle-v6) and an AVX2 block-magic scan (magic-avx2). They were selected together by a factorial composition study; the gains below are for the set, and no single kernel's share was isolated. Which APIs run them: `BzReader::parallel_in_memory` runs all four; `BzReader::parallel` (the streaming reader) runs retained ranks, bm8 and settle-v6, since it finds blocks with its own sequential scanner; `decode_parallel` keeps its deferred interval tour, which retained ranks would replace, and runs bm8 and the magic scan. Released-tag measurements against 0.5.34 on an i9-10900K (Wikidata):
+  - `decode_parallel`, whole output: 6.085 GB/s on Wikidata x4 at 10 unrestricted threads (0.5.34: 5.84), 0.962 [0.950, 0.974] of 0.5.34's time; 6.079 GB/s at 20 threads.
+  - `BzReader::parallel_in_memory`, lent: 7.736 GB/s on Wikidata x4 at 10 pinned threads (0.5.34's record: 7.10), 26% less time than the streaming reader in the same run.
+  - `BzReader::parallel`, streaming, one Wikidata copy: at low thread counts 0.913 [0.898, 0.928] of 0.5.34's time at 1 thread and 0.906 [0.884, 0.928] at 4; smaller at high counts, 0.967 [0.954, 0.979] at 8 and 0.989 [0.984, 0.993] at 10, and level within the interval from 12 to 20 threads.
 - BzReader::parallel at exactly 10 threads on a ten-core SMT machine runs 6 lazy workers instead of 8 (window 24): Wikidata x4 0.984 [0.980, 0.989] and text 0.820 [0.794, 0.848] of 8 workers' wall on the i9-10900K unpinned, with 10-19% less peak memory.
 ## [0.5.34](https://github.com/lmmx/mibz2/compare/v0.5.33...v0.5.34) - 2026-12-21
 
