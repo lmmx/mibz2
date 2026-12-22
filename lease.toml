@@ -7,4 +7,4 @@ expires = "2026-12-22T11:32:00+00:00"
 owned_paths = ["bench/ab-validation-inputs.json"]
 mechanisms = ["post-mtf-validation-inputs"]
 base = "b83e00db8c0937c793e8818ab1a417b0d9ac9e53"
-released = false
+released = true
