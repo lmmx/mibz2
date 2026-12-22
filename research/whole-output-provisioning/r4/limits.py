@@ -16,10 +16,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 STEP = 8 << 20
-ARMS = {"0.5.35": ("base", "api"), "api": ("proto", "api"), "into": ("proto", "into"), "plain": ("plain", "into")}
+ARMS = {
+    "0.5.35": ("base", "api"),
+    "api": ("proto", "api"),
+    "into": ("proto", "into"),
+    "plain": ("plain", "into"),
+}
 
 
-def attempt(bins: Path, arm: str, route: str, kind: int, limit: int, files: list, want: dict) -> bool:
+def attempt(
+    bins: Path, arm: str, route: str, kind: int, limit: int, files: list, want: dict
+) -> bool:
     exe, mode = ARMS[arm]
     p = subprocess.run(
         [bins / f"{exe}-bin", mode, "10", "2", *files],
@@ -35,7 +42,14 @@ def attempt(bins: Path, arm: str, route: str, kind: int, limit: int, files: list
                 sys.exit(f"{arm} {route} at {limit}: wrong bytes for {name}")
         return True
     if p.returncode not in (-6, 101) or not any(
-        s in p.stderr for s in ("memory allocation of", "Cannot allocate", "WouldBlock", "OutOfMemory", "failed to spawn")
+        s in p.stderr
+        for s in (
+            "memory allocation of",
+            "Cannot allocate",
+            "WouldBlock",
+            "OutOfMemory",
+            "failed to spawn",
+        )
     ):
         sys.exit(f"{arm} {route} at {limit >> 20} MiB: exit {p.returncode}: {p.stderr[-400:]}")
     return False
@@ -71,7 +85,11 @@ def main() -> None:
     print("| route | limit | " + " | ".join(ARMS) + " |\n|---|---|" + "--:|" * len(ARMS))
     for route in ("direct", "general"):
         for name in kinds:
-            print(f"| {route} | {name} | " + " | ".join(str(m) for r, n, _, m, _ in rows if (r, n) == (route, name)) + " |")
+            print(
+                f"| {route} | {name} | "
+                + " | ".join(str(m) for r, n, _, m, _ in rows if (r, n) == (route, name))
+                + " |"
+            )
     print(f"\nMiB. {sum(r[4] for r in rows)} runs: each the right bytes or a clean refusal.")
 
 

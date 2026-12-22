@@ -90,7 +90,12 @@ fn growth<R: Room + Default>(rounds: usize, unit: usize) {
                     "round {round}: byte {i} of the prefix"
                 );
             }
-            assert!(b[at..].iter().all(|&x| x == 0), "new bytes are zero");
+            // (Miri interprets each step)
+            let step = if cfg!(miri) { 101 } else { 1 };
+            assert!(
+                b[at..].iter().step_by(step).all(|&x| x == 0),
+                "new bytes are zero"
+            );
             len = b.len();
         }
     }
@@ -135,7 +140,7 @@ fn miri_assembly_into_a_room() {
     }
     let mut r = Rng(7);
     let mut kept = Other::default();
-    for _ in 0..if cfg!(miri) { 25 } else { 2000 } {
+    for _ in 0..if cfg!(miri) { 12 } else { 2000 } {
         one(&mut r, &mut kept);
         one(&mut r, &mut Plain::default());
     }

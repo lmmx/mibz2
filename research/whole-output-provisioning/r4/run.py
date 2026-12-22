@@ -34,9 +34,9 @@ ORDERS = {"smallest first": SEQ, "largest first": SEQ[::-1], "mixed": MIXED}
 
 
 def plan(name: str, c: Path) -> dict:
-    """cell -> (arms, laps, files)"""
+    """cell -> (arms, laps, files, threads or None for WORKERS)"""
     every = list(ARMS)
-    one, seq, small = {"i9": (6, 2, 6), "smoke": (2, 1, 2), "vm": (6, 2, 8)}[name]
+    one, seq, small = {"i9": (6, 2, 6), "smoke": (2, 2, 2), "vm": (6, 2, 8)}[name]
     cells = {k: (every, one, [c / f"{k}.bz2"]) for k in WIKI}
     cells |= {
         k: (["0.5.35", "api", "into", "bare", "plain"], seq, [c / "seq" / f"{n}.bz2" for n in v])
@@ -44,7 +44,13 @@ def plan(name: str, c: Path) -> dict:
     }
     cells["small-32"] = (every, one, sorted((c / "small").glob("*.bz2")))
     cells |= {k: (every, small, [Path(v)]) for k, v in GUARDS.items()}
-    return cells
+    # fewer than eight threads take the general route, on the i9 as on every machine without the
+    # direct one: there `plain` is what a system without `mremap` runs
+    few = ["0.5.35", "into", "plain"]
+    cells["x4, 4 threads"] = (few, one, [c / "wikidata-x4.bz2"], 4)
+    cells["mixed, 4 threads"] = (few, seq, [c / "seq" / f"{n}.bz2" for n in MIXED], 4)
+    cells["text, 4 threads"] = (few, small, [Path(GUARDS["text"])], 4)
+    return {k: v if len(v) == 4 else (*v, None) for k, v in cells.items()}
 
 
 def order(arms: list[str], r: int) -> list[str]:
@@ -73,16 +79,20 @@ def main() -> None:
     with out.open("a") as f:
         for r in range(rounds):
             for cell in names[r % len(names) :] + names[: r % len(names)]:
-                arms, laps, files = cells[cell]
+                arms, laps, files, threads = cells[cell]
                 if build == "jcc32":
                     arms = [a for a in arms if a != "plain"]
                 for arm in order(arms, r):
                     time.sleep(settle)
                     exe, mode = ARMS[arm]
+                    env = dict(os.environ)
+                    if threads and "WOP_ROUTE" in env:
+                        env["WOP_ROUTE"] = "general"  # (the VM's dry run)
                     b, t = busy(), time.monotonic()
                     p = subprocess.Popen(
-                        [bins / f"{exe}{suffix}", mode, str(workers), str(laps), *files],
+                        [bins / f"{exe}{suffix}", mode, str(threads or workers), str(laps), *files],
                         stdout=subprocess.PIPE,
+                        env=env,
                     )
                     text = p.stdout.read()
                     _, code, u = os.wait4(p.pid, 0)

@@ -19,11 +19,12 @@ fn bz2(v: &[u8], level: u32) -> Vec<u8> {
     e.finish().unwrap()
 }
 fn plain(r: &mut Rng) -> Vec<u8> {
-    let n = 1 + r.below([10, 5_000, 200_000, 1_200_000][r.below(4)]);
+    let most = [10, 5_000, 200_000, 1_200_000][r.below(4)];
+    let n = 1 + r.below(most);
     match r.below(5) {
         0 => vec![r.below(256) as u8; n * (1 + r.below(12))],
         1 => (0..n).map(|_| r.below(256) as u8).collect(),
-        2 => (0..n).map(|i| (i % (2 + r.0 as usize % 5)) as u8).collect(),
+        2 => { let k = 2 + r.below(5); (0..n).map(|i| (i % k) as u8).collect() }
         3 => (0..n / 3 + 1).flat_map(|_| { let b = r.below(4) as u8; std::iter::repeat(b).take(1 + r.below(9)) }).collect(),
         _ => (0..n / 5 + 1).flat_map(|_| *[b"alpha", b"beta ", b"gamma", b"\nfoo ", b"12345"][r.below(5)]).collect(),
     }
@@ -56,7 +57,12 @@ fn main() {
         with_machine(m, || {
             let want = mibz2::decode_parallel(&z, threads);
             let got = mibz2::decode_parallel_into(&z, threads, &mut out);
-            if got != want.as_deref().map_err(|e| e.clone()) {
+            let same = match (&got, &want) {
+                (Ok(a), Ok(b)) => *a == &b[..],
+                (Err(a), Err(b)) => a == b,
+                _ => false,
+            };
+            if !same {
                 std::fs::write("into-fuzz-failure.bz2", &z).unwrap();
                 panic!("case {n} at {threads} threads differs");
             }

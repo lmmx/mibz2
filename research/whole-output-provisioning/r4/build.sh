@@ -14,6 +14,7 @@ for p in "base $2" "proto $3"; do
     | tar -x -C "$out/$name"
   cp "$here/probe.rs" "$out/$name/examples/probe.rs"
   [ "$name" = base ] || cp "$here/fuzz.rs" "$out/$name/examples/into_fuzz.rs"
+  [ "$name" = base ] || cp "$here/../r3/pieces.rs" "$out/$name/examples/pieces.rs"
 done
 cargo --version > /dev/null
 b() { (cd "$out/$1" && RUSTFLAGS="--check-cfg=cfg(proto) $3" cargo build -q --locked --release --target-dir "$out/target-$2" --example probe \

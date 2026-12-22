@@ -44,6 +44,8 @@ on:
       - "src/mtf.rs"
       - "src/block.rs"
       - "src/huff.rs"
+      - "src/into.rs"
+      - "src/into/**"
       - ".github/workflows/miri.yml"
   push:
     branches: [main, master]
@@ -72,6 +74,8 @@ on:
       - "src/mtf.rs"
       - "src/block.rs"
       - "src/huff.rs"
+      - "src/into.rs"
+      - "src/into/**"
       - ".github/workflows/miri.yml"
   workflow_dispatch:
 
@@ -124,6 +128,8 @@ jobs:
           grep -q '^open::b5::miri_open_kernel_small_columns:' miri-list.txt
           grep -q '^rle::tests::miri_edge_runs:' miri-list.txt
           grep -q '^whole::b5::miri_whole_output_assembly:' miri-list.txt
+          grep -q '^into::b5::miri_rooms_keep_their_prefix_and_zero_the_rest:' miri-list.txt
+          grep -q '^into::b5::miri_assembly_into_a_room:' miri-list.txt
           grep -q '^handover::b5::miri_move_back_first_writes_every_byte:' miri-list.txt
           grep -q '^block::tests::miri_compact_decode_and_pos256_edges:' miri-list.txt
           grep -q '^mtf::compact_tests::miri_compact_mtf_pos256_edges:' miri-list.txt
