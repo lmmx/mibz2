@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""mutate.py WORKDIR: single edits to the prototype's own code; the `into::b5` tests must reject each.
+"""mutate.py WORKDIR [NAME...]: single edits to the prototype's own code; the `into::b5` tests must reject each.
 
-Edits that only change cost (how far to grow, what to keep) are listed as expected survivors.
+The tests must also reject edits that only cost memory or time, where a test can see them.
 """
 
+import os
+import signal
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -102,19 +104,23 @@ def run(job: tuple) -> tuple:
         return name, f"BAD EDIT ({text.count(old)} matches)"
     f.write_text(text.replace(old, new))
     try:
-        p = subprocess.run(
+        p = subprocess.Popen(
             ["cargo", "test", "-q", "--release", "--lib", "--", "into::"],
             cwd=d,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             text=True,
-            timeout=300,
+            start_new_session=True,
         )
-        said = p.stdout + p.stderr
+        try:
+            said, _ = p.communicate(timeout=240)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)  # the test binary too, not cargo alone
+            p.communicate()
+            return name, "killed (hangs)"
         if "could not compile" in said:
             return name, "BAD EDIT (does not compile)"
         return name, "SURVIVED" if p.returncode == 0 else "killed"
-    except subprocess.TimeoutExpired:
-        return name, "killed (hangs)"
     finally:
         f.write_text(text)
 
@@ -125,6 +131,7 @@ def lane(jobs: list) -> list:
 
 def main() -> None:
     work = Path(sys.argv[1])
+    only = sys.argv[2:]  # substrings of the edits' names; none: all
     root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
     for k in range(3):
         (work / f"m{k}").mkdir(parents=True)
@@ -133,9 +140,13 @@ def main() -> None:
             shell=True,
             check=True,
         )
-    jobs = [(work, i, e) for i, e in enumerate(EDITS)]
+    jobs = [(work, i, e) for i, e in enumerate(EDITS) if not only or any(o in e[0] for o in only)]
     with ThreadPoolExecutor(3) as pool:
-        done = [r for part in pool.map(lane, [jobs[k::3] for k in range(3)]) for r in part]
+        done = [
+            r
+            for part in pool.map(lane, [[j for j in jobs if j[1] % 3 == k] for k in range(3)])
+            for r in part
+        ]
     for name, what in done:
         print(f"{what:10} {name}")
     if any(w.startswith(("BAD", "SURVIVED")) for _, w in done):

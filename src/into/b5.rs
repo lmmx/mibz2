@@ -100,8 +100,28 @@ fn growth<R: Room + Default>(rounds: usize, unit: usize) {
         }
     }
     let len = room.bytes().len();
-    assert!(room.grow(len, usize::MAX, usize::MAX).is_none());
-    assert_eq!(room.bytes().len(), len, "a refusal changes nothing");
+    room.fit(1).unwrap();
+    room.fit(len).unwrap();
+    assert_eq!(room.bytes().len(), len, "a smaller output keeps the room");
+    room.fit(len + 1).unwrap();
+    let len = room.bytes().len();
+    assert!(len > unit, "a larger one is made room for");
+    room.bytes()[0] = 77;
+    // refused by the length's own bound, and (not under Miri) by the kernel or the allocator
+    let most = if cfg!(miri) {
+        usize::MAX
+    } else {
+        isize::MAX as usize / 2
+    };
+    for too_much in [usize::MAX, isize::MAX as usize + 1, most] {
+        assert!(room.grow(len, too_much, too_much).is_none());
+        assert_eq!(room.bytes().len(), len, "a refusal changes nothing");
+        assert_eq!(room.bytes()[0], 77, "a refusal changes nothing");
+        assert_eq!(room.bytes()[len - 1], 0);
+    }
+    room.grow(len, len + 1, most)
+        .expect("the need, where the target is refused");
+    assert!(room.bytes().len() > len && room.bytes()[0] == 77);
 }
 
 /// Miri: every operation of the mapping, over moves, reuse and drops
