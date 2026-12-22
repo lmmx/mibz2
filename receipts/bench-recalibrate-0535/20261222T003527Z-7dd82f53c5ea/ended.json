@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-recalibrate-0535/20261222T003527Z-7dd82f53c5ea",
+ "ended_at": "2026-12-22T01:51:02Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-recalibrate-0535-20261222T003517Z.log",
+ "outcome": "passed",
+ "pin": "7dd82f53c5ea4aa477bbfb821487083e19020d2f",
+ "recipe": "bench-recalibrate-0535",
+ "schema": 1,
+ "started_at": "2026-12-22T00:35:27Z"
+}
