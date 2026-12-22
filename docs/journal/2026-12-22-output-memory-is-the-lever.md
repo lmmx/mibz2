@@ -86,3 +86,10 @@ Wikidata and ≤ 1.005 on text in both builds; otherwise stop. `populate` needs 
 it carries a B5 review. It must also fall back cleanly on kernels older than 5.14, which reject it.
 
 The VM's page faults cost more than bare metal's, so expect a smaller gain on the i9.
+
+## Addendum, 22 December 2026: do not read a budget from section 5
+
+The i9's 257 ms `decode_parallel` and 131 ms lent reader are different APIs, and their gap is not
+the cost of page provisioning. Matched runs, where only the output's pages differ, are in
+[the fresh-output entry](2026-12-22-fresh-output-matched.md). The one-thread production change
+proposed here is parked by owner direction until the fresh-buffer i9 result is read.

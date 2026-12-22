@@ -1,0 +1,139 @@
+# What fresh output memory costs `decode_parallel`, measured with everything else held still
+
+22 December 2026. Research only: no production source, default or public API changes. All
+timings here are from a 4-vCPU VM with the direct route forced. The i9 test is registered and
+dry-run, not queued.
+
+Owner direction: prioritise the fresh-buffer i9 test; measure caller-owned buffer reuse apart
+from persistent workers and scratch; use matched runs, not 257 against 131 ms across two APIs.
+
+## Pins
+
+| | |
+|---|---|
+| decoder source, every arm | `7dd82f53c5ea4aa477bbfb821487083e19020d2f` (`src/` as in 0.5.35) |
+| registration, harness and predictions | `8c0e9f7be8` |
+| Wikidata x4 | sha256 `0b820d14…`, 838,800,784 bytes out |
+| 1,200 distinct Wikidata blocks | sha256 `7a5e6d1c…`, 853,199,974 bytes out |
+
+The predictions were written before any reuse arm ran. They were pushed after one two-pass
+trial of each arm had been seen, and before the factorial was read.
+
+Method, rule and raw rows: `research/whole-output-provisioning/r2/`.
+
+## 1. The matched memory cost is about 70 ms a call here
+
+The same entry point, binary and work, with only the destination's pages already present:
+
+| repeat calls | fresh ms | caller's buffer ms | ratio (default, aligned build) | matched cost |
+|---|--:|--:|---|--:|
+| Wikidata x4 | 346, 338 | 272, 271 | 0.768 [0.731, 0.807], 0.798 [0.788, 0.808] | 78, 68 ms |
+| distinct blocks | 500, 504 | 426, 428 | 0.857 [0.832, 0.882], 0.884 [0.816, 0.957] | 75, 71 ms |
+
+System time falls from about 310-340 ms to 14-18 ms a call. Freeing a fresh output costs a
+further 30-35 ms after the call returns, which the caller also pays and a kept buffer avoids.
+
+This replaces the comparison of the i9's 257 ms `decode_parallel` with its 131 ms lent reader.
+Those differ in delivery, pool and scratch as well as memory. **The matched i9 cost is not
+measured.**
+
+## 2. The buffer alone gets most of it on large files
+
+Repeat ratio against all-fresh, default then aligned build:
+
+| kept between calls | Wikidata x4 | distinct blocks | 64 files of 2 MB |
+|---|---|---|---|
+| buffer | 0.768, 0.798 | 0.857, 0.884 | 0.901, 0.926 |
+| scratch | 0.972, 0.981 | 0.989, 1.014 | 0.940, 0.929 |
+| threads | 0.960, 1.001 | 1.028, 1.024 | 0.915, 0.873 |
+| all three | 0.748, 0.792 | 0.884, 0.847 | 0.785, 0.737 |
+
+The frozen rule asked for two thirds of the full saving. The buffer alone gives 92% and 97% on
+x4, and 123% and 76% on distinct blocks. A figure over 100% is noise: those intervals overlap.
+On small files it gives 46% and 28%, so there the threads and scratch matter as much.
+
+**First calls gain nothing resolved on large files.** With the buffer, x4 reads 0.974 and
+1.009, distinct 0.996 and 1.010, every interval containing 1. The pages are still new the first
+time. On the small set the "first" pass is 64 calls, so later files in it already reuse.
+
+Keeping the buffer does not raise peak memory (882 MiB either way on x4), but the caller goes
+on holding it between calls.
+
+## 3. The smallest API that exposes it (a proposal; nothing is built)
+
+```rust
+/// Decodes into `out` and returns the bytes written. On error `out`'s contents are unspecified.
+pub fn decode_parallel_into(data: &[u8], threads: usize, out: &mut [u8]) -> Result<usize, Error>;
+```
+
+One function, no type to own and no threads kept. A caller who does not know the size starts
+with `decode_parallel` and passes that vector to later calls. A hidden function,
+`placed::contiguous::try_decode_into`, already does this on the direct route. A public one
+would still need:
+
+- an error for a buffer that is too small, which `Error` does not have today;
+- the same result where the direct route is not used: fewer than eight cores, a CPU quota, or
+  output past the route's limit;
+- the malformed-input tests, since a refused attempt leaves partial bytes in the caller's memory.
+
+`&mut Vec<u8>` looks friendlier but is a worse fit: growing it safely means zeroing the slack,
+which #3634 measured at 46 ms on a 210 MB output. `ParallelDecoder` is not justified by large
+files. It could be by many small ones, which is a separate decision.
+
+## 4. Asking for pages in batches recovers a small part
+
+The arm for the i9 keeps the fresh buffer and asks for each block's pages in one request. In
+the same factorial it read 0.966 [0.952, 0.980] and 0.975 [0.959, 0.991] on x4 repeats, and
+0.980 [0.952, 1.008] and 0.979 [0.960, 0.998] on distinct blocks: roughly 10 ms of the 70. The
+kernel still has to zero every page; batching saves only the separate faults.
+
+The i9 prediction, frozen before any i9 data, is 0.97 on both. #3709 read 0.955 for the same
+idea on 0.5.33.
+
+## 5. The i9 test, and what stands between it and the queue
+
+`bench-direct-prefault-r2-i9` replaces #3709's recipe, which could not have run usefully:
+
+- **Its pin is 0.5.33.** On 0.5.35 its staging would also have asked the lent reader's
+  admission rule instead of `decode_parallel`'s.
+- **The distinct corpus already pinned leaves the route under test.** It decodes to 2.67 GB; the
+  direct route fills 1 GiB, discards it and starts again on the stream route. The new recipe
+  cuts 1,200 blocks from the same chunks. The closed `spell-inline-long` transfer test used the
+  full corpus, so its distinct-block row describes that fallback. Its verdict read x4 alone and
+  stands.
+- **Minor faults cannot show the switch worked**, because Linux counts populated pages too.
+  Each row instead reports the bytes requested, and the scorer voids the run without them.
+
+The dry run (`just validate-bench-direct-prefault-r2-i9`) passes on the VM.
+
+**The reservation.** The #3628 lease (`contiguous-large-output`, parked) reserves `Justfile` and
+`.just/bench.just`. The new recipe sits in `.just/stage-counters-i9.just`, so nothing has to
+move for this test. #3628's head no longer changes `.just/bench.just` either; its holder can
+drop that path. If #3628 merges first, `attempt_budget` changes and this pin should be restaged.
+
+**Still needed, in order:** the 0.5.35 recalibration finishes and the release is tagged; an
+independent review of the recipe's exact head; a live hold on `whole-output-provisioning`; the
+queue row and ready signal.
+
+## 6. Checks on the staged arm
+
+- libbzip2's bytes on all five corpora in both builds, and across all nine reuse arms.
+- 1,200 seeded mutants: the switched arm, the plain arm and one-thread `decode` give the same
+  error every time. The switch had acted on 1,032 of them. No mutant decoded.
+- With every page request refused (ENOMEM, EFAULT, EINVAL), the output is still exact.
+- Under address-space limits both arms abort and succeed at the same sizes. The abort is an
+  existing allocation failure, not new.
+- **Not done:** a hard physical-memory limit. It is required, with a B5 review, before any
+  production change.
+
+## 7. Against the predictions
+
+The large-file predictions for the buffer held on x4 (0.80) and were somewhat optimistic on
+distinct blocks (0.83). Small files were wrong: scratch was predicted at 0.65 and read 0.93-0.94,
+and all three at 0.60 against 0.74-0.79. First calls were predicted within 2% of all-fresh; no
+clear departure appears, but the intervals are too wide to confirm it.
+
+## 8. Parked
+
+The one-thread production change waits for the i9 result above. Fusion alone was flat, so no
+workstation slot goes to the one-thread combination before then.

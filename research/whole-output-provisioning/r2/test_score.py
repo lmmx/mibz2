@@ -19,11 +19,17 @@ def rows(corpora, ratio, forced=None, **over):
         for c in corpora:
             digest, size, big = s.KNOWN[c]
             for a in (s.PLAIN, s.ASK):
-                q = (ratio.get(c, 1.0) if a == s.ASK else 1.0) * (1 + 0.002 * ((i * 5 + len(a)) % 3))
+                q = (ratio.get(c, 1.0) if a == s.ASK else 1.0) * (
+                    1 + 0.002 * ((i * 5 + len(a)) % 3)
+                )
                 ask = a == s.ASK
-                r = dict(round=i, corpus=c, arm=a, threads=10, api_s=0.2 * q, wall=0.3 * q, cpu=2 * q)
+                r = dict(
+                    round=i, corpus=c, arm=a, threads=10, api_s=0.2 * q, wall=0.3 * q, cpu=2 * q
+                )
                 r |= dict(rss_kb=900_000, hash=digest, out=size, used_direct=True, asked=ask)
-                r |= dict(forced_workers=forced, provision_failed=0, provision_errno=0, thp="madvise")
+                r |= dict(
+                    forced_workers=forced, provision_failed=0, provision_errno=0, thp="madvise"
+                )
                 r |= dict(provision_bytes=size - 4096 if ask and big else 0, anon_huge_kib=0)
                 r |= dict(call_user_s=1.0, call_sys_s=0.3, call_minflt=200_000)
                 r |= {k: v(r) if callable(v) else v for k, v in over.items()}
@@ -76,10 +82,19 @@ class Judge(unittest.TestCase):
             return d
 
         for kw in (
-            dict(hash="0"), dict(out=1), dict(used_direct=False), dict(forced_workers=4),
-            dict(asked=False), dict(provision_failed=1), dict(provision_bytes=0),
-            dict(api_s=0), dict(threads=4), dict(thp="unknown"), dict(thp="always"),
-            dict(termination="timeout"), dict(round=0, arm=s.PLAIN, asked=False, provision_bytes=0),
+            dict(hash="0"),
+            dict(out=1),
+            dict(used_direct=False),
+            dict(forced_workers=4),
+            dict(asked=False),
+            dict(provision_failed=1),
+            dict(provision_bytes=0),
+            dict(api_s=0),
+            dict(threads=4),
+            dict(thp="unknown"),
+            dict(thp="always"),
+            dict(termination="timeout"),
+            dict(round=0, arm=s.PLAIN, asked=False, provision_bytes=0),
         ):
             with self.subTest(kw):
                 self.void(one(**kw))

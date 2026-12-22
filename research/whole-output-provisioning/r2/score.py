@@ -101,8 +101,13 @@ def verdict(d):
         why.append("process wall does not confirm the call-time gain")
     for k in ("api_s", "wall"):
         env = [
-            dict(corpus="text" if c.startswith("text") else "wikidata", threads=THREADS,
-                 point=d[c][k][0], lo=d[c][k][1], hi=d[c][k][2])
+            dict(
+                corpus="text" if c.startswith("text") else "wikidata",
+                threads=THREADS,
+                point=d[c][k][0],
+                lo=d[c][k][1],
+                hi=d[c][k][2],
+            )
             for c in (X4, DISTINCT, "text-x8", "text")
         ]
         status, lines = primary_tradeoff.assess(env)
@@ -110,13 +115,19 @@ def verdict(d):
             why += [f"{k}: {x}" for x in lines]
         if d["random"][k][1] > 1 and d["random"][k][0] > 1.05:
             why.append(f"{k}: random is {d['random'][k][0]:.3f}")
-    why += [f"{c}: peak RSS {v['rss_peak_ratio']:.3f}" for c, v in d.items() if v["rss_peak_ratio"] > 1.01]
+    why += [
+        f"{c}: peak RSS {v['rss_peak_ratio']:.3f}"
+        for c, v in d.items()
+        if v["rss_peak_ratio"] > 1.01
+    ]
     return ("GAIN WITH GUARDS", why) if why else ("GAIN", [])
 
 
 def table(name, d):
     print(f"\n## {name}\n")
-    print("| corpus | call ms | call ratio | wall ratio | CPU ratio | call sys ms | peak RSS MiB | RSS ratio | huge MiB |")
+    print(
+        "| corpus | call ms | call ratio | wall ratio | CPU ratio | call sys ms | peak RSS MiB | RSS ratio | huge MiB |"
+    )
     print("|---|--:|---|---|---|--:|--:|--:|--:|")
     f = lambda t: "{:.4f} [{:.4f}, {:.4f}]".format(*t)  # noqa: E731
     p = lambda v, s: " to ".join(f"{x * s:.1f}" for x in v)  # noqa: E731
@@ -135,7 +146,11 @@ def main():
             rows = load(sys.argv[2])
             for r in rows:
                 check(r, 4)
-            need({(r["corpus"], r["arm"]) for r in rows} == {(c, a) for c in KNOWN for a in (PLAIN, ASK)}, "smoke is incomplete")
+            need(
+                {(r["corpus"], r["arm"]) for r in rows}
+                == {(c, a) for c in KNOWN for a in (PLAIN, ASK)},
+                "smoke is incomplete",
+            )
             print(f"smoke: {len(rows)} runs exact, on the direct route, switch as asked")
             return
         d, j = cells(load(sys.argv[2]), ORDER), cells(load(sys.argv[3]), [X4, DISTINCT])
@@ -147,7 +162,9 @@ def main():
         table("Default build (deciding)", d)
         table("32-byte-aligned build", j)
         a, b = d[X4]["api_s_med"]
-        print(f"\nWikidata x4 call: {a * 1e3:.1f} to {b * 1e3:.1f} ms, {(a - b) * 1e3:+.1f} ms recovered by batching alone.")
+        print(
+            f"\nWikidata x4 call: {a * 1e3:.1f} to {b * 1e3:.1f} ms, {(a - b) * 1e3:+.1f} ms recovered by batching alone."
+        )
     except (Void, KeyError, TypeError, json.JSONDecodeError) as e:
         print(f"VOID: {e!r}")
         sys.exit(2)

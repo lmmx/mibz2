@@ -73,7 +73,11 @@ def harness(ab: Path) -> None:
         '            "direct-plain" => Decoder::DirectPlain,\n'
         '            "direct-provision" => Decoder::DirectProvision,\n',
     )
-    once(ab, "    Whole,\n    WholeFirsttouch,", "    Whole,\n    DirectPlain,\n    DirectProvision,\n    WholeFirsttouch,")
+    once(
+        ab,
+        "    Whole,\n    WholeFirsttouch,",
+        "    Whole,\n    DirectPlain,\n    DirectProvision,\n    WholeFirsttouch,",
+    )
     arm = (
         "        Decoder::DirectPlain | Decoder::DirectProvision => whole(path, h, last, |d| {\n"
         "            let ask = matches!(arm, Decoder::DirectProvision);\n"
@@ -85,7 +89,11 @@ def harness(ab: Path) -> None:
         "            r\n"
         "        }),\n"
     )
-    once(ab, "        Decoder::Whole => whole(path, h, last, |d| {\n", arm + "        Decoder::Whole => whole(path, h, last, |d| {\n")
+    once(
+        ab,
+        "        Decoder::Whole => whole(path, h, last, |d| {\n",
+        arm + "        Decoder::Whole => whole(path, h, last, |d| {\n",
+    )
     once(
         ab,
         "fn rusage(who: i32) -> (f64, i64) {\n",
@@ -94,8 +102,8 @@ def harness(ab: Path) -> None:
         "static HUGE: std::sync::Mutex<Option<u64>> = std::sync::Mutex::new(None);\n\n"
         "/// Read after the output is verified and before it is freed, outside every timed span\n"
         "fn huge_now() {\n"
-        "    *HUGE.lock().unwrap() = std::fs::read_to_string(\"/proc/self/smaps_rollup\").ok().and_then(|s| {\n"
-        "        s.lines().find_map(|l| l.strip_prefix(\"AnonHugePages:\")?.split_whitespace().next()?.parse::<u64>().ok())\n"
+        '    *HUGE.lock().unwrap() = std::fs::read_to_string("/proc/self/smaps_rollup").ok().and_then(|s| {\n'
+        '        s.lines().find_map(|l| l.strip_prefix("AnonHugePages:")?.split_whitespace().next()?.parse::<u64>().ok())\n'
         "    });\n"
         "}\n\n"
         "/// (user s, system s, minor faults, major faults) of this process so far\n"
@@ -112,7 +120,7 @@ def harness(ab: Path) -> None:
         "    use std::sync::atomic::Ordering::Relaxed;\n"
         "    let w = |x: &std::sync::atomic::AtomicU64| x.load(Relaxed);\n"
         "    let huge = *HUGE.lock().unwrap();\n"
-        "    let thp = std::fs::read_to_string(\"/sys/kernel/mm/transparent_hugepage/enabled\").unwrap_or_default();\n"
+        '    let thp = std::fs::read_to_string("/sys/kernel/mm/transparent_hugepage/enabled").unwrap_or_default();\n'
         "    let thp = thp.split(['[', ']']).nth(1).unwrap_or(\"unknown\").to_string();\n"
         "    format!(\n"
         '        ",\\"call_user_s\\":{:.6},\\"call_sys_s\\":{:.6},\\"call_minflt\\":{},\\"call_majflt\\":{},\\"thp\\":\\"{thp}\\",\\"anon_huge_kib\\":{},\\"used_direct\\":{},\\"forced_workers\\":{},\\"asked\\":{},\\"provision_calls\\":{},\\"provision_bytes\\":{},\\"provision_failed\\":{},\\"provision_errno\\":{}",\n'
@@ -132,7 +140,11 @@ def harness(ab: Path) -> None:
         "    marks().verified = Some(Instant::now());\n    last();\n    Ok(())\n}\n\n/// An in-memory reader arm's run",
         "    marks().verified = Some(Instant::now());\n    huge_now();\n    last();\n    Ok(())\n}\n\n/// An in-memory reader arm's run",
     )
-    once(ab, "    let held = held + &marks().json();\n", "    let held = held + &marks().json() + &pages_json();\n")
+    once(
+        ab,
+        "    let held = held + &marks().json();\n",
+        "    let held = held + &marks().json() + &pages_json();\n",
+    )
 
 
 def main() -> None:

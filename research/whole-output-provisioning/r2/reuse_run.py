@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """reuse_run.py ROOT OUT ROUNDS [START] : the reuse factorial, rotated, one process at a time."""
+
 import json
 import subprocess
 import sys
@@ -21,6 +22,10 @@ with out.open("a") as f:
         order = jobs[k:] + jobs[:k]
         for b, s, a in order if r % 2 == 0 else order[::-1]:
             exe = root / b / "release/examples/reuse_probe"
-            p = subprocess.run([exe, a, "4", "3", *sets[s]], capture_output=True, text=True, check=True)
-            f.write(json.dumps({"round": r, "build": b, "corpus": s, **json.loads(p.stdout)}) + "\n")
+            p = subprocess.run(
+                [exe, a, "4", "3", *sets[s]], capture_output=True, text=True, check=True
+            )
+            f.write(
+                json.dumps({"round": r, "build": b, "corpus": s, **json.loads(p.stdout)}) + "\n"
+            )
             f.flush()

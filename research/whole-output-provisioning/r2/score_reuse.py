@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """score_reuse.py REUSE.jsonl : the factorial against the all-fresh arm, paired by round."""
+
 import json
 import statistics as st
 import sys
@@ -24,7 +25,9 @@ for (c, b), d in sorted(g.items()):
     rounds = sorted({k[0] for k in d})
     assert set(d) == {(r, a) for r in rounds for a in ARMS}, "incomplete"
     print(f"\n### {c}, {b} build, {len(rounds)} rounds\n")
-    print("| arm | first call ms | first ratio | repeat ms | repeat ratio | sys ms, repeat | faults, repeat | free ms | peak RSS MiB |")
+    print(
+        "| arm | first call ms | first ratio | repeat ms | repeat ratio | sys ms, repeat | faults, repeat | free ms | peak RSS MiB |"
+    )
     print("|---|--:|---|--:|---|--:|--:|--:|--:|")
     save = {}
     for a in ARMS:
@@ -40,4 +43,6 @@ for (c, b), d in sorted(g.items()):
             f"{med(1, 'sys_ms'):.0f} | {med(1, 'minflt'):.0f} | {med(1, 'free_ms'):.1f} | {max(x[2] for x in v) / 1024:.0f} |"
         )
     diff = st.median(d[r, "0"][1]["call_ms"] - d[r, "B"][1]["call_ms"] for r in rounds)
-    print(f"\nBuffer alone is {save['B'] / save['BSW']:.0%} of keeping everything; matched memory cost {diff:.1f} ms a call.")
+    print(
+        f"\nBuffer alone is {save['B'] / save['BSW']:.0%} of keeping everything; matched memory cost {diff:.1f} ms a call."
+    )
