@@ -1,0 +1,11 @@
+action = "check-comparison"
+by = "codex"
+claim = "post-mtf-dispatch-review"
+critical = false
+declared_at = 1797932267
+dep = "pr:3860@49f4f9b2ff258348eefb415bbe293e27837942e4"
+independent = true
+key = "post-mtf-dispatch-review--check-comparison"
+next = "The independent action on the existing review card is to check PR #3860 for the registered 10T comparison under LIFECYCLE section 3. Use the ordinary review claim and verify before acting. Record the exact-head verdict or blocker. No queue action. The pin still needs a live validation row under #3854. A changed head needs review at the new commit."
+priority = 1
+state = "waiting"
