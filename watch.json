@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T21:02:33+00:00",
+ "at": "2026-12-22T21:36:15+00:00",
  "blocked": [],
  "default_head": "30aafd4e10920d54eba374928a6020b4228c1d94",
  "rows": [
@@ -94,8 +94,8 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "ci",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "67c0573e918e6b98808284652fa7c007f0f2f3f9",
    "recipe": "bench-output-reuse-i9"
   }
