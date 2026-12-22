@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "9a1adb5332e2315f",
   "custody_deadline": "2026-12-22T12:48:01Z",
   "mode": "swarm",
-  "reason": "Custody deadline 12:48Z reached (final sweep 12:48Z). pref swarm, owner bound 2, both started, no refusal. native archives=0; verified terminal retirements=0; outstanding custody=2, neither terminal, both idle, unpushed_work false, work on origin. Peer 1: PR #3881 at a154d620, unmerged; look check still running, macos aarch64 job cancelled; hold returning-the-whole-output live to 15:04Z; merges itself after CI. Peer 2: draft PR #3880 at 513708e5, waiting for #3881 to reach master; own check 13:09Z; hold output-tail-as-scratch live to 18:52Z. Left unarchived; no refill, successor or further wakeup.",
+  "reason": "Post-deadline update 12:54Z: peer 1 complete, PR #3881 merged 12:50Z as 6fc11bc3e2 (admission #3879), hold returning-the-whole-output released, unpushed_work false, natively archived. native archives=1; verified terminal retirements=1; outstanding custody=1: peer 2, draft PR #3880 at 513708e5, told article 1 is on master, hold output-tail-as-scratch live to 18:52Z, own check 13:09Z. No refill, successor or further wakeup.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-22T10:48:01Z",
   "state": "draining",
-  "unarchived": 2,
-  "updated_at": "2026-12-22T12:48:41Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-22T12:53:41Z"
 }
