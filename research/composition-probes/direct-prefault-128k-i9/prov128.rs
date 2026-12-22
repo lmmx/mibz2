@@ -306,4 +306,88 @@ mod tests {
         ARM.store(9, Relaxed);
         assert_eq!(mode_for_fresh(MIN_CAP), 0);
     }
+
+    #[test]
+    fn miri_aligned_block_range_provenance() {
+        let mut backing = vec![0xAAu8; (300 << 10) + 64];
+        let slice = &mut backing[13..13 + (300 << 10)];
+        let base = slice.as_mut_ptr() as usize;
+        let (lo, len) = aligned_block_range(base, slice.len()).expect("aligned range");
+        assert_eq!(lo % PAGE, 0);
+        assert_eq!(len % PAGE, 0);
+        assert!(lo >= base && lo + len <= base + slice.len());
+        let off = lo - base;
+        for b in &mut slice[off..off + len] {
+            *b = 0x55;
+        }
+        assert!(slice[off..off + len].iter().all(|&b| b == 0x55));
+        assert!(slice[..off].iter().all(|&b| b == 0xAA));
+    }
+
+    #[test]
+    fn miri_next_chunk_range_provenance_and_step() {
+        let mut backing = vec![0u8; (320 << 10) + 123];
+        let slice = &mut backing[37..37 + (320 << 10)];
+        let base = slice.as_mut_ptr() as usize;
+        let mut prov_end = 0usize;
+        let mut prev_hi = 0usize;
+        let mut total_bytes = 0usize;
+        let mut steps = 0usize;
+        let mut cur = 0usize;
+        while cur < slice.len() {
+            if let Some((lo, len, new_end)) = next_chunk_range(base, slice.len(), cur, prov_end) {
+                assert_eq!(lo % PAGE, 0);
+                assert_eq!(len % PAGE, 0);
+                assert!(len > 0 && len <= MPW_CHUNK);
+                assert!(lo >= base && lo + len <= base + slice.len());
+                if prev_hi != 0 {
+                    assert!(lo >= prev_hi, "chunks must be monotonic and non-overlapping");
+                }
+                let off = lo - base;
+                for b in &mut slice[off..off + len] {
+                    *b = (steps as u8).wrapping_add(1);
+                }
+                assert_eq!(new_end, off + len);
+                prev_hi = lo + len;
+                prov_end = new_end;
+                total_bytes += len;
+                steps += 1;
+            }
+            cur = cur.saturating_add(4096);
+        }
+        assert!(steps >= 2, "expected multiple 128 KiB chunks, got {steps}");
+        assert!(total_bytes > 256 << 10 && total_bytes <= slice.len());
+    }
+
+    #[test]
+    fn miri_mode_and_counters_scoped_threads() {
+        reset_counters();
+        ARM.store(2, Relaxed);
+        assert_eq!(mode_for_fresh(MIN_CAP - 1), 0);
+        assert_eq!(mode_for_fresh(MIN_CAP), 2);
+        std::thread::scope(|s| {
+            for i in 0..4u64 {
+                s.spawn(move || {
+                    let _ = mode_for_fresh(MIN_CAP);
+                    CALLS.fetch_add(1, Relaxed);
+                    BYTES.fetch_add((i + 1) * PAGE as u64, Relaxed);
+                    if i == 0 {
+                        FAILED.fetch_add(1, Relaxed);
+                        ERRNO.store(12, Relaxed);
+                    }
+                });
+            }
+        });
+        assert_eq!(CALLS.load(Relaxed), 4);
+        assert_eq!(BYTES.load(Relaxed), 10 * PAGE as u64);
+        assert_eq!(FAILED.load(Relaxed), 1);
+        assert_eq!(ERRNO.load(Relaxed), 12);
+        assert!(!DIRECT.load(Relaxed));
+        assert!(!UNSUPPORTED.load(Relaxed));
+        reset_counters();
+        assert_eq!(CALLS.load(Relaxed), 0);
+        assert_eq!(BYTES.load(Relaxed), 0);
+        assert_eq!(FAILED.load(Relaxed), 0);
+        assert_eq!(ERRNO.load(Relaxed), 0);
+    }
 }

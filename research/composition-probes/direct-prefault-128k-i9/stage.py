@@ -198,6 +198,7 @@ def patch_contiguous(src: Path) -> None:
     }
 }"""
     new_finish = """impl Buffer {
+    #[cfg(test)]
     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
         self.finish_with(dst, k, false)
     }

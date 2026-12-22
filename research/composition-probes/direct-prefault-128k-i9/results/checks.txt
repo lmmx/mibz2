@@ -25,21 +25,57 @@ refusal PASS EFAULT arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls
 refusal PASS PARTIAL_ENOMEM_AFTER_3 arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=3100672 failed=61 errno=12 unsupported=false
 refusal PASS PARTIAL_ENOMEM_AFTER_3 arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 calls=64 bytes=0 failed=64 errno=12 unsupported=false
 
-=== seeded malformed-input parity (1200 mutants, arms 0/1/2 vs 1T) ===
+=== standalone partial mid-block refusal on direct-mpw-128k (REFUSE_AFTER=3, ENOMEM) ===
+single OK arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 direct=true calls=67 bytes=393216 failed=64 errno=12 vmhwm_kib=112220
+
+=== seeded malformed-input parity (1200 mutants, exact error-string equality) ===
 mutants PASS research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 total=1200 ok=1 err=1199 calls=[0, 0, 0]
 
+=== targeted above-16-MiB malformed-input parity (text-x8, 63.5 MB) ===
+targeted case=header_magic_flip status=ERR calls=[0, 64, 520]
+targeted case=header_level_flip status=ERR calls=[0, 0, 0]
+targeted case=block0_magic_flip status=ERR calls=[0, 63, 512]
+targeted case=quarter_payload_flip status=ERR calls=[0, 64, 520]
+targeted case=mid_payload_flip status=ERR calls=[0, 64, 520]
+targeted case=late_quarter_payload_flip status=ERR calls=[0, 64, 520]
+targeted case=near_end_payload_flip status=ERR calls=[0, 64, 520]
+targeted case=late_crc_or_tail_flip status=ERR calls=[0, 64, 520]
+targeted case=combined_crc_flip status=ERR calls=[0, 64, 520]
+targeted case=final_byte_flip status=OK calls=[0, 64, 520]
+targeted case=truncate_half status=OK calls=[0, 32, 260]
+targeted case=truncate_90pct status=ERR calls=[0, 53, 433]
+targeted case=truncate_minus_16 status=ERR calls=[0, 61, 498]
+targeted case=truncate_minus_1 status=ERR calls=[0, 64, 520]
+targeted case=trailing_garbage status=ERR calls=[0, 64, 520]
+targeted case=trailing_partial_stream status=ERR calls=[0, 64, 480]
+targeted PASS research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 total=16 ok=2 err=14 calls=[0, 913, 7383]
+
+=== targeted above-16-MiB malformed-input parity (wikidata-x4, 838.8 MB) ===
+targeted case=header_magic_flip status=ERR calls=[0, 932, 6524]
+targeted case=header_level_flip status=ERR calls=[0, 0, 0]
+targeted case=block0_magic_flip status=ERR calls=[0, 932, 6524]
+targeted case=quarter_payload_flip status=ERR calls=[0, 932, 6524]
+targeted case=mid_payload_flip status=ERR calls=[0, 932, 6524]
+targeted case=late_quarter_payload_flip status=ERR calls=[0, 932, 6524]
+targeted case=near_end_payload_flip status=ERR calls=[0, 932, 6524]
+targeted case=late_crc_or_tail_flip status=ERR calls=[0, 932, 6524]
+targeted case=combined_crc_flip status=ERR calls=[0, 932, 6524]
+targeted case=final_byte_flip status=ERR calls=[0, 932, 6524]
+targeted case=truncate_half status=OK calls=[0, 466, 3262]
+targeted case=truncate_90pct status=ERR calls=[0, 841, 5880]
+targeted case=truncate_minus_16 status=ERR calls=[0, 929, 6510]
+targeted case=truncate_minus_1 status=ERR calls=[0, 932, 6524]
+targeted case=trailing_garbage status=ERR calls=[0, 932, 6524]
+targeted case=trailing_partial_stream status=ERR calls=[0, 930, 6503]
+targeted PASS target/direct-prefault-128k-i9/corpora/wikidata-x4.bz2 total=16 ok=1 err=15 calls=[0, 13418, 93919]
+
 === RLIMIT_AS parity ===
-RLIMIT_AS 384MiB text-x8 direct-plain rc=0 single OK arm=direct-plain out=63501400 hash=afaf731ba5c0ce55 direct=true calls=0 bytes=0 failed=0 errno=0 vmhwm_kib=113428
+RLIMIT_AS 384MiB text-x8 direct-plain rc=0 single OK arm=direct-plain out=63501400 hash=afaf731ba5c0ce55 direct=true calls=0 bytes=0 failed=0 errno=0 vmhwm_kib=114912
 RLIMIT_AS 512MiB wikidata-x4 direct-plain rc=134 memory allocation of 189678928 bytes failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-RLIMIT_AS 384MiB text-x8 direct-mpw-block rc=0 single OK arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 direct=true calls=64 bytes=63238144 failed=0 errno=0 vmhwm_kib=114404
-RLIMIT_AS 512MiB wikidata-x4 direct-mpw-block rc=134 memory allocation of 956305 bytes failed
+RLIMIT_AS 384MiB text-x8 direct-mpw-block rc=0 single OK arm=direct-mpw-block out=63501400 hash=afaf731ba5c0ce55 direct=true calls=64 bytes=63238144 failed=0 errno=0 vmhwm_kib=114300
+RLIMIT_AS 512MiB wikidata-x4 direct-mpw-block rc=134 memory allocation of 189678928 bytes failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-RLIMIT_AS 384MiB text-x8 direct-mpw-128k rc=0 single OK arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 direct=true calls=520 bytes=63238144 failed=0 errno=0 vmhwm_kib=113172
+RLIMIT_AS 384MiB text-x8 direct-mpw-128k rc=0 single OK arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 direct=true calls=520 bytes=63238144 failed=0 errno=0 vmhwm_kib=112748
 RLIMIT_AS 512MiB wikidata-x4 direct-mpw-128k rc=134 memory allocation of 189678928 bytes failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
-=== standalone partial mid-block refusal on direct-mpw-128k (REFUSE_AFTER=3, ENOMEM) ===
-single OK arm=direct-mpw-128k out=63501400 hash=afaf731ba5c0ce55 direct=true calls=67 bytes=393216 failed=64 errno=12 vmhwm_kib=112988
-
-=== seeded malformed-input parity above 16 MiB gate (text-x8, 200 mutants) ===

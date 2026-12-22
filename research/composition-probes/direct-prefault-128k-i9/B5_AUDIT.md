@@ -12,7 +12,7 @@ Self-review is ineligible.
   `src/open/out_tail_tour/program.rs` add **zero `unsafe`** (`src/open/out_tail_tour/program.rs`
   retains `#![forbid(unsafe_code)]`).
 - `examples/ab.rs` adds one `getrusage(0, &mut r)` call matching the existing `rusage` helper.
-- Production `src/` is unmodified on this branch.
+- Production `src/` is unmodified on this branch; both staged release builds emit **zero warnings**.
 
 ## 2. Safety Argument for `call_madvise`
 
@@ -50,30 +50,30 @@ No global active flag can leak into caller-owned reusable buffers:
 - **Production note:** Before any production promotion, `prov128::ARM` / `UNSUPPORTED` / telemetry
   atomics are replaced with the single production policy (no global mutable arm selector needed).
 
-## 4. Verification Receipts (VM, exact `v0.5.35` source)
+## 4. Verification Receipts (VM, exact `v0.5.35` source, staged stamp `85273e12179a`)
 
 | check | result | artifact |
 |---|---|---|
-| Pure-Rust bounds & overflow unit tests (`prov128::tests`) | 3/3 PASS (0.00s) | `cargo test --lib prov128::tests` |
-| Existing direct-route unit tests (`placed::contiguous::`) | 21/21 PASS (1.50s) | `cargo test --lib placed::contiguous::` |
+| Nightly Miri (`prov128::tests`: provenance, monotonic chunking, scoped-thread atomics) | **6/6 PASS** (`114.30s`, `rustc 1.103.0-nightly`, `miri 0.1.0`, zero UB) | `results/miri.txt` |
+| Pure-Rust bounds, overflow & provenance unit tests (`prov128::tests`) | 6/6 PASS (`0.01s`) | `cargo test --lib prov128::tests` |
+| Existing direct-route unit tests (`placed::contiguous::`) | 21/21 PASS (`1.88s`) | `cargo test --lib placed::contiguous::` |
+| Zero-warning release builds (`default` `2ae4cfb0…`, `jcc32` `94cdcc38…`) | PASS (0 warnings) | `run.sh validate` |
 | Exact byte/CRC parity (8 corpora, arms `0`/`1`/`2`, incl. `runs`/`pattern` fallback) | 8/8 PASS | `results/checks.txt` |
 | Reusable-buffer `try_decode_into` zero-provisioning (3 corpora × arms `1`/`2` × 3 passes) | 18/18 PASS (`calls=0`, `bytes=0`) | `results/checks.txt` |
 | `LD_PRELOAD` `madvise` refusal (`EINVAL`, `ENOSYS`, `ENOMEM`, `EFAULT`) | PASS (exact output; `EINVAL`/`ENOSYS` latch after 1 call; `ENOMEM`/`EFAULT` 1 fail/block) | `results/checks.txt` |
 | Standalone partial mid-block refusal (`direct-mpw-128k`, `REFUSE_AFTER=3`, `ENOMEM`) | PASS (`calls=67`, `bytes=393216`, `failed=64`, exact) | `results/checks.txt` |
-| Seeded malformed-input parity (`text.bz2`, 1,200 mutants, arms `0`/`1`/`2` vs 1T) | 1,200/1,200 PASS (`ok=1`, `err=1199`) | `results/checks.txt` |
-| `RLIMIT_AS` parity (`384 MiB` `text-x8`, `512 MiB` `wikidata-x4`) | PASS (all 3 arms `rc=0` exact at `384 MiB`; all 3 `rc=134` at `512 MiB`) | `results/checks.txt` |
+| Seeded malformed-input parity (`text.bz2`, 1,200 mutants, exact error-string equality) | 1,200/1,200 PASS (`ok=1`, `err=1199`) | `results/checks.txt` |
+| Targeted above-16-MiB malformed parity (`text-x8.bz2`, 63.5 MB, exact error strings) | 16/16 PASS (`ok=2`, `err=14`, `calls=[0, 913, 7383]`) | `results/checks.txt` |
+| Targeted above-16-MiB malformed parity (`wikidata-x4.bz2`, 838.8 MB, exact error strings) | 16/16 PASS (`ok=1`, `err=15`, `calls=[0, 13418, 93919]`) | `results/checks.txt` |
+| `RLIMIT_AS` parity (`384 MiB` `text-x8`, `512 MiB` `wikidata-x4`) | PASS (all 3 arms `rc=0` exact at `384 MiB`; all 3 `rc=134` at `512 MiB`, identical `189678928` B) | `results/checks.txt` |
 | Hard physical-memory limits (Docker cgroup v2, zero swap, 28 cases incl. tight + `ENOMEM`) | PASS (identical exit codes & RSS across all 3 arms; clean `137` below working set; zero corruption) | `results/memlimit_checks.md` |
-| Miri | Not executed (no `miri` toolchain installed in this VM; pure-Rust bounds helpers `aligned_block_range` / `next_chunk_range` are isolated from FFI for Miri on CI/nightly) | — |
 
 ## 5. Known Caveats / Open Items for Production Promotion
 
-1. **Miri gap:** Run Miri on `prov128::tests` (pure-Rust range math) on a nightly/Miri runner before
-   or as part of the production PR (B5/B7: an unrun check is not a PASS).
-2. **`Buffer::finish` dead-code warning:** Research staging keeps the 2-arg `Buffer::finish` wrapper
-   solely so untouched `#[cfg(test)]` callers compile; a production PR should update those callers
-   cleanly (or gate properly) with zero warnings.
-3. **Mutant error-string equality:** `checks.rs` checks status parity (`Ok` vs `Err`) and `Ok`
-   bytes; the production PR's test suite should assert identical error kind/block/bit against
-   `decode_parallel`.
-4. **Independent B5 review + i9 confirmation:** Neither self-review nor VM timings qualify
-   production promotion.
+1. **Miri scope:** `prov128::tests` covers the pure-Rust range math, real slice provenance,
+   monotonic chunking, and scoped-thread atomics. The `extern "C" fn madvise` kernel syscall itself
+   cannot run inside Miri and is covered by `LD_PRELOAD` refusal, above-16-MiB malformed parity,
+   `RLIMIT_AS`, and Docker cgroup v2 hard physical-memory-limit tests.
+2. **Independent B5 review + i9 confirmation:** Neither self-review nor VM timings qualify
+   production promotion. The production PR also needs clean removal of `prov128` global arm
+   selection and any staging-only `#[cfg(test)]` wrapper.
