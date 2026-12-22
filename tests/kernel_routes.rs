@@ -103,16 +103,17 @@ fn shipped_routes_and_their_sstar_kernels() {
     assert_eq!(got, want);
     let lent = report("BzReader::parallel_in_memory, lent (par_fused pool)");
 
-    // BzReader::parallel through fill_buf: the stream decoder's 8 lazy OpenCells workers
+    // BzReader::parallel through fill_buf: the stream decoder's 6 lazy OpenCells workers
     kernel_hits::reset();
     let got = with_machine(i9.clone(), || {
         let r = BzReader::parallel(Cursor::new(data.clone()), THREADS);
         let d = r
             .parallel_decoder()
             .expect("the streaming reader built no stream decoder");
+        // (6 lazy workers at exactly 10 unpinned threads: the 0.5.35 §5c sweep's retune)
         assert!(
-            d.is_lazy() && d.threads() == 8,
-            "streaming route is not 8 lazy workers"
+            d.is_lazy() && d.threads() == 6,
+            "streaming route is not 6 lazy workers"
         );
         drain_lent(r)
     });
