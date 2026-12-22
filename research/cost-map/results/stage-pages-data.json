@@ -457,25 +457,25 @@
         {
           "name": "Kernel::construct_capped",
           "file": "src/open.rs",
-          "line": 691,
+          "line": 696,
           "role": "Entry point allocating scratch and orchestrating Pass 1, induction, and wiring under the admission cap."
         },
         {
           "name": "Kernel::construct_first_slot8",
           "file": "src/open.rs",
-          "line": 768,
+          "line": 774,
           "role": "Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`)."
         },
         {
           "name": "process_chunk_slot8_avx2",
           "file": "src/open.rs",
-          "line": 511,
+          "line": 516,
           "role": "AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`)."
         },
         {
           "name": "take_thick",
           "file": "src/open.rs",
-          "line": 393,
+          "line": 398,
           "role": "Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination."
         },
         {
@@ -711,31 +711,31 @@
         {
           "name": "Kernel::induced_shipped",
           "file": "src/open.rs",
-          "line": 579,
+          "line": 584,
           "role": "Dispatches into the flat-tape elimination constructor (`Narrow` ≤ 65,535 nodes, else `Wide`)."
         },
         {
           "name": "induced_out_scratch_flat_with",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 484,
+          "line": 487,
           "role": "Builds the open-complement auxiliary arena, executes elimination, and seals final bands."
         },
         {
           "name": "FlatSliceElim::eliminate",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 1471,
+          "line": 1701,
           "role": "Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins."
         },
         {
           "name": "FlatTape::put",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 86,
+          "line": 88,
           "role": "Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`)."
         },
         {
           "name": "FlatSliceElim::assign_bottom",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 1311,
+          "line": 1444,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
         },
         {
@@ -853,9 +853,15 @@
       "substage_rows": [
         {
           "part": "Per-band setup and cursor/epoch dispatch (`bands` term)",
-          "share_or_count": "827,858 bands across 233 Open blocks (mean 3,553/block); 12.5% branch miss rate on i9",
+          "share_or_count": "827,858 sealed bands across 233 Open blocks (mean 3,553/block = 3,502.6 live nodes + 50.5 bucket splits; 55.4% literal bands carrying 81.6% of rows); 12.5% branch miss rate on i9",
           "price_or_metric": "17.0 ns/band on VM; accounts for 42.0% BadSpec at 1T (39.3% at 10T stream)",
           "source": "research/cost-map/results/analysis-summary.json"
+        },
+        {
+          "part": "Adjacent literal bands the seal does not coalesce",
+          "share_or_count": "918 per block (25.8% of bands): same code, contiguous rows and queue ranks, from separate live nodes",
+          "price_or_metric": "shipped wiring kernel 13% cheaper with them merged (0.22-0.24 to 0.19-0.21 ns/row, warm VM, 233/233 exact); about 0.3-0.4 ms wall; STOP",
+          "source": "research/explorations/psi-closure-decay/shipped-bands/README.md"
         },
         {
           "part": "Per-retained-row link emission (`m` term, `fill_fwd_8` / `cell_xor_4x`)",
@@ -940,19 +946,40 @@
           "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
           "line": 109,
           "role": "A strictly increasing queue of the minimum possible span has only unit increments."
+        },
+        {
+          "name": "LeanBwt.LiteralMonotone.psi_m_eq_psi_of_forward_literal",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/LiteralMonotone.lean",
+          "line": 27,
+          "role": "On a row whose successor is retained, the first-return map equals the ground forward map (one-byte word)."
+        },
+        {
+          "name": "LeanBwt.LiteralMonotone.psi_m_strictMono_on_literal_bucket",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/LiteralMonotone.lean",
+          "line": 40,
+          "role": "Two forward-literal rows of one F-bucket never descend: the forward retained map is strictly increasing on them."
+        },
+        {
+          "name": "LeanBwt.LiteralMonotone.no_descent_between_adjacent_literals",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/LiteralMonotone.lean",
+          "line": 61,
+          "role": "Contrapositive: no descent between forward-literal rows of one bucket (0 in 21,571,902 pairs on 233 blocks)."
         }
       ],
       "rust_functions": [
         {
           "name": "wire_fwd_edges",
           "file": "src/open.rs",
-          "line": 1842,
+          "line": 1858,
           "role": "Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues."
         },
         {
           "name": "wire_xor_edges",
           "file": "src/open.rs",
-          "line": 1800,
+          "line": 1816,
           "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends."
         },
         {
@@ -1056,6 +1083,30 @@
           "outcome": "Local paired kernel ratios were 0.8941 and 0.8193 with exact labels on 233 blocks. Held worker ratios were 0.9677 and 0.9944. On the i9 at ten threads, Wikidata ×4 measured 98.310 → 98.539 ms default and 98.900 → 98.804 ms aligned. Paired ratios 1.00293 and 1.00001. STOP at the registered transfer gate.",
           "record_label": "Width queues",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c18--width-queues-on-the-i9"
+        },
+        {
+          "lever": "Branchless masked tail for short bands (`wire-branchless`, Rank 7a)",
+          "status": "Kept",
+          "change": "Span ≤ 16 bands written with two overlapping masked stores instead of a per-band branch cascade.",
+          "outcome": "Wiring 48.09 → 31.26 ms CPU×4 (about 0.294 ns/row). The cost map's 17.0 ns/band was fitted before this; it is not a marginal price in the shipped decoder.",
+          "record_label": "docs/journal/2026-12-19-worker-kernel-stack.md",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-worker-kernel-stack.md"
+        },
+        {
+          "lever": "Coalesce adjacent literal bands at the seal",
+          "status": "Killed",
+          "change": "Join literal bands that continue the previous one (same bucket, contiguous rows and ranks, same code): 918 of 3,553 bands per block.",
+          "outcome": "Shipped kernel 13% cheaper on Wikidata, 9% on distinct blocks (exact); 3.5–4.0 ns saved per removed band (8.1 on distinct), about 0.3–0.55 ms wall before the seal-side check that finds them. Same population as the earlier 27.26% mergeable-band figure.",
+          "record_label": "docs/journal/2026-12-22-psi-closure-decay.md",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-22-psi-closure-decay.md"
+        },
+        {
+          "lever": "Literal-pair contraction and monotone plain wiring",
+          "status": "Killed",
+          "change": "Use the literal-pair order lemma to delete pair rows (pull form, no class lookup) or to turn wiring into contiguous per-band fills.",
+          "outcome": "Contraction nets 1.5–1.9 ms wall (free ceiling 4.2 ms); plain wiring has at most 1.8–1.9 ms of a 3.2 ms stage removable by any layout.",
+          "record_label": "docs/journal/2026-12-22-psi-closure-decay.md",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-22-psi-closure-decay.md"
         }
       ]
     },
@@ -1150,19 +1201,19 @@
         {
           "name": "Arena::run_out_u16_v2_fast",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1376,
+          "line": 1480,
           "role": "8-lane interleaved pointer-chase kernel writing 32-step quanta of 16-bit word codes to tour pages."
         },
         {
           "name": "Arena::phase1_setup",
           "file": "src/open/out_tail_tour.rs",
-          "line": 825,
+          "line": 929,
           "role": "Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming."
         },
         {
           "name": "Arena::chase_pages",
           "file": "src/open/out_tail_tour.rs",
-          "line": 863,
+          "line": 967,
           "role": "Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route."
         },
         {
@@ -1340,13 +1391,13 @@
         {
           "name": "Arena::spell_direct_no_settle",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1086,
+          "line": 1190,
           "role": "Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC."
         },
         {
           "name": "Arena::spell_direct_settle",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1224,
+          "line": 1328,
           "role": "10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling."
         },
         {
@@ -1358,7 +1409,7 @@
         {
           "name": "evacuate_to_edges_u16",
           "file": "src/open/out_tail_tour.rs",
-          "line": 1036,
+          "line": 1140,
           "role": "Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail."
         },
         {
@@ -1538,7 +1589,7 @@
         {
           "name": "decode_block_compact",
           "file": "src/lib.rs",
-          "line": 630,
+          "line": 641,
           "role": "1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`)."
         },
         {

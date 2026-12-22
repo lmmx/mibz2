@@ -17,6 +17,7 @@ public import LeanBwt.CertifiedInterior
 public import LeanBwt.TicketWire
 public import LeanBwt.NestedRef
 public import LeanBwt.MathBridges
+public import LeanBwt.LiteralMonotone
 public import LeanBwt.BigLeaps
 public import LeanBwt.LawAwareMath
 public import LeanBwt.Observability.Basic

@@ -1,0 +1,8 @@
+corpus=/tmp/claude-0/s/900322906943/scratchpad/dist/wikidata-distinct.bz2 mode=distinct blocks_checked=2682 (skipped non-Open-shaped=850) m=535518558 eliminated=95045057 reduction=17.75% pair-code-overflow blocks (fall back to unpatched wiring)=0 exact tours verified=8046 (3 start rows each)
+band census over 134 blocks: bands/block 10151 (production reports ~3,553), literal bands 16.3% carrying 76.7% of rows, active buckets/block 93.8, epoch segments/block 308.4
+  in dst order inside a bucket: literal runs 632/block, non-literal runs 546/block, literal-literal adjacent 1023/block, equal-code dst-adjacent 7025/block
+  span histogram (bands share / rows share by log2 span): [1+:34.2%/1.7%] [2+:23.4%/2.8%] [4+:15.6%/4.1%] [8+:12.5%/7.0%] [16+:7.4%/8.0%] [32+:2.9%/6.4%] [64+:1.6%/7.3%] [128+:1.1%/9.9%] [256+:0.7%/13.3%] [512+:0.4%/14.1%] [1024+:0.2%/17.4%] [2048+:0.1%/8.0%]
+ceiling: replica wiring 0.5568 ns/row (10151 bands/block); floor (one contiguous widen per bucket) 0.1397 ns/row; band-walk skeleton alone 0.0450 ns/row; fit t = 0.1869 ns/row*m + 7.27 ns/band*bands
+  masked branch-free short-band tail (span <= 8 in one masked store; exact on this corpus): 0.3348 ns/row = 0.601x replica wiring (2.00 ms wall at 0.453 ns/row, i9-anchored)
+  band-term share of replica wiring 66.5%, floor/replica 0.251, removable if all dispatch were free 74.9% of wiring = 3.75 ms wall at wiring 0.453 ns/row (5.0 ms)
+  with production's 3,553 bands/block the fitted replica cost is 0.3165 ns/row; band share 41.0%

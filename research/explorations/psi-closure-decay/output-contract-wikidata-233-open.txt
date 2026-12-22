@@ -1,0 +1,4 @@
+frozen static partition from train blocks: |A|=190 |B|=66 train cut=2595140
+train   : blocks=117 exact_ok=117 m=13042101 m_new=10446961 reduction=19.90% | P1 u8-class lines/row=0.2200 | P3 gather psi[v]: eligible rows=2595140 (19.90% of m) lines=1135318 = 0.437 lines/eligible row, 0.0871 lines/m-row
+held-out: blocks=116 exact_ok=116 m=13525480 m_new=10862929 reduction=19.69% | P1 u8-class lines/row=0.2176 | P3 gather psi[v]: eligible rows=2662551 (19.69% of m) lines=1129341 = 0.424 lines/eligible row, 0.0835 lines/m-row
+failures=0
