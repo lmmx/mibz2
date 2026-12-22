@@ -1,0 +1,2 @@
+BANDTIME blocks 2936 rows 594318616 orig_ns 198526656 merged_ns 181247599 orig_ns_per_row 0.3340 merged_ns_per_row 0.3050 bands 15981400 -> 13844047
+decoded 2671200000 bytes, 2936 Open blocks logged

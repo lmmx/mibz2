@@ -112,6 +112,9 @@ research. SMALL, NOT ESTABLISHED or SLOWER in 2 ends the buffer API on this evid
 
 ## Queue
 
+*Run on 22 December 2026 at `67c0573e918e`; the result is in section 5 of the journal. The text below is the
+registration as it stood before the run.*
+
 Not queued. The owner sees the reviewed design first. It goes behind #3884's
 `bench-direct-prefault-128k-i9`, and the row is not merged until that recipe has run or its holder
 says otherwise: a row whose turn comes before an unsignalled one runs first, which is how

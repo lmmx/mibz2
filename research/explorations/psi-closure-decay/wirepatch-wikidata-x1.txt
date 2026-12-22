@@ -1,0 +1,13 @@
+corpus=/tmp/claude-0/s/900322906943/scratchpad/corpora/wikidata.bz2 mode=wikidata blocks_checked=233 (skipped non-Open-shaped=0) m=26567581 eliminated=5257683 reduction=19.79% pair-code-overflow blocks (fall back to unpatched wiring)=0 exact tours verified=699 (3 start rows each)
+paired per-round incremental ratio fused vs replica wiring: median=0.535 min=-0.112 max=1.866 (order effect alone median 0.050)
+i9-sized cache replay of the fused edges[v] gathers: 5257683 gathers (0.1979/row), L1 misses 2213944 (42.1%), L2 (256 KiB) misses 767450 = 0.0289 per retained row (14.6% of gathers)
+spelling replica, PRODUCTION-DEFAULT generic pair loop (spell-literal-prefix is never default): ns per ORIGINAL retained row unpatched 2.0751, patched 1.9727, delta -0.1024 (-4.9%)
+spelling replica with the non-default 4-literal fast path (spell-literal-prefix): codes spelled unpatched 26567581 patched 21309898 (19.79% fewer); 4-literal fast-path coverage 59.9% -> 6.6% of codes; ns per ORIGINAL retained row: unpatched 1.9489, patched 2.1702, delta +0.2213 (+11.4%)
+timed blocks=233 rows=26567581 rounds=25
+ns per retained row (median of rounds): replica wiring A-order=0.7014  B-first order=0.7397  fused=1.0741
+rounds base  : [0.684, 0.672, 0.678, 0.671, 0.701, 0.751, 0.719, 0.714, 0.735, 0.709, 0.7, 0.766, 0.762, 0.817, 1.207, 0.717, 0.725, 0.681, 0.673, 0.658, 0.733, 0.681, 0.675, 0.667, 0.694]
+rounds baseB : [0.704, 0.737, 0.735, 0.765, 0.697, 0.778, 0.742, 0.757, 0.814, 0.738, 0.733, 0.847, 0.797, 0.992, 0.901, 0.759, 1.077, 0.697, 0.719, 0.691, 0.74, 0.75, 0.695, 0.704, 0.674]
+rounds fused : [1.03, 1.045, 1.033, 1.013, 1.005, 1.086, 1.103, 1.1, 1.089, 1.069, 1.147, 1.266, 1.154, 2.341, 1.071, 1.791, 1.713, 1.074, 1.014, 1.023, 1.086, 1.107, 1.072, 1.027, 1.004]
+incremental over replica wiring: 0.3727 ns/row on this VM = 0.531 x baseline (order effect +0.0383, patch work +0.3344)
+ablation (paired median increment over replica wiring, fraction of baseline): B-first order + bitset build only (incl. pair-table-free) = 0.195; + 8-wide L1 bit-gather classification, no patch = 0.321; + eligible patch (full) = 0.535
+i9-anchored incremental (paired median 0.535 x 0.453 ns/row) = 0.242 ns per retained row (gate 0.325, break-even 0.65)

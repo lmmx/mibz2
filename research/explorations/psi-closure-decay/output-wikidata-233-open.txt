@@ -1,0 +1,12 @@
+open_blocks=233 sum_wlen==n_blocks=233 single_cycle_blocks=233
+n_total=209697662 m_total=26567581 n/m=7.893
+Psi_m    descents=  211711 (0.797% of m) forced=  18232 unforced=  193479 pieces=  14353190 rows/piece=1.851 log2(runs)=9.84 bits/row
+Psi_m^2  descents=  881007 (3.316% of m) forced=  14790 unforced=  866217 pieces=  16499213 rows/piece=1.610 log2(runs)=11.92 bits/row
+Psi_m^4  descents= 6789112 (25.554% of m) forced=  11442 unforced= 6777670 pieces=  18024714 rows/piece=1.474 log2(runs)=14.88 bits/row
+LF_m     descents= 7176377 (27.012% of m) forced=   7925 unforced= 7168452 pieces=  14353190 rows/piece=1.851 log2(runs)=14.95 bits/row
+LF_m^2   descents= 8209342 (30.900% of m) forced=   9760 unforced= 8199582 pieces=  16499213 rows/piece=1.610 log2(runs)=15.15 bits/row
+monotone per-bucket sweep gather of Psi[Psi[k]]: distinct 64B lines of Psi touched = 10953019 = 0.412 per row (1660473 lines if perfectly dense = 0.062 per row); plain k-order line changes = 10953014 (0.412 per row)
+in-bucket non-increasing adjacent pairs of Psi_m = 193479 (0.728% of m)
+same-bucket adjacent pairs by (lit1(k), lit1(k+1)) [00,01,10,11]: [4810625, 82594, 82955, 21571902]
+same-bucket descents by the same classes                        : [112142, 38321, 43016, 0]
+max F-buckets per block among kept rows = 98

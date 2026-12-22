@@ -1,0 +1,23 @@
+corpus=/tmp/claude-0/s/900322906943/scratchpad/corpora/wikidata.bz2 mode=wikidata blocks_checked=233 (skipped non-Open-shaped=0) m=26567581 eliminated=5257683 reduction=19.79% pair-code-overflow blocks (fall back to unpatched wiring)=0 exact tours verified=699 (3 start rows each)
+paired per-round incremental ratio fused vs replica wiring: median=0.521 min=0.521 max=0.521 (order effect alone median -0.003)
+i9-sized cache replay of the fused edges[v] gathers: 5257683 gathers (0.1979/row), L1 misses 2213944 (42.1%), L2 (256 KiB) misses 767450 = 0.0289 per retained row (14.6% of gathers)
+spelling replica, PRODUCTION-DEFAULT generic pair loop (spell-literal-prefix is never default): ns per ORIGINAL retained row unpatched 2.2319, patched 2.0517, delta -0.1802 (-8.1%)
+spelling replica with the non-default 4-literal fast path (spell-literal-prefix): codes spelled unpatched 26567581 patched 21309898 (19.79% fewer); 4-literal fast-path coverage 59.9% -> 6.6% of codes; ns per ORIGINAL retained row: unpatched 2.0834, patched 2.3871, delta +0.3037 (+14.6%)
+  block m=89874 replica bands=3649 literal=866 nonliteral=2783 distinct nonlit words=739
+  block m=98713 replica bands=4399 literal=976 nonliteral=3423 distinct nonlit words=903
+  block m=112070 replica bands=5284 literal=1229 nonliteral=4055 distinct nonlit words=1025
+band census over 233 blocks: bands/block 4876 (production reports ~3,553), literal bands 21.2% carrying 81.6% of rows, active buckets/block 83.7, epoch segments/block 180.8
+  in dst order inside a bucket: literal runs 434/block, non-literal runs 361/block, literal-literal adjacent 600/block, equal-code dst-adjacent 3138/block
+  span histogram (bands share / rows share by log2 span): [1+:34.6%/1.5%] [2+:20.1%/2.0%] [4+:13.5%/3.0%] [8+:14.0%/6.7%] [16+:8.1%/7.3%] [32+:3.7%/7.0%] [64+:2.6%/10.2%] [128+:1.8%/13.8%] [256+:0.9%/14.1%] [512+:0.5%/14.5%] [1024+:0.2%/14.6%] [2048+:0.0%/5.4%]
+band definitions against the shipped 0.5.35 log (233 blocks): production 3553.0 bands/block (1969.9 literal, 1583.1 non-literal, literal rows 81.6%)
+  R (F-bucket, rank-consecutive)              : 4876.4 bands/block (1033.1 literal, 3843.3 non-literal); exact per-block match 0/233; mean |rel err| 0.389
+  D1 (L-bucket, integer-consecutive target)   : 61602.4 bands/block (55266.8 literal, 6335.7 non-literal); exact per-block match 0/233; mean |rel err| 17.280
+  D2 (L-bucket, queue-rank-consecutive)       : 2567.6 bands/block (1051.5 literal, 1516.2 non-literal); exact per-block match 0/233; mean |rel err| 0.280
+timed blocks=233 rows=26567581 rounds=1
+ns per retained row (median of rounds): replica wiring A-order=0.9720  B-first order=0.9692  fused=1.4779
+rounds base  : [0.972]
+rounds baseB : [0.969]
+rounds fused : [1.478]
+incremental over replica wiring: 0.5060 ns/row on this VM = 0.521 x baseline (order effect -0.0027, patch work +0.5087)
+ablation (paired median increment over replica wiring, fraction of baseline): B-first order + bitset build only (incl. pair-table-free) = 0.132; + 8-wide L1 bit-gather classification, no patch = 0.252; + eligible patch (full) = 0.521
+i9-anchored incremental (paired median 0.521 x 0.453 ns/row) = 0.236 ns per retained row (gate 0.325, break-even 0.65)
