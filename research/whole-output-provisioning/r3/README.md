@@ -79,8 +79,9 @@ outside the small files; every round complete. The arms are told apart by what t
 
 - `S`: decoders kept in every call but the first, and in no other arm.
 - `W`: jobs on kept threads, and in no other arm.
-- `B`, `map`, `roomy`: on outputs of 64 MB and more, later calls take under half of `0`'s page faults;
-  arms with a new buffer take more than half.
+- `B`, `map`, `roomy`: on the Wikidata inputs and the sequences, later calls take under half of `0`'s
+  page faults; arms with a new buffer take more than half. The other guards are left out: their output is
+  small enough for the workers' scratch to be as many pages.
 
 Any failure voids the run.
 

@@ -63,11 +63,11 @@ fi
 if [ "$mode" = validate ]; then
   python3 -B "$here/test_score.py"
   "$B/default/release/examples/checks" 40 "$C"/small/s0{0,1}.bz2
-  export WOP_FORCE_WORKERS=4
+  export WOP_FORCE_WORKERS=$WORKERS # the i9 count, so that the void checks meet its fault pattern
   for b in default jcc32; do
     S=$W/smoke-$b.jsonl
     rm -f "$S"
-    python3 -B "$here/run.py" "$S" "$B" "$C" smoke $b 4 1 0
+    python3 -B "$here/run.py" "$S" "$B" "$C" smoke $b "$WORKERS" 1 0
     python3 -B "$here/score.py" smoke "$S" "$here/expected.json"
   done
   echo "validate-bench-output-reuse-i9: builds, corpora, arms, bytes, growth and scorer valid"

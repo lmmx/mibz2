@@ -89,3 +89,10 @@ the `unsafe` code held up. Two things blocked, both fixed before any i9 data:
 It also showed that rows of one arm could stand in for another without voiding the run. Each arm now has to
 prove what it kept, and MATERIAL is also judged against `decode_parallel` itself. The arms, corpora,
 rounds, thresholds and predictions are unchanged.
+
+Review 6465750181 at `281a66fa` cleared both and found one more: the new page-fault check could void a
+correct run on text-x8, whose 64 MB output is no larger than eight workers' scratch. That check now covers
+only the Wikidata inputs and the sequences. The whole i9 plan was rehearsed on the VM at 10 workers, two
+rounds on each build, 144 processes: none void. Arms that keep the buffer took at most 0.10 of the fresh
+arm's later faults, and the others at least 0.92, against a line at 0.5. The dry run now uses 10 workers too.
+One scorer test depended on set order and failed at random; it now passes under 40 hash seeds.

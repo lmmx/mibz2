@@ -20,7 +20,6 @@ ORDERS = ["smallest first", "largest first", "mixed"]
 GUARDS = [SMALL, "text-x8", "text", "random"]
 REUSE = {"0", "api", "B", "S", "W", "SW", "BSW"}
 GROW = "map"
-LARGE = [*WIKI, "text-x8"]  # outputs of 64 MB and more, where fresh pages are most of the faults
 WANT = {**dict.fromkeys([*WIKI, SMALL], REUSE), **dict.fromkeys(ORDERS, {"0", GROW, "roomy"})}
 WANT |= dict.fromkeys(GUARDS[1:], {"0", "B"})
 
@@ -63,7 +62,7 @@ def show(t: tuple) -> str:
 
 def faults(rows: list[dict], expected: dict, workers: int | None) -> list[str]:
     """Why the run is void; empty if it is not. `workers` None: the dry run's forced route."""
-    bad = []
+    bad = [] if rows else ["no rows"]
     for r in rows:
         where = f"{r['build']} {r['cell']} {r['arm']} round {r['round']}"
         for c in r["calls"]:
@@ -97,7 +96,7 @@ def faults(rows: list[dict], expected: dict, workers: int | None) -> list[str]:
             continue
         # a kept buffer's later calls find their pages present; a new one's never do
         for (r, a), row in d.items():
-            if len({c["lap"] for c in row["calls"]}) < 2 or cell not in [*LARGE, *ORDERS] or a == "0":
+            if len({c["lap"] for c in row["calls"]}) < 2 or cell not in [*WIKI, *ORDERS] or a == "0":
                 continue
             share = later(row, "minflt") / max(1, later(d[r, "0"], "minflt"))
             keeps = "B" in a or a in (GROW, "roomy")

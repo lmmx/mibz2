@@ -22,7 +22,7 @@ def rows(scale: dict | None = None, rss: dict | None = None) -> list[dict]:
         for cell in cells:
             laps, files = (2, ["f", "g"]) if cell in score.ORDERS else (6, ["f"])
             for r in range(rounds):
-                for arm in score.WANT[cell]:
+                for arm in sorted(score.WANT[cell]):  # a set: its own order changes by process
                     calls = []
                     for lap in range(laps):
                         for i, f in enumerate(files):
@@ -159,7 +159,8 @@ class Rule(unittest.TestCase):
             lambda r: r.append(copy.deepcopy(r[0])),
             grow_twice,
             refit,
-            lambda r: r[3]["calls"][0].update(used=8),
+            lambda r: next(x for x in r if x["arm"] == "0")["calls"][0].update(used=8),
+            lambda r: r.clear(),
             *(as_fresh(a) for a in ("B", "S", "W", "SW", "BSW", score.GROW, "roomy")),
         ):
             self.assertTrue(broken(f))
