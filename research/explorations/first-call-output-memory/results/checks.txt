@@ -1,0 +1,31 @@
+=== 1. Exactness verification (all 8 corpora, both builds, fresh + reuse) ===
+  default wikidata-x4: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/target/first-call-output-memory/corpora/wikidata-x4.bz2","len":838800784,"hash":"86f0f1425adf39de1eb117a8f7dceab9a13c771369f5936236400d01a70bb471"}
+  default wikidata-distinct-1200: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/target/first-call-output-memory/corpora/wikidata-distinct-1200.bz2","len":853199974,"hash":"5eacc7b4ed90fa13cfee711598efcd868b7dcecea0695bf67f20c65816e207cc"}
+  default text-x8: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/whole-pool-parallel-copy/text-x8.bz2","len":63501400,"hash":"1a0004fa20869a47eabf0e5261562fa95eb084e8b9ffd593b31237872d110ae3"}
+  default text: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2","len":7937675,"hash":"d004b372cb3ac3f5eeff94da64c9e234e760cbcbc2d5dc6fab0e080250363369"}
+  default random: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/pooled-division/corpora/random.bz2","len":2000000,"hash":"5fa503387c058a030e3fe4e2428b002cfd4ae723fe23f8a39fdd3f60a8fc95e6"}
+  default records: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/pooled-division/corpora/records.bz2","len":2400000,"hash":"2ddb2f799bae929650ab4dccf144376feccf52a4225c874a4c9eecba80aa3e0a"}
+  default runs: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2","len":2500444,"hash":"95fcd7ab8e09fa5d4f2fd72a0bc72c6e4998fd4afd00c88733a198c206f42a3e"}
+  default pattern: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2","len":4900000,"hash":"2ec681d44a84da6c0329141dca0abd5c76d6de7fd490a33c586ab483cd1c2840"}
+  jcc32 wikidata-x4: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/target/first-call-output-memory/corpora/wikidata-x4.bz2","len":838800784,"hash":"86f0f1425adf39de1eb117a8f7dceab9a13c771369f5936236400d01a70bb471"}
+  jcc32 wikidata-distinct-1200: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/target/first-call-output-memory/corpora/wikidata-distinct-1200.bz2","len":853199974,"hash":"5eacc7b4ed90fa13cfee711598efcd868b7dcecea0695bf67f20c65816e207cc"}
+  jcc32 text-x8: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/whole-pool-parallel-copy/text-x8.bz2","len":63501400,"hash":"1a0004fa20869a47eabf0e5261562fa95eb084e8b9ffd593b31237872d110ae3"}
+  jcc32 text: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2","len":7937675,"hash":"d004b372cb3ac3f5eeff94da64c9e234e760cbcbc2d5dc6fab0e080250363369"}
+  jcc32 random: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/pooled-division/corpora/random.bz2","len":2000000,"hash":"5fa503387c058a030e3fe4e2428b002cfd4ae723fe23f8a39fdd3f60a8fc95e6"}
+  jcc32 records: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/pooled-division/corpora/records.bz2","len":2400000,"hash":"2ddb2f799bae929650ab4dccf144376feccf52a4225c874a4c9eecba80aa3e0a"}
+  jcc32 runs: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2","len":2500444,"hash":"95fcd7ab8e09fa5d4f2fd72a0bc72c6e4998fd4afd00c88733a198c206f42a3e"}
+  jcc32 pattern: {"verify":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2","len":4900000,"hash":"2ec681d44a84da6c0329141dca0abd5c76d6de7fd490a33c586ab483cd1c2840"}
+=== 2. Simulated madvise refusal (K1_chunked_mpw_128k, default build) ===
+  refusal wikidata-x4: {"refusal":"PASS","file":"/home/antigravity/lmmx/mibz2/target/first-call-output-memory/corpora/wikidata-x4.bz2","workers_used":4,"mpw_calls":6524,"mpw_fails":6524,"mpw_bytes":0}
+  refusal wikidata-distinct-1200: {"refusal":"PASS","file":"/home/antigravity/lmmx/mibz2/target/first-call-output-memory/corpora/wikidata-distinct-1200.bz2","workers_used":4,"mpw_calls":6627,"mpw_fails":6627,"mpw_bytes":0}
+  refusal text-x8: {"refusal":"PASS","file":"/home/antigravity/lmmx/mibz2/research/composition-probes/whole-pool-parallel-copy/text-x8.bz2","workers_used":4,"mpw_calls":520,"mpw_fails":520,"mpw_bytes":0}
+=== 3. 1,000 seeded malformed mutants (default build, K0/K1/K2 vs decode) ===
+  mutants: {"mutants":"PASS","count":1000,"ok":0,"err":1000,"k1_mpw_calls":67437}
+=== 4. RLIMIT_AS parity (default build) ===
+  rlimit 384MiB_text-x8: {'K0_stock': 0, 'K1_chunked_mpw_128k': 0, 'K2_tile_nt_stream': 0} parity=PASS
+  rlimit 512MiB_wikidata-x4: {'K0_stock': 101, 'K1_chunked_mpw_128k': 101, 'K2_tile_nt_stream': 101} parity=PASS
+=== 5. strace madvise/mremap check (default build) ===
+  strace K1_chunked_mpw_128k wikidata-x4: rc=0 mpw_ok=1484 mpw_err=0 mremap_err=0
+  strace K1_chunked_mpw_128k text-x8: rc=0 mpw_ok=147 mpw_err=0 mremap_err=0
+  strace K2_tile_nt_stream wikidata-x4: rc=0 mpw_ok=0 mpw_err=0 mremap_err=0
+  strace K2_tile_nt_stream text-x8: rc=0 mpw_ok=0 mpw_err=0 mremap_err=0
