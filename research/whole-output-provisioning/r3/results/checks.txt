@@ -1,0 +1,12 @@
+checks 600 FILE, v0.5.35 staged, 4-vCPU VM. Small multi-block inputs: 2.5 MB of text and of records, 1.2 MB random, text with a 6 MiB run, four mixed streams, an empty stream then three bytes, and the recipe's s00 and s01. The reference is one-thread decode.
+
+check/empty.bz2: 72 forced starts, 72 accepted; 600 mutants, 585 rejected by both, 200 good decodes after one: ok
+check/random.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+check/records.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+check/runs.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+small/s00.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+small/s01.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+check/streams.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+check/text.bz2: 72 forced starts, 72 accepted; 600 mutants, 598 rejected by both, 200 good decodes after one: ok
+
+refused mremap: the larger file is refused, the smaller still decodes: ok
