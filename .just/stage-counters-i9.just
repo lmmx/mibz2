@@ -6,3 +6,14 @@
 # Measurement input only; decides nothing in production.
 bench-stage-counters-i9:
     bash research/explorations/stage-counters-i9/run.sh
+
+# Output pages by first touch against pages requested a block at a time, decode_parallel's direct
+# route at 10 unrestricted threads (claim whole-output-provisioning; registration, rule and
+# predictions research/whole-output-provisioning/r2/README.md). One binary, one switch. Replaces
+# #3709's bench-direct-prefault-i9, whose pin predates 0.5.35's direct route. expect=20m.
+# Mechanism evidence only; decides nothing in production.
+bench-direct-prefault-r2-i9:
+    bash research/whole-output-provisioning/r2/run.sh
+
+validate-bench-direct-prefault-r2-i9:
+    bash research/whole-output-provisioning/r2/run.sh validate
