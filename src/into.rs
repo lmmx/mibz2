@@ -143,6 +143,7 @@ impl Default for Map {
     target_pointer_width = "64",
     not(target_arch = "mips64")
 ))]
+#[cfg_attr(mibz2_plain_room, allow(dead_code))]
 impl Map {
     /// Lengths are asked for in whole units of this: a multiple of every Linux page size
     const UNIT: usize = 64 << 10;

@@ -102,8 +102,8 @@ fn growth<R: Room + Default>(rounds: usize, unit: usize) {
     let len = room.bytes().len();
     for smaller in [1, len / 2 + 1, len] {
         room.fit(smaller).unwrap();
+        assert_eq!(room.bytes().len(), len, "a smaller output keeps the room");
     }
-    assert_eq!(room.bytes().len(), len, "a smaller output keeps the room");
     room.fit(len + 1).unwrap();
     assert!(room.bytes().len() > len, "a larger one is made room for");
     let len = room.bytes().len();
