@@ -1,0 +1,12 @@
+claim: none
+by: claude-code
+outcome: done
+evidence: docs/journal/2026-12-22-long-visit-residual.md, research/explorations/long-visit-residual/ (hooks, probe, analysis, results/), predictions frozen at 31f85f27, rows in frontier/dead-ends.tsv
+
+**What was asked:** find out why a LONG visit costs 14.1 ns when its copy is priced at 1.7 ns; separate loads, tape, branches, stores, RLE1 and CRC on the production kernels; price any candidate pooled and fresh; if nothing, bound the 33 ns per-strip construction.
+**What I found:** the 14.1 ns is the LONG slope of a 3-term fit to pre-P6 i9 times (collinear: corr(m, LONG) 0.86, n constant), and prices a kernel no default route runs. On the production kernel (`spell_program_page`, real captured Programs of all 233 Open blocks plus two distinct 120-block samples) a visit is 15.7-17.1 short codes (i9 unit says 27): 0.30-0.35 is a 58-instruction floor, 0.65-0.70 is control flow from two overlapping mispredict sources (entry 0.20 and length 0.19 alone, 0.65 together), copy bytes 0.04, tape 0.01-0.05 warm (+0.39 cold bound), excess stores 0, CRC 0.043 ns/B constant. Ceiling for removing all control flow for free: 4.8-7.2% warm, 3.2-4.7% fresh. A one-pass uniform-64B kernel is equal warm, -9% fresh on one thread, nothing on four threads writing one fresh mapping. Strip construction: 33 ns x 755k = 10.6% warm / 6.9% fresh if erased, construct alone 3.7%/2.4%, an arena-free producer realistically <= 0.9%. 4 of 10 predictions missed or partly missed (P1 interval, P2, P7, P9); recorded.
+**What changed:** the journal entry, `research/explorations/long-visit-residual/`, three STOP rows in `frontier/dead-ends.tsv`. No `src/`, no queue, no release.
+**What's next:** the i9 PMU split on the same streams (registered in the journal, not queued: it would test whether the 27x is a stale kernel or a real i9 cost); the unexplained 9% single-thread fresh gain of the uniform kernel only if a multi-thread mechanism appears.
+**Caveats:** VM (measured 2.73 GHz, L2 2 MB) differs from the i9; no PMU, callgrind's predictor is simulated; ablated streams write wrong bytes (timing only); distinct samples are 120 of about 600 blocks each; the i9 explanation of the 27x is arithmetic, not measured.
+**Incidents:** none
+**Utility:** 1 | the unit is explained as a stale-kernel, collinear fit with a measured 0.35/0.65 floor/control split, and the three remaining LONG and strip levers are bounded below 7%.

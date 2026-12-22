@@ -17,10 +17,6 @@ pub fn kernel_bench_capture_prog(data: &[u8]) -> Vec<u8> {
     placed::contiguous::budget::attempt_budget(data, 4, placed::contiguous::MAX_OUTPUT).expect("contiguous route").0
 }
 #[doc(hidden)]
-pub fn lv_spell_page(page: &[u8], dst: &mut [u8], slots: &[[u8; 16]], widths: &[u8], long: &[u8], avx2: bool) -> Option<usize> {
-    open::out_tail_tour::spell_program_page(page, dst, slots, widths, long, avx2)
-}
-#[doc(hidden)]
 pub fn lv_crc_update(sum: u32, data: &[u8]) -> u32 { crc::update_with(sum, data, Kernels::detect()) }
 ''')
 prog = wt / 'src/open/out_tail_tour/program.rs'
@@ -28,6 +24,7 @@ t = prog.read_text(); a = "fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Ker
 assert a in t; prog.write_text(t.replace(a, a + prog_hook, 1))
 (wt / 'examples').mkdir(exist_ok=True)
 (wt / 'examples/lv_probe.rs').write_text((here / 'lv_probe.rs').read_text())
+(wt / 'examples/lv_capture.rs').write_text((here / 'lv_capture.rs').read_text())
 def sub(p, a, b):
     t = p.read_text()
     if a not in t: raise SystemExit('anchor missing: ' + a)
