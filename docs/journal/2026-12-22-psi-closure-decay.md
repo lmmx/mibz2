@@ -2,6 +2,8 @@
 
 Owner direction: find a genuinely new combinatorial route to a large speedup, separate from 0.5.35, starting from the decoder and not from a list of mathematics. This is the checkpoint for the first pass: no production edits, no i9 queue work, release untouched. Harness and raw output: `research/explorations/psi-closure-decay/` (claim `explore--psi-closure-decay`).
 
+**Update (last): §8 reconciles the band counts (4,876 replica vs 3,553 shipped) and integrates the reviewed Lean module into `research/lean-bwt`. Nothing new to pursue: the one avoidable piece it finds is worth 0.3–0.55 ms wall.**
+
 **Update (later the same day): §7 asks whether the monotonicity makes plain wiring cheaper (no; ≤ 1.9 ms free ceiling) and corrects the baseline §6 priced against (S* wiring is about 0.294 ns per row, not 0.453). §6 follows up lead 1. The class lookup is eliminated and the patch still does not pay (net 1.5–1.9 ms wall, free ceiling 4.2 ms). STOP. The "17.26 ms" ceiling quoted below is in atlas-ms and counts stages the patch cannot save; see §6.5.**
 
 **Verdict first.** After auditing the six named families against the 20–21 December records and re-measuring the one object they all depend on, nothing reaches the 15.25 ms gap (S* parent 99.13 ms → 83.88 ms) on its own. One lead stays alive with a named, cheap decisive test (a pull-form literal-pair patch, ceiling 17.3 ms free, credible net 0–5 ms). One quantity that looked like a lead (dead tape and survivor-first induction) prices out at about 1 ms wall and is closed. One new exact law (closure decay) explains in one table why every squaring, doubling and nesting route lost, and is the falsifier to bring to the next such proposal.
@@ -178,7 +180,7 @@ Owner direction after §6: accept the contraction STOP, keep the proof and exact
 - **Production wiring is not the `split-flatq` shape.** The 0.5.35 default is `worker-kernel-stack` + `retained-ranks` and does not enable `split-flatq` (`Cargo.toml` default list). The replica in `wirepatch/` rebuilds the research FlatQ16 layout. The shipped path is the chunked `OutQ16` reader with `wire-branchless` (Rank 7a, `src/open.rs` `wire_band_avx2`, span ≤ 16 in two `vpmaskmovd` stores), which cut wiring from 48.09 to 31.26 ms CPU-×4 (`2026-12-19-worker-kernel-stack.md` §3.5, `2026-12-20-atlas-hill-climb.md`).
 - **So 0.453 ns per row is the pre-branchless price.** The S* price is about 0.294 ns per row (31.26/48.09 × 0.453), which is about 3.2 ms of wall for the whole stage at 11.05 ms wall per ns per row.
 - **Effect on §6.** The patch increment is absolute work and does not shrink with a faster baseline: against a masked-tail baseline (0.672× the replica, §7.3) the anchored increment is 0.535/0.672 × 0.294 = 0.235 ns per row, the same as the 0.242 reported. The verdict stands; the replica baseline was simply slower than what ships.
-- **Band mix is unexplained.** The replica has 4,876 bands per block on Wikidata (21.2% literal) and 10,151 on the distinct corpus, against the cost-map's 3,553 and a larger literal share for production (block 1: 3,204 bands, 1,326 short or long). The replica's rows and edges equal ground truth on every block, so the rows are right; how production's elimination seals fewer non-literal bands is not understood here. Everything below that depends on band counts carries this caveat.
+- **Band mix: resolved in §8.** The replica bucketed bands by the source row's F-byte; the shipped seal buckets by the terminating byte (the target's L-byte). That definition gives the replica 4,876 bands per block (2.4× the shipped non-literal count), and the replica also merged literal continuations that the shipped seal keeps apart. Band-count-dependent replica figures in §7.3 (shares of bands, skip boundaries as a fraction of bands) are replica-specific; row-level facts (99.4% rank-contiguous literal pairs, 0 descents, 18.4% of rows in non-literal bands) are unchanged.
 
 ### 7.2 Closest prior work (read before building)
 
@@ -210,3 +212,64 @@ Measured on the replica (one pinned VM core, per-block minimum of 7 interleaved 
 2. So a representation should use at most one composition step, and only across a forward-literal factor; any step over a non-literal row pays a merge at about +2–3 bits per row per doubling.
 3. Prefer the forward (pull) direction, which sees the monotone side; the inverse and push forms see 27% descents.
 4. Gain from monotonicity is order, not contiguity: it licenses streaming and merging of two sorted sequences, not a fused vector fill, unless the skip rate is low. It is 0.6% for literals and unbounded for non-literals.
+
+## 8. Reconciling 4,876 with 3,553 bands, and landing the Lean module
+
+Owner direction after §7: reconcile the band counts on exact shipped 0.5.35 inputs, split literal and non-literal and before and after sealing, name the transformation, correct the definitions, integrate the Lean theorems through independent review, and reopen performance work only if the reconciliation exposes substantial new avoidable work. No `src/` change in the repository, nothing queued, release untouched. Receipt: `research/explorations/psi-closure-decay/shipped-bands/`.
+
+### 8.1 Method
+
+An instrumented copy of the 0.5.35 sources (worktree of `origin/master` `decf98cffda`, whose `src` equals the py-0.5.35 tag; the patch is `shipped-bands/instrumentation.patch`, scratch only) decodes the Wikidata corpus (SHA-256 `82f65ace…`) and the distinct corpus (`cfa7f4a4…`) in the default build, retained-ranks route. At the three seal sites that push a `Band` it counts pushes, node starts, bucket-split pushes, literal pushes (`code < 256`) and pushes that continue the previous band; after the rank cursors are built it logs one row per Open block. Block counts and `m` match the cost-map TSV on 233/233 blocks, and the logged band count equals the cost map's `bands` on 233/233.
+
+### 8.2 What sealing does
+
+| per Open block (mean) | Wikidata (233) | distinct (2,936) |
+|---|---|---|
+| live nodes entering the seal | 3,502.6 (1,920.1 literal) | 5,371.4 (2,306.3 literal) |
+| + bucket-split pushes | 50.5 | 71.8 |
+| = sealed bands = what wiring iterates | **3,553.0** | **5,443.3** |
+| literal bands (`code < 256`) | 1,969.9 (55.4% of bands, 81.6% of rows) | 2,377.3 (76.8% of rows) |
+| non-literal bands | 1,583.1 | 3,066 |
+| adjacent literal bands that continue the previous one | **918.4** (25.8% of bands) | 728.0 (13.4%) |
+| adjacent equal-code non-literal | 10.3 | 13.8 |
+
+Before sealing there are 3,502.6 nodes; after, 3,553.0 bands. The seal is a node ∩ terminating-byte-bucket split and nothing else: it adds 50.5 splits and coalesces nothing, so adjacent literal nodes stay separate bands (a literal node's code is its byte, equal to its neighbour's whenever they share a bucket).
+
+### 8.3 Which transformation makes the replica differ
+
+The replica census (`band_census`) walked rows in F-order and cut a band wherever the **source** F-bucket or the queue rank broke. Shipped bands are cut by the **terminating** byte (the last byte of the return word = the L-byte of the target). Definitions compared against the shipped log (`shipped-bands/replica-band-definitions.txt`, per block mean):
+
+| definition | bands | literal | non-literal |
+|---|---|---|---|
+| shipped | 3,553.0 | 1,969.9 | 1,583.1 |
+| R: F-bucket of the source, rank-consecutive (the §7 replica) | 4,876.4 | 1,033.1 | 3,843.3 |
+| D2: L-bucket of the target, queue-rank-consecutive, equal-code runs merged | 2,567.6 | 1,051.5 | 1,516.2 |
+| D1: L-bucket, integer-consecutive target (too strict) | 61,602 | 55,267 | 6,336 |
+
+Two separate differences, both exact in the means: (i) D2's literal count plus the 918.4 uncoalesced literal continuations is 1,969.9, the shipped literal count to the digit; so, in the means, production's literal bands are D2's with the continuations left unmerged. (ii) R has 2.4× the shipped non-literal bands because it buckets by the wrong byte; D2's non-literal count is within 4.2% of shipped; the 67 bands per block of difference are of the order of the 50.5 bucket splits plus the 10.3 equal-code pairs D2 merges, which I did not decompose exactly. No per-block exact match was expected or found (0/233 for every definition; they are different partitions).
+
+### 8.4 Corrected definitions
+
+- **Band** = (live node after elimination) ∩ (terminating-byte bucket). Literal iff the node's word is empty (code = the byte). Adjacent bands are never coalesced. Count in a block ≈ nodes + bucket splits.
+- The cost map's `bands` column already is this quantity; no number in it changes. The wiring stage page now says so and carries the split (literal 55.4% of bands, 81.6% of rows).
+- `17.0 ns/band` was fitted before `wire-branchless` (Rank 7a), which shipped and cut wiring 48.09 → 31.26 ms CPU×4. It is a regression coefficient for the pre-branchless kernel and is not a marginal price in S*. Direct measurement on the shipped kernel below.
+- The §7 replica band-share figures (54.7% of bands span < 4, 78.8% non-literal, skip boundaries ≈ 11% of bands) belong to definition R and must not be read as production shares; the row-level results stand.
+
+### 8.5 The one avoidable piece, priced
+
+Closest prior: B4's `27.26%` mergeable bands (`2026-12-20-backward-observability.md`; `mergeCoherentBands`, Lean `InductionWiring.lean`) and its free-ceiling run `B4-band-merge` (−1.43%, FAIL at 17 ns/band), and J1–J4/W1–W3 (dst-order wiring, STOP). The 25.8% here is the same population (adjacent same-code bands) re-measured on the shipped seal; what differs is the price. Timing: the shipped `wire_fwd_edges` kernel, inside the instrumented decode, once with the shipped bands and once with the continuations merged, per-block minimum of 7 interleaved repetitions, one pinned core, edges asserted byte-identical.
+
+| corpus | ns/row shipped → merged | removed bands | ns saved per removed band | wall at 10 threads (×4 copies) |
+|---|---|---|---|---|
+| Wikidata, 233 blocks | 0.222–0.245 → 0.193–0.212 (two runs) | 214k of 828k | 3.5–4.0 | about 0.3 ms |
+| distinct, 2,936 blocks | 0.334 → 0.305 | 2.14M of 15.98M | 8.1 | about 0.55 ms |
+
+So merging is real (13% / 9% of the wiring kernel) but small: roughly 0.4–0.6% of the 99.13 ms parent, against a gap of 15.25 ms. It is also gross: the seal would have to detect each continuation (previous band in the same bucket, equal code, `dst` contiguous) in the push path, which costs about as much per band as the saving (a handful of instructions against 3.5–4 ns); the VM timing is warm-cache and single-core. Net expected ≈ 0, and any production version would also need to keep `interval_rle` metadata and the band cursors consistent. **STOP; recorded as an accounted cost, not a lead.** The corrected per-band price (3.5–8 ns, not 17) also lowers every earlier ceiling that charged 17 ns to a removable band, which makes those ceilings smaller still, not larger.
+
+### 8.6 Lean integration
+
+`research/lean-bwt/LeanBwt/LiteralMonotone.lean` is the library copy (`module`, `public import LeanBwt.MathBridges` and `LeanBwt.TwoStepSelection`, one new root import in `LeanBwt.lean`). An independent reviewer, given the code and not the conclusion, rebuilt it (`lake build LeanBwt.LiteralMonotone` and the whole root, 1,891 jobs: no warnings, no `sorry`/`admit`/`native_decide`, axioms exactly `propext`, `Classical.choice`, `Quot.sound`), re-derived the direction conventions from `lf`, `firstReturn` and `FCol`, and brute-forced the statement with an independent Python model of `lf`/`Ψ_m` over all columns and all sets S (3 letters to length 8, 4 letters to length 7, 2 letters to length 9; up to 1.67M hypothesis-satisfying pairs at one size): 0 violations. Dropping equal `F`, or either forward-literal hypothesis, gives descents (smallest: `L = (0,1,0)`, `S = {1,2}`; `L = (1,0,0)`, `S = {0,1}`), so no hypothesis is redundant. One change was requested and made: the docstring of `no_descent_between_adjacent_literals` said "adjacent" and the journal called it a contrapositive; it is a restatement of strict monotonicity with no adjacency hypothesis. The name is kept (cited in the atlas and stage page). The exploration copy is now marked a frozen snapshot. The three theorems are rows in the wiring stage page's Lean table.
+
+### 8.7 Reopen conditions
+
+None added. §6 and §7 reopen conditions stand, except that the one about the band mix is discharged (§8.3).

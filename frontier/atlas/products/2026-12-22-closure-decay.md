@@ -58,3 +58,7 @@ Census and checks: `research/explorations/psi-closure-decay/` (`harness/`,
    stages after it. The earlier 17.26 atlas-ms free ceiling for the 1-gram cut
    included induction and wiring; the pull-form patch could save only chase and
    spelling, 0.382 ns per row (4.2 ms wall), against 0.242 spent.
+
+## Lean
+
+The literal-pair order lemma is in the library: `research/lean-bwt/LeanBwt/LiteralMonotone.lean` (`psi_m_eq_psi_of_forward_literal`, `psi_m_strictMono_on_literal_bucket`, `no_descent_between_adjacent_literals`), independently reviewed and brute-forced (journal §8.6). The exploration copy is a frozen snapshot.

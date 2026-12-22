@@ -10,7 +10,7 @@ Everything here is exploratory (no `src/` change). What is ready to review, and 
   - `psi_m_strictMono_on_literal_bucket`: k < k' in S, Psi(k), Psi(k') in S, `FCol L k = FCol L k'` implies Psi_m(k) < Psi_m(k').
   - `no_descent_between_adjacent_literals`: the contrapositive.
 - Hypotheses and what is not needed: S arbitrary; no primary row, thickness or `mark`; the alphabet needs a linear order.
-- Integration is one new module in the `LeanBwt` library plus an import; it is not done here because `research/lean-bwt` is shared. A reviewer should check the `FCol` convention against `first_emitted_byte_eq_F`.
+- **Status: reviewed and integrated (journal §8.6).** The library copy is `research/lean-bwt/LeanBwt/LiteralMonotone.lean`; `lean/LiteralMonotone.lean` here is a frozen snapshot. The original note follows. Integration was one new module in the `LeanBwt` library plus an import; it is not done here because `research/lean-bwt` is shared. A reviewer should check the `FCol` convention against `first_emitted_byte_eq_F`.
 
 ## Exactness results
 - `output-wikidata-233-open.txt`, `output-contract-wikidata-233-open.txt`: census and contraction (233 Open blocks, 3 start rows, partition learned on blocks 0-116, held-out 117-232 untouched; `partition-frozen.tsv`).

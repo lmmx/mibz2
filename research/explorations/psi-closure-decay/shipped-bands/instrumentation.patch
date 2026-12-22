@@ -1,0 +1,165 @@
+diff --git a/examples/bandcount.rs b/examples/bandcount.rs
+new file mode 100644
+index 00000000000..7a4689a988d
+--- /dev/null
++++ b/examples/bandcount.rs
+@@ -0,0 +1,15 @@
++use std::io::Write;
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let out = mibz2::decode(&data).unwrap();
++    let log = mibz2::bandlog::take();
++    let mut w = std::io::stdout().lock();
++    for r in &log {
++        let v: Vec<String> = r.iter().map(|x| x.to_string()).collect();
++        writeln!(w, "{}", v.join("\t")).unwrap();
++    }
++    let tt = mibz2::bandlog::take_times();
++    if tt[3] > 0.0 { eprintln!("BANDTIME blocks {} rows {} orig_ns {} merged_ns {} orig_ns_per_row {:.4} merged_ns_per_row {:.4} bands {} -> {}", tt[3], tt[2], tt[0], tt[1], tt[0] / tt[2], tt[1] / tt[2], tt[4], tt[5]); }
++    eprintln!("decoded {} bytes, {} Open blocks logged", out.len(), log.len());
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f6..40822f572cc 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -87,6 +87,18 @@ macro_rules! kernel_hit {
+     };
+ }
+ pub mod bits;
++#[doc(hidden)]
++pub mod bandlog {
++    use std::cell::{Cell, RefCell};
++    thread_local! {
++        pub static NODES: Cell<u64> = Cell::new(0);
++        pub static TIMES: RefCell<[f64; 8]> = RefCell::new([0.0; 8]);
++        pub static SEAL: RefCell<[u64; 12]> = RefCell::new([0; 12]);
++        pub static LOG: RefCell<Vec<[u64; 40]>> = RefCell::new(Vec::new());
++    }
++    pub fn take_times() -> [f64; 8] { TIMES.with(|t| *t.borrow()) }
++    pub fn take() -> Vec<[u64; 40]> { LOG.with(|l| std::mem::take(&mut *l.borrow_mut())) }
++}
+ pub mod block;
+ pub mod bwt;
+ mod cells;
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba65..c5f04ac0712 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -1038,6 +1038,24 @@ impl Kernel {
+         };
+         #[cfg(not(feature = "retained-ranks"))]
+         let rank_cursors: Option<[usize; 256]> = None;
++        if rank_cursors.is_some() {
++            let nodes = crate::bandlog::NODES.with(|c| c.get());
++            let mut r = [0u64; 40];
++            r[0] = m as u64;
++            r[1] = nodes;
++            r[2] = self.bands.len() as u64;
++            let mut k = 0u32;
++            for &b in self.bands.iter() {
++                let span = (b.end() - k) as u64;
++                k = b.end();
++                let lit = b.code() < 256;
++                let hb = (63 - span.leading_zeros()).min(11) as usize;
++                if lit { r[3] += 1; r[4] += span; r[8 + hb] += 1; } else { r[5] += 1; r[6] += span; r[20 + hb] += 1; }
++            }
++            r[7] = 1; // route: retained-ranks
++            crate::bandlog::SEAL.with(|s| { let mut s = s.borrow_mut(); for i in 0..7 { r[27 + i] = s[i]; } *s = [0; 12]; });
++            crate::bandlog::LOG.with(|l| l.borrow_mut().push(r));
++        }
+ 
+         #[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(unused_mut))]
+         let (first, mut write) = if fused_rank_res.is_some() || rank_cursors.is_some() {
+@@ -1312,6 +1330,55 @@ impl Kernel {
+         }
+         stats.table_bytes = 4 * (m as usize + self.extra.len());
+         self.predecessor = None;
++        if QUEUE && !wide && lanes::fits(wide, self.lens.len(), m, bits) && std::env::var_os("BANDTIME").is_some() {
++            // measurement only: wire with the shipped bands and with adjacent literal bands merged
++            let mut merged: Vec<Band> = Vec::with_capacity(self.bands.len());
++            let mut mcur = [0usize; 256];
++            let (mut k0, mut last_dst_end, mut last_code) = (0u32, u32::MAX, u32::MAX);
++            for a in 0..256 {
++                mcur[a] = merged.len();
++                let end_i = cursors.get(a + 1).copied().unwrap_or(self.bands.len());
++                for i in cursors[a]..end_i {
++                    let b = self.bands[i];
++                    let span = b.end() - k0;
++                    k0 = b.end();
++                    if b.code() < 256 && b.code() == last_code && b.dst() == last_dst_end && merged.len() > mcur[a] {
++                        let pb = merged.pop().unwrap();
++                        merged.push(Band::new(b.end(), pb.dst(), pb.code()));
++                    } else {
++                        merged.push(Band::new(b.end(), b.dst(), b.code()));
++                    }
++                    last_dst_end = b.dst() + span;
++                    last_code = b.code();
++                }
++            }
++            let nb_orig = self.bands.len();
++            let nb_merged = merged.len();
++            let mut best = [f64::MAX; 2];
++            let mut ref_edges: Vec<u32> = Vec::new();
++            for rep in 0..7 {
++                for arm in 0..2 {
++                    let arm = (arm + rep) % 2;
++                    let t0 = std::time::Instant::now();
++                    wire_fwd_edges::<CHUNK, STRIDE>(
++                        out, &self.spill, heads,
++                        if arm == 0 { &self.bands } else { &merged },
++                        if arm == 0 { &cursors } else { &mcur },
++                        bits, wide, &mut self.edges, &mut self.extra, &mut self.rle_meta,
++                    );
++                    let ns = t0.elapsed().as_nanos() as f64;
++                    if ns < best[arm] { best[arm] = ns; }
++                    if rep == 0 {
++                        if arm == 0 { ref_edges = self.edges[..m as usize].to_vec(); }
++                    }
++                    if rep < 2 && arm == 1 || (rep == 0 && arm == 1) {}
++                    if arm == 1 && rep == 0 {
++                        assert!(ref_edges.is_empty() || self.edges[..m as usize] == ref_edges[..], "merged wiring differs");
++                    }
++                }
++            }
++            crate::bandlog::TIMES.with(|t| { let mut t = t.borrow_mut(); t[0] += best[0]; t[1] += best[1]; t[2] += m as f64; t[3] += 1.0; t[4] += nb_orig as f64; t[5] += nb_merged as f64; });
++        }
+         // Default open walk: a block the bounded-slab four-lane walk takes keeps forward links
+         let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+         if QUEUE && !wide && m >= 65_536 && xor {
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 082295749db..937a7c3c104 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -385,6 +385,7 @@ impl Kernel {
+                     }
+                 };
+                 bands.push(Band::new(k + width, dst, code));
++                crate::bandlog::SEAL.with(|s| { let mut s = s.borrow_mut(); s[0] += 1; if in_node == 0 { s[1] += 1; if code < 256 { s[4] += 1; } } if in_node + width < node_width { s[2] += 1; } if code < 256 { s[3] += 1; } if s[11] == code as u64 + 1 && s[10] == dst as u64 { if code < 256 { s[5] += 1; } else { s[6] += 1; } } s[10] = dst as u64 + width as u64; s[11] = code as u64 + 1; });
+                 in_node += width;
+                 k += width;
+                 if in_node == node_width {
+@@ -854,6 +855,7 @@ impl Kernel {
+                     code
+                 };
+                 bands.push(Band::new(k + width, dst, code));
++                crate::bandlog::SEAL.with(|s| { let mut s = s.borrow_mut(); s[0] += 1; if in_node == 0 { s[1] += 1; if code < 256 { s[4] += 1; } } if in_node + width < node_width { s[2] += 1; } if code < 256 { s[3] += 1; } if s[11] == code as u64 + 1 && s[10] == dst as u64 { if code < 256 { s[5] += 1; } else { s[6] += 1; } } s[10] = dst as u64 + width as u64; s[11] = code as u64 + 1; });
+                 in_node += width;
+                 k += width;
+                 if in_node == node_width {
+@@ -1110,6 +1112,7 @@ impl Kernel {
+         // Conservative upper bound on dictionary length: 256 literals + each non-empty live node
+         // + at most 255 byte-boundary splits (rounded up to 256).
+         let max_words = 256 + non_empty_live + 256;
++        crate::bandlog::NODES.with(|c| c.set(non_empty_live as u64));
+         let can_fuse = (max_words - 1) <= (u32::MAX >> bits) as usize
+             && (m < 65_536 || super::super::lanes::fits(false, max_words, m, bits));
+ 
+@@ -1143,6 +1146,7 @@ impl Kernel {
+                         node_word, a as u8, &tape, long_table, inline16, lens, spelling,
+                     );
+                     bands.push(Band::new(k + width, dst, code));
++                    crate::bandlog::SEAL.with(|s| { let mut s = s.borrow_mut(); s[0] += 1; if in_node == 0 { s[1] += 1; if code < 256 { s[4] += 1; } } if in_node + width < node_width { s[2] += 1; } if code < 256 { s[3] += 1; } if s[11] == code as u64 + 1 && s[10] == dst as u64 { if code < 256 { s[5] += 1; } else { s[6] += 1; } } s[10] = dst as u64 + width as u64; s[11] = code as u64 + 1; });
+                     in_node += width;
+                     k += width;
+                     if in_node == node_width {

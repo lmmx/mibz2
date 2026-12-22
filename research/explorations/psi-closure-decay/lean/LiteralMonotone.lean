@@ -1,4 +1,8 @@
 /-
+FROZEN SNAPSHOT of the module as first proved. The reviewed, library-integrated copy is
+`research/lean-bwt/LeanBwt/LiteralMonotone.lean` (docstring wording of the third theorem corrected
+after review; the proofs are identical).
+
 Literal-pair monotonicity of the retained first-return map.
 
 Checked against `research/lean-bwt` (Lean 4.37.1, Mathlib as pinned there) with

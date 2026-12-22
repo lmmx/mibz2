@@ -988,6 +988,64 @@ fn skip_census(ps: &[Prep]) {
     println!();
 }
 
+/// Reconcile band definitions against the shipped build's per-block log (`BANDLOG` = TSV written
+/// by an instrumented build of the 0.5.35 sources: m, nodes, bands, lit bands, lit rows, nonlit
+/// bands, nonlit rows, route, log2 span histograms). Candidate definitions, per block:
+///   R  : replica (bucket = F byte of the source, break at code change or non-consecutive F-bucket rank)
+///   D1 : bucket = last byte of the word (= L byte of the target); break at code change, bucket change,
+///        or non-consecutive integer target
+///   D2 : as D1 but the target must be the next retained row of that L byte (queue-rank consecutive)
+///   D3 : D1 but equal-content words merge only inside one node: approximated by also breaking when
+///        the target run is not contiguous in the source order (same as D1; kept for the table)
+fn band_defs(ps: &[Prep], log_path: &str) {
+    let text = std::fs::read_to_string(log_path).expect("BANDLOG");
+    let log: Vec<Vec<u64>> = text.lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect();
+    assert_eq!(log.len(), ps.len(), "block count differs from shipped log");
+    let names = ["R (F-bucket, rank-consecutive)", "D1 (L-bucket, integer-consecutive target)", "D2 (L-bucket, queue-rank-consecutive)"];
+    let mut tot = [[0u64; 4]; 3]; // bands, lit bands, lit rows, nonlit bands
+    let (mut ptot, mut plit, mut plr, mut pnl) = (0u64, 0u64, 0u64, 0u64);
+    let mut exact = [0usize; 3];
+    let mut rel = [0f64; 3];
+    for (p, row) in ps.iter().zip(log.iter()) {
+        assert_eq!(p.m as u64, row[0], "block m differs");
+        let m = p.m;
+        let code = |k: usize| p.expect[k] >> p.bits;
+        let lb: Vec<u8> = (0..m).map(|k| p.wb[p.wo[k + 1] as usize - 1]).collect();
+        // rank of each retained row among retained rows with the same L byte
+        let mut tgt_lb = vec![0u8; m];
+        for k in 0..m { tgt_lb[p.psi[k] as usize] = lb[k]; }
+        let mut cnt = [0u32; 256];
+        let mut rank_l = vec![0u32; m];
+        for v in 0..m { let a = tgt_lb[v] as usize; rank_l[v] = cnt[a]; cnt[a] += 1; }
+        let mut r_start = vec![false; m];
+        for b in &p.bands { r_start[b.dst as usize] = true; }
+        let mut c = [[0u64; 4]; 3];
+        for k in 0..m {
+            let r_split = r_start[k];
+            let d1_split = k == 0 || code(k) != code(k - 1) || lb[k] != lb[k - 1] || p.psi[k] != p.psi[k - 1] + 1;
+            let d2_split = k == 0 || code(k) != code(k - 1) || lb[k] != lb[k - 1] || rank_l[p.psi[k] as usize] != rank_l[p.psi[k - 1] as usize] + 1;
+            for (i, s) in [r_split, d1_split, d2_split].into_iter().enumerate() {
+                if s { c[i][0] += 1; if code(k) < 256 { c[i][1] += 1; } else { c[i][3] += 1; } }
+                if code(k) < 256 { c[i][2] += 1; }
+            }
+        }
+        for i in 0..3 {
+            for j in 0..4 { tot[i][j] += c[i][j]; }
+            if c[i][0] == row[2] { exact[i] += 1; }
+            rel[i] += (c[i][0] as f64 - row[2] as f64).abs() / row[2] as f64;
+        }
+        ptot += row[2]; plit += row[3]; plr += row[4]; pnl += row[5];
+    }
+    let n = ps.len() as f64;
+    println!("band definitions against the shipped 0.5.35 log ({} blocks): production {:.1} bands/block ({:.1} literal, {:.1} non-literal, literal rows {:.1}%)", ps.len(), ptot as f64 / n, plit as f64 / n, pnl as f64 / n, 100.0 * plr as f64 / ps.iter().map(|p| p.m as f64).sum::<f64>());
+    for i in 0..3 {
+        println!("  {:44}: {:.1} bands/block ({:.1} literal, {:.1} non-literal); exact per-block match {}/{}; mean |rel err| {:.3}", names[i], tot[i][0] as f64 / n, tot[i][1] as f64 / n, tot[i][3] as f64 / n, exact[i], ps.len(), rel[i] / n);
+    }
+}
+
+impl Prep {
+}
+
 /// Band census: what the production band loop actually iterates.
 fn band_census(ps: &[Prep]) {
     let (mut nb, mut nlit, mut rows_lit, mut rows, mut nbk) = (0u64, 0u64, 0u64, 0u64, 0u64);
@@ -1199,6 +1257,7 @@ fn main() {
         println!("spelling replica with the non-default 4-literal fast path (spell-literal-prefix): codes spelled unpatched {} patched {} ({:.2}% fewer); 4-literal fast-path coverage {:.1}% -> {:.1}% of codes; ns per ORIGINAL retained row: unpatched {:.4}, patched {:.4}, delta {:+.4} ({:+.1}%)", ra, rb, 100.0 * (1.0 - rb as f64 / ra as f64), 100.0 * lit4_a, 100.0 * lit4_b, median(sa.clone()), median(sb.clone()), median(sb.clone()) - median(sa.clone()), 100.0 * (median(sb.clone()) / median(sa.clone()) - 1.0));
     }
     band_census(&timed);
+    if let Ok(pth) = std::env::var("BANDLOG") { band_defs(&timed, &pth); }
     if std::env::var("SKIP").is_ok() { skip_census(&timed); }
     if std::env::var("CEILING").is_ok() { ceiling_report(&timed, &tabs, 7); }
     println!("timed blocks={} rows={} rounds={}", timed.len(), tm, rounds);

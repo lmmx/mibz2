@@ -27,4 +27,8 @@ Delete v = Psi(u) when u is a literal row with byte in A and v a literal row wit
 
 - a producer that holds the B-band extents makes the bitset free and the RLE metadata (`interval_rle::edited_length`, `rle_meta`) is handled for patched links, for contraction;
 - a pair-code fast path in spelling or a measured hop-scaling chase changes the 0.382 saving, for contraction;
-- the replica's band mix is reconciled with production's sealed bands (4,876 vs 3,553 per block), for any wiring claim.
+- (discharged) the replica's band mix is reconciled with production's sealed bands: the replica bucketed by the source F-byte, the shipped seal by the terminating byte, and production never coalesces literal continuations (journal §8). Replica band-share figures are replica-specific; row-level facts stand.
+
+## 3. Band reconciliation (shipped 0.5.35)
+
+Bands = live nodes (3,502.6 per Wikidata block) + terminating-byte bucket splits (50.5) = 3,553.0, 55.4% literal carrying 81.6% of rows. 918.4 bands per block (25.8%) are literal continuations the seal does not coalesce; merging them makes the shipped wiring kernel 13% cheaper (Wikidata) / 9% (distinct), 3.5–8 ns per removed band, about 0.3–0.55 ms wall gross. STOP. See `docs/journal/2026-12-22-psi-closure-decay.md` §8 and `research/explorations/psi-closure-decay/shipped-bands/`.
