@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-output-reuse-i9/20261222T210751Z-67c0573e918e",
+ "branch": "claude/dreamy-keller-w8fxwc",
+ "eta": "2026-12-22T21:47:51Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-output-reuse-i9-20261222T210739Z.log",
+ "overdue_at": "2026-12-22T22:27:51Z",
+ "overrun_factor": 2,
+ "pin": "67c0573e918e6b98808284652fa7c007f0f2f3f9",
+ "recipe": "bench-output-reuse-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-22T21:07:51Z"
+}
