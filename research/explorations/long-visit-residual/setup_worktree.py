@@ -3,13 +3,23 @@
   * lib.rs: kernel_bench_capture_prog (captures every Open block's Program, as bench/kernel_bench/dumps.py does)
   * lib.rs: lv_spell_page, a doc(hidden) wrapper around the production spell_program_page
   * examples/lv_probe.rs: copied in from this directory
-usage: setup_worktree.py WORKTREE_DIR [REV]"""
+  * examples/lv_pmu.rs: the registered i9 PMU probe (pmu-i9/), when present
+usage: setup_worktree.py WORKTREE_DIR [REV] [--archive]
+  --archive extracts REV with `git archive` instead of `git worktree add`: no .git metadata is
+  written, which is what a workstation recipe wants (it must leave its checkout untouched)."""
 import subprocess, sys, pathlib, re
-wt = pathlib.Path(sys.argv[1]); rev = sys.argv[2] if len(sys.argv) > 2 else 'origin/master'
+args = [a for a in sys.argv[1:] if a != '--archive']; archive = '--archive' in sys.argv[1:]
+wt = pathlib.Path(args[0]); rev = args[1] if len(args) > 1 else 'origin/master'
 here = pathlib.Path(__file__).resolve().parent; repo = here.parents[2]
 dumps = (repo / 'bench/kernel_bench/dumps.py').read_text()
 prog_hook = re.search(r'_PROG_HOOK = """(.*?)"""', dumps, re.S).group(1)
-subprocess.run(['git', 'worktree', 'add', '-q', '--detach', str(wt), rev], cwd=repo, check=True)
+if archive:
+    wt.mkdir(parents=True)
+    ar = subprocess.Popen(['git', 'archive', rev], cwd=repo, stdout=subprocess.PIPE)
+    subprocess.run(['tar', '-x', '-C', str(wt)], stdin=ar.stdout, check=True)
+    assert ar.wait() == 0
+else:
+    subprocess.run(['git', 'worktree', 'add', '-q', '--detach', str(wt), rev], cwd=repo, check=True)
 lib = wt / 'src/lib.rs'
 lib.write_text(lib.read_text() + '''
 #[doc(hidden)]
@@ -25,6 +35,7 @@ assert a in t; prog.write_text(t.replace(a, a + prog_hook, 1))
 (wt / 'examples').mkdir(exist_ok=True)
 (wt / 'examples/lv_probe.rs').write_text((here / 'lv_probe.rs').read_text())
 (wt / 'examples/lv_capture.rs').write_text((here / 'lv_capture.rs').read_text())
+if (here / 'pmu-i9/lv_pmu.rs').exists(): (wt / 'examples/lv_pmu.rs').write_text((here / 'pmu-i9/lv_pmu.rs').read_text())
 def sub(p, a, b):
     t = p.read_text()
     if a not in t: raise SystemExit('anchor missing: ' + a)
