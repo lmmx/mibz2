@@ -136,8 +136,8 @@ produces a list of short words and the order in which to write them, and that or
 tour. The decoder can work out the exact length of the final text from the list, before writing any of
 it. So the worker keeps only the list, waits for the block's place, and then spells the words
 directly into the result, computing the checksum as it goes. The finished text is written once, where
-the caller will read it. The call fell to 145 ms, although only 932 of the file's 1,724 blocks take
-this path. The others are placed as they were before.
+the caller will read it. The call fell to 145 ms. On this file 932 of the 1,724 blocks take this
+path, and they hold all but about 35 kB of the output. The rest are tiny and are placed as before.
 
 <figure class="bf-fig" id="who-pays">
 <p class="bf-title">Who does each part of returning a fresh buffer</p>
@@ -167,7 +167,8 @@ Each row is a separate experiment comparing a release with the one before it, in
 with every CPU available. Each run is a new process that makes one call and gets a fresh result, so
 no row includes any reuse of memory. Every row but the first compares the
 published releases; the first runs 0.5.25's way of assembling the output inside 0.5.26. The gain in
-0.5.34 comes from the decoding itself, not from memory.
+0.5.34 comes from the decoding itself, not from memory. Release 0.5.35 came out on the day of this
+post. Its notes list no change to this call, and it has not been measured here yet.
 
 At 142.4 ms the call returns 5.89 GB of output a second. The
 [release notes](https://github.com/lmmx/mibz2/releases/tag/v0.5.34) give 265 ms for the same function
@@ -189,7 +190,7 @@ virtual machine.
 
 ## 4. What is left once every thread writes in place?
 
-By 0.5.33 much of the finished text is written only once, and all of it by as many threads as there
+By 0.5.33 nearly all of this file's finished text is written only once, by as many threads as there
 are cores. The kernel still supplies every page. To find what that costs, we changed it and nothing else.
 
 The experiment used one program and one way into the decoder, on a virtual machine with four virtual CPUs.
@@ -208,14 +209,16 @@ call has returned, when the caller frees it. A kept buffer defers that until the
 with it.
 
 This establishes that on that machine about 70 ms of each call belongs to the memory and not to the
-decoder. It does not say what the figure is on the i9. A page fault usually costs more inside a virtual machine
+decoder. A separate experiment on a slower virtual machine made the pages present before a first call
+and saved 132 and 160 ms of about 670, again around a fifth. Neither result says what the figure is on the i9. A page fault usually costs more inside a virtual machine
 than on bare hardware, so we expect less there, and we have not made the matched measurement.
 
 <aside class="il-gloss" markdown>**Could the pages be made cheaper instead?** Linux can be asked to
 [supply a range of pages in one request](https://man7.org/linux/man-pages/man2/madvise.2.html), which
-saves the separate interruptions. On the same virtual machine that recovered roughly 10 of the 70 ms,
-since every page must still be zeroed. Asking for pages of 2 MB in place of 4 kB made a
-one-thread decode about 22% slower there.</aside>
+saves the separate interruptions. Asking for one block's pages at a time recovered roughly 10
+of the 70 ms, since every page must still be zeroed. Smaller requests of 128 KiB, tried on the slower
+machine, took 5 to 11% off the whole call on Wikidata. Asking for pages of 2 MB in place of 4 kB made a
+one-thread decode about 22% slower.</aside>
 
 ## 5. Why not simply let the caller supply the buffer?
 
@@ -290,7 +293,7 @@ on real files larger than that.
 - Released comparisons of the call alone on the 839 MB output, one archive per release: [`bench/release-decode-parallel-x4/`](https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel-x4). Readbacks: [0.5.31](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-16-release-0-5-31-x4-unrestricted.md), [0.5.32](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-32-x4-released.md), [0.5.33](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-33-x4-released.md), [0.5.34](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-21-release-0-5-34-history-readback.md).
 - The whole-run records on the 210 MB output for 0.5.26 and 0.5.27: [`bench/release-decode-parallel/`](https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel). The [0.5.26 readback](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-release-0-5-26-decode-parallel-fail.md) has the cost on text, and the [0.5.27 screen](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-whole-output-parallel-placement-readback.md) the cost at four threads.
 - The finding that a different decoder returned the output no sooner: [readback, 14 December](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md).
-- The count of blocks that take the deferred route: [0.5.33's pre-release comparison](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-qbase-production-screen-readback.md).
+- The blocks that take the deferred route and the bytes they hold, the experiment on the slower virtual machine, and the 128 KiB requests: [research journal, 22 December](https://github.com/lmmx/mibz2/blob/79d45962b0d8e77739f75e0ea83cafea92ad0f3e/docs/journal/2026-12-22-first-call-output-memory.md).
 - The test of writing new memory with one to four threads: [program](https://github.com/lmmx/mibz2/blob/908b157b4809/research/composition-probes/whole-output-parallel-placement/fault_scaling.rs) and [results](https://github.com/lmmx/mibz2/blob/908b157b4809/research/composition-probes/whole-output-parallel-placement/results/vm-fault-scaling.txt).
 - The virtual-machine research, in review: [the one-thread measurement](https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-output-memory-is-the-lever.md), [the matched runs and the sequence of files](https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-fresh-output-matched.md), and [their raw results](https://github.com/lmmx/mibz2/tree/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/research/whole-output-provisioning/r2/results).
 - The changes: [#3294](https://github.com/lmmx/mibz2/pull/3294) (0.5.26), [#3366](https://github.com/lmmx/mibz2/pull/3366) (0.5.27), [#3528](https://github.com/lmmx/mibz2/pull/3528) (0.5.31), [#3577](https://github.com/lmmx/mibz2/pull/3577) (0.5.32) and [#3612](https://github.com/lmmx/mibz2/pull/3612) (0.5.33). The code at 0.5.34: [`src/whole.rs`](https://github.com/lmmx/mibz2/blob/v0.5.34/src/whole.rs) and [`src/placed/contiguous.rs`](https://github.com/lmmx/mibz2/blob/v0.5.34/src/placed/contiguous.rs).
