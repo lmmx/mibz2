@@ -44,6 +44,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [Unwritten output as scratch space](<https://lmmx.github.io/mibz2/blog/2026-12-22-unwritten-output-as-scratch-space/index.md>): Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads.
 - [When returning the output becomes the bottleneck](<https://lmmx.github.io/mibz2/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/index.md>): When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy.
 - [Costs defined by the proof](<https://lmmx.github.io/mibz2/blog/2026-12-19-costs-defined-by-the-proof/index.md>): Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds.
 - [From cache traces to compiled loops](<https://lmmx.github.io/mibz2/blog/2026-12-19-from-cache-traces-to-compiled-loops/index.md>): Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core.

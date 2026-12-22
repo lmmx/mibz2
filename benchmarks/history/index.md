@@ -1494,6 +1494,8 @@ A decoder release: Wikidata whole-output `decode_parallel` on the i9-10900K take
 
 **Changes:** Faster multi-threaded decompression of Wikidata-like data ([\#3253](<https://github.com/lmmx/mibz2/pull/3253>)).
 
+**Read:** [Using a block's unwritten output as its own scratch space](<https://lmmx.github.io/mibz2/blog/2026-12-22-unwritten-output-as-scratch-space/index.md>)
+
 ### 0.5.24
 
 7 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0524---2026-12-07>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.23...py-0.5.24>)
