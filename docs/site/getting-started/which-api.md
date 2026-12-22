@@ -27,25 +27,25 @@ mibz2 has four ways to decode on many threads. They produce the same bytes and r
 
 ## Measured throughput
 
-Release 0.5.34 against 0.5.33 on the project's reference workstation (Intel Core i9-10900K, ten unrestricted threads), from the paired release comparison `bench-release-0534-apis` (20 December 2026; bundle `release-0534-apis/run-20261220T205027Z` on the `evidence` branch). Decoded GB/s at the median of 12 paired rounds. Wikidata is a slice of the Wikidata JSON dump (209,700,196 decoded bytes), x4 four copies of it. Text is the benchmark's generated text corpus.
+Release 0.5.35 against 0.5.34 on the project's reference workstation (Intel Core i9-10900K, ten unrestricted threads), from the paired release comparison `bench-release-0535-apis-r2` (21 December 2026; bundle `release-0535-apis-r2/run-20261221T214003Z` on the `evidence` branch). It measured the release branch before 0.5.35's one later change, 6 instead of 8 streaming workers at exactly 10 threads, which the streaming rows below therefore do not include. Decoded GB/s at the median of 12 paired rounds. Wikidata is a slice of the Wikidata JSON dump (209,700,196 decoded bytes), x4 four copies of it. Text is the benchmark's generated text corpus.
 
 | API | Wikidata x1 | Wikidata x4 | text |
 |---|--:|--:|--:|
-| `decode_parallel` | 2.81 → 2.88 | 3.14 → 3.16 | 0.37 → 0.38 |
-| `BzReader::parallel_in_memory` | 4.74 → 5.22 | 5.65 → 5.67 | 0.69 → 0.67 |
-| `BzReader::parallel_in_memory`, lent (`fill_buf`) | 4.99 → 5.43 | 5.74 → 5.95 | 0.70 → 0.69 |
-| `BzReader::parallel` | 4.83 → 4.91 | 5.49 → 5.50 | 0.78 → 0.81 |
-| `BzReader::parallel`, lent (`fill_buf`) | 4.40 → 4.52 | 4.96 → 5.02 | 0.76 → 0.75 |
-| file to file, streaming reader | 0.70 → 0.72 | 0.74 → 0.72 | 0.48 → 0.47 |
-| file to file, in-memory reader | 0.70 → 0.71 | 0.73 → 0.73 | 0.44 → 0.43 |
-| file to file, `decode_parallel` | 0.64 → 0.65 | 0.67 → 0.68 | 0.25 → 0.25 |
+| `decode_parallel` | 2.87 → 2.99 | 3.21 → 3.26 | 0.38 → 0.38 |
+| `BzReader::parallel_in_memory` | 5.26 → 5.44 | 5.80 → 6.02 | 0.65 → 0.69 |
+| `BzReader::parallel_in_memory`, lent (`fill_buf`) | 5.38 → 5.87 | 6.01 → 6.39 | 0.70 → 0.68 |
+| `BzReader::parallel` | 4.93 → 4.98 | 5.47 → 5.56 | 0.80 → 0.81 |
+| `BzReader::parallel`, lent (`fill_buf`) | 4.50 → 4.53 | 5.01 → 5.01 | 0.76 → 0.77 |
+| file to file, streaming reader | 0.71 → 0.71 | 0.74 → 0.72 | 0.48 → 0.48 |
+| file to file, in-memory reader | 0.70 → 0.69 | 0.73 → 0.72 | 0.42 → 0.42 |
+| file to file, `decode_parallel` | 0.64 → 0.64 | 0.67 → 0.68 | 0.26 → 0.26 |
 
 Two notes on reading it:
 
 - `decode_parallel`'s time includes allocating and filling a fresh output buffer the size of the whole output. The readers never pay that cost, because they reuse a few block-sized buffers. If you need the whole output in one `Vec`, the cost is part of the job.
 - File to file, writing the output dominates, so all three routes land within a few percent of each other. Choose by memory: the streaming reader holds only the blocks in flight.
 
-In 0.5.34 the in-memory reader's lent form is 2.5% slower on text than in 0.5.33, and file to file through the in-memory reader peaks 10.5 MiB higher on highly repetitive input. Both are accepted trade-offs of its new default route (the CHANGELOG has the details).
+No row is slower than 0.5.34 beyond its 95% interval. The in-memory reader gains most (lent 7.3% faster on Wikidata x4); the file-to-file rows are bound by writing the output. The 0.5.34 page's trade-offs (the in-memory reader's lent form 2.5% slower on text, and file to file through it peaking 10.5 MiB higher on highly repetitive input) are those of 0.5.34 against 0.5.33.
 
 ## Cargo features
 
