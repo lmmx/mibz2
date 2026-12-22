@@ -33,7 +33,14 @@ class Declaration(unittest.TestCase):
         self.assertEqual((d.version, d.bump, d.sweep, d.paired_bench_run), ("0.5.34", "patch", "bench-recalibrate-0534", 7))
         self.assertIsNone(rc.parse_declaration('version = ""\n'))
         self.assertIsNone(rc.parse_declaration(None))
-        self.assertIsNone(rc.parse_declaration((Path(__file__).parent / "release-chain.toml").read_text()))
+
+    def test_committed_declaration_is_unarmed_or_valid(self):
+        # RELEASING §3.6: the release holder arms the chain by filling this file in a PR of its own,
+        # so master holds either the unarmed form or one consistent declaration (parse refuses others).
+        d = rc.parse_declaration((Path(__file__).parent / "release-chain.toml").read_text())
+        if d is not None:
+            self.assertRegex(d.candidate, r"^[0-9a-f]{40}$")
+            self.assertTrue(d.base_tag.startswith("v"))
 
     def test_refuses_inconsistent_declarations(self):
         for old, new in (

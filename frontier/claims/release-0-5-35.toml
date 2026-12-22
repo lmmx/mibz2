@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write", "rust"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-candidate_pin = ""
+candidate_pin = "f90814c81981a79478f63ddde203ea283016a7bf"
 previous_release = "49ca845b67fec72065650803fb8a789e8b0ddab6"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["release-0535", "default-sstar-promotion"]
@@ -67,6 +67,12 @@ Gate (b) r2 at 11f684fc: PASS (frontier/deltas/2026-12-21-release-0535-gate-b-r2
 0.9274 [0.8956, 0.9604], decode_parallel 0.9939 [0.9746, 1.0136], streaming read 0.9584 [0.9215, 0.9968]. The 8f0c0224
 §5c sweep is stale for the release chain and Deploy (worker-cost paths changed since), so bench-recalibrate-0535 runs
 again on the merged master candidate before the chain is armed; the 8f0c0224 verdicts are not a waiver.
+The f90814c8 candidate carries the 10-thread unpinned retune (#3873, lazy 6/24; sweep adopting it at 7dd82f53,
+frontier/deltas/2026-12-22-release-0535-sweep-adopts.md; retuned sweep no adoption, #3875). Owner decision
+(22 December 2026): arm the release chain without re-running gate (b); the in-memory and direct whole-output
+paths are unchanged. The final §3.5 preflight must pass on f90814c8 including the streaming guardrails. The gate
+(b) API figures are reported as measured before the worker-count retune; streaming figures are updated from the
+final preflight where comparable. All other release gates remain; publish on PASS.
 """
 links = [
   "https://github.com/lmmx/mibz2/pull/3852",
