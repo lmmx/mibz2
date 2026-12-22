@@ -3507,7 +3507,9 @@ bench-recalibrate-0535 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       mkdir -p "$W"
       if [ -d "$SW" ] && [ ! -e "$SW/.git" ]; then rm -rf "$SW"; fi
       if [ -d "$SW" ]; then
-        [ "$(git -C "$SW" rev-parse HEAD)" = "$PIN" ] || { echo "bench-recalibrate-0535: $SW is not at $PIN"; return 1; }
+        # a worktree left by an earlier run at another pin is scratch: move it to this pin
+        # (the inputs check below still refuses anything that differs from PIN)
+        [ "$(git -C "$SW" rev-parse HEAD)" = "$PIN" ] || git -C "$SW" checkout -q -f --detach "$PIN"
       else
         git worktree add -q --detach "$SW" "$PIN"
       fi
