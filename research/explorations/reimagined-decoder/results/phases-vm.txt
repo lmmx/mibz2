@@ -1,0 +1,6 @@
+T.chase	400.36 ms median of 7
+T.spell+copy+crc	544.92 ms median of 7
+P.chase	461.94 ms median of 7
+P.emit	122.60 ms median of 7
+P.crc	132.91 ms median of 7
+T.spell-only(no crc)	278.25 ms median of 7

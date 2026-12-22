@@ -4,6 +4,7 @@
 //! against P (chase storing each row's text offset, emit words in row order straight to
 //! the destination, then one CRC pass over the destination). Both arms run the identical
 //! single-lane chase, the same word copy and the same CRC; RLE1 is omitted from both.
+//! Round 2 adds P2, which keeps the settle copy a real decoder needs (see arm_p2).
 //! Usage: price [corpus] [rounds] [--fresh]
 #![forbid(unsafe_code)]
 #[path = "../common.rs"]
@@ -105,6 +106,29 @@ fn arm_p(b: &Blk, pos: &mut Vec<u32>, dst: &mut [u8]) -> u32 {
     crc(u32::MAX, &dst[..b.n])
 }
 
+/// P2: P with the settle pass a real decoder cannot skip: words are placed into a recycled
+/// scratch text buffer, then a tiled CRC+copy moves the text to dst (stand-in for RLE1 settle).
+fn arm_p2(b: &Blk, pos: &mut Vec<u32>, text: &mut [u8], dst: &mut [u8]) -> u32 {
+    let m = b.next.len();
+    pos.resize(m, 0);
+    let mut k = b.s;
+    let mut acc = 0u32;
+    for _ in 0..m {
+        pos[k as usize] = acc;
+        acc += b.len[k as usize];
+        k = b.next[k as usize];
+    }
+    for k in 0..m {
+        put(text, pos[k] as usize, &b.bytes[b.off[k] as usize..b.off[k + 1] as usize]);
+    }
+    let mut c = u32::MAX;
+    for (i, ch) in text[..b.n].chunks(TILE).enumerate() {
+        c = crc(c, ch);
+        put(dst, i * TILE, ch);
+    }
+    c
+}
+
 fn main() {
     tables();
     let a: Vec<String> = std::env::args().collect();
@@ -127,19 +151,24 @@ fn main() {
     let (mut codes, mut tile, mut pos) = (Vec::new(), Vec::with_capacity(TILE + 4096), Vec::new());
     let mut d1 = vec![0u8; 1 << 20];
     let mut d2 = vec![0u8; 1 << 20];
+    let mut text = vec![0u8; 1 << 20];
     // validation, untimed
     for b in &blocks {
         let ct = arm_t(b, &mut codes, &mut tile, &mut d1);
         let cp = arm_p(b, &mut pos, &mut d2);
         assert_eq!(ct, cp);
         assert_eq!(d1[..b.n], d2[..b.n]);
+        let c2 = arm_p2(b, &mut pos, &mut text, &mut d2);
+        assert_eq!(ct, c2);
+        assert_eq!(d1[..b.n], d2[..b.n]);
     }
     eprintln!("validated {} blocks: identical bytes and CRC in both arms (fresh={fresh})", blocks.len());
-    println!("round\tfirst\tt_ms\tp_ms\tratio");
+    println!("round\torder\tt_ms\tp_ms\tp2_ms\tP/T\tP2/T");
     let mut ratios = Vec::new();
+    let mut ratios2 = Vec::new();
     for r in 0..rounds + 1 {
-        let mut ms = [0f64; 2];
-        let order = if r % 2 == 0 { [0, 1] } else { [1, 0] };
+        let mut ms = [0f64; 3];
+        let order = [[0, 1, 2], [2, 1, 0], [1, 2, 0], [0, 2, 1], [2, 0, 1], [1, 0, 2]][r % 6];
         let rot = (r * 37) % blocks.len();
         for &arm in &order {
             let t0 = Instant::now();
@@ -148,10 +177,10 @@ fn main() {
                 let b = &blocks[(i + rot) % blocks.len()];
                 if fresh {
                     let mut d = vec![0u8; b.n];
-                    sink ^= if arm == 0 { arm_t(b, &mut codes, &mut tile, &mut d) } else { arm_p(b, &mut pos, &mut d) };
+                    sink ^= match arm { 0 => arm_t(b, &mut codes, &mut tile, &mut d), 1 => arm_p(b, &mut pos, &mut d), _ => arm_p2(b, &mut pos, &mut text, &mut d) };
                     std::hint::black_box(&d);
                 } else {
-                    sink ^= if arm == 0 { arm_t(b, &mut codes, &mut tile, &mut d1) } else { arm_p(b, &mut pos, &mut d1) };
+                    sink ^= match arm { 0 => arm_t(b, &mut codes, &mut tile, &mut d1), 1 => arm_p(b, &mut pos, &mut d1), _ => arm_p2(b, &mut pos, &mut text, &mut d1) };
                 }
             }
             std::hint::black_box(sink);
@@ -160,10 +189,13 @@ fn main() {
         if r == 0 {
             continue; // warm-up round, unscored
         }
-        let ratio = ms[1] / ms[0];
-        ratios.push(ratio);
-        println!("{r}\t{}\t{:.2}\t{:.2}\t{:.4}", if order[0] == 0 { "T" } else { "P" }, ms[0], ms[1], ratio);
+        ratios.push(ms[1] / ms[0]);
+        ratios2.push(ms[2] / ms[0]);
+        let names = ["T", "P", "P2"];
+        println!("{r}\t{}-{}-{}\t{:.2}\t{:.2}\t{:.2}\t{:.4}\t{:.4}", names[order[0]], names[order[1]], names[order[2]], ms[0], ms[1], ms[2], ms[1] / ms[0], ms[2] / ms[0]);
     }
-    ratios.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    eprintln!("median P/T {:.4} (min {:.4}, max {:.4}, {} rounds)", ratios[ratios.len() / 2], ratios[0], ratios[ratios.len() - 1], ratios.len());
+    for (name, v) in [("P/T", &mut ratios), ("P2/T", &mut ratios2)] {
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        eprintln!("median {name} {:.4} (min {:.4}, max {:.4}, {} rounds)", v[v.len() / 2], v[0], v[v.len() - 1], v.len());
+    }
 }
