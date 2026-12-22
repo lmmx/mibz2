@@ -1,0 +1,12 @@
+validated 233 blocks: identical bytes and CRC in both arms (fresh=false)
+round	first	t_ms	p_ms	ratio
+1	P	905.98	818.26	0.9032
+2	T	770.54	684.28	0.8881
+3	P	1120.72	744.40	0.6642
+4	T	1136.06	936.80	0.8246
+5	P	1081.34	960.52	0.8883
+6	T	973.51	755.74	0.7763
+7	P	765.20	711.09	0.9293
+8	T	717.40	664.78	0.9266
+9	P	937.74	756.96	0.8072
+median P/T 0.8881 (min 0.6642, max 0.9293, 9 rounds)

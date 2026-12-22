@@ -1,0 +1,53 @@
+== shared model (plan.py predict), x4 corpus of each group's Open blocks at 838.8 MB decoded
+
+-- mode 1t: wall ms (CI)  and stage CPU ms x4 / ns per decoded byte
+   A: 1118.9 [1112.9,1131.3]  B: 1119.7 [1113.7,1131.8]  C: 1139.1 [1133.1,1151.7]  D: 1628.8 [1621.2,1650.0]   D/A 1.456
+   huffman_scan     huff_sym  A   126.9ms  0.151ns/B  D   214.2ms  0.255ns/B   D-A   +87.3  ratio 1.69
+   mtf_rle2         mtf_run   A   109.9ms  0.131ns/B  D   191.8ms  0.229ns/B   D-A   +81.9  ratio 1.75
+   pass1            mtf_run   A   118.7ms  0.141ns/B  D   160.9ms  0.192ns/B   D-A   +42.3  ratio 1.36
+   elim_construct   strip     A    31.2ms  0.037ns/B  D    32.3ms  0.039ns/B   D-A    +1.1  ratio 1.04
+   elimination      step      A   103.9ms  0.124ns/B  D   136.9ms  0.163ns/B   D-A   +33.0  ratio 1.32
+   elim_seal        band      A    34.2ms  0.041ns/B  D    52.4ms  0.063ns/B   D-A   +18.2  ratio 1.53
+   wiring           row       A    41.4ms  0.049ns/B  D    67.1ms  0.080ns/B   D-A   +25.7  ratio 1.62
+   chase_or_walk    row       A   133.0ms  0.159ns/B  D   257.3ms  0.307ns/B   D-A  +124.3  ratio 1.93
+   spelling         row       A   150.7ms  0.180ns/B  D   246.8ms  0.294ns/B   D-A   +96.1  ratio 1.64
+   rle1             out_byte  A   190.7ms  0.227ns/B  D   190.7ms  0.227ns/B   D-A    +0.0  ratio 1.00
+   crc              out_byte  A    40.4ms  0.048ns/B  D    40.4ms  0.048ns/B   D-A    +0.0  ratio 1.00
+   fallback_bwt     out_byte  A     0.6ms  0.001ns/B  D     0.6ms  0.001ns/B   D-A    +0.0  ratio 1.00
+   other_overhead   out_byte  A    37.4ms  0.045ns/B  D    37.4ms  0.045ns/B   D-A    +0.0  ratio 1.00
+   CPU total                  A 1118.9  D 1628.8  D-A +509.9
+
+-- mode 10t_stream: wall ms (CI)  and stage CPU ms x4 / ns per decoded byte
+   A: 149.1 [148.8,149.6]  B: 149.3 [149.0,149.8]  C: 152.7 [152.4,153.2]  D: 248.7 [248.3,249.6]   D/A 1.668
+   huffman_scan     huff_sym  A   144.8ms  0.173ns/B  D   244.4ms  0.291ns/B   D-A   +99.6  ratio 1.69
+   mtf_rle2         mtf_run   A   122.8ms  0.146ns/B  D   214.3ms  0.255ns/B   D-A   +91.5  ratio 1.75
+   pass1            mtf_run   A   122.3ms  0.146ns/B  D   180.2ms  0.215ns/B   D-A   +57.9  ratio 1.47
+   elim_construct   strip     A    34.9ms  0.042ns/B  D    36.1ms  0.043ns/B   D-A    +1.3  ratio 1.04
+   elimination      step      A   116.0ms  0.138ns/B  D   152.9ms  0.182ns/B   D-A   +36.9  ratio 1.32
+   elim_seal        band      A    38.2ms  0.046ns/B  D    58.5ms  0.070ns/B   D-A   +20.3  ratio 1.53
+   wiring           row       A    48.1ms  0.057ns/B  D    77.9ms  0.093ns/B   D-A   +29.8  ratio 1.62
+   chase_or_walk    row       A   147.7ms  0.176ns/B  D   285.9ms  0.341ns/B   D-A  +138.1  ratio 1.93
+   spell_settle     row       A   231.7ms  0.276ns/B  D   343.5ms  0.410ns/B   D-A  +111.8  ratio 1.48
+   rle1             out_byte  A     0.6ms  0.001ns/B  D     0.6ms  0.001ns/B   D-A    +0.0  ratio 1.00
+   crc              out_byte  A     0.1ms  0.000ns/B  D     0.1ms  0.000ns/B   D-A    +0.0  ratio 1.00
+   fallback_bwt     out_byte  A     0.9ms  0.001ns/B  D     0.9ms  0.001ns/B   D-A    +0.0  ratio 1.00
+   other_overhead   out_byte  A    28.6ms  0.034ns/B  D    28.6ms  0.034ns/B   D-A    +0.0  ratio 1.00
+   CPU total                  A 1036.5  D 1623.7  D-A +587.2
+
+-- mode 10t_par_fused: wall ms (CI)  and stage CPU ms x4 / ns per decoded byte
+   A: 110.0 [109.2,110.8]  B: 110.2 [109.3,111.0]  C: 112.5 [111.6,113.3]  D: 171.0 [169.9,171.9]   D/A 1.554
+   magic_scan       out_byte  A    23.9ms  0.029ns/B  D    23.9ms  0.029ns/B   D-A    +0.0  ratio 1.00
+   huffman_scan     huff_sym  A   142.4ms  0.170ns/B  D   240.4ms  0.287ns/B   D-A   +98.0  ratio 1.69
+   mtf_rle2         mtf_run   A   122.8ms  0.146ns/B  D   214.3ms  0.255ns/B   D-A   +91.5  ratio 1.75
+   pass1            mtf_run   A   122.3ms  0.146ns/B  D   180.4ms  0.215ns/B   D-A   +58.1  ratio 1.48
+   elim_construct   strip     A    34.9ms  0.042ns/B  D    36.1ms  0.043ns/B   D-A    +1.3  ratio 1.04
+   elimination      step      A   116.0ms  0.138ns/B  D   152.9ms  0.182ns/B   D-A   +36.9  ratio 1.32
+   elim_seal        band      A    38.2ms  0.046ns/B  D    58.5ms  0.070ns/B   D-A   +20.3  ratio 1.53
+   wiring           row       A    48.1ms  0.057ns/B  D    77.9ms  0.093ns/B   D-A   +29.8  ratio 1.62
+   chase_or_walk    row       A   147.7ms  0.176ns/B  D   285.9ms  0.341ns/B   D-A  +138.1  ratio 1.93
+   spell_settle     row       A   231.7ms  0.276ns/B  D   343.5ms  0.410ns/B   D-A  +111.8  ratio 1.48
+   rle1             out_byte  A     0.6ms  0.001ns/B  D     0.6ms  0.001ns/B   D-A    +0.0  ratio 1.00
+   crc              out_byte  A     0.1ms  0.000ns/B  D     0.1ms  0.000ns/B   D-A    +0.0  ratio 1.00
+   fallback_bwt     out_byte  A     0.9ms  0.001ns/B  D     0.9ms  0.001ns/B   D-A    +0.0  ratio 1.00
+   other_overhead   out_byte  A    28.6ms  0.034ns/B  D    28.6ms  0.034ns/B   D-A    +0.0  ratio 1.00
+   CPU total                  A 1058.1  D 1643.9  D-A +585.8

@@ -1,0 +1,12 @@
+[package]
+name = "dbr-kernel"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+opt-level = 3
+debug = false

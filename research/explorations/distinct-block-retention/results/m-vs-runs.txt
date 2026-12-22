@@ -1,0 +1,3 @@
+m/n = 0.0059 + 1.604 * records/n   R2 0.9431  (blocks 3662)
+m/n = -0.0177 + 1.206 * huff_syms/n R2 0.9808
+m/records: median 1.646  q1 1.597 q3 1.706

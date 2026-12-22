@@ -1,0 +1,5 @@
+# distinct-sample: 362 blocks, n=325781308 m=76483867
+arm	l1_rand/word	l2_rand/word	l2_rand_store/word	l2_seq/word	wb/word	l2_rand_total
+T	2.346	1.507	0.000	0.274	0.128	115296631
+P	3.343	2.420	1.089	0.299	1.133	185097165
+P2	3.343	2.420	1.089	0.367	1.190	185097333

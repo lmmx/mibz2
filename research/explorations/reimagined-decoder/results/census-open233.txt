@@ -1,0 +1,6 @@
+# wikidata-open-233: 233 blocks
+n=209697662 m=26567581 m/n=0.1267 mean_piece=7.89 B
+P row-order L2(256K/4w) line misses=8442408 = 0.318/word, 2.58x compulsory lines 3276646
+P row-order L1 misses=21833496 (0.822/word); tour-order L1 misses=3276646 (0.123/word)
+page switches: row order 23040499 (0.867/word), tour order 6649
+pieces: len1 81.58% len2-16 11.99% len17-63 3.91% len>=64 2.51% (bytes 63.26%); LONG(>16) visits 1708133; distinct words 206078

@@ -1,0 +1,71 @@
+== route share by group (blocks / share of rows n) ==
+A bench1019 odd j      column 48 (0.0%)  open_dense 35 (15.0%)  open_outright 198 (85.0%)  runs_segmented 150 (0.0%)
+B win1214 odd j        column 45 (0.0%)  open_dense 39 (16.7%)  open_outright 194 (83.3%)  runs_segmented 145 (0.0%)
+C win1214 even j       cap_reject 1 (0.4%)  column 55 (0.0%)  open_dense 41 (18.0%)  open_outright 186 (81.6%)  runs_segmented 143 (0.0%)
+D prefix1214           cap_reject 32 (1.1%)  column 194 (0.0%)  open_dense 2819 (95.0%)  open_outright 117 (3.9%)  runs_segmented 370 (0.0%)
+
+== Open blocks (production route), full-size n >= 800k ==
+A bench1019 odd j            blk   233 n    209.7M  m/n 0.1267 [q 0.106 0.113 0.131]  rec/n 0.0778  huff/n 0.1191  strips/n 3.60e-3  steps/n 12.73e-3  bands/n 3.95e-3  lit 0.816 inl 0.120 long 0.0643  word 7.89B  nonascii 0.0000  digits 0.1667
+B win1214 odd j              blk   233 n    209.7M  m/n 0.1236 [q 0.102 0.110 0.133]  rec/n 0.0786  huff/n 0.1193  strips/n 3.74e-3  steps/n 13.08e-3  bands/n 4.00e-3  lit 0.819 inl 0.116 long 0.0654  word 8.09B  nonascii 0.0000  digits 0.1667
+C win1214 even j             blk   227 n    204.3M  m/n 0.1293 [q 0.105 0.116 0.139]  rec/n 0.0795  huff/n 0.1221  strips/n 3.71e-3  steps/n 13.11e-3  bands/n 4.05e-3  lit 0.817 inl 0.119 long 0.0646  word 7.73B  nonascii 0.0000  digits 0.1637
+D prefix1214                 blk  2936 n   2642.3M  m/n 0.2249 [q 0.218 0.229 0.238]  rec/n 0.1359  huff/n 0.2010  strips/n 3.73e-3  steps/n 16.78e-3  bands/n 6.05e-3  lit 0.768 inl 0.180 long 0.0519  word 4.45B  nonascii 0.0000  digits 0.1654
+
+== every run-route block, n >= 800k, Open forced (same denominator, admission ignored) ==
+A bench1019 odd j            blk   233 n    209.7M  m/n 0.1267 [q 0.106 0.113 0.131]  rec/n 0.0778  huff/n 0.1191  strips/n 3.60e-3  steps/n 12.73e-3  bands/n 3.95e-3  lit 0.816 inl 0.120 long 0.0643  word 7.89B  nonascii 0.0000  digits 0.1667
+B win1214 odd j              blk   233 n    209.7M  m/n 0.1236 [q 0.102 0.110 0.133]  rec/n 0.0786  huff/n 0.1193  strips/n 3.74e-3  steps/n 13.08e-3  bands/n 4.00e-3  lit 0.819 inl 0.116 long 0.0654  word 8.09B  nonascii 0.0000  digits 0.1667
+C win1214 even j             blk   228 n    205.2M  m/n 0.1301 [q 0.105 0.116 0.140]  rec/n 0.0799  huff/n 0.1227  strips/n 3.71e-3  steps/n 13.13e-3  bands/n 4.07e-3  lit 0.816 inl 0.120 long 0.0642  word 7.69B  nonascii 0.0000  digits 0.1637
+D prefix1214                 blk  2968 n   2671.1M  m/n 0.2255 [q 0.218 0.229 0.239]  rec/n 0.1362  huff/n 0.2015  strips/n 3.73e-3  steps/n 16.78e-3  bands/n 6.06e-3  lit 0.768 inl 0.181 long 0.0517  word 4.43B  nonascii 0.0000  digits 0.1654
+
+== Open blocks, any n ==
+A bench1019 odd j            blk   233 n    209.7M  m/n 0.1267 [q 0.106 0.113 0.131]  rec/n 0.0778  huff/n 0.1191  strips/n 3.60e-3  steps/n 12.73e-3  bands/n 3.95e-3  lit 0.816 inl 0.120 long 0.0643  word 7.89B  nonascii 0.0000  digits 0.1667
+B win1214 odd j              blk   233 n    209.7M  m/n 0.1236 [q 0.102 0.110 0.133]  rec/n 0.0786  huff/n 0.1193  strips/n 3.74e-3  steps/n 13.08e-3  bands/n 4.00e-3  lit 0.819 inl 0.116 long 0.0654  word 8.09B  nonascii 0.0000  digits 0.1667
+C win1214 even j             blk   227 n    204.3M  m/n 0.1293 [q 0.105 0.116 0.139]  rec/n 0.0795  huff/n 0.1221  strips/n 3.71e-3  steps/n 13.11e-3  bands/n 4.05e-3  lit 0.817 inl 0.119 long 0.0646  word 7.73B  nonascii 0.0000  digits 0.1637
+D prefix1214                 blk  2936 n   2642.3M  m/n 0.2249 [q 0.218 0.229 0.238]  rec/n 0.1359  huff/n 0.2010  strips/n 3.73e-3  steps/n 16.78e-3  bands/n 6.05e-3  lit 0.768 inl 0.180 long 0.0519  word 4.45B  nonascii 0.0000  digits 0.1654
+
+== per window (run-route, forced, n >= 800k): m/n, nonascii ==
+  win1214    j00  blk  11  m/n 0.2274  open  10  nonascii 0.0000  digits 0.156
+  win1214    j01  blk  24  m/n 0.1028  open  24  nonascii 0.0000  digits 0.156
+  win1214    j02  blk  22  m/n 0.1189  open  22  nonascii 0.0000  digits 0.164
+  win1214    j03  blk  15  m/n 0.1427  open  15  nonascii 0.0000  digits 0.171
+  win1214    j04  blk  23  m/n 0.1092  open  23  nonascii 0.0000  digits 0.162
+  win1214    j05  blk  20  m/n 0.1169  open  20  nonascii 0.0000  digits 0.179
+  win1214    j06  blk  12  m/n 0.1726  open  12  nonascii 0.0000  digits 0.177
+  win1214    j07  blk  23  m/n 0.1069  open  23  nonascii 0.0000  digits 0.158
+  win1214    j08  blk  19  m/n 0.1330  open  19  nonascii 0.0000  digits 0.172
+  win1214    j09  blk  13  m/n 0.1739  open  13  nonascii 0.0000  digits 0.170
+  win1214    j10  blk  24  m/n 0.1032  open  24  nonascii 0.0000  digits 0.156
+  win1214    j11  blk  21  m/n 0.1206  open  21  nonascii 0.0000  digits 0.170
+  win1214    j12  blk  13  m/n 0.1737  open  13  nonascii 0.0000  digits 0.167
+  win1214    j13  blk  23  m/n 0.1006  open  23  nonascii 0.0000  digits 0.160
+  win1214    j14  blk  23  m/n 0.1186  open  23  nonascii 0.0000  digits 0.161
+  win1214    j15  blk  14  m/n 0.1705  open  14  nonascii 0.0000  digits 0.177
+  win1214    j16  blk  24  m/n 0.1027  open  24  nonascii 0.0000  digits 0.160
+  win1214    j17  blk  21  m/n 0.1233  open  21  nonascii 0.0000  digits 0.169
+  win1214    j18  blk  12  m/n 0.2121  open  12  nonascii 0.0000  digits 0.173
+  win1214    j19  blk  24  m/n 0.1037  open  24  nonascii 0.0000  digits 0.160
+  win1214    j20  blk  20  m/n 0.1263  open  20  nonascii 0.0000  digits 0.170
+  win1214    j21  blk  11  m/n 0.2196  open  11  nonascii 0.0000  digits 0.181
+  win1214    j22  blk  25  m/n 0.0972  open  25  nonascii 0.0000  digits 0.159
+  win1214    j23  blk  24  m/n 0.1000  open  24  nonascii 0.0000  digits 0.166
+  bench1019  w00  blk  22  m/n 0.1100  open  22  nonascii 0.0000  digits 0.163
+  bench1019  w01  blk  15  m/n 0.1586  open  15  nonascii 0.0000  digits 0.171
+  bench1019  w02  blk  21  m/n 0.1141  open  21  nonascii 0.0000  digits 0.176
+  bench1019  w03  blk  24  m/n 0.1065  open  24  nonascii 0.0000  digits 0.158
+  bench1019  w04  blk  14  m/n 0.1862  open  14  nonascii 0.0000  digits 0.168
+  bench1019  w05  blk  22  m/n 0.1033  open  22  nonascii 0.0000  digits 0.175
+  bench1019  w06  blk  24  m/n 0.1059  open  24  nonascii 0.0000  digits 0.161
+  bench1019  w07  blk  12  m/n 0.1845  open  12  nonascii 0.0000  digits 0.172
+  bench1019  w08  blk  23  m/n 0.1224  open  23  nonascii 0.0000  digits 0.162
+  bench1019  w09  blk  23  m/n 0.1063  open  23  nonascii 0.0000  digits 0.161
+  bench1019  w10  blk  13  m/n 0.1777  open  13  nonascii 0.0000  digits 0.176
+  bench1019  w11  blk  20  m/n 0.1282  open  20  nonascii 0.0000  digits 0.169
+
+== prefix in 8 consecutive slices (run-route forced, n >= 800k) ==
+  slice 0: blk 371  m/n 0.2343  open 352  nonascii 0.0000
+  slice 1: blk 371  m/n 0.2146  open 371  nonascii 0.0000
+  slice 2: blk 371  m/n 0.2328  open 360  nonascii 0.0000
+  slice 3: blk 371  m/n 0.2308  open 369  nonascii 0.0000
+  slice 4: blk 371  m/n 0.2223  open 371  nonascii 0.0000
+  slice 5: blk 371  m/n 0.2139  open 371  nonascii 0.0000
+  slice 6: blk 371  m/n 0.2252  open 371  nonascii 0.0000
+  slice 7: blk 371  m/n 0.2300  open 371  nonascii 0.0000

@@ -1,0 +1,5 @@
+# wikidata-open-233: 233 blocks, n=209697662 m=26567581
+arm	l1_rand/word	l2_rand/word	l2_rand_store/word	l2_seq/word	wb/word	l2_rand_total
+T	2.081	1.066	0.000	0.380	0.181	28312425
+P	3.096	1.945	0.847	0.466	0.946	51684507
+P2	3.095	1.945	0.847	0.591	1.051	51683146

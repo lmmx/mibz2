@@ -1,0 +1,17 @@
+== retained rows by thin-run width, eliminated rows by thick width, word length (Open, n>=800k); per row n
+A: m/n 0.1267  thin rows/n w1 0.0517 w2 0.0153 w3_4 0.0143 w5_8 0.0159 w9_16 0.0295  | thin runs/n w1 0.0517 w2 0.0076 w3_4 0.0042 w5_8 0.0025 w9_16 0.0025
+   thick rows/n 17_32 0.0347 33_127 0.0766 128_1023 0.2524 1024 0.5095  thick runs/n 17_32 1.512e-3 33_127 1.265e-3 128_1023 0.643e-3 1024 0.181e-3
+   word length (share of m): L1 0.8158 L2 0.0324 L3_4 0.0306 L5_8 0.0352 L9_16 0.0218 L17 0.0643   bytes in LONG words 0.8129  mean word 7.89  m/records 1.628  succ_w1/m 0.408
+   per strip: steps 3.535 bands 1.096; eliminated rows/strip 242.5
+B: m/n 0.1236  thin rows/n w1 0.0526 w2 0.0162 w3_4 0.0140 w5_8 0.0137 w9_16 0.0270  | thin runs/n w1 0.0526 w2 0.0081 w3_4 0.0041 w5_8 0.0022 w9_16 0.0023
+   thick rows/n 17_32 0.0366 33_127 0.0783 128_1023 0.2556 1024 0.5059  thick runs/n 17_32 1.602e-3 33_127 1.305e-3 128_1023 0.653e-3 1024 0.179e-3
+   word length (share of m): L1 0.8188 L2 0.0308 L3_4 0.0292 L5_8 0.0353 L9_16 0.0206 L17 0.0654   bytes in LONG words 0.8194  mean word 8.09  m/records 1.572  succ_w1/m 0.426
+   per strip: steps 3.499 bands 1.069; eliminated rows/strip 234.4
+C: m/n 0.1293  thin rows/n w1 0.0525 w2 0.0164 w3_4 0.0154 w5_8 0.0165 w9_16 0.0286  | thin runs/n w1 0.0525 w2 0.0082 w3_4 0.0045 w5_8 0.0026 w9_16 0.0024
+   thick rows/n 17_32 0.0384 33_127 0.0723 128_1023 0.2626 1024 0.4974  thick runs/n 17_32 1.663e-3 33_127 1.206e-3 128_1023 0.667e-3 1024 0.176e-3
+   word length (share of m): L1 0.8168 L2 0.0334 L3_4 0.0299 L5_8 0.0342 L9_16 0.0211 L17 0.0646   bytes in LONG words 0.8106  mean word 7.73  m/records 1.627  succ_w1/m 0.406
+   per strip: steps 3.532 bands 1.093; eliminated rows/strip 234.6
+D: m/n 0.2249  thin rows/n w1 0.0927 w2 0.0348 w3_4 0.0304 w5_8 0.0317 w9_16 0.0353  | thin runs/n w1 0.0927 w2 0.0174 w3_4 0.0090 w5_8 0.0052 w9_16 0.0030
+   thick rows/n 17_32 0.0404 33_127 0.0753 128_1023 0.1955 1024 0.4639  thick runs/n 17_32 1.763e-3 33_127 1.307e-3 128_1023 0.478e-3 1024 0.183e-3
+   word length (share of m): L1 0.7679 L2 0.0507 L3_4 0.0491 L5_8 0.0522 L9_16 0.0283 L17 0.0519   bytes in LONG words 0.6168  mean word 4.45  m/records 1.656  succ_w1/m 0.412
+   per strip: steps 4.498 bands 1.621; eliminated rows/strip 207.8

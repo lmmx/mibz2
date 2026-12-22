@@ -1,0 +1,8 @@
+hop 34.59 ns (L3 4M x contention 3.05); Open stage ns: magic_scan 0.029, huffman_scan 1.425, mtf_rle2 1.880, pass1 1.872, elim_construct 11.542, elimination 10.862, elim_seal 11.541, wiring 0.453, chase_or_walk 1.390, spell_settle 2.180, rle1 0.001, crc 0.000, fallback_bwt 0.001, other_overhead 0.034
+group  blocks  Open_ms(cpu,x4-scaled)  Seg_ms  oracle_ms  Seg<Open blocks  saving_cpu  saving_wall(k=0.104)  as % of group wall
+A        233    1003.9    2146.3    1003.9      0 (0%)      0.0    0.00 ms  0.0%
+B        233    1000.9    2156.3    1000.9      0 (0%)      0.0    0.00 ms  0.0%
+C        227    1027.0    2175.6    1027.0      0 (0%)      0.0    0.00 ms  0.0%
+D       2936    1674.3    3144.1    1674.3      0 (0%)      0.0    0.00 ms  0.0%
+
+Open/Seg by m/n bin (all groups): 0.08:0.40(n=26)  0.10:0.45(n=289)  0.12:0.47(n=214)  0.14:0.50(n=88)  0.16:0.50(n=99)  0.18:0.52(n=124)  0.20:0.52(n=308)  0.22:0.53(n=1092)  0.24:0.53(n=1130)  0.26:0.54(n=259)

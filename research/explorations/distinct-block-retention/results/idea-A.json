@@ -1,0 +1,14 @@
+{
+ "name": "group-A",
+ "counts_override_x1": {
+  "n": 209697662.0,
+  "out_bytes": 209691304.0,
+  "huff_syms": 24971004.0,
+  "mtf_runs": 16320934.0,
+  "m": 26567581.0,
+  "strips": 755021.0,
+  "steps": 2668970.0,
+  "bands": 827858.0,
+  "long_spells": 1708133.0
+ }
+}
