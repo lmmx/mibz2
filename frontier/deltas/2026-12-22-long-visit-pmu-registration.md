@@ -1,6 +1,6 @@
 claim: none
 by: claude-code
-outcome: prepared
+outcome: partial
 evidence: research/explorations/long-visit-residual/pmu-i9/ (PREDICTIONS.md frozen at 51d34a00, run.sh, pmu_run.py, score.py, test_fifo.py, QUEUE.md), .just/long-visit-pmu-i9.just, docs/journal/2026-12-22-long-visit-residual.md "Round 3"
 
 **What was asked:** prepare the small registered i9 PMU split on the actual 0.5.35 spelling kernels, with distinct blocks, to replace the stale LONG coefficient and test the control-flow explanation; account fresh-page cost apart from #3884 and the output-memory claim; close and merge the research if no worthwhile paid improvement remains. No production changes.
