@@ -31,7 +31,11 @@ t = t[:at] + """            if let Some(computed) = settled {
                 if computed != b.crc {
                     return Err(ErrorKind::BlockCrc { stored: b.crc, computed });
                 }
-                out.extend_from_slice(&s.ll);
+                if out.is_empty() {
+                    std::mem::swap(out, &mut s.ll);
+                } else {
+                    out.extend_from_slice(&s.ll);
+                }
                 return Ok(computed);
             }
 """ + t[at:]
@@ -42,3 +46,4 @@ pub static FUSED_1T: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
 """
 lib.write_text(t)
 (out / "examples/fused1t.rs").write_text((here / "probe.rs").read_text())
+(out / "examples/reader1t.rs").write_text((here / "reader.rs").read_text())

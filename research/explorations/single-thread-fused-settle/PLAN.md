@@ -25,3 +25,39 @@ switches at run time; 15 rounds, order alternating, one pinned core, default and
 **Checks.** Output equal to libbzip2's on Wikidata and five generated corpora. On mutated
 single-block files, the same bytes or the same error, block index and bit position as the shipped
 path. The crate's own library tests with the new path on.
+
+## Addendum 1: the rule returned STOP; what the time really is (exploratory)
+
+The fused path is a null: Wikidata 1.0083 default, 0.9958 JCC-32B (`results/time.txt`). It runs on all
+233 Open blocks, but the shipped finish takes 102 ms and appending finished bytes alone takes 90 ms
+(`results/diagnosis.txt`). So most of the stage priced as RLE1 and CRC is writing fresh output memory.
+
+Written before timing the next table. One thread, shipped decode path, only the output's memory
+changed: `fresh` (shipped); `populate` (each block's pages requested in one `MADV_POPULATE_WRITE`);
+`huge` (`MADV_HUGEPAGE` on the output); `reuse` (glibc told to keep freed memory, so a repeat decode
+gets pages it already owns; needs no code change). If provisioning is the cost, `reuse` should remove
+well over half of the 90 ms. This ranks causes and admits nothing.
+
+## Addendum 2: do the two changes combine? (exploratory, written before timing)
+
+`results/provisioning.txt`: `reuse` removes half of the finish (87 to 42 ms), a little short of the
+"well over half" predicted. `populate` takes about 5% off the decode; `huge` adds about 22%.
+
+Next, a factorial: {shipped, fused} × {fresh, populate, reuse}, one process an arm, arm order rotated
+over 5 repeats, both builds, Wikidata and text. Prediction: fused gains at least 3% under `reuse`,
+where page faults no longer hide it, and less under `populate`. A VM result can only nominate.
+
+## Addendum 3: the sequential reader, which already recycles its buffer
+
+Written before timing. `BzReader` on one thread takes the same `decode_block_compact`, but into a
+buffer it reuses, so page faults should not hide the fused pass. The first plan's binary (no
+instrumentation), 15 alternating rounds, output drained through `read` into one 64 KiB buffer.
+Prediction 0.94–0.97 on Wikidata. PROMISING at ≤ 0.97 in both builds with text ≤ 1.005 in both, and
+identical output; otherwise not nominated.
+
+## Addendum 4: swap instead of copy
+
+Addendum 3 missed: the reader is a null (`results/reader.txt`). The fused arm still copies every block
+from scratch to the reader's empty buffer. Written before timing: where the output is empty, swap the
+two buffers. Same binary design, rounds and thresholds as Addendum 3. Prediction 0.93–0.97 on
+Wikidata. This is the last variant tried here.
