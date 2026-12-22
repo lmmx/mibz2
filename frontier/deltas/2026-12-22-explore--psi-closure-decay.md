@@ -1,0 +1,12 @@
+claim: explore--psi-closure-decay
+by: claude-code
+outcome: done
+evidence: PR #3878; docs/journal/2026-12-22-psi-closure-decay.md (sections 2 and 6); research/explorations/psi-closure-decay/ (PREDICTION.md, lean/LiteralMonotone.lean, wirepatch/, wirepatch-wikidata-x1.txt, wirepatch-distinct.txt, output-*-wikidata-233-open.txt); corpus SHA-256 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915
+
+**What was asked:** find a new combinatorial route to a large speedup, then take the pull-form literal-pair patch further: remove the class lookup, prove the monotonicity statement in Lean, build the cheapest fused construction and price it against production wiring.
+**What I found:** The class of the successor is a band-level fact the wiring producer already holds, so a bitset written while wiring the B-byte buckets first replaces every class gather. The construction is exact on 233/233 Wikidata Open blocks and 2,682/2,682 Open-shaped distinct blocks, cutting 19.79% and 17.75% of retained rows. Wiring increment 0.242 and 0.196 ns per row (i9-anchored from a pinned VM core, so an estimate), under the 0.325 gate. But the patch runs after induction and only removes chase and spelling visits: 0.275 chase (assumed to scale with hops) plus about 0.107 spelling (measured on a replica: 19.8% fewer codes buy only 4.9% of spelling time; the non-default 4-literal fast path regresses 11%). Net 1.5 ms (Wikidata) and 1.9 ms (distinct) wall against a registered 2 ms threshold; free ceiling 4.2 ms of the 15.25 ms gap. STOP.
+**What changed:** the journal (section 6 and a pointer at the top, correcting the earlier "17.26 ms" ceiling, which is atlas-ms and includes stages the patch cannot save), the exploration directory, one dead-ends row, this delta. No `src/` change, no queue entry, release untouched.
+**What's next:** the remaining cost is the 0.088 ns/row of order change plus bitset build, against a post-wiring saving of 0.382. Reopen only for a producer that already knows the B-band extents, a spelling loop with a pair-code fast path (about 0.3 ns/row), or a measured chase scaling. The closure-decay census and the Lean monotonicity theorem stay as evidence for future representation searches.
+**Caveats:** no i9 measurement; the replica's wiring is slower than production's, so prices use a ratio; chase scaling is assumed; `interval_rle` and `rle_meta` integration is unsolved; replica epoch handling is simplified.
+**Incidents:** none
+**Utility:** 1 | closes the pull-form lead with a bound and corrects an overstated ceiling.

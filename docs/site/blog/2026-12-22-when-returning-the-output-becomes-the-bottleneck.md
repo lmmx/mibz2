@@ -35,8 +35,8 @@ not shrink when the decoder gets better.
 mibz2, our parallel decoder for bzip2 files, reached this point in December. With eight threads it
 took *longer* to return 210 MB than with four. Most of what we gained over the
 following week came from changing which thread writes the result, and where. On a ten-core
-workstation, the call that returns an 839 MB output went from 183 to 142 ms between releases 0.5.30
-and 0.5.34. What remains includes a cost no arrangement of threads removes. In a
+workstation, the call that returns an 839 MB output went from 183 to 138 ms between releases 0.5.30
+and 0.5.35. What remains includes a cost no arrangement of threads removes. In a
 matched experiment on a virtual machine, giving the decoder a buffer whose memory was already present
 saved about 70 ms a call, roughly a fifth of the time, with the decoding work unchanged.
 
@@ -163,15 +163,17 @@ larger file, so the two groups cannot be joined into one series.
 | 0.5.32 | call only, 839 MB | 10 | 170.8 → 160.6 | 0.949 (0.935–0.962) |
 | 0.5.33 | call only, 839 MB | 10 | 160.0 → 145.3 | 0.907 (0.889–0.924) |
 | 0.5.34 | call only, 839 MB | 10 | 144.8 → 142.4 | 0.974 (0.960–0.989) |
+| 0.5.35 | call only, 839 MB | 10 | 143.7 → 137.8 | 0.962 (0.950–0.974) |
 
 Each row is a separate experiment comparing a release with the one before it, in 10 to 16 paired rounds
 with every CPU available. Each run is a new process that makes one call and gets a fresh result, so
 no row includes any reuse of memory. Every row but the first compares the
 published releases; the first runs 0.5.25's way of assembling the output inside 0.5.26. The gain in
-0.5.34 comes from the decoding itself, not from memory. Release 0.5.35 came out on the day of this
-post. Its notes list no change to this call, and it has not been measured here yet.
+0.5.34 comes from the decoding itself, not from memory. We have not isolated the cause of the smaller time in
+0.5.35. A comparison made before that release found no clear change (0.994, interval 0.975–1.014), on a
+longer clock that also covers reading the file, checking the output and freeing it.
 
-At 142.4 ms the call returns 5.89 GB of output a second. The
+At 137.8 ms the call returns 6.09 GB of output a second, into a buffer that is new each time. The
 [release notes](https://github.com/lmmx/mibz2/releases/tag/v0.5.34) give 265 ms for the same function
 in 0.5.34, because the clock in that comparison also covers reading the compressed file, hashing the output on one thread, and
 releasing the memory.
@@ -282,8 +284,9 @@ can miss it. Two measurements reveal it: the share of processor time spent in
 the kernel, and whether there is about one page fault for each page of output. If both are high and
 one thread does the writing, adding threads to the computation will not help.
 
-Three things are still unknown. The first is the matched cost on the i9. The experiment prepared
-for that machine tests only the cheaper way of requesting pages, so it will not settle this by itself. The second is whether a buffer that grows can keep the
+Three things are still unknown. The first is the matched cost on the i9. An experiment
+on that machine tested only the cheaper way of requesting pages, a block at a time, and it made the call 3 to
+4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the
 gain across files of rising size. The third is what giving up at 1 GiB costs
 on real files larger than that.
 
@@ -291,10 +294,11 @@ on real files larger than that.
 
 **Sources:**
 
-- Released comparisons of the call alone on the 839 MB output, one archive per release: [`bench/release-decode-parallel-x4/`](https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel-x4). Readbacks: [0.5.31](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-16-release-0-5-31-x4-unrestricted.md), [0.5.32](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-32-x4-released.md), [0.5.33](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-33-x4-released.md), [0.5.34](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-21-release-0-5-34-history-readback.md).
+- Released comparisons of the call alone on the 839 MB output, one archive per release: [`bench/release-decode-parallel-x4/`](https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel-x4). Readbacks: [0.5.31](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-16-release-0-5-31-x4-unrestricted.md), [0.5.32](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-32-x4-released.md), [0.5.33](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-17-release-0-5-33-x4-released.md), [0.5.34](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-21-release-0-5-34-history-readback.md), [0.5.35](https://github.com/lmmx/mibz2/blob/decf98cffda466a401dbb7cdfcd8059c46e96ded/frontier/deltas/2026-12-22-release-0-5-35-history-readback.md) ([its pre-release comparison](https://github.com/lmmx/mibz2/blob/decf98cffda466a401dbb7cdfcd8059c46e96ded/frontier/deltas/2026-12-21-release-0535-gate-b-r2-readback.md)).
 - The whole-run records on the 210 MB output for 0.5.26 and 0.5.27: [`bench/release-decode-parallel/`](https://github.com/lmmx/mibz2/tree/908b157b4809/bench/release-decode-parallel). The [0.5.26 readback](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-release-0-5-26-decode-parallel-fail.md) has the cost on text, and the [0.5.27 screen](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-whole-output-parallel-placement-readback.md) the cost at four threads.
 - The finding that a different decoder returned the output no sooner: [readback, 14 December](https://github.com/lmmx/mibz2/blob/908b157b4809/frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md).
 - The blocks that take the deferred route and the bytes they hold, the experiment on the slower virtual machine, and the 128 KiB requests: [research journal, 22 December](https://github.com/lmmx/mibz2/blob/79d45962b0d8e77739f75e0ea83cafea92ad0f3e/docs/journal/2026-12-22-first-call-output-memory.md).
 - The test of writing new memory with one to four threads: [program](https://github.com/lmmx/mibz2/blob/908b157b4809/research/composition-probes/whole-output-parallel-placement/fault_scaling.rs) and [results](https://github.com/lmmx/mibz2/blob/908b157b4809/research/composition-probes/whole-output-parallel-placement/results/vm-fault-scaling.txt).
-- The virtual-machine research, in review: [the one-thread measurement](https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-output-memory-is-the-lever.md), [the matched runs and the sequence of files](https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-fresh-output-matched.md), and [their raw results](https://github.com/lmmx/mibz2/tree/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/research/whole-output-provisioning/r2/results).
+- The page-request experiment on the i9: [result](https://github.com/lmmx/mibz2/blob/9050cb757794491e4f011f583ff318ce4f5c75ff/frontier/deltas/2026-12-22-fresh-output-matched.md).
+- The virtual-machine research: [the one-thread measurement](https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-output-memory-is-the-lever.md), [the matched runs and the sequence of files](https://github.com/lmmx/mibz2/blob/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/docs/journal/2026-12-22-fresh-output-matched.md), and [their raw results](https://github.com/lmmx/mibz2/tree/b34494a18dfabe6a624f9ab4e6399d53b19a3e40/research/whole-output-provisioning/r2/results).
 - The changes: [#3294](https://github.com/lmmx/mibz2/pull/3294) (0.5.26), [#3366](https://github.com/lmmx/mibz2/pull/3366) (0.5.27), [#3528](https://github.com/lmmx/mibz2/pull/3528) (0.5.31), [#3577](https://github.com/lmmx/mibz2/pull/3577) (0.5.32) and [#3612](https://github.com/lmmx/mibz2/pull/3612) (0.5.33). The code at 0.5.34: [`src/whole.rs`](https://github.com/lmmx/mibz2/blob/v0.5.34/src/whole.rs) and [`src/placed/contiguous.rs`](https://github.com/lmmx/mibz2/blob/v0.5.34/src/placed/contiguous.rs).

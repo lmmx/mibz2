@@ -1,0 +1,13 @@
+corpus=/tmp/claude-0/s/900322906943/scratchpad/dist/wikidata-distinct.bz2 mode=distinct blocks_checked=2682 (skipped non-Open-shaped=850) m=535518558 eliminated=95045057 reduction=17.75% pair-code-overflow blocks (fall back to unpatched wiring)=0 exact tours verified=8046 (3 start rows each)
+paired per-round incremental ratio fused vs replica wiring: median=0.433 min=0.367 max=0.495 (order effect alone median 0.037)
+i9-sized cache replay of the fused edges[v] gathers: 4710334 gathers (0.1765/row), L1 misses 2164289 (45.9%), L2 (256 KiB) misses 1184072 = 0.0444 per retained row (25.1% of gathers)
+spelling replica, PRODUCTION-DEFAULT generic pair loop (spell-literal-prefix is never default): ns per ORIGINAL retained row unpatched 1.6939, patched 1.5989, delta -0.0950 (-5.6%)
+spelling replica with the non-default 4-literal fast path (spell-literal-prefix): codes spelled unpatched 26685264 patched 21974930 (17.65% fewer); 4-literal fast-path coverage 49.1% -> 5.7% of codes; ns per ORIGINAL retained row: unpatched 1.7276, patched 1.7371, delta +0.0094 (+0.5%)
+timed blocks=134 rows=26685264 rounds=15
+ns per retained row (median of rounds): replica wiring A-order=0.7163  B-first order=0.7406  fused=1.0202
+rounds base  : [0.731, 0.701, 0.702, 0.716, 0.713, 0.716, 0.689, 0.7, 0.715, 0.728, 0.743, 0.746, 0.755, 0.75, 0.736]
+rounds baseB : [0.741, 0.736, 0.734, 0.734, 0.735, 0.743, 0.737, 0.734, 0.733, 0.783, 0.775, 0.783, 0.759, 0.775, 0.763]
+rounds fused : [1.022, 0.969, 1.017, 0.979, 1.019, 1.017, 0.987, 1.02, 1.02, 1.089, 1.095, 1.09, 1.074, 1.077, 1.066]
+incremental over replica wiring: 0.3039 ns/row on this VM = 0.424 x baseline (order effect +0.0243, patch work +0.2796)
+ablation (paired median increment over replica wiring, fraction of baseline): B-first order + bitset build only (incl. pair-table-free) = 0.132; + 8-wide L1 bit-gather classification, no patch = 0.263; + eligible patch (full) = 0.433
+i9-anchored incremental (paired median 0.433 x 0.453 ns/row) = 0.196 ns per retained row (gate 0.325, break-even 0.65)

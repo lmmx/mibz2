@@ -17,3 +17,14 @@ bench-direct-prefault-r2-i9:
 
 validate-bench-direct-prefault-r2-i9:
     bash research/whole-output-provisioning/r2/run.sh validate
+
+# decode_parallel's direct route with the output buffer, the scratch or the threads kept between
+# calls, each alone, and different files in sequence into a buffer that grows; first and later
+# calls apart, 10 unrestricted threads (claim whole-output-provisioning; registration, rule and
+# predictions research/whole-output-provisioning/r3/README.md). Mechanism evidence only; decides
+# nothing in production.
+bench-output-reuse-i9:
+    bash research/whole-output-provisioning/r3/run.sh
+
+validate-bench-output-reuse-i9:
+    bash research/whole-output-provisioning/r3/run.sh validate

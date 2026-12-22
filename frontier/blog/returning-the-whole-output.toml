@@ -13,7 +13,7 @@ drafted_by = "claude-code"
 reviewed_by = ""
 rank = 2
 news_kind = "advance"
-news = "Once mibz2's workers decoded fast enough, handing a caller one fresh contiguous result became the slowest step, because every new page of a multi-hundred-megabyte buffer must be faulted in and written; spreading that work across threads, then placing each block at its final offset, and finally decoding straight into the result took whole-output decompression of four copies of the Wikidata extract from 4.58 to 5.89 GB/s across four releases (0.5.31 to 0.5.34) on the measured ten-core workstation."
+news = "Once mibz2's workers decoded fast enough, handing a caller one fresh contiguous result became the slowest step, because every new page of a multi-hundred-megabyte buffer must be faulted in and written; spreading that work across threads, then placing each block at its final offset, and finally decoding straight into the result took whole-output decompression of four copies of the Wikidata extract from 4.58 to 6.09 GB/s across five releases (0.5.31 to 0.5.35) on the measured ten-core workstation."
 changes = [3294, 3366, 3528, 3577, 3612, 3394, 3405]
 evidence = [
   "frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md",
@@ -28,6 +28,7 @@ evidence = [
   "frontier/deltas/2026-12-17-qbase-production-screen-readback.md",
   "frontier/deltas/2026-12-17-release-0-5-33-x4-released.md",
   "frontier/deltas/2026-12-21-release-0-5-34-history-readback.md",
+  "frontier/deltas/2026-12-22-release-0-5-35-history-readback.md",
   "docs/notebook/2026-12-15-python-uninit-bytes-handover.md",
   "docs/notebook/2026-12-15-python-handover-parallel-fill/README.md",
   "src/lib.rs",
@@ -52,6 +53,7 @@ The steps, each default and released (i9-10900K unless stated):
 4. Run-length expansion and checksum a few KiB at a time while the text is in cache (0.5.32; these blocks are finished in the private buffer and then copied): 170.8 to 160.6 ms, 4.912 to 5.222 GB/s (0.949 [0.935, 0.962], released tags).
 5. The deferred interval tour (0.5.33): a block's exact length is found from its word list, then the text is spelled once, straight into the result. Released tags: 160.0 to 145.3 ms, 0.907 [0.889, 0.924].
 0.5.34 (decoding gains, not memory): 144.8 to 142.4 ms, 0.974 [0.960, 0.989], 5.89 GB/s. Its release notes' 265 ms is another clock: file read, serial hash and freeing are inside it.
+0.5.35 (cause not isolated): 143.7 to 137.8 ms, 0.962 [0.950, 0.974], 6.09 GB/s, released tags; the pre-release comparison read 0.994 [0.975, 1.014] on the longer clock (read, hash and free included).
 Python applies the same lesson to its own result object (VM, 4 vCPU, Wikidata 210 MB): the decoded buffer is moved into an uninitialised bytes object instead of a second copy (peak memory 436 to 241 MiB at one thread, wall unchanged), then that fill is spread over up to four copiers (wall 0.799 [0.766, 0.848] at four threads).
 
 Accuracy the post must keep:

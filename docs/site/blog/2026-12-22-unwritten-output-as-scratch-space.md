@@ -216,13 +216,13 @@ measurements by the workers that ran the changed code gives a much simpler pictu
 <figcaption>Measured: 0.5.25 over 0.5.24 on 210 MB of decoded Wikidata, i9-10900K. Each mark is the mean of paired rounds (24 in the adoption test, 12 in the release check, 10 after release) with its 95% interval. The worker counts are read from the 0.5.25 source, not from the runs. The small numbers are the threads asked for.</figcaption>
 </figure>
 
-**Where the changed code does not run, nothing changes.** At one and two threads mibz2 used a
+**Where the changed code does not run, we see no clear change.** At one and two threads mibz2 used a
 different method in both releases. The same is true at four threads when the process is confined to
 four cores, as it was in both release runs. The adoption test left the process free to use every
-core, and there it ran four workers on Open. So the two four-thread results come from different
-decoders. The elapsed times agree with that reading: the older version took 76 ms when
-free and 133 ms when confined. We have not run both settings side by side in one experiment, which would
-confirm it. Ordinary text is unaffected for a similar reason, since its
+core, where the source has it run four workers on Open. A plausible explanation of the disagreement
+at four threads is therefore that the two tests timed different decoding methods. The elapsed times are consistent with
+that: the older version took 76 ms when free and 133 ms when confined. **This explanation is
+unconfirmed.** We read it from the source, and no experiment has run both settings side by side. Ordinary text is unaffected for a similar reason, since its
 repeats are too short for Open and its blocks go elsewhere. (The adoption test did find text 2%
 faster at one thread, where Open never runs, and the release check did not reproduce it.)
 
