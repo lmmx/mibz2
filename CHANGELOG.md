@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.35](https://github.com/lmmx/mibz2/compare/v0.5.34...v0.5.35) - 2026-12-22
+
+### Performance
+
+- BzReader::parallel at exactly 10 threads on a ten-core SMT machine runs 6 lazy workers instead of 8 (window 24): Wikidata x4 0.984 [0.980, 0.989] and text 0.820 [0.794, 0.848] of 8 workers' wall on the i9-10900K unpinned, with 10-19% less peak memory.
 ## [0.5.34](https://github.com/lmmx/mibz2/compare/v0.5.33...v0.5.34) - 2026-12-21
 
 A decoder release with small Wikidata x4 gains. The larger gain is in the in-memory reader on the 1x Wikidata corpus. Two measured trade-offs, both on the in-memory reader, are accepted for this release and named below.
