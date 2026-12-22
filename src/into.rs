@@ -258,6 +258,8 @@ pub struct OutputBuffer {
     room: Held,
     spare: Spare,
     keep_spare: bool,
+    /// the largest output `settle` has seen
+    settled: usize,
     trace: Trace,
 }
 
@@ -285,6 +287,7 @@ impl OutputBuffer {
             room: Held::default(),
             spare: Spare::default(),
             keep_spare: scratch,
+            settled: 0,
             trace: Trace::default(),
         }
     }
@@ -325,7 +328,28 @@ pub fn decode_parallel_into<'a>(
     if !out.keep_spare {
         out.spare = Spare::default();
     }
-    Ok(&out.room.bytes()[..n?])
+    let n = n?;
+    if out.keep_spare && !out.trace.direct && n > out.settled {
+        settle(n);
+        out.settled = n;
+    }
+    Ok(&out.room.bytes()[..n])
+}
+
+/// Leaves glibc's allocator as `decode_parallel`'s caller does when it frees an output of `n`
+/// bytes. Freeing a block that has its own mapping, up to 32 MiB, raises the size from which
+/// blocks get one, so from then on the `StreamDecoder`'s buffers come from memory the process
+/// already has. A kept output is never freed, and without this every call on a file of a few
+/// megabytes maps those buffers, faults them in and unmaps them again. The block is never
+/// written, so it costs two system calls and no memory. (The direct route keeps its own.)
+fn settle(n: usize) {
+    if cfg!(all(target_os = "linux", target_env = "gnu")) && n < 32 << 20 {
+        let mut v = Vec::<u8>::new();
+        // (refused: nothing is lost)
+        let _ = v.try_reserve_exact(n);
+        // an unused allocation may otherwise be optimised away
+        std::hint::black_box(v.as_mut_ptr());
+    }
 }
 
 /// `decode_parallel`'s dispatch into `room`: the length of the output, a prefix of it.
