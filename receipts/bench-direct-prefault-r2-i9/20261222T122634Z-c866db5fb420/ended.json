@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-direct-prefault-r2-i9/20261222T122634Z-c866db5fb420",
+ "ended_at": "2026-12-22T12:37:01Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-direct-prefault-r2-i9-20261222T122623Z.log",
+ "outcome": "passed",
+ "pin": "c866db5fb420d8167fdd89e6f4b2aa44fd9dba2d",
+ "recipe": "bench-direct-prefault-r2-i9",
+ "schema": 1,
+ "started_at": "2026-12-22T12:26:34Z"
+}
