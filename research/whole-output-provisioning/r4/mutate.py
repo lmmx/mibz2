@@ -17,7 +17,7 @@ EDITS = [
         "map: extend when already long enough",
         INTO,
         "if len <= self.len {",
-        "if len < self.len / 2 {",
+        "if len <= self.len / 2 {",
     ),
     (
         "map: record the length asked, not the mapping's",

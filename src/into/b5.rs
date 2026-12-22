@@ -100,12 +100,13 @@ fn growth<R: Room + Default>(rounds: usize, unit: usize) {
         }
     }
     let len = room.bytes().len();
-    room.fit(1).unwrap();
-    room.fit(len).unwrap();
+    for smaller in [1, len / 2 + 1, len] {
+        room.fit(smaller).unwrap();
+    }
     assert_eq!(room.bytes().len(), len, "a smaller output keeps the room");
     room.fit(len + 1).unwrap();
+    assert!(room.bytes().len() > len, "a larger one is made room for");
     let len = room.bytes().len();
-    assert!(len > unit, "a larger one is made room for");
     room.bytes()[0] = 77;
     // refused by the length's own bound, and (not under Miri) by the kernel or the allocator
     let most = if cfg!(miri) {
