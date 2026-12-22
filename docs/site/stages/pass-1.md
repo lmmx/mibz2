@@ -16,6 +16,7 @@ With the run records of the Burrows–Wheeler last column $L$ in hand, the decod
 | **i9 Top-Down L1 (1T default)** | Ret 64.4% · BadSpec 17.6% · FE 2.7% · BE 15.3% |
 | **i9 planner headroom** | **54.5 ms** 1T (1.82→0.98 ns/mtf_run) / **52.7 ms** 10T CPU (1.87→1.07 ns/mtf_run; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Edge (defines the permutation implicitly)** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end pass-1-summary -->
 
 ## What the stage does

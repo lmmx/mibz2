@@ -16,6 +16,7 @@ Once [wiring](wiring.md) has materialised the compressed permutation $\Psi_m$ in
 | **i9 Top-Down L1 (1T default)** | Ret 40.1% · BadSpec 3.8% · FE 1.0% · BE 55.1% |
 | **i9 planner headroom** | **78.6 ms** 1T (1.25→0.51 ns/row) / **48.6 ms** 10T CPU (1.39→0.93 ns/row; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Consumer** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end chase-summary -->
 
 ## What the stage does

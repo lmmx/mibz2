@@ -6660,6 +6660,15 @@ def queue_watch_lines():
         return [f"- unknown: queue watchdog unreadable ({type(e).__name__}: {e})"[:300]]
 
 
+# Both Wikidata x4 throughput figures, reported together wherever results are summarised.
+# The same two lines are rendered on the stage pages (docs/scripts/render_stages.py).
+THROUGHPUT_LINES = [
+    "- recycled-buffer path (`par_fused`, with the worker stack): 8.29 GB/s",
+    "- fresh-buffer `decode_parallel` (0.5.33): 5.77 GB/s; bounded by page provisioning "
+    "(#3709, #3628) and not changed by `par_fused`",
+]
+
+
 def brief(can, rules=False, full=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
@@ -6735,6 +6744,7 @@ def brief(can, rules=False, full=False):
     )
     print("\n## Workstation replenishment pressure\n" + "\n".join(format_pressure_lines(pressure)))
     print("\n## Result-to-release\n" + "\n".join(format_result_to_release_lines(r2r)))
+    print("\n## Throughput (report both wherever results are summarised)\n" + "\n".join(THROUGHPUT_LINES))
     eff_p = {**pressure["effective_priority"], **r2r["effective_priority"]}
     tiers = pressure["tiers"]
     rel_crit = rel_state["release_critical_ids"]

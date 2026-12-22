@@ -318,8 +318,18 @@
       });
     };
     const views = [["ci", "CI, merge by merge"], ["ws", "Release scaling"],
-      ["dp", "Whole-output decode_parallel"], ["x4", "Whole-output ×4"], ["im", "In-memory reader"]];
+      ["dp", "One buffer · Wikidata x1"], ["x4", "One buffer · Wikidata x4"], ["im", "In-memory reader"]];
+    // One line each on which API the button measures, and what x4 means.
+    const captions = {
+      ci: "Each merge's own paired benchmark on GitHub's runners, chained.",
+      ws: "Streaming reader (BzReader::parallel) by released version and thread count, on the workstation.",
+      dp: "decode_parallel into one fresh output buffer, on one copy of the 12-window Wikidata sample (x1).",
+      x4: "decode_parallel into one fresh output buffer, on the 12-window Wikidata sample repeated four times (x4).",
+      im: "In-memory read and lent delivery (BzReader::parallel_in_memory), on one copy of Wikidata or four.",
+    };
     seg("View", views, state.tView, (v) => (state.tView = v));
+    const caps = el("ul", { class: "bh-view-captions", "aria-label": "What each view measures" }, head);
+    views.forEach(([v, t]) => el("li", { class: v === state.tView ? "is-current" : "", text: `${t}: ${captions[v]}` }, caps));
     const pick = (runs, version, key, all, disambiguate) => {
       releasePicker(head, runs, version, key, all, disambiguate, change);
     };

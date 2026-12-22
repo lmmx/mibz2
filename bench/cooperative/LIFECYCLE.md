@@ -193,6 +193,11 @@ dispatched pin `head` and each other registered role by name.
 
 ## 7. Scientific measurement interface (for `measure` plans)
 
+A readback summary of a result on Wikidata x4 gives both throughputs: the recycled-buffer path
+(`par_fused`, 8.29 GB/s with the worker stack) and the fresh-buffer `decode_parallel` path
+(0.5.33: 5.77 GB/s). The fresh-buffer path is bounded by page provisioning (#3709, #3628) and
+is not changed by `par_fused`.
+
 `bench/coop_measure.py` exposes `measure_batch(plan, index, remaining_seconds) -> dict` with
 `samples` (each `{round, position, arm, threads, file, wall, cpu, rss_kb, hash}` using
 *global* round ids `index * rounds_per_batch + r` and the registered arm order) and `machine`

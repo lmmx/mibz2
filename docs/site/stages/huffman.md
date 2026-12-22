@@ -16,6 +16,7 @@ Every bzip2 block begins with a header declaring which byte values appear in the
 | **i9 Top-Down L1 (1T default)** | Ret 48.0% · BadSpec 14.9% · FE 4.9% · BE 32.2% |
 | **i9 planner headroom** | **41.5 ms** 1T (1.27→0.85 ns/huff_sym) / **52.2 ms** 10T CPU (1.45→0.93 ns/huff_sym; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **None** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end huffman-summary -->
 
 ## What the stage does

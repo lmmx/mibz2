@@ -11,7 +11,7 @@ hide:
 Loading the chart…
 </div>
 
-**Whole-output ×4** follows released Rust versions on 838,800,784 bytes of Wikidata output.
+**One buffer · Wikidata x4** (x4 is the 12-window Wikidata sample repeated four times) follows released Rust versions on 838,800,784 bytes of Wikidata output.
 It measures the full `decode_parallel` API call (`api_s`), including allocation and return of
 the complete contiguous vector. Input reading and verification of the returned bytes are part of
 process wall time. Each dot marks a requested thread count measured on the workstation.
@@ -217,8 +217,9 @@ faster. Up to the machine's physical core count, each thread runs on a core of i
 `decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what
 Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it
 are recorded here, from the same machine's release validation, and never mixed into the
-streaming reader's curves. The chart at the top offers them as its **Whole-output
-decode_parallel** view: each record's MB/s by thread count and its paired change, and, once two
+streaming reader's curves. The chart at the top offers them as its **One buffer · Wikidata x1**
+view (one copy of the 12-window sample; **One buffer · Wikidata x4** repeats that sample four
+times): each record's MB/s by thread count and its paired change, and, once two
 consecutive releases are recorded, every release chained.
 
 From 0.5.27, each release's record comes from `just bench-release-decode-parallel`. That recipe
