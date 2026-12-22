@@ -1,0 +1,211 @@
+{
+  "idea": "group-C",
+  "mode": "10t_par_fused",
+  "build": "default",
+  "baseline": {
+    "wall_ms": 110.04038329820119,
+    "wall_ci": [
+      109.21050281347101,
+      110.82400983493137
+    ],
+    "gb_s": 7.62266323379584,
+    "total_cpu_ms": 1058.0806086365499,
+    "binding_station": "all_cores (10 cores, parallel scan)"
+  },
+  "predicted": {
+    "wall_ms": 112.47469502110401,
+    "wall_ci": [
+      111.63608365036673,
+      113.26612712712188
+    ],
+    "naive_wall_ms": 112.47469502110401,
+    "overlap_applied": false,
+    "overlap_alpha": 0.0,
+    "overlap_penalty_ms": 0.0,
+    "gb_s": 7.457684449312025,
+    "gb_s_ci": [
+      7.405574864042005,
+      7.513706649070939
+    ],
+    "total_cpu_ms": 1081.487452126,
+    "binding_station": "all_cores (10 cores, parallel scan)",
+    "kappa_worker": 0.10400000000000001
+  },
+  "delta": {
+    "wall_ms": 2.4343117229028195,
+    "wall_pct": 2.2121985128914057,
+    "wall_ratio": 1.022121985128914,
+    "cpu_ms": 23.40684348945024,
+    "cpu_ratio": 1.0221219851289143,
+    "gb_s": -0.16497878448381442
+  },
+  "extra_ops_ms_x1": {},
+  "pass1_out_zero": {
+    "mode": "10t_par_fused",
+    "steady_state": false,
+    "base_bytes_x4": 31258404.0,
+    "cand_bytes_x4": 31257496.795918908,
+    "base_bytes_per_open_byte": 0.03726603780637287,
+    "base_ms_x4": 1.40662818,
+    "cand_ms_x4": 1.4065873558163509,
+    "stage_weight": 0.011502590662135213
+  },
+  "breakeven": {
+    "has_count_change": true,
+    "kind": "pure_count_increase",
+    "gross_added_cpu_ms_x4": 23.40684348945007,
+    "breakeven_added_price_ratio": 0.0,
+    "interpretation": "Counts only increase; requires price cut elsewhere to break even"
+  },
+  "rank3": {
+    "m_x1": 27112863.145138457,
+    "m_cut_pct": -2.052434300053352,
+    "m_side_saving_cpu_ms_x4": -7.484670146937788,
+    "added_construction_cpu_ms_x4": 9.753428654532442,
+    "c_add_over_s_m": null,
+    "clears_050_gate": false,
+    "clears_035_gate": false
+  },
+  "stages": {
+    "magic_scan": {
+      "unit": "out_byte",
+      "base_ms": 23.92548,
+      "cand_ms": 23.92548,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.02852343542873942,
+      "cand_ns": 0.02852343542873942,
+      "count_ratio": 1.0
+    },
+    "huffman_scan": {
+      "unit": "huff_sym",
+      "base_ms": 142.417406,
+      "cand_ms": 145.97646892518796,
+      "delta_ms": 3.559062925187959,
+      "ratio": 1.0249903647675478,
+      "base_ns": 1.42537890428021,
+      "cand_ns": 1.42537890428021,
+      "count_ratio": 1.0249903647675476
+    },
+    "mtf_rle2": {
+      "unit": "mtf_run",
+      "base_ms": 122.7760265,
+      "cand_ms": 125.38570826279188,
+      "delta_ms": 2.6096817627918796,
+      "ratio": 1.0212556297608466,
+      "base_ns": 1.8799591537404956,
+      "cand_ns": 1.8799591537404956,
+      "count_ratio": 1.0212556297608466
+    },
+    "pass1": {
+      "unit": "mtf_run",
+      "base_ms": 122.28794550000002,
+      "cand_ms": 125.27995898591828,
+      "delta_ms": 2.992013485918264,
+      "ratio": 1.0244669535798052,
+      "base_ns": 1.8724856072357405,
+      "cand_ns": 1.8724856072357405,
+      "count_ratio": 1.0212556297608466
+    },
+    "elim_construct": {
+      "unit": "strip",
+      "base_ms": 34.85813577773909,
+      "cand_ms": 35.92882474532273,
+      "delta_ms": 1.070688967583635,
+      "ratio": 1.0307156118276237,
+      "base_ns": 11.542108026710215,
+      "cand_ns": 11.542108026710215,
+      "count_ratio": 1.0307156118276237
+    },
+    "elimination": {
+      "unit": "step",
+      "base_ms": 115.9655863523214,
+      "cand_ms": 119.43389086150266,
+      "delta_ms": 3.468304509181266,
+      "ratio": 1.029908049605717,
+      "base_ns": 10.862391330018827,
+      "cand_ns": 10.862391330018827,
+      "count_ratio": 1.029908049605717
+    },
+    "elim_seal": {
+      "unit": "band",
+      "base_ms": 38.21877436993952,
+      "cand_ms": 39.253015288649244,
+      "delta_ms": 1.0342409187097275,
+      "ratio": 1.027061069742812,
+      "base_ns": 11.541464348336161,
+      "cand_ns": 11.541464348336161,
+      "count_ratio": 1.0270610697428122
+    },
+    "wiring": {
+      "unit": "row",
+      "base_ms": 48.089205,
+      "cand_ms": 49.27738577313955,
+      "delta_ms": 1.1881807731395497,
+      "ratio": 1.0247078481155916,
+      "base_ns": 0.4525177226334607,
+      "cand_ns": 0.4525177226334607,
+      "count_ratio": 1.0205243430005335
+    },
+    "chase_or_walk": {
+      "unit": "row",
+      "base_ms": 147.7447655,
+      "cand_ms": 151.23732142287287,
+      "delta_ms": 3.4925559228728673,
+      "ratio": 1.0236391178466007,
+      "base_ns": 1.3902730314438487,
+      "cand_ns": 1.3902730314438487,
+      "count_ratio": 1.0205243430005335
+    },
+    "spell_settle": {
+      "unit": "row",
+      "base_ms": 231.65773500000003,
+      "cand_ms": 235.64984922406495,
+      "delta_ms": 3.9921142240649203,
+      "ratio": 1.0172328121228713,
+      "base_ns": 2.1798911142869954,
+      "cand_ns": 2.1798911142869954,
+      "count_ratio": 1.0205243430005335
+    },
+    "rle1": {
+      "unit": "out_byte",
+      "base_ms": 0.556552,
+      "cand_ms": 0.556552,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.0006635091557091343,
+      "cand_ns": 0.0006635091557091343,
+      "count_ratio": 1.0
+    },
+    "crc": {
+      "unit": "out_byte",
+      "base_ms": 0.0989765,
+      "cand_ms": 0.0989765,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.00011799762457065133,
+      "cand_ns": 0.00011799762457065133,
+      "count_ratio": 1.0
+    },
+    "fallback_bwt": {
+      "unit": "out_byte",
+      "base_ms": 0.8862665000000001,
+      "cand_ms": 0.8862665000000001,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.0010565875913630526,
+      "cand_ns": 0.0010565875913630526,
+      "count_ratio": 1.0
+    },
+    "other_overhead": {
+      "unit": "out_byte",
+      "base_ms": 28.597753636549886,
+      "cand_ms": 28.597753636549886,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.034093618153496964,
+      "cand_ns": 0.034093618153496964,
+      "count_ratio": 1.0
+    }
+  }
+}

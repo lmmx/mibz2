@@ -1,0 +1,242 @@
+{
+  "idea": "group-B",
+  "mode": "1t",
+  "build": "default",
+  "baseline": {
+    "wall_ms": 1118.852653,
+    "wall_ci": [
+      1112.883218,
+      1131.24268
+    ],
+    "gb_s": 0.749697274034171,
+    "total_cpu_ms": 1118.852653,
+    "binding_station": "1t_serial"
+  },
+  "predicted": {
+    "wall_ms": 1119.6562209431434,
+    "wall_ci": [
+      1113.7071715049237,
+      1131.8252027189064
+    ],
+    "naive_wall_ms": 1119.6562209431434,
+    "overlap_applied": false,
+    "overlap_alpha": 0.0,
+    "overlap_penalty_ms": 0.0,
+    "gb_s": 0.7491592225455019,
+    "gb_s_ci": [
+      0.7411045292020413,
+      0.7531609793502094
+    ],
+    "total_cpu_ms": 1119.6562209431434,
+    "binding_station": "1t_serial",
+    "kappa_worker": 1.0
+  },
+  "delta": {
+    "wall_ms": 0.8035679431434346,
+    "wall_pct": 0.07182071213656105,
+    "wall_ratio": 1.0007182071213656,
+    "cpu_ms": 0.8035679431434346,
+    "cpu_ratio": 1.0007182071213656,
+    "gb_s": -0.0005380514886690335
+  },
+  "extra_ops_ms_x1": {},
+  "pass1_out_zero": {
+    "mode": "1t",
+    "steady_state": false,
+    "base_bytes_x4": 683830280.0,
+    "cand_bytes_x4": 683815951.0244211,
+    "base_bytes_per_open_byte": 0.8152573966227625,
+    "base_ms_x4": 30.772362599999997,
+    "cand_ms_x4": 30.771717796098947,
+    "stage_weight": 0.25930911972652765
+  },
+  "breakeven": {
+    "has_count_change": true,
+    "kind": "tradeoff",
+    "gross_saved_cpu_ms_x4": 6.521997186159851,
+    "gross_added_cpu_ms_x4": 7.325565129303243,
+    "breakeven_added_price_ratio": 0.890306354668937,
+    "saved_stages": [
+      [
+        "wiring",
+        0.03662727943709854
+      ],
+      [
+        "chase_or_walk",
+        3.777663004190856
+      ],
+      [
+        "spelling",
+        2.7077069025318963
+      ]
+    ],
+    "added_stages": [
+      [
+        "huffman_scan",
+        0.18815071571303577
+      ],
+      [
+        "mtf_rle2",
+        1.062311623107064
+      ],
+      [
+        "pass1",
+        1.5331140918768256
+      ],
+      [
+        "elim_construct",
+        1.2063281086746045
+      ],
+      [
+        "elimination",
+        2.9064127538511286
+      ],
+      [
+        "elim_seal",
+        0.4292478360805845
+      ]
+    ],
+    "interpretation": "Added work must cost <= 0.890x baseline price (saving 6.5 ms vs +7.3 ms added CPU on x4)"
+  },
+  "rank3": {
+    "m_x1": 25909973.16982801,
+    "m_cut_pct": 2.475226593538915,
+    "m_side_saving_cpu_ms_x4": 6.521997186159851,
+    "added_construction_cpu_ms_x4": 6.075102790483143,
+    "c_add_over_s_m": 0.9314789039429441,
+    "clears_050_gate": false,
+    "clears_035_gate": false
+  },
+  "stages": {
+    "huffman_scan": {
+      "unit": "huff_sym",
+      "base_ms": 126.90889799999998,
+      "cand_ms": 127.09704871571302,
+      "delta_ms": 0.18815071571303577,
+      "ratio": 1.001482565199747,
+      "base_ns": 1.2701626230620218,
+      "cand_ns": 1.2701626230620218,
+      "count_ratio": 1.0014825651997468
+    },
+    "mtf_rle2": {
+      "unit": "mtf_run",
+      "base_ms": 109.931226,
+      "cand_ms": 110.99353762310706,
+      "delta_ms": 1.062311623107064,
+      "ratio": 1.0096634201378512,
+      "base_ns": 1.6832782465118723,
+      "cand_ns": 1.6832782465118723,
+      "count_ratio": 1.0096634201378512
+    },
+    "pass1": {
+      "unit": "mtf_run",
+      "base_ms": 118.670576,
+      "cand_ms": 120.20369009187682,
+      "delta_ms": 1.5331140918768256,
+      "ratio": 1.012919075170553,
+      "base_ns": 1.8170960731560828,
+      "cand_ns": 1.8170960731560828,
+      "count_ratio": 1.0096634201378512
+    },
+    "elim_construct": {
+      "unit": "strip",
+      "base_ms": 31.216920315757818,
+      "cand_ms": 32.42324842443242,
+      "delta_ms": 1.2063281086746045,
+      "ratio": 1.0386434054503983,
+      "base_ns": 10.336441077717646,
+      "cand_ns": 10.336441077717646,
+      "count_ratio": 1.0386434054503981
+    },
+    "elimination": {
+      "unit": "step",
+      "base_ms": 103.85203877834424,
+      "cand_ms": 106.75845153219537,
+      "delta_ms": 2.9064127538511286,
+      "ratio": 1.0279860924064708,
+      "base_ns": 9.727726311867897,
+      "cand_ns": 9.727726311867897,
+      "count_ratio": 1.0279860924064705
+    },
+    "elim_seal": {
+      "unit": "band",
+      "base_ms": 34.22651290589792,
+      "cand_ms": 34.655760741978504,
+      "delta_ms": 0.4292478360805845,
+      "ratio": 1.0125413838465156,
+      "base_ns": 10.335864636778869,
+      "cand_ns": 10.335864636778869,
+      "count_ratio": 1.0125413838465156
+    },
+    "wiring": {
+      "unit": "row",
+      "base_ms": 41.418109,
+      "cand_ms": 41.3814817205629,
+      "delta_ms": -0.03662727943709854,
+      "ratio": 0.9991156699250296,
+      "base_ns": 0.3897429446060595,
+      "cand_ns": 0.3897429446060595,
+      "count_ratio": 0.9752477340646108
+    },
+    "chase_or_walk": {
+      "unit": "row",
+      "base_ms": 132.960648,
+      "cand_ms": 129.18298499580914,
+      "delta_ms": -3.777663004190856,
+      "ratio": 0.9715881122646841,
+      "base_ns": 1.2511550073000623,
+      "cand_ns": 1.2511550073000623,
+      "count_ratio": 0.9752477340646108
+    },
+    "spelling": {
+      "unit": "row",
+      "base_ms": 150.665371,
+      "cand_ms": 147.9576640974681,
+      "delta_ms": -2.7077069025318963,
+      "ratio": 0.9820283394614154,
+      "base_ns": 1.4177558261702485,
+      "cand_ns": 1.4177558261702485,
+      "count_ratio": 0.9752477340646108
+    },
+    "rle1": {
+      "unit": "out_byte",
+      "base_ms": 190.705114,
+      "cand_ms": 190.705114,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.22735447753229568,
+      "cand_ns": 0.22735447753229568,
+      "count_ratio": 1.0
+    },
+    "crc": {
+      "unit": "out_byte",
+      "base_ms": 40.360567,
+      "cand_ms": 40.360567,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.048116987692276646,
+      "cand_ns": 0.048116987692276646,
+      "count_ratio": 1.0
+    },
+    "fallback_bwt": {
+      "unit": "out_byte",
+      "base_ms": 0.582847,
+      "cand_ms": 0.582847,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.0006948574812014005,
+      "cand_ns": 0.0006948574812014005,
+      "count_ratio": 1.0
+    },
+    "other_overhead": {
+      "unit": "out_byte",
+      "base_ms": 37.353825,
+      "cand_ms": 37.353825,
+      "delta_ms": 0.0,
+      "ratio": 1.0,
+      "base_ns": 0.0445324154584958,
+      "cand_ns": 0.0445324154584958,
+      "count_ratio": 1.0
+    }
+  }
+}
