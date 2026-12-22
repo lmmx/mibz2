@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""run.py OUT BUILDDIR CORPORA PLAN BUILD WORKERS ROUNDS SETTLE [CELL...]: one process at a time.
+
+Arms are paired by round: each round runs a cell's arms back to back, rotated by round and
+reversed on odd ones. Appends one JSON line a process: the probe's line plus the process's wall
+(spawn to exit), its CPU, and the CPUs other processes used meanwhile.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+GROW = "map"  # chosen by PREDICTIONS.md part A's rule
+REUSE = ["0", "api", "B", "S", "W", "SW", "BSW"]
+SEQ = ["b250", "d286", "a393", "f523", "e567", "c651"]
+MIXED = ["a393", "b250", "c651", "d286", "e567", "f523"]
+GUARDS = {
+    "text-x8": "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2",
+    "text": "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2",
+    "random": "research/pooled-division/corpora/random.bz2",
+}
+
+
+def plan(name: str, c: Path) -> dict:
+    """cell -> (arms, laps, files)"""
+    seq = {
+        "smallest first": [c / "seq" / f"{n}.bz2" for n in SEQ],
+        "largest first": [c / "seq" / f"{n}.bz2" for n in SEQ[::-1]],
+        "mixed": [c / "seq" / f"{n}.bz2" for n in MIXED],
+    }
+    if name == "growth":
+        arms = ["0", "resize", "copy", "replace", "map", "roomy"]
+        return {k: (arms, 1, v) for k, v in seq.items()}
+    laps = {"i9": (6, 2), "smoke": (2, 1)}[name]
+    cells = {
+        "wikidata-x4": (REUSE, laps[0], [c / "wikidata-x4.bz2"]),
+        "wikidata-distinct-1200": (REUSE, laps[0], [c / "wikidata-distinct-1200.bz2"]),
+    }
+    cells |= {k: (["0", GROW, "roomy"], laps[1], v) for k, v in seq.items()}
+    cells["small-32"] = (REUSE, laps[0], sorted((c / "small").glob("*.bz2")))
+    cells |= {k: (["0", "B"], laps[0], [Path(v)]) for k, v in GUARDS.items()}
+    return cells
+
+
+def busy() -> float:
+    v = [int(x) for x in Path("/proc/stat").read_text().split("\n")[0].split()[1:9]]
+    return (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
+
+
+def main() -> None:
+    out, bins, c = (Path(a) for a in sys.argv[1:4])
+    name, build = sys.argv[4:6]
+    workers, rounds, settle = int(sys.argv[6]), int(sys.argv[7]), float(sys.argv[8])
+    cells = plan(name, c)
+    if sys.argv[9:]:
+        cells = {k: cells[k] for k in sys.argv[9:]}
+    exe = bins / build / "release/examples/probe"
+    names = list(cells)
+    with out.open("a") as f:
+        for r in range(rounds):
+            for cell in names[r % len(names) :] + names[: r % len(names)]:
+                arms, laps, files = cells[cell]
+                order = arms[r % len(arms) :] + arms[: r % len(arms)]
+                for arm in order if r % 2 == 0 else order[::-1]:
+                    time.sleep(settle)
+                    b, t = busy(), time.monotonic()
+                    p = subprocess.Popen(
+                        [exe, arm, str(workers), str(laps), *files], stdout=subprocess.PIPE
+                    )
+                    text = p.stdout.read()
+                    _, code, u = os.wait4(p.pid, 0)
+                    p.returncode = os.waitstatus_to_exitcode(code)
+                    wall, cpu = time.monotonic() - t, u.ru_utime + u.ru_stime
+                    if p.returncode:
+                        sys.exit(f"{cell} {arm}: exit {p.returncode}")
+                    row = {
+                        "round": r,
+                        "build": build,
+                        "cell": cell,
+                        "files": [Path(x).stem for x in files],
+                        "wall_ms": round(wall * 1e3, 2),
+                        "cpu_ms": round(cpu * 1e3, 1),
+                        "others_busy": round(max(0.0, (busy() - b - cpu) / wall), 3),
+                    }
+                    f.write(json.dumps(row | json.loads(text)) + "\n")
+                    f.flush()
+
+
+if __name__ == "__main__":
+    main()
