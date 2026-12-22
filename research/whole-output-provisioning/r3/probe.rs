@@ -58,6 +58,14 @@ fn fresh(d: &[u8], workers: usize, s: Option<&mut Scratches>, c: Option<&Crew>) 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let (arm, workers, laps) = (a[0].as_str(), a[1].parse::<usize>().unwrap(), a[2].parse::<usize>().unwrap());
+    if arm == "hash" {
+        // the pinned expectation: `hash` of files libbzip2 decoded (expected.json)
+        for f in &a[3..] {
+            let v = std::fs::read(f).unwrap();
+            println!("{} {} {:016x}", f.rsplit('/').next().unwrap(), v.len(), hash(&v));
+        }
+        return;
+    }
     let letters = arm.bytes().all(|b| b"BSW".contains(&b));
     let has = |c| letters && arm.contains(c);
     let files: Vec<Vec<u8>> = a[3..].iter().map(|f| std::fs::read(f).unwrap()).collect();
