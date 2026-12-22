@@ -1,10 +1,10 @@
 id = "whole-output-provisioning"
-holder = "antigravity"
-instance = "7041937b1905429e"
-session = "f401c12415a0"
-claimed_at = "2026-12-18T21:33:38+00:00"
-expires = "2026-12-19T05:33:38+00:00"
+holder = "claude-code"
+instance = "d5ed2d6daf92eed3"
+session = "f5d1111da96d"
+claimed_at = "2026-12-22T11:45:54+00:00"
+expires = "2026-12-22T23:45:54+00:00"
 owned_paths = ["research/whole-output-provisioning/", "src/whole.rs"]
 mechanisms = ["whole-output-provisioning-hugetlb-prefault-reuse"]
-base = "19dc3bc561695b0b277dd36375bcac97c47a300a"
-released = true
+base = "79d45962b0d8e77739f75e0ea83cafea92ad0f3e"
+released = false
