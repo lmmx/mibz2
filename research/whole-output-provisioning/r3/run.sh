@@ -12,7 +12,15 @@ here=research/whole-output-provisioning/r3
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 export RUSTUP_TOOLCHAIN=1.99.1
 unset GLIBC_TUNABLES MALLOC_MMAP_MAX_ MALLOC_TRIM_THRESHOLD_ MALLOC_TOP_PAD_ RUSTFLAGS WOP_FORCE_WORKERS
-for t in python3 cargo git; do
+# bench/wikidata.py checks its corpus with lbzip2 too. CI's machine has none, and sudo does not work
+# under its strace: the dry run alone unpacks the distribution's package under target/.
+if [ "$mode" = validate ] && ! command -v lbzip2 > /dev/null; then
+  L=$PWD/target/output-reuse/lbzip2
+  mkdir -p "$L"
+  (cd "$L" && apt-get download -qq lbzip2 && dpkg -x lbzip2_*.deb .)
+  export PATH=$L/usr/bin:$PATH
+fi
+for t in lbzip2 python3 cargo git; do
   command -v $t > /dev/null || { echo "$t is not installed"; exit 1; }
 done
 git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
