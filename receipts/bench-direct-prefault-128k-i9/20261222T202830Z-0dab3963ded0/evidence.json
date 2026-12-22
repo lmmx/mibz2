@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-direct-prefault-128k-i9/20261222T202830Z-0dab3963ded0",
+ "bundle": "direct-prefault-128k-i9/run-20261222T203020Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "4495eb6f8a646cf240a233f013f129dfd6f3708e",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "direct-prefault-128k-i9/run-20261222T203020Z",
+ "schema": 1,
+ "sha256": "75e71046b2d8156861a5c243027b6015397df5103977ad8324b56120d40faaf7",
+ "size": 117310
+}
