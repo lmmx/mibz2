@@ -53,3 +53,20 @@ hashing and start-up. Small files (32 of 4 blocks): B 0.95, BSW 0.80. Guards: B 
 
 The selected arm: 0.92 of fresh total in each order on the first lap, 0.90 on the second, when every
 file fits. `roomy` within 0.01 of it. First call 1.00.
+
+## Outcome of part A, added after the VM run
+
+Six rounds, default / aligned build, total against fresh (`results/growth.md`):
+
+| arm | smallest first | largest first | mixed |
+|---|--:|--:|--:|
+| resize | 1.056 / 0.962 | 0.843 / 0.868 | 0.927 / 0.925 |
+| copy | 1.075 / 0.971 | 0.815 / 0.905 | 0.892 / 0.932 |
+| replace | 1.058 / 0.993 | 0.811 / 0.920 | 0.907 / 0.894 |
+| **map** | **0.890 / 0.843** | **0.852 / 0.915** | **0.869 / 0.879** |
+| roomy | 0.897 / 0.894 | 0.830 / 0.933 | 0.854 / 0.853 |
+
+`map` and `roomy` came out near 0.86 in every order, as predicted. `resize` and `copy` did worse than
+predicted when files grow, and `resize` broke the peak-memory limit (1.110; predicted within 1.02).
+The rule selects **`map`**: 0.874 over the six, no more peak memory than fresh beyond 2%. Parts B and C
+stand as written.

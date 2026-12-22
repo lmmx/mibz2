@@ -6,8 +6,25 @@ use mibz2::placed::contiguous::attempt_room;
 use mibz2::room::{self, How, Kept, Map, Room};
 use std::sync::atomic::Ordering::Relaxed;
 
+/// `checks refuse SMALL BIG` under refuse_mremap.c: an extension the kernel refuses is a refusal, and
+/// the room still serves what fits.
+fn refused(small: &str, big: &str) {
+    let (s, b) = (std::fs::read(small).unwrap(), std::fs::read(big).unwrap());
+    let want = mibz2::decode(&s).unwrap();
+    let mut m = Map::new();
+    for _ in 0..2 {
+        let n = attempt_room(&s, 4, &mut m, None, None).expect("fits");
+        assert!(m.bytes()[..n] == want[..]);
+        assert!(attempt_room(&b, 4, &mut m, None, None).is_none(), "mremap was not refused");
+    }
+    println!("refused mremap: the larger file is refused, the smaller still decodes: ok");
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
+    if a[0] == "refuse" {
+        return refused(&a[1], &a[2]);
+    }
     let mutants: usize = a[0].parse().unwrap();
     let mut x = 0x9e37_79b9_7f4a_7c15u64;
     let mut rnd = move || {
