@@ -1,0 +1,12 @@
+# wikidata.bz2: 383 records-route blocks (233 Open); column route 48 blocks, 465 symbols, 1 run digits
+start_bit=336 end_bit=333168 block_bits=332832 open=true
+symbols_without_EOB=89729 literals=51184 run_digits=38545 run_tokens=16068 n=899931 records=56386
+selector_runs=691 lookups=42456 slow=643 lookups_with_run_digit=21667 tokens_in_one_lookup=10143 closed_there=370
+literals_rank_33_or_more=775 widths_over_127=718
+bytes: lookup_stores<=167895 chunk_copy_read=89729 symbuf_written=89729 pass1_read=89729 bitmaps_written=22448 bitmaps_read=22448 literal_ranks_reread=51184 records_written=112772
+first symbols: [27, 1, 1, 0, 19, 2, 34, 22, 0, 4, 0, 1, 0, 0, 18, 0, 1, 1, 0, 63, 0, 1, 21, 75]
+lit word 0: 1011111111111111111110110110101111010100110010000100001011110001
+one word 0: 1011111111111111111110110110101111110110111010110100101011110111
+open run before the first literal: 0
+first (rank,width): [(27, 11), (19, 1), (2, 1), (34, 1), (22, 2), (4, 18), (18, 22), (63, 6), (21, 1), (75, 6)]
+first (byte,len): [(57, 11), (48, 1), (57, 1), (67, 1), (50, 2), (48, 18), (44, 22), (98, 6), (46, 1), (110, 6)]

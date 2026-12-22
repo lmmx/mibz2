@@ -1,0 +1,7 @@
+# runs.bz2: 2 records-route blocks (2 Open); column route 0 blocks, 0 symbols, 0 run digits
+open=true symbols=247973 literals=180023 run_digits=67950 run_tokens=48254 selector_runs=2218 lookups=165683 slow=651
+  tokens within one lookup=41697 closed by both literals in it=5020 lookups holding a run digit=52095 gshare misses on that=42797
+  {"L": 107745, "LL": 2423, "LLL": 3418, "LLR": 3480, "LR": 18675, "LRL": 5020, "LRR": 8051, "R": 4844, "RL": 1406, "RLL": 3522, "RLR": 3226, "RR": 1388, "RRL": 1776, "RRR": 707}
+open=false symbols=0 literals=0 run_digits=0 run_tokens=0 selector_runs=0 lookups=0 slow=0
+  tokens within one lookup=0 closed by both literals in it=0 lookups holding a run digit=0 gshare misses on that=0
+  {}

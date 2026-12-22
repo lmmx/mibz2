@@ -1,0 +1,16 @@
+fused=0 wall 338.2 ms (minimum of 7)
+  shipped invert           blocks  383  153.4 ms
+  shipped finish           blocks  383  101.9 ms
+fused=1 wall 334.4 ms (minimum of 7)
+  fused invert+settle      blocks  233  161.7 ms
+  append of fused          blocks  233  90.4 ms
+  fused declined: invert   blocks  150  0.2 ms
+  finish after that        blocks  150  0.2 ms
+fused=0 wall 340.6 ms (minimum of 7)
+  shipped invert           blocks  383  153.2 ms
+  shipped finish           blocks  383  103.4 ms
+fused=1 wall 335.2 ms (minimum of 7)
+  fused invert+settle      blocks  233  162.8 ms
+  append of fused          blocks  233  91.2 ms
+  fused declined: invert   blocks  150  0.2 ms
+  finish after that        blocks  150  0.2 ms
