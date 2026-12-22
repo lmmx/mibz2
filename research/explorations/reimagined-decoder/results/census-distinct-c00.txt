@@ -1,0 +1,6 @@
+# distinct-sample: 362 blocks
+n=325781308 m=76483867 m/n=0.2348 mean_piece=4.26 B
+P row-order L2(256K/4w) line misses=29712605 = 0.388/word, 5.84x compulsory lines 5090517
+P row-order L1 misses=62383353 (0.816/word); tour-order L1 misses=5090517 (0.067/word)
+page switches: row order 69100389 (0.903/word), tour order 18795
+pieces: len1 75.95% len2-16 19.37% len17-63 3.98% len>=64 0.70% (bytes 24.60%); LONG(>16) visits 3579603; distinct words 431230
