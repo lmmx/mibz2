@@ -338,6 +338,7 @@ fn prep_block(bd: &BlockData) -> Prep {
     let mask = (1u32 << bits) - 1;
     let _ = mask;
     let expect: Vec<u32> = (0..m).map(|k| psi[k] | (code[k] << bits)).collect();
+    out.extend_from_slice(&[0u16; 16]); // production FlatQ16 keeps 16 slack slots per byte
     Prep { m, bits, bands, cur, qbase, out, ep, nonlit, p0, fits, expect, psi, wb, wo }
 }
 
@@ -371,6 +372,20 @@ unsafe fn fill_u16(dst: *mut u32, src: *const u16, n: usize, hi: u32) {
             *dst.add(i) = hi | (*src.add(i)) as u32;
         }
     }
+}
+
+/// Branch-free tail for short bands: one masked 8-lane widen+OR+store for any 1 <= n <= 8 (the
+/// replacement for the 4-wide pair and the scalar per-row loop); longer bands use the production loop.
+#[target_feature(enable = "avx2")]
+#[inline]
+unsafe fn fill_u16_masked(dst: *mut u32, src: *const u16, n: usize, hi: u32, lane: __m256i) {
+    if n > 8 {
+        return fill_u16(dst, src, n, hi);
+    }
+    let v16 = _mm_loadu_si128(src as *const __m128i);
+    let v32 = _mm256_or_si256(_mm256_cvtepu16_epi32(v16), _mm256_set1_epi32(hi as i32));
+    let mask = _mm256_cmpgt_epi32(_mm256_set1_epi32(n as i32), lane);
+    _mm256_maskstore_epi32(dst as *mut i32, mask, v32);
 }
 
 struct Ctx {
@@ -483,6 +498,7 @@ unsafe fn wire_bucket(p: &Prep, a: usize, edges: &mut [u32], isb: &mut [u32], mo
     let pair_base_a = p.p0 + (tabs.ia[a] as u32) * 64;
     let optr = p.out.as_ptr();
     let eptr = edges.as_mut_ptr();
+    let lane = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
     for b in bslice {
         let span = b.span as usize;
         let dst = b.dst as usize;
@@ -490,7 +506,9 @@ unsafe fn wire_bucket(p: &Prep, a: usize, edges: &mut [u32], isb: &mut [u32], mo
         let lit = b.code < 256;
         let fused = mode == 2 && lit && c.level >= 1;
         if q + span <= next_ep {
-            if fused {
+            if mode == 3 {
+                fill_u16_masked(eptr.add(dst), optr.add(q), span, pack | ep_hi, lane);
+            } else if fused {
                 fused_fill(c, dst, optr.add(q), span, ep_hi, pack | 0, pair_base_a);
                 // `pack | ep_hi` is applied to `plain` as v|pack where v already has hi
             } else {
@@ -507,7 +525,9 @@ unsafe fn wire_bucket(p: &Prep, a: usize, edges: &mut [u32], isb: &mut [u32], mo
                     next_ep = if ep_i < ep.len() { ep[ep_i] } else { usize::MAX };
                 }
                 let take = rem.min(next_ep - q);
-                if fused {
+                if mode == 3 {
+                    fill_u16_masked(eptr.add(d), optr.add(q), take, pack | ep_hi, lane);
+                } else if fused {
                     fused_fill(c, d, optr.add(q), take, ep_hi, pack, pair_base_a);
                 } else {
                     fill_u16(eptr.add(d), optr.add(q), take, pack | ep_hi);
@@ -539,6 +559,15 @@ unsafe fn wire_base(p: &Prep, edges: &mut [u32], tabs: &Tabs, order_b_first: boo
                 }
             }
         }
+    }
+}
+
+#[target_feature(enable = "avx2")]
+unsafe fn wire_masked(p: &Prep, edges: &mut [u32], tabs: &Tabs) {
+    let c = Ctx { isb: std::ptr::null_mut(), edges: edges.as_mut_ptr(), ib: tabs.ib.as_ptr(), bits: p.bits, lowmask: (1u32 << p.bits) - 1, p0: p.p0, level: 2, sink: std::ptr::null_mut() };
+    let mut dummy: [u32; 0] = [];
+    for a in 0..256 {
+        wire_bucket(p, a, edges, &mut dummy, 3, &c, tabs);
     }
 }
 
@@ -811,6 +840,204 @@ fn spell_replica(fast: bool, page: &[u16], slots: &[[u8; 16]], widths: &[u8], no
     d
 }
 
+/// Floor kernel: per bucket, one contiguous widen+OR of the whole queue slice into the bucket's
+/// source range (epoch segments only). Wrong placement, same bytes moved sequentially: a lower
+/// bound on the row traffic of any layout that needs no per-band dispatch.
+#[target_feature(enable = "avx2")]
+unsafe fn wire_floor(p: &Prep, edges: &mut [u32]) {
+    let mut k0 = 0usize;
+    for a in 0..256 {
+        let bs = &p.bands[p.cur[a]..p.cur[a + 1]];
+        if bs.is_empty() { continue; }
+        let n: usize = bs.iter().map(|b| b.span as usize).sum();
+        let q = p.qbase[a];
+        let mut done = 0usize;
+        let mut ei = 0usize;
+        let mut hi = 0u32;
+        while done < n {
+            let next = if ei < p.ep[a].len() { p.ep[a][ei] - q } else { usize::MAX };
+            let take = (n - done).min(next.saturating_sub(done).max(if next <= done { 0 } else { 1 })).min(n - done);
+            if next <= done { ei += 1; hi = (ei as u32) << 16; continue; }
+            let take = take.min(next - done);
+            fill_u16(edges.as_mut_ptr().add(k0 + done), p.out.as_ptr().add(q + done), take, hi | ((a as u32) << p.bits));
+            done += take;
+        }
+        k0 += n;
+    }
+}
+
+/// Band-walk skeleton: reads every band and does the cursor/epoch dispatch of production wiring,
+/// stores nothing (a black_box on the running sum keeps the loads).
+fn wire_loop_only(p: &Prep) -> u64 {
+    let mut acc = 0u64;
+    for a in 0..256 {
+        let bs = &p.bands[p.cur[a]..p.cur[a + 1]];
+        let mut q = p.qbase[a];
+        let mut ei = 0usize;
+        let mut next_ep = if !p.ep[a].is_empty() { p.ep[a][0] } else { usize::MAX };
+        for b in bs {
+            let span = b.span as usize;
+            if q + span <= next_ep {
+                acc += (b.dst as u64) ^ (q as u64) ^ (b.code as u64);
+                q += span;
+            } else {
+                let mut rem = span;
+                while rem > 0 {
+                    while q >= next_ep {
+                        ei += 1;
+                        next_ep = if ei < p.ep[a].len() { p.ep[a][ei] } else { usize::MAX };
+                    }
+                    let take = rem.min(next_ep - q);
+                    acc += (take as u64) ^ (q as u64);
+                    q += take;
+                    rem -= take;
+                }
+            }
+        }
+    }
+    acc
+}
+
+/// Per-block timing (min of reps) of production-shape wiring, the floor and the loop skeleton,
+/// then a two-parameter fit t = a*m + b*bands over blocks.
+fn ceiling_report(ps: &[Prep], tabs: &Tabs, reps: usize) {
+    let mut edges: Vec<u32> = Vec::new();
+    let (mut sm, mut sb, mut smm, mut sbb, mut smb) = (0f64, 0f64, 0f64, 0f64, 0f64);
+    let (mut sy, mut smy, mut sby) = (0f64, 0f64, 0f64);
+    let (mut tb_tot, mut tf_tot, mut tl_tot, mut m_tot, mut b_tot, mut tk_tot) = (0f64, 0f64, 0f64, 0f64, 0f64, 0f64);
+    for p in ps {
+        edges.clear();
+        edges.resize(p.m, 0);
+        let (mut b0, mut f0, mut l0, mut k0m) = (f64::MAX, f64::MAX, f64::MAX, f64::MAX);
+        unsafe { wire_masked(p, &mut edges, tabs) };
+        assert!(edges == p.expect, "masked-tail wiring differs from ground truth");
+        for r in 0..reps {
+            for arm in 0..4 {
+                let arm = (arm + r) % 4;
+                let t0 = std::time::Instant::now();
+                match arm {
+                    0 => unsafe { wire_base(p, &mut edges, tabs, false) },
+                    1 => unsafe { wire_floor(p, &mut edges) },
+                    3 => unsafe { wire_masked(p, &mut edges, tabs) },
+                    _ => { std::hint::black_box(wire_loop_only(p)); }
+                }
+                let ns = t0.elapsed().as_secs_f64() * 1e9;
+                match arm { 0 => b0 = b0.min(ns), 1 => f0 = f0.min(ns), 3 => k0m = k0m.min(ns), _ => l0 = l0.min(ns) }
+            }
+        }
+        let (m, nb) = (p.m as f64, p.bands.len() as f64);
+        sm += m; sb += nb; smm += m * m; sbb += nb * nb; smb += m * nb; sy += b0; smy += m * b0; sby += nb * b0;
+        tb_tot += b0; tf_tot += f0; tl_tot += l0; tk_tot += k0m; m_tot += m; b_tot += nb;
+    }
+    // normal equations for t = a m + b nb (no intercept)
+    let det = smm * sbb - smb * smb;
+    let a = (smy * sbb - sby * smb) / det;
+    let b = (smm * sby - smb * smy) / det;
+    println!("ceiling: replica wiring {:.4} ns/row ({:.0} bands/block); floor (one contiguous widen per bucket) {:.4} ns/row; band-walk skeleton alone {:.4} ns/row; fit t = {:.4} ns/row*m + {:.2} ns/band*bands", tb_tot / m_tot, b_tot / ps.len() as f64, tf_tot / m_tot, tl_tot / m_tot, a, b);
+    println!("  masked branch-free short-band tail (span <= 8 in one masked store; exact on this corpus): {:.4} ns/row = {:.3}x replica wiring ({:.2} ms wall at 0.453 ns/row, i9-anchored)", tk_tot / m_tot, tk_tot / tb_tot, (1.0 - tk_tot / tb_tot) * 0.453 * 11.05);
+    let share_band = b * b_tot / tb_tot;
+    println!("  band-term share of replica wiring {:.1}%, floor/replica {:.3}, removable if all dispatch were free {:.1}% of wiring = {:.2} ms wall at wiring 0.453 ns/row (5.0 ms)", 100.0 * share_band, tf_tot / tb_tot, 100.0 * (1.0 - tf_tot / tb_tot), (1.0 - tf_tot / tb_tot) * 0.453 * 11.05);
+    let prod_bands = 3553.0 * ps.len() as f64;
+    let est = (a * m_tot + b * prod_bands) / m_tot;
+    println!("  with production's 3,553 bands/block the fitted replica cost is {:.4} ns/row; band share {:.1}%", est, 100.0 * b * prod_bands / (a * m_tot + b * prod_bands));
+}
+
+/// Monotone is not contiguous: for source-adjacent literal rows of one bucket, how often does the
+/// target rank advance by exactly one (the band continues), and what fills the skips?
+fn skip_census(ps: &[Prep]) {
+    let (mut pairs, mut cont, mut skip) = (0u64, 0u64, 0u64);
+    let mut skip_hist = [0u64; 8]; // log2 of skip length (rank distance - 1)
+    let mut skip_total = 0u64;
+    let (mut lit_lit_desc, mut mixed_adj, mut nonlit_nonlit) = (0u64, 0u64, 0u64);
+    for p in ps {
+        let mut k0 = 0usize;
+        while k0 < p.m {
+            // bucket = maximal run of rows sharing the same first byte: reuse band cursors via code/dst order
+            let a_of = |k: usize| -> usize { (0..256).find(|&a| false && a == k).unwrap_or(0) };
+            let _ = a_of;
+            break;
+        }
+        // rank within bucket from sorted psi, buckets recovered from the per-bucket band lists
+        for a in 0..256 {
+            let bs = &p.bands[p.cur[a]..p.cur[a + 1]];
+            if bs.is_empty() { continue; }
+            let (lo, hi) = (bs.iter().map(|b| b.dst).min().unwrap() as usize, bs.iter().map(|b| b.dst + b.span).max().unwrap() as usize);
+            let mut rk: Vec<(u32, u32)> = (lo..hi).map(|k| (p.psi[k], k as u32)).collect();
+            rk.sort_unstable();
+            let mut rank = vec![0u32; hi - lo];
+            for (r, &(_, k)) in rk.iter().enumerate() { rank[k as usize - lo] = r as u32; }
+            for k in lo + 1..hi {
+                let (c0, c1) = (p.expect[k - 1] >> p.bits, p.expect[k] >> p.bits);
+                let (l0, l1) = (c0 < 256, c1 < 256);
+                if l0 && l1 {
+                    pairs += 1;
+                    let d = rank[k - lo] as i64 - rank[k - 1 - lo] as i64;
+                    if d == 1 { cont += 1 } else if d > 1 {
+                        skip += 1;
+                        let g = (d - 1) as u64;
+                        skip_total += g;
+                        skip_hist[(63 - g.leading_zeros()).min(7) as usize] += 1;
+                    } else { lit_lit_desc += 1; }
+                } else if l0 != l1 { mixed_adj += 1; } else { nonlit_nonlit += 1; }
+            }
+        }
+    }
+    println!("skip census: source-adjacent literal pairs {}: continue (rank +1) {:.1}%, skip forward {:.1}% (mean skip {:.1} ranks), descents {} (theorem: 0); adjacent mixed pairs {}, non-literal pairs {}", pairs, 100.0 * cont as f64 / pairs as f64, 100.0 * skip as f64 / pairs as f64, skip_total as f64 / skip.max(1) as f64, lit_lit_desc, mixed_adj, nonlit_nonlit);
+    print!("  skip length histogram (ranks skipped, log2 buckets):");
+    for i in 0..8 { print!(" [{}+:{:.1}%]", 1u32 << i, 100.0 * skip_hist[i] as f64 / skip.max(1) as f64); }
+    println!();
+}
+
+/// Band census: what the production band loop actually iterates.
+fn band_census(ps: &[Prep]) {
+    let (mut nb, mut nlit, mut rows_lit, mut rows, mut nbk) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut hist = [0u64; 12]; // log2 span buckets
+    let mut hist_rows = [0u64; 12];
+    // adjacency in dst order: bands sorted by dst; counts of runs of literal bands that are dst-adjacent
+    let (mut lit_dst_adj, mut lit_runs, mut nonlit_bands, mut nonlit_runs) = (0u64, 0u64, 0u64, 0u64);
+    let (mut seg_epochs, mut same_code_adj) = (0u64, 0u64);
+    for p in ps {
+        for a in 0..256 {
+            let bs = &p.bands[p.cur[a]..p.cur[a + 1]];
+            if bs.is_empty() { continue; }
+            nbk += 1;
+            seg_epochs += 1 + p.ep[a].len() as u64;
+            // dst order
+            let mut v: Vec<&Band> = bs.iter().collect();
+            v.sort_by_key(|b| b.dst);
+            let mut prev_lit = false;
+            for (i, b) in v.iter().enumerate() {
+                let lit = b.code < 256;
+                if lit { nlit += 1; rows_lit += b.span as u64; } else { nonlit_bands += 1; }
+                if i > 0 {
+                    if v[i - 1].code == b.code && v[i - 1].dst + v[i - 1].span == b.dst { same_code_adj += 1; }
+                    if lit && !prev_lit { lit_runs += 1; }
+                    if !lit && prev_lit { nonlit_runs += 1; }
+                    if lit && prev_lit { lit_dst_adj += 1; }
+                } else if lit { lit_runs += 1; } else { nonlit_runs += 1; }
+                prev_lit = lit;
+            }
+            for b in bs {
+                let l = (31 - b.span.leading_zeros()).min(11) as usize;
+                hist[l] += 1;
+                hist_rows[l] += b.span as u64;
+                rows += b.span as u64;
+            }
+        }
+        nb += p.bands.len() as u64;
+    }
+    for p in ps.iter().take(3) {
+        let nl = p.bands.iter().filter(|b| b.code < 256).count();
+        println!("  block m={} replica bands={} literal={} nonliteral={} distinct nonlit words={}", p.m, p.bands.len(), nl, p.bands.len() - nl, p.nonlit.len());
+    }
+    let np = ps.len() as f64;
+    println!("band census over {} blocks: bands/block {:.0} (production reports ~3,553), literal bands {:.1}% carrying {:.1}% of rows, active buckets/block {:.1}, epoch segments/block {:.1}", ps.len(), nb as f64 / np, 100.0 * nlit as f64 / nb as f64, 100.0 * rows_lit as f64 / rows as f64, nbk as f64 / np, seg_epochs as f64 / np);
+    println!("  in dst order inside a bucket: literal runs {:.0}/block, non-literal runs {:.0}/block, literal-literal adjacent {:.0}/block, equal-code dst-adjacent {:.0}/block", lit_runs as f64 / np, nonlit_runs as f64 / np, lit_dst_adj as f64 / np, same_code_adj as f64 / np);
+    print!("  span histogram (bands share / rows share by log2 span):");
+    for i in 0..12 { print!(" [{}+:{:.1}%/{:.1}%]", 1u32 << i, 100.0 * hist[i] as f64 / nb as f64, 100.0 * hist_rows[i] as f64 / rows as f64); }
+    println!();
+}
+
 fn median(mut v: Vec<f64>) -> f64 {
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     v[v.len() / 2]
@@ -971,6 +1198,9 @@ fn main() {
         println!("spelling replica, PRODUCTION-DEFAULT generic pair loop (spell-literal-prefix is never default): ns per ORIGINAL retained row unpatched {:.4}, patched {:.4}, delta {:+.4} ({:+.1}%)", na, nb, nb - na, 100.0 * (nb / na - 1.0));
         println!("spelling replica with the non-default 4-literal fast path (spell-literal-prefix): codes spelled unpatched {} patched {} ({:.2}% fewer); 4-literal fast-path coverage {:.1}% -> {:.1}% of codes; ns per ORIGINAL retained row: unpatched {:.4}, patched {:.4}, delta {:+.4} ({:+.1}%)", ra, rb, 100.0 * (1.0 - rb as f64 / ra as f64), 100.0 * lit4_a, 100.0 * lit4_b, median(sa.clone()), median(sb.clone()), median(sb.clone()) - median(sa.clone()), 100.0 * (median(sb.clone()) / median(sa.clone()) - 1.0));
     }
+    band_census(&timed);
+    if std::env::var("SKIP").is_ok() { skip_census(&timed); }
+    if std::env::var("CEILING").is_ok() { ceiling_report(&timed, &tabs, 7); }
     println!("timed blocks={} rows={} rounds={}", timed.len(), tm, rounds);
     println!("ns per retained row (median of rounds): replica wiring A-order={:.4}  B-first order={:.4}  fused={:.4}", b0, b1, f);
     println!("rounds base  : {:?}", tb.iter().map(|x| (x * 1000.0).round() / 1000.0).collect::<Vec<_>>());

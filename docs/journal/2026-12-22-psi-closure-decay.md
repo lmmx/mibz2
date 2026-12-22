@@ -2,7 +2,7 @@
 
 Owner direction: find a genuinely new combinatorial route to a large speedup, separate from 0.5.35, starting from the decoder and not from a list of mathematics. This is the checkpoint for the first pass: no production edits, no i9 queue work, release untouched. Harness and raw output: `research/explorations/psi-closure-decay/` (claim `explore--psi-closure-decay`).
 
-**Update (later the same day): §6 follows up lead 1. The class lookup is eliminated and the patch still does not pay (net 1.5–1.9 ms wall, free ceiling 4.2 ms). STOP. The "17.26 ms" ceiling quoted below is in atlas-ms and counts stages the patch cannot save; see §6.5.**
+**Update (later the same day): §7 asks whether the monotonicity makes plain wiring cheaper (no; ≤ 1.9 ms free ceiling) and corrects the baseline §6 priced against (S* wiring is about 0.294 ns per row, not 0.453). §6 follows up lead 1. The class lookup is eliminated and the patch still does not pay (net 1.5–1.9 ms wall, free ceiling 4.2 ms). STOP. The "17.26 ms" ceiling quoted below is in atlas-ms and counts stages the patch cannot save; see §6.5.**
 
 **Verdict first.** After auditing the six named families against the 20–21 December records and re-measuring the one object they all depend on, nothing reaches the 15.25 ms gap (S* parent 99.13 ms → 83.88 ms) on its own. One lead stays alive with a named, cheap decisive test (a pull-form literal-pair patch, ceiling 17.3 ms free, credible net 0–5 ms). One quantity that looked like a lead (dead tape and survivor-first induction) prices out at about 1 ms wall and is closed. One new exact law (closure decay) explains in one table why every squaring, doubling and nesting route lost, and is the falsifier to bring to the next such proposal.
 
@@ -168,3 +168,45 @@ What remains, in ns per retained row: the wiring increment 0.242 against a post-
 - a chase whose cost is measured, not assumed, to scale with hops.
 
 Caveats: the replica's absolute wiring is slower than production's (0.70 vs 0.453 ns/row), so the i9 figures use a ratio and carry the assumption that the VM and i9 ratios agree; the chase saving is an assumption; the spelling replica does not include the real stage's other work; `interval_rle::edited_length` and `rle_meta` read the unpatched structure and would have to be told about it. The tests above are exact; the prices are an estimate, and none is an i9 measurement.
+
+## 7. Follow-up: can the monotonicity make ordinary wiring cheaper? No paid application. STOP.
+
+Owner direction after §6: accept the contraction STOP, keep the proof and exactness for review (`research/explorations/psi-closure-decay/REVIEW.md`), and ask whether the proved monotonicity and the producer-known band extents make plain wiring cheaper by turning a per-row step into one contiguous operation per band, with no row deleted and no pair code. No `src/` change, nothing queued, release untouched. Long-word spelling is left to the session already on it.
+
+### 7.1 Corrections to what §6 priced against
+
+- **Production wiring is not the `split-flatq` shape.** The 0.5.35 default is `worker-kernel-stack` + `retained-ranks` and does not enable `split-flatq` (`Cargo.toml` default list). The replica in `wirepatch/` rebuilds the research FlatQ16 layout. The shipped path is the chunked `OutQ16` reader with `wire-branchless` (Rank 7a, `src/open.rs` `wire_band_avx2`, span ≤ 16 in two `vpmaskmovd` stores), which cut wiring from 48.09 to 31.26 ms CPU-×4 (`2026-12-19-worker-kernel-stack.md` §3.5, `2026-12-20-atlas-hill-climb.md`).
+- **So 0.453 ns per row is the pre-branchless price.** The S* price is about 0.294 ns per row (31.26/48.09 × 0.453), which is about 3.2 ms of wall for the whole stage at 11.05 ms wall per ns per row.
+- **Effect on §6.** The patch increment is absolute work and does not shrink with a faster baseline: against a masked-tail baseline (0.672× the replica, §7.3) the anchored increment is 0.535/0.672 × 0.294 = 0.235 ns per row, the same as the 0.242 reported. The verdict stands; the replica baseline was simply slower than what ships.
+- **Band mix is unexplained.** The replica has 4,876 bands per block on Wikidata (21.2% literal) and 10,151 on the distinct corpus, against the cost-map's 3,553 and a larger literal share for production (block 1: 3,204 bands, 1,326 short or long). The replica's rows and edges equal ground truth on every block, so the rows are right; how production's elimination seals fewer non-literal bands is not understood here. Everything below that depends on band counts carries this caveat.
+
+### 7.2 Closest prior work (read before building)
+
+| prior | what it did | outcome |
+|---|---|---|
+| Rank 7a `wire-branchless` | masked two-store tail for span ≤ 16 in `ReaderOf::wire` | shipped in S*; wiring 48.09 → 31.26 ms |
+| `a6c-wire-dissection` (27 Nov) | 40.6% of bands span < 8, 78.95% span < 32, branch cascades on each | the diagnosis Rank 7a answered |
+| W1 width queues (`atlas/constructors/2026-12-20-carried-facts.md`) | separate fills for widths 1–3, 4–7, ≥ 8, resolved at seal (TicketWire, Lean) | consumer 0.63× (0.51× JCC32) locally, producer 1.17×, i9 full decode 98.310 → 98.539 ms (1.003), JCC32 1.00002: STOP |
+| v9 pre-shifted wire, FlatQ `ZeroEvac`, `F1b` | pre-shifted codes, evacuation, flat queues | closed or rolled into the above |
+| claim `hot-loop-chain-wiring` | critical-path screen of the wiring loop, ≥ 4 variants | open; hot-loop territory, left to it |
+
+### 7.3 What the data says
+
+Measured on the replica (one pinned VM core, per-block minimum of 7 interleaved repetitions, exact on every block), `wiring-ceiling-wikidata.txt` and `wiring-ceiling-distinct.txt`.
+
+- **Per-row work is already contiguous.** Every band is filled by one widen-and-OR over `edges[dst..dst+span]`. The only per-row loop is the scalar tail for span < 4, which is 54.7% of bands and 3.5% of rows. A masked single store for span ≤ 8 (what Rank 7a is) takes the replica to 0.672× on Wikidata (0.668–0.695 over four runs) and 0.601× on the distinct corpus: it re-derives the shipped fix, it is not new.
+- **Monotone is not contiguous, but it is nearly so.** Among 21,571,902 source-adjacent literal pairs in one bucket (no descents, by the theorem), 99.4% advance the queue rank by exactly one; 0.6% skip forward (mean skip 11.6 ranks, 35% of them by exactly one). So literal bands are already maximal: they break at non-literal rows, not at literal skips. The skips are 129k boundaries, about 11% of replica bands. Merging across them cannot be one vector fill (the skipped ranks belong to other rows), and even a free merge is about 6% of replica wiring, about 0.2 ms wall.
+- **The remaining band cost is non-literal.** 78.8% of replica bands are non-literal and carry 18.4% of rows; their targets are exactly the non-monotone part (every descent in the census involves one). The theorem says nothing about them, and producer-known B-band extents do not reduce them.
+- **Floor.** One contiguous widen per bucket (wrong placement, same bytes moved sequentially) costs 0.309× the replica on Wikidata and 0.251× on the distinct corpus. Relative to the masked tail that is 0.46× and 0.42×. So even a layout that made all dispatch and placement free would remove at most 54–58% of S* wiring: about 1.8–1.9 ms wall of the 3.2 ms stage. No layout reaches the floor, because placement of 3.5–4.9k translation pieces is the permutation.
+- **What W1 adds.** The nearest family that did cut the consumer by 37–49% locally returned nothing at full decode, because the work moved to the seal clock and the transfer loss held (sensitivity: 0.425 ns per interval left to clear against a measured 0.483 issue cost). A route here would have to remove producer cost too; the extents the producer holds make a ticket, which is what W1 already issues.
+
+### 7.4 Verdict
+
+**STOP.** The monotonicity gives no further paid application to ordinary wiring: the per-row step is already one contiguous fill per band, the cheap tail fix already ships, the literal side is already maximal, and the free ceiling for any wiring-internal change is under 2 ms wall (≤ 1.8–1.9 ms), before W1's observed transfer loss. Contraction is not reopened: no materially different producer deletes the 0.088 ns per row of order-and-bitset cost, and the RLE metadata (`interval_rle::edited_length`, `rle_meta`) is still unresolved.
+
+### 7.5 The closure-decay design rule (also recorded in `frontier/atlas/products/2026-12-22-closure-decay.md`)
+
+1. Near-monotonicity belongs to the forward retained map and, exactly, to forward-literal pairs of one bucket (zero descents, now proved). It does not survive composition: descents are 0.80% (Ψ_m), 3.3% (Ψ_m²), 25.6% (Ψ_m⁴), and 27.0% for the inverse LF_m, about ×4 per squaring, while rows per translation piece fall only 1.85 → 1.61 → 1.47.
+2. So a representation should use at most one composition step, and only across a forward-literal factor; any step over a non-literal row pays a merge at about +2–3 bits per row per doubling.
+3. Prefer the forward (pull) direction, which sees the monotone side; the inverse and push forms see 27% descents.
+4. Gain from monotonicity is order, not contiguity: it licenses streaming and merging of two sorted sequences, not a fused vector fill, unless the skip rate is low. It is 0.6% for literals and unbounded for non-literals.
