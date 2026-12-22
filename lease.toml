@@ -7,4 +7,4 @@ expires = "2026-12-22T23:45:54+00:00"
 owned_paths = ["research/whole-output-provisioning/", "src/whole.rs"]
 mechanisms = ["whole-output-provisioning-hugetlb-prefault-reuse"]
 base = "79d45962b0d8e77739f75e0ea83cafea92ad0f3e"
-released = false
+released = true
