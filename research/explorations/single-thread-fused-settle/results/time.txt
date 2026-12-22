@@ -1,0 +1,8 @@
+default	time	wikidata.bz2	shipped 305.4 ms	fused 308.0 ms	paired 1.0083 [0.9747, 1.0251]	wins 4/15
+default	time	text.bz2	shipped 225.4 ms	fused 227.7 ms	paired 1.0055 [0.9403, 1.0334]	wins 3/15
+default	time	runs.bz2	shipped 25.2 ms	fused 25.6 ms	paired 1.0013 [0.9512, 1.0411]	wins 7/15
+default	time	pattern.bz2	shipped 158.6 ms	fused 158.3 ms	paired 1.0001 [0.9854, 1.0110]	wins 7/15
+jcc	time	wikidata.bz2	shipped 310.0 ms	fused 309.7 ms	paired 0.9958 [0.9447, 1.0161]	wins 8/15
+jcc	time	text.bz2	shipped 188.7 ms	fused 189.4 ms	paired 1.0044 [0.9911, 1.0387]	wins 6/15
+jcc	time	runs.bz2	shipped 22.5 ms	fused 21.9 ms	paired 0.9859 [0.9579, 1.0205]	wins 9/15
+jcc	time	pattern.bz2	shipped 120.8 ms	fused 120.9 ms	paired 0.9986 [0.9784, 1.0078]	wins 9/15
