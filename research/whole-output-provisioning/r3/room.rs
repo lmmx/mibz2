@@ -11,6 +11,11 @@ pub static EPOCHS: AtomicU64 = AtomicU64::new(0);
 pub static GROWS: AtomicU64 = AtomicU64::new(0);
 pub static COPIED: AtomicU64 = AtomicU64::new(0);
 pub static ZEROED: AtomicU64 = AtomicU64::new(0);
+/// Decoders (one a worker) this process has used, those of them kept from an earlier call, and
+/// jobs run on kept threads: what the `S` and `W` arms have to prove.
+pub static USED: AtomicU64 = AtomicU64::new(0);
+pub static WARM: AtomicU64 = AtomicU64::new(0);
+pub static CREWED: AtomicU64 = AtomicU64::new(0);
 
 /// A VM without eight physical cores never takes the direct route. `WOP_FORCE_WORKERS=N` takes it
 /// anyway; a workstation row that used it is void.
@@ -179,17 +184,28 @@ unsafe impl Send for Job {}
 pub struct Crew {
     to: Vec<Sender<Job>>,
     done: Receiver<bool>,
+    threads: Vec<std::thread::JoinHandle<()>>,
+}
+
+impl Drop for Crew {
+    /// Ends and joins the threads, so that their teardown is in the time of the drop.
+    fn drop(&mut self) {
+        self.to.clear();
+        for t in self.threads.drain(..) {
+            let _ = t.join();
+        }
+    }
 }
 
 impl Crew {
     /// `n` participants: the caller and `n - 1` threads.
     pub fn new(n: usize) -> Self {
         let (tell, done) = channel();
-        let to = (1..n)
+        let (to, threads) = (1..n)
             .map(|i| {
                 let (tx, rx) = channel::<Job>();
                 let tell = tell.clone();
-                std::thread::spawn(move || {
+                let t = std::thread::spawn(move || {
                     for job in rx {
                         // SAFETY: `run` blocks until this thread's report, so the task lives.
                         let f = unsafe { &*job.0 };
@@ -197,14 +213,15 @@ impl Crew {
                         let _ = tell.send(ok.is_ok());
                     }
                 });
-                tx
+                (tx, t)
             })
-            .collect();
-        Crew { to, done }
+            .unzip();
+        Crew { to, done, threads }
     }
 
     pub fn run(&self, n: usize, f: &(dyn Fn(usize) + Sync)) {
         assert!(n >= 1 && n <= self.to.len() + 1);
+        CREWED.fetch_add(1, Relaxed);
         // SAFETY: only the lifetime changes; every borrow ends before this function returns, because
         // it first waits for all n - 1 reports. A failed `send` aborts rather than unwinds past
         // running jobs.

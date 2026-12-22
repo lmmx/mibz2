@@ -60,6 +60,8 @@ pub fn attempt_room(
     let mut fresh = Scratches::default();
     let kept = kept.unwrap_or(&mut fresh);
     decode.decoders = mem::take(&mut kept.decoders);
+    crate::room::USED.fetch_add(n as u64, Relaxed);
+    crate::room::WARM.fetch_add(decode.decoders.len().min(n) as u64, Relaxed);
     decode.decoders.resize_with(n, Decoder::default);
     let mut carry = State::fresh(bits.len());
     carry.free = mem::take(&mut kept.free);

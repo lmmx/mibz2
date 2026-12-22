@@ -4,7 +4,9 @@
 import copy
 import random
 import unittest
+from pathlib import Path
 
+import run
 import score
 
 EXPECT = {"f": [10, "aa"], "g": [20, "bb"]}
@@ -30,7 +32,9 @@ def rows(scale: dict | None = None, rss: dict | None = None) -> list[dict]:
                                 {
                                     "lap": lap, "file": i, "out": EXPECT[f][0], "hash": EXPECT[f][1],
                                     "call_ms": ms, "free_ms": 1.0, "user_ms": 1.0, "sys_ms": 1.0,
-                                    "minflt": 5, "epochs": 1, "grows": 0, "copied": 0, "zeroed": 0,
+                                    "minflt": 100 if lap and ("B" in arm or arm in (score.GROW, "roomy")) else 1000,
+                                    "used": 10, "crewed": 2 * ("W" in arm), "epochs": 1,
+                                    "warm": 10 * ("S" in arm and lap + i > 0), "grows": 0, "copied": 0, "zeroed": 0,
                                     "refused": False, "idle_rss_kib": 9,
                                 }
                             )  # fmt: skip
@@ -92,6 +96,10 @@ class Rule(unittest.TestCase):
 
     def test_representative(self):
         self.assertEqual(classes()["staged route"], "REPRESENTATIVE")
+        # B must beat decode_parallel itself by 3%, not only a slower stand-in
+        near = b(0.965, 0.91) | {(score.X4, "api", "later"): 0.975}
+        self.assertEqual(classes(near)["staged route"], "REPRESENTATIVE")
+        self.assertEqual(classes(near)["kept destination"], "SMALL")
         self.assertEqual(
             classes({(score.X4, "api", "later"): 1.05})["staged route"], "NOT REPRESENTATIVE"
         )
@@ -104,6 +112,17 @@ class Rule(unittest.TestCase):
                     c["call_ms"] *= 2
         got = {q: c for q, c, _ in score.classify(score.group(r))}
         self.assertEqual(got["kept destination"], "MATERIAL")
+
+    def test_order_is_balanced(self):
+        for cell, (arms, _, _) in run.plan("i9", Path(".")).items():
+            self.assertEqual(set(arms), score.WANT[cell])
+            for rounds in (8, 12):
+                seen = [run.order(arms, r) for r in range(rounds)]
+                self.assertTrue(all(sorted(o) == sorted(arms) for o in seen))
+                for x in arms:
+                    for y in set(arms) - {x}:
+                        before = sum(o.index(x) < o.index(y) for o in seen)
+                        self.assertEqual(before, rounds // 2, (cell, x, y))
 
     def test_void(self):
         good = rows()
@@ -120,6 +139,17 @@ class Rule(unittest.TestCase):
         def refit(r):
             next(x for x in r if x["arm"] == "B")["calls"][1]["epochs"] = 2
 
+        def as_fresh(arm: str):
+            """The reviewer's case: every row of an arm is really arm 0's."""
+
+            def f(r):
+                zero = {(x["build"], x["cell"], x["round"]): x for x in r if x["arm"] == "0"}
+                for x in r:
+                    if x["arm"] == arm:
+                        x["calls"] = zero[x["build"], x["cell"], x["round"]]["calls"]
+
+            return f
+
         for f in (
             lambda r: r[3]["calls"][0].update(hash="zz"),
             lambda r: r[3]["calls"][0].update(out=11),
@@ -129,6 +159,8 @@ class Rule(unittest.TestCase):
             lambda r: r.append(copy.deepcopy(r[0])),
             grow_twice,
             refit,
+            lambda r: r[3]["calls"][0].update(used=8),
+            *(as_fresh(a) for a in ("B", "S", "W", "SW", "BSW", score.GROW, "roomy")),
         ):
             self.assertTrue(broken(f))
 

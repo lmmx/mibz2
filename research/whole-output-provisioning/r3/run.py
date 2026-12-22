@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """run.py OUT BUILDDIR CORPORA PLAN BUILD WORKERS ROUNDS SETTLE [CELL...]: one process at a time.
 
-Arms are paired by round: each round runs a cell's arms back to back, rotated by round and
-reversed on odd ones. Appends one JSON line a process: the probe's line plus the process's wall
+Arms are paired by round: each round runs a cell's arms back to back, in `order(arms, round)`. Appends one JSON line a process: the probe's line plus the process's wall
 (spawn to exit), its CPU, and the CPUs other processes used meanwhile.
 """
 
@@ -13,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-GROW = "map"  # chosen by PREDICTIONS.md part A's rule
+GROW = "map"  # selected by PREDICTIONS.md part A's rule from results/growth.jsonl
 REUSE = ["0", "api", "B", "S", "W", "SW", "BSW"]
 SEQ = ["b250", "d286", "a393", "f523", "e567", "c651"]
 MIXED = ["a393", "b250", "c651", "d286", "e567", "f523"]
@@ -45,6 +44,15 @@ def plan(name: str, c: Path) -> dict:
     return cells
 
 
+def order(arms: list[str], r: int) -> list[str]:
+    """Round pairs: a rotation, then the same one reversed. Over any even number of rounds every arm
+    runs before every other exactly half the time, whatever the number of arms.
+    """
+    k = r // 2 % len(arms)
+    turned = arms[k:] + arms[:k]
+    return turned[::-1] if r % 2 else turned
+
+
 def busy() -> float:
     v = [int(x) for x in Path("/proc/stat").read_text().split("\n")[0].split()[1:9]]
     return (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
@@ -63,8 +71,7 @@ def main() -> None:
         for r in range(rounds):
             for cell in names[r % len(names) :] + names[: r % len(names)]:
                 arms, laps, files = cells[cell]
-                order = arms[r % len(arms) :] + arms[: r % len(arms)]
-                for arm in order if r % 2 == 0 else order[::-1]:
+                for arm in order(arms, r):
                     time.sleep(settle)
                     b, t = busy(), time.monotonic()
                     p = subprocess.Popen(

@@ -1,7 +1,7 @@
 //! Staged only: `probe ARM WORKERS LAPS FILE...`. One process decodes every FILE once a lap, in
 //! order, and prints one JSON line with every call. Lap 0 starts from a new process: its first
 //! call is the first call.
-//!   api      the public `decode_parallel`
+//!   api      the public `decode_parallel` (stage.py adds a route marker to it)
 //!   0        its direct route, staged: every resource made for the call
 //!   B S W    the destination, the scratch and block buffers, or the threads kept; also SW, BSW
 //!   slice    a kept slice: a file that does not fit is refused, decoded fresh, and that is kept
@@ -42,6 +42,10 @@ fn hash(b: &[u8]) -> u64 {
         x = (x ^ v).wrapping_mul(0x0000_0100_0000_01b3).rotate_left(23);
     }
     x
+}
+fn counters() -> [u64; 7] {
+    [&room::EPOCHS, &room::GROWS, &room::COPIED, &room::ZEROED, &room::USED, &room::WARM, &room::CREWED]
+        .map(|x| x.load(Relaxed))
 }
 fn status(key: &str) -> u64 {
     let s = std::fs::read_to_string("/proc/self/status").unwrap();
@@ -98,7 +102,7 @@ fn main() {
     let mut seen = vec![None; files.len()];
     for lap in 0..laps {
         for (i, d) in files.iter().enumerate() {
-            let before = [&room::EPOCHS, &room::GROWS, &room::COPIED, &room::ZEROED].map(|x| x.load(Relaxed));
+            let before = counters();
             let u = usage();
             let t = Instant::now();
             if has('W') && crew.is_none() {
@@ -138,7 +142,7 @@ fn main() {
             };
             let call = t.elapsed().as_secs_f64() * 1e3;
             let v = usage();
-            let after = [&room::EPOCHS, &room::GROWS, &room::COPIED, &room::ZEROED].map(|x| x.load(Relaxed));
+            let after = counters();
             let h = hash(match &own {
                 Some(v) => v,
                 None => &kept.as_mut().unwrap().bytes()[..n],
@@ -149,8 +153,8 @@ fn main() {
             let free = t.elapsed().as_secs_f64() * 1e3;
             let d: Vec<u64> = after.iter().zip(before).map(|(a, b)| a - b).collect();
             calls.push(format!(
-                "{{\"lap\":{lap},\"file\":{i},\"out\":{n},\"hash\":\"{h:016x}\",\"call_ms\":{call:.3},\"free_ms\":{free:.3},\"user_ms\":{:.1},\"sys_ms\":{:.1},\"minflt\":{},\"epochs\":{},\"grows\":{},\"copied\":{},\"zeroed\":{},\"refused\":{refused},\"idle_rss_kib\":{}}}",
-                v.0 - u.0, v.1 - u.1, v.2 - u.2, d[0], d[1], d[2], d[3], status("VmRSS:"),
+                "{{\"lap\":{lap},\"file\":{i},\"out\":{n},\"hash\":\"{h:016x}\",\"call_ms\":{call:.3},\"free_ms\":{free:.3},\"user_ms\":{:.1},\"sys_ms\":{:.1},\"minflt\":{},\"epochs\":{},\"grows\":{},\"copied\":{},\"zeroed\":{},\"used\":{},\"warm\":{},\"crewed\":{},\"refused\":{refused},\"idle_rss_kib\":{}}}",
+                v.0 - u.0, v.1 - u.1, v.2 - u.2, d[0], d[1], d[2], d[3], d[4], d[5], d[6], status("VmRSS:"),
             ));
         }
     }

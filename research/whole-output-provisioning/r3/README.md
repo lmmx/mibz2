@@ -10,7 +10,8 @@ from any outcome.
 ## What is compared
 
 Source: v0.5.35 (`de62367f`), staged by `stage.py`, which adds an entry point beside the direct route
-and changes nothing inside it. One binary holds every arm. 10 workers, unrestricted.
+and changes nothing inside it. The public function gains only a route marker and a forced worker count
+that a VM sets, once a call each. One binary holds every arm. 10 workers, unrestricted.
 
 **Study 1, one file decoded six times in one process.** Wikidata x4 (838.8 MB out) and 1,200 distinct
 blocks (853.2 MB out).
@@ -23,7 +24,7 @@ blocks (853.2 MB out).
 | `W` | new | new | **kept** |
 | `SW` | new | **kept** | **kept** |
 | `BSW` | **kept** | **kept** | **kept** |
-| `api` | the public `decode_parallel`, unpatched: is `0` a fair stand-in for it? | | |
+| `api` | the public `decode_parallel`: is `0` a fair stand-in for it? | | |
 
 `B` against `0` is the matched cost of fresh output memory: same binary, entry point, worker count and
 work, and the destination's pages are the only difference. `BSW` against `SW` is the same difference
@@ -44,11 +45,13 @@ a caller sees with new files; in the second every file fits.
   verdict includes them, with the final free.
 - **Process wall:** spawn to exit, including start-up, 100 ms of spinning to wake the cores, reading
   the input and hashing every output. These are the same in every arm and pull its ratio towards 1.
-- **Peak RSS:** `VmHWM`. The table also gives resident memory after the last output is released, which
+- **Peak RSS:** `VmHWM`. It includes the compressed inputs, the same in every arm, which also pulls its
+  ratio towards 1. The table also gives resident memory after the last output is released, which
   is what keeping a buffer costs between calls.
 - **First call:** the first in a new process, one per process. **Later call:** the median of calls 2 to 6.
 - 12 rounds on the default build, then 8 on Wikidata with branches aligned to 32 bytes. A round runs a
-  cell's arms back to back, rotated and reversed by round, with 0.5 s between processes.
+  cell's arms back to back, with 0.5 s between processes. Rounds come in pairs, an order and its
+  reverse, so every arm runs before every other in exactly half of them.
 
 ## Growing without decoding twice
 
@@ -70,8 +73,16 @@ arm for the i9 is chosen, before the repeated runs.
 ## Every row must prove its arm
 
 libbzip2's length and hash for every output (`expected.json`); `decode_parallel` on the direct route in
-`api`; 10 workers and no forced route; one epoch and nothing copied or zeroed in `map` and `roomy`; one
-epoch in every `B` arm outside the small files; every round complete. Any failure voids the run.
+`api`; no forced route; 10 workers decoding on the Wikidata inputs (the route itself uses fewer on small
+or dense ones); one epoch and nothing copied or zeroed in `map` and `roomy`; one epoch in every `B` arm
+outside the small files; every round complete. The arms are told apart by what they did:
+
+- `S`: decoders kept in every call but the first, and in no other arm.
+- `W`: jobs on kept threads, and in no other arm.
+- `B`, `map`, `roomy`: on outputs of 64 MB and more, later calls take under half of `0`'s page faults;
+  arms with a new buffer take more than half.
+
+Any failure voids the run.
 
 ## The rule (`score.py`, `test_score.py`)
 
@@ -80,7 +91,8 @@ Ratios to `0`, paired by round, geometric mean with a 95% t interval, default bu
 1. **Staged route: REPRESENTATIVE** if `api`'s later calls are within 3% of `0`'s on both Wikidata
    corpora. Otherwise 2 and 3 describe the staged route and not `decode_parallel`.
 2. **Kept destination** (`B`, later calls): **MATERIAL** if both intervals are below 1 and both ratios
-   are at most 0.97; **SMALL** if both are below 1 but a ratio is above 0.97; **SLOWER** if either
+   are at most 0.97, and the same holds against `api`; **SMALL** if both intervals to `0` are below 1 but
+   the rest fails; **SLOWER** if either
    interval is above 1; otherwise **NOT ESTABLISHED**.
 3. **Growing sequence** (`map`, first lap with every free): **HOLDS** if all three orders' intervals are
    below 1; **SLOWER** if any is above 1; otherwise **NOT ESTABLISHED**.
@@ -94,7 +106,8 @@ build are reported and never decide. One run; a void run is repeated only for a 
 **What follows.** MATERIAL and HOLDS together permit putting a buffer API before the owner, with these
 numbers. They ship nothing: production would still need B5 review, malformed-input and
 memory-pressure checks on the production code, a story for systems without `mremap`, and its own
-acceptance run. SMALL, NOT ESTABLISHED or SLOWER in 2 ends the buffer API on this evidence.
+acceptance run. MATERIAL without HOLDS supports reuse only for files that fit, and growth goes back to
+research. SMALL, NOT ESTABLISHED or SLOWER in 2 ends the buffer API on this evidence.
 
 ## Queue
 

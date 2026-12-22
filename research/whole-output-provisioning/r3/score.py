@@ -20,6 +20,7 @@ ORDERS = ["smallest first", "largest first", "mixed"]
 GUARDS = [SMALL, "text-x8", "text", "random"]
 REUSE = {"0", "api", "B", "S", "W", "SW", "BSW"}
 GROW = "map"
+LARGE = [*WIKI, "text-x8"]  # outputs of 64 MB and more, where fresh pages are most of the faults
 WANT = {**dict.fromkeys([*WIKI, SMALL], REUSE), **dict.fromkeys(ORDERS, {"0", GROW, "roomy"})}
 WANT |= dict.fromkeys(GUARDS[1:], {"0", "B"})
 
@@ -48,8 +49,12 @@ def group(rows: list[dict]) -> dict:
 
 
 def ratio(cell: dict, arm: str, f) -> tuple[float, float, float]:
+    return against(cell, arm, "0", f)
+
+
+def against(cell: dict, arm: str, base: str, f) -> tuple[float, float, float]:
     rounds = sorted({k[0] for k in cell})
-    return paired_ratio_ci([f(cell[r, arm]) for r in rounds], [f(cell[r, "0"]) for r in rounds])
+    return paired_ratio_ci([f(cell[r, arm]) for r in rounds], [f(cell[r, base]) for r in rounds])
 
 
 def show(t: tuple) -> str:
@@ -69,6 +74,16 @@ def faults(rows: list[dict], expected: dict, workers: int | None) -> list[str]:
                 bad.append(f"{where}: {name} took {c['epochs']} epochs or copied")
             if "B" in r["arm"] and r["cell"] != SMALL and c["epochs"] != 1:
                 bad.append(f"{where}: the kept buffer did not fit")
+            if r["arm"] == "api":
+                continue
+            first = c["lap"] == 0 and c["file"] == 0
+            letters = r["arm"] in REUSE
+            if (c["crewed"] > 0) != (letters and "W" in r["arm"]):
+                bad.append(f"{where}: {c['crewed']} jobs on kept threads")
+            if (c["warm"] > 0) != (letters and "S" in r["arm"] and not first):
+                bad.append(f"{where}: {c['warm']} of {c['used']} decoders kept")
+            if workers and r["cell"] in [*WIKI, *ORDERS] and c["used"] != workers:
+                bad.append(f"{where}: {c['used']} workers decoded")
         if workers and (r["workers"] != workers or r["forced"] is not None):
             bad.append(f"{where}: {r['workers']} workers, forced {r['forced']}")
     try:
@@ -79,6 +94,15 @@ def faults(rows: list[dict], expected: dict, workers: int | None) -> list[str]:
         rounds = {k[0] for k in d}
         if set(d) != {(r, a) for r in rounds for a in WANT[cell]}:
             bad.append(f"{b} {cell}: a round is incomplete")
+            continue
+        # a kept buffer's later calls find their pages present; a new one's never do
+        for (r, a), row in d.items():
+            if len({c["lap"] for c in row["calls"]}) < 2 or cell not in [*LARGE, *ORDERS] or a == "0":
+                continue
+            share = later(row, "minflt") / max(1, later(d[r, "0"], "minflt"))
+            keeps = "B" in a or a in (GROW, "roomy")
+            if (share >= 0.5) if keeps else (share <= 0.5):
+                bad.append(f"{b} {cell} {a} round {r}: {share:.2f} of arm 0's later page faults")
     return bad
 
 
@@ -97,10 +121,11 @@ def classify(g: dict) -> list[tuple[str, str, list[str]]]:
 
     # 2. what the kept destination alone is worth on later calls
     b = {c: ratio(d[c], "B", call) for c in WIKI}
-    why = [f"{c}: repeat call {show(b[c])}" for c in WIKI]
+    p = {c: against(d[c], "B", "api", call) for c in WIKI}
+    why = [f"{c}: repeat call {show(b[c])}; to decode_parallel itself {show(p[c])}" for c in WIKI]
     if any(x[1] > 1 for x in b.values()):
         cls = "SLOWER"
-    elif all(x[2] < 1 and x[0] <= 0.97 for x in b.values()):
+    elif all(x[2] < 1 and x[0] <= 0.97 for x in [*b.values(), *p.values()]):
         cls = "MATERIAL"
     elif all(x[2] < 1 for x in b.values()):
         cls = "SMALL"

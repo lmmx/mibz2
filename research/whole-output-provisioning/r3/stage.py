@@ -3,7 +3,8 @@
 
 `git archive PIN` plus `src/room.rs`, `src/placed/contiguous.rs` with `kept.rs` appended, one
 accessor in `budget.rs`, a route marker in `decode_parallel_direct`, and three examples. Nothing
-inside the shipped route's own functions changes, so the `api` arm is production's code. Every
+inside the shipped route's own functions changes. The `api` arm is production's `decode_parallel` with
+that marker and a forced worker count that only a VM sets, each read or written once a call. Every
 patch must match exactly once. The checkout's own src/ is untouched.
 """
 

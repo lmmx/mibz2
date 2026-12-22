@@ -32,13 +32,15 @@ free against a fresh output each time, six paired rounds, default / aligned buil
 | **mapping extended before decoding** | **0.890 / 0.843** | **0.852 / 0.915** | **0.869 / 0.879** | up to 1.02 |
 | 1 GiB from the start (ceiling) | 0.897 / 0.894 | 0.830 / 0.933 | 0.854 / 0.853 | up to 1.02 |
 
-**The mapping reaches the ceiling, 0.874 against 0.876 over the six cells.** The route already estimates
+**The mapping shows no resolved cost over the ceiling: 0.874 against 0.876 over the six cells.** (Cell by
+cell, against the ceiling itself, it is 0.94 to 1.03, with intervals up to 1.12.) The route already estimates
 the output before decoding. Extending the mapping to that estimate costs address space and one system
 call: the kernel moves page tables, not bytes, and untouched pages cost nothing. So the usual case is
 no longer "grow and continue" but "make room first", and the epoch join is left for run-heavy blocks
 that beat the estimate. The slice that r2 rejected took 1.65 smallest first.
 
-Smallest first is where the others lose: each larger file pays to zero, copy or fault pages again.
+Smallest first is where the others lose, and the one order where the mapping's lead over them is
+resolved: each larger file pays to zero, copy or fault pages again.
 
 **Limits.** `mremap` is Linux only and the mapping is not a `Vec`, so an API built on it returns its own
 buffer type or needs a fallback elsewhere. A kept buffer stays resident between calls, about 0.9 GiB
@@ -47,9 +49,10 @@ tested growth during a decode.
 
 ## 2. Checks
 
-- 432 decodes started from rooms of 1 byte to just over the output, at 1, 3, 4 and 10 workers, on six
-  small inputs including run-heavy and multi-stream ones: every one accepted, with libbzip2's bytes.
-- 3,600 damaged inputs: no room accepts what one-thread `decode` rejects or refuses what the fresh route
+- 576 decodes started from rooms of 1 byte to just over the output, at 1, 3, 4 and 10 workers, on eight
+  small inputs including run-heavy and multi-stream ones: every one accepted, with one-thread `decode`'s
+  bytes. Log: `r3/results/checks.txt`.
+- 4,800 damaged inputs: no room accepts what one-thread `decode` rejects or refuses what the fresh route
   accepts. A good file decoded into the same room afterwards is exact.
 - With every `mremap` refused, the larger file is refused and the room still decodes what fits.
 - Not done: a hard physical-memory limit, and B5 on the two system calls. Both are required before any
@@ -63,7 +66,8 @@ tested growth during a decode.
   plus the public `decode_parallel`, to show that the staged route stands for it.
 - First call and later calls judged apart; call time decides, with process wall, CPU and peak RSS beside.
 - The six files in three orders, two laps, fresh against the growing mapping and the 1 GiB ceiling.
-- MATERIAL needs later calls at least 3% faster on both Wikidata corpora, beyond noise.
+- MATERIAL needs later calls at least 3% faster on both Wikidata corpora, beyond noise, against both the
+  staged route and `decode_parallel` itself.
 
 **Prediction:** 0.88 on Wikidata x4 and 0.91 on distinct blocks for later calls, nothing on the first,
 and 0.92 for each sequence. The VM's 0.77 is not expected: on the i9 the plain call spends about 24 ms a
@@ -71,3 +75,17 @@ worker in the kernel, of 136.5 ms.
 
 **Order.** It goes after #3884's 128 KiB test. A row that is ready runs before an earlier row that is
 not signalled, so the row is not merged until that test has run.
+
+## 4. Review
+
+Review 6465438548 at `9dc10f68` said NOT FIT TO QUEUE. The comparison of the kept buffer with a new one and
+the `unsafe` code held up. Two things blocked, both fixed before any i9 data:
+
+- CI could not build Wikidata x4, because its machine has no `lbzip2` and the recipe no longer fetched it.
+  The local dry run had missed this because the inputs already existed. It is now run from a clean checkout.
+- In the two-arm guard cells the new-buffer arm always ran first, because rotating and then reversing two
+  arms cancels. Orders now come in reversed pairs, and a test checks every pair of arms.
+
+It also showed that rows of one arm could stand in for another without voiding the run. Each arm now has to
+prove what it kept, and MATERIAL is also judged against `decode_parallel` itself. The arms, corpora,
+rounds, thresholds and predictions are unchanged.

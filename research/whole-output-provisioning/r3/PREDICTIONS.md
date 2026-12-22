@@ -70,3 +70,6 @@ Six rounds, default / aligned build, total against fresh (`results/growth.md`):
 predicted when files grow, and `resize` broke the peak-memory limit (1.110; predicted within 1.02).
 The rule selects **`map`**: 0.874 over the six, no more peak memory than fresh beyond 2%. Parts B and C
 stand as written.
+
+The runner's order put `0` before `map` in 18 of these 36 groups, but before `resize`, `replace` and
+`roomy` in 24, so those three have a small order imbalance. The i9 order is balanced for every pair.
