@@ -261,3 +261,72 @@ BM8 and V6 on all 233 Open blocks. The direct contiguous path captured
 233 Programs, built no retained ranks and did no V6 settlement. All
 three had 190 AVX2 scanner hits. This local routing test exercises the
 proposed API split. It has no weight in either hardware decision.
+
+## Compatibility after the streaming worker change
+
+On 22 December, compare master `b100254e9106882bf97cbf8bf9a04c80b5f77da8`
+with the prospective merge tree `e5e3667912350268e17979bc25d2a3dc5194eadc`
+of that master and candidate `49f4f9b2ff258348eefb415bbe293e27837942e4`.
+Use separate private archives, locked release builds and the registered
+single-copy Wikidata file in `MIBZ2_WIKIDATA`. Run
+`cargo test --locked --offline --release --features kernel-hits --test kernel_routes --test service_default -- --nocapture --test-threads 1`
+on the former, adding the `post-mtf-dispatch` feature and
+`--test post_mtf_dispatch` on the latter. The first six and all eight
+tests on the merged code passed, without skips. Both rejected the same
+12 damaged inputs. All 64 counter lines (four paths, 16 sites) matched,
+including 233 rank builds, 233 BM8 eliminations and 233 V6 walks on
+the factorial engine. The six-worker plan applies to the streaming
+fallback at this cell. The normal recycled engine still uses the
+requested ten threads. These are local compatibility tests only.
+
+## Exercising the complete reader
+
+[The contract test](test_grid_readback.py) feeds the reader four in-memory
+archives in the order of the dispatch registration. All wall times and
+resource counts are synthetic. The attempt has an impossible date. Only
+the shape and host facts come from the checksum-checked v5 archive.
+[The six disassembly records](local-audit.json) come from the local
+smoke test of `5013760c8`. All six clock file digests and the digest of
+the stock driver matched the local binaries again on 22 December.
+The registration at this commit is byte-identical to the one at
+`49f4f9b2f`. No signal, trial, evidence record or score is published
+by the test.
+
+Each of the two successful cases must traverse 5,184 cells and match
+its specific joint criterion. Five valid grids must give HOLD, including
+a Wikidata case with a ratio of 1.000 by construction. Alternating
+the log effect between twelve-round cycles leaves its ordinary interval
+too narrow. The registered wider interval correctly blocks retention.
+Sixteen damaged fixtures must fail despite recomputed archive checksums.
+They include a wrong hash shared by every arm on one file, a missing
+scanner marker in one control and different binaries across batches.
+
+Run in a full checkout containing the smoke-test commit and
+`origin/evidence`. Both suites passed on 22 December.
+
+```sh
+P=research/composition-probes/post-mtf-dispatch
+python3 -B "$P/test_readback.py" -v
+python3 -B "$P/test_grid_readback.py" -v
+```
+
+## Validation boundary on 22 December
+
+As of 09:41 UTC the exact-head checks on PR #3860 at
+`49f4f9b2ff258348eefb415bbe293e27837942e4` passed. The manifest
+still omits this recipe. The local strict validator reported zero
+uncovered reads. A validation of this checkout cannot substitute for
+the exact ready pin's manifest. The checked registration digest is
+`b6df1f13dac52cca865383e24e65b35120108a7244abf6b93a48694f36345440`.
+The source, criteria and experiment budget are unchanged.
+
+The code and validation-input reservations are released. Their
+completed work is preserved at the PR head. The independent review
+and waiting run are on master through #3861. The review continuation
+pins the checked head. Before any request, check current admission,
+the release hold, the full queue history and the receipt and refusal
+trees. A first live row on the candidate needs queue authority. Obtain
+review and CI at the row-carrying commit and check its actual manifest.
+Do not request a signal on the earlier head. The 88 signalled entries
+reported at this checkpoint all had evidence. There was no dispatcher
+row, tag, receipt or attempt. No physical seconds were spent.

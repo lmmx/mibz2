@@ -1,0 +1,249 @@
+{
+  "ab": "06238deb5f1bfedbad1dd4ec7804b9479be8e1873003429607a8c602c28dfa49",
+  "arms": {
+    "d_base": {
+      "details": {
+        "align_nops": 3373,
+        "avx512_regs": 0,
+        "base:clmul_update_clean_rle1_avx2": "ok (372 lines)",
+        "base:front_avx2_u8": "ok (931 lines)",
+        "base:spell_inline_long_avx2": "ok (159 lines)",
+        "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+        "sym:clmul_update_clean_rle1_v6_avx2": "absent (want absent)",
+        "sym:eliminate_narrow_bm8_avx2": "absent (want absent)",
+        "sym:find_blocks_avx2_stride2": "present (want present)",
+        "sym:retained-ranks": "absent (marker=False, want absent)",
+        "sym:seal_fused_avx2": "absent (want absent)",
+        "sym:spell_inline_long_xmm8_avx2": "absent (want absent)"
+      },
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2"
+      ],
+      "flags": [
+        "M"
+      ],
+      "function_disassembly_sha256_16": {
+        "PageSettlement<true>": "43578a09290c27c8",
+        "fill_avx2_trusted": "3399cad3d7891ef0",
+        "find_blocks_avx2_stride2": "d0c8927e17f7bc0c",
+        "front_avx2_u8": "2215b4365a30def9",
+        "mibz2::crc::clmul_update": "9e110a62661e055c",
+        "room_segments::<32, 1, true>": "5f316c2d1805ea25",
+        "spell_inline_long_avx2": "33c600f5f6759c12"
+      },
+      "layout": "default",
+      "rustflags": "",
+      "sha256": "e6a58c7f73a40bdeee42bd2a571241872a079f5b35cfe8b6cd30a319b2b35a3e"
+    },
+    "d_route": {
+      "details": {
+        "align_nops": 3414,
+        "avx512_regs": 0,
+        "base:front_avx2_u8": "ok (931 lines)",
+        "base:spell_inline_long_avx2": "ok (159 lines)",
+        "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+        "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+        "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+        "sym:find_blocks_avx2_stride2": "present (want present)",
+        "sym:retained-ranks": "present (marker=True, want present)",
+        "sym:seal_fused_avx2": "absent (want absent)",
+        "sym:spell_inline_long_xmm8_avx2": "absent (want absent)"
+      },
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6",
+        "post-mtf-dispatch"
+      ],
+      "flags": [
+        "B",
+        "M",
+        "R",
+        "S"
+      ],
+      "function_disassembly_sha256_16": {
+        "PageSettlement<true>": "a450a8c1e56f140d",
+        "dispatch::Routing>::refused": "2e954a4e3012e236",
+        "dispatch::try_sparse": "e3a08efa97ea9ffb",
+        "fill_avx2_trusted": "c388f4dadfbbcbe3",
+        "find_blocks_avx2_stride2": "7f9a0375aa6d9cd1",
+        "front_avx2_u8": "fa231fe4f8a48078",
+        "mibz2::crc::clmul_update": "10811736c2637636",
+        "room_segments::<32, 1, true>": "1f3301137125abe2",
+        "spell_inline_long_avx2": "7aa20a881c3ba151"
+      },
+      "layout": "default",
+      "rustflags": "",
+      "sha256": "1ff83896449b64379ecdf78ab4f25d916dda0a00ac99eb74489e93d0abfac787"
+    },
+    "d_star": {
+      "details": {
+        "align_nops": 3379,
+        "avx512_regs": 0,
+        "base:front_avx2_u8": "ok (931 lines)",
+        "base:spell_inline_long_avx2": "ok (159 lines)",
+        "base:wire_fwd_edges_plain_avx2": "ok (438 lines)",
+        "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+        "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+        "sym:find_blocks_avx2_stride2": "present (want present)",
+        "sym:retained-ranks": "present (marker=True, want present)",
+        "sym:seal_fused_avx2": "absent (want absent)",
+        "sym:spell_inline_long_xmm8_avx2": "absent (want absent)"
+      },
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6"
+      ],
+      "flags": [
+        "B",
+        "M",
+        "R",
+        "S"
+      ],
+      "function_disassembly_sha256_16": {
+        "PageSettlement<true>": "0c26de6da0b67a44",
+        "fill_avx2_trusted": "41b657223641da33",
+        "find_blocks_avx2_stride2": "0ea297736c77201d",
+        "front_avx2_u8": "16aaa442742e551b",
+        "mibz2::crc::clmul_update": "047996c83f812eb3",
+        "room_segments::<32, 1, true>": "41eacafc7acda4b4",
+        "spell_inline_long_avx2": "322c932d5c15b35f"
+      },
+      "layout": "default",
+      "rustflags": "",
+      "sha256": "e431b70de6ca466c53fd32e1e3c05b29742a8aaa8f6f3d9a80504d7feb6ca1ee"
+    },
+    "j_base": {
+      "details": {
+        "align_nops": 6817,
+        "avx512_regs": 0,
+        "base:clmul_update_clean_rle1_avx2": "ok (369 lines)",
+        "base:front_avx2_u8": "ok (957 lines)",
+        "base:spell_inline_long_avx2": "ok (158 lines)",
+        "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+        "sym:clmul_update_clean_rle1_v6_avx2": "absent (want absent)",
+        "sym:eliminate_narrow_bm8_avx2": "absent (want absent)",
+        "sym:find_blocks_avx2_stride2": "present (want present)",
+        "sym:retained-ranks": "absent (marker=False, want absent)",
+        "sym:seal_fused_avx2": "absent (want absent)",
+        "sym:spell_inline_long_xmm8_avx2": "absent (want absent)"
+      },
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2"
+      ],
+      "flags": [
+        "M"
+      ],
+      "function_disassembly_sha256_16": {
+        "PageSettlement<true>": "03cedb0687c51c74",
+        "fill_avx2_trusted": "ea8944649501fb4b",
+        "find_blocks_avx2_stride2": "82cbf857199934ae",
+        "front_avx2_u8": "cd1d3b4b83c24bf2",
+        "mibz2::crc::clmul_update": "0deee35e2a8f0eb5",
+        "room_segments::<32, 1, true>": "e1e58c3d0fc8031a",
+        "spell_inline_long_avx2": "d5e4b2b717053609"
+      },
+      "layout": "jcc32",
+      "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+      "sha256": "35ca8eb81e4835c8fabe88b1b844f79969881bd9b0ae966481fb6ac7083ea28a"
+    },
+    "j_route": {
+      "details": {
+        "align_nops": 6932,
+        "avx512_regs": 0,
+        "base:front_avx2_u8": "ok (957 lines)",
+        "base:spell_inline_long_avx2": "ok (158 lines)",
+        "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+        "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+        "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+        "sym:find_blocks_avx2_stride2": "present (want present)",
+        "sym:retained-ranks": "present (marker=True, want present)",
+        "sym:seal_fused_avx2": "absent (want absent)",
+        "sym:spell_inline_long_xmm8_avx2": "absent (want absent)"
+      },
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6",
+        "post-mtf-dispatch"
+      ],
+      "flags": [
+        "B",
+        "M",
+        "R",
+        "S"
+      ],
+      "function_disassembly_sha256_16": {
+        "PageSettlement<true>": "c100af94ab83b44a",
+        "dispatch::Routing>::refused": "cc598969fa3fe8e1",
+        "dispatch::try_sparse": "563f5f2a98be761e",
+        "fill_avx2_trusted": "86b37f6c845c201e",
+        "find_blocks_avx2_stride2": "5dfb43c60f214dcb",
+        "front_avx2_u8": "194321a1191b1420",
+        "mibz2::crc::clmul_update": "380de5d0a98b704d",
+        "room_segments::<32, 1, true>": "3f84c81c683ce6be",
+        "spell_inline_long_avx2": "1fadf93cda1b7e00"
+      },
+      "layout": "jcc32",
+      "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+      "sha256": "7aa3019dfe2c29296718347d0be4c910060a9e5393550bc5705ecc81fac73a48"
+    },
+    "j_star": {
+      "details": {
+        "align_nops": 6862,
+        "avx512_regs": 0,
+        "base:front_avx2_u8": "ok (957 lines)",
+        "base:spell_inline_long_avx2": "ok (158 lines)",
+        "base:wire_fwd_edges_plain_avx2": "ok (468 lines)",
+        "sym:clmul_update_clean_rle1_v6_avx2": "present (want present)",
+        "sym:eliminate_narrow_bm8_avx2": "present (want present)",
+        "sym:find_blocks_avx2_stride2": "present (want present)",
+        "sym:retained-ranks": "present (marker=True, want present)",
+        "sym:seal_fused_avx2": "absent (want absent)",
+        "sym:spell_inline_long_xmm8_avx2": "absent (want absent)"
+      },
+      "features": [
+        "par-fused",
+        "worker-kernel-stack",
+        "atlas-magic-avx2",
+        "retained-ranks",
+        "atlas-elim-bm8",
+        "atlas-settle-v6"
+      ],
+      "flags": [
+        "B",
+        "M",
+        "R",
+        "S"
+      ],
+      "function_disassembly_sha256_16": {
+        "PageSettlement<true>": "f71ed7a02d2f33ef",
+        "fill_avx2_trusted": "e86ccbb9bdb19933",
+        "find_blocks_avx2_stride2": "332f6cadb74677cb",
+        "front_avx2_u8": "518ed0f5eb8e3f24",
+        "mibz2::crc::clmul_update": "a5ba39e2f05014ab",
+        "room_segments::<32, 1, true>": "3fbc86852185de20",
+        "spell_inline_long_avx2": "0486a2e9b4b66d63"
+      },
+      "layout": "jcc32",
+      "rustflags": "-C llvm-args=-x86-branches-within-32B-boundaries",
+      "sha256": "b21b214bb9380f11af34b06db1baf3d88543b6da5e1baa9b595cb6200d5fa6c8"
+    }
+  },
+  "pin": "5013760c8fb5fc0fb286a0b7ed598c8e3904c1a4",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+}
