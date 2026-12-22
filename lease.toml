@@ -11,4 +11,4 @@ question = "Decompose first-call fresh-output memory cost of decode_parallel (pr
 draws_on = ["whole-output-provisioning@4d84d9448edd36b86dda62a448cad677af9017c6", "decoder-composition--i9-bandwidth-budget@0eae051911c6385454ca62a7b3229a58de4cf5bf", "decoder-composition--output-write-allocate@e78d722146bd72c5e06237e1122489ee1b34d48d"]
 checkpoint = "research/first-call-output-memory"
 base = "4d84d9448edd36b86dda62a448cad677af9017c6"
-released = false
+released = true
