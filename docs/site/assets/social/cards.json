@@ -573,6 +573,13 @@
     "section": " · Research blog",
     "title": "Proving what unsafe Rust takes on trust"
   },
+  "assets/social/blog-2026-12-22-unwritten-output-as-scratch-space.png": {
+    "description": "Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads.",
+    "foot": "lmmx.github.io/mibz2 · 22 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Using a block's unwritten output as its own scratch space"
+  },
   "assets/social/blog-2026-12-22-when-returning-the-output-becomes-the-bottleneck.png": {
     "description": "When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy.",
     "foot": "lmmx.github.io/mibz2 · 22 December 2026",

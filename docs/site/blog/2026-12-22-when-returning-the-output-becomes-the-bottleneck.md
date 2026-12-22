@@ -133,7 +133,8 @@ however, and still have to be copied into the result.
 Release 0.5.33 removes that copy with a change we call the **deferred interval tour**. mibz2's
 [main decoding method](2026-11-19-open-returns.md) does not produce text one byte at a time. It
 produces a list of short words and the order in which to write them, and that ordered list is the
-tour. The decoder can work out the exact length of the final text from the list, before writing any of
+tour. When the block already has a buffer of its own, [the list can sit in the part of that buffer not
+yet written](2026-12-22-unwritten-output-as-scratch-space.md); here there is no such buffer yet. The decoder can work out the exact length of the final text from the list, before writing any of
 it. So the worker keeps only the list, waits for the block's place, and then spells the words
 directly into the result, computing the checksum as it goes. The finished text is written once, where
 the caller will read it. The call fell to 145 ms. On this file 932 of the 1,724 blocks take this

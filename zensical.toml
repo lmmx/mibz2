@@ -77,6 +77,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "Unwritten output as scratch space" = "blog/2026-12-22-unwritten-output-as-scratch-space.md" },
     { "When returning the output becomes the bottleneck" = "blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md" },
     { "Costs defined by the proof" = "blog/2026-12-19-costs-defined-by-the-proof.md" },
     { "From cache traces to compiled loops" = "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" },
@@ -363,6 +364,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-22-unwritten-output-as-scratch-space.md" = "Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads." },
   { "blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md" = "When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy." },
   { "blog/2026-12-19-costs-defined-by-the-proof.md" = "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds." },
   { "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" = "Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core." },
