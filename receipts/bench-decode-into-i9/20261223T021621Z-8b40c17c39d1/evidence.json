@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-decode-into-i9/20261223T021621Z-8b40c17c39d1",
+ "bundle": "decode-into/run-20261223T021718Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "1601076b041cf413978df7a06b54fe0c89b28da8",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "decode-into/run-20261223T021718Z",
+ "schema": 1,
+ "sha256": "8aba1c12b5500fa658515e0da958c0eaa552dbdacabcdd364c4a3e9f27faa74e",
+ "size": 1006069
+}
