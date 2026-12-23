@@ -129,11 +129,25 @@ const fn steps() -> [Step; 32] {
 
 pub static STEPS: [Step; 32] = steps();
 
-#[repr(C, align(64))]
+#[repr(transparent)]
 #[derive(Clone, Copy)]
 pub struct Mask16(pub [u8; 16]);
 
-const fn steps16() -> [Mask16; 16] {
+#[repr(C, align(64))]
+pub struct Steps16Table(pub [Mask16; 16]);
+
+#[repr(C, align(64))]
+pub struct Comp16Table(pub [Mask16; 273]);
+
+#[repr(C, align(4096))]
+pub struct Comp16Table4K(pub [Mask16; 240]);
+
+const _: () = assert!(std::mem::size_of::<Mask16>() == 16);
+const _: () = assert!(std::mem::size_of::<Steps16Table>() == 256);
+const _: () = assert!(std::mem::size_of::<Comp16Table>() == 4416); // 273 * 16 = 4368, padded to 64B = 4416
+const _: () = assert!(std::mem::size_of::<Comp16Table4K>() == 4096); // 240 * 16 = 3840, single 4K page
+
+const fn steps16() -> Steps16Table {
     let mut t = [Mask16([0; 16]); 16];
     let mut nn = 0;
     while nn < 16 {
@@ -150,15 +164,15 @@ const fn steps16() -> [Mask16; 16] {
         }
         nn += 1;
     }
-    t
+    Steps16Table(t)
 }
 
-pub static STEPS16: [Mask16; 16] = steps16();
+pub static STEPS16: Steps16Table = steps16();
 
 /// Composed 2-literal MTF permutations for `s1, s2` in `2..=16` (`nn1 = s1-1`, `nn2 = s2-1` in `1..=15`).
-/// Indexed as `(s1 * 16 + s2)` (273 entries = 4,368 B, aligned to 64 B, zero `sub` in hot loop).
-/// After `f0 = vpshufb(f0, COMP16[s1*16+s2])`: `f0[0] == c2` and `f0[1] == c1` unconditionally.
-const fn comp16_table() -> [Mask16; 273] {
+/// Indexed as `(s1 * 16 + s2)` (273 entries = 4,368 B, wrapper aligned to 64 B, zero `sub` in hot loop).
+/// After `f0 = vpshufb(f0, COMP16.0[s1*16+s2])`: `f0[0] == c2` and `f0[1] == c1` unconditionally.
+const fn comp16_table() -> Comp16Table {
     let mut t = [Mask16([0; 16]); 273];
     let mut s1 = 2usize;
     while s1 <= 16 {
@@ -193,10 +207,23 @@ const fn comp16_table() -> [Mask16; 273] {
         }
         s1 += 1;
     }
-    t
+    Comp16Table(t)
 }
 
-pub static COMP16: [Mask16; 273] = comp16_table();
+/// Compact single-4K-page version indexed as `(s1 * 16 + s2) - 34` (range `0..=238`).
+const fn comp16_table_4k() -> Comp16Table4K {
+    let full = comp16_table();
+    let mut t = [Mask16([0; 16]); 240];
+    let mut i = 0;
+    while i < 239 {
+        t[i] = full.0[i + 34];
+        i += 1;
+    }
+    Comp16Table4K(t)
+}
+
+pub static COMP16: Comp16Table = comp16_table();
+pub static COMP16_4K: Comp16Table4K = comp16_table_4k();
 
 /// V3b 3-shuffle masks (matching hot-loop-chain-mtf-front / atlas-hill-climb B1_V3b).
 #[repr(C, align(64))]
@@ -359,7 +386,7 @@ unsafe fn pass1<const MODE: u8>(syms: &[u8], f: &mut Scratch) -> usize {
 }
 
 #[inline(always)]
-unsafe fn init_pass2(b: &BlockInput, f: &mut Scratch, rows: &mut MaybeUninit<AlignedRows>) -> (__m128i, __m128i, *mut u8, __m256i, usize, *mut u16, *mut u16) {
+pub(crate) unsafe fn init_pass2(b: &BlockInput, f: &mut Scratch, rows: &mut MaybeUninit<AlignedRows>) -> (__m128i, __m128i, *mut u8, __m256i, usize, *mut u16, *mut u16) {
     let s2u = &b.s2u;
     let f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
     let f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
@@ -377,7 +404,7 @@ unsafe fn init_pass2(b: &BlockInput, f: &mut Scratch, rows: &mut MaybeUninit<Ali
 }
 
 #[inline(always)]
-unsafe fn finish_pass2(b: &BlockInput, f: &mut Scratch, cnt: [u32; 256], out0: *mut u16, out: *mut u16) -> Option<usize> {
+pub(crate) unsafe fn finish_pass2(b: &BlockInput, f: &mut Scratch, cnt: [u32; 256], out0: *mut u16, out: *mut u16) -> Option<usize> {
     let n: u64 = cnt.iter().map(|&x| x as u64).sum();
     if n > b.max_len as u64 {
         return None;
@@ -639,7 +666,7 @@ pub unsafe fn arm_m2_stretch16(b: &BlockInput, f: &mut Scratch) -> Option<usize>
     let mut rows = MaybeUninit::<AlignedRows>::uninit();
     let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
     let steps = STEPS.as_ptr();
-    let steps16 = STEPS16.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
     let mut cnt = [0u32; 256];
     let mut big = 0u64;
     let litp = f.lit.as_ptr();
@@ -753,8 +780,8 @@ pub unsafe fn arm_m3a_pair16_stretch(b: &BlockInput, f: &mut Scratch) -> Option<
     let mut rows = MaybeUninit::<AlignedRows>::uninit();
     let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
     let steps = STEPS.as_ptr();
-    let steps16 = STEPS16.as_ptr();
-    let comp16 = COMP16.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
+    let comp16 = COMP16.0.as_ptr();
     let mut cnt = [0u32; 256];
     let mut big = 0u64;
     let litp = f.lit.as_ptr();
@@ -908,8 +935,8 @@ pub unsafe fn arm_m3b_pair16_pure_w1(b: &BlockInput, f: &mut Scratch) -> Option<
     let mut rows = MaybeUninit::<AlignedRows>::uninit();
     let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
     let steps = STEPS.as_ptr();
-    let steps16 = STEPS16.as_ptr();
-    let comp16 = COMP16.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
+    let comp16 = COMP16.0.as_ptr();
     let mut cnt = [0u32; 256];
     let mut big = 0u64;
     let litp = f.lit.as_ptr();
@@ -1082,8 +1109,8 @@ pub unsafe fn arm_m4_word16(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
     let mut rows = MaybeUninit::<AlignedRows>::uninit();
     let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
     let steps = STEPS.as_ptr();
-    let steps16 = STEPS16.as_ptr();
-    let comp16 = COMP16.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
+    let comp16 = COMP16.0.as_ptr();
     let mut cnt = [0u32; 256];
     let mut big = 0u64;
     let litp = f.lit.as_ptr();
@@ -1195,7 +1222,7 @@ pub unsafe fn arm_m4b_word16_single(b: &BlockInput, f: &mut Scratch) -> Option<u
     let mut rows = MaybeUninit::<AlignedRows>::uninit();
     let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
     let steps = STEPS.as_ptr();
-    let steps16 = STEPS16.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
     let mut cnt = [0u32; 256];
     let mut big = 0u64;
     let litp = f.lit.as_ptr();
@@ -1427,6 +1454,635 @@ pub unsafe fn arm_m6_v3b_ctrl(b: &BlockInput, f: &mut Scratch) -> Option<usize> 
                 match next {
                     Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
                     None => break,
+                }
+            }
+        }
+    }
+    finish_pass2(b, f, cnt, out0, out)
+}
+
+// ============================================================================
+// Round 2 rescue arms (fixed 16B Mask16, inline vpmaxub/vpsubusb/vptest,
+// compact 4096B COMP16_4K, loop-peel control R0, cold-outlined variants R6/R7)
+// ============================================================================
+
+#[inline(never)]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn pass1_cold(syms: &[u8], f: &mut Scratch) -> usize {
+    pass1::<0>(syms, f)
+}
+
+#[inline(never)]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn second_cold(tail: *mut u8, t: usize, f1: __m128i) -> u8 {
+    let idx = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    second(tail, t, f1, idx)
+}
+
+macro_rules! step_lt33 {
+    ($steps:expr, $s:expr, $f0:expr, $f1:expr) => {{
+        let t = $steps.add($s - 1);
+        let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+        let bv = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+        let cv = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+        let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+        let nf0 = _mm_or_si128(_mm_shuffle_epi8($f0, a), _mm_shuffle_epi8($f1, bv));
+        $f1 = _mm_or_si128(_mm_shuffle_epi8($f1, cv), _mm_shuffle_epi8($f0, d));
+        $f0 = nf0;
+    }};
+}
+
+macro_rules! step_any {
+    ($steps:expr, $tail:expr, $idx:expr, $s:expr, $f0:expr, $f1:expr) => {{
+        if $s < 33 {
+            step_lt33!($steps, $s, $f0, $f1);
+        } else {
+            let v = second($tail, $s - 33, $f1, $idx);
+            $f1 = _mm_alignr_epi8::<15>($f1, $f0);
+            $f0 = _mm_or_si128(_mm_slli_si128::<1>($f0), _mm_cvtsi32_si128(v as i32));
+        }
+    }};
+}
+
+macro_rules! step_any_cold {
+    ($steps:expr, $tail:expr, $s:expr, $f0:expr, $f1:expr) => {{
+        if $s < 33 {
+            step_lt33!($steps, $s, $f0, $f1);
+        } else {
+            let v = second_cold($tail, $s - 33, $f1);
+            $f1 = _mm_alignr_epi8::<15>($f1, $f0);
+            $f0 = _mm_or_si128(_mm_slli_si128::<1>($f0), _mm_cvtsi32_si128(v as i32));
+        }
+    }};
+}
+
+/// R0_peel_only: Control isolating `while w != 0` last-literal peel (NO gt32/gt16 check!).
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub unsafe fn arm_r0_peel_only(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    f.trusted = false; f.len = 0; f.injective = false;
+    let m = b.syms.len();
+    let sp = b.syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 { return None; }
+    let end = pass1::<0>(&b.syms, f);
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
+    let steps = STEPS.as_ptr();
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let (mut wi, mut w) = (0usize, *litp);
+    p2_macros!(b, f, out, cnt, slack, big, litp, onep, end, last, wi, w);
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 { return None; }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 { long!(*b.s2u.as_ptr() as u64, open_len); }
+    if let Some(mut tz) = first {
+        'word: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            while w != 0 {
+                let s = *spw.add(tz) as usize;
+                step_any!(steps, tail, idx, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                tz = t2;
+            }
+            let s = *spw.add(tz) as usize;
+            step_any!(steps, tail, idx, s, f0, f1);
+            let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+            let q = wi * 64 + tz;
+            let next = seek!();
+            let q2 = next.map_or(end, |t| wi * 64 + t);
+            if q2 - q > 22 { return None; }
+            emit!(c, count!(q, q2), q2 - q);
+            match next {
+                Some(t) => { tz = t; continue 'word; }
+                None => break 'word,
+            }
+        }
+    }
+    finish_pass2(b, f, cnt, out0, out)
+}
+
+/// R1_word32_inline: Pass 1 unchanged (no `f.extra`); inline `vpmaxub + vpsubusb + vptest` per 64B word.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub unsafe fn arm_r1_word32_inline(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    f.trusted = false; f.len = 0; f.injective = false;
+    let m = b.syms.len();
+    let sp = b.syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 { return None; }
+    let end = pass1::<0>(&b.syms, f);
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
+    let steps = STEPS.as_ptr();
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let v32 = _mm256_set1_epi8(32);
+    let (mut wi, mut w) = (0usize, *litp);
+    p2_macros!(b, f, out, cnt, slack, big, litp, onep, end, last, wi, w);
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 { return None; }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 { long!(*b.s2u.as_ptr() as u64, open_len); }
+    if let Some(mut tz) = first {
+        'word: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            let all_lt33 = wi < last && {
+                let x0 = _mm256_loadu_si256(spw as *const __m256i);
+                let x1 = _mm256_loadu_si256(spw.add(32) as *const __m256i);
+                let d = _mm256_subs_epu8(_mm256_max_epu8(x0, x1), v32);
+                _mm256_testz_si256(d, d) != 0
+            };
+            if all_lt33 {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_lt33!(steps, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_lt33!(steps, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            } else {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_any!(steps, tail, idx, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_any!(steps, tail, idx, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            }
+        }
+    }
+    finish_pass2(b, f, cnt, out0, out)
+}
+
+/// R2_word32_and_word16_comp: Pass 1 unchanged; single `vpmaxub` classifies `all_lt17` (COMP16_4K 2-lit)
+/// and `all_lt33` (zero-`s<33`-check STEPS), else peeled standard loop.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub unsafe fn arm_r2_word32_and_word16_comp(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    f.trusted = false; f.len = 0; f.injective = false;
+    let m = b.syms.len();
+    let sp = b.syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 { return None; }
+    let end = pass1::<0>(&b.syms, f);
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
+    let steps = STEPS.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
+    let comp16 = COMP16_4K.0.as_ptr();
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let v16 = _mm256_set1_epi8(16);
+    let v32 = _mm256_set1_epi8(32);
+    let (mut wi, mut w) = (0usize, *litp);
+    p2_macros!(b, f, out, cnt, slack, big, litp, onep, end, last, wi, w);
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 { return None; }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 { long!(*b.s2u.as_ptr() as u64, open_len); }
+    if let Some(mut tz) = first {
+        'word: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            let (all_lt17, all_lt33) = if wi < last {
+                let x0 = _mm256_loadu_si256(spw as *const __m256i);
+                let x1 = _mm256_loadu_si256(spw.add(32) as *const __m256i);
+                let mx = _mm256_max_epu8(x0, x1);
+                let d16 = _mm256_subs_epu8(mx, v16);
+                if _mm256_testz_si256(d16, d16) != 0 {
+                    (true, true)
+                } else {
+                    let d32 = _mm256_subs_epu8(mx, v32);
+                    (false, _mm256_testz_si256(d32, d32) != 0)
+                }
+            } else {
+                (false, false)
+            };
+            if all_lt17 {
+                while w != 0 {
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    let s1 = *spw.add(tz) as usize;
+                    let s2 = *spw.add(t2) as usize;
+                    let a = _mm_load_si128((*comp16.add(s1 * 16 + s2 - 34)).0.as_ptr() as *const __m128i);
+                    f0 = _mm_shuffle_epi8(f0, a);
+                    let cc = _mm_cvtsi128_si32(f0) as u32;
+                    let c1 = ((cc >> 8) & 0xff) as u64;
+                    let c2 = (cc & 0xff) as u64;
+                    emit!(c1, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    if w != 0 {
+                        let t3 = w.trailing_zeros() as usize;
+                        w &= w - 1;
+                        emit!(c2, _bzhi_u64(after, t3 as u32) >> t2, t3 - t2);
+                        tz = t3;
+                    } else {
+                        let q = wi * 64 + t2;
+                        let next = seek!();
+                        let q2 = next.map_or(end, |t| wi * 64 + t);
+                        if q2 - q > 22 { return None; }
+                        emit!(c2, count!(q, q2), q2 - q);
+                        match next {
+                            Some(t) => { tz = t; continue 'word; }
+                            None => break 'word,
+                        }
+                    }
+                }
+                let s = *spw.add(tz) as usize;
+                let a = _mm_load_si128((*steps16.add(s - 1)).0.as_ptr() as *const __m128i);
+                f0 = _mm_shuffle_epi8(f0, a);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            } else if all_lt33 {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_lt33!(steps, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_lt33!(steps, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            } else {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_any!(steps, tail, idx, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_any!(steps, tail, idx, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            }
+        }
+    }
+    finish_pass2(b, f, cnt, out0, out)
+}
+
+/// R3_word16_comp_4k: Pass 1 unchanged; inline `all_lt17` -> 4 KiB `COMP16_4K`, else standard loop.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub unsafe fn arm_r3_word16_comp_4k(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    f.trusted = false; f.len = 0; f.injective = false;
+    let m = b.syms.len();
+    let sp = b.syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 { return None; }
+    let end = pass1::<0>(&b.syms, f);
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let (mut f0, mut f1, tail, idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
+    let steps = STEPS.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
+    let comp16 = COMP16_4K.0.as_ptr();
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let v16 = _mm256_set1_epi8(16);
+    let (mut wi, mut w) = (0usize, *litp);
+    p2_macros!(b, f, out, cnt, slack, big, litp, onep, end, last, wi, w);
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 { return None; }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 { long!(*b.s2u.as_ptr() as u64, open_len); }
+    if let Some(mut tz) = first {
+        'word: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            let all_lt17 = wi < last && {
+                let x0 = _mm256_loadu_si256(spw as *const __m256i);
+                let x1 = _mm256_loadu_si256(spw.add(32) as *const __m256i);
+                let d16 = _mm256_subs_epu8(_mm256_max_epu8(x0, x1), v16);
+                _mm256_testz_si256(d16, d16) != 0
+            };
+            if all_lt17 {
+                while w != 0 {
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    let s1 = *spw.add(tz) as usize;
+                    let s2 = *spw.add(t2) as usize;
+                    let a = _mm_load_si128((*comp16.add(s1 * 16 + s2 - 34)).0.as_ptr() as *const __m128i);
+                    f0 = _mm_shuffle_epi8(f0, a);
+                    let cc = _mm_cvtsi128_si32(f0) as u32;
+                    let c1 = ((cc >> 8) & 0xff) as u64;
+                    let c2 = (cc & 0xff) as u64;
+                    emit!(c1, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    if w != 0 {
+                        let t3 = w.trailing_zeros() as usize;
+                        w &= w - 1;
+                        emit!(c2, _bzhi_u64(after, t3 as u32) >> t2, t3 - t2);
+                        tz = t3;
+                    } else {
+                        let q = wi * 64 + t2;
+                        let next = seek!();
+                        let q2 = next.map_or(end, |t| wi * 64 + t);
+                        if q2 - q > 22 { return None; }
+                        emit!(c2, count!(q, q2), q2 - q);
+                        match next {
+                            Some(t) => { tz = t; continue 'word; }
+                            None => break 'word,
+                        }
+                    }
+                }
+                let s = *spw.add(tz) as usize;
+                let a = _mm_load_si128((*steps16.add(s - 1)).0.as_ptr() as *const __m128i);
+                f0 = _mm_shuffle_epi8(f0, a);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            } else {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_any!(steps, tail, idx, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_any!(steps, tail, idx, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            }
+        }
+    }
+    finish_pass2(b, f, cnt, out0, out)
+}
+
+/// R6_word16_comp_only_nospill: R3 with `pass1_cold` + `second_cold` to keep `f1` and `spw` in registers.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub unsafe fn arm_r6_word16_comp_only_nospill(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    f.trusted = false; f.len = 0; f.injective = false;
+    let m = b.syms.len();
+    let sp = b.syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 { return None; }
+    let end = pass1_cold(&b.syms, f);
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let (mut f0, mut f1, tail, _idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
+    let steps = STEPS.as_ptr();
+    let steps16 = STEPS16.0.as_ptr();
+    let comp16 = COMP16_4K.0.as_ptr();
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let v16 = _mm256_set1_epi8(16);
+    let (mut wi, mut w) = (0usize, *litp);
+    p2_macros!(b, f, out, cnt, slack, big, litp, onep, end, last, wi, w);
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 { return None; }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 { long!(*b.s2u.as_ptr() as u64, open_len); }
+    if let Some(mut tz) = first {
+        'word: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            let all_lt17 = wi < last && {
+                let x0 = _mm256_loadu_si256(spw as *const __m256i);
+                let x1 = _mm256_loadu_si256(spw.add(32) as *const __m256i);
+                let d16 = _mm256_subs_epu8(_mm256_max_epu8(x0, x1), v16);
+                _mm256_testz_si256(d16, d16) != 0
+            };
+            if all_lt17 {
+                while w != 0 {
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    let s1 = *spw.add(tz) as usize;
+                    let s2 = *spw.add(t2) as usize;
+                    let a = _mm_load_si128((*comp16.add(s1 * 16 + s2 - 34)).0.as_ptr() as *const __m128i);
+                    f0 = _mm_shuffle_epi8(f0, a);
+                    let cc = _mm_cvtsi128_si32(f0) as u32;
+                    let c1 = ((cc >> 8) & 0xff) as u64;
+                    let c2 = (cc & 0xff) as u64;
+                    emit!(c1, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    if w != 0 {
+                        let t3 = w.trailing_zeros() as usize;
+                        w &= w - 1;
+                        emit!(c2, _bzhi_u64(after, t3 as u32) >> t2, t3 - t2);
+                        tz = t3;
+                    } else {
+                        let q = wi * 64 + t2;
+                        let next = seek!();
+                        let q2 = next.map_or(end, |t| wi * 64 + t);
+                        if q2 - q > 22 { return None; }
+                        emit!(c2, count!(q, q2), q2 - q);
+                        match next {
+                            Some(t) => { tz = t; continue 'word; }
+                            None => break 'word,
+                        }
+                    }
+                }
+                let s = *spw.add(tz) as usize;
+                let a = _mm_load_si128((*steps16.add(s - 1)).0.as_ptr() as *const __m128i);
+                f0 = _mm_shuffle_epi8(f0, a);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            } else {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_any_cold!(steps, tail, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_any_cold!(steps, tail, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            }
+        }
+    }
+    finish_pass2(b, f, cnt, out0, out)
+}
+
+/// R7_word32_inline_nospill: R1 with `pass1_cold` + `second_cold` to keep `f1` and `spw` in registers.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub unsafe fn arm_r7_word32_inline_nospill(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    f.trusted = false; f.len = 0; f.injective = false;
+    let m = b.syms.len();
+    let sp = b.syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 { return None; }
+    let end = pass1_cold(&b.syms, f);
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let (mut f0, mut f1, tail, _idx, mut slack, out0, mut out) = init_pass2(b, f, &mut rows);
+    let steps = STEPS.as_ptr();
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let v32 = _mm256_set1_epi8(32);
+    let (mut wi, mut w) = (0usize, *litp);
+    p2_macros!(b, f, out, cnt, slack, big, litp, onep, end, last, wi, w);
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 { return None; }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 { long!(*b.s2u.as_ptr() as u64, open_len); }
+    if let Some(mut tz) = first {
+        'word: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            let all_lt33 = wi < last && {
+                let x0 = _mm256_loadu_si256(spw as *const __m256i);
+                let x1 = _mm256_loadu_si256(spw.add(32) as *const __m256i);
+                let d = _mm256_subs_epu8(_mm256_max_epu8(x0, x1), v32);
+                _mm256_testz_si256(d, d) != 0
+            };
+            if all_lt33 {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_lt33!(steps, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_lt33!(steps, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
+                }
+            } else {
+                while w != 0 {
+                    let s = *spw.add(tz) as usize;
+                    step_any_cold!(steps, tail, s, f0, f1);
+                    let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                    tz = t2;
+                }
+                let s = *spw.add(tz) as usize;
+                step_any_cold!(steps, tail, s, f0, f1);
+                let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 { return None; }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => { tz = t; continue 'word; }
+                    None => break 'word,
                 }
             }
         }

@@ -87,3 +87,36 @@
 - `P2-2`: Fixing `COMP16` `17.1 KiB -> 4.3 KiB` will cut `R3`/`R5` `D1mr` back to `~79–83k` and improve `R3` over Round 1's `M4` (`1.125x -> ~0.95–1.03x` depending on `f1` spill).
 - `P2-3`: `R2_word32_and_word16_comp` will be the fastest arm overall (**0.91–0.98x**) if `f1` stays in register across the `gt32 == 0` and fallback loops.
 - `P2-4`: `R5_pair16_stretch_4k` will stay **> 1.05x** because fixing table size does not fix `Bcm = 308k`.
+
+---
+
+## Round 3 Addendum (before Round 3 timing)
+
+**Round 2 findings (`results/r2-time-*.txt`, `results/r2-callgrind-jcc32-w00.tsv`, `objdump`):**
+1. **`Mask16` fix confirmed:** `R3` `D1mr` dropped `-20,235` (`103,024 -> 82,789`), `R5` `D1mr` dropped `-12,311` (`96,701 -> 84,390`), `shl $0x4` / `$0x8` verified in `objdump`, `-0x220` folded directly into `vpshufb` for `COMP16_4K`!
+2. **`R0_peel_only` control:** identical Callgrind (`35.95M Ir`, `4.13M Bc`, `91.4k Bcm`), proving `R1`/`R4`'s `-6.9%..-8.9% Ir` and `-21.2%..-21.7% Bc` come from removing `s < 33` per symbol (not loop peeling). In `DEFAULT`, `A_verbatim` ran unusually slow (`83.0 ms` wd / `325.1 ms` c00 vs `R0`'s `65.7 ms` / `228.5 ms`); in clean `JCC32 c00` (`min/max` tight `0.88..1.03`), `A` was `250.2 ms`, `R0` was `260.1 ms` (`1.046x`), `R1` was `262.4 ms` (`1.043x`).
+3. **`R2_word32_and_word16_comp` beat `A_verbatim` in ALL FOUR runs:** `0.7919x` (15/15) `DEFAULT wd`, `0.8343x` (9/15) `JCC32 wd`, `0.7300x` (14/15) `DEFAULT c00`, and **`0.9356x` (14/15, `min=0.8837, max=1.0300`) clean `JCC32 c00`** (and `0.908x` vs `R0`!), cutting `vpshufb`s **-15.7%** (`4.65M -> 3.92M` on `w00`) even though `objdump` showed **both `spw` (`0x60(%rsp)`) and `after` (`0x80(%rsp)`) were spilled** in the `COMP16_4K` loop because inline `long!` kept `slack`/`big` live!
+4. **`R6`/`R7` (`second_cold`):** hurt (`1.072x` / `1.110x` clean `JCC32 c00`) because System V caller-saved XMM registers forced 16–19 XMM spills across the call boundary.
+5. **Granularity census (`mtf_gran`, `wikidata` / `c00`):**
+   - **64 B:** `ok16L = 16.21% / 13.82%` (`flip16 = 10.70% / 8.26%`), `ok32L = 80.75% / 73.06%`.
+   - **32 B:** `ok16L = 22.95% / 19.55%` (`flip16 = 15.82% / 12.99%`), `ok32L = 87.31% / 81.77%` (single 32B `ymm` load, zero `vpmaxub`!).
+   - **16 B:** `ok16L = 34.33% / 29.83%` (`flip16 = 25.81% / 22.37%`), `ok32L = 91.93% / 88.27%` (single 16B `xmm` load!).
+
+**Round 3 arms (`src/r3.rs`, all reusing Pass 1 `pass1::<0>` unchanged + `COMP16_4K`):**
+- `A_verbatim`: 0.5.35 reference.
+- `R2_64b_r2ref`: exact Round 2 winner (unmodified).
+- `S1_64b_cold`: `R2` with `#[cold] #[inline(never)] emit_long_cold` to relieve GPR pressure (`spw`/`after`).
+- `S2_64b_v3b`: `S1` using 3-shuffle `V3b` on `s < 33` (cuts `Dr` and Port-5 uops on the 64% `s <= 32` literals not in `all_lt17`).
+- `S3_64b_pair_nocheck`: `S1` with `while (w & (w - 1)) != 0` inside `all_lt17` (removes per-pair `if w != 0`).
+- `S4_32b_comp_lt33`: 32-byte half-word granularity (`lit` as `*const u32`, 1 `vmovdqu ymm` load), `PAIR_NOCHECK`, `USE_LT33`.
+- `S5_32b_v3b`: `S4` with `V3b` on `s < 33`.
+- `S6_16b_comp_lt33`: 16-byte quarter-word granularity (`lit` as `*const u16`, 1 `vmovdqu xmm` load), `PAIR_NOCHECK`, `USE_LT33`.
+- `S7_32b_comp_only`: 32-byte granularity with `COMP16_4K` only (no separate `all_lt33` lane).
+- `S8_16b_comp_only`: 16-byte granularity with `COMP16_4K` only.
+
+**Round 3 predictions (frozen before Round 3 timing):**
+- `P3-1`: `S1_64b_cold` eliminates `spw`/`after` spills inside `COMP16_4K` and improves `Dr` and wall time by **1–3%** over `R2_64b_r2ref`.
+- `P3-2`: `S4_32b_comp_lt33` raises `COMP16_4K` coverage **16.2% -> 23.0% WD / 13.8% -> 19.6% `c00`** at only `15.8%/13.0%` flips and saves the `vpmaxub`, beating `R2_64b_r2ref` to **~0.88–0.94x** on clean `JCC32`.
+- `P3-3`: `S6_16b_comp_lt33` raises `COMP16_4K` coverage to **34.3% / 29.8%**, beating `S4` IF `Bcm` growth stays `< +35%`, else losing to `S4`.
+- `P3-4`: `S2`/`S5` (`V3b`) may shave another **0–3%** on Skylake-SP single-Port-5 by dropping `all_lt33` shuffles from 4 to 3.
+- **Promotion gate:** if any arm beats BOTH `A_verbatim` and `R2_64b_r2ref` cleanly in both `default` and `jcc32` on both corpora (tight paired 1v1 check), port it to `src/runs.rs` and measure **full `decode` and `decode_parallel`** on `wikidata.bz2` and `c00.bz2` (and `c07.bin`!).

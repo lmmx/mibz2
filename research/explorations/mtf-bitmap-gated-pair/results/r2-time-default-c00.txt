@@ -1,0 +1,12 @@
+=== R2 DEFAULT C00 ===
+=== TIMING /home/antigravity/.gemini/jetski/brain/66387aba254f43c5c75249b776c75300/scratch/bench-data/c00.bz2 (436 blocks, 15 rotated rounds) ===
+arm                       med_ms     ratio     min_r     max_r     wins
+A_verbatim               325.069    1.0000    1.0000    1.0000    0/15
+R0_peel_only             228.536    0.7484    0.4855    1.2049   13/15
+R1_word32_inline         259.590    0.8679    0.6001    1.2534   11/15
+R2_word32_and_word16_comp   215.172    0.7300    0.5398    1.2876   14/15
+R3_word16_comp_4k        252.707    0.8308    0.6511    1.0769   13/15
+R4_word32_gtp            284.388    0.8961    0.6405    1.1762   13/15
+R5_pair16_stretch_4k     388.545    1.1831    0.8096    1.7089    2/15
+R6_word16_comp_only_nospill   236.347    0.7671    0.5527    0.9286   15/15
+R7_word32_inline_nospill   254.432    0.8431    0.6225    1.2880   13/15

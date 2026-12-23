@@ -1,4 +1,5 @@
 mod arms;
+mod r3;
 
 use arms::{BlockInput, OutSummary, Scratch};
 use mibz2::bits::Bits;
@@ -9,14 +10,15 @@ type ArmFn = unsafe fn(&BlockInput, &mut Scratch) -> Option<usize>;
 
 const ARMS: &[(&str, ArmFn)] = &[
     ("A_verbatim", arms::arm_a_verbatim),
-    ("M1_word32", arms::arm_m1_word32),
-    ("M2_stretch16", arms::arm_m2_stretch16),
-    ("M3a_pair16_stretch", arms::arm_m3a_pair16_stretch),
-    ("M3b_pair16_pure_w1", arms::arm_m3b_pair16_pure_w1),
-    ("M4_word16", arms::arm_m4_word16),
-    ("M4b_word16_single", arms::arm_m4b_word16_single),
-    ("M5_eq2_pure", arms::arm_m5_eq2_pure),
-    ("M6_v3b_ctrl", arms::arm_m6_v3b_ctrl),
+    ("R2_64b_r2ref", arms::arm_r2_word32_and_word16_comp),
+    ("S1_64b_cold", r3::arm_s1_64b_cold),
+    ("S2_64b_v3b", r3::arm_s2_64b_v3b),
+    ("S3_64b_pair_nocheck", r3::arm_s3_64b_pair_nocheck),
+    ("S4_32b_comp_lt33", r3::arm_s4_32b_comp_lt33),
+    ("S5_32b_v3b", r3::arm_s5_32b_v3b),
+    ("S6_16b_comp_lt33", r3::arm_s6_16b_comp_lt33),
+    ("S7_32b_comp_only", r3::arm_s7_32b_comp_only),
+    ("S8_16b_comp_only", r3::arm_s8_16b_comp_only),
 ];
 
 fn load_blocks(path: &str) -> Vec<BlockInput> {
