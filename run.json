@@ -5,11 +5,11 @@
   "custodian": "6ec82630b4d11a31",
   "custody_deadline": "2026-12-23T12:15:41Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2; shared preference: concrete decoder capabilities beyond repeat-call buffer API (#3628 contiguous-large-output, low-thread Open/fused breadth); peer 1 own-clone preflight; rustup 1.99.1 warmed; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 2, 2 of 2 own-clone peers started after peer 1 preflight (no refill); shared preference: concrete decoder capabilities beyond repeat-call buffer API (#3628 contiguous-large-output, low-thread Open/fused breadth); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-23T10:15:41Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-23T10:15:55Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-23T10:16:24Z"
 }
