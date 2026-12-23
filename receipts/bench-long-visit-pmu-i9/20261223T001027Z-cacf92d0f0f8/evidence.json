@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-long-visit-pmu-i9/20261223T001027Z-cacf92d0f0f8",
+ "bundle": "long-visit-pmu-i9/run-20261223T001034Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a6ed34db126687004e7b78317bae502502d92f91",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "long-visit-pmu-i9/run-20261223T001034Z",
+ "schema": 1,
+ "sha256": "e96f17ea9d0e1050a435b5e6fc8001ce7e5c57beb6e1dd489873e5efca47291b",
+ "size": 203160
+}
