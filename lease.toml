@@ -1,0 +1,13 @@
+id = "explore--output-page-install"
+holder = "claude-code"
+instance = "8dfeabc466d5e793"
+session = "9112107b3f75"
+claimed_at = "2026-12-23T10:26:17+00:00"
+expires = "2026-12-23T18:26:17+00:00"
+owned_paths = ["research/explorations/output-page-install/"]
+mechanisms = ["uffd-copy-output-tiles"]
+programmes = ["explore"]
+question = "Fresh decode_parallel pays the kernel to zero-fill every output page that spelling then overwrites, takes a fault for each, and stores the bytes a second time through cold lines. Can the writer contract change (spell and CRC in an L1 tile, then install finished pages with UFFDIO_COPY) delete the zero-fill and fault passes, and does it also make the retained tour tape and separate finish job unnecessary, on fresh whole-output Wikidata at 10 threads?"
+checkpoint = "research/explorations/output-page-install"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
