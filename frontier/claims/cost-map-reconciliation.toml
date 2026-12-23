@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "long-context"]
 priority = 2
 status = "done"
-pr = 0
+pr = 3924
 owned_paths = [
   "research/cost-map/",
   "research/lean-bwt/LeanBwt/Cost.lean",
