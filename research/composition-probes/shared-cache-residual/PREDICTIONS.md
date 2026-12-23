@@ -101,3 +101,18 @@ plan. A decline after edits still rebuilds. Caps as in round 3, W on in every ar
 **Rule.** As round 3: the largest c for which each step's added blocks have median at most 0.90,
 worst at most 1.10, and no corpus total over 1.01. T1 decides W by itself, without the cap.
 Corpus totals use blocks of 65,536 bytes and more; five repeats, minimum per block.
+
+## Round 4 outcome and round 5, frozen before the round 5 runs
+
+**T1 held:** build-once alone, 8 declined blocks, median 0.789, worst 0.87; the 230 blocks it does
+not touch read 1.002. **T2 falsified** at 0.33 (worst 1.47). At 0.30 the added blocks pass (median
+0.570, worst 1.10) but the rule fails on corpus totals: `hdr` 1.038 and `md` 1.014. Neither has a
+changed block, and `svg` reads 1.080 where the arms run the same code, so that criterion cannot
+be read at five separate processes a cell. Not adopted on round 4; 0.33 and above are closed.
+
+**Round 5, one candidate: build-once with c = 0.30.** One process per corpus, arms interleaved and
+rotated, 15 rounds, per-block minimum, with a second copy of the control (A/A). Fresh corpora only
+(new generators and new samples), plus Wikidata blocks 1,200 to 2,365.
+**PASS** needs all of: changed blocks outside Wikidata have median at most 0.90 and worst at most
+1.10; every corpus total at most 1.01, or inside its own A/A distance from 1; Wikidata total at
+most 0.99; bytes equal everywhere. Otherwise c stays 0.27 and build-once goes on alone.
