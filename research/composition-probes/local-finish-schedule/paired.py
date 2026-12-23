@@ -1,6 +1,9 @@
-"""paired.py BASE CAND FILE WORKERS PAIRS CALLS OUT: fresh processes, order alternated by pair.
+"""paired.py BASE CAND FILE WORKERS PAIRS CALLS OUT [--4k]: fresh processes, order alternated by pair.
 A/A: a second copy of BASE runs in every round. Paired mean log ratio, bootstrap 95% interval."""
-import json, math, random, statistics as st, subprocess, sys
+import ctypes, json, math, random, statistics as st, subprocess, sys
+if "--4k" in sys.argv:
+    sys.argv.remove("--4k")
+    assert ctypes.CDLL(None).prctl(41, 1, 0, 0, 0) == 0  # PR_SET_THP_DISABLE, inherited
 base, cand, f, w, pairs, calls, out = sys.argv[1:8]
 arms = {"base": base, "aa": base, "cand": cand}
 rows = []
