@@ -58,3 +58,8 @@ counting. Price only via plan.py. Stop at a checked explanation and a
 charged screen of unrolling through 128 bytes against the 64-byte copy
 loop, no adoption from counts. One local census, plus repairs, one Lean
 build and proof checks, at most 70 minutes total, no workstation requests.
+
+[Completed readback and structural study](SPELL-TAIL.md) with the
+[Lean first-return proofs](SpellTail.lean), the two i9 verdicts,
+the reconciliation of all three LONG totals and a charged screen of
+the 64/128-byte copy decision.

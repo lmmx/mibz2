@@ -94,11 +94,12 @@ def main():
             assert int(r["n"]) - int(r["m"]) >= int(r["H16"]) >= int(r["L16"])
             assert int(r["n"]) - int(r["m"]) >= 16 * int(r["L16"])
             assert int(r["trips64"]) >= int(r["L64"])
-            if r["edited"]:
+            if r["edited"] != "-":
                 assert r["decoded"] == r["edited"]
             if name == "wikidata":
                 for k in (16, 32, 64):
                     assert r[f"L{k}"] == sweep[i][f"ls_{k}"]
+                assert int(r["H16"]) + 16 * int(r["L16"]) == int(sweep[i]["lb_16"])
                 assert int(r["L16"]) - int(r["missed"]) == int(blocks[i]["long_spells"]), (
                     i,
                     r,
@@ -108,7 +109,7 @@ def main():
         ("distinct", j + i) for i in (0, 1100, 2200, 3400) for j in range(32)
     }
     print(
-        "group Open blocks bytes runs m E L16 L64 L128 tests_delta trips64 bands searches fragments P_blocks"
+        "group Open blocks bytes runs m E L16 L64 L128 tests_delta trips64 bands searches fragments P_blocks fewer_tests"
     )
     for (name, yes), group in groups.items():
 
@@ -121,7 +122,8 @@ def main():
                 *(total(k) for k in ("m", "E", "L16", "L64", "L128")),
                 2 * total("L128") - total("L64"),
                 *(total(k) for k in ("trips64", "bands", "searches", "fragments")),
-                sum(bool(r["edited"]) for r in group),
+                sum(r["edited"] != "-" for r in group),
+                sum(2 * int(r["L128"]) < int(r["L64"]) for r in group),
             )
         else:
             print("-")
@@ -143,12 +145,44 @@ def main():
     )
     print("Program edited rows", wiki("edits"), "P tails", hist, "delta", 2 * hist[3] - hist[2])
     plan = CostPlanner()
+    for group in ("wikidata", "distinct"):
+        active = [r for r in rows if r["open"] == "true" and r["corpus"] == group]
+
+        def pooled(k):
+            return sum(int(r[k]) for r in active)
+
+        delta = [2 * int(r["P128"]) - int(r["P64"]) for r in active]
+        # Select per block by the exact signed source-test count.
+        saved = sum(-d for d in delta if d < 0)
+        cheap = 8 * pooled("bands") + 20 * pooled("edits")
+        net, _ = plan.price_ops_ms_x1({"seq_read_l1l2_byte": cheap, "branch_miss": -saved})
+        print(
+            group,
+            "per decoded Open byte: m, literals, LONG, trips",
+            *(
+                round(x / pooled("decoded"), 5)
+                for x in (pooled("m"), pooled("m") - pooled("E"), pooled("L16"), pooled("trips64"))
+            ),
+            "P blocks with fewer tests",
+            sum(d < 0 for d in delta),
+            "/",
+            len(active),
+            "net tests if fixed",
+            sum(delta),
+            "eliminated by choice",
+            saved,
+            "read less one miss/test, core-ms",
+            round(net, 5),
+        )
+        if group == "wikidata":
+            selected = {"seq_read_l1l2_byte": cheap, "branch_miss": -saved}
     # Optimistic scale, not a forecast: eliminate one miss per bypassed
     # loop and ignore the cost of the extra >128 test. No new price fit.
     screens = {
+        "select by tests": selected,
         "generous gross": {"branch_miss": -(hist[2] - hist[3])},
         "intersection only": {"interval_isect": wiki("fragments")},
-        "band read only": {"seq_read_l1l2_byte": 8 * wiki("bands") + 8 * wiki("edits")},
+        "band read only": {"seq_read_l1l2_byte": 8 * wiki("bands") + 20 * wiki("edits")},
         "correction to raw": {"word_copy_long_exit": wiki("missed")},
         "counter substitution": {},
     }

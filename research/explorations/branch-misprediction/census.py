@@ -1,6 +1,8 @@
 """Run cost-map's census scaffold in a disposable build directory."""
 
 import csv
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -76,13 +78,18 @@ fn main() {
 }
 """)
 files = [("wikidata", TMP / "x1.bz2"), ("distinct", TMP / "distinct.bz2")] + cc.CORPORA[1:]
+for name, spec in [("x1", "wikidata"), ("distinct", "wikidata-distinct")]:
+    digest = json.loads((ROOT / f"bench/{spec}.json").read_text())["corpus_sha256"]
+    with (TMP / f"{name}.bz2").open("rb") as data:
+        assert hashlib.file_digest(data, "sha256").hexdigest() == digest
+
 subprocess.run(
     ["cargo", "build", "--locked", "--profile", "dev", "--example", "tails"],
     cwd=WT,
     check=True,
     env={**os.environ, "CARGO_PROFILE_DEV_OPT_LEVEL": "1", "CARGO_PROFILE_DEV_DEBUG": "0"},
 )
-with (HERE / "tails.tsv").open("w") as f:
+with (TMP / "raw.tsv").open("w") as f:
     print(
         "corpus block n decoded runs open m strips bands E H16 L16 L32 L64 L128 L256 trips64 searches fragments missed edits edited P16 P32 P64 P128 P256".replace(
             " ", "\t"
@@ -93,3 +100,12 @@ with (HERE / "tails.tsv").open("w") as f:
     subprocess.run(
         [WT / "target/debug/examples/tails", *(f"{k}={v}" for k, v in files)], stdout=f, check=True
     )
+
+# Unreached paths have no chargeable observables, represented by a dash.
+with (TMP / "raw.tsv").open() as source, (HERE / "tails.tsv").open("w") as dest:
+    width = len(source.readline().split())
+    source.seek(0)
+    for line in source:
+        cells = line.split()
+        assert len(cells) <= width
+        print(*(cells + ["-"] * (width - len(cells))), sep="\t", file=dest)

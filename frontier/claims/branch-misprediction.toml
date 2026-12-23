@@ -4,7 +4,7 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust"]
 priority = 1
-status = "open"
+status = "done"  # i9 receipt f4caecfe, 2026-12-23 readback and structural checks
 owned_paths = [
     "research/explorations/branch-misprediction/",
     "docs/journal/2026-12-19-branch-misprediction.md",
