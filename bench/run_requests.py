@@ -434,10 +434,31 @@ class World:
                 peeled = sha
         return peeled or plain
 
+    def runner_entries(self, recipe):
+        """The distinct (branch, arguments) entries of the recipe that the runner can run, as
+        bench/run-queue.sh reads them (equal rows are one entry to it): every uncommented row counts, with or without pin=, and args= is a column only
+        in the third or fourth field. One further along is refused, since the runner would drop
+        it without a word."""
+        rows = []
+        for line in self.queue_text().splitlines():
+            fields = line.split()
+            if len(fields) < 2 or line.lstrip().startswith("#") or fields[0] != recipe:
+                continue
+            if any(field.startswith("args=") for field in fields[4:]):
+                raise Refused(
+                    f"{recipe}'s queue row has args= where the runner does not read it: "
+                    "make it the third or fourth field"
+                )
+            given = [field[5:] for field in fields[2:4] if re.match("args=.", field)]
+            entry = (fields[1], given[-1].split(",") if given else [])
+            if entry not in rows:
+                rows.append(entry)
+        return rows
+
     def admission_refusal(self, sha, recipe):
         """Why the workstation would refuse the recipe at `sha`, or None: its own admission check
-        (bench/ab_recipe_ci.py admit, run by bench/await-submit.sh), for each queue row's
-        arguments."""
+        (bench/ab_recipe_ci.py admit, run by bench/await-submit.sh), with the arguments that the
+        runner would pass for every row of the recipe it can run."""
         import ab_recipe_ci
 
         def manifest():
@@ -454,7 +475,7 @@ class World:
             return json.loads(text) if text else None
 
         try:
-            for args in ab_recipe_ci.queue_args(self.cwd, "refs/reconcile/default", recipe) or [[]]:
+            for _, args in self.runner_entries(recipe) or [("", [])]:
                 problem = ab_recipe_ci.refusal(
                     self.cwd, sha, recipe, args, lambda: self.checks(sha), manifest
                 )
@@ -1205,7 +1226,13 @@ def evaluate_row(world, row, rows, now):
         raise Gate("receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before")
     if row.missing:
         raise Gate("row-fields", f"the row is not a run request: {row.missing}")
-    if sum(r.recipe == recipe for r in rows) > 1 or world.queue().get(recipe) != row.branch:
+    # the runner also runs rows without a pin, so one that differs from this row counts too
+    entries = _gated("admission", world.runner_entries, recipe)
+    if (
+        sum(r.recipe == recipe for r in rows) > 1
+        or len(entries) > 1
+        or world.queue().get(recipe) != row.branch
+    ):
         raise Gate("duplicate-row", f"{recipe} has more than one queue row")
     _gated("release-refs", check_release_refs, world, recipe)
     programme, sep, _slug = row.claim.partition("--")

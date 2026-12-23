@@ -1249,6 +1249,11 @@ class Admission(Fixture):
             '{"version": 1, "shared": [], "recipes": {}}'
         )
         (w / "bench" / "workstation-queue.txt").write_text(self.ROW if row else "# none\n")
+        self.repin(manifest and row, status)
+
+    def repin(self, manifest=True, status="passed"):
+        """Commit the branch, and move the PR, review, checks and manifest to it."""
+        w = self.work
         git(w, "add", "-A")
         git(w, "commit", "-qm", "with a validator")
         self.sha = git(w, "rev-parse", "HEAD")
@@ -1265,7 +1270,7 @@ class Admission(Fixture):
         if manifest:
             import ab_recipe_ci
 
-            key = ab_recipe_ci.validation_key(w, self.sha, RECIPE)[0] if row else ""
+            key = ab_recipe_ci.validation_key(w, self.sha, RECIPE)[0]
             text = json.dumps(
                 {"commit": self.sha, "recipes": {RECIPE: {"status": status, "key": key}}}
             )
@@ -1310,6 +1315,57 @@ class Admission(Fixture):
 
     def test_a_pin_whose_validator_failed_is_refused(self):
         self.refused_unspent(status="failed")
+
+    # arguments: only what the runner would pass counts (bench/run-queue.sh reads args= from the
+    # third or fourth field, and runs rows without a pin too)
+
+    def with_args(self, *rows):
+        """A pin validated for args=red, and `rows` on the default branch. (row, request) results."""
+        self.pin(row=False, manifest=False)
+        w = self.work
+        git(w, "checkout", "-q", BRANCH)
+        (w / "Justfile").write_text(f"validate-{RECIPE} colour:\n    true\n")
+        (w / "bench" / "workstation-queue.txt").write_text(f"{RECIPE} {BRANCH} args=red demo\n")
+        self.repin()
+        (w / "bench" / "workstation-queue.txt").write_text(
+            "# repo: o/r\n" + "".join(row.format(sha=self.sha) + "\n" for row in rows))
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "rows")
+        git(w, "push", "-q", "origin", "master")
+        [(_, row)] = rr.reconcile_rows(self.world(), NOW, apply=True)
+        spent = self.spent()
+        self.publish()
+        request = next(d for d in self.reconcile() if d.ref.startswith("refs/"))
+        return row, spent, request
+
+    PINNED = f"{RECIPE} {BRANCH} %s claim={CLAIM} pr=7 review=99 demo"
+
+    def refused_on_both_paths(self, needle, *rows):
+        row, spent, request = self.with_args(*rows)
+        self.assertEqual((row.outcome, spent), ("refused", (None, None)))
+        self.assertEqual(request.outcome, "refused")
+        self.assertIn(needle, request.reason)
+        self.assertEqual(self.spent(), (None, None))
+        return row
+
+    def test_arguments_where_the_runner_reads_them_are_signalled(self):
+        for column in ("args=red pin={sha}", "expect=20m args=red pin={sha}"):
+            with self.subTest(column):
+                self.setUp()
+                row, spent, _ = self.with_args(self.PINNED % column)
+                self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
+
+    def test_arguments_the_runner_would_drop_are_refused(self):
+        row = self.refused_on_both_paths(
+            "does not read it", self.PINNED % "expect=20m pin={sha} args=red")
+        self.assertEqual(row.gate, "admission")
+
+    def test_a_row_without_a_pin_that_the_runner_would_run_is_counted(self):
+        for rows in ((f"{RECIPE} {BRANCH} demo", self.PINNED % "args=red pin={sha}"),
+                     (self.PINNED % "args=red pin={sha}", f"{RECIPE} {BRANCH} demo")):
+            with self.subTest(rows):
+                self.setUp()
+                self.assertEqual(self.refused_on_both_paths("(none)", *rows).gate, "duplicate-row")
 
     def test_an_explicit_request_takes_the_same_gate(self):
         self.pin(row=False)
