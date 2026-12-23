@@ -43,3 +43,25 @@ while a static mixed-radix vocabulary replaces online interning?
   edits, target-machine claims or adoption. A negative price ends this
   implementation. Preserve the laws, exact counterexamples, executable
   reference, counts and one delta under ordinary gates.
+
+## Refinement after a212e8bcc, before order search
+
+All four held-out coverage winners miss even with no charge beyond
+the transferred gather price. A lower split cost alone cannot rescue
+those four. One remaining lever is to increase useful merges per
+gather. Permit **every** permutation of the same contiguous tiers,
+testing the best order on the first 117 under a favourable cost bound.
+Different coordinates are used for writing and for testing a target.
+A new tier may address several disjoint earlier F intervals. Give
+interval acquisition, dispatch, merging adjacent ranges, codebook
+access, anchoring, false-target detection and lookup arithmetic for
+free. Require a gather for each candidate inside an earlier active
+letter's F bucket, even if it turns out to be nonliteral or protected.
+Charge the same transported gather rate 0.097 / 0.1979 ns, the explicit
+zero-initialisation 4 × 0.006 ns per row and the 17-byte dictionary
+copy at 2 × 0.006 ns per byte. These last two use the atlas L1/L2 read
+rate symmetrically as a cheap sensitivity. No claim of a machine floor.
+Find the maximum over orders by subset recurrence. If even this model
+misses the 3% gate on training, end this rescue. Otherwise check the
+one training winner on all blocks with actual range cuts and use the
+same charges as prices.txt. No second untouched test set is claimed.
