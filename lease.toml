@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On the direct decode_parallel route a block can only be placed once every earlier block has been inverted, so 29-43% of blocks are finished by a worker that did not build them and up to 40 Programs wait. Is that order a necessity? Price the oracle first: with every block length known before the walk (own-finish, one Program a worker) and with block starts taken from the Huffman end of the previous block instead of a whole-input magic pre-pass, what does the whole fresh call save? If it pays, compute the exact RLE1-expanded length from the BWT before the walk."
 checkpoint = "research/local-finish-schedule"
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
