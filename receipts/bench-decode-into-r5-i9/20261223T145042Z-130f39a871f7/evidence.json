@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-decode-into-r5-i9/20261223T145042Z-130f39a871f7",
+ "bundle": "decode-into-r5/run-20261223T145116Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "de2ccb952acae4ebe14ce3cc52c41613a77b04c8",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "decode-into-r5/run-20261223T145116Z",
+ "schema": 1,
+ "sha256": "d0cde667a9c5c0f1cdcae48242fb8bac74384071b4d8eb52d2e6f6ea8840c76d",
+ "size": 409534
+}
