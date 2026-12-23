@@ -177,6 +177,8 @@ fn decode_candidate(
             }
         };
         let crc = b.crc;
+        #[cfg(feature = "post-mtf-dispatch")]
+        dec.scratch.inverse.enable_post_mtf();
         let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
             dec.syms = s;
             take_buf(n)

@@ -1,0 +1,58 @@
+{
+  "default/base": {
+    "builds": {
+      "screen": {
+        "exe": "3c83a12a531af5ccb8ca958f0b9f19de0c2d2fcbf04121dea5c810dfa74eff56",
+        "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2"
+      },
+      "paired": {
+        "exe": "92aafdc341e5eaa83914ff14b87ee128ba79103221f38a2f02b6e3d095578aae",
+        "parent": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b"
+      }
+    },
+    "text_bytes": 749501,
+    "text_sha256": "dce26afc583fbe68049bafc54026334480c65bfab34d7f980da524aa8b682a34"
+  },
+  "default/RBS": {
+    "builds": {
+      "screen": {
+        "exe": "4289fb3404a0b7993abe06c975f4f347ce55d7ef87abeece741246c5c2ac60dc",
+        "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2"
+      },
+      "paired": {
+        "exe": "5f1b1940757262de535c2a1230cb5c316cbd8b52c68e8a725ade555c05fe0031",
+        "parent": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b"
+      }
+    },
+    "text_bytes": 754861,
+    "text_sha256": "3d794fb69fc2a92fa1454e2f194417e3f2f99cf25064c8e06d36270b3113148c"
+  },
+  "jcc32/base": {
+    "builds": {
+      "screen": {
+        "exe": "0a033d4cdb4ead514cace01d24caceaa08a8b2611b410502ba43e7b0f8d68412",
+        "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2"
+      },
+      "paired": {
+        "exe": "3f5dcccbe9a33a6d9321828a9723ee2c555e9c48e93fc1c77fce63086422e838",
+        "parent": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b"
+      }
+    },
+    "text_bytes": 775293,
+    "text_sha256": "c1a92f27201255e26c170a13b36533652f65fbc02a35e8ad928c4855b477afda"
+  },
+  "jcc32/RBS": {
+    "builds": {
+      "screen": {
+        "exe": "23704004698379a2b44b80ff9cc5a8f57938dba2fe99211c1a890dad2a0686b2",
+        "parent": "d22f44bb18ea848585a7be6b99039d8076167fc2"
+      },
+      "paired": {
+        "exe": "72e8b8d4e744e40cc65f2d323fb1b04ee4a35a9154ef5eaddf880ce9e0bd8533",
+        "parent": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b"
+      }
+    },
+    "text_bytes": 780861,
+    "text_sha256": "ff28188fafb49eb956e3e8a263492dc47f22a1bcb4b5ef60aa26a9aaf0b0b19d"
+  }
+}

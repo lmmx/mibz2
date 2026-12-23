@@ -1,0 +1,42 @@
+{
+  "pin": "bfec3a06e3ba0d441a2131bbf91120a4531afb79",
+  "controls": "d22f44bb18ea848585a7be6b99039d8076167fc2",
+  "earlier_route": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b",
+  "streams": 168,
+  "threads": [
+    1,
+    4,
+    10
+  ],
+  "transcripts": 504,
+  "coverage": {
+    "detect": {
+      "too_small": 141,
+      "sparse": 132,
+      "stream_fallback": 159,
+      "sparse_retry": 105,
+      "dense": 114,
+      "growth": 21,
+      "dense_retry": 39,
+      "cap_prepass": 48
+    },
+    "scalar": {
+      "too_small": 141,
+      "sparse": 132,
+      "stream_fallback": 159,
+      "sparse_retry": 105,
+      "dense": 114,
+      "growth": 21,
+      "dense_retry": 39,
+      "cap_prepass": 48
+    }
+  },
+  "fallback_and_status": {
+    "false/success": 345,
+    "true/RunUnfinished": 99,
+    "true/BlockCrc": 21,
+    "true/BadOrigPtr": 36,
+    "true/StreamCrc": 3
+  },
+  "stream_transcript_sha256": "30bdc21e45672baded939d1a9b53adb6f9b4cace511e7a43237f271fc8b2e333"
+}

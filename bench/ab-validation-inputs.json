@@ -8,5 +8,17 @@
   "bench/ab_recipe_ci.py",
   ".github/workflows/ab-recipe-validation.yml"
  ],
- "recipes": {}
+ "recipes": {
+  "bench-post-mtf-dispatch-i9": {
+   "paths": [
+    "bench/cooperative/bench-factorial-v5-i9.json",
+    "corpora/wikidata.bz2",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/factorial-stack-composition",
+    "research/composition-probes/post-mtf-dispatch",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  }
+ }
 }

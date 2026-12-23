@@ -1,0 +1,99 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--post-mtf-dispatch",
+  "investigation_budget_seconds": 7200,
+  "roles": {
+    "candidate": "bfec3a06e3ba0d441a2131bbf91120a4531afb79",
+    "baseline": "d22f44bb18ea848585a7be6b99039d8076167fc2"
+  },
+  "source_tree": "82ebc3deb2f2b312931123e46dae55826d0d45ec",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "question": "Can a paid routing decision after MTF/RLE2 on the recycled worker retain the matched RBS stack's Wikidata advantage and resolve non-Open guards with the AVX2 scanner fixed in all arms?",
+  "decision_rule": "Apply RULE.md and i9/score.py to the complete i9 10T grid. In both layouts require upper 95% Wikidata route/base <1, all guard point ratios <=1.015 vs both controls and peak RSS <=1.10x base. Either Wikidata route/star <=0.990 with upper <1 in both, or <=1.010 with upper <=1.015 in both and runs/pattern <1 with upper <=1.015 vs both controls in both. Exact digests, no fallback, checked code generation.",
+  "note": "Original v5 clock and workload. Wikidata x4 and five breadth files. The ab.py adapter delegates to stock locked ab via prepare_batch and includes verified binary digests and machine-code checks in machine.env.post_mtf_build. Opt-in comparative development only, no adoption or release decision.",
+  "sources": {
+    "research/composition-probes/factorial-stack-composition/v5/clock.rs": "d31df0d11c45c84ff10ac1f5d2a5173628555ac6279307b8cfca03d266157e68",
+    "bench/cooperative/bench-factorial-v5-i9.json": "45e040eec82b06e14f5649685e0381ba945ef95249a39fb3180c62c3d568fdba",
+    "research/composition-probes/factorial-stack-composition/asm_check.py": "63568554a7335aebe8a241052e233300edfb2f3ca2174786a40d4df9bf12115c",
+    "research/composition-probes/post-mtf-dispatch/codegen.py": "104b2d28a45be18bbe8f9e5f141bf649232a1a75df41bbf2bcd0484b5fac9f84",
+    "research/composition-probes/post-mtf-dispatch/screen.py": "c3b1cea29ad4d1d4f068fe62a77d615ba814b1fe95d9e16b908debd1a1c06245",
+    "research/composition-probes/post-mtf-dispatch/RULE.md": "7003b95b837408ad9843165857ebad7a02c566459ffdec1caaf7cec7e2997335",
+    "research/composition-probes/post-mtf-dispatch/i9/build.py": "3ed8f72415006518c1addcda81a6a61ec24a8dd6fc2af2c8b4709a176db19064",
+    "research/composition-probes/post-mtf-dispatch/i9/score.py": "dec5ae12b488f1fa0469bbbfa4fd80fcb5f7abe77551a0c5c31d37f8ecbb0f41",
+    "research/composition-probes/post-mtf-dispatch/i9/validate.py": "1f924858805b3f46aa722b178a7348044d6b808b85944073de5e206864183ac1",
+    "research/composition-probes/post-mtf-dispatch/i9/register.py": "5ce2b6bc5f4a3abac6839b4ce4dd2ad24821f3a5f42b62a4980b80c2ef3b01be",
+    "Cargo.lock": "8b95a67bc19f9ea1ca36e521891a020690071e9a814beb3b59c96202a26a94b3",
+    "Cargo.toml": "5f19b95d021de264eb05bfcda56ba49c145f56a3c57e9399c2367a0c3610266d",
+    "rust-toolchain.toml": "9ee862cf35ecb2ea2f85d3bece116d16adf505a0bba3c7ef3b483e048e31ace5",
+    "src/open.rs": "d04667f50fe3859bfbae0d98d547995b3c29e1feb204dbad44e921a8ee56c26b",
+    "src/open/dispatch.rs": "5b9a768fcff6488d4a1fdc6c726a3fce6682f2679012e947ff4b4bd764aa70b7",
+    "src/pooled/par_fused.rs": "87a89b93691cdc68da01646984ecbe7390e0abfb4f60795979c60242edf01aec",
+    "examples/ab.rs": "1bddf39a8fe93c2cc2955bf3cf798d87d11b409fce9d55739e7da1a9023a6101",
+    "bench/coop_measure.py": "1ae4a4443ae4ab8eec59407f727f9fc3121613516419854d1b957cdbac07547d"
+  },
+  "batches": 4,
+  "rounds_per_batch": 36,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 1800,
+  "prepare_ab": [
+    "cargo",
+    "build",
+    "--release",
+    "--example",
+    "ab",
+    "--locked"
+  ],
+  "measure": {
+    "ab": "research/composition-probes/post-mtf-dispatch/i9/ab.py",
+    "arms": [
+      "d_base@research/composition-probes/post-mtf-dispatch/i9/child.sh",
+      "d_star@research/composition-probes/post-mtf-dispatch/i9/child.sh",
+      "d_route@research/composition-probes/post-mtf-dispatch/i9/child.sh",
+      "j_base@research/composition-probes/post-mtf-dispatch/i9/child.sh",
+      "j_star@research/composition-probes/post-mtf-dispatch/i9/child.sh",
+      "j_route@research/composition-probes/post-mtf-dispatch/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo",
+        "env.post_mtf_build"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/post-mtf-dispatch/i9/ab.py": "57ec97d9a06cb2b235f8d1edaeb5739a83c838eab0054120306a777e5a377321",
+      "research/composition-probes/post-mtf-dispatch/i9/child.sh": "08781f36dc85e43a16e4a388cb58f6d6d7b80845d06c301665995d0b4e1c7c70"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "pin": "bfec3a06e3ba0d441a2131bbf91120a4531afb79",
+  "threads": 10,
+  "layouts": [
+    "default",
+    "jcc32"
+  ],
+  "bytes_per_layout": 979105736,
+  "files": {
+    "wikidata": {
+      "copies": 4,
+      "bytes": 838800784,
+      "original_counts": {
+        "column": 48,
+        "count/small": 150,
+        "open-fused": 233
+      }
+    },
+    "text": {
+      "copies": 8,
+      "bytes": 63501400,
+      "original_counts": {
+        "cap/staged": 4,
+        "count/staged": 4
+      }
+    },
+    "runs": {
+      "copies": 8,
+      "bytes": 20003552,
+      "original_counts": {
+        "cap/reserved": 1
+      }
+    },
+    "pattern": {
+      "copies": 8,
+      "bytes": 39200000,
+      "original_counts": {
+        "count/sparse": 6
+      }
+    },
+    "records": {
+      "copies": 4,
+      "bytes": 9600000,
+      "original_counts": {
+        "column": 3
+      }
+    },
+    "random": {
+      "copies": 4,
+      "bytes": 8000000,
+      "original_counts": {
+        "column": 3
+      }
+    }
+  }
+}

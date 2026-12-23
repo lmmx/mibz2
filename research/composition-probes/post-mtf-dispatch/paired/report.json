@@ -1,0 +1,582 @@
+{
+  "pin": "2a8961ca5d2b7d048f633b2a1a71f76ca517542b",
+  "fit": {
+    "sparse": true,
+    "dense": true,
+    "sources": {
+      "sparse": [
+        "pattern"
+      ],
+      "dense": [
+        "runs",
+        "text"
+      ]
+    }
+  },
+  "leave_out": {
+    "wikidata": {
+      "sparse": true,
+      "dense": true,
+      "sources": {
+        "sparse": [
+          "pattern"
+        ],
+        "dense": [
+          "runs",
+          "text"
+        ]
+      }
+    },
+    "text": {
+      "sparse": true,
+      "dense": true,
+      "sources": {
+        "sparse": [
+          "pattern"
+        ],
+        "dense": [
+          "runs"
+        ]
+      }
+    },
+    "runs": {
+      "sparse": true,
+      "dense": true,
+      "sources": {
+        "sparse": [
+          "pattern"
+        ],
+        "dense": [
+          "text"
+        ]
+      }
+    },
+    "pattern": {
+      "sparse": false,
+      "dense": true,
+      "sources": {
+        "sparse": [],
+        "dense": [
+          "runs",
+          "text"
+        ]
+      }
+    },
+    "records": {
+      "sparse": true,
+      "dense": true,
+      "sources": {
+        "sparse": [
+          "pattern"
+        ],
+        "dense": [
+          "runs",
+          "text"
+        ]
+      }
+    },
+    "random": {
+      "sparse": true,
+      "dense": true,
+      "sources": {
+        "sparse": [
+          "pattern"
+        ],
+        "dense": [
+          "runs",
+          "text"
+        ]
+      }
+    }
+  },
+  "result": {
+    "default": {
+      "wikidata": {
+        "train": {
+          "blocks": 256,
+          "ms": {
+            "base": 148.2555775,
+            "RBS": 138.3067505,
+            "RBSD": 137.032462
+          },
+          "route_over_base": 0.9242988649111701,
+          "route_over_star": 0.9907865053918681
+        },
+        "held": {
+          "blocks": 175,
+          "ms": {
+            "base": 80.4972385,
+            "RBS": 74.544127,
+            "RBSD": 74.648026
+          },
+          "route_over_base": 0.9273364824807002,
+          "route_over_star": 1.0013937918945648
+        },
+        "all": {
+          "blocks": 431,
+          "ms": {
+            "base": 228.752816,
+            "RBS": 212.8508775,
+            "RBSD": 211.680488
+          },
+          "route_over_base": 0.9253677908821896,
+          "route_over_star": 0.9945013639889739
+        },
+        "loco": {
+          "blocks": 431,
+          "ms": {
+            "base": 228.752816,
+            "RBS": 212.8508775,
+            "RBSD": 211.680488
+          },
+          "route_over_base": 0.9253677908821896,
+          "route_over_star": 0.9945013639889739
+        }
+      },
+      "text": {
+        "train": {
+          "blocks": 6,
+          "ms": {
+            "base": 21.5265345,
+            "RBS": 21.4807835,
+            "RBSD": 20.4462535
+          },
+          "route_over_base": 0.9498163069396981,
+          "route_over_star": 0.9518392799778462
+        },
+        "held": {
+          "blocks": 2,
+          "ms": {
+            "base": 7.362865,
+            "RBS": 7.4663515,
+            "RBSD": 6.145839
+          },
+          "route_over_base": 0.8347075493031585,
+          "route_over_star": 0.8231381820156739
+        },
+        "all": {
+          "blocks": 8,
+          "ms": {
+            "base": 28.8893995,
+            "RBS": 28.947135,
+            "RBSD": 26.5920925
+          },
+          "route_over_base": 0.9204792401448151,
+          "route_over_star": 0.9186433303330365
+        },
+        "loco": {
+          "blocks": 8,
+          "ms": {
+            "base": 28.8893995,
+            "RBS": 28.947135,
+            "RBSD": 26.5920925
+          },
+          "route_over_base": 0.9204792401448151,
+          "route_over_star": 0.9186433303330365
+        }
+      },
+      "runs": {
+        "train": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.0283015,
+            "RBS": 1.0318675,
+            "RBSD": 0.659313
+          },
+          "route_over_base": 0.6411670118151145,
+          "route_over_star": 0.6389512219349868
+        },
+        "all": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.0283015,
+            "RBS": 1.0318675,
+            "RBSD": 0.659313
+          },
+          "route_over_base": 0.6411670118151145,
+          "route_over_star": 0.6389512219349868
+        },
+        "loco": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.0283015,
+            "RBS": 1.0318675,
+            "RBSD": 0.659313
+          },
+          "route_over_base": 0.6411670118151145,
+          "route_over_star": 0.6389512219349868
+        }
+      },
+      "pattern": {
+        "train": {
+          "blocks": 4,
+          "ms": {
+            "base": 5.9564665,
+            "RBS": 6.095157,
+            "RBSD": 0.56242
+          },
+          "route_over_base": 0.0944217515535427,
+          "route_over_star": 0.09227325891687449
+        },
+        "held": {
+          "blocks": 2,
+          "ms": {
+            "base": 2.141777,
+            "RBS": 2.160035,
+            "RBSD": 0.1924375
+          },
+          "route_over_base": 0.089849456782849,
+          "route_over_star": 0.08908999159735838
+        },
+        "all": {
+          "blocks": 6,
+          "ms": {
+            "base": 8.0982435,
+            "RBS": 8.255192,
+            "RBSD": 0.7548575
+          },
+          "route_over_base": 0.09321249725326239,
+          "route_over_star": 0.09144033233872695
+        },
+        "loco": {
+          "blocks": 6,
+          "ms": {
+            "base": 8.0982435,
+            "RBS": 8.255192,
+            "RBSD": 8.255202229120169
+          },
+          "route_over_base": 1.0193818238634302,
+          "route_over_star": 1.0000012391135382
+        }
+      },
+      "records": {
+        "train": {
+          "blocks": 2,
+          "ms": {
+            "base": 5.7431605,
+            "RBS": 6.405337,
+            "RBSD": 6.130062
+          },
+          "route_over_base": 1.0673673493888949,
+          "route_over_star": 0.9570241191056771
+        },
+        "held": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.684133,
+            "RBS": 1.7127625,
+            "RBSD": 1.7868405
+          },
+          "route_over_base": 1.0609853853585198,
+          "route_over_star": 1.0432505966238752
+        },
+        "all": {
+          "blocks": 3,
+          "ms": {
+            "base": 7.4272935,
+            "RBS": 8.1180995,
+            "RBSD": 7.9169025
+          },
+          "route_over_base": 1.0659202440296724,
+          "route_over_star": 0.975216243654072
+        },
+        "loco": {
+          "blocks": 3,
+          "ms": {
+            "base": 7.4272935,
+            "RBS": 8.1180995,
+            "RBSD": 7.9169025
+          },
+          "route_over_base": 1.0659202440296724,
+          "route_over_star": 0.975216243654072
+        }
+      },
+      "random": {
+        "train": {
+          "blocks": 2,
+          "ms": {
+            "base": 6.044577,
+            "RBS": 6.0290195,
+            "RBSD": 6.400601
+          },
+          "route_over_base": 1.0588997377318545,
+          "route_over_star": 1.0616321609177082
+        },
+        "held": {
+          "blocks": 1,
+          "ms": {
+            "base": 0.5822995,
+            "RBS": 0.506086,
+            "RBSD": 0.5622005
+          },
+          "route_over_base": 0.9654833981482038,
+          "route_over_star": 1.110879376232498
+        },
+        "all": {
+          "blocks": 3,
+          "ms": {
+            "base": 6.6268765,
+            "RBS": 6.5351055,
+            "RBSD": 6.9628015
+          },
+          "route_over_base": 1.0506913023050906,
+          "route_over_star": 1.065445921263245
+        },
+        "loco": {
+          "blocks": 3,
+          "ms": {
+            "base": 6.6268765,
+            "RBS": 6.5351055,
+            "RBSD": 6.9628015
+          },
+          "route_over_base": 1.0506913023050906,
+          "route_over_star": 1.065445921263245
+        }
+      }
+    },
+    "jcc32": {
+      "wikidata": {
+        "train": {
+          "blocks": 256,
+          "ms": {
+            "base": 150.936124,
+            "RBS": 145.1298965,
+            "RBSD": 141.19137
+          },
+          "route_over_base": 0.9354378942445879,
+          "route_over_star": 0.9728620594723569
+        },
+        "held": {
+          "blocks": 175,
+          "ms": {
+            "base": 81.573358,
+            "RBS": 77.1778475,
+            "RBSD": 76.0455205
+          },
+          "route_over_base": 0.9322347683664071,
+          "route_over_star": 0.9853283417887497
+        },
+        "all": {
+          "blocks": 431,
+          "ms": {
+            "base": 232.509482,
+            "RBS": 222.307744,
+            "RBSD": 217.2368905
+          },
+          "route_over_base": 0.9343141132627013,
+          "route_over_star": 0.9771899376568727
+        },
+        "loco": {
+          "blocks": 431,
+          "ms": {
+            "base": 232.509482,
+            "RBS": 222.307744,
+            "RBSD": 217.2368905
+          },
+          "route_over_base": 0.9343141132627013,
+          "route_over_star": 0.9771899376568727
+        }
+      },
+      "text": {
+        "train": {
+          "blocks": 6,
+          "ms": {
+            "base": 22.4729005,
+            "RBS": 21.8162655,
+            "RBSD": 19.989977
+          },
+          "route_over_base": 0.88951477358252,
+          "route_over_star": 0.9162877578657997
+        },
+        "held": {
+          "blocks": 2,
+          "ms": {
+            "base": 8.0517735,
+            "RBS": 7.5069795,
+            "RBSD": 6.2206955
+          },
+          "route_over_base": 0.7725869958959973,
+          "route_over_star": 0.8286549203977446
+        },
+        "all": {
+          "blocks": 8,
+          "ms": {
+            "base": 30.524674,
+            "RBS": 29.323245,
+            "RBSD": 26.2106725
+          },
+          "route_over_base": 0.8586716601789097,
+          "route_over_star": 0.8938530677624527
+        },
+        "loco": {
+          "blocks": 8,
+          "ms": {
+            "base": 30.524674,
+            "RBS": 29.323245,
+            "RBSD": 26.2106725
+          },
+          "route_over_base": 0.8586716601789097,
+          "route_over_star": 0.8938530677624527
+        }
+      },
+      "runs": {
+        "train": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.33788,
+            "RBS": 1.0836165,
+            "RBSD": 0.743579
+          },
+          "route_over_base": 0.5557890094776811,
+          "route_over_star": 0.6862012529340408
+        },
+        "all": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.33788,
+            "RBS": 1.0836165,
+            "RBSD": 0.743579
+          },
+          "route_over_base": 0.5557890094776811,
+          "route_over_star": 0.6862012529340408
+        },
+        "loco": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.33788,
+            "RBS": 1.0836165,
+            "RBSD": 0.743579
+          },
+          "route_over_base": 0.5557890094776811,
+          "route_over_star": 0.6862012529340408
+        }
+      },
+      "pattern": {
+        "train": {
+          "blocks": 4,
+          "ms": {
+            "base": 6.5725155,
+            "RBS": 6.3964305,
+            "RBSD": 0.5604235
+          },
+          "route_over_base": 0.08526773348803818,
+          "route_over_star": 0.08761503779334427
+        },
+        "held": {
+          "blocks": 2,
+          "ms": {
+            "base": 2.5203005,
+            "RBS": 2.14949,
+            "RBSD": 0.191745
+          },
+          "route_over_base": 0.07608021345073732,
+          "route_over_star": 0.08920488115785605
+        },
+        "all": {
+          "blocks": 6,
+          "ms": {
+            "base": 9.092816,
+            "RBS": 8.5459205,
+            "RBSD": 0.7521685
+          },
+          "route_over_base": 0.08272118340456906,
+          "route_over_star": 0.08801491893120232
+        },
+        "loco": {
+          "blocks": 6,
+          "ms": {
+            "base": 9.092816,
+            "RBS": 8.5459205,
+            "RBSD": 8.545932326733386
+          },
+          "route_over_base": 0.9398554118694787,
+          "route_over_star": 1.0000013839039792
+        }
+      },
+      "records": {
+        "train": {
+          "blocks": 2,
+          "ms": {
+            "base": 6.1399745,
+            "RBS": 6.904945,
+            "RBSD": 6.3775095
+          },
+          "route_over_base": 1.0386866427539723,
+          "route_over_star": 0.9236148151795561
+        },
+        "held": {
+          "blocks": 1,
+          "ms": {
+            "base": 1.8975765,
+            "RBS": 1.7421915,
+            "RBSD": 1.946344
+          },
+          "route_over_base": 1.0256998861442477,
+          "route_over_star": 1.1171814349915035
+        },
+        "all": {
+          "blocks": 3,
+          "ms": {
+            "base": 8.037551,
+            "RBS": 8.6471365,
+            "RBSD": 8.3238535
+          },
+          "route_over_base": 1.0356206137914397,
+          "route_over_star": 0.9626138664516283
+        },
+        "loco": {
+          "blocks": 3,
+          "ms": {
+            "base": 8.037551,
+            "RBS": 8.6471365,
+            "RBSD": 8.3238535
+          },
+          "route_over_base": 1.0356206137914397,
+          "route_over_star": 0.9626138664516283
+        }
+      },
+      "random": {
+        "train": {
+          "blocks": 2,
+          "ms": {
+            "base": 6.7230535,
+            "RBS": 6.468793,
+            "RBSD": 6.8383345
+          },
+          "route_over_base": 1.017147119236817,
+          "route_over_star": 1.0571268086643058
+        },
+        "held": {
+          "blocks": 1,
+          "ms": {
+            "base": 0.5425605,
+            "RBS": 0.5104595,
+            "RBSD": 0.545472
+          },
+          "route_over_base": 1.0053662218314825,
+          "route_over_star": 1.0685901623929028
+        },
+        "all": {
+          "blocks": 3,
+          "ms": {
+            "base": 7.265614,
+            "RBS": 6.9792525,
+            "RBSD": 7.3838065
+          },
+          "route_over_base": 1.0162673794671724,
+          "route_over_star": 1.0579652333828014
+        },
+        "loco": {
+          "blocks": 3,
+          "ms": {
+            "base": 7.265614,
+            "RBS": 6.9792525,
+            "RBSD": 7.3838065
+          },
+          "route_over_base": 1.0162673794671724,
+          "route_over_star": 1.0579652333828014
+        }
+      }
+    }
+  }
+}

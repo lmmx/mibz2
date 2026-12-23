@@ -1,0 +1,147 @@
+{
+  "training": {
+    "default": {
+      "blocks": 256,
+      "base_ms": 189.3307915,
+      "star_ms": 183.7020675,
+      "optimistic_net_pct": 8.584118085349601,
+      "cross_net_pct": -1.6758981224728409,
+      "omission_over_star": 1.0000036423137773,
+      "charge_ns": 669.1005713532018,
+      "variants": {
+        "AS": {
+          "eligible": 147,
+          "ratio": 1.1242414737687771,
+          "ms": 206.52548310057136,
+          "wins": 0
+        },
+        "nt_cells": {
+          "eligible": 112,
+          "ratio": 1.6372925857275469,
+          "ms": 300.77403310057133,
+          "wins": 0
+        }
+      }
+    },
+    "jcc32": {
+      "blocks": 256,
+      "base_ms": 207.4829585,
+      "star_ms": 179.5131235,
+      "optimistic_net_pct": 5.757447156596507,
+      "cross_net_pct": -10.4550011914474,
+      "omission_over_star": 1.0000034413936967,
+      "charge_ns": 617.7753316906179,
+      "variants": {
+        "AS": {
+          "eligible": 147,
+          "ratio": 1.1306546970942304,
+          "ms": 202.96735627533167,
+          "wins": 1
+        },
+        "nt_cells": {
+          "eligible": 112,
+          "ratio": 1.9295684879291384,
+          "ms": 346.38286627533165,
+          "wins": 0
+        }
+      }
+    }
+  },
+  "nomination": null,
+  "held": {
+    "default": {
+      "blocks": 175,
+      "base_ms": 99.716733,
+      "star_ms": 104.6426595,
+      "optimistic_net_pct": 13.98166261918381,
+      "cross_net_pct": 2.7792591740639083,
+      "omission_over_star": 1.000004370999083,
+      "charge_ns": 457.3929686984778,
+      "variants": {
+        "AS": {
+          "eligible": 86,
+          "ratio": 1.027827005801288,
+          "ms": 107.5545513929687,
+          "wins": 4
+        },
+        "nt_cells": {
+          "eligible": 86,
+          "ratio": 1.8883794461757606,
+          "ms": 197.6050473929687,
+          "wins": 0
+        }
+      }
+    },
+    "jcc32": {
+      "blocks": 175,
+      "base_ms": 115.32048,
+      "star_ms": 99.460151,
+      "optimistic_net_pct": 7.071625793775793,
+      "cross_net_pct": -4.833097200265324,
+      "omission_over_star": 1.0000042459955207,
+      "charge_ns": 422.30735564788336,
+      "variants": {
+        "AS": {
+          "eligible": 86,
+          "ratio": 1.1802055157482683,
+          "ms": 117.38341880735564,
+          "wins": 1
+        },
+        "nt_cells": {
+          "eligible": 86,
+          "ratio": 2.2361642835969113,
+          "ms": 222.40923730735565,
+          "wins": 1
+        }
+      }
+    }
+  },
+  "all": {
+    "default": {
+      "blocks": 431,
+      "base_ms": 289.0475245,
+      "star_ms": 288.344727,
+      "optimistic_net_pct": 10.54293113758239,
+      "cross_net_pct": -0.035505118268042146,
+      "omission_over_star": 1.0000039067596338,
+      "charge_ns": 1126.4935400516795,
+      "variants": {
+        "AS": {
+          "eligible": 233,
+          "ratio": 1.089251874869694,
+          "ms": 314.08003449354004,
+          "wins": 1
+        },
+        "nt_cells": {
+          "eligible": 198,
+          "ratio": 1.728414060762554,
+          "ms": 498.3790804935401,
+          "wins": 0
+        }
+      }
+    },
+    "jcc32": {
+      "blocks": 431,
+      "base_ms": 322.8034385,
+      "star_ms": 278.9732745,
+      "optimistic_net_pct": 6.225980946899867,
+      "cross_net_pct": -8.433311989492953,
+      "omission_over_star": 1.000003728252067,
+      "charge_ns": 1040.0826873385013,
+      "variants": {
+        "AS": {
+          "eligible": 233,
+          "ratio": 1.1483206613853878,
+          "ms": 320.35077508268733,
+          "wins": 2
+        },
+        "nt_cells": {
+          "eligible": 198,
+          "ratio": 2.0388766795031734,
+          "ms": 568.7921035826873,
+          "wins": 0
+        }
+      }
+    }
+  }
+}

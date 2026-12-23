@@ -1,0 +1,32 @@
+id = "post-mtf-dispatch-feature"
+title = "Opt-in paid record consumers for the recycled par_fused worker"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write", "long-context"]
+priority = 2
+status = "done"
+owned_paths = [
+  "Cargo.toml",
+  "src/pooled/par_fused.rs",
+  "src/open.rs",
+  "src/open/dispatch.rs",
+  "tests/post_mtf_dispatch.rs",
+  ".just/par-fused-i9.just",
+  "bench/cooperative/bench-post-mtf-dispatch-i9.json",
+]
+mechanisms = ["post-mtf-paid-consumers"]
+needs_louis = ""
+question = """
+Can the count-based choice earned by decoder-composition--post-mtf-dispatch retain Open's gain and improve the two non-Open guards on recycled-buffer decoding? Implement only the safe opt-in consumers and the comparison registration. Keep the scanner fixed and leave the default, other experiments, queue and release gate alone.
+"""
+why = """
+Paired downstream timing on original training blocks and the sparse coverage oracle justify trying an exact alternate consumer when the normal Open admission would decline.
+"""
+stop_test = """
+No new unsafe code. Compare complete outputs with stock and libbzip2 and exercise malformed data, short cycles, rejection and recovery. Preserve stock fallback. Stop or revise on any mismatch. Freeze the rule and score before the 10-thread workstation run, each layout against both matched controls. The investigation's 12 local CPU-hour and 7,200 workstation-second budgets cover this work. Queue authority remains separate.
+"""
+done_when = """
+Verified opt-in source, tests and pinned comparison ready for ordinary workstation gates, or a documented obstruction. This is comparative development only.
+"""
+premises = ["docs/team/PERFORMANCE-POLICY.md", "frontier/CAPABILITIES.md"]
+links = ["research/composition-probes/post-mtf-dispatch/README.md", "research/composition-probes/post-mtf-dispatch/RULE.md", "docs/journal/2026-12-21-post-mtf-dispatch.md", "bench/cooperative/bench-post-mtf-dispatch-i9.json"]
