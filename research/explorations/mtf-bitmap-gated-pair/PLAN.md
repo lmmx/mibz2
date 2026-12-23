@@ -1,0 +1,64 @@
+# PLAN: Pass-1 Bitmap-Gated Multi-Literal MTF (`explore--mtf-bitmap-gated-pair`)
+
+- **Claim:** `explore--mtf-bitmap-gated-pair` (session `3d913105b1c3`, mechanism `pass1-gt16-gated-pair-mtf`)
+- **Baseline pin:** `origin/master` `0164e72d` (`v0.5.35` default: `par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2`)
+- **Target kernel:** `src/runs.rs::front_avx2_u8` (#1 front-half stage on 0.5.35: **438.0M Ir = 17.5% of non-memset `decode-1t` Ir** on Wikidata x1; **278.1M Ir = 18.7%** on distinct `c00-100`; **30.7 ms = 12.7%** of i9 10T CPU ledger in `docs/journal/2026-12-22-ground-up-decoder.md`)
+- **Host:** 4-vCPU `Intel(R) Xeon(R) CPU @ 2.00GHz` (family 6 model 85, Skylake-SP, single Port-5 shuffle unit matching Comet Lake i9-10900K). VM screening only (no physical i9 run under this claim).
+- **Corpora:**
+  - `wikidata`: all 383 records-route blocks from `wikidata.bz2` (SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`; covers all 233 Open blocks + 150 non-Open records-route blocks; 15,148,085 literals).
+  - `c00`: all 436 distinct blocks from `prefix/wikidata-20261214/c00.bin` (43,908,163 literals; 1.8x denser thin runs than benchmark).
+  - `synthetic`: edge/refusal suite (empty, all-RUNA, all-RUNB, `s==2`, `s==16`/`17`, `s==32`/`33`, `s==255`, runs `> 127`, spans `> 22`, word-crossing stretches, `max_len` overflow).
+
+## Prior evidence & what is new
+
+- `frontier/dead-ends.tsv:58`: per-literal `s < 17` 1-`vpshufb` branch regressed +10..18% from 15–17.5% misprediction.
+- `frontier/dead-ends.tsv:192-196` (`hot-loop-chain-mtf-front`): `V1/V1f` (base+disp), `V2` (`cold_path`), `V3/V3b` (3-shuffle near move), `V4` (deferred counts), `V5/V5w` (tile-expanded positions) produced zero VM keepers on Golden Cove.
+- `docs/journal/2026-12-20-atlas-hill-climb.md:180-181`: `B1_V3b` (`1.023x D / 0.993x J`) and `B2_PAIR16` (`1.464x D / 1.395x J` — branched per pair on `((s-1)|(s2-1)) < 16` with ~21.6% unpredictable fallback + `w2!=0` branch) stopped on Skylake-SP.
+- `research/composition-probes/rle2-executing-huff-front/findings.tsv:8`: `PAIR32` (31.7 KiB table) regressed `1.043–1.107x` because the table spilled L1d (+39..41% D1mr) and pair/word-boundary branching added +27..37% Bcm.
+
+**What is new:** Shift the `s <= 16` / `s <= 32` classification into `front_avx2_u8`'s Pass 1 (already loading 64 bytes/iter into `ymm2, ymm3`), emitting a 3rd L1d-hot bitmap (`gt16` or `gt32`, ~1.7 KiB/block) alongside `lit` and `one`. Pass 2 uses that bitmap to enter **counted/stretch-bounded** fast loops with **zero per-literal/per-pair `s <= 16` branch** on **100% L1d-resident** tables (`STEPS16` = 256 B, `COMP16` = 4 KiB).
+
+## Pre-timing census (measured before this plan)
+
+| Metric | `wikidata` (431 blks) | `c00` distinct (436 blks) |
+|---|---:|---:|
+| `s <= 16` / `s <= 32` | 84.83% / 98.48% | 83.31% / 98.27% |
+| `s <= 16` 1-bit / 2-bit miss rate | 22.43% / 17.47% | 24.42% / 19.31% |
+| `w == 1` (`zeros_after == 0`) | 71.67% | 70.89% |
+| 64-sym words ALL `s <= 16` (share of lits) | 16.56% (16.23%) | 17.13% (13.83%) |
+| 64-sym words ALL `s <= 32` (share of lits) | 75.49% (80.75%) | 71.58% (73.06%) |
+| `lt16` (RUN ok) stretch `>= 4` / `>= 8` | 74.8% / 60.1% | 71.9% / 56.0% |
+| `pure16` (no RUN) stretch `>= 2` / `>= 4` | 68.6% / 48.1% | 66.9% / 40.6% |
+| non-overlap 2-lit pairs in `s <= 16` (any `w`) | 38.69% lits saved | 37.66% lits saved |
+| non-overlap 2-lit pairs in `pure16` (`w=1`) | 31.73% lits saved | 30.45% lits saved |
+| `s == 2` (`2after2`) | 14.53% (41.88%) | 17.18% (48.38%) |
+
+## Arms
+
+- **`A` (verbatim):** Exact copy of `src/runs.rs::front_avx2_u8` (`0.5.35` @ `0164e72d`).
+- **`M1_word32`:** Pass 1 emits `gt32` (`s > 32`). Words with `gt32 == 0` (75.5% WD / 71.6% `c00` lit-words) run a `s < 33`-guaranteed loop with zero `cmp $0x21; jae` check and no far-path code.
+- **`M2_stretch16`:** Pass 1 emits `gt16` (`s > 16`). While `tz` is strictly before the first set bit of `w & gt16`, runs a 1-`vpshufb` loop (`STEPS16`, 256 B) leaving `f1` untouched.
+- **`M3a_pair16_stretch`:** Pass 1 emits `gt16`. Inside each `lt16` stretch (`stop = (w & gt16).trailing_zeros()`), consumes pairs of literals `(tz, t2)` via 1 `vpshufb(f0, COMP16[s1][s2])` (4 KiB table, `c2 | (c1 << 8)` from one `vmovd`, `f1` untouched!), falling back to `STEPS16` for any odd leftover literal.
+- **`M3b_pair16_pure_w1`:** Pass 1 emits `gt16`. Computes `pure = w & !gt16` and handles adjacent 1-bit pairs (`(pure >> tz) & 3 == 3`, or `pure & (pure >> 1)` stretches) with `COMP16`, skipping `bzhi`/`shrx`/`cmp 0x7f` for the first literal (`w1 = 1`) and storing `(1, c1)` directly, while keeping `M2`/`A` for non-pure positions.
+- **`M4_word16`:** Pass 1 emits `gt16`. Only enters the `STEPS16` + `COMP16` fast loop when an entire 64-symbol word has `gt16 == 0` (16.6% WD / 17.1% `c00` — zero stretch-entry branch on mixed words!).
+- **`M5_s2_toggle`:** Fast-path for `s == 2` (`c = f0[1]; f0 = swap01`)? Only if a bitmap (`eq2`) or `(s1, s2) == (2, 2)` check beats 4 `vpshufb`s without branch blowup; **bonus arm: `M5_eq2_stretch`** using Pass 1 `neq2` bitmap to handle streaks of `s == 2` (14.5% WD / 17.2% `c00`, 42–48% `2after2`!) with zero `vpshufb`!
+- **`M6_v3b_ctrl`:** Calibrated Skylake-SP control (3-shuffle `alignr + vpblendvb`, matching `atlas-hill-climb` `B1_V3b`).
+
+## Frozen predictions (before timing)
+
+1. **`P1` (`M1_word32`):** Because `s < 33` is already 98.5% predicted, removing it via a 64-bit `gt32` check saves only ~1–2% Ir and will land **0.96–1.02x** (unlikely to clear `0.94`).
+2. **`P2` (`M2_stretch16`):** Cutting 4 `vpshufb` + 2 `vpor` -> 1 `vpshufb` on ~75% of literals will cut Skylake-SP Port-5 pressure substantially, but stretch-entry branching every ~7.6 literals (`1.70M` times on WD) will eat part of the gain. Predicted ratio: **0.88–0.98x** on `wikidata` and `c00`.
+3. **`P3` (`M3a_pair16_stretch`):** Composing pairs with `COMP16` (4 KiB, `1 vpshufb / 2 lits`, `c2 | (c1 << 8)` from one `vmovd`) cuts Port-5 shuffles by up to **8x** on pairs and avoids `B2_PAIR16`'s 21.6% mispredict wall. However, checking `t2 < stop` inside the stretch still branches per pair (~2–3 lits). Predicted ratio: **0.80–0.96x** if pair-loop branch cost < Port-5 savings; **> 1.00x** if `Bcm` rises > +20%.
+4. **`P4` (`M3b_pair16_pure_w1`):** Skipping `bzhi`/`shrx`/`cmp 0x7f` for the 1st literal of `pure16` `w1` pairs cuts `Ir` by the most (~20–30%), but checking adjacency adds a ~28–34%-missable branch unless counted over `pure` streaks (`>= 2`). Predicted ratio: **0.85–1.05x**.
+5. **`P5` (`M4_word16`):** Word-level `gt16 == 0` has near-zero overhead on mixed words (only 1 branch per 64 symbols!), covering 16.6% of lit-words (16.2% WD / 13.8% `c00` lits). Predicted ratio: **0.95–0.99x** (safe win, bounded by 16% coverage).
+6. **`P6` (`M6_v3b_ctrl`):** Replicates `atlas-hill-climb` `B1_V3b` (~0.99–1.03x).
+
+## Frozen contract & decision rule
+
+- **Exactness:** Every arm must match `A` bit-for-bit on return value, `runs` records, `counts`, `len`, `trusted`, and `injective` on ALL 383 `wikidata` blocks, ALL 436 `c00` blocks, and ALL synthetic edge/refusal cases, in BOTH `default` and `jcc32` (`-C llvm-args=-x86-branches-within-32B-boundaries`) builds before timing.
+- **Timing protocol:** 15 interleaved, rotated rounds after 2 warmup rounds, pinned to CPU 0 (`taskset -c 0`), separately in `default` and `jcc32`, separately on `wikidata` (383 blks) and `c00` (436 distinct blks).
+- **Callgrind audit:** `--cache-sim=yes --branch-sim=yes` on `A` and every competitive arm (`Ir`, `D1mr`, `Bcm`) on `wikidata`.
+- **KEEP gate:** Paired median vs `A` **`<= 0.94`** (`>= 6%` faster on `front_avx2_u8`, translating to `~>= 0.8%` warm `10t_par_fused` CPU / `~>= 1.0%` fresh `decode_parallel` Ir!) on **BOTH** `wikidata` and `c00`, in **BOTH** `default` and `jcc32` builds, with exact parity.
+- **Minor-win note:** Any arm between `0.94` and `0.98` in both builds & both corpora will be tested in full `decode` / `decode_parallel` context only if `Bcm` and `D1mr` do not regress; otherwise clean STOP.
+- **Whole-decode pricing:** If any arm passes the KEEP gate, port to a scratch `src/runs.rs` patch, verify all library tests + malformed-input parity + Miri (for any changed `unsafe`), and measure full `decode_parallel` and `decode` on `wikidata` and `c00` before deciding on a PR / i9 recipe.
+- **Budget:** 1 session, VM only, no i9 queue spend, no `src/` edit unless a KEEP survives.
