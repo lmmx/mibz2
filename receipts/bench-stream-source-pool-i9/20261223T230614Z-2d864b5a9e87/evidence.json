@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-source-pool-i9/20261223T230614Z-2d864b5a9e87",
+ "bundle": "stream-source-pool-i9/run-20261223T230619Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "ad89b75dd29e73bc109b29399674a5a877b16505",
+ "head": "",
+ "outcome": "VERDICT GUARD text-x8,pattern",
+ "repo": "lmmx/mibz2",
+ "run": "stream-source-pool-i9/run-20261223T230619Z",
+ "schema": 1,
+ "sha256": "382965fa50a1d172f4682f17337feb885ad9fec5cef5127ccf0c60998fae5090",
+ "size": 14256
+}
