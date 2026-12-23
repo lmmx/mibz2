@@ -3,7 +3,7 @@
 //!
 //!   ft_probe micro W MAP PAGES PACE_NS DUMP     W workers write the Wikidata x4 output (same total bytes, same
 //!                                               block-sized segments) into fresh or already populated pages
-//!   ft_probe insitu THREADS INPUT                 the public `mibz2::decode_parallel` once (a first call), the
+//!   ft_probe insitu THREADS INPUT [drop]                 the public `mibz2::decode_parallel` once (a first call), the
 //!                                               result dropped afterwards
 //!
 //!   MAP    shared    one mapping from the global allocator, `alloc_zeroed`, exactly as `demand_zero::try_zeroed`
@@ -390,12 +390,18 @@ fn insitu(args: &[String]) {
     let threads: usize = args[0].parse().unwrap();
     let data = std::fs::read(&args[1]).expect("read input");
     let mut ctl = Ctl::open();
+    // `drop` as a third argument moves the counted bracket from the call to the free of its result
+    let bracket_drop = args.get(2).map(String::as_str) == Some("drop");
     let rb = ru(0);
-    ctl.send(b"enable\n");
+    if !bracket_drop {
+        ctl.send(b"enable\n");
+    }
     let t = Instant::now();
     let out = mibz2::decode_parallel(&data, threads).expect("decode_parallel");
     let call_us = t.elapsed().as_secs_f64() * 1e6;
-    ctl.send(b"disable\n");
+    if !bracket_drop {
+        ctl.send(b"disable\n");
+    }
     let ra = ru(0);
     let (ut, st, mf, maj, sw) = delta(&rb, &ra);
     let huge_kb = smaps_kb("AnonHugePages");
@@ -403,7 +409,13 @@ fn insitu(args: &[String]) {
     let len = out.len();
     let t = Instant::now();
     let rf0 = ru(0);
+    if bracket_drop {
+        ctl.send(b"enable\n");
+    }
     drop(out);
+    if bracket_drop {
+        ctl.send(b"disable\n");
+    }
     let free_us = t.elapsed().as_secs_f64() * 1e6;
     let rf1 = ru(0);
     let (_, free_st, free_mf, _, _) = delta(&rf0, &rf1);
@@ -420,7 +432,7 @@ fn main() {
         Some("micro") => micro(&a[2..]),
         Some("insitu") => insitu(&a[2..]),
         _ => {
-            eprintln!("usage: ft_probe micro W shared|separate fresh|populated PACE_NS DUMP | insitu THREADS INPUT");
+            eprintln!("usage: ft_probe micro W shared|separate fresh|populated PACE_NS DUMP | insitu THREADS INPUT [drop]");
             std::process::exit(2);
         }
     }

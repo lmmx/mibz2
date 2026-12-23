@@ -11,6 +11,8 @@ Phases (each a rotated order so drift reaches every cell alike):
            counter group, so only the probe's bracket is counted and nothing is multiplexed
   imc      the same micro cells under `perf stat -a` on the memory controller (uncore_imc data_reads/data_writes)
   profile  `perf record -e cycles:k -c N` of the fresh cells, kernel symbols only
+A job that fails is recorded as {"failed": ...} and the run goes on; the scorer then reads the cell as missing.
+The in-situ `-drop` cell counts only the free of the call's result (the call's own bracket closes before it).
 Workers are pinned one per physical core (the first logical CPU of each core); the idle main thread sits on a
 sibling. THP is never changed: the machine's settings are recorded and AnonHugePages is asserted zero by the scorer.
 """
@@ -19,7 +21,7 @@ import argparse, json, os, random, re, shutil, subprocess, sys, tempfile, time
 W_SWEEP = [1, 2, 4, 6, 8, 10]
 W_COUNT = [1, 4, 10]
 PACE_BURST_NS = 4500.0  # per 4 KiB of a segment: PREDICTIONS.md section 3
-SAMPLE_CYCLES = 20000
+SAMPLE_CYCLES = 100000  # about 49,000 samples a second of kernel time per core at 4.9 GHz, under perf's default 100,000 limit
 
 
 def raw(name, ev, um, cm=0):
@@ -111,7 +113,7 @@ def probe_host(binp=None):
         out["note"].append("imc: " + p.stderr.strip()[:120])
     with tempfile.TemporaryDirectory(prefix="ftsym-") as d:
         pd = os.path.join(d, "p.data")
-        r = sh(["perf", "record", "-q", "-e", "cycles:k", "-c", "20000", "-o", pd, "--", "python3", "-c", "x = bytearray(300_000_000); x[::4096] = b'a' * len(x[::4096])"])
+        r = sh(["perf", "record", "-q", "-e", "cycles:k", "-c", str(SAMPLE_CYCLES), "-o", pd, "--", "python3", "-c", "x = bytearray(300_000_000); x[::4096] = b'a' * len(x[::4096])"])
         if r.returncode == 0 and os.path.exists(pd):
             rep = sh(["perf", "report", "-i", pd, "--stdio", "--no-children", "--sort", "symbol"])
             out["symbols"] = bool(re.search(r"\[k\] (clear_page|do_anonymous_page|handle_mm_fault|asm_exc_page_fault)", rep.stdout))
@@ -128,7 +130,7 @@ def cell_args(c):
 
 def cell_id(c):
     if c["kind"] == "insitu":
-        return f"insitu-{c['threads']}"
+        return f"insitu-{c['threads']}" + ("-drop" if c.get("drop") else "")
     return f"micro-w{c['w']}-{c['map']}-{c['pages']}-p{int(c['pace'])}"
 
 
@@ -140,10 +142,15 @@ def insitu_cells():
     return [dict(kind="insitu", threads=10, cores=0), dict(kind="insitu", threads=8, cores=8)]
 
 
+def drop_cells():
+    """the free of the call's result, counted apart: the call's own bracket closes before it"""
+    return [dict(kind="insitu", threads=10, cores=0, drop=True)]
+
+
 def run_one(binp, dump, inp, cell, env_extra, wrap, tmp, group=None, imc=False, record=False):
     lead, main = env_extra["cpus"], env_extra["main"]
     env = {**os.environ, "FT_CPUS": ",".join(map(str, lead[: max(cell.get("w", 1), 1)])), "FT_MAIN_CPU": str(main)}
-    args = cell_args(cell) + ([dump] if cell["kind"] == "micro" else [inp])
+    args = cell_args(cell) + ([dump] if cell["kind"] == "micro" else [inp] + (["drop"] if cell.get("drop") else []))
     cmd = [binp, *args]
     pre = []
     if cell["kind"] == "insitu" and cell["cores"]:
@@ -166,10 +173,16 @@ def run_one(binp, dump, inp, cell, env_extra, wrap, tmp, group=None, imc=False, 
     else:
         cmd = [*pre, *cmd]
     load = os.getloadavg()[0]
-    p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=1800)
+    try:
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=1800)
+    except subprocess.TimeoutExpired:
+        return {"failed": "timeout", "cmd": " ".join(cmd), "load1": load}
     if p.returncode != 0:
-        raise SystemExit(f"{' '.join(cmd)}: rc={p.returncode}\n{p.stderr[-600:]}")
-    res = json.loads(p.stdout.strip().splitlines()[-1])
+        return {"failed": f"rc={p.returncode}", "cmd": " ".join(cmd), "stderr": p.stderr[-600:], "load1": load}
+    try:
+        res = json.loads(p.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"failed": "no result line", "cmd": " ".join(cmd), "stderr": p.stderr[-600:], "load1": load}
     rec = {"result": res, "load1": load}
     if csv:
         vals, en = parse(open(csv).read())
@@ -208,8 +221,8 @@ def main():
         ws, wc, a.reps_time, a.reps_count, a.reps_profile = [1, 4], [1, 4], 1, 1, 1
     micro_t = micro_cells(ws)
     cells_t = micro_t + insitu_cells()
-    cells_c = micro_cells(wc) + insitu_cells()
-    cells_p = [c for c in micro_cells(wc) if c["pages"] == "fresh"] + insitu_cells()
+    cells_c = micro_cells(wc) + insitu_cells() + drop_cells()
+    cells_p = [c for c in micro_cells(wc) if c["pages"] == "fresh"] + insitu_cells() + drop_cells()
     jobs = []
     for rep in range(a.reps_time):
         order = cells_t[rep % len(cells_t):] + cells_t[: rep % len(cells_t)]
@@ -232,6 +245,8 @@ def main():
         for i, (phase, rep, c, g) in enumerate(jobs):
             rec = run_one(a.bin, a.dump, a.input, c, host, None, tmp, group=g if phase == "count" else None, imc=phase == "imc", record=phase == "profile")
             rec.update(phase=phase, rep=rep, cell=cell_id(c), cellspec=c, group=g)
+            if "failed" in rec:
+                print(f"  FAILED {rec['cell']} {phase}: {rec['failed']} {rec.get('stderr', '')[-200:]}", file=sys.stderr)
             out.write(json.dumps(rec) + "\n")
             out.flush()
             if i % 40 == 0:

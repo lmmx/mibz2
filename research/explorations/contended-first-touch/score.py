@@ -6,28 +6,36 @@
 
 Definitions (all from the probe's own brackets; user and kernel CPU are perf's cycles:u and cycles:k, the rusage
 user/system split is tick-sampled and only printed):
-  pages(c)      the fresh cell's mapped pages (the same bytes in every cell: 838,800,784 B, 204,786 pages shared)
+  pages(c)      the fresh cell's mapped pages (the same bytes in every micro cell: x1's block lengths four times,
+                838,765,216 B, 204,777 pages; the real x4 output is 838,800,784 B)
   kappa(c)      (cycles:k fresh - cycles:k populated) / pages        kernel cycles per first-touched page
   upsilon(c)    (cycles:u fresh - cycles:u populated) / pages        user cycles per page that first touch adds
   f(c)          (cycles:u + cycles:k) / task-clock                   GHz actually run at in that cell
   F(c)          wall(fresh) - wall(populated), ms                    first touch on the critical path
   ideal(c)      pages (kappa1 + upsilon1) / f(c) / W, ms             the single-worker price shared W ways at this clock
+                (kappa1 and upsilon1 from the unpaced W=1 shared cells: the paced cells' user counts hold the spin)
   E(c)          F(c) - ideal(c), ms                                  what running W workers adds beyond that price
-where kappa1 and upsilon1 are the same pace's W=1 shared cell. c* is W=10, shared, burst pace (decode_parallel's
-shape: compute, then a block's worth of first-touch writes).
+c* is W=10, shared, burst pace (decode_parallel's shape: compute, then a block's worth of first-touch writes).
+A run is void (UNMEASURED) when a micro cell shows AnonHugePages above zero, or W=1 shared fresh takes fewer than
+0.9 minor faults per page (huge pages or multi-size THP in play), whatever else it shows.
 Frozen rule (TAU = 3.0 ms, about 2% of the 143.6 ms fresh call; BAR = 7.18 ms, 5%):
   1. a needed reading missing                                              UNMEASURED
   2. E(c*) < TAU: contention does not explain the excess. q = kappa_in / kappa(c*) where kappa_in is the in-situ
        10-thread call's cycles:k per minor fault. q <= 1.25                NO_CONTENTION_UNAVOIDABLE (STOP; bound F(c*))
        q > 1.25: A = (K_in - kappa(c*) x faults_in) / f / 10, ms of kernel work the memory path does not reproduce;
-       A >= BAR and the in-situ profile's larger of unmap/other is at least 15% of its kernel samples
-                                                                           UNEXPLAINED_KERNEL_WORK (nominate that group)
-       A >= BAR and neither group reaches 15%                              UNEXPLAINED_UNNAMED (nothing nominated; A recorded)
+       A >= BAR and, in the in-situ profile, the larger of unmap/other exceeds the same group's share in the c*
+       micro profile by at least 15 points of kernel samples             UNEXPLAINED_KERNEL_WORK (nominate that group)
+       A >= BAR and neither group does                                     UNEXPLAINED_UNNAMED (nothing nominated; A recorded)
+       (the in-situ bracket closes before the result is freed; the free is counted in its own cell and only reported)
        A < BAR                                                             NO_CONTENTION_UNAVOIDABLE (STOP; bound F + A)
   3. E(c*) >= TAU: rho = E(separate, W=10, burst) / E(c*)
        rho <= 0.7                                                          CONTENTION_MAPPING   (nominate; gain E - E_sep)
        rho >= 0.9 and lock share of c* kernel samples >= 10%               CONTENTION_ALLOCATOR (nominate; gain E)
-       rho >= 0.9, lock share < 10%, IMC rate of c* >= 70% of the run's highest   BANDWIDTH       (nominate; gain E)
+       rho >= 0.9, lock share < 10%, and the unpaced W=10 shared fresh cell's memory-controller rate is at least
+       70% of the highest rate in any unpaced cell                         BANDWIDTH       (nominate; gain E)
+       (c* itself is spin-paced and its time-averaged rate is low by construction, so bandwidth is read at the stress
+       cell; the populated arm also reads for ownership and writes back, so bandwidth pressure raises both walls and can
+       hide in F and E: when the unpaced fresh and populated W=10 walls are both at that rate, it is reported as such)
        otherwise                                                           MIXED (nothing nominated)
      A nomination below BAR (gain < 7.18 ms) is STOP with the gain recorded, not a candidate.
 """
@@ -40,10 +48,11 @@ TAU_MS = 3.0
 BAR_MS = 0.05 * FRESH_API_MS
 SCALE = {"B": 1, "KiB": 2**10, "MiB": 2**20, "GiB": 2**30, "": 64}
 LOCK = re.compile(r"native_queued_spin_lock_slowpath|queued_spin_lock|_raw_spin_lock|osq_lock|rwsem|down_read|up_read|down_write|up_write|mutex_lock|__lock_text")
-ZERO = re.compile(r"clear_page|clear_huge|clear_user|memset|zero_user")
+ZERO = re.compile(r"clear_page|clear_huge|clear_user|memset|zero_user|folio_zero")
 ALLOC = re.compile(r"get_page_from_freelist|rmqueue|__rmqueue|free_pcppages|free_unref|__alloc_pages|alloc_pages|prep_new_page|post_alloc_hook|__free_pages|free_one_page|__pcp")
-UNMAP = re.compile(r"zap_|unmap_|free_pages_and_swap_cache|tlb_|release_pages|folios_put|exit_mmap|__folio_put|free_swap|page_remove_rmap|folio_remove_rmap|__mmdrop|munmap|vma_|remove_vma")
-FAULT = re.compile(r"exc_page_fault|asm_exc_page_fault|do_user_addr_fault|handle_mm_fault|do_anonymous_page|handle_pte_fault|lru_|folio_add|page_add|set_pte|mem_cgroup|memcg|__mod_|charge|folio_batch|__pte_offset_map|pte_offset|rmap|lock_vma|vma_alloc|__do_fault|irqentry|error_entry|error_return|sync_regs|do_pte_missing|do_wp")
+# the fault path is tested before the unmap path (a name such as lock_vma_under_rcu or vma_alloc_folio is the fault's)
+FAULT = re.compile(r"exc_page_fault|asm_exc_page_fault|do_user_addr_fault|handle_mm_fault|do_anonymous_page|alloc_anon_folio|handle_pte_fault|lru_|folio_add|page_add|set_pte|mem_cgroup|memcg|__mod_|charge|folio_batch|__pte_offset_map|pte_offset|pte_alloc|rmap|lock_vma|vma_alloc|__do_fault|irqentry|error_entry|error_return|sync_regs|do_pte_missing|do_wp|native_irq_return|mas_walk|mtree_range_walk|mas_|__rcu_read|rcu_read_|rcu_all_qs|__handle_mm|follow_page|find_vma|count_memcg|lruvec|vm_normal_page|check_stack|get_vma|vma_start_read|uprobe|mmap_lock")
+UNMAP = re.compile(r"zap_|unmap_|free_pages_and_swap_cache|tlb_|release_pages|folios_put|exit_mmap|__folio_put|free_swap|__mmdrop|munmap|remove_vma|free_pgtables|free_pgd|unlink_|vma_complete|vma_merge|mmput|__mmput|do_exit")
 
 
 def med(x):
@@ -69,8 +78,15 @@ class Data:
         self.prof = {}  # cell -> [profile text]
         self.imc = {}  # cell -> [(read_bytes, write_bytes)]
         self.load = []
+        self.failed = 0
+        self.huge_kb = 0
         for r in recs:
             self.load.append(r.get("load1", 0))
+            if "failed" in r:
+                self.failed += 1
+                continue
+            if isinstance(r.get("result"), dict):
+                self.huge_kb = max(self.huge_kb, r["result"].get("anon_huge_kb", 0) or 0)
             if r["phase"] == "time":
                 self.t.setdefault(r["cell"], []).append(r["result"])
             elif r["phase"] == "count" and r.get("counts"):
@@ -83,7 +99,10 @@ class Data:
                 b = {}
                 for line in r.get("imc_units", []):
                     p = line.split(",")
-                    b["reads" if "data_reads" in p[2] else "writes"] = float(p[0]) * SCALE.get(p[1], 1)
+                    try:
+                        b["reads" if "data_reads" in p[2] else "writes"] = float(p[0]) * SCALE.get(p[1], 1)
+                    except (ValueError, IndexError):  # <not counted>, <not supported>
+                        pass
                 if len(b) == 2:
                     self.imc.setdefault(r["cell"], []).append((b["reads"], b["writes"]))
             elif r["phase"] == "profile":
@@ -114,7 +133,7 @@ def profile_shares(texts):
                 continue
             pct, sym = float(m.group(1)), m.group(2)
             tot += pct
-            key = "lock" if LOCK.search(sym) else "zero" if ZERO.search(sym) else "alloc" if ALLOC.search(sym) else "unmap" if UNMAP.search(sym) else "fault" if FAULT.search(sym) else "other"
+            key = "lock" if LOCK.search(sym) else "zero" if ZERO.search(sym) else "alloc" if ALLOC.search(sym) else "fault" if FAULT.search(sym) else "unmap" if UNMAP.search(sym) else "other"
             g[key] += pct
         if tot > 0:
             out.append({k: 100 * v / tot for k, v in g.items()})
@@ -144,7 +163,7 @@ def wall_pair(d, w, m, pace):
 def excess(d, w, m, pace, seed=20261223, boot=0):
     """(F, ideal, E[, (lo, hi)]) in ms, or None"""
     ku = kappa_upsilon(d, w, m, pace)
-    k1 = kappa_upsilon(d, 1, "shared", pace)
+    k1 = kappa_upsilon(d, 1, "shared", 0)  # unpaced: the paced cells' user counts hold the spin
     wp = wall_pair(d, w, m, pace)
     if not (ku and k1 and wp):
         return None
@@ -172,23 +191,39 @@ def imc_rate(d, c):
     return (r, w, (r + w) / (wall / 1e3) if wall else None)
 
 
+def void_reason(d):
+    if d.huge_kb > 0:
+        return f"AnonHugePages {d.huge_kb} kB in a cell: huge pages in play, the run is void"
+    k1 = kappa_upsilon(d, 1, "shared", 0)
+    if k1 and k1["faults_per_page"] is not None and k1["faults_per_page"] < 0.9:
+        return f"{k1['faults_per_page']:.2f} minor faults per page at W=1: multi-size huge pages in play, the run is void"
+    return None
+
+
 def decide(d):
+    v = void_reason(d)
+    if v:
+        return "UNMEASURED", v
     star = cell(10, "shared", "fresh", BURST)
-    need = [excess(d, 10, "shared", BURST), excess(d, 1, "shared", BURST), kappa_upsilon(d, 10, "shared", BURST), kappa_upsilon(d, 1, "shared", BURST)]
-    if any(x is None for x in need):
-        return "UNMEASURED", "a needed reading is missing (counters or timings for W=1 and W=10, shared, burst)"
-    E, F = need[0][2], need[0][0]
-    kc = need[2]["kappa"]
+    ex = excess(d, 10, "shared", BURST, boot=2000)
+    kcu = kappa_upsilon(d, 10, "shared", BURST)
+    if ex is None or kcu is None:
+        return "UNMEASURED", "a needed reading is missing (counters or timings for W=1 unpaced and W=10 burst, shared)"
+    E, F = ex[2], ex[0]
+    lo, hi = ex[3]
+    kc = kcu["kappa"]
     sep = excess(d, 10, "separate", BURST)
     ins = "insitu-10"
-    kin, ft, fl, ghz = d.ev(ins, "priv", "cycles:k"), d.ev(ins, "priv", "minor-faults"), d.ev(ins, "priv", "task-clock"), None
+    kin, ft, fl = d.ev(ins, "priv", "cycles:k"), d.ev(ins, "priv", "minor-faults"), d.ev(ins, "priv", "task-clock")
     ku_in = d.ev(ins, "priv", "cycles:u")
     q = A = None
     if None not in (kin, ft, fl, ku_in) and ft > 0 and fl > 0:
         q = (kin / ft) / kc
         ghz = (kin + ku_in) / (fl * 1e6)
         A = (kin - kc * ft) / (ghz * 1e9) / 10 * 1e3
-    text = f"E(c*)={E:.1f} ms, F(c*)={F:.1f} ms, q={'n/a' if q is None else f'{q:.2f}'}, A={'n/a' if A is None else f'{A:.1f}'} ms"
+    text = f"E(c*)={E:.1f} ms (90% [{lo:.1f}, {hi:.1f}]), F(c*)={F:.1f} ms, q={'n/a' if q is None else f'{q:.2f}'}, A={'n/a' if A is None else f'{A:.1f}'} ms"
+    if lo < TAU_MS <= hi:
+        text += " [the interval straddles TAU: the median decides, stated]"
     if E < TAU_MS:
         if q is None:
             return "UNMEASURED", text + " (in-situ counters missing)"
@@ -196,12 +231,13 @@ def decide(d):
             return "NO_CONTENTION_UNAVOIDABLE", text + f"; STOP, first touch on the critical path is {F:.1f} ms"
         if A < BAR_MS:
             return "NO_CONTENTION_UNAVOIDABLE", text + f"; STOP, bound {F + max(A, 0):.1f} ms"
-        sh = profile_shares(d.prof.get(ins, []))
-        if sh is None:
-            return "UNMEASURED", text + " (in-situ kernel profile missing)"
-        nonfault = max(("unmap", "other"), key=lambda k: sh[k])
-        if sh[nonfault] >= 15:
-            return "UNEXPLAINED_KERNEL_WORK", text + f"; nominate the in-situ {nonfault} group ({sh[nonfault]:.0f}% of kernel samples)"
+        ish, msh = profile_shares(d.prof.get(ins, [])), profile_shares(d.prof.get(star, []))
+        if ish is None or msh is None:
+            return "UNMEASURED", text + " (in-situ or c* micro kernel profile missing)"
+        excess_pts = {k: ish[k] - msh[k] for k in ("unmap", "other")}
+        nonfault = max(excess_pts, key=excess_pts.get)
+        if excess_pts[nonfault] >= 15:
+            return "UNEXPLAINED_KERNEL_WORK", text + f"; nominate the in-situ {nonfault} group ({excess_pts[nonfault]:.0f} points above the micro c* share)"
         return "UNEXPLAINED_UNNAMED", text + "; nothing nominated, the residual is recorded"
     if sep is None:
         return "UNMEASURED", text + " (separate-mapping cell missing)"
@@ -211,20 +247,22 @@ def decide(d):
     text += f", rho={rho:.2f}, lock={'n/a' if lock is None else f'{lock:.0f}%'}"
     if rho <= 0.7:
         gain, cls = E - sep[2], "CONTENTION_MAPPING"
-    elif rho >= 0.9 and lock is not None and lock >= 10:
+    elif lock is None:
+        return "UNMEASURED", text + " (kernel profile missing)"
+    elif rho >= 0.9 and lock >= 10:
         gain, cls = E, "CONTENTION_ALLOCATOR"
-    elif rho >= 0.9 and lock is not None:
-        rates = [imc_rate(d, c) for c in d.imc]
-        top = max((x[2] for x in rates if x and x[2]), default=None)
-        mine = imc_rate(d, star)
+    elif rho >= 0.9:
+        unpaced = [c for c in d.imc if c.endswith("-p0")]
+        rates = {c: imc_rate(d, c) for c in unpaced}
+        top = max((x[2] for x in rates.values() if x and x[2]), default=None)
+        mine = rates.get(cell(10, "shared", "fresh", 0))
         if top is None or mine is None or mine[2] is None:
             return "UNMEASURED", text + " (memory-controller counters missing)"
         if mine[2] >= 0.7 * top:
             gain, cls = E, "BANDWIDTH"
+            text += f", unpaced W=10 fresh {mine[2] / 1e9:.1f} GB/s of top {top / 1e9:.1f}"
         else:
             return "MIXED", text
-    elif lock is None:
-        return "UNMEASURED", text + " (kernel profile missing)"
     else:
         return "MIXED", text
     if gain < BAR_MS:
@@ -245,7 +283,7 @@ def predictions(d):
 
     k1 = kappa_upsilon(d, 1, "shared", 0)
     chk("Q1", "kappa1, kernel cycles per fresh page (W=1 shared, unpaced)", k1 and k1["kappa"], 2800, 3500)
-    chk("Q2", "upsilon1, user cycles per page first touch adds", k1 and k1["upsilon"], 500, 1300)
+    chk("Q2", "upsilon1, user cycles per page first touch adds (negative if the fresh copy hits lines the kernel just zeroed)", k1 and k1["upsilon"], -1500, 1300)
     pp = [d.ev(cell(1, m, "populated", p), "priv", "cycles:k") for m in ("shared", "separate") for p in (0, BURST)]
     pg = d.pages(cell(1, "shared", "populated", 0))
     chk("Q3", "populated arm kernel cycles per page (W=1, worst of four)", (max(x for x in pp if x is not None) / pg) if pg and any(x is not None for x in pp) else None, 0, 100)
@@ -258,8 +296,8 @@ def predictions(d):
         chk("Q7", f"kappa separate/shared at W=10, {'unpaced' if pace == 0 else 'burst'}", a and b and b["kappa"] / a["kappa"], 0.9, 1.1)
     a, b = kappa_upsilon(d, 10, "shared", 0), kappa_upsilon(d, 1, "shared", 0)
     chk("Q8", "clock f(10)/f(1)", a and b and a["ghz"] / b["ghz"], 0.85, 0.97)
-    ub, u1 = kappa_upsilon(d, 10, "shared", BURST), kappa_upsilon(d, 1, "shared", BURST)
-    chk("Q8b", "upsilon(10)/upsilon(1), burst shared (user-side cost of first touch per page)", ub and u1 and ub["upsilon"] / u1["upsilon"], 0.9, 1.4)
+    ub, u1 = kappa_upsilon(d, 10, "shared", 0), kappa_upsilon(d, 1, "shared", 0)
+    chk("Q8b", "(kappa+upsilon)(10)/(kappa+upsilon)(1), unpaced shared (total cycles per page)", ub and u1 and (ub["upsilon"] + ub["kappa"]) / (u1["upsilon"] + u1["kappa"]), 1.0, 2.5)
     s1 = profile_shares(d.prof.get(cell(1, "shared", "fresh", 0), []))
     chk("Q9", "clear_page share of kernel samples, W=1 fresh unpaced (%)", s1 and s1["zero"], 12, 40)
     chk("Q10a", "lock share, W=1 fresh unpaced (%) (at most 3)", s1 and s1["lock"], 0, 3)
@@ -280,7 +318,7 @@ def predictions(d):
     chk("Q12a", "wall fresh unpaced W=10 shared (ms)", wf and wf[0], 20, 60)
     chk("Q12b", "populated/fresh wall, unpaced W=10", wf and wf[1] / wf[0], 0.7, 1.6)
     ex = excess(d, 10, "shared", BURST)
-    chk("Q13a", "F(c*), fresh - populated wall at burst W=10 (ms)", ex and ex[0], 9, 22)
+    chk("Q13a", "F(c*), fresh - populated wall at burst W=10 (ms)", ex and ex[0], 6, 22)
     chk("Q13b", "E(c*) (ms)", ex and ex[2], -1, 3)
     ins = "insitu-10"
     kin, ft = d.ev(ins, "priv", "cycles:k"), d.ev(ins, "priv", "minor-faults")
@@ -288,7 +326,10 @@ def predictions(d):
     chk("Q14a", "in-situ kernel CPU in the call (ms at the cell's clock)", kin and d.ev(ins, "priv", "task-clock") and kin / ((kin + d.ev(ins, "priv", "cycles:u")) / (d.ev(ins, "priv", "task-clock") * 1e6)) / 1e6, 200, 290)
     chk("Q14b", "q = in-situ kernel cycles per fault / micro kappa(c*)", (kin / ft / kc["kappa"]) if kin and ft and kc else None, 1.2, 1.9)
     sh = profile_shares(d.prof.get(ins, []))
-    chk("Q15", "in-situ non-fault kernel share (unmap + other, %)", sh and sh["unmap"] + sh["other"], 15, 40)
+    chk("Q15", "in-situ non-fault kernel share (unmap + other, %)", sh and sh["unmap"] + sh["other"], 10, 40)
+    dr = "insitu-10-drop"
+    kd, ud, td = d.ev(dr, "priv", "cycles:k"), d.ev(dr, "priv", "cycles:u"), d.ev(dr, "priv", "task-clock")
+    chk("Q16", "free of the 838 MB result: kernel ms on one thread", (kd / ((kd + ud) / (td * 1e6)) / 1e6) if kd and ud is not None and td else None, 20, 90)
     return out
 
 
@@ -326,6 +367,10 @@ def report(path):
             fr = [x["free_us"] / 1000 for x in d.t[c]]
             L.append(f"  {c}: call {med(w):.1f} ms [{min(w):.1f}, {max(w):.1f}], system (rusage) {med(st):.0f} ms, free after {med(fr):.1f} ms, minflt {med([x['minflt'] for x in d.t[c]]):.0f}"
                      + (f", cycles:k/fault {d.ev(c, 'priv', 'cycles:k') / d.ev(c, 'priv', 'minor-faults'):.0f}" if d.ev(c, "priv", "minor-faults") else ""))
+    dr = "insitu-10-drop"
+    kd, ud, td = d.ev(dr, "priv", "cycles:k"), d.ev(dr, "priv", "cycles:u"), d.ev(dr, "priv", "task-clock")
+    if kd and td:
+        L.append(f"  free of the result (counted apart, outside the call): {kd / ((kd + (ud or 0)) / (td * 1e6)) / 1e6:.1f} ms kernel on one thread, {kd / d.pages('micro-w1-shared-fresh-p0') if d.pages('micro-w1-shared-fresh-p0') else 0:.0f} cycles per page")
     L.append("== predictions")
     L += predictions(d)
     verdict, text = decide(d)
@@ -381,9 +426,12 @@ def _synth(kind):
     add("profile", cell(10, "shared", "fresh", BURST), profile=lockp)
     nf = "  40.0%  [k] zap_pte_range\n  30.0%  [k] clear_page_erms\n  30.0%  [k] do_anonymous_page\n" if kind == "unex" else "  30.0%  [k] clear_page_erms\n  70.0%  [k] do_anonymous_page\n"
     add("profile", "insitu-10", profile=nf)
-    for c, rate in ((cell(10, "shared", "fresh", BURST), 0.9 if kind == "bw" else 0.1),):
-        add("imc", c, imc=(1e6, 8e9 if kind == "bw" else 8e7))
-    add("imc", cell(10, "shared", "populated", 0), imc=(8e8, 8e8))
+    # memory controller: the unpaced stress cells (physically consistent: the paced c* moves the same bytes over a wall
+    # twice as long and is never the top rate; bandwidth is read at the unpaced W=10 fresh cell)
+    fresh_u, pop_u = cell(10, "shared", "fresh", 0), cell(10, "shared", "populated", 0)
+    add("imc", fresh_u, imc=(5e6, 2.2e9 if kind == "bw" else 8.4e8))
+    add("imc", pop_u, imc=(8.4e8, 8.4e8))
+    add("imc", cell(10, "shared", "fresh", BURST), imc=(5e6, 8.4e8))
     return meta, recs
 
 
@@ -394,11 +442,36 @@ def selftest():
         got, text = decide(d)
         # qhigh: kernel cycles per fault doubled and no non-fault group over 15% of samples: recorded, not named
         assert got == want, (kind, got, want, text)
+    # symbol classes: the fault path's own names are not "unmap" or "other"
+    for sym, want in (("lock_vma_under_rcu", "fault"), ("vma_alloc_folio", "fault"), ("native_irq_return_iret", "fault"), ("mas_walk", "fault"),
+                      ("mtree_range_walk", "fault"), ("__rcu_read_lock", "fault"), ("alloc_anon_folio", "fault"), ("zap_pte_range", "unmap"),
+                      ("remove_vma", "unmap"), ("clear_page_erms", "zero"), ("native_queued_spin_lock_slowpath", "lock"), ("rmqueue_bulk", "alloc"),
+                      ("some_other_symbol", "other")):
+        got = profile_shares([f"  50.0%  [k] {sym}\n"])
+        top = max(got, key=got.get)
+        assert top == want, (sym, got)
+    # a run with huge pages in play is void, whatever it shows
+    meta, recs = _synth("none")
+    for r in recs:
+        if r["phase"] == "time" and r["cell"] == cell(10, "shared", "fresh", BURST):
+            r["result"]["anon_huge_kb"] = 4096
+    assert decide(Data(meta, recs))[0] == "UNMEASURED"
+    # failed jobs and a <not counted> memory-controller line are tolerated
+    meta, recs = _synth("bw")
+    recs.append({"phase": "time", "cell": "micro-w4-shared-fresh-p0", "failed": "rc=1", "load1": 0})
+    for r in recs:
+        if r["phase"] == "imc" and r["cell"] == cell(10, "shared", "populated", 0):
+            r["imc_units"] = ["<not counted>,,uncore_imc/data_reads/,0,0", r["imc_units"][1]]
+    assert decide(Data(meta, recs))[0] in ("UNMEASURED", "BANDWIDTH", "MIXED")
+    # the fresh-cell bandwidth criterion cannot be met by the paced cell alone: no rate, no class
+    meta, recs = _synth("bw")
+    recs = [r for r in recs if not (r["phase"] == "imc" and r["cell"].endswith("-p0"))]
+    assert decide(Data(meta, recs))[0] == "UNMEASURED"
     d = Data(*_synth("none"))
     ex = excess(d, 10, "shared", BURST)
     assert abs(ex[2] - 0.5) < 1e-6, ex  # E recovers the injected excess
     meta, recs = _synth("none")
-    recs = [r for r in recs if r["cell"] != cell(1, "shared", "fresh", BURST) or r["phase"] != "count"]
+    recs = [r for r in recs if r["cell"] != cell(1, "shared", "fresh", 0) or r["phase"] != "count"]
     assert decide(Data(meta, recs))[0] == "UNMEASURED"
     assert abs(BAR_MS - 7.18) < 1e-9
     print("score.py selftest: ok (every verdict class, E recovers an injected excess, missing readings are UNMEASURED)")

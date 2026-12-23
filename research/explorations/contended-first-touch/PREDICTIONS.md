@@ -8,7 +8,7 @@ contention, page allocation or zeroing bandwidth, or another cost, **before** pr
 
 ## 1. The question, and what would answer it
 
-Fresh `decode_parallel` on Wikidata x4 (838,800,784 B, about 204,790 pages) takes about 138 to 143.6 ms on the i9. Three
+Fresh `decode_parallel` on Wikidata x4 (838,800,784 B, 204,786 pages) takes about 138 to 143.6 ms on the i9. Three
 numbers are already known and do not agree:
 
 | quantity | figure | source |
@@ -37,7 +37,8 @@ consequence for what could be changed:
 
 One probe, `ft_probe`, in a throwaway copy of the pinned source (examples only; `src/` is the pinned bytes, unmodified).
 The micro arms write the block lengths the capture hook reports for x1 four times: 838,765,216 B, 204,777 pages, 0.004%
-under the x4 output (the hook's spelled length differs from the final length by the RLE1 expansion of a few blocks).
+under the x4 output (the hook's spelled length differs from the final length by the RLE1 expansion of a few blocks);
+score.py's per-page figures use the micro cells' own page count.
 
 **Micro arms** (memory only; no decoding). W workers write the same 838,800,784 bytes in the same 932 segments (the block
 output lengths of Wikidata x1 from a `lv_capture` dump, four times; segment k goes to worker k mod W, in order). Axes:
@@ -67,7 +68,7 @@ route admits). The result is dropped afterwards; the call and the drop are brack
 minor-faults, task-clock; `rfo` as #3884; `llc` = LLC reference/miss and offcore demand RFO; `tlb` = store page walks,
 walk-active cycles, STLB hits; `stall` = memory stalls, L1D-miss stalls, store-buffer-full), `imc` (the same cells under
 `perf stat -a` on `uncore_imc/data_reads` and `data_writes`; whole-machine bytes in the bracket), `profile` (`perf record
--e cycles:k -c 20000` of the fresh cells at W 1, 4, 10 and of both in-situ cells, kernel symbols grouped into lock, zero,
+-e cycles:k -c 100000` (about 49,000 samples a second per core at the loaded clock, under perf's default limit of 100,000; `machine.txt` records `perf_event_max_sample_rate`) of the fresh cells at W 1, 4, 10 and of the in-situ cells, kernel symbols grouped into lock, zero,
 allocator, unmap, fault path and other). Lock waits are counted where they are spent (`native_queued_spin_lock_slowpath`
 and the rwsem and mutex paths), not charged to a caller. The recipe refuses to start unless `priv`, `rfo`, `llc`, `tlb` and
 `stall` count and the kernel symbols resolve; a missing memory controller is allowed and makes the bandwidth class
@@ -77,7 +78,7 @@ UNMEASURED.
 
 For a cell c with W workers: `kappa` = (cycles:k fresh - cycles:k populated) / pages; `upsilon` = the same for cycles:u;
 `f` = (cycles:u + cycles:k) / task-clock, the GHz actually run; `F` = wall(fresh) - wall(populated), the first touch on the
-critical path; `ideal` = pages (kappa1 + upsilon1) / f / W, the single-worker price spread W ways at this clock; `E` = F -
+critical path; `ideal` = pages (kappa1 + upsilon1) / f / W, the single-worker price spread W ways at the clock of the cell (kappa1 and upsilon1 from the unpaced W=1 shared cells: the paced cells' user counts hold about 22,000 spin cycles a page, so a 1% clock difference between the fresh and populated cells would move E by 0.9 ms); `E` = F -
 ideal, what W co-running workers add. `c*` = W 10, shared, burst, the shape of the real call.
 
     wall_fresh(c) = wall_populated(c) + pages (kappa + upsilon) / (f W) = wall_populated + ideal + E
@@ -93,21 +94,22 @@ data will show: A with E 50%, C 20% (visible mainly unpaced), F 15%, B 10%, D 5%
 | id | quantity | interval |
 |---|---|---|
 | Q1 | kappa1, W 1 shared fresh unpaced | 2,800 to 3,500 cycles per page |
-| Q2 | upsilon1, same | 500 to 1,300 |
+| Q2 | upsilon1, same; negative if the fresh copy hits lines the kernel just zeroed while the populated copy misses to DRAM (the 890 cycles the decoder paid are not this copy's) | -1,500 to 1,300 |
 | Q3 | kernel cycles per page of the populated arms, W 1 (worst of four) | at most 100 |
 | Q4 | minor faults per fresh page, W 1 | 0.98 to 1.03 |
 | Q5 | kappa(10)/kappa(1), shared, unpaced | 1.25 to 2.5 |
 | Q6 | kappa(10)/kappa(1), shared, burst | 1.0 to 1.3 |
 | Q7 | kappa separate/shared at W 10, unpaced and burst | 0.9 to 1.1 each |
 | Q8 | f(10)/f(1), shared unpaced | 0.85 to 0.97 |
-| Q8b | upsilon(10)/upsilon(1), shared burst | 0.9 to 1.4 |
+| Q8b | (kappa+upsilon)(10) / (kappa+upsilon)(1), shared unpaced: total cycles per page | 1.0 to 2.5 |
 | Q9 | zeroing (`clear_page*`) share of kernel samples, W 1 fresh unpaced | 12 to 40% |
 | Q10 | lock share of kernel samples: W 1 unpaced at most 3%; W 10 shared unpaced at least 12%; W 10 shared burst at most 6% | |
 | Q11 | memory controller, W 10 fresh unpaced: writes per page 3.0 to 4.6 KiB and reads/writes at most 0.5; populated reads per page 3.0 to 4.6 KiB | |
 | Q12 | wall at W 10 shared unpaced: fresh 20 to 60 ms; populated/fresh 0.7 to 1.6 | |
-| Q13 | burst, W 10 shared: F(c*) 9 to 22 ms; E(c*) -1 to 3 ms | |
+| Q13 | burst, W 10 shared: F(c*) 6 to 22 ms; E(c*) -1 to 3 ms | |
 | Q14 | in-situ 10 threads: kernel CPU in the call 200 to 290 ms; q = (cycles:k per minor fault) / kappa(c*) 1.2 to 1.9 | |
-| Q15 | in-situ unmap plus other share of kernel samples | 15 to 40% |
+| Q15 | in-situ unmap plus other share of kernel samples | 10 to 40% |
+| Q16 | the free of the 838 MB result, counted apart (it follows the call's bracket): kernel ms on one thread | 20 to 90 |
 
 The prediction that matters: **the burst arm shows no contention (Q13 E at most 3 ms, Q6 at most 1.3), while the in-situ
 call costs more kernel cycles per fault than the micro does (Q14, q at least 1.2)**: the factor of two is mostly
@@ -123,12 +125,21 @@ TAU = 3.0 ms (about 2% of the 143.6 ms fresh call); BAR = 7.18 ms (5%, the stand
    kappa(c*). q at most 1.25: **NO_CONTENTION_UNAVOIDABLE**, STOP, bound F(c*). q above 1.25: A = (kernel cycles of the
    call - kappa(c*) x its faults) / f / 10, the ms of kernel work the memory path does not reproduce. A below BAR:
    NO_CONTENTION_UNAVOIDABLE, STOP, bound F + A. A at least BAR and the in-situ profile's larger of unmap and other is at
-   least 15% of its kernel samples: **UNEXPLAINED_KERNEL_WORK**, nominate that group. A at least BAR and neither reaches
-   15%: **UNEXPLAINED_UNNAMED**, nothing nominated, A recorded.
+   least 15 points of kernel samples above the same group's share in the c* micro profile (the fault path is classified
+   first, so its own names, `lock_vma_under_rcu`, `vma_alloc_folio`, `alloc_anon_folio`, the maple-tree walk, the iret
+   return, are not counted as non-fault work): **UNEXPLAINED_KERNEL_WORK**, nominate that group. A at least BAR and
+   neither does: **UNEXPLAINED_UNNAMED**, nothing nominated, A recorded.
 3. `E(c*)` at least TAU. rho = E(W 10 separate burst) / E(c*). rho at most 0.7: **CONTENTION_MAPPING** (gain E - E_sep).
    rho at least 0.9 and lock share of c*'s kernel samples at least 10%: **CONTENTION_ALLOCATOR** (gain E). rho at least 0.9,
-   lock share under 10% and the memory-controller rate of c* at least 70% of the run's highest: **BANDWIDTH** (gain E).
-   Otherwise **MIXED**, nothing nominated. A nomination whose gain is below BAR is STOP with the gain recorded.
+   lock share under 10% and the memory-controller rate of the unpaced W 10 shared fresh cell at least 70% of the highest
+   rate of any unpaced cell: **BANDWIDTH** (gain E). The paced c* spreads its bytes over a wall that is mostly spin, so
+   bandwidth is read at the stress cell, not at c*. Limitation, stated here: a populated page costs a read for ownership
+   plus a write-back, so bandwidth pressure at W 10 lengthens the populated wall as well as the fresh one and can hide
+   in F and E; when both unpaced W 10 walls sit at that rate the report says so. Otherwise **MIXED**, nothing nominated.
+
+Void conditions, before any rule: a nonzero `AnonHugePages` in any micro cell, or fewer than 0.9 minor faults per
+page at W 1 (multi-size huge pages): **UNMEASURED**, whatever else the run shows. When the 90% bootstrap interval
+of E(c*) straddles TAU the verdict is still the median's, and the report says that it straddles. A nomination whose gain is below BAR is STOP with the gain recorded.
 
 A nominated mechanism is only a candidate for a later gated prototype (B5 for any `unsafe`, the performance policy's gates,
 a full-decode measurement on both the pooled and the fresh route). This benchmark prices memory only.
@@ -147,6 +158,8 @@ above the 83.88 ms target. Whatever this finds, first touch is a part of the gap
 * Pinned workers, one per physical core; THP untouched and asserted off (`AnonHugePages` 0, faults per page near 1);
   `perf stat` brackets only the probe's region; counter groups of at most three programmable events, none multiplexed.
 * Partition, segment sizes, pace and write kernel are identical in every arm; arm order is rotated each repetition.
+* The in-situ bracket closes before the result is freed. The free is counted in its own cell (`insitu-10-drop`, Q16),
+  so explanation A's "free after the call" is reported there and not inside q, A or the profile of the call.
 * Not measured: ten-thread behaviour of the stream route; the effect of cache pollution on the decoder's own compute (only
   the in-situ call has it); other kernels (this is one i9, 6.8.0-57); huge pages and mTHP (a system setting, not a
   library change), `MADV_POPULATE_WRITE` in any size (closed by #3884 and #3895).

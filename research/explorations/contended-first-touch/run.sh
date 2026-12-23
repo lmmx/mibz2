@@ -2,7 +2,7 @@
 # bench-contended-first-touch-i9: registered matched measurement of fresh-output first touch at 1..10 workers
 # (PREDICTIONS.md, frozen before this recipe ran). Research only; decides nothing in production.
 #
-#   run.sh            full run on the i9 (about 30 minutes; ten pinned workers, up to 1 GiB of fresh pages at a time)
+#   run.sh            full run on the i9 (about 20 to 40 minutes; ten pinned workers, up to 1 GiB of fresh pages at a time)
 #   run.sh validate   VM/CI check: scorer self-test, fake-perf protocol test, probe build and, when
 #                     corpora/wikidata.bz2 is present, a capture and a tiny run of each arm
 set -euo pipefail
@@ -98,6 +98,8 @@ echo "$PIN" > "$O/pin.txt"
   echo "thp defrag: $(cat /sys/kernel/mm/transparent_hugepage/defrag 2> /dev/null)"
   for f in /sys/kernel/mm/transparent_hugepage/hugepages-*/enabled; do [ -e "$f" ] && echo "$(basename "$(dirname "$f")"): $(cat "$f")"; done
   echo "numa_balancing: $(cat /proc/sys/kernel/numa_balancing 2> /dev/null)"
+  echo "perf_event_max_sample_rate: $(cat /proc/sys/kernel/perf_event_max_sample_rate 2> /dev/null)"
+  echo "perf_cpu_time_max_percent: $(cat /proc/sys/kernel/perf_cpu_time_max_percent 2> /dev/null)"
   grep -E 'MemTotal|MemAvailable|AnonHugePages' /proc/meminfo
   echo "loadavg: $(cat /proc/loadavg)"
   perf --version 2>&1 || true
@@ -123,11 +125,15 @@ if [ ! -f corpora/wikidata.bz2 ] || [ "$(sha256sum corpora/wikidata.bz2 | cut -c
 fi
 sha256sum corpora/wikidata.bz2 | tee "$O/inputs.sha256"
 X4=$W/wikidata-x4.bz2
-[ -s "$X4" ] || cat corpora/wikidata.bz2 corpora/wikidata.bz2 corpora/wikidata.bz2 corpora/wikidata.bz2 > "$X4"
+if [ ! -s "$X4" ]; then
+  cat corpora/wikidata.bz2 corpora/wikidata.bz2 corpora/wikidata.bz2 corpora/wikidata.bz2 > "$X4.tmp" && mv "$X4.tmp" "$X4"
+fi
 D=$W/x1-$stamp.dump
-[ -s "$D" ] || KERNEL_BENCH_PROG_DUMP="$D" "$CAPTURE" corpora/wikidata.bz2 2>&1 | tail -1
+if [ ! -s "$D" ]; then
+  KERNEL_BENCH_PROG_DUMP="$D.tmp" "$CAPTURE" corpora/wikidata.bz2 2>&1 | tail -1 && mv "$D.tmp" "$D"
+fi
 [ -s "$D" ] || { echo "capture produced no dump"; exit 1; }
 
 python3 -B -I "$here/ft_run.py" run --out "$O/counts.jsonl" --bin "$PROBE" --dump "$D" --input "$X4" \
   --reps-time "$REPS_TIME" --reps-count "$REPS_COUNT" --reps-profile "$REPS_PROFILE"
-python3 -B -I "$here/score.py" "$O/counts.jsonl" | tee "$O/score.txt"
+python3 -B -I "$here/score.py" "$O/counts.jsonl" | tee "$O/score.txt" || echo "score.py failed: read $O/counts.jsonl offline"
