@@ -97,6 +97,13 @@ out-scratch-flat = []
 # merged worker stack (post-OpenCells::cap, no split-flatq; src/open/endpoint/out_scratch_flat/retained.rs),
 # selected by bench-factorial-v5-i9. Turning it off builds the previous Pass 1 + elim_construct
 retained-ranks = ["out-scratch-flat"]
+# Research (decoder-composition--program-retained-ranks): the deferred Program of the fresh
+# whole-output route takes the retained-rank constructor, its RLE1 metadata read off the strips.
+# Never a default. Remove with that investigation's verdict, or promote under its own claim
+program-ranks = ["retained-ranks"]
+# Research (same investigation): a Program's strips and thin runs come from the split front, in
+# the retained constructor's own coordinates. Same retention
+program-split = ["program-ranks", "split-flatq"]
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
 # shows which construction, elimination, settle and magic-scan kernels each public decode API
 # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing

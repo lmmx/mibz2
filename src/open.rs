@@ -738,6 +738,84 @@ impl Kernel {
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
+    /// Research (`program-split`): a Program's construction from the split front, whose strips are
+    /// already in the retained constructor's coordinates. `None` where any step declines.
+    #[cfg(all(feature = "program-split", target_arch = "x86_64"))]
+    fn construct_split(
+        &mut self,
+        sr: &crate::runs::split16::SplitRuns,
+        n: usize,
+        out: &mut Vec<u8>,
+    ) -> Option<(Counts, u32, u32)> {
+        let (ns, m) = (sr.ns, sr.m);
+        if m == 0 || self.wide(ns) || sr.strips.len() != 3 * ns {
+            return None;
+        }
+        self.elim_avx2 = true;
+        if out.len() < n + INLINE {
+            out.resize(n + INLINE, 0);
+        }
+        // SAFETY: the caller has checked AVX2
+        if !unsafe { flatq::pass1_branchless_u16_avx2(sr, &mut out[..], &mut self.flatq) } {
+            return None;
+        }
+        let mut stats = Counts {
+            n,
+            runs: sr.runs,
+            retained: m as usize,
+            thick: ns,
+            ..Counts::default()
+        };
+        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+        if self.edges.len() < need {
+            self.edges.resize(need, 0);
+        }
+        self.edges[..3 * ns].copy_from_slice(&sr.strips);
+        self.tiles.clear();
+        self.bands.clear();
+        self.spelling.clear();
+        self.spelling.reserve(48 * 1024);
+        self.offsets.clear();
+        self.extra.clear();
+        self.predecessor = None;
+        let rows = std::array::from_fn(|a| sr.thin_cnt[a] + sr.thick_rows[a]);
+        self.rle_meta.first = starts(rows);
+        let tape = self.flatq.used_bytes;
+        let cursors = self.induced_rank_edges(
+            ns,
+            n as u32,
+            m,
+            &sr.thin_cnt,
+            &sr.thick,
+            &mut stats,
+            &mut out[tape..],
+        )?;
+        kernel_hit!(RankBuilt);
+        stats.bands = self.bands.len();
+        let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+        if self.lens.len() - 1 > (u32::MAX >> bits) as usize
+            || !lanes::fits(false, self.lens.len(), m, bits)
+        {
+            return None;
+        }
+        stats.table_bytes = 4 * m as usize;
+        // SAFETY: the caller has checked AVX2; every slice is bounds-checked
+        unsafe {
+            flatq::wire_fwd_flatq_u16_avx2(
+                out,
+                &self.flatq,
+                &self.bands,
+                &cursors,
+                bits,
+                false,
+                &mut self.edges,
+                &mut self.extra,
+                &mut self.rle_meta,
+            )
+        };
+        Some((stats, sr.mark, bits))
+    }
+
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
     /// and with no cap; everything after the first pass is the shipped construction
@@ -935,10 +1013,13 @@ impl Kernel {
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         let use_redesign = false;
         #[cfg(feature = "retained-ranks")]
-        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
+        let try_rank = INDUCE
+            && !use_redesign
+            && !self.wide(ns)
+            && (cfg!(feature = "program-ranks") || !self.rle_meta.enabled);
         if INDUCE {
             kernel_hit!(OpenConstruct);
-            if self.rle_meta.enabled {
+            if self.rle_meta.enabled && !cfg!(feature = "program-ranks") {
                 kernel_hit!(RankSkipProgram);
             } else if self.wide(ns) {
                 kernel_hit!(RankSkipWide);
@@ -1024,6 +1105,9 @@ impl Kernel {
 
         #[cfg(feature = "retained-ranks")]
         let rank_cursors = if fused_rank_res.is_none() && try_rank {
+            if self.rle_meta.enabled {
+                self.rle_meta.first = starts(all);
+            }
             self.induced_rank_edges(
                 ns,
                 n,
@@ -3607,6 +3691,31 @@ impl OpenCellsOf<false> {
             work,
             k.avx2,
         );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+
+    /// `try_program` from the split front (`program-split`)
+    #[cfg(all(feature = "program-split", target_arch = "x86_64"))]
+    pub(crate) fn try_program_split(
+        &mut self,
+        runs: &Runs,
+        n: usize,
+        work: &mut Vec<u8>,
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+    ) -> Option<usize> {
+        if !k.avx2 {
+            return None;
+        }
+        self.open.rle_meta.enabled = true;
+        let built = self.open.construct_split(&runs.split, n, work);
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);

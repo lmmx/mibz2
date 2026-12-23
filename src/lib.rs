@@ -809,7 +809,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         not(feature = "ideal-rle1")
     ))]
     if s.inverse.supports_split_flatq() && runs::takes_runs_compact(b) {
-        if let Some(n) = runs::split16::try_front_split16_compact(b, &mut s.runs, k)? {
+        if let Some(n) = runs::split16::try_front_split16_compact::<false>(b, &mut s.runs, k)? {
             let mut out = take(n, std::mem::take(&mut b.syms));
             #[cfg(feature = "trace")]
             trace::mark_sized(

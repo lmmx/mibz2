@@ -139,7 +139,42 @@ impl Decoder {
         let ptr = b.orig_ptr;
         buf.settled_crc = None;
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
-            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+            #[cfg(all(feature = "program-split", target_arch = "x86_64"))]
+            let split =
+                match runs::split16::try_front_split16_compact::<true>(&b, &mut s.runs, k).ok()? {
+                    Some(n) if n >= 65_536 => {
+                        let program = buf.program.get_or_insert_with(Box::default);
+                        if let Some(len) = s.inverse.try_program_split(
+                            &s.runs,
+                            n,
+                            &mut s.rle,
+                            &mut buf.pre,
+                            program,
+                            k,
+                        ) {
+                            self.syms = b.syms;
+                            return Some(Plan {
+                                end: br.bit_pos(),
+                                level,
+                                len,
+                                crc: b.crc,
+                            });
+                        }
+                        s.runs.materialize_split_to_cap127();
+                        Some(n)
+                    }
+                    Some(n) => {
+                        s.runs.materialize_split_to_cap127();
+                        Some(n)
+                    }
+                    None => None,
+                };
+            #[cfg(not(all(feature = "program-split", target_arch = "x86_64")))]
+            let split = None;
+            let n = match split {
+                Some(n) => n,
+                None => runs::front_compact(&b, &mut s.runs, k).ok()?,
+            };
             if ptr as usize >= n {
                 return None;
             }

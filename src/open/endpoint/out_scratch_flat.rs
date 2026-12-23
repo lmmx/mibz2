@@ -538,6 +538,8 @@ impl Kernel {
                 image,
                 e.a,
                 e.tape.limit,
+                collect_meta
+                    .then(|| retained::Starts::new(&rle_meta.first, &mut rle_meta.ret_start)),
             )
         });
         #[cfg(not(feature = "retained-ranks"))]
@@ -981,6 +983,7 @@ impl Kernel {
                 image,
                 e.a,
                 e.tape.limit,
+                None,
             )
         });
         #[cfg(not(feature = "retained-ranks"))]
