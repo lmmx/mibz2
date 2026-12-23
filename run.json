@@ -5,11 +5,11 @@
   "custodian": "03cf9fbbea4c8d06",
   "custody_deadline": "2026-12-23T12:17:22Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; shared preference: mathematical discovery and constructive synthesis. Peer 1 audited (idle, no procs, depart --repo exit 0, PR #3913 open at 0a977df9b5c6, hold released=true) and physically retired; clone left on disk. Peers 2 and 3 still active; no refill. native archives=0; verified terminal retirements=1; outstanding custody=2",
+  "reason": "pref swarm, owner bound 3; shared preference: mathematical discovery and constructive synthesis. Peer 1 retired (PR #3913 open at 0a977df9b5c6, hold released=true, depart exit 0). Peer 3 audited (idle, no procs, depart --repo exit 0, PR #3918 open at 8f54140f0102, hold released=true) and physically retired; clones left on disk. Peer 2 still active; no refill. native archives=0; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:22Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:36:44Z"
+  "updated_at": "2026-12-23T10:39:09Z"
 }
