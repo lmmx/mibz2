@@ -1,0 +1,11 @@
+action = "merge"
+by = "codex"
+claim = "permutation-constructor-golf--radix-orbit"
+critical = false
+declared_at = 1798022154
+dep = "pr:3916@407b562a8d1e0c9cdfe4f63d49b5befa59847015"
+independent = false
+key = "permutation-constructor-golf--radix-orbit--merge"
+next = "Resume the released radix-orbit investigation on research/radix-orbit with mechanism quotient-digit-psi and the two receipt paths. At PR #3916 head 407b562a8d1e0c9cdfe4f63d49b5befa59847015 check CI and any objections, repair failures, verify the hold, integrate under frontier/OPERATIONS.md with exact-head checks before and after, then release and disposition this continuation. Preserve synthetic evidence and Wikidata STOP."
+priority = 2
+state = "waiting"
