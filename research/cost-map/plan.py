@@ -346,6 +346,9 @@ class CostPlanner:
             + ("; retained-ranks replaces this construction on fused routes" if fused else ""),
             "chase_or_walk": "chase-wide-const-bits ships; priced before it",
             "wiring": "wire-branchless ships; 0.65x is a paper estimate, not an i9 price",
+            "pass1": "the open kernel changed since the pin",
+            "elim_seal": "the open kernel changed since the pin; also a VM share of induction",
+            "other_overhead": "route plumbing changed since the pin",
         }
         if fused:
             stale["pass1"] = "retained-ranks replaces this pass on fused routes"

@@ -33,7 +33,9 @@ only what held evidence establishes.
    everything: rows still carry about 216 ms of the stage, against 99 ms for the same work at one
    thread rescaled to the 10-core clock. The other 117 ms is unexplained (contended faults or SMT
    sharing are candidates, neither measured), so a rows cut here is still credited with part of
-   it.
+   it. A VM replay merged the same day (`epoch-edge-scratch-ownership`, #3912) finds fresh pages
+   slow only emission (1.58 times), which supports placing the cost in this stage, not its size
+   on the i9.
 3. **The long-word visit (#3877).** 8.685 ns at one thread (8.52 to 8.83 across three corpora and
    two methods), against the 14.1 and 15.2 ns coefficients and the 15.7 ns the count weights
    assumed. The effect depends on the route: on `decode_parallel` the long-visit share of

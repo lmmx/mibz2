@@ -98,6 +98,14 @@ def test_every_priced_stage_has_a_provenance_entry():
         assert set(planner._base_stage_table(mode)) <= covered, mode
 
 
+def test_predict_flags_every_stage_the_registry_calls_stale():
+    doc = json.loads((HERE / "price-provenance.json").read_text())
+    stale = {st for e in doc["entries"] if e["status"] == "stale" for st in e["stages"]}
+    planner = CostPlanner(release=SHIPPED_RELEASE)
+    for mode in MODES:
+        assert stale & set(planner._base_stage_table(mode)) <= set(planner.stale_stages(mode)), mode
+
+
 def test_provenance_rule_invalidates_on_a_changed_file_or_build():
     """Against the stage-counter pin, whose src/ and default features differ from the release."""
     old_pin = "3271d52f660922c0d5d08856b407fa67e069f665"
