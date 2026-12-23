@@ -42,11 +42,12 @@ import ".just/retained-rank-breadth.just"
 import ".just/retained-rank-stack-i9.just"
 import ".just/representation-constructors-i9.just"
 import ".just/atlas-stack-i9.just"
+import ".just/front-ranks-i9.just"
 import ".just/factorial-stack-i9.just"
 import ".just/factorial-v5-i9.just"
 import ".just/factorial-sstar-confirm-i9.just"
 import ".just/factorial-sstar-guardrail-followup-i9.just"
-import ".just/front-ranks-i9.just"
+import ".just/one-construction-i9.just"
 
 default: clippy
 
