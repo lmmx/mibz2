@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-stream-source-pool-i9/20261223T230614Z-2d864b5a9e87",
+ "ended_at": "2026-12-23T23:30:27Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-source-pool-i9-20261223T230602Z.log",
+ "outcome": "passed",
+ "pin": "2d864b5a9e87aac31f36efa6333361f2b6b4a94a",
+ "recipe": "bench-stream-source-pool-i9",
+ "schema": 1,
+ "started_at": "2026-12-23T23:06:14Z"
+}
