@@ -19,7 +19,7 @@ out.release();                                      // or drop it
 - **The same bytes or the same error as `decode_parallel`**, by the same dispatch. As there, the process
   aborts if memory for the output is refused; `ErrorKind` is a closed enum, and a new kind would break
   callers who match on it.
-- **An error keeps nothing new.** If the buffer grew during a decode that then failed, it is released.
+- **An error keeps nothing new.** If the buffer grew for a decode that then failed, all of the output's memory is released, what was held before included.
 - **`OutputBuffer` is opaque.** A caller's slice cannot grow, and a `Vec` can grow only by copying or by
   zeroing the new part. Being opaque, what it keeps can change without changing the API.
 - **It holds its largest size, and the decoder's working memory, until `release()` or drop.** Later it could offer a limit (`shrink_to`), which
@@ -38,7 +38,7 @@ CRCs included, up to the block that did not fit (section 5 says why). Starting a
 | system | the buffer | growth |
 |---|---|---|
 | 64-bit Linux | an anonymous mapping | `mremap`: page tables move, nothing is copied or zeroed |
-| others | a lazily zeroed vector | too small before a decode: replaced; during one: a new one, its prefix copied |
+| others | a vector | as `decode_parallel`'s own: the allocator's `realloc` (section 7) |
 
 **The direct route exists only on x86-64 Linux**, so other systems always take the general one. The
 buffer serves both, or it would do nothing for them.
@@ -120,6 +120,27 @@ rewritten before any i9 row: `r4/README.md`, "How often chance decides".
 
 ## 6. The i9 test
 
-`bench-decode-into-i9`, registered in `research/whole-output-provisioning/r4/README.md` with its rule, and
-predictions in `PREDICTIONS.md`: first, repeat, growing and single-use calls, release, and memory held between
-calls, against v0.5.35, at 10 threads and on the general route at 4. Not yet run.
+`bench-decode-into-i9` ran on 23 December at `8b40c17c39` and is read back in 2026-12-23-decode-into-readback.md: later
+calls 0.845 on Wikidata x4 and 0.895 on 1,200 distinct blocks, `decode_parallel` unchanged, small outputs resolved. **The
+fallback without `mremap` was SLOWER:** its first call at 4 threads took 3.18 times as long.
+
+## 7. The fallback, after the i9 run
+
+`decode_parallel` grows its vector by `realloc`, which can move pages. The fallback allocated a new vector at each growth
+and copied into it on one thread. Now, on the general route, which is the only one those systems have, it assembles
+into its kept vector with `decode_parallel`'s own code (`whole::assemble_onto`, split out of `assemble`). The mapping's
+path is as it was. No new `unsafe`; the function that holds `assemble`'s one `set_len` now takes the vector by reference.
+
+On a 4-core VM, 4 threads, 8 paired rounds, a first call on Wikidata x4 goes from 2.152 to **1.009 [0.975, 1.044]** of v0.5.35
+and its peak from 1,535 to 923 MiB (`r4/results/vm-fallback/rows.jsonl`: there the arm `into` is the fallback as the i9 ran
+it, and `plain` the fixed one).
+
+| check on the changed code | result |
+|---|---|
+| unit tests, with the mapping and with the vector | 12 of 12 each |
+| Miri, now with a vector kept between assemblies | passes |
+| fuzz, both memories, debug assertions | 12,855 cases, 982 growing during a decode, no difference |
+| type check for macOS (both), Windows and aarch64 Linux | passes |
+| mutation | all 32 edits rejected, four of them new; three that first survived led to new tests, and one that uses up the machine's memory was run against its test alone |
+
+**Not done on it:** an independent B5 review, an i9 run, and the memory limits of section 4, which were measured before it.

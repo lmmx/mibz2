@@ -1,3 +1,4 @@
+killed (alone) plain: the last output is not cleared
 killed     direct: a growth ends the decode
 killed     direct: grows a hundredfold
 killed     direct: grows past a fault
@@ -19,6 +20,9 @@ killed     map: record the length asked, not the mapping's
 killed     map: release unmaps nothing
 killed     map: the old pointer kept after a move
 killed     plain: a short prefix
+killed     plain: fit forgets the capacity
+killed     plain: growths are not counted
+killed     plain: held is the last output
 killed     plain: never fits
 killed     plain: the prefix is not copied
 killed     public: an error keeps its growth
