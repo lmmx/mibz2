@@ -5,11 +5,11 @@
   "custodian": "ea205cab358d7518",
   "custody_deadline": "2026-12-23T12:18:42Z",
   "mode": "swarm",
-  "reason": "Owner bound and runtime headroom 3. Formal Lean cost maps of structural decoder work. native archives=0; verified terminal retirements=2; outstanding custody=1; PRs 3926 da29a0630 and 3927 e215c1458 have exact pending integration continuations, released reservations and clean departure audits. Remaining peer active. Bounded join, no refill.",
+  "reason": "Owner bound and runtime headroom 3. Formal Lean cost maps of structural decoder work. native archives=0; verified terminal retirements=3; outstanding custody=0; Bounded join complete, no refill. Independent departures all preserved, no active peer processes. PR 3402 395fb191d yielded to parked C6 review. PRs 3926 da29a0630 and 3927 e215c1458 released for integration. All three exact-head continuations verified on origin.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-23T10:18:42Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:59:21Z"
+  "updated_at": "2026-12-23T11:03:52Z"
 }
