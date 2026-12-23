@@ -1,0 +1,8 @@
+t4-d.tsv {'ctl': 635.7, 'once': 633.7, 'cap30': 596.8, 'ctl2': 606.9}
+  ctl2   0.9512 [0.8936, 1.0124]  faster in 10 of 12
+  once   0.9766 [0.9219, 1.0346]  faster in 9 of 12
+  cap30  0.9241 [0.8822, 0.9679]  faster in 10 of 12
+t4-x.tsv {'ctl': 103.2, 'once': 106.4, 'cap30': 103.4, 'ctl2': 104.4}
+  ctl2   0.9943 [0.9380, 1.0540]  faster in 7 of 20
+  once   1.0071 [0.9555, 1.0614]  faster in 10 of 20
+  cap30  0.9761 [0.9296, 1.0250]  faster in 10 of 20
