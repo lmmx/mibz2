@@ -1,0 +1,14 @@
+id = "signal-admission-gate"
+producer = "unattested"
+base = "b17c4f07a5268f4eac57ebb345b78be42c8dfe45"
+owned_paths = ["bench/run_requests.py", "bench/test_run_requests.py"]
+mechanisms = []
+released = false
+provenance = "unattested"
+holder = "codex"
+instance = "a0e6b22a98fb0dd6"
+session = "bcb9e789512b"
+phase = "integration"
+pr = 3937
+pr_head = "876aa6bf335836cb857be11f2d585d1a8f9ec430"
+expires = "2026-12-23T23:24:53+00:00"
