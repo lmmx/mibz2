@@ -3859,6 +3859,8 @@ Notice the clean linear structure of spelling's cost map: `n` alone has almost z
 | settled\_walk (i9 1T min, \#m3) (358.1 µs) | `m + long_spells + rle1_runs` | **0.9883** | 9.6 µs (2.7%) · +0.2% | `m` 2.11 ns, `long_spells` 15.7 ns, `rle1_runs` 31.7 ns |
 | settled\_walk (i9 10T min, \#m3) (404.2 µs) | `m + long_spells + rle1_runs` | **0.9838** | 13.1 µs (3.2%) · +1.4% | `m` 2.58 ns, `long_spells` 14.1 ns, `rle1_runs` 26.6 ns |
 
+**A direct price for the `LONG` visit (23 December 2026).** The `long_spells` slopes above are regression coefficients on settled-walk time at the pre-P6 pin, with `m` correlated 0.86 with the long count in the same fit; they are not a kernel price. A registered i9 PMU split of the 0.5.35 spelling kernel (233 Wikidata blocks plus two distinct 150-block chunks) prices one `LONG` visit at 46 cycles, 8.5 to 8.8 ns single-thread warm, or 15.1 to 15.7 short codes: 0.42 to 0.45 a 58-instruction floor, 0.44 to 0.49 extra mispredicts (about 25 cycles each), 0.06 to 0.15 the bytes. All visit work is 4.1 to 4.2% of the fresh x4 decode (journal `2026-12-22-long-visit-residual`, Round 4). Track T evacuation and settle are not in that figure.
+
 ### Inside the stage
 
 From the 19 December spelling and branch-misprediction screens over all 233 Open Wikidata blocks (26,567,581 codes, 209,697,662 pre-RLE1 bytes; mean 7.89 B/code).
