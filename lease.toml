@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On the shipped 0.5.35 decode_parallel direct route, finished output that no stage reads again fills the inclusive 20 MB L3 and evicts each worker reusable buffers, so pass 1, induction, wiring and chase refill them every block (about 495 M of 7248 M i9 cycles above the stream route). Does a producer/consumer residency contract (retire finished output lines after the tile CRC, or overlay dead stage buffers so the live set fits) delete those refills for less than it costs, on fresh whole-output Wikidata x4 and distinct blocks?"
 checkpoint = "research/output-residency"
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
