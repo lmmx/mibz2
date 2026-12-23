@@ -5,11 +5,11 @@
   "custodian": "af50a1648322553d",
   "custody_deadline": "2026-12-23T12:16:19Z",
   "mode": "swarm",
-  "reason": "Peer 2 verified terminally retired: PR #3922 open at 31b49baedd2a (hot-loop-chain-induction-setup), holds released, no processes, depart --repo exit 0. Peers 1 and 3 still active. native archives=0; verified terminal retirements=1; outstanding custody=2",
+  "reason": "Peer 1 verified terminally retired: draft PR #3925 open at 9fb819ee7b89 (decoder-composition--front-half-0535-stages), hold released, no processes, depart --repo exit 0. Peer 2 previously retired (PR #3922). Peer 3 still active. native archives=0; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:16:19Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:45:55Z"
+  "updated_at": "2026-12-23T10:53:42Z"
 }
