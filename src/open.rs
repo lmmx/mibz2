@@ -2203,7 +2203,8 @@ pub(crate) const LIMIT: u32 = 16;
 /// - `1/64 <= r/n < 0.10` (`OPEN_OUTRIGHT`): admitted outright (`Cap::NONE`), zero `within_cap`
 ///   overhead on 194/233 full `wikidata` blocks;
 /// - `0.10 <= r/n < 0.21` (`OPEN_BAND`): checked by `within_cap` against `Cap::dense(n)`
-///   (`m <= min(256_000, 0.27 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
+///   (`m <= min(256_000, 0.27 * n)`, or `m <= min(0.31 * n, 2 * records)`;
+///   `strips <= 16_384`), keeping all 233/233 full `wikidata`
 ///   blocks (including the 5 dense blocks at `r/n = 0.151..0.206`, `m/n = 0.221..0.257`) inside
 ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
 ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
@@ -2215,6 +2216,13 @@ const OPEN_BAND: (usize, usize) = (21, 100);
 const DENSE_M: u32 = 256_000;
 const DENSE_M_RATIO: (u64, u64) = (27, 100);
 const DENSE_STRIPS: usize = 16_384;
+/// The band's second bound, for blocks just past the first whose runs are mostly single rows:
+/// up to `0.31 * n` retained rows while a record retains at most two on average. Wikidata's
+/// blocks there retain 1.6 to 1.8 rows a record and decode in about half `Segmented`'s time;
+/// prose and source code retain 2.1 or more and are slower here
+/// (`research/composition-probes/unit-price-drift/README.md`)
+const DENSE_M_WIDE: (u64, u64) = (31, 100);
+const DENSE_M_PER_RECORD: u64 = 2;
 
 /// What the open kernel may take of a block, checked by its first pass
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -2233,9 +2241,12 @@ impl Cap {
     };
 
     /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
-    pub(crate) fn dense(n: usize) -> Cap {
+    pub(crate) fn dense(records: usize, n: usize) -> Cap {
+        let (records, n) = (records as u64, n as u64);
+        let m = u64::from(DENSE_M).min(n * DENSE_M_RATIO.0 / DENSE_M_RATIO.1);
+        let wide = (n * DENSE_M_WIDE.0 / DENSE_M_WIDE.1).min(records * DENSE_M_PER_RECORD);
         Cap {
-            m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
+            m: m.max(wide) as u32,
             strips: DENSE_STRIPS,
         }
     }
@@ -2282,10 +2293,10 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
             if records * OPEN_OUTRIGHT.1 < n * OPEN_OUTRIGHT.0 {
                 Some(Cap::NONE)
             } else {
-                Some(Cap::dense(n))
+                Some(Cap::dense(records, n))
             }
         } else if records * 64 >= n && records * OPEN_BAND.1 < n * OPEN_BAND.0 {
-            Some(Cap::dense(n))
+            Some(Cap::dense(records, n))
         } else {
             None
         }
@@ -2562,6 +2573,58 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
 /// (cap-127 splits), runs of at most `limit` rows add to `m`, and longer runs add one thick strip
 /// (or, when holding the marked row `p`, one retained row plus up to two thick fragments).
 fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
+    if let Some((m, ns)) = count_rows(records, limit) {
+        // The marked row can only add one retained row, and add or remove one strip, so the
+        // counts decide every block but one lying exactly on a bound.
+        if m < cap.m && (ns as usize) < cap.strips {
+            return true;
+        }
+        if m > cap.m || ns as usize > cap.strips.saturating_add(1) {
+            return false;
+        }
+    }
+    within_cap_exact(records, p, limit, cap)
+}
+
+/// The retained rows and thick strips of injective records before the marked row is split out:
+/// one branch-free pass the compiler vectorises. `None` when two adjacent records share a byte
+/// without the first being a full 127 (they would merge into one run), or on no records.
+fn count_rows(records: &[u16], limit: u32) -> Option<(u32, u32)> {
+    // 128 widths of at most `limit` rows cannot overflow a 16-bit lane
+    const LANE: usize = 128;
+    const { assert!(LANE as u32 * LIMIT <= u16::MAX as u32) };
+    let limit = limit.min(LIMIT) as u16;
+    let first = records.first()? & 0xFF;
+    let mut m = if first <= limit { u32::from(first) } else { 0 };
+    let mut ns = u32::from(first > limit);
+    let mut add = |before: &[u16], these: &[u16]| {
+        let (mut thin, mut thick, mut merges) = (0u16, 0u16, 0u16);
+        for (&x, &y) in before.iter().zip(these) {
+            let w = y & 0xFF;
+            let rows = if w <= limit { w } else { 0 };
+            let strip = u16::from(w > limit);
+            // a record continuing its predecessor's run was counted with that run
+            let same = if (x ^ y) < 0x100 { 0xFFFF } else { 0 };
+            thin = thin.wrapping_add(rows).wrapping_sub(rows & same);
+            thick = thick.wrapping_add(strip).wrapping_sub(strip & same);
+            merges |= same & ((x & 0xFF) ^ 127);
+        }
+        m += u32::from(thin);
+        ns += u32::from(thick);
+        merges == 0
+    };
+    let mut before = records[..records.len() - 1].chunks_exact(LANE);
+    let mut these = records[1..].chunks_exact(LANE);
+    for (x, y) in before.by_ref().zip(these.by_ref()) {
+        if !add(x, y) {
+            return None;
+        }
+    }
+    add(before.remainder(), these.remainder()).then_some((m, ns))
+}
+
+/// [`within_cap`] one maximal run at a time, for any records and the marked row's exact split
+fn within_cap_exact(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
     let (mut pos, mut m, mut ns) = (0u32, 0u32, 0usize);
     let mut i = 0;
     while i < records.len() {

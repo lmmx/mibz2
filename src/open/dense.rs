@@ -42,12 +42,12 @@ fn dense_band_gate_edges() {
     assert_eq!(O::cap(99, 1000, 999), Some(Cap::NONE), "r/n 0.099 outright");
     assert_eq!(
         O::cap(100, 1000, 0),
-        Some(Cap::dense(1000)),
+        Some(Cap::dense(100, 1000)),
         "r/n 0.10 enters capped band"
     );
     assert_eq!(
         O::cap(209, 1000, 999),
-        Some(Cap::dense(1000)),
+        Some(Cap::dense(209, 1000)),
         "r/n 0.209 in capped band (covers wikidata's 5 dense blocks up to 0.206)"
     );
     assert_eq!(
@@ -70,14 +70,14 @@ fn dense_band_gate_edges() {
             strips: 16_384,
         })
     );
-    assert_eq!(Cap::dense(1_000).m, 270, "exact 0.27 * n cap at n=1,000");
+    assert_eq!(Cap::dense(0, 1_000).m, 270, "exact 0.27 * n cap at n=1,000");
     assert_eq!(
-        Cap::dense(800_000).m,
+        Cap::dense(0, 800_000).m,
         216_000,
         "exact 0.27 * n cap at n=800,000"
     );
     assert_eq!(
-        Cap::dense(900_000).m,
+        Cap::dense(0, 900_000).m,
         243_000,
         "exact 0.27 * n cap at n=900,000 (> wikidata max 231,600)"
     );

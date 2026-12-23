@@ -31,3 +31,21 @@ unchanged. It is fitted on the 2026-12-14 prefix, x1, `text`, docs, Rust source 
 - **H2** no held-out block of another kind that R newly admits runs above 1.10, and their summed time is <= 1.02.
 - **H3** where R admits nothing new, corpus time is within the A/A spread.
 - **Kill for R:** H1's sum above 0.80, or H2 failing. The pre-scan change stands or falls separately.
+
+# Held-out readback, and one registered confirmation
+
+- **H1 UNTESTED.** Neither the six mid-dump windows nor the 128 MiB after the prefix hold a single
+  refused full Wikidata JSON block (0 of about 2,100). Refusals cluster in the first chunk of the dump.
+- **H2 MISSED as written.** Wikidata's RDF exports (Turtle, entity and lexeme) hold 38 blocks R newly
+  admits. Their summed time is about 0.65 of Segmented, but one lexeme block (m/n 0.310) reads 1.101
+  against the 1.10 limit, from three repetitions. By the rule above R is killed as registered.
+  The git log's one newly admitted block reads 0.65; R refuses its two slower ones (1.06, 1.38).
+- **H3** cannot be read from these runs: identical arms move by up to 8%, and two cells of the four-way run by more.
+
+**The clause was not measurable:** it compared one block's three-repetition minimum with a limit closer
+than this VM's own spread. **Confirmation C (registered before it runs):** the shipped code against the
+branch, whole calls, output kept, order alternating, on the three RDF windows, chunk c00, x1 and the
+guards `text`, Rust source and git log; 12 pairs at one worker and 12 at four.
+- **Pass:** RDF pooled and c00 geometric-mean ratios have 95% upper bounds below 1; x1, `text`, Rust
+  source and git log have none wholly above 1 and no mean above 1.01.
+- **Otherwise** R is dropped and only the counting pass goes forward, if it passes the same guards alone.
