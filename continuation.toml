@@ -1,0 +1,11 @@
+action = "merge-3917"
+by = "codex"
+claim = "grothendieckian-synthesis--monotone-tier-cascades"
+critical = false
+declared_at = 1798022262
+dep = "pr:3917@321d85f1fb27f3d5803d14af8018690ea176097f"
+independent = false
+key = "grothendieckian-synthesis--monotone-tier-cascades--merge-3917"
+next = "Integrate #3917 when green. Re-acquire grothendieckian-synthesis --investigation monotone-tier-cascades --mechanism monotone-queue-tier-suffix-contraction using the question on the released lease. Verify ownership, inspect exact head and checks via coord.py, squash with expected head and explicit message, verify --merged, release and close continuation. Results and rules in research/synthesis/monotone-tier-cascades/README.md. No further scoring."
+priority = 1
+state = "waiting"
