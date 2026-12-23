@@ -1,0 +1,8 @@
+arm	hot_insns	hot_rsp_refs	skl_cycles_per_iter	skl_uops	skl_block_rthroughput	skl_noalias_false_cycles	adl_cycles_per_iter	adl_block_rthroughput
+A	25	1	8.74	31	5.2	25.03	9.25	5.2
+V1	26	1	8.78	32	5.3	27.03	9.27	5.3
+V1f	25	1	8.74	31	5.2	26.03	9.26	5.3
+V3	26	1	7.24	30	5.0	25.03	8.27	5.2
+V3b	24	1	7.25	29	4.8	25.03	8.26	5.2
+V13	28	1	7.48	32	5.3	27.03	8.29	5.3
+V4	22	0	8.74	26	4.3	18.03	9.25	4.3

@@ -1,0 +1,29 @@
+id = "par-fused-lowt-breadth"
+title = "Investigate all_4t core-count mismatch and run frozen 1-4T (+ all_6t) par_fused breadth screen"
+kind = "probe"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["research/composition-probes/par-fused-lowt/", ".just/par-fused-lowt-i9.just"]
+mechanisms = ["par-fused-lowt-breadth"]
+needs_louis = ""
+question = """
+Owner amendment, 19 December 2026 (docs/journal/decisions.md): bench-par-fused-breadth-i9 (evidence fee76d7b1) returned PROMOTE_SCOPED(6c_6t, all_8t, all_10t), hard gates PASS, with all_4t the sole failing placement (Wikidata x1 1.0775x, x4 1.1356x) while 4c_4t won (0.8377x / 0.8718x) and 1c_1t (0.69x) and 2c_2t (0.62x) won strongly.
+
+1. Confirm from thread and CPU counters why stream_default runs 23% faster unpinned (220 vs 286 ms) while par_fused stays at 250 ms. Already confirmed from ab.jsonl and src/parallel.rs/src/read.rs: unpinned StreamDecoder::new(4) skips TRIMMED_AT_FOUR and spawns 4 OpenCells workers + 1 mibz2-scan + feeder/caller = 6-7 OS threads achieving 4.61-4.66x CPU/wall (1010-1020 ms CPU), whereas par_fused strictly honours 4 OS threads (3.95-3.97x CPU/wall, 990-1005 ms CPU).
+2. Run the frozen 1-4T (+ all_6t) breadth screen bench-par-fused-lowt-i9 comparing strict par_fused (threads OS threads) and spare-core parity par_fused_spare ((threads+1).min(phys) OS threads on unpinned 2 <= threads < phys_cores) across 1c_1t, all_1t, 2c_2t, all_2t, 3c_3t, all_3t, 4c_4t, all_4t, all_6t on text, runs, pattern, Wikidata x1 and x4 in default and jcc32 builds, with peak OS thread count, CPU/wall utilization, RSS, exact SHA-256, and malformed-input error parity.
+
+Recipes this claim runs on the workstation: bench-par-fused-lowt-i9.
+"""
+why = """
+The current scoped promotion (6c_6t, all_8t, all_10t) leaves out 0.69x at 1T (-31% wall, -32 MiB RSS) and 0.62x at 2T (-37% wall, -54 MiB RSS) on Wikidata, as well as pinned 4c_4t (0.84x). Measuring 1-4T pinned and unpinned plus spare-core parity settles whether par_fused can safely expand to low thread counts under PERFORMANCE-POLICY.md.
+"""
+stop_test = """
+Frozen in research/composition-probes/par-fused-lowt/README.md and scored by score_lowt.py under docs/team/PERFORMANCE-POLICY.md §1, §2 rules 1-4, and §2d:
+- Hard gates (§1): exact SHA-256 on every (build, corpus, placement, arm) and 0 mismatches on the deterministic malformed-input error parity suite across text, runs, pattern, wikidata at 1-7 total cores in both default and jcc32. Any failure -> HOLD.
+- Per-placement §2 evaluation independently in default and jcc32 for both into/stream and inmem/inmem: emits PROMOTE_LOWT_STRICT_ALL, PROMOTE_LOWT_SPARE_ALL, PROMOTE_LOWT_SCOPED(strict=...;spare=...), or HOLD.
+"""
+done_when = "bench-par-fused-lowt-i9 lands on origin/evidence, score_lowt.py readback is recorded in a delta, and passing regimes (if any) are either promoted under PERFORMANCE-POLICY.md or held with the exact failing cells documented."
+premises = ["docs/journal/decisions.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/deltas/2026-12-19-par-fused-breadth-promote.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3769"]

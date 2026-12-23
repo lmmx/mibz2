@@ -1,0 +1,30 @@
+m2a
+flat ok
+queue ok
+walk ok
+columns: 7200 cases 71272422 rows
+m2b
+flat ok
+queue ok
+walk ok
+columns: 7200 cases 71272422 rows
+u2_uninit
+flat ok
+queue ok
+walk ok
+columns: 7200 cases 71272422 rows
+u2_full
+flat ok
+queue ok
+walk ok
+columns: 7200 cases 71272422 rows
+u3_outq
+flat ok
+queue ok
+walk ok
+columns: 7200 cases 71272422 rows
+u3_full
+flat ok
+queue ok
+walk ok
+columns: 7200 cases 71272422 rows

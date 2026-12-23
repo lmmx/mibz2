@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "1T/BadBlockMagic": 96,
+    "1T/BadCodeLength": 54,
+    "1T/BadGroups": 16,
+    "1T/BadHuffmanCode": 12,
+    "1T/BadOrigPtr": 11,
+    "1T/BlockCrc": 542,
+    "1T/Empty": 1,
+    "1T/NotBz2": 32,
+    "1T/Randomised": 1,
+    "1T/StreamCrc": 32,
+    "1T/Truncated": 147,
+    "1T/ok": 37,
+    "4T/BadBlockMagic": 96,
+    "4T/BadCodeLength": 54,
+    "4T/BadGroups": 16,
+    "4T/BadHuffmanCode": 12,
+    "4T/BadOrigPtr": 11,
+    "4T/BlockCrc": 542,
+    "4T/Empty": 1,
+    "4T/NotBz2": 32,
+    "4T/Randomised": 1,
+    "4T/StreamCrc": 32,
+    "4T/Truncated": 147,
+    "4T/ok": 37
+  },
+  "cases": 1962,
+  "arms": [
+    "stock",
+    "recency",
+    "dates",
+    "dates-lf"
+  ],
+  "sha256": "5c22d7201af1b5950048e9d9efffe3ec2fde990284634343c9f3646e9dc21b2c"
+}

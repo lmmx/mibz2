@@ -1,0 +1,1325 @@
+{
+  "par-fused": {
+    "total_ir": 2598913580,
+    "memset_total_ir": 17463363,
+    "memset_total_pct": 0.6719485839925466,
+    "ir_per_byte": 12.393472345633858,
+    "callers": [
+      {
+        "caller": "<mibz2::open::Kernel>::construct_capped::<true, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 229,
+        "ir": 15499181,
+        "pct_total": 0.5963715422965314
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 699,
+        "ir": 995609,
+        "pct_total": 0.03830866126760552
+      },
+      {
+        "caller": "<mibz2::open::StripState>::grow_edges",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 20,
+        "ir": 262404,
+        "pct_total": 0.0100966804752315
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 35,
+        "ir": 224055,
+        "pct_total": 0.008621102360779538
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::PageSettlement<true>>::settle",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12026,
+        "ir": 179024,
+        "pct_total": 0.006888416812997684
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::construct_first_slot8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1398,
+        "ir": 133474,
+        "pct_total": 0.005135761382261891
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 47670,
+        "pct_total": 0.0018342279776767337
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 383,
+        "ir": 27193,
+        "pct_total": 0.0010463218249834995
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 372,
+        "ir": 23808,
+        "pct_total": 0.0009160750931933643
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 300,
+        "ir": 23400,
+        "pct_total": 0.0009003762256688812
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 431,
+        "ir": 15516,
+        "pct_total": 0.0005970186973281351
+      },
+      {
+        "caller": "<mibz2::Scratch<mibz2::open::OpenCellsOf<false>> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 16,
+        "ir": 9221,
+        "pct_total": 0.0003548021015766134
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 96,
+        "ir": 6844,
+        "pct_total": 0.000263340807199907
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 92,
+        "ir": 5888,
+        "pct_total": 0.0002265562058435202
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 3730,
+        "pct_total": 0.00014352150947627892
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 197,
+        "ir": 2881,
+        "pct_total": 0.0001108540130834208
+      },
+      {
+        "caller": "mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 105,
+        "ir": 1488,
+        "pct_total": 5.725469332458527e-05
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 25,
+        "ir": 865,
+        "pct_total": 3.328313825656334e-05
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 1.3736509083922675e-05
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 12,
+        "ir": 256,
+        "pct_total": 9.850269819283487e-06
+      },
+      {
+        "caller": "_dl_allocate_tls",
+        "callee": "memset",
+        "calls": 9,
+        "ir": 192,
+        "pct_total": 7.387702364462615e-06
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2,
+        "ir": 114,
+        "pct_total": 4.386448278899678e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 2.1547465229682627e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 1.8469255911156537e-06
+      },
+      {
+        "caller": "mibz2::rle::unrle_in_place",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 3,
+        "ir": 45,
+        "pct_total": 1.7314927416709254e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 9.234627955578268e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 7.695523296315224e-07
+      }
+    ]
+  },
+  "stream": {
+    "total_ir": 2522998701,
+    "memset_total_ir": 12286230,
+    "memset_total_pct": 0.48696933514592405,
+    "ir_per_byte": 12.031456093631881,
+    "callers": [
+      {
+        "caller": "<mibz2::open::Kernel>::construct_capped::<true, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 221,
+        "ir": 10604054,
+        "pct_total": 0.4202956583289973
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 699,
+        "ir": 995609,
+        "pct_total": 0.039461336210969374
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::PageSettlement<true>>::settle",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12026,
+        "ir": 179024,
+        "pct_total": 0.007095683399640403
+      },
+      {
+        "caller": "<mibz2::open::StripState>::grow_edges",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 14,
+        "ir": 164022,
+        "pct_total": 0.0065010735017417675
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::construct_first_slot8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1398,
+        "ir": 131878,
+        "pct_total": 0.005227034003137999
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 47670,
+        "pct_total": 0.0018894183330774533
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 7,
+        "ir": 44811,
+        "pct_total": 0.001776100795542978
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 383,
+        "ir": 27193,
+        "pct_total": 0.0010778047562696703
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 372,
+        "ir": 23808,
+        "pct_total": 0.0009436390114098596
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 300,
+        "ir": 23400,
+        "pct_total": 0.0009274677783514245
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 431,
+        "ir": 15516,
+        "pct_total": 0.0006149824807222523
+      },
+      {
+        "caller": "<mibz2::Scratch<mibz2::open::OpenCellsOf<false>> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12,
+        "ir": 6900,
+        "pct_total": 0.00027348408848824055
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 96,
+        "ir": 6816,
+        "pct_total": 0.00027015471697620984
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 92,
+        "ir": 5888,
+        "pct_total": 0.00023337308884329862
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 3744,
+        "pct_total": 0.00014839484453622791
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 197,
+        "ir": 2881,
+        "pct_total": 0.00011418951578762625
+      },
+      {
+        "caller": "mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 105,
+        "ir": 1488,
+        "pct_total": 5.8977438213116227e-05
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 18,
+        "ir": 480,
+        "pct_total": 1.902498006874717e-05
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 1.4149828926130708e-05
+      },
+      {
+        "caller": "_dl_allocate_tls",
+        "callee": "memset",
+        "calls": 15,
+        "ir": 320,
+        "pct_total": 1.2683320045831446e-05
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2,
+        "ir": 114,
+        "pct_total": 4.518432766327453e-06
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 64,
+        "pct_total": 2.5366640091662895e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 2.2195810080205033e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 1.902498006874717e-06
+      },
+      {
+        "caller": "mibz2::rle::unrle_in_place",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 3,
+        "ir": 45,
+        "pct_total": 1.7835918814450472e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 9.512490034373585e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 7.927075028644654e-07
+      }
+    ]
+  },
+  "inmem": {
+    "total_ir": 2525024218,
+    "memset_total_ir": 13221852,
+    "memset_total_pct": 0.5236326806589069,
+    "ir_per_byte": 12.041115202391131,
+    "callers": [
+      {
+        "caller": "<mibz2::open::Kernel>::construct_capped::<true, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 226,
+        "ir": 11506895,
+        "pct_total": 0.4557142429752331
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 699,
+        "ir": 995609,
+        "pct_total": 0.03942968122454658
+      },
+      {
+        "caller": "<mibz2::open::StripState>::grow_edges",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 15,
+        "ir": 196803,
+        "pct_total": 0.007794103462337564
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::PageSettlement<true>>::settle",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12026,
+        "ir": 179024,
+        "pct_total": 0.0070899914037973
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::construct_first_slot8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1398,
+        "ir": 131878,
+        "pct_total": 0.005222840995341297
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 47670,
+        "pct_total": 0.0018879026846624883
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 7,
+        "ir": 44811,
+        "pct_total": 0.001774676047879395
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 383,
+        "ir": 27193,
+        "pct_total": 0.0010769401658071542
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 372,
+        "ir": 23808,
+        "pct_total": 0.0009428820456564825
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 300,
+        "ir": 23400,
+        "pct_total": 0.0009267237847934178
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 431,
+        "ir": 15516,
+        "pct_total": 0.0006144891557630201
+      },
+      {
+        "caller": "<mibz2::Scratch<mibz2::open::OpenCellsOf<false>> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12,
+        "ir": 6900,
+        "pct_total": 0.00027326470577241805
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 96,
+        "ir": 6816,
+        "pct_total": 0.00026993800500649294
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 92,
+        "ir": 5888,
+        "pct_total": 0.00023318588225913008
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 3744,
+        "pct_total": 0.00014827580556694685
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 197,
+        "ir": 2881,
+        "pct_total": 0.00011409791555512122
+      },
+      {
+        "caller": "mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 105,
+        "ir": 1488,
+        "pct_total": 5.893012785353016e-05
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 18,
+        "ir": 480,
+        "pct_total": 1.9009718662429084e-05
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 1.413847825518163e-05
+      },
+      {
+        "caller": "_dl_allocate_tls",
+        "callee": "memset",
+        "calls": 15,
+        "ir": 320,
+        "pct_total": 1.2673145774952722e-05
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2,
+        "ir": 114,
+        "pct_total": 4.514808182326907e-06
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 64,
+        "pct_total": 2.5346291549905444e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 2.217800510616726e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 1.9009718662429082e-06
+      },
+      {
+        "caller": "mibz2::rle::unrle_in_place",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 3,
+        "ir": 45,
+        "pct_total": 1.7821611246027265e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 9.504859331214541e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 7.920716109345452e-07
+      }
+    ]
+  },
+  "decode-1t": {
+    "total_ir": 2679799643,
+    "memset_total_ir": 172357199,
+    "memset_total_pct": 6.431719604494328,
+    "ir_per_byte": 12.77919474619852,
+    "callers": [
+      {
+        "caller": "<mibz2::open::Kernel>::construct_capped::<true, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 238,
+        "ir": 170957570,
+        "pct_total": 6.379490737173742
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 699,
+        "ir": 995609,
+        "pct_total": 0.037152367065973226
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::construct_first_slot8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1398,
+        "ir": 133509,
+        "pct_total": 0.004982051563024259
+      },
+      {
+        "caller": "<mibz2::open::StripState>::grow_edges",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 5,
+        "ir": 65601,
+        "pct_total": 0.002447981518743713
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 47670,
+        "pct_total": 0.001778864331313742
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 7,
+        "ir": 44811,
+        "pct_total": 0.001672177250902037
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 383,
+        "ir": 27193,
+        "pct_total": 0.0010147400411456805
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 372,
+        "ir": 23808,
+        "pct_total": 0.0008884246276466871
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 300,
+        "ir": 23400,
+        "pct_total": 0.0008731996088261289
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 431,
+        "ir": 15516,
+        "pct_total": 0.0005789985098524024
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 96,
+        "ir": 6816,
+        "pct_total": 0.0002543473732375596
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 92,
+        "ir": 5888,
+        "pct_total": 0.0002197179186653097
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 3744,
+        "pct_total": 0.00013971193741218064
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 197,
+        "ir": 2881,
+        "pct_total": 0.0001075080373088922
+      },
+      {
+        "caller": "<mibz2::Scratch<mibz2::open::SeqRouted> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 5,
+        "ir": 2385,
+        "pct_total": 8.899919089958622e-05
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 1.3321891467988377e-05
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 3,
+        "ir": 115,
+        "pct_total": 4.29136559893183e-06
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2,
+        "ir": 114,
+        "pct_total": 4.254049376332423e-06
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 64,
+        "pct_total": 2.388238246362062e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 2.089708465566804e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 1.7911786847715465e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 8.955893423857733e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 7.463244519881444e-07
+      }
+    ]
+  },
+  "reader-1t": {
+    "total_ir": 4147347606,
+    "memset_total_ir": 28896037,
+    "memset_total_pct": 0.6967353534146952,
+    "ir_per_byte": 19.777509440191462,
+    "callers": [
+      {
+        "caller": "<mibz2::cells::Kernel>::write_owned",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 385,
+        "ir": 26772177,
+        "pct_total": 0.6455252740635601
+      },
+      {
+        "caller": "<alloc::vec::Vec<u8>>::resize",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 3,
+        "ir": 1290576,
+        "pct_total": 0.031118105415926883
+      },
+      {
+        "caller": "mibz2::bwt::room_segments::<32, 1, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 74,
+        "ir": 455490,
+        "pct_total": 0.010982682024073388
+      },
+      {
+        "caller": "mibz2::rle::unrle_in_place",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12086,
+        "ir": 179968,
+        "pct_total": 0.00433935172782814
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 47670,
+        "pct_total": 0.0011494093220215118
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 7,
+        "ir": 44811,
+        "pct_total": 0.0010804736968555897
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 374,
+        "ir": 29172,
+        "pct_total": 0.0007033893170130384
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 383,
+        "ir": 27193,
+        "pct_total": 0.0006556720724508279
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 431,
+        "ir": 15516,
+        "pct_total": 0.00037411862891725985
+      },
+      {
+        "caller": "<mibz2::cells::Kernel>::slots",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 198,
+        "ir": 15444,
+        "pct_total": 0.000372382579595138
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 96,
+        "ir": 7488,
+        "pct_total": 0.00018054912950067297
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 3744,
+        "pct_total": 9.027456475033649e-05
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 13,
+        "ir": 2919,
+        "pct_total": 7.038233293435689e-05
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 197,
+        "ir": 2881,
+        "pct_total": 6.946608468101479e-05
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 8.607911222187533e-06
+      },
+      {
+        "caller": "_dl_allocate_tls",
+        "callee": "memset",
+        "calls": 9,
+        "ir": 192,
+        "pct_total": 4.629464858991614e-06
+      },
+      {
+        "caller": "mibz2::parallel::worker::<mibz2::cells::CellsKernel<false>>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2,
+        "ir": 149,
+        "pct_total": 3.5926576249466177e-06
+      },
+      {
+        "caller": "<alloc::boxed::Box<mibz2::cells::State> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1,
+        "ir": 78,
+        "pct_total": 1.8807200989653434e-06
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 64,
+        "pct_total": 1.5431549529972049e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 1.3502605838725543e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 1.1573662147479036e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 5.786831073739518e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 4.822359228116265e-07
+      }
+    ]
+  },
+  "par-fused-10t-x1": {
+    "total_ir": 2616050854,
+    "memset_total_ir": 32776245,
+    "memset_total_pct": 1.2528902085326206,
+    "ir_per_byte": 12.475195082793341,
+    "callers": [
+      {
+        "caller": "<mibz2::open::Kernel>::construct_capped::<true, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 252,
+        "ir": 30264779,
+        "pct_total": 1.1568880227891778
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 699,
+        "ir": 995609,
+        "pct_total": 0.038057708185515265
+      },
+      {
+        "caller": "<mibz2::open::StripState>::grow_edges",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 43,
+        "ir": 524847,
+        "pct_total": 0.020062568707236605
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 77,
+        "ir": 492921,
+        "pct_total": 0.018842179587079236
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::PageSettlement<true>>::settle",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12026,
+        "ir": 179024,
+        "pct_total": 0.006843292045575808
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::construct_first_slot8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1398,
+        "ir": 133509,
+        "pct_total": 0.005103455836718991
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 47670,
+        "pct_total": 0.0018222122833396572
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 383,
+        "ir": 27193,
+        "pct_total": 0.001039467560747961
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 372,
+        "ir": 23808,
+        "pct_total": 0.0009100740516415053
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 300,
+        "ir": 23400,
+        "pct_total": 0.0008944780245468424
+      },
+      {
+        "caller": "<mibz2::Scratch<mibz2::open::OpenCellsOf<false>> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 40,
+        "ir": 23063,
+        "pct_total": 0.0008815960119711037
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 431,
+        "ir": 15516,
+        "pct_total": 0.0005931077362764447
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 96,
+        "ir": 6816,
+        "pct_total": 0.00026054539381672125
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 92,
+        "ir": 5888,
+        "pct_total": 0.0002250720772876841
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 3744,
+        "pct_total": 0.00014311648392749477
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 197,
+        "ir": 2881,
+        "pct_total": 0.00011012782857775439
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 67,
+        "ir": 2209,
+        "pct_total": 8.44402545394861e-05
+      },
+      {
+        "caller": "mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 105,
+        "ir": 1488,
+        "pct_total": 5.687962822759408e-05
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 30,
+        "ir": 640,
+        "pct_total": 2.4464356226922185e-05
+      },
+      {
+        "caller": "_dl_allocate_tls",
+        "callee": "memset",
+        "calls": 27,
+        "ir": 576,
+        "pct_total": 2.2017920604229966e-05
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 1.3646523707830032e-05
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2,
+        "ir": 114,
+        "pct_total": 4.357713452920514e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 2.140631169855691e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 1.834826717019164e-06
+      },
+      {
+        "caller": "mibz2::rle::unrle_in_place",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 3,
+        "ir": 45,
+        "pct_total": 1.720150047205466e-06
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 9.17413358509582e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 7.645111320913183e-07
+      }
+    ]
+  },
+  "par-fused-10t-x4": {
+    "total_ir": 10360092526,
+    "memset_total_ir": 38235579,
+    "memset_total_pct": 0.36906599920843214,
+    "ir_per_byte": 12.351076350448428,
+    "callers": [
+      {
+        "caller": "<mibz2::open::Kernel>::construct_capped::<true, true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 902,
+        "ir": 31258404,
+        "pct_total": 0.301719351652053
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 2796,
+        "ir": 3982436,
+        "pct_total": 0.03844015861832854
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::PageSettlement<true>>::settle",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48104,
+        "ir": 716096,
+        "pct_total": 0.006912061819939001
+      },
+      {
+        "caller": "<mibz2::open::StripState>::grow_edges",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 48,
+        "ir": 590448,
+        "pct_total": 0.005699254118804383
+      },
+      {
+        "caller": "<mibz2::open::Kernel>::construct_first_slot8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 5592,
+        "ir": 534029,
+        "pct_total": 0.005154674040408275
+      },
+      {
+        "caller": "<mibz2::block::ScanScratch as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 77,
+        "ir": 492921,
+        "pct_total": 0.004757882217392853
+      },
+      {
+        "caller": "<mibz2::huff::Huff>::fill_lut",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 11184,
+        "ir": 190680,
+        "pct_total": 0.001840524102670548
+      },
+      {
+        "caller": "mibz2::runs::front_avx2_u8",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1532,
+        "ir": 108772,
+        "pct_total": 0.0010499134030610491
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1488,
+        "ir": 95232,
+        "pct_total": 0.0009192195896031132
+      },
+      {
+        "caller": "mibz2::runs::fill",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1200,
+        "ir": 93600,
+        "pct_total": 0.0009034668345393502
+      },
+      {
+        "caller": "mibz2::block::read_item_compact_with_scratch",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 1724,
+        "ir": 62064,
+        "pct_total": 0.0005990680087483998
+      },
+      {
+        "caller": "mibz2::bwt::build_lf",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 384,
+        "ir": 27264,
+        "pct_total": 0.0002631636728299235
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 368,
+        "ir": 23552,
+        "pct_total": 0.0002273338769986194
+      },
+      {
+        "caller": "<mibz2::Scratch<mibz2::open::OpenCellsOf<false>> as core::default::Default>::default",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 40,
+        "ir": 23063,
+        "pct_total": 0.00022261384193355803
+      },
+      {
+        "caller": "mibz2::mtf::mtf_avx2_compact",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 192,
+        "ir": 14976,
+        "pct_total": 0.00014455469352629601
+      },
+      {
+        "caller": "mibz2::bwt::walk_back",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 788,
+        "ir": 11524,
+        "pct_total": 0.00011123452779093452
+      },
+      {
+        "caller": "mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 420,
+        "ir": 5952,
+        "pct_total": 5.745122435019457e-05
+      },
+      {
+        "caller": "0x00000000048a3740",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 67,
+        "ir": 2209,
+        "pct_total": 2.13222033920665e-05
+      },
+      {
+        "caller": "_dl_allocate_tls_init",
+        "callee": "memset",
+        "calls": 30,
+        "ir": 640,
+        "pct_total": 6.177551005397266e-06
+      },
+      {
+        "caller": "_dl_allocate_tls",
+        "callee": "memset",
+        "calls": 27,
+        "ir": 576,
+        "pct_total": 5.55979590485754e-06
+      },
+      {
+        "caller": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 8,
+        "ir": 456,
+        "pct_total": 4.401505091345552e-06
+      },
+      {
+        "caller": "_dl_map_object_from_fd",
+        "callee": "memset",
+        "calls": 3,
+        "ir": 357,
+        "pct_total": 3.445915170198162e-06
+      },
+      {
+        "caller": "mibz2::rle::unrle_in_place",
+        "callee": "__memset_avx2_unaligned_erms",
+        "calls": 12,
+        "ir": 180,
+        "pct_total": 1.737436220267981e-06
+      },
+      {
+        "caller": "_dl_init_paths",
+        "callee": "memset",
+        "calls": 4,
+        "ir": 56,
+        "pct_total": 5.405357129722607e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "memset",
+        "calls": 2,
+        "ir": 48,
+        "pct_total": 4.6331632540479493e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "__memset_chk",
+        "calls": 1,
+        "ir": 24,
+        "pct_total": 2.3165816270239747e-07
+      },
+      {
+        "caller": "_dl_relocate_object",
+        "callee": "wmemset",
+        "calls": 2,
+        "ir": 20,
+        "pct_total": 1.9304846891866456e-07
+      }
+    ]
+  }
+}

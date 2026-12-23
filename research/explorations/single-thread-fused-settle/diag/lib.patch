@@ -1,0 +1,66 @@
+--- /tmp/claude-0/s/843357110978/scratchpad/q/overlay/src/lib.rs	2026-12-22 00:09:58.293312426 +0000
++++ /tmp/claude-0/s/843357110978/scratchpad/diag/src/lib.rs	2026-12-22 00:17:41.314566268 +0000
+@@ -657,6 +657,7 @@
+             n as u64,
+             trace::UNREAD,
+         );
++        let t0 = std::time::Instant::now();
+         let mut settled = None;
+         let mut inverted = false;
+         if FUSED_1T.load(std::sync::atomic::Ordering::Relaxed) {
+@@ -671,6 +672,9 @@
+         let done = settled.is_some()
+             || inverted
+             || s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
++        let which = if settled.is_some() { 0 } else if inverted { 2 } else { 4 };
++        diag(which, t0);
++        let t0 = std::time::Instant::now();
+         #[cfg(feature = "trace")]
+         trace::mark(trace::Kind::InvertEnd, trace::NONE);
+         if done {
+@@ -689,10 +693,15 @@
+                 if computed != b.crc {
+                     return Err(ErrorKind::BlockCrc { stored: b.crc, computed });
+                 }
++                provision(out, s.ll.len());
+                 out.extend_from_slice(&s.ll);
++                diag(1, t0);
+                 return Ok(computed);
+             }
+-            return finish(&s.ll, b.crc, k, out);
++            provision(out, s.ll.len());
++            let r = finish(&s.ll, b.crc, k, out);
++            diag(which + 1, t0);
++            return r;
+         }
+         debug_assert!(false, "the run records don't tile the block");
+     }
+@@ -1478,3 +1487,28 @@
+ /// Research switch: the calling thread takes the fused settle
+ #[doc(hidden)]
+ pub static FUSED_1T: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
++
++pub static DIAG: [std::sync::atomic::AtomicU64; 12] = [const { std::sync::atomic::AtomicU64::new(0) }; 12];
++fn diag(i: usize, t: std::time::Instant) {
++    DIAG[2 * i].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++    DIAG[2 * i + 1].fetch_add(t.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
++}
++
++/// 0 shipped, 1 populate each block's pages, 2 huge pages
++pub static PROVISION: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
++extern "C" { fn madvise(p: *mut core::ffi::c_void, n: usize, a: i32) -> i32; }
++fn provision(out: &mut Vec<u8>, more: usize) {
++    let mode = PROVISION.load(std::sync::atomic::Ordering::Relaxed);
++    if mode == 0 { return; }
++    let before = out.capacity();
++    out.reserve(more);
++    let base = out.as_ptr() as usize;
++    let (from, to, size, advice) = if mode == 1 {
++        (base + out.len(), base + out.len() + more, 4096, 23)
++    } else if out.capacity() != before {
++        (base, base + out.capacity(), 4096, 14)
++    } else { return };
++    // whole pages of this vector's own allocation only; both kinds of advice keep contents
++    let (from, to) = (from.next_multiple_of(size), to / size * size);
++    if from < to { unsafe { madvise(from as *mut _, to - from, advice); } }
++}

@@ -655,3 +655,290 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 - **Owner's words:** “Overnight objective: recover outstanding research gains and preserved implementations, convert them into production improvements, and publish successive releases starting with 0.5.28. We have achieved 6.30 GB/s through a public API in 0.5.27. There is substantial unfinished implementation work already available. Prioritise realising that value over generating additional exploratory research. Priority opportunities 1. Single-thread adaptive routing (#3047, u10-one-thread-port-production). Complete the existing production candidate, update it against current master, obtain independent review, run its physical adoption screen and ship if accepted. Earlier physical evidence showed 5.7% lower wall time and 36.5% lower peak memory. 2. Python output-copy elimination (python-zero-extra-copy). Recover the existing prototypes and establish which improvements remain applicable after 0.5.27. Prioritise eliminating redundant whole-output copies and allocations. Preserve existing Python API and wheel compatibility unless I explicitly authorise a change to distribution policy. Earlier prototypes demonstrated substantial wall-time and memory savings. 3. Two-/three-thread adaptive routing (low-thread-open-unification). Recover the preserved worker-only implementation on build/low-thread-open-two-three. Complete its physical transfer and production adoption. Preserve the earlier scoped STOP verdict; this is the distinct worker-only rescue. 4. Compact 8-bit symbol handover (u8-syms-handover-build). Recover the preserved implementation at ffac2b97 and reconcile it with the current decoder. This is a cross-stage opportunity affecting scanner CPU, worker CPU and shared cache pressure. Pursue physical validation and production adoption. 5. Direct-placement pool (#2835, src/placed.rs). Revisit the existing exact research implementation in light of 0.5.27's parallel output placement and public in-memory pool. Establish whether a distinct direct-placement mechanism can eliminate remaining output-delivery costs. Do not repeat the failed #3317 or #3340 configurations. 6. Native ARM SIMD (aarch64-neon-pmull-kernels). Recover the preserved NEON/PMULL implementation, update it against current master and advance it through applicable correctness and native performance validation. Do not claim native performance gains from emulation. Release cadence * Publish 0.5.28 as soon as a worthwhile coherent set of improvements is validated. * Continue towards 0.5.29 and subsequent releases as additional candidates mature. * Do not hold validated improvements indefinitely for less mature candidates. * Overlap implementation, independent review, CI, workstation preparation and release preparation. * Reuse applicable evidence. Apply incremental, architecture-aware recalibration. Measure actual composed execution rather than adding isolated speedup percentages. * Keep the physical workstation supplied with consequential, proportionate measurements. Avoid redundant screens, unnecessary CI waits and speculative variants. * Apply the existing workload-weighted performance policy, with Wikidata throughput the principal objective. Preserve frozen verdicts, correctness, memory safety, bounded allocation and independent scrutiny. * Where a material owner decision is genuinely required, preserve the exact evidence and decision request and continue independent eligible work. Operating direction Use the existing preference swarm, acquisition, continuation and release machinery. These opportunities are preferences, not assignments to particular peers. Do not create new administrative systems or undertake another broad policy redesign. Read the current claims, source, preserved branches, evidence and dead ends before acting. Reconcile stale records with what has actually shipped. Extend the search to other substantial, evidenced but unproductionised improvements where appropriate. Carry each successful candidate through production integration, release publication, package verification and the interactive benchmark History follow-up. Keep streaming, whole-output and in-memory performance contracts distinct. Within the authorised overnight operating period, continue making substantive progress rather than stopping at a prototype, research report, queued benchmark or merged implementation. Success is measured by improvements actually delivered to users. In the morning, report: * Releases published and verified. * Concrete throughput, latency and memory improvements. * Outstanding production candidates and their exact blockers. * Remaining opportunities towards 10 GB/s. * Any decisions that require my attention. Prioritise delivery, preserve scientific integrity, and extract the value of the substantial research investment already made.”
 - **Decision:** one overnight delivery campaign whose aim is user-visible production improvements from existing preserved work, published as successive releases from 0.5.28. Preferred opportunities, in the owner's order and as preferences only: (1) `u10-one-thread-port-production` (#3047): refresh on master, independent review, physical adoption screen, ship if accepted; (2) `python-zero-extra-copy`: recover prototypes, re-establish what still applies after 0.5.27, eliminate redundant whole-output copies and allocations within the existing Python API and abi3 wheel policy (a distribution-policy change still needs the owner); (3) `low-thread-open-unification`: the worker-only rescue preserved on `build/low-thread-open-two-three`, physical transfer and adoption, with the earlier scoped STOP verdict preserved; (4) `u8-syms-handover-build` at `ffac2b97`: reconcile with the current decoder, physical validation and adoption; (5) the direct-placement pool (#2835, `src/placed.rs`) re-examined against 0.5.27's parallel placement and public in-memory pool, without repeating #3317 or #3340; (6) `aarch64-neon-pmull-kernels`: refresh, correctness and native (never emulated) performance validation. Release 0.5.28 as soon as a worthwhile coherent set is validated and continue to 0.5.29 and beyond; do not hold validated improvements for less mature ones. Measure composed execution, reuse applicable evidence, keep the workstation supplied with proportionate consequential runs, apply the workload-weighted policy with Wikidata principal, and keep streaming, whole-output and in-memory contracts distinct. Each successful candidate is carried through integration, release publication, package verification and the interactive History follow-up. Owner-only decisions go to `needs_louis` with exact evidence while independent work continues.
 - **Applies:** prospectively from 15 December 2026 for the overnight operating period; RULES D. A preference, not an assignment; frozen verdicts, correctness, memory safety, bounded allocation, B5 and independent scrutiny unchanged; no gate relaxed; no new administrative mechanism; no distribution-policy change; standing workstation authority only; no refill or successor.
+
+## 2026-12-15: 0.5.28 RELEASING §3.5 owner waiver for two measured, non-replicating high-thread Wikidata regressions
+
+- **Source:** Louis, in his own Claude Code session on 15 December 2026, custodian of preference swarm `20261215T005722Z-77f5d2`, on the release holder's request (#3407, #3408).
+- **Observed:** two frozen RELEASING §3.5 release-preflights of the same decoder code against py-0.5.27 (`ea0bbacc`) each read VALID FAIL on a different high-thread Wikidata cell (streaming `BzReader::parallel`), neither of which replicated in the other run nor runs the changed code (only the one-thread `Seq` path and the Python whole-output handover changed): run 1 at `2a34e816`, Wikidata 20T 1.0150 [1.0003, 1.0299] (+1.50%; run 2 1.0060); run 2 at `bb6d710c`, Wikidata 12T 1.0590 [1.0176, 1.1021] (+5.90%; run 1 1.0050). Wikidata 1T replicated at 0.7397 / 0.7380 with peak RSS 0.591. Evidence: `frontier/deltas/2026-12-15-release-0-5-28-preflight-fail.md` and `frontier/deltas/2026-12-15-release-0-5-28-preflight-2.md`. Both VALID FAIL verdicts stand, unrelabelled.
+- **Owner waiver (RELEASING §3.5):** the owner admits exactly these measured regressions for 0.5.28 at the candidate below against py-0.5.27, in his words:
+
+> I authorise the exact-pin RELEASING §3.5 waiver for 0.5.28: release-preflight-waiver: bb6d710c4fd85d3ce86f38f2e301868ea7b6a72a ea0bbacc1cbfcb5c03529b6dd688798c67143fc4. Record this in docs/journal/decisions.md. Preserve both frozen VALID FAIL verdicts and disclose the measured regressions. Proceed directly to publication without another preflight. Expedite the independent safety reviews of #3399 and #3397 in parallel with publication. Integrate #3405 and the accepted candidates promptly after 0.5.28, targeting 0.5.29. Repair #3402's statistical validity rule prospectively before collecting data. Recover the direct-placement investigation as subsequent work without delaying the mature candidates. Continue the existing successive-release campaign. Prioritise production delivery over administrative activity.
+
+release-preflight-waiver: bb6d710c4fd85d3ce86f38f2e301868ea7b6a72a ea0bbacc1cbfcb5c03529b6dd688798c67143fc4
+
+The waiver covers only that candidate, or a head whose difference from it is entirely non-performance paths (as `find_owner_exception` checks), against that base. It covers no other cell, candidate or release. No third preflight and no revert of #3047 or #3394; the 20T (+1.50%) and 12T (+5.90%) figures are disclosed in the 0.5.28 release notes.
+- **Further direction:** (1) independent B5 safety reviews of #3399 (AVX2 u8 handover) and #3397 (aarch64 NEON/PMULL) proceed in parallel with publication; (2) #3405 and the accepted candidates integrate promptly after 0.5.28, targeting 0.5.29; (3) #3402's statistical validity rule (an all-cells A/A-contains-1 gate that invalidates about 40% of null bundles) is repaired prospectively before any data is collected; (4) the direct-placement investigation (#2835, `src/placed.rs`) is recovered as subsequent work without delaying mature candidates; (5) the successive-release campaign continues, with production delivery prioritised over administrative activity.
+- **Applies:** 0.5.28 publication at the pin above; the further direction prospectively from 15 December 2026. RULES D. Correctness, memory safety, B5, exact-head CI and the remaining release checks unchanged; no other gate relaxed.
+
+## 2026-12-15: release benchmark ready tags wait for every release reference their recipe needs
+
+- **Source:** Louis, in his own Claude Code session on 15 December 2026, custodian of preference swarm `20261215T090656Z-3f81dd`.
+- **Observed:** the 0.5.28 RELEASING §5 scaling attempt `bench-release-scaling/20261215T093017Z-233673b9a921` (args `v0.5.28 py-0.5.27`) started at 09:30:17Z and ended `failed`, exit 1, at 09:30:25Z; the annotated `v0.5.28` tag (→ `233673b9`) was created by Deploy Release at 09:30:25Z and the GitHub Release published at 09:30:26Z. `ready/bench-release-scaling` was issued before a reference its recipe resolves existed on origin. No measurement was taken. Receipts on `origin/evidence` (`497d9a2d`, `1104d73f`). The attempt was re-armed at master `0282dbd5` (#3422, delta `2026-12-15-release-0-5-28-published.md` on #3424).
+- **Owner's words:**
+
+> Good catch on the scaling benchmark race. Please make the prevention durable: release benchmark ready tags must only be issued once all release references required by their recipes exist on origin and resolve to the expected commits. Enforce this mechanically in the release workflow, with regression coverage, rather than relying on publication timing. Continue the existing recovery and verify all three History results.
+
+- **Decision:** every issuer of a `ready/<recipe>` tag (the `run-signal.yml` manual `ready` path and `bench/run_requests.py reconcile`, and any release-workflow step that queues §5 runs) refuses, fail-closed, unless each release reference the queued row's `args=` names exists on origin and peels to the commit the row expects. Timing between tag creation and queueing is not a safeguard. Regression coverage includes the observed race (reference absent at issue time), a reference at the wrong commit, and the passing case. Claim `release-ready-ref-gate`. The existing 0.5.28 recovery continues under `release-0-5-28-history`: read back and verify all three §5 results (release scaling, whole-output `decode_parallel`, in-memory reader) and confirm each shows live on History.
+- **Applies:** prospectively from 15 December 2026; RULES D. Tightens a workstation signal gate only (fail-closed); no measurement, verdict or frozen record changes; standing workstation authority unchanged.
+
+## 2026-12-15: one-off owner exception to RELEASING §3.5 for 0.5.29's #3458 test-and-bench-infrastructure changes; the existing dispatch ships unchanged
+
+- **Source:** Louis, in his own session on 15 December 2026, relayed verbatim by the custodian of preference swarm `20261215T102218Z-010f09` (message to the 0.5.29 release holder, 14:12Z), and confirmed directly to the release holder in its session at about 14:20Z.
+- **Observed:** the 0.5.29 candidate `dc53aebf` has a VALID PASS §3.5 preflight against v0.5.28 (`release-preflight/20261215T120824Z`, sha256 `4b1a3161596397e5dd4d49aed97d4d04544abc1f2c70874648e45da914912ff7`) and a valid repaired §5c recalibration (`recalibrate-0529/run-20261215T124412Z`, sha256 `dcfeebe6ee2d1aa955dc9140974c3ae1c9c75b5cce5e90840414ab2824f8a811`; 43 cells, none adopted). Master then moved by #3458 (`b3770017298f`), whose only performance-relevant paths per `release_preflight.py` (fail-closed) are `.github/workflows/bench.yml`, `.github/workflows/test.yml` and `.just/bench.just`. Audited: they add `ab` arm validation and legacy-driver handling to the Benchmark workflow, a recipe-validation job and a test line to Test, and bench recipes (pipeline-levers, telemetry check, validate-bench-pipeline-levers, bench-pool-ideal-delivery); they build only example, bench and fuzz targets, never the shipped crate or wheels. `src/`, `Cargo.toml`, `Cargo.lock`, `python/`, `pyproject.toml` and `.github/ci_scope.py` are byte-identical between `dc53aebf` and `b3770017`. The shipped in-memory dispatch against its forced stream path (dispatch family of the recalibration): the frozen scorer reads NOT ADOPTED at 10, 12, 16 and 20 threads; the pool is faster on Wikidata ×4 by 6–10% and the stream path is faster on text by 5–8% at about 13% more peak memory.
+- **Owner's words:**
+
+> I approve option C, a one-off owner exception under RULES D/E2 and RELEASING §3.5, covering exclusively the performance-pin invalidation caused by the audited changes to .github/workflows/bench.yml, .github/workflows/test.yml and .just/bench.just in #3458. Bind the exception to the exact audited post-#3458 candidate SHA and the exact 0.5.28 base SHA. Retain the existing valid preflight and repaired recalibration evidence. No further physical measurement is required for these changes. I also approve shipping the existing dispatch unchanged. Accept the frozen scorer's verdict and explicitly record the text-corpus performance and memory trade-off. Carry workload-sensitive dispatch forward as a separate research opportunity. Proceed immediately through #3459 integration, exception recording, verification, Deploy Release, registry verification and the normal post-release scaling checks. This exception is specific to 0.5.29 and these audited changes. It establishes no standing exemption for future releases. Any additional performance-relevant change requires fresh assessment. Prioritise publication. Do not wait for unrelated research or infrastructure improvements.
+
+- **Decision:** the exception covers RELEASING §3.5 for 0.5.29 only, bound to candidate `b3770017298f3418def43242cd04c4d6223c5206` (the #3458 merge) and base `233673b9a921fdf589c1304f24b2674f936a2fc5` (v0.5.28): `release-preflight-waiver: b3770017298f3418def43242cd04c4d6223c5206 233673b9a921fdf589c1304f24b2674f936a2fc5`. It excuses only the staleness of the retained preflight and recalibration evidence caused by those three audited paths. It is not a standing exemption: any further performance-relevant change after `b3770017` needs fresh assessment (the verifier admits later commits only if every changed path is non-performance). The existing dispatch (`BzReader::parallel_in_memory`, the pool from ten unpinned threads) ships unchanged; the text-corpus trade-off above is the recorded cost, and workload-sensitive dispatch is a separate research opportunity, not a 0.5.29 change.
+- **Applies:** 0.5.29 only; RULES D and E2. No measurement, verdict or frozen record changes; no change to `bench/release_preflight.py`.
+
+## 2026-12-17: the Qbase production screen accepts the discussed Wikidata-for-text-x8 trade on both clocks
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, to the 0.5.33 release holder (`release-0-5-33`).
+- **Observed:** 2026-12-17, about 13:00 UTC, in answer to independent registration review 6391369481 of #3615.
+- **Owner's words:**
+
+> My existing Qbase-specific decision stands: I accept the approximately 8% Wikidata API improvement in exchange for approximately 2.5–2.8% text ×8 regression. Fixed benchmark input-reading and output-verification overhead must not invalidate that decision. Preserve correctness and confirmed Wikidata regression protections. Record the decision under the normal repository procedure.
+
+- **Decision:** for the 0.5.33 Qbase production screen only (`docs/journal/2026-12-17-qbase-production-screen-registration.md`, clause 3), when a clock's ordinary PERFORMANCE-POLICY §2 rule 2 envelope falls short, the trade is accepted if the 10-thread Wikidata x4 API point is at most 0.92 with its upper bound below 1, no Wikidata cell has a confirmed loss on either clock (API or process wall), the only confirmed text loss on either clock is text x8, and no text point exceeds 1.0277. The harness's fixed single-threaded input read and final hash, which dilute the process wall of the large Wikidata cells, do not by themselves invalidate it.
+- **Applies:** that screen of that candidate only; RULES D. It changes no repository-wide policy, and waives no Wikidata loss, correctness, memory-safety, B5, review, §5c, §3.5 or later release gate.
+
+## 2026-12-17: the Qbase production screen runs without a further independent review; the i9 verdict still gates the release
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, to the 0.5.33 release holder (`release-0-5-33`).
+- **Observed:** 2026-12-17, about 14:30 UTC, after the independent reviewer's quota was exhausted.
+- **Owner's words:**
+
+> this is too slow. my codex quota ran out. there can no longer be a review from it. i need you to expedite this. the rules are for autonomous usage and i am now overriding that as a direct owner command to expedite. give ETA for how fast we can get this shipped. this does not mean i want to ship something which may introduce a performance regression: I still want the i9 run before we cut the release to ensure we do not ship a perf that is worse!
+
+- **Decision:** the `bench-qbase-production-screen` ready signal for the #3612 candidate may be set by the manual dispatch of `run-signal.yml` without a review at the final head and without waiting for every CI job (the signal's own admission, a green `ab-recipe-validation` on the exact pin, remains). The independent reviews that exist (6391574302 at `3f13de9e4d`, 6392627996 at `7abfc71ec9`, 6391369481 and 6392614011 on the registration) stand; the remaining delta (a Miri test reaching the tour through the direct attempt, its CI selection check, a lint exclusion) is test and CI only, and its CI must pass before merge. The frozen registration and its scoring rule are unchanged: a screen that is not a PASS blocks the merge and the release. The §5c and §3.5 gates, exact-head CI before merge, and every correctness and B5 requirement are unchanged.
+- **Applies:** the 0.5.33 Qbase candidate only; RULES D. It waives the review gate of the ready signal and of the merge for the test-and-CI-only delta above, and nothing else.
+
+## 2026-12-17: no CPU identity in the library; the double decode above 1 GiB fixed by supporting large outputs
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, as an owner direction, then an amendment in the same session.
+- **Observed:** 2026-12-17 at 16:46 UTC, the amendment at 16:48 UTC, with master at `f49c30fa` and the v0.5.33 candidate frozen at `c85b6d2c`.
+- **Owner's words:**
+
+> Owner direction. Two separate claims and PRs. Do not merge src/ changes until v0.5.33 is tagged: its candidate is frozen at c85b6d2c. 1. Remove CPU identity from the library. No production decision in src/ may depend on CPU vendor, family, model or name. Inventory every use of SERVICE_NAME, SERVICE_CPU, service_target, i9_profile and measured_i9, and everything they gate. Replace them with general properties: instruction sets, physical cores, cache size, affinity, quota, and observed input properties. Don't disguise the i9 as an exact cores-plus-cache match. Add a test that fails if CPU identity returns. Record this direction in decisions.md and amend PERFORMANCE-POLICY's hardware-gating paragraph. Measure on the i9 and at least one different CPU. Report any i9 loss to me before merging; don't restore the check to avoid it. 2. Fix the double decode above 1 GiB. In src/placed/contiguous/budget.rs, capacity is clamped to MAX_OUTPUT, so "capacity > limit" never refuses. Larger outputs fill 1 GiB, are discarded, then decode again. Present since 0.5.31. Prefer supporting large outputs safely over only refusing early. The estimate is an upper bound, so inputs accepted today must stay accepted. Add a test with a small injected limit, and benchmark an output above 1 GiB.
+
+> AMENDMENT: Use only the i9 and the existing free CI runners; do not rent or provision any machine. On the i9, measure the full machine and also runs restricted to 4, 6 and 8 physical cores. On CI, run the general rule at the thread counts its CPUs allow and compare it with the current route. Where the evidence doesn't support the new route, for example at low core counts, choose the older route by a general property such as core count, never by CPU identity. State in the changelog that other CPUs with ten or more cores are unmeasured, and how a user can select a different plan.
+
+- **Decision:** two claims and two PRs, neither merged before v0.5.33 is tagged.
+  1. `cpu-identity-free-dispatch`: the library reads no vendor, family, model or name (no `/proc/cpuinfo`, no CPUID identity leaves). The i9-gated cells become general rules on affinity shape, physical cores, the AVX2 and carry-less-multiply kernels, and the CPU quota, with a core-count threshold below which the older route stays. `tests/cpu_identity.rs` guards it. PERFORMANCE-POLICY's hardware-gating paragraph is replaced by the general-properties rule. Any i9 loss is reported to Louis before merge, and the identity check is not restored to avoid one.
+  2. `contiguous-large-output`: the direct contiguous route reserves its whole upper-bound estimate (lazily zeroed pages) and grows between epochs instead of filling 1 GiB, discarding it and decoding again. Every input it accepted before stays accepted.
+- **Applies:** `src/`, `docs/team/PERFORMANCE-POLICY.md` §2's hardware-gating paragraph, and how future machine-specific routes are gated. Measurement: the i9 and the existing free CI runners only.
+
+## 2026-12-17: releases drop the settle before every run if the i9 finds it clean, and chain sweep to preflight to Deploy Release
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026 (`release-settle-and-chain`).
+- **Observed:** 2026-12-17, about 17:15 UTC.
+- **Owner's words:**
+
+> Do not touch the 0.5.33 release, its recipes or its i9 runs. Queue any i9 work after them, and merge nothing until v0.5.33 is tagged. Remove the cause of slow releases: the 2-second settle before every measurement. It is about 57 of the sweep's 63 minutes and 25 of the preflight's 28. The i9 clock-modes verdict (28 November) found settle 0 as clean as settle 2.
+>
+> Test --settle 0 against --settle 2 on identical builds at 1, 4, 8, 10 and 20 threads, pinned and unpinned, on Wikidata and text. Check for false differences, spread, clock speed and heat. Keep the check for other busy processes, but don't make it sleep before every run. If it is clean, switch the preflight, screen, sweep and History recipes. If only some cells need a pause, pause only there.
+>
+> Then start the preflight automatically when its prerequisites pass, and the release when the preflight passes.
+
+- **Decision:** the settle the release recipes use is `bench/settle_policy.json`, which changes only to the proposal of the frozen comparison `docs/journal/2026-12-17-settle-zero-registration.md` (until then, 2 s). The release chain (`bench/release_chain.py`, RELEASING §3.6) sets the preflight's ready signal once an armed release's gates pass and its §5c sweep reads as no adoption, and dispatches Deploy Release once the preflight's receipt makes Deploy Release's own verifier allow it. No measurement threshold, §5c or §3.5 rule, review requirement or verdict is relaxed; an adoption, VOID, VALID FAIL or unreadable input stops the chain for an agent.
+- **Applies:** every release after 0.5.33; RULES D and E2. Nothing merges before v0.5.33 is tagged, and the 0.5.33 release's recipes and runs are unchanged (the policy reaches only an `ab` with bench 3.10.0's gate).
+
+## 2026-12-18: StreamDecoder lends decoded blocks through a Drop-recycling BlockGuard
+
+- **Source:** Louis, in his own Claude Code session on 18 December 2026, answering the `stabilise-read-block` claim's `needs_louis`.
+- **Observed:** 2026-12-18, about 22:00 UTC.
+- **Owner's words:**
+
+> Owner decision: approve needs_louis item stabilise-read-block as recommended. Expose StreamDecoder::read_block as a Drop-recycling BlockGuard. Record the decision in the claim, clear needs_louis, and take the work through the normal gates.
+
+- **Decision:** the recommended option of the claim's question. `StreamDecoder` gains a public, documented way to borrow each decoded block without copying it, as a guard that returns the block's buffer to the decoder's bounded pool when dropped. Raw `read_block(spent)` is not un-hidden. Naming and the exact signature are delegated design, recorded on the claim.
+- **Applies:** the `stabilise-read-block` claim only; RULES D (public API). Its frozen `stop_test` (zero `unsafe`, exact bytes on the unit, plateau and unwind tests, no regression on `BzReader` and `StreamDecoder::read`, verified recycling bounded by `slots`), CI and review gates are unchanged.
+
+## 2026-12-19: settle the general dispatch's 4- and 6-core x4 gap on identical input before merging #3714
+
+- **Source:** Louis, in his own Claude Code session on 19 December 2026, answering the `cpu-identity-free-dispatch` claim's `needs_louis` (#3746).
+- **Observed:** 2026-12-19, about 16:00 UTC.
+- **Owner's words:**
+
+> Owner direction: settle the 4- and 6-core gap in the CPU-identity-free dispatch readback (#3746) before merging #3714.
+>
+> The readback supports enabling the whole-output fast path at 8 cores (Wikidata x4 at 16 threads, 5.2% less wall time), with no 10-core regression. But three 4- and 6-core x4 comparisons against master were 2.4-4.1% slower, although both builds chose the same decoder route. The suspected cause is a harness difference: one arm joins input files inside the timed region while the other reads a single prepared file.
+>
+> 1. Confirm from the recipe code that the arms handle input differently, and where the timer starts in each.
+> 2. Run a short i9 check (about 30 minutes, standing queue authorisation): both arms read the same single prepared x4 file, with any joining done before timing, at 4, 6, 8 and 10 cores, default and jcc32 builds, interleaved pairs. Freeze the rule first: merge if no cell regresses beyond its paired interval and the 8-core gain holds.
+> 3. If the gap disappears, record the harness fault in the readback, fix the recipe so future runs can't repeat it, and integrate #3714 under the gates. If it persists with identical input, find what differs at 4 and 6 cores despite the same route, and don't merge until that's explained.
+>
+> Don't restore the CPU-name check in either case. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** neither option of the `needs_louis` as written: #3714 merges only on the frozen verdict of a new i9 check, `bench-general-dispatch-x4-i9` (registration `research/composition-probes/general-dispatch-x4-i9/README.md`), in which every arm reads one prepared x4 file. MERGE needs no cell of either build with its lower bound above 1.00, and 16 threads on 8 cores with its upper bound below 1.00 in both builds. On HOLD, #3714 waits until the 4- and 6-core difference is explained. The run is queued under the standing authorisation.
+- **Applies:** the `cpu-identity-free-dispatch` claim and #3714 only. Its other gates (independent review of the rule-1 constant `DIRECT_FROM_CORES` 8 and of the new registration, exact-head CI, B5 if `unsafe` changes) are unchanged. The CPU-name check is not restored on either verdict.
+
+## 2026-12-19: a merged workstation queue row is its own run request
+
+- **Source:** Louis, in his own Claude Code session on 19 December 2026 (claim `queue-row-signal`).
+- **Observed:** 2026-12-19, about 18:15 UTC.
+- **Owner's words:**
+
+> Owner direction: close the gap between a merged workstation queue row and its ready tag, so queued tests never wait on a manual signal again.
+>
+> Today bench/run_requests.py (run every 15 minutes by .github/workflows/run-signal.yml) turns explicit run-request refs into ready/<recipe> tags under strict gates, but merging a queue row creates no request: queue_rows.py --before-signal only reports eligibility. On 19 December the V6b row (#3752) merged at 17:49 and sat unsignalled while two manual dispatches signalled a different recipe.
+>
+> 1. Row as request: extend the reconciler so that each row in master's bench/workstation-queue.txt that carries a pin (pin=<sha>), a claim, a PR and a review ID is treated as a run request, with exactly the existing gates:
+>    - the pin is on the row's branch;
+>    - PR head and review are at the pin, with no changes requested;
+>    - green CI as CLAUDE.md defines it;
+>    - a live claim hold;
+>    - no hold/<recipe>;
+>    - no existing run-receipt/<recipe>/<pin>.
+>    Use the same atomic, leased activation and receipt tombstone. Explicit requests and manual dispatch keep working. Where a row lacks a field the reconciler needs, make queue_rows.py require it when the row is written.
+> 2. Watchdog: when a row has been on master for more than 20 minutes without ready/<recipe>, have the reconciler record which gate is failing and for which recipe. Surface it in frontier.py brief as a blocker naming the recipe, the gate and the fix.
+> 3. Trigger the reconciler on pushes to master that touch bench/workstation-queue.txt, so rows are picked up within minutes rather than at the next 15-minute sweep.
+> 4. Test: two eligible rows merged with no manual signal must each get exactly one ready tag at their pins. A row with a failing gate must get no tag, and must show in brief with the right gate.
+>
+> Keep the security model: rows are master-trusted data, never executed. This is a change to signal and gate code, so get independent scrutiny before merging. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** a pinned row on master (`pin=`, `claim=`, `pr=`, `review=` columns, or one of the two exact older description shapes) is a run request decided by the request gates; every gate the request path already had beyond the six listed is kept unchanged (claim card open or review without needing Louis; open flags; a workstation queue claim naming the recipe, or an investigation whose registered plan at the pin fits its budget; release-reference pins), after the independent review (6425657977) found the first draft had dropped the claim-to-recipe gates; one gate is added for rows (no attempt of the recipe at the pin on the evidence branch), and a cleared receipt at the pin is reported, not re-signalled. A row never moves a ready tag at another commit. The watchdog's record lives on `refs/heads/queue-watch`.
+- **Applies:** `bench/run_requests.py`, `run-signal.yml`, `queue_rows.py` and the brief; the 9 November standing authorisation is unchanged (a row is signalled only when it is frozen, reviewed and green), no gate is relaxed, and manual dispatch and explicit requests are unchanged.
+
+## 2026-12-19: ordered integration (#3714, V6b, par_fused) and 1–4T breadth follow-up
+
+- **Source:** Louis, in his direct session on 19 December 2026, answering `v6-in-context`'s `needs_louis` and directing ordered integration.
+- **Observed:** 2026-12-19, about 22:25 UTC (amendment about 22:45 UTC after `bench-par-fused-breadth-i9` landed).
+- **Owner's words:**
+
+> Owner direction: integrate in order.
+> 1. PR #3714 (cpu-identity-free-dispatch). Independent review 6426472048 found MERGE at 7441827e, but the head is now a12b440a. Check what changed since the review. Re-review if the change is substantive, otherwise confirm the verdict still applies. Integrate with coord.py head-sha before and after, coordinating with the live hold's owner.
+> 2. V6b: owner approves merging V6b, not V6 (needs_louis in frontier/claims/v6-in-context.toml), on condition of a B5 re-check of the node() delta (direct link-word stores replacing fill(0)). Do the B5 check independently, then integrate, rebased after #3714.
+> 3. bench-par-fused-breadth-i9 started on the i9 at 22:16Z (PR #3769). When its evidence lands, verify the bundle and run score_breadth.py. On PROMOTE_ALL or PROMOTE_SCOPED, implement the production change after #3714 and V6b are in: par_fused becomes the default for the passing regimes, with fallbacks as PERFORMANCE-POLICY.md requires. Follow RULES.md, get independent review, and integrate. On HOLD, report which cells failed and why. Dequeue and retire its tag either way.
+> 4. Put a release request in needs_louis with the composed before/after numbers, measured on the i9 if possible.
+> Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Owner's amendment, verbatim:**
+
+> Amendment: bench-par-fused-breadth-i9 returned PROMOTE_SCOPED(6c_6t, all_8t, all_10t), hard gates PASS (bundle par-fused-breadth-i9/run-20261219T221629Z). Promote par_fused for those regimes per step 3. Then investigate the only loss, all_4t on Wikidata (1.08x; 1.14x on x4) while 4c_4t wins (0.84x). Shipped stream runs 23% faster unpinned (220 vs 286 ms) and par_fused does not change (250 ms), which suggests the shipped path's helper threads use idle cores beyond the requested 4. Confirm this from the thread and CPU counters. Then either let par_fused use spare cores in the same way, or document why the comparison is not like for like. Register a frozen breadth re-run for 1-4 threads and queue it. Those regimes include 0.69x at 1T and 0.62x at 2T on Wikidata, which the current scope leaves out.
+
+- **Decision:** integrate strictly in sequence: (1) PR #3714 (`cpu-identity-free-dispatch`), (2) V6b (not V6) after an independent B5 re-check of `node()`'s direct link-word stores, (3) `par_fused` as the production default for the passing `PROMOTE_SCOPED(6c_6t, all_8t, all_10t)` regimes with fallbacks per `PERFORMANCE-POLICY.md` plus dequeue and tag retirement of `bench-par-fused-breadth-i9`, (4) root-cause confirmation of `all_4t` from thread and CPU counters plus a frozen, queued 1–4T breadth re-run, and (5) a `release-0-5-34` request in `needs_louis` with composed before/after numbers. `frontier/dead-ends.tsv` stays append-only (V6's STOP row remains as historical record; V6b supersedes it via `v6-in-context`).
+- **Applies:** PR #3714, V6b (`v6-in-context`), `par_fused` scoped promotion, `bench-par-fused-lowt-i9`, and `release-0-5-34`; RULES A4, B5, C5, D, E2 and `PERFORMANCE-POLICY.md` remain unchanged.
+
+
+## 2026-12-20: 0.5.34 publishes on a passing preflight and paired per-API run; the version and the API story are made honest
+
+- **Source:** Louis, in his direct session on 20 December 2026, answering `release-0-5-34`'s `needs_louis`.
+- **Observed:** 2026-12-20, about 13:20 UTC.
+- **Owner's words, verbatim:**
+
+> Owner direction: ship 0.5.34 and make the API story honest.
+> 1. Release 0.5.34 (claim release-0-5-34, candidate_pin 7adb4a0d vs v0.5.33). The standard preflight times only the streaming decoder (bench/release_preflight.py), so in addition run a paired i9 comparison of candidate vs 0.5.33 on decode_parallel (Wikidata x1 and x4, 10T), the in-memory reader, the streaming reader, and an end-to-end "decode a file and write it to a file" run, with breadth corpora under the policy's guardrails. Queue behind the running bench-retained-rank-breadth-i9; do not disturb it. If the preflight and the paired run pass, publish per docs/RELEASING.md: the owner approves publication on that condition (record verbatim in docs/journal/decisions.md and clear needs_louis). Release notes report each API's before/after separately and state plainly which gained what. If any gate fails, do not publish; report which and why.
+> 2. Version: if 0.5.34 adds any public API, list it and put the choice between 0.5.34 and 0.6.0 in needs_louis, with the Cargo 0.x semver consequence stated. Otherwise publish 0.5.34.
+> 3. Library docs: add a "Which API should I use?" page (streaming reader, in-memory reader, decode_parallel, lent buffers) with a plain recommendation per use case and the i9 numbers for each. Remove "experimental" from anything shipping as a default, and say why for anything that stays experimental.
+> 4. Then: the fresh-buffer transfer test (a paired 10T x4 decode_parallel run toggling only the long-word writer flag), and the distinct-block corpus from the wikidata-pq cutter (lmmx/wikidata-pq#241) pinned in bench-data, alongside x4.
+> Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** the release request in `release-0-5-34`'s `needs_louis` is answered: publication of 0.5.34 from `candidate_pin` 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b is approved on condition that (a) every RELEASING.md §3 gate passes, including the mandatory §3.5 `bench-release-preflight` against v0.5.33, and (b) an additional frozen, paired i9 comparison of the candidate against v0.5.33 passes on each public decode API separately (whole-output `decode_parallel` on Wikidata x1 and x4 at 10 threads, `BzReader::parallel_in_memory`, the streaming `BzReader::parallel`, and an end-to-end file-to-file decode), with breadth corpora judged under PERFORMANCE-POLICY.md's guardrails. The paired run queues behind `bench-retained-rank-breadth-i9` and never interrupts it. Any failed gate holds publication and is reported. The old `needs_louis` is cleared. 0.5.34 adds public API (listed on `release-0-5-34-version`), so under point 2 the patch-or-minor choice (0.5.34 or 0.6.0) is a new owner decision in that card's `needs_louis`; release preparation and both physical gates proceed meanwhile, and only Deploy Release's `bump` waits on it.
+- **Applies:** `release-0-5-34`, `release-0-5-34-version`, RELEASING.md §§3–6; RULES A4, C5, D, E2 and PERFORMANCE-POLICY.md unchanged.
+
+## 2026-12-20: shared per-block cost model, Wikidata objective with breadth guardrails, intrinsic routing, counter-backed mechanism claims, and overlap-corrected forecasts
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
+- **Observed:** 2026-12-20, about 13:20 UTC.
+- **Owner's words, verbatim:**
+
+> - One model, not one per corpus. Prices are machine properties shared across all data; counts and routing are computed per block. The model routes every block exactly as the decoder does (the Open admission rule is deterministic) and prices whichever path it takes, with counts and prices for both the Open and non-Open paths, on Wikidata and the breadth corpora.
+> - Validate the model on each corpus separately. Where it misses, find the missing term (often a price that depends on a block statistic such as run-length distribution) rather than fitting separate prices. A per-corpus correction factor is allowed only as recorded debt, with the gap named for later explanation.
+> - The objective is Wikidata wall time. The other corpora are guardrails: no regression beyond PERFORMANCE-POLICY tolerance. They are constraints, not equal-weight objectives.
+> - Use the model asymmetrically: paper may kill a candidate only on the Wikidata objective, where it is calibrated against the i9. On guardrail corpora the model only flags a risk, which the i9 breadth run decides. Never kill a viable idea on an uncalibrated guardrail prediction.
+> - When a change helps one class of block and hurts another, route per block on an intrinsic property known before the costly work. Never route by recognising a corpus or file.
+> - Every mechanism claim (cache residency, misses, mispredicts) comes with a counter prediction checked alongside the timing. A time gain whose stated mechanism is absent from the counters is unexplained, not confirmed.
+> - Composed forecasts carry the overlap correction now in research/cost-map/plan.py (#3799), recalibrated as new composed readbacks land.
+
+- **Step 4 amendment, verbatim:**
+
+> Minor amendment — On step 4: don't add a blanket ignore rule for research Cargo.lock files. Fix the split-flatq recipe at the source: build in scratch, or, if its lockfile is meant to be pinned, commit a current one and build with --locked. Add a narrowly scoped ignore rule only for a generated, untracked file. Make the runner check that git status is identical before and after every recipe.
+
+- **Decision:** Standing policy in force prospectively. One shared machine-price cost model routes every block deterministically like the decoder and prices both Open and non-Open paths; validation runs per corpus, missing terms are fixed physically (per-corpus correction factors only as recorded debt with the gap named), paper kills happen only on calibrated Wikidata wall time while guardrails flag risks for i9 breadth runs, block-class trade-offs route on intrinsic pre-cost properties (never corpus/file recognition), mechanism claims carry counter predictions checked alongside timing, and composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799).
+- **Applies:** `frontier/CAPABILITIES.md`, `docs/team/PERFORMANCE-POLICY.md`, `research/cost-map/`, `research/whole-span/i9/`, and the workstation runner (`bench/await-submit.sh`, `bench/run-queue.sh`). Existing frozen verdicts (`#3800` FlatQ STOP included), §1 hard gates, B5 safety rules, and C5/C6 evidence requirements remain unchanged.
+
+## 2026-12-20: machine-code confirmation for paired kernel and binary comparisons
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
+- **Observed:** 2026-12-20, about 17:46 UTC.
+- **Owner's words, verbatim:**
+
+> Every paired kernel or binary comparison confirms from the machine code that both arms were compiled with the same target features and that the hot loop is the intended one, before any result is reported. (The hill-climb session's K1 "-24.5%" was a baseline missing `#[target_feature(enable = "avx2")]`.)
+
+- **Decision:** Standing rule in force prospectively. Before reporting any paired kernel or binary comparison result, confirm from the compiled machine code (e.g., `objdump -d` / disassembly check archived with the run bundle) that both arms were compiled with the same target features and that the hot loop is the intended one.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5) and all paired kernel/binary benchmark harnesses and recipes.
+
+## 2026-12-20: the 0.5.34 release is a patch bump
+
+- **Source:** Louis, in direct session on 20 December 2026, answering `release-0-5-34-version`'s `needs_louis`.
+- **Observed:** 2026-12-20, about 15:10 UTC; repeated unchanged about 18:08 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision on release-0-5-34-version: 0.5.34 (bump=patch). Record it verbatim in docs/journal/decisions.md and close the card.
+
+- **Decision:** the release at `candidate_pin` 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b is versioned 0.5.34: Deploy Release runs with `bump=patch`. Its additive public API (`BlockGuard` and `StreamDecoder::next_block`, `Kernels::neon()`/`pmull()`, the new Cargo features) ships under 0.5, so every `mibz2 = "0.5"` dependent receives it on `cargo update`. `release-0-5-34-version` is done. Publication itself remains conditional on the 20 December release approval (the §3.5 preflight and the paired per-API run both passing).
+- **Applies:** `release-0-5-34-version` (closed), `release-0-5-34` (Deploy Release `bump`); RULES A4, C5, D, E2 unchanged.
+
+## 2026-12-20: bench-retained-rank-stack-i9 accepted as KEEP and 1.5% secondary-corpus delegated envelope
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
+- **Observed:** 2026-12-20, about 18:32 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision: bench-retained-rank-stack-i9 (HOLD) is accepted. The text 1T +1.3% loss is an acceptable trade for Wikidata x1 1T -2.1% (both builds) and x4 10T -3.9% (jcc32), with the mechanism confirmed. Record this verbatim in docs/journal/decisions.md and treat the run as KEEP for retained-ranks.
+> Standing change, record it and fold it into docs/team/PERFORMANCE-POLICY.md section 2: a secondary-corpus loss of at most 1.5% beyond noise is within the delegated envelope when at least one Wikidata cell gains beyond noise in the primary build and no Wikidata cell regresses beyond noise. Larger secondary losses still come to the owner.
+
+- **Decision:** The frozen `HOLD` verdict in `origin/evidence` (`retained-rank-stack-i9/run-20261220T181942Z.tar.gz`, commit `0e37ef95351b32c1a1d02ef678f43a86c474f95c`, SHA-256 `5c729733a0a644e6ccb0d1053bb9b433672eda8bc590a5d19ff0571007fee31e`, pin `90c711f875f14a39f96aa0f709f6cbe6b8cb3410`) stays intact and append-only; by owner decision, the run is treated as `KEEP` for `retained-ranks`. A targeted default-build Wikidata x4 10T rerun (`bench-retained-rank-stack-x4-default-i9`) is queued to tighten its interval (`1.0097`, CI `0.963–1.058`). Prospectively, a secondary-corpus (or non-Wikidata `text`) wall loss of at most 1.5% beyond noise is within the delegated envelope when at least one Wikidata cell gains beyond noise in the primary build and no Wikidata cell regresses beyond noise; larger secondary losses still come to the owner.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` §2, `bench/primary_tradeoff.py`, `retained-rank-stack`, and future performance scoring. Existing frozen verdicts and §1 hard gates remain unchanged.
+
+## 2026-12-20: the machine-code parity rule covers research comparisons, not release gates
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D), on #3820.
+- **Observed:** 2026-12-20, about 18:10 UTC.
+- **Owner's words, verbatim:**
+
+> On #3820: that rule was written for research kernels and hand-built comparison binaries, where one arm can silently lack a target feature. It does not apply to the release gates, which compare the published library versions built by the same harness with identical flags; a lost feature there would be a real regression the timing catches. Don't build the parity check for this release. Note the scope in the per-API registration in one line, and amend #3820's wording in the item-4 PR to say it covers research comparisons, not release gates. Priority is merging #3808 and signalling the i9.
+
+- **Decision:** the 20 December machine-code parity rule (PERFORMANCE-POLICY §1, §4, §5) applies to paired research comparisons: research kernels and hand-built comparison binaries. Release gates (the §3.5 preflight, the §5c sweep, owner-directed per-API release comparisons) are outside it. The 0.5.34 per-API registration records this in one line.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5 wording), `docs/journal/2026-12-20-release-0534-apis-registration.md`.
+
+## 2026-12-20: 0.5.34 publishes with the per-API gate's two trade-offs accepted
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D), on the `bench-release-0534-apis` FAIL.
+- **Observed:** 2026-12-20, about 22:15 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision on the bench-release-0534-apis FAIL: accept both trade-offs. The in-memory lent reader's text 10T +2.5% and the file-to-file in-memory path's +10.5 MiB peak RSS on pattern are accepted for this release. Record this verbatim in docs/journal/decisions.md. If the streaming preflight passes, publish 0.5.34. Release notes must report each API's measured before/after from this run, including that Wikidata x4 gains are small (in-memory reader 148.4 -> 148.1 ms; decode_parallel 267.3 -> 265.2 ms) and that the larger in-memory gain is at Wikidata x1 (-8.5%), and name both accepted trade-offs.
+
+- **Decision:** the frozen FAIL stands as recorded (`release-0534-apis/run-20261220T205027Z`). Two trade-offs are accepted for 0.5.34 only:
+  - `BzReader::parallel_in_memory` read through `fill_buf` (lent) is 2.5% slower on text at 10 threads, 1.0250 [1.0025, 1.0480];
+  - file-to-file decoding through the in-memory reader has peak RSS 10.5 MiB (11.5%) higher on pattern at 10 threads, which the gate left to the integrating author's weighing (PERFORMANCE-POLICY §2 rule 4).
+
+  Publication of 0.5.34 (`bump=patch`, candidate `7adb4a0d`) is approved on the §3.5 streaming preflight passing. The release notes report each API's before and after from this run, state that the Wikidata x4 gains are small and the larger in-memory gain is at Wikidata x1, and name both accepted trade-offs.
+- **Applies:** `release-0-5-34` (publication condition), the 0.5.34 CHANGELOG and release notes; no standing change to PERFORMANCE-POLICY.
+
+
+## 2026-12-21: a cooperative batch may run past batch_seconds when nothing else is waiting
+
+- **Source:** Louis, in his own words:
+
+  > Owner sign-off for a change to bench/run-queue.sh and the cooperative batch runner: a batch may run past its batch_seconds allowance when no other recipe has a ready tag waiting, and its evidence then counts as complete rather than partial. The allowance still applies whenever another ready recipe is waiting. Record the rule in frontier/OPERATIONS.md, test both cases, and land it as a PR.
+
+- **Why:** `bench-retained-rank-breadth-i9` overran its 15-minute allowance (28m40s against 15 minutes) and produced no score. The allowance exists to keep the machine free for waiting work; with none waiting, an overrun costs no one.
+- **Applies:** `bench/cooperative.py` and `bench/run-queue.sh` (the waiting probe), from the commit that carries them. "Waiting" means a ready tag with no hold at an unattempted pin, or another attempt's pending turn; an unknown answer counts as waiting. `budget_seconds` is unchanged. The rule is in `frontier/OPERATIONS.md`, "A batch past its allowance with nothing waiting".
+
+## 2026-12-23: `decode_parallel_into` goes to production acceptance on all supported systems
+
+- **Source:** Louis, in direct session on 23 December 2026 (RULES A4, D), answering `whole-output-provisioning`'s `needs_louis`.
+- **Observed:** 2026-12-23, about 09:20 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision: take decode_parallel_into and OutputBuffer forward to production acceptance on all supported systems, not Linux only. Independently review the fallback fix at the new head, then register and run a short i9 confirmation of the failed fallback cells and relevant regression guards. Preserve the registered rules and the existing decode_parallel contract.
+> You may create a temporary, isolated memory-limited cgroup in the cloud container for the hard physical-memory test, provided the environment permits it. Compare the prototype and v0.5.35 under the same limits, with valid and malformed inputs, and clean up only the cgroup and test processes you created. Do not bypass any environment restriction.
+> Also compare the new API against the existing library composition of the in-memory reader plus read_to_end into a cleared, reused Vec, with identical contiguous output and matched first/repeat/growing-file costs. This is a research comparison, not a new acceptance threshold.
+> Document the measured RAM retention, explicit release cost and error contract. Keep macOS/Windows performance unverified until tested natively. If all acceptance and safety gates pass, bring the final API design and version recommendation back to me; do not merge or release it yet. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** #3899 proceeds to acceptance: independent B5 review at its new head, then `bench-decode-into-r5-i9`. Neither merge nor release follows from a pass; the API design and version recommendation return to the owner.
+- **Applies:** `whole-output-provisioning` arm (c), `decode-into-r5-i9-queue`, #3899.

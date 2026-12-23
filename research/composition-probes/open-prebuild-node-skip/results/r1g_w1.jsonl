@@ -1,0 +1,10 @@
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2770.28, "user_ms": 2156.022, "sys_ms": 601.516, "core_ms": 2757.538, "minflt": 205596, "vmhwm_kb": 1088992, "diag": null, "round": 0, "arm": "Q"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2982.73, "user_ms": 2254.944, "sys_ms": 708.431, "core_ms": 2963.375, "minflt": 205645, "vmhwm_kb": 1090332, "diag": null, "round": 0, "arm": "R1G"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 3075.078, "user_ms": 2295.338, "sys_ms": 737.482, "core_ms": 3032.82, "minflt": 205645, "vmhwm_kb": 1090352, "diag": null, "round": 1, "arm": "R1G"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2956.612, "user_ms": 2198.726, "sys_ms": 734.38, "core_ms": 2933.106, "minflt": 205596, "vmhwm_kb": 1089040, "diag": null, "round": 1, "arm": "Q"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2950.608, "user_ms": 2265.082, "sys_ms": 660.87, "core_ms": 2925.952, "minflt": 205596, "vmhwm_kb": 1088952, "diag": null, "round": 2, "arm": "Q"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2759.231, "user_ms": 2294.276, "sys_ms": 430.29, "core_ms": 2724.566, "minflt": 205645, "vmhwm_kb": 1090348, "diag": null, "round": 2, "arm": "R1G"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 3161.431, "user_ms": 2285.432, "sys_ms": 801.394, "core_ms": 3086.826, "minflt": 205645, "vmhwm_kb": 1090380, "diag": null, "round": 3, "arm": "R1G"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2627.161, "user_ms": 2191.259, "sys_ms": 423.725, "core_ms": 2614.984, "minflt": 205596, "vmhwm_kb": 1088988, "diag": null, "round": 3, "arm": "Q"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2883.198, "user_ms": 2277.55, "sys_ms": 558.952, "core_ms": 2836.502, "minflt": 205596, "vmhwm_kb": 1088968, "diag": null, "round": 4, "arm": "Q"}
+{"rep": 0, "workers": 1, "used": 1, "out": 838800784, "api_ms": 2960.614, "user_ms": 2258.174, "sys_ms": 699.356, "core_ms": 2957.53, "minflt": 205645, "vmhwm_kb": 1090332, "diag": null, "round": 4, "arm": "R1G"}

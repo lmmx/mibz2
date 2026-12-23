@@ -1,0 +1,25 @@
+id	mechanism	unit	reason
+H1	Crossover roots	seams	6,688 new roots cost more than the last three symbols at every boundary.
+H2	Certified near pair	pairs	One lost prediction per tag costs 3.65 ns against one avoided 2.34 ns move.
+H3	Signed literals	words	The four removed logical operations per word cannot fund per-literal rebasing.
+H4	Last root reuse	matches	Zero full signatures match at either stride.
+M1	Thin bitmap interior	moves	The saved branch is usually predictable. The mask costs 1.75 ns per tested word.
+M2	Four swaps	packets	Even deleting four whole moves per packet buys only 0.14 ms.
+P1	Producer rank	records	Both the extra write and base-plus-offset calculation lost in both builds.
+P2	Singleton tape	units	0.444 ns of exception processing per thin record consumes the scalar-store saving.
+P3	Bucket carries	carries	2,688,990 wire slices replace 842,369. The additional cuts dominate.
+I1	Tagged bottom	splits	#3472 already did this. The two-ended walk costs only 1.98 ns per node.
+I2	Shared left extent	joins	Only 2,331 tape tails, plus 18,761 adjacencies even counting all of both.
+I3	Double contact	contacts	Ordinal recovery and byte search cost more than two saved terminal walks.
+W1	Width queues	slices	0.805% paid. The variable exits alone cost 2.07 core-ms. First diagnostic.
+W2	Bottom-ordered stores	slices	3,478,547 padded rows, ordinal stores and reordering leave 0.43%.
+V1	Successor mailbox	crossings	The cold-to-L1 ceiling collapses at the actual mean hop price. Every high row probes.
+V2	Epoch colouring	misses saved	6,148 additional model misses before reindexing and 6,167 cuts.
+V3	Unit translation	pairs	Only three pairs before anchors. The exact ceiling is 0.000002 ms.
+V4	ASCII pairs	pairs	0.632 ns per pair attempted plus stores and tag tests exceeds saved short copies.
+S1	LONG bit	LONGs	Default dispatch slowed. Aligned improves but cannot remove the short width loads.
+S2	Guarded rounding	moves saved	The matched 0.127 ns gain per PB6 call barely covers the guard.
+S3	Page output bound	pages	26.57M shadow lookups to replace checks at 1.70M PB6 calls.
+R1	Clean interiors	groups	0.727% paid even with ideal alignment. Tickets and seams consume the rest. Second diagnostic.
+R2	CRC prefix	bytes	The 11.83 MB of reusable prefix is worth under 0.47 ms even free.
+R3	Deferred reduction	seams	16,760 adjacent clean calls have little reduction work to share.

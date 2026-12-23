@@ -1,0 +1,6 @@
+clean passed
+result-length detected
+patch-rank detected
+run-limit detected
+head-byte detected
+pack-origin detected

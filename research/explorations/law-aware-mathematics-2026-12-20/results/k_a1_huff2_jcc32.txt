@@ -1,0 +1,5 @@
+EXACTNESS OK (4-lookup batch): 430/431 blocks (22605711 syms exact)
+Arm 0: 1-blk B=10 u32 (24K): decode= 71.34 ms (1.000x)  build= 7.32 ms  total= 78.67 ms (1.000x)  3.48 ns/sym
+Arm 1: 2-blk B=9  u32 (24K): decode= 96.58 ms (1.354x)  build= 4.66 ms  total=101.24 ms (1.287x)  4.48 ns/sym
+Arm 2: 2-blk B=10 u16 (24K): decode=153.38 ms (2.150x)  build= 8.03 ms  total=161.41 ms (2.052x)  7.14 ns/sym
+Arm 3: 2-blk B=10 u32 (48K): decode= 92.16 ms (1.292x)  build= 7.35 ms  total= 99.51 ms (1.265x)  4.40 ns/sym

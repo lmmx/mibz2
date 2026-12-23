@@ -63,6 +63,9 @@ args = sys.argv[1:]
 if args[:2] == ["auth", "status"]:
     sys.exit(0)
 assert args[0] == "api", args
+if "/check-runs?" in args[1]:
+    print(os.environ.get("FAKE_CHECK_RUNS", '{"check_runs": []}'))
+    sys.exit(0)
 body = args[args.index("-f") + 1].split("=", 1)[1]
 with open(os.environ["FAKE_LOG"], "a") as f:
     f.write(json.dumps({"call": "gh", "path": args[1], "body": body}) + "\n")
@@ -161,6 +164,31 @@ class Queue(unittest.TestCase):
 
     def ran_dir(self):
         return self.state / REPO / "workstation" / "ran"
+
+    def test_ready_pin_needs_ci_before_it_can_be_consumed(self):
+        shutil.copy(HERE / "ab_recipe_ci.py", self.dev / "bench" / "ab_recipe_ci.py")
+        (self.dev / "Justfile").write_text("validate-bench-a:\n    echo check\n")
+        sha = self.commit("recipe requiring compiled validation")
+        self.tag("ready", "bench-a", sha)
+
+        check = {
+            "id": 1,
+            "name": "ab-recipe-validation",
+            "head_sha": sha,
+            "app": {"slug": "github-actions"},
+            "status": "completed",
+            "conclusion": "success",
+        }
+        for checks in ([], [dict(check, head_sha="0" * 40)], [dict(check, conclusion="failure")]):
+            with self.subTest(checks=checks):
+                r = self.run_queue(FAKE_CHECK_RUNS=json.dumps({"check_runs": checks}))
+                self.assertIn("benchmark validation check failed", r.stdout + r.stderr)
+                self.assertEqual(self.calls("just"), [])
+                self.assertFalse((self.ran_dir() / f"bench-a-{sha}").exists())
+
+        r = self.run_queue(FAKE_CHECK_RUNS=json.dumps({"check_runs": [check]}))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual([c["args"] for c in self.calls("just")], [["submit", "bench-a"]])
 
     def test_runs_once_per_commit_with_state_in_xdg(self):
         sha = git(self.dev, "rev-parse", "HEAD", env=self.env)

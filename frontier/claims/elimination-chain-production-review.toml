@@ -1,0 +1,28 @@
+id = "elimination-chain-production-review"
+title = "Independent adversarial B5 review of the register-chain Narrow elimination (PR #3724)"
+kind = "review"
+zone = "striated"
+needs = ["shell", "rust", "repo-write", "long-context"]
+priority = 1
+status = "done"   # ACCEPT at 8f9c9d8f (review 6424134165, delta 2026-12-19-review-3724-elimination-chain-b5.md, #3741)
+owned_paths = []
+mechanisms = []
+needs_louis = ""
+question = """
+RULES B5 needs an adversarial review of PR #3724's new unsafe code by an agent other than its implementer (the holder of elimination-chain-production). Review the exact head of branch claude/eloquent-turing-wspham, cold: read the code before the record.
+1. eliminate_narrow, NarrowArena and put_cold in src/open/endpoint/out_scratch_flat.rs: is every pointer access in bounds under invariant I, as its `# Safety (B5)` doc argues? Is I really established by construction (node, append_to, close) and kept by every writer between construction and the elimination (eliminate, power, set_bottom order, the spiral and inline-short paths, the Wide/Narrow dispatch, big-endian targets)? Can any input, malformed streams included, reach the kernel with I false in a release build, where narrow_sound is only a debug_assert?
+2. Equivalence with eliminate::<false>: rows, steps, tape bytes and failure, live lists, widths and words; the panic path (step_out_of_range) on the same inputs; the exit flush.
+3. Test adequacy: narrow_tests' generator (does it reach both tails, every branch, escaped words, a filling tape, width-0 or out-of-range steps?), the Miri tests, and the hand mutants in research/explorations/elimination-chain-production/ (equivalent mutants claimed: are they?).
+4. The frozen i9 recipe (research/explorations/elimination-chain-production/i9/): does run.sh measure what README.md says, and does score.py apply the rule exactly?
+"""
+why = """
+B5's independent review is a precondition of merging PR #3724 (with its i9 confirmation). The implementer cannot supply it.
+"""
+stop_test = """
+A delta frontier/deltas/<date>-review-3724-elimination-chain-b5.md naming the reviewed head SHA, what was checked and how (own runs, not the record's), and a verdict: ACCEPT, or a binding B5 flag in frontier/flags/ naming each defect.
+"""
+done_when = """
+The review delta at the PR's exact head, or a flag resolved per RULES section D.
+"""
+premises = ["docs/team/RULES.md", "research/explorations/elimination-chain-production/README.md"]
+links = ["frontier/claims/elimination-chain-production.toml", "docs/journal/2026-12-19-elimination-chain.md"]

@@ -1,0 +1,37 @@
+id = "consume-in-worker-cache"
+title = "Consume each decoded block in the worker's cache through a per-block callback, against decode-to-buffer then consume"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "dropped"
+owned_paths = ["research/explorations/consume-in-worker-cache/"]
+mechanisms = ["per-block-consumer-callback-in-worker-cache"]
+needs_louis = ""
+question = """
+Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): DROPPED, merged into worker-resident-decode (frontier/claims/worker-resident-decode.toml), which the holder of reused-worker-arena takes. The holder of this claim hands its useful findings to it: Push what you have, write a handoff delta for this claim (frontier/deltas/2026-12-18-consume-in-worker-cache-handoff.md: branch and SHA, findings, what the successor should reuse or avoid), merge it, then release your hold and take something else. Nothing is lost if the work is pushed. The text below is kept as the record of the original item.
+Owner direction, 18 December 2026 (tier 1; #3661 idea c1). A per-block callback runs on the worker that decoded the block, while its bytes are still in that worker's cache, so no whole-output destination exists. Test three consumers: a hash, a newline index and a JSON tokeniser. Compare each against decode-to-buffer then consume, with the same consumer, so the comparison charges the consumer on both sides. Output and CRC stay exact and verified on every block.
+Prior figures: #3661 c1 projected 3.36 -> 0.89 bytes of DRAM traffic per output byte at 10 workers and the page faults gone. Neon round 1 C4 projected a 32 KiB consumer ring at -16.1% of 10-worker walk time with DRAM fills and writebacks down 99.9% (an idealised figure: it assumes the consumer takes every byte as soon as it is written). Neon round 2 measured two such consumers exactly on 1 VM thread: R2-C4 fused 8 KiB-tile SHA-256 0.821x and R2-C5 JSON "id" projector 0.806x, both with full CRC (scripts not on master: reconstruct from the journal). Seams: a newline index and a tokeniser must carry state across block boundaries in stream order, and a callback on worker k sees blocks out of order; say how state crosses seams and charge it.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+The 18 December screens agree that the cost left after the kernel is mostly where the output goes. A consumer that runs in cache is the concrete form of that, and the three consumers span cheap (hash), stateful-across-seams (newline index) and realistic (tokeniser).
+"""
+stop_test = """
+Kill rule (owner, frozen here): kill if end-to-end time does not beat the decode-to-buffer-then-consume baseline by more than the 8.5% floor at 10 workers, per consumer (decided on the i9; VM stage below). A consumer that loses is killed alone; the claim continues with any that win. Nearest dead ends: decoder-composition--lent-late-origin (row 126: lent delivery with a late output origin, CL/AL 1.0020, null) and output-write-allocate (row 127). What is new: the destination never exists, the consumer is charged on both arms, and three consumers of different cost are compared at 1-10 workers. Write output once with non-temporal stores (#3655, killed; Neon A1 projected 1.9x slower) is out of scope.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/consume-in-worker-cache/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/consume-in-worker-cache/ holds the callback prototype and the three consumers, exactness (bytes, CRC, consumer output against libbzip2 plus the same consumer), the frozen prediction, VM results in both builds and Ir per output byte; per consumer either a dead-ends row or an i9 recipe read back; a delta and a journal note."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "research/explorations/projected-ideas/findings.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3661", "https://github.com/lmmx/mibz2/pull/3653", "https://github.com/lmmx/mibz2/pull/3655"]

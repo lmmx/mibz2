@@ -26,7 +26,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Condvar, Mutex};
 
 use crate::bits::Bits;
-use crate::block::{self, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
+use crate::block::{self, CompactItem, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
 use crate::pooled::{find_blocks, header_level, last_probe, read48};
 use crate::{bwt, decode_owned, Error, Kernels, Scratch};
 
@@ -198,7 +198,7 @@ impl Pool<'_> {
     fn worker(&self, k: Kernels) {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
-        let mut syms: Vec<u16> = Vec::new();
+        let mut syms = block::SymBuf::default();
         while let Some(task) = self.next_task() {
             match task {
                 Task::Scan(s, ahead) => {
@@ -221,24 +221,29 @@ impl Pool<'_> {
                 Task::Decode(i, bit, level, given) => {
                     let res = catch_unwind(AssertUnwindSafe(|| {
                         let mut br = Bits::at(self.data, bit);
-                        let item = block::read_item_with_scratch(
+                        let item = block::read_item_compact_with_scratch(
                             &mut br,
                             level,
                             std::mem::take(&mut syms),
                             &mut scan,
                         );
                         if br.overran() {
-                            if let Ok(Item::Block(b)) = item {
+                            if let Ok((CompactItem::Block(b), _)) = item {
                                 syms = b.syms;
-                            } else if let Err((_, s)) = item {
+                            } else if let Ok((CompactItem::End(_), Some(s))) | Err((_, s)) = item {
                                 syms = s;
                             }
                             return None;
                         }
                         let end = br.bit_pos();
                         let mut b = match item {
-                            Ok(Item::Block(b)) => b,
-                            Ok(Item::End(_)) => return None,
+                            Ok((CompactItem::Block(b), _)) => b,
+                            Ok((CompactItem::End(_), s)) => {
+                                if let Some(s) = s {
+                                    syms = s;
+                                }
+                                return None;
+                            }
                             Err((_, s)) => {
                                 syms = s;
                                 return None;
@@ -251,7 +256,7 @@ impl Pool<'_> {
                             v.reserve(n.saturating_sub(v.len()));
                             v
                         });
-                        if syms.capacity() == 0 {
+                        if syms.bytes.capacity() == 0 {
                             syms = std::mem::take(&mut b.syms);
                         }
                         bytes.ok().map(|bytes| Done {

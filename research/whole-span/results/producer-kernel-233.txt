@@ -1,0 +1,33 @@
+=== JCC-32B ===
+EXACTNESS: 233/233 Open blocks bit-for-bit identical counts, strips, mark, and edges across ALL 4 ARMS!
+QUEUE FOOTPRINT (233 blks): OutQ16(CHUNK=1008) mean=346.0 KiB max=592.0 KiB (fit<=256KiB L2: 1/233) | FlatQ-u16 mean=230.7 KiB max=460.3 KiB (fit<=256KiB L2: 185/233)
+
+=== END-TO-END PRODUCER BENCHMARK (233 Open blocks, 15 rotated rounds, median ms, 1x) ===
+Arm                                    |   MTF ms | Pass1 ms |  Wire ms | Total ms |   vs Shipped
+------------------------------------------------------------------------------------------------
+Arm 0: Shipped (MTF+OutQ16+Wire)       |    54.69 |    49.31 |    22.48 |   126.29 |  1.000x ( +0.0%)
+Arm 1: SplitMtf + FlatQ-u16 + Wire     |    62.69 |    22.64 |    19.64 |   104.80 |  0.830x (-17.0%)
+Arm 2: SplitMtf + FlatQ-u32 + Wire     |    63.94 |    28.57 |    18.21 |   111.39 |  0.882x (-11.8%)
+Arm 3: ThinCntMtf + FlatQ-u16 + Wire   |    65.50 |    44.12 |    19.66 |   129.95 |  1.029x ( +2.9%)
+=== NATIVE+JCC32B ===
+EXACTNESS: 233/233 Open blocks bit-for-bit identical counts, strips, mark, and edges across ALL 4 ARMS!
+QUEUE FOOTPRINT (233 blks): OutQ16(CHUNK=1008) mean=346.0 KiB max=592.0 KiB (fit<=256KiB L2: 1/233) | FlatQ-u16 mean=230.7 KiB max=460.3 KiB (fit<=256KiB L2: 185/233)
+
+=== END-TO-END PRODUCER BENCHMARK (233 Open blocks, 15 rotated rounds, median ms, 1x) ===
+Arm                                    |   MTF ms | Pass1 ms |  Wire ms | Total ms |   vs Shipped
+------------------------------------------------------------------------------------------------
+Arm 0: Shipped (MTF+OutQ16+Wire)       |    59.48 |    52.68 |    22.26 |   133.75 |  1.000x ( +0.0%)
+Arm 1: SplitMtf + FlatQ-u16 + Wire     |    65.58 |    23.09 |    20.00 |   108.91 |  0.814x (-18.6%)
+Arm 2: SplitMtf + FlatQ-u32 + Wire     |    65.24 |    27.86 |    17.47 |   110.83 |  0.829x (-17.1%)
+Arm 3: ThinCntMtf + FlatQ-u16 + Wire   |    71.99 |    45.37 |    19.77 |   137.40 |  1.027x ( +2.7%)
+=== DEFAULT ===
+EXACTNESS: 233/233 Open blocks bit-for-bit identical counts, strips, mark, and edges across ALL 4 ARMS!
+QUEUE FOOTPRINT (233 blks): OutQ16(CHUNK=1008) mean=346.0 KiB max=592.0 KiB (fit<=256KiB L2: 1/233) | FlatQ-u16 mean=230.7 KiB max=460.3 KiB (fit<=256KiB L2: 185/233)
+
+=== END-TO-END PRODUCER BENCHMARK (233 Open blocks, 15 rotated rounds, median ms, 1x) ===
+Arm                                    |   MTF ms | Pass1 ms |  Wire ms | Total ms |   vs Shipped
+------------------------------------------------------------------------------------------------
+Arm 0: Shipped (MTF+OutQ16+Wire)       |    53.94 |    50.55 |    23.19 |   127.73 |  1.000x ( +0.0%)
+Arm 1: SplitMtf + FlatQ-u16 + Wire     |    86.04 |    22.28 |    21.60 |   129.76 |  1.016x ( +1.6%)
+Arm 2: SplitMtf + FlatQ-u32 + Wire     |    87.29 |    33.00 |    18.95 |   139.35 |  1.091x ( +9.1%)
+Arm 3: ThinCntMtf + FlatQ-u16 + Wire   |    65.37 |    43.15 |    21.77 |   130.76 |  1.024x ( +2.4%)

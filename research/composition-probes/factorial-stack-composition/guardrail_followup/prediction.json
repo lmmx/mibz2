@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "investigation": "decoder-composition--factorial-stack-composition",
+  "candidate": "arm15_RBSM_guardrail_followup",
+  "prior_frozen_confirmation": "bench-factorial-sstar-confirm-i9 (HOLD, untouched)",
+  "baseline_features": "par-fused,worker-kernel-stack",
+  "candidate_features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "secondary_loss_envelope": 1.015,
+  "rss_ceiling": 1.10,
+  "max_unresolved_half_width": 0.010,
+  "alignment_check_thresholds": {
+    "max_instructions_ratio": 1.005,
+    "max_branch_misses_ratio": 1.015
+  },
+  "cells": {
+    "runs_10t": {
+      "threads": 10,
+      "file_mult": 8,
+      "inner_reps": 32,
+      "stat_reps": 200,
+      "prior_default_gmean": 1.01555,
+      "prior_jcc32_gmean": 1.00924
+    },
+    "pattern_10t": {
+      "threads": 10,
+      "file_mult": 8,
+      "inner_reps": 4,
+      "stat_reps": 40,
+      "prior_default_gmean": 1.00011,
+      "prior_jcc32_gmean": 1.01286
+    }
+  },
+  "required_counters": ["instructions", "cycles", "branch-misses"],
+  "decision_rule": "STOP on hard gate or multiplexed required counter (<95% enabled). UNRESOLVED if any cell straddles 1.015 with half_width > 0.010. RESOLVED_PASS if all cells <= 1.015 in both builds and RSS <= 1.10x. ALIGNMENT_ARTIFACT if any > 1.015 is default-only (jcc32 <= 1.015) AND default instructions <= 1.005 AND branch-misses <= 1.015 (and RSS <= 1.10x). Otherwise REAL_REGRESSION."
+}

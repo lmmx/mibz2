@@ -1,0 +1,8 @@
+N=1 arena # cache: i9-10900K on 1 log(s); DRAM fills 43164 lines (2697.8 KiB), writebacks 0 lines, prefetches 212466, nt_stores 0
+N=1 fresh # cache: i9-10900K on 1 log(s); DRAM fills 83979 lines (5248.7 KiB), writebacks 0 lines, prefetches 211692, nt_stores 0
+N=4 arena # cache: i9-10900K on 4 log(s); DRAM fills 44920 lines (2807.5 KiB), writebacks 0 lines, prefetches 852326, nt_stores 0
+N=4 fresh # cache: i9-10900K on 4 log(s); DRAM fills 269701 lines (16856.3 KiB), writebacks 10040 lines, prefetches 848523, nt_stores 0
+N=7 arena # cache: i9-10900K on 7 log(s); DRAM fills 45561 lines (2847.6 KiB), writebacks 0 lines, prefetches 1487143, nt_stores 0
+N=7 fresh # cache: i9-10900K on 7 log(s); DRAM fills 453589 lines (28349.3 KiB), writebacks 129499 lines, prefetches 1483994, nt_stores 0
+N=10 arena # cache: i9-10900K on 10 log(s); DRAM fills 45952 lines (2872.0 KiB), writebacks 0 lines, prefetches 2127916, nt_stores 0
+N=10 fresh # cache: i9-10900K on 10 log(s); DRAM fills 637714 lines (39857.1 KiB), writebacks 309915 lines, prefetches 2124947, nt_stores 0

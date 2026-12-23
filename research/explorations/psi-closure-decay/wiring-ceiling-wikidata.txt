@@ -1,0 +1,13 @@
+corpus=/tmp/claude-0/s/900322906943/scratchpad/corpora/wikidata.bz2 mode=wikidata blocks_checked=233 (skipped non-Open-shaped=0) m=26567581 eliminated=5257683 reduction=19.79% pair-code-overflow blocks (fall back to unpatched wiring)=0 exact tours verified=699 (3 start rows each)
+  block m=89874 replica bands=3649 literal=866 nonliteral=2783 distinct nonlit words=739
+  block m=98713 replica bands=4399 literal=976 nonliteral=3423 distinct nonlit words=903
+  block m=112070 replica bands=5284 literal=1229 nonliteral=4055 distinct nonlit words=1025
+band census over 233 blocks: bands/block 4876 (production reports ~3,553), literal bands 21.2% carrying 81.6% of rows, active buckets/block 83.7, epoch segments/block 180.8
+  in dst order inside a bucket: literal runs 434/block, non-literal runs 361/block, literal-literal adjacent 600/block, equal-code dst-adjacent 3138/block
+  span histogram (bands share / rows share by log2 span): [1+:34.6%/1.5%] [2+:20.1%/2.0%] [4+:13.5%/3.0%] [8+:14.0%/6.7%] [16+:8.1%/7.3%] [32+:3.7%/7.0%] [64+:2.6%/10.2%] [128+:1.8%/13.8%] [256+:0.9%/14.1%] [512+:0.5%/14.5%] [1024+:0.2%/14.6%] [2048+:0.0%/5.4%]
+skip census: source-adjacent literal pairs 21571902: continue (rank +1) 99.4%, skip forward 0.6% (mean skip 11.6 ranks), descents 0 (theorem: 0); adjacent mixed pairs 165549, non-literal pairs 4810625
+  skip length histogram (ranks skipped, log2 buckets): [1+:35.1%] [2+:19.0%] [4+:13.8%] [8+:16.4%] [16+:11.6%] [32+:2.6%] [64+:0.7%] [128+:0.6%]
+ceiling: replica wiring 0.4182 ns/row (4876 bands/block); floor (one contiguous widen per bucket) 0.1293 ns/row; band-walk skeleton alone 0.0434 ns/row; fit t = 0.2000 ns/row*m + 5.32 ns/band*bands
+  masked branch-free short-band tail (span <= 8 in one masked store; exact on this corpus): 0.2811 ns/row = 0.672x replica wiring (1.64 ms wall at 0.453 ns/row, i9-anchored)
+  band-term share of replica wiring 54.4%, floor/replica 0.309, removable if all dispatch were free 69.1% of wiring = 3.46 ms wall at wiring 0.453 ns/row (5.0 ms)
+  with production's 3,553 bands/block the fitted replica cost is 0.3657 ns/row; band share 45.3%

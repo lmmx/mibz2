@@ -1,10 +1,10 @@
 id = "release-0-5-28"
-title = "Release 0.5.28: the routed one-thread reader (R_rec_sym), Wikidata one-thread wall −12% and peak RSS −40%"
+title = "Release 0.5.28: the routed one-thread reader (Wikidata one-thread wall −12%, peak RSS −40%) and Python's single-copy whole-output handover (peak RSS −36..−45%)"
 kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "open"
+status = "done"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["release-0528"]
 needs_louis = ""
@@ -13,11 +13,13 @@ Release mibz2 0.5.28 by docs/RELEASING.md, the first of the owner's overnight su
 
 Contents: #3047 (u10-one-thread-port-production), merged at 2a34e81643d2ff2b4bc2e042ab7a68a6290efd24. `BzReader::new`, `decode` and `decode_blocks` route each one-thread block per R_rec_sym through `SeqRouted` (OpenCells or Cells per block; zero new unsafe). Frozen C6 i9 PASS at 2d5a3fce (Wikidata one-thread wall 0.8825 [0.8732, 0.8919], peak RSS 0.5916); refreshed-head CI paired bench Wikidata 1T wall 0.7792 [0.7738, 0.7846], peak RSS −39.8%, §2 rule 2 delegated (text/4 1.0497 [1.0164, 1.0840], +1.5 ms).
 
+Pin superseded 15 December 02:10Z (delta 2026-12-15-release-0-5-28-repin.md): #3394 (python-zero-extra-copy, Python whole-output handover to an uninitialised bytes, B5-reviewed in #3396) merged at bb6d710c during the first preflight, changing src/ and python/. The candidate is now master bb6d710c4f with both changes; the first preflight (2a34e816) is retained evidence only.
+
 Gate map (RELEASING §2b/§3):
 - §3.5: bench-release-preflight, candidate = the pinned master head, base = py-0.5.27 (v0.5.27 ea0bbacc). Required: the default one-thread decoder path changes.
 - §5c: not required. BzReader::parallel, StreamDecoder and decode_parallel are unchanged; no stream worker's cost or count moves. The one-thread route is the calling thread's Seq path only.
 - §3.1 master CI at the pin, §3.2 paired Benchmark of master against v0.5.27: dispatched and read before Deploy Release.
-- Release notes: the CHANGELOG section from #3047's Changelog-Performance trailer.
+- Release notes: the CHANGELOG section from the Changelog trailers of #3047 and #3394.
 - Version: patch (0.5.28); no public API change.
 """
 why = """

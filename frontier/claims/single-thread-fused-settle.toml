@@ -1,0 +1,34 @@
+id = "single-thread-fused-settle"
+title = "Route single-thread decode_block_compact through Open's fused settle (eliminate separate RLE1 + CRC passes)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "i9"]
+priority = 1
+status = "open"
+owned_paths = ["src/lib.rs", "research/explorations/single-thread-fused-settle/"]
+mechanisms = ["single-thread-fused-settle"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026 (from the i9 stage counters, #3718, `research/explorations/stage-counters-i9/readback`): the 1-thread calling-thread route `decode_block_compact` (`decode`, `decode_with`, `decode_blocks`, sequential `BzReader`) runs `invert_runs` and then `finish` (`rle::unrle` + `crc::crc32`) and never takes the fused settle (`invert_and_unrle_runs`, already implemented on `open::SeqRouted` and `open::OpenCells`) that parallel workers use (`decode_owned`). As a result, `rle1` + `crc` take 20.5% of 1-thread cycles on Wikidata x4 (2.03 G cycles for spelling + RLE1 + CRC against 1.14 G in the parallel workers' fused `spell_settle`).
+
+Route the single-thread path (`decode_block_compact`) through `invert_and_unrle_runs`. Verify exact output and malformed-input parity under the normal gates, then run an i9 confirmation at 1 thread and verify nothing changes at 10 threads (plus `text.bz2` guards).
+"""
+why = """
+In `bench-stage-counters-i9` (`research/explorations/stage-counters-i9/readback/report-smt.md`), 1-thread `decode` spent 0.80 G cycles in `spelling`, 1.01 G in `rle1` (16.9% of total cycles, 40.9% backend-bound), and 0.22 G in `crc` (3.6%, 51.7% backend-bound) = 2.03 G cycles, whereas `10t_stream`'s fused `spell_settle` took 1.14 G cycles for all three combined across 10 workers. Routing `decode_block_compact` through the existing fused settle removes the separate RLE1 and CRC passes over the block (~0.9 G cycles, ~12-15% of 1-thread decode time on Open blocks) with zero new `unsafe`.
+"""
+stop_test = """
+Production track (`docs/team/PERFORMANCE-POLICY.md`, `docs/team/RULES.md`; B5 if any `unsafe` is added or changed). Must preserve 100% byte-exact output across all corpora (including 431/431 Wikidata blocks and `text`) and exact malformed-input parity (`BadOrigPtr`, `RunUnfinished`, `BlockCrc`, truncated/corrupt streams, `out` untouched on error, `ideal-rle1` and `trace` accounting preserved).
+
+i9 confirmation (`default` and `jcc32` builds, `wikidata` 1T and 10T, `text` 1T and 10T, order-balanced paired rounds):
+- CONFIRM if `wikidata/1T` paired median wall ratio `cand/base <= 0.94` in both builds, `wikidata/10T` is unchanged (`<= 1.005`), `text/1T` and `text/10T` guards `<= 1.005`, and no RSS regression.
+- STOP if `wikidata/1T` exceeds `0.97` in either build or any guard exceeds `1.005`.
+No CPU-model-name gating. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+"""
+done_when = "`decode_block_compact` routed through fused settle with exact output and malformed-input parity verified under normal gates, i9 confirmation evidence (1T gain, 10T unchanged, guards green) archived on `origin/evidence` and read back under the frozen rule, merged (or cleanly stopped with delta)."
+premises = [
+    "research/explorations/stage-counters-i9/README.md",
+    "research/explorations/stage-counters-i9/readback/report-smt.md",
+    "src/lib.rs",
+    "src/open.rs",
+]
+links = ["https://github.com/lmmx/mibz2/pull/3718"]

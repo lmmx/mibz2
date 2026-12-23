@@ -66,11 +66,24 @@ const RUN_SHARE: usize = 32;
 pub fn takes_runs(b: &Symbols) -> bool {
     #[cfg(feature = "scan-oracle")]
     {
-        crate::scan_oracle::with_syms(b, |syms| takes_runs_slice(b.max_len, syms))
+        crate::scan_oracle::with_syms(b, |syms| takes_runs_slice(b.max_len, syms, false))
     }
     #[cfg(not(feature = "scan-oracle"))]
     {
-        takes_runs_slice(b.max_len, &b.syms)
+        takes_runs_slice(b.max_len, &b.syms, false)
+    }
+}
+
+pub(crate) fn takes_runs_compact(b: &crate::block::CompactSymbols) -> bool {
+    #[cfg(feature = "scan-oracle")]
+    {
+        crate::scan_oracle::with_syms_compact(b, |bytes, _| {
+            takes_runs_slice(b.max_len, bytes, true)
+        })
+    }
+    #[cfg(not(feature = "scan-oracle"))]
+    {
+        takes_runs_slice(b.max_len, &b.syms.bytes, true)
     }
 }
 
@@ -80,8 +93,9 @@ pub fn takes_runs(b: &Symbols) -> bool {
 /// `pysrc`: 17–49% run symbols) take the branchless `Runs` front.
 const WIDENED_RUN_SHARE: usize = 8;
 
-fn takes_runs_slice(max_len: usize, syms: &[u16]) -> bool {
-    let len = syms.len();
+fn takes_runs_slice<T: Copy + Into<u16>>(max_len: usize, syms: &[T], implicit_eob: bool) -> bool {
+    let n_syms = syms.len();
+    let len = n_syms + usize::from(implicit_eob);
     if max_len >= (1 << 24) || 4 * len > 3 * max_len {
         return false;
     }
@@ -93,20 +107,20 @@ fn takes_runs_slice(max_len: usize, syms: &[u16]) -> bool {
     if len <= WINDOW * WINDOWS {
         let need = len.div_ceil(share);
         let mut runs = 0usize;
-        let full = len / WINDOW;
+        let full = n_syms / WINDOW;
         for i in 0..full {
             let w = &syms[i * WINDOW..(i + 1) * WINDOW];
-            runs += w.iter().map(|&s| usize::from(s <= 1)).sum::<usize>();
+            runs += w.iter().map(|&s| usize::from(s.into() <= 1)).sum::<usize>();
             if runs >= need {
                 return true;
             }
-            if runs + (len - (i + 1) * WINDOW) < need {
+            if runs + (n_syms - (i + 1) * WINDOW) < need {
                 return false;
             }
         }
         runs += syms[full * WINDOW..]
             .iter()
-            .map(|&s| usize::from(s <= 1))
+            .map(|&s| usize::from(s.into() <= 1))
             .sum::<usize>();
         share * runs >= len
     } else {
@@ -115,7 +129,7 @@ fn takes_runs_slice(max_len: usize, syms: &[u16]) -> bool {
         let mut runs = 0usize;
         for i in 0..WINDOWS {
             let w = &syms[i * step..i * step + WINDOW];
-            runs += w.iter().map(|&s| usize::from(s <= 1)).sum::<usize>();
+            runs += w.iter().map(|&s| usize::from(s.into() <= 1)).sum::<usize>();
             if runs >= need {
                 return true;
             }
@@ -139,15 +153,22 @@ pub struct Runs {
     /// each byte's records (unused in production; kept for internal tests and `ideal-mtf`)
     #[cfg(any(test, feature = "ideal-mtf"))]
     per: [u32; 256],
-    /// the symbols' bitmaps (the AVX2 kernel's): not a run symbol; not RUNA
+    /// the symbols' bitmaps (the AVX2 and NEON kernels'): not a run symbol; not RUNA
     lit: Vec<u64>,
     one: Vec<u64>,
-    /// Whether `runs` and `counts` were produced by a completed `front_scalar` or `front_avx2`
-    /// call for `len < 2^24` rows and have not been modified since: guarantees every record has
-    /// `1 <= len <= CAP`, each byte's record lengths sum to `counts[c]`, and the total is `len`.
+    /// Whether `runs` and `counts` were produced by a completed `front_scalar`, `front_avx2`,
+    /// `front_neon` or compact counterpart for `len < 2^24` rows and have not been modified
+    /// since. Every record has `1 <= len <= CAP`, each byte's record lengths sum to
+    /// `counts[c]`, and the total is `len`.
     trusted: bool,
     /// The block row count validated when `trusted` is true.
     len: usize,
+    /// Whether `seq_to_unseq[..in_use]` was injective for the last completed `front*` call,
+    /// guaranteeing no two adjacent records share a byte unless the first has width `CAP`.
+    injective: bool,
+    /// Research (`split-flatq`): co-designed `LIMIT = 16` split run stream and thick strips.
+    #[cfg(feature = "split-flatq")]
+    pub(crate) split: split16::SplitRuns,
 }
 
 impl Default for Runs {
@@ -163,11 +184,25 @@ impl Default for Runs {
             one: Vec::new(),
             trusted: false,
             len: 0,
+            injective: false,
+            #[cfg(feature = "split-flatq")]
+            split: split16::SplitRuns::default(),
         }
     }
 }
 
 impl Runs {
+    /// Whether the records are guaranteed injective (no adjacent equal-byte records except
+    /// `CAP`-split continuations), established in O(256) from `seq_to_unseq`.
+    #[inline]
+    pub(crate) fn is_injective(&self) -> bool {
+        #[cfg(feature = "ideal-mtf")]
+        if self.shared_runs.is_some() {
+            return false;
+        }
+        self.injective
+    }
+
     #[inline]
     fn records_slice(&self) -> &[u16] {
         #[cfg(feature = "ideal-mtf")]
@@ -219,6 +254,7 @@ impl Runs {
     ) {
         self.trusted = false;
         self.len = 0;
+        self.injective = false;
         self.shared_runs = Some(runs);
         self.counts = *counts;
         self.per = *per;
@@ -255,6 +291,7 @@ impl Runs {
     pub(crate) fn records_mut(&mut self) -> &mut Vec<u16> {
         self.trusted = false;
         self.len = 0;
+        self.injective = false;
         &mut self.runs
     }
 }
@@ -306,11 +343,20 @@ fn front_with_syms(
     r: &mut Runs,
     k: Kernels,
 ) -> Result<usize, ErrorKind> {
+    r.injective = false;
     #[cfg(target_arch = "x86_64")]
     if front_fast(k) {
         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
         // detected (`Kernels::avx2` is set only when AVX2 and BMI1 were)
         if let Some(n) = unsafe { front_avx2(b, syms, r) } {
+            return Ok(n);
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    if k.neon {
+        // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
+        if let Some(n) = unsafe { front_neon(b, syms, r) } {
+            r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
             return Ok(n);
         }
     }
@@ -357,6 +403,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     }
     r.trusted = false;
     r.len = 0;
+    r.injective = false;
     let (runs, counts) = (&mut r.runs, &mut r.counts);
     runs.clear();
     *counts = [0; 256];
@@ -415,6 +462,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     close(open, runs);
     r.trusted = n < (1 << 24);
     r.len = n;
+    r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
     Ok(n)
 }
 
@@ -560,6 +608,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     use std::mem::MaybeUninit;
     f.trusted = false;
     f.len = 0;
+    f.injective = false;
     let m = syms.len();
     let sp = syms.as_ptr();
     if b.max_len >= 1 << 31 || m >= 1 << 24 {
@@ -867,6 +916,900 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     let n = n as usize;
     f.trusted = n < (1 << 24);
     f.len = n;
+    f.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+    Some(n)
+}
+
+/// Compact `u8` twin of [`front`], operating directly on [`CompactSymbols`] (`u8` bytes +
+/// sparse `pos256` with implicit `EOB` at `bytes.len()`).
+pub(crate) fn front_compact(
+    b: &crate::block::CompactSymbols,
+    r: &mut Runs,
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    #[cfg(feature = "ideal-mtf")]
+    {
+        r.shared_runs = None;
+    }
+    #[cfg(feature = "scan-oracle")]
+    {
+        crate::scan_oracle::with_syms_compact(b, |bytes, pos256| {
+            front_compact_with_syms(b, bytes, pos256, r, k)
+        })
+    }
+    #[cfg(not(feature = "scan-oracle"))]
+    {
+        front_compact_with_syms(b, &b.syms.bytes, &b.syms.pos256, r, k)
+    }
+}
+
+#[inline]
+fn seq_is_injective(seq_to_unseq: &[u8; 256], eob: u16) -> bool {
+    let in_use = usize::from(eob).saturating_sub(1);
+    if in_use > 256 {
+        return false;
+    }
+    let mut seen = [0u64; 4];
+    for &byte in &seq_to_unseq[..in_use] {
+        let w = &mut seen[(byte >> 6) as usize];
+        let bit = 1u64 << (byte & 63);
+        if (*w & bit) != 0 {
+            return false;
+        }
+        *w |= bit;
+    }
+    true
+}
+
+fn front_compact_with_syms(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    pos256: &[u32],
+    r: &mut Runs,
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    r.injective = false;
+    #[cfg(target_arch = "x86_64")]
+    if front_fast(k) && pos256.is_empty() {
+        // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
+        // detected, and `pos256.is_empty()` guarantees every symbol in `bytes` is `< 256`.
+        if let Some(n) = unsafe { front_avx2_u8(b, bytes, r) } {
+            r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+            return Ok(n);
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    if k.neon && pos256.is_empty() {
+        // SAFETY: the detected kernels guarantee little-endian NEON. Without side entries,
+        // every symbol is its byte and only the implicit end marker is missing.
+        if let Some(n) = unsafe { front_neon_compact(b, bytes, r) } {
+            r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+            return Ok(n);
+        }
+    }
+    let _ = k;
+    let res = front_scalar_compact_with_syms(b, bytes, pos256, r);
+    if res.is_ok() {
+        r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+    }
+    res
+}
+
+pub(crate) fn front_scalar_compact_with_syms(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    pos256: &[u32],
+    r: &mut Runs,
+) -> Result<usize, ErrorKind> {
+    #[cfg(any(test, feature = "ideal-mtf"))]
+    fn close(open: (u8, u32), runs: &mut Vec<u16>, per: &mut [u32; 256]) {
+        let (c, mut left) = open;
+        while left > 0 {
+            let len = left.min(CAP);
+            runs.push((c as u16) << 8 | len as u16);
+            per[c as usize] += 1;
+            left -= len;
+        }
+    }
+    #[cfg(not(any(test, feature = "ideal-mtf")))]
+    fn close(open: (u8, u32), runs: &mut Vec<u16>) {
+        let (c, mut left) = open;
+        while left > 0 {
+            let len = left.min(CAP);
+            runs.push((c as u16) << 8 | len as u16);
+            left -= len;
+        }
+    }
+    r.trusted = false;
+    r.len = 0;
+    r.injective = false;
+    let (runs, counts) = (&mut r.runs, &mut r.counts);
+    runs.clear();
+    *counts = [0; 256];
+    #[cfg(any(test, feature = "ideal-mtf"))]
+    let per = {
+        r.per = [0; 256];
+        &mut r.per
+    };
+    let mut list: [u8; 256] = std::array::from_fn(|i| i as u8);
+    let (mut run, mut weight) = (0u32, 1u32);
+    let mut n = 0usize;
+    let mut open = (0u8, 0u32);
+    let mut pi = 0usize;
+    for (i, &sb) in bytes.iter().enumerate() {
+        let s: u16 = if pi < pos256.len() && pos256[pi] as usize == i {
+            pi += 1;
+            256
+        } else {
+            sb as u16
+        };
+        if s <= 1 {
+            if weight >= MAX_RUN_WEIGHT {
+                return Err(ErrorKind::RunTooLong);
+            }
+            run += (s as u32 + 1) * weight;
+            weight <<= 1;
+            continue;
+        }
+        if run != 0 {
+            if n + run as usize > b.max_len {
+                return Err(ErrorKind::BlockTooLong);
+            }
+            let c = b.seq_to_unseq[list[0] as usize];
+            open = (c, open.1 + run);
+            counts[c as usize] += run;
+            n += run as usize;
+            (run, weight) = (0, 1);
+        }
+        if n >= b.max_len {
+            return Err(ErrorKind::BlockTooLong);
+        }
+        let nn = ((s - 1) as usize).min(255);
+        let v = list[nn];
+        list.copy_within(0..nn, 1);
+        list[0] = v;
+        let c = b.seq_to_unseq[v as usize];
+        #[cfg(any(test, feature = "ideal-mtf"))]
+        close(open, runs, per);
+        #[cfg(not(any(test, feature = "ideal-mtf")))]
+        close(open, runs);
+        open = (c, 1);
+        counts[c as usize] += 1;
+        n += 1;
+    }
+    if run != 0 {
+        if n + run as usize > b.max_len {
+            return Err(ErrorKind::BlockTooLong);
+        }
+        let c = b.seq_to_unseq[list[0] as usize];
+        open = (c, open.1 + run);
+        counts[c as usize] += run;
+        n += run as usize;
+    }
+    #[cfg(any(test, feature = "ideal-mtf"))]
+    close(open, runs, per);
+    #[cfg(not(any(test, feature = "ideal-mtf")))]
+    close(open, runs);
+    r.trusted = n < (1 << 24);
+    r.len = n;
+    r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+    Ok(n)
+}
+
+/// 32-symbol/vector AVX2 front for compact `u8` symbol streams (`pos256.is_empty()` and
+/// implicit `EOB` at `syms.len()`).
+///
+/// Pass 1 inspects 64 `u8` symbols per iteration using two 32-byte unaligned loads and
+/// `vpandn` / `vpcmpeqb` / `vpmovmskb` (zero `vpacksswb`, zero `vpermq`, zero `vptest`/EOB
+/// comparisons). Pass 2 runs the identical 2-cycle 128-bit `(f0, f1)` `STEPS` loop reading
+/// single-byte symbols (`movzbl`).
+///
+/// # Safety
+///
+/// AVX2, BMI1, BMI2, LZCNT and POPCNT must be available. All pointer arithmetic obeys the
+/// exact reservation bounds proved in [`front_avx2`]:
+/// - `words = m / 64 + 3` words reserved in `f.lit` and `f.one`; `n64 = m >> 6` writes
+///   words `0..n64`, the tail writes word `n64` (including the implicit `EOB` bit at
+///   `m & 63 < 64` in `one`), and two trailing zero words at `n64 + 1` and `n64 + 2` stay
+///   strictly within `words`.
+/// - Pass 1 loads `p0..p0 + 64` only while `wi < m >> 6` (`wi * 64 + 64 <= m`); tail
+///   reads `t < m & 63`; Pass 2 reads only set bits of `lit`, all `< end = m`.
+/// - `f.runs` reserves `m + slack + 2` slots, `cnt: [u32; 256]` cannot overflow for
+///   `m < 2^24` and `max_len < 2^31`, and `tail` holds 224 initialized bytes at 64B alignment.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn front_avx2_u8(
+    b: &crate::block::CompactSymbols,
+    syms: &[u8],
+    f: &mut Runs,
+) -> Option<usize> {
+    use std::arch::x86_64::*;
+    use std::mem::MaybeUninit;
+    f.trusted = false;
+    f.len = 0;
+    f.injective = false;
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+        return None;
+    }
+
+    // ---- Pass 1: 64-symbol `u8` bitmaps (2x32B loads, 0 vpack, 0 vpermq, 0 vptest) ----
+    let words = m / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
+    let v0 = _mm256_setzero_si256();
+    let v1 = _mm256_set1_epi8(1);
+    let n64 = m >> 6;
+    let mut wi = 0usize;
+    while wi < n64 {
+        // SAFETY: `wi < m >> 6` => `wi * 64 + 64 <= m`; both 32-byte loads are in bounds.
+        let p0 = sp.add(wi * 64);
+        let x0 = _mm256_loadu_si256(p0 as *const __m256i);
+        let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
+        // Unsigned `s <= 1` iff `(s & !1) == 0` (`_mm256_andnot_si256(v1, x) == 0`).
+        let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x0), v0)) as u32;
+        let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x1), v0)) as u32;
+        let a0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x0, v0)) as u32;
+        let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
+        // SAFETY: `wi < n64 < words`.
+        *lit_base.add(wi) = !((r0 as u64) | ((r1 as u64) << 32));
+        *one_base.add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
+        wi += 1;
+    }
+    let rem = m & 63;
+    let (mut l64, mut o64) = (0u64, 0u64);
+    // SAFETY: `wi == m >> 6`, so `wi * 64 + rem == m` and `tail_p.add(t)` is within `syms[..m]`
+    // for `t < rem`.
+    let tail_p = sp.add(wi * 64);
+    for t in 0..rem {
+        let s = *tail_p.add(t);
+        o64 |= ((s != 0) as u64) << t;
+        l64 |= ((s > 1) as u64) << t;
+    }
+    // Implicit EOB at bit `rem < 64`: stays in `one` alone so trailing run lengths terminate.
+    o64 |= 1u64 << rem;
+    // SAFETY: `wi == m / 64`, so `wi + 2 == words - 1 < words`.
+    *lit_base.add(wi) = l64;
+    *one_base.add(wi) = o64;
+    wi += 1;
+    *lit_base.add(wi) = 0;
+    *one_base.add(wi) = 0;
+    *lit_base.add(wi + 1) = 0;
+    *one_base.add(wi + 1) = 0;
+    f.lit.set_len(wi + 2);
+    f.one.set_len(wi + 2);
+    let end = m;
+
+    // ---- Pass 2: 2-cycle 128-bit `(f0, f1)` `STEPS` and stack `[u32; 256]` counts ----
+    let s2u = &b.seq_to_unseq;
+    // SAFETY: `s2u` has 256 bytes, so loading bytes `0..16`, `16..32` and copying `32..256` are in bounds.
+    let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
+    let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
+    #[repr(align(64))]
+    struct AlignedRows {
+        _data: [u8; 224],
+    }
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let tail = rows.as_mut_ptr() as *mut u8;
+    std::ptr::copy_nonoverlapping(s2u.as_ptr().add(32), tail, 224);
+    let idx = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    let steps = STEPS.as_ptr();
+    let mut slack = b.max_len / CAP as usize + 1;
+    f.runs.clear();
+    // A record for each literal and one for the block's first run, plus `slack` for runs > 127
+    // rows: a block within `max_len` needs at most `max_len / 127` extra records.
+    f.runs.reserve(m + slack + 2);
+    let out0 = f.runs.as_mut_ptr();
+    let mut out = out0;
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    macro_rules! long {
+        ($c:expr, $total:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            let recs = total.div_ceil(CAP as u64);
+            let more = recs.saturating_sub(1) as usize;
+            big += total;
+            if more > slack || big > b.max_len as u64 {
+                return None;
+            }
+            slack -= more;
+            cnt[c as usize] += total as u32;
+            let mut left = total;
+            while left > 0 {
+                let len = left.min(CAP as u64);
+                // SAFETY: within the `m + slack + 2` reserved slots: this run's first record is
+                // its literal's (or the block's opening run), and the `more` extra records were
+                // deducted from `slack` above.
+                *out = ((c << 8) | len) as u16;
+                out = out.add(1);
+                left -= len;
+            }
+        }};
+    }
+    macro_rules! emit {
+        ($c:expr, $total:expr, $span:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            if total > CAP as u64 {
+                if $span > 22 {
+                    return None;
+                }
+                long!(c, total);
+            } else {
+                // SAFETY: the literal's own record, within the `m` reserved for literals. Writing
+                // the two bytes separately avoids lengthening `c`'s register chain before store.
+                *(out as *mut u8) = total as u8;
+                *(out as *mut u8).add(1) = c as u8;
+                out = out.add(1);
+                cnt[c as usize] += total as u32;
+            }
+        }};
+    }
+    let last = end / 64;
+    let (mut wi, mut w) = (0usize, *litp);
+    macro_rules! seek {
+        () => {{
+            loop {
+                if w != 0 {
+                    let t = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    break Some(t);
+                }
+                if wi == last {
+                    break None;
+                }
+                wi += 1;
+                // SAFETY: `wi <= last = end / 64 < f.lit.len()`
+                w = *litp.add(wi);
+            }
+        }};
+    }
+    macro_rules! count {
+        ($q:expr, $q2:expr) => {{
+            let from = $q + 1;
+            // SAFETY: `from <= end`, so `from >> 3 <= end >> 3 <= 8 * last + 7`, and reading 8
+            // unaligned bytes stays inside `0..(8 * (last + 2)) < 8 * f.one.len()` (two zero
+            // slack words written past `last`).
+            let bits =
+                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
+            _bzhi_u64(bits, ($q2 - $q) as u32)
+        }};
+    }
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 {
+        return None;
+    }
+    // SAFETY: `f.one` holds `m / 64 + 3 >= 1` words; `wi <= last < f.one.len()` below.
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 {
+        long!(*s2u.as_ptr() as u64, open_len);
+    }
+    if let Some(mut tz) = first {
+        let mut after = *onep.add(wi) >> 1;
+        let mut spw = sp.add(wi * 64);
+        loop {
+            // SAFETY: bit `tz` was set in `lit[wi]`, so `wi * 64 + tz < end == m` and `s >= 2`.
+            let s = *spw.add(tz) as usize;
+            if s < 33 {
+                // SAFETY: `2 <= s <= 32`, so `s - 1 < 32` is within `STEPS: [Step; 32]`;
+                // `Step` is `#[repr(C, align(64))]`, so `a` (+0), `b` (+16), `c` (+32), and
+                // `d` (+48) are 16-byte aligned for `_mm_load_si128`.
+                let t = steps.add(s - 1);
+                let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                let c = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+                let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+                let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, b));
+                f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
+                f0 = nf0;
+            } else {
+                // SAFETY: `33 <= s <= 255` (`u8`), so `s - 33 <= 222 < 224`.
+                let v = second(tail, s - 33, f1, idx);
+                f1 = _mm_alignr_epi8::<15>(f1, f0);
+                f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+            }
+            let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                tz = t2;
+            } else {
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 {
+                    return None;
+                }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
+                    None => break,
+                }
+            }
+        }
+    }
+    let n: u64 = cnt.iter().map(|&x| x as u64).sum();
+    if n > b.max_len as u64 {
+        return None;
+    }
+    // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
+    f.runs.set_len(out.offset_from(out0) as usize);
+    f.counts = cnt;
+    #[cfg(any(test, feature = "ideal-mtf"))]
+    {
+        f.per = [0; 256];
+        for &rec in &f.runs {
+            f.per[(rec >> 8) as usize] += 1;
+        }
+    }
+    let n = n as usize;
+    f.trusted = n < (1 << 24);
+    f.len = n;
+    f.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+    Some(n)
+}
+
+/// ARMv8 NEON twin of `front_avx2`: builds 64-symbol `lit`/`one` bitmaps using `cmhi`, `cmeq`,
+/// `uzp1`, and `addp` bit-packing with a `umaxv` EOB fast path (Pass 1), then walks literal bits
+/// with 2-instruction `vqtbl2q_u8` (`tbl`) MTF updates and stack `[u32; 256]` counts (Pass 2).
+///
+/// Returns `None` on the same exceptional cases as `front_avx2` (no EOB, run >= 22 symbols,
+/// block > `max_len`, or >= 2^24 symbols), leaving `front_scalar` to produce the exact error.
+///
+/// # Safety
+///
+/// Little-endian ARMv8 NEON must be available.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn front_neon(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+    use std::arch::aarch64::*;
+
+    f.trusted = false;
+    f.len = 0;
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+        return None;
+    }
+
+    // ---- Pass 1: 64-symbol `u64` bitmaps with `umaxv` EOB fast path ----
+    let words = m / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
+    let v2 = vdupq_n_u16(2);
+    let ve = vdupq_n_u16(b.eob);
+    const BIT_W: [u8; 16] = [1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128];
+    let wbits = vld1q_u8(BIT_W.as_ptr());
+
+    // Pack 8 `uint16x8_t` comparison masks (0xFFFF / 0x0000) covering 64 symbols into one `u64`.
+    let pack64 = |c0: uint16x8_t,
+                  c1: uint16x8_t,
+                  c2: uint16x8_t,
+                  c3: uint16x8_t,
+                  c4: uint16x8_t,
+                  c5: uint16x8_t,
+                  c6: uint16x8_t,
+                  c7: uint16x8_t|
+     -> u64 {
+        let m0 = vandq_u8(
+            vuzp1q_u8(vreinterpretq_u8_u16(c0), vreinterpretq_u8_u16(c1)),
+            wbits,
+        );
+        let m1 = vandq_u8(
+            vuzp1q_u8(vreinterpretq_u8_u16(c2), vreinterpretq_u8_u16(c3)),
+            wbits,
+        );
+        let m2 = vandq_u8(
+            vuzp1q_u8(vreinterpretq_u8_u16(c4), vreinterpretq_u8_u16(c5)),
+            wbits,
+        );
+        let m3 = vandq_u8(
+            vuzp1q_u8(vreinterpretq_u8_u16(c6), vreinterpretq_u8_u16(c7)),
+            wbits,
+        );
+        let p01 = vpaddq_u8(m0, m1);
+        let p23 = vpaddq_u8(m2, m3);
+        let p0123 = vpaddq_u8(p01, p23);
+        let packed = vpaddq_u8(p0123, p0123);
+        vgetq_lane_u64::<0>(vreinterpretq_u64_u8(packed))
+    };
+
+    let mut end = m;
+    let mut found_eob = false;
+    let mut wi = 0usize;
+    let n64 = m >> 6;
+    while wi < n64 {
+        // SAFETY: `wi < m >> 6`, so `wi * 64 + 64 <= m`; all 8 `uint16x8_t` loads are in bounds.
+        let p0 = sp.add(wi * 64);
+        let x0 = vld1q_u16(p0);
+        let x1 = vld1q_u16(p0.add(8));
+        let x2 = vld1q_u16(p0.add(16));
+        let x3 = vld1q_u16(p0.add(24));
+        let x4 = vld1q_u16(p0.add(32));
+        let x5 = vld1q_u16(p0.add(40));
+        let x6 = vld1q_u16(p0.add(48));
+        let x7 = vld1q_u16(p0.add(56));
+
+        // Unsigned `s <= 1` iff `2 > s` (`cmhi`), exact for all `u16`.
+        let run64 = pack64(
+            vcgtq_u16(v2, x0),
+            vcgtq_u16(v2, x1),
+            vcgtq_u16(v2, x2),
+            vcgtq_u16(v2, x3),
+            vcgtq_u16(v2, x4),
+            vcgtq_u16(v2, x5),
+            vcgtq_u16(v2, x6),
+            vcgtq_u16(v2, x7),
+        );
+        let runa64 = pack64(
+            vceqzq_u16(x0),
+            vceqzq_u16(x1),
+            vceqzq_u16(x2),
+            vceqzq_u16(x3),
+            vceqzq_u16(x4),
+            vceqzq_u16(x5),
+            vceqzq_u16(x6),
+            vceqzq_u16(x7),
+        );
+
+        let e0 = vceqq_u16(x0, ve);
+        let e1 = vceqq_u16(x1, ve);
+        let e2 = vceqq_u16(x2, ve);
+        let e3 = vceqq_u16(x3, ve);
+        let e4 = vceqq_u16(x4, ve);
+        let e5 = vceqq_u16(x5, ve);
+        let e6 = vceqq_u16(x6, ve);
+        let e7 = vceqq_u16(x7, ve);
+        let eob_any = vorrq_u16(
+            vorrq_u16(vorrq_u16(e0, e1), vorrq_u16(e2, e3)),
+            vorrq_u16(vorrq_u16(e4, e5), vorrq_u16(e6, e7)),
+        );
+
+        let mut l64 = !run64;
+        let mut o64 = !runa64;
+
+        if vmaxvq_u32(vreinterpretq_u32_u16(eob_any)) != 0 {
+            let eob64 = pack64(e0, e1, e2, e3, e4, e5, e6, e7) & !run64;
+            if eob64 != 0 {
+                let t = eob64.trailing_zeros();
+                end = wi * 64 + t as usize;
+                found_eob = true;
+                let keep = if t == 63 { u64::MAX } else { (2u64 << t) - 1 };
+                l64 &= keep >> 1;
+                o64 &= keep;
+                // SAFETY: `wi < n64 <= m / 64 < words`.
+                *lit_base.add(wi) = l64;
+                *one_base.add(wi) = o64;
+                wi += 1;
+                break;
+            }
+        }
+        // SAFETY: `wi < n64 <= m / 64 < words`.
+        *lit_base.add(wi) = l64;
+        *one_base.add(wi) = o64;
+        wi += 1;
+    }
+    if !found_eob && (wi * 64) < m {
+        let (mut l64, mut o64) = (0u64, 0u64);
+        let rem = m - wi * 64;
+        // SAFETY: `wi * 64 + rem == m`, so `tail_p.add(t)` is within `syms[..m]` for `t < rem`.
+        let tail_p = sp.add(wi * 64);
+        for t in 0..rem {
+            let s = *tail_p.add(t);
+            o64 |= ((s != 0) as u64) << t;
+            if s > 1 {
+                if s == b.eob {
+                    end = wi * 64 + t;
+                    found_eob = true;
+                    break;
+                }
+                l64 |= 1u64 << t;
+            }
+        }
+        // SAFETY: `wi == n64 == m / 64 < words`.
+        *lit_base.add(wi) = l64;
+        *one_base.add(wi) = o64;
+        wi += 1;
+    }
+    // SAFETY: `wi <= m / 64 + 1`, so `wi + 2 <= m / 64 + 3 == words` reserved capacity.
+    *lit_base.add(wi) = 0;
+    *one_base.add(wi) = 0;
+    *lit_base.add(wi + 1) = 0;
+    *one_base.add(wi + 1) = 0;
+    f.lit.set_len(wi + 2);
+    f.one.set_len(wi + 2);
+    if !found_eob {
+        return None;
+    }
+
+    // SAFETY: each lit bit names a literal before end. The word containing EOB has its
+    // one bit set there, no lit bit there or later, and is followed by two zero words.
+    finish_neon(b.max_len, &b.seq_to_unseq, syms, end, f)
+}
+
+/// Make both bitmaps directly from compact bytes, without first widening them. As on
+/// x86_64, blocks with a symbol 256 use the scalar front instead.
+///
+/// # Safety
+///
+/// Little-endian ARMv8 NEON must be available.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn front_neon_compact(
+    b: &crate::block::CompactSymbols,
+    syms: &[u8],
+    f: &mut Runs,
+) -> Option<usize> {
+    use std::arch::aarch64::*;
+    f.trusted = false;
+    f.len = 0;
+    let m = syms.len();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+        return None;
+    }
+
+    // One word per complete group, one tail (even on a word boundary), two slack words.
+    let words = m / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    // The selected lanes contribute distinct bits within each group of eight. Three
+    // pairwise additions pack each group into a byte, in source order on little endian.
+    const BIT_W: [u8; 16] = [1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128];
+    // SAFETY: BIT_W has 16 bytes.
+    let bits = vld1q_u8(BIT_W.as_ptr());
+    let pack = |a, b, c, d| {
+        let ab = vpaddq_u8(vandq_u8(a, bits), vandq_u8(b, bits));
+        let cd = vpaddq_u8(vandq_u8(c, bits), vandq_u8(d, bits));
+        let all = vpaddq_u8(ab, cd);
+        vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpaddq_u8(all, all)))
+    };
+    let one = vdupq_n_u8(1);
+    let mut groups = syms.chunks_exact(64);
+    for group in groups.by_ref() {
+        // SAFETY: all four 16-byte loads are inside this complete 64-byte group.
+        let p = group.as_ptr();
+        let a = vld1q_u8(p);
+        let b = vld1q_u8(p.add(16));
+        let c = vld1q_u8(p.add(32));
+        let d = vld1q_u8(p.add(48));
+        f.lit.push(pack(
+            vcgtq_u8(a, one),
+            vcgtq_u8(b, one),
+            vcgtq_u8(c, one),
+            vcgtq_u8(d, one),
+        ));
+        f.one.push(!pack(
+            vceqzq_u8(a),
+            vceqzq_u8(b),
+            vceqzq_u8(c),
+            vceqzq_u8(d),
+        ));
+    }
+    let tail = groups.remainder();
+    let mut lit = 0u64;
+    let mut nz = 1u64 << tail.len(); // the implicit end marker terminates a final run
+    for (i, &s) in tail.iter().enumerate() {
+        lit |= ((s > 1) as u64) << i;
+        nz |= ((s != 0) as u64) << i;
+    }
+    f.lit.extend([lit, 0, 0]);
+    f.one.extend([nz, 0, 0]);
+    // SAFETY: lit names exactly the symbols > 1 in syms. one includes each of them,
+    // every RUNB and the implicit EOB at m. Both bitmaps end with two zero words.
+    finish_neon(b.max_len, &b.seq_to_unseq, syms, m, f)
+}
+
+/// The common NEON move-to-front pass for public (u16) and compact (u8) symbols.
+///
+/// # Safety
+///
+/// Little-endian NEON must be available. `max_len < 2^31`, `end <= syms.len() < 2^24`.
+/// Each symbol marked by lit must convert to a value >= 2. Through word `end / 64`,
+/// lit must mark exactly the literals before end, one
+/// exactly the non-zero symbols through the (possibly implicit) end marker. The end
+/// marker has only its one bit set. Two zero words follow in each bitmap.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn finish_neon<S: Copy + Into<usize>>(
+    max_len: usize,
+    s2u: &[u8; 256],
+    syms: &[S],
+    end: usize,
+    f: &mut Runs,
+) -> Option<usize> {
+    use std::arch::aarch64::*;
+    use std::mem::MaybeUninit;
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    debug_assert!(end <= m && m < 1 << 24 && max_len < 1 << 31);
+    debug_assert_eq!(f.lit.len(), end / 64 + 3);
+    debug_assert_eq!(f.one.len(), end / 64 + 3);
+
+    #[inline(always)]
+    fn bzhi_u64(x: u64, n: u32) -> u64 {
+        if n >= 64 {
+            x
+        } else {
+            x & ((1u64 << n) - 1)
+        }
+    }
+
+    // SAFETY: `s2u` has 256 bytes, so loading `0..16`, `16..32` and copying `32..256` are in bounds.
+    let mut f0 = vld1q_u8(s2u.as_ptr());
+    let mut f1 = vld1q_u8(s2u.as_ptr().add(16));
+    #[repr(align(16))]
+    struct AlignedRows {
+        _data: [u8; 224],
+    }
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let tail = rows.as_mut_ptr() as *mut u8;
+    std::ptr::copy_nonoverlapping(s2u.as_ptr().add(32), tail, 224);
+    const IDX_ARR: [u8; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    let idx = vld1q_u8(IDX_ARR.as_ptr());
+    let steps = crate::mtf::NEON_STEPS.as_ptr();
+
+    let mut slack = max_len / CAP as usize + 1;
+    f.runs.clear();
+    f.runs.reserve(m + slack + 2);
+    let out0 = f.runs.as_mut_ptr();
+    let mut out = out0;
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+
+    macro_rules! long {
+        ($c:expr, $total:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            let recs = total.div_ceil(CAP as u64);
+            let more = recs.saturating_sub(1) as usize;
+            big += total;
+            if more > slack || big > max_len as u64 {
+                return None;
+            }
+            slack -= more;
+            cnt[c as usize] += total as u32;
+            let mut left = total;
+            while left > 0 {
+                let len = left.min(CAP as u64);
+                // SAFETY: within `m + slack + 2` reserved slots.
+                *out = ((c << 8) | len) as u16;
+                out = out.add(1);
+                left -= len;
+            }
+        }};
+    }
+    macro_rules! emit {
+        ($c:expr, $total:expr, $span:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            if total > CAP as u64 {
+                if $span > 22 {
+                    return None;
+                }
+                long!(c, total);
+            } else {
+                // SAFETY: the literal's own record, within the `m` reserved slots.
+                *out = ((c << 8) | total) as u16;
+                out = out.add(1);
+                cnt[c as usize] += total as u32;
+            }
+        }};
+    }
+
+    let last = end / 64;
+    let (mut wi, mut w) = (0usize, *litp);
+    macro_rules! seek {
+        () => {{
+            loop {
+                if w != 0 {
+                    let t = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    break Some(t);
+                }
+                if wi == last {
+                    break None;
+                }
+                wi += 1;
+                // SAFETY: `wi <= last = end / 64 < f.lit.len()`.
+                w = *litp.add(wi);
+            }
+        }};
+    }
+    macro_rules! count {
+        ($q:expr, $q2:expr) => {{
+            let from = $q + 1;
+            // SAFETY: `from <= end`, so reading 8 unaligned bytes stays within the two zero
+            // slack words written past `last`.
+            let bits =
+                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
+            bzhi_u64(bits, ($q2 - $q) as u32)
+        }};
+    }
+
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 {
+        return None;
+    }
+    let open_len = bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 {
+        long!(*s2u.as_ptr() as u64, open_len);
+    }
+    if let Some(mut tz) = first {
+        let mut after = *onep.add(wi) >> 1;
+        let mut spw = sp.add(wi * 64);
+        loop {
+            // SAFETY: bit `tz` was set in `lit[wi]`, so `wi * 64 + tz < end <= m` and `s >= 2`.
+            let s: usize = (*spw.add(tz)).into();
+            if s < 33 {
+                // SAFETY: `2 <= s <= 32`, so `s - 1 < 32 == NEON_STEPS.len()`.
+                let t = steps.add(s - 1);
+                let i0 = vld1q_u8((*t).i0.as_ptr());
+                let i1 = vld1q_u8((*t).i1.as_ptr());
+                let pair = uint8x16x2_t(f0, f1);
+                f0 = vqtbl2q_u8(pair, i0);
+                f1 = vqtbl2q_u8(pair, i1);
+            } else {
+                // SAFETY: `s >= 33`, so `(s - 1).min(255) - 32 < 224`; `tail` holds 224 aligned bytes.
+                let v = crate::mtf::second_neon(tail, (s - 1).min(255) - 32, f1, idx);
+                f1 = vextq_u8::<15>(f0, f1);
+                f0 = vextq_u8::<15>(vdupq_n_u8(v), f0);
+            }
+            let c = vgetq_lane_u8::<0>(f0) as u64;
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                emit!(c, bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                tz = t2;
+            } else {
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 {
+                    return None;
+                }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
+                    None => break,
+                }
+            }
+        }
+    }
+    let n: u64 = cnt.iter().map(|&x| x as u64).sum();
+    if n > max_len as u64 {
+        return None;
+    }
+    // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
+    f.runs.set_len(out.offset_from(out0) as usize);
+    f.counts = cnt;
+    #[cfg(any(test, feature = "ideal-mtf"))]
+    {
+        f.per = [0; 256];
+        for &rec in &f.runs {
+            f.per[(rec >> 8) as usize] += 1;
+        }
+    }
+    let n = n as usize;
+    f.trusted = n < (1 << 24);
+    f.len = n;
     Some(n)
 }
 
@@ -909,9 +1852,10 @@ pub fn fill(r: &Runs, n: usize, tt: &mut TVector, k: Kernels) -> bool {
         if k.avx2 {
             if r.trusted && n == r.len {
                 // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant);
-                // `r.trusted && n == r.len` is set only on a completed `front_scalar` or
-                // `front_avx2` call for `n < 2^24` rows (which clears `shared_runs`, and is
-                // cleared on any mutation of `r` including `load_shared` and `records_mut`),
+                // `r.trusted && n == r.len` is set only on a completed `front_scalar`,
+                // `front_avx2`, `front_neon` or compact counterpart for `n < 2^24` rows
+                // (which clears `shared_runs`, and is cleared on any mutation of `r`
+                // including `load_shared` and `records_mut`),
                 // establishing that `runs` tiles `[0, n)` with `1 <= len <= CAP`, each byte's
                 // records sum to `r.counts[c]`, and `next` holds the exclusive prefix sums
                 // summing to `n`.
@@ -1311,6 +2255,32 @@ unsafe fn fill_share_avx2(
 #[cfg(feature = "mtf-fold")]
 #[doc(hidden)]
 pub mod fold;
+
+#[cfg(feature = "split-flatq")]
+pub(crate) mod split16;
+
+#[cfg(feature = "split-flatq")]
+impl Runs {
+    /// Materialise `self.split` into standard `CAP = 127` `Runs` records on the rare event that
+    /// `out_tail_tour::try_walk_settle` returns `RetryFromRuns`.
+    #[cfg_attr(
+        any(
+            feature = "ideal-mtf",
+            feature = "ideal-rle1",
+            not(feature = "out-scratch-flat")
+        ),
+        allow(dead_code)
+    )]
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn materialize_split_to_cap127(&mut self) {
+        self.split
+            .materialize_cap127(&mut self.runs, &mut self.counts);
+        self.len = self.split.n;
+        self.trusted = self.len < (1 << 24);
+        self.injective = true;
+    }
+}
 
 #[cfg(test)]
 mod tests;

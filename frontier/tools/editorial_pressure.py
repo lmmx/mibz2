@@ -40,6 +40,34 @@ PER_TOPIC_REFUSALS = {"settled", "pending", "handoff", "in-progress", "gap", "up
                       "acquisition lost or refused; refresh and choose other work"}
 PR_HEAD = re.compile(r"#(\d+)\b[^;#]*?\b([0-9a-f]{40})\b")
 
+def _research_intent():
+    """The research-intent projection shares this module's reservation and receipts."""
+    import importlib.util
+    from pathlib import Path
+    mod = sys.modules.get("frontier_research_intent")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location(
+            "frontier_research_intent", Path(__file__).with_name("research_intent.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.modules["frontier_research_intent"] = mod
+    return mod
+
+
+def add_research_intent(candidates, stats, all_claims, blobs, read, posts):
+    """Add one research-intent candidate per programme identity. A failure is reported as
+    unknown in the brief, never as absence of research-intent pressure."""
+    try:
+        found, info = _research_intent().build(all_claims, blobs, read, posts)
+    except Exception as exc:  # noqa: BLE001 - fail visible, keep editorial coverage working
+        stats["research_intent_error"] = f"{type(exc).__name__}: {exc}"
+        return candidates
+    stats["research_intent_unrecorded"] = info["unrecorded"]
+    for key, cand in found.items():
+        candidates.setdefault(key, cand)
+    return candidates
+
+
 def work_key(path):
     return digest(["editorial-work-item", path])[:24]
 
@@ -365,6 +393,8 @@ def valid_receipt(candidate, receipt):
 
 def coverage_state(candidate, receipt, posts, blog_tree, cards):
     """Project the current obligation without equating a source link with coverage."""
+    if candidate.get("kind") == "research-intent":
+        return _research_intent().intent_state(candidate, receipt)
     key = candidate["key"]
     # Active cards carry an explicit finding identity; old cards/links are hints.
     for card in cards:
@@ -534,6 +564,13 @@ def prepare_snapshot(f, *, pin=None):
     base_stats = {}
     mine_work(base_candidates, unmined_paths, deltas, blobs, cards, base_stats)
     refine_fingerprints(base_candidates, blobs, read)
+    all_claims = {}
+    for p in sorted(all_claim_paths):
+        try:
+            all_claims[p] = tomllib.loads(read(p))
+        except (ValueError, tomllib.TOMLDecodeError):
+            continue  # `check` owns card validity; an unreadable card is not a member
+    add_research_intent(base_candidates, base_stats, all_claims, blobs, read, posts)
     base_receipts = {}
     migrated = {}
     for key, cand in base_candidates.items():
@@ -606,6 +643,12 @@ def read_snapshot(f, all_holds, prs, prepared=None, *, pin=None):
         mine_work(candidates, prepared["unmined_paths"], prepared["deltas"], blobs,
                   prepared["cards"], stats)
         refine_fingerprints(candidates, blobs, read)
+        for key, cand in prepared["base_candidates"].items():
+            if cand.get("kind") == "research-intent":
+                candidates.setdefault(key, copy.deepcopy(cand))
+        for name in ("research_intent_error", "research_intent_unrecorded"):
+            if name in prepared["base_stats"]:
+                stats[name] = copy.deepcopy(prepared["base_stats"][name])
         migrated = prepared["migrated"]
         receipts = {}
         for key in candidates:
@@ -887,11 +930,11 @@ def format_editorial(f, all_holds, prs, *, limit=12):
             entry = (state, key, candidate, reason, hints)
             if state == "deferred":
                 deferred_mining.append(entry)
-            elif state in ("pending", "handoff", "in-progress"):
+            elif state in ("pending", "handoff", "in-progress", "owner"):
                 deferred.append(entry)
             else:
                 actionable.append(entry)
-        order = {"gap": 0, "update": 0, "recover": 1, "check": 2}
+        order = {"gap": 0, "update": 0, "finding": 0, "recover": 1, "check": 2}
         actionable.sort(key=lambda x: (order[x[0]], x[1]))
         out.append(f"- {len(candidates)} work/finding records; {settled} settled; "
                    f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board; "
@@ -904,6 +947,9 @@ def format_editorial(f, all_holds, prs, *, limit=12):
                    f"{LEASE_MINUTES}-minute window (frontier/EDITORIAL.md).")
         for state, key, c, reason, hints in actionable[:limit]:
             out.append(f"- {state.upper()} {key}: {c['finding']} (source: {', '.join(c['users'])}). {reason}")
+            if c.get("kind") == "research-intent":
+                out.extend(format_intent(state, key, c))
+                continue
             out.append(f"  Evidence: {', '.join(c['sources'][:4])}; evidence fingerprint {c['evidence_fingerprint']}.")
             out.append(f"  Scope: {c['scope']}")
             out.append("  Citation leads: " + (", ".join(hints[:6]) if hints else
@@ -919,11 +965,34 @@ def format_editorial(f, all_holds, prs, *, limit=12):
             out.append("- Deferred routine items remain inspectable via editorial_pressure.py list.")
         if limit is not None and (len(actionable) > limit or len(deferred) > limit):
             out.append("- Additional records: run editorial_pressure.py list.")
+        if stats.get("research_intent_error"):
+            out.append(f"- Research intent: UNKNOWN ({stats['research_intent_error']}); "
+                       "no absence of research-intent pressure asserted.")
+        if stats.get("research_intent_unrecorded"):
+            out.append("- Research intent: programme cards without a docs/journal purpose record "
+                       "(reported, not assessed): " + ", ".join(stats["research_intent_unrecorded"]) + ".")
         if actionable:
-            out.append("- CHECK/RECOVER: acquire before semantic assessment. GAP/UPDATE: existing blog board. See frontier/EDITORIAL.md.")
+            out.append("- CHECK/RECOVER: acquire before semantic assessment. GAP/UPDATE: existing blog board. "
+                       "FINDING: research-intent remedy stands until research inputs change. See frontier/EDITORIAL.md.")
         return out
     except (Exception, SystemExit) as exc:
         return ["", title, f"- UNKNOWN: {exc}; no absence of coverage asserted."]
+
+
+def format_intent(state, key, c):
+    """Research-intent detail: material roles, notes and the existing acquisition path."""
+    lines = [f"  Programme members: {', '.join(c['members'])}; purpose: {', '.join(c['purpose_records'])}; "
+             f"evidence fingerprint {c['evidence_fingerprint']}.",
+             "  Exposition: " + (", ".join(c["exposition"][:4]) or "none cites the purpose record") +
+             f"; route evidence (scoped, not reopening): {len(c['route_evidence'])} receipts/deltas."]
+    if c.get("missing"):
+        lines.append("  Note: unknown inputs (not absence): " + ", ".join(c["missing"][:6]))
+    lines.extend(f"  Note: {n}" for n in c["notes"][:4])
+    lines.append(f"  Scope: {c['scope']}")
+    if state in ("check", "recover"):
+        lines.append(f"  Acquire before assessing: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT "
+                     f"(receipt {receipt_path(key)}; schema in frontier/tools/research_intent.py)")
+    return lines
 
 
 def main():

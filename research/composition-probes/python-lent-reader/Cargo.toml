@@ -1,0 +1,19 @@
+[package]
+name = "mibz2-python-lent-reader"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+
+[lib]
+name = "_lent"
+crate-type = ["cdylib"]
+
+[dependencies]
+mibz2 = { path = "../../.." }
+pyo3 = { version = "=0.29.3", features = ["abi3-py310"] }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

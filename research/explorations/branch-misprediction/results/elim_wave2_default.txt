@@ -1,0 +1,19 @@
+arm	median_ms	min_ms	max_ms	ratio_median_vs_A	ns_per_step
+A	60.115	59.595	67.928	1.0000	22.52
+V6	41.917	40.903	47.062	0.6973	15.71
+BM7	39.756	38.685	45.217	0.6613	14.90
+BM8	39.130	38.000	44.844	0.6509	14.66
+BM9	40.714	38.788	46.088	0.6773	15.25
+BM10	39.334	37.725	46.838	0.6543	14.74
+BM11	41.176	39.758	48.055	0.6850	15.43
+paired V6/A: min 0.6704 median 0.6906 max 0.7735
+paired BM7/A: min 0.6154 median 0.6630 max 0.7497
+paired BM8/A: min 0.5773 median 0.6469 max 0.7525
+paired BM9/A: min 0.6452 median 0.6749 max 0.7734
+paired BM10/A: min 0.6256 median 0.6516 max 0.6895
+paired BM11/A: min 0.6522 median 0.6820 max 0.7897
+paired BM7/V6: min 0.9179 median 0.9475 max 0.9804
+paired BM8/V6: min 0.8333 median 0.9295 max 0.9728
+paired BM9/V6: min 0.9332 median 0.9765 max 0.9998
+paired BM10/V6: min 0.8897 median 0.9331 max 0.9952
+paired BM11/V6: min 0.9455 median 0.9876 max 1.0330

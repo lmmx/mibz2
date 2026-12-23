@@ -1,0 +1,96 @@
+.intel_syntax noprefix
+movups xmm0,XMMWORD PTR [rbx+rcx*1]
+movups xmm1,XMMWORD PTR [rbx+rcx*1+0x10]
+movups XMMWORD PTR [r14+rcx*1+0x10],xmm1
+movups XMMWORD PTR [r14+rcx*1],xmm0
+lea    rax,[rcx+0x20]
+add    rcx,0x40
+cmp    rcx,rbp
+mov    rcx,rax
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      800
+Total Cycles:      803
+Total uOps:        1000
+
+Dispatch Width:    6
+uOps Per Cycle:    1.25
+IPC:               1.00
+Block RThroughput: 2.0
+
+
+Cycles with backend pressure increase [ 74.72% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 0.00% ]
+  Data Dependencies:      [ 74.72% ]
+  - Register Dependencies [ 64.63% ]
+  - Memory Dependencies   [ 74.22% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 3.    movups	xmmword ptr [r14 + rcx], xmm0
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    movups	xmm0, xmmword ptr [rbx + rcx]     ## MEMORY dependency.
+ |      1.    movups	xmm1, xmmword ptr [rbx + rcx + 16]
+ +----> 2.    movups	xmmword ptr [r14 + rcx + 16], xmm1 ## MEMORY dependency.
+ +----> 3.    movups	xmmword ptr [r14 + rcx], xmm0     ## MEMORY dependency.
+ |      4.    lea	rax, [rcx + 32]
+ |      5.    add	rcx, 64
+ |      6.    cmp	rcx, rbp
+ |      7.    mov	rcx, rax
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    movups	xmm0, xmmword ptr [rbx + rcx]     ## MEMORY dependency.
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      6     0.50    *                   movups	xmm0, xmmword ptr [rbx + rcx]
+ 1      6     0.50    *                   movups	xmm1, xmmword ptr [rbx + rcx + 16]
+ 2      1     1.00           *            movups	xmmword ptr [r14 + rcx + 16], xmm1
+ 2      1     1.00           *            movups	xmmword ptr [r14 + rcx], xmm0
+ 1      1     0.50                        lea	rax, [rcx + 32]
+ 1      1     0.25                        add	rcx, 64
+ 1      1     0.25                        cmp	rcx, rbp
+ 1      1     0.25                        mov	rcx, rax
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     1.00   1.00   1.33   1.33   2.00   1.00   1.00   1.34   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -     0.33   0.67    -      -      -      -     movups	xmm0, xmmword ptr [rbx + rcx]
+ -      -      -      -     0.67   0.33    -      -      -      -     movups	xmm1, xmmword ptr [rbx + rcx + 16]
+ -      -      -      -      -      -     1.00    -      -     1.00   movups	xmmword ptr [r14 + rcx + 16], xmm1
+ -      -      -      -     0.33   0.33   1.00    -      -     0.34   movups	xmmword ptr [r14 + rcx], xmm0
+ -      -      -      -      -      -      -     1.00    -      -     lea	rax, [rcx + 32]
+ -      -      -      -      -      -      -      -     1.00    -     add	rcx, 64
+ -      -     0.18   0.82    -      -      -      -      -      -     cmp	rcx, rbp
+ -      -     0.82   0.18    -      -      -      -      -      -     mov	rcx, rax

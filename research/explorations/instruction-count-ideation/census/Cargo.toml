@@ -1,0 +1,7 @@
+[package]
+name = "icr3-census"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+[dependencies]
+mibz2 = { path = "WORKTREE" }

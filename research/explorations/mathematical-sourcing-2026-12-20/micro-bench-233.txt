@@ -1,0 +1,31 @@
+Loaded 233 Open blocks, total m = 26567581 (1x). Exact 100% LF_m 3B & M3 verification PASSED.
+  Intrinsic routing split (M2): m<=131072 (17b): 187/233 blocks (70.23% of m) | 18b: 46/233 (29.77% of m)
+
+=== EXACT CHUNK-BASE + u16_delta GEOMETRY (ALL 233 OPEN BLOCKS) ===
+  chunk= 32 (K=5): chunks= 830348 (55.68 KiB/b)  exc_min=4.09%  exc_smart= 673942 (2.54%)  mixed_F=2.0%  B/r(min)=2.288  B/r(smart)=2.226  B/r(hdr16)=2.602
+  chunk= 64 (K=6): chunks= 415235 (27.85 KiB/b)  exc_min=6.61%  exc_smart= 971787 (3.66%)  mixed_F=3.6%  B/r(min)=2.327  B/r(smart)=2.209  B/r(hdr16)=2.396
+  chunk=128 (K=7): chunks= 207676 (13.93 KiB/b)  exc_min=10.27%  exc_smart=1315353 (4.95%)  mixed_F=6.6%  B/r(min)=2.442  B/r(smart)=2.229  B/r(hdr16)=2.323
+  chunk=256 (K=8): chunks= 103894 (6.97 KiB/b)  exc_min=15.17%  exc_smart=1763701 (6.64%)  mixed_F=11.8%  B/r(min)=2.622  B/r(smart)=2.281  B/r(hdr16)=2.328
+
+=== EXACT 8-LANE CACHE SIM (i9: 32KiB 8W L1d, 256KiB 4W L2; total misses / m) ===
+  4B edges (baseline, 1 load):      L1_miss= 87.05%  L2_miss=32.04%
+  3B fwd Psi_m (1 load):            L1_miss= 83.82%  L2_miss=18.76%
+  3B bwd LF_m (Bridge I, 1 load):   L1_miss= 83.82%  L2_miss=18.76%
+  M1 K=6 delta+hdr16 (2 loads):     L1_miss=131.27%  L2_miss=11.08%
+  M1 K=5 delta+hdr16 (2 loads):     L1_miss=153.31%  L2_miss=16.56%
+  M3 split 1B+2B LF_m (2 loads):    L1_miss=167.26%  L2_miss=32.81%
+
+  Exact exc table entries verified: K=6 971787, K=5 673942
+Exact checksum match across 233 blocks: ALL 6 full variants == 4188694556
+
+=== INTERLEAVED MICRO-KERNEL TIMINGS (5 rounds, 233 blocks, 1x m=26567581) ===
+  VM baseline 4B chase: 90.73 ms (3.415 ns/row) | i9/VM ratio (1t)=0.366x | (10t)=0.407x
+
+  1. 4B edges (baseline)         |  90.73 ms | 3.415 ns/r (1.000x) | Δ_vm=+0.000 ns/r | Δ_raw_x4=   +0.0 ms | Δ_scaled_x4= +0.00 ms
+  2. 2B base+u16 only            | 109.19 ms | 4.110 ns/r (1.204x) | Δ_vm=+0.695 ns/r | Δ_raw_x4=  +73.9 ms | Δ_scaled_x4=+30.07 ms
+  3. 2B disjoint (d+b+nl+cf)     | 257.71 ms | 9.700 ns/r (2.841x) | Δ_vm=+6.285 ns/r | Δ_raw_x4= +667.9 ms | Δ_scaled_x4=+271.93 ms
+  4. M1 K=6 delta+hdr16 (fused)  | 194.78 ms | 7.331 ns/r (2.147x) | Δ_vm=+3.916 ns/r | Δ_raw_x4= +416.2 ms | Δ_scaled_x4=+169.44 ms
+  5. M1 K=5 delta+hdr16 (fused)  | 167.13 ms | 6.291 ns/r (1.842x) | Δ_vm=+2.876 ns/r | Δ_raw_x4= +305.6 ms | Δ_scaled_x4=+124.42 ms
+  6. 3B fwd Psi_m (slice 1 chk)  |  83.43 ms | 3.140 ns/r (0.920x) | Δ_vm=-0.275 ns/r | Δ_raw_x4=  -29.2 ms | Δ_scaled_x4=-11.88 ms
+  7. 3B bwd LF_m (Bridge I slc)  | 100.96 ms | 3.800 ns/r (1.113x) | Δ_vm=+0.385 ns/r | Δ_raw_x4=  +40.9 ms | Δ_scaled_x4=+16.67 ms
+  8. M3 split 1B+2B LF_m         |  79.79 ms | 3.003 ns/r (0.879x) | Δ_vm=-0.412 ns/r | Δ_raw_x4=  -43.7 ms | Δ_scaled_x4=-17.81 ms

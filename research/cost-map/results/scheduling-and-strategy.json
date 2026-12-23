@@ -1,0 +1,613 @@
+{
+  "block_cost_stats": {
+    "open_count": 233,
+    "runt_count": 198,
+    "open_min_ms": 0.6597,
+    "open_med_ms": 1.0233,
+    "open_mean_ms": 1.1028,
+    "open_p90_ms": 1.4896,
+    "open_max_ms": 1.9397,
+    "open_cv": 0.2178
+  },
+  "simulations": {
+    "10t_stream": {
+      "wikidata_x4": {
+        "fifo": {
+          "makespan_ms": 145.77994091590534,
+          "scanner_done_ms": 144.77983699999993,
+          "tail_after_scanner_ms": 1.000103915905413,
+          "ideal_worker_ms": 107.80491888082221,
+          "gain_pct_vs_fifo": 0.0
+        },
+        "lpt_whole": {
+          "makespan_ms": 145.77994091590534,
+          "scanner_done_ms": 144.77983699999993,
+          "tail_after_scanner_ms": 1.000103915905413,
+          "ideal_worker_ms": 107.80491888082221,
+          "gain_pct_vs_fifo": 0.0
+        },
+        "lpt_m_twophase": {
+          "makespan_ms": 145.77994091590537,
+          "scanner_done_ms": 144.77983699999993,
+          "tail_after_scanner_ms": 1.0001039159054415,
+          "ideal_worker_ms": 107.80491888082221,
+          "gain_pct_vs_fifo": -0.0
+        }
+      },
+      "wikidata_x1": {
+        "fifo": {
+          "makespan_ms": 37.19506316590544,
+          "scanner_done_ms": 36.19495925000002,
+          "tail_after_scanner_ms": 1.0001039159054201,
+          "ideal_worker_ms": 26.951229720205554,
+          "gain_pct_vs_fifo": 0.0
+        },
+        "lpt_whole": {
+          "makespan_ms": 37.19506316590544,
+          "scanner_done_ms": 36.19495925000002,
+          "tail_after_scanner_ms": 1.0001039159054201,
+          "ideal_worker_ms": 26.951229720205554,
+          "gain_pct_vs_fifo": 0.0
+        },
+        "lpt_m_twophase": {
+          "makespan_ms": 37.19506316590544,
+          "scanner_done_ms": 36.19495925000002,
+          "tail_after_scanner_ms": 1.0001039159054201,
+          "ideal_worker_ms": 26.951229720205554,
+          "gain_pct_vs_fifo": 0.0
+        }
+      }
+    },
+    "10t_par_fused": {
+      "wikidata_x4": {
+        "W16_fifo": {
+          "makespan_ms": 125.01517289951128,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 22.13694919485353,
+          "core_min_ms": 91.53395318473231,
+          "gain_pct_vs_W40_fifo": -20.559
+        },
+        "W16_lpt_m_twophase": {
+          "makespan_ms": 125.01517289951128,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 22.13694919485353,
+          "core_min_ms": 68.05350524131944,
+          "gain_pct_vs_W40_fifo": -20.559
+        },
+        "W16_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 125.01517289951128,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 22.13694919485353,
+          "core_min_ms": 68.05350524131944,
+          "gain_pct_vs_W40_fifo": -20.559
+        },
+        "W16_lpt_whole": {
+          "makespan_ms": 124.16904285276463,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 21.290819148106877,
+          "core_min_ms": 36.048345283181824,
+          "gain_pct_vs_W40_fifo": -19.743
+        },
+        "W16_lpt_huff_proxy": {
+          "makespan_ms": 124.16904285276463,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 21.290819148106877,
+          "core_min_ms": 36.04449183735149,
+          "gain_pct_vs_W40_fifo": -19.743
+        },
+        "W40_fifo": {
+          "makespan_ms": 103.6964588587967,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541389465,
+          "core_min_ms": 102.51918998708369,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_m_twophase": {
+          "makespan_ms": 103.69645885879656,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541388044,
+          "core_min_ms": 102.51918998708351,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 103.69645885879656,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541388044,
+          "core_min_ms": 102.51918998708351,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_whole": {
+          "makespan_ms": 106.033411886032,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 3.1551881813742426,
+          "core_min_ms": 101.4792279807969,
+          "gain_pct_vs_W40_fifo": -2.254
+        },
+        "W40_lpt_huff_proxy": {
+          "makespan_ms": 104.84978006638336,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 1.9715563617256038,
+          "core_min_ms": 101.46576535274839,
+          "gain_pct_vs_W40_fifo": -1.112
+        },
+        "W80_fifo": {
+          "makespan_ms": 103.6964588587967,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541389465,
+          "core_min_ms": 102.51918998708369,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_m_twophase": {
+          "makespan_ms": 103.69645885879656,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541388044,
+          "core_min_ms": 102.51918998708351,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 103.69645885879656,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541388044,
+          "core_min_ms": 102.51918998708351,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_whole": {
+          "makespan_ms": 103.5185781579585,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.6403544533007448,
+          "core_min_ms": 102.35972503911114,
+          "gain_pct_vs_W40_fifo": 0.172
+        },
+        "W80_lpt_huff_proxy": {
+          "makespan_ms": 104.13321223012221,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 1.254988525464455,
+          "core_min_ms": 101.5616917096038,
+          "gain_pct_vs_W40_fifo": -0.421
+        },
+        "Winf_fifo": {
+          "makespan_ms": 103.6964588587967,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541389465,
+          "core_min_ms": 102.51918998708369,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "Winf_lpt_m_twophase": {
+          "makespan_ms": 103.69645885879656,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.8182351541388044,
+          "core_min_ms": 102.51918998708351,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "Winf_lpt_whole": {
+          "makespan_ms": 103.29220235376566,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.4139786491079036,
+          "core_min_ms": 102.7745769243788,
+          "gain_pct_vs_W40_fifo": 0.39
+        },
+        "global_lpt_ceiling": {
+          "makespan_ms": 103.29220235376566,
+          "ideal_ms": 102.87822370465776,
+          "tail_ms": 0.4139786491079036,
+          "core_min_ms": 102.7745769243788,
+          "gain_pct_vs_W40_fifo": 0.39
+        }
+      },
+      "wikidata_x1": {
+        "W16_fifo": {
+          "makespan_ms": 31.617013097745293,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 5.897457171580854,
+          "core_min_ms": 21.83550626525341,
+          "gain_pct_vs_W40_fifo": -19.094
+        },
+        "W16_lpt_m_twophase": {
+          "makespan_ms": 31.617013097745293,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 5.897457171580854,
+          "core_min_ms": 16.98011245784372,
+          "gain_pct_vs_W40_fifo": -19.094
+        },
+        "W16_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 31.617013097745293,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 5.897457171580854,
+          "core_min_ms": 16.98011245784372,
+          "gain_pct_vs_W40_fifo": -19.094
+        },
+        "W16_lpt_whole": {
+          "makespan_ms": 31.40679034739242,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 5.687234421227981,
+          "core_min_ms": 9.851262541257958,
+          "gain_pct_vs_W40_fifo": -18.302
+        },
+        "W16_lpt_huff_proxy": {
+          "makespan_ms": 31.40679034739242,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 5.687234421227981,
+          "core_min_ms": 9.850829258546835,
+          "gain_pct_vs_W40_fifo": -18.302
+        },
+        "W40_fifo": {
+          "makespan_ms": 26.54800992724721,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827719,
+          "core_min_ms": 25.368164478564132,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_m_twophase": {
+          "makespan_ms": 26.548009927247232,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827932,
+          "core_min_ms": 25.368164478564143,
+          "gain_pct_vs_W40_fifo": -0.0
+        },
+        "W40_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 26.548009927247232,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827932,
+          "core_min_ms": 25.368164478564143,
+          "gain_pct_vs_W40_fifo": -0.0
+        },
+        "W40_lpt_whole": {
+          "makespan_ms": 27.348901139446824,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 1.6293452132823845,
+          "core_min_ms": 24.82520999467519,
+          "gain_pct_vs_W40_fifo": -3.017
+        },
+        "W40_lpt_huff_proxy": {
+          "makespan_ms": 26.741016958380744,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 1.0214610322163047,
+          "core_min_ms": 24.384973408568406,
+          "gain_pct_vs_W40_fifo": -0.727
+        },
+        "W80_fifo": {
+          "makespan_ms": 26.54800992724721,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827719,
+          "core_min_ms": 25.368164478564132,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_m_twophase": {
+          "makespan_ms": 26.548009927247232,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827932,
+          "core_min_ms": 25.368164478564143,
+          "gain_pct_vs_W40_fifo": -0.0
+        },
+        "W80_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 26.548009927247232,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827932,
+          "core_min_ms": 25.368164478564143,
+          "gain_pct_vs_W40_fifo": -0.0
+        },
+        "W80_lpt_whole": {
+          "makespan_ms": 26.200610464623733,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.48105453845929347,
+          "core_min_ms": 25.306037053554732,
+          "gain_pct_vs_W40_fifo": 1.309
+        },
+        "W80_lpt_huff_proxy": {
+          "makespan_ms": 26.29883269866895,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.5792767725045103,
+          "core_min_ms": 25.253291961119704,
+          "gain_pct_vs_W40_fifo": 0.939
+        },
+        "Winf_fifo": {
+          "makespan_ms": 26.54800992724721,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827719,
+          "core_min_ms": 25.368164478564132,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "Winf_lpt_m_twophase": {
+          "makespan_ms": 26.548009927247232,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.8284540010827932,
+          "core_min_ms": 25.368164478564143,
+          "gain_pct_vs_W40_fifo": -0.0
+        },
+        "Winf_lpt_whole": {
+          "makespan_ms": 26.156831028730203,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.4372751025657635,
+          "core_min_ms": 25.53436344486748,
+          "gain_pct_vs_W40_fifo": 1.473
+        },
+        "global_lpt_ceiling": {
+          "makespan_ms": 26.156831028730203,
+          "ideal_ms": 25.71955592616444,
+          "tail_ms": 0.4372751025657635,
+          "core_min_ms": 25.53436344486748,
+          "gain_pct_vs_W40_fifo": 1.473
+        }
+      },
+      "w00_37blk": {
+        "W16_fifo": {
+          "makespan_ms": 3.1781528303250397,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.9621407096893098,
+          "core_min_ms": 1.8740186459258066,
+          "gain_pct_vs_W40_fifo": -5.029
+        },
+        "W16_lpt_m_twophase": {
+          "makespan_ms": 3.1781528303250397,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.9621407096893098,
+          "core_min_ms": 1.8740186459258066,
+          "gain_pct_vs_W40_fifo": -5.029
+        },
+        "W16_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 3.1781528303250397,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.9621407096893098,
+          "core_min_ms": 1.8740186459258066,
+          "gain_pct_vs_W40_fifo": -5.029
+        },
+        "W16_lpt_whole": {
+          "makespan_ms": 3.1781528303250397,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.9621407096893098,
+          "core_min_ms": 1.8159950197486776,
+          "gain_pct_vs_W40_fifo": -5.029
+        },
+        "W16_lpt_huff_proxy": {
+          "makespan_ms": 3.1781528303250397,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.9621407096893098,
+          "core_min_ms": 1.8152882480867276,
+          "gain_pct_vs_W40_fifo": -5.029
+        },
+        "W40_fifo": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153583,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_m_twophase": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153585,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153585,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W40_lpt_whole": {
+          "makespan_ms": 2.8822366952469416,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.6662245746112117,
+          "core_min_ms": 2.041876677849812,
+          "gain_pct_vs_W40_fifo": 4.75
+        },
+        "W40_lpt_huff_proxy": {
+          "makespan_ms": 2.886345793794748,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.6703336731590182,
+          "core_min_ms": 2.0365162006147433,
+          "gain_pct_vs_W40_fifo": 4.614
+        },
+        "W80_fifo": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153583,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_m_twophase": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153585,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_m_twophase_frontfirst": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153585,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "W80_lpt_whole": {
+          "makespan_ms": 2.8822366952469416,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.6662245746112117,
+          "core_min_ms": 2.041876677849812,
+          "gain_pct_vs_W40_fifo": 4.75
+        },
+        "W80_lpt_huff_proxy": {
+          "makespan_ms": 2.886345793794748,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.6703336731590182,
+          "core_min_ms": 2.0365162006147433,
+          "gain_pct_vs_W40_fifo": 4.614
+        },
+        "Winf_fifo": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153583,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "Winf_lpt_m_twophase": {
+          "makespan_ms": 3.0259770928924814,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.8099649722567515,
+          "core_min_ms": 1.9222071197153585,
+          "gain_pct_vs_W40_fifo": 0.0
+        },
+        "Winf_lpt_whole": {
+          "makespan_ms": 2.8822366952469416,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.6662245746112117,
+          "core_min_ms": 2.041876677849812,
+          "gain_pct_vs_W40_fifo": 4.75
+        },
+        "global_lpt_ceiling": {
+          "makespan_ms": 2.8822366952469416,
+          "ideal_ms": 2.21601212063573,
+          "tail_ms": 0.6662245746112117,
+          "core_min_ms": 2.041876677849812,
+          "gain_pct_vs_W40_fifo": 4.75
+        }
+      }
+    },
+    "10t_direct_contiguous": {
+      "wikidata_x4": {
+        "fifo": {
+          "makespan_ms": 131.49174578889165,
+          "ideal_ms": 130.84374557896126,
+          "tail_ms": 0.6480002099303874
+        },
+        "lpt_finish_m": {
+          "makespan_ms": 131.48154080460912,
+          "ideal_ms": 130.84374557896126,
+          "tail_ms": 0.6377952256478636,
+          "gain_pct_vs_fifo": 0.008
+        }
+      },
+      "wikidata_x1": {
+        "fifo": {
+          "makespan_ms": 33.46907507350121,
+          "ideal_ms": 32.710936394740315,
+          "tail_ms": 0.7581386787608935
+        },
+        "lpt_finish_m": {
+          "makespan_ms": 33.22593155437814,
+          "ideal_ms": 32.710936394740315,
+          "tail_ms": 0.5149951596378273,
+          "gain_pct_vs_fifo": 0.726
+        }
+      }
+    },
+    "monte_carlo_jitter": {
+      "wikidata_x4": {
+        "fifo_tail_pct_med": 0.695,
+        "fifo_tail_pct_p95": 0.912,
+        "twophase_lpt_gain_pct_med": 0.0,
+        "twophase_lpt_gain_pct_p95": 0.0,
+        "whole_lpt_gain_pct_med": -4.046,
+        "whole_lpt_gain_pct_p95": -2.801
+      },
+      "wikidata_x1": {
+        "fifo_tail_pct_med": 2.7,
+        "fifo_tail_pct_p95": 3.602,
+        "twophase_lpt_gain_pct_med": 0.0,
+        "twophase_lpt_gain_pct_p95": 0.0,
+        "whole_lpt_gain_pct_med": -3.704,
+        "whole_lpt_gain_pct_p95": -0.624
+      }
+    }
+  },
+  "per_block_strategy": {
+    "m_over_n_min": 0.0723,
+    "m_over_n_med": 0.1133,
+    "m_over_n_max": 0.2573,
+    "blocks_m_over_n_ge_020": 20,
+    "blocks_m_over_n_ge_025": 2,
+    "blocks_links_fit_256k_l2": 1,
+    "blocks_links_exceed_256k_l2": 232,
+    "long_spells_frac_min": 0.0425,
+    "long_spells_frac_med": 0.0677,
+    "long_spells_frac_max": 0.086,
+    "param_sweep_oracle": {
+      "1t_fused": {
+        "full_x1_ms": 237.83,
+        "fixed_L16_I16_var_ms": 137.37,
+        "best_fixed_lim_at_I16": 24,
+        "fixed_best_lim_var_ms": 135.78,
+        "oracle_per_block_lim_var_ms": 133.93,
+        "oracle_lim_gain_vs_L16_pct_full": 1.444,
+        "oracle_lim_gain_vs_best_fixed_pct_full": 0.776,
+        "oracle_lim_distribution": {
+          "12": 5,
+          "16": 15,
+          "20": 47,
+          "24": 56,
+          "32": 79,
+          "48": 27,
+          "64": 4
+        },
+        "oracle_per_block_2d_var_ms": 130.79,
+        "oracle_2d_gain_vs_L16_I16_pct_full": 2.767,
+        "oracle_2d_top5": [
+          [
+            "L32_I24",
+            40
+          ],
+          [
+            "L20_I64",
+            36
+          ],
+          [
+            "L24_I64",
+            26
+          ],
+          [
+            "L24_I24",
+            23
+          ],
+          [
+            "L16_I64",
+            13
+          ]
+        ]
+      },
+      "10t_par_fused_cpu": {
+        "full_x1_ms": 264.52,
+        "fixed_L16_I16_var_ms": 155.58,
+        "best_fixed_lim_at_I16": 24,
+        "fixed_best_lim_var_ms": 153.96,
+        "oracle_per_block_lim_var_ms": 151.44,
+        "oracle_lim_gain_vs_L16_pct_full": 1.565,
+        "oracle_lim_gain_vs_best_fixed_pct_full": 0.955,
+        "oracle_lim_distribution": {
+          "12": 8,
+          "16": 23,
+          "20": 51,
+          "24": 53,
+          "32": 71,
+          "48": 22,
+          "64": 5
+        },
+        "oracle_per_block_2d_var_ms": 150.85,
+        "oracle_2d_gain_vs_L16_I16_pct_full": 1.786,
+        "oracle_2d_top5": [
+          [
+            "L32_I16",
+            55
+          ],
+          [
+            "L20_I16",
+            37
+          ],
+          [
+            "L24_I16",
+            34
+          ],
+          [
+            "L32_I24",
+            16
+          ],
+          [
+            "L48_I16",
+            14
+          ]
+        ]
+      }
+    }
+  }
+}

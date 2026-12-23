@@ -1,0 +1,56 @@
+BAD	service	empty-input	Error { kind: Empty, block: None, bit: Some(0) }
+BAD	service	header	Error { kind: NotBz2, block: None, bit: Some(0) }
+BAD	service	truncated	Error { kind: Truncated, block: Some(2), bit: Some(1717) }
+BAD	service	block-crc	Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(0), bit: Some(32) }
+BAD	service	stream-crc	Error { kind: StreamCrc { stored: 1299435765, computed: 1298387189 }, block: Some(2), bit: Some(1717) }
+BAD	service	orig-ptr	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+BAD	service	junk	Error { kind: TrailingData, block: None, bit: Some(1800) }
+BAD	service	quartet	Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+BAD	service	second-block-crc	Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(2), bit: Some(1832) }
+BAD	service	second-pg-block-crc	Error { kind: BlockCrc { stored: 3087622775, computed: 940139127 }, block: Some(2), bit: Some(1832) }
+BAD	service	second-pg-stream-crc	Error { kind: StreamCrc { stored: 939614839, computed: 940139127 }, block: Some(3), bit: Some(76060) }
+GOOD	service	text	b9b8da6f7bf516b9	width=0
+GOOD	service	records	784dfecda12fd960	width=1
+GOOD	service	pattern	5a03e8cbbd4c00db	width=0
+GOOD	service	random	00defc17263fffcd	width=1
+GOOD	service	runs	776e781ee4a0aaba	width=0
+GOOD	service	signed	1ae43c845d8ef4bb	width=0
+GOOD	service	empty	e3b0c44298fc1c14	width=0
+GOOD	service	multi	af534d14ada64827	width=0
+GOOD	service	pos_growth	7e4753c2c484c2bc	width=0
+GOOD	service	pos_growth_multi	41eac0dc60e56d00	width=0
+BAD	native	empty-input	Error { kind: Empty, block: None, bit: Some(0) }
+BAD	native	header	Error { kind: NotBz2, block: None, bit: Some(0) }
+BAD	native	truncated	Error { kind: Truncated, block: Some(2), bit: Some(1717) }
+BAD	native	block-crc	Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(0), bit: Some(32) }
+BAD	native	stream-crc	Error { kind: StreamCrc { stored: 1299435765, computed: 1298387189 }, block: Some(2), bit: Some(1717) }
+BAD	native	orig-ptr	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+BAD	native	junk	Error { kind: TrailingData, block: None, bit: Some(1800) }
+BAD	native	quartet	Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+BAD	native	second-block-crc	Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(2), bit: Some(1832) }
+BAD	native	second-pg-block-crc	Error { kind: BlockCrc { stored: 3087622775, computed: 940139127 }, block: Some(2), bit: Some(1832) }
+BAD	native	second-pg-stream-crc	Error { kind: StreamCrc { stored: 939614839, computed: 940139127 }, block: Some(3), bit: Some(76060) }
+GOOD	native	text	b9b8da6f7bf516b9	width=0
+GOOD	native	records	784dfecda12fd960	width=0
+GOOD	native	pattern	5a03e8cbbd4c00db	width=0
+GOOD	native	random	00defc17263fffcd	width=0
+GOOD	native	runs	776e781ee4a0aaba	width=0
+GOOD	native	signed	1ae43c845d8ef4bb	width=0
+GOOD	native	empty	e3b0c44298fc1c14	width=0
+GOOD	native	multi	af534d14ada64827	width=0
+GOOD	native	pos_growth	7e4753c2c484c2bc	width=0
+GOOD	native	pos_growth_multi	41eac0dc60e56d00	width=0
+GUARD	service	text-x8	deb30c3b2582cf20	width=8
+GUARD	native	text-x8	deb30c3b2582cf20	width=0
+GUARD	service	runs	2be676d793cafc29	width=0
+GUARD	native	runs	2be676d793cafc29	width=0
+GUARD	service	pattern	58438bbe291184d7	width=0
+GUARD	native	pattern	58438bbe291184d7	width=0
+GUARD	service	records	4d327cd48eb4a279	width=3
+GUARD	native	records	4d327cd48eb4a279	width=0
+GUARD	service	random	03e70ce309610a29	width=3
+GUARD	native	random	03e70ce309610a29	width=0
+WIKI	service	stock	f99ac9b2d0949517	width=10	02949df216035724
+WIKI	service	monoid_sd_v2	b6e151d38fa2d6d9	width=10	02949df216035724
+WIKI	native	stock	f99ac9b2d0949517	width=0	3f075e30f4f8c734
+WIKI	native	monoid_sd_v2	b6e151d38fa2d6d9	width=0	3f075e30f4f8c734

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "recipe": "bench-factorial-v5-i9",
+  "investigation": "decoder-composition--factorial-stack-composition",
+  "design": "2^(5-1)_V",
+  "resolution": "V",
+  "factors": {
+    "R": "retained-ranks",
+    "B": "atlas-elim-bm8",
+    "S": "atlas-settle-v6",
+    "M": "atlas-magic-avx2",
+    "P": "elim-pair33"
+  },
+  "dropped_factors": {
+    "F": {
+      "feature": "atlas-fused-seal-wire",
+      "reason": "bench-atlas-stack-i9 physical i9 regression: default 1.0175 [0.9938, 1.0418], jcc32 1.0209 [0.9976, 1.0448], cycles 1.0132/1.0178, LLC 1.0391/1.0425"
+    },
+    "X": {
+      "feature": "spell-xmm8",
+      "reason": "bench-factorial-stack-i9 partial batch 0 diagnosis (896 exact samples, NOT acceptance verdict): Wikidata x4 10T +3.20% D / +3.47% J, x1 1T +4.47% D / +4.00% J, x4 1T +3.76% D / +3.85% J"
+    }
+  },
+  "defining_relation": "I = -R*B*S*M*P",
+  "base_columns": ["R", "B", "S", "M"],
+  "generators": {
+    "P": "R ^ B ^ S ^ M"
+  },
+  "two_fi": [
+    {"label": "RB", "factors": ["R", "B"], "note": "adjacent constructor -> elimination"},
+    {"label": "RS", "factors": ["R", "S"], "note": "retained-ranks L2 savings + settle V6"},
+    {"label": "RM", "factors": ["R", "M"], "note": "magic LLC increase vs retained-ranks L2 savings"},
+    {"label": "RP", "factors": ["R", "P"], "note": "retained-ranks + pair33"},
+    {"label": "BS", "factors": ["B", "S"], "note": "BM8 elim + settle V6"},
+    {"label": "BM", "factors": ["B", "M"], "note": "BM8 elim vs magic LLC"},
+    {"label": "BP", "factors": ["B", "P"], "note": "merged same-loop H33 vs standalone B / P33"},
+    {"label": "SM", "factors": ["S", "M"], "note": "settle V6 LLC drop vs magic LLC increase"},
+    {"label": "SP", "factors": ["S", "P"], "note": "settle V6 + pair33"},
+    {"label": "MP", "factors": ["M", "P"], "note": "magic LLC vs pair33"}
+  ],
+  "arms": [
+    {"idx": 0, "name": "arm00_BASE", "on": []},
+    {"idx": 1, "name": "arm01_RP", "on": ["R", "P"]},
+    {"idx": 2, "name": "arm02_BP", "on": ["B", "P"]},
+    {"idx": 3, "name": "arm03_RB", "on": ["R", "B"]},
+    {"idx": 4, "name": "arm04_SP", "on": ["S", "P"]},
+    {"idx": 5, "name": "arm05_RS", "on": ["R", "S"]},
+    {"idx": 6, "name": "arm06_BS", "on": ["B", "S"]},
+    {"idx": 7, "name": "arm07_RBSP", "on": ["R", "B", "S", "P"]},
+    {"idx": 8, "name": "arm08_MP", "on": ["M", "P"]},
+    {"idx": 9, "name": "arm09_RM", "on": ["R", "M"]},
+    {"idx": 10, "name": "arm10_BM", "on": ["B", "M"]},
+    {"idx": 11, "name": "arm11_RBMP", "on": ["R", "B", "M", "P"]},
+    {"idx": 12, "name": "arm12_SM", "on": ["S", "M"]},
+    {"idx": 13, "name": "arm13_RSMP", "on": ["R", "S", "M", "P"]},
+    {"idx": 14, "name": "arm14_BSMP", "on": ["B", "S", "M", "P"]},
+    {"idx": 15, "name": "arm15_RBSM", "on": ["R", "B", "S", "M"]}
+  ],
+  "overlap_alpha": 0.1641,
+  "secondary_loss_envelope": 1.015,
+  "rss_ceiling": 1.10,
+  "rounds": 16,
+  "df": 15,
+  "t_crit_df15": 2.13145,
+  "predictions": {
+    "default": {
+      "plan_base_ms": 105.223,
+      "i9_base_ms": 101.27,
+      "main_effects_plan_ovlp_pct": {
+        "R": -3.92,
+        "B": -0.70,
+        "S": -0.13,
+        "M": -1.21,
+        "P": 0.01
+      },
+      "main_effects_emp_i9_ovlp_pct": {
+        "R": -2.02,
+        "B": -0.88,
+        "S": -1.40,
+        "M": -1.19,
+        "P": 0.00
+      },
+      "arm15_plan_naive_ratio": 0.9289,
+      "arm15_plan_ovlp_ratio": 0.9405,
+      "arm15_emp_i9_ovlp_ms": 95.70,
+      "arm15_emp_i9_ovlp_ratio": 0.9450,
+      "arm15_emp_i9_ovlp_gb_s": 8.76
+    },
+    "jcc32": {
+      "plan_base_ms": 106.143,
+      "i9_base_ms": 101.54,
+      "main_effects_plan_ovlp_pct": {
+        "R": -4.18,
+        "B": -0.59,
+        "S": -0.14,
+        "M": -1.25,
+        "P": 0.08
+      },
+      "main_effects_emp_i9_ovlp_pct": {
+        "R": -3.29,
+        "B": -1.48,
+        "S": -0.94,
+        "M": -1.28,
+        "P": 0.19
+      },
+      "arm15_plan_naive_ratio": 0.9279,
+      "arm15_plan_ovlp_ratio": 0.9397,
+      "arm15_emp_i9_ovlp_ms": 94.64,
+      "arm15_emp_i9_ovlp_ratio": 0.9320,
+      "arm15_emp_i9_ovlp_gb_s": 8.87
+    }
+  }
+}

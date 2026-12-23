@@ -8,6 +8,15 @@ origin's `evidence` branch (bench/receipt.sh), under receipts/<recipe>/<start>-<
     evidence.json  the archived bundle: run, bundle path, evidence commit, sha256, outcome
     ended.json     the exit status and end time
 
+    ended.json may carry outcome "interrupted" (the runner saw a signal, or found the attempt
+                   unended at a later dispatch): shown as interrupted, never as failed or passed.
+
+A signalled job the runner saw and would not start leaves refusals/<recipe>/<pin12>-<key>.json
+(event refused: recipe, pin, stage, reason, refused_at, branch_head). It is not an attempt and
+consumes nothing. read_refusals/refusal_lines show the latest one per recipe until it is cleared
+(a later attempt of the recipe started) or superseded (the recipe's ready pin is a different
+commit): a refusal names its cause, and an agent with repository access alone can correct it.
+
 Nothing is posted to an issue and nothing is addressed to anyone: these files are the shared
 record, and this module only reads them. An attempt is classified from its own receipts and the
 clock, never from a message: evidenced, failed, ended without evidence, running (with its ETA),
@@ -32,7 +41,7 @@ import subprocess
 import sys
 
 ROOT = "receipts/"
-EVENTS = ("started", "evidence", "ended")
+EVENTS = ("started", "evidence", "ended")  # (a refusal is not an attempt: see read_refusals)
 COOPERATIVE_STATES = {  # experiment_lifecycle state -> the row state shown here
     "complete": "evidenced",
     "recovery-required": "recovery-required",
@@ -151,6 +160,10 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
         }
         cooperative = bool(st.get("cooperative")) or any(k.startswith("batch-") for k in ev)
         row["cooperative"] = cooperative
+        # the exploratory lane (frontier/OPERATIONS.md): a run labelled so is never acceptance or
+        # adoption evidence, whatever its state; the label is in the receipts, read as written
+        lane = st.get("lane") or (evd.get("lane") if evd else None) or end.get("lane") or ""
+        row["lane"] = lane if isinstance(lane, str) else ""
         if cooperative and not bad:
             res = _lifecycle().interpret(ev, now, attempt, overrun_hours=unended_hours)
             row["state"] = COOPERATIVE_STATES.get(res["state"], res["state"])
@@ -169,6 +182,12 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             )
             if row["exit"] not in (None, 0):
                 row["detail"] += f" (just submit exited {row['exit']})"
+        elif end and end.get("outcome") == "interrupted":
+            row["state"] = "interrupted"
+            row["detail"] = (
+                f"{end.get('why') or 'interrupted'}; a bundle may still be archived: check the "
+                f"evidence branch; log {end.get('log') or st.get('log') or '?'}"
+            )
         elif end:
             if row["exit"] == 0:
                 row["state"], row["detail"] = "ended without evidence", "exit 0, no evidence receipt"
@@ -194,6 +213,8 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             row["detail"] = f"no end receipt {_age(now - start)} after its start; no estimate declared"
         else:
             row["state"], row["detail"] = "running", "no estimate declared (expect= on its queue line)"
+        if row["lane"]:
+            row["detail"] = f"[{row['lane']} lane: never acceptance or adoption evidence] {row['detail']}"
         rows.append(row)
     rows.sort(key=lambda r: r["start"], reverse=True)
     # one machine lock: a later start means an earlier unended attempt is not still running
@@ -232,8 +253,9 @@ def lines(rows, error=None, limit=8):
     return out
 
 
-def brief_lines(rows, error=None):
-    """At most a few lines: only what someone may need to act on or wait for."""
+def brief_lines(rows, error=None, refusals=()):
+    """At most a few lines: only what someone may need to act on or wait for. `refusals` are
+    unresolved_refusals pairs."""
     if error:
         return [f"- workstation receipts unknown: {error}"]
     act = [
@@ -245,9 +267,83 @@ def brief_lines(rows, error=None):
         r for r in rows if r["state"] in ("failed", "ended without evidence", "recovery-required")
     ][:2]
     out = lines(act + recent, limit=4) if act or recent else []
+    out = refusal_lines(list(refusals)) + out
     if any(r["state"] in ("overdue", "unended") for r in act):
         out.append(
             "- an overdue attempt is an observation, not a verdict: inspecting the workstation is "
             "owner-only (needs_louis); repository side, wait for or read back its exact-pin evidence"
+        )
+    return out
+
+
+_REFUSAL = re.compile(r"^refusals/(?P<recipe>[A-Za-z0-9._-]+)/(?P<pin12>[0-9a-f]{12})-(?P<key>[0-9a-f]{8})\.json$")
+
+
+def read_refusals(cwd=None, ref="refs/remotes/origin/evidence", now=None, days=RECENT_DAYS):
+    """(refusals, error): refusal receipts newest first, each a dict with its path. Malformed
+    files are skipped (a refusal is an observation; it never blocks a reader)."""
+    rc, sha = _git(cwd, "rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
+    if rc != 0:
+        return [], f"{ref} is unavailable"
+    sha = sha.strip()
+    rc, out = _git(cwd, "ls-tree", "-r", "--name-only", sha, "refusals/")
+    if rc != 0:
+        return [], None
+    now = now or dt.datetime.now(dt.timezone.utc)
+    floor = None if days is None else now - dt.timedelta(days=days)
+    found = []
+    for path in out.splitlines():
+        m = _REFUSAL.match(path)
+        if not m:
+            continue
+        rc, raw = _git(cwd, "show", f"{sha}:{path}")
+        try:
+            rec = json.loads(raw)
+            when = _ts(rec["refused_at"])
+            if rc != 0 or not isinstance(rec, dict) or rec.get("event") != "refused" or when is None:
+                continue
+            if rec.get("recipe") != m["recipe"] or not str(rec.get("pin", "")).startswith(m["pin12"]):
+                continue
+        except (ValueError, KeyError, TypeError):
+            continue
+        if floor and when < floor:
+            continue
+        rec["path"], rec["when"] = path, when
+        found.append(rec)
+    found.sort(key=lambda r: r["when"], reverse=True)
+    return found, None
+
+
+def unresolved_refusals(refusals, rows, current=None):
+    """The latest refusal of each recipe that nothing has since resolved.
+
+    Cleared: an attempt of the recipe started after it (the corrected job progressed).
+    Superseded: `current` (recipe -> the commit its ready tag names, when known) is another
+    commit, so a corrected dispatch is waiting. Returned as (refusal, note) pairs; note is ""
+    for an open refusal, else why it is no longer blocking."""
+    started = {}
+    for r in rows:
+        started[r["recipe"]] = max(started.get(r["recipe"], r["start"]), r["start"])
+    latest, out = {}, []
+    for ref in refusals:
+        latest.setdefault(ref["recipe"], ref)
+    for recipe, ref in latest.items():
+        if recipe in started and started[recipe] >= ref["when"]:
+            continue
+        pin = (current or {}).get(recipe)
+        out.append((ref, f"superseded: ready/{recipe} now names {pin[:12]}, awaiting its dispatch"
+                    if pin and pin != ref["pin"] else ""))
+    out.sort(key=lambda p: p[0]["when"], reverse=True)
+    return out
+
+
+def refusal_lines(pairs, limit=3):
+    out = []
+    for ref, note in pairs[:limit]:
+        head = f" ({ref['branch']} head {ref['branch_head'][:12]})" if ref.get("branch_head") else ""
+        tail = f" [{note}]" if note else " [open: nothing ran and nothing was consumed; correct and re-signal]"
+        out.append(
+            f"- refused: {ref['recipe']} @ {ref['pin'][:12]} at {ref['stage']}, {_hm(ref['when'])}: "
+            f"{ref['reason']}{head} ({ref['path']}){tail}"
         )
     return out

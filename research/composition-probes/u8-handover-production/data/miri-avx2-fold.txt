@@ -1,0 +1,66 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling pkg-config v0.3.34
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling thiserror v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.27 (/home/user/mibz2)
+    Finished `test` profile [optimized + partial debuginfo] target(s) in 7.67s
+     Running unittests src/lib.rs (target/miri-avx2-fold/miri/x86_64-unknown-linux-gnu/debug/build/mibz2/a36eec40e94ccee4/out/mibz2-a36eec40e94ccee4)
+warning: constant `ALL` is never used
+  --> src/parallel/service_unwind_tests.rs:44:7
+   |
+44 | const ALL: [OuterAt; 9] = [
+   |       ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `wrote` and `pooled` are never read
+   --> src/parallel/service_unwind_tests.rs:106:5
+    |
+103 | struct Ran {
+    |        --- fields in this struct
+...
+106 |     wrote: Result<(), Stopped>,
+    |     ^^^^^
+...
+114 |     pooled: u64,
+    |     ^^^^^^
+
+warning: function `every_point` is never used
+   --> src/parallel/service_unwind_tests.rs:259:4
+    |
+259 | fn every_point(input: (Vec<u8>, Vec<u8>)) -> u64 {
+    |    ^^^^^^^^^^^
+
+warning: function `parked` is never used
+   --> src/parallel/service_unwind_tests.rs:296:4
+    |
+296 | fn parked(z: &[u8], want: &[u8], last: u64) {
+    |    ^^^^^^
+
+warning: Miri does not support optimizations: the opt-level is ignored. The only effect of selecting a Cargo profile that enables optimizations (such as --release) is to apply its remaining settings, such as whether debug assertions and overflow checks are enabled.
+
+
+running 3 tests
+test runs::tests::fold_tests::miri_fold_front_edges ... ok
+test runs::tests::fold_tests::miri_fold_front_is_the_records_maximal_runs ... ok
+test runs::tests::fold_tests::miri_fold_open_kernel_is_the_shipped_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 239 filtered out; finished in 68.53s
+
+warning: 5 warnings emitted
+
+exit 0

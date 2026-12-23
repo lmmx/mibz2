@@ -1,0 +1,16 @@
+[package]
+name = "reconcile"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Scratch measurement (reconcile-screens): #3661's backward-search and settlement arms beside a reconstruction of Neon round 1's run-level arm, at one pin. Not production code."
+
+[dependencies]
+# `moonshot` only makes Runs::records public (src/runs.rs); the decoder compiles as shipped
+mibz2 = { path = "../../../..", features = ["moonshot"] }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1

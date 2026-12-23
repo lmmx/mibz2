@@ -1,0 +1,13 @@
+{
+  "sink": 0,
+  "rounds": 11,
+  "overread_proof": {"proved": true, "atom_overread_bytes": 13, "short_arr_poison_bytes": 13, "tail_overread_bytes": 8},
+  "poison_verify": {"blocks_exact": 233, "total_n": 209697662, "total_used_outq": 82554880, "total_tail_not_written_by_pass1": 127146510, "outq_share_of_n": 0.393685},
+  "open_only_growth": {"blocks": 39, "bytes_zeroed": 901700, "bytes_per_out_byte": 0.004300},
+  "arms": {
+    "reused_len_preserved": {"med_ms_x1": 54.463, "min_ms_x1": 54.318, "max_ms_x1": 55.093},
+    "clear_then_resize": {"med_ms_x1": 61.255, "min_ms_x1": 60.534, "max_ms_x1": 62.154},
+    "reused_poison_a5": {"med_ms_x1": 60.877, "min_ms_x1": 60.509, "max_ms_x1": 62.341},
+    "uninit_upper_bound": {"med_ms_x1": 54.895, "min_ms_x1": 54.330, "max_ms_x1": 56.567}
+  }
+}

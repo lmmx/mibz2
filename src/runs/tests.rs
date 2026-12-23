@@ -1238,6 +1238,198 @@ fn miri_runs_front_word_boundaries_and_edges() {
     }
 }
 
+/// Exercise the compact byte front and its implicit end marker independently of
+/// the public SIMD front. Both use the same NEON move-to-front pass.
+#[test]
+fn compact_front_against_scalar_column() {
+    let mut rng = Rng(0x3c6e_f372_fe94_f82b);
+    let k = Kernels::detect();
+    let mut got = Runs::default();
+    let (mut col, mut counts) = (Vec::new(), [0; 256]);
+    for case in 0..1024 {
+        let mut b = synthetic(&mut rng, 1024);
+        b.syms.push(b.eob);
+        b.max_len = rng.below(10_000) as usize;
+        let compact = crate::block::CompactSymbols {
+            crc: 0,
+            orig_ptr: b.orig_ptr,
+            seq_to_unseq: b.seq_to_unseq,
+            syms: crate::block::SymBuf::from_u16_slice(&b.syms, b.eob),
+            eob: b.eob,
+            max_len: b.max_len,
+        };
+        let want = mtf::mtf_scalar(&b, &mut col, &mut counts);
+        assert_eq!(front_compact(&compact, &mut got, k), want, "case {case}");
+        if let Ok(n) = want {
+            let (runs, per) = runs_of_column(&col);
+            assert_eq!(got.runs, runs, "case {case}");
+            assert_eq!(got.per, per, "case {case}");
+            assert_eq!(got.counts, counts, "case {case}");
+            assert!(got.trusted && got.len == n);
+        } else {
+            assert!(!got.trusted);
+        }
+    }
+}
+
+/// Check the last bitmap word, both slack words and the unaligned count across
+/// word boundaries. A fresh allocation for each call exposes undersized reserves.
+#[test]
+fn miri_runs_front_fresh_bitmaps() {
+    for end in [191, 192, 193, 255, 256, 257, 319, 320] {
+        for trailing in [0, 1, 3] {
+            let mut syms: Vec<u16> = (0..end - trailing)
+                .map(|i| [2, 3, 17, 32, 33, 255][i % 6])
+                .collect();
+            syms.resize(end, 0);
+            syms.push(257);
+            let b = Symbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: std::array::from_fn(|i| i as u8),
+                syms,
+                eob: 257,
+                max_len: 512,
+            };
+            let compact = crate::block::CompactSymbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: b.seq_to_unseq,
+                syms: crate::block::SymBuf::from_u16_slice(&b.syms, b.eob),
+                eob: b.eob,
+                max_len: b.max_len,
+            };
+            let k = Kernels::detect();
+            let mut scalar = Runs::default();
+            let want = front_scalar(&b, &mut scalar).unwrap();
+            for narrow in [false, true] {
+                let mut got = Runs::default();
+                let n = if narrow {
+                    front_compact(&compact, &mut got, k)
+                } else {
+                    front(&b, &mut got, k)
+                };
+                assert_eq!(n, Ok(want));
+                assert_eq!(got.runs, scalar.runs);
+                assert_eq!(got.counts, scalar.counts);
+                assert_eq!(got.per, scalar.per);
+                assert!(got.trusted && got.len == want);
+                #[cfg(target_arch = "aarch64")]
+                if k.neon {
+                    assert_eq!(got.lit.len(), end / 64 + 3);
+                    assert_eq!(got.one.len(), got.lit.len());
+                }
+            }
+        }
+    }
+}
+
+/// Compact `u8 + pos256` `takes_runs_compact` / `front_compact` parity against shipped `Vec<u16>`
+/// across SIMD 64-byte boundaries, `n_in_use == 255` & `256` (index 0, middle, consecutive, end),
+/// empty/run-only blocks, and error paths. Safe under Miri.
+#[test]
+fn miri_compact_runs_front_parity() {
+    let mut s2u = [0u8; 256];
+    for (i, slot) in s2u.iter_mut().enumerate() {
+        *slot = (i as u8).wrapping_mul(37).wrapping_add(11);
+    }
+    let cases: &[(&str, u16, usize, Vec<u16>)] = &[
+        ("empty_255", 256, 1000, vec![256]),
+        ("run_only_255", 256, 1000, vec![0, 1, 0, 1, 256]),
+        (
+            "len63_255",
+            256,
+            100_000,
+            (0..63u16)
+                .map(|i| if i % 5 == 0 { 255 } else { i % 4 })
+                .chain([256])
+                .collect(),
+        ),
+        (
+            "len64_255",
+            256,
+            100_000,
+            (0..64u16)
+                .map(|i| if i % 7 == 0 { 255 } else { i % 3 })
+                .chain([256])
+                .collect(),
+        ),
+        (
+            "len129_255",
+            256,
+            100_000,
+            (0..129u16)
+                .map(|i| if i % 13 == 0 { 255 } else { i % 5 })
+                .chain([256])
+                .collect(),
+        ),
+        ("pos256_only", 257, 1000, vec![256, 257]),
+        (
+            "pos256_edges",
+            257,
+            1000,
+            vec![256, 0, 256, 256, 1, 255, 256, 257],
+        ),
+        (
+            "pos256_simd130",
+            257,
+            100_000,
+            (0..130u16)
+                .map(|i| {
+                    if i == 0 || i == 63 || i == 64 || i == 65 || i == 129 {
+                        256
+                    } else if i % 9 == 0 {
+                        255
+                    } else {
+                        i % 4
+                    }
+                })
+                .chain([257])
+                .collect(),
+        ),
+        ("block_too_long", 256, 5, vec![0, 0, 0, 0, 256]),
+        (
+            "run_too_long",
+            256,
+            100_000,
+            vec![0; 40].into_iter().chain([256]).collect(),
+        ),
+    ];
+
+    let test_kernels = [Kernels::scalar(), Kernels::detect()];
+
+    let mut r_u16 = Runs::default();
+    let mut r_u8 = Runs::default();
+    for &(label, eob, max_len, ref syms) in cases {
+        let b16 = Symbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: s2u,
+            syms: syms.clone(),
+            eob,
+            max_len,
+        };
+        let b8 = crate::block::CompactSymbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: s2u,
+            syms: crate::block::SymBuf::from_u16_slice(syms, eob),
+            eob,
+            max_len,
+        };
+        assert_eq!(takes_runs(&b16), takes_runs_compact(&b8), "{label}");
+        for k in test_kernels {
+            let want = front(&b16, &mut r_u16, k);
+            let got = front_compact(&b8, &mut r_u8, k);
+            assert_eq!(got, want, "{label}, {k:?}");
+            if got.is_ok() {
+                assert_eq!(r_u8.records(), r_u16.records(), "{label}, {k:?} records");
+                assert_eq!(r_u8.counts, r_u16.counts, "{label}, {k:?} counts");
+            }
+        }
+    }
+}
+
 /// Research only (`mtf-fold`): the fold (src/runs/fold.rs and the open kernel's sink) against
 /// the shipped path, block for block: the runs it sends are the records' maximal runs and its
 /// record count theirs; it gives up only where the shipped front errs or its AVX2 kernel leaves
@@ -1332,8 +1524,19 @@ mod fold_tests {
         let (mut ship, mut cells) = (OpenCellsOf::<F>::default(), OpenCellsOf::<F>::default());
         let (mut r, mut scratch) = (Runs::default(), Runs::default());
         let mut got = vec![0x5a; 37];
-        // (on a copy: the fold hands its symbols over once it admits the block)
-        let mut bf = copy(b);
+        // (on a compact copy: the fold hands its symbols over once it admits the block)
+        let orig_compact = crate::block::SymBuf::from_u16_slice(&b.syms, b.eob);
+        let mut bf = crate::block::CompactSymbols {
+            crc: b.crc,
+            orig_ptr: b.orig_ptr,
+            seq_to_unseq: b.seq_to_unseq,
+            syms: crate::block::SymBuf {
+                bytes: orig_compact.bytes.clone(),
+                pos256: orig_compact.pos256.clone(),
+            },
+            eob: b.eob,
+            max_len: b.max_len,
+        };
         let mut handed = None;
         let outcome = cells.fold(&mut bf, &mut scratch, &mut got, k, &mut |n, syms| {
             assert!(handed.is_none(), "{what}: handed over twice");
@@ -1342,14 +1545,21 @@ mod fold_tests {
         match (outcome, handed) {
             (Outcome::Done(n), Some((m, syms))) => {
                 assert!(
-                    n == m && syms == b.syms,
+                    n == m
+                        && syms.bytes == orig_compact.bytes
+                        && syms.pos256 == orig_compact.pos256,
                     "{what}, {k:?}: what was handed over"
                 );
-                assert!(bf.syms.is_empty(), "{what}, {k:?}: the symbols kept");
+                assert!(
+                    bf.syms.bytes.is_empty() && bf.syms.pos256.is_empty(),
+                    "{what}, {k:?}: the symbols kept"
+                );
             }
             (Outcome::Done(_), None) => panic!("{what}, {k:?}: folded, nothing handed over"),
             (_, h) => assert!(
-                h.is_none() && bf.syms == b.syms,
+                h.is_none()
+                    && bf.syms.bytes == orig_compact.bytes
+                    && bf.syms.pos256 == orig_compact.pos256,
                 "{what}, {k:?}: handed over, not folded"
             ),
         }
@@ -1538,13 +1748,6 @@ mod fold_tests {
         }
     }
 
-    fn copy(b: &Symbols) -> Symbols {
-        Symbols {
-            syms: b.syms.clone(),
-            ..*b
-        }
-    }
-
     /// `decode_owned` with the fold (the open kernel's) against `decode_owned` without
     /// (`Segmented`'s): one output and one error, on blocks of enough symbols to be folded
     #[test]
@@ -1573,9 +1776,49 @@ mod fold_tests {
                     }
                 }
             }
-            tried += (fold::wants(&b) && takes_runs(&b)) as usize;
+            let mut compact = crate::block::CompactSymbols {
+                crc: b.crc,
+                orig_ptr: b.orig_ptr,
+                seq_to_unseq: b.seq_to_unseq,
+                syms: crate::block::SymBuf::default(),
+                eob: b.eob,
+                max_len: b.max_len,
+            };
+            for &s in &b.syms {
+                if s == b.eob {
+                    break;
+                }
+                if s == 256 {
+                    compact.syms.pos256.push(compact.syms.bytes.len() as u32);
+                    compact.syms.bytes.push(255);
+                } else {
+                    compact.syms.bytes.push(s as u8);
+                }
+            }
+            tried += (fold::wants_compact(&compact) && takes_runs_compact(&compact)) as usize;
             for k in kernels() {
-                let (mut bf, mut bs) = (copy(&b), copy(&b));
+                let mut bf = crate::block::CompactSymbols {
+                    crc: compact.crc,
+                    orig_ptr: compact.orig_ptr,
+                    seq_to_unseq: compact.seq_to_unseq,
+                    syms: crate::block::SymBuf {
+                        bytes: compact.syms.bytes.clone(),
+                        pos256: compact.syms.pos256.clone(),
+                    },
+                    eob: compact.eob,
+                    max_len: compact.max_len,
+                };
+                let mut bs = crate::block::CompactSymbols {
+                    crc: compact.crc,
+                    orig_ptr: compact.orig_ptr,
+                    seq_to_unseq: compact.seq_to_unseq,
+                    syms: crate::block::SymBuf {
+                        bytes: compact.syms.bytes.clone(),
+                        pos256: compact.syms.pos256.clone(),
+                    },
+                    eob: compact.eob,
+                    max_len: compact.max_len,
+                };
                 let got = decode_owned(&mut bf, k, &mut sf, |n, _| Vec::with_capacity(n));
                 let want = decode_owned(&mut bs, k, &mut ss, |n, _| Vec::with_capacity(n));
                 assert!(got == want, "case {i}, {k:?}: {got:?} against {want:?}");

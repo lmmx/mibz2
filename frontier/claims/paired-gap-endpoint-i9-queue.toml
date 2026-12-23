@@ -1,0 +1,27 @@
+id = "paired-gap-endpoint-i9-queue"
+title = "Test shared predecessors in the compact Open reader on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "dropped"
+pr = 3449
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+merged_into = "decoder-composition"
+question = """
+Can the matching shared by both Open orders pay for its acquisition and release, and does the result transfer through the full public pool? One atomic bench-paired-gap-endpoint run from research/paired-gap-endpoint for decoder-composition--paired-gap-endpoint at #3449's exact head c813435830862f0e54c1d60e603efb6d2aff0bab. Test the 233 actual narrow calls through their consumer on Wikidata x1 with one worker and the uninstrumented borrowed x4 reader at 10 threads against the same compact-symbol stock.
+"""
+why = """
+The matching stays fixed on every strict move. This eliminates updates to two lists but costs a dependent read and repairs on ties. Two VM rehearsal pairs gave mixed endpoint timings and an adverse full comparison with two workers. They cannot settle either i9 question. The frozen source, decision and local checks are in #3449.
+
+Dropped 18 December 2026: the diagnostic's harness pins src/ to the 0.5.28 baseline 1978a841 and fails closed at any head containing current master, so it was retired unrun (#3449 README, Disposition). The layout's physical test passes to the P0 arm of #3629 on current source.
+"""
+stop_test = """
+Preserve release priority. Require independent exact-head review, applicable green CI, verified row authority, flags and prior-attempt checks before the ready signal. One attempt, expect=15m, cumulative cap 900 seconds including setup. Apply research/composition-probes/paired-gap-endpoint/REGISTER.md and gap_score.py at the pin unchanged to all 24 pairs in each cell. Enforce the byte, loan, error, endpoint, identity, clock, drift and memory guards. Preserve any incomplete attempt. Recover its evidence without rerunning it.
+"""
+done_when = """
+Check the matching receipts, archive digest and complete score with readback.py. Record the adverse or favourable result and resulting decision on #3449 and retire a completed row normally. This diagnostic authorises no default change or release.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3449"]

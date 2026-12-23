@@ -1,0 +1,11 @@
+fixture,blocks,extended_tables
+target/fixtures/wikidata.bz2,431,1398
+target/fixtures/text.bz2,15,90
+target/fixtures/random.bz2,9,1
+target/fixtures/records.bz2,11,0
+target/fixtures/runs.bz2,1,6
+target/fixtures/pattern.bz2,22,0
+target/fixtures/onebyte.bz2,1,0
+target/fixtures/long256.bz2,1,1
+target/fixtures/short256.bz2,1,1
+synthetic,1024,1024

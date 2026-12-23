@@ -20,12 +20,16 @@
 //! patterns, and confirming all 48 bits, therefore finds every magic exactly once.
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "par-fused")]
+#[doc(hidden)]
+pub mod par_fused;
+
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
 
 use crate::bits::Bits;
-use crate::block::{self, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
+use crate::block::{self, CompactItem, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
 use crate::{bwt, decode_owned, Error, Kernels, Scratch};
 
 /// Blocks a worker may run ahead of the block being delivered, per worker (as production's
@@ -129,6 +133,17 @@ pub(crate) fn last_probe(len: usize) -> usize {
 
 /// Every block magic whose probe `q` lies in `(from, to]` (both multiples of 4), ascending
 pub(crate) fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
+    #[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        kernel_hit!(MagicAvx2);
+        crate::magic_avx2::find_blocks_stride2(data, from, to, out);
+        return;
+    }
+    kernel_hit!(MagicScalar);
+    find_blocks_scalar(data, from, to, out);
+}
+
+fn find_blocks_scalar(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
     let to = to.min(last_probe(data.len()));
     let mut q = from + 4;
     if q > to {
@@ -288,7 +303,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
     fn worker(&self, k: Kernels, worker: usize) {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
-        let mut syms: Vec<u16> = Vec::new();
+        let mut syms = block::SymBuf::default();
         loop {
             let i = self.next.fetch_add(1, Ordering::Relaxed);
             if i >= self.cands.len() || self.stop.load(Ordering::Acquire) {
@@ -310,24 +325,29 @@ impl<D: AsRef<[u8]>> Pool<D> {
             let (bit, level) = (self.cands[i], self.levels[i]);
             let res = catch_unwind(AssertUnwindSafe(|| {
                 let mut br = Bits::at(self.data.as_ref(), bit);
-                let item = block::read_item_with_scratch(
+                let item = block::read_item_compact_with_scratch(
                     &mut br,
                     level,
                     std::mem::take(&mut syms),
                     &mut scan,
                 );
                 if br.overran() {
-                    if let Ok(Item::Block(b)) = item {
+                    if let Ok((CompactItem::Block(b), _)) = item {
                         syms = b.syms;
-                    } else if let Err((_, s)) = item {
+                    } else if let Ok((CompactItem::End(_), Some(s))) | Err((_, s)) = item {
                         syms = s;
                     }
                     return None;
                 }
                 let end = br.bit_pos();
                 let mut b = match item {
-                    Ok(Item::Block(b)) => b,
-                    Ok(Item::End(_)) => return None,
+                    Ok((CompactItem::Block(b), _)) => b,
+                    Ok((CompactItem::End(_), s)) => {
+                        if let Some(s) = s {
+                            syms = s;
+                        }
+                        return None;
+                    }
                     Err((_, s)) => {
                         syms = s;
                         return None;
@@ -341,7 +361,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
                     v.reserve(n.saturating_sub(v.len()));
                     v
                 });
-                if syms.capacity() == 0 {
+                if syms.bytes.capacity() == 0 {
                     syms = std::mem::take(&mut b.syms);
                 }
                 bytes.ok().map(|bytes| Done {
@@ -600,11 +620,15 @@ fn pooled(
     }
 }
 
+#[cfg(feature = "par-fused")]
+pub(crate) use par_fused::Lent;
+
 /// The pool over owned input, driven by its consumer a block at a time (`BzReader::
 /// parallel_slice`): `workers` threads decode whole blocks ahead of the chain, as `pooled`'s
 /// do, and the caller's thread follows the chain, in `next`, as it reads. A block is lent
 /// until the next one is asked for, then its buffer goes back to the workers. Dropping it
 /// stops the workers and waits for them (each finishes at most the block it is on).
+#[cfg(not(feature = "par-fused"))]
 pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     pool: std::sync::Arc<Pool<D>>,
     workers: Vec<std::thread::JoinHandle<()>>,
@@ -617,6 +641,7 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     fell_back: bool,
 }
 
+#[cfg(not(feature = "par-fused"))]
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
     /// The pool on `workers` workers (at least one) over `data`, started
     pub(crate) fn new(data: D, workers: usize) -> Self {
@@ -693,6 +718,7 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
     }
 }
 
+#[cfg(not(feature = "par-fused"))]
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Drop for Lent<D> {
     fn drop(&mut self) {
         self.stop();
@@ -733,9 +759,11 @@ pub fn live_set_probe(
     let mut scratches: Vec<Scratch<bwt::OpenCells>> =
         (0..workers).map(|_| Scratch::default()).collect();
     let mut scans: Vec<ScanScratch> = (0..workers).map(|_| ScanScratch::default()).collect();
-    let mut symss: Vec<Vec<u16>> = (0..workers).map(|_| Vec::new()).collect();
+    let mut symss: Vec<block::SymBuf> = (0..workers).map(|_| block::SymBuf::default()).collect();
     let mut scan_other = ScanScratch::default();
-    let mut slots: Vec<Vec<u16>> = (0..batch.max(1)).map(|_| Vec::new()).collect();
+    let mut slots: Vec<block::SymBuf> = (0..batch.max(1))
+        .map(|_| block::SymBuf::default())
+        .collect();
     let mut free: Vec<Vec<u8>> = Vec::new();
     let mut held: std::collections::VecDeque<Vec<u8>> = std::collections::VecDeque::new();
     let mut rows_out = Vec::new();
@@ -752,8 +780,8 @@ pub fn live_set_probe(
             free.push(b);
         }
     };
-    let decode_one = |b: &mut block::Symbols,
-                      back: &mut Vec<u16>,
+    let decode_one = |b: &mut block::CompactSymbols,
+                      back: &mut block::SymBuf,
                       free: &mut Vec<Vec<u8>>,
                       scratch: &mut Scratch<bwt::OpenCells>|
      -> (usize, Vec<u8>) {
@@ -767,7 +795,7 @@ pub fn live_set_probe(
             v
         })
         .expect("probe input decodes");
-        if back.capacity() == 0 {
+        if back.bytes.capacity() == 0 {
             *back = std::mem::take(&mut b.syms);
         }
         (rows, out)
@@ -777,14 +805,14 @@ pub fn live_set_probe(
             let w = i % workers;
             let mut br = Bits::at(data, bit);
             let mut b = probe_read(&mut br, level, std::mem::take(&mut symss[w]), &mut scans[w]);
-            let start = (bit, b.syms.len());
+            let start = (bit, b.syms.bytes.len() + 1);
             let (rows, out) = decode_one(&mut b, &mut symss[w], &mut free, &mut scratches[w]);
             rows_out.push((br.bit_pos() - start.0, start.1, rows, out.len()));
             deliver(out, &mut held, &mut free, &mut fold);
         }
     } else {
         for chunk in spans.chunks(batch.max(1)) {
-            let mut read: Vec<(block::Symbols, u64, usize)> = Vec::new();
+            let mut read: Vec<(block::CompactSymbols, u64, usize)> = Vec::new();
             for (j, &(bit, level)) in chunk.iter().enumerate() {
                 let mut br = Bits::at(data, bit);
                 let b = probe_read(
@@ -793,7 +821,7 @@ pub fn live_set_probe(
                     std::mem::take(&mut slots[j]),
                     &mut scan_other,
                 );
-                let n = b.syms.len();
+                let n = b.syms.bytes.len() + 1;
                 read.push((b, br.bit_pos() - bit, n));
             }
             for (j, (mut b, bits, n)) in read.into_iter().enumerate() {
@@ -811,21 +839,20 @@ pub fn live_set_probe(
     for buf in scratches[0].buffers() {
         peak.push((buf.name, buf.cap));
     }
-    peak.push(("syms", symss[0].capacity() * 2));
+    peak.push(("syms", symss[0].byte_capacity()));
     (rows_out, fold, peak)
 }
 
 #[cfg(feature = "pooled-division")]
-#[doc(hidden)]
 #[inline(never)]
-pub fn probe_read(
+fn probe_read(
     br: &mut Bits,
     level: u32,
-    syms: Vec<u16>,
+    syms: block::SymBuf,
     scan: &mut ScanScratch,
-) -> block::Symbols {
-    match block::read_item_with_scratch(br, level, syms, scan) {
-        Ok(Item::Block(b)) if !br.overran() => b,
+) -> block::CompactSymbols {
+    match block::read_item_compact_with_scratch(br, level, syms, scan) {
+        Ok((CompactItem::Block(b), _)) if !br.overran() => b,
         _ => panic!("probe span is not a block"),
     }
 }
@@ -833,10 +860,10 @@ pub fn probe_read(
 #[cfg(feature = "pooled-division")]
 #[inline(never)]
 fn probe_decode(
-    b: &mut block::Symbols,
+    b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<bwt::OpenCells>,
-    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
 ) -> Result<Vec<u8>, crate::ErrorKind> {
     decode_owned(b, k, s, take)
 }
@@ -951,6 +978,59 @@ mod tests {
                         "len {len} shift {shift} t {t}"
                     );
                 }
+            }
+        }
+    }
+
+    #[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
+    #[test]
+    fn i1b_matches_scalar_every_stripe() {
+        if !std::arch::is_x86_feature_detected!("avx2") {
+            return;
+        }
+        let mut rng = 0xD1B5_4A32_D192_ED03u64;
+        let mut data: Vec<u8> = (0..512)
+            .map(|_| {
+                rng ^= rng << 13;
+                rng ^= rng >> 7;
+                rng ^= rng << 17;
+                rng as u8
+            })
+            .collect();
+        // Plant BLOCK_MAGIC at every bit alignment 0..32 spaced across stripe boundaries
+        for s in 0..32u64 {
+            let at = 16 + s * 96 + s;
+            if at + 48 > data.len() as u64 * 8 {
+                break;
+            }
+            for j in 0..48 {
+                let b = at + j;
+                let v = (BLOCK_MAGIC >> (47 - j)) & 1;
+                let byte = &mut data[(b / 8) as usize];
+                let mask = 0x80u8 >> (b % 8);
+                *byte = if v == 1 { *byte | mask } else { *byte & !mask };
+            }
+        }
+        // Test short boundary lengths 0..=128 and every 4-byte stripe split on the full buffer
+        for len in 0..=128 {
+            let sub = &data[..len];
+            let last = last_probe(sub.len());
+            let mut ws = Vec::new();
+            let mut wi = Vec::new();
+            find_blocks_scalar(sub, 0, last, &mut ws);
+            crate::magic_avx2::find_blocks_stride2(sub, 0, last, &mut wi);
+            assert_eq!(wi, ws, "short len={len}");
+        }
+        let last = last_probe(data.len());
+        let mut ws = Vec::new();
+        let mut wi = Vec::new();
+        for from in (0..=last).step_by(4) {
+            for to in (from..=last).step_by(4) {
+                ws.clear();
+                wi.clear();
+                find_blocks_scalar(&data, from, to, &mut ws);
+                crate::magic_avx2::find_blocks_stride2(&data, from, to, &mut wi);
+                assert_eq!(wi, ws, "stripe ({from}, {to}]");
             }
         }
     }

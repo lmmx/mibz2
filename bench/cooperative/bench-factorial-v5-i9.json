@@ -1,0 +1,108 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--factorial-stack-composition",
+  "investigation_budget_seconds": 14400,
+  "roles": {
+    "baseline": "61f817308192eeee9728fbcdb44233ba8aba21e6",
+    "candidate": "b9ea8b2033bc618044b1076fa0706d73ed959e46"
+  },
+  "question": "On the i9-10900K (with Batch-0 97% overhead fixed and X=spell-xmm8 dropped), what are the 5 unaliased main effects, all 10 unaliased 2FIs, overlap penalty vs plan.py alpha=0.1641, and best combination S* across the frozen Resolution-V factorial 2^(5-1)_V (I = -R*B*S*M*P; R=retained-ranks, B=atlas-elim-bm8, S=atlas-settle-v6, M=atlas-magic-avx2, P=elim-pair33) on par_fused Wikidata x4 10T and x1 1T plus 5 breadth guardrails in default and jcc32 builds across 16 global interleaved rounds?",
+  "decision_rule": "Score complete verified 4-batch (16 interleaved global round) cooperative evidence via research/composition-probes/factorial-stack-composition/v5/score.py. Hard gates: exact digests on all 6 registered corpora, zero fallback, #3820 asm parity (F and X absent), peak RSS <= 1.10x. Select S* from the 5 unaliased main effects (plus unaliased BP H33 interaction) improving both builds (or beyond 95% CI in one build without regressing beyond 95% CI in the other), with all breadth guardrails within #3822's 1.5% envelope (1.015x). Confirm S* in a final paired run against arm00_BASE with Comet Lake perf stat.",
+  "note": "Locked Rust 1.99.1 release (default and jcc32). F (atlas-fused-seal-wire) and X (spell-xmm8) are held OFF in all 16 arms. Overhead fixes vs #3847: full-process RUSAGE_SELF cpu for ab quiet-gate windowing, zero-subprocess child.sh fast path, fast 4-lane 64-bit Hash, and canonical wikidata.bz2 (reps=4 at 10T, reps=1 at 1T).",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "sources": {
+    "research/composition-probes/factorial-stack-composition/v5/clock.rs": "d31df0d11c45c84ff10ac1f5d2a5173628555ac6279307b8cfca03d266157e68",
+    "research/composition-probes/factorial-stack-composition/v5/score.py": "f521592bbff2ac557007fc4e6638eecbe2febf1f5b0ecc74c4705940bce3229d",
+    "research/composition-probes/factorial-stack-composition/v5/prediction.json": "b52708faaa9c45574a468528d47cb0a9690061a2ecb6767a919cc1f2f949d421"
+  },
+  "batches": 4,
+  "rounds_per_batch": 4,
+  "warmups": 1,
+  "batch_seconds": 1800,
+  "budget_seconds": 7200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "d_arm00_BASE@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm01_RP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm02_BP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm03_RB@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm04_SP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm05_RS@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm06_BS@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm07_RBSP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm08_MP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm09_RM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm10_BM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm11_RBMP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm12_SM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm13_RSMP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm14_BSMP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "d_arm15_RBSM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm00_BASE@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm01_RP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm02_BP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm03_RB@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm04_SP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm05_RS@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm06_BS@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm07_RBSP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm08_MP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm09_RM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm10_BM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm11_RBMP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm12_SM@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm13_RSMP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm14_BSMP@research/composition-probes/factorial-stack-composition/v5/child.sh",
+      "j_arm15_RBSM@research/composition-probes/factorial-stack-composition/v5/child.sh"
+    ],
+    "threads": [
+      1,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/factorial-stack-composition/v5/child.sh": "bcb09cee3d4d3168e59bd99836e3f1e19f57e0631c01c291f50c1a8b64820cb9"
+    }
+  }
+}

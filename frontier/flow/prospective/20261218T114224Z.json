@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-18T11:42:24Z",
+ "forecasts": [
+  {
+   "H": 60,
+   "availability": "assumed",
+   "coverage": 0.0,
+   "coverage_gap": 60.0,
+   "one_run_gap": 60.0,
+   "reactive": true,
+   "reasons": [],
+   "state": "ok",
+   "supply": []
+  },
+  {
+   "H": 90,
+   "availability": "assumed",
+   "coverage": 0.0,
+   "coverage_gap": 90.0,
+   "one_run_gap": 90.0,
+   "reactive": true,
+   "reasons": [],
+   "state": "ok",
+   "supply": []
+  }
+ ],
+ "input_sha256": "70266dcd8a2180739e4037c47acaad5b2112f4e5ccb22f88bd50f01e8604f8ce",
+ "schema": "research-flow-prospective/1",
+ "source": {
+  "evidence": "f0ccfafa3d8107c1e74459e9a4b66c35e0780584",
+  "master": "44bf9af56d6dc254fd73e2546642e475c4b50838",
+  "queue": "bench/workstation-queue.txt",
+  "queue_state": "starved",
+  "since": "2026-12-08T11:42:24Z"
+ }
+}

@@ -48,7 +48,32 @@ jobs:
           persist-credentials: false
       - name: Check changed inputs
         id: scope
-        run: python3 .github/ci_scope.py
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/py-* ]]; then
+            # Never let development-only path routing skip a publication build.
+            echo "full=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 .github/ci_scope.py
+          fi
+
+  # The shipped-changes ledger (frontier/README.md, The ledger): every PR that changes a
+  # software path carries its own row, read on GitHub's test merge, whose first parent is the
+  # base. The PR number comes from the event, never from a commit subject (the test merge's
+  # subject is `Merge <head> into <base>`), so the row can be added once the PR has its
+  # number. Earlier omissions (`ledger.py --missing`) never fail an unrelated PR; duplicate
+  # rows on the merge result fail `--check`. Claim ledger-ci-check.
+  ledger:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: This PR's own ledger row
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 frontier/tools/ledger.py --check --require-pr "$PR_NUMBER" --ref HEAD
 
   linux:
     needs: [check-commit]

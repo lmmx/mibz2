@@ -1,0 +1,10 @@
+arm	median_ms	min_ms	max_ms	ratio_median_vs_A	ns_per_step
+A	45.248	41.834	60.353	1.0000	16.95
+B	45.744	42.484	53.563	1.0110	17.14
+Z	56.264	53.389	66.112	1.2435	21.08
+L	63.729	62.201	75.349	1.4084	23.88
+T	47.380	44.503	56.794	1.0471	17.75
+paired B/A: min 0.7768 median 0.9985 max 1.0671
+paired Z/A: min 1.0236 median 1.2734 max 1.3265
+paired L/A: min 1.1767 median 1.4567 max 1.6721
+paired T/A: min 0.8814 median 1.0477 max 1.0987

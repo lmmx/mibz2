@@ -1,0 +1,13 @@
+{
+  "disturbance_cases": 657,
+  "disturbance_ok": 16,
+  "disturbance_error": 641,
+  "arms_verified": [
+    "S",
+    "B",
+    "F",
+    "Q",
+    "Q2",
+    "Q3"
+  ]
+}

@@ -1,0 +1,8 @@
+=== k_l14 JCC32 ===
+Loaded 15141832 real Wikidata literal MTF ranks across 233 Open blocks
+=== L2_warm_456KiB (EXACTNESS OK) ===
+  Scalar: chase=25.17 mtf=169.19 seq=194.36 interleaved=209.16 ms -> ratio=1.076x (hidden=-8.7% of MTF)
+  AVX2  : chase=25.17 mtf=65.64 seq=90.81 interleaved=85.93 ms -> ratio=0.946x (hidden=+7.4% of MTF)
+=== L3_cold_4MiB (EXACTNESS OK) ===
+  Scalar: chase=89.54 mtf=171.96 seq=261.50 interleaved=220.12 ms -> ratio=0.842x (hidden=+24.1% of MTF)
+  AVX2  : chase=89.54 mtf=65.22 seq=154.76 interleaved=125.95 ms -> ratio=0.814x (hidden=+44.2% of MTF)

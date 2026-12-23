@@ -1,0 +1,2 @@
+cargo test --release --lib, fused path on: 325 passed, 0 failed, 7 ignored
+same, with the swap: 325 passed, 0 failed, 7 ignored

@@ -2,8 +2,8 @@
 //! within a block, its inverse BWT walked as 12 interleaved chains, so a core keeps a
 //! dozen of the walk's cache-missing loads in flight instead of one. Byte for byte
 //! libbzip2's output, every block's and stream's CRC checked, on any x86-64 or aarch64
-//! CPU: its SIMD kernels (AVX2, PCLMULQDQ) are chosen at run time, each with a portable
-//! scalar twin. No dependencies beyond std.
+//! CPU. The SIMD kernels (AVX2 and PCLMULQDQ on x86-64, NEON and PMULL on little-endian
+//! aarch64) are chosen at run time, each with a portable scalar twin. No dependencies beyond std.
 //!
 //! # Use
 //!
@@ -29,7 +29,8 @@
 //! - [`decode`], [`decode_parallel`]: a whole .bz2 (its streams one after another);
 //! - [`BzReader`]: a `Read` adaptor, sequential or parallel ([`BzReader::parallel`]);
 //! - [`StreamDecoder`]: the push form (write compressed bytes from one thread, read
-//!   decoded bytes from another), with an explicit thread count and in-flight bound;
+//!   decoded bytes from another), with an explicit thread count and in-flight bound; its
+//!   blocks lent without a copy by [`StreamDecoder::next_block`] ([`BlockGuard`]);
 //! - [`scan`] and [`decode_blocks`]: a .bz2's block boundaries, then ranges of whole
 //!   blocks decoded independently (a caller's own parallelism);
 //! - [`Error`] and [`ErrorKind`]: what is wrong with the input, and where (block, bit);
@@ -77,10 +78,21 @@
 //! - a block whose **compressed form passes 64 MiB** is an error (a real block is at most
 //!   about 4.2 MB; only a code-length table padded with no-op steps could be longer).
 
+// Diagnostic only (`kernel-hits`): which kernels a decode executed. `kernel_hit!(Site)` is
+// nothing without the feature
+macro_rules! kernel_hit {
+    ($s:ident) => {
+        #[cfg(feature = "kernel-hits")]
+        $crate::kernel_hits::hit($crate::kernel_hits::Site::$s);
+    };
+}
 pub mod bits;
 pub mod block;
 pub mod bwt;
 mod cells;
+#[cfg(feature = "kernel-hits")]
+#[doc(hidden)]
+pub mod kernel_hits;
 // (research only: the grammar replay harness, with `grammar-replay`)
 #[cfg(feature = "grammar-replay")]
 #[doc(hidden)]
@@ -123,13 +135,16 @@ pub mod parallel;
 #[cfg(feature = "phase-counters")]
 #[doc(hidden)]
 pub mod phase;
-// Research only: the placed pool (pooled-division)
-#[cfg(feature = "pooled-division")]
+// The placed pool: its contiguous direct placement serves `decode_parallel` at the measured
+// cell (`placed::contiguous`, #3486); the rest of the module stays research
+mod demand_zero;
 #[doc(hidden)]
 pub mod placed;
 // The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
 // from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`); its research probes
 // stay under `pooled-division`
+#[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
+mod magic_avx2;
 #[doc(hidden)]
 pub mod pooled;
 // Research only: the pool's memory levers (decoder-composition--pshl-memory-relief)
@@ -154,6 +169,9 @@ pub mod trace;
 
 #[cfg(feature = "python")]
 mod python;
+// (the Python whole-output handover's safe half, and its B5 tests under Miri)
+#[cfg(any(test, feature = "python"))]
+mod handover;
 
 // (research: the cooperative waits' counts, kept only with the `wait-stats` feature, for
 // examples/wait_audit.rs)
@@ -164,7 +182,7 @@ pub use coop::wait_stats;
 #[cfg(feature = "walk-stats")]
 #[doc(hidden)]
 pub use coop::walk_stats;
-pub use parallel::StreamDecoder;
+pub use parallel::{BlockGuard, StreamDecoder};
 pub use read::{scan, BlockSpan, BzReader, Scan};
 
 use std::fmt;
@@ -185,10 +203,17 @@ use std::fmt;
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Kernels {
-    /// AVX2 (with BMI1): the move-to-front and RLE1
+    /// AVX2 (with BMI1): the move-to-front, RLE1 and run records on x86_64
     avx2: bool,
-    /// PCLMULQDQ (with SSE4.1 and SSSE3): the CRC
+    /// PCLMULQDQ (with SSE4.1 and SSSE3): the CRC on x86_64
     clmul: bool,
+    /// ARMv8 NEON: the move-to-front, RLE1 and run records on aarch64 (a field on aarch64
+    /// only, so x86_64's `Kernels` and its code are unchanged)
+    #[cfg(target_arch = "aarch64")]
+    neon: bool,
+    /// ARMv8 PMULL (with NEON): the CRC on aarch64
+    #[cfg(target_arch = "aarch64")]
+    pmull: bool,
 }
 
 impl Kernels {
@@ -197,6 +222,10 @@ impl Kernels {
         Kernels {
             avx2: false,
             clmul: false,
+            #[cfg(target_arch = "aarch64")]
+            neon: false,
+            #[cfg(target_arch = "aarch64")]
+            pmull: false,
         }
     }
 
@@ -212,7 +241,21 @@ impl Kernels {
                     && std::is_x86_feature_detected!("ssse3"),
             }
         }
-        #[cfg(not(target_arch = "x86_64"))]
+        #[cfg(target_arch = "aarch64")]
+        {
+            // The bitmap lane order and PMULL fold both require little endian.
+            let neon =
+                cfg!(target_endian = "little") && std::arch::is_aarch64_feature_detected!("neon");
+            Kernels {
+                avx2: false,
+                clmul: false,
+                neon,
+                pmull: neon
+                    && std::arch::is_aarch64_feature_detected!("aes")
+                    && std::arch::is_aarch64_feature_detected!("pmull"),
+            }
+        }
+        #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
         {
             Kernels::scalar()
         }
@@ -220,12 +263,19 @@ impl Kernels {
 
     /// These kernels with some turned off: each one kept only where both `self` has it and
     /// its argument is `true`. It can only take features away, so it is safe (for example
-    /// `Kernels::detect().restrict(true, false)`, the SIMD MTF with the table CRC).
+    /// `Kernels::detect().restrict(true, false)`, the SIMD MTF with the table CRC). The
+    /// arguments name the x86_64 features and stand for their aarch64 twins as well: `avx2`
+    /// also gates NEON (the same three kernels) and `clmul` also gates PMULL (the CRC), so
+    /// `restrict(false, false)` is [`Kernels::scalar`] on either architecture.
     #[must_use]
     pub const fn restrict(self, avx2: bool, clmul: bool) -> Self {
         Kernels {
             avx2: self.avx2 && avx2,
             clmul: self.clmul && clmul,
+            #[cfg(target_arch = "aarch64")]
+            neon: self.neon && avx2,
+            #[cfg(target_arch = "aarch64")]
+            pmull: self.pmull && clmul,
         }
     }
 
@@ -235,11 +285,18 @@ impl Kernels {
     ///
     /// On x86_64, `avx2` may be `true` only if the CPU running every decode that uses these
     /// kernels has AVX2 and BMI1, and `clmul` only if it has PCLMULQDQ, SSE4.1 and SSSE3
-    /// (that is, only where [`Kernels::detect`] would set them). Off x86_64 no SIMD kernel
+    /// (that is, only where [`Kernels::detect`] would set them). Off x86_64 no x86 SIMD kernel
     /// is compiled and any value is sound. Claiming a feature the CPU lacks is undefined
     /// behaviour: the decoder executes instructions the CPU does not have.
     pub const unsafe fn new_unchecked(avx2: bool, clmul: bool) -> Self {
-        Kernels { avx2, clmul }
+        Kernels {
+            avx2,
+            clmul,
+            #[cfg(target_arch = "aarch64")]
+            neon: false,
+            #[cfg(target_arch = "aarch64")]
+            pmull: false,
+        }
     }
 
     /// Whether the AVX2 kernels (move-to-front, RLE1, the run records) are used
@@ -250,6 +307,22 @@ impl Kernels {
     /// Whether the PCLMULQDQ CRC is used
     pub const fn clmul(self) -> bool {
         self.clmul
+    }
+
+    /// Whether the ARMv8 NEON kernels (move-to-front, RLE1, the run records) are used
+    pub const fn neon(self) -> bool {
+        #[cfg(target_arch = "aarch64")]
+        return self.neon;
+        #[cfg(not(target_arch = "aarch64"))]
+        false
+    }
+
+    /// Whether the ARMv8 PMULL CRC is used
+    pub const fn pmull(self) -> bool {
+        #[cfg(target_arch = "aarch64")]
+        return self.pmull;
+        #[cfg(not(target_arch = "aarch64"))]
+        false
     }
 }
 
@@ -538,6 +611,7 @@ pub fn decode_block<I: bwt::InverseBwt>(
     column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
 }
 
+#[cfg(test)]
 /// Phases 2-5 of a block through `open::SeqRouted` (`R_rec_sym`): records the block's
 /// symbol-share pre-route on `s.inverse` before calling `decode_block`.
 pub(crate) fn decode_routed_block(
@@ -548,6 +622,69 @@ pub(crate) fn decode_routed_block(
 ) -> Result<u32, ErrorKind> {
     s.inverse.route_block(b);
     decode_block(b, k, s, out)
+}
+
+/// [`decode_routed_block`] on compact symbols: the same pre-route (`open::sym_open_compact`
+/// counts the end-of-block symbol a `u16` block holds), then [`decode_block_compact`].
+pub(crate) fn decode_routed_block_compact(
+    b: &block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<open::SeqRouted>,
+    out: &mut Vec<u8>,
+) -> Result<u32, ErrorKind> {
+    s.inverse.route_block_compact(b);
+    decode_block_compact(b, k, s, out)
+}
+
+/// Internal compact-symbol twin of [`decode_block`], used by calling-thread entry points
+/// (`decode`, `decode_with`, `decode_blocks`, sequential `BzReader`).
+pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+    b: &block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    out: &mut Vec<u8>,
+) -> Result<u32, ErrorKind> {
+    let cooperative = s.inverse.wants_checkpoints();
+    if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
+        let n = runs::front_compact(b, &mut s.runs, k)?;
+        if b.orig_ptr as usize >= n {
+            return Err(ErrorKind::BadOrigPtr);
+        }
+        #[cfg(feature = "trace")]
+        trace::mark_sized(
+            trace::Kind::InvertStart,
+            trace::NONE,
+            n as u64,
+            trace::UNREAD,
+        );
+        let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
+        #[cfg(feature = "trace")]
+        trace::mark(trace::Kind::InvertEnd, trace::NONE);
+        if done {
+            #[cfg(any(test, feature = "trace"))]
+            s.record_allocation(
+                if s.inverse.took_cells() {
+                    trace::OutputRoute::Cells
+                } else {
+                    trace::OutputRoute::Runs
+                },
+                n,
+                b.max_len,
+                k,
+            );
+            return finish(&s.ll, b.crc, k, out);
+        }
+        debug_assert!(false, "the run records don't tile the block");
+    }
+    let n = if cooperative {
+        mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+    } else {
+        mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
+    };
+    if b.orig_ptr as usize >= n {
+        return Err(ErrorKind::BadOrigPtr);
+    }
+    column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
 }
 
 /// Research only (`mtf-fold`): `decode_owned`'s run route for a kernel that folds
@@ -564,8 +701,8 @@ pub(crate) fn decode_routed_block(
 /// block's bytes leave in the scratch buffer and the one taken becomes the worker's scratch.
 /// No byte is copied.
 #[cfg(feature = "mtf-fold")]
-fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
-    b: &mut block::Symbols,
+fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>(
+    b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<I>,
     take: &mut Option<T>,
@@ -636,28 +773,28 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
 /// empty); where `decode_block` errs before (the move-to-front's errors, `BadOrigPtr`), it
 /// is not called, and `b.syms` is left as it was.
 ///
-/// The buffer's contents are overwritten. On the records' route (`runs::takes_runs`, for a
+/// The buffer's contents are overwritten. On the records' route (`runs::takes_runs_compact`, for a
 /// kernel that reads them) the block is inverted straight into it, not into `ll`, and its
 /// RLE1 undone there in place, its CRC taken as the bytes are written
 /// (`rle::unrle_in_place`). On the column's route, it is `decode_block`'s, into the buffer
 /// emptied.
 ///
 /// The one departure from `decode_block`: on the records' route, records that don't tile
-/// the block (`invert_runs` refusing them, a bug in `runs::front`, which a debug build stops
-/// at) are the block's `Internal` error, where `decode_block` takes the column's route
-/// instead. The symbols have been handed back by then. `runs::front`'s records tile the
+/// the block (`invert_runs` refusing them, a bug in `runs::front_compact`, which a debug build
+/// stops at) are the block's `Internal` error, where `decode_block` takes the column's route
+/// instead. The symbols have been handed back by then. `runs::front_compact`'s records tile the
 /// block by construction (its rows are their sum, and each byte's count its records' sum),
 /// so no input reaches it.
 pub(crate) fn decode_owned<I: bwt::InverseBwt>(
-    b: &mut block::Symbols,
+    b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<I>,
-    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
 ) -> Result<Vec<u8>, ErrorKind> {
     #[cfg(feature = "mtf-fold")]
     let take = {
         let mut take = Some(take);
-        if s.inverse.folds() && runs::fold::wants(b) && runs::takes_runs(b) {
+        if s.inverse.folds() && runs::fold::wants_compact(b) && runs::takes_runs_compact(b) {
             if let Some(res) = decode_folded(b, k, s, &mut take) {
                 return res;
             }
@@ -665,6 +802,78 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         take.expect("not taken: the fold handed nothing over")
     };
     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+    #[cfg(all(
+        feature = "split-flatq",
+        feature = "out-scratch-flat",
+        not(feature = "ideal-mtf"),
+        not(feature = "ideal-rle1")
+    ))]
+    if s.inverse.supports_split_flatq() && runs::takes_runs_compact(b) {
+        if let Some(n) = runs::split16::try_front_split16_compact(b, &mut s.runs, k)? {
+            let mut out = take(n, std::mem::take(&mut b.syms));
+            #[cfg(feature = "trace")]
+            trace::mark_sized(
+                trace::Kind::InvertStart,
+                trace::NONE,
+                n as u64,
+                trace::UNREAD,
+            );
+            let res = s.inverse.invert_and_unrle_split(
+                &s.runs,
+                n,
+                orig_ptr,
+                &mut out,
+                &mut s.rle_runs,
+                k,
+            );
+            match res {
+                bwt::RunsInvertResult::FinishedCrc(computed) => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+                bwt::RunsInvertResult::Inverted => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?;
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+                bwt::RunsInvertResult::NotHandled => {
+                    // Rare fallback (tiny <8 KiB block, short cycle, >2n RLE1, or terminal quartet):
+                    // materialize standard CAP=127 records from `s.runs.split` and run shipped `invert_runs`.
+                    s.runs.materialize_split_to_cap127();
+                    let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    if !done {
+                        return Err(ErrorKind::Internal(
+                            "the split run records don't tile the block".into(),
+                        ));
+                    }
+                    let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?;
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+            }
+        }
+    }
     #[cfg(feature = "ideal-mtf")]
     let replayed_mtf = if ideal::mtf::mode() == ideal::Mode::Replay {
         ideal::current_block().map(|idx| {
@@ -686,9 +895,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             Some(ideal::mtf::Replay::Runs(n)) => Some(n),
             Some(ideal::mtf::Replay::Column(_)) => None,
             _ => {
-                if s.inverse.reads_runs() && runs::takes_runs(b) {
+                if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
                     ideal::mtf::count_executed();
-                    let n = runs::front(b, &mut s.runs, k)?;
+                    let n = runs::front_compact(b, &mut s.runs, k)?;
                     if orig_ptr as usize >= n {
                         return Err(ErrorKind::BadOrigPtr);
                     }
@@ -704,8 +913,8 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             }
         }
         #[cfg(not(feature = "ideal-mtf"))]
-        if s.inverse.reads_runs() && runs::takes_runs(b) {
-            Some(runs::front(b, &mut s.runs, k)?)
+        if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
+            Some(runs::front_compact(b, &mut s.runs, k)?)
         } else {
             None
         }
@@ -722,14 +931,58 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             n as u64,
             trace::UNREAD,
         );
-        let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+        #[cfg(not(feature = "ideal-rle1"))]
+        let settled_crc = match s.inverse.invert_and_unrle_runs(
+            &s.runs,
+            n,
+            orig_ptr,
+            &mut out,
+            &mut s.rle_runs,
+            k,
+        ) {
+            bwt::RunsInvertResult::FinishedCrc(computed) => Some(computed),
+            bwt::RunsInvertResult::Inverted => None,
+            bwt::RunsInvertResult::NotHandled => {
+                let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+                if !done {
+                    debug_assert!(false, "the run records don't tile the block");
+                    return Err(ErrorKind::Internal(
+                        "the run records don't tile the block".into(),
+                    ));
+                }
+                None
+            }
+        };
+        #[cfg(feature = "ideal-rle1")]
+        let settled_crc: Option<u32> = {
+            let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+            if !done {
+                debug_assert!(false, "the run records don't tile the block");
+                return Err(ErrorKind::Internal(
+                    "the run records don't tile the block".into(),
+                ));
+            }
+            None
+        };
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);
-        if !done {
-            debug_assert!(false, "the run records don't tile the block");
-            return Err(ErrorKind::Internal(
-                "the run records don't tile the block".into(),
-            ));
+        if let Some(computed) = settled_crc {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                let route = if s.inverse.took_cells() {
+                    trace::OutputRoute::Cells
+                } else {
+                    trace::OutputRoute::Runs
+                };
+                s.record_owned(route, n, b.max_len, k, Some(&out), false);
+            }
+            if computed != crc {
+                return Err(ErrorKind::BlockCrc {
+                    stored: crc,
+                    computed,
+                });
+            }
+            return Ok(out);
         }
         #[cfg(feature = "ideal-rle1")]
         if ideal::rle1::mode() == ideal::Mode::Replay {
@@ -794,9 +1047,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         } else {
             ideal::mtf::count_executed();
             let n = if cooperative {
-                mtf::mtf_checkpoints(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+                mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
             } else {
-                mtf::mtf(b, &mut s.ll, &mut s.counts, k)?
+                mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
             };
             if orig_ptr as usize >= n {
                 return Err(ErrorKind::BadOrigPtr);
@@ -811,9 +1064,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         }
         #[cfg(not(feature = "ideal-mtf"))]
         if cooperative {
-            mtf::mtf_checkpoints(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+            mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
         } else {
-            mtf::mtf(b, &mut s.ll, &mut s.counts, k)?
+            mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
         }
     };
     if orig_ptr as usize >= n {
@@ -826,7 +1079,6 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
 }
 
 /// Where `decode_inverted` left a block's inverted bytes (RLE1 not yet undone)
-#[cfg(feature = "pooled-division")]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Inverted {
     /// in the caller's buffer (`pre`)
@@ -842,7 +1094,6 @@ pub(crate) enum Inverted {
 /// The run route inverts into `pre` (reused as `decode_owned`'s `take` buffer is); the column
 /// route into `s`'s own buffers. The research oracles (`ideal-*`, `mtf-fold`) are never
 /// consulted: this path decodes for real.
-#[cfg(feature = "pooled-division")]
 pub(crate) fn decode_inverted<I: bwt::InverseBwt>(
     b: &mut block::Symbols,
     k: Kernels,
@@ -981,23 +1232,25 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
     let mut sc = stream::Scanner::new(stream::SliceSource(data));
     let mut out = Vec::new();
     let mut s = Scratch::<open::SeqRouted>::default();
-    let mut syms = Vec::new();
+    let mut syms = block::SymBuf::default();
     loop {
-        match sc.next(syms)? {
-            stream::Event::Block {
+        match sc.next_compact(syms)? {
+            stream::CompactEvent::Block {
                 index,
                 bit,
                 symbols,
                 ..
             } => {
-                decode_routed_block(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
-                    kind,
-                    block: Some(index),
-                    bit: Some(bit),
+                decode_routed_block_compact(&symbols, k, &mut s, &mut out).map_err(|kind| {
+                    Error {
+                        kind,
+                        block: Some(index),
+                        bit: Some(bit),
+                    }
                 })?;
                 syms = symbols.syms;
             }
-            stream::Event::Done => return Ok(out),
+            stream::CompactEvent::Done => return Ok(out),
         }
     }
 }
@@ -1006,7 +1259,22 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
 /// helper thread first-touches it ahead of the copies (`whole`)
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+    if let Some((out, _)) = decode_parallel_direct(data, threads) {
+        return Ok(out);
+    }
     decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
+}
+
+/// Where the general dispatch admits the whole-block routes (`parallel::whole_output_workers`:
+/// a shared affinity of at least `parallel::DIRECT_FROM_CORES` physical cores, at least as
+/// many threads asked as cores, the AVX2 and CLMUL kernels and no CPU quota), one guarded
+/// attempt decodes straight into one contiguous destination (`placed::contiguous::budget`,
+/// #3486) on one worker a core, at most the threads asked. Any refusal drops the attempt
+/// whole and production decides the result or the exact error. Returns the output and the
+/// workers the attempt used.
+pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
+    let workers = parallel::whole_output_workers_here(threads, Kernels::detect())?;
+    placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT)
 }
 
 /// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny
@@ -1048,23 +1316,23 @@ pub fn decode_with<I: bwt::InverseBwt>(data: &[u8], k: Kernels) -> Result<Vec<u8
     let mut sc = stream::Scanner::new(stream::SliceSource(data));
     let mut out = Vec::new();
     let mut s = Scratch::<I>::default();
-    let mut syms = Vec::new();
+    let mut syms = block::SymBuf::default();
     loop {
-        match sc.next(syms)? {
-            stream::Event::Block {
+        match sc.next_compact(syms)? {
+            stream::CompactEvent::Block {
                 index,
                 bit,
                 symbols,
                 ..
             } => {
-                decode_block(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
+                decode_block_compact(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
                     kind,
                     block: Some(index),
                     bit: Some(bit),
                 })?;
                 syms = symbols.syms;
             }
-            stream::Event::Done => return Ok(out),
+            stream::CompactEvent::Done => return Ok(out),
         }
     }
 }
@@ -1099,7 +1367,7 @@ pub fn decode_blocks(
     out: &mut Vec<u8>,
 ) -> Result<Range, Error> {
     let mut s = Scratch::<open::SeqRouted>::default();
-    let mut syms = Vec::new();
+    let mut syms = block::SymBuf::default();
     let mut range = Range {
         end: start_bit,
         ..Range::default()
@@ -1113,23 +1381,23 @@ pub fn decode_blocks(
             bit: Some(bit),
         };
         let mut br = bits::Bits::at(data, bit);
-        let item = block::read_item(&mut br, level, syms);
+        let item = block::read_item_compact(&mut br, level, syms);
         if br.overran() {
             return Err(at(ErrorKind::Truncated));
         }
         let next = br.bit_pos();
-        match item.map_err(|(kind, _)| at(kind))? {
-            block::Item::End(crc) => {
+        match item.map_err(|(kind, _)| at(kind))?.0 {
+            block::CompactItem::End(crc) => {
                 range.stream_end = true;
                 range.stored_combined = crc;
                 range.end = next;
                 return Ok(range);
             }
-            block::Item::Block(b) => {
+            block::CompactItem::Block(b) => {
                 if next > end_bit {
                     return Err(at(ErrorKind::RangeOvershoot));
                 }
-                let crc = decode_routed_block(&b, k, &mut s, out).map_err(at)?;
+                let crc = decode_routed_block_compact(&b, k, &mut s, out).map_err(at)?;
                 range.blocks.push((bit, next, crc));
                 syms = b.syms;
             }

@@ -1,0 +1,37 @@
+{
+  "open_blocks": 233,
+  "open_bytes": 209697662,
+  "passes": 9,
+  "arms": {
+    "mibz2_open": {"median_ms": 682.774, "ns_per_byte": 3.2560, "mb_per_s": 307.13},
+    "mibz2_segmented": {"median_ms": 748.358, "ns_per_byte": 3.5687, "mb_per_s": 280.21},
+    "libsais_2123_freq": {"median_ms": 744.444, "ns_per_byte": 3.5501, "mb_per_s": 281.68},
+    "libsais_2123_nofreq": {"median_ms": 791.759, "ns_per_byte": 3.7757, "mb_per_s": 264.85},
+    "libbsc_2122_nofreq": {"median_ms": 790.877, "ns_per_byte": 3.7715, "mb_per_s": 265.15}
+  },
+  "mibz2_segmented_phases_ms": {"build": 197.050, "walk": 523.587, "assemble": 28.299},
+  "libsais_2123_components_freq_ms": {
+    "touch": 1.167,
+    "histogram": 0.000,
+    "bigram_hist_transpose": 66.972,
+    "bigram_starts": 2.717,
+    "first_symbols": 0.600,
+    "bipsi_scatter": 290.088,
+    "mark_setup": 367.473,
+    "decode_chains": 352.378,
+    "link_chains": 8.329,
+    "stitch_copy": 44.775
+  },
+  "libsais_2123_components_nofreq_ms": {
+    "touch": 1.124,
+    "histogram": 71.344,
+    "bigram_hist_transpose": 25.061,
+    "bigram_starts": 2.611,
+    "first_symbols": 0.604,
+    "bipsi_scatter": 288.071,
+    "mark_setup": 362.901,
+    "decode_chains": 348.288,
+    "link_chains": 8.226,
+    "stitch_copy": 44.101
+  }
+}

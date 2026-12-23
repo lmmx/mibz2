@@ -1,0 +1,4 @@
+mibz2 base ==31032== Collected : 4455580486
+mibz2 cand ==31034== Collected : 4431812339
+mibz2-inmem base ==31028== Collected : 4512529602
+mibz2-inmem cand ==31030== Collected : 4488763982

@@ -11,9 +11,27 @@
 # the exact head is reviewed and green and nothing holds it (bench/run_requests.py's docstring
 # has every condition). It never checks out or runs a request or a candidate. A push to a
 # request branch starts nothing: `schedule` runs this file as it is on the default branch.
+#
+# Queue rows (claim queue-row-signal): a row of the default branch's queue that carries
+# pin=, claim=, pr= and review= is itself a run request under the same gates, so a merged row
+# needs no separate signal. A push to the default branch that changes the queue runs the
+# reconciler at once (the pushed, master-trusted file; rows are parsed, never executed); the
+# schedule remains the sweep. A pinned row left for over 20 minutes without its ready tag is
+# recorded with its failing gate on refs/heads/queue-watch, which `frontier.py brief` shows.
+#
+# The exploratory lane (owner sign-off, 21 December 2026; bench/exploratory.py, OPERATIONS.md "The
+# exploratory lane"): a row with lane=exploratory and claim= (no pr=, review=) is signalled from its
+# pushed branch head once the diff admission rule and the Exploratory check workflow's
+# exploratory-ok/<recipe>/<pin> tag hold, in place of the review, CI and ab-recipe-validation
+# gates. The manual `ready` dispatch takes the same lane with `lane: exploratory`, and only for a
+# recipe whose queue rows say so (a production ready is refused for such a recipe, and the reverse).
+# Such a run is never acceptance or adoption evidence.
 name: Run signal
 
 on:
+  push:
+    branches: [master]
+    paths: [bench/workstation-queue.txt]
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
@@ -31,6 +49,12 @@ on:
         description: "for ready: the full 40-character commit to run"
         required: false
         type: string
+      lane:
+        description: "for ready: production (default) or exploratory; it must be the lane the recipe's queue rows declare"
+        required: false
+        default: production
+        type: choice
+        options: [production, exploratory]
 
 permissions:
   contents: write
@@ -54,6 +78,9 @@ jobs:
           SIGNAL: ${{ inputs.signal }}
           RECIPE: ${{ inputs.recipe }}
           SHA: ${{ inputs.sha }}
+          LANE: ${{ inputs.lane }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           [[ "$RECIPE" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "bad recipe name: $RECIPE"; exit 1; }
@@ -63,6 +90,40 @@ jobs:
             ready)
               [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "ready needs a full 40-character sha"; exit 1; }
               git cat-file -e "$SHA^{commit}" || { echo "no such commit: $SHA"; exit 1; }
+              # the lane is the queue's, not the dispatcher's: the default branch's rows for the
+              # recipe must declare the lane this dispatch asks for (bench/exploratory.py lane)
+              if [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+                git fetch -q origin "$DEFAULT_BRANCH"
+                row_lane=$(git show "origin/$DEFAULT_BRANCH:bench/workstation-queue.txt" \
+                  | python3 bench/exploratory.py lane --recipe "$RECIPE" --queue -)
+              else
+                row_lane=unchecked
+              fi
+              if [[ "${LANE:-production}" == exploratory ]]; then
+                # the trusted copy only: an exploratory signal is dispatched on the default branch
+                [[ "$row_lane" == exploratory ]] || { echo "::error::$RECIPE's queue rows are not lane=exploratory on $DEFAULT_BRANCH (dispatch from $DEFAULT_BRANCH)"; exit 1; }
+                python3 bench/run_requests.py check-refs --recipe "$RECIPE"
+                git fetch -q origin "$DEFAULT_BRANCH" '+refs/tags/exploratory-ok/*:refs/tags/exploratory-ok/*'
+                python3 bench/exploratory.py admit --pin "$SHA" --recipe "$RECIPE" --base "origin/$DEFAULT_BRANCH"
+                [[ "$(git rev-parse -q --verify "refs/tags/exploratory-ok/$RECIPE/$SHA^{commit}" || true)" == "$SHA" ]] \
+                  || { echo "::error::no exploratory-ok/$RECIPE/$SHA: dispatch the Exploratory check workflow first"; exit 1; }
+                git tag -f "ready/$RECIPE" "$SHA"
+                git push -f origin "refs/tags/ready/$RECIPE"
+                git ls-remote --tags origin "refs/tags/ready/$RECIPE" "refs/tags/hold/$RECIPE"
+                got=$(git ls-remote --tags origin "refs/tags/ready/$RECIPE" | awk '{print $1}')
+                [[ "$got" == "$SHA" ]] || { echo "::error::ready/$RECIPE is at '${got:-nothing}' on origin, not $SHA"; exit 1; }
+                exit 0
+              fi
+              [[ "$row_lane" != exploratory ]] || { echo "::error::$RECIPE's queue rows are lane=exploratory: signal it with lane=exploratory, or move the row to the production lane"; exit 1; }
+              # every release reference the recipe's queue row names (refs= beside args=) must be
+              # on origin at its declared commit before the signal exists (claim
+              # release-ready-ref-gate); fail closed, no override
+              python3 bench/run_requests.py check-refs --recipe "$RECIPE"
+              # the workstation takes the recipe's arguments from this branch's queue but admits
+              # the pin only for the rows its own commit carries: refuse a pin (such as a release's
+              # tag commit, which predates its queue rows) that does not carry them, before the
+              # tag moves rather than at the runner (bench/ab_recipe_ci.py signal)
+              python3 bench/ab_recipe_ci.py signal "$SHA" "$RECIPE" "$GITHUB_REPOSITORY"
               # moves the tag when it is already set (a repeat recipe, such as each release's
               # release scaling): the waiter runs once per commit, so the new commit runs
               git tag -f "ready/$RECIPE" "$SHA"
@@ -148,16 +209,21 @@ jobs:
 
   reconcile:
     # scheduled runs use the default branch's copy of this file and of bench/run_requests.py;
-    # a manual reconcile must be dispatched on the default branch too
+    # a queue push runs the pushed default-branch commit's copy; a manual reconcile must be
+    # dispatched on the default branch too
     if: >-
-      (github.event_name == 'schedule' || inputs.signal == 'reconcile')
+      (github.event_name == 'schedule' || github.event_name == 'push'
+       || inputs.signal == 'reconcile')
       && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    # one reconcile at a time; a newer pending one replacing an older is harmless (each is a
-    # full idempotent pass). Manual signals are not in this group, so none is ever cancelled:
-    # the reconciler's leased atomic push refuses a tag that moved under it.
+    # one reconcile at a time, in a group of its own: a newer pending reconcile replacing an
+    # older one is harmless (each is a full idempotent pass), and since queue pushes now also
+    # start one, sharing the manual writers' group would let a queued reconcile displace a
+    # pending manual hold, ready or retire. Racing them is safe: the reconciler's leased atomic
+    # push refuses a tag that moved under it, and retire deletes only an unqueued recipe's tag
+    # by exact value.
     concurrency:
-      group: run-requests
+      group: run-requests-reconcile
       cancel-in-progress: false
     permissions:
       contents: write
@@ -179,3 +245,41 @@ jobs:
         run: |
           set -euo pipefail
           python3 bench/run_requests.py reconcile --apply --default "$DEFAULT_BRANCH"
+
+  release-chain:
+    # The release chain (bench/release_chain.py; RELEASING §3.6): from the default branch only,
+    # start the §3.5 preflight once the armed release's prerequisites pass (its §5c sweep read
+    # mechanically as no adoption), and dispatch Deploy Release once the preflight's receipt
+    # makes Deploy Release's own verifier allow it. Nothing happens unless bench/release-chain.toml
+    # arms a release; each action is taken at most once per release (create-only marker tags).
+    if: >-
+      (github.event_name == 'schedule' || inputs.signal == 'reconcile')
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: run-requests
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: write
+      checks: read
+      statuses: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: true
+      - name: Advance the armed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch -q --no-tags origin '+refs/heads/master:refs/remotes/origin/master' \
+            '+refs/heads/evidence:refs/remotes/origin/evidence'
+          git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*' \
+            '+refs/tags/chain/*:refs/tags/chain/*' '+refs/tags/ready/*:refs/tags/ready/*'
+          python3 bench/release_chain.py plan --slug "$GITHUB_REPOSITORY"
+          python3 bench/release_chain.py apply --slug "$GITHUB_REPOSITORY"

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "investigation": "decoder-composition--factorial-stack-composition",
+  "candidate": "arm15_RBSM_sstar_confirmation",
+  "baseline_features": "par-fused,worker-kernel-stack",
+  "candidate_features": "par-fused,worker-kernel-stack,retained-ranks,atlas-elim-bm8,atlas-settle-v6,atlas-magic-avx2",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "source_selection": "bench-factorial-v5-i9 (20261221T093449Z-1b0559ded49b, origin/evidence 9660fcf1529ebd408817a154158f1d6617020191)",
+  "secondary_loss_envelope": 1.015,
+  "rss_ceiling": 1.10,
+  "timing_predictions": {
+    "default": {
+      "wikidata_x4_10t": {
+        "base_ms": 102.97,
+        "pred_ms": 98.64,
+        "pred_ratio": 0.9592,
+        "pred_gb_s": 8.50,
+        "open_blocks_x1": 233
+      },
+      "wikidata_x1_1t": {
+        "base_ms": 211.71,
+        "pred_ms": 197.86,
+        "pred_ratio": 0.9379,
+        "open_blocks_x1": 233
+      },
+      "text_10t": { "pred_ratio": 0.9920, "rss_ratio": 1.0126, "role": "primary_tradeoff" },
+      "text_1t": { "pred_ratio": 0.9741, "rss_ratio": 1.0000, "role": "primary_tradeoff" },
+      "runs_10t": { "pred_ratio": 1.0000, "rss_ratio": 0.9948, "role": "guardrail", "v5_observed_ratio": 1.0255 },
+      "runs_1t": { "pred_ratio": 1.0012, "rss_ratio": 0.9998, "role": "guardrail" },
+      "pattern_10t": { "pred_ratio": 1.0000, "rss_ratio": 1.0021, "role": "guardrail", "v5_observed_ratio": 1.0226 },
+      "pattern_1t": { "pred_ratio": 0.9957, "rss_ratio": 0.9996, "role": "guardrail" },
+      "records_10t": { "pred_ratio": 1.0035, "rss_ratio": 0.9970, "role": "guardrail" },
+      "records_1t": { "pred_ratio": 0.9751, "rss_ratio": 0.9998, "role": "guardrail" },
+      "random_10t": { "pred_ratio": 0.9893, "rss_ratio": 1.0000, "role": "guardrail" },
+      "random_1t": { "pred_ratio": 0.9842, "rss_ratio": 0.9998, "role": "guardrail" }
+    },
+    "jcc32": {
+      "wikidata_x4_10t": {
+        "base_ms": 102.88,
+        "pred_ms": 98.73,
+        "pred_ratio": 0.9542,
+        "pred_gb_s": 8.50,
+        "open_blocks_x1": 233
+      },
+      "wikidata_x1_1t": {
+        "base_ms": 212.01,
+        "pred_ms": 199.55,
+        "pred_ratio": 0.9411,
+        "open_blocks_x1": 233
+      },
+      "text_10t": { "pred_ratio": 0.9922, "rss_ratio": 0.9859, "role": "primary_tradeoff" },
+      "text_1t": { "pred_ratio": 0.9812, "rss_ratio": 0.9998, "role": "primary_tradeoff" },
+      "runs_10t": { "pred_ratio": 0.9960, "rss_ratio": 0.9975, "role": "guardrail" },
+      "runs_1t": { "pred_ratio": 0.9916, "rss_ratio": 1.0000, "role": "guardrail" },
+      "pattern_10t": { "pred_ratio": 0.9776, "rss_ratio": 1.0298, "role": "guardrail" },
+      "pattern_1t": { "pred_ratio": 1.0123, "rss_ratio": 1.0004, "role": "guardrail" },
+      "records_10t": { "pred_ratio": 0.9899, "rss_ratio": 0.9985, "role": "guardrail" },
+      "records_1t": { "pred_ratio": 0.9658, "rss_ratio": 0.9998, "role": "guardrail" },
+      "random_10t": { "pred_ratio": 0.9878, "rss_ratio": 1.0016, "role": "guardrail" },
+      "random_1t": { "pred_ratio": 0.9747, "rss_ratio": 1.0000, "role": "guardrail" }
+    }
+  },
+  "counter_predictions_10t_x4": {
+    "instructions": {
+      "ratio_range": [0.880, 0.945],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.965,
+      "mechanism": "Combined instruction cuts from retained-ranks (R ~0.948), magic AVX2 scan (M ~0.974), BM8 elim (B ~0.990), and settle-v6 (S)"
+    },
+    "cycles": {
+      "ratio_range": [0.925, 0.985],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.990,
+      "mechanism": "Cycle reduction matching the combined ~4.1-4.6% Wikidata x4 10T wall-time gain"
+    },
+    "branch-misses": {
+      "ratio_range": [0.910, 0.990],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.995,
+      "mechanism": "BM8 sentinel-free elimination (B) and AVX2 magic scan (M) remove branch mispredictions"
+    },
+    "L1-dcache-load-misses": {
+      "ratio_range": [0.940, 1.005],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.995,
+      "mechanism": "Retained-ranks sequential scan (R) offsets random image_order gathers"
+    },
+    "l2_rqsts.miss": {
+      "ratio_range": [0.950, 1.010],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.995,
+      "mechanism": "Retained-ranks (R) and settle-v6 (S) reduce L2 misses"
+    },
+    "l2_rqsts.references": {
+      "ratio_range": [0.940, 1.010],
+      "required_for_mechanism": false,
+      "mechanism": "Fewer constructor memory references"
+    },
+    "LLC-load-misses": {
+      "ratio_range": [0.950, 1.160],
+      "required_for_mechanism": false,
+      "mechanism": "Informative only: M raises LLC misses (+13-16% alone) while S (-2%) and R (-1%) offset it"
+    }
+  },
+  "mechanism_confirmation_rule": "A passing timing run is PROMOTE only if both default and jcc32 pass policy (Wikidata gain beyond noise, no Wikidata loss beyond noise, #3822 1.5% envelope on text and secondary guardrails, RSS <= 1.10x) AND unmultiplexed (>= 95% enabled) Comet Lake perf stat confirms instructions <= 0.965, cycles <= 0.990, and at least one of branch-misses <= 0.995, L1-dcache-load-misses <= 0.995, or l2_rqsts.miss <= 0.995 in both builds. Otherwise a passing timing run is UNEXPLAINED. HOLD remains tied strictly to this frozen confirmation alone."
+}

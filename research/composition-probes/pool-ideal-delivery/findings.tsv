@@ -1,0 +1,8 @@
+scope	comparison	api	rounds	wall_ratio	ci95_low	ci95_high	observation	disposition
+VM Wikidata x1	construction+emission replay / real	Read	8	0.456	0.300	0.693	All 233 Open routes use production tour. No supported complementarity.	Diagnostic only
+VM Wikidata x1	targeted wake / control	Read	8	1.025	0.624	1.684	No resolved gain	Await registered i9 comparison
+VM Wikidata x1	targeted wake / control	lending	8	0.659	0.297	1.463	No resolved gain	Await registered i9 comparison
+VM Wikidata x1	size-aware recycling / control	Read	8	1.264	0.883	1.808	Median logical resize falls from 97202526 to 8110544 bytes	Do not advance from this screen
+VM Wikidata x1	size-aware recycling / control	lending	8	0.937	0.522	1.682	Median logical resize falls from 99901197 to 6310807 bytes	Do not advance from this screen
+VM Wikidata x1	packed suffix / control	Read	8	1.398	0.848	2.305	Median peak RSS ratio 1.063 exceeds guard	Do not advance from this screen
+VM Wikidata x1	packed suffix / control	lending	8	1.362	0.632	2.933	No resolved gain	Do not advance from this screen

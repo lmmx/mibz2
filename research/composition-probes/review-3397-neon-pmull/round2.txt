@@ -1,0 +1,18 @@
+/tmp/claude-0/s/678931051684/scratchpad/r2-miri-base.log:test runs::tests::miri_b5_review_fresh_runs_exact_capacity ... ok
+/tmp/claude-0/s/678931051684/scratchpad/r2-miri-base.log:test runs::tests::miri_b5_review_out_of_alphabet_symbols ... ok
+/tmp/claude-0/s/678931051684/scratchpad/r2-miri-base.log:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 239 filtered out; finished in 241.46s
+/tmp/claude-0/s/678931051684/scratchpad/r2-miri-base.log:exit 0
+/tmp/claude-0/s/678931051684/scratchpad/r2-qemu.log:test runs::tests::miri_b5_review_out_of_alphabet_symbols ... ok
+/tmp/claude-0/s/678931051684/scratchpad/r2-qemu.log:test runs::tests::miri_b5_review_fresh_runs_exact_capacity ... ok
+/tmp/claude-0/s/678931051684/scratchpad/r2-qemu.log:test runs::tests::miri_b5_review_neon_adversarial ... ok
+/tmp/claude-0/s/678931051684/scratchpad/r2-qemu.log:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 5.53s
+/tmp/claude-0/s/678931051684/scratchpad/r2-qemu.log:exit 0
+=== MUTANT src/runs.rs:914 (runs::tests::miri_b5_review_fresh)
+-    let words = m / 64 + 3;
++    let words = m / 64 + 1;
+KILLED (rc 1): test runs::tests::miri_b5_review_fresh_runs_exact_capacity ... error: Undefined Behavior: memory access failed: attempting to access 8 bytes, but got alloc222070+0x28 which is at or beyond the end of the allocation of size 40 bytes
+=== MUTANT src/runs.rs:1186 (runs::tests::miri_b5_review_out)
+-                let v = crate::mtf::second_neon(tail, (s - 1).min(255) - 32, f1, idx);
++                let v = crate::mtf::second_neon(tail, (s - 1).min(256) - 32, f1, idx);
+KILLED (rc 101): thread 'runs::tests::miri_b5_review_out_of_alphabet_symbols' (1001) panicked at src/mtf.rs:393:5:
+done

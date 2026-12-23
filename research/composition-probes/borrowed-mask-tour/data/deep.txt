@@ -1,0 +1,23 @@
+prefix train true median_ns 355727 p95_ns 687793
+prefix guards/pattern false median_ns 24 p95_ns 25
+prefix guards/runs false median_ns 24 p95_ns 26
+prefix guards/onebyte false median_ns 24 p95_ns 25
+prefix guards/random false median_ns 278213 p95_ns 1418610
+prefix guards/records false median_ns 238242 p95_ns 561759
+prefix guards/text false median_ns 276555 p95_ns 698668
+prefix guards/textx8 false median_ns 274576 p95_ns 733222
+ok q-4 106200119 true
+ok q0 106200110 true
+ok q4 106200096 true
+ok mixed 145400085 true
+error trailing Error { kind: TrailingData, block: None, bit: Some(47699816) }
+error truncate-early Error { kind: Truncated, block: Some(67), bit: Some(16554344) }
+error truncate-mid Error { kind: Truncated, block: Some(103), bit: Some(23519144) }
+error truncate-final Error { kind: Truncated, block: Some(220), bit: Some(47682008) }
+error mid-block-crc Error { kind: BlockCrc { stored: 2251305505, computed: 103821857 }, block: Some(110), bit: Some(24611544) }
+error last-block-crc Error { kind: BlockCrc { stored: 3782463789, computed: 1634980141 }, block: Some(219), bit: Some(47681720) }
+error late-table Error { kind: BadSelector, block: Some(217), bit: Some(47261488) }
+error last-magic Error { kind: BadBlockMagic, block: Some(219), bit: Some(47681720) }
+error combined-crc Error { kind: StreamCrc { stored: 3939322924, computed: 3939323436 }, block: Some(220), bit: Some(47682008) }
+error many-first Error { kind: BadCodeLength, block: Some(1), bit: Some(336) }
+error many-late Error { kind: SelectorOverrun, block: Some(67), bit: Some(16554344) }

@@ -1,0 +1,9 @@
+{
+  "rc": 0,
+  "timed_out": false,
+  "stdout": "checked 132 reader/error cases\n",
+  "stderr": "",
+  "user_s": 1.237434,
+  "sys_s": 4.260825,
+  "maxrss_kib": 102628
+}

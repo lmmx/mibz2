@@ -1,0 +1,2 @@
+date	finding	verdict	evidence
+2026-12-18	Walk-phase admission (b1) can recover at most the walk's 10-over-1 worker excess: 43-98 core-ms on Wikidata x4, 2.8-6.5% of qbase's 1513 in-API core-ms (4.4-10.0 ms wall at 1/9.8), before any gate cost; m2 L3 latency at 10 busy cores is 2.23x (2 MiB) but the real-pool walk inflates only 1.13x	STOP (bound from returned evidence; no build)	origin/evidence a2850cc6 distillate-i9/run-20261218T105848Z.tar.gz (sha256 b0d5f0f3) m2, m3; results/bound.txt; x4-core-ms-ledger

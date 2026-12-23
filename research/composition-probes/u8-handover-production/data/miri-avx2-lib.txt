@@ -1,0 +1,69 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling syn v3.0.9
+   Compiling libc v0.2.191
+   Compiling bytemuck v1.25.2
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling fearless_simd v1.2.0
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.27 (/home/user/mibz2)
+    Finished `test` profile [optimized + partial debuginfo] target(s) in 8.18s
+     Running unittests src/lib.rs (target/miri-avx2/miri/x86_64-unknown-linux-gnu/debug/build/mibz2/90dd30b893287b23/out/mibz2-90dd30b893287b23)
+warning: constant `ALL` is never used
+  --> src/parallel/service_unwind_tests.rs:44:7
+   |
+44 | const ALL: [OuterAt; 9] = [
+   |       ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `wrote` and `pooled` are never read
+   --> src/parallel/service_unwind_tests.rs:106:5
+    |
+103 | struct Ran {
+    |        --- fields in this struct
+...
+106 |     wrote: Result<(), Stopped>,
+    |     ^^^^^
+...
+114 |     pooled: u64,
+    |     ^^^^^^
+
+warning: function `every_point` is never used
+   --> src/parallel/service_unwind_tests.rs:259:4
+    |
+259 | fn every_point(input: (Vec<u8>, Vec<u8>)) -> u64 {
+    |    ^^^^^^^^^^^
+
+warning: function `parked` is never used
+   --> src/parallel/service_unwind_tests.rs:296:4
+    |
+296 | fn parked(z: &[u8], want: &[u8], last: u64) {
+    |    ^^^^^^
+
+warning: Miri does not support optimizations: the opt-level is ignored. The only effect of selecting a Cargo profile that enables optimizations (such as --release) is to apply its remaining settings, such as whether debug assertions and overflow checks are enabled.
+
+
+running 6 tests
+test block::tests::miri_compact_decode_and_pos256_edges ... ok
+test block::tests::miri_decode_runs_scalar_exact ... ok
+test mtf::compact_tests::miri_compact_mtf_pos256_edges ... ok
+test runs::tests::miri_compact_runs_front_parity ... ok
+test runs::tests::miri_runs_avx2_kernels_selected ... ok
+test runs::tests::miri_runs_front_word_boundaries_and_edges ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 231 filtered out; finished in 43.08s
+
+warning: 5 warnings emitted
+
+exit 0

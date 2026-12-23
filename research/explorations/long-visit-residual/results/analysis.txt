@@ -1,0 +1,82 @@
+== tgt 5 runs
+  M_ns               median   14.402  min   14.351  max   16.522
+  ts_ns              median    0.915  min    0.859  max    1.085
+  M_over_ts          median   15.734  min   15.078  max   16.761
+  real_ms            median   47.317  min   45.960  max   55.200
+  C/M                median    0.533  min    0.523  max    0.541
+  B_sorted/M         median    0.416  min    0.380  max    0.437
+  B_per/M            median    0.195  min    0.178  max    0.201
+  S_hot/M            median    0.046  min    0.041  max    0.066
+  Y_clamp16/M        median    0.143  min    0.132  max    0.154
+  Y_fix64/M          median    0.193  min    0.182  max    0.205
+  per64_left/M       median    0.374  min    0.357  max    0.415
+  sorted64_left/M    median    0.354  min    0.336  max    0.395
+  sh_head16/sh_head  median    1.038  min    1.029  max    1.049
+== tgtB 5 runs
+  M_ns               median   19.763  min   18.501  max   21.437
+  ts_ns              median    1.215  min    1.156  max    1.324
+  M_over_ts          median   16.191  min   16.006  max   16.299
+  real_ms            median   63.958  min   60.334  max   69.530
+  C/M                median    0.665  min    0.663  max    0.674
+  B_sorted/M         median    0.289  min    0.275  max    0.297
+  B_per/M            median   -0.279  min   -0.304  max   -0.267
+  S_hot/M            median    0.120  min    0.093  max    0.129
+  Y_clamp16/M        median    0.208  min    0.199  max    0.210
+  Y_fix64/M          median    0.201  min    0.196  max    0.217
+  per64_left/M       median    0.795  min    0.778  max    0.801
+  sorted64_left/M    median    0.414  min    0.392  max    0.449
+  sh_head16/sh_head  median    0.772  min    0.761  max    0.789
+== c00 3 runs
+  M_ns               median   12.718  min   12.543  max   12.759
+  ts_ns              median    0.747  min    0.743  max    0.757
+  M_over_ts          median   16.880  min   16.803  max   17.089
+  real_ms            median   32.525  min   32.188  max   32.719
+  C/M                median    0.386  min    0.381  max    0.388
+  B_sorted/M         median    0.576  min    0.574  max    0.581
+  B_per/M            median    0.466  min    0.463  max    0.473
+  S_hot/M            median    0.030  min    0.027  max    0.050
+  Y_clamp16/M        median    0.089  min    0.083  max    0.092
+  Y_fix64/M          median    0.124  min    0.121  max    0.133
+  per64_left/M       median    0.307  min    0.302  max    0.315
+  sorted64_left/M    median    0.304  min    0.303  max    0.310
+  sh_head16/sh_head  median    1.045  min    1.045  max    1.046
+== c07 3 runs
+  M_ns               median   13.002  min   12.874  max   13.844
+  ts_ns              median    0.757  min    0.751  max    0.848
+  M_over_ts          median   17.146  min   16.328  max   17.166
+  real_ms            median   34.462  min   34.143  max   37.671
+  C/M                median    0.376  min    0.374  max    0.390
+  B_sorted/M         median    0.570  min    0.564  max    0.582
+  B_per/M            median    0.482  min    0.474  max    0.482
+  S_hot/M            median    0.010  min    0.009  max    0.023
+  Y_clamp16/M        median    0.086  min    0.081  max    0.099
+  Y_fix64/M          median    0.121  min    0.110  max    0.135
+  per64_left/M       median    0.309  min    0.299  max    0.333
+  sorted64_left/M    median    0.304  min    0.296  max    0.306
+  sh_head16/sh_head  median    1.060  min    1.059  max    1.092
+== tgt 3 runs; ms over 233 blocks; fresh-warm = first-touch of the stream output
+  real      out  209.7 MB  warm  51.83  fresh  98.12  fresh-warm  46.29 ms = 0.221 ns/B
+  short     out   39.2 MB  warm  26.08  fresh  32.59  fresh-warm   6.51 ms = 0.166 ns/B
+  long      out  170.5 MB  warm  15.09  fresh  50.81  fresh-warm  35.72 ms = 0.210 ns/B
+  sorted    out  209.7 MB  warm  41.56  fresh  88.06  fresh-warm  46.50 ms = 0.222 ns/B
+  per       out  209.7 MB  warm  47.16  fresh  92.20  fresh-warm  45.04 ms = 0.215 ns/B
+  hot       out  209.7 MB  warm  51.45  fresh  96.61  fresh-warm  45.16 ms = 0.215 ns/B
+  clamp16   out   66.6 MB  warm  47.70  fresh  59.20  fresh-warm  11.50 ms = 0.173 ns/B
+  fix64     out  148.6 MB  warm  45.34  fresh  77.34  fresh-warm  32.00 ms = 0.215 ns/B
+  per64     out  148.6 MB  warm  36.41  fresh  66.60  fresh-warm  30.19 ms = 0.203 ns/B
+  sorted64  out  148.6 MB  warm  35.88  fresh  67.01  fresh-warm  31.13 ms = 0.210 ns/B
+  real->sorted (same bytes): warm gain 10.21 ms, fresh gain 10.06 ms, fresh/warm 0.98 (min 0.92 max 1.01)
+  real->per    (same bytes): warm gain 4.23 ms, fresh gain 5.24 ms, fresh/warm 1.24
+== tgtB 3 runs; ms over 233 blocks; fresh-warm = first-touch of the stream output
+  real      out  209.7 MB  warm  62.39  fresh 104.54  fresh-warm  42.00 ms = 0.200 ns/B
+  short     out   39.2 MB  warm  29.95  fresh  34.77  fresh-warm   4.47 ms = 0.114 ns/B
+  long      out  170.5 MB  warm  22.44  fresh  55.60  fresh-warm  32.29 ms = 0.189 ns/B
+  sorted    out  209.7 MB  warm  52.95  fresh  95.53  fresh-warm  41.73 ms = 0.199 ns/B
+  per       out  209.7 MB  warm  72.72  fresh 114.98  fresh-warm  42.07 ms = 0.201 ns/B
+  hot       out  209.7 MB  warm  62.65  fresh 103.77  fresh-warm  40.69 ms = 0.194 ns/B
+  clamp16   out   66.6 MB  warm  54.95  fresh  64.50  fresh-warm   9.55 ms = 0.143 ns/B
+  fix64     out  148.6 MB  warm  55.77  fresh  84.03  fresh-warm  27.97 ms = 0.188 ns/B
+  per64     out  148.6 MB  warm  55.84  fresh  83.43  fresh-warm  27.59 ms = 0.186 ns/B
+  sorted64  out  148.6 MB  warm  43.80  fresh  71.25  fresh-warm  27.01 ms = 0.182 ns/B
+  real->sorted (same bytes): warm gain 9.44 ms, fresh gain 8.96 ms, fresh/warm 0.95 (min 0.93 max 1.03)
+  real->per    (same bytes): warm gain -10.33 ms, fresh gain -10.45 ms, fresh/warm 1.01

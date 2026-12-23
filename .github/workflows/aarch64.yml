@@ -1,0 +1,186 @@
+# Native aarch64: the ARMv8 NEON and PMULL kernels (src/{crc,mtf,runs,rle}.rs, Kernels in
+# src/lib.rs) on real Arm hardware, never under emulation.
+#
+# - tests: the library and the kernel, corpus and decode suites, natively on a Linux Arm
+#   runner (ubuntu-24.04-arm) and on Apple Silicon (macos-15), with the detected kernels
+#   (NEON and PMULL where the CPU has them) and the portable ones both exercised.
+# - parity and timing (Linux Arm only: examples/ab.rs pins threads with sched_setaffinity):
+#   the seven corpora (`ab gen`, with the Wikidata windows of bench.yml), every arm's
+#   SHA-256 against libbzip2's (`AB_SHA256=1`, untimed), then `mibz2` (detected kernels)
+#   against `mibz2-scalar` (Kernels::scalar()) in the same binary, paired by round, at 1
+#   thread and at the runner's CPUs. The figures are the run's summary and artifact; they
+#   decide nothing by themselves (claim aarch64-neon-pmull-kernels' frozen stop_test does).
+name: aarch64
+
+on:
+  pull_request:
+    paths:
+      - "src/lib.rs"
+      - "src/crc.rs"
+      - "src/mtf.rs"
+      - "src/runs.rs"
+      - "src/rle.rs"
+      - ".github/workflows/aarch64.yml"
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Paired rounds of the timing (default 10)"
+        required: false
+
+concurrency:
+  group: aarch64-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  SCALE: 4 # ab gen's, as bench.yml's
+  SETTLE: 0.25
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Machine
+        run: |
+          uname -a
+          if [ -r /proc/cpuinfo ]; then grep -m1 -i features /proc/cpuinfo; lscpu | head -20; else sysctl -a | grep -E 'machdep.cpu.brand|hw.optional.arm' | head -20; fi
+      # (Linux only: the crate's non-Linux paths have lints of their own, outside this
+      # workflow's question; the stop test asks for x86_64 and aarch64 Linux clippy)
+      - name: Clippy (native)
+        if: runner.os == 'Linux'
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests (native, release)
+        run: cargo test --release --lib --test kernels --test mtf_kernels --test corpus --test decode
+
+  # The NEON and PMULL kernels' unsafe code under Miri, interpreted for the aarch64 target
+  # (NEON is part of its baseline; `+aes` lets Kernels::detect select PMULL): the CRC's
+  # lengths and alignments, RLE1, and the public and compact MTF and runs fronts, each
+  # against the scalar kernel
+  miri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: nightly
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@nightly # not the pin: Miri needs nightly (RUSTUP_TOOLCHAIN above)
+        with:
+          components: miri, rust-src
+          targets: aarch64-unknown-linux-gnu
+      # (the test oracle's bzip2-sys builds libbzip2's C for the target, even under Miri)
+      - name: aarch64 C compiler
+        run: sudo apt-get install -y -qq gcc-aarch64-linux-gnu > /dev/null
+      - name: Miri (aarch64, NEON and PMULL)
+        env:
+          RUSTFLAGS: -Ctarget-feature=+aes
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+        run: >-
+          cargo miri test --target aarch64-unknown-linux-gnu --lib --
+          crc::tests::miri_ rle::tests::miri_ runs::tests::miri_runs_front
+          runs::tests::miri_compact_runs_front mtf::compact_tests::miri_compact_mtf
+
+  # (not on pull requests: the paired timing is a registered measurement, run on the
+  # investigation branch or from the Actions tab, never repeated per push of a PR)
+  bench:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0 # (ab gen's text: the pinned tree in this history)
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+      # lbzip2: examples/windows.rs's check of the Wikidata blocks (as bench.yml)
+      - name: lbzip2
+        run: sudo apt-get install -y -qq lbzip2 > /dev/null && lbzip2 --version | head -1
+      - name: Build
+        run: |
+          { rustc -vV; cargo -V; } | tee toolchains.txt
+          cargo build --release --example ab --example windows
+          mkdir -p bin && cp target/release/examples/ab bin/ab
+      - name: Corpora
+        run: |
+          bin/ab gen corpora "$SCALE" 2> gen.txt || { cat gen.txt; exit 1; }
+          cat gen.txt
+          grep -q '^text source: pinned ' gen.txt || { echo "::error::ab gen's text is not the pinned tree"; exit 1; }
+      - name: Wikidata windows (cache)
+        uses: actions/cache@v4
+        with:
+          path: windows
+          key: bench-wikidata-${{ hashFiles('bench/wikidata.json') }}
+      - name: Wikidata windows
+        run: |
+          dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+          if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ] && git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null; then
+            git archive origin/bench-data "$dir" | tar -x || true
+          fi
+          python3 bench/wikidata.py fetch bench/wikidata.json "$dir"
+          python3 bench/wikidata.py build bench/wikidata.json "$dir" target/release/examples/windows corpora/wikidata.bz2
+          ls -l corpora
+      - name: Environment
+        run: bin/ab env | tee env.json
+      # Untimed: every arm's output against libbzip2's, by SHA-256, at 1 thread and at the
+      # runner's CPUs
+      - name: Parity
+        run: |
+          AB_SHA256=1 bin/ab run parity.jsonl --arms libbzip2,mibz2,mibz2-scalar --threads "1,$(nproc)" --rounds 1 --settle 0 corpora/*.bz2
+          python3 - <<'PY'
+          import json, collections
+          sha = collections.defaultdict(dict)
+          for line in open("parity.jsonl"):
+              r = json.loads(line)
+              assert not r.get("err"), r
+              sha[r["corpus"]][(r["arm"], r["threads"])] = r["sha256"]
+          bad = 0
+          for corpus, by in sorted(sha.items()):
+              ref = {v for (arm, _), v in by.items() if arm == "libbzip2"}
+              assert len(ref) == 1, (corpus, by)
+              ref = ref.pop()
+              for key, v in sorted(by.items()):
+                  ok = v == ref and v is not None
+                  bad += not ok
+                  print(f"{corpus:10} {key[0]:14} {key[1]:>2}T {'same' if ok else 'DIFFERENT'} {v}")
+          assert len(sha) == 7, sorted(sha)
+          assert bad == 0, f"{bad} arm(s) differ from libbzip2"
+          PY
+      - name: Run
+        env:
+          ROUNDS: ${{ inputs.rounds || '10' }}
+        run: |
+          bin/ab run runs.jsonl --arms mibz2,mibz2-scalar --threads "1,$(nproc)" --rounds "$ROUNDS" --settle "$SETTLE" corpora/*.bz2
+      - name: Summary
+        run: |
+          { echo "## NEON/PMULL (mibz2) against portable kernels (mibz2-scalar), native aarch64"; echo; cat toolchains.txt | sed 's/^/    /'; bin/ab summary runs.jsonl --ref mibz2-scalar; } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aarch64-bench
+          path: |
+            runs.jsonl
+            parity.jsonl
+            summary.md
+            env.json
+            gen.txt
+            toolchains.txt

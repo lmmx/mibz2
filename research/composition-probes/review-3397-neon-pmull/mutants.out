@@ -1,0 +1,26 @@
+=== MUTANT src/mtf.rs:473 s/n + 64 <= max/n + 48 <= max/ (runs::tests::miri_b5_review)
+-            if run <= 64 && n + 64 <= max {
++            if run <= 64 && n + 48 <= max {
+KILLED (rc 1): test runs::tests::miri_b5_review_neon_adversarial ... error: Undefined Behavior: memory access failed: attempting to access 16 bytes, but got alloc135559+0x7a which is only 15 bytes from the end of the allocation
+=== MUTANT src/rle.rs:258 s/i + 80 <= n/i + 72 <= n/ (rle::tests::miri_)
+-    while i + 80 <= n {
++    while i + 72 <= n {
+KILLED (rc 1): test rle::tests::miri_edge_runs ... error: Undefined Behavior: memory access failed: attempting to access 16 bytes, but got alloc149291+0x40 which is only 12 bytes from the end of the allocation
+=== MUTANT src/rle.rs:622 s/i + 19 <= n/i + 18 <= n/ (rle::tests::miri_)
+-    while i + 19 <= n {
++    while i + 18 <= n {
+KILLED (rc 1): test rle::tests::miri_edge_runs ... error: Undefined Behavior: memory access failed: attempting to access 16 bytes, but got alloc149795+0x17 which is only 15 bytes from the end of the allocation
+=== MUTANT src/crc.rs:221 s/1..blocks/1..=blocks/ (crc::tests::miri_)
+-    for b in 1..blocks {
++    for b in 1..=blocks {
+KILLED (rc 1): test crc::tests::miri_detected_crc_lengths_and_alignments ... error: Undefined Behavior: attempting a read access using <371534> at alloc147838[0x80], but that tag does not exist in the borrow stack for this location
+=== MUTANT src/runs.rs:914 s/m \/ 64 + 3/m \/ 64 + 1/ (runs::tests::miri_runs_front)
+-    let words = m / 64 + 3;
++    let words = m / 64 + 1;
+SURVIVED (rc 0)
+=== MUTANT src/runs.rs:1186 s/min(255) - 32/min(256) - 32/ (runs::tests::miri_b5_review)
+-                let v = crate::mtf::second_neon(tail, (s - 1).min(255) - 32, f1, idx);
++                let v = crate::mtf::second_neon(tail, (s - 1).min(256) - 32, f1, idx);
+SURVIVED (rc 0)
+ M src/runs/tests.rs
+done

@@ -1,0 +1,20 @@
+Linux 6.18.64 x86_64
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+Python 3.12.14
+git version 2.52.0
+strace -- version 6.13
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+Cpus_allowed_list:	0-4
+cpu.max 400000 100000
+memory.max 17179869184
+ticks/s 100
+page_size 4096
+thp_enabled always [madvise] never
+ldd (Debian GLIBC 2.41-12+deb13u4) 2.41
+observed 2026-12-16T14:52:08Z

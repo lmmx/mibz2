@@ -1,0 +1,14 @@
+A	hlc_huff_screen::drivers::a::run	0	1fbb0	339	89.6	36.95	49.70	19.62	25.15	-	-0.02	36.95	dependency chain (llvm-mca, registers)	886	70	30	5	5	44	32	0	11201248	4.1392e8	1724
+A	hlc_huff_screen::drivers::a::run	1	20b8b	116	20.6	8.82	9.79	3.62	11.71	-	4.09	11.71	branch mispredicts and their resolution (0.38/iter; +4.1 cycles/iter)	886	23	10	2	2	12	4	0	2183008	2.5565e7	1724
+V1	hlc_huff_screen::drivers::v1::run	0	22c50	303	85.8	35.20	46.87	29.75	29.75	-	0.00	35.20	dependency chain (llvm-mca, registers)	949	92	30	5	5	39	23	0	8400936	2.9573e8	1293
+V1	hlc_huff_screen::drivers::v1::run	1	23c9f	119	20.5	8.82	9.85	3.62	11.71	-	4.10	11.71	branch mispredicts and their resolution (0.38/iter; +4.1 cycles/iter)	949	23	10	2	2	12	4	0	1637256	1.9174e7	1293
+V2	hlc_huff_screen::drivers::v2::run	0	25c60	347	98.3	42.25	73.04	18.47	25.83	-	0.84	42.25	dependency chain (llvm-mca, registers)	934	76	31	5	5	44	38	0	8400936	3.5494e8	1293
+V2	hlc_huff_screen::drivers::v2::run	1	26e03	119	21.5	8.94	12.79	3.53	11.97	-	4.20	11.97	branch mispredicts and their resolution (0.38/iter; +4.2 cycles/iter)	934	23	10	2	2	12	4	0	1637256	1.9596e7	1293
+V3	hlc_huff_screen::drivers::v3::run	0	289b0	389	95.8	38.02	49.39	7.25	25.21	-	1.05	38.02	dependency chain (llvm-mca, registers)	928	70	30	5	5	36	30	0	8400936	3.1943e8	1293
+V3	hlc_huff_screen::drivers::v3::run	1	29bfe	119	20.5	8.82	9.82	3.62	11.71	-	4.10	11.71	branch mispredicts and their resolution (0.39/iter; +4.1 cycles/iter)	928	23	10	2	2	12	4	0	1637256	1.9174e7	1293
+V4	hlc_huff_screen::drivers::v4::run	0	2c420	314	91.9	34.81	43.80	26.41	26.41	-	0.00	34.81	dependency chain (llvm-mca, registers)	911	82	25	5	5	27	4	0	8400936	2.9242e8	1293
+V4	hlc_huff_screen::drivers::v4::run	1	2d462	118	21.5	8.88	12.82	3.53	11.97	-	4.21	11.97	branch mispredicts and their resolution (0.38/iter; +4.2 cycles/iter)	911	24	10	2	2	12	4	0	1637256	1.9596e7	1293
+V5	hlc_huff_screen::drivers::v5::run	0	2f6b0	312	91.0	34.40	40.40	26.41	26.41	-	0.00	34.40	dependency chain (llvm-mca, registers)	762	87	30	5	5	35	6	0	8400936	2.8901e8	1293
+V5	hlc_huff_screen::drivers::v5::run	1	2fd5b	129	24.3	11.19	12.22	6.59	12.21	-	2.99	12.21	branch mispredicts and their resolution (0.34/iter; +3.0 cycles/iter)	762	23	10	2	2	11	4	0	2279430	2.7834e7	1293
+V6	hlc_huff_screen::drivers::v6::run	0	32090	349	86.0	35.95	48.30	19.31	24.62	-	-0.14	35.95	dependency chain (llvm-mca, registers)	723	62	29	5	5	44	29	0	8400936	3.0197e8	1293
+V6	hlc_huff_screen::drivers::v6::run	1	3277a	134	25.3	11.17	14.01	6.50	12.45	-	3.23	12.45	branch mispredicts and their resolution (0.35/iter; +3.2 cycles/iter)	723	22	10	2	2	11	5	0	2279430	2.8386e7	1293

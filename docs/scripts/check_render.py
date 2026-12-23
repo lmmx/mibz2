@@ -209,7 +209,7 @@ def pages(site, selected):
         return
     for path in sorted(site.rglob("*.html")):
         rel = path.relative_to(site)
-        if rel.parts[0] in {"assets", "pr-preview"} or path.name == "404.html":
+        if rel.parts[0] in {"assets", "pr-preview", "lean"} or path.name == "404.html":
             continue
         yield path
 

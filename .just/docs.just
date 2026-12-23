@@ -18,9 +18,16 @@ docs-build: docs-bench
 
 # The build, the site checks and the examples in the pages
 docs-check: docs-build
+   python3 docs/scripts/render_stages.py --check
+   python3 docs/scripts/test_render_stages.py
+   python3 docs/scripts/test_build_lean_docs.py
    uv run --no-project -p 3.13 python docs/scripts/check_site.py
    uv run --no-project -p 3.13 python docs/scripts/check_render.py
    uv run pytest docs/site
+
+# Build LeanBwt-only API docs into site/lean/ via doc-gen4 Path B
+docs-lean:
+   python3 docs/scripts/build_lean_docs.py --out site/lean
 
 # Open the pages changed since BASE in Chromium: checks, and screenshots in site-shots/
 docs-look BASE="origin/master": docs-build

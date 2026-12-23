@@ -1,0 +1,25 @@
+exact: 233 blocks, 16320934 records, arms ["A", "C", "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12", "V13", "V14", "V15", "V16"] equal to A (First, ns, heads, over, edges, next, ovf, cuts, every out byte; zeroed and dirty buffers; fresh and warm scratch)
+arm	median_ms	min_ms	max_ms	ratio_median_vs_A	ns_per_record
+A	29.976	28.884	41.755	1.0000	1.837
+C	29.181	28.198	40.847	0.9735	1.788
+V1	30.112	29.225	44.083	1.0046	1.845
+V2	28.595	27.792	42.977	0.9539	1.752
+V3	28.071	27.499	41.967	0.9365	1.720
+V4	27.970	27.504	39.904	0.9331	1.714
+V6	29.630	28.832	41.934	0.9885	1.815
+V11	27.867	26.849	40.114	0.9297	1.707
+V12	27.134	26.465	39.669	0.9052	1.663
+V13	28.226	27.435	40.945	0.9416	1.729
+V14	26.177	25.665	38.740	0.8733	1.604
+V16	27.033	26.307	39.681	0.9018	1.656
+paired C/A: min 0.6940 median 0.9811 max 1.0838
+paired V1/A: min 0.7112 median 1.0195 max 1.0850
+paired V2/A: min 0.6834 median 0.9616 max 1.0407
+paired V3/A: min 0.6668 median 0.9505 max 1.0152
+paired V4/A: min 0.6778 median 0.9583 max 0.9825
+paired V6/A: min 0.7216 median 1.0068 max 1.0806
+paired V11/A: min 0.7687 median 0.9469 max 1.3178
+paired V12/A: min 0.7501 median 0.9163 max 1.0498
+paired V13/A: min 0.7706 median 0.9579 max 1.1815
+paired V14/A: min 0.7404 median 0.8917 max 0.9319
+paired V16/A: min 0.7464 median 0.9139 max 1.0373

@@ -1,0 +1,725 @@
+{
+  "mode": "10t_par_fused",
+  "candidates": [
+    {
+      "name": "BASE: Open (LIMIT=16, shipped)",
+      "category": "baseline"
+    },
+    {
+      "name": "REF-microarch: V6b + P6 (fixed m)",
+      "category": "reference",
+      "impls": {
+        "elimination": "V6_in_ctx",
+        "elim_construct": "V6b",
+        "spelling": "P6"
+      }
+    },
+    {
+      "name": "TARGET-Rank3 (-35% m, C_add=25ms)",
+      "category": "target_reference",
+      "count_deltas": {
+        "m": "-35%",
+        "long_spells": "-15%"
+      },
+      "extra_ms_x1": 6.25
+    },
+    {
+      "name": "WordIET:ref_L12",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24023630.0,
+        "strips": 931753.0,
+        "steps": 3255677.0,
+        "bands": 969950.0,
+        "long_spells": 1624738.0
+      },
+      "chase_l1_miss_override": 0.857256,
+      "chase_l2_miss_override": 0.282716
+    },
+    {
+      "name": "WordIET:ref_L8",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 20390399.0,
+        "strips": 1285937.0,
+        "steps": 4373604.0,
+        "bands": 1239982.0,
+        "long_spells": 1472420.0
+      },
+      "chase_l1_miss_override": 0.837225,
+      "chase_l2_miss_override": 0.228119
+    },
+    {
+      "name": "WordIET:ref_L4",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 17059348.0,
+        "strips": 1814297.0,
+        "steps": 6204802.0,
+        "bands": 1645940.0,
+        "long_spells": 1307662.0
+      },
+      "chase_l1_miss_override": 0.819899,
+      "chase_l2_miss_override": 0.173179
+    },
+    {
+      "name": "WordIET:W_elim_5_8_only",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 23236530.0,
+        "strips": 1283381.0,
+        "steps": 4636607.0,
+        "bands": 1476181.0,
+        "long_spells": 1662964.0
+      },
+      "chase_l1_miss_override": 0.856899,
+      "chase_l2_miss_override": 0.27416
+    },
+    {
+      "name": "WordIET:W_elim_2_4_only",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 20359982.0,
+        "strips": 3230593.0,
+        "steps": 11169213.0,
+        "bands": 4125726.0,
+        "long_spells": 1634913.0
+      },
+      "chase_l1_miss_override": 0.849547,
+      "chase_l2_miss_override": 0.211776
+    },
+    {
+      "name": "WordIET:L_top4_L4_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25126712.0,
+        "strips": 916411.0,
+        "steps": 3332658.0,
+        "bands": 1103201.0,
+        "long_spells": 1717123.0
+      },
+      "chase_l1_miss_override": 0.863338,
+      "chase_l2_miss_override": 0.303054
+    },
+    {
+      "name": "WordIET:L_top8_L4_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24431135.0,
+        "strips": 992631.0,
+        "steps": 3648379.0,
+        "bands": 1189464.0,
+        "long_spells": 1729999.0
+      },
+      "chase_l1_miss_override": 0.860793,
+      "chase_l2_miss_override": 0.29161
+    },
+    {
+      "name": "WordIET:L_top16_L4_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 22648031.0,
+        "strips": 1190767.0,
+        "steps": 4313506.0,
+        "bands": 1426958.0,
+        "long_spells": 1716296.0
+      },
+      "chase_l1_miss_override": 0.850564,
+      "chase_l2_miss_override": 0.265224
+    },
+    {
+      "name": "WordIET:L_top16_L4_cold24",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25017579.0,
+        "strips": 1073827.0,
+        "steps": 3950538.0,
+        "bands": 1405329.0,
+        "long_spells": 1866372.0
+      },
+      "chase_l1_miss_override": 0.865941,
+      "chase_l2_miss_override": 0.306498
+    },
+    {
+      "name": "WordIET:L_top4_L2_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24722776.0,
+        "strips": 1032364.0,
+        "steps": 3736648.0,
+        "bands": 1278691.0,
+        "long_spells": 1716786.0
+      },
+      "chase_l1_miss_override": 0.86151,
+      "chase_l2_miss_override": 0.297545
+    },
+    {
+      "name": "WordIET:L_top8_L2_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 23811084.0,
+        "strips": 1170740.0,
+        "steps": 4256770.0,
+        "bands": 1421182.0,
+        "long_spells": 1726999.0
+      },
+      "chase_l1_miss_override": 0.858692,
+      "chase_l2_miss_override": 0.282526
+    },
+    {
+      "name": "WordIET:L_top16_L2_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 21462459.0,
+        "strips": 1531560.0,
+        "steps": 5414165.0,
+        "bands": 1793430.0,
+        "long_spells": 1704100.0
+      },
+      "chase_l1_miss_override": 0.846882,
+      "chase_l2_miss_override": 0.244169
+    },
+    {
+      "name": "WordIET:L_top2_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25111054.0,
+        "strips": 1225298.0,
+        "steps": 4382161.0,
+        "bands": 1529133.0,
+        "long_spells": 1717244.0
+      },
+      "chase_l1_miss_override": 0.863857,
+      "chase_l2_miss_override": 0.300893
+    },
+    {
+      "name": "WordIET:L_top4_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24068228.0,
+        "strips": 1574928.0,
+        "steps": 5563007.0,
+        "bands": 1926497.0,
+        "long_spells": 1717587.0
+      },
+      "chase_l1_miss_override": 0.859576,
+      "chase_l2_miss_override": 0.285908
+    },
+    {
+      "name": "WordIET:L_top8_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 22711276.0,
+        "strips": 2089147.0,
+        "steps": 7361683.0,
+        "bands": 2424849.0,
+        "long_spells": 1715839.0
+      },
+      "chase_l1_miss_override": 0.857037,
+      "chase_l2_miss_override": 0.262233
+    },
+    {
+      "name": "WordIET:L_top12_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 20612877.0,
+        "strips": 3077383.0,
+        "steps": 10161226.0,
+        "bands": 3539668.0,
+        "long_spells": 1693781.0
+      },
+      "chase_l1_miss_override": 0.844681,
+      "chase_l2_miss_override": 0.218472
+    },
+    {
+      "name": "WordIET:F_top4_L4_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24467932.0,
+        "strips": 987207.0,
+        "steps": 3794165.0,
+        "bands": 1143308.0,
+        "long_spells": 1627334.0
+      },
+      "chase_l1_miss_override": 0.860003,
+      "chase_l2_miss_override": 0.292345
+    },
+    {
+      "name": "WordIET:F_top8_L4_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 23997388.0,
+        "strips": 1041101.0,
+        "steps": 4010849.0,
+        "bands": 1211261.0,
+        "long_spells": 1622801.0
+      },
+      "chase_l1_miss_override": 0.857719,
+      "chase_l2_miss_override": 0.285498
+    },
+    {
+      "name": "WordIET:F_top16_L4_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 22458794.0,
+        "strips": 1214292.0,
+        "steps": 4528662.0,
+        "bands": 1420636.0,
+        "long_spells": 1615294.0
+      },
+      "chase_l1_miss_override": 0.847194,
+      "chase_l2_miss_override": 0.261285
+    },
+    {
+      "name": "WordIET:F_top2_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 23077258.0,
+        "strips": 2290148.0,
+        "steps": 8646121.0,
+        "bands": 1740215.0,
+        "long_spells": 1443204.0
+      },
+      "chase_l1_miss_override": 0.855259,
+      "chase_l2_miss_override": 0.269243
+    },
+    {
+      "name": "WordIET:F_top4_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 22234977.0,
+        "strips": 2569612.0,
+        "steps": 9136869.0,
+        "bands": 1895934.0,
+        "long_spells": 1445455.0
+      },
+      "chase_l1_miss_override": 0.848825,
+      "chase_l2_miss_override": 0.254305
+    },
+    {
+      "name": "WordIET:F_top8_L0_cold16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 21124750.0,
+        "strips": 3050164.0,
+        "steps": 10391914.0,
+        "bands": 2100164.0,
+        "long_spells": 1441570.0
+      },
+      "chase_l1_miss_override": 0.842358,
+      "chase_l2_miss_override": 0.2347
+    },
+    {
+      "name": "WordIET:self_loop_L0",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25429671.0,
+        "strips": 1392789.0,
+        "steps": 4513364.0,
+        "bands": 1967692.0,
+        "long_spells": 1709635.0
+      },
+      "chase_l1_miss_override": 0.863917,
+      "chase_l2_miss_override": 0.301956
+    },
+    {
+      "name": "WordIET:self_loop_L2",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25919587.0,
+        "strips": 902873.0,
+        "steps": 3183943.0,
+        "bands": 1155058.0,
+        "long_spells": 1709102.0
+      },
+      "chase_l1_miss_override": 0.867762,
+      "chase_l2_miss_override": 0.311835
+    },
+    {
+      "name": "WordIET:LF_pair_top16_L0",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25712628.0,
+        "strips": 1004184.0,
+        "steps": 3805364.0,
+        "bands": 1086550.0,
+        "long_spells": 1741508.0
+      },
+      "chase_l1_miss_override": 0.869012,
+      "chase_l2_miss_override": 0.308507
+    },
+    {
+      "name": "WordIET:LF_pair_top64_L0",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24402921.0,
+        "strips": 1479614.0,
+        "steps": 5827225.0,
+        "bands": 1674879.0,
+        "long_spells": 1618192.0
+      },
+      "chase_l1_miss_override": 0.863825,
+      "chase_l2_miss_override": 0.290118
+    },
+    {
+      "name": "WordIET:LF_pair_top128_L0",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 21417067.0,
+        "strips": 2878635.0,
+        "steps": 10488631.0,
+        "bands": 3098147.0,
+        "long_spells": 1447956.0
+      },
+      "chase_l1_miss_override": 0.847215,
+      "chase_l2_miss_override": 0.238983
+    },
+    {
+      "name": "WordIET:LF_pair_top256_L0",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 15776718.0,
+        "strips": 5817212.0,
+        "steps": 16869662.0,
+        "bands": 4283890.0,
+        "long_spells": 1292683.0
+      },
+      "chase_l1_miss_override": 0.794871,
+      "chase_l2_miss_override": 0.119136
+    },
+    {
+      "name": "WordIET:LF_pair_top64_L2",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24787038.0,
+        "strips": 1095497.0,
+        "steps": 4322449.0,
+        "bands": 1302058.0,
+        "long_spells": 1644009.0
+      },
+      "chase_l1_miss_override": 0.865394,
+      "chase_l2_miss_override": 0.296589
+    },
+    {
+      "name": "WordIET:LF_pair_top256_L2",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 19240509.0,
+        "strips": 2353421.0,
+        "steps": 9178997.0,
+        "bands": 2909522.0,
+        "long_spells": 1446864.0
+      },
+      "chase_l1_miss_override": 0.836785,
+      "chase_l2_miss_override": 0.198239
+    },
+    {
+      "name": "WordIET:LF_pair_top256_L4",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 21290513.0,
+        "strips": 1434677.0,
+        "steps": 5514962.0,
+        "bands": 1709747.0,
+        "long_spells": 1539676.0
+      },
+      "chase_l1_miss_override": 0.843859,
+      "chase_l2_miss_override": 0.243164
+    },
+    {
+      "name": "WordIET:thick_adj_w2_16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 23828579.0,
+        "strips": 1242642.0,
+        "steps": 3959129.0,
+        "bands": 1265659.0,
+        "long_spells": 1721099.0
+      },
+      "chase_l1_miss_override": 0.856679,
+      "chase_l2_miss_override": 0.27864
+    },
+    {
+      "name": "WordIET:thick_adj_w4_16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24307608.0,
+        "strips": 1036528.0,
+        "steps": 3418325.0,
+        "bands": 1064971.0,
+        "long_spells": 1722825.0
+      },
+      "chase_l1_miss_override": 0.858159,
+      "chase_l2_miss_override": 0.286518
+    },
+    {
+      "name": "WordIET:thick_adj_w8_16",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 25032976.0,
+        "strips": 890531.0,
+        "steps": 3040423.0,
+        "bands": 938990.0,
+        "long_spells": 1723201.0
+      },
+      "chase_l1_miss_override": 0.861831,
+      "chase_l2_miss_override": 0.297865
+    },
+    {
+      "name": "WordIET:adaptive_blk_L8_L20",
+      "category": "wordiet_row_subset",
+      "counts_override_x1": {
+        "m": 24143569.0,
+        "strips": 1003598.0,
+        "steps": 3507094.0,
+        "bands": 1046986.0,
+        "long_spells": 1631658.0
+      },
+      "chase_l1_miss_override": 0.86267,
+      "chase_l2_miss_override": 0.291425
+    },
+    {
+      "name": "Direct:D_maxcut_static_indep",
+      "category": "direct_contraction",
+      "counts_override_x1": {
+        "m": 21352569.0
+      },
+      "chase_l1_miss_override": 0.828925,
+      "chase_l2_miss_override": 0.224551,
+      "extra_ms_x1": 126.63
+    },
+    {
+      "name": "Direct:D_maxcut_perblk_indep",
+      "category": "direct_contraction",
+      "counts_override_x1": {
+        "m": 21282805.0
+      },
+      "chase_l1_miss_override": 0.828816,
+      "chase_l2_miss_override": 0.22356,
+      "extra_ms_x1": 118.4
+    },
+    {
+      "name": "Direct:D_hot4_chain_all",
+      "category": "direct_contraction",
+      "counts_override_x1": {
+        "m": 24943934.0
+      },
+      "chase_l1_miss_override": 0.861595,
+      "chase_l2_miss_override": 0.297294,
+      "extra_ms_x1": 85.097
+    },
+    {
+      "name": "Direct:D_hot8_chain_all",
+      "category": "direct_contraction",
+      "counts_override_x1": {
+        "m": 24203847.0
+      },
+      "chase_l1_miss_override": 0.857999,
+      "chase_l2_miss_override": 0.284541,
+      "extra_ms_x1": 86.978
+    },
+    {
+      "name": "Direct:D_hot12_chain_all",
+      "category": "direct_contraction",
+      "counts_override_x1": {
+        "m": 22588819.0
+      },
+      "chase_l1_miss_override": 0.848077,
+      "chase_l2_miss_override": 0.253477,
+      "extra_ms_x1": 90.441
+    },
+    {
+      "name": "Direct:D_hot16_chain_all",
+      "category": "direct_contraction",
+      "counts_override_x1": {
+        "m": 20766391.0
+      },
+      "chase_l1_miss_override": 0.832878,
+      "chase_l2_miss_override": 0.215366,
+      "extra_ms_x1": 93.328
+    },
+    {
+      "name": "Direct:D_alt_2step_lit_oracle",
+      "category": "oracle",
+      "counts_override_x1": {
+        "m": 16439609.0
+      },
+      "chase_l1_miss_override": 0.765593,
+      "chase_l2_miss_override": 0.131681,
+      "extra_ms_x1": 0.0
+    },
+    {
+      "name": "FBucket1Hop:K=1",
+      "category": "fbucket_1hop",
+      "counts_override_x1": {
+        "m": 26550532.0
+      },
+      "chase_l1_miss_override": 0.870343,
+      "chase_l2_miss_override": 0.319905,
+      "extra_ms_x1": 29.489
+    },
+    {
+      "name": "FBucket1Hop:K=4",
+      "category": "fbucket_1hop",
+      "counts_override_x1": {
+        "m": 25454480.0
+      },
+      "chase_l1_miss_override": 0.863974,
+      "chase_l2_miss_override": 0.301364,
+      "extra_ms_x1": 60.22
+    },
+    {
+      "name": "FBucket1Hop:K=8",
+      "category": "fbucket_1hop",
+      "counts_override_x1": {
+        "m": 23705012.0
+      },
+      "chase_l1_miss_override": 0.849647,
+      "chase_l2_miss_override": 0.269793,
+      "extra_ms_x1": 93.053
+    },
+    {
+      "name": "FBucket1Hop:K=10",
+      "category": "fbucket_1hop",
+      "counts_override_x1": {
+        "m": 23257601.0
+      },
+      "chase_l1_miss_override": 0.843403,
+      "chase_l2_miss_override": 0.260881,
+      "extra_ms_x1": 107.714
+    },
+    {
+      "name": "FBucket1Hop:K=12",
+      "category": "fbucket_1hop",
+      "counts_override_x1": {
+        "m": 23329624.0
+      },
+      "chase_l1_miss_override": 0.844023,
+      "chase_l2_miss_override": 0.261201,
+      "extra_ms_x1": 125.354
+    },
+    {
+      "name": "FBucket1Hop:K=16",
+      "category": "fbucket_1hop",
+      "counts_override_x1": {
+        "m": 23564899.0
+      },
+      "chase_l1_miss_override": 0.846779,
+      "chase_l2_miss_override": 0.265802,
+      "extra_ms_x1": 153.008
+    },
+    {
+      "name": "Relabel:R1_byte_freq",
+      "category": "relabel",
+      "chase_l1_miss_override": 0.869977,
+      "chase_l2_miss_override": 0.320726,
+      "extra_ops_x1": {
+        "conjugate_row_4b_l3": 26567581.0
+      }
+    },
+    {
+      "name": "Relabel:R3_band_greedy",
+      "category": "relabel",
+      "chase_l1_miss_override": 0.867047,
+      "chase_l2_miss_override": 0.320955,
+      "extra_ops_x1": {
+        "conjugate_row_4b_l3": 26567581.0
+      }
+    },
+    {
+      "name": "Relabel:R4_radix_next_256",
+      "category": "relabel",
+      "chase_l1_miss_override": 0.872959,
+      "chase_l2_miss_override": 0.323763,
+      "extra_ops_x1": {
+        "conjugate_row_4b_l3": 26567581.0
+      }
+    },
+    {
+      "name": "Relabel:R8_oracle_tour",
+      "category": "oracle",
+      "chase_l1_miss_override": 0.06256,
+      "chase_l2_miss_override": 0.062559
+    },
+    {
+      "name": "WordCap:W_max=16B (0 LONG)",
+      "category": "wordcap",
+      "counts_override_x1": {
+        "m": 36380794.0,
+        "long_spells": 0.0
+      },
+      "chase_l1_miss_override": 0.905,
+      "chase_l2_miss_override": 0.445
+    },
+    {
+      "name": "InlineWidth:INLINE=32 (AVX2)",
+      "category": "inline_width",
+      "counts_override_x1": {
+        "long_spells": 1241741.0
+      },
+      "extra_ms_x1": 6.065
+    },
+    {
+      "name": "InlineWidth:INLINE=64 (AVX2)",
+      "category": "inline_width",
+      "counts_override_x1": {
+        "long_spells": 661385.0
+      },
+      "extra_ms_x1": 14.253
+    },
+    {
+      "name": "Hist:top3gram-v5e_dir12",
+      "category": "historical_atlas",
+      "counts_override_x1": {
+        "m": 5688501.682955668
+      },
+      "constructor_override_x1_ms": 364.53,
+      "consumer_override_x1_ms": 25.73
+    },
+    {
+      "name": "Hist:top3gram-v5h_surgical",
+      "category": "historical_atlas",
+      "counts_override_x1": {
+        "m": 5688501.682955668
+      },
+      "constructor_override_x1_ms": 392.74,
+      "consumer_override_x1_ms": 25.73
+    },
+    {
+      "name": "Hist:top3gram-v4d (i9 meas)",
+      "category": "historical_atlas",
+      "counts_override_x1": {
+        "m": 5688501.682955668
+      },
+      "constructor_override_x1_ms": 531.39,
+      "consumer_override_x1_ms": 25.73
+    },
+    {
+      "name": "Hist:BandBipartite-v9 (nat)",
+      "category": "historical_atlas",
+      "counts_override_x1": {
+        "m": 22155084.300597385
+      },
+      "constructor_override_x1_ms": 234.71,
+      "consumer_override_x1_ms": 82.0
+    },
+    {
+      "name": "Hist:wf1-wavefront (i9 nat)",
+      "category": "historical_atlas",
+      "counts_override_x1": {
+        "m": 5688501.682955668
+      },
+      "constructor_override_x1_ms": 498.19,
+      "consumer_override_x1_ms": 30.12
+    },
+    {
+      "name": "Hist:top3gram-Cmax-oracle",
+      "category": "historical_atlas",
+      "counts_override_x1": {
+        "m": 5688501.682955668
+      },
+      "constructor_override_x1_ms": 145.89,
+      "consumer_override_x1_ms": 25.73
+    }
+  ]
+}

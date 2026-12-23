@@ -923,3 +923,68 @@ def test_bz2_decompressor_parity_with_stdlib():
     bad_crc[-2] ^= 0x01
     with pytest.raises(mibz2.DecodeError):
         mibz2.BZ2Decompressor().decompress(bytes(bad_crc))
+
+
+# Outputs past the 4 MiB handover (`bytes_from_vec` in src/python.rs: an uninitialised
+# `bytes` filled back to front in 4 MiB steps), at a length no step divides
+BIG = sample(13_000_007, seed=7)
+BIG_COMPRESSED = bz2.compress(BIG, compresslevel=9)
+
+
+@pytest.mark.parametrize("threads", [1, 2, 4])
+def test_handover_decompress_large(threads):
+    assert mibz2.decompress(BIG_COMPRESSED, threads=threads) == BIG
+    tail = bz2.compress(b"x" * 5_000_000)
+    assert mibz2.decompress(BIG_COMPRESSED + tail, threads=threads) == BIG + b"x" * 5_000_000
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+def test_handover_whole_reads_large(tmp_path, threads):
+    path = tmp_path / "big.bz2"
+    path.write_bytes(BIG_COMPRESSED)
+    with mibz2.open(path, threads=threads) as f:
+        assert f.read() == BIG
+        assert f.raw.verified
+        assert f.read() == b""
+    with mibz2.BZ2Reader(path, threads=threads) as r:
+        assert r.readall() == BIG
+        assert r.verified
+    with mibz2.BZ2Reader(io.BytesIO(BIG_COMPRESSED), threads=threads) as r:
+        head = r.read(1234)
+        assert head == BIG[:1234]
+        assert r.read(None) == BIG[1234:]
+    with mibz2.open(io.BytesIO(BIG_COMPRESSED), threads=threads) as f:
+        # a sized read past the handover, then the rest
+        assert f.read(9_000_001) == BIG[:9_000_001]
+        assert f.read(-1) == BIG[9_000_001:]
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+def test_handover_corrupt_and_truncated_large(threads):
+    bad = bytearray(BIG_COMPRESSED)
+    bad[len(bad) * 7 // 8] ^= 0x10
+    with pytest.raises(mibz2.DecodeError):
+        mibz2.decompress(bytes(bad), threads=threads)
+    with mibz2.BZ2Reader(io.BytesIO(bytes(bad)), threads=threads) as r:
+        with pytest.raises(mibz2.DecodeError):
+            r.readall()
+        assert not r.verified
+    with mibz2.open(io.BytesIO(BIG_COMPRESSED[:-100]), threads=threads) as f:
+        with pytest.raises(mibz2.DecodeError):
+            f.read()
+        assert not f.raw.verified
+
+
+@pytest.mark.parametrize("shrinks", [True, False])
+def test_readall_both_routes(monkeypatch, tmp_path, shrinks):
+    # the handover route (Linux/glibc) and the chunk-and-join route (elsewhere) agree
+    monkeypatch.setattr(mibz2, "_HANDOVER_SHRINKS", shrinks)
+    path = tmp_path / "big.bz2"
+    path.write_bytes(BIG_COMPRESSED)
+    with mibz2.open(path, threads=2) as f:
+        assert f.read() == BIG
+        assert f.raw.verified
+    with mibz2.BZ2Reader(io.BytesIO(COMPRESSED)) as r:
+        assert r.read(10) == DATA[:10]
+        assert r.readall() == DATA[10:]
+        assert r.readall() == b""

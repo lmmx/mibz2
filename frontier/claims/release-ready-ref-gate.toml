@@ -1,0 +1,29 @@
+id = "release-ready-ref-gate"
+title = "Release benchmark ready tags only once every release reference their recipe needs exists on origin at the expected commit"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 3433
+owned_paths = [".github/workflows/run-signal.yml", "bench/run_requests.py", "bench/test_run_requests.py"]
+mechanisms = ["release-ready-ref-gate"]
+needs_louis = ""
+question = """
+Owner direction 15 December 2026 (docs/journal/decisions.md, "release benchmark ready tags wait for every release reference their recipe needs"). The 0.5.28 scaling attempt bench-release-scaling/20261215T093017Z-233673b9a921 (args v0.5.28 py-0.5.27) started at 09:30:17Z and failed in 8 s because the annotated v0.5.28 tag was only created by Deploy Release at 09:30:25Z: its ready tag was issued before a reference its recipe resolves existed on origin.
+
+Make the prevention mechanical in the release workflow, not a matter of publication timing:
+1. Every issuer of ready/<recipe> (run-signal.yml's manual `ready` path, bench/run_requests.py reconcile, and any release-workflow step that queues RELEASING §5 runs) refuses, fail-closed, unless each release reference named in the queued row's args= (bench/workstation-queue.txt; tags such as v0.5.28, py-0.5.27) exists on origin and peels to the commit the row expects. Declare the expected commit mechanically (for example args=v0.5.28@<40-hex> or an equivalent reviewed form that await-submit.sh and run-queue.sh still parse), not in prose.
+2. Regression coverage in the existing suites: the observed race (reference absent when the ready tag would be issued), a reference peeling to the wrong commit, a lightweight versus annotated tag, and the passing case; existing run-request tests stay green.
+3. Update RELEASING §5 / OPERATIONS workstation wording only where it names the ordering, folding the wording it replaces.
+"""
+why = """
+A release benchmark that starts before its references exist fails without measuring and its exact-pin attempt cannot simply be rerun; release History then waits on recovery.
+"""
+stop_test = """
+A gate that can still issue a ready tag for a recipe whose named release reference is absent or at another commit, or that weakens any existing run-request condition, is not done.
+"""
+done_when = """
+The ref-resolution gate is merged under the merge gates with its regression tests green, and the next release's §5 queueing goes through it.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3422", "https://github.com/lmmx/mibz2/pull/3424"]

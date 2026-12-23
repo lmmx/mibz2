@@ -1,0 +1,101 @@
+# bench-distillate-i9 run-20261218T105848Z, scored by i9/score.py (frozen rule, i9/README.md; predictions frozen at 05c92d65).
+# Bundle: evidence branch a2850cc6, distillate-i9/run-20261218T105848Z.tar.gz, sha256 b0d5f0f30f8dd99289aa3150d33950b0102e5fcbaf6e26dad0ada2fcba51d40e; recipe at 1a707240.
+# Builds: default = cargo --release as pinned; jcc32 = RUSTFLAGS -C llvm-args=-x86-branches-within-32B-boundaries.
+## Measurement 1: Open's whole worker decode, warm, n workers on n cores, each its own block
+# llc = LONGEST_LAT_CACHE.MISS a decode (setup subtracted); spill = llc at n less the same block's llc alone (n=1),
+# mean over the n workers, median over reps; predicted = the frozen DRAM line fills a worker and block (step 5).
+build	tag	n	llc	llc_per_KB	llc_ref	spill	predicted_fills	spill/pred	load_l3_miss	pred_dram_loads	us_decode	pred_t_max	us/pred	ipc	imc_lines_per_decode
+default	059	1	59	0.07	444013	0	0	nan	6	0	1462.9	718.7	2.035	1.84	nan
+default	059	6	35439	39.38	441422	35380	31635	1.118	315	2240	1547.6	1030.1	1.502	1.85	22976
+default	059	7	55982	62.20	434768	55930	44585	1.254	541	3329	1588.2	1202.2	1.321	1.79	35437
+default	0510	1	46	0.05	402633	0	0	nan	5	0	1511.4	757.8	1.994	1.90	nan
+default	0510	6	8044	8.94	397443	8003	8128	0.985	90	897	1546.0	753.8	2.051	1.96	5297
+default	0510	7	16067	17.85	392380	16020	16308	0.982	146	1887	1550.0	779.3	1.989	1.94	10722
+jcc32	059	1	74	0.08	444470	0	0	nan	6	0	1490.2	718.7	2.073	1.92	nan
+jcc32	059	6	35617	39.58	437921	35529	31635	1.123	313	2240	1563.0	1030.1	1.517	1.93	23053
+jcc32	059	7	55560	61.73	434354	55486	44585	1.244	597	3329	1595.6	1202.2	1.327	1.88	35187
+jcc32	0510	1	40	0.04	398236	0	0	nan	5	0	1499.6	757.8	1.979	1.98	nan
+jcc32	0510	6	7683	8.54	395143	7640	8128	0.940	83	897	1554.3	753.8	2.062	2.04	5047
+jcc32	0510	7	16049	17.83	394464	16009	16308	0.982	149	1887	1561.5	779.3	2.004	2.02	10655
+# verdicts (frozen rule, README): per (tag, n>1) cell, spill/pred < 0.5 'LRU over-spills', 0.5-2 'level confirmed', > 2 'under-predicts';
+# shape: 0.5.9 spills more than 0.5.10 at 6 and at 7; 7 workers spill more than 6 for each tag; 0.5.9/0.5.10 within 2x of 3.89 (6) and 2.73 (7)
+default: 059@6 level confirmed (1.12); 059@7 level confirmed (1.25); 0510@6 level confirmed (0.98); 0510@7 level confirmed (0.98) | 0.5.9>0.5.10 at 6: True, at 7: True, 7>6 for 0.5.9: True, for 0.5.10: True | ratio at 6 4.42 vs 3.89 (within 2x); ratio at 7 3.49 vs 2.73 (within 2x)
+default: 1 worker (predicted 0 fills): 059 alone 59 LLC misses a decode (0.07 a KB); 0510 alone 46 LLC misses a decode (0.05 a KB)
+jcc32: 059@6 level confirmed (1.12); 059@7 level confirmed (1.24); 0510@6 level confirmed (0.94); 0510@7 level confirmed (0.98) | 0.5.9>0.5.10 at 6: True, at 7: True, 7>6 for 0.5.9: True, for 0.5.10: True | ratio at 6 4.65 vs 3.89 (within 2x); ratio at 7 3.47 vs 2.73 (within 2x)
+jcc32: 1 worker (predicted 0 fills): 059 alone 74 LLC misses a decode (0.08 a KB); 0510 alone 40 LLC misses a decode (0.04 a KB)
+builds: the verdicts agree
+
+## Measurement 2: load-to-use latency on one core against busy cores (each busy core: 8 chases through 1.5 MiB)
+build	k	clock_GHz	size_KiB	ns_min	ns_median	cycles_min	cycles_median	busy_ns_per_load_per_chain	loaders_alive
+default	1	5.294	128	2.27	2.27	12.0	12.0	nan	yes
+default	1	5.294	1024	10.31	10.32	54.6	54.6	nan	yes
+default	1	5.294	2048	11.01	11.02	58.3	58.3	nan	yes
+default	1	5.294	4096	11.33	11.34	60.0	60.0	nan	yes
+default	1	5.294	65536	78.65	78.71	416.4	416.7	nan	yes
+default	2	5.289	128	2.85	2.85	15.1	15.1	12.82	yes
+default	2	5.289	1024	10.32	10.67	54.6	56.5	12.82	yes
+default	2	5.289	2048	11.08	11.30	58.6	59.8	12.82	yes
+default	2	5.289	4096	11.35	11.35	60.0	60.0	12.82	yes
+default	2	5.289	65536	79.65	79.71	421.2	421.6	12.82	yes
+default	4	4.992	128	3.06	3.07	15.3	15.3	15.55	yes
+default	4	4.992	1024	11.14	11.15	55.6	55.6	15.55	yes
+default	4	4.992	2048	11.90	11.91	59.4	59.5	15.55	yes
+default	4	4.992	4096	12.29	12.29	61.3	61.3	15.55	yes
+default	4	4.992	65536	80.71	80.91	402.9	403.9	15.55	yes
+default	6	4.894	128	2.45	2.45	12.0	12.0	15.01	yes
+default	6	4.894	1024	12.10	12.11	59.2	59.3	15.01	yes
+default	6	4.894	2048	12.91	12.92	63.2	63.2	15.01	yes
+default	6	4.894	4096	14.90	14.93	72.9	73.1	15.01	yes
+default	6	4.894	65536	80.87	80.87	395.8	395.8	15.01	yes
+default	8	4.892	128	4.14	4.15	20.3	20.3	15.44	yes
+default	8	4.892	1024	12.77	12.79	62.5	62.5	15.44	yes
+default	8	4.892	2048	15.63	15.64	76.5	76.5	15.44	yes
+default	8	4.892	4096	19.43	19.48	95.0	95.3	15.44	yes
+default	8	4.892	65536	82.18	82.22	402.0	402.2	15.44	yes
+default	10	4.881	128	3.90	3.91	19.0	19.1	20.96	yes
+default	10	4.881	1024	21.23	21.27	103.7	103.8	20.96	yes
+default	10	4.881	2048	24.52	24.55	119.7	119.9	20.96	yes
+default	10	4.881	4096	33.42	33.50	163.2	163.5	20.96	yes
+default	10	4.881	65536	87.83	87.83	428.7	428.8	20.96	yes
+jcc32	1	5.295	128	2.27	2.27	12.0	12.0	nan	yes
+jcc32	1	5.295	1024	10.31	10.31	54.6	54.6	nan	yes
+jcc32	1	5.295	2048	11.02	11.02	58.3	58.4	nan	yes
+jcc32	1	5.295	4096	11.34	11.34	60.0	60.0	nan	yes
+jcc32	1	5.295	65536	78.87	78.98	417.6	418.1	nan	yes
+jcc32	2	5.292	128	4.04	4.05	21.4	21.4	12.80	yes
+jcc32	2	5.292	1024	10.32	10.33	54.6	54.6	12.80	yes
+jcc32	2	5.292	2048	11.04	11.04	58.4	58.4	12.80	yes
+jcc32	2	5.292	4096	11.36	11.36	60.1	60.1	12.80	yes
+jcc32	2	5.292	65536	79.13	79.46	418.8	420.5	12.80	yes
+jcc32	4	4.992	128	2.41	2.41	12.0	12.0	15.49	yes
+jcc32	4	4.992	1024	11.16	11.16	55.7	55.7	15.49	yes
+jcc32	4	4.992	2048	11.78	11.92	58.8	59.5	15.49	yes
+jcc32	4	4.992	4096	12.27	12.28	61.3	61.3	15.49	yes
+jcc32	4	4.992	65536	80.65	80.71	402.6	402.9	15.49	yes
+jcc32	6	4.894	128	2.46	2.46	12.0	12.0	15.03	yes
+jcc32	6	4.894	1024	12.20	12.21	59.7	59.8	15.03	yes
+jcc32	6	4.894	2048	13.15	13.15	64.4	64.4	15.03	yes
+jcc32	6	4.894	4096	14.66	14.70	71.8	72.0	15.03	yes
+jcc32	6	4.894	65536	81.17	81.34	397.3	398.1	15.03	yes
+jcc32	8	4.893	128	3.18	3.18	15.6	15.6	15.53	yes
+jcc32	8	4.893	1024	12.67	12.68	62.0	62.0	15.53	yes
+jcc32	8	4.893	2048	15.00	15.03	73.4	73.5	15.53	yes
+jcc32	8	4.893	4096	19.94	20.01	97.6	97.9	15.53	yes
+jcc32	8	4.893	65536	81.35	81.50	398.0	398.8	15.53	yes
+jcc32	10	4.883	128	4.28	4.29	20.9	20.9	21.24	yes
+jcc32	10	4.883	1024	19.18	19.21	93.6	93.8	21.24	yes
+jcc32	10	4.883	2048	24.14	24.20	117.9	118.2	21.24	yes
+jcc32	10	4.883	4096	31.47	31.57	153.7	154.2	21.24	yes
+jcc32	10	4.883	65536	86.52	86.89	422.5	424.3	21.24	yes
+default: 2 MiB median latency relative to k=1, ns (cycles at each k's clock): k=1 1.000 (1.000), k=2 1.025 (1.024), k=4 1.081 (1.019), k=6 1.172 (1.084), k=8 1.419 (1.311), k=10 2.228 (2.054)
+jcc32: 2 MiB median latency relative to k=1, ns (cycles at each k's clock): k=1 1.000 (1.000), k=2 1.002 (1.001), k=4 1.082 (1.020), k=6 1.193 (1.103), k=8 1.364 (1.260), k=10 2.196 (2.025)
+
+## Measurement 3: Open's settled walk per block, min over the reps (us), against the frozen prediction (predictions/walk.tsv)
+build	workers	blocks	measured_mean	pred_mean	ratio	ratio_min	ratio_max	in_band	slope_ns_row	pred_slope	slope_ratio	intercept_us	pred_intercept	corr	secondary_ratio	median_over_min
+default	1	233	358.1	325.8	1.099	0.913	1.302	212/233	2.685	3.192	0.841	51.9	-38.3	0.994	0.962	1.030
+default	10	233	404.2	351.6	1.150	0.987	1.331	232/233	3.093	3.345	0.925	51.5	-29.8	0.985	1.016	1.174
+jcc32	1	233	357.0	325.8	1.096	0.906	1.277	210/233	2.655	3.192	0.832	54.3	-38.3	0.994	0.959	1.070
+jcc32	10	233	403.9	351.6	1.148	0.993	1.321	231/233	3.091	3.345	0.924	51.4	-29.8	0.986	1.015	1.163
+default: 10 workers over 1, walk time: measured 1.129, predicted 1.079
+jcc32: 10 workers over 1, walk time: measured 1.131, predicted 1.079
+OUTCOME SCORED: m1 default: 059@6 level confirmed; 059@7 level confirmed; 0510@6 level confirmed; 0510@7 level confirmed / jcc32: 059@6 level confirmed; 059@7 level confirmed; 0510@6 level confirmed; 0510@7 level confirmed | m2 curve recorded | m3 default w1 level 1.10 (outside 8.5%), slope 0.84 (outside); default w10 level 1.15 (outside 8.5%), slope 0.92 (within); jcc32 w1 level 1.10 (outside 8.5%), slope 0.83 (outside); jcc32 w10 level 1.15 (outside 8.5%), slope 0.92 (within); default w10/w1 1.13 vs 1.08; jcc32 w10/w1 1.13 vs 1.08

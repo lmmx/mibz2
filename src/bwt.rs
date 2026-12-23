@@ -103,13 +103,14 @@ pub trait InverseBwt: Default + Send {
     /// sends the caller the shipped way, with nothing handed over. Called only when `folds`
     /// is true.
     #[cfg(feature = "mtf-fold")]
+    #[allow(private_interfaces)]
     fn fold_runs(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut crate::runs::Runs,
         buf: &mut Vec<u8>,
         k: crate::Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         let _ = (b, scratch, buf, k, admitted);
         crate::runs::fold::Outcome::Bailed
@@ -140,6 +141,52 @@ pub trait InverseBwt: Default + Send {
         let _ = (r, n, orig_ptr, out, k);
         unreachable!("invert_runs on a kernel that doesn't read runs");
     }
+
+    /// Optional combined BWT inversion + local RLE1 expansion + block CRC-32 computation.
+    fn invert_and_unrle_runs(
+        &mut self,
+        r: &crate::runs::Runs,
+        n: usize,
+        orig_ptr: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: crate::Kernels,
+    ) -> RunsInvertResult {
+        let _ = (r, n, orig_ptr, out, rle_runs, k);
+        RunsInvertResult::NotHandled
+    }
+
+    /// Research (`split-flatq`): whether this kernel supports the co-designed `SplitMtf + FlatQ16`
+    /// handoff directly from `Runs::split`.
+    #[cfg(feature = "split-flatq")]
+    fn supports_split_flatq(&self) -> bool {
+        false
+    }
+
+    /// Research (`split-flatq`): invert and optionally RLE1-settle directly from `Runs::split`.
+    #[cfg(feature = "split-flatq")]
+    fn invert_and_unrle_split(
+        &mut self,
+        r: &crate::runs::Runs,
+        n: usize,
+        orig_ptr: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: crate::Kernels,
+    ) -> RunsInvertResult {
+        let _ = (r, n, orig_ptr, out, rle_runs, k);
+        RunsInvertResult::NotHandled
+    }
+}
+
+/// Result of [`InverseBwt::invert_and_unrle_runs`].
+pub enum RunsInvertResult {
+    /// Kernel declined (or requested clean retry from retained `Runs`): caller runs `invert_runs` + `rle::unrle_in_place`.
+    NotHandled,
+    /// Block inverted into `out` (raw pre-RLE1 bytes): caller runs `rle::unrle_in_place`.
+    Inverted,
+    /// Block inverted, RLE1-expanded, and block CRC-32 computed directly into `out`.
+    FinishedCrc(u32),
 }
 
 /// The plain walk: one chain of dependent loads (lbzip2's and libbzip2's)
@@ -1869,7 +1916,8 @@ pub(crate) fn prefetch<const H: u8>(t: *const u32, row: u32) {
             _ => _mm_prefetch::<_MM_HINT_T0>(p as *const i8),
         }
     };
-    #[cfg(target_arch = "aarch64")]
+    // (not under Miri, which interprets no inline assembly: a prefetch is only a hint)
+    #[cfg(all(target_arch = "aarch64", not(miri)))]
     // SAFETY: a prefetch never faults and writes nothing
     unsafe {
         match H {
@@ -1884,7 +1932,7 @@ pub(crate) fn prefetch<const H: u8>(t: *const u32, row: u32) {
             }
         }
     };
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(not(any(target_arch = "x86_64", all(target_arch = "aarch64", not(miri)))))]
     let _ = p;
 }
 
