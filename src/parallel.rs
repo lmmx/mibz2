@@ -5468,6 +5468,70 @@ mod plan_tests {
         }
     }
 
+    /// Indented text has more RLE1 runs in a block than a program will edit, so its captures are
+    /// refused. Each refused block is walked from the construction it already has: one
+    /// construction a block, the stream decoder's bytes, and its errors on a damaged stream. A
+    /// block past the cap goes to `Segmented` without entering the kernel.
+    #[test]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
+    fn a_refused_capture_walks_its_own_construction() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let i9 = Machine::of(10, 2, 20 << 20);
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let words: Vec<String> = (0..24)
+            .map(|i| format!("name_{}", i * 7919 % 997))
+            .collect();
+        let mut code = Vec::new();
+        while code.len() < 5_000_000 {
+            code.resize(code.len() + 4 * (1 + next() as usize % 5), b' ');
+            for _ in 0..3 {
+                code.extend_from_slice(words[next() as usize % words.len()].as_bytes());
+                code.push(b' ');
+            }
+            code.push(b'\n');
+        }
+        let enc = crate::placed::tests::bzip2(&code, "-9");
+        let counts = || {
+            (
+                crate::open::witness::ACCEPTED.load(Relaxed),
+                crate::open::witness::WALKED.load(Relaxed),
+            )
+        };
+        let before = counts();
+        let (out, b) = observe_builds(|| {
+            with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap())
+        });
+        assert!(out == code);
+        assert!(b.is_empty(), "the direct route answered: {b:?}");
+        let after = counts();
+        assert!(after.1 >= before.1 + 5, "walked {before:?} {after:?}");
+        // damage anywhere gives the stream decoder's error
+        for at in [enc.len() / 7, enc.len() / 2, enc.len() - 30] {
+            let mut bad = enc.clone();
+            bad[at] ^= 0x10;
+            let want =
+                crate::decode_parallel_shaped(&bad, 10, crate::whole::Shape::for_input(bad.len()));
+            let got = with_machine(i9.clone(), || crate::decode_parallel(&bad, 10));
+            assert_eq!(
+                got.map_err(|e| e.to_string()).map(|v| v.len()),
+                want.map_err(|e| e.to_string()).map(|v| v.len())
+            );
+        }
+    }
+
     /// (Miri-sized) the deferred interval tour end to end on a checked-in 400 KB stream (19 KB compressed) of word
     /// text with runs of many lengths: capture, edited dictionary, tape recording through
     /// `chase_pages`, spelling with tile CRCs, a reused `Program`, and the forced bypass, all at
