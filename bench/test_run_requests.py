@@ -1374,25 +1374,71 @@ class Admission(Fixture):
             self.PINNED % "args=red pin={sha}" + " with args=blue later")
         self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
 
-    def test_the_split_is_the_runners_own(self):
-        """Against the shell itself: run-queue.sh's sentinel, then await-submit.sh's read."""
-        for value in ("-", "a", "a,b", "a,", ",a", "a,,b", ",", ",,", "a,,", "-,a", "a\\b,c"):
-            shell = subprocess.run(
-                ["bash", "-c", 'args=$1; [[ -n $args && $args != - ]] || exit 0; '
-                 'IFS=, read -r -a out <<<"$args"; ((${#out[@]})) && printf "%s\\0" "${out[@]}"; :',
-                 "_", value], capture_output=True, text=True, check=True).stdout
-            self.assertEqual(rr.runner_split(value), shell.split("\0")[:-1], value)
-        # and the scripts still read them that way
+    def test_the_gate_reads_the_queue_with_the_runners_own_commands(self):
         here = Path(__file__).resolve().parent
-        self.assertIn("[[ -n $args && $args != - ]]", (here / "run-queue.sh").read_text())
-        self.assertIn('IFS=, read -r -a args <<<"$2"', (here / "await-submit.sh").read_text())
+        queue, waiter = (here / "run-queue.sh").read_text(), (here / "await-submit.sh").read_text()
+        for script, theirs, ours in (
+            (queue, "grep -v '^[[:space:]]*#' <<<\"$queue\"", None),
+            (queue, "awk 'NF>=2 {a = \"-\"; for (k=3; k<=4 && k<=NF; k++) "
+                    "if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}'", None),
+            (queue, "read -r recipe branch args ready <<<", None),
+            (queue, "[[ -n $args && $args != - ]]", "[[ -n $given && $given != - ]]"),
+            (waiter, 'IFS=, read -r -a args <<<"$2"', 'IFS=, read -r -a args <<<"$given"'),
+            (waiter, 'exploratory_py" lane --recipe "$recipe" --queue -', None),
+        ):
+            self.assertIn(theirs, script)
+            if "exploratory_py" not in theirs:
+                self.assertIn(ours or theirs, rr.RUNNER_ENTRIES)
+        got = rr.runner_read(
+            "# bench-z b\n  # bench-z b\nbench-a\nbench-a b args=- x\nbench-a b args=x, y\n"
+            "bench-a b args=x,,y\nbench-a b d args=x\nbench-a b d e args=x\n"
+            "bench-a b args=x\u00a0pin=1 y\n  bench-a\tb\targs= args=q\n")
+        self.assertEqual(got, [("bench-a", "b", a) for a in (
+            [], ["x"], ["x", "", "y"], ["x"], [], ["x\u00a0pin=1"], ["q"])])
+
+    def test_rows_in_two_lanes_or_an_unknown_one_are_refused(self):
+        for lane, needle in (("exploratory", "more than one lane"), ("mistake", "unknown lane")):
+            with self.subTest(lane):
+                self.setUp()
+                row = self.refused_on_both_paths(
+                    needle, f"{RECIPE} {BRANCH} args=red lane={lane} demo",
+                    self.PINNED % "args=red pin={sha}")
+                self.assertEqual(row.gate, "admission")
+
+    def test_an_exploratory_row_beside_an_unknown_lane_is_refused(self):
+        row = self.refused_on_both_paths(
+            "unknown lane",
+            f"{RECIPE} {BRANCH} args=red expect=5m pin={{sha}} claim={CLAIM} lane=exploratory demo",
+            f"{RECIPE} {BRANCH} args=red lane=mistake demo")
+        self.assertEqual(row.gate, "admission")
+        self.assertIn("unknown lane", row.reason)
+
+    def test_a_request_cannot_send_an_exploratory_row_to_production(self):
+        self.refused_on_both_paths(
+            "lane, not production", self.PINNED % "args=red pin={sha} lane=exploratory")
+
+    def test_a_separator_only_python_splits_on_is_refused(self):
+        self.refused_on_both_paths(
+            "no validated queue row carries", self.PINNED % "args=red\u00a0pin={sha}")
+
+    def test_equal_rows_are_one_entry(self):
+        row, spent, _ = self.with_args(
+            self.PINNED % "args=red pin={sha}", f"{RECIPE} {BRANCH} args=red again")
+        self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
 
     def test_a_row_without_a_pin_that_the_runner_would_run_is_counted(self):
         for rows in ((f"{RECIPE} {BRANCH} demo", self.PINNED % "args=red pin={sha}"),
                      (self.PINNED % "args=red pin={sha}", f"{RECIPE} {BRANCH} demo")):
             with self.subTest(rows):
                 self.setUp()
-                self.assertEqual(self.refused_on_both_paths("(none)", *rows).gate, "duplicate-row")
+                self.assertEqual(self.refused_on_both_paths("rows that differ", *rows).gate, "duplicate-row")
+
+    def test_rows_with_two_validated_arguments_are_refused_on_both_paths(self):
+        row = self.refused_on_both_paths(
+            "rows that differ", self.PINNED % "args=red pin={sha}",
+            f"{RECIPE} {BRANCH} args=blue demo",
+            pin_args="args=red demo\n" + f"{RECIPE} {BRANCH} args=blue")
+        self.assertEqual(row.gate, "duplicate-row")
 
     def test_an_explicit_request_takes_the_same_gate(self):
         self.pin(row=False)

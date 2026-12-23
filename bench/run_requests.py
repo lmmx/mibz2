@@ -435,27 +435,34 @@ class World:
                 peeled = sha
         return peeled or plain
 
+    def runner_lane(self, recipe):
+        """The recipe's lane by the waiter's own check, which refuses mixed or unknown lanes."""
+        try:
+            return exploratory.lane_of(self.queue_text(), recipe)
+        except exploratory.Refusal as e:
+            raise Refused(str(e)) from None
+
     def runner_entries(self, recipe):
-        """The distinct (branch, arguments) entries of the recipe that the runner can run, as
-        bench/run-queue.sh and bench/await-submit.sh read them (equal rows are one entry): every
-        uncommented row counts, with or without pin=, and args= is a column only in the third or
-        fourth field. One in a later column is refused, since the runner would drop it without a
-        word; the description after the columns is prose."""
-        rows = []
-        for line in self.queue_text().splitlines():
-            fields = line.split()
-            if len(fields) < 2 or line.lstrip().startswith("#") or fields[0] != recipe:
-                continue
+        """The distinct (branch, arguments) entries of a production recipe that the runner can
+        run. The runner's own commands read them (RUNNER_ENTRIES), so that no second parser can
+        disagree; equal rows are one entry. An args= column that the runner would drop without a
+        word is refused."""
+        lane = self.runner_lane(recipe)
+        if lane != exploratory.PRODUCTION:
+            raise Refused(f"{recipe}'s queue row is in the {lane} lane, not production")
+        text = self.queue_text()
+        for line in text.splitlines():
+            fields = re.split(r"[ \t]+", line.strip(" \t"))
             columns = list(itertools.takewhile(COLUMN.match, fields[2:]))
-            if any(column.startswith("args=") for column in columns[2:]):
+            if fields[0] == recipe and any(c.startswith("args=") for c in columns[2:]):
                 raise Refused(
                     f"{recipe}'s queue row has args= where the runner does not read it: "
                     "make it the third or fourth field"
                 )
-            given = [field[5:] for field in fields[2:4] if re.match("args=.", field)]
-            entry = (fields[1], runner_split(given[-1]) if given else [])
-            if entry not in rows:
-                rows.append(entry)
+        rows = []
+        for entry in runner_read(text):
+            if entry[0] == recipe and entry[1:] not in rows:
+                rows.append(entry[1:])
         return rows
 
     def admission_refusal(self, sha, recipe):
@@ -478,7 +485,10 @@ class World:
             return json.loads(text) if text else None
 
         try:
-            for _, args in self.runner_entries(recipe) or [("", [])]:
+            entries = self.runner_entries(recipe)
+            if len(entries) > 1:
+                return f"{recipe} has queue rows that differ: the runner would try each of them"
+            for _, args in entries or [("", [])]:
                 problem = ab_recipe_ci.refusal(
                     self.cwd, sha, recipe, args, lambda: self.checks(sha), manifest
                 )
@@ -1011,13 +1021,31 @@ def check_review(world, number, review, sha):
 COLUMN = re.compile(r"[a-z]+=")
 
 
-def runner_split(args):
-    """An args= value as the recipe receives it: "-" is the runner's mark for no arguments, and
-    `IFS=, read -r -a` drops one empty field at the end."""
-    if args == "-":
-        return []
-    fields = args.split(",")
-    return fields[:-1] if fields[-1] == "" else fields
+# How the runner reads the queue: run-queue.sh's R_ENTRIES and run_one, then await-submit.sh's
+# --args. The commands are theirs; bench/test_run_requests.py checks that the scripts still have them.
+RUNNER_ENTRIES = r"""
+queue=$(cat)
+{ grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
+    | awk 'NF>=2 {a = "-"; for (k=3; k<=4 && k<=NF; k++) if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}' \
+    | while IFS= read -r line; do
+  read -r recipe branch args ready <<<"$line"
+  given=$args; args=()
+  [[ -n $given && $given != - ]] && IFS=, read -r -a args <<<"$given"
+  printf '%s\0' "$recipe" "$branch" "${#args[@]}" "${args[@]}"
+done
+"""
+
+
+def runner_read(text):
+    """[(recipe, branch, [argument, ...])] for every row the runner can run."""
+    p = subprocess.run(["bash", "-c", RUNNER_ENTRIES], input=text, capture_output=True, text=True)
+    if p.returncode or p.stderr:
+        raise Unavailable(f"cannot read the queue as the runner does: {p.stderr.strip()[:200]}")
+    fields, entries = iter(p.stdout.split("\0")[:-1]), []
+    for recipe in fields:
+        branch, count = next(fields), int(next(fields))
+        entries.append((recipe, branch, [next(fields) for _ in range(count)]))
+    return entries
 
 
 def check_admission(world, sha, recipe):
@@ -1241,6 +1269,7 @@ def evaluate_row(world, row, rows, now):
         raise Gate("receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before")
     if row.missing:
         raise Gate("row-fields", f"the row is not a run request: {row.missing}")
+    _gated("admission", world.runner_lane, recipe)
     # the runner also runs rows without a pin, so in the production lane one that differs from
     # this row counts too (the exploratory lane keeps its own admission)
     if (
