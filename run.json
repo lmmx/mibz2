@@ -5,11 +5,11 @@
   "custodian": "0e70ef46972e16f7",
   "custody_deadline": "2026-12-23T12:17:57Z",
   "mode": "swarm",
-  "reason": "Check 11:14Z: peers 1 and 3 running; peer 2 not terminal, awaiting CI on its own PR #3920 at 91b276d6, hold live; no refill; custody deadline 12:17:57Z; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "Check 11:20Z: peers 1 and 3 running; peer 2 not terminal, awaiting CI on its own PR #3920 at 91b276d6, hold live; no refill; custody deadline 12:17:57Z; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:57Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T11:14:42Z"
+  "updated_at": "2026-12-23T11:20:45Z"
 }
