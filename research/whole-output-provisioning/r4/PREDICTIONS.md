@@ -29,5 +29,7 @@ Ratios to v0.5.35's `decode_parallel`, default build. The range is where I expec
 | peak RSS, `into` | within 2% on Wikidata and the sequences |
 | held between calls after x4 | 0.90-0.95 GiB with `into`, 0.07 with `decode_parallel` |
 
+(The rule was tightened after review and before any i9 row; no figure here was changed.)
+
 Classes: UNCHANGED, MATERIAL, NO COST, HOLDS, RESOLVED, NO LOSS, WITHIN. Least sure: RESOLVED (the i9's
 glibc may differ from the VM's 2.39) and `plain` in a growing sequence.

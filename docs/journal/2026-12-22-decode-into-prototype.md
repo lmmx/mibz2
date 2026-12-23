@@ -19,9 +19,10 @@ out.release();                                      // or drop it
 - **The same bytes or the same error as `decode_parallel`**, by the same dispatch. As there, the process
   aborts if memory for the output is refused; `ErrorKind` is a closed enum, and a new kind would break
   callers who match on it.
+- **An error keeps nothing new.** If the buffer grew during a decode that then failed, it is released.
 - **`OutputBuffer` is opaque.** A caller's slice cannot grow, and a `Vec` can grow only by copying or by
   zeroing the new part. Being opaque, what it keeps can change without changing the API.
-- **It holds its largest size until `release()` or drop.** Later it could offer a limit (`shrink_to`), which
+- **It holds its largest size, and the decoder's working memory, until `release()` or drop.** Later it could offer a limit (`shrink_to`), which
   is left out until someone needs one.
 - **`decode_parallel` is untouched** except that a helper of its general route, `whole::fill_epoch`, is now
   generic over the destination's byte type, and its reader loop is shared.
@@ -31,7 +32,8 @@ out.release();                                      // or drop it
 Before a decode the buffer is extended to the route's own estimate. If a block still does not fit, the
 threads join with that block decoded and not yet placed; the buffer grows with its finished prefix
 kept; the next epoch goes on from the same plans. `decode_parallel` throws such an attempt away and starts
-again on its general route. That is the case for output over 24 times its input, or over 1 GiB.
+again on its general route. Before it grows, the finished prefix must follow the stream structure, combined
+CRCs included, up to the block that did not fit (section 5 says why). Starting again is the case for output over 24 times its input, or over 1 GiB.
 
 | system | the buffer | growth |
 |---|---|---|
@@ -58,7 +60,7 @@ scratch also adds to what is held between calls. The i9 decides whether either h
 
 ## 4. Safety
 
-All the `unsafe` is `into::Map`: `mmap`, `mremap`, `munmap`, one slice, and `Send` and `Sync`. The argument:
+All the `unsafe` is in `src/into/map.rs`: `mmap`, `mremap`, `munmap`, one slice, and `Send` and `Sync`. The argument:
 
 1. A `Map` alone owns one private anonymous mapping, at the address and length recorded in it.
 2. The only slice of it comes from `bytes(&mut self)`, so while it moves or is unmapped no slice is alive. The
@@ -69,11 +71,11 @@ All the `unsafe` is `into::Map`: `mmap`, `mremap`, `munmap`, one slice, and `Sen
 
 | check | result |
 |---|---|
-| unit tests, with the mapping and with the vector | 8 of 8 each |
+| unit tests, with the mapping and with the vector | 11 of 11 each |
 | Miri, the mapping and the threaded assembly | passes |
 | damaged inputs against `decode_parallel`, exact error included | 550, on both routes |
-| fuzz, one buffer for the whole run, debug assertions | 4,430 cases, 268 growing during a decode; libbzip2 agrees with each accepted one |
-| mutation, 19 edits (`mutate.py`) | all rejected, after four survivors led to new tests |
+| fuzz, one buffer for the whole run, debug assertions | 5,193 cases on the final code (4,430 before it), 488 growing during a decode; libbzip2 agrees with each accepted one, and no error leaves more memory held |
+| mutation (`mutate.py`) | MUTATION |
 | type check for macOS (both), Windows, aarch64 and 32-bit musl | passes |
 
 **Hard limits** (`limits.py`): two files, 63.5 and 250 MB, decoded twice over. The least limit that suffices, in
@@ -89,7 +91,34 @@ MiB, to 8:
 176 runs, each the right bytes or an abort that says memory was refused. **Not done:** a limit on physical
 memory (a cgroup), and a run on real macOS or Windows; the vector has been run only on Linux.
 
-## 5. The i9 test
+## 5. What the independent review found
+
+The review (#3899, 6470952685) found no memory-unsafety and objected on two counts.
+
+**A few kilobytes of faulty input took gigabytes.** Put a stream with a wrong combined CRC in front of
+120 streams of 45 MB of zeros: 6 KB in all. `decode_parallel` returns its error at tens of MiB. The
+prototype's direct route checked the stream structure only after the last block, and so grew to 5.2 GiB
+first, and kept it. Now it checks the finished prefix before each growth. The same kind of input, my
+own replay on the 10-core dispatch, peak MiB over the process's start:
+
+| fault, then N bombs | `decode_parallel` | `into`, before (the review's figures) | `into`, now |
+|---|--:|--:|--:|
+| combined CRC, 60 | 63 | 2,648 | 66 |
+| combined CRC, 120 | 76 | 5,227 | 63 |
+| a byte after the first stream, 60 | 48 | 2,654 | 63 |
+
+A valid 1.35 GB output from 1.5 KB still grows nine times and is accepted: 1,360 MiB at peak against
+`decode_parallel`'s 1,662. Valid bombs are as open to callers as they were.
+
+**No test saw memory given back.** An edit that never unmaps passed. Tests now cover drop, `release()`, the
+kept scratch and errors, and the review's edits are in `mutate.py`. Two are not caught and are left:
+never calling `settle`, which rule 5 of the i9 test judges, and freeing the old vector after the new one
+is made, which costs only peak memory where there is no `mremap`.
+
+It also found the i9 rules too ready to call noise a slowdown and silent on some cells. They were
+rewritten before any i9 row: `r4/README.md`, "How often chance decides".
+
+## 6. The i9 test
 
 `bench-decode-into-i9`, registered in `research/whole-output-provisioning/r4/README.md` with its rule, and
 predictions in `PREDICTIONS.md`: first, repeat, growing and single-use calls, release, and memory held between

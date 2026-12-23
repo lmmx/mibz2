@@ -17,6 +17,12 @@ INTO, MAP, KEPT, WHOLE = (
     "src/placed/contiguous/kept.rs",
     "src/whole.rs",
 )
+# the same tests, quicker to build after each edit
+QUICK = {
+    "CARGO_PROFILE_RELEASE_LTO": "off",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16",
+    "CARGO_INCREMENTAL": "1",
+}
 EDITS = [
     (
         "map: extend when already long enough",
@@ -160,6 +166,7 @@ def run(job: tuple) -> tuple:
             stderr=subprocess.STDOUT,
             text=True,
             start_new_session=True,
+            env=os.environ | QUICK,
         )
         try:
             said, _ = p.communicate(timeout=240)
@@ -175,7 +182,11 @@ def run(job: tuple) -> tuple:
 
 
 def lane(jobs: list) -> list:
-    return [run(j) for j in jobs]
+    done = []
+    for j in jobs:
+        done.append(run(j))
+        print(f"{done[-1][1]:10} {done[-1][0]}", flush=True)
+    return done
 
 
 def main() -> None:
@@ -196,8 +207,6 @@ def main() -> None:
             for part in pool.map(lane, [[j for j in jobs if j[1] % 3 == k] for k in range(3)])
             for r in part
         ]
-    for name, what in done:
-        print(f"{what:10} {name}")
     if any(w.startswith(("BAD", "SURVIVED")) for _, w in done):
         sys.exit(1)
 
