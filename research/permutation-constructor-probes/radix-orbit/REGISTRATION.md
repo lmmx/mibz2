@@ -48,3 +48,13 @@ labels as digits instead of tabulating powers. No change to existing STOPs.
   and ≥8/9 wins on **both** exact-hit cells, never a decoder PASS. No fitting,
   timing retries or i9 queue. At most one distinct rescue after a failed arm,
   freeze it separately. No production code, no catalogue change.
+
+## Follow-up after the primary count and native screen
+
+The real 48 non-Open r=n blocks are unresolved by the run bound.
+Check them all without timing from the original windows, identify the true
+hits by the defining stable-sort equation and cross-check the Rust detector,
+output and CRC. Also weaken the negative result's hypotheses. Permit up to
+16 affine predictions per run, each slope 2..256, unrelated intercepts
+per run and arbitrary labels. Give every match free. Apply the same
+one-link-per-miss and L2 screen, no further timing. No new rescue after this.
