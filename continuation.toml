@@ -1,0 +1,11 @@
+action = "merge-3928"
+by = "claude-code"
+claim = "decoder-composition--unit-price-drift"
+critical = false
+declared_at = 1798026233
+dep = "pr:3928@02b0e48e9ef883820a884c2000bf6d149c58f826"
+independent = false
+key = "decoder-composition--unit-price-drift--merge-3928"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. Integrate only the route-preserving counting pass (src/open.rs, src/open/dense.rs; CI incl. rust, miri, bench applies). The widened bound is withdrawn after runs at 4 threads read 1.405: not a candidate, and bench-admission-rows-i9 (e5ddc83c) must not be queued. Producer hold (instance 4a62014921992535) expires 18:24Z 23 Dec. Then: coord.py head-sha, applicable checks at this exact head, squash with that expected head and an explicit message without AI attribution, head-sha --merged, release. The producer may finish this itself while its hold is live; otherwise reacquire the investigation once the hold is released or expired, never over it. If the head moved (dead-ends.tsv conflict or fix), declare a new pin."
+priority = 2
+state = "waiting"
