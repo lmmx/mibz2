@@ -1,8 +1,8 @@
 # The front can write Open's first pass itself (23 December 2026)
 
 **Result.** On `decode_parallel`'s fresh-output route, the MTF front now queues Open's retained ranks and
-lists its strips directly. The run records and the whole of Pass 1 are gone. On a 4-core VM the call is 7.5% shorter
-on Wikidata and 8.6 to 9.8% shorter on three held-out Wikidata chunks, in both code layouts. Output is exact. It
+lists its strips directly. The run records and the whole of Pass 1 are gone. On a 4-core VM the call is 7 to 10% shorter
+on Wikidata and on held-out Wikidata chunks, in both code layouts. Output is exact. It
 is off by default (`front-ranks`), and nothing has run on the i9 yet.
 
 Files, frozen rule and raw results:
@@ -69,10 +69,12 @@ Later calls in a process, ratio to 0.5.35, 95% interval:
 
 | input | default | JCC-32B |
 |---|--:|--:|
-| Wikidata x1, final code | 0.924 [0.915, 0.932] | 0.925 [0.917, 0.933] |
-| held out, c07, final code | 0.911 [0.904, 0.918] | 0.914 [0.906, 0.923] |
-| held out, c02 | 0.910 [0.896, 0.924] | 0.913 [0.901, 0.925] |
-| held out, c05 | 0.903 [0.895, 0.911] | 0.902 [0.894, 0.910] |
+| **Wikidata x1, corrected base, 40 rounds** | **0.901 [0.874, 0.928]** | **0.929 [0.911, 0.947]** |
+| **held out, c07, corrected base, 40 rounds** | **0.925 [0.907, 0.944]** | **0.909 [0.876, 0.944]** |
+| Wikidata x1, first base | 0.924 [0.915, 0.932] | 0.925 [0.917, 0.933] |
+| held out, c07, first base | 0.911 [0.904, 0.918] | 0.914 [0.906, 0.923] |
+| held out, c02, first base | 0.910 [0.896, 0.924] | 0.913 [0.901, 0.925] |
+| held out, c05, first base | 0.903 [0.895, 0.911] | 0.902 [0.894, 0.910] |
 | the same build again, final run | 1.002, 1.000 | 1.003, 1.000 |
 | `runs` | 0.993 [0.978, 1.009] | 0.993 [0.981, 1.006] |
 | `text` | 1.011 [0.9995, 1.023] | 1.008 [0.999, 1.018] |
@@ -84,8 +86,10 @@ noisier run and never enter. Peak RSS on x4 is unchanged (876 against 880 MiB).
 **Correction, same day.** The base in every timing here was this branch built without the feature, and that build was
 not quite 0.5.35: three of Open's construction functions carried the unused `ret_start` recorder. Output was
 unaffected. The recorder is now compiled only with the feature, and every library function of the default build has
-master's machine code (`onebyte`'s 2 to 3% in CI prompted the comparison; it runs none of those three). The timings are being
-repeated against the corrected base.
+master's machine code (`onebyte`'s 2 to 3% in CI prompted the comparison; it runs none of those three). The bold rows
+repeat the timing against the corrected base, on a noisier machine after a restart. The first base, timed beside it, is
+0.984 [0.949, 1.020], 1.012 [0.992, 1.032], 1.009 [0.994, 1.025] and 0.998 [0.967, 1.030], so the mistake does not show. An
+earlier 16-round repeat was too noisy to settle and is kept (`pair-vm-4`). The guards were not repeated.
 
 ## 6. Checks
 
@@ -95,7 +99,7 @@ repeated against the corrected base.
   shipped one finishes with the same rows and records.
 - 7,200 damaged files, on the final code, give the same error, block and bit position as the base.
 - All 233 Open blocks are still captured as Programs, now with retained ranks.
-- All test suites pass with the feature on, and clippy is clean.
+- All test suites pass with the feature on, clippy is clean, and the default build has master's machine code.
 
 **Not done.** `src/runs/ranks.rs` has a new unsafe loop. It needs an independent B5 review before any merge into a
 default, and no Miri run has covered it. The mutation test never produced a damaged file that still decodes.

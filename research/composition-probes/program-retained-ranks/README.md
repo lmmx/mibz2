@@ -61,6 +61,9 @@ after `runs` came out 1 to 3% slower; the chunks `h02` and `h07` were first read
 - `results/pair-vm-1.txt`: all arms, Wikidata and held-out `h05`, before the two limits.
 - `results/pair-vm-2.txt`, `guards-vm-4.txt`: with them, beside an A/A copy; `h02` is new.
 - `results/pair-vm-3-final.txt`: the final source, 16 rounds, A/A copy; `h07` is new.
+- `results/pair-vm-5-corrected-base.txt`: **the figures to quote**, 40 rounds: E is 0.901 [0.874, 0.928] / 0.929 [0.911, 0.947] on
+  Wikidata and 0.925 [0.907, 0.944] / 0.909 [0.876, 0.944] on `h07`. In every earlier run the base carried an unused recorder in
+  three functions (journal, section 5); here `oldbase` is that build and `base` has master's code. `pair-vm-4` is a noisy 16-round try.
 - `results/guards-vm-1-contended.txt` ran beside a test suite: not evidence. `guards-vm-2.txt` and `-3.txt` are the `runs`
   slowdown before it was understood.
 - `results/stages-final.txt`: cycles by stage. `stopped/`: B's and D's code.
