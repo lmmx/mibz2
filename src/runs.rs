@@ -169,6 +169,9 @@ pub struct Runs {
     /// Research (`split-flatq`): co-designed `LIMIT = 16` split run stream and thick strips.
     #[cfg(feature = "split-flatq")]
     pub(crate) split: split16::SplitRuns,
+    /// Research (`front-ranks`): the queues' links, strips and totals the front wrote itself
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    pub(crate) ranks: ranks::Ranks,
 }
 
 impl Default for Runs {
@@ -187,6 +190,8 @@ impl Default for Runs {
             injective: false,
             #[cfg(feature = "split-flatq")]
             split: split16::SplitRuns::default(),
+            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+            ranks: ranks::Ranks::default(),
         }
     }
 }
@@ -2256,6 +2261,8 @@ unsafe fn fill_share_avx2(
 #[doc(hidden)]
 pub mod fold;
 
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) mod ranks;
 #[cfg(feature = "split-flatq")]
 pub(crate) mod split16;
 

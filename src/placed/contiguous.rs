@@ -139,6 +139,30 @@ impl Decoder {
         let ptr = b.orig_ptr;
         buf.settled_crc = None;
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+            if b.max_len >= 65_536 {
+                if let Some(n) = runs::ranks::try_front(&b, &mut s.runs, &mut s.rle, k) {
+                    if n >= 65_536 {
+                        let program = buf.program.get_or_insert_with(Box::default);
+                        if let Some(len) = s.inverse.try_program_ranks(
+                            &s.runs,
+                            n,
+                            &mut s.rle,
+                            &mut buf.pre,
+                            program,
+                            k,
+                        ) {
+                            self.syms = b.syms;
+                            return Some(Plan {
+                                end: br.bit_pos(),
+                                level,
+                                len,
+                                crc: b.crc,
+                            });
+                        }
+                    }
+                }
+            }
             #[cfg(all(feature = "program-split", target_arch = "x86_64"))]
             let split =
                 match runs::split16::try_front_split16_compact::<true>(&b, &mut s.runs, k).ok()? {

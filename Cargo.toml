@@ -104,6 +104,9 @@ program-ranks = ["retained-ranks"]
 # Research (same investigation): a Program's strips and thin runs come from the split front, in
 # the retained constructor's own coordinates. Same retention
 program-split = ["program-ranks", "split-flatq"]
+# Research (same investigation): the front queues a Program's retained ranks and lists its strips
+# itself (src/runs/ranks.rs), so the route has no run records and no first pass. Same retention
+front-ranks = ["program-ranks"]
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
 # shows which construction, elimination, settle and magic-scan kernels each public decode API
 # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing

@@ -738,6 +738,75 @@ impl Kernel {
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
+    /// Research (`front-ranks`): a Program's construction where the front has queued the ranks in
+    /// `out` and listed the strips. `None` where any step declines.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn construct_ranks(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        out: &mut [u8],
+        avx2: bool,
+    ) -> Option<(Counts, u32, u32)> {
+        let (ns, m, n) = (r.strips.len() / 3, r.m, r.n);
+        let heads = r.queues.heads.as_ref()?;
+        if self.wide(ns) {
+            return None;
+        }
+        self.elim_avx2 = avx2;
+        let mut stats = Counts {
+            n,
+            runs: r.runs,
+            retained: m as usize,
+            thick: ns,
+            ..Counts::default()
+        };
+        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+        if self.edges.len() < need {
+            self.edges.resize(need, 0);
+        }
+        self.edges[..3 * ns].copy_from_slice(&r.strips);
+        self.tiles.clear();
+        self.bands.clear();
+        self.spelling.clear();
+        self.spelling.reserve(48 * 1024);
+        self.offsets.clear();
+        self.extra.clear();
+        self.predecessor = None;
+        self.rle_meta.first = starts(r.rows.0);
+        let tape = heads.free_offset(STRIDE);
+        let cursors = self.induced_rank_edges(
+            ns,
+            n as u32,
+            m,
+            &r.thin.0,
+            &r.thick.0,
+            &mut stats,
+            &mut out[tape..],
+        )?;
+        kernel_hit!(RankBuilt);
+        stats.bands = self.bands.len();
+        let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+        if self.lens.len() - 1 > (u32::MAX >> bits) as usize
+            || !lanes::fits(false, self.lens.len(), m, bits)
+        {
+            return None;
+        }
+        stats.table_bytes = 4 * m as usize;
+        wire_fwd_edges::<CHUNK, STRIDE>(
+            out,
+            &r.queues.spill,
+            heads,
+            &self.bands,
+            &cursors,
+            bits,
+            false,
+            &mut self.edges,
+            &mut self.extra,
+            &mut self.rle_meta,
+        );
+        Some((stats, r.mark, bits))
+    }
+
     /// Research (`program-split`): a Program's construction from the split front, whose strips are
     /// already in the retained constructor's coordinates. `None` where any step declines.
     #[cfg(all(feature = "program-split", target_arch = "x86_64"))]
@@ -3359,6 +3428,10 @@ mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 pub mod out_tail_tour;
 mod outq;
+#[cfg(feature = "front-ranks")]
+pub(crate) use outq::RankQueues;
+#[cfg(feature = "front-ranks")]
+pub(crate) use outq::{CHUNK, STRIDE};
 
 #[cfg(test)]
 mod checks;
@@ -3691,6 +3764,28 @@ impl OpenCellsOf<false> {
             work,
             k.avx2,
         );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+
+    /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    pub(crate) fn try_program_ranks(
+        &mut self,
+        runs: &Runs,
+        n: usize,
+        work: &mut [u8],
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+    ) -> Option<usize> {
+        self.open.rle_meta.enabled = true;
+        let built = self.open.construct_ranks(&runs.ranks, work, k.avx2);
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
