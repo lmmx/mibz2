@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-23T16:12:47Z",
+ "commit": "4ec4a8a9d54f55b70a46588425b4cca259a730f9",
+ "components": {
+  "bench": "0611c02831273477a263242c45fd1fec58d311f9ed079b3d61be8f44989ca720",
+  "build": {
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "b83a0e40c0f865d1c7e7e561d6f7e4e7f5a848ed",
+   "tests": "bff47bb3aaa5c0301a4dd4d97366049bb4ca5855"
+  },
+  "definition": "7c2cd3c2c96bab2524ad25a2f28c4dba68d13fd8b59b1528ad1b81996289ff26",
+  "entry": "66e5aa58a7012ec7c22fef6af14f77f65e0ceb7c9b1923fa0123bcf1e3d23900",
+  "paths": {
+   "research/explorations/contended-first-touch": "06d953f78e46ed31b9a3bfdb81750619a2b3b862"
+  },
+  "plan": "absent",
+  "preamble": "4aaa48b97dc3f5f09e936a6be92b2d2acd05312308808b5319231e0bd5881601",
+  "queue_rows": "72f5b40bf16fbbfddc4df55e2b21557594a19e754f232c91ea8ff6aa528ab7e7",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "8213e217aa35b61d8f92df8a814940f246d82855773f9bad12e170b29b6ea1a7",
+ "recipe": "bench-contended-first-touch-i9",
+ "run_id": "51370589182",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51370589182"
+}
