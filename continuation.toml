@@ -1,0 +1,11 @@
+action = "decide-commits"
+by = "claude-code"
+claim = "one-construction-a-block"
+critical = false
+declared_at = 1798026244
+dep = "claim:one-construction-i9-queue=done"
+independent = false
+key = "one-construction-a-block--decide-commits"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. After the i9 readback, decide #3935 (65707c1702daf2af36382a5262d8631096837882) commit by commit under the frozen score.py: eabed7b131 (build-once) can land alone; 65707c1702 (0.33 n cap) only if its own rule passes, runs included. Not mergeable before that result. Never add the cap gain to the withdrawn #3928 bound or the 0.30 n patch: they recover the same refused blocks."
+priority = 2
+state = "waiting"
