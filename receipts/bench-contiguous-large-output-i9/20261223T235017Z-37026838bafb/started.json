@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb",
+ "batch_seconds": 1500,
+ "batches": 1,
+ "branch": "claude/magical-tesla-5p9kxr",
+ "budget_seconds": 1500,
+ "cooperative": true,
+ "eta": "2026-12-24T00:15:17Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "contiguous-large-output",
+ "investigation_budget_seconds": 1500,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-contiguous-large-output-i9-20261223T235006Z.log",
+ "overdue_at": "2026-12-24T00:40:17Z",
+ "overrun_factor": 2,
+ "pin": "37026838bafbb0fde2beec2aa189aace961ba73f",
+ "purpose": "comparative-development",
+ "recipe": "bench-contiguous-large-output-i9",
+ "registration": "da4910287d2332448b9d82b22ff1fb1d70a1961a6cad8e821ca83fab2d10fea1",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+  "candidate": "1deda13c4263e117ef587a4090affa38f6d72023"
+ },
+ "schema": 1,
+ "started_at": "2026-12-23T23:50:17Z"
+}
