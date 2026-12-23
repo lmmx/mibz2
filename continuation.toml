@@ -1,0 +1,11 @@
+action = "merge-3932"
+by = "claude-code"
+claim = "decoder-composition--shared-cache-residual"
+critical = false
+declared_at = 1798026237
+dep = "pr:3932@927dcdae81b03f4adbe44a92ccd5991773376573"
+independent = false
+key = "decoder-composition--shared-cache-residual--merge-3932"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. Integrate the record, two patches and the open-build-once idea card; no src change. Conflicts with #3934 on frontier/dead-ends.tsv: keep both rows. Producer hold (instance 02cfde0f34332381) expires 18:23Z 23 Dec. Then: coord.py head-sha, applicable checks at this exact head, squash with that expected head and an explicit message without AI attribution, head-sha --merged, release. The producer may finish this itself while its hold is live; otherwise reacquire the investigation once the hold is released or expired, never over it. If the head moved (dead-ends.tsv conflict or fix), declare a new pin."
+priority = 2
+state = "waiting"
