@@ -1,7 +1,7 @@
 {
- "at": "2026-12-23T01:51:07+00:00",
+ "at": "2026-12-23T02:13:34+00:00",
  "blocked": [],
- "default_head": "2fc799d89ecd6854e74ab8a3795c1d7c0c6ea78c",
+ "default_head": "c81b7d2816c395b6eb2a34b67cecdd078d9d561e",
  "rows": [
   {
    "gate": "",
@@ -94,7 +94,7 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "lease",
+   "gate": "ci",
    "outcome": "refused",
    "pin": "8b40c17c39d1bb819943cba56d3a5dc7820621f4",
    "recipe": "bench-decode-into-i9"
