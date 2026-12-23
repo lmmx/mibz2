@@ -17,7 +17,7 @@ evidence: PR #3628; research/composition-probes/contiguous-large-output/vm/estim
 **Verification:**
 - VM, 4 threads, against v0.5.35: `text` 0.488 [0.459, 0.518]; `pattern` 0.702 [0.648, 0.761], x8 0.838 [0.761, 0.923], x25 0.861 [0.745, 0.995], x40 0.878 [0.823, 0.936]; `runs` 0.369 [0.342, 0.398]; Wikidata x8 0.543 [0.518, 0.569], x4 0.991 [0.948, 1.035] (and 1.076 [0.964, 1.201] in a shorter run). Peak memory level or lower, except i9 `pattern` at +1.3 MiB.
 - 400 corrupted, truncated and extended inputs on that path: the same bytes or the same error as v0.5.35 in all 400.
-- Address-space limits (at 19e17200): x8 completes at 3.0 GB and `pattern` x8 at 0.7 GB, where v0.5.35 aborts. Below that both abort on production's own growth, which predates this.
+- Address-space limits: x8 completes at 2.6 GB and `pattern` x8 at 0.7 GB, where v0.5.35 aborts. Below that both abort on production's own growth, which predates this.
 - `just validate-bench-contiguous-large-output-i9` passes; the library tests and clippy on all targets pass.
 **What's next:**
 1. An independent review of the substance now: `reserve_past`, `State::projected`, the new test, the plan's guards and `score.py`. From an instance not on `hold/contiguous-large-output` (a1d29abcba8273ca is on it now).
