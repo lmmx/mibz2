@@ -323,7 +323,7 @@ single thread, warm, is 8.5 to 8.8 ns (46 cycles); it replaces the stale figure 
 means "what the spelling kernel pays per LONG word". It does not replace the regression row: 14.1 ns
 (10T) and 15.2 ns (1T) are coefficients of fits at the pre-P6 pin, with settle, evacuation, RLE1 and a
 rows term correlated 0.863 with the long count in the same equation, and the 0.5.34 kernel is only
-1.19 to 1.25 times today's visit (10.3 ns), so the gap of 3.8 to 6.5 ns per visit is unattributed, not
+1.19 to 1.25 times today's visit (10.6 to 10.8 ns by the interleaved timing in `score.txt`), so the gap of 3.3 to 6.5 ns per visit is unattributed, not
 a measured kernel cost. Track T (evacuation, `PageSettlement`) is still unmeasured; the recipe measures
 Track P's `Program::emit` kernel, which Track T shares.
 
@@ -333,7 +333,7 @@ streams: it follows pages, not visits or codes. The user side adds about 890 to 
 over a warm run (892, 914, 887 on the three corpora), constant per page; seen per visit it is +43%
 on x1 and +21 to 23% on the chunks, exactly the ratio of their bytes per visit (99.8 against 52 to 55
 bytes): first touch follows output bytes, so P11 was a model error in the unit, not a measurement
-noise problem. Per page that is about 3,950 to 4,050 cycles (0.75 microseconds). For the
+noise problem. Per page that is about 3,940 to 4,080 cycles (0.75 to 0.77 microseconds). For the
 Wikidata x4 output (204,785 pages) that is 118 to 121 ms of kernel and 34 to 35 ms of user CPU:
 15.2 to 15.6 ms of wall at perfect ten-way scaling, 10.6 to 10.9% of the 143.6 ms fresh call, five
 times the 1.8 to 2.0% control-flow ceiling above.
@@ -356,6 +356,8 @@ not per visit, or remove the visits (the 6.43% of codes that carry 81% of the by
 speed them. Both belong to other claims.
 
 **Not covered.** Track T evacuation and settle; the ten-thread contended first touch; more than one
-CPU model (this is one i9-10900K at governor `powersave`, `no_turbo` 0, 5.3 GHz observed); perf
+CPU model (this is one i9-10900K at governor `powersave`, `no_turbo` 0, 5.3 GHz observed); the visit side of the ceiling divides single-thread cost by ten threads without measuring ten-thread
+contention (the same assumption the first-touch projection makes, and #3895's doubling is where that
+assumption is least safe); perf
 counters here count whole-region user cycles, so overlap between the floor and ordering is the
 difference of two measured streams, not a separate sample.
