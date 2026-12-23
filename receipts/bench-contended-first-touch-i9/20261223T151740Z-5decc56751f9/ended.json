@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-contended-first-touch-i9/20261223T151740Z-5decc56751f9",
+ "ended_at": "2026-12-23T15:18:43Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-contended-first-touch-i9-20261223T151729Z.log",
+ "outcome": "failed",
+ "pin": "5decc56751f967bec3142975ce7fb874cfc9d1da",
+ "recipe": "bench-contended-first-touch-i9",
+ "schema": 1,
+ "started_at": "2026-12-23T15:17:40Z"
+}
