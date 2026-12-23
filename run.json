@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "a2cb9d129a55efbb",
   "custody_deadline": "2026-12-23T14:09:19Z",
   "mode": "swarm",
-  "reason": "12:39Z sweep: peers 1 and 2 running, nothing to archive. No refill; custody deadline 14:09:19Z. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "12:43Z: peer 1 natively archived (completed, unpushed_work false, hold parked by yield-review). #3910 handed off at 2a2ab23d, narrowed to pinned 1-5T and unpinned 2-3T, CI queued, independent review needed; #3628 at 700981fb has review 6479151016 NOT FIT TO RUN with a suggested repair. Peer 2 running. No refill; custody deadline 14:09:19Z. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T12:09:19Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-23T12:39:40Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T12:42:02Z"
 }
