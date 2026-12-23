@@ -78,3 +78,26 @@ not from Wikidata whose route changes. New corpora are added to those of round 2
 
 **Rule.** Take the largest c for which the changed blocks added by that step have median at most
 0.90, worst block at most 1.10, and no corpus total over 1.01. If none passes, 0.28 stands.
+
+## Round 3 outcome and round 4, frozen before the round 4 code was run
+
+**Round 3, by its rule: no c passes, 0.28 stands.** At c = 0.30 the 20 added blocks have median
+0.542 but the worst is 1.20 (limit 1.10). S1 to S3 not met.
+
+**Why.** Blocks over 1.10 all end in the plain walk. A declined capture throws away a finished
+construction. `invert_and_unrle_runs` builds it again, and where its settled walk asks for a
+retry `invert_runs` builds it a third time. This happens in the shipped decoder below the cap too.
+
+**Round 4 arm (W): build once.** A capture that declines with the dictionary and links unedited
+hands the construction to Open's own walk (the one `invert_runs` uses), then the usual RLE1
+plan. A decline after edits still rebuilds. Caps as in round 3, W on in every arm but the control.
+
+| | prediction | falsified if |
+|---|---|---|
+| T1 | W alone, cap unchanged: blocks whose capture is declined today cost at most 0.80 (median) | median over 0.95 |
+| T2 | W with c = 0.33: every added held-out block at most 1.10 | one is over |
+| T3 | output equal to libbzip2 on every corpus | any byte differs |
+
+**Rule.** As round 3: the largest c for which each step's added blocks have median at most 0.90,
+worst at most 1.10, and no corpus total over 1.01. T1 decides W by itself, without the cap.
+Corpus totals use blocks of 65,536 bytes and more; five repeats, minimum per block.
