@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-front-ranks-i9/20261223T233051Z-7e5f5508a724",
+ "bundle": "front-ranks/run-20261223T233056Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "295728ce6f96c4d83018b1a2a76c87c4ad0c8629",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "front-ranks/run-20261223T233056Z",
+ "schema": 1,
+ "sha256": "b9f4af4601ea8ff75b60dd80205522b95c5a6c0bad382c01864078c1a8b46194",
+ "size": 113741
+}
