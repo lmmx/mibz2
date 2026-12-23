@@ -3,6 +3,10 @@
 Base `0164e72d` (0.5.35's code). VM, 4 vCPU, no hardware counters. Direct route, output kept. Predictions,
 the frozen rule and every readback, misses included: [PREDICTIONS.md](PREDICTIONS.md).
 
+> **Outcome, 23 December.** The second admission bound described below was **dropped**: it makes `runs` 1.405
+> times as slow at 4 threads in CI. Only the counting pass is in the PR, and every block keeps master's route.
+> See [Why the bound was dropped](#why-the-bound-was-dropped).
+
 ## The answer
 
 **The stage prices transfer. The admission rule did not.** Per symbol, record, step, band, hop and visit,
@@ -26,7 +30,7 @@ Not m/n. At the same m/n, Rust source and prose lose in Open (1.15 to 2.7 times 
 (0.32 to 0.57). The split is **retained rows per run record**: at most 1.78 on Wikidata, at least 2.12 on every
 losing Rust and prose block. Prose keeps many runs of 2 to 16 rows.
 
-So the cap becomes `max(min(256000, 0.27 n), min(0.31 n, 2 x records))`. It needs nothing the caller does not
+So the bound tried was `max(min(256000, 0.27 n), min(0.31 n, 2 x records))`. It needs nothing the caller does not
 already have. On data not used to choose it (Wikidata's Turtle exports) it admits 38 more blocks at about 0.65 of
 Segmented's summed time, with the gain gone by 0.31 n. In the git log it admits one (0.65) and refuses two
 (1.06, 1.38).
@@ -70,8 +74,24 @@ From the decode-into bundle (`run-20261223T021718Z`), i9 user CPU per GB with ou
 The penalty grows with how dense the block is. The two thread counts also take different routes, so this is a lead
 for `decoder-composition--shared-cache-residual`, which holds that question, and not a result.
 
-## Next
+## Why the bound was dropped
 
-`bench-admission-rows-i9` is written and validated at `e5ddc83c82d6821a1822d022c2fd27e3e0d0f773` (branch `research/unit-price-drift-i9`): fresh
-`decode_parallel`, 10 threads, noise arm, predicted 0.960 [0.935, 0.980] on 1,200 distinct blocks. It is not
-queued: `bench/workstation-queue.txt` is held by `contended-first-touch-queue`.
+`runs` is one block of 506 k coded bytes that expands about 40 times after RLE1. It keeps 1.57 rows a record, the
+same as Wikidata, so the bound admits it. One-worker block time goes from 11 to 61 ms on the direct route. Callgrind
+puts 59% of the instructions in Open's fused settle, searching for RLE1 runs. Rows per record says nothing about
+RLE1, so it cannot be the test on its own.
+
+`runs` had been generated as a guard and never timed. Confirmation C had also not passed, and its rule was to drop
+the bound; keeping it was a mistake that CI caught.
+
+**What would reopen it:** an admission test that also bounds RLE1 expansion before Open is chosen. The prize is
+the refusals' share above: 1.6% over all 3,532 distinct blocks at one worker, 7.5% on the first chunk.
+
+## The counting pass alone
+
+Same routes as master. Callgrind instructions, branch over base: c00 0.944, text 0.963, Rust source 0.989,
+`runs` 0.993, x1 0.995. Whole calls at 1 and 4 workers, 12 rounds: no corpus is wholly above 1, and only text at 4
+workers is wholly below (0.943 [0.894, 0.995]). The expected gain on distinct blocks, about 1.3%, is below what
+this VM can resolve.
+
+`bench-admission-rows-i9` (branch `research/unit-price-drift-i9`) tests the dropped bound. **Do not queue it.**

@@ -1,8 +1,6 @@
-"""Whole calls: branch and a repeat of base against base, order rotated."""
-
 import subprocess,sys,math,json,random
 w=sys.argv[1];N=int(sys.argv[2]);cpus=sys.argv[3]
-C={'c00':'corp/c00.bz2','x1':'corp/x1.bz2','ttl0':'corp/lex/out/x04.blocks.bz2','lex0':'corp/lex/out/x08.blocks.bz2','lex1':'corp/lex/out/x09.blocks.bz2','text':'corp/gen/text.bz2','rs':'corp/gen/rs.bz2','gitlog':'corp/gen/gitlog.bz2'}
+C={'c00':'corp/c00.bz2','x1':'corp/x1.bz2','ttl0':'corp/lex/out/x04.blocks.bz2','lex0':'corp/lex/out/x08.blocks.bz2','lex1':'corp/lex/out/x09.blocks.bz2','text':'corp/gen/text.bz2','rs':'corp/gen/rs.bz2','runs':'corp/gen/runs.bz2','gitlog':'corp/gen/gitlog.bz2'}
 sel=sys.argv[4].split(',') if len(sys.argv)>4 else list(C)
 T={2:12.706,12:2.201,11:2.228,8:2.365,6:2.571}
 def ci(x):
@@ -22,4 +20,4 @@ for c in sel:
     for p in P:p.stdin.close();p.wait()
     rows[c]=t;L=lambda a,b:[math.log(x/y) for x,y in zip(t[a],t[b])]
     print(f'{w}w {c:7} base {sorted(t[0])[N//2]:7.1f} ms  branch/base {ci(L(1,0))}  base2/base {ci(L(2,0))}',flush=True)
-json.dump(rows,open(f'pair_{w}_{sel[0]}.json','w'))
+json.dump(rows,open(f'pairB_{w}_{sel[0]}.json','w'))
