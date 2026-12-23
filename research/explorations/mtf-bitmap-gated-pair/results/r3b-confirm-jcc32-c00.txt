@@ -1,0 +1,12 @@
+=== R3B CONFIRM JCC32 C00 (20 rounds) ===
+=== TIMING /home/antigravity/.gemini/jetski/brain/66387aba254f43c5c75249b776c75300/scratch/bench-data/c00.bz2 (436 blocks, 20 rotated rounds) ===
+arm                       med_ms     ratio     min_r     max_r     wins
+A_verbatim               168.154    1.0000    1.0000    1.0000    0/20
+R2_64b_r2ref             176.546    1.0502    0.9587    1.0862    2/20
+T1_64b_v3b               184.072    1.0945    0.9954    1.1616    1/20
+T2_64b_pair              172.080    1.0160    0.9206    1.0717    5/20
+T3_64b_v3b_pair          180.004    1.0749    0.9517    1.1826    1/20
+T4_32b_v3b_pair          209.070    1.2468    1.1336    1.3635    0/20
+T5_64b_lt33_v3b          173.995    1.0312    0.9328    1.1080    3/20
+T6_32b_lt33_v3b          197.044    1.1690    1.0664    1.2112    0/20
+T7_32b_pair              191.500    1.1390    1.0717    1.2259    0/20

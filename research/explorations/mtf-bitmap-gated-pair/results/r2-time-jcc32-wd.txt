@@ -1,0 +1,12 @@
+=== R2 JCC32 WIKIDATA ===
+=== TIMING /home/antigravity/.gemini/jetski/brain/66387aba254f43c5c75249b776c75300/scratch/bench-data/wikidata.bz2 (431 blocks, 15 rotated rounds) ===
+arm                       med_ms     ratio     min_r     max_r     wins
+A_verbatim                96.518    1.0000    1.0000    1.0000    0/15
+R0_peel_only              74.445    1.0330    0.5708    1.7650    7/15
+R1_word32_inline          69.590    0.8744    0.5105    2.0192    9/15
+R2_word32_and_word16_comp    69.398    0.8343    0.5024    1.4151    9/15
+R3_word16_comp_4k         82.933    1.1106    0.5434    1.9623    6/15
+R4_word32_gtp             65.588    0.8812    0.5004    1.9590   11/15
+R5_pair16_stretch_4k      90.422    1.0597    0.6749    2.4602    6/15
+R6_word16_comp_only_nospill    78.917    0.8812    0.5496    2.1667    8/15
+R7_word32_inline_nospill    81.636    1.0672    0.6289    2.1504    5/15

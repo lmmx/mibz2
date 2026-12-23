@@ -1,0 +1,12 @@
+=== R3B DEFAULT WIKIDATA ===
+=== TIMING /home/antigravity/.gemini/jetski/brain/66387aba254f43c5c75249b776c75300/scratch/bench-data/wikidata.bz2 (431 blocks, 15 rotated rounds) ===
+arm                       med_ms     ratio     min_r     max_r     wins
+A_verbatim                71.302    1.0000    1.0000    1.0000    0/15
+R2_64b_r2ref              65.707    0.9211    0.8184    1.0311   14/15
+T1_64b_v3b                67.944    0.9530    0.8710    1.0215   13/15
+T2_64b_pair               64.738    0.9236    0.8080    1.0289   13/15
+T3_64b_v3b_pair           73.805    1.0395    0.9375    1.1478    3/15
+T4_32b_v3b_pair           75.332    1.0697    0.9341    1.1815    2/15
+T5_64b_lt33_v3b           64.136    0.9098    0.7827    1.0047   14/15
+T6_32b_lt33_v3b           85.487    1.1932    1.0472    1.2832    0/15
+T7_32b_pair               71.336    1.0045    0.9224    1.0594    7/15
