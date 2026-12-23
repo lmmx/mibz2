@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--alphabet-dag-literal-contraction"
+holder = "antigravity"
+instance = "c7edf32849186b76"
+session = "527831fd8360"
+claimed_at = "2026-12-23T10:26:03+00:00"
+expires = "2026-12-23T18:26:03+00:00"
+owned_paths = ["research/permutation-product-probes/alphabet-dag-literal-contraction/"]
+mechanisms = ["alphabet-dag-literal-chain-contraction"]
+programmes = ["permutation-product-discovery"]
+question = "Generalizing bipartite1Elim (19.8% cut) to an alphabet-DAG order pi on bytes (deleting forward-literal v != mark with L(v) <_pi F(v), collapsing chains in one descending-pi pull pass) and proving the co-lexicographic reverse-word monotonicity law for Psi_m: how much of m (unconstrained and length-bounded, lit-in vs all-in) is removable on all 233 Open Wikidata blocks and distinct Wikidata blocks, does it surpass oracleAltElim (38.1%), and what is the constructor cost (pull-form wiring and upstream) versus chase+spelling+wiring savings?"
+draws_on = ["frontier/atlas/products/2026-12-22-closure-decay.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "frontier/atlas/constructors/2026-12-22-pull-form-literal-pair.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/lean-bwt/LeanBwt/LiteralMonotone.lean@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/lean-bwt/LeanBwt/TwoStepSelection.lean@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-19-whole-span-representation.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+checkpoint = "research/alphabet-dag-literal-contraction"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
