@@ -5,11 +5,11 @@
   "custodian": "c4760d9d9bd035c6",
   "custody_deadline": "2026-12-23T14:08:39Z",
   "mode": "swarm",
-  "reason": "Preference: independent exact-head gate reviews #3933 and #3937. Review 6479024077 verified at b18c2fa7a8634bc684fb5871792ffa1804218ff0. Independent departure audit passed and no reservation. Bounded join continues. Native archives=0; verified terminal retirements=1; outstanding custody=1.",
+  "reason": "Preference: independent exact-head gate reviews #3933 and #3937. Two completed, no refill. Both blocked on code. #3933 b18c2fa7a8634bc684fb5871792ffa1804218ff0 review 6479024077 plus packaging evidence 7992233884. #3937 401e42e9ada25c92f71871aea6fce6f9ad02f188 review 6478979681. Recheck corrected heads. Both independent departure checks passed, no live processes or reservations. Native archives=0; verified terminal retirements=2; outstanding custody=0.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T12:08:39Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-23T12:19:51Z"
+  "updated_at": "2026-12-23T12:22:25Z"
 }
