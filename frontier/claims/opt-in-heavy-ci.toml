@@ -47,4 +47,5 @@ On master after an independent exact-head review of the gate change: a research-
 """
 premises = [".github/ci_scope.py", ".github/coordination/coord.py", "frontier/tools/ci_checks.py", "bench/ab_recipe_ci.py", "frontier/claims/research-ci-scope.toml", "frontier/claims/signal-admission-gate.toml"]
 links = ["https://github.com/lmmx/mibz2/pull/3933", "https://github.com/lmmx/mibz2/pull/3937"]
-status = "open"
+status = "review"
+pr = 3955
