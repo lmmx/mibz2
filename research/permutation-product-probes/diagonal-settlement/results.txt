@@ -36,3 +36,21 @@ break-even per probe alone 2.2703 ns, per strip alone 9.4983 ns
 6 acquisition ms 14.199076 scan ms 19.016953 ratio 0.7467
 paired median 0.9213
 non-Open (no change) 198 {'n': 8895, 'out': 8892, 'm': 8800, 'strips': 4, 'pages': 3185, 'iso': 197, 'starts': 4, 'thick': 0, 'empty': 3, 'repeat': 0, 'changed': 3, 'rank': 6662, 'select': 13, 'bucket': 3, 'probes': 11407}
+first LF refusals [22, 116]
+LF hops 550814 completed-only probes 7621800
+end lookup {'hops': 113241, 'searches': 3875, 'probes': 1620092, 'words': 6370, 'old': 699791, 'new': 696244, 'empty': 2128, 'long': 2155}
+max depth 467
+band search comparisons 42785 46660 total comparison range 3255165 3259040
+tape bytes scenario 0.066143 ms, remaining 3.534955 ms, break-even 1.0847–1.0860 ns/test
+held LF refusals [315, 344, 409]
+LF hops 841161 completed-only probes 11720396
+end lookup {'hops': 224950, 'searches': 3309, 'probes': 3214938, 'words': 5095, 'old': 852492, 'new': 849681, 'empty': 1861, 'long': 2078}
+max depth 846
+band search comparisons 36855 40164 total comparison range 4818371 4821680
+tape bytes scenario 0.080720 ms, remaining 3.489625 ms, break-even 0.7237–0.7242 ns/test
+all LF refusals [22, 116, 315, 344, 409]
+LF hops 1391975 completed-only probes 19342196
+end lookup {'hops': 338191, 'searches': 7184, 'probes': 4835030, 'words': 11465, 'old': 1552283, 'new': 1545925, 'empty': 3989, 'long': 4233}
+max depth 846
+band search comparisons 79640 86824 total comparison range 8073536 8080720
+tape bytes scenario 0.146863 ms, remaining 7.024580 ms, break-even 0.8693–0.8701 ns/test

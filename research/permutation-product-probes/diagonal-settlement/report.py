@@ -57,3 +57,38 @@ for name, group in (("first", admitted[:117]), ("held", admitted[117:]),
     print(f"paired median {median(ratios):.4f}")
     if name == "held":
         print("STOP" if median(ratios) >= 1 else "integration analysis only")
+
+# Integration repair. A Band.end lower_bound over b entries takes at most
+# bit_length(b) comparisons; we do not time or price the oracle partition.
+with (cost / "block-costs.tsv").open() as src:
+    bands = {int(r["block"]): int(r["bands"]) for r in csv.DictReader(src, delimiter="\t")}
+lf, term = read("lift.txt"), read("terminal.txt")
+assert [r['block'] for r in lf] == [r['block'] for r in term] == [r['block'] for r in admitted]
+for name, choice in (("first", slice(117)), ("held", slice(117, None)), ("all", slice(None))):
+    f, t, a = lf[choice], term[choice], admitted[choice]
+    assert all(r["success"] and not r["head"] for r in t)
+    print(name, "LF refusals", [r["block"] for r in f if not r["success"]])
+    print("LF hops", sum(r["hops"] for r in f),
+          "completed-only probes", sum(r["probes"] for r in f))
+    for u, v in zip(f, t):
+        if u["success"]:
+            assert all(u[k] == v[k] for k in ("words", "old", "new", "empty", "long", "head"))
+    sums = Counter()
+    for r in t:
+        sums.update(r)
+    print("end lookup", {k: sums[k] for k in ("hops", "searches", "probes", "words",
+                                            "old", "new", "empty", "long")})
+    print("max depth", max(r["maxhop"] for r in t))
+    lookup = sum(r["searches"]*bands[r["block"]].bit_length() for r in t)
+    floor = sum(r["searches"]*((bands[r["block"]]+1).bit_length()-1) for r in t)
+    probes = sums["probes"] + sum(r["probes"] for r in a)
+    budget = sum(r["out"] for r in a)*(p["settle_l1_byte"]["ns_10t"] -
+                                        p["crc_unfused_byte"]["ns_10t"])
+    # Scenario: copy new words to the existing flat tape at its byte rate.
+    tape = p["put_byte"]["ns_10t"]*sums["new"]
+    print("band search comparisons", floor, lookup,
+          "total comparison range", probes+floor, probes+lookup)
+    print(f"tape bytes scenario {tape/1e6:.6f} ms, "
+          f"remaining {(budget-tape)/1e6:.6f} ms, "
+          f"break-even {(budget-tape)/(probes+lookup):.4f}–"
+          f"{(budget-tape)/(probes+floor):.4f} ns/test")

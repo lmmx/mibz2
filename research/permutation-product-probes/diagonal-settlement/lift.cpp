@@ -4,6 +4,9 @@
 #include <iostream>
 #include <tuple>
 
+#ifdef TERMINAL
+#include "terminal.hpp"
+#else
 struct Lift {
     struct Hit { R row, offset; B letter; };
     std::vector<Hit> hits;
@@ -41,13 +44,19 @@ struct Lift {
     }
 };
 
+#endif
 // A separate linear oracle (dense counts, coordinates and words).
 void replay(R id,const Bytes &l,R p) {
     Split s(l,p);
     Index<true> ix(s);
     assert(ix.construct());
     Lift lift;
+#ifdef TERMINAL
+    bool success=lift.run(ix,oracle(l,s));
+    std::cout<<lift.searches<<' '<<lift.band_probes<<' ';
+#else
     bool success=lift.run(ix);
+#endif
     std::cout<<id<<' '<<success<<' '<<lift.hops<<' '<<lift.maxhop<<' '<<lift.probes;
     if (!success) { std::cout<<'\n'; return; }
 
@@ -108,6 +117,9 @@ int main(int argc,char **argv) {
     assert(argc==2);
     std::ifstream input(argv[1],std::ios::binary);
     assert(input);
+#ifdef TERMINAL
+    std::cout<<"searches band_probes ";
+#endif
     std::cout<<"block success hops maxhop probes head words old new empty long\n";
     R h[6],i=0;
     while (input.read(reinterpret_cast<char*>(h),sizeof h)) {

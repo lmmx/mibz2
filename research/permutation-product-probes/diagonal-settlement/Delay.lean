@@ -109,4 +109,30 @@ theorem spelling_append (f : Nat → Nat) (d : Hint) (i a b : Nat) :
     have h : i+1+k = i+(k+1) := by omega
     simp [Nat.succ_add, spelling, ih, h]
 
+def quartet (f : Nat → Nat) (i : Nat) : Option Nat :=
+  if f i = f (i+1) ∧ f i = f (i+2) ∧ f i = f (i+3)
+  then some (f i) else none
+
+/-- The constructor tests separation at offsets one and four only. -/
+theorem separation (f : Nat → Nat)
+    (check : ∀ i, quartet f i ≠ none →
+      quartet f (i+1) = none ∧ quartet f (i+4) = none) :
+    Isolated (quartet f) := by
+  intro i hi j hj hk
+  obtain ⟨one, four⟩ := check i hi
+  have cases : j = i+1 ∨ j = i+2 ∨ j = i+3 ∨ j = i+4 := by omega
+  rcases cases with h | h | h | h <;> subst j
+  · exact one
+  · apply Classical.byContradiction
+    intro two
+    simp [quartet] at hi one two
+    exact one (hi.1.symm.trans hi.2.1) (hi.1.symm.trans hi.2.2)
+      ((hi.1.symm.trans hi.2.1).trans two.2.1)
+  · apply Classical.byContradiction
+    intro three
+    simp [quartet] at hi one three
+    exact one (hi.1.symm.trans hi.2.1) (hi.1.symm.trans hi.2.2)
+      ((hi.1.symm.trans hi.2.2).trans three.1)
+  · exact four
+
 end Delayed
