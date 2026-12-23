@@ -1,0 +1,11 @@
+action = "read-bundle"
+by = "claude-code"
+claim = "long-visit-pmu-i9-queue"
+critical = false
+declared_at = 1797984682
+dep = "evidence:bench-long-visit-pmu-i9@cacf92d0f0f8b01cd61986ff51316390c0f94bb8"
+independent = false
+key = "long-visit-pmu-i9-queue--read-bundle"
+next = "read bundle, score offline with the frozen scorer, journal, merge #3877 after review"
+priority = 2
+state = "waiting"
