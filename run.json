@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "f2a14aead7fc3b6e",
   "custody_deadline": "2026-12-23T12:18:00Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference for distinct mathematical labelled inverse-BWT formulations, owner bound 3, runtime headroom 3 at launch. native archives=0; verified terminal retirements=0; outstanding custody=1. First own-clone preflight, bounded join.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-23T10:18:00Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-23T10:18:00Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T10:18:28Z"
 }
