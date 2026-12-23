@@ -11,14 +11,13 @@ type ArmFn = unsafe fn(&BlockInput, &mut Scratch) -> Option<usize>;
 const ARMS: &[(&str, ArmFn)] = &[
     ("A_verbatim", arms::arm_a_verbatim),
     ("R2_64b_r2ref", arms::arm_r2_word32_and_word16_comp),
-    ("S1_64b_cold", r3::arm_s1_64b_cold),
-    ("S2_64b_v3b", r3::arm_s2_64b_v3b),
-    ("S3_64b_pair_nocheck", r3::arm_s3_64b_pair_nocheck),
-    ("S4_32b_comp_lt33", r3::arm_s4_32b_comp_lt33),
-    ("S5_32b_v3b", r3::arm_s5_32b_v3b),
-    ("S6_16b_comp_lt33", r3::arm_s6_16b_comp_lt33),
-    ("S7_32b_comp_only", r3::arm_s7_32b_comp_only),
-    ("S8_16b_comp_only", r3::arm_s8_16b_comp_only),
+    ("T1_64b_v3b", r3::arm_t1_64b_v3b),
+    ("T2_64b_pair", r3::arm_t2_64b_pair_nocheck),
+    ("T3_64b_v3b_pair", r3::arm_t3_64b_v3b_pair),
+    ("T4_32b_v3b_pair", r3::arm_t4_32b_v3b_pair),
+    ("T5_64b_lt33_v3b", r3::arm_t5_64b_lt33_v3b),
+    ("T6_32b_lt33_v3b", r3::arm_t6_32b_lt33_v3b),
+    ("T7_32b_pair", r3::arm_t7_32b_pair),
 ];
 
 fn load_blocks(path: &str) -> Vec<BlockInput> {

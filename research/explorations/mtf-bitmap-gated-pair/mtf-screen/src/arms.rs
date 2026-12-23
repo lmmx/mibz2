@@ -300,8 +300,13 @@ pub unsafe fn second(tail: *mut u8, t: usize, f1: __m128i, idx: __m256i) -> u8 {
 }
 
 #[repr(align(64))]
-struct AlignedRows {
+pub(crate) struct AlignedRows {
     _data: [u8; 224],
+}
+
+#[inline(always)]
+pub(crate) unsafe fn pass1_pub(syms: &[u8], f: &mut Scratch) -> usize {
+    pass1::<0>(syms, f)
 }
 
 /// Shared Pass 1 helper: builds `lit`, `one`, and optionally `extra` (`0` = none, `1` = gt16, `2` = gt32, `3` = eq2).

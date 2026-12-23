@@ -120,3 +120,9 @@
 - `P3-3`: `S6_16b_comp_lt33` raises `COMP16_4K` coverage to **34.3% / 29.8%**, beating `S4` IF `Bcm` growth stays `< +35%`, else losing to `S4`.
 - `P3-4`: `S2`/`S5` (`V3b`) may shave another **0–3%** on Skylake-SP single-Port-5 by dropping `all_lt33` shuffles from 4 to 3.
 - **Promotion gate:** if any arm beats BOTH `A_verbatim` and `R2_64b_r2ref` cleanly in both `default` and `jcc32` on both corpora (tight paired 1v1 check), port it to `src/runs.rs` and measure **full `decode` and `decode_parallel`** on `wikidata.bz2` and `c00.bz2` (and `c07.bin`!).
+
+---
+
+## Verdict: STOP (2026-12-23)
+
+See `docs/journal/2026-12-23-mtf-bitmap-gated-pair.md` and `results/r3b-*.{tsv,txt}` / `results/r3b-confirm-jcc32-*.txt`. Zero arms cleared the `0.94` gate or beat `A_verbatim` in clean 20-round `jcc32` timing (`T5_64b_lt33_v3b`: `1.0117x` WD / `1.0312x` `c00`; `T2_64b_pair`: `1.0137x` WD / `1.0160x` `c00`; `R2_64b_r2ref`: `1.0430x` WD / `1.0502x` `c00`). `default`'s apparent `0.706–0.924x` wins were caused by 9 32B-boundary JCC crossings/touches in `default` `arm_a_verbatim` (`276.1 ms` `c00` vs `168.2 ms` in `jcc32`, 0 crossings). No `src/` change.

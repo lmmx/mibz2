@@ -7,43 +7,25 @@ use crate::arms::{
 use std::arch::x86_64::*;
 use std::mem::MaybeUninit;
 
-#[inline(never)]
-#[cold]
-unsafe fn emit_long_cold(
-    out: &mut *mut u16,
-    cnt: &mut [u32; 256],
-    slack: &mut usize,
-    big: &mut u64,
-    max_len: u64,
-    c: u64,
-    total: u64,
-) -> bool {
-    let recs = total.div_ceil(CAP as u64);
-    let more = recs.saturating_sub(1) as usize;
-    *big += total;
-    if more > *slack || *big > max_len {
-        return false;
-    }
-    *slack -= more;
-    cnt[c as usize] += total as u32;
-    let mut left = total;
-    let mut p = *out;
-    while left > 0 {
-        let len = left.min(CAP as u64);
-        *p = ((c << 8) | len) as u16;
-        p = p.add(1);
-        left -= len;
-    }
-    *out = p;
-    true
-}
-
-macro_rules! p2_macros_cold {
+macro_rules! p2_macros_inline {
     ($b:expr, $out:expr, $cnt:expr, $slack:expr, $big:expr, $litp:expr, $onep:expr, $last:expr, $wi:expr, $w:expr) => {
         macro_rules! long {
             ($c:expr, $total:expr) => {{
-                if !emit_long_cold(&mut $out, &mut $cnt, &mut $slack, &mut $big, $b.max_len as u64, $c, $total) {
+                let (c, total): (u64, u64) = ($c, $total);
+                let recs = total.div_ceil(CAP as u64);
+                let more = recs.saturating_sub(1) as usize;
+                $big += total;
+                if more > $slack || $big > $b.max_len as u64 {
                     return None;
+                }
+                $slack -= more;
+                $cnt[c as usize] += total as u32;
+                let mut left = total;
+                while left > 0 {
+                    let len = left.min(CAP as u64);
+                    *$out = ((c << 8) | len) as u16;
+                    $out = $out.add(1);
+                    left -= len;
                 }
             }};
         }
@@ -140,11 +122,13 @@ macro_rules! step_any_v3b {
     }};
 }
 
-/// Shared word-dispatched kernel parameterized by chunk width (64, 32, or 16 bytes),
-/// `USE_V3B` (3-shuffle vs 4-shuffle on `s < 33`), `USE_LT33` (separate `all_lt33` lane),
-/// and `USE_PAIR_LOOP` (`while (w & (w - 1)) != 0` inside `all_lt17`).
 #[inline(always)]
-unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, const PAIR_NOCHECK: bool>(
+unsafe fn run_inline<
+    const G: usize,
+    const USE_COMP16: bool,
+    const USE_V3B: bool,
+    const PAIR_NOCHECK: bool,
+>(
     b: &BlockInput,
     f: &mut Scratch,
 ) -> Option<usize> {
@@ -168,12 +152,12 @@ unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, co
     let onep = f.one.as_ptr();
 
     macro_rules! body {
-        ($W:ty, $litp:expr, $one_wp:expr, $last:expr, $check:expr) => {{
+        ($litp:expr, $one_wp:expr, $last:expr, $check:expr) => {{
             let litp = $litp;
             let one_wp = $one_wp;
             let last = $last;
             let (mut wi, mut w) = (0usize, *litp as u64);
-            p2_macros_cold!(b, out, cnt, slack, big, litp, onep, last, wi, w);
+            p2_macros_inline!(b, out, cnt, slack, big, litp, onep, last, wi, w);
             let first = seek!();
             let q = first.map_or(end, |t| wi * G + t);
             if q > 21 {
@@ -192,7 +176,7 @@ unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, co
                     } else {
                         (false, false)
                     };
-                    if all_lt17 {
+                    if USE_COMP16 && all_lt17 {
                         if PAIR_NOCHECK {
                             while (w & (w - 1)) != 0 {
                                 let t2 = w.trailing_zeros() as usize;
@@ -211,7 +195,6 @@ unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, co
                                 tz = t3;
                             }
                             if w != 0 {
-                                // Exactly 2 literals left in this chunk: tz and t2
                                 let t2 = w.trailing_zeros() as usize;
                                 let s1 = *spw.add(tz) as usize;
                                 let s2 = *spw.add(t2) as usize;
@@ -275,7 +258,7 @@ unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, co
                             Some(t) => { tz = t; continue 'word; }
                             None => break 'word,
                         }
-                    } else if USE_LT33 && all_lt33 {
+                    } else if all_lt33 {
                         while w != 0 {
                             let s = *spw.add(tz) as usize;
                             if USE_V3B {
@@ -344,60 +327,36 @@ unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, co
     if G == 64 {
         let v16 = _mm256_set1_epi8(16);
         let v32 = _mm256_set1_epi8(32);
-        body!(u64, f.lit.as_ptr(), onep, end / 64, |spw: *const u8| {
+        body!(f.lit.as_ptr(), onep, end / 64, |spw: *const u8| {
             let x0 = _mm256_loadu_si256(spw as *const __m256i);
             let x1 = _mm256_loadu_si256(spw.add(32) as *const __m256i);
             let mx = _mm256_max_epu8(x0, x1);
-            let d16 = _mm256_subs_epu8(mx, v16);
-            if _mm256_testz_si256(d16, d16) != 0 {
-                (true, true)
-            } else if USE_LT33 {
-                let d32 = _mm256_subs_epu8(mx, v32);
-                (false, _mm256_testz_si256(d32, d32) != 0)
-            } else {
-                (false, false)
+            if USE_COMP16 {
+                let d16 = _mm256_subs_epu8(mx, v16);
+                if _mm256_testz_si256(d16, d16) != 0 {
+                    return (true, true);
+                }
             }
+            let d32 = _mm256_subs_epu8(mx, v32);
+            (false, _mm256_testz_si256(d32, d32) != 0)
         });
     } else if G == 32 {
         let v16 = _mm256_set1_epi8(16);
         let v32 = _mm256_set1_epi8(32);
         body!(
-            u32,
             f.lit.as_ptr() as *const u32,
             onep as *const u32,
             end / 32,
             |spw: *const u8| {
                 let x0 = _mm256_loadu_si256(spw as *const __m256i);
-                let d16 = _mm256_subs_epu8(x0, v16);
-                if _mm256_testz_si256(d16, d16) != 0 {
-                    (true, true)
-                } else if USE_LT33 {
-                    let d32 = _mm256_subs_epu8(x0, v32);
-                    (false, _mm256_testz_si256(d32, d32) != 0)
-                } else {
-                    (false, false)
+                if USE_COMP16 {
+                    let d16 = _mm256_subs_epu8(x0, v16);
+                    if _mm256_testz_si256(d16, d16) != 0 {
+                        return (true, true);
+                    }
                 }
-            }
-        );
-    } else if G == 16 {
-        let v16 = _mm_set1_epi8(16);
-        let v32 = _mm_set1_epi8(32);
-        body!(
-            u16,
-            f.lit.as_ptr() as *const u16,
-            onep as *const u16,
-            end / 16,
-            |spw: *const u8| {
-                let x0 = _mm_loadu_si128(spw as *const __m128i);
-                let d16 = _mm_subs_epu8(x0, v16);
-                if _mm_testz_si128(d16, d16) != 0 {
-                    (true, true)
-                } else if USE_LT33 {
-                    let d32 = _mm_subs_epu8(x0, v32);
-                    (false, _mm_testz_si128(d32, d32) != 0)
-                } else {
-                    (false, false)
-                }
+                let d32 = _mm256_subs_epu8(x0, v32);
+                (false, _mm256_testz_si256(d32, d32) != 0)
             }
         );
     }
@@ -406,41 +365,36 @@ unsafe fn run_gran<const G: usize, const USE_V3B: bool, const USE_LT33: bool, co
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s1_64b_cold(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<64, false, true, false>(b, f)
+pub unsafe fn arm_t1_64b_v3b(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<64, true, true, false>(b, f)
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s2_64b_v3b(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<64, true, true, false>(b, f)
+pub unsafe fn arm_t2_64b_pair_nocheck(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<64, true, false, true>(b, f)
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s3_64b_pair_nocheck(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<64, false, true, true>(b, f)
+pub unsafe fn arm_t3_64b_v3b_pair(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<64, true, true, true>(b, f)
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s4_32b_comp_lt33(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<32, false, true, true>(b, f)
+pub unsafe fn arm_t4_32b_v3b_pair(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<32, true, true, true>(b, f)
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s5_32b_v3b(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<32, true, true, true>(b, f)
+pub unsafe fn arm_t5_64b_lt33_v3b(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<64, false, true, false>(b, f)
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s6_16b_comp_lt33(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<16, false, true, true>(b, f)
+pub unsafe fn arm_t6_32b_lt33_v3b(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<32, false, true, false>(b, f)
 }
 
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s7_32b_comp_only(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<32, false, false, true>(b, f)
-}
-
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub unsafe fn arm_s8_16b_comp_only(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
-    run_gran::<16, false, false, true>(b, f)
+pub unsafe fn arm_t7_32b_pair(b: &BlockInput, f: &mut Scratch) -> Option<usize> {
+    run_inline::<32, true, false, true>(b, f)
 }

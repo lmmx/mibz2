@@ -1,0 +1,11 @@
+claim: explore--mtf-bitmap-gated-pair
+by: gemini-antigravity
+outcome: done
+evidence: docs/journal/2026-12-23-mtf-bitmap-gated-pair.md, research/explorations/mtf-bitmap-gated-pair/ (plans 39571e2a6, 7be26a79a, 1b222cbfa before timing), base 0164e72d
+
+**What was asked:** test empirical cross-stage/front-half MTF+RLE2 elimination on `0.5.35`'s `front_avx2_u8` (#1 front-half stage: 17.5% WD / 18.7% `c00-100` non-memset `decode-1t` Ir) using Pass-1 bitmap stretches and inline word-header `vpmaxub`/`vpsubusb`/`vptest` gates driving L1d-resident `STEPS16` (256 B) and `COMP16_4K` (4,096 B, 2-lit 1-`vpshufb`).
+**What I found:** STOP; zero arms clear the `0.94` gate or beat `A_verbatim` in clean `jcc32` timing on both `wikidata.bz2` (431 blks) and `c00.bz2` (436 distinct blks). Best arms in the 20-round clean `jcc32` confirmation: `T5_64b_lt33_v3b` (`33.20M Ir [-7.6%]`, `79.0k D1mr`, `98.8k Bcm [+7.9%]`: `1.0117x` WD / `1.0312x` `c00`) and `T2_64b_pair` (`32.13M Ir [-10.6%]`, `-15.7% vpshufb`, `82.9k D1mr`, `106.0k Bcm [+15.8%]`: `1.0137x` WD / `1.0160x` `c00`). `Bcm` rises monotonically as gate granularity shrinks (`64 B: 102.7k`, `32 B: 137.7–158.4k`, `16 B: 251.2–268.5k`, stretch: `304.6–478.7k`), cancelling the `-7.6%..-10.6% Ir` and `-15.7% vpshufb` savings. `R2`'s noisy Round 2 `c00` ratio (`0.9356x` at 250 ms baseline) failed to replicate (`1.0430x / 1.0502x`), and `default`'s apparent `0.706–0.924x` wins were a 32 B JCC erratum cliff in `arm_a_verbatim` (9 crossings in `default`, `276.1 ms` `c00` vs `168.2 ms` in `jcc32` with 0 crossings).
+**What changed:** journal entry, delta, `research/explorations/mtf-bitmap-gated-pair/` harness + results, one append-only row in `frontier/dead-ends.tsv`. No `src/`, queue, or release change.
+**What's next:** nothing queued. Reopen only for a branchless multi-literal `f0`-only MTF step or whole-block specialization without per-word header branching.
+**Caveats:** VM screening only (Skylake-SP Xeon 2.0 GHz, single Port-5 shuffle unit matching Comet Lake i9-10900K), no physical i9 run. Cold-outlining helpers (`second_cold` XMM caller-save spills; `emit_long_cold` `&mut` GPR spills) were verified via `objdump`/Callgrind and excluded. All 19,530–21,700 exactness checks passed per round.
+**Incidents:** none
