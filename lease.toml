@@ -11,4 +11,4 @@ question = "Can interval thresholds on monotone Open wiring queues certify whole
 draws_on = ["docs/journal/2026-12-22-psi-closure-decay.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/lean-bwt/LeanBwt/LiteralMonotone.lean@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "639d5fec7c7496935415424a232991ac8d7cdfd9:docs/journal/2026-12-21-drop-composition.md"]
 checkpoint = "research/monotone-tier-cascades"
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
