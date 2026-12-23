@@ -5,11 +5,11 @@
   "custodian": "f2a14aead7fc3b6e",
   "custody_deadline": "2026-12-23T12:18:00Z",
   "mode": "swarm",
-  "reason": "Preference for distinct mathematical labelled inverse-BWT formulations, owner bound 3, runtime headroom 3 at launch. native archives=0; verified terminal retirements=0; outstanding custody=3. All three own clones verified and running, bounded join.",
+  "reason": "Preference for distinct mathematical labelled inverse-BWT formulations, owner bound 3, runtime headroom 3 at launch. native archives=0; verified terminal retirements=0; outstanding custody=3. Three distinct investigation reservations confirmed, bounded join.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-23T10:18:00Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:25:27Z"
+  "updated_at": "2026-12-23T10:30:04Z"
 }
