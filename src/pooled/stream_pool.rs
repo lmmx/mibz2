@@ -36,7 +36,7 @@ const CHUNK: usize = 1 << 20;
 /// Blocks that may be started ahead of the one being delivered, per decoding thread
 const WINDOW_PER_CORE: usize = 4;
 /// Compressed bytes held past which the feeder waits, while it has blocks to hand out
-const HELD_CAP: usize = 32 << 20;
+const HELD_CAP: usize = 8 << 20;
 /// Decoded bytes waiting past which only the blocks nearest the chain are started
 const READY_CAP: usize = 32 << 20;
 /// The most candidates taken from one segment: hostile input can hold a magic every 6 bytes.
@@ -120,6 +120,11 @@ struct State {
 }
 
 struct Shared {
+    /// `CHUNK` (the tests put a seam anywhere)
+    chunk: usize,
+    /// (tests) a false candidate every so many bits, as magics inside payloads would be
+    #[cfg(test)]
+    lie_every: Option<u64>,
     window: usize,
     floor: usize,
     stop: AtomicBool,
@@ -241,6 +246,7 @@ impl Shared {
         let mut found: Vec<(u64, u32)> = Vec::new();
         let mut fresh: Vec<u64> = Vec::new();
         let mut level = 9;
+        let chunk = self.chunk;
         loop {
             {
                 let mut st = self.lock();
@@ -255,13 +261,13 @@ impl Shared {
             }
             if buf.is_empty() {
                 // (allocator-zeroed: a short input touches only its pages)
-                buf = vec![0; CHUNK + CHUNK / 4];
+                buf = vec![0; chunk + chunk / 4];
             }
-            if buf.len() < len + CHUNK {
-                buf.resize(len + CHUNK, 0);
+            if buf.len() < len + chunk {
+                buf.resize(len + chunk, 0);
             }
             let n = match catch_unwind(AssertUnwindSafe(|| {
-                crate::read::read_full(&mut r, &mut buf[len..len + CHUNK])
+                crate::read::read_full(&mut r, &mut buf[len..len + chunk])
             })) {
                 Ok(Ok(n)) => n,
                 Ok(Err(e)) => return self.source_failed(e),
@@ -270,11 +276,18 @@ impl Shared {
                 }
             };
             len += n;
-            let last = n < CHUNK;
+            let last = n < chunk;
             let to = last_probe(len);
             if to > scanned {
                 fresh.clear();
                 find_blocks(&buf[..len], scanned, to, &mut fresh);
+                #[cfg(test)]
+                if let Some(every) = self.lie_every {
+                    let (a, b) = (scanned as u64 * 8, to as u64 * 8 - 32);
+                    fresh.extend((a..b).filter(|x| (base * 8 + x) % every == 0));
+                    fresh.sort_unstable();
+                    fresh.dedup();
+                }
                 scanned = to;
                 for &b in &fresh {
                     if let Some(l) = header_level(&buf[..len], b) {
@@ -306,8 +319,8 @@ impl Shared {
             };
             let carry = len - from;
             if !last {
-                if next.len() < carry + CHUNK {
-                    next = vec![0; carry + CHUNK + CHUNK / 4];
+                if next.len() < carry + chunk {
+                    next = vec![0; carry + chunk + chunk / 4];
                 }
                 next[..carry].copy_from_slice(&buf[from..len]);
             }
@@ -427,7 +440,7 @@ impl Source for Segments {
                 self.cur = None;
             }
             if let Some(s) = Arc::into_inner(s) {
-                if st.free_in.len() < 2 && s.bytes.len() <= 4 * CHUNK {
+                if st.free_in.len() < 2 && s.bytes.len() <= 4 * self.shared.chunk {
                     st.free_in.push(s.bytes);
                 }
             }
@@ -463,9 +476,46 @@ pub struct StreamPool {
 
 impl StreamPool {
     pub fn new(r: impl Read + Send + 'static, threads: usize, k: Kernels) -> Self {
+        Self::build(
+            r,
+            threads,
+            k,
+            CHUNK,
+            #[cfg(test)]
+            None,
+        )
+    }
+
+    /// `new`, reading `chunk` bytes a segment (a multiple of 4, 64 at least)
+    pub fn with_chunk(
+        r: impl Read + Send + 'static,
+        threads: usize,
+        k: Kernels,
+        chunk: usize,
+    ) -> Self {
+        Self::build(
+            r,
+            threads,
+            k,
+            chunk.max(64),
+            #[cfg(test)]
+            None,
+        )
+    }
+
+    fn build(
+        r: impl Read + Send + 'static,
+        threads: usize,
+        k: Kernels,
+        chunk: usize,
+        #[cfg(test)] lie_every: Option<u64>,
+    ) -> Self {
         let threads = threads.max(1);
         let window = WINDOW_PER_CORE * threads;
         let shared = Arc::new(Shared {
+            chunk,
+            #[cfg(test)]
+            lie_every,
             window,
             floor: (threads + 4).min(window),
             stop: AtomicBool::new(false),
@@ -686,4 +736,199 @@ pub fn decode_reader(
         sink(b);
     }
     Ok(p.stats())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::BzReader;
+    use std::io::Cursor;
+
+    fn bzip2(data: &[u8], level: u32) -> Vec<u8> {
+        use std::io::Write;
+        let mut e = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
+        e.write_all(data).unwrap();
+        e.finish().unwrap()
+    }
+
+    fn text(n: u32) -> Vec<u8> {
+        (0..n)
+            .flat_map(|i| {
+                format!("{} {}\n", i % 977, i.wrapping_mul(2_654_435_761) % 13).into_bytes()
+            })
+            .collect()
+    }
+
+    /// (every byte before the end or the error, and the error)
+    fn drain(mut p: StreamPool) -> (Vec<u8>, Option<String>, Stats) {
+        let mut out = Vec::new();
+        let e = loop {
+            match p.next() {
+                Ok(Some(b)) => out.extend_from_slice(b),
+                Ok(None) => break None,
+                Err(e) => break Some(e.to_string()),
+            }
+        };
+        // (the end and the error stay)
+        assert_eq!(
+            p.next()
+                .map(|b| b.is_some())
+                .map_err(|e| e.to_string())
+                .err(),
+            e
+        );
+        (out, e, p.stats())
+    }
+
+    fn production(z: &[u8]) -> (Vec<u8>, Option<String>) {
+        let mut r = BzReader::parallel(Cursor::new(z.to_vec()), 2);
+        let mut out = Vec::new();
+        let e = r.read_to_end(&mut out).err().map(|e| e.to_string());
+        (out, e)
+    }
+
+    fn pool(
+        z: &[u8],
+        t: usize,
+        chunk: usize,
+        lie: Option<u64>,
+    ) -> (Vec<u8>, Option<String>, Stats) {
+        let r = Cursor::new(z.to_vec());
+        drain(StreamPool::build(r, t, Kernels::detect(), chunk, lie))
+    }
+
+    fn agrees(z: &[u8], what: &str) {
+        let want = production(z);
+        for (t, chunk, lie) in [
+            (1, 1 << 20, None),
+            (3, 64, None),
+            (4, 4096, None),
+            (2, 1000, Some(97)),
+            (4, 65_536, Some(8191)),
+        ] {
+            let got = pool(z, t, chunk, lie);
+            assert!(
+                got.0 == want.0 && got.1 == want.1,
+                "{what}: {t} threads, chunk {chunk}, lies {lie:?}: {} bytes {:?}, production {} bytes {:?}",
+                got.0.len(), got.1, want.0.len(), want.1
+            );
+        }
+    }
+
+    fn sample() -> Vec<u8> {
+        let mut z = bzip2(&text(60_000), 1);
+        z.extend(bzip2(b"", 1));
+        z.extend(bzip2(b"one", 9));
+        z.extend(bzip2(&text(30_000), 2));
+        z.extend(bzip2(&vec![0; 3_000_000], 3));
+        z
+    }
+
+    #[test]
+    fn good_streams() {
+        let z = sample();
+        agrees(&z, "sample");
+        agrees(&bzip2(b"", 9), "an empty stream");
+        assert!(pool(&z, 4, 1 << 20, None).2.repaired == 0);
+        assert!(pool(&z, 4, 4096, Some(97)).2.candidates > 1000);
+    }
+
+    #[test]
+    fn cut_and_followed() {
+        let z = sample();
+        agrees(b"", "nothing");
+        agrees(b"BZ", "half a header");
+        agrees(&vec![7; 300_000], "not a bz2");
+        for n in (0..12)
+            .chain([14, 15, 100, 5000])
+            .chain((1..8).map(|i| z.len() * i / 8))
+        {
+            agrees(&z[..n], &format!("cut to {n}"));
+            agrees(&z[..z.len() - n.min(z.len())], &format!("cut by {n}"));
+        }
+        for tail in [&b"x"[..], b"BZh", b"BZh9", b"BZh91AY&SY", &[0; 70_000]] {
+            agrees(&[&z[..], tail].concat(), "trailing bytes");
+        }
+    }
+
+    #[test]
+    fn flipped_bits() {
+        let z = sample();
+        let mut x = 0x9E37_79B9_7F4A_7C15u64;
+        for i in 0..150 {
+            let mut bad = z.clone();
+            for _ in 0..1 + i % 3 {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                let at = if i % 2 == 0 {
+                    x as usize % 200
+                } else {
+                    x as usize % z.len()
+                };
+                bad[at] ^= 1 << (x >> 61);
+            }
+            agrees(&bad, &format!("flip {i}"));
+        }
+    }
+
+    /// Reads a few bytes at a time, interrupted, then ends as told
+    struct Slow(Cursor<Vec<u8>>, u32, u8);
+    impl Read for Slow {
+        fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
+            self.1 += 1;
+            if self.1 % 5 == 0 {
+                return Err(io::ErrorKind::Interrupted.into());
+            }
+            let n = b.len().min(1 + self.1 as usize % 7919);
+            match (self.0.read(&mut b[..n])?, self.2) {
+                (0, 1) => Err(io::Error::new(io::ErrorKind::TimedOut, "gone")),
+                (0, 2) => panic!("the source panicked, as this test asks"),
+                (n, _) => Ok(n),
+            }
+        }
+    }
+
+    #[test]
+    fn sources() {
+        let t = text(60_000);
+        let z = bzip2(&t, 1);
+        for (end, want) in [
+            (0, None),
+            (1, Some("gone")),
+            (2, Some("the input's reader panicked")),
+        ] {
+            // (cut inside the last block where the source fails)
+            let z = if end == 0 {
+                z.clone()
+            } else {
+                z[..z.len() - 50].to_vec()
+            };
+            let r = Slow(Cursor::new(z), 0, end);
+            let mut p = StreamPool::with_chunk(r, 3, Kernels::detect(), 8192);
+            let mut out = Vec::new();
+            let got = loop {
+                match p.next() {
+                    Ok(Some(b)) => out.extend_from_slice(b),
+                    Ok(None) => break None,
+                    Err(e) => break Some(e.to_string()),
+                }
+            };
+            assert_eq!(got.as_deref(), want);
+            assert!(t.starts_with(&out) && (end != 0 || out == t));
+            assert!(end == 0 || p.next().is_err());
+        }
+    }
+
+    /// Dropped at any point, the threads end (a hang here is the failure)
+    #[test]
+    fn dropped_early() {
+        let z = sample();
+        for n in 0..12 {
+            let mut p = StreamPool::with_chunk(Cursor::new(z.clone()), 4, Kernels::detect(), 4096);
+            for _ in 0..n {
+                let _ = p.next();
+            }
+        }
+    }
 }
