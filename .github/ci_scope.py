@@ -17,6 +17,7 @@ unavailable comparison select the full suite.
 
 Use the complete Git diff, not the GitHub paths-filter 300-file list.
 """
+import contextlib
 import json
 import os
 import re
@@ -186,8 +187,12 @@ def live_recipe_inputs(ref, cwd=ROOT):
     sys.path.insert(0, os.path.join(ROOT, "bench"))
     import ab_recipe_ci
 
-    if not committed(ref, ab_recipe_ci.QUEUE, cwd=cwd):
+    # ab_recipe_ci reads a file it cannot show as empty, so read each one it depends on first
+    needed = committed(ref, ab_recipe_ci.QUEUE, ab_recipe_ci.INPUTS, *ab_recipe_ci.JUSTFILES, cwd=cwd)
+    if ab_recipe_ci.QUEUE not in needed:
         raise ValueError(f"no {ab_recipe_ci.QUEUE} at {ref}")
+    for path in needed:
+        subprocess.run(["git", "show", f"{ref}:{path}"], cwd=cwd, capture_output=True, check=True)
     spec = ab_recipe_ci.inputs_spec(cwd, ref)
     found = {path.rstrip("/") for path in spec["shared"]}
     for name in ab_recipe_ci.live_validators(cwd, ref):
@@ -274,9 +279,8 @@ def classify():
     live = set()
     if any(path.startswith("research/") for path in paths) and not select(paths)[0]:
         try:
-            # The queue, Justfiles, plans and inputs file that decide these are not research
-            # paths, so in a diff that gets here they are the same on both sides.
-            live = live_recipe_inputs("HEAD", os.getcwd())
+            # both sides: a deleted or moved directory is only found where it still exists
+            live = live_recipe_inputs(base, os.getcwd()) | live_recipe_inputs("HEAD", os.getcwd())
         except Exception as exc:  # any failure to read them must not skip a job
             return True, True, f"live recipe inputs unavailable ({type(exc).__name__})"
     return (*select(paths, live), f"{len(paths)} changed paths")
@@ -343,6 +347,25 @@ def self_test_research():
     assert any("cycle-tape-emitter-i9" in path for path in reads), "the scan finds nothing"
     missed = {path: by for path, by in reads.items() if not within(path, RESEARCH_BUILD_INPUTS)}
     assert not missed, f"add to RESEARCH_BUILD_INPUTS: {missed}"
+
+
+@contextlib.contextmanager
+def failing_show(path):
+    """`git show REF:path` fails as an unreadable object does; every other command runs."""
+    real = subprocess.run
+
+    def run(argv, *args, **kwargs):
+        if argv[:2] == ["git", "show"] and argv[2].endswith(":" + path):
+            if kwargs.get("check"):
+                raise subprocess.CalledProcessError(128, argv)
+            return subprocess.CompletedProcess(argv, 128, "", "unreadable")
+        return real(argv, *args, **kwargs)
+
+    subprocess.run = run
+    try:
+        yield
+    finally:
+        subprocess.run = real
 
 
 def self_test_events():
@@ -431,6 +454,11 @@ def self_test_events():
         for path in ("research/plan/plan.py", "research/plan/results/prices.json",
                      "research/sib/clock.rs", "research/split/x.rs", "research/shared/s.txt"):
             assert outcome(base, {path: "changed\n"}) == full, path
+        # a whole directory of them, deleted or moved
+        gone = {"research/plan/plan.py": None, "research/plan/results/prices.json": None}
+        assert outcome(base, gone) == full
+        moved = {**gone, "research/planner/plan.py": "open('../sib/clock.rs')\n"}
+        assert outcome(base, moved) == full
         # mixed with production source, or with the queue
         assert outcome(base, {**pure, "src/lib.rs": "// x\n"}) == full
         assert outcome(base, {**pure, queue: "# " + row + row_d}) == full
@@ -447,6 +475,17 @@ def self_test_events():
         assert outcome(broken, pure) == full
         run("checkout", "-q", "--detach", base)
         assert outcome(commit({queue: None}), pure) == full, "no queue is not an empty queue"
+        # each file the live inputs depend on, listed but unreadable
+        run("checkout", "-q", "--detach", base)
+        assert "research/plan" in live_recipe_inputs("HEAD", repo)
+        for unreadable in (queue, just, "Justfile", "bench/ab-validation-inputs.json",
+                           "bench/cooperative/bench-r.json"):
+            try:
+                with failing_show(unreadable):
+                    live_recipe_inputs("HEAD", repo)
+            except (ValueError, subprocess.CalledProcessError):
+                continue
+            raise AssertionError(f"an unreadable {unreadable} was taken as empty")
 
 
 def self_test():
