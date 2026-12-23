@@ -236,7 +236,16 @@ impl<'a> Sink<'a> {
         if pages.len() < need {
             pages.resize(need, Page([0; PAGE]));
         }
-        Sink { left: dst.len(), dst, pages, at, fill: at, sum: !0, limit, k }
+        Sink {
+            left: dst.len(),
+            dst,
+            pages,
+            at,
+            fill: at,
+            sum: !0,
+            limit,
+            k,
+        }
     }
     fn bytes(&mut self) -> &mut [u8] {
         let n = self.pages.len() * PAGE;
@@ -266,7 +275,11 @@ impl<'a> Sink<'a> {
         Some(())
     }
     fn flush(&mut self, last: bool) -> Option<()> {
-        let to = if last { self.fill } else { self.fill / PAGE * PAGE };
+        let to = if last {
+            self.fill
+        } else {
+            self.fill / PAGE * PAGE
+        };
         if to <= self.at {
             return Some(());
         }
