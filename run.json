@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "a2cb9d129a55efbb",
   "custody_deadline": "2026-12-23T14:09:19Z",
   "mode": "swarm",
-  "reason": "13:21Z sweep: peer 1 archived; peer 2 running its departure check, not yet terminal. No refill; custody deadline 14:09:19Z. native archives=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "All accounted for. Both peers natively archived (completed, unpushed_work false, holds parked by yield-review). Neither PR merged. #3910 at 2a2ab23d: review 6479571432 FIT TO MERGE once CI green, two squash-message conditions. #3628 at cf015c61: repaired after review 6479151016; needs independent re-review, own queue row after contended-first-touch-queue (16:01Z), i9 run. No refill, successor or wakeup. native archives=2; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T12:09:19Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-23T13:21:41Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-23T13:22:37Z"
 }
