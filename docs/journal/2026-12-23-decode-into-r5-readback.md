@@ -1,4 +1,4 @@
-# `decode_parallel_into` on the i9 again: the fallback has no loss, and the call beats the existing reader at 10 threads
+# `decode_parallel_into` on the i9 again: the fallback has no loss, and repeat calls gain at 10 threads but not at 4
 
 23 December 2026. Claim `whole-output-provisioning`, arm (c). The registered result of `bench-decode-into-r5-i9`: #3899 at
 `130f39a871f7ef455a20807cb79fd5832f8834d0` against v0.5.35 (`de62367f`), by the rules and predictions fixed before the run
@@ -25,24 +25,34 @@ v0.5.35 included. Its interval was wide in the first run too, and then happened 
 
 ## 2. Beside what the library can already do
 
-`BzReader::parallel_in_memory` and `read_to_end` into one `Vec`, cleared before each call. The same bytes. No class: a research comparison. Ratio of `into` to it, under 1 being faster:
+A caller has two documented ways today: `decode_parallel`, freeing each output; and the reader arm, `BzReader::parallel_in_memory` with `read_to_end` into one
+`Vec`, cleared before each call. The same bytes from all. No class: a research comparison. **The gain is over the better of the two in each cell**, and calls after the first are charged
+with their frees:
 
-| | first call | later calls | each file once, with frees |
-|---|--:|--:|--:|
-| Wikidata x4, 10 threads | **0.472** [0.466, 0.477] | **0.749** [0.747, 0.750] | 0.543 |
-| 1,200 distinct blocks, 10 | 0.704 [0.695, 0.713] | 0.879 [0.878, 0.881] | 0.749 |
-| six files, smallest first, 10 | | 0.891 | 0.832 [0.826, 0.839] |
-| six files, largest first, 10 | | 0.890 | 0.850 [0.844, 0.857] |
-| six files, mixed, 10 | | 0.889 | 0.852 [0.845, 0.859] |
-| x4, 4 threads | 0.762 [0.754, 0.770] | **1.001** [0.998, 1.004] | 0.804 |
-| six files, mixed, 4 threads | | 0.999 [0.994, 1.005] | 1.001 [0.994, 1.009] |
+| | first call: `into` / `decode_parallel` | later: `into` / `decode_parallel` | later: `into` / reader | better today, and `into` over it |
+|---|--:|--:|--:|--:|
+| Wikidata x4, 10 threads | 0.990 | 0.647 | 0.749 | reader, **0.749** [0.747, 0.750] |
+| 1,200 distinct blocks, 10 | 0.983 | 0.757 | 0.881 | reader, **0.881** [0.879, 0.882] |
+| six files, three orders, 10 | 0.966 to 0.983 | 0.746 to 0.758 | 0.889 to 0.891 | reader, **0.89** |
+| small-32, 10 | 0.942 | 0.810 | 0.967 | reader, 0.967 [0.961, 0.973] |
+| text-x8, 10 | 0.912 | 0.951 | 0.773 | `decode_parallel`, 0.951 [0.938, 0.964] |
+| random, 10 | 1.067 | 0.811 | 0.673 | `decode_parallel`, 0.811 [0.756, 0.870] |
+| text, 10 (noisy) | 0.698 | 0.747 | 0.625 | `decode_parallel`, 0.747 [0.529, 1.055] |
+| **x4, 4 threads** | 0.998 | 0.833 | 1.001 | either way reused, **1.001** [0.998, 1.003] |
+| **six files, mixed, 4 threads** | 0.994 | 0.879 | 0.999 | reader, **0.999** [0.994, 1.005] |
+| text, 4 threads | 1.023 | 0.925 | 0.778 | `decode_parallel`, 0.925 [0.909, 0.942] |
 
-- **At 10 threads the new call is faster than anything a caller can build today.** The reader copies every block into the `Vec` on the calling thread; the direct route writes blocks where they belong.
-- **At 4 threads, on later calls, it is not.** Both copy. What is left is the contract: a borrowed input, the exact `Error`, and no partial output.
-- **The other systems have only the route measured here at 4 threads,** so no speed advantage over the reader should be expected there beyond the first call.
-- Part of the reader's first call is the `Vec` growing by doubling. A caller who knew the size could reserve it; that was not measured.
+- **At 10 threads on 64-bit Linux, repeat calls on large files take 11 to 25% less time than the better way available today.** The reader copies each block into the `Vec` on the calling thread; the direct route writes blocks where they belong.
+- **At 4 threads, on large files, there is no gain in speed at all, the first call included.** A caller can keep the `Vec` that `decode_parallel` returns for the first file and give it, cleared, to the
+  reader for the next: 198.2 then 195.9 ms on x4 from these rows, against 198.0 then 195.9. (The reviewer ran that composition on a VM and found the same.) What the call adds there is the contract: a borrowed input, the exact
+  `Error`, no partial output, and one call instead of two.
+- **First calls are `decode_parallel`'s.** The reader's own first call is slow, 2.1 times `decode_parallel`'s on x4 at 10 threads, so a ratio to it says little. Why was not established; reserving the `Vec` made no clear difference on the reviewer's VM.
+- **Other systems** keep the general route at any thread count. It was timed only at 4 threads, on Linux. Above that nothing is known, in either direction.
+- On small outputs part of the gain over the reader may be glibc's: `into` raises its threshold for returning memory, and a kept `Vec` does not.
 - Memory held between calls is about the same: 908 against 857 MiB on x4, 1,048 against 1,006 on distinct blocks. Small text holds more: 75 against 40 MiB, and 104 against 28 at 4 threads.
 - The reader is compiled in v0.5.35's tree, so gaps of 1 to 2% may be the build.
+
+An earlier version of this section, corrected on review (6482180064), compared first calls with the reader alone and said that nothing a caller can build is faster.
 
 ## 3. Memory and release, for the contract
 
@@ -74,4 +84,4 @@ compressible input all the same. Rows: `r5/results/reader-layout-*.jsonl.gz`.
 
 - **The owner's decision** on the API and the version.
 - **`tests (macos-15)` has never run on this code:** every such job was cancelled with no machine. Performance on macOS and Windows is unverified, and nothing has been timed on either.
-- Three sentences of the documentation were corrected after the run (the review's findings). The code is the code measured.
+- A few sentences of the documentation were corrected after the run (the review's findings). The code is the code measured.
