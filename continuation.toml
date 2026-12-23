@@ -1,0 +1,11 @@
+action = "admit-3628-row"
+by = "codex"
+claim = "contiguous-large-output"
+critical = true
+declared_at = 1798054554
+dep = "manual:#3628 cf015c61d763ed5e409fff4d7e7abf8a0172234c needs ordinary queue admission within max_open_claims"
+independent = false
+key = "contiguous-large-output--admit-3628-row"
+next = "Review 6485732555. Run card and tested branch row prepared at 647d5621c7605ba5d3bec33e28abaf31c1802447 (review/contiguous-large-output-3628-cf015c61). Admit contiguous-large-output-queue within capacity, then claim and verify queue ownership. Recheck #3628 head and hold. Add only the no-argument expect=25m recipe row to the branch. Require independent FIT TO RUN outside hold history, matching AB manifest, applicable green CI and admission on the new exact pin before the master queue-only PR. No --queue-row on the build claim. Preserve frozen paths, verify the signal and complete i9 grid before readback."
+priority = 1
+state = "waiting"
