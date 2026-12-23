@@ -63,3 +63,23 @@ theorem onePerRun (x y q d : Nat) (ha : 1 < a) (hd : 0 < d)
   rw [Nat.mul_add] at right
   omega
 end Radix
+
+namespace Radix
+/-- Even if two different quotient digits can name the same label, consecutive
+    matching rows of a single run must be far apart. Here s = slope - 1. -/
+theorem repeatedLabelGap {n x y b q q' d s : Nat}
+    (hs : 0 < s) (hd : 0 < d)
+    (left : (s+1)*x + b = n*q + y)
+    (right : (s+1)*(x+d) + b = n*q' + (y+d)) :
+    n ≤ s*d := by
+  rw [Nat.mul_add, Nat.succ_mul s d] at right
+  have pos := Nat.mul_pos hs hd
+  have rise : q < q' := by
+    apply Nat.lt_of_not_le
+    intro h
+    have := Nat.mul_le_mul_left n h
+    omega
+  have step := Nat.mul_le_mul_left n (show q + 1 ≤ q' from rise)
+  rw [Nat.mul_succ] at step
+  omega
+end Radix
