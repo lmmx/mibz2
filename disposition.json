@@ -1,0 +1,20 @@
+{
+  "by": "00b6c6ab210535d3",
+  "evidence": [
+    "swarm/run/20261223T101744Z-617f88@4f02bec488c40e23a4f53dc2573af59d1bd179ad"
+  ],
+  "handles": {
+    "peer-3": {
+      "complete": {
+        "commit": "1d54b2b5450b3afba2aab4a9285c6a3843b4293d",
+        "how": "merged",
+        "pr": 3932
+      },
+      "preserved": "unknown",
+      "retired": "unknown"
+    }
+  },
+  "recorded_at": "2026-12-23T12:52:47Z",
+  "revision": "4f02bec488c40e23a4f53dc2573af59d1bd179ad",
+  "run": "20261223T101744Z-617f88"
+}
