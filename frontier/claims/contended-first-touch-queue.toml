@@ -4,7 +4,8 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "open"
+status = "done"
+pr = 3906
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
 needs_louis = "Machine setting, not a recipe change: the i9 has kptr_restrict 1, so an ordinary user gets no kernel symbols and the run cannot name where any excess goes (without symbols the expected result reads UNEXPLAINED_UNNAMED and an allocator-or-bandwidth result reads UNMEASURED). Setting kernel.kptr_restrict=0 for the run would restore the profile with no code change; the run proceeds either way."
