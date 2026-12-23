@@ -1,0 +1,14 @@
+credit x4 1049.434373 CPU-ms, ns/B load ports 0.00320119, atlas 0.00600
+first 117 {'n': 105298817, 'k': 7632802, 'lower': 156248824153, 'upper': 418804257002}
+  explicit x4 >= 2499981186448 B, ports 8002.910 CPU-ms, atlas 14999.887 CPU-ms
+  implicit x4 >= 215651737600 B, ports 690.342 CPU-ms, atlas 1293.910 CPU-ms
+last 116 {'n': 104398845, 'k': 7508583, 'lower': 156330438626, 'upper': 419043056563}
+  explicit x4 >= 2501287018016 B, ports 8007.091 CPU-ms, atlas 15007.722 CPU-ms
+  implicit x4 >= 213808596992 B, ports 684.442 CPU-ms, atlas 1282.852 CPU-ms
+all 233 {'n': 209697662, 'k': 15141385, 'lower': 312579262779, 'upper': 837847313565}
+  explicit x4 >= 5001268204464 B, ports 16010.001 CPU-ms, atlas 30007.609 CPU-ms
+  STOP
+  implicit x4 >= 429460334592 B, ports 1374.783 CPU-ms, atlas 2576.762 CPU-ms
+  STOP
+4B * lower nonzeros per block, min-max 2639096368 38050645532
+Implicit bytes/ID at port break-even 3.053381006529293

@@ -47,3 +47,47 @@ order, fused or differently encoded solve, or another machine.
 
 Budget through 11:20 UTC, 10 native CPU minutes, at most one repaired
 census rerun, no root dependency changes. No production or adoption claim.
+
+## Result
+
+Both frozen constructors STOP. The proofs, exact scope, alternatives
+left open, model inputs and interpretation are in the
+[product receipt](../../../frontier/atlas/products/2026-12-23-gap-unimodular.md).
+The formal module is standalone Std on the Lean version pinned by
+research/lean-bwt. The Rust probe uses the parent decoder in this checkout,
+with test-only code added after the census. No timings.
+
+## Reproduction
+
+From the repository root with Rust 1.99.1, Lean 4.37.1, Python 3.12
+and lbzip2 2.5. The windows helper checks against libbzip2 and lbzip2.
+If the corpus already exists at the specified hash use it directly.
+The initial launch before each binary finished compiling did no work.
+The subsequent corpus build and census each ran once to completion.
+
+```sh
+set -eu
+mkdir -p target
+git fetch origin bench-data:refs/remotes/origin/bench-data
+git archive 21f17ee6f953542e4b5af5fb3642739f47c90245 windows/wikidata-20261019 | tar -x -C target
+cargo build --locked --release --example windows
+python3 bench/wikidata.py build bench/wikidata.json target/windows/wikidata-20261019 target/release/examples/windows target/wikidata.bz2
+cd research/permutation-product-probes/gap-unimodular
+lean -DwarningAsError=true Gap.lean
+python3 oracle.py >../../../target/finite.txt
+diff exact.txt ../../../target/finite.txt
+cargo test --release --locked
+cargo run --release --locked -- ../../../target/wikidata.bz2 >../../../target/check.tsv
+diff blocks.tsv ../../../target/check.tsv
+python3 price.py >../../../target/price.txt
+diff cost.txt ../../../target/price.txt
+```
+
+In blocks.tsv, non-Open zeros in the last four columns mean bypassed.
+All rank checks are over the reduced **raw** LF system, never a matrix
+learned from the reference placements. The Rust probe uses a tour only
+for validation. Its period-divides-size assertion is a corpus check.
+The arbitrary-input reference in oracle.py uses the forward finite take,
+including when this assertion would fail. Input is the validated column
+after MTF/RLE2 with a valid primary. Header errors and randomized blocks
+remain with the decoder. No input parser, public API or CRC rule changed.

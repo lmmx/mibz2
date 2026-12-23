@@ -186,3 +186,22 @@ fn main() {
     assert!(routing.next().is_none());
     assert!(mibz2::decode(&data).unwrap() == out);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::independent;
+
+    #[test]
+    fn krylov_stops_at_first_dependence() {
+        // Identity with two rows and b=(1,1).
+        assert_eq!(independent(&[0, 1], &[(1, 0), (2, 1)]), 1);
+        // Triangular rows [1,1] and [0,1] give Ab=(0,1), A^2 b=b.
+        assert_eq!(independent(&[0, 1], &[(2, 0), (2, 1)]), 2);
+        // Class 0 occurs twice in the first interval and cancels mod 2.
+        assert_eq!(independent(&[0, 1, 0], &[(3, 0), (0, 1)]), 1);
+        // A shift through three u64 limbs, then truncated at the rank cap.
+        let ids: Vec<u32> = (0..145).collect();
+        let rows: Vec<_> = (0usize..145).map(|i| (i, i.saturating_sub(1))).collect();
+        assert_eq!(independent(&ids, &rows), 129);
+    }
+}
