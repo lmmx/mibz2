@@ -55,7 +55,14 @@ for row in data:
     if route != "column":
         assert x["r"] == int(ref["records"])
         runs = int(ref["mtf_runs"])
-        x["extra"] = x["base_m"] + x["base_s"] - runs
+        if name.startswith("distinct"):
+            thin = sum(int(v) for k, v in ref.items() if k.startswith("thin_runs_"))
+            mass = sum(int(v) for k, v in ref.items() if k.startswith("thin_rows_"))
+        else:
+            thin, mass = int(ref["runs_le16"]), int(ref["rows_le16"])
+        x["extra"] = mass - thin
+        assert x["base_m"] == mass and x["base_s"] == runs - thin
+        assert x["extra"] + runs == x["base_m"] + x["base_s"]
         x["cont"] = x["r"] - runs
         x["mark"] = x["m"] - x["base_m"]
         assert x["trusted"] and x["extra"] >= 0 and x["cont"] >= 0
@@ -75,7 +82,7 @@ for (name, route), rows in sorted(groups.items()):
     if route != "OPEN":
         continue
     total = sum(x["out"] for x in rows)
-    print(name, total, *(f"{sum(x[k] for x in rows)/total:.7f}"
+    print(name, total, *(f"{sum(x[k] for x in rows)/total:.10f}"
                         for k in "r extra cont base_s mark m".split()))
 
 model = CostPlanner()
@@ -99,3 +106,18 @@ for name in sorted({key[0] for key in groups}):
         free = oracle["predicted"]["wall_ms"]
         print(f"x4 planner baseline {base:.6f} ms, zero-cost scan {free:.6f} ms, "
               f"gross room {100*(1-free/base):.5f}%")
+
+print("\nIllustrative shared hot-read charge. Residual budget covers ALL missing costs.")
+print("window A_logical_bytes B_logical_bytes A_residual_ns/r B_residual_ns/r")
+for name in sorted({key[0] for key in groups}):
+    scans = [x for route in ("OPEN", "OTHER") for x in groups[name, route] if x["scanned"]]
+    if not scans:
+        continue
+    records = sum(x["r"] for x in scans)
+    volumes = (4 * records - 2 * len(scans), 2 * records)
+    residuals = []
+    for k, volume in zip(("fa", "fb"), volumes, strict=True):
+        ms, _ = model.price_ops_ms_x1({"seq_read_l1l2_byte": volume}, mode="10t_par_fused")
+        avoid = sum(x["scanned"] * (1 - x[k]) for x in scans)
+        residuals.append((avoid * unit - ms * 1e6) / records)
+    print(name, *volumes, *(f"{v:.6f}" for v in residuals))
