@@ -50,3 +50,14 @@ end is below 1.00 on Wikidata x4 and on distinct blocks. Otherwise STOP.
 
 **Arm O: one work buffer.** Symbols, run records, queues with word tape, and the tour tape take turns in one
 allocation. Only arms that the replay ranked first are built. Same rule.
+
+## Addendum B, frozen before the rows it judges (23 December 2026)
+
+Seen by now: arm R exact with equal metadata (R1 held); one thread 0.972 and 0.977, both intervals below 1;
+four workers 0.985, 0.978 (x4) and 0.989, 0.989 (distinct), every interval containing 1. By addendum A's rule
+that is not a pass. The pair noise here is about 9%, so 60 pairs cannot resolve 2%.
+
+One extension, fixed in size and judged on its own rows only: arms 0 and 10, 4 workers, 240 pairs on
+Wikidata x4 and 160 on the distinct blocks. The rule is addendum A's: both upper ends below 1.00 to carry R
+forward. No further extension. If it fails, R goes to the i9 only as an arm of the registered recipe and no
+production PR is opened before that result.

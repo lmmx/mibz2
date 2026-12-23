@@ -1,0 +1,17 @@
+four windows (w00 w01 w02 w03 w00 w01 w02 w03 w00 w01), 10 workers, warm 2 blocks, STAG 200000
+mode 0 Q 8 POL 0 | per block: other L2 102452 L3 65400 DRAM 16439 | output L2 14654 L3 19 DRAM 17 | DRAM read 16456 write 30361
+mode 1 Q 8 POL 0 | per block: other L2 103012 L3 74151 DRAM 7134 | output L2 14652 L3 31 DRAM 4 | DRAM read 7139 write 21453
+mode 2 Q 8 POL 0 | per block: other L2 97334 L3 75089 DRAM 5480 | output 0 0 0 | DRAM read 5480 write 5748
+mode 1 Q 4 POL 0 | per block: other L2 102236 L3 68717 DRAM 12104 | output L2 14652 L3 27 DRAM 10 | DRAM read 12114 write 26197
+mode 1 Q 2 POL 0 | per block: other L2 102110 L3 66636 DRAM 14311 | output L2 14652 L3 22 DRAM 14 | DRAM read 14325 write 28316
+mode 0 Q 8 POL 1 | per block: other L2 101426 L3 62143 DRAM 19543 | output L2 14640 L3 18 DRAM 30 | DRAM read 19573 write 31242
+mode 1 Q 8 POL 1 | per block: other L2 102321 L3 70761 DRAM 9998 | output L2 14645 L3 28 DRAM 16 | DRAM read 10013 write 23612
+window w00 ten times, STAG 245000
+shipped  POL 0 | DRAM read 13940 write 27990        POL 1 | DRAM read 17263 write 29590
+O1       POL 0 | DRAM read 13073 write 26878
+O1-O2    POL 0 | DRAM read 11611 write 25414
+O1-O3    POL 0 | DRAM read 8707 write 22539         POL 1 | DRAM read 14242 write 26800
+O1-O4    POL 0 | DRAM read 6088 write 19925         POL 1 | DRAM read 12051 write 24756
+O2+O3    POL 0 | DRAM read 10299 write 24248 (symbols over the tour tape)
+O4       POL 0 | DRAM read 10462 write 24515
+retired  POL 0 | DRAM read 4910 write 19397

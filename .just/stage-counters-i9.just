@@ -28,3 +28,14 @@ bench-output-reuse-i9:
 
 validate-bench-output-reuse-i9:
     bash research/whole-output-provisioning/r3/run.sh validate
+
+# decode_parallel's direct route with retained ranks serving the deferred tour, and with one work
+# buffer passed between stages; 10 unrestricted threads, fresh output (investigation
+# decoder-composition--direct-output-residency; registration, rule and predictions
+# research/composition-probes/direct-output-residency/i9/README.md). expect=20m.
+# Mechanism evidence only; decides nothing in production.
+bench-output-residency-i9:
+    bash research/composition-probes/direct-output-residency/i9/run.sh
+
+validate-bench-output-residency-i9:
+    bash research/composition-probes/direct-output-residency/i9/run.sh validate
