@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--tile-chain-zip--integrate"
 next = "Verify the tile-chain-zip lease or re-acquire it on research/tile-chain-zip, then check and squash PR #3914 at its exact pin. Record merge and release. No production or measurement follow-up."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "4742b1833f16"
-waiter_until = 1798022989
