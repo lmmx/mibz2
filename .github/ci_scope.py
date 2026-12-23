@@ -7,9 +7,13 @@ Every changed path falls into one scope:
   imports them.
 - workstation: the workstation queue and evidence submission; Test's submit job is their
   only CI consumer, so it alone runs.
-- anything else (None): the full suite.
-Data mixes with either tooling scope; frontier and workstation together, any unknown
-path, an empty diff or an unavailable comparison select the full suite.
+- research: an artifact under research/ that no job here reads. Workflows with their own
+  triggers are not affected: AB recipe validation, frontier, attribution, site and Lean docs.
+- anything else (None): the full suite. That includes a research path that the decoder build
+  or its tests read (RESEARCH_BUILD_INPUTS) or that a live queue row's validator reads
+  (live_recipe_inputs).
+Data mixes with any one scope; two scopes together, any unknown path, an empty diff or an
+unavailable comparison select the full suite.
 
 Use the complete Git diff, not the GitHub paths-filter 300-file list.
 """
@@ -18,6 +22,9 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def lightweight(path):
@@ -99,7 +106,50 @@ WORKSTATION = {
 }
 
 
-def scope(path):
+# The only research paths the heavy jobs read. self_test() scans their sources for others.
+RESEARCH_BUILD_INPUTS = {
+    # compiled into examples/ab.rs by #[path], and packaged in the crate (Cargo.toml)
+    "research/composition-probes/cycle-tape-emitter-i9/src",
+    # decoded by a test in src/open.rs
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+}
+RESEARCH_PATH = re.compile(r"\bresearch/[A-Za-z0-9_./-]*[A-Za-z0-9_-]")
+
+
+def within(path, roots):
+    return any(path == root or path.startswith(root + "/") for root in roots)
+
+
+def live_recipe_inputs(ref, cwd=ROOT):
+    """Research paths read by the validators of the recipes with a live queue row at `ref`.
+
+    The recipes and their declared inputs come from bench/ab_recipe_ci.py, which keys AB recipe
+    validation on them. A file also named in the validator's definition or in the recipe's plan
+    counts with its whole directory. Raises when any of it cannot be read.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "bench"))
+    import ab_recipe_ci
+
+    spec = ab_recipe_ci.inputs_spec(cwd, ref)
+    found = set()
+    for name in ab_recipe_ci.live_validators(cwd, ref):
+        entry = spec["recipes"].get(name) or ab_recipe_ci.static_entry(cwd, ref, name)
+        found |= {path.rstrip("/") for path in entry["paths"]}
+        plan = subprocess.run(
+            ["git", "show", f"{ref}:bench/cooperative/{name}.json"],
+            cwd=cwd, capture_output=True, text=True,
+        ).stdout
+        text = "\n".join([*ab_recipe_ci._definition_closure(cwd, ref, name), plan])
+        for path in RESEARCH_PATH.findall(text):
+            folder = os.path.dirname(path)
+            is_file = "." in os.path.basename(path)
+            found.add(folder if is_file and folder != "research" else path)
+    return {path for path in found if path.startswith("research/")}
+
+
+def scope(path, live=()):
+    if path.startswith("research/"):
+        return None if within(path, RESEARCH_BUILD_INPUTS) or within(path, live) else "research"
     if lightweight(path):
         return "data"
     if re.fullmatch(r"frontier/tools/[^/]+\.py", path) or path in FRONTIER_TESTS:
@@ -111,9 +161,9 @@ def scope(path):
     return None
 
 
-def select(paths):
+def select(paths, live=()):
     """(full, submit): run the full suite, or else whether to run the submit job."""
-    scopes = {scope(path) for path in paths} - {"data"}
+    scopes = {scope(path, live) for path in paths} - {"data"}
     if not paths or None in scopes or len(scopes) > 1:
         return True, True
     return False, scopes == {"workstation"}
@@ -163,7 +213,170 @@ def classify():
     # --no-renames counts both ends of a rename. NUL handles unusual filenames.
     raw = git("diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", base, "HEAD")
     paths = [os.fsdecode(path) for path in raw.split(b"\0") if path]
-    return (*select(paths), f"{len(paths)} changed paths")
+    live = set()
+    if any(path.startswith("research/") for path in paths) and not select(paths)[0]:
+        try:
+            # The queue, Justfiles, plans and inputs file that decide these are not research
+            # paths, so in a diff that gets here they are the same on both sides.
+            live = live_recipe_inputs("HEAD", os.getcwd())
+        except Exception as exc:  # any failure to read them must not skip a job
+            return True, True, f"live recipe inputs unavailable ({type(exc).__name__})"
+    return (*select(paths, live), f"{len(paths)} changed paths")
+
+
+def heavy_job_research_reads():
+    """Existing research paths named in code the heavy jobs build or run, comments aside."""
+    with open(os.path.join(ROOT, ".github/workflows/test.yml"), encoding="utf-8") as file:
+        scripts = set(re.findall(r"\bbench/[A-Za-z0-9_/.-]+\.(?:py|sh)\b", file.read()))
+    todo = sorted(scripts)
+    while todo:  # and the bench modules they import
+        script = os.path.join(ROOT, todo.pop())
+        if not os.path.exists(script):
+            continue
+        with open(script, encoding="utf-8") as file:
+            names = re.findall(r"^\s*(?:import|from) +([A-Za-z0-9_]+)", file.read(), re.M)
+        for module in (f"bench/{name}.py" for name in names):
+            if module not in scripts and os.path.exists(os.path.join(ROOT, module)):
+                scripts.add(module)
+                todo.append(module)
+    listed = subprocess.run(
+        ["git", "ls-files", "--", "src", "examples", "benches", "tests/*.rs", "tests/common",
+         "build.rs", "Cargo.toml", "python", "bench/moonshot"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.split()
+    reads = {}
+    for path in {*listed, *scripts}:
+        if not path.endswith((".rs", ".py", ".sh", ".toml")) or not os.path.exists(os.path.join(ROOT, path)):
+            continue
+        with open(os.path.join(ROOT, path), encoding="utf-8") as file:
+            for line in file:
+                if line.lstrip().startswith(("//", "#!", "# ")):
+                    continue
+                for found in RESEARCH_PATH.findall(line):
+                    if os.path.exists(os.path.join(ROOT, found)):
+                        reads.setdefault(found, path)
+    return reads
+
+
+def self_test_research():
+    notes = ["frontier/deltas/x.md", "frontier/dead-ends.tsv", "docs/journal/x.md"]
+    probe = [
+        "research/explorations/x/README.md", "research/explorations/x/probe.rs",
+        "research/explorations/x/Cargo.toml", "research/explorations/x/results/raw.jsonl",
+        "research/lean-bwt/LeanBwt/New.lean", "research/cost-map/results/x.json",
+    ]
+    live = {"research/recipes/live"}
+    assert select(probe + notes, live) == (False, False)
+    assert select(["research/recipes/live-not/x.py"], live) == (False, False)
+    for path in (
+        "research/recipes/live/score.py",  # a live recipe's input
+        "research/composition-probes/cycle-tape-emitter-i9/src/emitters.rs",  # built by examples/ab.rs
+        "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2",  # read by a src/ test
+        "src/open.rs", "Cargo.toml", "Cargo.lock", "Justfile", ".just/x.just", "examples/ab.rs",
+        "tests/decode.rs", "tests/fixtures/x.bz2", "pyproject.toml", "rust-toolchain.toml",
+        ".github/ci_scope.py", ".github/workflows/test.yml", "bench/recipe.sh", "CHANGELOG.md",
+        "bench/workstation-queue.txt", "bench/cooperative/x.json", "frontier/tools/frontier.py",
+        "docs/scripts/render_stages.py", "researcher/x.md", "unknown.file",
+    ):
+        assert select(probe + notes + [path], live) == (True, True), path
+    for path in RESEARCH_BUILD_INPUTS:
+        assert os.path.exists(os.path.join(ROOT, path)), path
+    reads = heavy_job_research_reads()
+    assert any("cycle-tape-emitter-i9" in path for path in reads), "the scan finds nothing"
+    missed = {path: by for path, by in reads.items() if not within(path, RESEARCH_BUILD_INPUTS)}
+    assert not missed, f"add to RESEARCH_BUILD_INPUTS: {missed}"
+
+
+def self_test_events():
+    """classify() on real merges in a scratch repository, with this repository's own reader."""
+    queue, just = "bench/workstation-queue.txt", ".just/r.just"
+    row = "bench-r    some/branch    expect=1m    text\n"
+    row_d = "bench-d    some/branch    expect=1m    text\n"
+    recipe = (
+        "bench-r:\n    true\n\nvalidate-bench-r:\n    python3 research/r/validate.py\n"
+        "    cat research/corpus/a.txt research/top.txt\n"
+        "\nvalidate-bench-d:\n    true\n"
+    )
+    with tempfile.TemporaryDirectory() as repo:
+        def run(*args):
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args],
+                cwd=repo, capture_output=True, text=True, check=True,
+            ).stdout.strip()
+
+        def commit(files):
+            for name, text in files.items():
+                path = os.path.join(repo, name)
+                os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+                if text is None:
+                    os.remove(path)
+                    continue
+                with open(path, "w", encoding="utf-8") as file:
+                    file.write(text)
+            run("add", "-A")
+            run("commit", "-q", "--allow-empty", "-m", "x")
+            return run("rev-parse", "HEAD")
+
+        def outcome(base, files, event="pull_request", ref="refs/pull/1/merge"):
+            """(full, submit) for a change on top of `base`, merged as GitHub tests it."""
+            run("checkout", "-q", "--detach", base)
+            head = commit(files)
+            assert run("diff", "--name-only", base, head), "the case changes nothing"
+            payload = {"before": base}
+            if event == "pull_request":
+                run("checkout", "-q", "--detach", base)
+                run("merge", "-q", "--no-ff", "-m", "merge", head)
+                payload = {"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}
+            with open(os.path.join(repo, ".git/event.json"), "w", encoding="utf-8") as file:
+                json.dump(payload, file)
+            env = {**os.environ, "GITHUB_EVENT_NAME": event, "GITHUB_REF": ref,
+                   "GITHUB_EVENT_PATH": os.path.join(repo, ".git/event.json"),
+                   "GITHUB_OUTPUT": os.path.join(repo, ".git/out")}
+            open(env["GITHUB_OUTPUT"], "w").close()
+            subprocess.run([sys.executable, os.path.abspath(__file__)], cwd=repo, env=env,
+                           capture_output=True, check=True)
+            with open(env["GITHUB_OUTPUT"], encoding="utf-8") as file:
+                out = dict(line.strip().split("=") for line in file)
+            return out["full"] == "true", out["submit"] == "true"
+
+        full, light = (True, True), (False, False)
+        run("init", "-q")
+        # bench-r's inputs are read from its own text; bench-d's are only declared
+        spec = json.dumps({"version": 1, "shared": [], "recipes": {
+            "bench-d": {"paths": ["research/declared"], "builds": False}}})
+        base = commit({queue: row + row_d, "Justfile": "import '.just/r.just'\n", just: recipe,
+                       "bench/ab-validation-inputs.json": spec, "src/lib.rs": "\n",
+                       "bench/cooperative/bench-r.json": '{"child": "research/planned/child.sh"}\n',
+                       "research/r/validate.py": "\n", "research/r/data.txt": "\n",
+                       "research/other/x.rs": "\n"})
+        pure = {"research/other/x.rs": "// new\n", "research/new/README.md": "x\n",
+                "docs/journal/x.md": "x\n", "frontier/deltas/x.md": "x\n"}
+        master = {"event": "push", "ref": "refs/heads/master"}
+        assert outcome(base, pure) == light
+        assert outcome(base, pure, **master) == light
+        # a live recipe's input, edited or deleted, alone or among research files
+        assert outcome(base, {"research/r/data.txt": "changed\n"}) == full
+        assert outcome(base, {"research/r/data.txt": None}) == full
+        assert outcome(base, {**pure, "research/r/validate.py": "pass\n"}) == full
+        # one that only the recipe's text or its plan names: with its directory, or itself alone
+        for path in ("research/corpus/b.txt", "research/top.txt", "research/planned/child.rs",
+                     "research/declared/x.txt"):
+            assert outcome(base, {path: "changed\n"}) == full, path
+        assert outcome(base, {"research/top2.txt": "x\n"}) == light
+        # mixed with production source, or with the queue
+        assert outcome(base, {**pure, "src/lib.rs": "// x\n"}) == full
+        assert outcome(base, {**pure, queue: "# " + row + row_d}) == full
+        # release refs and manual runs never take the light path
+        for ref in ("refs/tags/v0.5.36", "refs/tags/py-0.5.36"):
+            assert outcome(base, pure, "push", ref) == full, ref
+        assert outcome(base, pure, "workflow_dispatch", "refs/heads/master") == full
+        # a retired row frees its directory; unreadable recipe inputs select everything
+        run("checkout", "-q", "--detach", base)
+        retired = commit({queue: "# " + row + row_d})
+        assert outcome(retired, {"research/r/data.txt": "changed\n"}) == light
+        run("checkout", "-q", "--detach", base)
+        broken = commit({"bench/ab-validation-inputs.json": "{"})
+        assert outcome(broken, pure) == full
 
 
 def self_test():
@@ -237,6 +450,8 @@ def self_test():
         with open(os.path.join(here, "workflows", name), encoding="utf-8") as file:
             ignored = set(re.findall(r'^\s*- "!(bench/[^"]+)"$', file.read(), re.M))
         assert ignored == WORKSTATION, (name, ignored ^ WORKSTATION)
+    self_test_research()
+    self_test_events()
     print("CI scope tests passed")
 
 
