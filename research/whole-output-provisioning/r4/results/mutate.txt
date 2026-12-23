@@ -1,0 +1,28 @@
+killed     direct: a growth ends the decode
+killed     direct: grows a hundredfold
+killed     direct: grows past a fault
+killed     direct: the length forgets the prefix
+killed     direct: the next epoch restarts at 0
+killed     direct: the scratch is not kept
+killed     dispatch: the direct trace is lost
+killed     dispatch: the scratch survives a refusal
+killed     general: an error is dropped
+killed     general: growth keeps no prefix
+killed     general: the epoch restarts
+killed     map: a fresh mapping instead of an extension
+killed     map: drop unmaps nothing
+killed     map: drop unmaps one unit
+killed     map: extend when already long enough
+killed     map: ignore a refusal
+killed     map: only the target, never the need
+killed     map: record the length asked, not the mapping's
+killed     map: release unmaps nothing
+killed     map: the old pointer kept after a move
+killed     plain: a short prefix
+killed     plain: never fits
+killed     plain: the prefix is not copied
+killed     public: an error keeps its growth
+killed     public: one byte too few
+killed     release: the scratch stays
+killed (hangs) direct: grows by too little
+killed (hangs) map: never extend

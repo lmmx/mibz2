@@ -75,7 +75,7 @@ All the `unsafe` is in `src/into/map.rs`: `mmap`, `mremap`, `munmap`, one slice,
 | Miri, the mapping and the threaded assembly | passes |
 | damaged inputs against `decode_parallel`, exact error included | 550, on both routes |
 | fuzz, one buffer for the whole run, debug assertions | 5,193 cases on the final code (4,430 before it), 488 growing during a decode; libbzip2 agrees with each accepted one, and no error leaves more memory held |
-| mutation (`mutate.py`) | MUTATION |
+| mutation (`mutate.py`) | all 28 edits rejected, the review's among them; six that first survived led to new tests |
 | type check for macOS (both), Windows, aarch64 and 32-bit musl | passes |
 
 **Hard limits** (`limits.py`): two files, 63.5 and 250 MB, decoded twice over. The least limit that suffices, in
