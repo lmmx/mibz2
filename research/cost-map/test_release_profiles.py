@@ -56,6 +56,19 @@ def test_first_touch_does_not_follow_rows_on_fresh_output():
     assert weights["long_spells"] == pytest.approx(0.145, abs=0.005)
 
 
+def test_first_touch_matched_record_is_descriptive_and_leaves_the_model_alone():
+    planner = CostPlanner(release=SHIPPED_RELEASE)
+    ft = planner.rp["first_touch"]
+    assert ft["kernel_cycles_per_page"] == pytest.approx(3049.0)
+    assert ft["user_cycles_per_page"] == 892
+    m = planner.rp["first_touch_matched"]
+    assert m["pin"].startswith("4ec4a8a9d54f")
+    assert m["co_running_increment_ms"]["range"] == [2.4, 3.2]
+    assert m["single_worker"]["kernel_cycles_per_page"] < m["ten_workers"]["kernel_cycles_per_page"]
+    assert m["ten_workers"]["copy_cycles_per_page_populated"] > m["single_worker"]["copy_cycles_per_page_populated"]
+    assert "fitted" in m["status"] or "not a fitted" in m["status"]
+
+
 def test_direct_boundary_excludes_the_output_release():
     planner = CostPlanner(release=SHIPPED_RELEASE)
     boundary = planner.rp["release_boundary"]["10t_direct"]
