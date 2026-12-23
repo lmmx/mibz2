@@ -53,18 +53,29 @@ indicative only (RULES C5); this is the i9 run.
 
 | | |
 |---|---|
-| arms | `child.sh`: `fixed-whole` (the pin's `ab`, `mibz2-whole`: `decode_parallel` through the fixed direct route) and `master-whole` (the frozen 0.5.33 candidate `c85b6d2c`'s own `ab`, `mibz2-whole`, built once into a cache by `child.sh`) |
+| arms | `child.sh`: `fixed-whole` (the pin's `ab`, `mibz2-whole`: `decode_parallel` through the fixed direct route) and `master-whole` (the frozen v0.5.35 release `de62367f`'s own `ab`, `mibz2-whole`, built once into a cache by `child.sh`) |
 | files | `wikidata-x8.concat` (eight copies of `corpora/wikidata.bz2`: 1,677,601,568 bytes out, past 1 GiB) and `wikidata-x4.concat` (four: 838,800,784 bytes, the control below 1 GiB), each materialised once into the cache for both arms; `corpora/wikidata.bz2` (82f65ace…, their member) is a corpus of the grid too, measured and reported, not judged |
 | threads | 10 and 20, `--unpinned` (every CPU of the i9: the direct route's admitted cell on both builds) |
 | harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed |
 | batches | 1 batch of 12 rounds after 1 warmup, ≤ 1500 s |
-| pin | `git diff --quiet 4b2d4cbc25a723c852eafae46b52ecdf3fde0a7d <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
+| pin | `git diff --quiet 060d776fe837012a2d0b43f937265906c2bd47a9 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
 
 **Amended 19 December 2026, before any data.** The candidate moved from `b8e37952` to
 `4b2d4cbc`, which adds only the growth retry (`grow_toward`, `src/placed/contiguous/budget.rs`;
 the route that reserves the whole estimate, the one this run measures on the i9, is unchanged).
 Arms, files, threads, harness, batches, budget and the rule below are unchanged; no run of this
 recipe has been queued or read.
+
+**Reconciled 23 December 2026 onto v0.5.35, before any data.** `origin/master` moved past
+0.5.34 and 0.5.35 without changing `src/placed/` or `src/demand_zero.rs` (`src/lib.rs` still
+calls `attempt_budget` with `MAX_OUTPUT`). Baseline moved from 0.5.33 (`c85b6d2c`) to v0.5.35
+(`de62367f42d7912b58bc93cbffe32e556aa2a11a`), and candidate moved from `4b2d4cbc` to
+`060d776fe837012a2d0b43f937265906c2bd47a9` (v0.5.35 plus the unchanged three-file
+`src/placed/contiguous/` diff and updated `child.sh`), so both arms isolate
+`contiguous-large-output` without confounding 0.5.34/0.5.35 changes (`#3801`, `#3858`, `#3873`).
+Arms, files, threads, harness, batches, budget and the rule below are unchanged; no run of this
+recipe has been queued or read. The readback reports `api_s` and `rss_kb` per arm alongside the
+frozen wall verdict.
 
 **Rule (frozen, `score.py`).** fixed over master at each (corpus, threads): the geometric
 mean of the paired rounds' wall ratios with a 95% t interval on the logarithms. PASS when
