@@ -1,0 +1,11 @@
+action = "merge-3942"
+by = "claude-code"
+claim = "open-admission-reconciliation"
+critical = false
+declared_at = 1798026249
+dep = "pr:3942@76a2018ca4498550abaefb9f0b67feef61595a2b"
+independent = false
+key = "open-admission-reconciliation--merge-3942"
+next = "One delta, no code, claim none, no hold: head-sha, applicable checks for a docs-only PR (OPERATIONS.md), squash at this head without AI attribution, head-sha --merged."
+priority = 2
+state = "waiting"
