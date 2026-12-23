@@ -1235,6 +1235,91 @@ class ReleaseRefGate(Fixture):
 
 
 
+class Admission(Fixture):
+    """A recipe with a validator is signalled only at a pin the workstation would admit."""
+
+    ROW = f"{RECIPE:<28} {BRANCH:<24} the demo recipe\n"
+
+    def pin(self, row=True, manifest=True, status="passed"):
+        """A new branch head whose recipe has a validator; the PR, review and checks follow it."""
+        w = self.work
+        git(w, "checkout", "-q", BRANCH)
+        (w / "Justfile").write_text(f"validate-{RECIPE}:\n    true\n")
+        (w / "bench" / "ab-validation-inputs.json").write_text(
+            '{"version": 1, "shared": [], "recipes": {}}'
+        )
+        (w / "bench" / "workstation-queue.txt").write_text(self.ROW if row else "# none\n")
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "with a validator")
+        self.sha = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", BRANCH)
+        git(w, "checkout", "-q", "master")
+        self.api.prs[7]["head"]["sha"] = self.api.reviews[7][0]["commit_id"] = self.sha
+        self.make_green(self.sha)
+        self.api.checks[self.sha]["check_runs"].append(
+            {"id": 5, "name": "ab-recipe-validation", "status": "completed",
+             "conclusion": "success", "head_sha": self.sha, "check_suite": {"id": 1},
+             "app": {"slug": "github-actions"}}
+        )
+        self.api.checks[self.sha]["total_count"] += 1
+        if manifest:
+            import ab_recipe_ci
+
+            key = ab_recipe_ci.validation_key(w, self.sha, RECIPE)[0] if row else ""
+            text = json.dumps(
+                {"commit": self.sha, "recipes": {RECIPE: {"status": status, "key": key}}}
+            )
+            blob = git(w, "hash-object", "-w", "--stdin", input=text)
+            sub = git(w, "mktree", input=f"100644 blob {blob}\t{self.sha}.json\n")
+            tree = git(w, "mktree", input=f"040000 tree {sub}\tmanifests\n")
+            commit = git(w, "commit-tree", tree, "-m", "manifest")
+            git(w, "push", "-qf", "origin", f"{commit}:refs/heads/{ab_recipe_ci.STORE}")
+
+    def queue_row(self):
+        (self.work / "bench" / "workstation-queue.txt").write_text(
+            f"# repo: o/r\n{RECIPE} {BRANCH} pin={self.sha} claim={CLAIM} pr=7 review=99 demo\n"
+        )
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "row")
+        git(self.work, "push", "-q", "origin", "master")
+        return rr.reconcile_rows(self.world(), NOW, apply=True)[0][1]
+
+    def spent(self):
+        return self.tag(f"ready/{RECIPE}"), self.tag(f"run-receipt/{RECIPE}/{self.sha}")
+
+    def test_a_pin_without_its_own_row_is_refused_and_not_spent(self):
+        self.pin(row=False)
+        d = self.queue_row()
+        self.assertEqual((d.outcome, d.gate), ("refused", "admission"))
+        self.assertIn("no live row", d.reason)
+        self.assertEqual(self.spent(), (None, None))
+
+    def test_the_repaired_pin_is_signalled(self):
+        self.pin()
+        self.assertEqual(self.queue_row().outcome, "activated")
+        self.assertEqual(self.spent(), (self.sha, self.sha))
+
+    def refused_unspent(self, **over):
+        self.pin(**over)
+        d = self.queue_row()
+        self.assertEqual((d.outcome, d.gate), ("refused", "admission"))
+        self.assertEqual(self.spent(), (None, None))
+
+    def test_a_pin_with_no_manifest_is_refused(self):
+        self.refused_unspent(manifest=False)
+
+    def test_a_pin_whose_validator_failed_is_refused(self):
+        self.refused_unspent(status="failed")
+
+    def test_an_explicit_request_takes_the_same_gate(self):
+        self.pin(row=False)
+        self.publish()
+        d = self.reconcile()[0]
+        self.assertEqual(d.outcome, "refused")
+        self.assertIn("no live row", d.reason)
+        self.assertEqual(self.spent(), (None, None))
+
+
 class QueueRows(Fixture):
     """Owner direction 19 December 2026 (claim queue-row-signal): a merged queue row carrying
     pin=, claim=, pr= and review= is itself a run request, under the same gates, with no

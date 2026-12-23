@@ -28,6 +28,8 @@ ready/<recipe> only when, at that moment, all of these hold:
     budget fits what the investigation has left (its receipts' spend on origin/evidence);
   - S is on origin's B; PR N is open or merged, its head exactly S on this repository's B;
     review ID is at S and no review at S requests changes;
+  - the workstation would admit S, by its own check (bench/ab_recipe_ci.py): for a recipe with a
+    validator, S carries the recipe's queue row and the validator passed there;
   - green as CLAUDE.md defines it: every check run on S passed or was skipped, the required
     checks (check-commit, no-ai-attribution) and pre-commit.ci's status have reported success
     (or, by frontier/tools/ci_checks.py's exact-head equivalence, the repository's own
@@ -189,6 +191,9 @@ FIXES = {
     "branch": "push the pin to the row's branch, or correct the row's branch or pin",
     "pr": "re-pin the row at the PR's current head with a fresh review, or reopen the PR",
     "review": "post an exact-head review at the pin and address any changes requested",
+    "admission": "the workstation would refuse this pin: put the recipe's live row in the queue "
+    "file on its own branch, let ab-recipe-validation pass at that head, get an exact-head review "
+    "and re-pin the row",
     "ci": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
     "ready-moved": "ready/<recipe> is at another commit: after checking that run, dispatch "
     "run-signal.yml ready at the pin, or publish a request with supersedes",
@@ -428,6 +433,36 @@ class World:
             elif ref == full + "^{}":
                 peeled = sha
         return peeled or plain
+
+    def admission_refusal(self, sha, recipe):
+        """Why the workstation would refuse the recipe at `sha`, or None: its own admission check
+        (bench/ab_recipe_ci.py admit, run by bench/await-submit.sh), for each queue row's
+        arguments."""
+        import ab_recipe_ci
+
+        def manifest():
+            local = f"refs/reconcile/{ab_recipe_ci.STORE}"
+            p = _git(
+                self.cwd, "fetch", "-q", "--no-tags", self.remote,
+                f"+refs/heads/{ab_recipe_ci.STORE}:{local}", check=False,
+            )
+            if p.returncode:
+                if "couldn't find remote ref" in p.stderr:
+                    return None
+                raise Unavailable(f"{ab_recipe_ci.STORE}: {p.stderr.strip()[:200]}")
+            text = self._show(local, f"manifests/{sha}.json")
+            return json.loads(text) if text else None
+
+        try:
+            for args in ab_recipe_ci.queue_args(self.cwd, "refs/reconcile/default", recipe) or [[]]:
+                problem = ab_recipe_ci.refusal(
+                    self.cwd, sha, recipe, args, lambda: self.checks(sha), manifest
+                )
+                if problem:
+                    return problem
+            return None
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
+            raise Unavailable(f"cannot read {recipe}'s validation at {sha[:12]}: {e}") from None
 
     def on_default(self, sha):
         """Whether the full commit is on the default branch's history (a candidate release pin)."""
@@ -949,6 +984,14 @@ def check_review(world, number, review, sha):
         raise Refused(f"a review at {sha[:12]} requests changes")
 
 
+def check_admission(world, sha, recipe):
+    """The workstation would admit the pin. A signal is spent once per pin, so one that it would
+    refuse, such as a pin that does not carry the recipe's own queue row, must not be sent."""
+    problem = world.admission_refusal(sha, recipe)
+    if problem:
+        raise Refused(problem)
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -986,6 +1029,7 @@ def evaluate_ready(world, req, now, when):
         raise Refused(f"{sha[:12]} is not on {req['branch']}")
     check_pr(world, req["pr"], sha, req["branch"])
     check_review(world, req["pr"], req["review"], sha)
+    check_admission(world, sha, recipe)
     check_ci(world, sha)
     current = tags.get(f"ready/{recipe}")
     if current not in (None, sha) and req.get("supersedes") != current:
@@ -1211,6 +1255,7 @@ def evaluate_row(world, row, rows, now):
     else:
         _gated("pr", check_pr, world, row.pr, sha, row.branch)
         _gated("review", check_review, world, row.pr, row.review, sha)
+        _gated("admission", check_admission, world, sha, recipe)
         _gated("ci", check_ci, world, sha)
     current = tags.get(f"ready/{recipe}")
     if current is not None:
