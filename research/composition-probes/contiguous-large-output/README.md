@@ -54,11 +54,11 @@ indicative only (RULES C5); this is the i9 run.
 | | |
 |---|---|
 | arms | `child.sh`: `fixed-whole` (the pin's `ab`, `mibz2-whole`: `decode_parallel` through the fixed direct route) and `master-whole` (the frozen v0.5.35 release `de62367f`'s own `ab`, `mibz2-whole`, built once into a cache by `child.sh`) |
-| files | `wikidata-x8.concat` (eight copies of `corpora/wikidata.bz2`: 1,677,601,568 bytes out, past 1 GiB) and `wikidata-x4.concat` (four: 838,800,784 bytes, the control below 1 GiB), each materialised once into the cache for both arms; `corpora/wikidata.bz2` (82f65ace…, their member) is a corpus of the grid too, measured and reported, not judged |
+| files | `wikidata-x8.concat` (eight copies of `corpora/wikidata.bz2`: 1,677,601,568 bytes out, past 1 GiB) and `wikidata-x4.concat` (four: 838,800,784 bytes, the control below 1 GiB), each materialised once into the cache for both arms; `corpora/wikidata.bz2` (82f65ace…, their member) is a corpus of the grid too, measured and reported, not judged; and the guards `a6b-aos6fp-ship-i9/corpora/{text,pattern,runs}.bz2` |
 | threads | 10 and 20, `--unpinned` (every CPU of the i9: the direct route's admitted cell on both builds) |
 | harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed |
 | batches | 1 batch of 12 rounds after 1 warmup, ≤ 1500 s |
-| pin | `git diff --quiet 060d776fe837012a2d0b43f937265906c2bd47a9 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
+| pin | `git diff --quiet 19e172004f0253df744ff235292dc95036a8f44b <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
 
 **Amended 19 December 2026, before any data.** The candidate moved from `b8e37952` to
 `4b2d4cbc`, which adds only the growth retry (`grow_toward`, `src/placed/contiguous/budget.rs`;
@@ -84,7 +84,7 @@ the input), and CI's `text` (15,875,364 bytes out against 15 blocks' 15,728,640:
 last block). This change alters that route too, and neither x8 nor x4 measures it. Its growth
 also started from nothing on repetitive inputs, zero-filling on one thread over 8 to 15 epochs
 (`pattern` repeated 8 times took 1.17 of v0.5.35's time on a VM).
-- **Candidate:** with nothing written yet, the destination is reserved afresh, lazily zeroed, at
+- **Candidate:** `060d776f` moves to `19e172004f0253df744ff235292dc95036a8f44b`. With nothing written yet, the destination is reserved afresh, lazily zeroed, at
   the output projected from the planned blocks; later growth is at most that projection
   (`State::projected`, `reserve_past`, `src/placed/contiguous/budget.rs`). The route that
   reserves the whole estimate, x8's and x4's, is unchanged.
