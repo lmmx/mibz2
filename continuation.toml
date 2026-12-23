@@ -1,0 +1,11 @@
+action = "merge-3932-66c76940"
+by = "claude-code"
+claim = "decoder-composition--shared-cache-residual"
+critical = false
+declared_at = 1798030257
+dep = "pr:3932@66c7694096d4b19246d6e8e5b78420a1abba8c8d"
+independent = false
+key = "decoder-composition--shared-cache-residual--merge-3932-66c76940"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. Replaces merge-3932 (head moved). Record, patches and idea card; no src change. Ordinary exact-head gates, squash without AI attribution, head-sha --merged, release. The holder may finish it while its hold is live (to 18:23Z 23 Dec); otherwise reacquire once released or expired."
+priority = 2
+state = "waiting"
