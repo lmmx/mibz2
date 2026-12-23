@@ -1,0 +1,18 @@
+# uniform-64 one-pass kernel (spell_u64 in lv_probe.rs) vs production spell_program_page; byte-exact on all 233 blocks (assert)
+# single thread, order-balanced fresh (ABBA), VM Xeon @2.7 GHz measured clock, 233 Open Wikidata blocks (209.69 MB)
+u64	warm production 41.29 ms	warm u64 40.94 ms	fresh production 84.40 ms	fresh u64 77.12 ms
+u64	warm production 38.87 ms	warm u64 39.26 ms	fresh production 79.84 ms	fresh u64 72.83 ms
+u64	warm production 38.92 ms	warm u64 39.04 ms	fresh production 79.44 ms	fresh u64 72.49 ms
+u64	warm production 38.42 ms	warm u64 38.55 ms	fresh production 78.78 ms	fresh u64 71.83 ms
+# same kernels, 4 threads (4 vCPU) writing disjoint slices of ONE fresh contiguous mapping (decode_parallel's shape), order-balanced
+mt4	fresh production 38.24 ms	fresh u64 39.71 ms	warm production 17.00 ms	warm u64 18.13 ms
+mt4	fresh production 36.64 ms	fresh u64 37.89 ms	warm production 17.01 ms	warm u64 18.39 ms
+mt4	fresh production 33.47 ms	fresh u64 32.21 ms	warm production 17.48 ms	warm u64 16.57 ms
+# callgrind --branch-sim=yes --toggle-collect='*lv_emit*', block 3 (118,570 codes, 8,350 LONG visits); simulated predictor, NOT the CPU's
+real      Ir 1,773,939  Bc 296,537  Bcm 14,171
+short     Ir 1,272,734  Bc 225,203  Bcm   460   (110,220 codes: 11.55 Ir/code)
+long      Ir   501,610  Bc  71,356  Bcm 6,088   (8,350 visits: 60.1 Ir/visit isolated, 0.73 mispredicts/visit)
+sorted    Ir 1,774,367  Bc 296,537  Bcm 6,988
+sorted64  Ir 1,753,732  Bc 292,366  Bcm   973
+per64     Ir 1,753,306  Bc 292,366  Bcm 8,912   (the simulator cannot learn the period-16 entry pattern; the CPU's predictor can: see per64_left/M in timing)
+# tile CRC inside Program::emit (production 32 KiB tiles, clmul): 8.94 / 9.11 / 9.13 ms per 209.69 MB = 0.043 ns/B, same run as the no-CRC spell

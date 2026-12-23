@@ -1,0 +1,16 @@
+wikidata.bz2 1 runs 51184 fan>=4: 0.005 fan>=2: 0.068 max 887 | anchors {'byte': 83, 'K': 287, 'cycles': 1, 'maxseg': 159727, 'meanseg': 3135.6480836236933, 'lanes_ge8': True}
+wikidata.bz2 51 runs 112876 fan>=4: 0.005 fan>=2: 0.062 max 2544 | anchors {'byte': 43, 'K': 308, 'cycles': 1, 'maxseg': 107301, 'meanseg': 2922.0097402597403, 'lanes_ge8': True}
+wikidata.bz2 106 runs 53827 fan>=4: 0.006 fan>=2: 0.066 max 947 | anchors {'byte': 106, 'K': 337, 'cycles': 1, 'maxseg': 66084, 'meanseg': 2670.6231454005933, 'lanes_ge8': True}
+wikidata.bz2 160 runs 71526 fan>=4: 0.005 fan>=2: 0.063 max 1597 | anchors {'byte': 73, 'K': 310, 'cycles': 1, 'maxseg': 45193, 'meanseg': 2903.2258064516127, 'lanes_ge8': True}
+wikidata.bz2 216 runs 57506 fan>=4: 0.004 fan>=2: 0.061 max 1127 | anchors {'byte': 106, 'K': 301, 'cycles': 1, 'maxseg': 78003, 'meanseg': 2990.033222591362, 'lanes_ge8': True}
+wikidata.bz2 270 runs 179972 fan>=4: 0.002 fan>=2: 0.057 max 3785 | anchors {'byte': 92, 'K': 350, 'cycles': 1, 'maxseg': 59762, 'meanseg': 2571.4285714285716, 'lanes_ge8': True}
+wikidata.bz2 325 runs 54092 fan>=4: 0.005 fan>=2: 0.063 max 985 | anchors {'byte': 95, 'K': 410, 'cycles': 1, 'maxseg': 50939, 'meanseg': 2195.121951219512, 'lanes_ge8': True}
+wikidata.bz2 379 runs 105056 fan>=4: 0.006 fan>=2: 0.062 max 2942 | anchors {'byte': 43, 'K': 317, 'cycles': 1, 'maxseg': 52548, 'meanseg': 2839.03785488959, 'lanes_ge8': True}
+c00.bin 16 runs 127300 fan>=4: 0.006 fan>=2: 0.060 max 2754 | anchors {'byte': 86, 'K': 353, 'cycles': 1, 'maxseg': 139080, 'meanseg': 2549.5750708215296, 'lanes_ge8': True}
+c00.bin 129 runs 134234 fan>=4: 0.007 fan>=2: 0.061 max 6376 | anchors {'byte': 75, 'K': 321, 'cycles': 1, 'maxseg': 123425, 'meanseg': 2803.7383177570096, 'lanes_ge8': True}
+c00.bin 249 runs 99183 fan>=4: 0.006 fan>=2: 0.061 max 2425 | anchors {'byte': 95, 'K': 292, 'cycles': 1, 'maxseg': 60112, 'meanseg': 3081.746575342466, 'lanes_ge8': True}
+c00.bin 370 runs 127528 fan>=4: 0.006 fan>=2: 0.059 max 3991 | anchors {'byte': 75, 'K': 291, 'cycles': 1, 'maxseg': 173954, 'meanseg': 3092.3367697594504, 'lanes_ge8': True}
+c07.bin 11 runs 111848 fan>=4: 0.006 fan>=2: 0.060 max 3266 | anchors {'byte': 95, 'K': 287, 'cycles': 1, 'maxseg': 56613, 'meanseg': 3135.745644599303, 'lanes_ge8': True}
+c07.bin 105 runs 129883 fan>=4: 0.006 fan>=2: 0.061 max 5043 | anchors {'byte': 87, 'K': 286, 'cycles': 1, 'maxseg': 213756, 'meanseg': 3146.853146853147, 'lanes_ge8': True}
+c07.bin 208 runs 122403 fan>=4: 0.006 fan>=2: 0.060 max 3417 | anchors {'byte': 72, 'K': 326, 'cycles': 1, 'maxseg': 141761, 'meanseg': 2760.542944785276, 'lanes_ge8': True}
+c07.bin 313 runs 117203 fan>=4: 0.006 fan>=2: 0.060 max 4046 | anchors {'byte': 82, 'K': 290, 'cycles': 1, 'maxseg': 101279, 'meanseg': 3103.1620689655174, 'lanes_ge8': True}
