@@ -1,0 +1,76 @@
+# Cost map: per-block counts times machine prices
+
+`plan.py` prices a candidate as **counts x i9 prices**, stage by stage, under one shared model
+with deterministic per-block routing and the composition-overlap term (alpha 0.1641, #3799).
+`../lean-bwt/LeanBwt/Cost.lean` defines the counts; it holds no prices.
+Guardrail policy is unchanged: paper pricing may kill a candidate only on Wikidata
+([PERFORMANCE-POLICY.md](../../docs/team/PERFORMANCE-POLICY.md)).
+
+## Release profiles: which prices apply to which decoder
+
+| profile | decoder | stage prices | use it for |
+|---|---|---|---|
+| `0.5.33` | 3271d52f | stage-counters-i9, as measured | reproducing records made before 23 December 2026 |
+| `0.5.35` | de62367f | the same, plus the corrections below | pricing a change to the shipped decoder |
+
+`plan.py predict` and `atlas-rank` default to `0.5.35`. The Python `CostPlanner()` defaults to
+`0.5.33` so committed scripts reproduce, and says so on stderr: **new scripts pass
+`release="0.5.35"`**. `prices`, `headroom`, `validate` and `validate-corpora` are records of the
+historical profile.
+
+What `0.5.35` changes, and how well each term is known (`results/release-prices.json`, built
+from held evidence by `calibrate_release.py`):
+
+| term | 0.5.33 | 0.5.35 | status |
+|---|---|---|---|
+| `decode_parallel` wall anchor | 193.92 ms, output freed inside the timer | 149.79 ms, the call only | measured (same runs) |
+| `parallel_in_memory` stages | spliced from two other routes, tail 1.04 | measured on the route (par-fused-i9, 0.5.34), tail 0.998 | measured, predates the 0.5.35 kernels |
+| `BzReader::parallel(10)` workers | 8 | 6 (#3873) | measured cell; per-thread prices at 6 workers not measured |
+| long-word visit (scales `long_spells`) | 15.7 ns inside fixed weights 0.40 / 0.31 | 8.685 ns (1T); 9.43 ns (10T) | 1T measured (#3877); 10T clock-scaled |
+| first touch of fresh output | rides on rows (`m`) | rides on output bytes (37% of `spelling` on `decode_parallel`) | 1T page price; contended price unknown (#3906) |
+| wiring price | 0.453 ns/row | 0.294 ns/row, interval up to 0.453 | **provisional: a paper estimate**, never measured per stage on the i9 |
+| wiring per band | 8.0 to 9.3 ns, implied by a 0.36/0.64 split | 3.76 ns (`--band-ns`, range 3.5 to 8.1) | provisional: VM marginal |
+
+Everything else keeps its 0.5.33-era measurement. Where a shipped kernel postdates it, the
+price is **stale**: `predict` prints `STALE PRICE <stage>` when a candidate changes such a stage.
+A stale price ranks ideas; it does not establish the size of a saving.
+
+Named `--impl` ratios are all relative to kernels 0.5.35 no longer ships, so the `0.5.35`
+profile refuses them.
+
+**The 14.1 ns and 15.2 ns long-word coefficients are fits, not prices.** They came from a
+regression at a pre-P6 pin with a rows term correlated 0.863 with the long count. They remain in
+`results/i9-prices.json` (`atlas_primitives.word_copy_long_exit`) for reproduction. The gap to
+8.5 to 8.8 ns is unattributed.
+
+## Bands
+
+`bands` counts `elim_seal` pushes: node starts (3,502.6 a block) plus bucket splits (50.5),
+**3,553.04 a block** on the 233 Wikidata Open blocks, matching the production seal on all of them.
+The 4,876 of the psi-closure replica buckets by F byte and merges literal continuations; it is
+not this count.
+
+## Invalidation
+
+`price-provenance.json` records, for each price, the pin it was measured at, the last commit at
+which it was checked to apply (`valid_at`), and the source files it depends on.
+
+```bash
+python3 research/cost-map/plan.py provenance              # against HEAD
+python3 research/cost-map/plan.py provenance --ref v0.5.36
+```
+
+After a release, or a change to a listed file: `INVALIDATED` on a `current` price means inspect
+the diff. If it cannot move the price (comments, tests, other architectures), advance `valid_at`;
+otherwise mark it `stale` and add its stage to `CostPlanner.stale_stages`. A new measurement gets
+a new record. Do not edit an old profile's numbers: add a profile.
+
+## Checks
+
+```bash
+python3 research/cost-map/plan.py boundaries              # both profiles against measured walls
+python3 research/cost-map/calibrate_release.py --check    # needs origin/evidence
+cd research/cost-map && python3 -m pytest -q test_plan.py test_release_profiles.py test_non_open_router.py
+python3 test_plan_overlap.py
+python3 lean_verify.py                                    # needs the Lean toolchain
+```

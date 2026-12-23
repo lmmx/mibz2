@@ -6,12 +6,16 @@ before implementation, anchored to physical i9-10900K measurements (#3718 stage
 counters, #3733 kernel bench, #3747 V6 in context, distillate-i9 m3, and the
 233-block Lean-verified abstract cost census).
 
+Which prices apply to which released decoder: README.md "Release profiles".
+
 Usage examples:
   python3 research/cost-map/plan.py prices
   python3 research/cost-map/plan.py headroom
   python3 research/cost-map/plan.py validate
-  python3 research/cost-map/plan.py predict --mode 1t --impl elimination=V6_in_ctx --impl elim_construct=V6b
+  python3 research/cost-map/plan.py predict --release 0.5.33 --mode 1t --impl elimination=V6_in_ctx --impl elim_construct=V6b
   python3 research/cost-map/plan.py predict --mode 10t_par_fused --delta m=-30% --delta steps=+40%
+  python3 research/cost-map/plan.py boundaries
+  python3 research/cost-map/plan.py provenance
   python3 research/cost-map/plan.py predict --counts-tsv path/to/counts.tsv --mode 1t
   python3 research/cost-map/plan.py predict --lean-json path/to/lean_counts.json --mode 1t
 """
@@ -143,12 +147,41 @@ class IdeaSpec:
     pass1_zero_steady_state: bool = False
 
 
-class CostPlanner:
-    """Stage-by-stage i9-10900K decoder cost planner (with permutation-atlas primitive extensions)."""
+# Release profiles. One stage model and one set of counts; a profile only says which measured
+# prices, routes and boundaries apply to which released decoder. See README.md "Release
+# profiles" and price-provenance.json.
+HISTORICAL_RELEASE = "0.5.33"  # stage-counters-i9 pin 3271d52f: every record before 2026-12-23
+SHIPPED_RELEASE = "0.5.35"  # tag de62367f
+RELEASES = (HISTORICAL_RELEASE, SHIPPED_RELEASE)
 
-    def __init__(self, build: str = "default") -> None:
+
+class CostPlanner:
+    """Stage-by-stage i9-10900K decoder cost planner (with permutation-atlas primitive extensions).
+
+    `release=None` keeps the historical 0.5.33 profile, so committed pre-registrations and
+    exploration scripts reproduce exactly; pass `release=SHIPPED_RELEASE` to price a change
+    to the shipped decoder.
+    """
+
+    def __init__(self, build: str = "default", release: str | None = None, band_ns: float | None = None) -> None:
         self.prices_doc, self.floors_doc = load_calibrated()
         self.build = build
+        if release is None:
+            release = HISTORICAL_RELEASE
+            print(
+                f"plan.py: no release given; using the historical {HISTORICAL_RELEASE} profile. "
+                f"Pass release={SHIPPED_RELEASE!r} to price a change to the shipped decoder.",
+                file=sys.stderr,
+            )
+        if release not in RELEASES:
+            raise ValueError(f"Unknown release {release!r}; choose from {RELEASES}")
+        self.release = release
+        self.rp: dict[str, Any] = {}
+        if release == SHIPPED_RELEASE:
+            if build != "default":
+                raise ValueError(f"The {release} profile is calibrated for the default build only, not {build!r}")
+            self.rp = json.loads((RES / "release-prices.json").read_text())
+        self.band_ns = band_ns if band_ns is not None else self.rp.get("wiring", {}).get("band_ns")
         self.c1: dict[str, float] = dict(self.prices_doc["counts_x1"])
         self.c4: dict[str, float] = dict(self.prices_doc["counts_x4"])
         self.sc = self.prices_doc["stage_counters_i9"][build]
@@ -215,6 +248,110 @@ class CostPlanner:
         return min(0.50, max(0.0, zero_ms_x4 / base_pass1_ms_x4))
 
     def _base_stage_table(self, mode: str) -> dict[str, dict[str, Any]]:
+        """Baseline stage table for `mode` under this planner's release profile."""
+        tbl = self._historical_stage_table(mode)
+        if self.release == SHIPPED_RELEASE:
+            self._apply_release_profile(tbl, mode)
+        return tbl
+
+    def _release_boundary_ms(self, mode: str) -> float:
+        """ms x4 of output release inside the historical 1t / 10t_direct timer (0 elsewhere)."""
+        key = {"1t": "1t", "1t_fused": "1t", "10t_direct": "10t_direct"}.get(mode)
+        return float(self.rp["release_boundary"][key]["release_ms_x4"]) if key else 0.0
+
+    def _apply_release_profile(self, tbl: dict[str, dict[str, Any]], mode: str) -> None:
+        """Overlay the 0.5.35 corrections on the historical table, in place.
+
+        Only what held evidence establishes changes a number. Every other stage price keeps
+        its 0.5.33-era measurement and is listed as stale by `stale_stages`.
+        """
+        rp = self.rp
+        c4 = self.c4
+
+        def ms(st: str) -> float:
+            return c4[tbl[st]["unit_key"]] * tbl[st]["ns"] / 1e6
+
+        # 1. parallel_in_memory: the stages measured on the par_fused route itself
+        #    (par-fused-i9, par_fused.rs identical to 0.5.34), not spliced from two other routes.
+        if mode == "10t_par_fused":
+            measured = rp["par_fused_stages"]["stage_cpu_ms_x4"]
+            induction = measured["induction"]
+            for st, info in tbl.items():
+                if st in ("elim_construct", "elimination", "elim_seal"):
+                    new_ms = induction * self.shares[st]
+                else:
+                    new_ms = measured.get(st, 0.0)
+                new_ns = new_ms * 1e6 / c4[info["unit_key"]]
+                ratio_lo = info["ns_lo"] / info["ns"] if info["ns"] > 0 else 1.0
+                ratio_hi = info["ns_hi"] / info["ns"] if info["ns"] > 0 else 1.0
+                info.update(ns=new_ns, ns_lo=new_ns * ratio_lo, ns_hi=new_ns * ratio_hi)
+
+        # 2. The historical 1t / 10t_direct walls freed the 838.8 MB output inside the timer.
+        release_ms = self._release_boundary_ms(mode)
+        if release_ms:
+            info = tbl["other_overhead"]
+            keep = max(0.0, ms("other_overhead") - release_ms) / ms("other_overhead")
+            for k in ("ns", "ns_lo", "ns_hi"):
+                info[k] *= keep
+
+        # 3. Branchless forward wiring ships (#3878). The 0.65 ratio is a paper estimate
+        #    (0.453 -> 0.294 ns/row), so the upper bound stays at the pre-branchless price.
+        wiring = tbl["wiring"]
+        lo_ratio, hi_ratio = rp["wiring"]["price_ratio_range"]
+        wiring["ns_lo"] *= lo_ratio
+        wiring["ns_hi"] *= hi_ratio
+        wiring["ns"] *= rp["wiring"]["price_ratio"]
+
+        # 4. Count weights: what each stage's time follows when counts change.
+        bands_w = min(1.0, c4["bands"] * self.band_ns / 1e6 / ms("wiring"))
+        wiring["weights"] = {"bands": bands_w, "m": 1.0 - bands_w}
+
+        clk = self.ghz_10t if mode.startswith("10t") else self.ghz_1t
+        long_ns = rp["long_visit"]["ns_1t"] * rp["long_visit"]["ghz"] / clk
+        if mode in ("1t", "10t_direct"):
+            long_ns_w = c4["long_spells"] * long_ns / 1e6 / ms("spelling")
+            touch_w = 0.0
+            if mode == "10t_direct":
+                # Fresh output: first touch follows output bytes, not rows or codes (#3877).
+                ft = rp["first_touch"]
+                pages = c4["out_bytes_all"] / ft["page_bytes"]
+                touch_ms = pages * (ft["kernel_cycles_per_page"] + ft["user_cycles_per_page"]) / clk / 1e6
+                touch_w = min(1.0 - long_ns_w, touch_ms / ms("spelling"))
+            tbl["spelling"]["weights"] = {
+                "out_bytes_all": touch_w,
+                "long_spells": long_ns_w,
+                "m": 1.0 - touch_w - long_ns_w,
+            }
+        else:
+            long_ns_w = c4["long_spells"] * long_ns / 1e6 / ms("spell_settle")
+            tbl["spell_settle"]["weights"] = {
+                "out_bytes": 0.24,
+                "long_spells": long_ns_w,
+                "m": 0.76 - long_ns_w,
+            }
+
+    def stale_stages(self, mode: str) -> dict[str, str]:
+        """Stages of `mode` whose measured price predates a kernel that ships in this release."""
+        if self.release != SHIPPED_RELEASE:
+            return {}
+        fused = mode in ("10t_par_fused", "10t_stream")
+        stale = {
+            "elimination": "atlas-elim-bm8 ships; priced before it",
+            "elim_construct": "elim-v6b ships; priced before it"
+            + ("; retained-ranks replaces this construction on fused routes" if fused else ""),
+            "chase_or_walk": "chase-wide-const-bits ships; priced before it",
+            "wiring": "wire-branchless ships; 0.65x is a paper estimate, not an i9 price",
+        }
+        if fused:
+            stale["pass1"] = "retained-ranks replaces this pass on fused routes"
+            stale["spell_settle"] = "spell-inline-long and atlas-settle-v6 ship; priced before them"
+        else:
+            stale["spelling"] = "spell-inline-long ships; priced before it"
+        if mode in ("10t_par_fused", "10t_direct"):
+            stale["magic_scan"] = "atlas-magic-avx2 ships; priced before it"
+        return stale
+
+    def _historical_stage_table(self, mode: str) -> dict[str, dict[str, Any]]:
         """Return baseline stage table for a given execution mode on Wikidata x4.
 
         Modes:
@@ -366,6 +503,13 @@ class CostPlanner:
 
     def _apply_impl(self, tbl: dict[str, dict[str, Any]], stage: str, impl: str, mode: str) -> None:
         """Apply a named calibrated implementation ratio to a stage."""
+        if self.release == SHIPPED_RELEASE and impl != "master":
+            raise ValueError(
+                f"Implementation ratio {stage}={impl} is relative to a pre-{SHIPPED_RELEASE} kernel; "
+                "applying it to the shipped decoder would count shipped work twice or price a kernel "
+                f"that is gone. Reproduce it with release={HISTORICAL_RELEASE!r}, or give a ratio "
+                "measured against the shipped kernel as a price delta."
+            )
         b = self.build
         v6r = self.v6["v6_in_context_ratios"]
 
@@ -455,7 +599,16 @@ class CostPlanner:
             base_cnt = base_counts_x4[ukey]
             eff_scale = cnt / base_cnt if base_cnt > 0 else 1.0
 
-            if st == "wiring":
+            weights = info.get("weights")
+            if weights is not None:
+                # Release profile: the stage carries its own count weights.
+                w = dict(weights)
+                if not idea.use_long_spells_term and "long_spells" in w:
+                    w["m"] = w.get("m", 0.0) + w.pop("long_spells")
+                eff_scale = sum(
+                    wk * (counts_x4[k] / base_counts_x4[k] if base_counts_x4[k] > 0 else 1.0) for k, wk in w.items()
+                )
+            elif st == "wiring":
                 # 0.36 * m_ratio + 0.64 * bands_ratio (from cost-map m + bands OLS)
                 eff_scale = 0.36 * m_ratio + 0.64 * bands_ratio
             elif st == "chase_or_walk" and idea.chase_l1_miss_override is not None and idea.chase_l2_miss_override is not None:
@@ -546,17 +699,20 @@ class CostPlanner:
             w_cpu_hi = sum_key("ms_hi", {"worker"}) + extra_ms_x4
             ovh_cpu = sum_key("ms", {"overhead"})
             tot_cpu = s_med + w_cpu + ovh_cpu
-            # 8 workers share worker CPU; add calibrated fill+drain/tail (~1.5 ms on x4)
+            # The workers share the worker CPU; add calibrated fill+drain/tail (~1.5 ms on x4).
+            # 0.5.33 ran 8 at 10 unpinned threads, 0.5.35 runs 6 (#3873); per-thread prices at 6
+            # workers are not measured.
+            workers = 6 if self.release == SHIPPED_RELEASE else 8
             tail_ms = 1.7
-            w8 = w_cpu / 8.0 + tail_ms
+            w8 = w_cpu / workers + tail_ms
             c10 = tot_cpu / 10.0 + tail_ms
             s_wall = s_med + tail_ms
             if s_wall >= w8 and s_wall >= c10:
                 binding, kappa = "scanner (1 core)", 0.0
                 wall, wlo, whi = s_wall, s_lo + tail_ms, s_hi + tail_ms
             elif w8 >= c10:
-                binding, kappa = "workers (8 cores)", 1.0 / 8.0
-                wall, wlo, whi = w8, w_cpu_lo / 8.0 + tail_ms, w_cpu_hi / 8.0 + tail_ms
+                binding, kappa = f"workers ({workers} cores)", 1.0 / workers
+                wall, wlo, whi = w8, w_cpu_lo / workers + tail_ms, w_cpu_hi / workers + tail_ms
             else:
                 binding, kappa = "all_cores (10 cores)", 1.0 / 10.0
                 wall, wlo, whi = c10, (s_lo + w_cpu_lo + ovh_cpu) / 10.0 + tail_ms, (s_hi + w_cpu_hi + ovh_cpu) / 10.0 + tail_ms
@@ -568,7 +724,7 @@ class CostPlanner:
                 "binding_station": binding,
                 "kappa_worker": kappa,
                 "scanner_ms": s_med,
-                "workers_per_thread_ms": w_cpu / 8.0,
+                "workers_per_thread_ms": w_cpu / workers,
             }
 
         if mode in ("10t_direct", "10t_par_fused"):
@@ -585,7 +741,14 @@ class CostPlanner:
                     self.sc["10t_direct"]["stages"][st]["ms_x4"]["median"]
                     for st in self.sc["10t_direct"]["stages"]
                 )
+                if self.release == SHIPPED_RELEASE:
+                    # Call-only boundary: the output release is outside the public call.
+                    release_ms = self._release_boundary_ms(mode)
+                    meas_wall = self.rp["release_boundary"]["10t_direct"]["wall_call_only_ms_x4"]
+                    base_tot_cpu -= release_ms
                 eff = meas_wall / (base_tot_cpu / 10.0)
+            elif self.release == SHIPPED_RELEASE:
+                eff = self.rp["par_fused_stages"]["tail_factor"]  # measured on the route
             else:
                 eff = 1.04  # 4% tail + sync overhead across 1,724 blocks on 10 cores
             return {
@@ -850,6 +1013,13 @@ class CostPlanner:
             "idea": idea.name,
             "mode": mode,
             "build": self.build,
+            "release": self.release,
+            # Stages the candidate changes whose price predates a kernel in this release
+            "stale_stages_touched": {
+                st: why
+                for st, why in self.stale_stages(mode).items()
+                if st in stage_diffs and abs(stage_diffs[st]["delta_ms"]) > 1e-6
+            },
             "baseline": {
                 "wall_ms": base_wall["wall_ms"],
                 "wall_ci": [base_wall["wall_lo"], base_wall["wall_hi"]],
@@ -1854,6 +2024,81 @@ def cmd_atlas_rank(planner: CostPlanner, args: argparse.Namespace) -> None:
         )
 
 
+# boundary key -> (mode, multiplier from the plan's x4 wall to the boundary's corpus)
+BOUNDARY_MODES: dict[str, tuple[str, float]] = {
+    "decode_parallel_x4_10t": ("10t_direct", 1.0),
+    "par_fused_engine_x4_10t": ("10t_par_fused", 1.0),
+    "parallel_in_memory_lent_x4_10t": ("10t_par_fused", 1.0),
+    "stream_lent_x4_10t": ("10t_stream", 1.0),
+    "bzreader_x1_1t": ("1t_fused", 0.25),
+    "par_fused_engine_x1_1t": ("1t_fused", 0.25),
+}
+
+
+def boundary_table(build: str = "default") -> list[dict[str, Any]]:
+    """Each measured 0.5.35 wall against both release profiles. Nothing here is fitted to them."""
+    old = CostPlanner(build=build, release=HISTORICAL_RELEASE)
+    new = CostPlanner(build=build, release=SHIPPED_RELEASE)
+    rows = []
+    for key, (mode, mult) in BOUNDARY_MODES.items():
+        meas = new.rp["boundaries"][key]["ms"]
+        a = old.predict(IdeaSpec(), mode=mode)["baseline"]["wall_ms"] * mult
+        b = new.predict(IdeaSpec(), mode=mode)["baseline"]["wall_ms"] * mult
+        rows.append(
+            {
+                "boundary": key,
+                "mode": mode,
+                "measured_ms": meas,
+                "pred_0533_ms": round(a, 2),
+                "err_0533_pct": round(100.0 * (a / meas - 1.0), 1),
+                "pred_0535_ms": round(b, 2),
+                "err_0535_pct": round(100.0 * (b / meas - 1.0), 1),
+                "what": new.rp["boundaries"][key]["what"],
+            }
+        )
+    return rows
+
+
+def cmd_boundaries(build: str) -> None:
+    print(f"{'measured 0.5.35 boundary':34} {'mode':14} {'measured':>9} {'0.5.33 profile':>17} {'0.5.35 profile':>17}")
+    for r in boundary_table(build):
+        print(
+            f"{r['boundary']:34} {r['mode']:14} {r['measured_ms']:9.2f} "
+            f"{r['pred_0533_ms']:9.2f} {r['err_0533_pct']:+6.1f}% {r['pred_0535_ms']:9.2f} {r['err_0535_pct']:+6.1f}%"
+        )
+    print("Lent-reader boundaries include hashing every delivered byte; 1-thread rows use the nearest mode.")
+
+
+def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
+    """Whether each registered price still applies to `ref`: no file changed since `valid_at`."""
+    doc = json.loads((HERE / "price-provenance.json").read_text())
+    root = HERE.parents[1]
+    out = []
+    for e in doc["entries"]:
+        r = subprocess.run(
+            ["git", "diff", "--name-only", e["valid_at"], ref, "--", *e["files"]],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            state, changed = "UNKNOWN", [f"commit missing; git fetch origin {e['valid_at']}"]
+        else:
+            changed = r.stdout.split()
+            state = "INVALIDATED" if changed else "applies"
+        out.append({**e, "state": state, "changed": changed})
+    return out
+
+
+def cmd_provenance(ref: str) -> None:
+    rows = provenance_report(ref)
+    print(f"Prices against {ref}:")
+    for e in rows:
+        print(f"  {e['state']:11} {e['status']:11} {e['price']}  [{e['measured_at'][:8]}; {e['source']}]")
+        if e["changed"]:
+            print(f"              changed since {e['valid_at'][:8]}: {', '.join(e['changed'][:6])}")
+
+
 def cmd_headroom(planner: CostPlanner) -> None:
     f = planner.floors_doc
     b = f["baseline_x4"]
@@ -1939,7 +2184,9 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
 
     for res in results:
         b, p, d = res["baseline"], res["predicted"], res["delta"]
-        print(f"\n=== Idea: {res['idea']} | mode={res['mode']} build={res['build']} ===")
+        print(f"\n=== Idea: {res['idea']} | mode={res['mode']} build={res['build']} release={res['release']} ===")
+        for st, why in res["stale_stages_touched"].items():
+            print(f"  STALE PRICE {st}: {why}")
         print(
             f"  Baseline:  {b['wall_ms']:7.2f} ms [{b['wall_ci'][0]:.2f}, {b['wall_ci'][1]:.2f}]  "
             f"{b['gb_s']:5.2f} GB/s  ({b['binding_station']})"
@@ -2030,7 +2277,10 @@ def main() -> None:
     p_cat = sub.add_parser("catalogue", help="Print priced external primitive catalogue with provenance")
     p_cat.add_argument("--stage", default=None, help="Filter primitives serving a specific stage slug")
     p_cat.add_argument("--path", default=None, help="Override path to primitive-catalogue.json")
-    sub.add_parser("headroom", help="Print floor prices and headroom table")
+    sub.add_parser("headroom", help="Print floor prices and headroom table (historical 0.5.33 prices)")
+    sub.add_parser("boundaries", help="Compare both release profiles with the measured 0.5.35 walls")
+    p_prov = sub.add_parser("provenance", help="Check which registered prices still apply to a git ref")
+    p_prov.add_argument("--ref", default="HEAD")
     sub.add_parser("validate", help="Run retrospective validation against measured changes")
     sub.add_parser("validate-corpora", help="Validate single shared Open+non-Open model on all 6 corpora and reproduce #3800 FlatQ STOP")
 
@@ -2038,6 +2288,7 @@ def main() -> None:
     pa.add_argument("candidates_json", help="JSON file containing candidate IdeaSpec list")
     pa.add_argument("--mode", choices=["1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="10t_par_fused")
     pa.add_argument("--json", action="store_true")
+    pa.add_argument("--release", choices=RELEASES, default=SHIPPED_RELEASE)
 
     pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
     pp.add_argument("--name", default=None)
@@ -2059,12 +2310,30 @@ def main() -> None:
     pp.add_argument("--steady-state-zero", action="store_true", help="Use warm steady-state pooled zero-fill count (0.0016 B/B) on 10t_par_fused")
     pp.add_argument("--verbose", "-v", action="store_true")
     pp.add_argument("--json", action="store_true")
+    pp.add_argument(
+        "--release",
+        choices=RELEASES,
+        default=SHIPPED_RELEASE,
+        help=f"Release profile; {HISTORICAL_RELEASE} reproduces records made before 2026-12-23",
+    )
+    pp.add_argument("--band-ns", type=float, default=None, help="0.5.35 wiring ns per band (measured range 3.5-8.1)")
 
     args = ap.parse_args()
     if args.cmd == "catalogue":
         cmd_catalogue(args)
         return
-    planner = CostPlanner(build=args.build)
+    if args.cmd == "boundaries":
+        cmd_boundaries(args.build)
+        return
+    if args.cmd == "provenance":
+        cmd_provenance(args.ref)
+        return
+    # prices, headroom and the validations are records of the historical profile
+    planner = CostPlanner(
+        build=args.build,
+        release=getattr(args, "release", HISTORICAL_RELEASE),
+        band_ns=getattr(args, "band_ns", None),
+    )
     if args.cmd == "prices":
         cmd_prices(planner, show_primitives=args.primitives)
     elif args.cmd == "headroom":
