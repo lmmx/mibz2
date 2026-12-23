@@ -12,6 +12,8 @@ evidence: docs/journal/2026-12-22-decode-into-prototype.md; research/whole-outpu
 - **i9 (23 December):** later calls 0.845 on Wikidata x4, 0.895 on distinct blocks; the fallback without `mremap` SLOWER (first call at 4 threads 3.18). Read back in docs/journal/2026-12-23-decode-into-readback.md.
 - **The fallback, fixed since (VM only):** that first call is 1.009 [0.975, 1.044]; not yet reviewed or run on the i9.
 
-Next: the owner's decision on the API; then an independent B5 review of the fallback's fix. Repeat calls only; no claim about fresh-buffer throughput.
+- **Physical-memory limits (23 December, VM):** 480 runs in a cgroup end as v0.5.35's do or are killed by it; a kept buffer needs 20 to 45 MiB more for files of different sizes. docs/journal/2026-12-23-decode-into-acceptance.md.
+
+Next: independent B5 review of the fix, then `bench-decode-into-r5-i9`, then the owner's decision on merging and the version. Repeat calls only; no claim about fresh-buffer throughput.
 
 incidents: none
