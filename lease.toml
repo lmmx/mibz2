@@ -11,4 +11,4 @@ question = "Can a local head sum on cap-127 records decide Open dense admission 
 draws_on = ["research/cost-map@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/lean-bwt/LeanBwt/Cost.lean@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "src/open.rs@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
 checkpoint = "research/cap-heads"
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
