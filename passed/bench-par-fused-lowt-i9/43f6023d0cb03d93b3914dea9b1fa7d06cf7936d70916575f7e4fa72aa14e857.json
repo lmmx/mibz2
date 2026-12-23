@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-23T23:35:23Z",
+ "commit": "23ce04bc5391a3c8df03f7e942c35a25101d9f9c",
+ "components": {
+  "bench": "0611c02831273477a263242c45fd1fec58d311f9ed079b3d61be8f44989ca720",
+  "build": {
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "7fd4d4e0b5f14da1f69cedede49720c24282d110",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "c8921cdcbfe17828ec2ba14d8acee03e6ce2aa8c",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "6415d7e5ecc9d0261af7337cb8f6796ace180687",
+   "tests": "6220c5ee58c59e1774f0c9b982f8d6c14c040350"
+  },
+  "definition": "a56053080e0799411f60e8215b567b5fbde73b0a4cc580ef73e93a1408b9ec4e",
+  "entry": "1426b7f18d749adaeb33319078397ebfdf3821051a2c789fe94a493c8ae0aa7c",
+  "paths": {
+   "research/composition-probes/par-fused-lowt": "d192b74d0f933c3cd48a2fb1d2502b2c718fd119"
+  },
+  "plan": "absent",
+  "preamble": "d024ebb549935cf6c8b1d40fb4cce76438b8116b5091ec5e9b6ee64cf321f879",
+  "queue_rows": "d50623d64d36ef407e94a57171de392c84420b46457771eab239327a719a082c",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "7fd4d4e0b5f14da1f69cedede49720c24282d110",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "43f6023d0cb03d93b3914dea9b1fa7d06cf7936d70916575f7e4fa72aa14e857",
+ "recipe": "bench-par-fused-lowt-i9",
+ "run_id": "51458187425",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51458187425"
+}
