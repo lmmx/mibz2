@@ -53,3 +53,28 @@ they do not test it.
 **Rule for the new cap.** The largest multiple of 0.01 n at or below which every 0.02-wide band
 with at least five held-out blocks has a median ratio at most 0.90. Bands from Wikidata do not
 vote.
+
+## Round 2 outcome and round 3, frozen before the round 3 runs
+
+**Round 2, by its own rule: the cap may rise to 0.28 n only.** R1 falsified and R2 falsified: the
+0.28 band has median 1.07. R3 held on blocks 1,200 to 2,365 (11 refused, 0.527 on the sum, 1.35%
+of block work); blocks 2,366 to 3,531 have no refused full block. Every captured block was faster
+on Open (0.44 to 0.86). Every slow one built Open, had its capture declined (the RLE1 dictionary
+edit, too many codes, or 2m > n) and then paid for the fallback too.
+
+**The arm was not the production change.** It raised the cap inside `try_program` alone. In the
+decoder the same cap decides the next step, `invert_and_unrle_runs`: a block whose capture is
+declined would go on to Open's settled walk, not to `Segmented`.
+
+**Round 3 arm:** `Cap::dense` at c n for c in 0.30, 0.33, 0.36, 0.40 with the 256,000-row limit
+scaled away, in both places, record band unchanged (r/n < 0.21). Votes: every held-out full block
+not from Wikidata whose route changes. New corpora are added to those of round 2.
+
+| | prediction | falsified if |
+|---|---|---|
+| S1 | declined-capture blocks with m/n in 0.27 to 0.33 cost at most 0.95 of shipped (median) | median over 1 |
+| S2 | at c = 0.33 all changed held-out blocks sum to at most 0.75 | sum over 0.9 |
+| S3 | no held-out corpus is over 1.01 in total at c = 0.33 | one is |
+
+**Rule.** Take the largest c for which the changed blocks added by that step have median at most
+0.90, worst block at most 1.10, and no corpus total over 1.01. If none passes, 0.28 stands.
