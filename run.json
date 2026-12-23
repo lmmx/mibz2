@@ -5,11 +5,11 @@
   "custodian": "a087578b7e436cb3",
   "custody_deadline": "2026-12-23T12:14:54Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2 (evidence-backed frontier consolidation and recovery); peer 1 own-clone preflight verified, peer 2 admitted concurrently; bounded join active; no refill; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2 (evidence-backed frontier consolidation and recovery); peer 1 audited (depart --repo exit 0, 0 procs, 0 live holds, PR #3909 open at 802f9f2f7d2ae15e90dc11e012144175be2d041c, clone intact) and retired via kill; peer 2 still running; no refill; native archives=0; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T10:14:54Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-23T10:15:46Z"
+  "updated_at": "2026-12-23T10:25:02Z"
 }
