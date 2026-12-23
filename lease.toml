@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--tile-chain-zip"
+holder = "codex"
+instance = "893640c74894f0fb"
+session = "22789aaae8df"
+claimed_at = "2026-12-23T10:25:51+00:00"
+expires = "2026-12-23T11:55:51+00:00"
+owned_paths = ["research/synthesis/tile-chain-zip/"]
+mechanisms = ["bitmap-quotient-strip-paths"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can a width-quotient occupancy zip certify and splice whole paths of aligned thick strips, avoiding coordinate merge and retaining exact queue, word and marked-tour semantics at a useful paid budget?"
+draws_on = ["research/composition-probes/open-strip-chain-precollapse/README.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-20-bulk-operation-synthesis.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-20-decoder-algebra.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-22-ground-up-decoder.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+checkpoint = "research/tile-chain-zip"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
