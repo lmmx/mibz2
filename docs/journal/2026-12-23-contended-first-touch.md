@@ -29,8 +29,8 @@ is itself about 750 cycles dearer at ten workers (the populated arm moves 8.0 Ki
 runs at 48% of the ceiling at this pace against the fresh arm's 28%), so the subtraction hides most of the kernel's rise:
 E = −0.5 ms. Holding the populated baseline at its one-worker cost instead gives about +3.2 ms, on the other side of TAU. So
 "no contention" is not robust to the baseline; **co-running adds a small cost, 2.4 to 3.2 ms (1.7 to 2.2% of the call), partly
-hidden by the baseline** — below the 7.18 ms bar either way, and with no sign of a lock: κ grows 14% and the separate
-mappings (no shared page-table pages, no shared VMA) save only 0.8 ms. The measured wall difference between a fresh and a
+hidden by the baseline** — below the 7.18 ms bar either way, and separate mappings (no shared page-table pages, no shared VMA)
+recover only 0.8 ms, so a shared-mapping lock is not a material part (allocator locks cannot be seen without a profile). The measured wall difference between a fresh and a
 pre-populated output is F = 12.5 ms (fresh 115.2 ms against populated 102.8 ms, seven repetitions each within 1 ms); the
 single-worker price spread ten ways at this clock is 13.0 ms.
 
@@ -109,9 +109,9 @@ read. The report is fixed (`score.py`, one line) and its output is in `readback/
 ## What was not measured
 
 * **No kernel profile**, because of `kptr_restrict` 1 (owner's machine setting, recorded on the run card): Q9, Q10 and Q15 are
-  N/A. So the 49 ms of non-fault kernel CPU in the real call (A) is unnamed, and which part of the 14% rise in κ at ten
-  workers is lock waiting, zeroing stalls or cache effects is unseparated; the sum of kernel and user cycles per page does not
-  rise, which is why it does not reach the wall.
+  N/A. So the 49 ms residual of kernel CPU above faults × κ(c\*) in the real call (A) is unnamed, and which part of the 14%
+  rise in κ at ten workers is lock waiting, zeroing stalls or cache effects is unseparated. The fresh page's own cost rises
+  12%; the fresh-minus-populated sum stays flat only because the populated copy gets dearer too.
 * The call's own free is outside the call: 25.0 ms of kernel time on one thread (633 cycles per page), counted in its own cell
   (Q16 hit). A benchmark that includes dropping the output pays it.
 * Huge pages and multi-size THP were held off by design; a `madvise` request from the library is not priced here.
@@ -119,7 +119,7 @@ read. The report is fixed (`score.py`, one line) and its output is in `readback/
   was not registered as a test, and was not examined.
 * Predictions: 18 of 25 scored lines hit, 2 missed (Q1: 3,511 kernel cycles per page against 2,800 to 3,500; Q8b, an
   ill-defined ratio because the populated baseline is bandwidth-bound), 5 not measured without symbols (Q9, Q10a to c, Q15).
-  Two hits sit on an edge (Q12b 1.57 against 1.6; Q14b q 1.26 against 1.2 to 1.9). The prediction that mattered held: no
+  Two hits sit on an edge (Q12b 1.57 against 1.6; Q14b q 1.26 against 1.2 to 1.9). The registered measures of the prediction that mattered held (E at most 3 ms, the paced κ ratio at most 1.3; E is baseline-sensitive, see above): no
   contention in the paced arm, and the in-situ call costing more kernel cycles per fault than the micro.
 
 ## An unregistered lead, not a nomination
