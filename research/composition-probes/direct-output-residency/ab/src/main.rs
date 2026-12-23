@@ -37,15 +37,29 @@ fn main() {
             let out = mibz2::decode_direct(&data, 1).expect("direct route");
             seen.push((out, mibz2::retire::META.lock().unwrap().take().unwrap()));
         }
-        assert!(seen[0].0 == seen[1].0 && seen[0].0 == mibz2::decode(&data).unwrap(), "bytes differ");
+        assert!(
+            seen[0].0 == seen[1].0 && seen[0].0 == mibz2::decode(&data).unwrap(),
+            "bytes differ"
+        );
         assert_eq!(seen[0].1.len(), seen[1].1.len());
-        let same = seen[0].1.iter().zip(&seen[1].1).filter(|(a, b)| a == b).count();
+        let same = seen[0]
+            .1
+            .iter()
+            .zip(&seen[1].1)
+            .filter(|(a, b)| a == b)
+            .count();
         for work in 0..4 {
             for w in [1, 3] {
                 mibz2::retire::WORK.store(work, Relaxed);
-                assert!(mibz2::decode_direct(&data, w).expect("direct route") == seen[0].0, "arm O {work}");
+                assert!(
+                    mibz2::decode_direct(&data, w).expect("direct route") == seen[0].0,
+                    "arm O {work}"
+                );
             }
-            let used: Vec<u32> = mibz2::retire::USED.iter().map(|u| u.swap(0, Relaxed)).collect();
+            let used: Vec<u32> = mibz2::retire::USED
+                .iter()
+                .map(|u| u.swap(0, Relaxed))
+                .collect();
             println!("arm O depth {work}: exact, run blocks by depth used {used:?}");
         }
         println!("captured blocks {}, metadata equal {same}", seen[0].1.len());
@@ -60,7 +74,9 @@ fn main() {
     if a[2] == "dump" {
         // the reference every timed call is compared with, for the caller to check against libbzip2
         use std::io::Write;
-        std::io::stdout().write_all(&mibz2::decode_parallel(&data, 4).unwrap()).unwrap();
+        std::io::stdout()
+            .write_all(&mibz2::decode_parallel(&data, 4).unwrap())
+            .unwrap();
         return;
     }
     if a[2] == "loop" {
@@ -71,7 +87,11 @@ fn main() {
         }
         let hwm = std::fs::read_to_string("/proc/self/status").unwrap();
         let hwm = hwm.lines().find(|l| l.starts_with("VmHWM")).unwrap();
-        eprintln!("{{\"arm\":{},\"hwm_kb\":{}}}", a[3], hwm.split_whitespace().nth(1).unwrap());
+        eprintln!(
+            "{{\"arm\":{},\"hwm_kb\":{}}}",
+            a[3],
+            hwm.split_whitespace().nth(1).unwrap()
+        );
         return;
     }
     if a[2] == "mutants" {
@@ -109,7 +129,12 @@ fn main() {
     let rounds: usize = a[3].parse().unwrap();
     let arms: Vec<u32> = a[4].split(',').map(|x| x.parse().unwrap()).collect();
     let want = mibz2::decode_parallel(&data, 4).unwrap();
-    let name = std::path::Path::new(&a[1]).file_stem().unwrap().to_str().unwrap().to_owned();
+    let name = std::path::Path::new(&a[1])
+        .file_stem()
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .to_owned();
     for r in 0..=rounds {
         let mut order = arms.clone();
         order.rotate_left(r % arms.len());

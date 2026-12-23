@@ -11,8 +11,13 @@ fn main() {
             let len: usize = a[3].parse().unwrap();
             // Reserved and untouched: `vec![0; n]` maps zero pages, as `try_zeroed` does.
             let mut dst = vec![0u8; len + (4 << 20)];
-            eprintln!("DST {:x} {:x}", dst.as_ptr() as usize, dst.as_ptr() as usize + dst.len());
-            let n = mibz2::placed::contiguous::try_decode_into(&data, &mut dst, 1).expect("direct route");
+            eprintln!(
+                "DST {:x} {:x}",
+                dst.as_ptr() as usize,
+                dst.as_ptr() as usize + dst.len()
+            );
+            let n = mibz2::placed::contiguous::try_decode_into(&data, &mut dst, 1)
+                .expect("direct route");
             assert_eq!(n, len);
         }
         "plain" => {

@@ -4,6 +4,7 @@
 score.py judge DIR     the returned run
 score.py selftest      the rule on made-up cells
 """
+
 import csv
 import json
 import math
@@ -59,7 +60,8 @@ def verdict(d):
     ok = [
         a
         for a in (110, 210, 310)
-        if d[WIKI[0], a]["vs10"][2] < 1 and d[WIKI[1], a]["vs10"][0] <= 1
+        if d[WIKI[0], a]["vs10"][2] < 1
+        and d[WIKI[1], a]["vs10"][0] <= 1
         and not any(d[c, a]["vs10"][1] > 1 and d[c, a]["vs10"][0] > 1.015 for c in GUARDS)
     ]
     if not ok:
@@ -72,9 +74,13 @@ def judge(o):
     f = lambda t: "{:.4f} [{:.4f}, {:.4f}]".format(*t)  # noqa: E731
     for b in ("default", "jcc32"):
         d = cells(o / f"{b}.jsonl")
-        print(f"\n## {b}\n\n| corpus | arm | call ms | CPU ms | against shipped | against arm 10 |\n|---|--:|--:|--:|---|---|")
+        print(
+            f"\n## {b}\n\n| corpus | arm | call ms | CPU ms | against shipped | against arm 10 |\n|---|--:|--:|--:|---|---|"
+        )
         for (c, a), v in d.items():
-            print(f"| {c} | {a} | {v['ms']:.1f} | {v['cpu']:.0f} | {f(v['vs0'])} | {f(v['vs10'])} |")
+            print(
+                f"| {c} | {a} | {v['ms']:.1f} | {v['cpu']:.0f} | {f(v['vs0'])} | {f(v['vs10'])} |"
+            )
         if b == "default":
             res = verdict(d)
     print("\n## Counters (Wikidata x4, 8 calls a process, median of 3) and peak RSS\n")
@@ -84,7 +90,11 @@ def judge(o):
             for row in csv.reader(p.read_text().splitlines()):
                 if len(row) > 2 and row[0].isdigit():
                     ev.setdefault(row[2], []).append(int(row[0]))
-        print(a, {k: round(st.median(v) / 8 / 932) for k, v in ev.items()} or "no counters", "per Open block")
+        print(
+            a,
+            {k: round(st.median(v) / 8 / 932) for k, v in ev.items()} or "no counters",
+            "per Open block",
+        )
     rss = [json.loads(x) for x in (o / "rss.jsonl").read_text().splitlines() if x.startswith("{")]
     for a in ARMS:
         print(a, "peak RSS MiB", [round(r["hwm_kb"] / 1024) for r in rss if r["arm"] == a])
@@ -92,7 +102,11 @@ def judge(o):
 
 
 def selftest():
-    base = {(c, a): {"vs0": (1, 0.99, 1.01), "vs10": (1, 0.99, 1.01)} for c in WIKI + GUARDS for a in ARMS}
+    base = {
+        (c, a): {"vs0": (1, 0.99, 1.01), "vs10": (1, 0.99, 1.01)}
+        for c in WIKI + GUARDS
+        for a in ARMS
+    }
     assert verdict(base) == ("NOT ESTABLISHED", "STOP")
     d = {k: dict(v) for k, v in base.items()}
     for c in WIKI:

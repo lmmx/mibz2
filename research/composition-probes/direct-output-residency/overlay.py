@@ -6,6 +6,7 @@
 Adds `mibz2::retire` (the arm switch and the line retirement), calls it from `Program::emit` after
 each tile's CRC, and exposes the direct route at a chosen worker count.
 """
+
 import sys
 from pathlib import Path
 
@@ -19,7 +20,9 @@ def sub(path: str, old: str, new: str, count: int = 1) -> None:
     p.write_text(s.replace(old, new))
 
 
-(T / "src/retire.rs").write_text('''//! Research only: finished output leaves the caches once nothing in the decoder reads it again.
+(
+    T / "src/retire.rs"
+).write_text("""//! Research only: finished output leaves the caches once nothing in the decoder reads it again.
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
 /// 0: shipped. 1: retire each tile straight after its CRC. 2: one tile later. 3: walk the same
@@ -50,11 +53,22 @@ pub fn lines(b: &[u8], arm: u32) {
 pub(crate) fn arm() -> u32 {
     ARM.load(Relaxed)
 }
-''')
-sub("src/lib.rs", "mod demand_zero;", "mod demand_zero;\npub mod retire;\n\n/// Research: the direct route at `workers`, whatever the machine.\npub fn decode_direct(data: &[u8], workers: usize) -> Option<Vec<u8>> {\n    placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT).map(|r| r.0)\n}")
+""")
+sub(
+    "src/lib.rs",
+    "mod demand_zero;",
+    "mod demand_zero;\npub mod retire;\n\n/// Research: the direct route at `workers`, whatever the machine.\npub fn decode_direct(data: &[u8], workers: usize) -> Option<Vec<u8>> {\n    placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT).map(|r| r.0)\n}",
+)
 P = "src/open/out_tail_tour/program.rs"
-sub(P, "        let mut sum = !0;\n        for &(first, last, count)", "        let mut sum = !0;\n        let arm = crate::retire::arm();\n        let mut back = 0;\n        for &(first, last, count)")
-sub(P, "                    sum = crc::update_with(sum, &dst[at..d], k);\n                    at = d;\n", """                    sum = crc::update_with(sum, &dst[at..d], k);
+sub(
+    P,
+    "        let mut sum = !0;\n        for &(first, last, count)",
+    "        let mut sum = !0;\n        let arm = crate::retire::arm();\n        let mut back = 0;\n        for &(first, last, count)",
+)
+sub(
+    P,
+    "                    sum = crc::update_with(sum, &dst[at..d], k);\n                    at = d;\n",
+    """                    sum = crc::update_with(sum, &dst[at..d], k);
                     if arm == 1 || arm == 3 {
                         crate::retire::lines(&dst[at..d], arm);
                     } else if arm == 2 {
@@ -62,29 +76,50 @@ sub(P, "                    sum = crc::update_with(sum, &dst[at..d], k);\n      
                         back = at;
                     }
                     at = d;
-""")
-sub(P, "        sum = crc::update_with(sum, &dst[at..d], k);\n        (d == self.len)", "        sum = crc::update_with(sum, &dst[at..d], k);\n        if arm != 0 {\n            crate::retire::lines(&dst[if arm == 2 { back } else { at }..d], arm);\n        }\n        (d == self.len)")
+""",
+)
+sub(
+    P,
+    "        sum = crc::update_with(sum, &dst[at..d], k);\n        (d == self.len)",
+    "        sum = crc::update_with(sum, &dst[at..d], k);\n        if arm != 0 {\n            crate::retire::lines(&dst[if arm == 2 { back } else { at }..d], arm);\n        }\n        (d == self.len)",
+)
 print("staged", T)
 
 # Arm R (RANK switch): the retained-rank constructor also serves program capture.
 p = T / "src/retire.rs"
-p.write_text(p.read_text() + '''
+p.write_text(
+    p.read_text()
+    + """
 /// Arm R: build program-captured blocks with retained ranks, deriving the one missing item.
 pub static RANK: AtomicU32 = AtomicU32::new(0);
-''')
+"""
+)
 O = "src/open.rs"
-sub(O, "let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;",
-    "let rank_meta = self.rle_meta.enabled && crate::retire::RANK.load(std::sync::atomic::Ordering::Relaxed) != 0;\n        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && (!self.rle_meta.enabled || rank_meta);")
-sub(O, "        let rank_cursors = if fused_rank_res.is_none() && try_rank {\n",
-    "        let rank_cursors = if fused_rank_res.is_none() && try_rank {\n            if rank_meta {\n                self.rle_meta.first = starts(all);\n            }\n")
+sub(
+    O,
+    "let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;",
+    "let rank_meta = self.rle_meta.enabled && crate::retire::RANK.load(std::sync::atomic::Ordering::Relaxed) != 0;\n        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && (!self.rle_meta.enabled || rank_meta);",
+)
+sub(
+    O,
+    "        let rank_cursors = if fused_rank_res.is_none() && try_rank {\n",
+    "        let rank_cursors = if fused_rank_res.is_none() && try_rank {\n            if rank_meta {\n                self.rle_meta.first = starts(all);\n            }\n",
+)
 F = "src/open/endpoint/out_scratch_flat.rs"
-sub(F, """            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
-            retained::rank_nodes_from_edges(""", """            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
+sub(
+    F,
+    """            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
+            retained::rank_nodes_from_edges(""",
+    """            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
             if collect_meta {
                 retained::ret_starts(strips_raw, n, m, &rle_meta.first, &mut rle_meta.ret_start);
             }
-            retained::rank_nodes_from_edges(""")
-sub("src/open/endpoint/out_scratch_flat/retained.rs", "#[cfg(all(test, feature = \"retained-ranks\"))]\nmod tests {", '''/// `RleMeta::ret_start`: the retained rows before each letter's first row, from the strips
+            retained::rank_nodes_from_edges(""",
+)
+sub(
+    "src/open/endpoint/out_scratch_flat/retained.rs",
+    '#[cfg(all(test, feature = "retained-ranks"))]\nmod tests {',
+    """/// `RleMeta::ret_start`: the retained rows before each letter's first row, from the strips
 /// `[from, _, width << 8 | byte]` in row order. A letter starting inside a strip starts at the
 /// strip's own retained rank, since none of the strip's rows is retained.
 pub(super) fn ret_starts(
@@ -115,24 +150,34 @@ pub(super) fn ret_starts(
 }
 
 #[cfg(all(test, feature = "retained-ranks"))]
-mod tests {''')
+mod tests {""",
+)
 # The check: every captured block's metadata, folded, so the arms can be compared exactly.
-sub("src/open/interval_rle.rs", "    let mut decline_reason = 0usize;\n    o.rle_meta.hits.clear();", '''    let mut decline_reason = 0usize;
+sub(
+    "src/open/interval_rle.rs",
+    "    let mut decline_reason = 0usize;\n    o.rle_meta.hits.clear();",
+    """    let mut decline_reason = 0usize;
     if let Some(log) = crate::retire::META.lock().unwrap().as_mut() {
         let r = &o.rle_meta;
         log.push(format!("{m} {mark} {bits} {:?} {:?} {:?} {:?} {} {:?} {:?}", r.first, r.ret_start, r.aa_band_starts, r.aa_bands, r.raw_mass, r.suffix_bands, r.interior_bands));
     }
-    o.rle_meta.hits.clear();''')
-p.write_text(p.read_text() + '''
+    o.rle_meta.hits.clear();""",
+)
+p.write_text(
+    p.read_text()
+    + """
 /// `Some` while a check wants every captured block's metadata.
 pub static META: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
-''')
+"""
+)
 
 # Arm O (WORK switch): one buffer carries symbols, then run records, then queues and word tape,
 # then the tour tape. 1: tour only. 2: tour and symbols. 3: tour, symbols and records.
 # A pricing prototype: arm 3 lends raw memory to `Runs` and is not fit for production as written.
 p = T / "src/retire.rs"
-p.write_text(p.read_text() + '''
+p.write_text(
+    p.read_text()
+    + """
 /// Arm O.
 pub static WORK: AtomicU32 = AtomicU32::new(0);
 /// Where the records, and after them the word tape, start in the work buffer; the queues stay below.
@@ -148,10 +193,18 @@ pub(crate) fn relen(mut w: Vec<u8>, was: usize) -> Vec<u8> {
 }
 /// Blocks planned per arm-O depth, so a run can show the overlay was used.
 pub static USED: [AtomicU32; 4] = [const { AtomicU32::new(0) }; 4];
-''')
+"""
+)
 C = "src/placed/contiguous.rs"
-sub(C, "    scan: ScanScratch,\n    syms: SymBuf,\n}", "    scan: ScanScratch,\n    syms: SymBuf,\n    work_len: usize,\n    own: usize,\n}")
-sub(C, "    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data, bit), bit);", '''    ) -> Option<Plan> {
+sub(
+    C,
+    "    scan: ScanScratch,\n    syms: SymBuf,\n}",
+    "    scan: ScanScratch,\n    syms: SymBuf,\n    work_len: usize,\n    own: usize,\n}",
+)
+sub(
+    C,
+    "    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data, bit), bit);",
+    """    ) -> Option<Plan> {
         let work = crate::retire::WORK.load(std::sync::atomic::Ordering::Relaxed);
         if work != 0 {
             if let Some(r) = self.plan_in(data, bit, level, buf, k, work) {
@@ -218,9 +271,17 @@ sub(C, "    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data,
             self.syms.bytes = mem::take(w);
         } else if self.syms.bytes.capacity() >= crate::retire::ROOM {
             self.syms.bytes = Vec::new();
-        }''')
-sub(C, "        let (CompactItem::Block(b), _) = block::read_item", "        let (CompactItem::Block(mut b), _) = block::read_item")
-sub(C, "            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;\n", '''            let lend = work >= 3
+        }""",
+)
+sub(
+    C,
+    "        let (CompactItem::Block(b), _) = block::read_item",
+    "        let (CompactItem::Block(mut b), _) = block::read_item",
+)
+sub(
+    C,
+    "            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;\n",
+    """            let lend = work >= 3
                 && b.syms.bytes.len() <= crate::retire::SPLIT
                 && b.syms.bytes.capacity() >= crate::retire::ROOM
                 && b.max_len == 900_000;
@@ -241,12 +302,16 @@ sub(C, "            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;\n", '
             };
             crate::retire::USED[if lend { 3 } else { work.min(2) as usize }]
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-''')
-sub(C, """                if let Some(len) =
+""",
+)
+sub(
+    C,
+    """                if let Some(len) =
                     s.inverse
                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
                 {
-""", """                let split = if lend { crate::retire::SPLIT } else { 0 };
+""",
+    """                let split = if lend { crate::retire::SPLIT } else { 0 };
                 let got = s.inverse.try_program(
                     &s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k, work, split,
                 );
@@ -261,8 +326,12 @@ sub(C, """                if let Some(len) =
                     }
                 }
                 if let Some(len) = got {
-""")
-sub("src/runs.rs", "impl Default for Runs {", '''impl Runs {
+""",
+)
+sub(
+    "src/runs.rs",
+    "impl Default for Runs {",
+    """impl Runs {
     /// Research (arm O): build the next records at `p`, returning this value's own vector.
     /// Prototype only: the caller must take the memory back before `w` moves or is dropped.
     pub(crate) fn lend(&mut self, w: &mut Vec<u8>) -> Vec<u16> {
@@ -282,24 +351,77 @@ sub("src/runs.rs", "impl Default for Runs {", '''impl Runs {
     }
 }
 
-impl Default for Runs {''')
-sub(O, "        plan: &mut Program,\n        k: Kernels,\n    ) -> Option<usize> {", "        plan: &mut Program,\n        k: Kernels,\n        arm: u32,\n        split: usize,\n    ) -> Option<usize> {")
-sub(O, "        self.open.rle_meta.enabled = true;\n        let built", "        self.open.rle_meta.enabled = true;\n        self.open.split = split;\n        let built")
-sub(O, "        self.open.rle_meta.enabled = false;\n", "        self.open.rle_meta.enabled = false;\n        self.open.split = 0;\n")
-sub(O, "        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);", "        let tape = if arm >= 1 { work } else { scratch };\n        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, tape, arm);")
-sub(O, "            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)", "            let top = if self.split != 0 { self.split } else { out.len() };\n            self.construct_first_slot8(records, p, cap, &mut out[..top], avx2)")
+impl Default for Runs {""",
+)
+sub(
+    O,
+    "        plan: &mut Program,\n        k: Kernels,\n    ) -> Option<usize> {",
+    "        plan: &mut Program,\n        k: Kernels,\n        arm: u32,\n        split: usize,\n    ) -> Option<usize> {",
+)
+sub(
+    O,
+    "        self.open.rle_meta.enabled = true;\n        let built",
+    "        self.open.rle_meta.enabled = true;\n        self.open.split = split;\n        let built",
+)
+sub(
+    O,
+    "        self.open.rle_meta.enabled = false;\n",
+    "        self.open.rle_meta.enabled = false;\n        self.open.split = 0;\n",
+)
+sub(
+    O,
+    "        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);",
+    "        let tape = if arm >= 1 { work } else { scratch };\n        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, tape, arm);",
+)
+sub(
+    O,
+    "            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)",
+    "            let top = if self.split != 0 { self.split } else { out.len() };\n            self.construct_first_slot8(records, p, cap, &mut out[..top], avx2)",
+)
 s = (T / O).read_text()
-s = s.replace("&mut out[heads.free_offset(STRIDE)..]", "&mut out[heads.free_offset(STRIDE).max(self.split)..]")
+s = s.replace(
+    "&mut out[heads.free_offset(STRIDE)..]", "&mut out[heads.free_offset(STRIDE).max(self.split)..]"
+)
 (T / O).write_text(s)
-sub(P, "    pub(crate) len: usize,\n    arena: Arena,", "    pub(crate) len: usize,\n    tape_len: usize,\n    arena: Arena,")
-sub(P, "        scratch: &mut Vec<u8>,\n    ) -> Option<usize> {", "        scratch: &mut Vec<u8>,\n        arm: u32,\n    ) -> Option<usize> {")
-sub(P, "        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;", "        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch, arm)?;")
-sub(P, "        scratch: &mut Vec<u8>,\n    ) -> Option<()> {", "        scratch: &mut Vec<u8>,\n        arm: u32,\n    ) -> Option<()> {")
-sub(P, "        let end = scratch.len();\n", "        // The queues were the buffer's low bytes, so the tour goes there too.\n        let end = if arm >= 1 { bytes } else { scratch.len() };\n        self.tape_len = end;\n")
-sub(P, "        let mut d = 0;\n        let mut at = 0;\n", "        let scratch = &scratch[..self.tape_len];\n        let mut d = 0;\n        let mut at = 0;\n")
-sub(O, "    elim_avx2: bool,\n}", "    elim_avx2: bool,\n    /// Arm O: queues below, word tape above (0: shipped).\n    split: usize,\n}")
+sub(
+    P,
+    "    pub(crate) len: usize,\n    arena: Arena,",
+    "    pub(crate) len: usize,\n    tape_len: usize,\n    arena: Arena,",
+)
+sub(
+    P,
+    "        scratch: &mut Vec<u8>,\n    ) -> Option<usize> {",
+    "        scratch: &mut Vec<u8>,\n        arm: u32,\n    ) -> Option<usize> {",
+)
+sub(
+    P,
+    "        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;",
+    "        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch, arm)?;",
+)
+sub(
+    P,
+    "        scratch: &mut Vec<u8>,\n    ) -> Option<()> {",
+    "        scratch: &mut Vec<u8>,\n        arm: u32,\n    ) -> Option<()> {",
+)
+sub(
+    P,
+    "        let end = scratch.len();\n",
+    "        // The queues were the buffer's low bytes, so the tour goes there too.\n        let end = if arm >= 1 { bytes } else { scratch.len() };\n        self.tape_len = end;\n",
+)
+sub(
+    P,
+    "        let mut d = 0;\n        let mut at = 0;\n",
+    "        let scratch = &scratch[..self.tape_len];\n        let mut d = 0;\n        let mut at = 0;\n",
+)
+sub(
+    O,
+    "    elim_avx2: bool,\n}",
+    "    elim_avx2: bool,\n    /// Arm O: queues below, word tape above (0: shipped).\n    split: usize,\n}",
+)
 s = (T / C).read_text()
-s = s.replace('''            crate::retire::USED[if lend''', '''            // Only a block that goes on to a program may leave its records in the lent memory.
+s = s.replace(
+    """            crate::retire::USED[if lend""",
+    """            // Only a block that goes on to a program may leave its records in the lent memory.
             let (own, lend) = match own {
                 Some(own) if n < 65_536 || ptr as usize >= n => {
                     s.runs.keep(own);
@@ -307,13 +429,18 @@ s = s.replace('''            crate::retire::USED[if lend''', '''            // O
                 }
                 own => (own, lend),
             };
-            crate::retire::USED[if lend''')
+            crate::retire::USED[if lend""",
+)
 (T / C).write_text(s)
-sub("src/runs.rs", "    pub(crate) fn take_back(", '''    /// Copy the records out of the lent memory into `own`.
+sub(
+    "src/runs.rs",
+    "    pub(crate) fn take_back(",
+    """    /// Copy the records out of the lent memory into `own`.
     pub(crate) fn keep(&mut self, mut own: Vec<u16>) {
         own.clear();
         own.extend_from_slice(&self.runs);
         self.take_back(own);
     }
 
-    pub(crate) fn take_back(''')
+    pub(crate) fn take_back(""",
+)
