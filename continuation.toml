@@ -9,3 +9,6 @@ key = "permutation-product-discovery--gap-unimodular--merge-3911"
 next = "Reacquire permutation-product-discovery--gap-unimodular with --mechanism adjacency-gap-unimodular-solve --path frontier/atlas/products/2026-12-23-gap-unimodular.md --checkpoint research/gap-unimodular for integration of PR #3911. Check exact head, resolve applicable failures, squash under OPERATIONS.md and verify merged head. Preserve both constructor STOPs and release."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "4293e4f969a6"
+waiter_until = 1798022884
