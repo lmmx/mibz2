@@ -10,7 +10,8 @@ Phases (each a rotated order so drift reaches every cell alike):
   count    cells W 1,4,10 (micro) and both in-situ cells, one `perf stat --delay=-1 --control fifo` process per
            counter group, so only the probe's bracket is counted and nothing is multiplexed
   imc      the same micro cells under `perf stat -a` on the memory controller (uncore_imc data_reads/data_writes)
-  profile  `perf record -e cycles:k -c N` of the fresh cells, kernel symbols only
+  profile  `perf record -e cycles:k -c N` of the fresh cells, kernel symbols only; skipped, and the report says so, where the
+           kernel's addresses are hidden from this user (kptr_restrict 1 on the i9: the first attempt's preflight found it)
 A job that fails is recorded as {"failed": ...} and the run goes on; the scorer then reads the cell as missing.
 The in-situ `-drop` cell counts only the free of the call's result (the call's own bracket closes before it).
 Workers are pinned one per physical core (the first logical CPU of each core); the idle main thread sits on a
@@ -21,7 +22,7 @@ import argparse, json, os, random, re, shutil, subprocess, sys, tempfile, time
 W_SWEEP = [1, 2, 4, 6, 8, 10]
 W_COUNT = [1, 4, 10]
 PACE_BURST_NS = 4500.0  # per 4 KiB of a segment: PREDICTIONS.md section 3
-SAMPLE_CYCLES = 100000  # about 49,000 samples a second of kernel time per core at 4.9 GHz, under perf's default 100,000 limit
+SAMPLE_CYCLES = 250000  # about 20,000 samples a second of kernel time per core at 4.9 GHz, under the i9's perf_event_max_sample_rate of 25,000
 
 
 def raw(name, ev, um, cm=0):

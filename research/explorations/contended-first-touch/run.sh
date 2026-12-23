@@ -113,10 +113,11 @@ echo "$probe" | python3 -I -c '
 import json, sys
 h = json.load(sys.stdin)
 need = ["priv", "rfo", "llc", "tlb", "stall"]
-ok = all(h["groups"].get(g) for g in need) and h["symbols"] and len(h["cpus"]) >= 10
+ok = all(h["groups"].get(g) for g in need) and len(h["cpus"]) >= 10
+print("kernel symbols resolve:", h["symbols"], "(optional: without them the profile phase is skipped and the classes that need lock shares read UNMEASURED)")
 print("workers on", h["cpus"][:10], "main on", h["main"], "imc", h["imc"])
 sys.exit(0 if ok else 1)' ||
-  { echo "perf cannot count every registered group, resolve kernel symbols, or fewer than 10 physical cores: refusing to spend the attempt"; exit 1; }
+  { echo "perf cannot count every registered group, or fewer than 10 physical cores: refusing to spend the attempt"; exit 1; }
 sha256sum "$PROBE" | tee "$O/binaries.sha256"
 
 if [ ! -f corpora/wikidata.bz2 ] || [ "$(sha256sum corpora/wikidata.bz2 | cut -c1-64)" != "$X1_SHA" ]; then

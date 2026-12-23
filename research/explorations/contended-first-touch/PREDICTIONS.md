@@ -68,10 +68,13 @@ route admits). The result is dropped afterwards; the call and the drop are brack
 minor-faults, task-clock; `rfo` as #3884; `llc` = LLC reference/miss and offcore demand RFO; `tlb` = store page walks,
 walk-active cycles, STLB hits; `stall` = memory stalls, L1D-miss stalls, store-buffer-full), `imc` (the same cells under
 `perf stat -a` on `uncore_imc/data_reads` and `data_writes`; whole-machine bytes in the bracket), `profile` (`perf record
--e cycles:k -c 100000` (about 49,000 samples a second per core at the loaded clock, under perf's default limit of 100,000; `machine.txt` records `perf_event_max_sample_rate`) of the fresh cells at W 1, 4, 10 and of the in-situ cells, kernel symbols grouped into lock, zero,
+-e cycles:k -c 250000` (about 20,000 samples a second per core at the loaded clock, under the i9's `perf_event_max_sample_rate` of 25,000; `machine.txt` records `perf_event_max_sample_rate`) of the fresh cells at W 1, 4, 10 and of the in-situ cells, kernel symbols grouped into lock, zero,
 allocator, unmap, fault path and other). Lock waits are counted where they are spent (`native_queued_spin_lock_slowpath`
 and the rwsem and mutex paths), not charged to a caller. The recipe refuses to start unless `priv`, `rfo`, `llc`, `tlb` and
-`stall` count and the kernel symbols resolve; a missing memory controller is allowed and makes the bandwidth class
+`stall` count; kernel symbols are optional (the first attempt, 5decc567, was refused by this preflight because the i9 has
+`kptr_restrict` 1 and perf cannot resolve kernel addresses as an ordinary user; no measurement was taken, so the change below
+made nothing visible to the rule): without symbols the profile phase is skipped, Q9, Q10 and Q15 read N/A, rho <= 0.7 still
+reads CONTENTION_MAPPING and rho >= 0.9 reads UNMEASURED; a missing memory controller is allowed and makes the bandwidth class
 UNMEASURED.
 
 ## 3. Quantities and the cost model
@@ -128,7 +131,7 @@ TAU = 3.0 ms (about 2% of the 143.6 ms fresh call); BAR = 7.18 ms (5%, the stand
    least 15 points of kernel samples above the same group's share in the c* micro profile (the fault path is classified
    first, so its own names, `lock_vma_under_rcu`, `vma_alloc_folio`, `alloc_anon_folio`, the maple-tree walk, the iret
    return, are not counted as non-fault work): **UNEXPLAINED_KERNEL_WORK**, nominate that group. A at least BAR and
-   neither does: **UNEXPLAINED_UNNAMED**, nothing nominated, A recorded.
+   neither does, or no kernel profile exists: **UNEXPLAINED_UNNAMED**, nothing nominated, A recorded.
 3. `E(c*)` at least TAU. rho = E(W 10 separate burst) / E(c*). rho at most 0.7: **CONTENTION_MAPPING** (gain E - E_sep).
    rho at least 0.9 and lock share of c*'s kernel samples at least 10%: **CONTENTION_ALLOCATOR** (gain E). rho at least 0.9,
    lock share under 10% and the memory-controller rate of the unpaced W 10 shared fresh cell at least 70% of the highest

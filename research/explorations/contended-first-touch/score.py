@@ -25,7 +25,9 @@ Frozen rule (TAU = 3.0 ms, about 2% of the 143.6 ms fresh call; BAR = 7.18 ms, 5
        q > 1.25: A = (K_in - kappa(c*) x faults_in) / f / 10, ms of kernel work the memory path does not reproduce;
        A >= BAR and, in the in-situ profile, the larger of unmap/other exceeds the same group's share in the c*
        micro profile by at least 15 points of kernel samples             UNEXPLAINED_KERNEL_WORK (nominate that group)
-       A >= BAR and neither group does                                     UNEXPLAINED_UNNAMED (nothing nominated; A recorded)
+       A >= BAR and neither group does, or no kernel profile exists        UNEXPLAINED_UNNAMED (nothing nominated; A recorded)
+       (symbols resolve only where kptr_restrict allows: the i9's first attempt found 1 and spent no measurement; without
+       a profile the lock shares are absent, rho <= 0.7 still reads CONTENTION_MAPPING, and rho >= 0.9 reads UNMEASURED)
        (the in-situ bracket closes before the result is freed; the free is counted in its own cell and only reported)
        A < BAR                                                             NO_CONTENTION_UNAVOIDABLE (STOP; bound F + A)
   3. E(c*) >= TAU: rho = E(separate, W=10, burst) / E(c*)
@@ -232,8 +234,8 @@ def decide(d):
         if A < BAR_MS:
             return "NO_CONTENTION_UNAVOIDABLE", text + f"; STOP, bound {F + max(A, 0):.1f} ms"
         ish, msh = profile_shares(d.prof.get(ins, [])), profile_shares(d.prof.get(star, []))
-        if ish is None or msh is None:
-            return "UNMEASURED", text + " (in-situ or c* micro kernel profile missing)"
+        if ish is None or msh is None:  # kernel addresses hidden from this user: nothing can be named, nothing is nominated
+            return "UNEXPLAINED_UNNAMED", text + "; no kernel profile (symbols unresolved), nothing nominated, the residual is recorded"
         excess_pts = {k: ish[k] - msh[k] for k in ("unmap", "other")}
         nonfault = max(excess_pts, key=excess_pts.get)
         if excess_pts[nonfault] >= 15:
@@ -467,6 +469,13 @@ def selftest():
     meta, recs = _synth("bw")
     recs = [r for r in recs if not (r["phase"] == "imc" and r["cell"].endswith("-p0"))]
     assert decide(Data(meta, recs))[0] == "UNMEASURED"
+    # without kernel symbols (kptr_restrict): a contended mapping is still named, an allocator/bandwidth split is not,
+    # and a kernel-work residual is recorded unnamed
+    for kind, want in (("mapping", "CONTENTION_MAPPING"), ("alloc", "UNMEASURED"), ("bw", "UNMEASURED"), ("qhigh", "UNEXPLAINED_UNNAMED"), ("unex", "UNEXPLAINED_UNNAMED"), ("none", "NO_CONTENTION_UNAVOIDABLE")):
+        meta, recs = _synth(kind)
+        recs = [r for r in recs if r["phase"] != "profile"]
+        got = decide(Data(meta, recs))
+        assert got[0] == want, (kind, got)
     d = Data(*_synth("none"))
     ex = excess(d, 10, "shared", BURST)
     assert abs(ex[2] - 0.5) < 1e-6, ex  # E recovers the injected excess

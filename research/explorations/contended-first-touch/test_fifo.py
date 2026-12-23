@@ -12,6 +12,9 @@ FAKE = textwrap.dedent('''\
     import sys, os, subprocess, threading
     a = sys.argv[1:]
     if a[0] == "report":
+        if os.environ.get("FAKE_NOSYM"):
+            print("# Samples: 10 of event 'cycles:k'\\n    41.00%  [k] 0xffffffff81234567\\n    59.00%  [k] 0xffffffff81abcdef")
+            sys.exit(0)
         print("# Samples: 10 of event 'cycles:k'\\n    41.00%  [k] clear_page_erms\\n    30.00%  [k] do_anonymous_page\\n    "
               "9.00%  [k] native_queued_spin_lock_slowpath\\n    20.00%  [k] zap_pte_range")
         sys.exit(0)
@@ -66,6 +69,13 @@ def main():
         p = subprocess.run([sys.executable, "-I", os.path.join(here, "ft_run.py"), "probe"], env=env, capture_output=True, text=True)
         h = json.loads(p.stdout)
         assert all(h["groups"].values()) and h["imc"] and h["symbols"], h
+        # kptr_restrict: addresses unresolved, the probe says so and the run goes on without a profile phase
+        p2 = subprocess.run([sys.executable, "-I", os.path.join(here, "ft_run.py"), "probe"], env={**env, "FAKE_NOSYM": "1"}, capture_output=True, text=True)
+        h2 = json.loads(p2.stdout)
+        assert all(h2["groups"].values()) and not h2["symbols"], h2
+        out2 = os.path.join(d, "o2.jsonl")
+        subprocess.run([sys.executable, "-I", os.path.join(here, "ft_run.py"), "run", "--out", out2, "--bin", probe, "--dump", dump, "--input", inp, "--smoke"], env={**env, "FAKE_NOSYM": "1"}, check=True, capture_output=True)
+        assert {json.loads(l)["phase"] for l in list(open(out2))[1:]} == {"time", "count", "imc"}
         subprocess.run([sys.executable, "-I", os.path.join(here, "ft_run.py"), "run", "--out", out, "--bin", probe, "--dump", dump, "--input", inp, "--smoke"], env=env, check=True)
         recs = [json.loads(l) for l in open(out)][1:]
         ph = {r["phase"] for r in recs}
