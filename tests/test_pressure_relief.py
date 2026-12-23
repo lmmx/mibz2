@@ -1078,6 +1078,24 @@ class RecoveryAcquisitionTests(unittest.TestCase):
 
 
 
+class ScanOrderTests(unittest.TestCase):
+    """23 December 2026: 34 linked PRs, a bound of 12 and oldest first. PR #3910, a measured
+    and released candidate, was the 13th, so every brief read it as unknown."""
+
+    def order(self, numbers, leases):
+        return [pr["number"] for pr in p.scan_order(
+            [{"number": n} for n in numbers], lambda pr: leases.get(pr["number"]),
+            lambda lease: not lease.get("released"))]
+
+    def test_a_free_new_candidate_precedes_old_and_held_ones(self):
+        old = list(range(3219, 3231))
+        leases = {3911: {}, 3910: {"released": True}, 3912: {"phase": "parked"}}
+        got = self.order([*old, 3910, 3911, 3912], leases)
+        self.assertEqual(got[:2], [3912, 3910])  # parked and released holds are free
+        self.assertEqual(got[-1], 3911)  # the held one is dropped first
+        self.assertEqual(sorted(got), [*old, 3910, 3911, 3912])
+
+
 class RecoveryAdapterParityTests(unittest.TestCase):
     """Frozen matched-state replay of stopped run 3e0dd1; never recruits."""
     def setUp(self):

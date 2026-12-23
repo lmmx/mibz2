@@ -93,5 +93,5 @@ Compiled code: of 355 functions common to v0.5.35's build and this one, 351 have
 ## 5. Open
 
 - the owner's decision on merging and the version. The independent B5 review accepted `130f39a871` (6477207149); after it only comments and this file changed;
-- **macOS and Windows performance is unverified.** The code is compiled for both in CI, the public tests are set to run on macOS but every such job so far was cancelled with no machine, and nothing has been timed on either;
+- **macOS and Windows performance is unverified.** The code is compiled for both in CI, the API's own tests pass on Apple silicon (`tests (macos-15)`, which does not run `tests/decode_into.rs`), CI runs no Rust tests on Windows, and nothing has been timed on either;
 - Python bindings are not part of this.

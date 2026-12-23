@@ -1,0 +1,23 @@
+id = "contended-first-touch-queue"
+title = "Queue the registered i9 measurement of contended first touch in a fresh output (v0.5.35)"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+pr = 3906
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = "Machine setting, not a recipe change: the i9 has kptr_restrict 1, so an ordinary user gets no kernel symbols and the run cannot name where any excess goes (without symbols the expected result reads UNEXPLAINED_UNNAMED and an allocator-or-bandwidth result reads UNMEASURED). Setting kernel.kptr_restrict=0 for the run would restore the profile with no code change; the run proceeds either way."
+question = """
+Can the i9 deliver one valid bench-contended-first-touch-i9 record from research/explorations/contended-first-touch (PR #3906; predictions, cost model and decision rule frozen in PREDICTIONS.md)? The registered comparison is the output memory path of v0.5.35 at 1, 2, 4, 6, 8 and 10 pinned workers over the same 838,800,784 bytes: shared against separate mappings, fresh against populated pages, unpaced and decode-paced, with user and kernel cycles, minor faults, kernel symbol profiles, memory-controller bytes and the first call of the public decode_parallel as the in-situ reference.
+"""
+why = """
+The PMU split priced one core's first touch at about 3,100 kernel cycles per 4 KiB page; #3895's ten-thread system CPU per call was about twice that. This tells mapping contention, page allocation, bandwidth and non-fault kernel work apart before anything is proposed, without repeating the block-sized or 128 KiB page requests (#3884, #3895) or the kept-buffer work (#3892, #3903, #3899).
+"""
+stop_test = """
+One attempt at the exact reviewed pin, expect=45m, no same-pin retry, behind the live release rows and never displacing them. Apply research/explorations/contended-first-touch without alteration: the predictions and the frozen rule unchanged. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, validate SHA-256, rerun score.py offline, publish the bounded result with the miss list (memory-only result apart from any full-decode figure), and retire the row by the normal procedure.
+"""
