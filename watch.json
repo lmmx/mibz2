@@ -1,16 +1,16 @@
 {
- "at": "2026-12-23T12:04:29+00:00",
+ "at": "2026-12-23T14:32:38+00:00",
  "blocked": [
   {
-   "fix": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
-   "gate": "ci",
+   "fix": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
+   "gate": "lease",
    "pin": "5decc56751f967bec3142975ce7fb874cfc9d1da",
-   "reason": "check 'validate (bench-contended-first-touch-i9)' is queued/None",
+   "reason": "no live lease on hold/contended-first-touch-queue",
    "recipe": "bench-contended-first-touch-i9",
    "since": "2026-12-23T11:28:49+00:00"
   }
  ],
- "default_head": "508c425658a9e42cf02f0ce74ce6db4d02326b8c",
+ "default_head": "e24b35bc0c7dd0ed8351a88563164a8d386e6a72",
  "rows": [
   {
    "gate": "",
@@ -103,10 +103,16 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "ci",
+   "gate": "lease",
    "outcome": "refused",
    "pin": "5decc56751f967bec3142975ce7fb874cfc9d1da",
    "recipe": "bench-contended-first-touch-i9"
+  },
+  {
+   "gate": "ci",
+   "outcome": "refused",
+   "pin": "130f39a871f7ef455a20807cb79fd5832f8834d0",
+   "recipe": "bench-decode-into-r5-i9"
   }
  ],
  "version": 1
