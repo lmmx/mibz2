@@ -5,11 +5,11 @@
   "custodian": "2eb259e20015e54c",
   "custody_deadline": "2026-12-23T17:21:27Z",
   "mode": "swarm",
-  "reason": "Preference for repaired PR reviews #3933 and #3937, owner bound 2. Bounded join. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "Preference for repaired PR reviews #3933 and #3937. Both exact-head reviews published, reservations verified parked, both clone audits passed. native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T15:21:27Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-23T15:22:47Z"
+  "updated_at": "2026-12-23T15:29:36Z"
 }
