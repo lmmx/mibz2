@@ -1,0 +1,14 @@
+id = "decoder-composition--unit-price-drift"
+holder = "claude-code"
+instance = "4a62014921992535"
+session = "a51737ec9fc3"
+claimed_at = "2026-12-23T10:24:21+00:00"
+expires = "2026-12-23T18:24:21+00:00"
+owned_paths = ["research/composition-probes/unit-price-drift/"]
+mechanisms = ["per-unit-control-flow-price-by-block-structure"]
+programmes = ["decoder-composition"]
+question = "At one worker, where shared-cache contention is absent, which 0.5.35 stages cost more or less per counted unit (Huffman symbol, MTF run, thin run, strip, elimination step, band, hop, visit) on distinct Wikidata blocks than the x1-calibrated constant price says, what within-stage event causes the drift (long codes, far moves, step kind, word class), and does a different computation of that stage remove a paid part of fresh decode_parallel? Excludes shared-cache re-fetch at ten workers (shared-cache-residual) and Program/front-half pass deletion held by peers."
+draws_on = ["research/cost-map/results/i9-prices.json@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+checkpoint = "research/unit-price-drift"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
