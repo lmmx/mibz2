@@ -1,0 +1,11 @@
+action = "consolidate-cards"
+by = "claude-code"
+claim = "open-build-once"
+critical = false
+declared_at = 1798026247
+dep = "merged:3934@fa545db690a8cf9617fb0bcb7204b742a79a90dd"
+independent = false
+key = "open-build-once--consolidate-cards"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. Once #3932 is on master too, consolidate open-build-once and one-construction-a-block (same src paths, same build-once mechanism) before either is claimed. Keep build-once and widened admission as separate arms, and 0.30 n as undecided."
+priority = 3
+state = "waiting"
