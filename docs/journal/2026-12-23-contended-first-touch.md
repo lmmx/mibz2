@@ -135,3 +135,20 @@ STOP. Contention is below the bar (2.4 to 3.2 ms of co-running cost, baseline-de
 accounting; within 4 KiB pages the removable part is of the size #3892 and #3903 priced. Raw rows are on the evidence branch (`contended-first-touch/run-20261223T164557Z.tar.gz`, sha256
 `6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8`, receipt
 `receipts/bench-contended-first-touch-i9/20261223T164552Z-4ec4a8a9d54f/`).
+
+## Owner decisions after the readback (23 Dec 2026)
+
+* `kernel.kptr_restrict` stays as it is and the run is not repeated: the unnamed residual (49 ms of CPU, 4.9 ms of wall) is
+  under the registered 7.18 ms bar and the STOP stands.
+* The read-for-ownership observation stays here as a lead (a recycled output reads 8.0 KiB of DRAM per page against 5.2 for
+  a fresh one, and its copy is about 750 cycles dearer at ten workers). It is not a work item for the reusable-buffer API
+  (#3899) and is no reason to delay that decision; no separate experiment.
+* The eight-worker in-situ cell (189.7 ms against 135.9 ms at ten) is preserved as descriptive evidence only; the primary
+  target is ten-thread fresh whole-output throughput.
+* The cost map keeps the measurement as parts, reconciled with #3924's release profile rather than as a competing table:
+  `first_touch_matched` in `research/cost-map/results/release-prices.json` (built by `calibrate_release.py`, listed in
+  `price-provenance.json`, explained in `research/cost-map/README.md`). It holds the single-worker kernel and copy cycles per
+  page with their clock, the ten-worker values, the 2.4 to 3.2 ms co-running increment with its populated-baseline caveat, the
+  12.5 ms critical-path figure, and the unnamed 49 ms-CPU residual. The model's first-touch term (the 1-thread decoder-derived
+  3,049 + 892 cycles per page, 37% of `spelling` on `decode_parallel`) is unchanged: no coefficient was fitted to this corpus
+  and no universal floor is claimed. No new timing was taken.

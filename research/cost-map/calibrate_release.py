@@ -38,6 +38,54 @@ SCALING = "bench/release-scaling/2026-12-22-intel-r-core-tm-i9-10900k-cpu-3-70gh
 BANDTIME = "research/explorations/psi-closure-decay/shipped-bands/bandtime-distinct.txt"
 
 X4_OUT_BYTES = 838_800_784
+
+# Matched 4 KiB first-touch measurement (bench-contended-first-touch-i9 at 4ec4a8a9d54f, #3906),
+# recorded beside the 1-thread price and NOT fitted into the model: plan.py still prices first touch
+# from `first_touch` above. Numbers are the committed readback (score.txt, extras.txt) for one
+# corpus (Wikidata x1 block lengths x4, 204,777 pages), 4 KiB pages, THP off, kernel 6.8.0-57,
+# decode-paced writers (4,500 ns of spin per page), shared mapping. No universal floor is claimed.
+FIRST_TOUCH_MATCHED = {
+    "source": "research/explorations/contended-first-touch/readback/{score,extras}.txt; "
+    "docs/journal/2026-12-23-contended-first-touch.md",
+    "pin": "4ec4a8a9d54f55b70a46588425b4cca259a730f9 (v0.5.35 sources de62367f42d7)",
+    "status": "measured, descriptive; not a fitted coefficient; i9-10900K, 4 KiB pages, THP madvise (held off), paced",
+    "single_worker": {
+        "kernel_cycles_per_page": 3725,
+        "copy_cycles_per_page_fresh": 1013,
+        "copy_cycles_per_page_populated": 1379,
+        "ghz": 5.29,
+        "note": "spin removed from user cycles; the unpaced W=1 kappa is 3,511 and the decoder-derived "
+        "1-thread price is 3,049 (+892 user); the micro's kappa runs 13% above the latter, cause not measured",
+    },
+    "ten_workers": {
+        "kernel_cycles_per_page": 4270,
+        "copy_cycles_per_page_fresh": 1053,
+        "copy_cycles_per_page_populated": 2133,
+        "ghz": 4.90,
+        "kappa_ratio_paced_w10_over_w1": 1.144,
+    },
+    "co_running_increment_ms": {
+        "range": [2.4, 3.2],
+        "basis": "fresh page 4,738 -> 5,323 cycles (+12%) over 204,777 pages at 4.90 GHz, ten-way: "
+        "2.4 ms; 3.2 ms holding the populated baseline at its one-worker cost",
+        "rule_E_ms": -0.5,
+        "rule_E_interval90_ms": [-0.8, -0.0],
+        "caveat": "the rule's E subtracts a populated baseline whose copy is itself ~750 cycles dearer at "
+        "ten workers (read-for-ownership, 8.0 vs 5.2 KiB DRAM per page), so E hides most of the rise",
+    },
+    "critical_path_ms": {"first_touch_F_w10_paced": 12.5, "share_of_fresh_call": 0.087,
+                         "fresh_call_ms": 143.6},
+    "unnamed_residual": {
+        "kernel_cycles_above_faults_x_kappa_M": 239,
+        "cpu_ms": 49,
+        "wall_ms_ten_way": 4.9,
+        "extra_faults": 13666,
+        "extra_faults_ms_ten_way": 1.2,
+        "note": "an inference (cycles above faults x the micro's kappa); no kernel profile (kptr_restrict 1)",
+    },
+    "bound_ms": {"F_plus_A": 17.3, "with_extra_faults": 18.5},
+    "not_measured": ["kernel profile", "huge pages / multi-size THP", "kept-buffer arm", "eight-worker in-situ cell"],
+}
 WIKIDATA_M_X1 = 26_567_581
 
 
@@ -208,11 +256,13 @@ def build() -> dict[str, Any]:
         },
         "first_touch": {
             "source": "docs/journal/2026-12-22-long-visit-residual.md Round 4 (same bundle)",
-            "status": "measured at 1 thread; the 10-thread contended price is unknown (#3906)",
+            "status": "measured at 1 thread (decoder-derived); matched 10-worker measurement in "
+            "first_touch_matched (descriptive; the model above is unchanged by it)",
             "kernel_cycles_per_page": x1["kernel_cycles_per_page"],
             "user_cycles_per_page": 892,  # x1 fresh minus warm (journal table)
             "page_bytes": 4096,
         },
+        "first_touch_matched": FIRST_TOUCH_MATCHED,
         "wiring": {
             "source": "docs/journal/2026-12-19-worker-kernel-stack.md (pf_r7a); "
             "docs/journal/2026-12-22-psi-closure-decay.md §7-§8 (#3878)",
