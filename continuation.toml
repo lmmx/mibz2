@@ -1,0 +1,11 @@
+action = "review-i9-recipe"
+by = "claude-code-custody-617f88"
+claim = "decoder-composition--capture-refusal-reuses-construction"
+critical = false
+declared_at = 1798026242
+dep = "manual:Independent exact-head review of bench-one-construction-i9 at #3934 fa545db690a8cf9617fb0bcb7204b742a79a90dd; can start now, needs no CI."
+independent = true
+key = "decoder-composition--capture-refusal-reuses-construction--review-i9-recipe"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. Reviewer must be independent of instance 4bf922a964dc0470. Check the arms one (eabed7b131, build-once) and both (65707c1702, plus the 0.33 n cap) are scored apart, and that runs is timed: the bounds imply 0.33 n admits the runs block. #3932 stopped caps of 0.33 n and up on one core. Leave the frozen prediction and rule unchanged. Record FIT TO QUEUE or objections at that head. Then one-construction-i9-queue takes the row once hold/contended-first-touch-queue frees bench/workstation-queue.txt. No run is admitted yet."
+priority = 2
+state = "waiting"
