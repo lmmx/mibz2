@@ -10,5 +10,5 @@ programmes = ["permutation-product-discovery"]
 question = "Does factoring Open first-return construction via the exact Schur complement Psi_S = Psi_SS + Psi_TS o Psi_TT* o Psi_ST (separating the monotone literal bijection Psi_SS from the strip-only excursion IET on T = [n]\\S) reduce nodes, elimination steps, puts, bands, or total online constructor cost versus Open auxiliary WordIET on the 233 Wikidata Open blocks and distinct Wikidata blocks, and what exact mathematical identities and irreducible bounds govern it?"
 draws_on = ["docs/journal/2026-12-22-psi-closure-decay.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-22-ground-up-decoder.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-20-decoder-algebra.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-21-representation-programme.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-19-cost-map.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
 checkpoint = "frontier/schur-strip-complement"
