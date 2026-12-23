@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "c4760d9d9bd035c6",
   "custody_deadline": "2026-12-23T14:08:39Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference: independent exact-head gate reviews #3933 and #3937. Owner limit two. First peer preflight, bounded join. Native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 2,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-23T12:08:39Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-23T12:08:39Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T12:09:15Z"
 }
