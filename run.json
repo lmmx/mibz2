@@ -5,11 +5,11 @@
   "custodian": "6ec82630b4d11a31",
   "custody_deadline": "2026-12-23T12:15:41Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, 2 started (no refill); peer 2 verified terminally retired after idle, zero procs, hold/par-fused-lowt-breadth released=true, depart --repo exit 0, PR #3910 OPEN at d1d1f2881f10 (par-fused-lowt-breadth readback & scoped promotion); peer 1 still active; native archives=0; verified terminal retirements=1; outstanding custody=1",
+  "reason": "Finite pref swarm complete: 2 of 2 own-clone peers started after peer 1 preflight, 0 refused, 0 blocked, no refill. Native archives=0; verified terminal retirements=2; outstanding custody=0. Peer 1 verified terminally retired (idle, zero procs, depart --repo exit 0, hold/contiguous-large-output parked via yield-review at dc55b8f0c36e, PR #3628 OPEN at 700981fba2d2 reconciled onto v0.5.35; note lease pr_head still records 3d0e5f53f370). Peer 2 verified terminally retired (idle, zero procs, depart --repo exit 0, hold/par-fused-lowt-breadth released=true at 6fb1a6c3b273, PR #3910 OPEN at d1d1f2881f10 par-fused-lowt-breadth readback and scoped promotion). Both clones left intact on disk. No refill, successor or wakeup armed.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T10:15:41Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-23T10:30:30Z"
+  "updated_at": "2026-12-23T10:40:35Z"
 }
