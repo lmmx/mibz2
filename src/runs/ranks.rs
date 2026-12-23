@@ -505,13 +505,9 @@ mod tests {
         );
         assert_eq!(t.strips, strips);
         assert_eq!((t.thick.0, t.rows.0), (thick, rows));
-        for a in 0..256 {
-            assert_eq!(t.thin.0[a] as usize, queues[a].len());
-            assert_eq!(
-                t.queues.ranks(&out, a, queues[a].len()),
-                queues[a],
-                "byte {a}"
-            );
+        for (a, queue) in queues.iter().enumerate() {
+            assert_eq!(t.thin.0[a] as usize, queue.len());
+            assert_eq!(&t.queues.ranks(&out, a, queue.len()), queue, "byte {a}");
         }
         let mut shipped = Runs::default();
         assert_eq!(

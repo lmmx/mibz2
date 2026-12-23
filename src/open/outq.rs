@@ -98,14 +98,14 @@ pub(super) type Queues<'a> = QueuesOf<'a, CHUNK, STRIDE>;
 
 /// Queues another stage wrote in this module's layout (`front-ranks`): the links and the cuts
 /// `ReaderOf` reads, and the heads once they are done
-#[cfg(feature = "front-ranks")]
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 #[derive(Default)]
 pub(crate) struct RankQueues {
     pub(super) spill: Spill,
     pub(super) heads: Option<Heads>,
 }
 
-#[cfg(feature = "front-ranks")]
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 impl RankQueues {
     /// Room for `chunks` links and `epochs` cuts of 256 lengths, for the writer to fill
     pub(crate) fn begin(&mut self, chunks: usize, epochs: usize) -> (*mut u32, *mut u32) {

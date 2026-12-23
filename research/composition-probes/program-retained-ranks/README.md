@@ -41,3 +41,31 @@ speculative entry. Cost: a sparse address range of about 2n bytes a worker, zero
 - VM results decide only whether an i9 run is worth asking for. No default changes here.
 
 Predictions, whole call: A 0.965 to 0.98; B a further 0.97 to 0.99.
+
+## Result (23 December 2026)
+
+[Journal](../../../docs/journal/2026-12-23-front-writes-the-first-pass.md). By the rule above:
+
+| arm | verdict | whole call, later calls, default / JCC-32B |
+|---|---|---|
+| A, `program-ranks` | exact; misses the 0.985 line alone, kept as the base of the next | 0.982 [0.976, 0.989] / 0.983 [0.978, 0.988] |
+| B, queues at F-bucket addresses | **STOP**, by an oracle: exact sizes given free save about 2 of 71 Mcycles in pass 1 and cost 2 to 3 in wiring | not timed |
+| D, `program-split`: B's rescue, thick runs told apart in the front | exact, passed on Wikidata; dropped, the next is faster everywhere | 0.968 [0.960, 0.977] / 0.969 [0.963, 0.974] |
+| **E, `front-ranks`**: the front queues the ranks | exact; **CONTINUE to the i9** | 0.924 [0.915, 0.932] / 0.925 [0.917, 0.933] |
+
+D and E were not in the frozen text: B's STOP led to D, and D's stage times to E. The exactness and
+primary rules applied to them unchanged. The symbol floor and literal ceiling in `ranks.rs` were set
+after `runs` came out 1 to 3% slower; the chunks `h02` and `h07` were first read after that.
+
+- `results/pair-vm-0.txt`: A and D on Wikidata, 20 rounds, before E existed (their figures above).
+- `results/pair-vm-1.txt`: all arms, Wikidata and held-out `h05`, before the two limits.
+- `results/pair-vm-2.txt`, `guards-vm-4.txt`: with them, beside an A/A copy; `h02` is new.
+- `results/pair-vm-3-final.txt`: the final source, 16 rounds, A/A copy; `h07` is new.
+- `results/guards-vm-1-contended.txt` ran beside a test suite: not evidence. `guards-vm-2.txt` and `-3.txt` are the `runs`
+  slowdown before it was understood.
+- `results/stages-final.txt`: cycles by stage. `stopped/`: B's and D's code.
+- Held-out inputs: `hNN` is 12 MiB of chunk `cNN` of `bench-data:prefix/wikidata-20261214` (first 12 MiB of
+  c05 and c07, last of c02), cut to whole blocks by `examples/windows`.
+
+`pair.py` runs `examples/fresh_call.rs` builds; `examples/fresh_mutants.rs` compares damaged files between
+builds. `i9/` is the registered recipe `bench-front-ranks-i9`.

@@ -46,8 +46,7 @@ pub(crate) struct SplitRuns {
     /// Scratch buffer of raw thick strips captured in the MTF hot loop.
     raw_strips: Vec<RawStrip>,
     /// Finalized thick strips in exact `open::Strip` 3-word layout `[from, to_rel, (w << 8) | c]`,
-    /// where `to_rel = thin_before_true + thick_rows_before_in_byte` (add `first[c]` in induction),
-    /// or `thin_before_true` alone for the retained-rank constructor (`RANKS`).
+    /// where `to_rel = thin_before_true + thick_rows_before_in_byte` (add `first[c]` in induction).
     pub(crate) strips: Vec<u32>,
     /// Exact thin row count per byte (includes `orig_ptr` singleton if split from a thick strip).
     pub(crate) thin_cnt: [u32; 256],
@@ -169,7 +168,7 @@ impl SplitRuns {
 ///   rare long-span/overflow edge case). `b.syms` is untouched.
 /// - `Err(ErrorKind::BadOrigPtr)` when `n` was validly decoded and `orig_ptr as usize >= n`.
 #[inline]
-pub(crate) fn try_front_split16_compact<const RANKS: bool>(
+pub(crate) fn try_front_split16_compact(
     b: &crate::block::CompactSymbols,
     r: &mut Runs,
     k: Kernels,
@@ -193,9 +192,7 @@ pub(crate) fn try_front_split16_compact<const RANKS: bool>(
         {
             return Ok(None);
         }
-        let Some((n, records_equiv)) =
-            (unsafe { front_split16_avx2::<RANKS>(b, &b.syms.bytes, r) })
-        else {
+        let Some((n, records_equiv)) = (unsafe { front_split16_avx2(b, &b.syms.bytes, r) }) else {
             return Ok(None);
         };
         if (b.orig_ptr as usize) >= n {
@@ -230,7 +227,7 @@ pub(crate) fn try_front_split16_compact<const RANKS: bool>(
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
-unsafe fn front_split16_avx2<const RANKS: bool>(
+unsafe fn front_split16_avx2(
     b: &crate::block::CompactSymbols,
     syms: &[u8],
     f: &mut Runs,
@@ -444,8 +441,6 @@ unsafe fn front_split16_avx2<const RANKS: bool>(
     let mut p_split: Option<(u8, u32, u32)> = None; // (byte, strip_from, thick_before_strip)
     let mut p_split_byte: Option<u8> = None;
 
-    // (retained coordinates leave the strip's own byte's thick rows out: `RANKS`)
-    let thick_before = |rows: &[u32; 256], a: usize| if RANKS { 0 } else { rows[a] };
     for idx_s in 0..n_raw_strips {
         let rs = sr.raw_strips[idx_s];
         let byte = (rs.wb & 0xFF) as u8;
@@ -457,7 +452,7 @@ unsafe fn front_split16_avx2<const RANKS: bool>(
 
         if spos + width <= p {
             thick_before_p += width;
-            let to_rel = rs.thin_before + extra + thick_before(&thick_rows, a);
+            let to_rel = rs.thin_before + extra + thick_rows[a];
             sr.strips.extend_from_slice(&[spos, to_rel, rs.wb]);
             thick_rows[a] += width;
             thick[a] += 1;
@@ -468,7 +463,7 @@ unsafe fn front_split16_avx2<const RANKS: bool>(
             let left = p - spos;
             let right = spos + width - (p + 1);
             if left > 0 {
-                let to_rel = rs.thin_before + thick_before(&thick_rows, a);
+                let to_rel = rs.thin_before + thick_rows[a];
                 sr.strips
                     .extend_from_slice(&[spos, to_rel, (left << 8) | u32::from(byte)]);
                 thick_rows[a] += left;
@@ -476,7 +471,7 @@ unsafe fn front_split16_avx2<const RANKS: bool>(
             }
             thin_cnt[a] += 1;
             if right > 0 {
-                let to_rel = (rs.thin_before + 1) + thick_before(&thick_rows, a);
+                let to_rel = (rs.thin_before + 1) + thick_rows[a];
                 sr.strips
                     .extend_from_slice(&[p + 1, to_rel, (right << 8) | u32::from(byte)]);
                 thick_rows[a] += right;
@@ -484,7 +479,7 @@ unsafe fn front_split16_avx2<const RANKS: bool>(
             }
             total_thick_rows += width - 1;
         } else {
-            let to_rel = rs.thin_before + extra + thick_before(&thick_rows, a);
+            let to_rel = rs.thin_before + extra + thick_rows[a];
             sr.strips.extend_from_slice(&[spos, to_rel, rs.wb]);
             thick_rows[a] += width;
             thick[a] += 1;
@@ -612,19 +607,19 @@ mod tests {
         let b = make_compact(syms.clone(), 10, 100_000);
         let mut r = Runs::default();
         assert_eq!(
-            try_front_split16_compact::<false>(&b, &mut r, Kernels::scalar()),
+            try_front_split16_compact(&b, &mut r, Kernels::scalar()),
             Ok(None)
         );
 
         // max_len == 0 or > 900_000 cleanly falls back.
         let b0 = make_compact(syms.clone(), 0, 0);
         assert_eq!(
-            try_front_split16_compact::<false>(&b0, &mut r, Kernels::detect()),
+            try_front_split16_compact(&b0, &mut r, Kernels::detect()),
             Ok(None)
         );
         let bbig = make_compact(syms.clone(), 0, 900_001);
         assert_eq!(
-            try_front_split16_compact::<false>(&bbig, &mut r, Kernels::detect()),
+            try_front_split16_compact(&bbig, &mut r, Kernels::detect()),
             Ok(None)
         );
 
@@ -632,7 +627,7 @@ mod tests {
         let mut b256 = make_compact(syms.clone(), 0, 100_000);
         b256.syms.pos256.push(0);
         assert_eq!(
-            try_front_split16_compact::<false>(&b256, &mut r, Kernels::detect()),
+            try_front_split16_compact(&b256, &mut r, Kernels::detect()),
             Ok(None)
         );
 
@@ -640,7 +635,7 @@ mod tests {
         let mut bnoninj = make_compact(syms.clone(), 0, 100_000);
         bnoninj.seq_to_unseq[1] = bnoninj.seq_to_unseq[0];
         assert_eq!(
-            try_front_split16_compact::<false>(&bnoninj, &mut r, Kernels::detect()),
+            try_front_split16_compact(&bnoninj, &mut r, Kernels::detect()),
             Ok(None)
         );
 
@@ -648,7 +643,7 @@ mod tests {
         // produces the exact BlockOverflow error.
         let bover = make_compact(syms.clone(), 0, 10);
         assert_eq!(
-            try_front_split16_compact::<false>(&bover, &mut r, Kernels::detect()),
+            try_front_split16_compact(&bover, &mut r, Kernels::detect()),
             Ok(None)
         );
 
@@ -657,7 +652,7 @@ mod tests {
         let b_ok = make_compact(syms.clone(), 0, 100_000);
         let n_ref = crate::runs::front_compact(&b_ok, &mut r_ref, Kernels::detect()).unwrap();
         let b_bad_p = make_compact(syms.clone(), n_ref as u32, 100_000);
-        let res_bad_p = try_front_split16_compact::<false>(&b_bad_p, &mut r, Kernels::detect());
+        let res_bad_p = try_front_split16_compact(&b_bad_p, &mut r, Kernels::detect());
         if Kernels::detect().avx2 {
             // Either BadOrigPtr (if sym_open_compact admitted) or Ok(None) (fallback catches it).
             assert!(
@@ -679,9 +674,8 @@ mod tests {
             for &p in &[0u32, 31, 62, 63, (n_ref - 1) as u32] {
                 let bp = make_compact(syms.clone(), p, 100_000);
                 let mut rs = Runs::default();
-                let (n_got, _) =
-                    unsafe { front_split16_avx2::<false>(&bp, &bp.syms.bytes, &mut rs) }
-                        .expect("valid block must succeed");
+                let (n_got, _) = unsafe { front_split16_avx2(&bp, &bp.syms.bytes, &mut rs) }
+                    .expect("valid block must succeed");
                 assert_eq!(n_got, n_ref);
                 let mut mat_runs = Vec::new();
                 let mut mat_counts = [0u32; 256];

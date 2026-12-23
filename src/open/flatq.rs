@@ -205,14 +205,10 @@ unsafe fn fill_fwd_u16_avx2(dst: &mut [u32], src_bytes: &[u8], hi: u32) {
             vhi,
         );
         _mm_storeu_si128(dp.add(tail) as *mut __m128i, v1);
-    } else if n > 0 {
-        // one to three rows with no branch on which: the indices are clamped to the last row
-        let (i1, i2) = (usize::from(n >= 2), n - 1);
-        let at = |i: usize| hi | u32::from((sp.add(i * 2) as *const u16).read_unaligned());
-        let (v0, v1, v2) = (at(0), at(i1), at(i2));
-        *dp = v0;
-        *dp.add(i1) = v1;
-        *dp.add(i2) = v2;
+    } else {
+        for i in 0..n {
+            *dp.add(i) = hi | u32::from((sp.add(i * 2) as *const u16).read_unaligned());
+        }
     }
 }
 

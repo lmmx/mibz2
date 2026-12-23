@@ -137,9 +137,11 @@ fn shipped_routes_and_their_sstar_kernels() {
     // streaming reader finds blocks with its sequential scanner (stream::Scanner): it has no
     // magic scan for M to replace. A routing change must update this table.
     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
+    // (`program-ranks` and `front-ranks`, research: R builds the Programs too)
+    let ranks = cfg!(feature = "program-ranks");
     let expect: [Row; 4] = [
         ("factorial engine", &factorial, [true, true, true, true]),
-        ("decode_parallel", &direct, [false, true, false, true]),
+        ("decode_parallel", &direct, [ranks, true, false, true]),
         ("parallel_in_memory lent", &lent, [true, true, true, true]),
         (
             "parallel (streaming) lent",
@@ -169,14 +171,20 @@ fn shipped_routes_and_their_sstar_kernels() {
             }
         }
     }
-    let open = get(&direct, Site::OpenConstruct);
+    // `front-ranks` builds without `construct_capped`, which counts `OpenConstruct`
+    let open = get(&factorial, Site::OpenConstruct);
     assert!(open > 0);
+    if !cfg!(feature = "front-ranks") {
+        assert_eq!(get(&direct, Site::OpenConstruct), open);
+    }
     assert_eq!(
         get(&direct, Site::ProgramCaptured),
         open,
         "an Open block on decode_parallel missed the deferred tour"
     );
-    assert_eq!(get(&direct, Site::RankSkipProgram), open);
+    let (built, skipped) = if ranks { (open, 0) } else { (0, open) };
+    assert_eq!(get(&direct, Site::RankBuilt), built);
+    assert_eq!(get(&direct, Site::RankSkipProgram), skipped);
     assert_eq!(get(&direct, Site::ElimBm8), open);
     for s in [&factorial, &lent, &stream] {
         assert_eq!(get(s, Site::ProgramCaptured), 0);

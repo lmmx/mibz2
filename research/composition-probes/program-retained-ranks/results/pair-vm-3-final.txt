@@ -1,0 +1,16 @@
+def wd.bz2 workers=4 rounds=16 hash=7c8f9ec6cf35f47a
+  base             median    75.27 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    75.33 ms  later 1.0021 [0.9941, 1.0103]  first 0.9995 [0.9934, 1.0057]
+  front-ranks      median    69.29 ms  later 0.9235 [0.9150, 0.9320]  first 0.9256 [0.9152, 0.9362]
+def h07.blocks.bz2 workers=4 rounds=16 hash=d30888393390cb0e
+  base             median    63.33 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    63.43 ms  later 0.9997 [0.9930, 1.0065]  first 0.9911 [0.9783, 1.0041]
+  front-ranks      median    57.27 ms  later 0.9109 [0.9043, 0.9176]  first 0.9169 [0.9030, 0.9310]
+jcc wd.bz2 workers=4 rounds=16 hash=7c8f9ec6cf35f47a
+  base             median    75.22 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    75.65 ms  later 1.0031 [0.9989, 1.0074]  first 0.9874 [0.9654, 1.0098]
+  front-ranks      median    69.60 ms  later 0.9250 [0.9167, 0.9333]  first 0.9217 [0.8993, 0.9447]
+jcc h07.blocks.bz2 workers=4 rounds=16 hash=d30888393390cb0e
+  base             median    63.44 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    63.53 ms  later 0.9997 [0.9941, 1.0054]  first 0.9946 [0.9866, 1.0028]
+  front-ranks      median    57.79 ms  later 0.9144 [0.9059, 0.9229]  first 0.9302 [0.9173, 0.9433]
