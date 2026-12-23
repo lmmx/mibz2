@@ -5,11 +5,11 @@
   "custodian": "00b6c6ab210535d3",
   "custody_deadline": "2026-12-23T12:17:44Z",
   "mode": "swarm",
-  "reason": "11:34Z sweep: all three peers idle, none terminal, all four holds live; #3932 8 success, 13 queued, no failures; #3928, #3934, #3935 still wholly queued; no refill; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "11:40Z sweep: unchanged since 11:34Z; all three peers idle, none terminal, all four holds live; CI queued on #3928, #3932 (8 success, 13 queued), #3934, #3935; no refill; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:44Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T11:34:44Z"
+  "updated_at": "2026-12-23T11:40:57Z"
 }
