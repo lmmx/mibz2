@@ -95,6 +95,15 @@ EDITS = [
         "if self.0.len() < len {",
         "if self.0.is_empty() && self.0.len() < len {",
     ),
+    ("plain: the last output is not cleared", INTO, "self.0.clear();", ""),
+    (
+        "plain: held is the last output",
+        INTO,
+        "self.0.capacity()\n    }\n    fn fit",
+        "self.0.len()\n    }\n    fn fit",
+    ),
+    ("plain: fit forgets the capacity", INTO, "self.0.resize(self.0.capacity(), 0);", ""),
+    ("plain: growths are not counted", WHOLE, "*grows += usize::from(!out.is_empty());", ""),
     ("dispatch: the direct trace is lost", INTO, "trace.direct = true;", ""),
     (
         "public: one byte too few",

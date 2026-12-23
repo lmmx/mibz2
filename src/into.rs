@@ -12,8 +12,8 @@
 //! The routes are `decode_parallel`'s: the direct one where it is admitted, else the
 //! `StreamDecoder` assembly. Both write into the same [`Room`]. On 64-bit Linux that is `Map`, an
 //! anonymous mapping extended by `mremap`: the kernel moves page tables, so growth copies and
-//! zeroes nothing. Elsewhere it is [`Plain`], a lazily zeroed vector: one that is too small is
-//! replaced before the decode, when there is nothing to copy, and grows by copying its prefix.
+//! zeroes nothing. Elsewhere it is [`Plain`], a vector, which the general route (the only one those
+//! systems have) fills and grows exactly as `decode_parallel` does its own.
 //!
 //! Safety: all of the `unsafe` is in `into/map.rs`, each block with its argument. `b5` below
 //! holds the tests, Miri's among them.
@@ -24,12 +24,28 @@ use crate::{parallel, whole, Error, Kernels};
 /// Fully initialised bytes that a decode writes into and that may outlive it.
 pub(crate) trait Room {
     fn bytes(&mut self) -> &mut [u8];
+    /// The bytes of memory it holds: at least `bytes`' length.
+    fn held(&mut self) -> usize {
+        self.bytes().len()
+    }
     /// Before a decode, nothing in the room being wanted: at least `len` bytes. `None` if the
     /// memory is refused; the room is then usable at whatever length it has.
     fn fit(&mut self, len: usize) -> Option<()>;
     /// During a decode, no thread holding the bytes: at least `want` bytes, `target` if they
     /// can be had. The first `at` bytes survive. `None`, with the room as it was, if refused.
     fn grow(&mut self, at: usize, want: usize, target: usize) -> Option<()>;
+    /// The general route: the blocks `next` yields, assembled from the room's start.
+    fn assemble(
+        &mut self,
+        shape: whole::Shape,
+        grows: &mut usize,
+        next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    ) -> Result<usize, Error>
+    where
+        Self: Sized,
+    {
+        whole::assemble_into(shape, self, grows, next)
+    }
 }
 
 /// The room of a system without `mremap`, and the tests' reference for `Map`. No `unsafe`.
@@ -41,7 +57,12 @@ impl Room for Plain {
     fn bytes(&mut self) -> &mut [u8] {
         &mut self.0
     }
+    fn held(&mut self) -> usize {
+        self.0.capacity()
+    }
     fn fit(&mut self, len: usize) -> Option<()> {
+        // (after `assemble`, the length is the last output's)
+        self.0.resize(self.0.capacity(), 0);
         if self.0.len() < len {
             // freed first, so that the two are never held together
             self.0 = Vec::new();
@@ -55,6 +76,18 @@ impl Room for Plain {
         new[..at].copy_from_slice(&self.0[..at]);
         self.0 = new;
         Some(())
+    }
+    /// As `decode_parallel` assembles, so that growth is the allocator's `realloc`, which may move
+    /// pages where a new vector must copy.
+    fn assemble(
+        &mut self,
+        shape: whole::Shape,
+        grows: &mut usize,
+        next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    ) -> Result<usize, Error> {
+        self.0.clear();
+        whole::assemble_onto(&mut self.0, shape, grows, next)?;
+        Ok(self.0.len())
     }
 }
 
@@ -113,7 +146,9 @@ pub struct Trace {
 ///
 /// It grows to hold the largest output so far and stays that size, and it keeps the decoder's
 /// working memory too: [`release`](Self::release) gives both back, as dropping the buffer does. A
-/// decode that fails keeps no more than was held before it. Making a buffer allocates nothing.
+/// decode that fails after growing the buffer releases all of the output's memory, what was held
+/// before it included; one that fails without growing it keeps it. Making a buffer allocates
+/// nothing.
 pub struct OutputBuffer {
     room: Held,
     spare: Spare,
@@ -179,7 +214,7 @@ pub fn decode_parallel_into<'a>(
     threads: usize,
     out: &'a mut OutputBuffer,
 ) -> Result<&'a [u8], Error> {
-    let held = out.room.bytes().len();
+    let held = out.room.held();
     let n = decode_into_room(
         data,
         threads,
@@ -191,11 +226,11 @@ pub fn decode_parallel_into<'a>(
     if !out.keep_spare {
         out.spare = Spare::default();
     }
-    if n.is_err() && out.room.bytes().len() > held {
+    if n.is_err() && out.room.held() > held {
         // room made for an output there turned out not to be
         out.room = Held::default();
     }
-    out.trace.room = out.room.bytes().len();
+    out.trace.room = out.room.held();
     let n = n?;
     if out.keep_spare && !out.trace.direct && n > out.settled {
         settle(n);
@@ -243,7 +278,7 @@ fn decode_into_room<R: Room>(
     }
     let shape = whole::Shape::for_input(data.len());
     crate::with_stream_blocks(data, threads, |next| {
-        whole::assemble_into(shape, room, &mut trace.grows, next)
+        room.assemble(shape, &mut trace.grows, next)
     })
 }
 

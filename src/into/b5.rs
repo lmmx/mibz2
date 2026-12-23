@@ -142,18 +142,23 @@ fn miri_assembly_into_a_room() {
             .collect();
         let want = blocks.concat();
         let (mut it, mut grows) = (blocks.into_iter(), 0);
-        let n = crate::whole::assemble_into(shape, room, &mut grows, |_| it.next().map(Ok));
+        let n = room.assemble(shape, &mut grows, |_| it.next().map(Ok));
         assert!(room.bytes()[..n.unwrap()] == want[..], "{shape:?}");
-        let e = crate::whole::assemble_into(shape, room, &mut grows, |_| {
+        let e = room.assemble(shape, &mut grows, |_| {
             Some(Err(Error::new(crate::ErrorKind::Truncated)))
         });
         assert!(e.is_err());
     }
     let mut r = Rng(7);
-    let mut kept = Other::default();
+    let (mut kept, mut vector) = (Other::default(), Plain::default());
     for _ in 0..if cfg!(miri) { 12 } else { 2000 } {
         one(&mut r, &mut kept);
+        one(&mut r, &mut vector);
         one(&mut r, &mut Plain::default());
+        // (as the direct route takes the room next)
+        let len = r.below(90);
+        vector.fit(len).unwrap();
+        assert!(vector.bytes().len() >= len);
     }
 }
 
@@ -379,18 +384,18 @@ mod decodes {
             if before {
                 decode_parallel_into(&small, 4, &mut out).unwrap();
             }
-            let held = out.room.bytes().len();
+            let held = out.room.held();
             assert_eq!(
                 decode_parallel_into(&late, 4, &mut out).unwrap_err(),
                 crate::decode_parallel(&late, 4).unwrap_err()
             );
-            assert!(out.room.bytes().len() <= held);
+            assert!(out.room.held() <= held);
         }
         // an error in a room that did not grow keeps it
         decode_parallel_into(&bombs, 4, &mut out).unwrap();
-        let held = out.room.bytes().len();
+        let held = out.room.held();
         decode_parallel_into(&late[..small.len() - 1], 4, &mut out).unwrap_err();
-        assert_eq!(out.room.bytes().len(), held);
+        assert_eq!(out.room.held(), held);
     }
 
     /// The scratch is kept, and `release` and a refusal drop it
@@ -422,8 +427,10 @@ mod decodes {
     #[test]
     fn memory_goes_back() {
         fn mapped() -> usize {
-            let s = std::fs::read_to_string("/proc/self/statm").unwrap();
-            s.split(' ').next().unwrap().parse::<usize>().unwrap() * 4096
+            // (in kB, whatever the page size)
+            let s = std::fs::read_to_string("/proc/self/status").unwrap();
+            let v = s.lines().find_map(|l| l.strip_prefix("VmSize:")).unwrap();
+            v.trim().trim_end_matches(" kB").parse::<usize>().unwrap() * 1024
         }
         const GIB: usize = 1 << 30;
         let before = mapped();

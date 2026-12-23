@@ -139,9 +139,23 @@ impl Asm {
 /// output; an error ends it and is returned, with no bytes.
 pub(crate) fn assemble(
     shape: Shape,
-    mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
 ) -> Result<Vec<u8>, Error> {
-    let mut out: Vec<u8> = Vec::new();
+    let mut out = Vec::new();
+    assemble_onto(&mut out, shape, &mut 0, next)?;
+    // the over-reservation goes back (mremap shrink)
+    out.shrink_to_fit();
+    Ok(out)
+}
+
+/// `assemble` into `out`, which is empty: its capacity is the first epoch, if it has any, and is
+/// kept. Counts in `grows` the times it grew. After an error it holds a prefix of the output.
+pub(crate) fn assemble_onto(
+    out: &mut Vec<u8>,
+    shape: Shape,
+    grows: &mut usize,
+    mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+) -> Result<(), Error> {
     let mut a = Asm {
         carry: None,
         free: Vec::new(),
@@ -155,6 +169,7 @@ pub(crate) fn assemble(
         } else {
             out.capacity()
         };
+        *grows += usize::from(!out.is_empty());
         out.reserve(want);
         let len = out.len();
         let n = fill_epoch(out.spare_capacity_mut(), &mut next, &mut a, shape);
@@ -170,13 +185,9 @@ pub(crate) fn assemble(
         // `len..len + n` are initialised.
         unsafe { out.set_len(len + n) };
         if let Some(r) = a.end.take() {
-            r?;
-            break;
+            return r;
         }
     }
-    // the over-reservation goes back (mremap shrink)
-    out.shrink_to_fit();
-    Ok(out)
 }
 
 /// `assemble` into a room its caller keeps (`crate::into`): the output's length, a prefix of the
