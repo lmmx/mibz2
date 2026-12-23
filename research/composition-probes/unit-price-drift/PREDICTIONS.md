@@ -13,3 +13,21 @@ blocks it refuses, which take 12.3% of c00's time at 5.60 ns/B in Segmented agai
 - **P5** (guard) text blocks in the band have m/n >= 0.40 and stay refused at any cap below 0.38.
 - **Kill:** if Open is slower than 0.85 of Segmented on the refused blocks, or c00 gains under 3% in
   total, the admission rule stands and only the bound is recorded.
+
+# Read after the first measurement, and the admission rule frozen before held-out data
+
+P1 to P3 held (19 of 19 at m/n 0.2707 to 0.302; Open/Segmented 0.46 to 0.48 inside one process; c00
+about -6.8% from the refused blocks). An apparent 6% gain on blocks the change does not touch was
+noise: identical arms differ by up to 8% in total on this VM. P4's first vector form compiled to
+scalar code and saved nothing; the second, safe and baseline SSE2, costs 0.23 ns a record against
+2.07. A cap of 0.35 n alone was too wide: it admits Rust-source blocks Open decodes at 1.15 to 1.76.
+
+**Rule R (frozen now).** In the band 0.10 <= r/n < 0.21 admit when strips <= 16,384 and either
+m <= min(256,000, 0.27 n) (today's rule) or m <= 0.31 n and m <= 2 x records. Everything else is
+unchanged. It is fitted on the 2026-12-14 prefix, x1, `text`, docs, Rust source and research data.
+
+**Held out:** windows of the same dump past the 256 MiB prefix, and text kinds not used above.
+- **H1** every held-out full Wikidata block R newly admits runs at <= 0.70 of Segmented.
+- **H2** no held-out block of another kind that R newly admits runs above 1.10, and their summed time is <= 1.02.
+- **H3** where R admits nothing new, corpus time is within the A/A spread.
+- **Kill for R:** H1's sum above 0.80, or H2 failing. The pre-scan change stands or falls separately.
