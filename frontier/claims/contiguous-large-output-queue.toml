@@ -1,0 +1,24 @@
+id = "contiguous-large-output-queue"
+title = "Queue the v0.5.35 comparison of contiguous decoding past the first reservation"
+kind = "run"
+zone = "striated"
+priority = 1
+needs = ["shell", "repo-write"]
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the workstation supply one complete bench-contiguous-large-output-i9 comparison for contiguous-large-output (#3628)? Preserve the registration at cf015c61d763ed5e409fff4d7e7abf8a0172234c, including candidate 1deda13c4263e117ef587a4090affa38f6d72023 and baseline de62367f42d7912b58bc93cbffe32e556aa2a11a. That head itself lacks the live queue row and cannot run.
+"""
+why = """
+The i9 must test the direct route at 10 and 20 unpinned threads. The change affects both a second decode past 1 GiB and highly compressible inputs below it. The build claim cannot acquire an investigation completion row.
+"""
+stop_test = """
+Acquire and verify this run claim before editing the queue. Add a live no-argument row on the recipe branch first. Confirm frozen paths, exact-head independent FIT TO RUN, applicable green CI and the matching AB manifest at that new pin before the queue-only master PR. Respect release priority. Check prior attempts, queue history and tags. One attempt, expect=25m, one 12-round batch, budget 1500 seconds, no retry or change to the frozen rules. No partial evidence.
+"""
+done_when = """
+Verify the receipt and digest at the exact pin. Check the complete cooperative grid and score the raw rows under the frozen rule. Report wall, api_s and rss_kb per arm and the applicable production-policy checks to contiguous-large-output, then retire the row normally. A signal alone resolves nothing.
+"""
+premises = ["frontier/claims/contiguous-large-output.toml", "frontier/OPERATIONS.md", "bench/cooperative/LIFECYCLE.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3628#pullrequestreview-6485732555"]
