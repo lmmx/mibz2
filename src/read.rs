@@ -188,13 +188,13 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
     /// cores and threads with `threads - 1` background workers beside the caller, or a shared
     /// affinity of at least `parallel::DIRECT_FROM_CORES` physical cores with either
     /// `threads >= DIRECT_FROM_CORES` using `min(threads, cores) - 1` background workers or
-    /// `2 <= threads < DIRECT_FROM_CORES` using `min(threads, cores - 1)` background workers
+    /// `2 <= threads <= parallel::PAR_FUSED_SPARE_TO_THREADS` using `threads` background workers
     /// for spare-core parity with the stream decoder's scanner thread), this decodes with the
     /// whole-block pool instead. Its blocks are lent through `fill_buf`, as `parallel`'s are.
     /// Anything the pool's chain does not accept as it stands (a malformed or truncated
     /// stream, trailing bytes) is handed to `parallel`'s decoder from the byte it reached, so
-    /// every byte and error is production's. Everywhere else (`all_1t`, `<8` shared cores,
-    /// CPU quota, missing kernels, forced plan) it is `parallel`.
+    /// every byte and error is production's. Everywhere else (`all_1t`, `all_4t` to `all_7t`,
+    /// `<8` shared cores, CPU quota, missing kernels, forced plan) it is `parallel`.
     pub fn parallel_in_memory(data: T, threads: usize) -> Self {
         let workers = crate::parallel::pool_workers_here(threads, Kernels::detect());
         Self::parallel_in_memory_as(data, threads, workers)

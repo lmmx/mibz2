@@ -3619,8 +3619,17 @@ pub const DIRECT_FROM_CORES: usize = 8;
 /// Wikidata wall ratios 0.681x/0.687x (`1c_1t`), 0.625x/0.623x (`2c_2t`), 0.586x/0.588x
 /// (`3c_3t`), 0.852x/0.845x (`4c_4t`, x4 0.873x/0.876x), 0.884x/0.891x (`6c_6t`, x4
 /// 0.940x/0.938x), zero guard regressions; `5c_5t` is interpolated between passing `4c_4t`
-/// and `6c_6t`.
+/// and `6c_6t`. That run's source is 0.5.34's. 0.5.35 left the stream decoder's kernel at 1-3
+/// threads alone (`Plan::Workers`, not lazy) and sped it up at pinned 4 by 0.906 [0.884,
+/// 0.928]; `4c_4t` stays below 1 against that even if the pool had gained nothing.
 pub const PAR_FUSED_PINNED_FROM_CORES: usize = 1;
+
+/// The most threads, below `DIRECT_FROM_CORES`, at which a shared affinity takes the pool with
+/// one spare core (`pool_workers`): `all_2t` and `all_3t` of `bench-par-fused-lowt-i9`
+/// (Wikidata 0.480x and 0.508x). `all_4t` and `all_6t` passed too, but on Wikidata x4 by only
+/// 5% and 1.4%, less than 0.5.35 then took off the stream decoder; 4-7 wait for a run on the
+/// 0.5.35 kernels (`par-fused-lowt-0535-queue`).
+pub const PAR_FUSED_SPARE_TO_THREADS: usize = 3;
 
 thread_local! {
     /// `with_general_from`'s cores, while it runs on this thread
@@ -3695,14 +3704,14 @@ pub(crate) fn whole_output_workers_here(threads: usize, k: Kernels) -> Option<us
 /// - shared affinity (`shared_cores`) of at least `DIRECT_FROM_CORES` (8) physical cores:
 ///   - `threads >= DIRECT_FROM_CORES` (`all_8t`, `all_10t`, ...): `min(threads, phys) - 1`
 ///     background workers (strict `min(threads, phys)` total OS threads);
-///   - `2 <= threads < DIRECT_FROM_CORES` (`all_2t`, `all_3t`, `all_4t`, `all_6t`; `all_5t`
-///     and `all_7t` interpolated): `min(threads, phys - 1)` background workers (`threads + 1`
-///     total OS threads for spare-core parity with `StreamDecoder`'s scanner thread, still
-///     2 fewer OS threads than `StreamDecoder`).
+///   - `2 <= threads <= PAR_FUSED_SPARE_TO_THREADS` (`all_2t`, `all_3t`): `threads`
+///     background workers (`threads + 1` total OS threads for spare-core parity with
+///     `StreamDecoder`'s scanner thread, still 2 fewer OS threads than `StreamDecoder`).
 ///
-/// Every other regime (`all_1t` which lost on `text`, `<8` shared cores, CPU quota, missing
-/// AVX2 or CLMUL, forced `with_plan`, or `with_general_from(usize::MAX)`) returns `None` and
-/// falls back to `StreamDecoder`. Without `par-fused`, this defers to `whole_output_workers`.
+/// Every other regime (`all_1t` which lost on `text`, `all_4t` to `all_7t` until they are
+/// measured on the 0.5.35 kernels, `<8` shared cores, CPU quota, missing AVX2 or CLMUL,
+/// forced `with_plan`, or `with_general_from(usize::MAX)`) returns `None` and falls back to
+/// `StreamDecoder`. Without `par-fused`, this defers to `whole_output_workers`.
 #[doc(hidden)]
 pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
     #[cfg(feature = "par-fused")]
@@ -3719,7 +3728,7 @@ pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
         } else if shared_cores(t) && t.phys >= shared_min {
             if threads >= shared_min {
                 Some(threads.min(t.phys).saturating_sub(1).max(1))
-            } else if threads >= 2 {
+            } else if (2..=PAR_FUSED_SPARE_TO_THREADS).contains(&threads) {
                 // Spare-core parity (`bench-par-fused-lowt-i9`): matches `StreamDecoder`'s
                 // extra scanner core without exceeding the physical core count; still fewer
                 // OS threads than `StreamDecoder` (which also spawns a feeder thread).
@@ -5234,8 +5243,9 @@ mod plan_tests {
             assert_eq!(pool_workers(1, both, &ten.clone().pinned(2)), None);
 
             // Promoted unpinned regimes on >=8 shared cores:
-            // - 2-7T spare-core parity (workers = min(threads, phys - 1); 5T and 7T interpolated)
-            for t in [2, 3, 4, 5, 6, 7] {
+            // - 2-3T spare-core parity (workers = threads)
+            assert_eq!(PAR_FUSED_SPARE_TO_THREADS, 3);
+            for t in [2, 3] {
                 assert_eq!(
                     pool_workers(t, both, &ten),
                     on.then_some(t),
@@ -5255,7 +5265,12 @@ mod plan_tests {
             assert_eq!(pool_workers(8, both, &eight), on.then_some(7));
             assert_eq!(pool_workers(16, both, &eight), on.then_some(7));
 
-            // Excluded unpinned regimes: all_1t (lost on text), and <8c shared (6c, 4c CI)
+            // Excluded unpinned regimes: all_1t (lost on text), all_4t-all_7t (not yet measured
+            // on the 0.5.35 kernels), and <8c shared (6c, 4c CI)
+            for t in [4, 5, 6, 7] {
+                assert_eq!(pool_workers(t, both, &ten), None, "shared 10c {t}T");
+                assert_eq!(pool_workers(t, both, &eight), None, "shared 8c {t}T");
+            }
             assert_eq!(pool_workers(1, both, &ten), None, "shared 10c 1T");
             assert_eq!(pool_workers(1, both, &eight), None, "shared 8c 1T");
             for t in [1, 2, 4, 6, 8, 12] {
@@ -5528,10 +5543,12 @@ mod plan_tests {
         // One worker decodes both blocks, so the second reuses the first's program and tape. The
         // direct contiguous attempt has no machine-profile gate (`decode_parallel` needs AVX2 and
         // CLMUL, which Miri's scalar kernels lack), so it reaches the tour under Miri too.
-        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        // (the one worker is this thread, so its own count is exact whatever other tests decode)
+        let accepted = || crate::open::witness::ACCEPTED_HERE.with(|c| c.get());
+        let before = accepted();
         let (out, _) = crate::placed::contiguous::budget::attempt_budget(enc, 1, usize::MAX)
             .expect("direct contiguous attempt");
-        let took = crate::open::witness::ACCEPTED.load(Relaxed) - before;
+        let took = accepted() - before;
         assert!(out.len() > 185_000);
         assert!(took >= 1, "expected an accepted program, got {took}");
         // the forced bypass returns the same bytes and accepts nothing (a second decode: skipped
@@ -5540,12 +5557,12 @@ mod plan_tests {
             return;
         }
         crate::open::witness::BYPASS.store(true, Relaxed);
-        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let before = accepted();
         let (plain, _) = crate::placed::contiguous::budget::attempt_budget(enc, 1, usize::MAX)
             .expect("direct contiguous attempt");
         crate::open::witness::BYPASS.store(false, Relaxed);
         assert_eq!(plain, out);
-        assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
+        assert_eq!(accepted(), before);
     }
 
     /// Untimed diagnostic (never a gate): decode the Wikidata x4 corpus named by
