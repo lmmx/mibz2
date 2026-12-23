@@ -1,0 +1,200 @@
+Iterations:        100
+Instructions:      4500
+Total Cycles:      2903
+Total uOps:        4600
+
+Dispatch Width:    6
+uOps Per Cycle:    1.58
+IPC:               1.55
+Block RThroughput: 7.7
+
+
+Cycles with backend pressure increase [ 87.74% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 6.89% ]
+  - SKLPort0  [ 6.82% ]
+  - SKLPort1  [ 6.89% ]
+  - SKLPort5  [ 6.89% ]
+  - SKLPort6  [ 6.82% ]
+  Data Dependencies:      [ 84.26% ]
+  - Register Dependencies [ 80.85% ]
+  - Memory Dependencies   [ 23.60% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 41.   add	r10, 2
+ |
+ |    < loop carried > 
+ |
+ |      0.    mov	rcx, qword ptr [rsp + 2152]
+ +----> 1.    mov	r11d, dword ptr [rcx + 4*r10]     ## REGISTER dependency:  r10
+ |      2.    cmp	r11d, esi
+ |      3.    cmp	r11d, edx
+ |      4.    mov	ebx, r11d
+ |      5.    sub	ebx, esi
+ |      6.    lea	ecx, [rax + 1]
+ |      7.    lea	rsi, [4*rcx + 4]
+ |      8.    lea	rdi, [4*rcx]
+ |      9.    cmp	rsi, r12
+ |      10.   mov	esi, eax
+ |      11.   shl	esi, 16
+ |      12.   add	esi, 131072
+ |      13.   or	esi, eax
+ +----> 14.   mov	dword ptr [r15 + 4*rdi], esi      ## MEMORY dependency.
+ +----> 15.   mov	dword ptr [r15 + 4*rdi + 4], 0    ## MEMORY dependency.
+ +----> 16.   mov	dword ptr [r15 + 4*rdi + 8], ebx  ## MEMORY dependency.
+ +----> 17.   mov	dword ptr [r15 + 4*rdi + 12], 0   ## MEMORY dependency.
+ |      18.   mov	eax, r9d
+ |      19.   lea	rdi, [4*rax + 1]
+ |      20.   cmp	rdi, r12
+ |      21.   cmp	ebx, r14d
+ |      22.   cmova	r14d, ebx
+ |      23.   mov	eax, ecx
+ |      24.   shl	eax, 16
+ |      25.   or	eax, ebp
+ +----> 26.   mov	dword ptr [r15 + 4*rdi], eax      ## MEMORY dependency.
+ |      27.   mov	ebp, r9d
+ |      28.   mov	eax, ecx
+ |      29.   mov	ecx, r9d
+ +----> 30.   mov	rsi, qword ptr [rsp + 2152]       ## MEMORY dependency.
+ +----> 31.   mov	r9d, dword ptr [rsi + 4*r10 + 4]  ## REGISTER dependency:  rsi
+ |      32.   lea	esi, [r9 - 1]
+ |      33.   cmp	esi, r8d
+ |      34.   mov	esi, ecx
+ |      35.   lea	rdi, [4*rsi + 1]
+ |      36.   cmp	rdi, r12
+ +----> 37.   mov	esi, r9d                          ## REGISTER dependency:  r9d
+ +----> 38.   shl	esi, 16                           ## REGISTER dependency:  esi
+ |      39.   or	esi, ebp
+ |      40.   mov	dword ptr [r15 + 4*rdi], esi
+ |      41.   add	r10, 2
+ |      42.   mov	ebp, ecx
+ |      43.   mov	esi, r11d
+ |      44.   cmp	r13, r10
+ |
+ |    < loop carried > 
+ |
+ +----> 29.   mov	ecx, r9d                          ## RESOURCE interference:  SKLPort0 [ probability: 98% ]
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      5     0.50    *                   mov	rcx, qword ptr [rsp + 2152]
+ 1      5     0.50    *                   mov	r11d, dword ptr [rcx + 4*r10]
+ 1      1     0.25                        cmp	r11d, esi
+ 1      1     0.25                        cmp	r11d, edx
+ 1      1     0.25                        mov	ebx, r11d
+ 1      1     0.25                        sub	ebx, esi
+ 1      1     0.50                        lea	ecx, [rax + 1]
+ 1      1     0.50                        lea	rsi, [4*rcx + 4]
+ 1      1     0.50                        lea	rdi, [4*rcx]
+ 1      1     0.25                        cmp	rsi, r12
+ 1      1     0.25                        mov	esi, eax
+ 1      1     0.50                        shl	esi, 16
+ 1      1     0.25                        add	esi, 131072
+ 1      1     0.25                        or	esi, eax
+ 1      1     1.00           *            mov	dword ptr [r15 + 4*rdi], esi
+ 1      1     1.00           *            mov	dword ptr [r15 + 4*rdi + 4], 0
+ 1      1     1.00           *            mov	dword ptr [r15 + 4*rdi + 8], ebx
+ 1      1     1.00           *            mov	dword ptr [r15 + 4*rdi + 12], 0
+ 1      1     0.25                        mov	eax, r9d
+ 1      1     0.50                        lea	rdi, [4*rax + 1]
+ 1      1     0.25                        cmp	rdi, r12
+ 1      1     0.25                        cmp	ebx, r14d
+ 2      2     1.00                        cmova	r14d, ebx
+ 1      1     0.25                        mov	eax, ecx
+ 1      1     0.50                        shl	eax, 16
+ 1      1     0.25                        or	eax, ebp
+ 1      1     1.00           *            mov	dword ptr [r15 + 4*rdi], eax
+ 1      1     0.25                        mov	ebp, r9d
+ 1      1     0.25                        mov	eax, ecx
+ 1      1     0.25                        mov	ecx, r9d
+ 1      5     0.50    *                   mov	rsi, qword ptr [rsp + 2152]
+ 1      5     0.50    *                   mov	r9d, dword ptr [rsi + 4*r10 + 4]
+ 1      1     0.50                        lea	esi, [r9 - 1]
+ 1      1     0.25                        cmp	esi, r8d
+ 1      1     0.25                        mov	esi, ecx
+ 1      1     0.50                        lea	rdi, [4*rsi + 1]
+ 1      1     0.25                        cmp	rdi, r12
+ 1      1     0.25                        mov	esi, r9d
+ 1      1     0.50                        shl	esi, 16
+ 1      1     0.25                        or	esi, ebp
+ 1      1     1.00           *            mov	dword ptr [r15 + 4*rdi], esi
+ 1      1     0.25                        add	r10, 2
+ 1      1     0.25                        mov	ebp, ecx
+ 1      1     0.25                        mov	esi, r11d
+ 1      1     0.25                        cmp	r13, r10
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     9.02   8.02   3.33   3.33   6.00   8.99   9.97   3.34   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -     0.33   0.67    -      -      -      -     mov	rcx, qword ptr [rsp + 2152]
+ -      -      -      -     0.67   0.33    -      -      -      -     mov	r11d, dword ptr [rcx + 4*r10]
+ -      -      -      -      -      -      -     0.99   0.01    -     cmp	r11d, esi
+ -      -     0.01   0.99    -      -      -      -      -      -     cmp	r11d, edx
+ -      -     0.99    -      -      -      -      -     0.01    -     mov	ebx, r11d
+ -      -     0.01   0.01    -      -      -     0.98    -      -     sub	ebx, esi
+ -      -      -     0.96    -      -      -     0.04    -      -     lea	ecx, [rax + 1]
+ -      -      -     0.02    -      -      -     0.98    -      -     lea	rsi, [4*rcx + 4]
+ -      -      -     0.97    -      -      -     0.03    -      -     lea	rdi, [4*rcx]
+ -      -     0.97   0.01    -      -      -      -     0.02    -     cmp	rsi, r12
+ -      -     0.02    -      -      -      -      -     0.98    -     mov	esi, eax
+ -      -     0.99    -      -      -      -      -     0.01    -     shl	esi, 16
+ -      -     0.01   0.03    -      -      -     0.96    -      -     add	esi, 131072
+ -      -     0.01    -      -      -      -     0.01   0.98    -     or	esi, eax
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	dword ptr [r15 + 4*rdi], esi
+ -      -      -      -     0.33   0.33   1.00    -      -     0.34   mov	dword ptr [r15 + 4*rdi + 4], 0
+ -      -      -      -     0.33   0.34   1.00    -      -     0.33   mov	dword ptr [r15 + 4*rdi + 8], ebx
+ -      -      -      -     0.34   0.33   1.00    -      -     0.33   mov	dword ptr [r15 + 4*rdi + 12], 0
+ -      -     0.01   0.01    -      -      -     0.98    -      -     mov	eax, r9d
+ -      -      -     0.98    -      -      -     0.02    -      -     lea	rdi, [4*rax + 1]
+ -      -      -      -      -      -      -     0.99   0.01    -     cmp	rdi, r12
+ -      -      -     0.99    -      -      -      -     0.01    -     cmp	ebx, r14d
+ -      -     0.04    -      -      -      -      -     1.96    -     cmova	r14d, ebx
+ -      -     0.98   0.01    -      -      -      -     0.01    -     mov	eax, ecx
+ -      -     0.99    -      -      -      -      -     0.01    -     shl	eax, 16
+ -      -      -      -      -      -      -     0.01   0.99    -     or	eax, ebp
+ -      -      -      -     0.33   0.33   1.00    -      -     0.34   mov	dword ptr [r15 + 4*rdi], eax
+ -      -     1.00    -      -      -      -      -      -      -     mov	ebp, r9d
+ -      -      -     0.02    -      -      -     0.98    -      -     mov	eax, ecx
+ -      -      -     0.02    -      -      -     0.98    -      -     mov	ecx, r9d
+ -      -      -      -     0.33   0.67    -      -      -      -     mov	rsi, qword ptr [rsp + 2152]
+ -      -      -      -     0.67   0.33    -      -      -      -     mov	r9d, dword ptr [rsi + 4*r10 + 4]
+ -      -      -     0.98    -      -      -     0.02    -      -     lea	esi, [r9 - 1]
+ -      -      -      -      -      -      -      -     1.00    -     cmp	esi, r8d
+ -      -      -     0.99    -      -      -     0.01    -      -     mov	esi, ecx
+ -      -      -     0.99    -      -      -     0.01    -      -     lea	rdi, [4*rsi + 1]
+ -      -     0.98    -      -      -      -     0.01   0.01    -     cmp	rdi, r12
+ -      -      -     0.01    -      -      -      -     0.99    -     mov	esi, r9d
+ -      -     1.00    -      -      -      -      -      -      -     shl	esi, 16
+ -      -      -      -      -      -      -     0.01   0.99    -     or	esi, ebp
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	dword ptr [r15 + 4*rdi], esi
+ -      -     0.02   0.01    -      -      -     0.97    -      -     add	r10, 2
+ -      -     0.99    -      -      -      -      -     0.01    -     mov	ebp, ecx
+ -      -      -     0.01    -      -      -     0.01   0.98    -     mov	esi, r11d
+ -      -      -     0.01    -      -      -      -     0.99    -     cmp	r13, r10

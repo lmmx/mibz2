@@ -1,0 +1,194 @@
+Iterations:        100
+Instructions:      4300
+Total Cycles:      4508
+Total uOps:        4700
+
+Dispatch Width:    6
+uOps Per Cycle:    1.04
+IPC:               0.95
+Block RThroughput: 9.0
+
+
+Cycles with backend pressure increase [ 91.84% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 7.08% ]
+  - SKLPort1  [ 0.55% ]
+  - SKLPort2  [ 6.52% ]
+  - SKLPort3  [ 6.52% ]
+  - SKLPort5  [ 0.55% ]
+  Data Dependencies:      [ 91.84% ]
+  - Register Dependencies [ 85.29% ]
+  - Memory Dependencies   [ 50.27% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 37.   mov	rax, qword ptr [r15 + 56]
+ |
+ |    < loop carried > 
+ |
+ |      0.    add	edi, r11d
+ +----> 1.    mov	r13d, eax                         ## REGISTER dependency:  rax
+ +----> 2.    and	r13d, 524287                      ## REGISTER dependency:  r13d
+ |      3.    shr	eax, 19
+ |      4.    cmp	eax, 8191
+ |      5.    cmp	rdx, r13
+ |      6.    setb	al
+ |      7.    cmp	r13d, 4
+ |      8.    test	al, al
+ |      9.    mov	rax, qword ptr [rsp + 80]
+ +----> 10.   mov	eax, dword ptr [rax + r13 - 4]    ## REGISTER dependency:  r13d
+ +----> 11.   mov	qword ptr [rsp + 120], r12        ## MEMORY dependency.
+ |      12.   mov	ebx, ecx
+ |      13.   test	eax, eax
+ +----> 14.   mov	qword ptr [rsp + 48], rsi         ## MEMORY dependency.
+ |      15.   mov	r12d, eax
+ |      16.   cmp	r12d, 16
+ +----> 17.   mov	qword ptr [rsp + 88], rbp         ## MEMORY dependency.
+ |      18.   lea	rsi, [r13 + 16]
+ |      19.   cmp	rsi, rdx
+ |      20.   mov	rax, qword ptr [rsp + 80]
+ +----> 21.   movups	xmm0, xmmword ptr [rax + r13]     ## MEMORY dependency.
+ +----> 22.   movaps	xmmword ptr [rsp + 128], xmm0     ## REGISTER dependency:  xmm0
+ +----> 23.   mov	byte ptr [rsp + r12 + 128], cl    ## MEMORY dependency.
+ +----> 24.   mov	rbp, qword ptr [r15 + 40]         ## MEMORY dependency.
+ |      25.   mov	rbx, qword ptr [r15 + 64]
+ |      26.   mov	r13, rbx
+ +----> 27.   cmp	rbp, qword ptr [r15 + 24]         ## RESOURCE interference:  SKLPort2 [ probability: 99% ]
+ +----> 28.   mov	rax, qword ptr [r15 + 32]         ## RESOURCE interference:  SKLPort2 [ probability: 99% ]
+ |      29.   mov	rcx, rbp
+ |      30.   shl	rcx, 4
+ +----> 31.   movaps	xmm0, xmmword ptr [rsp + 128]     ## RESOURCE interference:  SKLPort3 [ probability: 99% ]
+ +----> 32.   movups	xmmword ptr [rax + rcx], xmm0     ## REGISTER dependency:  xmm0
+ |      33.   inc	rbp
+ +----> 34.   mov	qword ptr [r15 + 40], rbp         ## MEMORY dependency.
+ +----> 35.   cmp	r13, qword ptr [r15 + 48]         ## MEMORY dependency.
+ |      36.   inc	r12b
+ |      37.   mov	rax, qword ptr [r15 + 56]
+ +----> 38.   mov	byte ptr [rax + r13], r12b        ## MEMORY dependency.
+ |      39.   inc	r13
+ +----> 40.   mov	qword ptr [r15 + 64], r13         ## MEMORY dependency.
+ |      41.   mov	rbp, qword ptr [rsp + 88]
+ +----> 42.   mov	rsi, qword ptr [rsp + 48]         ## MEMORY dependency.
+ |
+ |    < loop carried > 
+ |
+ +----> 14.   mov	qword ptr [rsp + 48], rsi         ## REGISTER dependency:  rsi
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      1     0.25                        add	edi, r11d
+ 1      1     0.25                        mov	r13d, eax
+ 1      1     0.25                        and	r13d, 524287
+ 1      1     0.50                        shr	eax, 19
+ 1      1     0.25                        cmp	eax, 8191
+ 1      1     0.25                        cmp	rdx, r13
+ 1      1     0.50                        setb	al
+ 1      1     0.25                        cmp	r13d, 4
+ 1      1     0.25                        test	al, al
+ 1      5     0.50    *                   mov	rax, qword ptr [rsp + 80]
+ 1      5     0.50    *                   mov	eax, dword ptr [rax + r13 - 4]
+ 1      1     1.00           *            mov	qword ptr [rsp + 120], r12
+ 1      1     0.25                        mov	ebx, ecx
+ 1      1     0.25                        test	eax, eax
+ 1      1     1.00           *            mov	qword ptr [rsp + 48], rsi
+ 1      1     0.25                        mov	r12d, eax
+ 1      1     0.25                        cmp	r12d, 16
+ 1      1     1.00           *            mov	qword ptr [rsp + 88], rbp
+ 1      1     0.50                        lea	rsi, [r13 + 16]
+ 1      1     0.25                        cmp	rsi, rdx
+ 1      5     0.50    *                   mov	rax, qword ptr [rsp + 80]
+ 1      6     0.50    *                   movups	xmm0, xmmword ptr [rax + r13]
+ 2      1     1.00           *            movaps	xmmword ptr [rsp + 128], xmm0
+ 1      1     1.00           *            mov	byte ptr [rsp + r12 + 128], cl
+ 1      5     0.50    *                   mov	rbp, qword ptr [r15 + 40]
+ 1      5     0.50    *                   mov	rbx, qword ptr [r15 + 64]
+ 1      1     0.25                        mov	r13, rbx
+ 2      6     0.50    *                   cmp	rbp, qword ptr [r15 + 24]
+ 1      5     0.50    *                   mov	rax, qword ptr [r15 + 32]
+ 1      1     0.25                        mov	rcx, rbp
+ 1      1     0.50                        shl	rcx, 4
+ 1      6     0.50    *                   movaps	xmm0, xmmword ptr [rsp + 128]
+ 2      1     1.00           *            movups	xmmword ptr [rax + rcx], xmm0
+ 1      1     0.25                        inc	rbp
+ 1      1     1.00           *            mov	qword ptr [r15 + 40], rbp
+ 2      6     0.50    *                   cmp	r13, qword ptr [r15 + 48]
+ 1      1     0.25                        inc	r12b
+ 1      5     0.50    *                   mov	rax, qword ptr [r15 + 56]
+ 1      1     1.00           *            mov	byte ptr [rax + r13], r12b
+ 1      1     0.25                        inc	r13
+ 1      1     1.00           *            mov	qword ptr [r15 + 64], r13
+ 1      5     0.50    *                   mov	rbp, qword ptr [rsp + 88]
+ 1      5     0.50    *                   mov	rsi, qword ptr [rsp + 48]
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     5.75   5.75   7.99   8.01   9.00   5.75   5.75   6.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -     0.24   0.25    -      -      -     0.25   0.26    -     add	edi, r11d
+ -      -     0.25   0.25    -      -      -     0.26   0.24    -     mov	r13d, eax
+ -      -      -     0.26    -      -      -     0.49   0.25    -     and	r13d, 524287
+ -      -     0.75    -      -      -      -      -     0.25    -     shr	eax, 19
+ -      -      -     0.49    -      -      -     0.25   0.26    -     cmp	eax, 8191
+ -      -     0.25   0.25    -      -      -     0.26   0.24    -     cmp	rdx, r13
+ -      -     0.74    -      -      -      -      -     0.26    -     setb	al
+ -      -     0.25   0.26    -      -      -     0.24   0.25    -     cmp	r13d, 4
+ -      -     0.25   0.01    -      -      -     0.24   0.50    -     test	al, al
+ -      -      -      -     0.99   0.01    -      -      -      -     mov	rax, qword ptr [rsp + 80]
+ -      -      -      -     0.01   0.99    -      -      -      -     mov	eax, dword ptr [rax + r13 - 4]
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	qword ptr [rsp + 120], r12
+ -      -     0.01   0.49    -      -      -     0.25   0.25    -     mov	ebx, ecx
+ -      -     0.24   0.26    -      -      -     0.25   0.25    -     test	eax, eax
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	qword ptr [rsp + 48], rsi
+ -      -     0.25   0.24    -      -      -     0.26   0.25    -     mov	r12d, eax
+ -      -     0.26   0.25    -      -      -     0.25   0.24    -     cmp	r12d, 16
+ -      -      -      -      -     1.00   1.00    -      -      -     mov	qword ptr [rsp + 88], rbp
+ -      -      -     0.24    -      -      -     0.76    -      -     lea	rsi, [r13 + 16]
+ -      -     0.01   0.75    -      -      -      -     0.24    -     cmp	rsi, rdx
+ -      -      -      -     1.00    -      -      -      -      -     mov	rax, qword ptr [rsp + 80]
+ -      -      -      -     0.99   0.01    -      -      -      -     movups	xmm0, xmmword ptr [rax + r13]
+ -      -      -      -      -      -     1.00    -      -     1.00   movaps	xmmword ptr [rsp + 128], xmm0
+ -      -      -      -     0.01   0.99   1.00    -      -      -     mov	byte ptr [rsp + r12 + 128], cl
+ -      -      -      -     0.99   0.01    -      -      -      -     mov	rbp, qword ptr [r15 + 40]
+ -      -      -      -     0.01   0.99    -      -      -      -     mov	rbx, qword ptr [r15 + 64]
+ -      -     0.25   0.26    -      -      -     0.24   0.25    -     mov	r13, rbx
+ -      -     0.25   0.24   0.99   0.01    -     0.26   0.25    -     cmp	rbp, qword ptr [r15 + 24]
+ -      -      -      -     0.01   0.99    -      -      -      -     mov	rax, qword ptr [r15 + 32]
+ -      -     0.26   0.24    -      -      -     0.25   0.25    -     mov	rcx, rbp
+ -      -     0.76    -      -      -      -      -     0.24    -     shl	rcx, 4
+ -      -      -      -     0.99   0.01    -      -      -      -     movaps	xmm0, xmmword ptr [rsp + 128]
+ -      -      -      -      -      -     1.00    -      -     1.00   movups	xmmword ptr [rax + rcx], xmm0
+ -      -     0.24   0.25    -      -      -     0.25   0.26    -     inc	rbp
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	qword ptr [r15 + 40], rbp
+ -      -     0.24   0.26   0.98   0.02    -     0.25   0.25    -     cmp	r13, qword ptr [r15 + 48]
+ -      -     0.25   0.25    -      -      -     0.24   0.26    -     inc	r12b
+ -      -      -      -     0.02   0.98    -      -      -      -     mov	rax, qword ptr [r15 + 56]
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	byte ptr [rax + r13], r12b
+ -      -      -     0.25    -      -      -     0.50   0.25    -     inc	r13
+ -      -      -      -      -     1.00   1.00    -      -      -     mov	qword ptr [r15 + 64], r13
+ -      -      -      -     1.00    -      -      -      -      -     mov	rbp, qword ptr [rsp + 88]
+ -      -      -      -      -     1.00    -      -      -      -     mov	rsi, qword ptr [rsp + 48]

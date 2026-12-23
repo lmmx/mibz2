@@ -1,0 +1,94 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 082295749..a08f75467 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -484,6 +484,64 @@ impl Kernel {
+         res
+     }
+ 
++
++    #[cfg(feature = "retained-ranks")]
++    fn dump_lock() -> std::sync::MutexGuard<'static, ()> {
++        static L: std::sync::Mutex<()> = std::sync::Mutex::new(());
++        L.lock().unwrap_or_else(|e| e.into_inner())
++    }
++    #[cfg(feature = "retained-ranks")]
++    fn dump_setup_capture(
++        ns: usize, n: u32, m: u32, tape_limit: usize,
++        thin: &[u32; 256], thick: &[u32; 256], strips_raw: &[u32],
++    ) {
++        use std::io::Write;
++        if let Ok(path) = std::env::var("MIBZ2_DUMP_SETUP") {
++            let mut buf = Vec::with_capacity(20 + 2048 + 12 * ns);
++            buf.extend_from_slice(b"SU01");
++            for v in [ns as u32, n, m, tape_limit as u32] {
++                buf.extend_from_slice(&v.to_le_bytes());
++            }
++            for &v in thin { buf.extend_from_slice(&v.to_le_bytes()); }
++            for &v in thick { buf.extend_from_slice(&v.to_le_bytes()); }
++            for &v in &strips_raw[..3 * ns] { buf.extend_from_slice(&v.to_le_bytes()); }
++            let _g = Self::dump_lock();
++            let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++            f.write_all(&buf).unwrap();
++        }
++    }
++    #[cfg(feature = "retained-ranks")]
++    fn dump_assign_capture(nodes: u32, retained: u32, a: &[u32]) {
++        use std::io::Write;
++        if let Ok(path) = std::env::var("MIBZ2_DUMP_SETUP") {
++            let mut buf = Vec::with_capacity(12 + 16 * nodes as usize);
++            buf.extend_from_slice(b"AS01");
++            buf.extend_from_slice(&nodes.to_le_bytes());
++            buf.extend_from_slice(&retained.to_le_bytes());
++            for &v in &a[..4 * nodes as usize] { buf.extend_from_slice(&v.to_le_bytes()); }
++            let _g = Self::dump_lock();
++            let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++            f.write_all(&buf).unwrap();
++        }
++    }
++    #[cfg(feature = "retained-ranks")]
++    fn dump_seal_capture(nodes: u32, retained: u32, n: u32, tape_limit: usize, tape_stop: usize, thin: &[u32; 256], a: &[u32], tape_v: &[u8]) {
++        use std::io::Write;
++        if let Ok(path) = std::env::var("MIBZ2_DUMP_SETUP") {
++            let tlen = (tape_stop + 32).min(tape_v.len());
++            let mut buf = Vec::with_capacity(28 + 1024 + 16 * nodes as usize + tlen);
++            buf.extend_from_slice(b"SL01");
++            for v in [nodes, retained, n, tape_limit as u32, tape_stop as u32, tlen as u32] {
++                buf.extend_from_slice(&v.to_le_bytes());
++            }
++            for &v in thin { buf.extend_from_slice(&v.to_le_bytes()); }
++            for &v in &a[..4 * nodes as usize] { buf.extend_from_slice(&v.to_le_bytes()); }
++            buf.extend_from_slice(&tape_v[..tlen]);
++            let _g = Self::dump_lock();
++            let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++            f.write_all(&buf).unwrap();
++        }
++    }
+     fn induced_out_scratch_flat_with<L: Links>(
+         &mut self,
+         ns: usize,
+@@ -528,6 +586,7 @@ impl Kernel {
+         let direct = rank.map(|(m, thick)| {
+             assert_eq!(L::STRIDE, 4);
+             let (strips_raw, image) = hdr.split_at_mut(3 * ns);
++            Self::dump_setup_capture(ns, n, m, e.tape.limit, thin, thick, strips_raw);
+             retained::rank_nodes_from_edges(
+                 ns,
+                 n,
+@@ -702,7 +761,15 @@ impl Kernel {
+                 e.assign_bottom(stats.retained as u32);
+             }
+             #[cfg(not(all(feature = "elim-pair33", target_endian = "little")))]
+-            e.assign_bottom(stats.retained as u32);
++            {
++                if L::STRIDE == 4 && rank.is_some() {
++                    Self::dump_assign_capture(e.nodes, stats.retained as u32, e.a);
++                }
++                e.assign_bottom(stats.retained as u32);
++            }
++        }
++        if L::STRIDE == 4 && rank.is_some() {
++            Self::dump_seal_capture(e.nodes, stats.retained as u32, n, e.tape.limit, e.tape.stop, thin, e.a, e.tape.v);
+         }
+         let live_nodes_words = L::STRIDE * e.nodes as usize;
+         let tape = e.tape;

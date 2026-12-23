@@ -1,0 +1,10 @@
+[package]
+name = "induction-setup-screen"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
