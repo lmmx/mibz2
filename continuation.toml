@@ -1,0 +1,11 @@
+action = "settle-runs-gate-3935"
+by = "claude-code"
+claim = "open-build-once"
+critical = false
+declared_at = 1798039420
+dep = "manual:#3935's CI bench at 1660596dd9142a2858cdec425bf8b9adf2cd647d read runs at 4 threads slower; can start now."
+independent = false
+key = "open-build-once--settle-runs-gate-3935"
+next = "#3935 requires CI's runs cells to be level. At this head (three commits together, base 0164e72) runs at 4 threads read wall +3.0% [+1.7, +4.3], CPU -0.4% [-1.5, +0.7], peak RSS 21 to 24 MB (+14.0%); 1 and 2 threads level. So the gate is not met as measured, though down from +51% at the old 0.33 n head. Establish which commit carries it: compare eabed7b131 + c797168f3e with and without 925fb4e7c5 (0.30 n) on CI's runs file. RSS +14% is what #3928's withdrawn bound also read, which suggests the cap still admits this block (not measured). If the cap is the cause, commits 1 and 2 can go forward without it. Do not relax the gate."
+priority = 2
+state = "waiting"
