@@ -5,11 +5,11 @@
   "custodian": "0e70ef46972e16f7",
   "custody_deadline": "2026-12-23T12:17:57Z",
   "mode": "swarm",
-  "reason": "Check 11:32Z: peer 1 running; peer 2 awake on its own fallback check, PR #3920 at 91b276d6 still has CI jobs queued, none failed, hold live; peer 3 archived 11:28Z (PR #3936 handed off). No refill; custody deadline 12:17:57Z; native archives=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "Check 11:38Z: peer 1 departing (PR #3940 at cd1f8981 handed off for independent B5 and FIT TO QUEUE, hold program-retained-ranks released; session still ending its turn); peer 2 idle awaiting queued CI on PR #3920 at 91b276d6, hold live; peer 3 archived. No refill; custody deadline 12:17:57Z; native archives=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:57Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-23T11:32:34Z"
+  "updated_at": "2026-12-23T11:38:43Z"
 }
