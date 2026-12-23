@@ -95,3 +95,22 @@ Compiled code: of 355 functions common to v0.5.35's build and this one, 351 have
 - the owner's decision on merging and the version. The independent B5 review accepted `130f39a871` (6477207149); after it only comments and this file changed;
 - **macOS and Windows performance is unverified.** The code is compiled for both in CI, the API's own tests pass on Apple silicon (`tests (macos-15)`, which does not run `tests/decode_into.rs`), CI runs no Rust tests on Windows, and nothing has been timed on either;
 - Python bindings are not part of this.
+
+## After #3910: the reader is faster at low thread counts
+
+#3910 merged to master on 23 December, after the i9 run. `BzReader::parallel_in_memory` now takes the whole-block pool on 1 to 5 threads pinned one CPU a core, and on 2 or 3 threads with 8 or more unpinned cores.
+`decode_parallel` and `decode_parallel_into` do not. The i9 comparison above was unpinned at 4 and 10 threads, which #3910 leaves alone, so those figures stand; the conclusion "level at 4 threads" does not carry to pinned runs.
+
+VM, 4 cores, one CPU a thread, Wikidata x1 (210 MB out), 8 rounds of 4 calls, arms shuffled, the same bytes from all; `into` over the reader into a reused `Vec`, both on a tree with #3910:
+
+| threads | first call | later calls | later, over v0.5.35's reader | first call, over `decode_parallel` |
+|--:|--:|--:|--:|--:|
+| 1 | 1.660 [1.449, 1.902] | 1.825 [1.665, 2.002] | 0.973 [0.851, 1.112] | 0.948 [0.833, 1.078] |
+| 2 | 1.818 [1.740, 1.900] | 1.854 [1.767, 1.945] | 1.029 [0.982, 1.078] | 1.002 [0.939, 1.069] |
+| 3 | 1.868 [1.761, 1.981] | 1.959 [1.846, 2.079] | 1.016 [0.969, 1.065] | 1.004 [0.965, 1.044] |
+| 4 | 1.251 [1.187, 1.319] | 1.344 [1.305, 1.385] | 1.061 [1.018, 1.106] | 0.950 [0.895, 1.009] |
+
+Exploratory, unregistered, one file, one VM. Not measured: the i9, unpinned 2 and 3 threads, other files, peak memory. Script and rows: `research/whole-output-provisioning/after-3910/`.
+
+**What follows.** In these regimes `decode_parallel_into` is slower than what the library already offers, so it should not be merged as it stands. The same table says `decode_parallel` itself is slower than the reader there, on a first call into a fresh `Vec`:
+a contiguous call that ran the same pool could gain without any new API. The next decisive test is that: `decode_parallel`'s general route against the whole-block pool collected into its output, pinned 1 to 4 threads and unpinned 2 and 3, on the i9.
