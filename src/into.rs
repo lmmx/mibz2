@@ -10,12 +10,12 @@
 //!   placed, the buffer grows with its finished prefix kept, and the decode goes on from there.
 //!
 //! The routes are `decode_parallel`'s: the direct one where it is admitted, else the
-//! `StreamDecoder` assembly. Both write into the same [`Room`]. On 64-bit Linux that is [`Map`], an
+//! `StreamDecoder` assembly. Both write into the same [`Room`]. On 64-bit Linux that is `Map`, an
 //! anonymous mapping extended by `mremap`: the kernel moves page tables, so growth copies and
 //! zeroes nothing. Elsewhere it is [`Plain`], a lazily zeroed vector: one that is too small is
 //! replaced before the decode, when there is nothing to copy, and grows by copying its prefix.
 //!
-//! Safety: all of the `unsafe` is in `Map`, and each block of it carries its argument. `b5` below
+//! Safety: all of the `unsafe` is in `into/map.rs`, each block with its argument. `b5` below
 //! holds the tests, Miri's among them.
 
 use crate::placed::contiguous::kept::{attempt_into, Spare};
@@ -32,18 +32,8 @@ pub(crate) trait Room {
     fn grow(&mut self, at: usize, want: usize, target: usize) -> Option<()>;
 }
 
-/// The room of a system without `mremap`, and the tests' reference for [`Map`]. No `unsafe`.
-#[cfg_attr(
-    all(
-        all(
-            target_os = "linux",
-            target_pointer_width = "64",
-            not(target_arch = "mips64")
-        ),
-        not(mibz2_plain_room)
-    ),
-    allow(dead_code)
-)]
+/// The room of a system without `mremap`, and the tests' reference for `Map`. No `unsafe`.
+#[allow(dead_code)] // (where `Map` is used, by the tests alone)
 #[derive(Default)]
 pub(crate) struct Plain(Vec<u8>);
 
@@ -68,176 +58,41 @@ impl Room for Plain {
     }
 }
 
+/// The target's own room. An allow-list: `Map`'s constants were checked on each architecture named.
 #[cfg(all(
     target_os = "linux",
     target_pointer_width = "64",
-    not(target_arch = "mips64")
+    any(
+        target_arch = "x86_64",
+        target_arch = "aarch64",
+        target_arch = "riscv64",
+        target_arch = "powerpc64",
+        target_arch = "s390x",
+        target_arch = "loongarch64"
+    )
 ))]
-#[cfg_attr(mibz2_plain_room, allow(dead_code))]
-mod sys {
-    use core::ffi::{c_int, c_long, c_void};
-    // On 64-bit Linux `off_t` is `long`, and these flag values hold on every architecture but
-    // mips64, which takes `Plain`
-    extern "C" {
-        pub fn mmap(
-            addr: *mut c_void,
-            len: usize,
-            prot: c_int,
-            flags: c_int,
-            fd: c_int,
-            off: c_long,
-        ) -> *mut c_void;
-        pub fn mremap(addr: *mut c_void, old: usize, new: usize, flags: c_int, ...) -> *mut c_void;
-        pub fn munmap(addr: *mut c_void, len: usize) -> c_int;
-    }
-    pub const PROT_READ_WRITE: c_int = 1 | 2;
-    pub const MAP_PRIVATE_ANONYMOUS: c_int = 0x02 | 0x20;
-    pub const MREMAP_MAYMOVE: c_int = 1;
-}
-
-/// A private anonymous mapping of `len` bytes at `ptr`, owned by this value alone; no mapping, and
-/// a dangling pointer, while `len` is 0.
-#[cfg(all(
+#[path = "into/map.rs"]
+mod best;
+#[cfg(not(all(
     target_os = "linux",
     target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-#[cfg_attr(mibz2_plain_room, allow(dead_code))]
-pub(crate) struct Map {
-    ptr: core::ptr::NonNull<u8>,
-    len: usize,
-}
-
-// SAFETY: the mapping is ordinary memory, reachable only through this value, with no tie to the
-// thread that made it. Shared access gives nothing out (`bytes` needs `&mut`).
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-unsafe impl Send for Map {}
-// SAFETY: as above.
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-unsafe impl Sync for Map {}
-
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-impl Default for Map {
-    fn default() -> Self {
-        Map {
-            ptr: core::ptr::NonNull::dangling(),
-            len: 0,
-        }
-    }
-}
-
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-#[cfg_attr(mibz2_plain_room, allow(dead_code))]
-impl Map {
-    /// Lengths are asked for in whole units of this: a multiple of every Linux page size
-    const UNIT: usize = 64 << 10;
-
-    /// At least `len` bytes, the present ones kept and the rest zero.
-    fn extend(&mut self, len: usize) -> Option<()> {
-        if len <= self.len {
-            return Some(());
-        }
-        let new = len.checked_next_multiple_of(Self::UNIT)?;
-        if new > isize::MAX as usize {
-            return None;
-        }
-        // SAFETY: with `len` 0, a new private anonymous mapping at an address of the kernel's
-        // choosing, which overlaps nothing. Otherwise the extension of the mapping this value
-        // owns, given at exactly the address and length recorded for it, so no other mapping is
-        // touched; `&mut self` proves that no slice of it is alive, so it may move. The kernel
-        // fills new pages with zeros. A failure leaves the old mapping as it was.
-        let p = unsafe {
-            if self.len == 0 {
-                sys::mmap(
-                    core::ptr::null_mut(),
-                    new,
-                    sys::PROT_READ_WRITE,
-                    sys::MAP_PRIVATE_ANONYMOUS,
-                    -1,
-                    0,
-                )
-            } else {
-                sys::mremap(self.ptr.as_ptr().cast(), self.len, new, sys::MREMAP_MAYMOVE)
-            }
-        };
-        if p as isize == -1 {
-            return None;
-        }
-        self.ptr = core::ptr::NonNull::new(p.cast())?;
-        self.len = new;
-        Some(())
-    }
-}
-
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-impl Drop for Map {
-    fn drop(&mut self) {
-        if self.len != 0 {
-            // SAFETY: the mapping this value owns, at its recorded address and length. Every slice
-            // of it borrowed this value, so none is alive.
-            unsafe { sys::munmap(self.ptr.as_ptr().cast(), self.len) };
-        }
-    }
-}
-
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-impl Room for Map {
-    fn bytes(&mut self) -> &mut [u8] {
-        // SAFETY: `len` bytes mapped readable and writable and at most `isize::MAX`, each zero from
-        // the kernel or written since, borrowed exclusively for as long as `self` is. With `len` 0
-        // the pointer is dangling, non-null and aligned, as an empty slice needs.
-        unsafe { core::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
-    }
-    fn fit(&mut self, len: usize) -> Option<()> {
-        self.extend(len)
-    }
-    fn grow(&mut self, _at: usize, want: usize, target: usize) -> Option<()> {
-        self.extend(target.max(want)).or_else(|| self.extend(want))
-    }
+    any(
+        target_arch = "x86_64",
+        target_arch = "aarch64",
+        target_arch = "riscv64",
+        target_arch = "powerpc64",
+        target_arch = "s390x",
+        target_arch = "loongarch64"
+    )
+)))]
+mod best {
+    pub(crate) type Best = super::Plain;
 }
 
 /// `--cfg mibz2_plain_room` builds Linux with the other systems' room, to test and time it.
-#[cfg(all(
-    all(
-        target_os = "linux",
-        target_pointer_width = "64",
-        not(target_arch = "mips64")
-    ),
-    not(mibz2_plain_room)
-))]
-type Held = Map;
-#[cfg(not(all(
-    all(
-        target_os = "linux",
-        target_pointer_width = "64",
-        not(target_arch = "mips64")
-    ),
-    not(mibz2_plain_room)
-)))]
+#[cfg(not(mibz2_plain_room))]
+type Held = best::Best;
+#[cfg(mibz2_plain_room)]
 type Held = Plain;
 
 /// What the last decode into a buffer did (tests and measurement).
@@ -250,12 +105,15 @@ pub struct Trace {
     pub grows: usize,
     /// decoders that came from an earlier call
     pub warm: usize,
+    /// bytes of output memory held after the call
+    pub room: usize,
 }
 
 /// Memory for [`decode_parallel_into`]'s output, kept between calls.
 ///
-/// It grows to the largest output it has held and stays that size: [`release`](Self::release)
-/// gives the memory back, as dropping the buffer does. Making one allocates nothing.
+/// It grows to hold the largest output so far and stays that size, and it keeps the decoder's
+/// working memory too: [`release`](Self::release) gives both back, as dropping the buffer does. A
+/// decode that fails keeps no more than was held before it. Making a buffer allocates nothing.
 pub struct OutputBuffer {
     room: Held,
     spare: Spare,
@@ -294,10 +152,12 @@ impl OutputBuffer {
         }
     }
 
-    /// Gives back all the memory it holds. The next decode starts as a new buffer's does.
+    /// Gives back all the memory it holds. The next decode starts as a new buffer's does. (The
+    /// allocator may itself keep memory that a decode has freed, as after `decode_parallel`.)
     pub fn release(&mut self) {
         self.room = Held::default();
         self.spare = Spare::default();
+        self.trace.room = 0;
     }
 
     #[doc(hidden)]
@@ -319,6 +179,7 @@ pub fn decode_parallel_into<'a>(
     threads: usize,
     out: &'a mut OutputBuffer,
 ) -> Result<&'a [u8], Error> {
+    let held = out.room.bytes().len();
     let n = decode_into_room(
         data,
         threads,
@@ -330,6 +191,11 @@ pub fn decode_parallel_into<'a>(
     if !out.keep_spare {
         out.spare = Spare::default();
     }
+    if n.is_err() && out.room.bytes().len() > held {
+        // room made for an output there turned out not to be
+        out.room = Held::default();
+    }
+    out.trace.room = out.room.bytes().len();
     let n = n?;
     if out.keep_spare && !out.trace.direct && n > out.settled {
         settle(n);
@@ -343,7 +209,9 @@ pub fn decode_parallel_into<'a>(
 /// blocks get one, so from then on the `StreamDecoder`'s buffers come from memory the process
 /// already has. A kept output is never freed, and without this every call on a file of a few
 /// megabytes maps those buffers, faults them in and unmaps them again. The block is never
-/// written, so it costs two system calls and no memory. (The direct route keeps its own.)
+/// written: it costs two system calls. The threshold is the process's, so freed buffers then stay
+/// in the heap, tens of megabytes, as they do after `decode_parallel`. (The direct route keeps
+/// its own scratch.)
 fn settle(n: usize) {
     if cfg!(all(target_os = "linux", target_env = "gnu")) && n < 32 << 20 {
         let mut v = Vec::<u8>::new();
@@ -371,7 +239,7 @@ fn decode_into_room<R: Room>(
         }
         // as `decode_parallel` drops a refused attempt whole before production decides
         *spare = Spare::default();
-        *trace = Trace::default();
+        trace.warm = 0; // (its growths are still this decode's)
     }
     let shape = whole::Shape::for_input(data.len());
     crate::with_stream_blocks(data, threads, |next| {

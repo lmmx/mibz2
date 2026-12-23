@@ -2,7 +2,11 @@
 """The scorer on made-up rows: each class in both directions, and each void condition."""
 
 import copy
+import json
 import random
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,14 +20,14 @@ def rows(scale: dict | None = None, rss: dict | None = None) -> list[dict]:
     """`scale[(cell, arm, "first" | "later")]` multiplies call times, `rss[(cell, arm)]` peak RSS."""
     scale, rss, rng, out = scale or {}, rss or {}, random.Random(1), []
     for build, cells, rounds in (
-        ("default", list(score.WANT), 12),
+        ("default", list(score.WANT), None),
         ("jcc32", [*score.WIKI, *score.ORDERS], 6),
     ):
         for cell in cells:
             many = cell in score.ORDERS or cell.startswith("mixed")
             laps, files = (2, ["f", "g"]) if many else (6, ["f"])
             few = cell in score.FEW
-            for r in range(rounds):
+            for r in range(rounds or score.ROUNDS[cell]):
                 for arm in score.WANT[cell]:
                     if build == "jcc32" and arm == "plain":
                         continue
@@ -63,11 +67,36 @@ class Rule(unittest.TestCase):
             "peak RSS": "WITHIN 2% OR 8 MiB",
         })  # fmt: skip
 
+    def noisy(self, cell: str, arm: str, by: float, scale: dict | None = None) -> dict:
+        data = rows(scale)
+        for r in data:
+            if (r["cell"], r["arm"]) == (cell, arm):
+                for c in r["calls"]:
+                    c["call_ms"] *= by if r["round"] % 2 else 1 / by
+        return {q: c for q, c, _ in score.classify(score.group(data))}
+
+    def test_t(self):
+        for df, tail, want in ((11, 0.025, 2.2010), (11, 0.005, 3.1058), (5, 0.025, 2.5706)):
+            self.assertAlmostEqual(score.t_crit(df, tail), want, 3)
+        t = (1.0, 0.95, 1 / 0.95)
+        self.assertAlmostEqual(score.widen(t, 1, 12)[1], 0.95)
+        self.assertLess(score.widen(t, 8, 12)[1], 0.93)
+
     def test_decode_parallel(self):
         for cell in [*score.WIKI, *score.GUARDS]:
             for when in ("first", "later"):
                 self.assertEqual(classes({(cell, "api", when): 1.03})["decode_parallel"], "SLOWER")
         self.assertEqual(classes(on(score.WIKI, "api", 0.9))["decode_parallel"], "UNCHANGED")
+
+    def test_noise(self):
+        # a deciding cell that cannot be bounded is not a pass; a guard's noise alone decides nothing
+        for arm, q in (("api", "decode_parallel"), ("into", "first call"), ("plain", "fallbacks")):
+            self.assertEqual(self.noisy(score.WIKI[0], arm, 1.08)[q], "UNCLEAR")
+            good = {"api": "UNCHANGED", "into": "NO COST", "plain": "NO LOSS"}[arm]
+            self.assertEqual(self.noisy("random", arm, 1.3)[q], good)
+        # but a guard slower beyond its widened interval does
+        slow = {("small-32", "api", w): 1.4 for w in ("first", "later")}
+        self.assertEqual(self.noisy("small-32", "api", 1.08, slow)["decode_parallel"], "SLOWER")
 
     def test_later_calls(self):
         for x, want in ((0.9, "MATERIAL"), (0.985, "SMALL"), (1.05, "SLOWER")):
@@ -77,7 +106,7 @@ class Rule(unittest.TestCase):
         self.assertEqual(classes(one | on(score.WIKI[1:], "into", 0.985))["later calls"], "SMALL")
 
     def test_first_call(self):
-        for cell in [*score.WIKI, *score.GUARDS]:
+        for cell in [*score.WIKI, *score.GUARDS, score.FEW[0], score.FEW[2]]:
             self.assertEqual(classes({(cell, "into", "first"): 1.05})["first call"], "SLOWER")
         self.assertEqual(classes(on(score.WIKI[1:], "once", 1.05))["first call"], "SLOWER")
 
@@ -111,8 +140,12 @@ class Rule(unittest.TestCase):
         )
 
     def test_fallbacks(self):
-        for cell in (score.FEW[0], score.FEW[2], *score.WIKI):
-            self.assertEqual(classes({(cell, "plain", "later"): 1.1})["fallbacks"], "SLOWER")
+        for cell in (score.FEW[0], score.FEW[2], *score.WIKI, *score.GUARDS):
+            for when in ("first", "later"):
+                self.assertEqual(classes({(cell, "plain", when): 1.1})["fallbacks"], "SLOWER")
+        for cell in (score.FEW[0], score.FEW[2]):
+            self.assertEqual(classes({(cell, "into", "later"): 1.1})["fallbacks"], "SLOWER")
+        self.assertEqual(classes({(score.FEW[1], "into", "first"): 1.1})["fallbacks"], "SLOWER")
         for cell in (score.FEW[1], *score.ORDERS):
             self.assertEqual(classes({(cell, "plain", "first"): 1.1})["fallbacks"], "SLOWER")
 
@@ -134,6 +167,22 @@ class Void(unittest.TestCase):
     def test_sound_rows_pass(self):
         self.assertEqual(score.faults(rows(), EXPECT, True), [])
 
+    def test_judge_end_to_end(self):
+        with tempfile.TemporaryDirectory() as t:
+            data, want = Path(t, "rows"), Path(t, "want")
+            want.write_text(json.dumps(EXPECT))
+            for edit, code, says in (
+                (lambda d: d, 0, "decode_parallel: UNCHANGED"),
+                (lambda d: [r for r in d if r["round"] < 12], 1, "differ from the plan"),
+            ):
+                data.write_text("\n".join(map(json.dumps, edit(rows()))))
+                p = subprocess.run(
+                    [sys.executable, "-B", score.__file__, "judge", data, want],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual((p.returncode, says in p.stdout), (code, True), p.stderr)
+
     def test_each(self):
         p = self.pick
         self.check(lambda d: d.clear(), "no rows")
@@ -142,7 +191,9 @@ class Void(unittest.TestCase):
         self.check(
             lambda d: p(d, "text, 4 threads", "into")["calls"][0].update(direct=1), "direct route"
         )
-        self.check(lambda d: p(d, "text", "into")["calls"][2].update(grows=1), "grew")
+        for lap in (0, 2):
+            self.check(lambda d: p(d, "text", "once")["calls"][lap].update(grows=1), "grew")
+        self.check(lambda d: p(d, "text, 4 threads", "into")["calls"][2].update(grows=1), "grew")
         self.check(lambda d: p(d, "text", "bare")["calls"][2].update(warm=3), "decoders kept")
         self.check(lambda d: p(d, "text", "into")["calls"][2].update(warm=0), "decoders kept")
         self.check(lambda d: p(d, "text", "into").update(route="direct"), "route direct")

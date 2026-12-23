@@ -71,7 +71,7 @@ if [ "$mode" = validate ]; then
     rm -f "$S"
     cells=()
     [ $b = default ] || cells=(wikidata-x4 wikidata-distinct-1200 "smallest first" "largest first" mixed)
-    WOP_ROUTE=direct python3 -B "$here/run.py" "$S" "$B" "$C" smoke $b $WORKERS 1 0 "${cells[@]}"
+    WOP_ROUTE=direct python3 -B "$here/run.py" "$S" "$B" "$C" smoke $b $WORKERS 0:1 0 "${cells[@]}"
     python3 -B "$here/score.py" smoke "$S" "$here/expected.json"
   done
   echo "validate-bench-decode-into-i9: builds, corpora, arms, bytes, fuzz and scorer valid"
@@ -87,8 +87,10 @@ echo "$BASE" > "$O/base.txt"
 cp "$B/binaries.sha256" "$r3/inputs.sha256" "$O/"
 { uname -r; ldd --version | head -1; cat /sys/kernel/mm/transparent_hugepage/{enabled,defrag}; cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_{governor,driver}; free -m; } > "$O/machine.txt" || true
 date -u +%FT%TZ > "$O/started.txt"
-python3 -B "$here/run.py" "$O/default.jsonl" "$B" "$C" i9 default $WORKERS 12 0.4
-python3 -B "$here/run.py" "$O/jcc32.jsonl" "$B" "$C" i9 jcc32 $WORKERS 6 0.4 \
+python3 -B "$here/run.py" "$O/default.jsonl" "$B" "$C" i9 default $WORKERS 0:12 0.4
+python3 -B "$here/run.py" "$O/default.jsonl" "$B" "$C" i9 default $WORKERS 12:24 0.4 \
+  wikidata-x4 wikidata-distinct-1200 "x4, 4 threads"
+python3 -B "$here/run.py" "$O/jcc32.jsonl" "$B" "$C" i9 jcc32 $WORKERS 0:6 0.4 \
   wikidata-x4 wikidata-distinct-1200 "smallest first" "largest first" mixed
 date -u +%FT%TZ > "$O/finished.txt"
 cat "$O"/{default,jcc32}.jsonl > "$O/rows.jsonl"

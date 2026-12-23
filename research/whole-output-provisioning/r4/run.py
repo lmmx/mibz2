@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""run.py OUT BUILDDIR CORPORA PLAN BUILD WORKERS ROUNDS SETTLE [CELL...]: one process at a time.
+"""run.py OUT BUILDDIR CORPORA PLAN BUILD WORKERS FIRST:END SETTLE [CELL...]: one process at a time.
 
-Arms are paired by round: each round runs a cell's arms back to back, in `order(arms, round)`.
+Rounds FIRST to END - 1. Arms are paired by round: each round runs a cell's arms back to back, in `order(arms, round)`.
 Appends one JSON line a process: the probe's line plus the process's wall (spawn to exit), its CPU,
 and the CPUs other processes used meanwhile.
 """
@@ -45,7 +45,8 @@ def plan(name: str, c: Path) -> dict:
     cells["small-32"] = (every, one, sorted((c / "small").glob("*.bz2")))
     cells |= {k: (every, small, [Path(v)]) for k, v in GUARDS.items()}
     # fewer than eight threads take the general route, on the i9 as on every machine without the
-    # direct one: there `plain` is what a system without `mremap` runs
+    # direct one. There `plain` is what a system without `mremap` runs, except that it has glibc's
+    # allocator and so `settle`
     few = ["0.5.35", "into", "plain"]
     cells["x4, 4 threads"] = (few, one, [c / "wikidata-x4.bz2"], 4)
     cells["mixed, 4 threads"] = (few, seq, [c / "seq" / f"{n}.bz2" for n in MIXED], 4)
@@ -70,14 +71,15 @@ def busy() -> float:
 def main() -> None:
     out, bins, c = (Path(a) for a in sys.argv[1:4])
     name, build = sys.argv[4:6]
-    workers, rounds, settle = int(sys.argv[6]), int(sys.argv[7]), float(sys.argv[8])
+    workers, settle = int(sys.argv[6]), float(sys.argv[8])
+    begin, end = (int(x) for x in sys.argv[7].split(":"))
     cells = plan(name, c)
     if sys.argv[9:]:
         cells = {k: cells[k] for k in sys.argv[9:]}
     suffix = "-jcc32-bin" if build == "jcc32" else "-bin"
     names = list(cells)
     with out.open("a") as f:
-        for r in range(rounds):
+        for r in range(begin, end):
             for cell in names[r % len(names) :] + names[: r % len(names)]:
                 arms, laps, files, threads = cells[cell]
                 if build == "jcc32":

@@ -11,22 +11,27 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-INTO, KEPT, WHOLE = "src/into.rs", "src/placed/contiguous/kept.rs", "src/whole.rs"
+INTO, MAP, KEPT, WHOLE = (
+    "src/into.rs",
+    "src/into/map.rs",
+    "src/placed/contiguous/kept.rs",
+    "src/whole.rs",
+)
 EDITS = [
     (
         "map: extend when already long enough",
-        INTO,
+        MAP,
         "if len <= self.len {",
         "if len <= self.len / 2 {",
     ),
     (
         "map: record the length asked, not the mapping's",
-        INTO,
+        MAP,
         "self.len = new;",
         "self.len = new + 4096;",
     ),
-    ("map: never extend", INTO, "if len <= self.len {", "if self.len > 0 || len <= self.len {"),
-    ("map: ignore a refusal", INTO, "if p as isize == -1 {", "if p as isize == -2 {"),
+    ("map: never extend", MAP, "if len <= self.len {", "if self.len > 0 || len <= self.len {"),
+    ("map: ignore a refusal", MAP, "if p as isize == -1 {", "if p as isize == -2 {"),
     (
         "map: a fresh mapping instead of an extension",
         INTO,
@@ -35,11 +40,42 @@ EDITS = [
     ),
     (
         "map: only the target, never the need",
-        INTO,
+        MAP,
         "self.extend(target.max(want)).or_else(|| self.extend(want))",
         "self.extend(target)",
     ),
     ("map: release unmaps nothing", INTO, "self.room = Held::default();", ""),
+    ("map: drop unmaps nothing", MAP, "if self.len != 0 {", "if self.len == 1 {"),
+    (
+        "map: drop unmaps one unit",
+        MAP,
+        "sys::munmap(self.ptr.as_ptr().cast(), self.len)",
+        "sys::munmap(self.ptr.as_ptr().cast(), Self::UNIT)",
+    ),
+    (
+        "map: the old pointer kept after a move",
+        MAP,
+        "self.ptr = core::ptr::NonNull::new(p.cast())?;",
+        "if self.len == 0 { self.ptr = core::ptr::NonNull::new(p.cast())?; }",
+    ),
+    (
+        "release: the scratch stays",
+        INTO,
+        "self.spare = Spare::default();\n        self.trace.room = 0;",
+        "self.trace.room = 0;",
+    ),
+    (
+        "public: an error keeps its growth",
+        INTO,
+        "if n.is_err() && ",
+        "if n.is_err() && n.is_ok() && ",
+    ),
+    (
+        "dispatch: the scratch survives a refusal",
+        INTO,
+        "*spare = Spare::default();\n        trace.warm = 0;",
+        "trace.warm = 0;",
+    ),
     ("plain: the prefix is not copied", INTO, "new[..at].copy_from_slice(&self.0[..at]);", ""),
     (
         "plain: a short prefix",
@@ -78,6 +114,19 @@ EDITS = [
         KEPT,
         "if need == 0 {",
         "if need == 0 || trace.grows > 0 {",
+    ),
+    (
+        "direct: grows past a fault",
+        KEPT,
+        "if !chained(data, &bits, &carry.plans, carry.front) {",
+        "if false {",
+    ),
+    ("direct: grows a hundredfold", KEPT, "end.saturating_add(end / 2)", "end.saturating_mul(100)"),
+    (
+        "direct: the scratch is not kept",
+        KEPT,
+        "spare.decoders = mem::take(&mut decode.decoders);",
+        "",
     ),
     (
         "general: the epoch restarts",

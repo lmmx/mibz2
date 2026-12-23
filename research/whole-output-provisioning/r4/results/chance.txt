@@ -1,0 +1,40 @@
+
+no arm differs from 0.5.35
+  decode_parallel: UNCHANGED 97.5%, SLOWER 2.1%, UNCLEAR 0.3%
+  later calls: NOT ESTABLISHED 100.0%, SMALL 0.1%
+  first call: NO COST 96.8%, SLOWER 2.2%, UNCLEAR 1.0%
+  files in sequence: NOT ESTABLISHED 93.5%, SLOWER 6.5%
+  small outputs: UNCLEAR 79.2%, NOT RESOLVED 10.4%, RESOLVED 10.3%
+  fallbacks: NO LOSS 93.3%, UNCLEAR 5.5%, SLOWER 1.2%
+
+every arm 3% slower everywhere
+  decode_parallel: SLOWER 100.0%
+  later calls: SLOWER 100.0%
+  first call: SLOWER 100.0%
+  files in sequence: SLOWER 100.0%
+  small outputs: NOT RESOLVED 100.0%, UNCLEAR 0.1%
+  fallbacks: SLOWER 100.0%
+
+every arm 5% slower on Wikidata alone
+  decode_parallel: SLOWER 100.0%
+  later calls: SLOWER 100.0%
+  first call: SLOWER 100.0%
+  files in sequence: NOT ESTABLISHED 94.7%, SLOWER 5.3%
+  small outputs: UNCLEAR 78.0%, NOT RESOLVED 11.9%, RESOLVED 10.1%
+  fallbacks: SLOWER 100.0%
+
+every arm 30% slower on small-32 alone
+  decode_parallel: SLOWER 100.0%
+  later calls: NOT ESTABLISHED 100.0%, SMALL 0.1%
+  first call: SLOWER 100.0%
+  files in sequence: NOT ESTABLISHED 92.8%, SLOWER 7.2%
+  small outputs: NOT RESOLVED 100.0%
+  fallbacks: SLOWER 100.0%
+
+PREDICTIONS.md's figures
+  decode_parallel: UNCHANGED 97.0%, SLOWER 2.5%, UNCLEAR 0.4%
+  later calls: MATERIAL 100.0%
+  first call: NO COST 97.7%, SLOWER 1.8%, UNCLEAR 0.5%
+  files in sequence: HOLDS 100.0%
+  small outputs: RESOLVED 100.0%
+  fallbacks: NO LOSS 98.7%, SLOWER 0.9%, UNCLEAR 0.4%

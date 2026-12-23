@@ -2,18 +2,8 @@
 use super::*;
 use crate::whole::Shape;
 
-#[cfg(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-))]
-type Other = Map;
-#[cfg(not(all(
-    target_os = "linux",
-    target_pointer_width = "64",
-    not(target_arch = "mips64")
-)))]
-type Other = Plain;
+/// The target's own room, whatever `--cfg mibz2_plain_room` says
+type Other = best::Best;
 
 struct Rng(u64);
 impl Rng {
@@ -326,6 +316,120 @@ mod decodes {
     fn damaged_inputs_match_decode_parallel() {
         damaged::<Other>(400, 21);
         damaged::<Plain>(150, 22);
+    }
+
+    /// A room that notes the longest it was asked to be
+    #[derive(Default)]
+    struct Noted<R: Room>(R, usize);
+    impl<R: Room> Room for Noted<R> {
+        fn bytes(&mut self) -> &mut [u8] {
+            self.0.bytes()
+        }
+        fn fit(&mut self, len: usize) -> Option<()> {
+            self.1 = self.1.max(len);
+            self.0.fit(len)
+        }
+        fn grow(&mut self, at: usize, want: usize, target: usize) -> Option<()> {
+            assert!(target <= 2 * self.0.bytes().len(), "growth is geometric");
+            self.1 = self.1.max(want).max(target);
+            self.0.grow(at, want, target)
+        }
+    }
+
+    /// A few hundred bytes that claim hundreds of megabytes after a fault `decode_parallel` meets
+    /// first: the room must not grow past the fault, and keeps nothing it grew for an error
+    #[test]
+    fn a_fault_before_a_bomb_costs_no_memory() {
+        let zeros = bz2(&vec![0; 45_000_000], 9);
+        let small = bz2(&text(30_000, 11), 1);
+        let bombs = zeros.repeat(6);
+        let mut crc = small.clone();
+        let at = crc.len() - 3; // in the stream's combined CRC, whatever the padding
+        crc[at] ^= 0x10;
+        let mut level = small.clone();
+        level.extend_from_slice(b"BZh0");
+        let mut trailing = small.clone();
+        trailing.push(0);
+        for (name, head) in [("crc", crc), ("level", level), ("trailing", trailing)] {
+            let z = [&head[..], &bombs[..]].concat();
+            let want = crate::decode_parallel(&z, 3).unwrap_err();
+            for w in ROUTES {
+                let (mut room, mut spare) = (Noted::<Other>::default(), Spare::default());
+                let (got, _) = into(&z, w, &mut room, &mut spare);
+                assert_eq!(got.unwrap_err(), want, "{name} {w:?}");
+                assert!(
+                    room.1 <= 8 << 20,
+                    "{name} {w:?}: asked for {} bytes",
+                    room.1
+                );
+            }
+        }
+        // good streams first: the room grows as `decode_parallel`'s output does, then goes back
+        let mut late = [&small[..], &bombs[..]].concat();
+        late.push(0);
+        let mut out = OutputBuffer::new();
+        for before in [false, true] {
+            if before {
+                decode_parallel_into(&small, 4, &mut out).unwrap();
+            }
+            let held = out.room.bytes().len();
+            assert_eq!(
+                decode_parallel_into(&late, 4, &mut out).unwrap_err(),
+                crate::decode_parallel(&late, 4).unwrap_err()
+            );
+            assert!(out.room.bytes().len() <= held);
+        }
+        // an error in a room that did not grow keeps it
+        decode_parallel_into(&bombs, 4, &mut out).unwrap();
+        let held = out.room.bytes().len();
+        decode_parallel_into(&late[..small.len() - 1], 4, &mut out).unwrap_err();
+        assert_eq!(out.room.bytes().len(), held);
+    }
+
+    /// The scratch is kept, and `release` and a refusal drop it
+    #[test]
+    fn the_scratch_is_kept_until_release() {
+        let z = bz2(&text(700_000, 5), 1);
+        let mut out = OutputBuffer::new();
+        let decode = |out: &mut OutputBuffer, z: &[u8]| {
+            decode_into_room(z, 3, Some(3), &mut out.room, &mut out.spare, &mut out.trace)
+                .map(|_| out.trace.warm)
+        };
+        assert_eq!(decode(&mut out, &z), Ok(0));
+        assert_eq!(decode(&mut out, &z), Ok(3));
+        out.release();
+        assert_eq!(decode(&mut out, &z), Ok(0));
+        assert!(decode(&mut out, &z[..z.len() / 2]).is_err());
+        assert_eq!(
+            decode(&mut out, &z),
+            Ok(0),
+            "a refused attempt's is dropped"
+        );
+    }
+
+    /// Drop and `release` unmap: 64 leaked rooms would be 64 GiB of address space
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn memory_goes_back() {
+        fn mapped() -> usize {
+            let s = std::fs::read_to_string("/proc/self/statm").unwrap();
+            s.split(' ').next().unwrap().parse::<usize>().unwrap() * 4096
+        }
+        const GIB: usize = 1 << 30;
+        let before = mapped();
+        let mut out = OutputBuffer::new();
+        for i in 0..64 {
+            let mut m = Other::default();
+            m.fit(GIB / 2).unwrap();
+            m.grow(0, GIB, GIB).unwrap();
+            m.bytes()[GIB - 1] = 1;
+            drop(m);
+            out.room.fit(GIB).unwrap();
+            out.room.bytes()[i] = 1;
+            out.release();
+        }
+        let more = mapped().saturating_sub(before);
+        assert!(more < 16 * GIB, "{more} bytes still mapped");
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Staged only: `into_fuzz SECONDS SEED`. One `OutputBuffer` for the whole run: each case, good or
 //! damaged, small or large, on either route, must give `decode_parallel`'s bytes or its very error,
-//! and libbzip2 must agree with every accepted one.
+//! and libbzip2 must agree with every accepted one. An error must leave no more memory held than before.
+//! Some cases put a fault in front of streams that decode to far more than they take.
 use mibz2::parallel::{with_machine, Machine};
 use std::io::{Read, Write};
 
@@ -34,6 +35,7 @@ fn main() {
     let mut r = Rng(a[1].wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
     let t = std::time::Instant::now();
     let pool: Vec<Vec<u8>> = (0..24).map(|_| { let v = plain(&mut r); bz2(&v, 1 + r.below(9) as u32) }).collect();
+    let bomb = bz2(&vec![0; 20_000_000], 9);
     let mut out = mibz2::OutputBuffer::new();
     let (mut n, mut bad, mut direct, mut grew, mut released) = (0u64, 0u64, 0u64, 0u64, 0u64);
     while t.elapsed().as_secs() < a[0] {
@@ -41,8 +43,14 @@ fn main() {
         for _ in 0..r.below(3) {
             z.extend_from_slice(&pool[r.below(pool.len())]);
         }
+        let head = z.len(); // (damage falls here)
+        if r.below(12) == 0 {
+            for _ in 0..1 + r.below(4) {
+                z.extend_from_slice(&bomb);
+            }
+        }
         for _ in 0..r.below(3) {
-            let at = r.below(z.len());
+            let at = r.below(z.len().min(head));
             match r.below(6) {
                 0 | 1 => z[at] ^= 1 << r.below(8),
                 2 => z.truncate(at + 1),
@@ -54,6 +62,7 @@ fn main() {
         }
         let m = if r.below(3) > 0 { Machine::of(8 + r.below(5), 2, 20 << 20) } else { Machine::of(4, 1, 8 << 20) };
         let threads = [1, 4, 8, 10, 16][r.below(5)];
+        let (held, was) = (out.trace().room, bad);
         with_machine(m, || {
             let want = mibz2::decode_parallel(&z, threads);
             let got = mibz2::decode_parallel_into(&z, threads, &mut out);
@@ -74,6 +83,9 @@ fn main() {
                 bad += 1;
             }
         });
+        if bad > was {
+            assert!(out.trace().room <= held, "case {n}: an error kept {} bytes more", out.trace().room - held);
+        }
         direct += out.trace().direct as u64;
         grew += (out.trace().grows > 0) as u64;
         if r.below(9) == 0 { out.release(); released += 1; }

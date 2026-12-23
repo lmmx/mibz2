@@ -14,7 +14,8 @@ pub(crate) struct Spare {
 /// The output's length, a prefix of the room, or `None` on any refusal, whereupon the room's
 /// contents mean nothing. When a block does not fit, the epoch has joined with that block
 /// planned and unplaced and every earlier one written: after the growth the next epoch takes up
-/// the same plans and buffers, so no block is decoded twice (#3628).
+/// the same plans and buffers, so no block is decoded twice (#3628). It grows only for output that
+/// precedes any fault in the input, as `decode_parallel`'s general route does.
 pub(crate) fn attempt_into<R: Room>(
     data: &[u8],
     workers: usize,
@@ -42,6 +43,11 @@ pub(crate) fn attempt_into<R: Room>(
         carry = state.rebind(&mut []);
         if need == 0 {
             break;
+        }
+        // `epoch` checks the stream structure only once every block is placed. Without this a few
+        // hundred bytes, faulty near the start, could have the room grow by gigabytes first.
+        if !chained(data, &bits, &carry.plans, carry.front) {
+            return None;
         }
         trace.grows += 1;
         room.grow(at, at.checked_add(need)?, end.saturating_add(end / 2))?;
