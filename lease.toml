@@ -1,0 +1,10 @@
+id = "hot-loop-chain-induction-setup"
+holder = "antigravity"
+instance = "9f91981be87d7c70"
+session = "7799c9cbb912"
+claimed_at = "2026-12-23T10:27:05+00:00"
+expires = "2026-12-23T18:27:05+00:00"
+owned_paths = ["research/explorations/hot-loop-chain-induction-setup/"]
+mechanisms = ["hot-loop-chain-induction-setup"]
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
