@@ -15,7 +15,7 @@ why = """
 The direct route is public only from eight physical cores up, so neither CI nor a cloud VM can measure the change in place. The result decides the claim one-construction-a-block.
 """
 stop_test = """
-One attempt at the exact reviewed pin, expect=30m, no same-pin retry, behind the live release rows and never displacing them. An independent exact-head review of the recipe (FIT TO QUEUE) comes first. The predictions and the frozen rule are applied unchanged. Never treat a signal as evidence.
+One attempt at the exact reviewed pin, expect=30m, no same-pin retry, behind the live release rows and never displacing them. An independent exact-head review of the recipe (FIT TO QUEUE) comes first. The pin must carry the recipe's own live row in bench/workstation-queue.txt, or the workstation refuses it (frontier delta of #3931): add the row on the pinned branch, then have that head reviewed. The predictions and the frozen rule are applied unchanged. Never treat a signal as evidence.
 """
 done_when = """
 Read the exact-pin receipt and bundle, validate SHA-256, rerun score.py offline, publish the bounded result with its misses, and retire the row by the normal procedure.
