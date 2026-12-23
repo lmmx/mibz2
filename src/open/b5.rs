@@ -226,7 +226,7 @@ fn open_cells_admits_on_lazy_cells_count_gates() {
         let gates_refuse = after.density > before.density || after.sparse > before.sparse;
         let cap = OpenCells::cap(r.records().len(), n, p);
         let admits = OpenCells::admits(r.records().len(), n, p);
-        let dense = cap == Some(Cap::dense(r.records().len(), n));
+        let dense = cap == Some(Cap::dense(n));
         assert!(
             !gates_refuse || !admits,
             "n {n}, records {} admitted outright despite LazyCells gate refusal",
@@ -257,12 +257,11 @@ fn open_cells_admits_on_lazy_cells_count_gates() {
 fn open_cells_gate_edges() {
     assert!(OpenCells::admits(16, 1000, 0) && OpenCells::admits(99, 1000, 999));
     assert!(
-        !OpenCells::admits(100, 1000, 0)
-            && OpenCells::cap(100, 1000, 0) == Some(Cap::dense(100, 1000)),
+        !OpenCells::admits(100, 1000, 0) && OpenCells::cap(100, 1000, 0) == Some(Cap::dense(1000)),
         "r/n 0.10 enters the m/n-capped band"
     );
     assert!(
-        OpenCells::cap(209, 1000, 999) == Some(Cap::dense(209, 1000))
+        OpenCells::cap(209, 1000, 999) == Some(Cap::dense(1000))
             && OpenCells::cap(210, 1000, 0).is_none(),
         "r/n 0.21 is refused straight to Segmented"
     );

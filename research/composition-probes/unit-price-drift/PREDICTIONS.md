@@ -49,3 +49,14 @@ guards `text`, Rust source and git log; 12 pairs at one worker and 12 at four.
 - **Pass:** RDF pooled and c00 geometric-mean ratios have 95% upper bounds below 1; x1, `text`, Rust
   source and git log have none wholly above 1 and no mean above 1.01.
 - **Otherwise** R is dropped and only the counting pass goes forward, if it passes the same guards alone.
+
+# 23 December, after CI: R dropped, the counting pass alone
+
+**R is dropped.** Confirmation C did not pass, and its rule was to drop R. The PR kept R anyway, which was
+wrong. CI then read `runs` at 4 threads 1.405 [1.358, 1.452] with 14% more memory. `runs` had been generated
+as a guard and never timed.
+
+**The counting pass alone (registered before it runs).** Routes are master's. Callgrind instructions, one
+worker, against base on x1, c00, `text`, `runs` and Rust source: none above 1.001, and c00 at least 1% lower.
+Whole calls, 12 rounds with a repeat of base, on the same corpora at 1 and 4 workers: no corpus wholly above 1
+unless the repeat of base is too. Fail either and the PR is closed.

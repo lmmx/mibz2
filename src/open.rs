@@ -2203,8 +2203,7 @@ pub(crate) const LIMIT: u32 = 16;
 /// - `1/64 <= r/n < 0.10` (`OPEN_OUTRIGHT`): admitted outright (`Cap::NONE`), zero `within_cap`
 ///   overhead on 194/233 full `wikidata` blocks;
 /// - `0.10 <= r/n < 0.21` (`OPEN_BAND`): checked by `within_cap` against `Cap::dense(n)`
-///   (`m <= min(256_000, 0.27 * n)`, or `m <= min(0.31 * n, 2 * records)`;
-///   `strips <= 16_384`), keeping all 233/233 full `wikidata`
+///   (`m <= min(256_000, 0.27 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
 ///   blocks (including the 5 dense blocks at `r/n = 0.151..0.206`, `m/n = 0.221..0.257`) inside
 ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
 ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
@@ -2216,13 +2215,6 @@ const OPEN_BAND: (usize, usize) = (21, 100);
 const DENSE_M: u32 = 256_000;
 const DENSE_M_RATIO: (u64, u64) = (27, 100);
 const DENSE_STRIPS: usize = 16_384;
-/// The band's second bound, for blocks just past the first whose runs are mostly single rows:
-/// up to `0.31 * n` retained rows while a record retains at most two on average. Wikidata's
-/// blocks there retain 1.6 to 1.8 rows a record and decode in about half `Segmented`'s time;
-/// prose and source code retain 2.1 or more and are slower here
-/// (`research/composition-probes/unit-price-drift/README.md`)
-const DENSE_M_WIDE: (u64, u64) = (31, 100);
-const DENSE_M_PER_RECORD: u64 = 2;
 
 /// What the open kernel may take of a block, checked by its first pass
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -2241,12 +2233,9 @@ impl Cap {
     };
 
     /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
-    pub(crate) fn dense(records: usize, n: usize) -> Cap {
-        let (records, n) = (records as u64, n as u64);
-        let m = u64::from(DENSE_M).min(n * DENSE_M_RATIO.0 / DENSE_M_RATIO.1);
-        let wide = (n * DENSE_M_WIDE.0 / DENSE_M_WIDE.1).min(records * DENSE_M_PER_RECORD);
+    pub(crate) fn dense(n: usize) -> Cap {
         Cap {
-            m: m.max(wide) as u32,
+            m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
             strips: DENSE_STRIPS,
         }
     }
@@ -2293,10 +2282,10 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
             if records * OPEN_OUTRIGHT.1 < n * OPEN_OUTRIGHT.0 {
                 Some(Cap::NONE)
             } else {
-                Some(Cap::dense(records, n))
+                Some(Cap::dense(n))
             }
         } else if records * 64 >= n && records * OPEN_BAND.1 < n * OPEN_BAND.0 {
-            Some(Cap::dense(records, n))
+            Some(Cap::dense(n))
         } else {
             None
         }
