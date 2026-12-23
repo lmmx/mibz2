@@ -6868,9 +6868,10 @@ def programme_lines(claims, all_holds, can, flags, *, details=True):
     return out
 
 
-def _review_card_merged_on_master(c):
-    """True only when a review card's stored PR reads closed and merged and its merge commit
-    is an ancestor of origin/master; anything unreadable or unverifiable fails closed."""
+def _review_card_merged_on_master(cid, c):
+    """True only when a review card's stored PR targets master, names `cid` in its Claim header,
+    reads closed and merged, and its merge commit is a 40-hex string ancestor of origin/master;
+    anything unreadable or unverifiable fails closed."""
     number = c.get("pr")
     if type(number) is not int or number < 1:
         return False
@@ -6878,11 +6879,16 @@ def _review_card_merged_on_master(c):
         pr = read_pr(number)
     except (Exception, SystemExit):
         return False
-    if not (isinstance(pr, dict) and pr.get("number") == number
-            and pr.get("state") == "closed" and pr.get("merged") is True):
+    if not isinstance(pr, dict):
         return False
+    base = pr.get("base")
+    body = pr.get("body")
     merge = pr.get("merge_commit_sha")
-    if not re.fullmatch(r"[0-9a-f]{40}", merge or ""):
+    if not (pr.get("number") == number
+            and pr.get("state") == "closed" and pr.get("merged") is True
+            and isinstance(base, dict) and base.get("ref") == "master"
+            and isinstance(body, str) and claim_header(body) == cid
+            and isinstance(merge, str) and re.fullmatch(r"[0-9a-f]{40}", merge)):
         return False
     return git("merge-base", "--is-ancestor", merge, "origin/master")[0] == 0
 
@@ -6904,7 +6910,7 @@ def claim(cid, by, hours, consolidate=False):
                  f"Acquire a distinct bounded investigation in it: `claim {cid} --investigation SLUG "
                  "--mechanism NARROW-ID --question '...'` (frontier/CAPABILITIES.md)")
     allowed = ("open", "idea", "blocked") if consolidate else ("open",)
-    if consolidate and c.get("status") == "review" and _review_card_merged_on_master(c):
+    if consolidate and c.get("status") == "review" and _review_card_merged_on_master(cid, c):
         # A review card whose stored PR is verified merged, with its merge commit on
         # origin/master, has no other acquisition route (take-review refuses a closed PR):
         # one bounded disposition (done with the merged evidence, or retain/narrow).
@@ -6926,8 +6932,8 @@ def claim(cid, by, hours, consolidate=False):
                 (pr for pr in prs if claim_header(pr.get("body")) == cid),
                 key=lambda pr: pr["number"],
             )
-            if not consolidate or c.get("status") == "open":
-                hint = (" (integrate it with `take-review`" + ("" if c.get("status") == "open"
+            if not consolidate or c.get("status") in ("open", "review"):
+                hint = (" (integrate it with `take-review`" + ("" if c.get("status") in ("open", "review")
                         else f", or admit it first with `claim {cid} --consolidate`") + ")")
                 sys.exit(f"{cid} already has a pending PR; finish it before starting again{hint}")
             # Admission of an unadmitted claim is the dependency its pending implementation
@@ -8050,8 +8056,11 @@ def main(argv):
         consolidating = (lease.get("phase") == "integration"
                          and consolidation_shaped(cid, pr_paths(lease["pr"], lease["pr_head"]),
                                                   trunk_card_path(cid)))
+        merged_review = (lease.get("phase") is None
+                         and c.get("status") == "review"
+                         and _review_card_merged_on_master(cid, c))
         if (lease.get("purpose") == "consolidation" and c.get("status") != "open"
-                and not consolidating):
+                and not consolidating and not merged_review):
             sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
                      "so implementing it needs admission to open and an ordinary claim")
         claim_data = {
