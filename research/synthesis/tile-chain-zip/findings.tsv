@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Last-writer folded tables may lose exact strip joins without losing any retained word, link, queue order or CRC. Initialised dense or folded tables may be reused without clearing.	README.md, join.rs	Verify id bounds and exact start and width. Preserve primary and ordered thin queues.
+counterexample	Equal tile and width are insufficient. L=1000 marked at 0 with threshold 2 would discard a live strip as a cycle.	small.txt	Zero-based rows, stable LF.
+obstruction	Complete joins save 545245 steps but no Open visits. With free discovery they forecast 98.146 ms against the 98.096 ms gate.	blocks.csv, screen.txt	Wikidata x4, #3772 default, strip scaling and 0.1641 overlap. No timing.

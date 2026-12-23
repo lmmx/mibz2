@@ -1,0 +1,24 @@
+10T routes [(('pattern', '0'), 6), (('random', '0'), 3), (('records', '0'), 3), (('runs', '0'), 1), (('text', '0'), 8), (('wikidata', '0'), 198), (('wikidata', '1'), 233)]
+Stock peak_extra 0 depth 1 n=209697662 m=26567581 strips=755021 short=0 slots=0 candidates=0 hits=0 payload=0 nodes=1803207 steps=2668970 puts=1647746 copied=32908218
+Bitmap peak_extra 58899 depth 41 n=209697662 m=26567581 strips=755021 short=0 slots=204807 candidates=466653 hits=272487 payload=386233 nodes=1134176 steps=2123725 puts=1285185 copied=31480390 index_bytes=25183684
+Dense peak_extra 152081 depth 41 n=209697662 m=26567581 strips=755021 short=0 slots=13106123 candidates=466653 hits=272487 payload=386233 nodes=1134176 steps=2123725 puts=1285185 copied=31480390 index_bytes=29232330
+Fold(1024) peak_extra 39695 depth 11 n=209697662 m=26567581 strips=755021 short=0 slots=238592 candidates=742016 hits=88667 payload=156935 nodes=1601119 steps=2511486 puts=1542843 copied=32647555 index_bytes=3497268
+Fold(4096) peak_extra 46976 depth 22 n=209697662 m=26567581 strips=755021 short=0 slots=954368 candidates=623997 hits=199742 payload=312802 nodes=1323022 steps=2281691 puts=1390272 copied=32039682 index_bytes=4928820
+default wall=101.130 gate=98.096 construct=43.9073 eliminate=90.4556
+Bitmap strips: free_ms=98.1460 raw_ms=97.5602 break_even_ns=11.3657 gate_ns=-0.1900 raw_gate_ns=1.7063
+Bitmap nodes: free_ms=98.1073 raw_ms=97.5139 break_even_ns=11.5129 gate_ns=-0.0428 raw_gate_ns=1.8535
+Dense strips: free_ms=98.1460 raw_ms=97.5602 break_even_ns=11.3657 gate_ns=-0.1900 raw_gate_ns=1.7063
+Dense nodes: free_ms=98.1073 raw_ms=97.5139 break_even_ns=11.5129 gate_ns=-0.0428 raw_gate_ns=1.8535
+Fold(1024) strips: free_ms=100.2177 raw_ms=100.0387 break_even_ns=3.4746 gate_ns=-8.0810 raw_gate_ns=-6.1847
+Fold(1024) nodes: free_ms=100.2382 raw_ms=100.0632 break_even_ns=3.3966 gate_ns=-8.1590 raw_gate_ns=-6.2627
+Fold(4096) strips: free_ms=98.9792 raw_ms=98.5569 break_even_ns=8.1922 gate_ns=-3.3634 raw_gate_ns=-1.4671
+Fold(4096) nodes: free_ms=98.9725 raw_ms=98.5490 break_even_ns=8.2176 gate_ns=-3.3381 raw_gate_ns=-1.4418
+jcc32 wall=102.130 gate=99.066 construct=44.3252 eliminate=91.3165
+Bitmap strips: free_ms=99.1176 raw_ms=98.5262 break_even_ns=11.4739 gate_ns=-0.1961 raw_gate_ns=1.7190
+Bitmap nodes: free_ms=99.0786 raw_ms=98.4795 break_even_ns=11.6224 gate_ns=-0.0475 raw_gate_ns=1.8676
+Dense strips: free_ms=99.1176 raw_ms=98.5262 break_even_ns=11.4739 gate_ns=-0.1961 raw_gate_ns=1.7190
+Dense nodes: free_ms=99.0786 raw_ms=98.4795 break_even_ns=11.6224 gate_ns=-0.0475 raw_gate_ns=1.8676
+Fold(1024) strips: free_ms=101.2091 raw_ms=101.0283 break_even_ns=3.5077 gate_ns=-8.1622 raw_gate_ns=-6.2472
+Fold(1024) nodes: free_ms=101.2297 raw_ms=101.0530 break_even_ns=3.4290 gate_ns=-8.2410 raw_gate_ns=-6.3259
+Fold(4096) strips: free_ms=99.9587 raw_ms=99.5324 break_even_ns=8.2702 gate_ns=-3.3997 raw_gate_ns=-1.4847
+Fold(4096) nodes: free_ms=99.9520 raw_ms=99.5244 break_even_ns=8.2958 gate_ns=-3.3741 raw_gate_ns=-1.4591
