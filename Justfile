@@ -46,6 +46,7 @@ import ".just/factorial-stack-i9.just"
 import ".just/factorial-v5-i9.just"
 import ".just/factorial-sstar-confirm-i9.just"
 import ".just/factorial-sstar-guardrail-followup-i9.just"
+import ".just/stream-source-pool-i9.just"
 
 default: clippy
 

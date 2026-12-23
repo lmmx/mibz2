@@ -69,7 +69,7 @@ fn main() {
         "pool" => {
             let mut sink = sink;
             let mut p = StreamPool::new(open(), threads, mibz2::Kernels::detect());
-            while let Some(b) = p.next().expect("decode") {
+            while let Some(b) = p.next_block().expect("decode") {
                 sink(b);
             }
             note = format!("{:?}", p.stats());

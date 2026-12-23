@@ -163,6 +163,11 @@ jobs:
       # candidates, and every lever (incremental discovery, window) byte- and error-exact
       - name: The whole-block pool and its memory levers (research feature)
         run: cargo test --release --features pooled-division --lib pooled
+      # the same pool over any `Read` (research feature `stream-pool`;
+      # decoder-composition--stream-source-pool): cut, flipped, padded and false-magic inputs, and
+      # sources that stall, fail or panic, byte- and error-exact against BzReader::parallel
+      - name: The whole-block pool over a reader (research feature)
+        run: cargo test --release --features stream-pool --lib stream_pool
       # the induction recorder (#145, QUEUED 6915302968): the replay against the kernel on
       # arbitrary columns, tampered logs refused, every block of the test corpora recorded
       # and checked; then fixed prose recorded and replayed by the Python reader

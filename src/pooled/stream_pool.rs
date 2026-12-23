@@ -585,7 +585,7 @@ impl StreamPool {
 
     /// The next block (never empty), or none at the end. Errors as `StreamDecoder::read`'s:
     /// after every byte before them, and the same one every time after
-    pub fn next(&mut self) -> io::Result<Option<&[u8]>> {
+    pub fn next_block(&mut self) -> io::Result<Option<&[u8]>> {
         if self.cur.capacity() > 0 {
             let spent = std::mem::take(&mut self.cur);
             self.shared.recycle(&mut self.shared.lock(), spent);
@@ -732,7 +732,7 @@ pub fn decode_reader(
     mut sink: impl FnMut(&[u8]),
 ) -> io::Result<Stats> {
     let mut p = StreamPool::new(r, threads, Kernels::detect());
-    while let Some(b) = p.next()? {
+    while let Some(b) = p.next_block()? {
         sink(b);
     }
     Ok(p.stats())
@@ -763,7 +763,7 @@ mod tests {
     fn drain(mut p: StreamPool) -> (Vec<u8>, Option<String>, Stats) {
         let mut out = Vec::new();
         let e = loop {
-            match p.next() {
+            match p.next_block() {
                 Ok(Some(b)) => out.extend_from_slice(b),
                 Ok(None) => break None,
                 Err(e) => break Some(e.to_string()),
@@ -771,7 +771,7 @@ mod tests {
         };
         // (the end and the error stay)
         assert_eq!(
-            p.next()
+            p.next_block()
                 .map(|b| b.is_some())
                 .map_err(|e| e.to_string())
                 .err(),
@@ -908,7 +908,7 @@ mod tests {
             let mut p = StreamPool::with_chunk(r, 3, Kernels::detect(), 8192);
             let mut out = Vec::new();
             let got = loop {
-                match p.next() {
+                match p.next_block() {
                     Ok(Some(b)) => out.extend_from_slice(b),
                     Ok(None) => break None,
                     Err(e) => break Some(e.to_string()),
@@ -916,7 +916,7 @@ mod tests {
             };
             assert_eq!(got.as_deref(), want);
             assert!(t.starts_with(&out) && (end != 0 || out == t));
-            assert!(end == 0 || p.next().is_err());
+            assert!(end == 0 || p.next_block().is_err());
         }
     }
 
@@ -927,7 +927,7 @@ mod tests {
         for n in 0..12 {
             let mut p = StreamPool::with_chunk(Cursor::new(z.clone()), 4, Kernels::detect(), 4096);
             for _ in 0..n {
-                let _ = p.next();
+                let _ = p.next_block();
             }
         }
     }
