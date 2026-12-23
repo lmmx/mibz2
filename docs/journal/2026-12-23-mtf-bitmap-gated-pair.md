@@ -5,7 +5,7 @@
 - **Base:** `origin/master` `0164e72d` (`v0.5.35` default: `atlas-elim-bm8`, `atlas-magic-avx2`, `atlas-settle-v6`, `out-scratch-flat`, `par-fused`, `retained-ranks`, `worker-kernel-stack`)
 - **Host:** 4-vCPU `Intel(R) Xeon(R) CPU @ 2.00GHz` (family 6 model 85, Skylake-SP, single Port-5 shuffle unit matching Comet Lake i9-10900K). VM screening only; no i9 dispatch under this claim.
 - **Corpora:** `wikidata.bz2` (431 blocks, SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`), `c00.bz2` (436 distinct blocks from `prefix/wikidata-20261214/c00.bin`), `w00.blocks.bz2` (Callgrind), and `synthetic` (218 edge/refusal cases).
-- **Harness & raw outputs:** `research/explorations/mtf-bitmap-gated-pair/` (`PLAN.md` frozen at `39571e2a6` / `7be26a79a` / `1b222cbfa` before each timing round; `mtf-screen/src/{arms,r3,main}.rs`; `results/`).
+- **Harness & raw outputs:** `research/explorations/mtf-bitmap-gated-pair/` (`PLAN.md` frozen at `8ff29f1e2` / `ad3cd20c5` / `3b2ef9dbb` before each timing round; `mtf-screen/src/{arms,r3,main}.rs`; `results/`).
 - **Verdict:** **STOP.** No arm clears the frozen `0.94` KEEP gate (or even beats `A_verbatim`) in clean `jcc32` timing on both corpora. No `src/` change.
 
 ## Why this target
