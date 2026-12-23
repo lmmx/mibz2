@@ -59,6 +59,17 @@ before the join. Where exactly it comes back was not isolated.
 One cell did move: text's *second* call on 4 KiB pages, 0.947 [0.928, 0.967]. It is one of eight candidate
 cells, it was not the deciding one, and it does not appear on the default pages (1.001). It is not claimed.
 
+## The same result, found twice
+
+#3912 (`epoch-edge-scratch-ownership`) tested the same teardown at the same time, without either of us knowing, and
+stopped it too: 1.006 on x4 and 1.002 on x1, with a free release no better (1.005, 0.998). Its replay puts the pool's
+idle share at 0.7% on x4 at ten workers. The 3% here is measured on the i9 and also holds start-up, the
+pre-pass and the frees, so it is the looser bound.
+
+It leaves one i9 figure unexplained: first calls 2 to 3% faster when scratch is kept. In the archived rows that arm's
+serial or idle time is 2.0 ms lower on x4 and 4.0 on distinct blocks, against calls 2.3 and 6.1 ms shorter. That fits the
+skipped frees being most of it. It is a comparison of medians, not a test.
+
 ## Not established
 
 - Nothing here was run on the i9, and the teardown was not tried at ten real cores.
