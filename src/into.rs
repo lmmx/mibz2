@@ -13,7 +13,7 @@
 //! `StreamDecoder` assembly. Both write into the same [`Room`]. On 64-bit Linux that is `Map`, an
 //! anonymous mapping extended by `mremap`: the kernel moves page tables, so growth copies and
 //! zeroes nothing. Elsewhere it is [`Plain`], a vector, which the general route (the only one those
-//! systems have) fills and grows exactly as `decode_parallel` does its own.
+//! systems have) fills and grows by `decode_parallel`'s own code.
 //!
 //! Safety: all of the `unsafe` is in `into/map.rs`, each block with its argument. `b5` below
 //! holds the tests, Miri's among them.
@@ -146,8 +146,10 @@ pub struct Trace {
 ///
 /// **What it holds.** Room for the largest output so far, and the decoder's working memory (some
 /// tens of megabytes), until [`release`](Self::release) or drop: after an output of 839 MB, about
-/// 907 MiB, where a process that frees each `decode_parallel` output holds about 70. Nothing gives
-/// it back on its own. The address space reserved can be up to twice the output's.
+/// 907 MiB, where a process that frees each `decode_parallel` output holds about 70. No decode that
+/// succeeds gives any of it back. The room is reserved before the output's size is known, so its
+/// address space can be several times the output's: at first four times the *input's* length, or 1
+/// MiB if that is more. The part never written takes no physical memory on Linux.
 ///
 /// Making a buffer allocates nothing. One buffer serves one decode at a time; it can move between
 /// threads.
@@ -210,8 +212,9 @@ impl OutputBuffer {
 ///
 /// For decoding several inputs, of any sizes, in one process. The first call costs what
 /// `decode_parallel` does. Later ones save the system's work of supplying the output's pages and
-/// taking them back, and in exchange `out` holds that memory in between: see [`OutputBuffer`]. For
-/// a single input `decode_parallel` is the simpler call and as fast.
+/// taking them back, and in exchange `out` holds that memory in between: see [`OutputBuffer`]. With
+/// few threads most of that saving is in not freeing each output, after the call. For a single
+/// input `decode_parallel` is the simpler call and as fast.
 ///
 /// # Errors
 ///

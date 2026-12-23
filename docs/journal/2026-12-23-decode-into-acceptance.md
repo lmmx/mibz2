@@ -25,7 +25,7 @@ all supported systems (`docs/journal/decisions.md`). **Not merged and not releas
 | `release()` | 44 ms | 46 ms |
 | held after it | 58 MiB | 133 MiB |
 
-Until `release()` or drop nothing gives the memory back: a caller who decodes one large file and then many small ones holds the large one's room.
+No decode that succeeds gives the memory back; `release()`, drop, or a failed decode that had grown the buffer does: a caller who decodes one large file and then many small ones holds the large one's room.
 
 ## 2. Hard limits on physical memory
 
@@ -48,7 +48,7 @@ rounds of decoding end as v0.5.35's do without a limit: the same bytes or the ve
 | 250 MB, the cut one, 63.5 MB | direct | 430 | 430 | 475 | 520 |
 | | general | 470 | 460 | 490 | 505 |
 
-- **Files of different sizes need 20 to 45 MiB more with a kept buffer** (up to 90 with the other systems' memory): the room of the larger is still held while the smaller is decoded.
+- **Files of different sizes need 20 to 45 MiB more with a kept buffer** (up to 35 with the other systems' memory on the general route, the only one they have; 90 on the direct one): the room of the larger is still held while the smaller is decoded.
 - **Damaged input alone needs no more than `decode_parallel` does**, within 10 MiB.
 - Out of physical memory, Linux kills the process, with either call. Neither can report it.
 
@@ -82,12 +82,16 @@ The same rounds on the fallback: first call on x4 1.004 [0.940, 1.072] times v0.
 ## 4. The i9 confirmation
 
 Registered in `research/whole-output-provisioning/r5/`: the first run's rules, applied by its own code, to the fixed fallback, with one rule added for `decode_parallel`
-on the general route, whose assembly the fix split into two functions. Not yet run.
+on the general route, whose assembly the fix split into two functions.
+
+**Result, at `130f39a871`: the fallback has NO LOSS** (first call on x4 at 4 threads 1.000 [0.996, 1.004]; it was 3.180), and `decode_parallel` is UNCHANGED on both routes. Later calls are 0.845
+and 0.898 of v0.5.35's. Small outputs are UNCLEAR, on one cell that is noisy in every arm. Against the reader and a reused `Vec`, later calls are **0.749 and 0.879 at 10 threads and 1.001 at 4**.
+In full: 2026-12-23-decode-into-r5-readback.md, on master.
 
 Compiled code: of 355 functions common to v0.5.35's build and this one, 351 have the same instructions in the same order, and none changed vector width.
 
 ## 5. Open
 
-- the independent B5 review of the code since `8b40c17c39`, and the i9 confirmation;
-- **macOS and Windows performance is unverified.** The code is compiled for both in CI, the public tests run on macOS when CI has a machine for it, and nothing has been timed on either;
+- the owner's decision on merging and the version. The independent B5 review accepted `130f39a871` (6477207149); after it only comments and this file changed;
+- **macOS and Windows performance is unverified.** The code is compiled for both in CI, the public tests are set to run on macOS but every such job so far was cancelled with no machine, and nothing has been timed on either;
 - Python bindings are not part of this.
