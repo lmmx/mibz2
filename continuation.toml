@@ -1,0 +1,11 @@
+action = "merge-readback"
+by = "codex"
+claim = "branch-misprediction"
+critical = false
+declared_at = 1798023163
+dep = "pr:3926@da29a063071eeac5bb1cb0c04e004f21ee507185"
+independent = false
+key = "branch-misprediction--merge-readback"
+next = "Check #3926 at da29a063071eeac5bb1cb0c04e004f21ee507185 under frontier/OPERATIONS.md exact-head and green-check gates, squash merge with explicit title and message, verify merged head and close this continuation. The receipt readback, Lean proof, census and claim closure are on this head."
+priority = 1
+state = "waiting"
