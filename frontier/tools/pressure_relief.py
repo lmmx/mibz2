@@ -895,7 +895,21 @@ def frontier_lines(projected, issues=(), *, limit=8):
     return lines
 
 
-def observe(*, limit=12, queue_state=None, f=None):
+def scan_order(prs, lease_of, live):
+    """Linked PRs in the order `observe` inspects them, up to its bound.
+
+    A PR beyond the bound reads as unknown and is offered to nobody. So the PRs whose claim
+    someone holds go last, since nobody else can take them, and within each group the newest
+    come first: a free new candidate is never displaced by old or held ones.
+    """
+    def held(pr):
+        lease = lease_of(pr)
+        return lease is not None and live(lease) and lease.get("phase") != "parked"
+
+    return sorted(prs, key=lambda pr: (held(pr), -pr["number"]))
+
+
+def observe(*, limit=40, queue_state=None, f=None):
     """Read-only bounded live sensor using frontier's existing Git and PR access.
 
     Exact changed review cards and latest check runs are inspected for linked,
@@ -933,10 +947,10 @@ def observe(*, limit=12, queue_state=None, f=None):
     if prs is None:
         return [], [error or "PR discovery unavailable"], False
     all_holds = f.holds(strict=True)
-    linked = sorted(
-        (p for p in prs if not p.get("draft") and
-         f.claim_header(p.get("body")) not in (None, "none")),
-        key=lambda p: p["number"],
+    linked = scan_order(
+        [p for p in prs if not p.get("draft") and
+         f.claim_header(p.get("body")) not in (None, "none")],
+        lambda p: _lease(f.claim_header(p.get("body")), all_holds), f.live,
     )
     if len(linked) > limit:
         issues.append(f"PR scan bounded to {limit} of {len(linked)} linked PRs")
