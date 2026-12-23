@@ -4,7 +4,7 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = ["research/explorations/hot-loop-chain-induction-setup/"]
 mechanisms = ["hot-loop-chain-induction-setup"]
 needs_louis = ""
@@ -29,4 +29,4 @@ Research only: no production `src/` merge under this claim. Bounded: one critica
 """
 done_when = "`docs/journal/<date>-hot-loop-chain-induction-setup.md` (critical path with llvm-mca evidence, dead-ends check, variants, paired-median table in both builds with spill counts, keep or kill per arm, whole-decode estimate) and `research/explorations/hot-loop-chain-induction-setup/` (harness, verbatim copy, variants, raw llvm-mca and timing outputs) on master or a pinned research branch; a `frontier/dead-ends.tsv` row for each measured kill; for a keeper, a production-port claim registered (status open) carrying an i9 confirmation like elimination-chain section 5 (prototype in the real decoder, two builds, `examples/ab.rs` cells wikidata 1T/6T/10T and text guards, perf counters for the named stall, frozen confirm/stop rule); a delta."
 premises = ["docs/journal/2026-12-19-elimination-chain.md", "docs/journal/2026-12-18-instruction-count-ideation-round3.md", "frontier/dead-ends.tsv", "src/open/endpoint/out_scratch_flat.rs", "src/open/endpoint/compact_flat.rs"]
-links = []
+links = ["docs/journal/2026-12-23-hot-loop-chain-induction-setup.md", "research/explorations/hot-loop-chain-induction-setup/", "frontier/claims/hot-loop-chain-induction-setup-production.toml", "frontier/deltas/2026-12-23-hot-loop-chain-induction-setup.md"]
