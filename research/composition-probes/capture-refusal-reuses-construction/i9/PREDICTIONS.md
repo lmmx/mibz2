@@ -28,3 +28,11 @@ Rule (`score.py`, frozen):
 - **ADOPT CAP 0.33** if distinct is faster beyond noise in the default build and below 1 in the aligned
   one, under the same limits.
 - Otherwise that commit is not merged as a performance change, and the result is recorded.
+
+## Amended before any i9 run, after CI's bench on #3935
+
+`both` is now the branch's head, which adds the settle's early decline. CI showed the cap alone making the
+`runs` guardrail 51% slower at 4 threads, against I5: it let in a block of long runs, which the settle searched
+again for every page. With the early decline `runs` is back level on the VM (26.7 against 28.4 ms). I5
+stands as written and now also tests that repair. The checked-in `runs.bz2` here is a different file from
+CI's, so CI's bench remains a gate of its own.

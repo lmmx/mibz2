@@ -1,4 +1,4 @@
-# Two costs the model could not see: a block built twice, and a cap fitted to one file
+# Three costs the model could not see: a block built twice, one searched for every page, and a cap fitted to one file
 
 23 December 2026. Investigations `open-admission-recrossover` and `capture-refusal-reuses-construction`.
 Everything timed here is a 4-core VM. The i9 comparison is written and not yet run, and nothing is adopted.
@@ -65,6 +65,24 @@ like a slow induction.
 It also moved the first table. With the rebuild, Open looked no better than Segmented off Wikidata at
 0.27 (1.31 on two blocks), and the cap looked right.
 
+## 2b. The third cost, found by a guardrail
+
+**CI's bench refuted a claim made here, that no guardrail changes path.** With the cap raised, `runs` at 4 threads was
+51% slower [48.9, 53.0], reproduced on the VM (28 to 70 ms). Its text is long runs of three letters, so nearly
+every coded byte belongs to an RLE1 run.
+
+Open inverted it well. The settle did not. A page whose runs would grow over pages not yet read is put off, and
+nothing moves on, so each later page searches the whole region again. In the end the block passes twice its
+length, is declined, and is inverted again. The test for that length was second; asked first, it answers on the
+page that shows it.
+
+| `runs`, 4 threads, VM | cap 0.27 | cap 0.33 | and declined early |
+|---|--:|--:|--:|
+| call | 28.4 ms | 70.0 | **26.7** |
+| bytes searched for runs, 20 MB of such text | | 21.7 million | 41 thousand |
+
+The defect was already shipped, for any such block under the old cap. No benchmark file has one.
+
 ## 3. Tried and dropped
 
 **Raising the 4,096 limit** so that these blocks are captured after all. 10 of 15 are, and it is slower
@@ -76,13 +94,14 @@ A/A arm moved as much, and so did the finish stage, which never sees the cap. No
 
 ## 4. The change
 
-Branch `fix/direct-route-one-construction`, two commits, all safe Rust.
+Branch `fix/direct-route-one-construction`, all safe Rust.
 
 1. A refused capture is walked by the streaming workers' settle. A block past the cap goes to Segmented on the
    count just taken; it used to be counted twice.
 2. The cap becomes min(297,000, 0.33 n). The r/n limit of 0.21 stays, so `text` keeps its route.
+3. The settle declines a block of long runs before deferring it. The second needs it.
 
-326 library tests pass. 960 damaged files (crate sources, JSON, Python, distinct Wikidata) give the stream
+327 library tests pass. 1,760 damaged files (crate sources, JSON, Python, distinct Wikidata, `runs`) give the stream
 decoder's bytes, or its error, block and bit; the new path ran 2,200 times or more in them.
 
 ## 5. Predictions that missed
@@ -95,11 +114,12 @@ decoder's bytes, or its error, block and bit; the new path ran 2,200 times or mo
 | distinct call, cap raised | 0.965 (0.94 to 0.985) | 0.967, 0.975 |
 | instructions a refused block | 0.68 of planning | measured for the whole decode only |
 | last-level cache references | 0.35 | not measured |
+| no guardrail changes path | none | `runs` did: 51% slower until repaired |
 | `hits`: plan 0.55 of shipped | 0.45 to 0.75 | 0.82 to 0.93, missed |
 
 ## 6. Next
 
-`bench-one-construction-i9` compares v0.5.35 with each commit at ten threads, the only place this route is
+`bench-one-construction-i9` compares v0.5.35 with the first commit and with all three at ten threads, the only place this route is
 public. Its predictions and rule are in
 `research/composition-probes/capture-refusal-reuses-construction/i9/PREDICTIONS.md`. The recipe needs an independent
 review and a queue row, which the `one-construction-i9-queue` card covers. The production branch waits for the result.
