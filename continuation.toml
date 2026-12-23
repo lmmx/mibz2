@@ -1,0 +1,11 @@
+action = "merge"
+by = "codex"
+claim = "permutation-product-discovery--diagonal-settlement"
+critical = false
+declared_at = 1798022362
+dep = "pr:3919@0704af72ce43a30306ad0d5dbc6759f01161d245"
+independent = false
+key = "permutation-product-discovery--diagonal-settlement--merge"
+next = "Reacquire permutation-product-discovery --investigation diagonal-settlement --mechanism diagonal-settlement --path frontier/atlas/products/2026-12-23-diagonal-settlement.md --checkpoint research/diagonal-settlement using original question, verify, check PR 3919 at pinned head, squash with exact SHA only after applicable checks green, verify merged head and release. Results and repairs complete, no new timing."
+priority = 2
+state = "waiting"
