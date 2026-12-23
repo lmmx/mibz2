@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 exe, file, workers, rounds, pages, *arms = sys.argv[1:]
-T = {3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262, 12: 2.201, 14: 2.160, 16: 2.131}
+T = {3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262, 12: 2.201, 14: 2.160, 16: 2.131, 24: 2.069}
 rows = {a: [] for a in arms}
 for r in range(int(rounds)):
     order = arms[r % len(arms):] + arms[: r % len(arms)]
