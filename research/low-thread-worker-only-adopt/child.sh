@@ -2,7 +2,7 @@
 # `ab run --arms ARM@research/low-thread-worker-only-adopt/child.sh` spawns this as
 # `child.sh child ARM THREADS FILE [flags]`. ARM is `cand` or `base`. Each names one source
 # tree: `cand` is this checkout's commit (the dispatched pin, whose src/ matches roles.candidate
-# 5bdfd87babae00d7a905b447e19fa95be3b11848) and `base` is BASE below (the registered merge-base
+# 305a453956e7640fa56d8209350fabaadcd1ac19) and `base` is BASE below (the registered merge-base
 # on origin/master). Both are extracted with `git archive` and built identically (`cargo build
 # --release --locked --example ab`) into separate directories stamped with the commit and
 # rust-toolchain.toml, so a binary built at another commit or toolchain is never run. The first
@@ -13,7 +13,7 @@
 # `child.sh check FILE...` builds both and checks, outside any timing, that their decoded output
 # hashes match on every given file at 2 and 3 threads.
 set -euo pipefail
-BASE=6a1a0d5aa50781617a9dba3992d77cbec695f595
+BASE=0164e72d0a7fc7e0924d649e4dd2917b80239f30
 
 script="${BASH_SOURCE[0]}"
 case "$script" in

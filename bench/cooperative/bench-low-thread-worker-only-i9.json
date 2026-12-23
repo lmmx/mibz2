@@ -4,10 +4,10 @@
   "investigation": "low-thread-open-unification",
   "investigation_budget_seconds": 3600,
   "roles": {
-    "candidate": "5bdfd87babae00d7a905b447e19fa95be3b11848",
-    "baseline": "6a1a0d5aa50781617a9dba3992d77cbec695f595"
+    "candidate": "305a453956e7640fa56d8209350fabaadcd1ac19",
+    "baseline": "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
   },
-  "note": "C6 adoption registration (transfer confirmation) for low-thread-open-unification's worker-only rescue (StreamDecoder::new: default, unforced requests for exactly 2 or 3 threads whose plan is that many workers take the lazy OpenCells kernel; one-worker plans, forced and explicit plans, Seq, decode, decode_blocks and every trimmed higher-thread cell unchanged; zero new unsafe), frozen and awaiting independent C6 review before queueing in research/low-thread-worker-only-adopt/ADOPTION.md. Compares master BzReader::parallel (base, 6a1a0d5a, which includes 0.5.28's routed one-thread reader) against the branch BzReader::parallel (cand) with an in-pin A/A twin (mibz2, dispatched ab) at threads = 2 and 3 on all five corpora (Wikidata primary; text primary under PERFORMANCE-POLICY §2 rule 2; runs, records and random guards), 4 batches x 6 paired rounds (n = 24), 1 warmup per batch. Dispatch only where git diff --quiet 5bdfd87babae00d7a905b447e19fa95be3b11848 <pin> -- src Cargo.toml Cargo.lock holds. Scored only after verify_bundle and verify_grid by research/low-thread-worker-only-adopt/score.py.",
+  "note": "C6 adoption registration (transfer confirmation) for low-thread-open-unification's worker-only rescue (StreamDecoder::new: default, unforced requests for exactly 2 or 3 threads whose plan is that many workers take the lazy OpenCells kernel; one-worker plans, forced and explicit plans, Seq, decode, decode_blocks and every trimmed higher-thread cell unchanged; zero new unsafe), frozen and awaiting independent C6 review before queueing in research/low-thread-worker-only-adopt/ADOPTION.md. Compares master BzReader::parallel (base, 0164e72d, v0.5.35 decoder) against the branch BzReader::parallel (cand) with an in-pin A/A twin (mibz2, dispatched ab) at threads = 2 and 3 on all five corpora (Wikidata primary; text primary under PERFORMANCE-POLICY §2 rule 2; runs, records and random guards), 4 batches x 6 paired rounds (n = 24), 1 warmup per batch. Dispatch only where git diff --quiet 305a453956e7640fa56d8209350fabaadcd1ac19 <pin> -- src Cargo.toml Cargo.lock holds. Scored only after verify_bundle and verify_grid by research/low-thread-worker-only-adopt/score.py.",
   "batches": 4,
   "rounds_per_batch": 6,
   "warmups": 1,

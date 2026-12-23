@@ -135,3 +135,30 @@ guard losses, a primary corpus with no readable cell, and the order of STOP befo
   gates its release.
 
 Score: `python3 research/low-thread-worker-only-adopt/score.py BUNDLE.tar.gz`
+
+## Transfer to 0.5.35 before data, 23 December
+
+The December 15 pins and named tests above are historical. The new baseline is
+`0164e72d0a7fc7e0924d649e4dd2917b80239f30`, the candidate
+`305a453956e7640fa56d8209350fabaadcd1ac19`. The earlier carry test fails because
+master changed worker dispatch and decoder features. No bundle from the old
+pair can qualify this pair. The candidate extends the existing
+`Plan::open_at_full_count` range from 4–7 to 2–7 for both constructors. This
+leaves the trim decision ahead of the range check and explicit plans outside
+it. The expanded tests are `full_count_defaults_preserve_bytes_and_first_error`,
+`open_full_count_workers_keep_explicit_plans_and_windows`,
+`masters_plan_everywhere_else` and `lazy_letters_from_their_thread_count`.
+
+The recipe roles and the archived baseline in `child.sh` follow the new pair.
+Keep the 15 December amended scoring rule, controls, grid, hashes, run budget
+and release gates. Before queueing, require independent C6 review at the new
+PR head and check the candidate against the dispatch pin with
+
+```sh
+git diff --exit-code 305a453956e7640fa56d8209350fabaadcd1ac19 HEAD -- src Cargo.toml Cargo.lock rust-toolchain.toml examples/ab.rs
+```
+
+Both arms use the identical release harness and flags. This is a change in
+which kernel a worker calls. The kernel implementations are unchanged.
+Structural checks in this directory are outside the transfer measurement and
+cannot affect or replace its score.
