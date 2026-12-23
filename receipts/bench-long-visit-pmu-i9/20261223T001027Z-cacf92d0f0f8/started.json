@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-long-visit-pmu-i9/20261223T001027Z-cacf92d0f0f8",
+ "branch": "claude/eager-pasteur-j0qzhs",
+ "eta": "2026-12-23T01:10:27Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-long-visit-pmu-i9-20261223T001016Z.log",
+ "overdue_at": "2026-12-23T02:10:27Z",
+ "overrun_factor": 2,
+ "pin": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
+ "recipe": "bench-long-visit-pmu-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-23T00:10:27Z"
+}
