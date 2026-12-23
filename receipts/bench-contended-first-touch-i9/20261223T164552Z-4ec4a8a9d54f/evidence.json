@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-contended-first-touch-i9/20261223T164552Z-4ec4a8a9d54f",
+ "bundle": "contended-first-touch/run-20261223T164557Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "036796c5826174c642e715ad9e89a2a636de001d",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "contended-first-touch/run-20261223T164557Z",
+ "schema": 1,
+ "sha256": "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
+ "size": 89824
+}
