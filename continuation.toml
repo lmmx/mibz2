@@ -1,0 +1,11 @@
+action = "review-i9-recipe-3"
+by = "claude-code-custody-617f88"
+claim = "decoder-composition--capture-refusal-reuses-construction"
+critical = false
+declared_at = 1798039485
+dep = "manual:Independent review of bench-one-construction-i9 as merged on master at 0315b5ff1324ce7331335a33895d308802633f31 (#3934); can start now."
+independent = true
+key = "decoder-composition--capture-refusal-reuses-construction--review-i9-recipe-3"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md first. Replaces review-i9-recipe-2. Reviewer independent of instance 4bf922a964dc0470. Arms: one = build-once (eabed7b131) + settle early decline (c797168f3e), no route changes; both = one + the 0.30 n cap (925fb4e7c5). Check pins and sources match #3935, and that the cap is scored apart. The recipe's runs.bz2 is not CI's file, so CI's runs cells stay a separate gate (open-build-once--settle-runs-gate-3935). Record FIT TO QUEUE or objections at the exact head. The run then needs a pinned branch head carrying its own queue row once hold/contended-first-touch-queue frees the queue file. With the readback, add CI's runs 4-thread +3.0% [1.7, 4.3] to the journal, and re-run #3935's preview job once Pages serves the build. No run is admitted yet."
+priority = 2
+state = "waiting"
