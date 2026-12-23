@@ -1,0 +1,29 @@
+id = "open-build-once"
+title = "Walk Open's construction when a program capture is declined, and admit blocks to 0.30 n retained rows"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 1
+status = "idea"
+owned_paths = ["src/open.rs", "src/open/out_tail_tour/program.rs", "src/open/dense.rs", "src/open/b5.rs", "src/placed/contiguous.rs", "src/parallel.rs", "research/composition-probes/open-build-once/"]
+mechanisms = ["open-build-once"]
+needs_louis = ""
+question = """
+On fresh decode_parallel, does walking the construction a declined capture leaves (research/composition-probes/shared-cache-residual/build-once.patch) and admitting blocks to 0.30 n retained rows instead of 0.27 n (cap-030.patch) shorten the call on distinct Wikidata blocks on the i9, with x4 and the guard corpora unchanged?
+"""
+why = """
+32 of about 2,680 full blocks in 3,532 distinct Wikidata blocks are refused by the November cap and cost 2 to 3 times Open's price on the fallback walk; the benchmark corpus has none, so the cost map cannot show it. On one VM core the refused blocks fall to about half, and blocks whose capture is declined to 0.79, by building Open once instead of up to three times. No new unsafe.
+"""
+stop_test = """
+Two arms, judged apart: build-once, and build-once with the 0.30 cap. Correctness first: libbzip2's bytes on every bench corpus, production's exact error on damaged input, the library suite green for each arm.
+i9, fresh output, 10 threads, 12 or more paired rounds, default build deciding: ADOPT the cap if 1,200 distinct blocks have call time with an upper 95% bound below 1.00, Wikidata x4 is not slower beyond noise, and the guards are inside docs/team/PERFORMANCE-POLICY.md section 2. ADOPT build-once alone if no Wikidata cell is slower beyond noise and at least one changed guard is faster or neutral. STOP an arm with any Wikidata loss beyond noise. Freeze the recipe before any i9 data; no same-pin retry.
+"""
+done_when = """
+Each arm is merged behind its i9 record or stopped by the rule above, with the readback journaled.
+"""
+premises = [
+    "research/composition-probes/shared-cache-residual/README.md",
+    "src/open.rs",
+    "src/placed/contiguous.rs",
+]
+links = []

@@ -1,0 +1,49 @@
+W alone, captures declined today: 8 blocks median 0.789 worst 0.87 sum 27.2->21.8
+     0.70 c       blk  14 m/n 0.070
+     0.73 rjson   blk   6 m/n 0.174
+     0.77 rs      blk   3 m/n 0.110
+     0.77 lsjson  blk   3 m/n 0.041
+     0.81 rjson   blk   2 m/n 0.205
+     0.81 rjson   blk   3 m/n 0.211
+     0.82 dts     blk   9 m/n 0.270
+     0.87 rjson   blk   0 m/n 0.235
+W alone, blocks it does not touch (noise): 230 blocks median 1.002 worst 1.19 sum 1171.7->1171.1
+     corpus totals: max 1.080 svg, 1.040 md   min 0.886 rjson
+cap 30 added: 20 blocks median 0.570 worst 1.10 sum 97.5->63.1
+     0.46 syslog  blk  11 m/n 0.274
+     0.50 syslog  blk  10 m/n 0.274
+     0.52 syslog  blk   6 m/n 0.275
+     0.53 syslog  blk   2 m/n 0.274
+     0.54 syslog  blk   8 m/n 0.273
+     0.55 syslog  blk   3 m/n 0.274
+     0.55 syslog  blk   0 m/n 0.273
+     0.56 syslog  blk   9 m/n 0.276
+     0.56 syslog  blk   4 m/n 0.275
+     0.57 syslog  blk   7 m/n 0.275
+     0.57 syslog  blk   5 m/n 0.273
+     0.62 syslog  blk   1 m/n 0.276
+     0.63 jsonl   blk  13 m/n 0.282
+     0.72 po      blk   9 m/n 0.279
+     0.73 map     blk   5 m/n 0.280
+     0.75 po      blk  12 m/n 0.279
+     0.76 json    blk   0 m/n 0.291
+     0.86 rs      blk   7 m/n 0.296
+     0.86 map     blk  10 m/n 0.292
+     1.10 po      blk   8 m/n 0.293
+     corpus totals: max 1.038 hdr, 1.014 md   min 0.553 syslog
+cap 33 added: 6 blocks median 0.976 worst 1.47 sum 25.3->25.2
+     0.67 jsonl   blk   8 m/n 0.301
+     0.81 rs      blk  13 m/n 0.281
+     0.95 rs      blk   6 m/n 0.306
+     1.00 hdr     blk  14 m/n 0.076
+     1.01 git     blk   0 m/n 0.305
+     1.47 rs      blk   4 m/n 0.316
+     corpus totals: max 1.058 py, 1.030 po   min 0.629 syslog
+cap 36 added: 1 blocks median 1.045 worst 1.05 sum 5.4->5.6
+     1.05 c       blk  13 m/n 0.349
+     corpus totals: max 1.058 sums, 1.042 json   min 0.529 syslog
+cap 40 added: 3 blocks median 1.218 worst 1.38 sum 13.8->16.2
+     1.04 rs      blk   0 m/n 0.370
+     1.22 dts     blk  14 m/n 0.194
+     1.38 hdr     blk  12 m/n 0.379
+     corpus totals: max 1.067 rs, 1.036 hdr   min 0.541 syslog

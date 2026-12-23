@@ -1,0 +1,36 @@
+== x0 2097152 B, 64 B, 16-way associative
+475,982,811 (100.0%) 75,014 (100.0%) 1,411,988 (100.0%)  PROGRAM TOTALS
+    61,517 ( 0.01%) 30,758 (41.00%)       0           library/core/src/ptr/mod.rs:mibz2::magic_avx2::find_blocks_avx2_stride2
+   504,085 ( 0.11%) 28,906 (38.53%)       0           library/core/src/result.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+   188,784 ( 0.04%)  3,637 ( 4.85%)       0           wt/src/crc.rs:mibz2::crc::clmul_update
+ 2,385,523 ( 0.50%)  1,729 ( 2.30%)   1,879 ( 0.13%)  wt/src/block.rs:mibz2::block::read_item_compact_with_scratch
+ 9,543,104 ( 2.00%)  1,447 ( 1.93%)       0           library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2_u8
+    30,868 ( 0.01%)  1,442 ( 1.92%)       0           library/core/src/result.rs:<mibz2::huff::Huff>::decode_entry_slow
+   912,143 ( 0.19%)  1,327 ( 1.77%)       0           library/core/src/num/uint_macros.rs:<mibz2::open::Kernel>::construct_capped::<true, true>
+== d0 2097152 B, 64 B, 16-way associative
+666,042,895 (100.0%) 1,590,942 (100.0%) 1,921,100 (100.0%)  PROGRAM TOTALS
+30,726,935 ( 4.61%) 1,351,315 (84.94%)   7,828 ( 0.41%)  wt/src/bwt.rs:mibz2::bwt::room_segments::<32, 1, true>
+   242,274 ( 0.04%)    54,864 ( 3.45%)  56,144 ( 2.92%)  library/core/src/ptr/mod.rs:mibz2::bwt::reverse_copy_avx2
+    95,059 ( 0.01%)    47,529 ( 2.99%)       0           library/core/src/ptr/mod.rs:mibz2::magic_avx2::find_blocks_avx2_stride2
+   754,151 ( 0.11%)    44,985 ( 2.83%)       0           library/core/src/result.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+18,779,403 ( 2.82%)    32,595 ( 2.05%) 378,271 (19.69%)  library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+ 6,232,254 ( 0.94%)    25,888 ( 1.63%) 242,222 (12.61%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms
+   119,472 ( 0.02%)     6,258 ( 0.39%)       0           wt/src/crc.rs:mibz2::crc::clmul_update
+== l2x 262144 B, 64 B, 4-way associative
+475,983,313 (100.0%) 1,921,117 (100.0%) 1,898,565 (100.0%)  PROGRAM TOTALS
+35,534,751 ( 7.47%) 1,290,996 (67.20%)   2,865 ( 0.15%)  wt/src/open/out_tail_tour.rs:<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>
+16,207,540 ( 3.41%)   225,035 (11.71%) 644,908 (33.97%)  library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+ 9,642,013 ( 2.03%)   112,144 ( 5.84%) 201,962 (10.64%)  wt/src/open/outq.rs:mibz2::open::wire_fwd_edges_aa::<1008, 1024>
+ 2,061,193 ( 0.43%)    32,664 ( 1.70%)  52,146 ( 2.75%)  wt/src/open/outq.rs:mibz2::open::outq::wire_fwd_slow::<1008, 1024>
+    61,517 ( 0.01%)    30,758 ( 1.60%)       .           library/core/src/ptr/mod.rs:mibz2::magic_avx2::find_blocks_avx2_stride2
+   504,085 ( 0.11%)    28,906 ( 1.50%)       .           library/core/src/result.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+   188,784 ( 0.04%)    23,574 ( 1.23%)       .           wt/src/crc.rs:mibz2::crc::clmul_update
+== l2d 262144 B, 64 B, 4-way associative
+666,043,338 (100.0%) 7,841,617 (100.0%) 2,179,264 (100.0%)  PROGRAM TOTALS
+44,068,104 ( 6.62%) 3,333,849 (42.51%)   3,525 ( 0.16%)  wt/src/open/out_tail_tour.rs:<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>
+30,726,935 ( 4.61%) 3,197,360 (40.77%)  38,486 ( 1.77%)  wt/src/bwt.rs:mibz2::bwt::room_segments::<32, 1, true>
+18,779,403 ( 2.82%)   250,458 ( 3.19%) 378,271 (17.36%)  library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+89,198,365 (13.39%)   152,455 ( 1.94%)      83 ( 0.00%)  wt/src/open.rs:<mibz2::placed::contiguous::Decode>::epoch::{closure#0}
+ 9,086,268 ( 1.36%)   121,919 ( 1.55%) 249,993 (11.47%)  wt/src/open/outq.rs:mibz2::open::wire_fwd_edges_aa::<1008, 1024>
+ 6,232,578 ( 0.94%)   118,813 ( 1.52%) 255,017 (11.70%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms
+63,944,105 ( 9.60%)    96,033 ( 1.22%) 155,680 ( 7.14%)  wt/src/runs.rs:mibz2::runs::front_avx2_u8

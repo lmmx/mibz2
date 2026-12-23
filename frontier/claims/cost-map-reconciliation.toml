@@ -1,0 +1,32 @@
+id = "cost-map-reconciliation"
+title = "Reconcile the shared cost map with the shipped 0.5.35 decoder and its newest measured prices"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "long-context"]
+priority = 2
+status = "done"
+pr = 3924
+owned_paths = [
+  "research/cost-map/",
+  "research/lean-bwt/LeanBwt/Cost.lean",
+]
+mechanisms = ["cost-model"]
+needs_louis = ""
+question = """
+Owner direction, 23 December 2026 (model maintenance, not a swarm or an algorithm search): do the production paths, counts and marginal machine prices in research/cost-map/plan.py and research/lean-bwt/LeanBwt/Cost.lean still describe the shipped v0.5.35 decoder? Start with the LONG-visit price (#3877), the band price and count (#3878), and the route and boundary of fresh, reused, warm/lent and streaming output (#3892, #3903, 0.5.35 History), then look for other stale coefficients, obsolete pins, unit errors, block counts, route labels and unpriced or double-counted work.
+"""
+why = """
+The planner screens candidates before they are built. A price from a kernel no default route runs, or a route label on the wrong API, moves a predicted payoff and so which candidates get built.
+"""
+stop_test = """
+Existing evidence only: no i9 run and no src/ change. A price that existing evidence cannot establish is marked unknown or provisional, not replaced. Historical comparisons stay reproducible; registered predictions and verdicts are not edited.
+"""
+done_when = """
+One reviewed PR: corrected or explicitly provisional prices with provenance and invalidation conditions, before/after forecast errors, two worked examples where a correction changes a candidate's predicted payoff, the remaining calibration debts with the smallest experiment for each, and a journal entry.
+"""
+premises = [
+  "docs/journal/2026-12-22-long-visit-residual.md",
+  "docs/journal/2026-12-22-psi-closure-decay.md",
+  "docs/journal/2026-12-22-release-0535-published.md",
+]
+links = ["docs/journal/2026-12-23-decode-into-readback.md"]

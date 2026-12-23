@@ -1,0 +1,36 @@
+== instrument checks
+  counter enabled% minimum per group: {'priv': 100.0, 'rfo': 100.0, 'llc': 100.0, 'tlb': 100.0, 'stall': 100.0} (100 = no multiplexing)
+  failed jobs 0; max load1 3.18; AnonHugePages max 0 kB; symbols False; sample period 250000
+  micro-w10-shared-fresh-p4500: reps 7 wall ms min 115.0 median 115.2 max 115.8
+  micro-w10-shared-populated-p4500: reps 7 wall ms min 102.3 median 102.8 max 103.2
+  micro-w10-separate-fresh-p4500: reps 7 wall ms min 113.1 median 114.3 max 118.4
+  micro-w10-shared-fresh-p0: reps 7 wall ms min 33.0 median 33.2 max 33.5
+  micro-w10-shared-populated-p0: reps 7 wall ms min 52.2 median 52.3 max 53.7
+  insitu-10: reps 7 call ms [134.9, 135.3, 135.5, 135.9, 136.2, 136.4, 141.3]
+== accounting chain: kernel CPU of a fresh x4 call, ms (cycles / clock)
+    119.8 ms CPU  PMU split single core (#3877: 3,100 cycles/page at 5.3 GHz)
+    137.9 ms CPU ( +18.1)  this run W=1 unpaced (kappa 3511 at 5.21 GHz)
+    142.6 ms CPU (  +4.7)  this run W=1 burst (kappa 3685 at 5.29 GHz)
+    176.1 ms CPU ( +33.5)  this run W=10 burst (kappa 4214 at 4.90 GHz)
+    237.0 ms CPU ( +60.9)  in-situ call (218452 faults x 5308 cycles at 4.89 GHz)
+  in-situ faults beyond the output's pages: 13666 (6.7%): 11.8 ms CPU at kappa(c*)
+  kernel cycles beyond faults x kappa(c*): 239 M cycles = 49 ms CPU = 4.9 ms of ten-way wall (the scorer's A)
+  per-page kernel + user cycles, burst: W=1 3293, W=10 3119 (kernel rises 529, user falls 703)
+  rusage system CPU of the in-situ call 248 ms; perf kernel cycles / clock 237 ms
+== per page with the spin taken out of the user cycles (paced shared cells; spin_us x clock)
+  W= 1 fresh    : kernel  3725  copy  1013  spin  23839  clock 5.29 GHz
+  W= 1 populated: kernel    40  copy  1379  spin  23864  clock 5.30 GHz
+  W= 4 fresh    : kernel  3848  copy  1033  spin  22420  clock 4.98 GHz
+  W= 4 populated: kernel    41  copy  1446  spin  22467  clock 4.99 GHz
+  W=10 fresh    : kernel  4270  copy  1053  spin  22077  clock 4.90 GHz
+  W=10 populated: kernel    56  copy  2133  spin  22092  clock 4.90 GHz
+== DRAM traffic per page and against the ceiling (whole-machine IMC bytes in the bracket)
+  micro-w10-shared-fresh-p0: 5.16 KiB/page (1.05 read, 4.12 write), 32.6 GB/s = 96% of the highest rate seen (33.9 GB/s)
+  micro-w10-shared-populated-p0: 8.00 KiB/page (4.01 read, 3.99 write), 32.1 GB/s = 95% of the highest rate seen (33.9 GB/s)
+  micro-w10-shared-fresh-p4500: 5.18 KiB/page (1.06 read, 4.12 write), 9.4 GB/s = 28% of the highest rate seen (33.9 GB/s)
+  micro-w10-shared-populated-p4500: 8.00 KiB/page (4.01 read, 3.99 write), 16.3 GB/s = 48% of the highest rate seen (33.9 GB/s)
+  838 MB output at the ceiling: fresh 31.9 ms, populated 49.4 ms; unpaced W=10 walls 33.2 and 52.3 ms
+== mapping effect (shared minus separate), W=10 burst
+  E shared -0.55 ms [-0.84, -0.03], E separate -1.26 ms [-2.13, -0.70]; F 12.5 vs 11.8 ms; kappa 4214 vs 3867
+== the frozen verdict's margins
+  E -0.55 ms vs TAU 3.0; q 1.260 vs 1.25; A 4.88 ms vs BAR 7.18; F 12.5 ms = 8.7% of 143.6; F + A = 17.3 ms = 12.1%

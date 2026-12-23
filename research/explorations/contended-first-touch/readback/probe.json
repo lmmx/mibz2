@@ -1,0 +1,1 @@
+{"groups": {"priv": true, "rfo": true, "llc": true, "tlb": true, "stall": true}, "imc": true, "symbols": false, "note": ["kernel symbols unresolved or perf record failed: Couldn't record kernel reference relocation symbol\nSymbol resolution may be skewed if relocation was"], "cpus": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "main": 10, "thp": "always [madvise] never"}
