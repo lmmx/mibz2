@@ -5,11 +5,11 @@
   "custodian": "9f529a6b12185983",
   "custody_deadline": "2026-12-23T12:18:37Z",
   "mode": "swarm",
-  "reason": "Owner bound 3, preference for theoretical algorithm synthesis using proofs and cost. #3914 and #3917 exact-head continuations, releases and departure audits verified. Bounded join. Native archives=0; verified terminal retirements=2; outstanding custody=1",
+  "reason": "Owner bound 3, preference for theoretical algorithm synthesis using proofs and cost. Three independent clones passed preservation checks. PRs #3914 #3915 #3917 have exact-head integration handoffs pending CI and verified released holds. No refill. Native archives=0; verified terminal retirements=3; outstanding custody=0",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:18:37Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:42:51Z"
+  "updated_at": "2026-12-23T10:44:55Z"
 }
