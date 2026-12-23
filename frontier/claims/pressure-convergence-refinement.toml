@@ -4,8 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "review"
-pr = 3318
+status = "open"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
 regulates = ["pressure-sensing"]
@@ -116,6 +115,7 @@ here under O2 rather than duplicated. Frozen stop_test and done_when unchanged.
 
 Freeze paired prospective fixtures: (a) one participant can dispose of a bounded set of routine records without weakening ownership/review or duplicating receipts, and a contention loser does not redo another participant's work; (b) unchanged disposition, irrelevant shared changes and unchanged full-cap blockage do not re-attract, but material change and available admission do; (c) replay #1940 with exact current and frozen-control diffs, preserve legitimate evidence, show a research action becoming acquirable or the precise remaining blocker; (d) separate evidenced admin and research eligibility without inferred headroom, arbitrary quotas or a global pause; (e) report before/after acquirable research actions, admin obligations resolved per contribution, unique versus repeated dispositions and observed latency where available, not inferred tokens. Prior frozen stop_test is unchanged. One cohesive repair, smallest safe seam first.
 
+Narrowed 23 December 2026 (consolidation, master 0164e72d; delta `2026-12-23-reconcile-merged-review-cards.md`): `#3318` merged (`701811dea4e7fad90c432af1f94ff303e7396116`, exact head `9ef3b90718b601799e5c734e3a9c88e21763d001`, independent review noted in squash message, lease `released = true`), delivering `from_cooperative` and `Evidence.rss_mib` (`frontier/tools/performance_tradeoff.py:114,300,967,978,1008`). `#1940` is closed unmerged (`CLOSED`). Removed stale `pr = 3318` pointer; remaining obligations are (1) record the terminal `"disposition"` for `#3255 r1` after `#3294` merged (`87364978e979f9cd0d0d3293f3d8747b65dab44e`), and (2) confirm/complete the remaining earlier-seam items (`frontier/tools/convergence.py` sterile-recurrence/policy-to-operation sensing, `Claim: none` integration lease reuse, and batched `routine_mining` disposition). Frozen `stop_test` and `done_when` are unchanged.
 """
 why = """
 The current swarm detects unfinished tasks better than unfulfilled intentions:
