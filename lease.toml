@@ -7,4 +7,4 @@ expires = "2026-12-23T18:33:26+00:00"
 owned_paths = ["research/explorations/branch-misprediction/", "docs/journal/2026-12-19-branch-misprediction.md"]
 mechanisms = ["branch-misprediction"]
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
