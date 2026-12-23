@@ -9,3 +9,6 @@ key = "permutation-product-discovery--diagonal-settlement--merge"
 next = "Reacquire permutation-product-discovery --investigation diagonal-settlement --mechanism diagonal-settlement --path frontier/atlas/products/2026-12-23-diagonal-settlement.md --checkpoint research/diagonal-settlement using original question, verify, check PR 3919 at pinned head, squash with exact SHA only after applicable checks green, verify merged head and release. Results and repairs complete, no new timing."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "f59e7055f751"
+waiter_until = 1798023270
