@@ -1,0 +1,13 @@
+first blocks 117 n 105298817 priced records 8229051 r 7632909 r==n 0
+pass1-through-spell ms 76.07 including MTF 91.54
+charts 1 min escapes 97665908 min explicit bytes 390663632 break-even ns 0.7789 L1/L2 ms 65.436 129.896
+charts 16 min escapes 86248352 min explicit bytes 344993408 break-even ns 0.882 L1/L2 ms 57.786 114.71
+last blocks 116 n 104398845 priced records 8091883 r 7508693 r==n 0
+pass1-through-spell ms 78.842 including MTF 94.054
+charts 1 min escapes 96890152 min explicit bytes 387560608 break-even ns 0.8137 L1/L2 ms 64.916 128.864
+charts 16 min escapes 84801496 min explicit bytes 339205984 break-even ns 0.9297 L1/L2 ms 56.817 112.786
+all blocks 233 n 209697662 priced records 16320934 r 15141602 r==n 0
+pass1-through-spell ms 154.911 including MTF 185.595
+charts 1 min escapes 194556060 min explicit bytes 778224240 break-even ns 0.7962 L1/L2 ms 130.353 258.76
+charts 16 min escapes 171049848 min explicit bytes 684199392 break-even ns 0.9056 L1/L2 ms 114.603 227.496
+non-Open blocks 198 n 8895 priced records 6020 r 6484 r==n 48
