@@ -1,7 +1,7 @@
 claim: decode-into-r5-i9-queue
 by: claude-code
 outcome: done
-evidence: decode-into-r5/run-20261223T145116Z; docs/journal/2026-12-23-decode-into-r5-readback.md; research/whole-output-provisioning/r5/results/i9/verdict.txt; receipts/bench-decode-into-r5-i9/20261223T145042Z-130f39a871f7
+evidence: docs/journal/2026-12-23-decode-into-r5-readback.md; research/whole-output-provisioning/r5/results/i9/verdict.txt; receipts/bench-decode-into-r5-i9/20261223T145042Z-130f39a871f7
 
 # `decode_parallel_into`: the fallback without `mremap` has no loss after its fix; repeat calls gain at 10 threads, not at 4
 
