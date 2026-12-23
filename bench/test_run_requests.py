@@ -1319,13 +1319,13 @@ class Admission(Fixture):
     # arguments: only what the runner would pass counts (bench/run-queue.sh reads args= from the
     # third or fourth field, and runs rows without a pin too)
 
-    def with_args(self, *rows):
-        """A pin validated for args=red, and `rows` on the default branch. (row, request) results."""
+    def with_args(self, *rows, pin_args="args=red", params="colour"):
+        """A pin validated for `pin_args`, and `rows` on the default branch. (row, request)."""
         self.pin(row=False, manifest=False)
         w = self.work
         git(w, "checkout", "-q", BRANCH)
-        (w / "Justfile").write_text(f"validate-{RECIPE} colour:\n    true\n")
-        (w / "bench" / "workstation-queue.txt").write_text(f"{RECIPE} {BRANCH} args=red demo\n")
+        (w / "Justfile").write_text(f"validate-{RECIPE} {params}:\n    true\n")
+        (w / "bench" / "workstation-queue.txt").write_text(f"{RECIPE} {BRANCH} {pin_args} demo\n")
         self.repin()
         (w / "bench" / "workstation-queue.txt").write_text(
             "# repo: o/r\n" + "".join(row.format(sha=self.sha) + "\n" for row in rows))
@@ -1340,8 +1340,8 @@ class Admission(Fixture):
 
     PINNED = f"{RECIPE} {BRANCH} %s claim={CLAIM} pr=7 review=99 demo"
 
-    def refused_on_both_paths(self, needle, *rows):
-        row, spent, request = self.with_args(*rows)
+    def refused_on_both_paths(self, needle, *rows, **pin):
+        row, spent, request = self.with_args(*rows, **pin)
         self.assertEqual((row.outcome, spent), ("refused", (None, None)))
         self.assertEqual(request.outcome, "refused")
         self.assertIn(needle, request.reason)
@@ -1359,6 +1359,33 @@ class Admission(Fixture):
         row = self.refused_on_both_paths(
             "does not read it", self.PINNED % "expect=20m pin={sha} args=red")
         self.assertEqual(row.gate, "admission")
+
+    def test_arguments_the_runner_would_split_differently_are_refused(self):
+        for args, params in (("args=-", "colour"), ("args=red,", "colour size")):
+            with self.subTest(args):
+                self.setUp()
+                row = self.refused_on_both_paths(
+                    "no validated queue row carries", self.PINNED % (args + " pin={sha}"),
+                    pin_args=args, params=params)
+                self.assertEqual(row.gate, "admission")
+
+    def test_args_in_the_description_is_prose(self):
+        row, spent, _ = self.with_args(
+            self.PINNED % "args=red pin={sha}" + " with args=blue later")
+        self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
+
+    def test_the_split_is_the_runners_own(self):
+        """Against the shell itself: run-queue.sh's sentinel, then await-submit.sh's read."""
+        for value in ("-", "a", "a,b", "a,", ",a", "a,,b", ",", ",,", "a,,", "-,a", "a\\b,c"):
+            shell = subprocess.run(
+                ["bash", "-c", 'args=$1; [[ -n $args && $args != - ]] || exit 0; '
+                 'IFS=, read -r -a out <<<"$args"; ((${#out[@]})) && printf "%s\\0" "${out[@]}"; :',
+                 "_", value], capture_output=True, text=True, check=True).stdout
+            self.assertEqual(rr.runner_split(value), shell.split("\0")[:-1], value)
+        # and the scripts still read them that way
+        here = Path(__file__).resolve().parent
+        self.assertIn("[[ -n $args && $args != - ]]", (here / "run-queue.sh").read_text())
+        self.assertIn('IFS=, read -r -a args <<<"$2"', (here / "await-submit.sh").read_text())
 
     def test_a_row_without_a_pin_that_the_runner_would_run_is_counted(self):
         for rows in ((f"{RECIPE} {BRANCH} demo", self.PINNED % "args=red pin={sha}"),
@@ -1722,6 +1749,17 @@ class ExploratoryRows(Fixture):
         self.assertEqual(d.outcome, "activated", d)
         self.assertEqual(self.ready_tags(), {RECIPE: pin})
         self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{pin}"), pin)
+
+    def test_the_production_admission_gate_is_not_applied_to_an_exploratory_row(self):
+        for extra in (" note about args=blue", " args=blue note"):
+            with self.subTest(extra):
+                self.setUp()
+                pin = self.candidate("exp/probe", **{"bench__probe.py": "print(1)\n"})
+                self.merge_row(pin, extra=extra)
+                self.attest(pin)
+                d = self.one()
+                self.assertEqual(d.outcome, "activated", d)
+                self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{pin}"), pin)
 
     def test_the_receipt_is_labelled_exploratory(self):
         pin = self.candidate("exp/probe", **{"bench__probe.py": "x\n"})

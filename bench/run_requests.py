@@ -75,6 +75,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import itertools
 import json
 import math
 import os
@@ -436,21 +437,23 @@ class World:
 
     def runner_entries(self, recipe):
         """The distinct (branch, arguments) entries of the recipe that the runner can run, as
-        bench/run-queue.sh reads them (equal rows are one entry to it): every uncommented row counts, with or without pin=, and args= is a column only
-        in the third or fourth field. One further along is refused, since the runner would drop
-        it without a word."""
+        bench/run-queue.sh and bench/await-submit.sh read them (equal rows are one entry): every
+        uncommented row counts, with or without pin=, and args= is a column only in the third or
+        fourth field. One in a later column is refused, since the runner would drop it without a
+        word; the description after the columns is prose."""
         rows = []
         for line in self.queue_text().splitlines():
             fields = line.split()
             if len(fields) < 2 or line.lstrip().startswith("#") or fields[0] != recipe:
                 continue
-            if any(field.startswith("args=") for field in fields[4:]):
+            columns = list(itertools.takewhile(COLUMN.match, fields[2:]))
+            if any(column.startswith("args=") for column in columns[2:]):
                 raise Refused(
                     f"{recipe}'s queue row has args= where the runner does not read it: "
                     "make it the third or fourth field"
                 )
             given = [field[5:] for field in fields[2:4] if re.match("args=.", field)]
-            entry = (fields[1], given[-1].split(",") if given else [])
+            entry = (fields[1], runner_split(given[-1]) if given else [])
             if entry not in rows:
                 rows.append(entry)
         return rows
@@ -1005,6 +1008,18 @@ def check_review(world, number, review, sha):
         raise Refused(f"a review at {sha[:12]} requests changes")
 
 
+COLUMN = re.compile(r"[a-z]+=")
+
+
+def runner_split(args):
+    """An args= value as the recipe receives it: "-" is the runner's mark for no arguments, and
+    `IFS=, read -r -a` drops one empty field at the end."""
+    if args == "-":
+        return []
+    fields = args.split(",")
+    return fields[:-1] if fields[-1] == "" else fields
+
+
 def check_admission(world, sha, recipe):
     """The workstation would admit the pin. A signal is spent once per pin, so one that it would
     refuse, such as a pin that does not carry the recipe's own queue row, must not be sent."""
@@ -1226,12 +1241,12 @@ def evaluate_row(world, row, rows, now):
         raise Gate("receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before")
     if row.missing:
         raise Gate("row-fields", f"the row is not a run request: {row.missing}")
-    # the runner also runs rows without a pin, so one that differs from this row counts too
-    entries = _gated("admission", world.runner_entries, recipe)
+    # the runner also runs rows without a pin, so in the production lane one that differs from
+    # this row counts too (the exploratory lane keeps its own admission)
     if (
         sum(r.recipe == recipe for r in rows) > 1
-        or len(entries) > 1
         or world.queue().get(recipe) != row.branch
+        or (not row.lane and len(_gated("admission", world.runner_entries, recipe)) > 1)
     ):
         raise Gate("duplicate-row", f"{recipe} has more than one queue row")
     _gated("release-refs", check_release_refs, world, recipe)
