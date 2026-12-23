@@ -2,12 +2,12 @@
 # ARM@child.sh for bench-contiguous-large-output-i9 (README.md, the frozen registration).
 #
 # fixed-whole: the pin's ab, `mibz2-whole` (decode_parallel, the direct contiguous route that
-# reserves the whole estimate and grows between epochs). master-whole: the frozen 0.5.33
-# candidate's own ab (c85b6d2c), built once into a cache keyed by both commits and the
+# reserves the whole estimate and grows between epochs). master-whole: the frozen v0.5.35
+# release's own ab (de62367f), built once into a cache keyed by both commits and the
 # compiler: its route fills 1 GiB, discards it and decodes again past 1 GiB. Both read a
 # materialised copy of a .concat corpus (the members' bytes in order), made once a cache.
 set -euo pipefail
-BASE=c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b
+BASE=de62367f42d7912b58bc93cbffe32e556aa2a11a
 case ${1:-} in
     validate) [[ $# == 3 && $2 == --arms ]] || exit 2; name=$3 ;;
     child) [[ $# == 4 ]] || exit 2; name=$2; t=$3; file=$4 ;;

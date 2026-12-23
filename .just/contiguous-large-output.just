@@ -1,7 +1,7 @@
 # The contiguous large-output comparison (#3628; research/composition-probes/contiguous-large-output,
 # i9 registration): the plan's schema and measure, the frozen paths unchanged from its registered
 # candidate, the tracked descriptors' digests, both compiled arms through ab's own validation
-# (child.sh builds master's ab, c85b6d2c, as the run does) and the frozen scorer on synthetic rows.
+# (child.sh builds master's ab, de62367f / v0.5.35, as the run does) and the frozen scorer on synthetic rows.
 # No timing; the corpora themselves exist only on the workstation.
 validate-bench-contiguous-large-output-i9:
     #!/usr/bin/env bash
