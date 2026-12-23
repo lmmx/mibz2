@@ -1,7 +1,7 @@
 # What finished output does to the next block, and a constructor `decode_parallel` never ran
 
 23 December 2026. Investigation `decoder-composition--direct-output-residency`, on v0.5.35's direct route
-(`decode_parallel`, fresh output every call). No `src/` change here and no i9 timing: VM timings, a cache
+(`decode_parallel`, fresh output every call). No `src/` change and no i9 timing: VM timings, a cache
 replay, and a registered i9 recipe. Predictions were committed before the results they judge
 ([PREDICTIONS.md](../../research/composition-probes/direct-output-residency/PREDICTIONS.md)).
 
@@ -11,8 +11,9 @@ replay, and a registered i9 recipe. Predictions were committed before the result
    not.** The deferred tour wants run-length metadata, so the constructor is switched off on all 233 Open
    blocks. It lacked one item of that metadata: how many retained rows come before each letter's bucket.
    The strip list gives it in one pass. With it, bytes and metadata are identical on 233 Wikidata and 927
-   distinct blocks. One thread: 0.972 [0.953, 0.992] and 0.977 [0.955, 0.999]. Four workers: 0.978 to
-   0.989 in four runs, none resolved from 1. **Goes to the i9.**
+   distinct blocks. On this VM at four workers it gains on Wikidata x4, 0.981 [0.969, 0.993], and is
+   not resolved on distinct blocks, 0.995 [0.980, 1.009]. The rule asked for both, so **no production PR
+   before the i9 result.** It is an arm of the registered recipe.
 2. **95% of the lines a block brings into a worker's own buffers are written before they are read.** Their
    old contents are dead. In a ten-worker replay on the i9's cache shape, a block still fetches about
    16,400 of them from DRAM, and writes as many dead ones back.
@@ -94,9 +95,24 @@ collects every other field for both constructions. For `first[b]`, the first row
 
 `ret_start[b] = min(first[b], from) - (strip rows before it)`
 
-where `from` is the start of the strip holding `first[b]`, if one does. The two-order construction gets
+where `from` is the start of the strip holding `first[b]`, if one does, and `min` drops out otherwise. The two-order construction gets
 this while laying out gaps. The retained one works in retained coordinates and never needed it. The added
 cost is one pass over about 3,240 strips and 257 stores.
+
+| against shipped | pairs | call time |
+|---|--:|---|
+| Wikidata x1, one pinned worker | 100 | 0.972 [0.953, 0.992] |
+| the same, a second run | 54 | 0.977 [0.955, 0.999] |
+| Wikidata x4, four workers, two first runs | 60, 41 | 0.985 [0.965, 1.006], 0.978 [0.949, 1.009] |
+| distinct blocks, four workers, two first runs | 60, 28 | 0.989 [0.965, 1.014], 0.989 [0.956, 1.023] |
+| **Wikidata x4, the extension that decides** | 240 | **0.981 [0.969, 0.993]** |
+| **distinct blocks, the extension that decides** | 160 | **0.995 [0.980, 1.009]** |
+
+The first four-worker runs could not resolve 2%, so one extension was declared, with its size and rule,
+and judged on its own rows. Distinct blocks have about 1.7 times the retained rows, so construction is
+probably a smaller share of their call; that was not measured. The change as it would go to production, in safe Rust with its tests, is
+[arm-r.patch](../../research/composition-probes/direct-output-residency/arm-r.patch). It makes `decode_parallel`
+build 233 of 233 Open blocks with retained ranks at the i9's simulated cell and passes the library's tests.
 
 ## 6. Also considered, and not built
 
@@ -113,8 +129,9 @@ cost is one pass over about 3,240 strips and 257 stores.
 
 `bench-output-residency-i9` ([registration](../../research/composition-probes/direct-output-residency/i9/README.md)):
 arms 0, R, R+O1, R+O2, R+O3 in one binary, ten workers, both corpora and three guards, with L3-miss
-counters. It needs an independent exact-head review, then a queue row. Arm R's production change is a
-separate PR in safe code. It should not merge before that result.
+counters. It needs an independent exact-head review, then a queue row. If R is a GAIN there, apply
+`arm-r.patch` and take it through production acceptance. If an O depth advances, it needs a production
+form first: the prototype's lent memory cannot ship.
 
 **Not shown:** any i9 time; the i9's real L3 policy; whether 6.8% is mostly this effect, since the v0.5.33
 counters do not separate it from fault handling or memory bandwidth; peak memory for the overlays, which

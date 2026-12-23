@@ -10,6 +10,7 @@ Record: [the journal entry](../../../docs/journal/2026-12-23-direct-output-resid
 | `region.py` | a worker's lines a block by region, and how many are stored to first |
 | `overlay.py` | stages the arms on a scratch copy of v0.5.35 (retirement, arm R, arm O) |
 | `ab/` | paired calls, exactness, metadata equality, damaged inputs |
+| `arm-r.patch` | arm R as a production change with tests, against `origin/master` 0164e72d; not applied |
 | `score.py` | the VM runs' paired ratios |
 | `results/` | raw VM rows and the replay's output |
 

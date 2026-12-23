@@ -1,7 +1,7 @@
 # bench-output-residency-i9: registration
 
 Frozen 23 December 2026, before any i9 data. Investigation `decoder-composition--direct-output-residency`.
-Mechanism evidence. It decides whether arm R's production PR goes to acceptance and whether any arm-O
+Mechanism evidence. It decides whether arm R's patch (`../arm-r.patch`) becomes a production PR and whether any arm-O
 depth earns a production build. It changes nothing by itself.
 
 **Question.** On `decode_parallel`'s direct route at ten threads, fresh output every call:
@@ -29,7 +29,8 @@ call's bytes are compared with a reference that is itself checked against libbzi
 - An O depth passes if, against arm 10, x4's interval is below 1, the distinct point is at most 1 and no
   guard fails. The shallowest passing depth within 0.003 of the best advances. If none passes, STOP.
 
-**Predictions.** R 0.975 (0.965 to 0.985) on x4 and 0.98 on distinct blocks. Against arm 10 on x4:
+**Predictions.** R 0.978 (0.965 to 0.99) on x4 and 0.988 (0.975 to 1.00) on distinct blocks; the VM
+read 0.981 [0.969, 0.993] and 0.995 [0.980, 1.009]. Against arm 10 on x4:
 110 0.997 (0.985 to 1.005), 210 0.990 (0.975 to 1.00), 310 0.978 (0.96 to 0.995), from 32 cycles a prevented
 fill, which charges the whole 6.8% to refills and so is an upper estimate. LLC store and load
 misses per block fall in the same order; if they do not, the replay's account is wrong whatever the time.

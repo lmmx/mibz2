@@ -1,0 +1,257 @@
+diff --git a/src/kernel_hits.rs b/src/kernel_hits.rs
+index 8fa12d6847..1c1dad49ed 100644
+--- a/src/kernel_hits.rs
++++ b/src/kernel_hits.rs
+@@ -19,7 +19,6 @@ macro_rules! sites {
+ 
+ sites! {
+     OpenConstruct: "an Open construction with induction (construct_capped/record, INDUCE)",
+-    RankSkipProgram: "retained-ranks not tried: a program capture (rle_meta.enabled)",
+     RankSkipWide: "retained-ranks not tried: wide links",
+     RankBuilt: "retained-ranks (R) built the construction",
+     RankFallback: "retained-ranks tried and refused: induced_inline_short (stock Elim)",
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..b476d04651 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -935,12 +935,10 @@ impl Kernel {
+         #[cfg(not(feature = "a6b-endpoint-redesign"))]
+         let use_redesign = false;
+         #[cfg(feature = "retained-ranks")]
+-        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
++        let try_rank = INDUCE && !use_redesign && !self.wide(ns);
+         if INDUCE {
+             kernel_hit!(OpenConstruct);
+-            if self.rle_meta.enabled {
+-                kernel_hit!(RankSkipProgram);
+-            } else if self.wide(ns) {
++            if self.wide(ns) {
+                 kernel_hit!(RankSkipWide);
+             }
+         }
+@@ -1024,6 +1022,10 @@ impl Kernel {
+ 
+         #[cfg(feature = "retained-ranks")]
+         let rank_cursors = if fused_rank_res.is_none() && try_rank {
++            // A program capture reads these with `RleMeta::ret_start`; no other route does.
++            if self.rle_meta.enabled {
++                self.rle_meta.first = starts(all);
++            }
+             self.induced_rank_edges(
+                 ns,
+                 n,
+@@ -3692,6 +3694,69 @@ mod retained_e2e_tests {
+         }
+     }
+ 
++    /// A program capture reads the same `RleMeta` whichever construction built the block. The wide
++    /// links still take the two-order one, so forcing them gives the reference.
++    #[cfg(not(miri))]
++    #[test]
++    fn retained_ranks_give_the_capture_the_same_metadata() {
++        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
++        let mut next = |m: u32| {
++            seed ^= seed << 13;
++            seed ^= seed >> 7;
++            seed ^= seed << 17;
++            (seed % u64::from(m)) as u32
++        };
++        let (mut k, mut out, mut valid) = (Kernel::default(), Vec::new(), 0);
++        for case in 0..200 {
++            let letters = [2, 3, 9, 40, 250][case % 5];
++            let (mut runs, mut c) = (Vec::new(), 0u32);
++            for _ in 0..1500 {
++                c = (c + 1 + next(letters - 1)) % letters;
++                let w = if next(12) == 0 {
++                    17 + next(300)
++                } else {
++                    1 + next(5)
++                };
++                runs.push((c as u8, w));
++            }
++            let (recs, l) = pack_records(&runs);
++            let (n, p) = (l.len() as u32, next(l.len() as u32));
++            let mut meta = |wide: bool| {
++                k.endpoint.force_wide = wide;
++                k.rle_meta.enabled = true;
++                let inj = records_injective(&recs);
++                k.construct_capped::<true, true>(
++                    &recs,
++                    inj,
++                    n,
++                    p,
++                    LIMIT,
++                    Cap::NONE,
++                    &mut out,
++                    false,
++                )
++                .expect("no cap");
++                k.rle_meta.enabled = false;
++                k.endpoint.force_wide = false;
++                let r = &k.rle_meta;
++                valid += u32::from(r.valid);
++                format!(
++                    "{} {} {:?} {:?} {:?} {:?} {:?}",
++                    r.valid,
++                    r.raw_mass,
++                    r.ret_start,
++                    r.aa_band_starts,
++                    r.aa_bands,
++                    r.suffix_bands,
++                    r.interior_bands
++                )
++            };
++            assert_eq!(meta(false), meta(true), "case {case}, n {n}, p {p}");
++        }
++        // (a block whose words overflow its small tape refuses the same way in both)
++        assert!(valid >= 100, "metadata built {valid} of 400 times");
++    }
++
+     #[cfg(all(
+         feature = "retained-ranks",
+         any(feature = "atlas-stack", feature = "atlas-fused-seal-wire")
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 082295749d..d2fd42e8eb 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -528,6 +528,9 @@ impl Kernel {
+         let direct = rank.map(|(m, thick)| {
+             assert_eq!(L::STRIDE, 4);
+             let (strips_raw, image) = hdr.split_at_mut(3 * ns);
++            if collect_meta {
++                retained::ret_starts(strips_raw, n, m, &rle_meta.first, &mut rle_meta.ret_start);
++            }
+             retained::rank_nodes_from_edges(
+                 ns,
+                 n,
+diff --git a/src/open/endpoint/out_scratch_flat/retained.rs b/src/open/endpoint/out_scratch_flat/retained.rs
+index 736ff6fcea..5e669b7b26 100644
+--- a/src/open/endpoint/out_scratch_flat/retained.rs
++++ b/src/open/endpoint/out_scratch_flat/retained.rs
+@@ -118,10 +118,38 @@ pub(super) fn rank_nodes_from_edges(
+     (last + 1, widest)
+ }
+ 
++/// `RleMeta::ret_start`: how many retained rows precede each letter's first row, from the strips
++/// `[from, _, width << 8 | byte]` in row order, and `m` at index 256. No row of a strip is
++/// retained, so a letter whose first row is inside one starts at the strip's own retained rank.
++/// The two-order construction gets these while it lays out its gaps; this one never leaves
++/// retained coordinates, so it derives them here for a program capture.
++pub(super) fn ret_starts(
++    strips_raw: &[u32],
++    n: u32,
++    m: u32,
++    first: &[u32; 256],
++    ret_start: &mut [u32; 257],
++) {
++    let (mut b, mut gone) = (0usize, 0u32);
++    for sw in strips_raw.chunks_exact(3) {
++        let (from, end) = (sw[0], sw[0] + (sw[2] >> 8));
++        while b < 256 && first[b] < end {
++            ret_start[b] = first[b].min(from) - gone;
++            b += 1;
++        }
++        gone += end - from;
++    }
++    assert_eq!(n - gone, m);
++    for (r, &f) in ret_start[b..256].iter_mut().zip(&first[b..]) {
++        *r = f - gone;
++    }
++    ret_start[256] = m;
++}
++
+ #[cfg(all(test, feature = "retained-ranks"))]
+ mod tests {
+     use super::super::*;
+-    use super::rank_nodes_from_edges;
++    use super::{rank_nodes_from_edges, ret_starts};
+     use crate::open::LIMIT;
+ 
+     // Independent absolute-position model. A label is either a domain
+@@ -318,6 +346,41 @@ mod tests {
+         assert_eq!(run(false), run(true));
+     }
+ 
++    /// `ret_starts` against its definition: count the rows before each letter's first row that lie
++    /// in no strip.
++    fn check_ret_starts(runs: &[(u8, u32)], p: u32) {
++        let inp = build_edges(runs, p);
++        let mut counts = [0u32; 256];
++        for &(b, w) in runs {
++            counts[usize::from(b)] += w;
++        }
++        let first = crate::open::starts(counts);
++        let mut kept = vec![true; inp.n as usize];
++        for s in inp.strips_raw.chunks_exact(3) {
++            kept[s[0] as usize..(s[0] + (s[2] >> 8)) as usize].fill(false);
++        }
++        let mut before = vec![0u32];
++        for k in kept {
++            before.push(before.last().unwrap() + u32::from(k));
++        }
++        let mut got = [u32::MAX; 257];
++        ret_starts(&inp.strips_raw, inp.n, inp.m, &first, &mut got);
++        for b in 0..256 {
++            assert_eq!(got[b], before[first[b] as usize], "letter {b}, p {p}");
++        }
++        assert_eq!(got[256], inp.m);
++    }
++
++    #[test]
++    fn miri_ret_starts_at_strip_edges() {
++        // first rows on a strip's first row, inside it, on its end, and past every row
++        check_ret_starts(&[(1, 17), (0, 17)], 0);
++        check_ret_starts(&[(1, 17), (0, 17)], 33);
++        check_ret_starts(&[(0, 3), (2, 40), (1, 3), (0, 20)], 1);
++        check_ret_starts(&[(255, 40), (0, 1)], 20);
++        check_ret_starts(&[(7, 16)], 1);
++    }
++
+     #[test]
+     fn miri_retained_link_and_tape_bounds() {
+         check_order(&[(7, 16)], 1, true);
+@@ -347,7 +410,9 @@ mod tests {
+                 r.push((c, w));
+                 end += w;
+             }
+-            check_order(&r, next() % end, true);
++            let p = next() % end;
++            check_ret_starts(&r, p);
++            check_order(&r, p, true);
+         }
+     }
+ 
+diff --git a/tests/kernel_routes.rs b/tests/kernel_routes.rs
+index 7adb45270f..b2c170a7f8 100644
+--- a/tests/kernel_routes.rs
++++ b/tests/kernel_routes.rs
+@@ -130,16 +130,15 @@ fn shipped_routes_and_their_sstar_kernels() {
+     };
+     // What each route runs (true) or does not (false), on Wikidata x1 at this cell.
+     // decode_parallel keeps 0.5.34's direct route: every Open block is captured as a Program
+-    // for the deferred interval tour (placed::contiguous). Program capture needs the run-length
+-    // metadata that retained-ranks replaces, so R is skipped there (RankSkipProgram), and
+-    // Program::emit checks its CRC per tile with crc::update_with, not settle-v6, so S does
+-    // not run either; B builds the blocks' inverse BWT and M finds the block boundaries. The
++    // for the deferred interval tour (placed::contiguous), built by R, which also derives the
++    // run-length metadata the capture needs. Program::emit checks its CRC per tile with
++    // crc::update_with, not settle-v6, so S does not run. M finds the block boundaries. The
+     // streaming reader finds blocks with its sequential scanner (stream::Scanner): it has no
+     // magic scan for M to replace. A routing change must update this table.
+     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
+     let expect: [Row; 4] = [
+         ("factorial engine", &factorial, [true, true, true, true]),
+-        ("decode_parallel", &direct, [false, true, false, true]),
++        ("decode_parallel", &direct, [true, true, false, true]),
+         ("parallel_in_memory lent", &lent, [true, true, true, true]),
+         (
+             "parallel (streaming) lent",
+@@ -176,7 +175,7 @@ fn shipped_routes_and_their_sstar_kernels() {
+         open,
+         "an Open block on decode_parallel missed the deferred tour"
+     );
+-    assert_eq!(get(&direct, Site::RankSkipProgram), open);
++    assert_eq!(get(&direct, Site::RankBuilt), open);
+     assert_eq!(get(&direct, Site::ElimBm8), open);
+     for s in [&factorial, &lent, &stream] {
+         assert_eq!(get(s, Site::ProgramCaptured), 0);
