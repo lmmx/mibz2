@@ -38,3 +38,11 @@ dictionary was edited, or before a construction exists, keep today's path.
 Implement in `src/` if C3's median is at most 0.85 in the default and the branch-aligned build, every
 output and every malformed-input result matches v0.5.35, and x4 and text show no loss (upper 95% bound
 at most 1.01 for x4). Otherwise stop with the measured bound.
+
+## Second arm, added after the first counts and timing of `reuse`, before any run of this arm
+
+The counts showed that 15 of 18 refusals are the fixed limit of 4,096 hits; the other three are blocks whose
+metadata is not valid (reason 7). `hits` raises the limit to 65,535 on top of `reuse`, so that the dictionary's
+own code budget (`stop`) decides. Prediction: at least 10 of the 15 become programs, plan time
+of those blocks 0.55 (0.45 to 0.75) of shipped, and the whole call gains at least 2 points over `reuse` on
+rust. If the search and guards cost more than the settle they save, it loses to `reuse` and is dropped.

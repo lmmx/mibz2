@@ -43,3 +43,12 @@ Then whole fresh `decode_parallel` calls with only the cap changed, in one binar
 - Between the two: report, no change nominated.
 - If Open *loses* below 0.27 at four workers, the finding is the opposite one (the cap is too high for
   distinct data) and the same rule applies with the arms exchanged.
+
+## Composed arm, added after the crossover was read, before it was run
+
+Read at four workers: Open beats Segmented on 21 of 21 refused Wikidata blocks (median 0.62 to 0.71 by run).
+Off Wikidata the first table put the crossover near m/n 0.27, but there Open was paying for two
+constructions on most blocks (decoder-composition--capture-refusal-reuses-construction); with one, it wins to about 0.36.
+`both` = reuse plus a cap of min(297,000, 0.33 n), the r/n < 0.21 band unchanged. Predictions for a fresh
+direct call at four workers: distinct 1,200 at 0.965 (0.94 to 0.985); Wikidata x4 and text 1.00 with no
+block changing route; rust, json, py at or below `reuse`; prose and elf 0.97 to 1.01.
