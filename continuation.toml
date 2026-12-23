@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "explore--cap-heads"
+critical = false
+declared_at = 1798023417
+dep = "pr:3927@e215c1458f2bc5439599a5fa04f255086d0f57e3"
+independent = false
+key = "explore--cap-heads--integrate"
+next = "Reacquire explore--cap-heads (mechanism lean-cap127-head-sum), verify exact head of #3927, resolve any cancelled CI jobs or other blockers, merge under frontier/OPERATIONS.md gates, check merged head, and release."
+priority = 3
+state = "waiting"
