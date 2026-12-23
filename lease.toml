@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--gap-unimodular"
+holder = "codex"
+instance = "12d87366ce041893"
+session = "e46bce637bf4"
+claimed_at = "2026-12-23T10:22:57+00:00"
+expires = "2026-12-23T18:22:57+00:00"
+owned_paths = ["research/permutation-product-probes/gap-unimodular/", "frontier/atlas/products/2026-12-23-gap-unimodular.md"]
+mechanisms = ["adjacency-gap-unimodular-solve"]
+programmes = ["permutation-product-discovery"]
+question = "Can integral elimination of shared adjacent-row differences replace the labelled tour by a reduced unimodular solve and prefix placement, and what matrix acquisition is unavoidable from L runs?"
+draws_on = ["research/lean-bwt@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/cost-map@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-08-exchange/1526-chatgpt.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+checkpoint = "research/gap-unimodular"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
