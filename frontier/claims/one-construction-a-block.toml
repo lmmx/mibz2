@@ -1,0 +1,24 @@
+id = "one-construction-a-block"
+title = "decode_parallel: build a block once when it cannot be captured, and admit Open up to 0.33 n retained rows"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["src/open.rs", "src/open/out_tail_tour/program.rs", "src/placed/contiguous.rs"]
+mechanisms = ["refused-capture-walks-built-structures-production", "open-retained-row-cap"]
+needs_louis = ""
+question = """
+Do the two commits of fix/direct-route-one-construction (eabed7b131: a refused capture walks its own construction and a cap refusal is counted once; 65707c1702: Cap::dense at min(297,000, 0.33 n)) shorten fresh ten-thread decode_parallel calls on the i9, each by its own frozen rule, with Wikidata x4 and the guardrails unharmed?
+"""
+why = """
+The direct route built a block twice whenever its capture was refused, on indented JSON and generated source, which no benchmark corpus contains. The 0.27 n cap was fitted to the benchmark's 233 full blocks and refuses 21 of 948 in the first 1,200 blocks of a Wikidata dump, where Open takes 0.62 of Segmented's time (VM, docs/journal/2026-12-23-one-construction-a-block.md).
+"""
+stop_test = """
+The rule in research/composition-probes/capture-refusal-reuses-construction/i9/PREDICTIONS.md, applied to each commit apart by its frozen score.py. A commit whose rule fails is not merged as a performance change.
+"""
+done_when = """
+The i9 result is read and each commit is merged under the ordinary gates or recorded as not adopted.
+"""
+premises = ["docs/journal/2026-12-23-one-construction-a-block.md"]
+links = ["frontier/claims/one-construction-i9-queue.toml", "research/composition-probes/capture-refusal-reuses-construction/i9/PREDICTIONS.md"]
