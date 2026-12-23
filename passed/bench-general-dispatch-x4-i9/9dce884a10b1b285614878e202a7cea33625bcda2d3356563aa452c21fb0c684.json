@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-23T12:51:07Z",
+ "commit": "3a953d8f598cf84da307bd07aaf1649c4ad6844a",
+ "components": {
+  "bench": "0611c02831273477a263242c45fd1fec58d311f9ed079b3d61be8f44989ca720",
+  "build": {
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "03fc7b5221de20d69837a24eeff5391c5a394a6d",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "b83a0e40c0f865d1c7e7e561d6f7e4e7f5a848ed",
+   "tests": "f16fdbe76422a45afafa60107f4f61dd9e64c057"
+  },
+  "definition": "defa80d7133ba2722a6fd687ad635f3d9da0fd541a7243a0da15542c6b707976",
+  "entry": "263f6539c0418f467eace03eb0f165b4adb8e0939b30b955f432f2c6f6dd5d8a",
+  "paths": {
+   "research/composition-probes/general-dispatch-x4-i9": "a86be243d330b20e85e9e06ebd73b482d987b525"
+  },
+  "plan": "f372db7a5f5665485a71e4ca4ecbe0a8f2a79282",
+  "preamble": "7cb72e02f0fc35d5db2ddd13727ae60252c19677052deebcb471787b16cd5abe",
+  "queue_rows": "e399ae543d66a572dd079d3811c7d4f70ba617b0b8d891abe13809a01cbc5167",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "9dce884a10b1b285614878e202a7cea33625bcda2d3356563aa452c21fb0c684",
+ "recipe": "bench-general-dispatch-x4-i9",
+ "run_id": "51310733209",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51310733209"
+}
