@@ -1,16 +1,16 @@
 {
- "at": "2026-12-23T10:55:30+00:00",
+ "at": "2026-12-23T12:04:29+00:00",
  "blocked": [
   {
    "fix": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
    "gate": "ci",
-   "pin": "53cdfd57701a18b444c301d9728316d9183346f3",
-   "reason": "check 'macos (macos-15, x86_64)' is completed/cancelled",
+   "pin": "5decc56751f967bec3142975ce7fb874cfc9d1da",
+   "reason": "check 'validate (bench-contended-first-touch-i9)' is queued/None",
    "recipe": "bench-contended-first-touch-i9",
-   "since": "2026-12-23T10:04:31+00:00"
+   "since": "2026-12-23T11:28:49+00:00"
   }
  ],
- "default_head": "0164e72d0a7fc7e0924d649e4dd2917b80239f30",
+ "default_head": "508c425658a9e42cf02f0ce74ce6db4d02326b8c",
  "rows": [
   {
    "gate": "",
@@ -105,7 +105,7 @@
   {
    "gate": "ci",
    "outcome": "refused",
-   "pin": "53cdfd57701a18b444c301d9728316d9183346f3",
+   "pin": "5decc56751f967bec3142975ce7fb874cfc9d1da",
    "recipe": "bench-contended-first-touch-i9"
   }
  ],
