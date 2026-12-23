@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "9f529a6b12185983",
   "custody_deadline": "2026-12-23T12:18:37Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference for theoretical algorithm synthesis with proof and cost; owner bound and available peer slots 3; first clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 3,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-23T10:18:37Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-23T10:18:37Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T10:19:05Z"
 }
