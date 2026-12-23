@@ -40,7 +40,7 @@ EDITS = [
     ("map: ignore a refusal", MAP, "if p as isize == -1 {", "if p as isize == -2 {"),
     (
         "map: a fresh mapping instead of an extension",
-        INTO,
+        MAP,
         "if self.len == 0 {\n                sys::mmap(",
         "if self.len < usize::MAX {\n                sys::mmap(",
     ),

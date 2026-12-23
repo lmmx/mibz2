@@ -364,6 +364,13 @@ mod decodes {
                 );
             }
         }
+        // without a fault: growth in proportion
+        for w in ROUTES {
+            let (mut room, mut spare) = (Noted::<Other>::default(), Spare::default());
+            let (got, t) = into(&bombs, w, &mut room, &mut spare);
+            assert!(got.unwrap().len() == 270_000_000 && t.grows > 0, "{w:?}");
+            assert!(room.1 <= 2 * 270_000_000, "{w:?}: asked for {}", room.1);
+        }
         // good streams first: the room grows as `decode_parallel`'s output does, then goes back
         let mut late = [&small[..], &bombs[..]].concat();
         late.push(0);
@@ -405,6 +412,9 @@ mod decodes {
             Ok(0),
             "a refused attempt's is dropped"
         );
+        // refused before it takes the scratch: production still has the room
+        assert!(decode(&mut out, b"BZh9").is_err());
+        assert_eq!(decode(&mut out, &z), Ok(0));
     }
 
     /// Drop and `release` unmap: 64 leaked rooms would be 64 GiB of address space
