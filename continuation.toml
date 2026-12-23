@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--monotone-tier-cascades--merge-3917"
 next = "Integrate #3917 when green. Re-acquire grothendieckian-synthesis --investigation monotone-tier-cascades --mechanism monotone-queue-tier-suffix-contraction using the question on the released lease. Verify ownership, inspect exact head and checks via coord.py, squash with expected head and explicit message, verify --merged, release and close continuation. Results and rules in research/synthesis/monotone-tier-cascades/README.md. No further scoring."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "f9198ed21680"
-waiter_until = 1798023170
