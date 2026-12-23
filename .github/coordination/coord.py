@@ -41,6 +41,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 def get(url, method="GET", body=None):
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"Accept": "application/vnd.github+json",
+                                          "Content-Type": "application/json",
                                           "User-Agent": "mibz2-merge-check"})
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:

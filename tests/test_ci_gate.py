@@ -754,6 +754,17 @@ class Command(unittest.TestCase):
         self.assertEqual(calls[3:], [("DELETE", "/issues/1/labels/ready", None),
                                      ("POST", "/issues/1/labels", {"labels": ["ready"]})])
 
+    def test_what_is_sent_is_declared_json(self):
+        # urllib calls a body a form unless told; GitHub answers 415 to that when a label is added
+        for send in (lambda: coord.get(f"{coord.API}/x", "POST", {"labels": ["ready"]}),
+                     lambda: gate.api("x", "POST", labels=["ready"])):
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "t"}), mock.patch("urllib.request.urlopen") as opened:
+                opened.return_value.__enter__.return_value.read.return_value = b"{}"
+                send()
+            request = opened.call_args.args[0]
+            self.assertEqual((request.get_method(), request.get_header("Content-type"), json.loads(request.data)),
+                             ("POST", "application/json", {"labels": ["ready"]}))
+
     def test_ready_asks_nothing_at_another_head(self):
         for sha in (HEAD, HEAD[:12]):
             with mock.patch.object(coord, "get", return_value={"head": {"sha": OTHER}}) as get, \

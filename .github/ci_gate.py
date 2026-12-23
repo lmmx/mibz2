@@ -176,8 +176,8 @@ def api(path, method="GET", **fields):
         req = urllib.request.Request(
             f"https://api.github.com/repos/{REPO}/{path}", method=method,
             data=json.dumps(fields).encode() if fields else None,
-            headers={"Accept": "application/vnd.github+json", "User-Agent": "mibz2-merge-check",
-                     "Authorization": f"Bearer {token}"})
+            headers={"Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                     "User-Agent": "mibz2-merge-check", "Authorization": f"Bearer {token}"})
         with urllib.request.urlopen(req, timeout=60) as got:
             text = got.read()
     else:
