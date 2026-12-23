@@ -1,0 +1,14 @@
+id = "decoder-composition--retained-ranks-program"
+holder = "antigravity"
+instance = "9f91981be87d7c70"
+session = "5cd6892b7d79"
+claimed_at = "2026-12-23T10:25:13+00:00"
+expires = "2026-12-23T18:25:13+00:00"
+owned_paths = ["research/composition-probes/retained-ranks-program/"]
+mechanisms = ["retained-ranks-rle-meta-program"]
+programmes = ["decoder-composition"]
+question = "Can retained-ranks (R) run together with Program::capture (rle_meta) on 0.5.35 decode_parallel without losing the deferred interval tour, and what additional work in rank_nodes_from_edges, assign_bottom, and elim_seal can be eliminated on real Wikidata and distinct blocks?"
+draws_on = ["src/open/endpoint/out_scratch_flat/retained.rs@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "frontier/claims/hot-loop-chain-induction-setup.toml@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+checkpoint = "research/retained-ranks-program"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
