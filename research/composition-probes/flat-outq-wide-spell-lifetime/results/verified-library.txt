@@ -1,0 +1,79 @@
+The code pin 133627972a18e62983df09a16045c5378b9bb580 contains the
+initial test fixture. No timing row preceded the correction. Original
+project.rs SHA-256
+060083764699373e8e620e03a4e8a67085c4cd26342e8c6cfd0c61429757f235
+Test-only correction
+327fb4b4118a360eedd5b9b256334a3dda126aa684c7ef400c866de5ddd39822
+
+Each staged source tree has 67 .rs files under src. Compute SHA-256 over
+the sorted relative path strings (UTF-8), each followed by NUL and the
+32 binary bytes of the file SHA-256. Sort as Python Path objects.
+Original
+b2436add7eaab20e08165bafc660f3b05fd0a5dbd6536e2864626d9f13f0449b
+Corrected
+a8fbc8c0f861e671a4e9470f01ec5697588840af2a799049ad126dfe6c0c076a
+Both, dropping the suffix starting with #[cfg(test)] in open/commit/project.rs
+01646e7b4ec321775000df333de971fc3e0cf1d457910ddd588e567c30e243dc
+
+Corrected staged library, using the locked bzip2 dependency from Cargo.
+Set deps to the build's release/deps directory. Run in the staging root.
+CARGO_PKG_VERSION=0.5.31 CARGO_MANIFEST_DIR="$PWD" rustc --test --edition=2021 --cfg 'feature="out-scratch-flat"' --crate-name mibz2 src/lib.rs -Copt-level=1 -Ccodegen-units=4 -Clto=off -L dependency="$deps" --extern bzip2="$deps/libbzip2-9a93e1b079537225.rlib" -o local-library-tests
+./local-library-tests --test-threads 3
+90e5387f2925f17d474451afa7fb5478a5a5aa98b854c2702a396a3ee55c0018  local-library-tests
+
+Original VM conditions, CPUs 0-4. Selected test lines and disposition.
+285 passed, 1 failed, 6 ignored, 0 unfinished
+running 292 tests
+test open::commit::project::tests::binary_seams ... ok
+test open::commit::project::tests::page_front_seam_full_range_and_repeat ... ok
+test open::commit::tests::front_limit_postpones_cleanly ... ok
+test open::commit::tests::all_binary_seams_both_paths ... ok
+test parallel::plan_tests::the_policy_here ... FAILED
+test placed::contiguous::pooled_contiguous_tests::empty_streams_and_short_destinations ... ok
+test placed::contiguous::pooled_contiguous_tests::dense_magics_are_bounded_across_stripes_and_tiles ... ok
+test placed::contiguous::pooled_contiguous_tests::late_corruption_after_multiple_growths_preserves_error ... ok
+test placed::contiguous::pooled_contiguous_tests::linear_finish_matches_the_ring_at_run_and_tile_boundaries ... ok
+test placed::contiguous::pooled_contiguous_tests::multiple_streams_and_routes ... ok
+test placed::contiguous::pooled_contiguous_tests::epoch_joins_keep_every_plan_and_finish_exactly_once ... ok
+test placed::contiguous::pooled_contiguous_tests::one_block_can_expand_beyond_the_inverted_row_limit ... ok
+test placed::contiguous::pooled_contiguous_tests::reservation_refusal_after_real_writes_replays_the_public_decoder ... ok
+test placed::contiguous::pooled_contiguous_tests::runs_across_tiles_and_capacity_fallback ... ok
+test placed::contiguous::pooled_contiguous_tests::speculative_candidates_cannot_escape_the_chain ... ok
+test placed::contiguous::pooled_contiguous_tests::unaligned_item_limit_starts_with_its_first_byte ... ok
+test placed::contiguous::pooled_contiguous_tests::recovery_matches_error_kind_block_and_bit ... ok
+
+failures:
+
+---- parallel::plan_tests::the_policy_here stdout ----
+
+thread 'parallel::plan_tests::the_policy_here' (992442) panicked at src/parallel.rs:7218:13:
+5 cores of 4 CPUs
+
+
+failures:
+    parallel::plan_tests::the_policy_here
+
+test result: FAILED. 285 passed; 1 failed; 6 ignored; 0 measured; 0 filtered out; finished in 1384.20s
+
+Quota-aligned validation only. Same executable. No timed retry.
+taskset -c 0-3 ./local-library-tests --test-threads 3
+286 passed, 0 failed, 6 ignored, 0 unfinished
+running 292 tests
+test open::commit::project::tests::binary_seams ... ok
+test open::commit::project::tests::page_front_seam_full_range_and_repeat ... ok
+test open::commit::tests::all_binary_seams_both_paths ... ok
+test open::commit::tests::front_limit_postpones_cleanly ... ok
+test parallel::plan_tests::the_policy_here ... ok
+test placed::contiguous::pooled_contiguous_tests::dense_magics_are_bounded_across_stripes_and_tiles ... ok
+test placed::contiguous::pooled_contiguous_tests::empty_streams_and_short_destinations ... ok
+test placed::contiguous::pooled_contiguous_tests::epoch_joins_keep_every_plan_and_finish_exactly_once ... ok
+test placed::contiguous::pooled_contiguous_tests::late_corruption_after_multiple_growths_preserves_error ... ok
+test placed::contiguous::pooled_contiguous_tests::linear_finish_matches_the_ring_at_run_and_tile_boundaries ... ok
+test placed::contiguous::pooled_contiguous_tests::multiple_streams_and_routes ... ok
+test placed::contiguous::pooled_contiguous_tests::one_block_can_expand_beyond_the_inverted_row_limit ... ok
+test placed::contiguous::pooled_contiguous_tests::recovery_matches_error_kind_block_and_bit ... ok
+test placed::contiguous::pooled_contiguous_tests::runs_across_tiles_and_capacity_fallback ... ok
+test placed::contiguous::pooled_contiguous_tests::reservation_refusal_after_real_writes_replays_the_public_decoder ... ok
+test placed::contiguous::pooled_contiguous_tests::unaligned_item_limit_starts_with_its_first_byte ... ok
+test placed::contiguous::pooled_contiguous_tests::speculative_candidates_cannot_escape_the_chain ... ok
+test result: ok. 286 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 1122.13s

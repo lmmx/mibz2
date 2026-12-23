@@ -1,0 +1,1638 @@
+{
+  "corpus": "corpora/wikidata.bz2 (233 Open blocks)",
+  "entries": [
+    {
+      "arm": "b2i_bmi1",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "bmi1_tzcnt_blsr",
+      "ms_233_default": 6.217,
+      "ms_233_jcc32": 6.274,
+      "ns_per_unit_default": 26.2653,
+      "ns_per_unit_jcc32": 26.5046,
+      "paired_default": {
+        "max": 45.199,
+        "median": 44.8929,
+        "min": 44.5859
+      },
+      "paired_jcc32": {
+        "max": 45.5092,
+        "median": 45.2149,
+        "min": 44.8568
+      },
+      "primitive_id": "simdjson_bitmask_to_index_tzcnt",
+      "provenance": {
+        "commit_or_year": "3964a5a2",
+        "licence": "Apache-2.0",
+        "project": "simdjson",
+        "source": "haswell/bitmanipulation.h, json_structural_indexer.h"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "b2i_ref",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 8.449,
+      "ms_233_jcc32": 7.792,
+      "ns_per_unit_default": 35.6943,
+      "ns_per_unit_jcc32": 32.9176,
+      "paired_default": {
+        "max": 61.4103,
+        "median": 61.0141,
+        "min": 60.6492
+      },
+      "paired_jcc32": {
+        "max": 56.9791,
+        "median": 56.1855,
+        "min": 55.4801
+      },
+      "primitive_id": "simdjson_bitmask_to_index_tzcnt",
+      "provenance": {
+        "commit_or_year": "3964a5a2",
+        "licence": "Apache-2.0",
+        "project": "simdjson",
+        "source": "haswell/bitmanipulation.h, json_structural_indexer.h"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "chase_k4",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_k4",
+      "ms_233_default": 1.718,
+      "ms_233_jcc32": 1.721,
+      "ns_per_unit_default": 0.45,
+      "ns_per_unit_jcc32": 0.4509,
+      "paired_default": {
+        "max": 0.3695,
+        "median": 0.3683,
+        "min": 0.368
+      },
+      "paired_jcc32": {
+        "max": 0.4389,
+        "median": 0.3687,
+        "min": 0.3675
+      },
+      "primitive_id": "avx2_gather_step_k4",
+      "provenance": {
+        "commit_or_year": "2017",
+        "licence": "public literature",
+        "project": "Ainsworth & Jones 2017",
+        "source": "CGO 2017 Software Prefetching for Indirect Accesses"
+      },
+      "stages": [
+        "chase",
+        "fallback-bwt"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "row"
+    },
+    {
+      "arm": "chase_k8_gather",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "rows 44,126: slower than scalar K=4 on GDS-mitigated CPUs",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_vpgatherdd_k8",
+      "ms_233_default": 3.63,
+      "ms_233_jcc32": 3.634,
+      "ns_per_unit_default": 0.951,
+      "ns_per_unit_jcc32": 0.952,
+      "paired_default": {
+        "max": 0.7886,
+        "median": 0.7785,
+        "min": 0.7773
+      },
+      "paired_jcc32": {
+        "max": 0.8138,
+        "median": 0.7781,
+        "min": 0.775
+      },
+      "primitive_id": "avx2_gather_step_k8_vpgather",
+      "provenance": {
+        "commit_or_year": "2013",
+        "licence": "clean-room idiom",
+        "project": "Intel AVX2 ISA",
+        "source": "vpgatherdd 8-lane gather (dead-end rows 44,126)"
+      },
+      "stages": [
+        "chase",
+        "fallback-bwt"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "row"
+    },
+    {
+      "arm": "cmp32_avx2",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_vpermd_lut",
+      "ms_233_default": 4.262,
+      "ms_233_jcc32": 4.333,
+      "ns_per_unit_default": 0.2815,
+      "ns_per_unit_jcc32": 0.2861,
+      "paired_default": {
+        "max": 0.7935,
+        "median": 0.7899,
+        "min": 0.7753
+      },
+      "paired_jcc32": {
+        "max": 0.803,
+        "median": 0.7998,
+        "min": 0.7903
+      },
+      "primitive_id": "dp_stream_compact_vpermd_u32",
+      "provenance": {
+        "commit_or_year": "2020",
+        "licence": "public literature",
+        "project": "data-parallel / AVX2",
+        "source": "256x8x4B vpermd compressstore emulation"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "cmp32_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 12.929,
+      "ms_233_jcc32": 13.028,
+      "ns_per_unit_default": 0.8539,
+      "ns_per_unit_jcc32": 0.8604,
+      "paired_default": {
+        "max": 2.4424,
+        "median": 2.3911,
+        "min": 2.368
+      },
+      "paired_jcc32": {
+        "max": 2.415,
+        "median": 2.4013,
+        "min": 2.3921
+      },
+      "primitive_id": "dp_stream_compact_vpermd_u32",
+      "provenance": {
+        "commit_or_year": "2020",
+        "licence": "public literature",
+        "project": "data-parallel / AVX2",
+        "source": "256x8x4B vpermd compressstore emulation"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "cmp8_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 11.556,
+      "ms_233_jcc32": 12.065,
+      "ns_per_unit_default": 0.7632,
+      "ns_per_unit_jcc32": 0.7968,
+      "paired_default": {
+        "max": 2.1885,
+        "median": 2.142,
+        "min": 2.1265
+      },
+      "paired_jcc32": {
+        "max": 2.2352,
+        "median": 2.2242,
+        "min": 2.2209
+      },
+      "primitive_id": "dp_stream_compact_vpshufb_u8",
+      "provenance": {
+        "commit_or_year": "2020",
+        "licence": "public literature",
+        "project": "data-parallel / Lemire",
+        "source": "256x8B/16B pshufb compress LUT + popcnt"
+      },
+      "stages": [
+        "pass-1",
+        "settle",
+        "induction"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "cmp8_ssse3",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "ssse3_pshufb_lut",
+      "ms_233_default": 2.643,
+      "ms_233_jcc32": 2.731,
+      "ns_per_unit_default": 0.1746,
+      "ns_per_unit_jcc32": 0.1804,
+      "paired_default": {
+        "max": 0.4937,
+        "median": 0.4889,
+        "min": 0.487
+      },
+      "paired_jcc32": {
+        "max": 0.5081,
+        "median": 0.5044,
+        "min": 0.5008
+      },
+      "primitive_id": "dp_stream_compact_vpshufb_u8",
+      "provenance": {
+        "commit_or_year": "2020",
+        "licence": "public literature",
+        "project": "data-parallel / Lemire",
+        "source": "256x8B/16B pshufb compress LUT + popcnt"
+      },
+      "stages": [
+        "pass-1",
+        "settle",
+        "induction"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "count0_avx2",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_popcnt",
+      "ms_233_default": 10.401,
+      "ms_233_jcc32": 10.404,
+      "ns_per_unit_default": 0.0496,
+      "ns_per_unit_jcc32": 0.0496,
+      "paired_default": {
+        "max": 0.142,
+        "median": 0.1417,
+        "min": 0.1405
+      },
+      "paired_jcc32": {
+        "max": 0.1401,
+        "median": 0.1395,
+        "min": 0.1387
+      },
+      "primitive_id": "avx2_vpsadbw_byte_hist_reduce",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2 idiom",
+        "source": "vpcmpeqb + vpmovmskb + popcnt"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    },
+    {
+      "arm": "count0_ref",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 24.452,
+      "ms_233_jcc32": 24.353,
+      "ns_per_unit_default": 0.1166,
+      "ns_per_unit_jcc32": 0.1161,
+      "paired_default": {
+        "max": 0.3336,
+        "median": 0.3331,
+        "min": 0.3311
+      },
+      "paired_jcc32": {
+        "max": 0.3278,
+        "median": 0.3269,
+        "min": 0.3249
+      },
+      "primitive_id": "avx2_vpsadbw_byte_hist_reduce",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2 idiom",
+        "source": "vpcmpeqb + vpmovmskb + popcnt"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    },
+    {
+      "arm": "crc_pclmul",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "rows 47,60,148: 128-bit PCLMULQDQ runs on Comet Lake i9",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "pclmulqdq_sse4.1",
+      "ms_233_default": 13.085,
+      "ms_233_jcc32": 13.208,
+      "ns_per_unit_default": 0.0624,
+      "ns_per_unit_jcc32": 0.063,
+      "paired_default": {
+        "max": 0.0361,
+        "median": 0.0358,
+        "min": 0.0356
+      },
+      "paired_jcc32": {
+        "max": 0.0367,
+        "median": 0.0363,
+        "min": 0.0359
+      },
+      "primitive_id": "avx2_pclmul_crc32_barrett",
+      "provenance": {
+        "commit_or_year": "2009",
+        "licence": "public literature",
+        "project": "Intel CLMUL 2009",
+        "source": "Gopal et al., Fast CRC with PCLMULQDQ"
+      },
+      "stages": [
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "crc_ref",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "rows 47,60,148: 128-bit PCLMULQDQ runs on Comet Lake i9",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 365.531,
+      "ms_233_jcc32": 363.692,
+      "ns_per_unit_default": 1.7431,
+      "ns_per_unit_jcc32": 1.7344,
+      "paired_default": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "paired_jcc32": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "primitive_id": "avx2_pclmul_crc32_barrett",
+      "provenance": {
+        "commit_or_year": "2009",
+        "licence": "public literature",
+        "project": "Intel CLMUL 2009",
+        "source": "Gopal et al., Fast CRC with PCLMULQDQ"
+      },
+      "stages": [
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "hist_tiled",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "portable_4way_tiled",
+      "ms_233_default": 74.225,
+      "ms_233_jcc32": 73.926,
+      "ns_per_unit_default": 0.354,
+      "ns_per_unit_jcc32": 0.3525,
+      "paired_default": {
+        "max": 1.0226,
+        "median": 1.0099,
+        "min": 1.0015
+      },
+      "paired_jcc32": {
+        "max": 0.9931,
+        "median": 0.9919,
+        "min": 0.9846
+      },
+      "primitive_id": "libcubwt_tiled_histogram_scan",
+      "provenance": {
+        "commit_or_year": "aa386cbb",
+        "licence": "Apache-2.0 (algo)",
+        "project": "libcubwt (algo only)",
+        "source": "libcubwt.cu; Merrill & Garland 2016 look-back scan"
+      },
+      "stages": [
+        "pass-1",
+        "wiring",
+        "fallback-bwt"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    },
+    {
+      "arm": "mtf_ref",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "row 140: -17% MCA on Skylake/Comet Lake; unmeasured on i9-10900K",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_copy_within",
+      "ms_233_default": 73.388,
+      "ms_233_jcc32": 74.559,
+      "ns_per_unit_default": 4.8468,
+      "ns_per_unit_jcc32": 4.9241,
+      "paired_default": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "paired_jcc32": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "primitive_id": "avx2_mtf_front_shift_32",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2 idiom / repo",
+        "source": "vpshufb+vpalignr+vpblendvb (dead-end row 140 V3)"
+      },
+      "stages": [
+        "mtf-and-runs"
+      ],
+      "track": "mtf_bytes",
+      "unit": "sym"
+    },
+    {
+      "arm": "mtf_ssse3",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "row 140: -17% MCA on Skylake/Comet Lake; unmeasured on i9-10900K",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "ssse3_3shuffle_near32",
+      "ms_233_default": 42.982,
+      "ms_233_jcc32": 43.093,
+      "ns_per_unit_default": 2.8386,
+      "ns_per_unit_jcc32": 2.846,
+      "paired_default": {
+        "max": 0.5865,
+        "median": 0.585,
+        "min": 0.5823
+      },
+      "paired_jcc32": {
+        "max": 0.5807,
+        "median": 0.5779,
+        "min": 0.5749
+      },
+      "primitive_id": "avx2_mtf_front_shift_32",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2 idiom / repo",
+        "source": "vpshufb+vpalignr+vpblendvb (dead-end row 140 V3)"
+      },
+      "stages": [
+        "mtf-and-runs"
+      ],
+      "track": "mtf_bytes",
+      "unit": "sym"
+    },
+    {
+      "arm": "nib_avx2",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_vpshufb",
+      "ms_233_default": 13.116,
+      "ms_233_jcc32": 12.936,
+      "ns_per_unit_default": 0.0625,
+      "ns_per_unit_jcc32": 0.0617,
+      "paired_default": {
+        "max": 0.1802,
+        "median": 0.1785,
+        "min": 0.1771
+      },
+      "paired_jcc32": {
+        "max": 0.1739,
+        "median": 0.1735,
+        "min": 0.1728
+      },
+      "primitive_id": "simdjson_nibble_vpshufb_classify",
+      "provenance": {
+        "commit_or_year": "3964a5a2",
+        "licence": "Apache-2.0",
+        "project": "simdjson",
+        "source": "Langdale & Lemire VLDB 2019; haswell/simd.h"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    },
+    {
+      "arm": "nib_ref",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 84.55,
+      "ms_233_jcc32": 84.468,
+      "ns_per_unit_default": 0.4032,
+      "ns_per_unit_jcc32": 0.4028,
+      "paired_default": {
+        "max": 1.1567,
+        "median": 1.152,
+        "min": 1.1465
+      },
+      "paired_jcc32": {
+        "max": 1.135,
+        "median": 1.1328,
+        "min": 1.1292
+      },
+      "primitive_id": "simdjson_nibble_vpshufb_classify",
+      "provenance": {
+        "commit_or_year": "3964a5a2",
+        "licence": "Apache-2.0",
+        "project": "simdjson",
+        "source": "Langdale & Lemire VLDB 2019; haswell/simd.h"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    },
+    {
+      "arm": "p1_gap_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 11.305,
+      "ms_233_jcc32": 12.993,
+      "ns_per_unit_default": 0.7466,
+      "ns_per_unit_jcc32": 0.8581,
+      "paired_default": {
+        "max": 2.1167,
+        "median": 2.0936,
+        "min": 2.0777
+      },
+      "paired_jcc32": {
+        "max": 2.4053,
+        "median": 2.3965,
+        "min": 2.3923
+      },
+      "primitive_id": "pass1_accum_gap_profile",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "Apache-2.0/MIT",
+        "project": "mibz2/synthesis",
+        "source": "LeanBwt.Observability.Pass1Induction"
+      },
+      "stages": [
+        "pass-1",
+        "induction"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "p1_thist_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 11.188,
+      "ms_233_jcc32": 11.192,
+      "ns_per_unit_default": 0.7389,
+      "ns_per_unit_jcc32": 0.7391,
+      "paired_default": {
+        "max": 2.0889,
+        "median": 2.0721,
+        "min": 2.0674
+      },
+      "paired_jcc32": {
+        "max": 2.0732,
+        "median": 2.066,
+        "min": 2.0587
+      },
+      "primitive_id": "pass1_thin_symbol_hist",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "Apache-2.0/MIT",
+        "project": "mibz2/synthesis",
+        "source": "LeanBwt.RankGaps.thinCounts"
+      },
+      "stages": [
+        "pass-1",
+        "induction"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "pbig_ref",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 4.661,
+      "ms_233_jcc32": 4.669,
+      "ns_per_unit_default": 0.3053,
+      "ns_per_unit_jcc32": 0.3058,
+      "paired_default": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "paired_jcc32": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "primitive_id": "libsais_prefix_bigrams_simd",
+      "provenance": {
+        "commit_or_year": "9dfb3270",
+        "licence": "Apache-2.0 WITH LLVM-exception",
+        "project": "libsais",
+        "source": "src/libsais.c (libsais_unbwt_prefix_bigrams)"
+      },
+      "stages": [
+        "pass-1",
+        "wiring",
+        "fallback-bwt"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "elem"
+    },
+    {
+      "arm": "pbig_sse2",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "sse2_prefix16",
+      "ms_233_default": 3.849,
+      "ms_233_jcc32": 3.898,
+      "ns_per_unit_default": 0.2521,
+      "ns_per_unit_jcc32": 0.2552,
+      "paired_default": {
+        "max": 0.8328,
+        "median": 0.8271,
+        "min": 0.8242
+      },
+      "paired_jcc32": {
+        "max": 0.8426,
+        "median": 0.8342,
+        "min": 0.8291
+      },
+      "primitive_id": "libsais_prefix_bigrams_simd",
+      "provenance": {
+        "commit_or_year": "9dfb3270",
+        "licence": "Apache-2.0 WITH LLVM-exception",
+        "project": "libsais",
+        "source": "src/libsais.c (libsais_unbwt_prefix_bigrams)"
+      },
+      "stages": [
+        "pass-1",
+        "wiring",
+        "fallback-bwt"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "elem"
+    },
+    {
+      "arm": "pdep_bmi2",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "bmi2_pdep",
+      "ms_233_default": 0.105,
+      "ms_233_jcc32": 0.107,
+      "ns_per_unit_default": 0.4425,
+      "ns_per_unit_jcc32": 0.4533,
+      "paired_default": {
+        "max": 0.7665,
+        "median": 0.7562,
+        "min": 0.7526
+      },
+      "paired_jcc32": {
+        "max": 0.7782,
+        "median": 0.7685,
+        "min": 0.7556
+      },
+      "primitive_id": "avx2_pdep_pext_scatter_extract",
+      "provenance": {
+        "commit_or_year": "2013",
+        "licence": "clean-room idiom",
+        "project": "Intel BMI2 ISA",
+        "source": "PDEP / PEXT 64-bit primitives"
+      },
+      "stages": [
+        "mtf-and-runs",
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "pdep_ref",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 9.576,
+      "ms_233_jcc32": 9.589,
+      "ns_per_unit_default": 40.4553,
+      "ns_per_unit_jcc32": 40.509,
+      "paired_default": {
+        "max": 69.5983,
+        "median": 69.1429,
+        "min": 68.0049
+      },
+      "paired_jcc32": {
+        "max": 69.5288,
+        "median": 69.1019,
+        "min": 68.1656
+      },
+      "primitive_id": "avx2_pdep_pext_scatter_extract",
+      "provenance": {
+        "commit_or_year": "2013",
+        "licence": "clean-room idiom",
+        "project": "Intel BMI2 ISA",
+        "source": "PDEP / PEXT 64-bit primitives"
+      },
+      "stages": [
+        "mtf-and-runs",
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "pext_bmi2",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "bmi2_pext",
+      "ms_233_default": 0.105,
+      "ms_233_jcc32": 0.108,
+      "ns_per_unit_default": 0.444,
+      "ns_per_unit_jcc32": 0.4543,
+      "paired_default": {
+        "max": 0.7648,
+        "median": 0.7587,
+        "min": 0.7448
+      },
+      "paired_jcc32": {
+        "max": 0.7923,
+        "median": 0.774,
+        "min": 0.7637
+      },
+      "primitive_id": "avx2_pdep_pext_scatter_extract",
+      "provenance": {
+        "commit_or_year": "2013",
+        "licence": "clean-room idiom",
+        "project": "Intel BMI2 ISA",
+        "source": "PDEP / PEXT 64-bit primitives"
+      },
+      "stages": [
+        "mtf-and-runs",
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "pext_ref",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 9.686,
+      "ms_233_jcc32": 9.691,
+      "ns_per_unit_default": 40.9179,
+      "ns_per_unit_jcc32": 40.9421,
+      "paired_default": {
+        "max": 70.7039,
+        "median": 69.9257,
+        "min": 68.7765
+      },
+      "paired_jcc32": {
+        "max": 72.112,
+        "median": 69.8417,
+        "min": 68.8843
+      },
+      "primitive_id": "avx2_pdep_pext_scatter_extract",
+      "provenance": {
+        "commit_or_year": "2013",
+        "licence": "clean-room idiom",
+        "project": "Intel BMI2 ISA",
+        "source": "PDEP / PEXT 64-bit primitives"
+      },
+      "stages": [
+        "mtf-and-runs",
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "psum_avx2",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_lane_doubling",
+      "ms_233_default": 4.486,
+      "ms_233_jcc32": 4.555,
+      "ns_per_unit_default": 0.2963,
+      "ns_per_unit_jcc32": 0.3008,
+      "paired_default": {
+        "max": 0.8429,
+        "median": 0.8303,
+        "min": 0.8225
+      },
+      "paired_jcc32": {
+        "max": 0.8556,
+        "median": 0.8382,
+        "min": 0.8288
+      },
+      "primitive_id": "fastpfor_simd_prefix_sum_u32",
+      "provenance": {
+        "commit_or_year": "f6afa889",
+        "licence": "Apache-2.0",
+        "project": "FastPFor",
+        "source": "Lemire & Boytsov SPE 2015; headers/deltautil.h"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring",
+        "fallback-bwt"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "psum_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 5.399,
+      "ms_233_jcc32": 5.422,
+      "ns_per_unit_default": 0.3566,
+      "ns_per_unit_jcc32": 0.3581,
+      "paired_default": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "paired_jcc32": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "primitive_id": "fastpfor_simd_prefix_sum_u32",
+      "provenance": {
+        "commit_or_year": "f6afa889",
+        "licence": "Apache-2.0",
+        "project": "FastPFor",
+        "source": "Lemire & Boytsov SPE 2015; headers/deltautil.h"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring",
+        "fallback-bwt"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "pxor_clmul",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "row 148: uses 128-bit PCLMULQDQ (supported on Comet Lake i9)",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "pclmulqdq_sse2",
+      "ms_233_default": 0.065,
+      "ms_233_jcc32": 0.066,
+      "ns_per_unit_default": 0.273,
+      "ns_per_unit_jcc32": 0.2802,
+      "paired_default": {
+        "max": 0.4785,
+        "median": 0.4682,
+        "min": 0.4583
+      },
+      "paired_jcc32": {
+        "max": 0.4963,
+        "median": 0.4776,
+        "min": 0.4713
+      },
+      "primitive_id": "simdjson_prefix_xor_clmul",
+      "provenance": {
+        "commit_or_year": "3964a5a2",
+        "licence": "Apache-2.0",
+        "project": "simdjson",
+        "source": "haswell/bitmask.h (prefix_xor)"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "pxor_ref",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "row 148: uses 128-bit PCLMULQDQ (supported on Comet Lake i9)",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 0.139,
+      "ms_233_jcc32": 0.139,
+      "ns_per_unit_default": 0.5851,
+      "ns_per_unit_jcc32": 0.5862,
+      "paired_default": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "paired_jcc32": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0
+      },
+      "primitive_id": "simdjson_prefix_xor_clmul",
+      "provenance": {
+        "commit_or_year": "3964a5a2",
+        "licence": "Apache-2.0",
+        "project": "simdjson",
+        "source": "haswell/bitmask.h (prefix_xor)"
+      },
+      "stages": [
+        "pass-1",
+        "mtf-and-runs",
+        "settle"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "rank512",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "row 114: POPCNT mandatory; table rank lost 11.5%",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "portable_popcnt_512",
+      "ms_233_default": 4.837,
+      "ms_233_jcc32": 4.829,
+      "ns_per_unit_default": 5.068,
+      "ns_per_unit_jcc32": 5.0602,
+      "paired_default": {
+        "max": 1.0453,
+        "median": 1.0372,
+        "min": 1.0336
+      },
+      "paired_jcc32": {
+        "max": 1.0758,
+        "median": 1.0352,
+        "min": 1.0318
+      },
+      "primitive_id": "succinct_rank512_popcnt",
+      "provenance": {
+        "commit_or_year": "2008",
+        "licence": "clean-room from paper",
+        "project": "paper (Vigna 2008)",
+        "source": "WEA 2008 pp. 154-168 (clean-room; cf. GPL-3.0 sdsl-lite)"
+      },
+      "stages": [
+        "induction",
+        "wiring",
+        "pass-1"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "query"
+    },
+    {
+      "arm": "repeat_ref",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 515.331,
+      "ms_233_jcc32": 476.032,
+      "ns_per_unit_default": 2.4575,
+      "ns_per_unit_jcc32": 2.2701,
+      "paired_default": {
+        "max": 1.4113,
+        "median": 1.4095,
+        "min": 1.4071
+      },
+      "paired_jcc32": {
+        "max": 1.3093,
+        "median": 1.3085,
+        "min": 1.3052
+      },
+      "primitive_id": "libdeflate_pshufb_repeat_copy",
+      "provenance": {
+        "commit_or_year": "01c8a30f",
+        "licence": "MIT",
+        "project": "libdeflate",
+        "source": "lib/x86/decompress_impl.h (repeat_table + copy_match_ssse3)"
+      },
+      "stages": [
+        "spelling",
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "repeat_ssse3",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "ssse3_pshufb",
+      "ms_233_default": 5.267,
+      "ms_233_jcc32": 5.251,
+      "ns_per_unit_default": 0.0251,
+      "ns_per_unit_jcc32": 0.025,
+      "paired_default": {
+        "max": 0.0152,
+        "median": 0.0144,
+        "min": 0.0143
+      },
+      "paired_jcc32": {
+        "max": 0.0144,
+        "median": 0.0144,
+        "min": 0.0144
+      },
+      "primitive_id": "libdeflate_pshufb_repeat_copy",
+      "provenance": {
+        "commit_or_year": "01c8a30f",
+        "licence": "MIT",
+        "project": "libdeflate",
+        "source": "lib/x86/decompress_impl.h (repeat_table + copy_match_ssse3)"
+      },
+      "stages": [
+        "spelling",
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "rle1_avx2",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "row 50: 1-load alignr Port-5 bound; 2-load m1 optimal",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_bmi1",
+      "ms_233_default": 110.91,
+      "ms_233_jcc32": 112.706,
+      "ns_per_unit_default": 0.5289,
+      "ns_per_unit_jcc32": 0.5375,
+      "paired_default": {
+        "max": 0.359,
+        "median": 0.3034,
+        "min": 0.3022
+      },
+      "paired_jcc32": {
+        "max": 0.3108,
+        "median": 0.3097,
+        "min": 0.3093
+      },
+      "primitive_id": "avx2_rle1_quartet_scan",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2 idiom / repo",
+        "source": "128B-unrolled 2-load m1 equal-4B detector (row 50)"
+      },
+      "stages": [
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "rle1_ref",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "row 50: 1-load alignr Port-5 bound; 2-load m1 optimal",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 199.551,
+      "ms_233_jcc32": 197.937,
+      "ns_per_unit_default": 0.9516,
+      "ns_per_unit_jcc32": 0.9439,
+      "paired_default": {
+        "max": 0.5801,
+        "median": 0.5458,
+        "min": 0.5443
+      },
+      "paired_jcc32": {
+        "max": 0.5456,
+        "median": 0.5442,
+        "min": 0.542
+      },
+      "primitive_id": "avx2_rle1_quartet_scan",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2 idiom / repo",
+        "source": "128B-unrolled 2-load m1 equal-4B detector (row 50)"
+      },
+      "stages": [
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "run_lanes_ref",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 219.117,
+      "ms_233_jcc32": 220.839,
+      "ns_per_unit_default": 1.0449,
+      "ns_per_unit_jcc32": 1.0531,
+      "paired_default": {
+        "max": 47.1202,
+        "median": 47.0381,
+        "min": 46.8863
+      },
+      "paired_jcc32": {
+        "max": 47.417,
+        "median": 47.3078,
+        "min": 47.1704
+      },
+      "primitive_id": "libsais_run_lanes_scatter",
+      "provenance": {
+        "commit_or_year": "9dfb3270",
+        "licence": "Apache-2.0 WITH LLVM-exception",
+        "project": "libsais",
+        "source": "src/libsais.c (RUN_LANES); cf. 2026-11-05-build-run-vectors.md"
+      },
+      "stages": [
+        "fallback-bwt",
+        "wiring"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "byte"
+    },
+    {
+      "arm": "run_lanes_sse2",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "sse2_run16",
+      "ms_233_default": 83.233,
+      "ms_233_jcc32": 78.534,
+      "ns_per_unit_default": 0.3969,
+      "ns_per_unit_jcc32": 0.3745,
+      "paired_default": {
+        "max": 18.0794,
+        "median": 17.8503,
+        "min": 17.8174
+      },
+      "paired_jcc32": {
+        "max": 16.9456,
+        "median": 16.8364,
+        "min": 16.7942
+      },
+      "primitive_id": "libsais_run_lanes_scatter",
+      "provenance": {
+        "commit_or_year": "9dfb3270",
+        "licence": "Apache-2.0 WITH LLVM-exception",
+        "project": "libsais",
+        "source": "src/libsais.c (RUN_LANES); cf. 2026-11-05-build-run-vectors.md"
+      },
+      "stages": [
+        "fallback-bwt",
+        "wiring"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "byte"
+    },
+    {
+      "arm": "segscan_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 9.745,
+      "ms_233_jcc32": 9.81,
+      "ns_per_unit_default": 0.6436,
+      "ns_per_unit_jcc32": 0.6479,
+      "paired_default": {
+        "max": 1.8361,
+        "median": 1.8046,
+        "min": 1.797
+      },
+      "paired_jcc32": {
+        "max": 1.8607,
+        "median": 1.8103,
+        "min": 1.8021
+      },
+      "primitive_id": "dp_segmented_scan_add",
+      "provenance": {
+        "commit_or_year": "1990",
+        "licence": "public literature",
+        "project": "Blelloch 1990",
+        "source": "Vector Models for Data-Parallel Computing (MIT Press)"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "sel64_bmi2",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "row 3: runtime BMI2 check, never CPU model gating",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "bmi2_pdep_tzcnt",
+      "ms_233_default": 0.451,
+      "ms_233_jcc32": 0.406,
+      "ns_per_unit_default": 1.9056,
+      "ns_per_unit_jcc32": 1.7163,
+      "paired_default": {
+        "max": 3.2786,
+        "median": 3.2465,
+        "min": 3.1925
+      },
+      "paired_jcc32": {
+        "max": 3.2608,
+        "median": 2.9273,
+        "min": 2.8888
+      },
+      "primitive_id": "succinct_select64_pdep_tzcnt",
+      "provenance": {
+        "commit_or_year": "2017",
+        "licence": "clean-room from paper",
+        "project": "paper (Pandey et al. 2017)",
+        "source": "SIGMOD 2017 pdep+tzcnt (clean-room; cf. GPL-3.0 sdsl-lite)"
+      },
+      "stages": [
+        "induction",
+        "wiring",
+        "mtf-and-runs"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "sel64_ref",
+      "baseline_arm": "pxor_ref",
+      "dead_end_note": "row 3: runtime BMI2 check, never CPU model gating",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 0.176,
+      "ms_233_jcc32": 0.191,
+      "ns_per_unit_default": 0.7446,
+      "ns_per_unit_jcc32": 0.8063,
+      "paired_default": {
+        "max": 1.2819,
+        "median": 1.2721,
+        "min": 1.25
+      },
+      "paired_jcc32": {
+        "max": 1.3874,
+        "median": 1.3755,
+        "min": 1.3595
+      },
+      "primitive_id": "succinct_select64_pdep_tzcnt",
+      "provenance": {
+        "commit_or_year": "2017",
+        "licence": "clean-room from paper",
+        "project": "paper (Pandey et al. 2017)",
+        "source": "SIGMOD 2017 pdep+tzcnt (clean-room; cf. GPL-3.0 sdsl-lite)"
+      },
+      "stages": [
+        "induction",
+        "wiring",
+        "mtf-and-runs"
+      ],
+      "track": "bitmask_bmi2",
+      "unit": "word64"
+    },
+    {
+      "arm": "svb_ref",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 66.343,
+      "ms_233_jcc32": 66.363,
+      "ns_per_unit_default": 4.3815,
+      "ns_per_unit_jcc32": 4.3828,
+      "paired_default": {
+        "max": 12.329,
+        "median": 12.2896,
+        "min": 12.2159
+      },
+      "paired_jcc32": {
+        "max": 12.4329,
+        "median": 12.248,
+        "min": 12.2274
+      },
+      "primitive_id": "streamvbyte_unpack_vpshufb",
+      "provenance": {
+        "commit_or_year": "08954999",
+        "licence": "Apache-2.0",
+        "project": "streamvbyte",
+        "source": "src/streamvbyte_decode.c"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring",
+        "spelling"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "svb_ssse3",
+      "baseline_arm": "psum_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "ssse3_pshufb_lut",
+      "ms_233_default": 3.641,
+      "ms_233_jcc32": 3.802,
+      "ns_per_unit_default": 0.2405,
+      "ns_per_unit_jcc32": 0.2511,
+      "paired_default": {
+        "max": 0.6905,
+        "median": 0.6748,
+        "min": 0.6688
+      },
+      "paired_jcc32": {
+        "max": 0.7304,
+        "median": 0.7023,
+        "min": 0.6995
+      },
+      "primitive_id": "streamvbyte_unpack_vpshufb",
+      "provenance": {
+        "commit_or_year": "08954999",
+        "licence": "Apache-2.0",
+        "project": "streamvbyte",
+        "source": "src/streamvbyte_decode.c"
+      },
+      "stages": [
+        "pass-1",
+        "induction",
+        "wiring",
+        "spelling"
+      ],
+      "track": "runs_scan",
+      "unit": "run"
+    },
+    {
+      "arm": "trans256",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "portable_tiled_16x16",
+      "ms_233_default": 12.787,
+      "ms_233_jcc32": 12.955,
+      "ns_per_unit_default": 0.8374,
+      "ns_per_unit_jcc32": 0.8484,
+      "paired_default": {
+        "max": 2.808,
+        "median": 2.7453,
+        "min": 2.7157
+      },
+      "paired_jcc32": {
+        "max": 2.8186,
+        "median": 2.7739,
+        "min": 2.7335
+      },
+      "primitive_id": "libsais_transpose_bucket2",
+      "provenance": {
+        "commit_or_year": "9dfb3270",
+        "licence": "Apache-2.0 WITH LLVM-exception",
+        "project": "libsais",
+        "source": "src/libsais.c (libsais_unbwt_transpose_bucket2)"
+      },
+      "stages": [
+        "fallback-bwt",
+        "wiring"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "elem"
+    },
+    {
+      "arm": "wavelet_step",
+      "baseline_arm": "pbig_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "portable_popcnt_512",
+      "ms_233_default": 5.177,
+      "ms_233_jcc32": 5.204,
+      "ns_per_unit_default": 5.425,
+      "ns_per_unit_jcc32": 5.4531,
+      "paired_default": {
+        "max": 1.1191,
+        "median": 1.1091,
+        "min": 1.1067
+      },
+      "paired_jcc32": {
+        "max": 1.1265,
+        "median": 1.1141,
+        "min": 1.1121
+      },
+      "primitive_id": "succinct_wavelet_matrix_step",
+      "provenance": {
+        "commit_or_year": "2012",
+        "licence": "clean-room from paper",
+        "project": "paper (Claude & Navarro 2012)",
+        "source": "SPIRE 2012 Wavelet Matrix (clean-room; cf. GPL-3.0 sdsl-lite)"
+      },
+      "stages": [
+        "induction",
+        "fallback-bwt"
+      ],
+      "track": "bwt_chase_succinct",
+      "unit": "query"
+    },
+    {
+      "arm": "wildcopy_avx2",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "row 138: check vs __memcpy_avx_unaligned_erms on 99.8 B mean LONG",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_wildcopy32",
+      "ms_233_default": 12.48,
+      "ms_233_jcc32": 12.77,
+      "ns_per_unit_default": 0.0595,
+      "ns_per_unit_jcc32": 0.0609,
+      "paired_default": {
+        "max": 0.0343,
+        "median": 0.0341,
+        "min": 0.034
+      },
+      "paired_jcc32": {
+        "max": 0.0353,
+        "median": 0.0351,
+        "min": 0.0348
+      },
+      "primitive_id": "zstd_wildcopy_16_32",
+      "provenance": {
+        "commit_or_year": "6b69fd7c",
+        "licence": "BSD-3-Clause",
+        "project": "zstd",
+        "source": "lib/common/zstd_internal.h (ZSTD_wildcopy)"
+      },
+      "stages": [
+        "spelling",
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "wildcopy_ref",
+      "baseline_arm": "crc_ref",
+      "dead_end_note": "row 138: check vs __memcpy_avx_unaligned_erms on 99.8 B mean LONG",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_slice_copy",
+      "ms_233_default": 11.87,
+      "ms_233_jcc32": 12.101,
+      "ns_per_unit_default": 0.0566,
+      "ns_per_unit_jcc32": 0.0577,
+      "paired_default": {
+        "max": 0.0328,
+        "median": 0.0325,
+        "min": 0.0324
+      },
+      "paired_jcc32": {
+        "max": 0.0333,
+        "median": 0.0333,
+        "min": 0.0331
+      },
+      "primitive_id": "zstd_wildcopy_16_32",
+      "provenance": {
+        "commit_or_year": "6b69fd7c",
+        "licence": "BSD-3-Clause",
+        "project": "zstd",
+        "source": "lib/common/zstd_internal.h (ZSTD_wildcopy)"
+      },
+      "stages": [
+        "spelling",
+        "settle"
+      ],
+      "track": "settle_spell",
+      "unit": "byte"
+    },
+    {
+      "arm": "zr_avx2",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "avx2_bmi1",
+      "ms_233_default": 11.074,
+      "ms_233_jcc32": 11.104,
+      "ns_per_unit_default": 0.0528,
+      "ns_per_unit_jcc32": 0.053,
+      "paired_default": {
+        "max": 0.1511,
+        "median": 0.151,
+        "min": 0.1494
+      },
+      "paired_jcc32": {
+        "max": 0.1494,
+        "median": 0.1487,
+        "min": 0.1483
+      },
+      "primitive_id": "avx2_rle2_zero_run_scan",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2/BMI1 idiom",
+        "source": "vpcmpeqb + vpmovmskb + tzcnt"
+      },
+      "stages": [
+        "mtf-and-runs",
+        "pass-1"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    },
+    {
+      "arm": "zr_ref",
+      "baseline_arm": "mtf_ref",
+      "dead_end_note": "clear",
+      "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+      "isa": "scalar_ref",
+      "ms_233_default": 83.701,
+      "ms_233_jcc32": 83.693,
+      "ns_per_unit_default": 0.3992,
+      "ns_per_unit_jcc32": 0.3991,
+      "paired_default": {
+        "max": 1.143,
+        "median": 1.1406,
+        "min": 1.1338
+      },
+      "paired_jcc32": {
+        "max": 1.126,
+        "median": 1.1228,
+        "min": 1.1166
+      },
+      "primitive_id": "avx2_rle2_zero_run_scan",
+      "provenance": {
+        "commit_or_year": "2026",
+        "licence": "clean-room idiom",
+        "project": "AVX2/BMI1 idiom",
+        "source": "vpcmpeqb + vpmovmskb + tzcnt"
+      },
+      "stages": [
+        "mtf-and-runs",
+        "pass-1"
+      ],
+      "track": "mtf_bytes",
+      "unit": "byte"
+    }
+  ],
+  "evidence_bundle": "bench-primitive-catalogue-i9/20261221T025612Z-ea8c2507632f-batch-0000.tar.gz",
+  "evidence_receipt": "receipts/bench-primitive-catalogue-i9/20261221T025612Z-ea8c2507632f/evidence.json",
+  "evidence_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+  "host": "Intel Core i9-10900K (physical)",
+  "recipe": "bench-primitive-catalogue-i9",
+  "schema_version": 1
+}

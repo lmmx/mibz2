@@ -31,7 +31,12 @@ BASELINE = "b65b2aa54488f072cf005b8fe62461c32e6ef083"
 # arms of this contrast, both commits being before `ab validate/1`) after an untimed probe
 # run, and the held-spinner test reads the driving `ab`. The build, paired timing,
 # summary, record and bundle steps and the lbzip2 arm are identical.
-DRIVER_SHA256 = "ea7f2c02491f0f3d895c6aa71c5de2a74aef320d83ee53f62368c749dea435d8"
+#
+# Updated for bench 3.10.0 (release-settle-and-chain, #3631): the diff against the pin above
+# is exactly the settle, read from bench/settle_policy.json (pinned family) and passed only
+# to a driving `ab` with the windowed busy gate; an older driver gets no argument and keeps
+# its own 2 s. While the policy says 2 the run is unchanged. Everything else is identical.
+DRIVER_SHA256 = "c39f3d1006e79b3536785c6e345eb323b83d18c83a9cbbd5ef469b1e4f8db2a2"
 
 
 def recipe(name):

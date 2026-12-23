@@ -1,0 +1,471 @@
+[
+  {
+    "mode": "ordinary",
+    "api_s": 0.639592,
+    "all_s": 0.72102,
+    "user_s": 0.27547,
+    "sys_s": 0.440653,
+    "minflt": 204794,
+    "majflt": 0,
+    "maxrss_kib": 820156,
+    "vm_hwm_kib": 820252,
+    "vm_peak_kib": 1485128,
+    "anon_huge_kib": 0,
+    "final_ptr": "0x7fabbdd79010",
+    "final_mod2m": 1544208,
+    "vmas_covering_buf": 1,
+    "vmas": [
+      "7fabbdd79000-7fabefd6b000 (819144 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7fac5c1f7010",
+        "mod2m": 2060304,
+        "len": 189678928,
+        "cap": 189678928,
+        "minflt": 46314,
+        "anon_huge_kib": 0,
+        "vmas": 1
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7fac4582e010",
+        "mod2m": 188432,
+        "len": 379357856,
+        "cap": 379357856,
+        "minflt": 92623,
+        "anon_huge_kib": 0,
+        "vmas": 1
+      },
+      {
+        "epoch": 2,
+        "ptr": "0x7fac1849c010",
+        "mod2m": 638992,
+        "len": 758715712,
+        "cap": 758715712,
+        "minflt": 185241,
+        "anon_huge_kib": 0,
+        "vmas": 1
+      },
+      {
+        "epoch": 3,
+        "ptr": "0x7fabbdd79010",
+        "mod2m": 1544208,
+        "len": 838800784,
+        "cap": 1517431424,
+        "minflt": 204793,
+        "anon_huge_kib": 0,
+        "vmas": 1
+      }
+    ],
+    "fold": 2170205185090202022,
+    "label": "ordinary",
+    "hugetlb": false,
+    "mremap_efault_count": 0,
+    "mremap_ok_count": 4,
+    "madvise_huge_count": 0
+  },
+  {
+    "mode": "ordinary",
+    "api_s": 0.228449,
+    "all_s": 0.304914,
+    "user_s": 0.099707,
+    "sys_s": 0.205012,
+    "minflt": 2268,
+    "majflt": 0,
+    "maxrss_kib": 821612,
+    "vm_hwm_kib": 821612,
+    "vm_peak_kib": 1487044,
+    "anon_huge_kib": 75776,
+    "final_ptr": "0x7f1f3eab9010",
+    "final_mod2m": 757776,
+    "vmas_covering_buf": 1,
+    "vmas": [
+      "7f1f3eab9000-7f1f70aab000 (819144 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7f1fdcf37010",
+        "mod2m": 1273872,
+        "len": 189678928,
+        "cap": 189678928,
+        "minflt": 324,
+        "anon_huge_kib": 184320,
+        "vmas": 1
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7f1fc656e010",
+        "mod2m": 1499152,
+        "len": 379357856,
+        "cap": 379357856,
+        "minflt": 1154,
+        "anon_huge_kib": 182272,
+        "vmas": 1
+      },
+      {
+        "epoch": 2,
+        "ptr": "0x7f1f991dc010",
+        "mod2m": 1949712,
+        "len": 758715712,
+        "cap": 758715712,
+        "minflt": 1792,
+        "anon_huge_kib": 368640,
+        "vmas": 1
+      },
+      {
+        "epoch": 3,
+        "ptr": "0x7f1f3eab9010",
+        "mod2m": 757776,
+        "len": 838800784,
+        "cap": 1517431424,
+        "minflt": 2267,
+        "anon_huge_kib": 77824,
+        "vmas": 1
+      }
+    ],
+    "fold": 2170205185090202022,
+    "label": "ordinary+hugetlb",
+    "hugetlb": true,
+    "mremap_efault_count": 0,
+    "mremap_ok_count": 4,
+    "madvise_huge_count": 6
+  },
+  {
+    "mode": "interior_madvise",
+    "api_s": 2.85173,
+    "all_s": 2.933857,
+    "user_s": 0.64252,
+    "sys_s": 2.26951,
+    "minflt": 326505,
+    "majflt": 0,
+    "maxrss_kib": 1482900,
+    "vm_hwm_kib": 1482900,
+    "vm_peak_kib": 2226064,
+    "anon_huge_kib": 77824,
+    "final_ptr": "0x7fc37b86c010",
+    "final_mod2m": 442384,
+    "vmas_covering_buf": 2,
+    "vmas": [
+      "7fc37b86c000-7fc3a8c00000 (740944 KiB)",
+      "7fc3a8c00000-7fc3ad85e000 (78200 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7fc419cea010",
+        "mod2m": 958480,
+        "len": 189678928,
+        "cap": 189678928,
+        "minflt": 835,
+        "anon_huge_kib": 182272,
+        "vmas": 3
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7fc403321010",
+        "mod2m": 1183760,
+        "len": 379357856,
+        "cap": 379357856,
+        "minflt": 47974,
+        "anon_huge_kib": 182272,
+        "vmas": 3
+      },
+      {
+        "epoch": 2,
+        "ptr": "0x7fc3d5f8f010",
+        "mod2m": 1634320,
+        "len": 758715712,
+        "cap": 758715712,
+        "minflt": 141229,
+        "anon_huge_kib": 368640,
+        "vmas": 3
+      },
+      {
+        "epoch": 3,
+        "ptr": "0x7fc37b86c010",
+        "mod2m": 442384,
+        "len": 838800784,
+        "cap": 1517431424,
+        "minflt": 326504,
+        "anon_huge_kib": 79872,
+        "vmas": 3
+      }
+    ],
+    "fold": 2170205185090202022,
+    "label": "interior_madvise_grow",
+    "hugetlb": false,
+    "mremap_efault_count": 3,
+    "mremap_ok_count": 1,
+    "madvise_huge_count": 4
+  },
+  {
+    "mode": "interior_then_nohugepage",
+    "api_s": 2.763227,
+    "all_s": 2.842579,
+    "user_s": 0.634065,
+    "sys_s": 2.183968,
+    "minflt": 326001,
+    "majflt": 0,
+    "maxrss_kib": 1482920,
+    "vm_hwm_kib": 1482920,
+    "vm_peak_kib": 2226064,
+    "anon_huge_kib": 77824,
+    "final_ptr": "0x7f6dd7265010",
+    "final_mod2m": 413712,
+    "vmas_covering_buf": 2,
+    "vmas": [
+      "7f6dd7265000-7f6e04600000 (740972 KiB)",
+      "7f6e04600000-7f6e09257000 (78172 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7f6e756e3010",
+        "mod2m": 929808,
+        "len": 189678928,
+        "cap": 189678928,
+        "minflt": 835,
+        "anon_huge_kib": 182272,
+        "vmas": 3
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7f6e5ed1a010",
+        "mod2m": 1155088,
+        "len": 379357856,
+        "cap": 379357856,
+        "minflt": 47463,
+        "anon_huge_kib": 184320,
+        "vmas": 3
+      },
+      {
+        "epoch": 2,
+        "ptr": "0x7f6e31988010",
+        "mod2m": 1605648,
+        "len": 758715712,
+        "cap": 758715712,
+        "minflt": 140718,
+        "anon_huge_kib": 368640,
+        "vmas": 3
+      },
+      {
+        "epoch": 3,
+        "ptr": "0x7f6dd7265010",
+        "mod2m": 413712,
+        "len": 838800784,
+        "cap": 1517431424,
+        "minflt": 326000,
+        "anon_huge_kib": 79872,
+        "vmas": 3
+      }
+    ],
+    "fold": 2170205185090202022,
+    "label": "interior_then_nohugepage",
+    "hugetlb": false,
+    "mremap_efault_count": 3,
+    "mremap_ok_count": 1,
+    "madvise_huge_count": 4
+  },
+  {
+    "mode": "single_reserve_interior",
+    "api_s": 0.211309,
+    "all_s": 0.288782,
+    "user_s": 0.115461,
+    "sys_s": 0.171364,
+    "minflt": 580,
+    "majflt": 0,
+    "maxrss_kib": 820908,
+    "vm_hwm_kib": 820908,
+    "vm_peak_kib": 1114664,
+    "anon_huge_kib": 817152,
+    "final_ptr": "0x7f976ad52010",
+    "final_mod2m": 1384464,
+    "vmas_covering_buf": 2,
+    "vmas": [
+      "7f976ad52000-7f976ae00000 (696 KiB)",
+      "7f976ae00000-7f979cd44000 (818448 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7f976ad52010",
+        "mod2m": 1384464,
+        "len": 838800784,
+        "cap": 1138073600,
+        "minflt": 579,
+        "anon_huge_kib": 819200,
+        "vmas": 3
+      }
+    ],
+    "fold": 18446744073657122816,
+    "label": "single_reserve_hit",
+    "hugetlb": false,
+    "mremap_efault_count": 0,
+    "mremap_ok_count": 1,
+    "madvise_huge_count": 1
+  },
+  {
+    "mode": "single_reserve_underestimate",
+    "api_s": 0.667025,
+    "all_s": 0.747539,
+    "user_s": 0.24152,
+    "sys_s": 0.502768,
+    "minflt": 129015,
+    "majflt": 0,
+    "maxrss_kib": 1025088,
+    "vm_hwm_kib": 1025088,
+    "vm_peak_kib": 1539268,
+    "anon_huge_kib": 305152,
+    "final_ptr": "0x7f2833da1010",
+    "final_mod2m": 1708048,
+    "vmas_covering_buf": 2,
+    "vmas": [
+      "7f2833da1000-7f2853200000 (512380 KiB)",
+      "7f2853200000-7f2865d93000 (306764 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7f28725a2010",
+        "mod2m": 1712144,
+        "len": 524288000,
+        "cap": 524288000,
+        "minflt": 768,
+        "anon_huge_kib": 509952,
+        "vmas": 3
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7f2833da1010",
+        "mod2m": 1708048,
+        "len": 838800784,
+        "cap": 1048576000,
+        "minflt": 129014,
+        "anon_huge_kib": 307200,
+        "vmas": 3
+      }
+    ],
+    "fold": 72340172785935698,
+    "label": "single_reserve_underestimate",
+    "hugetlb": false,
+    "mremap_efault_count": 1,
+    "mremap_ok_count": 1,
+    "madvise_huge_count": 2
+  },
+  {
+    "mode": "econ_two_step",
+    "api_s": 0.624204,
+    "all_s": 0.708059,
+    "user_s": 0.226156,
+    "sys_s": 0.470515,
+    "minflt": 204793,
+    "majflt": 0,
+    "maxrss_kib": 820168,
+    "vm_hwm_kib": 820264,
+    "vm_peak_kib": 863360,
+    "anon_huge_kib": 0,
+    "final_ptr": "0x7f938fc53010",
+    "final_mod2m": 339984,
+    "vmas_covering_buf": 1,
+    "vmas": [
+      "7f938fc53000-7f93c1c45000 (819144 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7f93c4444010",
+        "mod2m": 278544,
+        "len": 189678928,
+        "cap": 189678928,
+        "minflt": 46314,
+        "anon_huge_kib": 0,
+        "vmas": 1
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7f938fc53010",
+        "mod2m": 339984,
+        "len": 838800784,
+        "cap": 880740823,
+        "minflt": 204792,
+        "anon_huge_kib": 0,
+        "vmas": 1
+      }
+    ],
+    "fold": 13816973012020563078,
+    "label": "econ_two_step",
+    "hugetlb": false,
+    "mremap_efault_count": 0,
+    "mremap_ok_count": 2,
+    "madvise_huge_count": 0
+  },
+  {
+    "mode": "econ_two_step",
+    "api_s": 0.21028,
+    "all_s": 0.286581,
+    "user_s": 0.097949,
+    "sys_s": 0.188415,
+    "minflt": 1007,
+    "majflt": 0,
+    "maxrss_kib": 820556,
+    "vm_hwm_kib": 820556,
+    "vm_peak_kib": 865276,
+    "anon_huge_kib": 630784,
+    "final_ptr": "0x7f162c3a7010",
+    "final_mod2m": 1732624,
+    "vmas_covering_buf": 1,
+    "vmas": [
+      "7f162c3a7000-7f165e399000 (819144 KiB)"
+    ],
+    "epochs": [
+      {
+        "epoch": 0,
+        "ptr": "0x7f1660b98010",
+        "mod2m": 1671184,
+        "len": 189678928,
+        "cap": 189678928,
+        "minflt": 324,
+        "anon_huge_kib": 184320,
+        "vmas": 1
+      },
+      {
+        "epoch": 1,
+        "ptr": "0x7f162c3a7010",
+        "mod2m": 1732624,
+        "len": 838800784,
+        "cap": 880740823,
+        "minflt": 1006,
+        "anon_huge_kib": 632832,
+        "vmas": 1
+      }
+    ],
+    "fold": 13816973012020563078,
+    "label": "econ_two_step+hugetlb",
+    "hugetlb": true,
+    "mremap_efault_count": 0,
+    "mremap_ok_count": 2,
+    "madvise_huge_count": 4
+  },
+  {
+    "mode": "aligned_2m_alloc",
+    "api_s": 0.265148,
+    "all_s": 0.340911,
+    "user_s": 0.12709,
+    "sys_s": 0.212205,
+    "minflt": 905,
+    "majflt": 0,
+    "vm_hwm_kib": 820276,
+    "vm_peak_kib": 824452,
+    "anon_huge_kib": 817152,
+    "vmas_covering_buf": 2,
+    "fold": 17361641481101395604,
+    "label": "aligned_2m_alloc",
+    "hugetlb": false,
+    "mremap_efault_count": 0,
+    "mremap_ok_count": 0,
+    "madvise_huge_count": 1
+  }
+]

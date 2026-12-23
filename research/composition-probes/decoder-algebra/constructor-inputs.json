@@ -1,0 +1,69 @@
+{
+  "open": {
+    "n": 209697662,
+    "out_bytes": 209691304,
+    "mtf_runs": 16320934,
+    "m": 26567581,
+    "steps": 2668970,
+    "strips": 755021
+  },
+  "other_decoded": 8892,
+  "catalogue_sha256": "c7772c120512cad91c49dfd0baaabdf02cc0483afd5a3799988dbd671d4ced7b",
+  "default": {
+    "legacy_only_P_I_W_ms_x4": 329.570526,
+    "scatter_only_ms_233": 83.233,
+    "query_only_ms_233x4096": 5.177
+  },
+  "jcc32": {
+    "legacy_only_P_I_W_ms_x4": 332.907601,
+    "scatter_only_ms_233": 78.534,
+    "query_only_ms_233x4096": 5.204
+  },
+  "constructor_laws": {
+    "runs.affineLF": {
+      "input": "cap127",
+      "input_count": 16320934,
+      "control": "parent",
+      "product_bytes": 130567472,
+      "measured_component": null,
+      "complete_ms": null,
+      "state": "unpriced"
+    },
+    "runs.affinePsi": {
+      "input": "cap127",
+      "input_count": 16320934,
+      "control": "parent",
+      "product_bytes": 130567472,
+      "measured_component": null,
+      "complete_ms": null,
+      "state": "unpriced"
+    },
+    "runs.affinePsi.move": {
+      "input": "cap127",
+      "input_count": 16320934,
+      "control": "parent",
+      "product_bytes": 195851208,
+      "measured_component": null,
+      "complete_ms": null,
+      "state": "unpriced"
+    },
+    "runs.weightedMatrix": {
+      "input": "cap127",
+      "input_count": 16320934,
+      "control": "parent",
+      "product_bytes": 653090864,
+      "measured_component": null,
+      "complete_ms": null,
+      "state": "unpriced"
+    },
+    "symbols.column.densePsi": {
+      "input": "compact_symbols",
+      "input_count": 24970771,
+      "control": "front_parent",
+      "product_bytes": 838790648,
+      "measured_component": "run_lanes_sse2",
+      "complete_ms": null,
+      "state": "unpriced"
+    }
+  }
+}

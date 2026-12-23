@@ -1,0 +1,68 @@
+Q release, arm_ew_full, out-scratch-flat, pooled-division
+test result: ok. 60 passed; 0 failed; 5 ignored; 0 measured; 229 filtered out
+Open 60 passed 5 ignored
+test open::allocation_tests::open_and_fallback_routes_preserve_the_table_history ... ok
+test open::b5::arbitrary_columns_through_one_kernel ... ok
+test open::b5::every_small_column_at_every_row ... ok
+test open::b5::miri_open_kernel_small_columns ... ok
+test open::b5::open_cells_admits_on_lazy_cells_count_gates ... ok
+test open::b5::open_cells_gate_edges ... ok
+test open::b5::queues_fit_in_out_on_full_blocks ... ok
+test open::b5::queues_in_out_overflow_and_epochs ... ok
+test open::b5::scratch_search ... ignored
+test open::b5::stress_streams_decode_exactly ... ok
+test open::b5::wide_links_on_full_blocks ... ok
+test open::b5::worst_case_scratch_per_row ... ok
+test open::checks::all_port_arrows ... ok
+test open::checks::capped_runs_and_shifted_marks ... ok
+test open::checks::dictionary_reuse_matches_each_blocks_plain_inverse ... ok
+test open::checks::emit_matches_reference ... ok
+test open::checks::full_block_reserves_spelling_once ... ok
+test open::checks::full_nonzero_tail_links_to_its_overflow_chunk ... ok
+test open::checks::long_inline_slot_keeps_both_offsets ... ok
+test open::checks::maximum_band_fields_decode_independently ... ok
+test open::checks::miri_slot8_default_a6a_parity_and_batch_straddle_mark ... ok
+test open::checks::records_injective_guards_the_slot8_pass ... ok
+test open::checks::residual_segments_on_short_cycles ... ok
+test open::checks::slot8_matches_generic_pass_across_edges ... ok
+test open::checks::strip_prefix_stops_at_dense_cap ... ok
+test open::checks::thin_and_thick_sum_to_each_symbols_prefix ... ok
+test open::checks::two_ended_emission_meets_on_odd_even_and_singleton_cycles ... ok
+test open::dense::cap_is_exact_and_refusal_leaves_no_state ... ok
+test open::dense::dense_band_gate_edges ... ok
+test open::dense::dense_band_routes_and_decodes_exactly ... ok
+test open::dense::refusal_is_sticky_in_the_queues ... ok
+test open::dense::route_census_matches_v0517_across_corpora ... ok
+test open::dense::within_cap_matches_construction_and_skips_first_pass ... ok
+test open::endpoint::tests::bottom_coordinates_at_odd_and_even_meetings ... ok
+test open::endpoint::tests::dictionary_collisions_compare_complete_spellings ... ok
+test open::endpoint::tests::graded_word_lengths_across_saturation ... ok
+test open::endpoint::tests::popping_a_tail_relinks_only_its_side ... ok
+test open::endpoint::tests::prefix15_crosses_into_memoized_spelling ... ok
+test open::endpoint::tests::short_rules_keep_all_fifteen_high_bytes ... ok
+test open::lanes::tests::invalid_edges_fall_back_and_untag ... ok
+test open::lanes::tests::lanes_match_the_plain_inverse ... ok
+test open::lanes::tests::lanes_on_periodic_and_full_blocks ... ok
+test open::lanes::tests::long_word_slab_boundaries_and_multi_slab_words ... ok
+test open::lanes::tests::miri_forward_anchor_lanes ... ok
+test open::mux::order_in_edges_costs_nothing_on_full_blocks ... ok
+test open::mux::regions_dead_after_their_last_read ... ok
+test open::mux::regions_live_before_their_last_read ... ignored, white-box: the poison hooks are in the stock construction, which the out-scratch-flat path does not run
+test open::out_tail_tour::program::checks::direct_page_and_exact_tail ... ok
+test open::out_tail_tour::program::checks::disjoint_page_order_and_overflow_tile ... ok
+test open::out_tail_tour::program::checks::reject_a_disconnected_primary_cycle ... ok
+test open::out_tail_tour::program::checks::size_the_tape_independently_of_the_construction_area ... ok
+test open::outq::tests::miri_outq_wire_and_wire_xor ... ok
+test open::outq::tests::wire_and_wire_xor_overflow_and_epoch_boundaries ... ok
+test open::outq::tests::wire_and_wire_xor_small_and_span_boundaries ... ok
+test open::seq_routed_tests::checked_in_text_corpus_never_touches_open_cells ... ok
+test open::seq_routed_tests::mixed_stream_routes_both_and_stays_exact_without_stale_hint ... ok
+test open::seq_routed_tests::sym_open_compact_is_sym_open ... ok
+test open::seq_routed_tests::sym_open_exact_boundaries ... ok
+test open::seq_routed_tests::takes_open_exact_boundaries ... ok
+test open::spirals::off_cycle_thick_strip_is_exact ... ok
+test open::spirals::out_scratch_flat_exact_on_spiral_and_arbitrary_columns ... ok
+test open::spirals::spiral_columns_contract_exactly ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_arbitrary_columns ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_every_small_column ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::width_certificate_edge ... ok

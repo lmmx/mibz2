@@ -1,0 +1,10 @@
+=== v032: 12 samples, all outputs exact
+  W=1 plain api_ms=1695 u=0.9971 stall=0.0004298 plan_ms=1247 finish_ms=406.1 take_ms=0.7095 cand_ms=38.23 alloc_ms=0.02851 suffix_ms=0.05103 tail_ms=0 user_ms=1309 sys_ms=369.6 sys_share=0.2229 minflt=2.056e+05 worker_sys_ms=370 free_ms=26.62 free_sys_ms=26.59 plans=1724 huff_ms=199.7 front_ms=149 rest_ms=898.2 finish_sys_ms=0 finish_user_ms=0 finish_flt=0 madvise_rc=0
+  W=4 plain api_ms=452.5 u=0.9946 stall=0.001381 plan_ms=1303 finish_ms=446.1 take_ms=2.462 cand_ms=10.63 alloc_ms=0.02182 suffix_ms=0.1954 tail_ms=0.9234 user_ms=1373 sys_ms=436.7 sys_share=0.2461 minflt=2.108e+05 worker_sys_ms=434.8 free_ms=26.48 free_sys_ms=24.4 plans=1724 huff_ms=200.5 front_ms=153.9 rest_ms=946.6 finish_sys_ms=0 finish_user_ms=0 finish_flt=0 madvise_rc=0
+  rule1 W=4: WORK-BOUND (u=0.995, stall=0.001)
+  rule2 W=4: MATERIAL (sys share 0.246)
+=== qbase: 12 samples, all outputs exact
+  W=1 plain api_ms=1660 u=0.9973 stall=0.0004622 plan_ms=1011 finish_ms=604.9 take_ms=0.7544 cand_ms=43.05 alloc_ms=0.0298 suffix_ms=0.04268 tail_ms=0 user_ms=1365 sys_ms=277.4 sys_share=0.1673 minflt=2.056e+05 worker_sys_ms=277.2 free_ms=26.77 free_sys_ms=24.88 plans=1724 huff_ms=199.6 front_ms=144.9 rest_ms=661.7 finish_sys_ms=0 finish_user_ms=0 finish_flt=0 madvise_rc=0
+  W=4 plain api_ms=440.1 u=0.9945 stall=0.002128 plan_ms=1040 finish_ms=655.6 take_ms=3.539 cand_ms=12.63 alloc_ms=0.02181 suffix_ms=0.06377 tail_ms=0.8313 user_ms=1386 sys_ms=339.1 sys_share=0.1944 minflt=2.097e+05 worker_sys_ms=337.7 free_ms=27.87 free_sys_ms=27.49 plans=1724 huff_ms=197.4 front_ms=152.7 rest_ms=690.8 finish_sys_ms=0 finish_user_ms=0 finish_flt=0 madvise_rc=0
+  rule1 W=4: WORK-BOUND (u=0.994, stall=0.002)
+  rule2 W=4: MATERIAL (sys share 0.194)

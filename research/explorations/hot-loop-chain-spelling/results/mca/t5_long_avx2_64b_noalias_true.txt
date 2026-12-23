@@ -1,0 +1,95 @@
+.intel_syntax noprefix
+vmovups ymm0,YMMWORD PTR [r11+rax*1-0x20]
+vmovups ymm1,YMMWORD PTR [r11+rax*1]
+vmovups YMMWORD PTR [rcx+rax*1],ymm0
+vmovups YMMWORD PTR [rcx+rax*1+0x20],ymm1
+lea    rbx,[rax+0x40]
+sub    rax,0xffffffffffffff80
+cmp    rax,r10
+mov    rax,rbx
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      800
+Total Cycles:      211
+Total uOps:        1000
+
+Dispatch Width:    6
+uOps Per Cycle:    4.74
+IPC:               3.79
+Block RThroughput: 2.0
+
+
+Cycles with backend pressure increase [ 73.93% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 43.13% ]
+  - SKLPort2  [ 27.49% ]
+  - SKLPort3  [ 27.49% ]
+  - SKLPort4  [ 15.64% ]
+  Data Dependencies:      [ 73.93% ]
+  - Register Dependencies [ 73.93% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 7.    mov	rax, rbx
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    vmovups	ymm0, ymmword ptr [r11 + rax - 32] ## REGISTER dependency:  rax
+ +----> 1.    vmovups	ymm1, ymmword ptr [r11 + rax]     ## RESOURCE interference:  SKLPort2 [ probability: 32% ]
+ |      2.    vmovups	ymmword ptr [rcx + rax], ymm0
+ +----> 3.    vmovups	ymmword ptr [rcx + rax + 32], ymm1 ## REGISTER dependency:  ymm1
+        4.    lea	rbx, [rax + 64]
+        5.    sub	rax, -128
+        6.    cmp	rax, r10
+        7.    mov	rax, rbx
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      7     0.50    *                   vmovups	ymm0, ymmword ptr [r11 + rax - 32]
+ 1      7     0.50    *                   vmovups	ymm1, ymmword ptr [r11 + rax]
+ 2      1     1.00           *            vmovups	ymmword ptr [rcx + rax], ymm0
+ 2      1     1.00           *            vmovups	ymmword ptr [rcx + rax + 32], ymm1
+ 1      1     0.50                        lea	rbx, [rax + 64]
+ 1      1     0.25                        sub	rax, -128
+ 1      1     0.25                        cmp	rax, r10
+ 1      1     0.25                        mov	rax, rbx
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     1.00   1.00   1.34   1.34   2.00   1.00   1.00   1.32   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -     0.32   0.68    -      -      -      -     vmovups	ymm0, ymmword ptr [r11 + rax - 32]
+ -      -      -      -     0.68   0.32    -      -      -      -     vmovups	ymm1, ymmword ptr [r11 + rax]
+ -      -      -      -     0.01   0.01   1.00    -      -     0.98   vmovups	ymmword ptr [rcx + rax], ymm0
+ -      -      -      -     0.33   0.33   1.00    -      -     0.34   vmovups	ymmword ptr [rcx + rax + 32], ymm1
+ -      -      -      -      -      -      -     1.00    -      -     lea	rbx, [rax + 64]
+ -      -      -      -      -      -      -      -     1.00    -     sub	rax, -128
+ -      -     0.99   0.01    -      -      -      -      -      -     cmp	rax, r10
+ -      -     0.01   0.99    -      -      -      -      -      -     mov	rax, rbx

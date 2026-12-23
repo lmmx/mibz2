@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-22",
+  "machine": null,
+  "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "cpus": 20,
+  "cores": 10,
+  "threads_per_core": 2,
+  "max_mhz": "5300.0000",
+  "os": null,
+  "ref": "mibz2-whole",
+  "arms": {
+    "mibz2-whole": "0.5.35",
+    "mibz2-whole@/home/louis/dev/mibz2/target/release-scaling/build-v0.5.34/target/release/examples/ab": "0.5.34"
+  },
+  "files": {
+    "wikidata": {
+      "bytes": 11854933,
+      "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    }
+  },
+  "rounds": 10,
+  "threads": [
+    1,
+    2,
+    4,
+    8,
+    10,
+    12,
+    16,
+    20
+  ],
+  "note": "Two release builds: 0.5.35's and 0.5.34's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+}

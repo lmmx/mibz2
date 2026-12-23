@@ -158,6 +158,32 @@ unreadable origin once per reason and on recovery; and an `idle, nothing runnabl
 when the picture changes or every `RUN_QUEUE_HEARTBEAT` seconds (default 1800).
 Legacy experiments and release qualification retain their complete atomic execution.
 
+**A batch past its allowance with nothing waiting** (owner sign-off, 21 December 2026). A
+cooperative batch is never interrupted at `batch_seconds`. When one runs past it, the batch
+runner asks the queue runner, once and after measurement has ended, whether any other entry is
+waiting for the machine. The runner passes each run the command for this as
+`WORKSTATION_WAITING_PROBE` (`run-queue.sh --waiting-probe`). The probe reads every served
+repository afresh, as at a boundary. Waiting means:
+- a ready tag with no hold, at a pin not yet attempted;
+- or another attempt's pending cooperative turn.
+
+The asking attempt itself is left out. The probe starts without the runner's memory of this
+run's refusals, so an entry refused this run still counts as waiting, which errs towards the
+allowance. Another repository's waiting entries are counted, never named, because the answer is
+published in the asking repository's evidence.
+- **Nothing waiting:** the batch held the machine from no one. It is not marked `overran`, and
+  its evidence counts as complete, a final bundle included.
+- **Another entry waiting, or the answer unknown:** the allowance applies, as before. The batch
+  is archived as partial evidence with `overran: true`, and the attempt ends. Unknown covers a
+  probe that fails, an unreadable repository, and a run outside the queue runner, which has no
+  probe.
+
+Either way the batch row records an `allowance` object: `batch_seconds`, the batch's effort, the
+answer (`none`, `waiting` or `unknown`) and the waiting entries. The cumulative
+`budget_seconds` is a separate finite-spend bound, and this rule does not relax it. The rule
+applies to attempts whose pin carries it: native runs use `bench/cooperative.py` at the
+pin, and housed runs use the trusted copy. The overrun observer stays observational.
+
 **Execution-duration observations.** A queue row may declare `expect=25m` (seconds,
 minutes or hours, including fractional values). The waiter starts a cheap observer for the
 active invocation, independent of blocked benchmark completion, at twice that estimate
@@ -226,8 +252,9 @@ moves a tag that is already set, and fails unless the tag lands. A run is queued
 `git ls-remote --tags origin ready/<recipe>` shows the commit: a dispatch is not a tag.
 **Standing authorisation (Louis, 9 November 2026):** any agent may set up the queue run
 itself, without asking each time. That covers dispatching `run-signal.yml` (ready, hold or clear)
-and adding or removing queue entries, for any recipe that is frozen, reviewed and green. This is
-Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
+and adding or removing queue entries, for any recipe that is frozen, reviewed and green (the
+production lane; a research-only recipe may take [the exploratory lane](#the-exploratory-lane)
+instead). This is Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
 the green-recipe condition includes verified equivalent passing checks on unchanged inputs
 under RELEASING §2b; final-release CI that is not a prerequisite of safe, valid recipe execution
 may still be running. Frozen recipe identity, applicable substantive checks, ownership and
@@ -238,7 +265,92 @@ which needs no open-claim capacity. Before setting a ready tag, check the queue 
 `evidence` branch, so a run is never repeated by accident. A deliberate repeat (to confirm an
 effect, or because a run was noisy) is fine: say why in a delta and tag it (Louis, 16 November
 2026).
-**Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path to a frozen, reviewed, green recipe is P1 shared-bottleneck work. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
+**Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path is P1 shared-bottleneck work: to a frozen, reviewed, green recipe or, for a research-only recipe, to a pushed branch head that passes the exploratory lane's fast check. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
+
+### The exploratory lane
+
+Owner sign-off, Louis, 21 December 2026: production-grade gating cost about 75 minutes per
+research-only experiment. A recipe whose diff touches nothing the decoder is built from may be
+signalled ready directly from its pushed branch head, with no merge of the recipe to master, no
+independent review, no CI wait and no full `ab-recipe-validation`, once a fast check passes. The
+production lane above is unchanged and remains the only route to acceptance or adoption evidence.
+
+**Admission** (`bench/exploratory.py`, read from the default branch and never from the pin). The
+pin's diff against its merge-base with the default branch must touch nothing in `src/`,
+`Cargo.toml` or `Cargo.lock`. Also refused, because cargo reads them to build those sources: a
+`Cargo.toml` or `Cargo.lock`, `build.rs`, `rust-toolchain(.toml)` or a `.cargo/` directory at any
+depth. Both sides of a rename count. The pin must also carry the default branch's own copy of the
+files the run executes from its checkout (`just submit`, the submit and receipt scripts, this rule;
+`TRUSTED_PATHS` in `bench/exploratory.py`), so a branch that is stale on one of them rebases first
+(the merge-base diff alone would pass a stale copy). `expect=` is required on the row. The recipe must be a `bench-*` recipe with its own
+`validate-bench-*` recipe at the pin, and must not carry a cooperative plan
+(`bench/cooperative/<recipe>.json`): batched, budgeted evidence stays in the production lane. A
+pin refused here takes the production lane unchanged.
+
+**The fast check** is the whole of what the lane checks: the recipe resolves (`just --show`) and
+its own `validate-<recipe>` passes with each queue row's arguments. The Exploratory check
+workflow runs it on the default branch's copy of the rule, in a job that can only read and keeps
+no credentials, and a separate job sets `exploratory-ok/<recipe>/<pin>` once it passes. The
+reconciler and the waiter read that tag; neither runs the candidate.
+
+**The sequence.** (1) Push the branch. (2) In a queue-only PR (which waits for no CI), add the
+row `<recipe> <branch> expect=<N>m pin=<40 hex> claim=<queue claim> lane=exploratory <what it
+measures>`: the pin is the pushed head, `claim` is a workstation queue claim naming the recipe
+(not an investigation, whose plan is cooperative), and the row carries no `pr=` or `review=`.
+(3) Dispatch `exploratory-check.yml` with the recipe and the pin. (4) The next reconcile (a
+dispatch of `run-signal.yml` with `signal: reconcile`, or at most 15 minutes) signals the row, or
+`frontier.py brief` names the gate it failed (`exploratory-diff`, `exploratory-check`,
+`exploratory-claim`, or a gate below). A manual `run-signal.yml` `ready` with `lane: exploratory`
+applies the same rule and is refused for a recipe whose rows are not `lane=exploratory` (and a
+production `ready` for a recipe whose rows are).
+
+**Unchanged:** the claim's live, unreleased, exclusive hold and its flags and `needs_louis`, the
+queue row on the default branch, release references, one signal per pin (the receipt tombstone),
+holds, the one-run-at-a-time machine lock, housing, `expect=` and its overrun observer, the
+cooperative time and budget caps, custody and the release's priority.
+
+**Labelled everywhere.** The row's `lane=exploratory` is the label, read from the default
+branch's queue by every script and never from the pin or the environment. The ready receipt tag
+records `lane`; `started.json`, `ended.json` and `evidence.json` carry `"lane": "exploratory"`;
+the archive goes to `exploratory/<recipe>/<stamp>.tar.gz` on the `evidence` branch, apart from
+the recipe's own directory. **An exploratory run is never acceptance or adoption evidence:**
+nothing in it qualifies a production change, a C6 registration or an adoption verdict. To
+use its result that way, rerun the experiment through the production lane at a reviewed pin. That
+pin must be a different commit: a run happens once per recipe and commit, and an exploratory
+attempt at a pin consumes it (a deliberate repeat at the same commit is the manual dispatch with a
+delta, as above). Its claim reads it as a lightweight exploratory record
+([CAPABILITIES.md](CAPABILITIES.md)); `frontier.py workstation` and the brief mark it.
+
+**The reset.** For a lane row the waiter, once the pin is admitted and before anything runs,
+resets the checkout to a clean copy of the pin: tracked files restored, an unfinished merge or
+rebase abandoned, every untracked file discarded, ignored or not. It does so again when the run
+ends, whatever the outcome. Kept: `corpora/`, `windows/`, `prefix/` (data inputs, whether
+directories or symlinks), a `target` that is itself a symlink, and otherwise only the bundles
+`just submit` keeps for a retry (`target/<recipe>/*.tar.gz`). The rest of `target/`, the build
+cache, is wiped, because an unreviewed recipe can write there what a production run would
+consume: the cost is one rebuild after each exploratory run. Ignored root result files
+(for example `/occupancy-*.json`) go with the rest; a recipe that needs one to survive must
+archive it. Housed, corpora are mounted read-only, so a recipe cannot change them; run natively
+it can alter the kept data inputs, so verify them before a production run follows. A hard kill (SIGKILL, power loss) skips the
+post-run reset, so the next waiter's pre-run reset is what bounds the leftovers. A refusal resets nothing. A
+file the run leaves behind is discarded rather than failing the run (production still fails it).
+Housed, the host checkout is reset to the commit it already has, never to the pin. The queue
+runner still refuses a dirty checkout when it starts, to protect uncommitted work, and counts
+nothing an exploratory run leaves as the dirt it refuses further runs for.
+
+**Readers.** `experiment_lifecycle.evidence_matches`/`evidence_state` and the archive readers in
+`frontier.py` skip any attempt carrying a `lane` label and any bundle under `exploratory/`, so an
+exploratory attempt neither completes a pin's evidence nor hides a production run still owed. The
+ledger lists a pin whose newest attempt is exploratory as `consumed` (not occupied capacity). After
+the run, remove the row by hand, then dispatch `run-signal.yml` with `signal: clear` for the
+recipe so the next row can be signalled. A production queue-row grant for a recipe with any
+exploratory receipts needs its usual confirm step. `TRUSTED_PATHS` is stale-branch protection:
+a pin's recipe still runs arbitrary code, which the Trust paragraph covers.
+
+**Trust.** The lane runs a pushed, unreviewed branch's recipe on the workstation, under the
+requester's live hold. It narrows what that can change (the decoder's sources and manifests are
+out of reach of the diff), not who may push; housing (above) contains it where the owner
+configured it.
 
 ### Concurrent workstation submissions
 
@@ -264,14 +376,16 @@ hours. The fresh queue remains the single input to the unchanged, locked runner.
    outstanding grants. Preserve every existing line. Never resolve a concurrent append by
    replacing the file or reusing stale checks. Identical submissions already on master
    go to signal verification or readback. A different pin needs its own resolution.
-4. Once the rows land, switch to fresh master and run `--before-signal` with each
-   investigation argument immediately before its separate dispatch. This rechecks the
-   exact row, review, live gates, receipts and signals. Never retag an observed attempt.
-   Keep release priority. For the manual `run-signal.yml` route, confirm from fresh
-   master with the same arguments and `--confirm` while the grants remain live, then
-   renew without `--queue-row` or release. The separate request reconciler writes a
-   receipt tag, which stops this manual route. Each investigation owns its original
-   evidence, stop rule and readback. Refresh old clients before acquiring queue locks.
+4. Once the rows land, the run-signal reconciler treats each row (its `pin=`, `claim=`,
+   `pr=` and `review=` columns) as a run request and sets its ready tag within minutes,
+   under the request gates, with a receipt tag ([run-requests.md](../docs/ops/run-requests.md#queue-rows-are-requests)).
+   Keep the grant live until then. Confirm from fresh master with the same arguments and
+   `--confirm`, then renew without `--queue-row` or release. A row still unsignalled after
+   20 minutes appears in `frontier.py brief` with its failing gate and fix: fix that gate,
+   not the signal. `--before-signal` and a manual `run-signal.yml` dispatch remain for a
+   row the reconciler cannot read; never retag an observed attempt. Keep release priority.
+   Each investigation owns its original evidence, stop rule and readback. Refresh old
+   clients before acquiring queue locks.
 
 Prepared runs wait in the **workstation queue**, `bench/workstation-queue.txt`
 An entry goes in only once nothing about it remains to be decided; a row that names a release
@@ -300,6 +414,18 @@ command, `just workstation-queue`, runs every ready entry once, then suspends.
 
 `bench-team-size` and `bench-release-scaling` follow it; give any older recipe the same
 shape when it is next used.
+
+## Recipe validation: keys, reuse and the daily check
+
+`ab-recipe-validation` (`.github/workflows/ab-recipe-validation.yml`, `bench/ab_recipe_ci.py`) keeps one guarantee: a signalled commit's recipe was validated against exactly the inputs at that commit. It no longer runs every `validate-bench-*` recipe serially.
+
+- **Only live recipes.** A validator runs only when its recipe has a live (uncommented) row in `bench/workstation-queue.txt` at the commit. The signal and admit paths refuse a recipe without one.
+- **Key (version one: conservative and static).** Per recipe, a hash of: its `validate-*` Justfile definition and every recipe it runs or depends on, the Justfile settings and assignments, `bench/cooperative/<recipe>.json`, the recipe's own live queue rows (`args=` and `refs=tag@commit` pins), the research directories its definition names, **all of `bench/`** (except the queue file and the plans, which are taken per recipe so that a queue row or another recipe's plan does not move every key), `examples/ab.rs`, `Cargo.lock`, `Cargo.toml`, `rust-toolchain.toml`, `bench/ab_recipe_ci.py`, the workflow, and always the build inputs (`src/`, `benches/`, `examples/`, `tests/`, `build.rs`). It errs towards too much. Not hashed: anything outside the tree (a git tag or ref, a pinned commit's contents, the network, the runner image) and files a validator reads from other research directories (for example `research/cost-map`). The daily run covers both.
+- **Narrowing later.** `python3 bench/ab_recipe_ci.py trace RECIPE [--write]` runs a validator under `strace` and lists the repository files it opened (stats and `git status` tree walks excluded). `--write` stores an explicit entry in `bench/ab-validation-inputs.json`, which replaces the static research directories and build flag for that recipe. Every real validation also traces and reports reads the key does not hash: a warning on a PR or push, a failure with an issue on the daily run.
+- **Reuse and store.** Passed keys live as JSON on the `ab-validation` branch (`passed/<recipe>/<key>.json`; no cache that can evict). A recipe whose key is stored is not rerun; the manifest records it as `reused` with the run that validated the key.
+- **Shape.** `plan` lists live recipes without a stored pass; a `validate (<recipe>)` matrix leg per recipe runs in parallel; the aggregating job, still named `ab-recipe-validation`, stores the passed keys and writes `manifests/<commit>.json` (recipe, key, run that validated it). A failed leg leaves no manifest.
+- **Signal and admit.** After the check run, `ab_recipe_ci.py signal|admit` reads the manifest of the exact pin, requires the recipe live and `passed`, and recomputes the key from the pin's git objects: it must equal the manifest's. A commit that predates `bench/ab-validation-inputs.json` keeps the check-run gate alone.
+- **Daily full run.** A scheduled run (03:41 UTC; also `workflow_dispatch` with `full`) validates every live recipe with no reuse. Where a recipe fails (or reads an unhashed file) and its key had a stored pass, it opens an issue naming the input the key missed: the unhashed files observed, otherwise a note that the input is outside the tree.
 
 ## Site URLs: no redirects, ever
 

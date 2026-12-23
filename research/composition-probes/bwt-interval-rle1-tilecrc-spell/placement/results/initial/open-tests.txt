@@ -1,0 +1,6 @@
+initial-open test result: ok. 55 passed; 0 failed; 5 ignored; 0 measured; 203 filtered out
+refreshed-open test result: ok. 56 passed; 0 failed; 5 ignored; 0 measured; 229 filtered out
+new-open test result: ok. 59 passed; 0 failed; 5 ignored; 0 measured; 229 filtered out
+test open::out_tail_tour::program::checks::direct_page_and_exact_tail ... ok
+test open::out_tail_tour::program::checks::disjoint_page_order_and_overflow_tile ... ok
+test open::out_tail_tour::program::checks::reject_a_disconnected_primary_cycle ... ok

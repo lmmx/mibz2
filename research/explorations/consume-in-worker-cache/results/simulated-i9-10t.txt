@@ -1,0 +1,7 @@
+simulated i9: StreamDecoder::new(10, 40) is_service = false
+simsvc	Hash	w=10	lent	EXACT
+simsvc	Hash	w=10	cb	EXACT
+simsvc	Nl	w=10	lent	EXACT
+simsvc	Nl	w=10	cb	EXACT
+simsvc	Tok	w=10	lent	EXACT
+simsvc	Tok	w=10	cb	EXACT

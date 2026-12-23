@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "decoder-composition--whole-output-page-provisioning",
+  "investigation_budget_seconds": 1800,
+  "roles": {
+    "candidate": "2ac49c502a0573e7c5ee7aee9084af4e14ade387",
+    "baseline": "10ad154a8970007c8805469679ef1410080c724f"
+  },
+  "note": "Controlled physical i9 comparison of allocator-only huge-page advice (GLIBC_TUNABLES=glibc.malloc.hugetlb=1) against ordinary allocation on the shipped decode_parallel direct contiguous route (0.5.31+, demand-zero fixed-capacity destination). Unpinned i9, 10T, Wikidata repeated 4x in-memory (838,800,784 B) plus text-x8, text and random guards. One staged release ab binary from the exact pin, SHA-256 checked on every call, running production decode_parallel with its route traced; arms differ only in the tunable. Records API latency, consumed wall, user_s, sys_s, minflt, majflt, RSS/VmHWM, VmPeak, live AnonHugePages, THP policy, tunable and used_direct (required true on the primary cell). Supersedes the withdrawn bench-whole-output-hugetlb-i9 (0.5.29 routes). Frozen rule in research/composition-probes/whole-output-page-provisioning/README.md Part 5. Verify direct/score.py --carry PIN before dispatch and direct/score.py BUNDLE PIN after final receipt. Mechanism diagnostic only; no adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "direct-plain@research/composition-probes/whole-output-page-provisioning/direct/child.sh",
+      "direct-hugetlb@research/composition-probes/whole-output-page-provisioning/direct/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/whole-output-page-provisioning/direct/child.sh": "1517a2ea72f3d49d1b7dbf9cd0ef72596df39f1d6632d0197966e53b43810d3e"
+    }
+  }
+}

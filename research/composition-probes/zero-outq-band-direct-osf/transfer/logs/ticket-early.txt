@@ -1,0 +1,4 @@
+running 2 tests
+test open::ticket::tests::full_cycle_reuses_pages_and_stays_inside_the_destination ... ok
+test open::ticket::tests::rejects_split_cycle_and_short_or_impossible_graphs ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 288 filtered out; finished in 0.08s

@@ -1,0 +1,41 @@
+id = "retained-rank-stack"
+title = "Run and read back bench-retained-rank-stack-i9 on the merged worker stack"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["research/retained-rank-stack/", ".just/retained-rank-stack-i9.just"]
+mechanisms = ["retained-rank-source-transfer", "workstation-queue"]
+needs_louis = ""
+question = """
+Does direct retained-rank arena construction (`retained-ranks`) on the merged worker stack (`par-fused,worker-kernel-stack`, without `split-flatq`) clear PERFORMANCE-POLICY §§1-2c and its registered counter predictions on the i9-10900K?
+
+`bench-retained-rank-stack-i9` (PR #3812 at `90c711f875f14a39f96aa0f709f6cbe6b8cb3410`, B5+C6 review `6431254489`) runs a paired AB/BA comparison of `par-fused,worker-kernel-stack` vs `par-fused,worker-kernel-stack,retained-ranks` across Wikidata x4 10T, Wikidata x1 1T, and all 5 breadth guardrails (`text`, `runs`, `pattern`, `records`, `random` at 10T and 1T) in `default` and `jcc32` builds, with exactness/malformed parity and two unmultiplexed Comet Lake `perf stat` counter groups (~8-10 min single-shot, `expect=15m`).
+
+Recipes this claim runs on the workstation: bench-retained-rank-stack-i9, bench-retained-rank-stack-x4-default-i9.
+
+Readback (`origin/evidence` `0e37ef95351b32c1a1d02ef678f43a86c474f95c`, `retained-rank-stack-i9/run-20261220T181942Z.tar.gz`, SHA-256 `5c729733a0a644e6ccb0d1053bb9b433672eda8bc590a5d19ff0571007fee31e`): frozen scorer `HOLD` preserved intact; owner decision (`docs/journal/decisions.md`, 2026-12-20) accepts the run as `KEEP` for `retained-ranks` (`text_1t` +1.27% D vs `wikidata_x1_1t` -2.14% D / -2.08% J and `wikidata_x4_10t` -3.93% J, `mechanism_confirmed=True` in both builds). Follow-up `bench-retained-rank-stack-x4-default-i9` reruns only `default:wikidata_x4_10t` to tighten its CI (`1.00967 [0.96313, 1.05845]`).
+"""
+why = """
+Supersedes `retained-rank-breadth` (`bench-retained-rank-breadth-i9`), which measured `retained-ranks` on top of `split-flatq` (STOP in #3800) and overran `batch_seconds=900` at 1720.24 s (exit 3, zero timing data).
+"""
+stop_test = """
+Frozen in `research/retained-rank-stack/i9/prediction.json` and scored by `research/retained-rank-stack/i9/score.py` under `docs/team/PERFORMANCE-POLICY.md` §§1-2c and the 2026-12-20 standing owner direction:
+- Hard/completeness gates: exact SHA-256, bytes, blocks, malformed-input parity, zero fallback, non-empty `exactness.txt`, all 24 build/cell pairs present with >= `min_rounds` paired rounds each. Any failure -> `STOP`.
+- Policy gates: both `default` and `jcc32` must improve Wikidata beyond 95% CI noise with no primary trade-off breach, secondary guardrail breach, or peak RSS breach. Otherwise -> `HOLD`.
+- Mechanism gates: required counters (`instructions <= 0.992x` and at least one of `L1-dcache-load-misses <= 0.995x` or `l2_rqsts.miss <= 0.997x`) must confirm in both builds with >= 95% PMU enabled fraction (no multiplexing). Otherwise a passing timing run is `UNEXPLAINED`, not `PROMOTE`.
+"""
+done_when = "bench-retained-rank-stack-i9 readback recorded and accepted as KEEP by owner decision; targeted default-build wikidata_x4_10t rerun (bench-retained-rank-stack-x4-default-i9) queued and read back to tighten the CI."
+premises = [
+  "frontier/claims/retained-rank-breadth.toml",
+  "frontier/deltas/2026-12-20-retire-retained-rank-breadth.md",
+  "frontier/deltas/2026-12-20-retained-rank-stack-readback.md",
+  "research/retained-rank-stack/README.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "docs/journal/decisions.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/3812",
+  "https://github.com/lmmx/mibz2/pull/3812#pullrequestreview-6431254489",
+]

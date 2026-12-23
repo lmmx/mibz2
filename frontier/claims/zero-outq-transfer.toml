@@ -1,0 +1,28 @@
+id = "zero-outq-transfer"
+title = "Zero-OutQ / U3_full transfer on current master: one paired i9 comparison under a frozen rule to decide transfer or stop"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "done"
+owned_paths = ["research/explorations/zero-outq-transfer/"]
+mechanisms = ["zero-outq-transfer-i9"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (speedup swarm, item 5; measurement and screening, research only). Full-decode throughput on the primary workload (Wikidata x4 on the i9) and the contiguous whole-output API (`decode_parallel`).
+
+#3485 (`research/composition-probes/zero-outq-band-direct-osf/`) measured `U3_full` (`M2b` uninitialised `MaybeUninit<u8>` output lifetime + `M3b` borrowed `Slot16` short-word dedup with length in `slot[15]` + `M3e` zero-PLT inline `LONG` copy) at `0.9205x` `pool1` CPU (10/10 wins) and `0.9450x` `pool2` wall (9/10) on the VM over pre-0.5.31 OSF (`b3770017`). Its 0.5.31 transfer check (`transfer/README.md`) ran on a heavily throttled VM (542 s cgroup throttling over 569 s elapsed), leaving `early` (`1.130 [0.968, 1.319]`), `late` (`1.102 [0.879, 1.380]`), and `legacy` (`U3_full`: API 5,150 vs 5,068 ms, CPU `-6.2%` 5,560 vs 5,926 ms) inconclusive.
+
+Since then, master has advanced to v0.5.33 (`#3612`, Qbase deferred interval tour, direct contiguous placement), `#3501` (`bench-packed-quantum-uninit-spell-i9`, 17 Dec i9 readback) retired uninitialised output (`1.0061x`), ordered induction (`1.0025x`), and packed quantum + `SelfDesc16` (`1.0025x`) on 0.5.32 fused settlement, `#3630` (dead-ends row 177) stopped five Qbase writer rewrites while explicitly leaving open replacing `Q::spell`'s `LONG` `memcpy` (6.83M calls) without disturbing its branchless low/mask loop under JCC-32B, and `#3678` (dead-ends row 181) found construction's `out` zero-fill runs on <1 Open block in 10 on production worker routes.
+
+Audit first what of `#3485`'s winning composition (`U3_full`: `M2b + M3b + M3e`, and any non-superseded element from `transfer/`) still differs from shipped v0.5.33 on the real parallel contiguous route (and does not simply re-run `#3501`'s retired 0.5.32 arms). Freeze the exact mechanism, exactness/B5 checks, and decision rule before measuring. Run a VM exactness + malformed + default/32B-aligned sanity check (reporting Ir per output byte and verifying no JCC-32B alignment trap), then run ONE short paired i9 comparison on current master (combined with `stage-counters-i9` if they share a build, ordered before already-read-back long release rows, `expect=` set, independently reviewed before ready signal), and decide transfer (register a separate production follow-up claim for a later `swarm`) or stop (record a scoped `frontier/dead-ends.tsv` row).
+"""
+why = """
+#3485's 0.92x VM CPU result was never settled on bare metal because the 0.5.31 transfer ran under severe VM throttling and intervals crossed 1. One short, cleanly frozen paired i9 comparison on current v0.5.33 master decides conclusively whether any surviving part of #3485 transfers to production or closes as a scoped dead end.
+"""
+stop_test = """
+Research only: no production `src/` merge under this claim. Freeze the decision rule in a commit before running the i9 comparison (including the 8.5% branch-alignment resolution bar / production-policy threshold, default and 32-byte-aligned builds, exactness against libbzip2 on Wikidata x4 and text_x4 plus malformed parity, B5/Miri audit for any `MaybeUninit` `unsafe`, peak RSS, and instructions per output byte). If the audit against v0.5.33 + #3501 + row 177 + row 181 shows zero non-superseded mechanism remaining, or if the VM check fails exactness/safety, stop before i9 spend and record the exact arithmetic and scoped dead-ends row. Otherwise run one short paired i9 recipe (`expect=` set, combined where builds are shared, ordered ahead of already-read-back long release rows, independently reviewed and green before ready signal) and decide TRANSFER (open a production follow-up claim for a later `swarm`) or STOP (scoped dead-ends row). No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "Frozen comparison rule committed before data; exactness, malformed parity, B5/Miri check and default/32B-aligned Ir/byte reported; one paired i9 readback on current v0.5.33 master (or a proven pre-i9 supersession kill) deciding TRANSFER (with a production follow-up claim ready for a later `swarm`) or STOP (scoped `frontier/dead-ends.tsv` row); a delta."
+premises = ["research/composition-probes/zero-outq-band-direct-osf/REPORT.md", "research/composition-probes/zero-outq-band-direct-osf/transfer/README.md", "frontier/deltas/2026-12-17-packed-quantum-uninit-spell-readback.md", "frontier/dead-ends.tsv", "frontier/OPERATIONS.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3485", "https://github.com/lmmx/mibz2/pull/3501", "https://github.com/lmmx/mibz2/pull/3630"]

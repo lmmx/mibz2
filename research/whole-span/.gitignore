@@ -1,0 +1,3 @@
+census-harness/target/
+e2e-runner/target/
+*.log

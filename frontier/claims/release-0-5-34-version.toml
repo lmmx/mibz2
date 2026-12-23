@@ -1,0 +1,14 @@
+id = "release-0-5-34-version"
+title = "Choose 0.5.34 (patch) or 0.6.0 (minor) for the release at 7adb4a0d, which adds public API"
+kind = "ops"
+zone = "striated"
+needs = ["shell"]
+priority = 1      # on release-0-5-34's critical path: Deploy Release's `bump` waits on it
+status = "done"
+owned_paths = []
+mechanisms = ["release-0534-version"]
+question = "Owner decision only: the release's version bump. No agent work beyond recording the answer verbatim in docs/journal/decisions.md and passing it to release-0-5-34's Deploy Release."
+why = "Owner direction, 20 December 2026 (docs/journal/decisions.md), point 2: if 0.5.34 adds any public API, list it and put the choice between 0.5.34 and 0.6.0 in needs_louis, stating the Cargo 0.x semver consequence."
+stop_test = "The owner answers; the answer is recorded verbatim and this card closes."
+done_when = "The owner's choice is recorded in docs/journal/decisions.md, release-0-5-34's Deploy Release uses the matching bump, and this card is done."
+links = ["https://github.com/lmmx/mibz2/pull/3711", "https://github.com/lmmx/mibz2/pull/3397", "https://github.com/lmmx/mibz2/pull/3801"]

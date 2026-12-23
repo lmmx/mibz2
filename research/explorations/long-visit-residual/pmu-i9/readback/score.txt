@@ -1,0 +1,359 @@
+counts: 918 runs; PMU: {'br': True, 'fe': True, 'mem': True, 'stall': True, 'ret': True, 'priv': True, 'rfo': True}
+
+== b034 / c00: V=7356690
+   bytes_pv         None
+   cyc_pv           57.21
+   cyc_sorted_pv    None
+   ghz              5.292
+   instr_pv         76.28
+   l1m_pv           0.2955
+   l2m_pv           0.05358
+   l3_share         0.9837
+   misp_cond_pv     1.295
+   misp_pv          1.298
+   misp_share       0.3858
+   misp_sorted_pv   None
+   ns_cyc           10.81
+   ns_pv            10.81
+   order_pv         None
+   order_share      None
+   recovery_pv      None
+   sb_pv            None
+   sf_pv            None
+   split_st_pv      None
+   src_pv           None
+   stall_mem_pv     None
+   uops_pv          None
+== b034 / c07: V=8008545
+   bytes_pv         None
+   cyc_pv           57.1
+   cyc_sorted_pv    None
+   ghz              5.299
+   instr_pv         75.82
+   l1m_pv           0.2442
+   l2m_pv           0.04433
+   l3_share         1.015
+   misp_cond_pv     1.318
+   misp_pv          1.319
+   misp_share       0.3928
+   misp_sorted_pv   None
+   ns_cyc           10.77
+   ns_pv            10.77
+   order_pv         None
+   order_share      None
+   recovery_pv      None
+   sb_pv            None
+   sf_pv            None
+   split_st_pv      None
+   src_pv           None
+   stall_mem_pv     None
+   uops_pv          None
+== b034 / x1: V=8540255
+   bytes_pv         None
+   cyc_pv           55.77
+   cyc_sorted_pv    None
+   ghz              5.283
+   instr_pv         83.16
+   l1m_pv           0.8668
+   l2m_pv           0.1178
+   l3_share         0.918
+   misp_cond_pv     1.106
+   misp_pv          1.106
+   misp_share       0.3372
+   misp_sorted_pv   None
+   ns_cyc           10.56
+   ns_pv            10.56
+   order_pv         None
+   order_share      None
+   recovery_pv      None
+   sb_pv            None
+   sf_pv            None
+   split_st_pv      None
+   src_pv           None
+   stall_mem_pv     None
+   uops_pv          None
+== default / c00: V=7356690
+   b034_ratio       1.252
+   blocks_timed     150
+   bytes_pv         2.936
+   cyc_pv           45.69
+   cyc_sorted_pv    20.59
+   fresh_dev        0.2314
+   fresh_ns_pv      17.37
+   fresh_user_pv    56.13
+   ghz              5.303
+   instr_pv         58.22
+   jcc_ratio        1.016
+   kcyc_page        3163
+   kcyc_pages       [3297.777900242905, 3124.665567259461, 3162.8240552649804]
+   kcyc_spread      0.05473
+   l1m_pv           0.3249
+   l2m_pv           0.0536
+   l3_share         0.9866
+   minflt_page      1.001
+   misp_cond_pv     1.118
+   misp_pv          1.118
+   misp_share       0.416
+   misp_sorted_pv   0.08217
+   ns_ctl           4.35
+   ns_ctl_up        4.374
+   ns_cyc           8.616
+   ns_loose         4.973
+   ns_pv            8.523
+   order_pv         22.16
+   order_share      0.485
+   recovery_pv      6.69
+   rfo_pv           0.9331
+   sb_pv            0.2191
+   sf_pv            4.526e-05
+   split_st_pv      1.234
+   src_pv           0.9456
+   stall_mem_pv     12.98
+   uops_pv          50.16
+   visits_timed     1.471e+06
+   warm_user_pv     45.58
+   -- predictions
+   P1    MISS real-short mispredicts/visit in [1.2,1.8]: 1.118
+   P2a   HIT  sorted64-short mispredicts/visit <= 0.1: 0.08217
+   P2b   MISS sorted64-short cycles/visit <= 20: 20.59
+   P3    HIT  real-short cycles/visit in [38,52]: 45.69
+   P4    MISS mispredicts x17 / cycles in [0.45,0.80]: 0.416
+   P5    MISS (fix64-sorted64)/(real-short) cycles in [0.55,0.80]: 0.485
+   P6    HIT  real-hot cycles/visit <= 10: 0.9456
+   P7a   MISS real-short L2 misses/visit in [1.0,3.0]: 0.0536
+   P7b   HIT  L3 hit share of those >= 0.8: 0.9866
+   P8    HIT  b034/default real-short cycles >= 1.05: 1.252
+   P9    HIT  identified ns/visit (interleaved min times) in [7.5,12.0]: 8.523
+   P10a  HIT  fresh cycles:k per 4 KiB page in [2500,6500]: 3163
+   P10b  HIT  cycles:k/page spread across short,real,long <= 0.10: 0.05473
+   P11   MISS |fresh-warm| user cycles of real-short per visit <= 0.10 of warm: 0.2314
+   P12   HIT  jcc32/default real-short cycles in [0.95,1.05]: 1.016
+== default / c07: V=8008545
+   b034_ratio       1.234
+   blocks_timed     150
+   bytes_pv         2.931
+   cyc_pv           46.26
+   cyc_sorted_pv    20.66
+   fresh_dev        0.2079
+   fresh_ns_pv      17.25
+   fresh_user_pv    55.76
+   ghz              5.299
+   instr_pv         58
+   jcc_ratio        1.016
+   kcyc_page        3135
+   kcyc_pages       [3316.0110085208958, 3134.9113508600003, 3121.0542073903025]
+   kcyc_spread      0.06219
+   l1m_pv           0.3546
+   l2m_pv           0.05113
+   l3_share         0.9883
+   minflt_page      1.001
+   misp_cond_pv     1.141
+   misp_pv          1.141
+   misp_share       0.4191
+   misp_sorted_pv   0.08081
+   ns_ctl           4.383
+   ns_ctl_up        4.402
+   ns_cyc           8.73
+   ns_loose         4.98
+   ns_pv            8.586
+   order_pv         22.67
+   order_share      0.49
+   recovery_pv      6.828
+   rfo_pv           0.9246
+   sb_pv            0.2253
+   sf_pv            4.183e-05
+   split_st_pv      1.196
+   src_pv           0.8873
+   stall_mem_pv     3.83
+   uops_pv          49.97
+   visits_timed     1.602e+06
+   warm_user_pv     46.16
+   -- predictions
+   P1    MISS real-short mispredicts/visit in [1.2,1.8]: 1.141
+   P2a   HIT  sorted64-short mispredicts/visit <= 0.1: 0.08081
+   P2b   MISS sorted64-short cycles/visit <= 20: 20.66
+   P3    HIT  real-short cycles/visit in [38,52]: 46.26
+   P4    MISS mispredicts x17 / cycles in [0.45,0.80]: 0.4191
+   P5    MISS (fix64-sorted64)/(real-short) cycles in [0.55,0.80]: 0.49
+   P6    HIT  real-hot cycles/visit <= 10: 0.8873
+   P7a   MISS real-short L2 misses/visit in [1.0,3.0]: 0.05113
+   P7b   HIT  L3 hit share of those >= 0.8: 0.9883
+   P8    HIT  b034/default real-short cycles >= 1.05: 1.234
+   P9    HIT  identified ns/visit (interleaved min times) in [7.5,12.0]: 8.586
+   P10a  HIT  fresh cycles:k per 4 KiB page in [2500,6500]: 3135
+   P10b  HIT  cycles:k/page spread across short,real,long <= 0.10: 0.06219
+   P11   MISS |fresh-warm| user cycles of real-short per visit <= 0.10 of warm: 0.2079
+   P12   HIT  jcc32/default real-short cycles in [0.95,1.05]: 1.016
+== default / x1: V=8540255
+   b034_ratio       1.191
+   blocks_timed     233
+   bytes_pv         6.877
+   cyc_pv           46.81
+   cyc_sorted_pv    19.44
+   fresh_dev        0.4269
+   fresh_ns_pv      26.14
+   fresh_user_pv    67.31
+   ghz              5.3
+   instr_pv         61.03
+   jcc_ratio        1.031
+   kcyc_page        3049
+   kcyc_pages       [3442.615323070323, 3049.2006182701152, 3048.6304143452985]
+   kcyc_spread      0.1292
+   l1m_pv           0.6025
+   l2m_pv           0.07911
+   l3_share         0.9564
+   minflt_page      1.001
+   misp_cond_pv     1.097
+   misp_pv          1.097
+   misp_share       0.3982
+   misp_sorted_pv   0.06622
+   ns_ctl           3.938
+   ns_ctl_up        3.967
+   ns_cyc           8.832
+   ns_loose         5.22
+   ns_pv            8.685
+   order_pv         20.49
+   order_share      0.4378
+   recovery_pv      6.608
+   rfo_pv           1.617
+   sb_pv            0.6472
+   sf_pv            8.419e-05
+   split_st_pv      1.962
+   src_pv           1.584
+   stall_mem_pv     8.694
+   uops_pv          52.47
+   visits_timed     1.708e+06
+   warm_user_pv     47.17
+   -- predictions
+   P1    MISS real-short mispredicts/visit in [1.2,1.8]: 1.097
+   P2a   HIT  sorted64-short mispredicts/visit <= 0.1: 0.06622
+   P2b   HIT  sorted64-short cycles/visit <= 20: 19.44
+   P3    HIT  real-short cycles/visit in [38,52]: 46.81
+   P4    MISS mispredicts x17 / cycles in [0.45,0.80]: 0.3982
+   P5    MISS (fix64-sorted64)/(real-short) cycles in [0.55,0.80]: 0.4378
+   P6    HIT  real-hot cycles/visit <= 10: 1.584
+   P7a   MISS real-short L2 misses/visit in [1.0,3.0]: 0.07911
+   P7b   HIT  L3 hit share of those >= 0.8: 0.9564
+   P8    HIT  b034/default real-short cycles >= 1.05: 1.191
+   P9    HIT  identified ns/visit (interleaved min times) in [7.5,12.0]: 8.685
+   P10a  HIT  fresh cycles:k per 4 KiB page in [2500,6500]: 3049
+   P10b  MISS cycles:k/page spread across short,real,long <= 0.10: 0.1292
+   P11   MISS |fresh-warm| user cycles of real-short per visit <= 0.10 of warm: 0.4269
+   P12   HIT  jcc32/default real-short cycles in [0.95,1.05]: 1.031
+== jcc32 / c00: V=7356690
+   blocks_timed     150
+   bytes_pv         2.931
+   cyc_pv           46.43
+   cyc_sorted_pv    20.74
+   fresh_dev        0.213
+   fresh_ns_pv      17.45
+   fresh_user_pv    56.22
+   ghz              5.3
+   instr_pv         59.23
+   kcyc_page        3119
+   kcyc_pages       [3313.1205029866014, 3118.9280725818535, 3078.419929007476]
+   kcyc_spread      0.07525
+   l1m_pv           0.4881
+   l2m_pv           0.08445
+   l3_share         0.9505
+   minflt_page      1.001
+   misp_cond_pv     1.147
+   misp_pv          1.147
+   misp_share       0.4198
+   misp_sorted_pv   0.08223
+   ns_ctl           4.459
+   ns_ctl_up        4.483
+   ns_cyc           8.761
+   ns_loose         5.09
+   ns_pv            8.631
+   order_pv         22.76
+   order_share      0.4902
+   recovery_pv      6.944
+   rfo_pv           0.9126
+   sb_pv            0.26
+   sf_pv            7.204e-05
+   split_st_pv      1.234
+   src_pv           0.8957
+   stall_mem_pv     7.914
+   uops_pv          51.17
+   visits_timed     1.471e+06
+   warm_user_pv     46.34
+== jcc32 / c07: V=8008545
+   blocks_timed     150
+   bytes_pv         3.133
+   cyc_pv           46.99
+   cyc_sorted_pv    20.79
+   fresh_dev        0.2071
+   fresh_ns_pv      17.51
+   fresh_user_pv    56.56
+   ghz              5.293
+   instr_pv         59.01
+   kcyc_page        3136
+   kcyc_pages       [3323.3033096788927, 3136.2782035793325, 3089.548842714934]
+   kcyc_spread      0.07453
+   l1m_pv           -0.106
+   l2m_pv           -0.01485
+   l3_share         0.4128
+   minflt_page      1.001
+   misp_cond_pv     1.173
+   misp_pv          1.173
+   misp_share       0.4243
+   misp_sorted_pv   0.08079
+   ns_ctl           4.562
+   ns_ctl_up        4.579
+   ns_cyc           8.877
+   ns_loose         5.269
+   ns_pv            8.751
+   order_pv         23.07
+   order_share      0.4909
+   recovery_pv      7.095
+   rfo_pv           0.8891
+   sb_pv            0.2116
+   sf_pv            6.68e-05
+   split_st_pv      1.196
+   src_pv           0.8354
+   stall_mem_pv     7.999
+   uops_pv          51
+   visits_timed     1.602e+06
+   warm_user_pv     46.85
+== jcc32 / x1: V=8540255
+   blocks_timed     233
+   bytes_pv         6.939
+   cyc_pv           48.28
+   cyc_sorted_pv    19.98
+   fresh_dev        0.4014
+   fresh_ns_pv      26.44
+   fresh_user_pv    67.45
+   ghz              5.289
+   instr_pv         62.04
+   kcyc_page        3059
+   kcyc_pages       [3464.7448643830103, 3059.0089233775125, 3033.679052005859]
+   kcyc_spread      0.1409
+   l1m_pv           0.6085
+   l2m_pv           0.07138
+   l3_share         0.9716
+   minflt_page      1.001
+   misp_cond_pv     1.141
+   misp_pv          1.141
+   misp_share       0.4018
+   misp_sorted_pv   0.06615
+   ns_ctl           4.091
+   ns_ctl_up        4.118
+   ns_cyc           9.128
+   ns_loose         5.401
+   ns_pv            8.897
+   order_pv         21.36
+   order_share      0.4425
+   recovery_pv      6.954
+   rfo_pv           1.636
+   sb_pv            0.642
+   sf_pv            0.0001269
+   split_st_pv      1.962
+   src_pv           1.552
+   stall_mem_pv     7.706
+   uops_pv          53.48
+   visits_timed     1.708e+06
+   warm_user_pv     48.13
+x1 visits measured 1708051 (earlier captures 1,708,051); x4 visits used 6832204
+
+VERDICT EXPLANATION_REJECTED: c00: ctl 4.35 ns/visit, Cw 0.021, transfer 1.00, Cf 0.021 (upper 0.021; looser real-sorted64 0.024); c07: ctl 4.38 ns/visit, Cw 0.021, transfer 1.00, Cf 0.021 (upper 0.021; looser real-sorted64 0.024); x1: ctl 3.94 ns/visit, Cw 0.019, transfer 1.00, Cf 0.019 (upper 0.019; looser real-sorted64 0.025) (P1/P4/P5 did not all hold)

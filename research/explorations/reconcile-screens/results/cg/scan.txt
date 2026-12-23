@@ -1,0 +1,3 @@
+==13861== Command: research/explorations/reconcile-screens/bench/target/release/reconcile route corpora/wikidata.bz2 scan 431 "Q5"
+route scan: 431 blocks, 0 matches, 24979299 symbols
+==13861== I refs:        355,533,339

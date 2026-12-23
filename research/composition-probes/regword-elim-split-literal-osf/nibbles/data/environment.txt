@@ -1,0 +1,23 @@
+Source 36f630fede3cc69cb7c5995becd1f69a59a372b8
+Bench data a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a
+First registration 883c074cc98da55cedc84f30fbacbcce32e8bc3d
+Position plane registration af9d772747f56c665ed9d7d34085dee900fa5563
+Screen registration d5029010657ec63ae21c938d9c5c33905b559969
+Selection 48da9a9fadc24aa13c75a0433d9e778e3901faae
+Linux 6.18.64 x86_64 GNU/Linux
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+Python 3.12.14
+vendor_id	: GenuineIntel
+cpu family	: 6
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+Cpus_allowed_list:	0-4
+cpu.max 400000 100000
+memory.max 17179869184
+Linux VM shared with concurrent builds and other jobs
+Physical and logical CPU counts are guest-visible only

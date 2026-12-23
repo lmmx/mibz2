@@ -1,0 +1,39 @@
+id = "search-and-resident-blog"
+title = "Changing the deliverable: counting, extracting and consuming a .bz2 without producing the whole output"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "dropped"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "advance"
+news = "Two prototypes change what the decoder delivers. Backward search counts and extracts matches from each block's BWT without inverting most blocks. Worker-resident decode hands each block to a consumer while it is still in the decoding core's cache. Both are measured on the i9 and exact against libbzip2."
+evidence = [
+  "research/explorations/backward-search/README.md",
+  "research/explorations/worker-resident-decode/README.md",
+]
+question = """
+Owner direction, 18 December 2026 (evening refocus on full-decode throughput; grep-style and changed-deliverable work out of scope): dropped. Reason: out of scope: owner wants full-decode throughput. Not to be written: both of its subjects change the deliverable. Worker-resident decode's i9 readback is still recorded (no faster than lent), but it is not blog news under this direction.
+
+Owner direction, 18 December 2026 (prototype batch 3, item 5). Blocked until both i9 recipes have been read back: `bench-backward-search-i9` (claim backward-search) and `bench-worker-resident-decode-i9` (claim worker-resident-decode). Each readback must be merged on master, with the claim's record carrying the i9 verdict.
+
+Then write one post for outside readers on what changing the deliverable did for mibz2: counting, extracting and consuming without producing the whole output. It needs:
+- measured i9 numbers, labelled honestly (no GB/s for bytes never produced, ratios against the strongest baseline giving the same answer);
+- the exactness work (RLE1, wrap-around, seams, malformed input and the unverified-CRC trade);
+- the resident-against-lent question, as resident-vs-lent settles it.
+Use the write-blog-post, register, link-and-gloss and publish-page skills, and move this card through the board in frontier/blog/ (one post at a time between outline and ready).
+"""
+why = """
+Both results change the question the decoder answers, not how fast it produces the same bytes. That is news for outside readers, and the exactness work is the part they would least expect.
+"""
+stop_test = """
+The site's strict build, render check and reader gate, as publish-page sets them. Every figure is checked against primary evidence. A kill is reported as a kill. If one recipe kills its prototype, the post still covers what was learned, or the card records why no post is justified.
+"""
+done_when = "The post is published under docs/site/blog/ through publish-page, with this card at stage published; or a recorded disposition if no post is justified."
+links = [
+  "frontier/claims/backward-search.toml",
+  "frontier/claims/worker-resident-decode.toml",
+  "frontier/claims/resident-vs-lent.toml",
+]

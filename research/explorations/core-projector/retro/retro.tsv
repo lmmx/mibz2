@@ -1,0 +1,5 @@
+A	<icr3_elim_screen::a::Elim>::eliminate	0	22310	326	132.9	38.83	126.01	12.34	48.55	-	14.66	48.55	branch mispredicts and their resolution (0.89/iter; +14.7 cycles/iter)	89	52	21	2	3	18	32	24	5337940	2.5914e8	466
+B	<icr3_elim_screen::b::Elim>::eliminate	0	233d0	201	84.5	27.21	86.60	14.56	32.59	-	11.11	32.59	branch mispredicts and their resolution (0.68/iter; +11.1 cycles/iter)	54	30	14	2	6	8	17	27	5337940	1.7398e8	466
+V1	<icr3_elim_screen::v::Elim>::eliminate_v1	0	237a0	142	70.2	24.99	55.95	11.16	29.16	-	11.52	29.16	branch mispredicts and their resolution (0.67/iter; +11.5 cycles/iter)	27	10	7	1	0	9	6	0	5337940	1.5563e8	466
+V3	<icr3_elim_screen::v::Elim>::eliminate_v3	0	23e00	301	68.0	24.42	46.83	7.94	30.02	-	12.56	30.02	branch mispredicts and their resolution (0.77/iter; +12.6 cycles/iter)	79	37	27	4	0	23	32	0	5337940	1.6022e8	466
+V6	<icr3_elim_screen::v::Elim>::eliminate_v6	0	25383	188	66.7	25.48	44.33	7.00	29.13	-	12.56	29.13	branch mispredicts and their resolution (0.75/iter; +12.6 cycles/iter)	26	14	5	1	0	25	14	0	5337940	1.5551e8	466

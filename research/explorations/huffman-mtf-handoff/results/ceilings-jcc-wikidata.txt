@@ -1,0 +1,21 @@
+# wikidata.bz2: 383 records-route blocks (233 Open); column route 48 blocks, 465 symbols, 1 run digits
+# ceilings exact on 383 blocks
+route	arm	median_ms	paired_vs_A	min	max	saving_vs_A_as_%_of_W
+open	A	67.443	1.0000	1.0000	1.0000	0.00
+open	S1	66.677	0.9878	0.9607	1.0547	0.38
+open	S2	66.116	0.9784	0.9331	1.0003	0.66
+open	S3	62.531	0.9218	0.8889	0.9626	2.41
+open	S4	64.737	0.9520	0.8937	1.0025	1.45
+open	H	37.500	0.5541	0.5257	0.5914	13.65
+open	N	35.174	0.5204	0.4980	0.5702	14.71
+open	HD	3.761	0.0558	0.0533	0.0609	28.89
+open	W	220.563	3.2636	3.0995	3.3677	-69.36
+nonopen	A	0.180	1.0000	1.0000	1.0000	0.00
+nonopen	S1	0.177	0.9801	0.8979	1.1524	0.68
+nonopen	S2	0.164	0.8949	0.8245	1.0265	3.27
+nonopen	S3	0.168	0.9133	0.8437	1.0990	2.85
+nonopen	S4	0.168	0.9211	0.8137	1.1485	2.66
+nonopen	H	0.133	0.7388	0.6546	1.0211	8.69
+nonopen	N	0.122	0.6744	0.6186	0.7636	10.67
+nonopen	HD	0.101	0.5615	0.4987	0.7409	14.63
+nonopen	W	0.528	2.9249	2.5527	3.6340	-65.81

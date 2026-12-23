@@ -270,12 +270,16 @@ fn thin_and_thick_sum_to_each_symbols_prefix() {
     }
     assert_eq!((pass.f.thin[7], pass.f.thick_rows[7]), (3, 9));
     assert_eq!((pass.f.thin[9], pass.f.thick_rows[9]), (1, 6));
+    #[cfg(feature = "retained-ranks")]
+    let want = [0, 2, 3];
+    #[cfg(not(feature = "retained-ranks"))]
+    let want = [0, 2, 7];
     assert_eq!(
         pass.edges[..3 * pass.ns]
             .chunks_exact(3)
             .map(|s| s[1])
             .collect::<Vec<_>>(),
-        [0, 2, 7]
+        want
     );
 }
 
@@ -468,9 +472,10 @@ fn slot8_matches_generic_pass_across_edges() {
     let mut k0 = Kernel::default();
     let mut k1 = Kernel::default();
     let (mut out0, mut out1) = (Vec::new(), Vec::new());
+    let avx2 = crate::Kernels::detect().avx2;
     for (recs, n, p, cap) in cases {
-        let r0 = k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, cap, &mut out0);
-        let r1 = k1.try_run_with::<true, true>(&recs, true, n, p, LIMIT, cap, &mut out1);
+        let r0 = k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, cap, &mut out0, false);
+        let r1 = k1.try_run_with::<true, true>(&recs, true, n, p, LIMIT, cap, &mut out1, avx2);
         assert_eq!(r0.is_some(), r1.is_some());
         if let (Some(c0), Some(c1)) = (r0, r1) {
             assert_eq!(c0.retained, c1.retained);
@@ -488,6 +493,7 @@ fn slot8_matches_generic_pass_across_edges() {
 /// `256 * 127`.
 #[test]
 fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
+    let avx2 = crate::Kernels::detect().avx2;
     // 1. Overflow-only (`in_out == 0`) multi-chunk `push_slow` crossing `CHUNK = 1008`
     let mut ovf_recs = Vec::new();
     let mut ovf_n = 0usize;
@@ -528,8 +534,9 @@ fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
         (&ovf_recs[..], ovf_n, (ovf_n / 2) as u32),
         (&inout_recs[..], inout_n, 100),
     ] {
-        let r0 = k0.try_run_with::<true, true>(recs, false, n, p, LIMIT, Cap::NONE, &mut out0);
-        let r1 = k1.try_run_with::<true, true>(recs, true, n, p, LIMIT, Cap::NONE, &mut out1);
+        let r0 =
+            k0.try_run_with::<true, true>(recs, false, n, p, LIMIT, Cap::NONE, &mut out0, false);
+        let r1 = k1.try_run_with::<true, true>(recs, true, n, p, LIMIT, Cap::NONE, &mut out1, avx2);
         let (c0, c1) = (r0.expect("generic"), r1.expect("slot8"));
         assert_eq!(c0.retained, c1.retained);
         assert_eq!(c0.thick, c1.thick);
@@ -548,7 +555,7 @@ fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
         });
         let (f0, ns0) = (pass.f, pass.ns);
         let (f1, ns1, _, over1) =
-            k1.construct_first_slot8(&straddle_recs, straddle_p, Cap::NONE, &mut out1[..]);
+            k1.construct_first_slot8(&straddle_recs, straddle_p, Cap::NONE, &mut out1[..], avx2);
         assert!(!over1);
         assert_eq!(ns0, ns1);
         assert_eq!(f0.m, f1.m);
@@ -568,6 +575,7 @@ fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
             LIMIT,
             Cap::NONE,
             &mut out0,
+            false,
         );
         let r1 = k1.try_run_with::<true, true>(
             &straddle_recs,
@@ -577,6 +585,7 @@ fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
             LIMIT,
             Cap::NONE,
             &mut out1,
+            avx2,
         );
         let (c0, c1) = (r0.expect("generic"), r1.expect("slot8"));
         assert_eq!(c0.retained, c1.retained);
@@ -620,7 +629,8 @@ fn records_injective_guards_the_slot8_pass() {
     for p in [0, 3, n as u32 - 1] {
         let (mut k0, mut k1) = (Kernel::default(), Kernel::default());
         let (mut out0, mut out1) = (Vec::new(), Vec::new());
-        let r0 = k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, Cap::NONE, &mut out0);
+        let r0 =
+            k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, Cap::NONE, &mut out0, false);
         let r1 = k1.try_run_with::<true, true>(
             &recs,
             records_injective(&recs),
@@ -629,6 +639,7 @@ fn records_injective_guards_the_slot8_pass() {
             LIMIT,
             Cap::NONE,
             &mut out1,
+            crate::Kernels::detect().avx2,
         );
         assert_eq!(r0.is_some(), r1.is_some());
         assert_eq!(out0, out1, "p = {p}");

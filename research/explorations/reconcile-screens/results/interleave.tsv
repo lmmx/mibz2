@@ -1,0 +1,17 @@
+prefetch	arm	quantum	in_turn_us	interleaved_us	ratio
+stream	merged (#3661 zip, Q records each in turn)	1	565.2	442.5	0.7829
+stream	merged (#3661 zip, Q records each in turn)	8	565.2	450.6	0.7972
+stream	merged (#3661 zip, Q records each in turn)	64	565.2	564.1	0.9981
+stream	merged (#3661 zip, Q records each in turn)	512	565.2	622.3	1.1010
+stream	merged (#3661 zip, Q records each in turn)	4096	565.2	627.4	1.1100
+stream	per-log (Neon --interleave)	1	565.2	634.7	1.1230
+stream	per-log (Neon --interleave)	64	565.2	634.7	1.1230
+stream	per-log (Neon --interleave)	512	565.2	628.4	1.1118
+noprefetch	merged (#3661 zip, Q records each in turn)	1	609.8	481.4	0.7894
+noprefetch	merged (#3661 zip, Q records each in turn)	8	609.8	489.4	0.8026
+noprefetch	merged (#3661 zip, Q records each in turn)	64	609.8	604.9	0.9920
+noprefetch	merged (#3661 zip, Q records each in turn)	512	609.8	669.2	1.0974
+noprefetch	merged (#3661 zip, Q records each in turn)	4096	609.8	676.0	1.1086
+noprefetch	per-log (Neon --interleave)	1	609.8	674.4	1.1059
+noprefetch	per-log (Neon --interleave)	64	609.8	674.4	1.1059
+noprefetch	per-log (Neon --interleave)	512	609.8	674.5	1.1061

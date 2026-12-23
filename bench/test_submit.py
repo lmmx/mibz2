@@ -271,6 +271,81 @@ class Receipts(Submit):
         end = self.receipt(attempt, "ended")
         self.assertEqual((end["exit"], end["outcome"], end["started_at"]), (3, "failed", started))
 
+    # The exploratory lane (owner sign-off, 21 December 2026): the label comes from the trusted
+    # queue's lane= column, and every record of the run carries it; nothing else changes.
+    def lane_queue(self, lane="lane=exploratory"):
+        self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              f"bench-three-team  master  expect=25m  {lane}  what\n"
+                              f"three-team-policy  master  expect=25m  pin={'a' * 40}  {lane}  what\n")
+
+    def test_an_exploratory_runs_start_and_end_receipts_are_labelled(self):
+        self.lane_queue()
+        pin = "c" * 40
+        r = self.receipt_sh("start", "bench-three-team", pin, "master", "/state/log")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        attempt, started = r.stdout.split()[-2:]
+        self.assertEqual(self.receipt(attempt, "started")["lane"], "exploratory")
+        r = self.receipt_sh("end", attempt, "bench-three-team", pin, "0", started, "/state/log")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.receipt(attempt, "ended")["lane"], "exploratory")
+        r = self.receipt_sh("interrupted", attempt.replace("-cccccccccccc", "-dddddddddddd"),
+                            "bench-three-team", "d" * 40, started, "/state/log", "power loss")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.receipt(attempt.replace("-cccccccccccc", "-dddddddddddd"), "ended")["lane"], "exploratory")
+
+    def test_a_production_runs_receipts_carry_no_lane(self):
+        pin = "c" * 40
+        r = self.receipt_sh("start", "bench-three-team", pin, "master", "/state/log")
+        attempt, started = r.stdout.split()[-2:]
+        self.receipt_sh("end", attempt, "bench-three-team", pin, "0", started, "/state/log")
+        for event in ("started", "ended"):
+            self.assertNotIn("lane", self.receipt(attempt, event))
+
+    def test_a_label_in_the_description_or_another_recipes_row_is_not_the_lane(self):
+        self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              "bench-three-team  master  expect=25m  what lane=exploratory\n"
+                              "bench-other  master  lane=exploratory  what\n")
+        r = self.receipt_sh("start", "bench-three-team", "c" * 40, "master", "/state/log")
+        self.assertNotIn("lane", self.receipt(r.stdout.split()[-2], "started"))
+
+    def test_an_exploratory_bundle_is_archived_apart_and_its_evidence_receipt_says_so(self):
+        self.lane_queue()
+        tarball = self.bundle("VALID PASS")
+        r = self.submit(tarball)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        run = "three-team-policy/20261106T120000Z"
+        tree = git(self.remote, "ls-tree", "-r", "--name-only", "evidence").split()
+        self.assertIn(f"exploratory/{run}.tar.gz", tree)
+        self.assertIn(f"exploratory/{run}.tar.gz.sha256", tree)
+        self.assertNotIn(f"{run}.tar.gz", tree, "nothing under the recipe's own directory")
+        rec = self.receipt(ATTEMPT, "evidence")
+        self.assertEqual((rec["lane"], rec["run"], rec["bundle"]), ("exploratory", run, f"exploratory/{run}.tar.gz"))
+        git(self.remote, "cat-file", "-e", f"{rec['evidence_commit']}:exploratory/{run}.tar.gz")
+        again = self.submit(tarball)  # still once
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(len(git(self.remote, "rev-list", "evidence").split()), 2)
+
+    def test_a_production_bundle_is_archived_where_it_always_was(self):
+        r = self.submit(self.bundle("VALID PASS"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        tree = git(self.remote, "ls-tree", "-r", "--name-only", "evidence").split()
+        self.assertIn("three-team-policy/20261106T120000Z.tar.gz", tree)
+        self.assertFalse([t for t in tree if t.startswith("exploratory/")], tree)
+        self.assertNotIn("lane", self.receipt(ATTEMPT, "evidence"))
+
+    def test_a_cooperative_bundle_is_refused_in_the_exploratory_lane_before_anything_is_archived(self):
+        self.lane_queue()
+        tarball = self.bundle("VALID PASS")
+        run = tarball.parent / tarball.name.removesuffix(".tar.gz")
+        (run / "completeness.json").write_text(json.dumps({"completeness": "partial"}))
+        with tarfile.open(tarball, "w:gz") as t:
+            t.add(run, arcname=run.name)
+        r = self.submit(tarball)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not part of the exploratory lane", r.stderr)
+        self.assertEqual(subprocess.run(["git", "rev-parse", "-q", "--verify", "evidence"], cwd=self.remote,
+                                        capture_output=True).returncode, 1, "nothing was archived")
+
     def test_an_unestimated_or_malformed_expect_has_no_eta(self):
         self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
                               "bench-a  master  what\nbench-b  master  expect=soon  what\n")

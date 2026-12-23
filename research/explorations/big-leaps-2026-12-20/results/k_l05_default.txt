@@ -1,0 +1,5 @@
+=== k_l05 DEFAULT ===
+EXACTNESS OK: 233/233 blocks bit-for-bit identical edges[0..m] (total_bands=598260)
+k_l05 Arm 0 OutQ16+Wire   : med=185.81 ms [min=181.06, max=201.37] (12.916 ns/run, 6.994 ns/row) (1.000x)
+k_l05 Arm 1 FlatQ16+Wire  : med=132.68 ms [min=126.43, max=139.82] (9.222 ns/run, 4.994 ns/row) (0.714x vs OutQ16)
+k_l05 Arm 2 L05 Direct    : med=135.03 ms [min=130.71, max=142.21] (9.386 ns/run, 5.083 ns/row) (0.727x vs OutQ16, 1.018x vs FlatQ16)

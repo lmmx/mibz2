@@ -1,0 +1,8 @@
+6.8.0-57-generic
+always [madvise] never
+always defer defer+madvise [madvise] never
+powersave
+intel_pstate
+               total        used        free      shared  buff/cache   available
+Mem:          128709        9409        3014         171      117679      119300
+Swap:           2047           0        2047

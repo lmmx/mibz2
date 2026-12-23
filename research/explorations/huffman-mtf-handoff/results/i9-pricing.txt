@@ -1,0 +1,20 @@
+default S3: Huffman side saves 0.0564 of its stage, front 0.0880
+default S4: Huffman side saves 0.0110 of its stage, front 0.0924
+jcc S3: Huffman side saves 0.0493 of its stage, front 0.1078
+jcc S4: Huffman side saves -0.0013 of its stage, front 0.1112
+
+route	Huffman_ms	front_ms	arm	saving_ms	of_route_%
+warm pool x1 1T	31.73	27.48	S3	4.75	2.40
+warm pool x1 1T	31.73	27.48	S4	3.41	1.72
+warm pool x1 1T	31.73	27.48	Pass 1 at the file's assumed 0.20 ns/symbol	5.00	2.52
+warm pool x4 10T	15.06	12.77	S3	2.23	2.26
+warm pool x4 10T	15.06	12.77	S4	1.59	1.61
+warm pool x4 10T	15.06	12.77	Pass 1 at the file's assumed 0.20 ns/symbol	2.08	2.11
+decode_parallel x4 10T	14.81	13.54	S3	2.29	0.89
+decode_parallel x4 10T	14.81	13.54	S4	1.67	0.65
+decode_parallel x4 10T	14.81	13.54	Pass 1 at the file's assumed 0.20 ns/symbol	2.08	0.81
+
+producer costs, x1 1T CPU ms
+wider entries alone, 1.085 to 1.099 of the Huffman stage: 2.7 to 3.1
+stateful run-executing LUT, 1.505 to 1.610: 16.0 to 19.4
+a branch on 'holds a run digit', 4,055,009 modelled misses at 3.36 ns: 13.6

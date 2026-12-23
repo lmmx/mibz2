@@ -1,0 +1,26 @@
+2026-12-16T14:57:41Z
+Prospective scheduling note before any .31 API time samples.
+All five binaries already passed both full-output SHA-256 checks and
+the error and guard checks. The heterogeneous growth/CRC case passed.
+To avoid idling while separate library builds finish on the shared VM,
+collect only raw provisional rows while those suites run. Check both
+logs before every new sample. Any failure stops timing and invalidates
+the grid. Require successful tests before scoring. No changed gate,
+extra sample, historical requalification or deadline extension.
+a3fa54bff2a5072e575dddc5197e961b666079480b701216f6301f3149081511  research/composition-probes/flat-outq-wide-spell-lifetime/screen.py
+f83cea7bcf17700b27b9bf32d1b722efd66337b15e979e238a8ca40415a691e8  research/composition-probes/flat-outq-wide-spell-lifetime/screen_guard.py
+439a6771723e7db91b77c579d76f85431ae32f69958218099a7a3dd829f9af8f  research/composition-probes/flat-outq-wide-spell-lifetime/verify_direct.py
+9164695ba01869850cf10311e3c1d8ba74bcdce74e1130a2dc6f5701879d58bc  research/composition-probes/flat-outq-wide-spell-lifetime/RECOVERY.md
+78 target/repair/verified.txt
+2026-12-16T15:05:38Z
+No timing rows exist. During the lock wait, inspection found that the
+empty-prefix test would call the repeater, which requires a nonempty
+orbit. Only the test was corrected. The parser now checks the identity
+at zero. All nonempty tests still use the repeater. Both corrected tests
+passed against the exact staged modules. Monitor these and the corrected
+full suite. The earlier builds contain the stale test and cannot qualify.
+The initial lock wait lasted over seven minutes. Allow a further minute
+then use the same unpinned settings on the shared VM if still occupied.
+6d2fa59ec47127848591fb6f925e0ff55207c13d1bfe3554c6a068685ff0e807  research/composition-probes/flat-outq-wide-spell-lifetime/check_seams.py
+0e8a6bbc5f0efe293c976d05db5e63016aee2047ea68496c5a19fcf4f7f0aed7  research/composition-probes/flat-outq-wide-spell-lifetime/screen_guard.py
+327fb4b4118a360eedd5b9b256334a3dda126aa684c7ef400c866de5ddd39822  target/repair/project-fixed.rs

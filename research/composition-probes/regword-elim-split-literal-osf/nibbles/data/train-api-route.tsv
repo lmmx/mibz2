@@ -1,0 +1,2 @@
+spec	build	exact	arm	sha256	rep	pos	api	consumed	wall	usr	sys	cpu	rss	minflt	majflt	nivcsw	nvcsw	throttled	length	cap	checksum	placed	tours	steps	fallbacks	fallsteps	active	metered	pages	tape	phase1	phase2	epochs	epoch_peak	reserve	literals	short	long	long_bytes	copied	reopened	combined
+train-10-api	route	1	stock	642061c79b5a53da95f96dba886cb360c663ec5e75e3d039651ec63114ff1e2d	1	1	442684769	496665976	2233622840	172852000	456951000	629803000	71592	26369	0	157	135	2223720	33300030	33300030	5813670919573612130	0	37	4318947	0	0	0	0	0	0	0	0	4	63213312	0	0	0	0	0	0	0	0

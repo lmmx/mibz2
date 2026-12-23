@@ -1,0 +1,8 @@
+a
+checked positions 655104, input symbols 35342065, results [ok, overlong block, overlong run, invalid patches] [2947, 2821, 739, 467]
+e
+checked positions 655104, input symbols 35342065, results [ok, overlong block, overlong run, invalid patches] [2947, 2821, 739, 467]
+f
+checked positions 655104, input symbols 35342065, results [ok, overlong block, overlong run, invalid patches] [2947, 2821, 739, 467]
+g
+checked positions 655104, input symbols 35342065, results [ok, overlong block, overlong run, invalid patches] [2947, 2821, 739, 467]

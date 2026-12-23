@@ -3,7 +3,11 @@
     swarm.py incidents                        unreviewed operational incident reports, by kind
     swarm.py incidents record FILE            publish a passive report or receipt without a PR
     swarm.py incidents show NAME              read an off-master report or receipt
-    swarm.py runs                             every run record on origin (swarm/run/*)
+    swarm.py runs                             every run record on origin (swarm/run/*); a stopped
+                                              run's valid disposition governs current state
+    swarm.py dispositions                     stopped-run dispositions in force and invalid ones
+    swarm.py run dispose TAG --file JSON      append a validated disposition (swarm/disposition/TAG)
+                                              superseding a stopped snapshot; never edits the run
     swarm.py run start --mode swarm|reswarm|flux|pulse [--requested N]   publish a new run record
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
@@ -376,6 +380,312 @@ def runs():
             raise RuntimeError(f"invalid run record at {ref}; shared state unknown")
         found.append((ref[len(RUN_PREFIX) :], sha, data))
     return sorted(found, key=lambda r: r[2].get("started_at", ""), reverse=True)
+
+
+# Stopped-run dispositions (owner direction, 13 December 2026; SWARM.md, run records).
+# A stopped snapshot is never rewritten. A later record on `swarm/disposition/<tag>` names the
+# exact snapshot revision it disposes and, per original handle, three independent facts. Current
+# sensing reads the newest valid disposition over the snapshot; an invalid one changes nothing.
+DISPOSITION_PREFIX = "refs/heads/swarm/disposition/"
+SHA40 = re.compile(r"[0-9a-f]{40}")
+EVIDENCE_PIN = re.compile(r"(swarm/run/[0-9A-Za-z_-]+)@([0-9a-f]{40})")
+RETIRE_HOW = ("native-archive", "physical-kill", "verified-terminal")
+DISPOSITION_FIELDS = {"run", "revision", "recorded_at", "by", "evidence", "handles"}
+FACTS = ("preserved", "retired", "complete")
+DEEPEN = 2000  # commits fetched once per tip when a shallow clone hides older ancestry
+
+
+def _pin_problem(pin, checks):
+    """None when `swarm/run/TAG@SHA` exists on origin and SHA is in that record's chain."""
+    m = EVIDENCE_PIN.fullmatch(pin) if isinstance(pin, str) else None
+    if not m:
+        return f"evidence {pin!r} is not swarm/run/TAG@FULL_SHA"
+    tip = checks["resolve"](f"refs/heads/{m.group(1)}")
+    if tip is None:
+        return f"evidence {pin}: record absent on origin"
+    if not checks["contains"](m.group(2), tip):
+        return f"evidence {pin}: revision not in that record's chain"
+    return None
+
+
+def _full_sha(value):
+    return isinstance(value, str) and SHA40.fullmatch(value) is not None
+
+
+def _fact_problem(handle, fact, value, checks):
+    """None when one handle's fact is well formed and its evidence resolves on origin."""
+    where = f"handle {handle!r} {fact}"
+    if fact == "preserved":
+        if value in ("unknown", "not-preserved"):
+            return None
+        if not isinstance(value, dict) or set(value) != {"ref", "commit", "depart", "evidence"}:
+            return f"{where}: expected unknown, not-preserved or {{ref, commit, depart, evidence}}"
+        ref, commit = value["ref"], value["commit"]
+        if not (isinstance(ref, str) and ref.startswith("refs/heads/")) or not _full_sha(commit):
+            return f"{where}: needs a full refs/heads/ ref and a 40-hex commit"
+        if value["depart"] != "exit 0":
+            return f"{where}: preservation needs a passing `depart --repo` (exit 0)"
+        tip = checks["resolve"](ref)
+        if tip is None:
+            return f"{where}: {ref} absent on origin"
+        if not checks["contains"](commit, tip):
+            return f"{where}: {commit[:12]} is not in {ref}"
+        return _pin_problem(value["evidence"], checks)
+    if fact == "retired":
+        if value in ("unknown", "not-retired"):
+            return None
+        if (not isinstance(value, dict) or set(value) != {"how", "evidence"}
+                or value["how"] not in RETIRE_HOW):
+            return (f"{where}: expected unknown, not-retired or "
+                    f"{{how: {'|'.join(RETIRE_HOW)}, evidence}}")
+        return _pin_problem(value["evidence"], checks)
+    if value in ("unknown", "unfinished"):
+        return None
+    shape = {"merged": {"how", "pr", "commit"}, "stop-verdict": {"how", "path", "commit"}}
+    how = value.get("how") if isinstance(value, dict) else None
+    if how not in shape or set(value) != shape[how]:
+        return (f"{where}: expected unknown, unfinished, {{how: merged, pr, commit}} or "
+                "{how: stop-verdict, path, commit}")
+    if not _full_sha(value["commit"]):
+        return f"{where}: needs the 40-hex master commit"
+    if how == "merged" and type(value["pr"]) is not int:
+        return f"{where}: merged needs an integer pr"
+    if how == "stop-verdict" and not isinstance(value["path"], str):
+        return f"{where}: stop-verdict needs the verdict's path"
+    master = checks["resolve"]("refs/heads/master")
+    if master is None or not checks["contains"](value["commit"], master):
+        return f"{where}: {value['commit'][:12]} is not on master"
+    if how == "stop-verdict" and not checks["has_path"](value["commit"], value["path"]):
+        return f"{where}: {value['path']} absent at {value['commit'][:12]}"
+    return None
+
+
+def disposition_problems(tag, revision, record, disposition, checks):
+    """Every reason `disposition` cannot supersede snapshot `tag@revision`; [] when valid. Pure.
+
+    `checks` resolves origin state: resolve(ref) -> sha or None, contains(commit, tip) -> bool
+    (commit is tip or an ancestor), has_path(commit, path) -> bool. Fails closed on any doubt.
+    """
+    if not isinstance(record, dict) or record.get("state") != "stopped":
+        return [f"{tag}: only a stopped run record can be disposed"]
+    if not isinstance(disposition, dict) or set(disposition) != DISPOSITION_FIELDS:
+        return [f"{tag}: malformed disposition (fields must be {sorted(DISPOSITION_FIELDS)})"]
+    out = []
+    if disposition["run"] != tag:
+        out.append(f"{tag}: disposition names run {disposition['run']!r}")
+    if disposition["revision"] != revision:
+        out.append(f"{tag}: disposition names revision {str(disposition['revision'])[:12]}, "
+                   f"snapshot is {str(revision)[:12]}")
+    if (not isinstance(disposition["recorded_at"], str)
+            or _parse_time(disposition["recorded_at"]) is None
+            or not valid_custodian(disposition["by"])):
+        out.append(f"{tag}: recorded_at must be a timestamp and by a 16-hex instance")
+    ev = disposition["evidence"]
+    if not isinstance(ev, list) or not ev:
+        out.append(f"{tag}: evidence must list at least one swarm/run/TAG@SHA")
+    else:
+        out += [f"{tag}: {p}" for p in (_pin_problem(pin, checks) for pin in ev) if p]
+    handles, started = disposition["handles"], record.get("started")
+    if not isinstance(handles, dict) or not handles:
+        return out + [f"{tag}: handles must map each original handle to its three facts"]
+    if type(started) is not int or len(handles) > started:
+        out.append(f"{tag}: {len(handles)} handles exceed the snapshot's started {started}")
+    for handle, facts in handles.items():
+        if not isinstance(facts, dict) or set(facts) != set(FACTS):
+            out.append(f"{tag}: handle {handle!r} must give exactly {', '.join(FACTS)}")
+            continue
+        out += [f"{tag}: {p}" for p in (_fact_problem(handle, k, facts[k], checks) for k in FACTS)
+                if p]
+    return out
+
+
+def stopped_run_view(tag, revision, record, disposition=None, disposition_sha=None, checks=None):
+    """Current sensing of one stopped run: the snapshot, or the valid disposition over it. Pure.
+
+    Preserved, retired and complete are counted independently; none is inferred from another.
+    Handles a disposition omits stay unknown, never zero. An invalid disposition leaves the
+    snapshot governing and is reported.
+    """
+    view = {"tag": tag, "revision": revision, "source": "snapshot", "disposition": None,
+            "problems": [], "snapshot": {k: (record or {}).get(k) for k in COUNTS}}
+    if disposition is None:
+        return view
+    problems = disposition_problems(tag, revision, record, disposition, checks)
+    if problems:
+        view["problems"] = problems
+        return view
+    handles = disposition["handles"]
+    unaccounted = record["started"] - len(handles)
+
+    def count(fact, value):
+        if value is dict:
+            return sum(isinstance(f[fact], dict) for f in handles.values())
+        return sum(f[fact] == value for f in handles.values())
+
+    facts = {
+        "handles": record["started"],
+        "preserved": count("preserved", dict),
+        "not_preserved": count("preserved", "not-preserved"),
+        "preservation_unknown": count("preserved", "unknown") + unaccounted,
+        "retired": count("retired", dict),
+        "not_retired": count("retired", "not-retired"),
+        "retirement_unknown": count("retired", "unknown") + unaccounted,
+        "complete": count("complete", dict),
+        "unfinished": count("complete", "unfinished"),
+        "completion_unknown": count("complete", "unknown") + unaccounted,
+    }
+    # Every handle not evidenced retired stays in custody, unknown included.
+    facts["outstanding_custody"] = facts["not_retired"] + facts["retirement_unknown"]
+    view.update(source="disposition", disposition=disposition_sha, facts=facts)
+    return view
+
+
+def view_words(view):
+    """A stopped run's current state, naming which record governs."""
+    snap = ", ".join(f"{k} {view['snapshot'].get(k)}" for k in COUNTS)
+    if view["source"] == "snapshot":
+        if view["problems"]:
+            return f"disposition INVALID, snapshot governs ({snap}): {view['problems'][0]}"
+        return f"snapshot governs ({snap})"
+    f = view["facts"]
+    return (f"disposition {view['disposition'][:12]} supersedes snapshot {view['revision'][:12]} "
+            f"({snap}): of {f['handles']} handles preserved {f['preserved']} (not "
+            f"{f['not_preserved']}, unknown {f['preservation_unknown']}); retired {f['retired']} "
+            f"(not {f['not_retired']}, unknown {f['retirement_unknown']}); complete "
+            f"{f['complete']} (unfinished {f['unfinished']}, unknown {f['completion_unknown']}); "
+            f"outstanding custody {f['outstanding_custody']}")
+
+
+def origin_checks():
+    """Live resolvers for `disposition_problems`, read-only against origin; failure is not absence."""
+    rc, out = git("ls-remote", "origin")
+    if rc:
+        raise RuntimeError(f"cannot list origin refs: {out}")
+    refs = {ref: sha for sha, ref in (line.split() for line in out.splitlines() if line.strip())}
+    fetched = set()
+
+    def have(sha):
+        if sha not in fetched:
+            if git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", sha)[0]:
+                return False
+            fetched.add(sha)
+        return True
+
+    deepened = set()
+
+    def contains(commit, tip):
+        if commit == tip:
+            return True
+        if not have(tip):
+            return False
+        if git("merge-base", "--is-ancestor", commit, tip)[0] == 0:
+            return True
+        # A shallow clone cannot see old ancestry: deepen once, boundedly, then decide.
+        if tip in deepened or git("rev-parse", "--is-shallow-repository")[1] != "true":
+            return False
+        deepened.add(tip)
+        if git("fetch", "-q", "--no-tags", "--no-write-fetch-head", f"--deepen={DEEPEN}",
+               "origin", tip)[0]:
+            return False
+        return git("merge-base", "--is-ancestor", commit, tip)[0] == 0
+
+    def has_path(commit, path):
+        return have(commit) and git("cat-file", "-e", f"{commit}:{path}")[0] == 0
+
+    return {"resolve": refs.get, "contains": contains, "has_path": has_path}
+
+
+def dispositions():
+    """{tag: (sha, data or None)} for every disposition record on origin; unparsable is None."""
+    rc, out = git("ls-remote", "origin", f"{DISPOSITION_PREFIX}*")
+    if rc:
+        raise RuntimeError(f"cannot list disposition records: {out}")
+    refs = [line.split() for line in out.splitlines() if line.strip()]
+    if refs:
+        rc, why = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin",
+                      *(sha for sha, _ in refs))
+        if rc:
+            raise RuntimeError(f"cannot fetch disposition records: {why}")
+    found = {}
+    for sha, ref in refs:
+        rc, body = git("show", f"{sha}:disposition.json")
+        try:
+            data = None if rc else json.loads(body)
+        except ValueError:
+            data = None
+        found[ref[len(DISPOSITION_PREFIX):]] = (sha, data)
+    return found
+
+
+def stopped_run_views(history=None, found=None, checks=None):
+    """The current state of every run that carries a disposition record, in history order."""
+    history = runs() if history is None else history
+    found = dispositions() if found is None else found
+    if found and checks is None:
+        checks = origin_checks()
+    views = []
+    for tag, revision, record in history:
+        if tag not in found:
+            continue
+        sha, data = found[tag]
+        if data is None:
+            view = stopped_run_view(tag, revision, record)
+            view["problems"] = [f"{tag}: disposition {sha[:12]} unreadable"]
+        else:
+            view = stopped_run_view(tag, revision, record, data, sha, checks)
+        views.append(view)
+    for tag in sorted(set(found) - {t for t, _, _ in history}):
+        views.append({"tag": tag, "revision": None, "source": "snapshot", "disposition": None,
+                      "problems": [f"{tag}: disposition names no run record on origin"],
+                      "snapshot": dict.fromkeys(COUNTS)})
+    return views
+
+
+def disposition_lines(views=None):
+    """Brief lines: dispositions in force, their totals, and every invalid one. Never raises."""
+    try:
+        views = stopped_run_views() if views is None else views
+    except (RuntimeError, ValueError) as exc:
+        return [f"- stopped-run dispositions unreadable (not absent): {str(exc).splitlines()[0]}"]
+    valid = [v for v in views if v["source"] == "disposition"]
+    out = []
+    if valid:
+        t = {k: sum(v["facts"][k] for v in valid) for k in valid[0]["facts"]}
+        out.append(
+            f"- stopped-run dispositions supersede {len(valid)} snapshot(s): of {t['handles']} "
+            f"handles preserved {t['preserved']} (unknown {t['preservation_unknown']}), retired "
+            f"{t['retired']}, outstanding custody {t['outstanding_custody']} (not retired "
+            f"{t['not_retired']}, unknown {t['retirement_unknown']}), complete {t['complete']}, "
+            f"unfinished {t['unfinished']}; `swarm.py runs` per run")
+    out += [f"- stopped-run disposition invalid, snapshot governs: {v['problems'][0]}"
+            for v in views if v["problems"]]
+    return out
+
+
+def dispose(tag, path):
+    """Append one validated disposition for stopped run `tag`; its run record is never touched."""
+    if identity() is None:
+        raise RuntimeError("repository-local Git identity is not configured; nothing was written")
+    sha, record = read_ref(RUN_PREFIX + tag, "run.json")
+    if not sha:
+        raise RuntimeError(f"no run record {tag} on origin")
+    data = json.loads(pathlib.Path(path).read_text())
+    checks = origin_checks()
+    problems = disposition_problems(tag, sha, record, data, checks)
+    if problems:
+        raise RuntimeError("disposition refused, nothing written:\n" + "\n".join(problems))
+    rc, out = git("ls-remote", "origin", DISPOSITION_PREFIX + tag)
+    if rc:
+        raise RuntimeError(f"cannot read {DISPOSITION_PREFIX + tag}: {out}")
+    parent = out.split()[0] if out else ""
+    if parent and git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", parent)[0]:
+        raise RuntimeError(f"cannot fetch {DISPOSITION_PREFIX + tag}")
+    ok, out = write_ref(DISPOSITION_PREFIX + tag, "disposition.json", data, parent,
+                        f"disposition {tag}@{sha[:12]}: supersedes the stopped snapshot in sensing")
+    if not ok:
+        raise RuntimeError(f"not written (another writer moved it first, or the push failed): {out}")
+    new = git("ls-remote", "origin", DISPOSITION_PREFIX + tag)[1].split()[0]
+    print(f"{tag}: {view_words(stopped_run_view(tag, sha, record, data, new, checks))}")
 
 
 def _recruiting_tags(ptr):
@@ -3624,13 +3934,25 @@ def _main(argv):
         print("\n".join(lines) or "- no unreviewed incidents")
         return int(any("unavailable (not absent)" in line for line in lines))
     if cmd == "runs":
-        for tag, _, d in runs():
+        history = runs()
+        views = {v["tag"]: v for v in stopped_run_views(history)}
+        for tag, _, d in history:
             print(
                 f"{tag}: {d.get('mode')} {d.get('state')}{pulse_words(d)}, attempts {d.get('attempts')}, "
                 + ", ".join(f"{k} {d.get(k)}" for k in COUNTS)
                 + f"; {d.get('reason')} ({d.get('updated_at')})"
             )
-        return 0
+            if tag in views:
+                print(f"  now: {view_words(views[tag])}")
+        return int(any(v["problems"] for v in views.values()))
+    if cmd == "dispositions":
+        views = stopped_run_views()
+        for v in views:
+            print(f"{v['tag']}: {view_words(v)}")
+            for p in v["problems"][1:]:
+                print(f"  also: {p}")
+        print("\n".join(disposition_lines(views)) or "- no stopped-run dispositions")
+        return int(any(v["problems"] for v in views))
     if cmd == "run" and len(argv) > 2:
         sub = argv[2]
         independent_runs = [argv[n + 1] for n, word in enumerate(argv) if word == "--independent-run"]
@@ -3649,6 +3971,10 @@ def _main(argv):
             args = parser.parse_args(argv[3:])
             print(json.dumps(pulse_recover(args.tag, args.close_expired, attempt=args.attempt,
                                            handle=args.peer, repo=args.repo), indent=2))
+        elif sub == "dispose":
+            if len(argv) != 6 or argv[4] != "--file":
+                raise ValueError("usage: swarm.py run dispose TAG --file DISPOSITION.json")
+            dispose(argv[3], argv[5])
         elif sub == "note":
             run_note(
                 argv[3],

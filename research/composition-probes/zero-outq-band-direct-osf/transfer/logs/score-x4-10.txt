@@ -1,0 +1,56 @@
+group x4 10 10
+median arm api_ms through_ms elapsed_ms GB_s api_CPU_ms CPU_ms user_ms sys_ms rss_KiB api_minflt api_majflt minflt majflt involuntary_ctx outside_CPU_ms
+median vm 7473.932 8453.602 8980.525 0.112 5545.000 5843.947 4083.869 1786.091 914102.000 223770.500 0.000 235574.000 0.000 2360.000 30466.814
+median stock 5068.000 6572.183 7036.689 0.166 5500.000 5926.287 4351.785 1508.608 932270.000 221206.500 0.000 233010.000 0.000 2102.000 22362.292
+median legacy 5149.960 6218.238 6933.505 0.163 4910.000 5560.115 3880.985 1931.271 931504.000 221030.500 0.000 232836.000 0.000 2223.500 22478.650
+median ew 5037.456 6315.391 6779.108 0.167 5020.000 5292.656 4041.468 1470.975 932922.000 221365.500 0.000 233169.500 0.000 1946.500 21507.161
+median late 5313.052 6904.201 7687.907 0.158 5810.000 6186.520 4542.581 1749.416 921808.000 218607.000 0.000 230411.000 0.000 2061.500 24973.983
+median early 6085.365 7384.475 7917.915 0.138 5670.000 6126.438 4320.221 2007.728 940042.000 223167.000 0.000 234972.000 0.000 2169.000 24994.739
+ratio arm control metric gmean lo95 hi95 wins
+ratio legacy stock api_ns 1.044233 0.867339 1.257204 4
+ratio legacy stock through_ns 0.971073 0.807174 1.168251 7
+ratio legacy stock cpu 1.031572 0.878220 1.211702 5
+ratio legacy stock api_cpu 1.010484 0.846466 1.206284 5
+ratio legacy stock rss_kib 0.999561 0.999075 1.000048 7
+ratio ew stock api_ns 1.012703 0.831901 1.232800 4
+ratio ew stock through_ns 1.007680 0.768989 1.320460 4
+ratio ew stock cpu 0.953400 0.846456 1.073856 7
+ratio ew stock api_cpu 0.951794 0.851646 1.063719 6
+ratio ew stock rss_kib 1.001083 1.000285 1.001881 1
+ratio vm stock api_ns 1.527427 1.208907 1.929871 1
+ratio vm stock through_ns 1.411834 1.127578 1.767749 1
+ratio vm stock cpu 1.077899 0.972343 1.194914 4
+ratio vm stock api_cpu 1.080206 0.973452 1.198666 4
+ratio vm stock rss_kib 0.979549 0.976196 0.982912 10
+ratio late stock api_ns 1.101617 0.879408 1.379973 4
+ratio late stock through_ns 1.142495 0.840146 1.553653 4
+ratio late stock cpu 1.029808 0.871408 1.217001 4
+ratio late stock api_cpu 1.002544 0.862632 1.165149 4
+ratio late stock rss_kib 0.989275 0.988517 0.990033 10
+ratio late ew api_ns 1.087798 0.957387 1.235974 4
+ratio late ew through_ns 1.133787 0.906122 1.418654 4
+ratio late ew cpu 1.080143 0.955407 1.221163 4
+ratio late ew api_cpu 1.053320 0.953632 1.163429 4
+ratio late ew rss_kib 0.988205 0.987586 0.988824 10
+ratio late legacy api_ns 1.054953 0.863698 1.288559 5
+ratio late legacy through_ns 1.176529 0.920622 1.503570 4
+ratio late legacy cpu 0.998290 0.834260 1.194570 5
+ratio late legacy api_cpu 0.992142 0.826696 1.190700 4
+ratio late legacy rss_kib 0.989709 0.988901 0.990517 10
+ratio early stock api_ns 1.129706 0.967683 1.318858 2
+ratio early stock through_ns 1.115982 0.929326 1.340129 3
+ratio early stock cpu 1.090695 0.964958 1.232814 4
+ratio early stock api_cpu 1.096717 0.976300 1.231985 4
+ratio early stock rss_kib 1.008586 1.007661 1.009513 0
+ratio early ew api_ns 1.115536 0.961730 1.293938 4
+ratio early ew through_ns 1.107477 0.923857 1.327591 4
+ratio early ew cpu 1.144005 1.054577 1.241017 0
+ratio early ew api_cpu 1.152262 1.060965 1.251416 0
+ratio early ew rss_kib 1.007496 1.006538 1.008454 0
+ratio early legacy api_ns 1.081853 0.853624 1.371102 3
+ratio early legacy through_ns 1.149226 0.895167 1.475390 3
+ratio early legacy cpu 1.057313 0.862954 1.295445 4
+ratio early legacy api_cpu 1.085338 0.877630 1.342204 3
+ratio early legacy rss_kib 1.009029 1.007891 1.010169 0
+screen late hold fastest ew vs_best 1.087798 rss_vs_stock 0.988778
+screen early hold fastest ew vs_best 1.115536 rss_vs_stock 1.008337

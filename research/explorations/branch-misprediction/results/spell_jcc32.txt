@@ -1,0 +1,22 @@
+Track P exactness: ALL 7 arms byte-exact on 233/233 blocks (209691304 bytes)
+Track T exactness: ALL 7 arms byte-exact on 233/233 blocks (209697662 bytes)
+
+=== Track P Paired Medians (15 interleaved rotated rounds, 233 Open Wikidata blocks) ===
+arm	med_ms	GB_s	paired_vs_P0	min	max	paired_vs_P6
+P0	90.16	2.33	1.0000	1.0000	1.0000	1.1407
+P6	78.85	2.66	0.8766	0.8216	1.0700	1.0000
+PB1	76.53	2.74	0.8364	0.7168	1.0304	0.9640
+PB2	103.42	2.03	1.1334	0.9567	1.4523	1.2864
+PB3	100.84	2.08	1.1340	0.9523	1.4315	1.2818
+PB4	154.94	1.35	1.6846	1.3780	1.8806	1.9326
+PB5	74.50	2.81	0.8039	0.7448	0.9354	0.9089
+
+=== Track T Paired Medians (15 interleaved rotated rounds, 233 Open Wikidata blocks) ===
+arm	med_ms	GB_s	paired_vs_T0	min	max	paired_vs_T5
+T0	83.78	2.50	1.0000	1.0000	1.0000	1.1150
+T5	75.23	2.79	0.8969	0.8381	0.9165	1.0000
+TB1	75.39	2.78	0.9024	0.8030	0.9293	0.9979
+TB2	104.04	2.02	1.2479	1.1627	1.3291	1.3914
+TB3	105.70	1.98	1.2565	1.1936	1.3190	1.4181
+TB4	150.89	1.39	1.7946	1.6823	1.8842	2.0251
+TB5	75.07	2.79	0.8902	0.7978	0.9411	1.0024

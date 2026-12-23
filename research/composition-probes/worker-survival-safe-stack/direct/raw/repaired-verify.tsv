@@ -1,0 +1,2 @@
+VERIFY_OK	target/simd-cert-2l/corpus/onebyte.bz2	5000000	0xa502d677ee4dc2e5	0x1919191919157868	malformed=6/6
+VERIFY_OK	target/simd-cert-2l/corpus/text_x8.bz2	63501400	0xafaf731ba5c0ce55	0x707070707050437e	malformed=6/6

@@ -1,0 +1,41 @@
+==22271== I refs:        3,536,481,371
+--------------------------------------------------------------------------------
+-- Metadata
+--------------------------------------------------------------------------------
+Invocation:       /usr/bin/cg_annotate /home/user/wlc-results/cg-s8q32.out
+Command:          /home/user/wlc-targets/s8q32-def/release/examples/wide_lane_chase /home/user/corp/wikidata.bz2 1 1
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Threshold:        0.1%
+Annotation:       on
+
+--------------------------------------------------------------------------------
+-- Summary
+--------------------------------------------------------------------------------
+Ir____________________ 
+
+3,536,481,371 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+-- File:function summary
+--------------------------------------------------------------------------------
+  Ir________________________  file:function
+
+< 398,946,728 (11.3%, 11.3%)  /home/user/wlc/src/open.rs:
+  242,236,657  (6.8%)           mibz2::open::process_chunk_slot8_avx2::<true, true>
+   55,101,649  (1.6%)           mibz2::open::take_thick
+   36,529,349  (1.0%)           <mibz2::placed::contiguous::Decode>::epoch::{closure#0}
+   24,405,116  (0.7%)           mibz2::open::wire_fwd_edges::<1008, 1024>
+   15,530,055  (0.4%)           mibz2::open::process_chunk_slot8_avx2::<true, false>
+    9,593,505  (0.3%)           mibz2::open::process_chunk_slot8_avx2::<false, true>
+    8,576,678  (0.2%)           <mibz2::open::Kernel>::construct_capped::<true, true>
+    3,775,105  (0.1%)           <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+
+< 396,727,992 (11.2%, 22.5%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:
+  396,727,359 (11.2%)           __memcpy_avx_unaligned_erms
+
+< 331,336,087  (9.4%, 31.9%)  /home/user/wlc/src/open/endpoint/out_scratch_flat.rs:
+  331,217,022  (9.4%)           <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+
+< 243,701,186  (6.9%, 38.8%)  /home/user/wlc/src/runs.rs:

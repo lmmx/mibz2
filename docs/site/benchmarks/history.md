@@ -11,6 +11,16 @@ hide:
 Loading the chart…
 </div>
 
+**Whole-output ×4** follows released Rust versions on 838,800,784 bytes of Wikidata output.
+It measures the full `decode_parallel` API call (`api_s`), including allocation and return of
+the complete contiguous vector. Input reading and verification of the returned bytes are part of
+process wall time. Each dot marks a requested thread count measured on the workstation.
+**All releases** shows compatible runs together, with a placement control for the earlier
+pinned sweep. Individual comparisons retain the paired intervals and links to the raw archives.
+
+The ×4 archive starts at 0.5.30. Earlier whole-output release archives in History cover the
+single-copy corpus, and the in-memory reader has its own timing and delivery contract.
+
 How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The
 figures are measured on GitHub's runners ([methodology](index.md)).
 

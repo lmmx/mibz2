@@ -1,0 +1,21 @@
+base r1 wall 359 cpu 503 min 350
+res r1 wall 403 cpu 484 min 360
+lent r1 wall 587 cpu 685 min 492
+base r2 wall 433 cpu 579 min 365
+res r2 wall 572 cpu 666 min 498
+lent r2 wall 655 cpu 750 min 613
+base r3 wall 460 cpu 624 min 416
+res r3 wall 563 cpu 650 min 506
+lent r3 wall 533 cpu 618 min 432
+base r4 wall 373 cpu 525 min 364
+res r4 wall 630 cpu 728 min 436
+lent r4 wall 558 cpu 677 min 447
+base r5 wall 551 cpu 710 min 465
+res r5 wall 468 cpu 563 min 438
+lent r5 wall 558 cpu 662 min 363
+it3 base r1 wall 564 cpu 746
+it3 res r1 wall 534 cpu 629
+it3 base r2 wall 472 cpu 630
+it3 res r2 wall 494 cpu 582
+it3 base r3 wall 476 cpu 626
+it3 res r3 wall 407 cpu 495

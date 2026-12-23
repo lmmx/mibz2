@@ -81,7 +81,11 @@ class Links(HTMLParser):
 def check_nav(config, problems):
     """Every page is in the nav, and every nav entry exists."""
     docs = ROOT / config["project"]["docs_dir"]
-    pages = {p.relative_to(docs).as_posix() for p in docs.rglob("*.md")}
+    pages = {
+        p.relative_to(docs).as_posix()
+        for p in docs.rglob("*.md")
+        if p.relative_to(docs).parts[0] != "lean"
+    }
     listed = set(nav_pages(config["project"]["nav"]))
     for page in sorted(pages - listed):
         problems.append(f"not in the nav: {page}")
@@ -92,11 +96,17 @@ def check_nav(config, problems):
 def check_links(config, site, problems):
     """Every internal link of the built site resolves, with its anchor."""
     base = urlparse(config["project"]["site_url"]).path  # "/mibz2/"
+    lean_root = site / "lean"
+    lean_built = (lean_root / "index.html").exists()
     parsed = {}
-    for html in site.rglob("*.html"):
+    for html_path in site.rglob("*.html"):
+        if html_path.relative_to(site).parts[0] == "lean":
+            continue
         p = Links()
-        p.feed(html.read_text(errors="replace"))
-        parsed[html] = p
+        p.feed(html_path.read_text(errors="replace"))
+        parsed[html_path] = p
+
+    lean_ids_cache = {}
 
     def target(url_path):
         if not url_path.startswith(base):
@@ -108,8 +118,8 @@ def check_links(config, site, problems):
         return path
 
     checked = 0
-    for html, p in sorted(parsed.items()):
-        page_url = base + html.relative_to(site).as_posix()
+    for html_path, p in sorted(parsed.items()):
+        page_url = base + html_path.relative_to(site).as_posix()
         if page_url.endswith("index.html"):
             page_url = page_url[: -len("index.html")]
         for link in p.links:
@@ -124,10 +134,27 @@ def check_links(config, site, problems):
                 continue
             path = target(url.path)
             checked += 1
-            where = html.relative_to(site).as_posix()
+            where = html_path.relative_to(site).as_posix()
             if path is None:
                 problems.append(f"{where}: {link} leaves the base path {base}")
-            elif not path.exists():
+                continue
+            rel_parts = path.relative_to(site).parts
+            if rel_parts and rel_parts[0] == "lean":
+                # doc-gen4 output under site/lean/ is built by a separate job when
+                # research/lean-bwt/** changes; verify it whenever present, skip otherwise.
+                if not lean_built:
+                    continue
+                if not path.exists():
+                    problems.append(f"{where}: {link} -> missing {path.relative_to(site)}")
+                elif url.fragment and path.suffix == ".html":
+                    if path not in lean_ids_cache:
+                        lp = Links()
+                        lp.feed(path.read_text(errors="replace"))
+                        lean_ids_cache[path] = lp.ids
+                    if url.fragment not in lean_ids_cache[path]:
+                        problems.append(f"{where}: {link} -> no #{url.fragment}")
+                continue
+            if not path.exists():
                 problems.append(f"{where}: {link} -> missing {path.relative_to(site)}")
             elif url.fragment and path.suffix == ".html":
                 ids = parsed[path].ids if path in parsed else set()
@@ -162,7 +189,10 @@ def check_llms(config, site, problems):
             if not md.exists():
                 problems.append(f"no Markdown copy of {page} at {md.relative_to(site)}")
         expected = {md_copy(site, page) for page in paths}
-        for md in sorted(set(site.rglob("*.md")) - expected):
+        built_mds = {
+            md for md in site.rglob("*.md") if md.relative_to(site).parts[0] != "lean"
+        }
+        for md in sorted(built_mds - expected):
             page = md.relative_to(site).as_posix()
             problems.append(f"Markdown copy of a page not in the llmstxt sections: {page}")
 

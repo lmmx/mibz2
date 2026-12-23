@@ -1,0 +1,23 @@
+id = "wikidata-four-readback-retirement"
+title = "Retire four completed Wikidata comparisons after verified readback"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "workflow-dispatch"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the four terminal research rows for #3497, #3501, #3481 and #3588 be removed together without changing any release or concurrent work?
+"""
+why = """
+The completed investigations retain their own pins, archived evidence and readbacks. Queue maintenance needs separate whole-file ownership after release work.
+"""
+stop_test = """
+Require complete exact-pin evidence and a completed delta citation on master for each, live exclusive queue ownership and no conflict with release work. Refuse any changed pin. No new experiment, ready signal or spend.
+"""
+done_when = """
+Remove only the four eligible rows in one tested queue change, then retire only those exact ready tag values through the guarded workflow. Keep research branches and evidence.
+"""
+links = ["frontier/OPERATIONS.md"]

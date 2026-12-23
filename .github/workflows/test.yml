@@ -79,23 +79,6 @@ jobs:
           python3 .github/ci_scope.py --self-test
           python3 .github/ci_scope.py
 
-  ab-recipe-validation:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1.99.1
-      - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
-        with:
-          tool: just
-      - name: Validate the workstation recipe plans
-        run: python3 bench/ab_recipe_ci.py
-
   rust:
     needs: scope
     if: needs.scope.outputs.full != 'false'
@@ -218,6 +201,15 @@ jobs:
       # the arms' outputs differ or a row lacks its span
       - name: The in-memory reader's record (synthetic runs)
         run: python3 bench/test_in_memory.py
+      # the release recipes' settle (`bench/settle_policy.py`): passed only to an ab with the
+      # windowed busy gate; every recipe reads it; the frozen settle-zero rule on synthetic
+      # bundles (`bench/settle_zero.py`); and the release chain's gates, receipt and verifier
+      # round trip (`bench/release_chain.py`)
+      - name: The settle policy, the settle-zero rule and the release chain
+        run: |
+          python3 bench/test_settle_policy.py
+          python3 bench/test_settle_zero.py
+          python3 bench/test_release_chain.py
       # the memory-lever experiment's staged Cells kernel (#145 QUEUED 6901989466; its lazy
       # kernel is production's now, tested above): against the original induction state by
       # state, the store fence's model, the public route, the harness's two arms built, the
@@ -239,6 +231,8 @@ jobs:
           cargo build --example ab
           python3 bench/test_ab_validation.py target/debug/examples/ab
           python3 bench/test_legacy_ab.py
+          python3 bench/test_release_plan_validate.py
+          python3 bench/test_ab_validation_keys.py
           SG_AB=target/debug/examples/ab SG_REQUIRE_AB=1 python3 bench/test_service_guarded.py
       # the scanner diagnostic's harness (examples/par_scan.rs): a panic at each role of each
       # arm ends the decode, and the finder against the bit-by-bit reference
@@ -351,6 +345,7 @@ jobs:
       - name: The workstation queue, several repositories
         run: |
           python3 bench/test_run_queue_multi.py
+          python3 bench/test_refusal_receipts.py
           python3 bench/test_tee_restore.py
       # bench/cooperative.py (the cooperative lifecycle's batch runner: balanced resumable
       # batches, crash, integrity and cumulative budget) and bench/coop_measure.py (its real
@@ -375,6 +370,12 @@ jobs:
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals
         run: python3 bench/test_run_requests.py
+      # the exploratory lane (frontier/OPERATIONS.md): bench/exploratory.py's admission rule, lane,
+      # fast check and reset, and the lane through the real waiter and queue runner on a scratch origin
+      - name: The exploratory lane's admission and reset
+        run: |
+          python3 bench/test_exploratory.py
+          python3 bench/test_exploratory_lane.py
       # bench-cells-dose's statistic, rule and validity (bench/dose.py) on synthetic grids
       - name: The dose experiment's verdict
         run: python3 bench/test_dose.py

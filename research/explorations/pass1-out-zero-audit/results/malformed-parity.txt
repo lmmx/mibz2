@@ -1,0 +1,50 @@
+[empty]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Empty, block: None, bit: Some(0) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Empty, block: None, bit: Some(0) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Empty, block: None, bit: Some(0) }
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Empty, block: None, bit: Some(0) }
+[header_only]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+[trunc_10]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Truncated, block: Some(0), bit: Some(32) }
+[trunc_1000]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+[trunc_half]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Truncated, block: Some(218), bit: Some(47261784) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Truncated, block: Some(218), bit: Some(47261784) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Truncated, block: Some(218), bit: Some(472617
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Truncated, block: Some(218), bit: Some(47261784) }
+[trunc_minus1]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Truncated, block: Some(431), bit: Some(94839384) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Truncated, block: Some(431), bit: Some(94839384) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Truncated, block: Some(431), bit: Some(948393
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Truncated, block: Some(431), bit: Some(94839384) }
+[flip_header_level]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: Truncated, block: Some(1), bit: Some(336) }
+[flip_block_crc]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: BlockCrc { stored: 4128536516, computed: 4128540868 }, block:
+  stream           ERR(rc=101):stream decode failed: Error { kind: BlockCrc { stored: 4128536516, computed: 4128540868 },
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: BlockCrc { stored: 4128536516, computed: 4128
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: BlockCrc { stored: 4128536516, computed: 4128540868 
+[flip_stream_crc]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: StreamCrc { stored: 115619022, computed: 115619023 }, block: 
+  stream           ERR(rc=101):stream decode failed: Error { kind: StreamCrc { stored: 115619022, computed: 115619023 }, 
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: StreamCrc { stored: 115619022, computed: 1156
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: StreamCrc { stored: 115619022, computed: 115619023 }
+[flip_payload]
+  decode-1t        ERR(rc=101):decode failed: Error { kind: SelectorOverrun, block: Some(148), bit: Some(31540408) }
+  stream           ERR(rc=101):stream decode failed: Error { kind: SelectorOverrun, block: Some(148), bit: Some(31540408)
+  par-fused        ERR(rc=101):par_fused::decode_into failed: Error { kind: SelectorOverrun, block: Some(148), bit: Some(
+  decode-parallel  ERR(rc=101):decode_parallel failed: Error { kind: SelectorOverrun, block: Some(148), bit: Some(3154040

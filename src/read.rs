@@ -182,14 +182,17 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
     /// map), decoded on `threads` threads: the same bytes, and the same errors at the same
     /// place, as `BzReader::parallel(io::Cursor::new(data), threads)`.
     ///
-    /// With the whole input at hand it need not be read in order: where `parallel` would
-    /// build its measured unpinned cell from ten threads (eight lazy workers and a scanner),
-    /// this decodes with the whole-block pool instead, nine workers finding and decoding
-    /// whole blocks anywhere in the input while the reading thread follows their chain
-    /// (`parallel::pool_workers`). Its blocks are lent through `fill_buf`, as `parallel`'s
-    /// are. Anything the pool's chain does not accept as it stands (a malformed or truncated
-    /// stream, trailing bytes) is handed to `parallel`'s decoder from the byte it reached, so
-    /// every byte and error is production's. Everywhere else it is `parallel`.
+    /// With the whole input at hand it need not be read in order: where the general
+    /// dispatch admits the whole-block pool (`parallel::pool_workers`: with the default
+    /// `par-fused` feature, pinned one CPU a core from `parallel::PAR_FUSED_PINNED_FROM_CORES`
+    /// cores and threads, or a shared affinity of at least `parallel::DIRECT_FROM_CORES`
+    /// physical cores with at least `parallel::DIRECT_FROM_CORES` threads asked), this
+    /// decodes with the whole-block pool instead, `min(threads, cores) - 1` background
+    /// workers beside the cooperatively decoding caller. Its blocks are lent through
+    /// `fill_buf`, as `parallel`'s are. Anything the pool's chain does not accept as it stands
+    /// (a malformed or truncated stream, trailing bytes) is handed to `parallel`'s decoder
+    /// from the byte it reached, so every byte and error is production's. Everywhere else
+    /// (`1-4T`, `all_4t`, `all_6t`, CPU quota, missing kernels, forced plan) it is `parallel`.
     pub fn parallel_in_memory(data: T, threads: usize) -> Self {
         let workers = crate::parallel::pool_workers_here(threads, Kernels::detect());
         Self::parallel_in_memory_as(data, threads, workers)

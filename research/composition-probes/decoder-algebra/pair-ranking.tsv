@@ -1,0 +1,281 @@
+build	parent	rank	term	price	wall_ms	delta_ms	overlap_ms	gate	additive_ms	additive_rank_all	non_open_retries	from_parent	from_spec
+default	capRank/tile	1	capRank/tile/P33	H33	98.528697	-0.023303	0.000000	0	99.507703	25	0	twoFlat33	retainedAtPass1 par_fused twoFlat33
+default	capRank/tile	2	capRank/tile	ship	98.552000	0.000000	0.000000	0	98.552000	17	0	identity	retainedAtPass1 par_fused
+default	capRank/tile	3	capRank/tile/P65	H65	99.776253	1.224253	0.000000	0	99.234797	21	0	twoFlat65	retainedAtPass1 par_fused twoFlat65
+default	capRank/tile	4	capRank/tile/P17	H17	99.804690	1.252690	0.000000	0	99.857813	35	0	twoFlat17	retainedAtPass1 par_fused twoFlat17
+default	capRank/tile	5	capRank/tile/P65	P65	99.833002	1.281002	0.000000	0	99.782276	31	0	twoFlat65	retainedAtPass1 par_fused twoFlat65
+default	capRank/tile	6	capRank/tile/P33	P33	100.027411	1.475411	0.000000	0	100.055182	37	0	twoFlat33	retainedAtPass1 par_fused twoFlat33
+default	capRank/tile	7	capRank/tile/P17	P17	100.693063	2.141063	0.000000	0	100.405292	41	0	twoFlat17	retainedAtPass1 par_fused twoFlat17
+default	capRank/tile	8	capRank/lanes/P33	H33	115.077470	16.525470	0.000000	0	107.356835	68	0	lane_law twoFlat33	retainedAtPass1 par_fused lane_law twoFlat33
+default	capRank/tile	9	capRank/lanes	ship	115.100773	16.548773	0.000000	0	106.401132	64	0	lane_law	retainedAtPass1 par_fused lane_law
+default	capRank/tile	10	capRank/lanes/P65	H65	116.325025	17.773025	0.000000	0	107.083929	66	0	lane_law twoFlat65	retainedAtPass1 par_fused lane_law twoFlat65
+default	capRank/tile	11	capRank/lanes/P17	H17	116.353463	17.801463	0.000000	0	107.706945	72	0	lane_law twoFlat17	retainedAtPass1 par_fused lane_law twoFlat17
+default	capRank/tile	12	capRank/lanes/P65	P65	116.381775	17.829775	0.000000	0	107.631408	70	0	lane_law twoFlat65	retainedAtPass1 par_fused lane_law twoFlat65
+default	capRank/tile	13	capRank/lanes/P33	P33	116.576184	18.024184	0.000000	0	107.904314	74	0	lane_law twoFlat33	retainedAtPass1 par_fused lane_law twoFlat33
+default	capRank/tile	14	capRank/lanes/P17	P17	117.241836	18.689836	0.000000	0	108.254424	76	0	lane_law twoFlat17	retainedAtPass1 par_fused lane_law twoFlat17
+default	capRank/tile	15	capRank/buffer/P33	H33	127.544954	28.992954	0.000000	0	128.523959	96	0	-par_fused twoFlat33	retainedAtPass1 twoFlat33
+default	capRank/tile	16	capRank/buffer	ship	127.568257	29.016257	0.000000	0	127.568257	92	0	-par_fused	retainedAtPass1
+default	capRank/tile	17	capRank/buffer/P65	H65	128.792509	30.240509	0.000000	0	128.251054	94	0	-par_fused twoFlat65	retainedAtPass1 twoFlat65
+default	capRank/tile	18	capRank/buffer/P17	H17	128.820947	30.268947	0.000000	0	128.874069	100	0	-par_fused twoFlat17	retainedAtPass1 twoFlat17
+default	capRank/tile	19	capRank/buffer/P65	P65	128.849259	30.297259	0.000000	0	128.798533	98	0	-par_fused twoFlat65	retainedAtPass1 twoFlat65
+default	capRank/tile	20	capRank/buffer/P33	P33	129.043668	30.491668	0.000000	0	129.071439	102	0	-par_fused twoFlat33	retainedAtPass1 twoFlat33
+default	capRank/tile	21	capRank/buffer/P17	P17	129.709320	31.157320	0.000000	0	129.421549	104	0	-par_fused twoFlat17	retainedAtPass1 twoFlat17
+default	capRank/tile	22	capRank/inline/P33	H33	183.361925	84.809925	0.000000	0	99.242452	22	0	inline_eq twoFlat33	retainedAtPass1 par_fused inline_eq twoFlat33
+default	capRank/tile	23	capRank/inline	ship	183.385228	84.833228	0.000000	0	98.286749	15	0	inline_eq	retainedAtPass1 par_fused inline_eq
+default	capRank/tile	24	capRank/inline/P65	H65	184.609481	86.057481	0.000000	0	98.969546	19	0	inline_eq twoFlat65	retainedAtPass1 par_fused inline_eq twoFlat65
+default	capRank/tile	25	capRank/inline/P17	H17	184.637918	86.085918	0.000000	0	99.592562	29	0	inline_eq twoFlat17	retainedAtPass1 par_fused inline_eq twoFlat17
+default	capRank/tile	26	capRank/inline/P65	P65	184.666231	86.114231	0.000000	0	99.517026	26	0	inline_eq twoFlat65	retainedAtPass1 par_fused inline_eq twoFlat65
+default	capRank/tile	27	capRank/inline/P33	P33	184.860639	86.308639	0.000000	0	99.789931	32	0	inline_eq twoFlat33	retainedAtPass1 par_fused inline_eq twoFlat33
+default	capRank/tile	28	capRank/inline/P17	P17	185.526291	86.974291	0.000000	0	100.140042	39	0	inline_eq twoFlat17	retainedAtPass1 par_fused inline_eq twoFlat17
+default	capRank/tile	29	capRank/permute/P33	H33	194.962847	96.410847	0.000000	0	195.941853	124	0	-par_fused -renumber twoFlat33	retainedAtPass1 -renumber twoFlat33
+default	capRank/tile	30	capRank/permute	ship	194.986150	96.434150	0.000000	0	194.986150	120	0	-par_fused -renumber	retainedAtPass1 -renumber
+default	capRank/tile	31	capRank/permute/P65	H65	196.210403	97.658403	0.000000	0	195.668947	122	0	-par_fused -renumber twoFlat65	retainedAtPass1 -renumber twoFlat65
+default	capRank/tile	32	capRank/permute/P17	H17	196.238840	97.686840	0.000000	0	196.291963	128	0	-par_fused -renumber twoFlat17	retainedAtPass1 -renumber twoFlat17
+default	capRank/tile	33	capRank/permute/P65	P65	196.267153	97.715153	0.000000	0	196.216427	126	0	-par_fused -renumber twoFlat65	retainedAtPass1 -renumber twoFlat65
+default	capRank/tile	34	capRank/permute/P33	P33	196.461561	97.909561	0.000000	0	196.489332	130	0	-par_fused -renumber twoFlat33	retainedAtPass1 -renumber twoFlat33
+default	capRank/tile	35	capRank/permute/P17	P17	197.127214	98.575214	0.000000	0	196.839443	132	0	-par_fused -renumber twoFlat17	retainedAtPass1 -renumber twoFlat17
+default	cap/tile	1	cap/tile/P33	H33	102.400697	-0.023303	0.000000	0	103.379703	51	0	twoFlat33	par_fused twoFlat33
+default	cap/tile	2	cap/tile	ship	102.424000	0.000000	0.000000	0	102.424000	45	0	identity	par_fused
+default	cap/tile	3	cap/tile/P65	H65	103.648253	1.224253	0.000000	0	103.106797	48	0	twoFlat65	par_fused twoFlat65
+default	cap/tile	4	cap/tile/P17	H17	103.676690	1.252690	0.000000	0	103.729813	58	0	twoFlat17	par_fused twoFlat17
+default	cap/tile	5	cap/tile/P65	P65	103.705002	1.281002	0.000000	0	103.654276	56	0	twoFlat65	par_fused twoFlat65
+default	cap/tile	6	cap/tile/P33	P33	103.899411	1.475411	0.000000	0	103.927182	60	0	twoFlat33	par_fused twoFlat33
+default	cap/tile	7	cap/tile/P17	P17	104.565063	2.141063	0.000000	0	104.277292	63	0	twoFlat17	par_fused twoFlat17
+default	cap/tile	8	cap/lanes/P33	H33	118.949470	16.525470	0.000000	0	111.228835	80	0	lane_law twoFlat33	par_fused lane_law twoFlat33
+default	cap/tile	9	cap/lanes	ship	118.972773	16.548773	0.000000	0	110.273132	78	0	lane_law	par_fused lane_law
+default	cap/tile	10	cap/lanes/P65	H65	120.197025	17.773025	0.000000	0	110.955929	79	0	lane_law twoFlat65	par_fused lane_law twoFlat65
+default	cap/tile	11	cap/lanes/P17	H17	120.225463	17.801463	0.000000	0	111.578945	82	0	lane_law twoFlat17	par_fused lane_law twoFlat17
+default	cap/tile	12	cap/lanes/P65	P65	120.253775	17.829775	0.000000	0	111.503408	81	0	lane_law twoFlat65	par_fused lane_law twoFlat65
+default	cap/tile	13	cap/lanes/P33	P33	120.448184	18.024184	0.000000	0	111.776314	83	0	lane_law twoFlat33	par_fused lane_law twoFlat33
+default	cap/tile	14	cap/lanes/P17	P17	121.113836	18.689836	0.000000	0	112.126424	84	0	lane_law twoFlat17	par_fused lane_law twoFlat17
+default	cap/tile	15	cap/buffer/P33	H33	131.416954	28.992954	0.000000	0	132.395959	108	0	-par_fused twoFlat33	twoFlat33
+default	cap/tile	16	cap/buffer	ship	131.440257	29.016257	0.000000	0	131.440257	106	0	-par_fused	identity
+default	cap/tile	17	cap/buffer/P65	H65	132.664509	30.240509	0.000000	0	132.123054	107	0	-par_fused twoFlat65	twoFlat65
+default	cap/tile	18	cap/buffer/P17	H17	132.692947	30.268947	0.000000	0	132.746069	110	0	-par_fused twoFlat17	twoFlat17
+default	cap/tile	19	cap/buffer/P65	P65	132.721259	30.297259	0.000000	0	132.670533	109	0	-par_fused twoFlat65	twoFlat65
+default	cap/tile	20	cap/buffer/P33	P33	132.915668	30.491668	0.000000	0	132.943439	111	0	-par_fused twoFlat33	twoFlat33
+default	cap/tile	21	cap/buffer/P17	P17	133.581320	31.157320	0.000000	0	133.293549	112	0	-par_fused twoFlat17	twoFlat17
+default	cap/tile	22	cap/inline/P33	H33	187.233925	84.809925	0.000000	0	103.114452	49	0	inline_eq twoFlat33	par_fused inline_eq twoFlat33
+default	cap/tile	23	cap/inline	ship	187.257228	84.833228	0.000000	0	102.158749	43	0	inline_eq	par_fused inline_eq
+default	cap/tile	24	cap/inline/P65	H65	188.481481	86.057481	0.000000	0	102.841546	46	0	inline_eq twoFlat65	par_fused inline_eq twoFlat65
+default	cap/tile	25	cap/inline/P17	H17	188.509918	86.085918	0.000000	0	103.464562	53	0	inline_eq twoFlat17	par_fused inline_eq twoFlat17
+default	cap/tile	26	cap/inline/P65	P65	188.538231	86.114231	0.000000	0	103.389026	52	0	inline_eq twoFlat65	par_fused inline_eq twoFlat65
+default	cap/tile	27	cap/inline/P33	P33	188.732639	86.308639	0.000000	0	103.661931	57	0	inline_eq twoFlat33	par_fused inline_eq twoFlat33
+default	cap/tile	28	cap/inline/P17	P17	189.398291	86.974291	0.000000	0	104.012042	61	0	inline_eq twoFlat17	par_fused inline_eq twoFlat17
+default	cap/tile	29	cap/permute/P33	H33	198.834847	96.410847	0.000000	0	199.813853	136	0	-par_fused -renumber twoFlat33	-renumber twoFlat33
+default	cap/tile	30	cap/permute	ship	198.858150	96.434150	0.000000	0	198.858150	134	0	-par_fused -renumber	-renumber
+default	cap/tile	31	cap/permute/P65	H65	200.082403	97.658403	0.000000	0	199.540947	135	0	-par_fused -renumber twoFlat65	-renumber twoFlat65
+default	cap/tile	32	cap/permute/P17	H17	200.110840	97.686840	0.000000	0	200.163963	138	0	-par_fused -renumber twoFlat17	-renumber twoFlat17
+default	cap/tile	33	cap/permute/P65	P65	200.139153	97.715153	0.000000	0	200.088427	137	0	-par_fused -renumber twoFlat65	-renumber twoFlat65
+default	cap/tile	34	cap/permute/P33	P33	200.333561	97.909561	0.000000	0	200.361332	139	0	-par_fused -renumber twoFlat33	-renumber twoFlat33
+default	cap/tile	35	cap/permute/P17	P17	200.999214	98.575214	0.000000	0	200.711443	140	0	-par_fused -renumber twoFlat17	-renumber twoFlat17
+default	rank/tile	1	rank/tile/P33	H33	94.470697	-0.023303	0.000000	0	95.449703	6	150	twoFlat33	splitMTF retained par_fused twoFlat33
+default	rank/tile	2	rank/tile	ship	94.494000	0.000000	0.000000	0	94.494000	2	150	identity	splitMTF retained par_fused
+default	rank/tile	3	rank/tile/P65	H65	95.718253	1.224253	0.000000	0	95.176797	4	150	twoFlat65	splitMTF retained par_fused twoFlat65
+default	rank/tile	4	rank/tile/P17	H17	95.746690	1.252690	0.000000	0	95.799813	11	150	twoFlat17	splitMTF retained par_fused twoFlat17
+default	rank/tile	5	rank/tile/P65	P65	95.775002	1.281002	0.000000	0	95.724276	9	150	twoFlat65	splitMTF retained par_fused twoFlat65
+default	rank/tile	6	rank/tile/P33	P33	95.969411	1.475411	0.000000	0	95.997182	12	150	twoFlat33	splitMTF retained par_fused twoFlat33
+default	rank/tile	7	rank/tile/P17	P17	96.635063	2.141063	0.000000	0	96.347292	14	150	twoFlat17	splitMTF retained par_fused twoFlat17
+default	rank/tile	8	rank/lanes/P33	H33	111.019470	16.525470	0.000000	0	103.298835	50	150	lane_law twoFlat33	splitMTF retained par_fused lane_law twoFlat33
+default	rank/tile	9	rank/lanes	ship	111.042773	16.548773	0.000000	0	102.343132	44	150	lane_law	splitMTF retained par_fused lane_law
+default	rank/tile	10	rank/lanes/P65	H65	112.267025	17.773025	0.000000	0	103.025929	47	150	lane_law twoFlat65	splitMTF retained par_fused lane_law twoFlat65
+default	rank/tile	11	rank/lanes/P17	H17	112.295463	17.801463	0.000000	0	103.648945	55	150	lane_law twoFlat17	splitMTF retained par_fused lane_law twoFlat17
+default	rank/tile	12	rank/lanes/P65	P65	112.323775	17.829775	0.000000	0	103.573408	54	150	lane_law twoFlat65	splitMTF retained par_fused lane_law twoFlat65
+default	rank/tile	13	rank/lanes/P33	P33	112.518184	18.024184	0.000000	0	103.846314	59	150	lane_law twoFlat33	splitMTF retained par_fused lane_law twoFlat33
+default	rank/tile	14	rank/lanes/P17	P17	113.183836	18.689836	0.000000	0	104.196424	62	150	lane_law twoFlat17	splitMTF retained par_fused lane_law twoFlat17
+default	rank/tile	15	rank/buffer/P33	H33	123.486954	28.992954	0.000000	0	124.465959	87	150	-par_fused twoFlat33	splitMTF retained twoFlat33
+default	rank/tile	16	rank/buffer	ship	123.510257	29.016257	0.000000	0	123.510257	85	150	-par_fused	splitMTF retained
+default	rank/tile	17	rank/buffer/P65	H65	124.734509	30.240509	0.000000	0	124.193054	86	150	-par_fused twoFlat65	splitMTF retained twoFlat65
+default	rank/tile	18	rank/buffer/P17	H17	124.762947	30.268947	0.000000	0	124.816069	89	150	-par_fused twoFlat17	splitMTF retained twoFlat17
+default	rank/tile	19	rank/buffer/P65	P65	124.791259	30.297259	0.000000	0	124.740533	88	150	-par_fused twoFlat65	splitMTF retained twoFlat65
+default	rank/tile	20	rank/buffer/P33	P33	124.985668	30.491668	0.000000	0	125.013439	90	150	-par_fused twoFlat33	splitMTF retained twoFlat33
+default	rank/tile	21	rank/buffer/P17	P17	125.651320	31.157320	0.000000	0	125.363549	91	150	-par_fused twoFlat17	splitMTF retained twoFlat17
+default	rank/tile	22	rank/inline/P33	H33	179.303925	84.809925	0.000000	0	95.184452	5	150	inline_eq twoFlat33	splitMTF retained par_fused inline_eq twoFlat33
+default	rank/tile	23	rank/inline	ship	179.327228	84.833228	0.000000	0	94.228749	1	150	inline_eq	splitMTF retained par_fused inline_eq
+default	rank/tile	24	rank/inline/P65	H65	180.551481	86.057481	0.000000	0	94.911546	3	150	inline_eq twoFlat65	splitMTF retained par_fused inline_eq twoFlat65
+default	rank/tile	25	rank/inline/P17	H17	180.579918	86.085918	0.000000	0	95.534562	8	150	inline_eq twoFlat17	splitMTF retained par_fused inline_eq twoFlat17
+default	rank/tile	26	rank/inline/P65	P65	180.608231	86.114231	0.000000	0	95.459026	7	150	inline_eq twoFlat65	splitMTF retained par_fused inline_eq twoFlat65
+default	rank/tile	27	rank/inline/P33	P33	180.802639	86.308639	0.000000	0	95.731931	10	150	inline_eq twoFlat33	splitMTF retained par_fused inline_eq twoFlat33
+default	rank/tile	28	rank/inline/P17	P17	181.468291	86.974291	0.000000	0	96.082042	13	150	inline_eq twoFlat17	splitMTF retained par_fused inline_eq twoFlat17
+default	rank/tile	29	rank/permute/P33	H33	190.904847	96.410847	0.000000	0	191.883853	115	150	-par_fused -renumber twoFlat33	splitMTF retained -renumber twoFlat33
+default	rank/tile	30	rank/permute	ship	190.928150	96.434150	0.000000	0	190.928150	113	150	-par_fused -renumber	splitMTF retained -renumber
+default	rank/tile	31	rank/permute/P65	H65	192.152403	97.658403	0.000000	0	191.610947	114	150	-par_fused -renumber twoFlat65	splitMTF retained -renumber twoFlat65
+default	rank/tile	32	rank/permute/P17	H17	192.180840	97.686840	0.000000	0	192.233963	117	150	-par_fused -renumber twoFlat17	splitMTF retained -renumber twoFlat17
+default	rank/tile	33	rank/permute/P65	P65	192.209153	97.715153	0.000000	0	192.158427	116	150	-par_fused -renumber twoFlat65	splitMTF retained -renumber twoFlat65
+default	rank/tile	34	rank/permute/P33	P33	192.403561	97.909561	0.000000	0	192.431332	118	150	-par_fused -renumber twoFlat33	splitMTF retained -renumber twoFlat33
+default	rank/tile	35	rank/permute/P17	P17	193.069214	98.575214	0.000000	0	192.781443	119	150	-par_fused -renumber twoFlat17	splitMTF retained -renumber twoFlat17
+default	split/tile	1	split/tile/P33	H33	98.590697	-0.023303	0.000000	0	99.569703	27	150	twoFlat33	splitMTF par_fused twoFlat33
+default	split/tile	2	split/tile	ship	98.614000	0.000000	0.000000	0	98.614000	18	150	identity	splitMTF par_fused
+default	split/tile	3	split/tile/P65	H65	99.838253	1.224253	0.000000	0	99.296797	23	150	twoFlat65	splitMTF par_fused twoFlat65
+default	split/tile	4	split/tile/P17	H17	99.866690	1.252690	0.000000	0	99.919813	36	150	twoFlat17	splitMTF par_fused twoFlat17
+default	split/tile	5	split/tile/P65	P65	99.895002	1.281002	0.000000	0	99.844276	33	150	twoFlat65	splitMTF par_fused twoFlat65
+default	split/tile	6	split/tile/P33	P33	100.089411	1.475411	0.000000	0	100.117182	38	150	twoFlat33	splitMTF par_fused twoFlat33
+default	split/tile	7	split/tile/P17	P17	100.755063	2.141063	0.000000	0	100.467292	42	150	twoFlat17	splitMTF par_fused twoFlat17
+default	split/tile	8	split/lanes/P33	H33	115.139470	16.525470	0.000000	0	107.418835	69	150	lane_law twoFlat33	splitMTF par_fused lane_law twoFlat33
+default	split/tile	9	split/lanes	ship	115.162773	16.548773	0.000000	0	106.463132	65	150	lane_law	splitMTF par_fused lane_law
+default	split/tile	10	split/lanes/P65	H65	116.387025	17.773025	0.000000	0	107.145929	67	150	lane_law twoFlat65	splitMTF par_fused lane_law twoFlat65
+default	split/tile	11	split/lanes/P17	H17	116.415463	17.801463	0.000000	0	107.768945	73	150	lane_law twoFlat17	splitMTF par_fused lane_law twoFlat17
+default	split/tile	12	split/lanes/P65	P65	116.443775	17.829775	0.000000	0	107.693408	71	150	lane_law twoFlat65	splitMTF par_fused lane_law twoFlat65
+default	split/tile	13	split/lanes/P33	P33	116.638184	18.024184	0.000000	0	107.966314	75	150	lane_law twoFlat33	splitMTF par_fused lane_law twoFlat33
+default	split/tile	14	split/lanes/P17	P17	117.303836	18.689836	0.000000	0	108.316424	77	150	lane_law twoFlat17	splitMTF par_fused lane_law twoFlat17
+default	split/tile	15	split/buffer/P33	H33	127.606954	28.992954	0.000000	0	128.585959	97	150	-par_fused twoFlat33	splitMTF twoFlat33
+default	split/tile	16	split/buffer	ship	127.630257	29.016257	0.000000	0	127.630257	93	150	-par_fused	splitMTF
+default	split/tile	17	split/buffer/P65	H65	128.854509	30.240509	0.000000	0	128.313054	95	150	-par_fused twoFlat65	splitMTF twoFlat65
+default	split/tile	18	split/buffer/P17	H17	128.882947	30.268947	0.000000	0	128.936069	101	150	-par_fused twoFlat17	splitMTF twoFlat17
+default	split/tile	19	split/buffer/P65	P65	128.911259	30.297259	0.000000	0	128.860533	99	150	-par_fused twoFlat65	splitMTF twoFlat65
+default	split/tile	20	split/buffer/P33	P33	129.105668	30.491668	0.000000	0	129.133439	103	150	-par_fused twoFlat33	splitMTF twoFlat33
+default	split/tile	21	split/buffer/P17	P17	129.771320	31.157320	0.000000	0	129.483549	105	150	-par_fused twoFlat17	splitMTF twoFlat17
+default	split/tile	22	split/inline/P33	H33	183.423925	84.809925	0.000000	0	99.304452	24	150	inline_eq twoFlat33	splitMTF par_fused inline_eq twoFlat33
+default	split/tile	23	split/inline	ship	183.447228	84.833228	0.000000	0	98.348749	16	150	inline_eq	splitMTF par_fused inline_eq
+default	split/tile	24	split/inline/P65	H65	184.671481	86.057481	0.000000	0	99.031546	20	150	inline_eq twoFlat65	splitMTF par_fused inline_eq twoFlat65
+default	split/tile	25	split/inline/P17	H17	184.699918	86.085918	0.000000	0	99.654562	30	150	inline_eq twoFlat17	splitMTF par_fused inline_eq twoFlat17
+default	split/tile	26	split/inline/P65	P65	184.728231	86.114231	0.000000	0	99.579026	28	150	inline_eq twoFlat65	splitMTF par_fused inline_eq twoFlat65
+default	split/tile	27	split/inline/P33	P33	184.922639	86.308639	0.000000	0	99.851931	34	150	inline_eq twoFlat33	splitMTF par_fused inline_eq twoFlat33
+default	split/tile	28	split/inline/P17	P17	185.588291	86.974291	0.000000	0	100.202042	40	150	inline_eq twoFlat17	splitMTF par_fused inline_eq twoFlat17
+default	split/tile	29	split/permute/P33	H33	195.024847	96.410847	0.000000	0	196.003853	125	150	-par_fused -renumber twoFlat33	splitMTF -renumber twoFlat33
+default	split/tile	30	split/permute	ship	195.048150	96.434150	0.000000	0	195.048150	121	150	-par_fused -renumber	splitMTF -renumber
+default	split/tile	31	split/permute/P65	H65	196.272403	97.658403	0.000000	0	195.730947	123	150	-par_fused -renumber twoFlat65	splitMTF -renumber twoFlat65
+default	split/tile	32	split/permute/P17	H17	196.300840	97.686840	0.000000	0	196.353963	129	150	-par_fused -renumber twoFlat17	splitMTF -renumber twoFlat17
+default	split/tile	33	split/permute/P65	P65	196.329153	97.715153	0.000000	0	196.278427	127	150	-par_fused -renumber twoFlat65	splitMTF -renumber twoFlat65
+default	split/tile	34	split/permute/P33	P33	196.523561	97.909561	0.000000	0	196.551332	131	150	-par_fused -renumber twoFlat33	splitMTF -renumber twoFlat33
+default	split/tile	35	split/permute/P17	P17	197.189214	98.575214	0.000000	0	196.901443	133	150	-par_fused -renumber twoFlat17	splitMTF -renumber twoFlat17
+jcc32	capRank/tile	1	capRank/tile	ship	98.646000	0.000000	0.000000	0	98.646000	16	0	identity	retainedAtPass1 par_fused
+jcc32	capRank/tile	2	capRank/tile/P65	H65	99.752264	1.106264	0.000000	0	99.338373	20	0	twoFlat65	retainedAtPass1 par_fused twoFlat65
+jcc32	capRank/tile	3	capRank/tile/P33	H33	100.094943	1.448943	0.000000	0	99.611278	22	0	twoFlat33	retainedAtPass1 par_fused twoFlat33
+jcc32	capRank/tile	4	capRank/tile/P33	P33	101.408437	2.762437	0.000000	0	100.181101	31	0	twoFlat33	retainedAtPass1 par_fused twoFlat33
+jcc32	capRank/tile	5	capRank/tile/P65	P65	101.555290	2.909290	0.000000	0	99.908196	26	0	twoFlat65	retainedAtPass1 par_fused twoFlat65
+jcc32	capRank/tile	6	capRank/tile/P17	H17	102.191437	3.545437	0.000000	0	99.961389	28	0	twoFlat17	retainedAtPass1 par_fused twoFlat17
+jcc32	capRank/tile	7	capRank/tile/P17	P17	102.673937	4.027937	0.000000	0	100.531211	36	0	twoFlat17	retainedAtPass1 par_fused twoFlat17
+jcc32	capRank/tile	8	capRank/lanes	ship	115.121476	16.475476	0.000000	0	106.495132	64	0	lane_law	retainedAtPass1 par_fused lane_law
+jcc32	capRank/tile	9	capRank/lanes/P65	H65	116.227740	17.581740	0.000000	0	107.187505	66	0	lane_law twoFlat65	retainedAtPass1 par_fused lane_law twoFlat65
+jcc32	capRank/tile	10	capRank/lanes/P33	H33	116.570419	17.924419	0.000000	0	107.460410	67	0	lane_law twoFlat33	retainedAtPass1 par_fused lane_law twoFlat33
+jcc32	capRank/tile	11	capRank/lanes/P33	P33	117.883913	19.237913	0.000000	0	108.030233	71	0	lane_law twoFlat33	retainedAtPass1 par_fused lane_law twoFlat33
+jcc32	capRank/tile	12	capRank/lanes/P65	P65	118.030767	19.384767	0.000000	0	107.757327	68	0	lane_law twoFlat65	retainedAtPass1 par_fused lane_law twoFlat65
+jcc32	capRank/tile	13	capRank/lanes/P17	H17	118.666913	20.020913	0.000000	0	107.810520	69	0	lane_law twoFlat17	retainedAtPass1 par_fused lane_law twoFlat17
+jcc32	capRank/tile	14	capRank/lanes/P17	P17	119.149413	20.503413	0.000000	0	108.380343	73	0	lane_law twoFlat17	retainedAtPass1 par_fused lane_law twoFlat17
+jcc32	capRank/tile	15	capRank/buffer	ship	127.912760	29.266760	0.000000	0	127.912760	92	0	-par_fused	retainedAtPass1
+jcc32	capRank/tile	16	capRank/buffer/P65	H65	129.019024	30.373024	0.000000	0	128.605133	94	0	-par_fused twoFlat65	retainedAtPass1 twoFlat65
+jcc32	capRank/tile	17	capRank/buffer/P33	H33	129.361703	30.715703	0.000000	0	128.878039	95	0	-par_fused twoFlat33	retainedAtPass1 twoFlat33
+jcc32	capRank/tile	18	capRank/buffer/P33	P33	130.675197	32.029197	0.000000	0	129.447861	99	0	-par_fused twoFlat33	retainedAtPass1 twoFlat33
+jcc32	capRank/tile	19	capRank/buffer/P65	P65	130.822050	32.176050	0.000000	0	129.174956	96	0	-par_fused twoFlat65	retainedAtPass1 twoFlat65
+jcc32	capRank/tile	20	capRank/buffer/P17	H17	131.458197	32.812197	0.000000	0	129.228149	97	0	-par_fused twoFlat17	retainedAtPass1 twoFlat17
+jcc32	capRank/tile	21	capRank/buffer/P17	P17	131.940697	33.294697	0.000000	0	129.797972	101	0	-par_fused twoFlat17	retainedAtPass1 twoFlat17
+jcc32	capRank/tile	22	capRank/inline	ship	183.559060	84.913060	0.000000	0	98.380749	15	0	inline_eq	retainedAtPass1 par_fused inline_eq
+jcc32	capRank/tile	23	capRank/inline/P65	H65	184.665324	86.019324	0.000000	0	99.073122	18	0	inline_eq twoFlat65	retainedAtPass1 par_fused inline_eq twoFlat65
+jcc32	capRank/tile	24	capRank/inline/P33	H33	185.008003	86.362003	0.000000	0	99.346028	21	0	inline_eq twoFlat33	retainedAtPass1 par_fused inline_eq twoFlat33
+jcc32	capRank/tile	25	capRank/inline/P33	P33	186.321497	87.675497	0.000000	0	99.915851	27	0	inline_eq twoFlat33	retainedAtPass1 par_fused inline_eq twoFlat33
+jcc32	capRank/tile	26	capRank/inline/P65	P65	186.468350	87.822350	0.000000	0	99.642945	23	0	inline_eq twoFlat65	retainedAtPass1 par_fused inline_eq twoFlat65
+jcc32	capRank/tile	27	capRank/inline/P17	H17	187.104496	88.458496	0.000000	0	99.696138	24	0	inline_eq twoFlat17	retainedAtPass1 par_fused inline_eq twoFlat17
+jcc32	capRank/tile	28	capRank/inline/P17	P17	187.586997	88.940997	0.000000	0	100.265961	33	0	inline_eq twoFlat17	retainedAtPass1 par_fused inline_eq twoFlat17
+jcc32	capRank/tile	29	capRank/permute	ship	195.330654	96.684654	0.000000	0	195.330654	120	0	-par_fused -renumber	retainedAtPass1 -renumber
+jcc32	capRank/tile	30	capRank/permute/P65	H65	196.436918	97.790918	0.000000	0	196.023026	122	0	-par_fused -renumber twoFlat65	retainedAtPass1 -renumber twoFlat65
+jcc32	capRank/tile	31	capRank/permute/P33	H33	196.779597	98.133597	0.000000	0	196.295932	123	0	-par_fused -renumber twoFlat33	retainedAtPass1 -renumber twoFlat33
+jcc32	capRank/tile	32	capRank/permute/P33	P33	198.093091	99.447091	0.000000	0	196.865755	127	0	-par_fused -renumber twoFlat33	retainedAtPass1 -renumber twoFlat33
+jcc32	capRank/tile	33	capRank/permute/P65	P65	198.239944	99.593944	0.000000	0	196.592849	124	0	-par_fused -renumber twoFlat65	retainedAtPass1 -renumber twoFlat65
+jcc32	capRank/tile	34	capRank/permute/P17	H17	198.876090	100.230090	0.000000	0	196.646042	125	0	-par_fused -renumber twoFlat17	retainedAtPass1 -renumber twoFlat17
+jcc32	capRank/tile	35	capRank/permute/P17	P17	199.358591	100.712591	0.000000	0	197.215865	129	0	-par_fused -renumber twoFlat17	retainedAtPass1 -renumber twoFlat17
+jcc32	cap/tile	1	cap/tile	ship	102.782000	0.000000	0.000000	0	102.782000	44	0	identity	par_fused
+jcc32	cap/tile	2	cap/tile/P65	H65	103.888264	1.106264	0.000000	0	103.474373	47	0	twoFlat65	par_fused twoFlat65
+jcc32	cap/tile	3	cap/tile/P33	H33	104.230943	1.448943	0.000000	0	103.747278	50	0	twoFlat33	par_fused twoFlat33
+jcc32	cap/tile	4	cap/tile/P33	P33	105.544437	2.762437	0.000000	0	104.317101	59	0	twoFlat33	par_fused twoFlat33
+jcc32	cap/tile	5	cap/tile/P65	P65	105.691290	2.909290	0.000000	0	104.044196	54	0	twoFlat65	par_fused twoFlat65
+jcc32	cap/tile	6	cap/tile/P17	H17	106.327437	3.545437	0.000000	0	104.097389	57	0	twoFlat17	par_fused twoFlat17
+jcc32	cap/tile	7	cap/tile/P17	P17	106.809937	4.027937	0.000000	0	104.667211	62	0	twoFlat17	par_fused twoFlat17
+jcc32	cap/tile	8	cap/lanes	ship	119.257476	16.475476	0.000000	0	110.631132	78	0	lane_law	par_fused lane_law
+jcc32	cap/tile	9	cap/lanes/P65	H65	120.363740	17.581740	0.000000	0	111.323505	79	0	lane_law twoFlat65	par_fused lane_law twoFlat65
+jcc32	cap/tile	10	cap/lanes/P33	H33	120.706419	17.924419	0.000000	0	111.596410	80	0	lane_law twoFlat33	par_fused lane_law twoFlat33
+jcc32	cap/tile	11	cap/lanes/P33	P33	122.019913	19.237913	0.000000	0	112.166233	83	0	lane_law twoFlat33	par_fused lane_law twoFlat33
+jcc32	cap/tile	12	cap/lanes/P65	P65	122.166767	19.384767	0.000000	0	111.893327	81	0	lane_law twoFlat65	par_fused lane_law twoFlat65
+jcc32	cap/tile	13	cap/lanes/P17	H17	122.802913	20.020913	0.000000	0	111.946520	82	0	lane_law twoFlat17	par_fused lane_law twoFlat17
+jcc32	cap/tile	14	cap/lanes/P17	P17	123.285413	20.503413	0.000000	0	112.516343	84	0	lane_law twoFlat17	par_fused lane_law twoFlat17
+jcc32	cap/tile	15	cap/buffer	ship	132.048760	29.266760	0.000000	0	132.048760	106	0	-par_fused	identity
+jcc32	cap/tile	16	cap/buffer/P65	H65	133.155024	30.373024	0.000000	0	132.741133	107	0	-par_fused twoFlat65	twoFlat65
+jcc32	cap/tile	17	cap/buffer/P33	H33	133.497703	30.715703	0.000000	0	133.014039	108	0	-par_fused twoFlat33	twoFlat33
+jcc32	cap/tile	18	cap/buffer/P33	P33	134.811197	32.029197	0.000000	0	133.583861	111	0	-par_fused twoFlat33	twoFlat33
+jcc32	cap/tile	19	cap/buffer/P65	P65	134.958050	32.176050	0.000000	0	133.310956	109	0	-par_fused twoFlat65	twoFlat65
+jcc32	cap/tile	20	cap/buffer/P17	H17	135.594197	32.812197	0.000000	0	133.364149	110	0	-par_fused twoFlat17	twoFlat17
+jcc32	cap/tile	21	cap/buffer/P17	P17	136.076697	33.294697	0.000000	0	133.933972	112	0	-par_fused twoFlat17	twoFlat17
+jcc32	cap/tile	22	cap/inline	ship	187.695060	84.913060	0.000000	0	102.516749	43	0	inline_eq	par_fused inline_eq
+jcc32	cap/tile	23	cap/inline/P65	H65	188.801324	86.019324	0.000000	0	103.209122	46	0	inline_eq twoFlat65	par_fused inline_eq twoFlat65
+jcc32	cap/tile	24	cap/inline/P33	H33	189.144003	86.362003	0.000000	0	103.482028	48	0	inline_eq twoFlat33	par_fused inline_eq twoFlat33
+jcc32	cap/tile	25	cap/inline/P33	P33	190.457497	87.675497	0.000000	0	104.051851	55	0	inline_eq twoFlat33	par_fused inline_eq twoFlat33
+jcc32	cap/tile	26	cap/inline/P65	P65	190.604350	87.822350	0.000000	0	103.778945	51	0	inline_eq twoFlat65	par_fused inline_eq twoFlat65
+jcc32	cap/tile	27	cap/inline/P17	H17	191.240496	88.458496	0.000000	0	103.832138	53	0	inline_eq twoFlat17	par_fused inline_eq twoFlat17
+jcc32	cap/tile	28	cap/inline/P17	P17	191.722997	88.940997	0.000000	0	104.401961	61	0	inline_eq twoFlat17	par_fused inline_eq twoFlat17
+jcc32	cap/tile	29	cap/permute	ship	199.466654	96.684654	0.000000	0	199.466654	134	0	-par_fused -renumber	-renumber
+jcc32	cap/tile	30	cap/permute/P65	H65	200.572918	97.790918	0.000000	0	200.159026	135	0	-par_fused -renumber twoFlat65	-renumber twoFlat65
+jcc32	cap/tile	31	cap/permute/P33	H33	200.915597	98.133597	0.000000	0	200.431932	136	0	-par_fused -renumber twoFlat33	-renumber twoFlat33
+jcc32	cap/tile	32	cap/permute/P33	P33	202.229091	99.447091	0.000000	0	201.001755	139	0	-par_fused -renumber twoFlat33	-renumber twoFlat33
+jcc32	cap/tile	33	cap/permute/P65	P65	202.375944	99.593944	0.000000	0	200.728849	137	0	-par_fused -renumber twoFlat65	-renumber twoFlat65
+jcc32	cap/tile	34	cap/permute/P17	H17	203.012090	100.230090	0.000000	0	200.782042	138	0	-par_fused -renumber twoFlat17	-renumber twoFlat17
+jcc32	cap/tile	35	cap/permute/P17	P17	203.494591	100.712591	0.000000	0	201.351865	140	0	-par_fused -renumber twoFlat17	-renumber twoFlat17
+jcc32	rank/tile	1	rank/tile	ship	94.980000	0.000000	0.000000	0	94.980000	2	150	identity	splitMTF retained par_fused
+jcc32	rank/tile	2	rank/tile/P65	H65	96.086264	1.106264	0.000000	0	95.672373	4	150	twoFlat65	splitMTF retained par_fused twoFlat65
+jcc32	rank/tile	3	rank/tile/P33	H33	96.428943	1.448943	0.000000	0	95.945278	6	150	twoFlat33	splitMTF retained par_fused twoFlat33
+jcc32	rank/tile	4	rank/tile/P33	P33	97.742437	2.762437	0.000000	0	96.515101	12	150	twoFlat33	splitMTF retained par_fused twoFlat33
+jcc32	rank/tile	5	rank/tile/P65	P65	97.889290	2.909290	0.000000	0	96.242196	9	150	twoFlat65	splitMTF retained par_fused twoFlat65
+jcc32	rank/tile	6	rank/tile/P17	H17	98.525437	3.545437	0.000000	0	96.295389	11	150	twoFlat17	splitMTF retained par_fused twoFlat17
+jcc32	rank/tile	7	rank/tile/P17	P17	99.007937	4.027937	0.000000	0	96.865211	14	150	twoFlat17	splitMTF retained par_fused twoFlat17
+jcc32	rank/tile	8	rank/lanes	ship	111.455476	16.475476	0.000000	0	102.829132	45	150	lane_law	splitMTF retained par_fused lane_law
+jcc32	rank/tile	9	rank/lanes/P65	H65	112.561740	17.581740	0.000000	0	103.521505	49	150	lane_law twoFlat65	splitMTF retained par_fused lane_law twoFlat65
+jcc32	rank/tile	10	rank/lanes/P33	H33	112.904419	17.924419	0.000000	0	103.794410	52	150	lane_law twoFlat33	splitMTF retained par_fused lane_law twoFlat33
+jcc32	rank/tile	11	rank/lanes/P33	P33	114.217913	19.237913	0.000000	0	104.364233	60	150	lane_law twoFlat33	splitMTF retained par_fused lane_law twoFlat33
+jcc32	rank/tile	12	rank/lanes/P65	P65	114.364767	19.384767	0.000000	0	104.091327	56	150	lane_law twoFlat65	splitMTF retained par_fused lane_law twoFlat65
+jcc32	rank/tile	13	rank/lanes/P17	H17	115.000913	20.020913	0.000000	0	104.144520	58	150	lane_law twoFlat17	splitMTF retained par_fused lane_law twoFlat17
+jcc32	rank/tile	14	rank/lanes/P17	P17	115.483413	20.503413	0.000000	0	104.714343	63	150	lane_law twoFlat17	splitMTF retained par_fused lane_law twoFlat17
+jcc32	rank/tile	15	rank/buffer	ship	124.246760	29.266760	0.000000	0	124.246760	85	150	-par_fused	splitMTF retained
+jcc32	rank/tile	16	rank/buffer/P65	H65	125.353024	30.373024	0.000000	0	124.939133	86	150	-par_fused twoFlat65	splitMTF retained twoFlat65
+jcc32	rank/tile	17	rank/buffer/P33	H33	125.695703	30.715703	0.000000	0	125.212039	87	150	-par_fused twoFlat33	splitMTF retained twoFlat33
+jcc32	rank/tile	18	rank/buffer/P33	P33	127.009197	32.029197	0.000000	0	125.781861	90	150	-par_fused twoFlat33	splitMTF retained twoFlat33
+jcc32	rank/tile	19	rank/buffer/P65	P65	127.156050	32.176050	0.000000	0	125.508956	88	150	-par_fused twoFlat65	splitMTF retained twoFlat65
+jcc32	rank/tile	20	rank/buffer/P17	H17	127.792197	32.812197	0.000000	0	125.562149	89	150	-par_fused twoFlat17	splitMTF retained twoFlat17
+jcc32	rank/tile	21	rank/buffer/P17	P17	128.274697	33.294697	0.000000	0	126.131972	91	150	-par_fused twoFlat17	splitMTF retained twoFlat17
+jcc32	rank/tile	22	rank/inline	ship	179.893060	84.913060	0.000000	0	94.714749	1	150	inline_eq	splitMTF retained par_fused inline_eq
+jcc32	rank/tile	23	rank/inline/P65	H65	180.999324	86.019324	0.000000	0	95.407122	3	150	inline_eq twoFlat65	splitMTF retained par_fused inline_eq twoFlat65
+jcc32	rank/tile	24	rank/inline/P33	H33	181.342003	86.362003	0.000000	0	95.680028	5	150	inline_eq twoFlat33	splitMTF retained par_fused inline_eq twoFlat33
+jcc32	rank/tile	25	rank/inline/P33	P33	182.655497	87.675497	0.000000	0	96.249851	10	150	inline_eq twoFlat33	splitMTF retained par_fused inline_eq twoFlat33
+jcc32	rank/tile	26	rank/inline/P65	P65	182.802350	87.822350	0.000000	0	95.976945	7	150	inline_eq twoFlat65	splitMTF retained par_fused inline_eq twoFlat65
+jcc32	rank/tile	27	rank/inline/P17	H17	183.438496	88.458496	0.000000	0	96.030138	8	150	inline_eq twoFlat17	splitMTF retained par_fused inline_eq twoFlat17
+jcc32	rank/tile	28	rank/inline/P17	P17	183.920997	88.940997	0.000000	0	96.599961	13	150	inline_eq twoFlat17	splitMTF retained par_fused inline_eq twoFlat17
+jcc32	rank/tile	29	rank/permute	ship	191.664654	96.684654	0.000000	0	191.664654	113	150	-par_fused -renumber	splitMTF retained -renumber
+jcc32	rank/tile	30	rank/permute/P65	H65	192.770918	97.790918	0.000000	0	192.357026	114	150	-par_fused -renumber twoFlat65	splitMTF retained -renumber twoFlat65
+jcc32	rank/tile	31	rank/permute/P33	H33	193.113597	98.133597	0.000000	0	192.629932	115	150	-par_fused -renumber twoFlat33	splitMTF retained -renumber twoFlat33
+jcc32	rank/tile	32	rank/permute/P33	P33	194.427091	99.447091	0.000000	0	193.199755	118	150	-par_fused -renumber twoFlat33	splitMTF retained -renumber twoFlat33
+jcc32	rank/tile	33	rank/permute/P65	P65	194.573944	99.593944	0.000000	0	192.926849	116	150	-par_fused -renumber twoFlat65	splitMTF retained -renumber twoFlat65
+jcc32	rank/tile	34	rank/permute/P17	H17	195.210090	100.230090	0.000000	0	192.980042	117	150	-par_fused -renumber twoFlat17	splitMTF retained -renumber twoFlat17
+jcc32	rank/tile	35	rank/permute/P17	P17	195.692591	100.712591	0.000000	0	193.549865	119	150	-par_fused -renumber twoFlat17	splitMTF retained -renumber twoFlat17
+jcc32	split/tile	1	split/tile	ship	99.295000	0.000000	0.000000	0	99.295000	19	150	identity	splitMTF par_fused
+jcc32	split/tile	2	split/tile/P65	H65	100.401264	1.106264	0.000000	0	99.987373	29	150	twoFlat65	splitMTF par_fused twoFlat65
+jcc32	split/tile	3	split/tile/P33	H33	100.743943	1.448943	0.000000	0	100.260278	32	150	twoFlat33	splitMTF par_fused twoFlat33
+jcc32	split/tile	4	split/tile/P33	P33	102.057437	2.762437	0.000000	0	100.830101	40	150	twoFlat33	splitMTF par_fused twoFlat33
+jcc32	split/tile	5	split/tile/P65	P65	102.204290	2.909290	0.000000	0	100.557196	37	150	twoFlat65	splitMTF par_fused twoFlat65
+jcc32	split/tile	6	split/tile/P17	H17	102.840437	3.545437	0.000000	0	100.610389	39	150	twoFlat17	splitMTF par_fused twoFlat17
+jcc32	split/tile	7	split/tile/P17	P17	103.322937	4.027937	0.000000	0	101.180211	42	150	twoFlat17	splitMTF par_fused twoFlat17
+jcc32	split/tile	8	split/lanes	ship	115.770476	16.475476	0.000000	0	107.144132	65	150	lane_law	splitMTF par_fused lane_law
+jcc32	split/tile	9	split/lanes/P65	H65	116.876740	17.581740	0.000000	0	107.836505	70	150	lane_law twoFlat65	splitMTF par_fused lane_law twoFlat65
+jcc32	split/tile	10	split/lanes/P33	H33	117.219419	17.924419	0.000000	0	108.109410	72	150	lane_law twoFlat33	splitMTF par_fused lane_law twoFlat33
+jcc32	split/tile	11	split/lanes/P33	P33	118.532913	19.237913	0.000000	0	108.679233	76	150	lane_law twoFlat33	splitMTF par_fused lane_law twoFlat33
+jcc32	split/tile	12	split/lanes/P65	P65	118.679767	19.384767	0.000000	0	108.406327	74	150	lane_law twoFlat65	splitMTF par_fused lane_law twoFlat65
+jcc32	split/tile	13	split/lanes/P17	H17	119.315913	20.020913	0.000000	0	108.459520	75	150	lane_law twoFlat17	splitMTF par_fused lane_law twoFlat17
+jcc32	split/tile	14	split/lanes/P17	P17	119.798413	20.503413	0.000000	0	109.029343	77	150	lane_law twoFlat17	splitMTF par_fused lane_law twoFlat17
+jcc32	split/tile	15	split/buffer	ship	128.561760	29.266760	0.000000	0	128.561760	93	150	-par_fused	splitMTF
+jcc32	split/tile	16	split/buffer/P65	H65	129.668024	30.373024	0.000000	0	129.254133	98	150	-par_fused twoFlat65	splitMTF twoFlat65
+jcc32	split/tile	17	split/buffer/P33	H33	130.010703	30.715703	0.000000	0	129.527039	100	150	-par_fused twoFlat33	splitMTF twoFlat33
+jcc32	split/tile	18	split/buffer/P33	P33	131.324197	32.029197	0.000000	0	130.096861	104	150	-par_fused twoFlat33	splitMTF twoFlat33
+jcc32	split/tile	19	split/buffer/P65	P65	131.471050	32.176050	0.000000	0	129.823956	102	150	-par_fused twoFlat65	splitMTF twoFlat65
+jcc32	split/tile	20	split/buffer/P17	H17	132.107197	32.812197	0.000000	0	129.877149	103	150	-par_fused twoFlat17	splitMTF twoFlat17
+jcc32	split/tile	21	split/buffer/P17	P17	132.589697	33.294697	0.000000	0	130.446972	105	150	-par_fused twoFlat17	splitMTF twoFlat17
+jcc32	split/tile	22	split/inline	ship	184.208060	84.913060	0.000000	0	99.029749	17	150	inline_eq	splitMTF par_fused inline_eq
+jcc32	split/tile	23	split/inline/P65	H65	185.314324	86.019324	0.000000	0	99.722122	25	150	inline_eq twoFlat65	splitMTF par_fused inline_eq twoFlat65
+jcc32	split/tile	24	split/inline/P33	H33	185.657003	86.362003	0.000000	0	99.995028	30	150	inline_eq twoFlat33	splitMTF par_fused inline_eq twoFlat33
+jcc32	split/tile	25	split/inline/P33	P33	186.970497	87.675497	0.000000	0	100.564851	38	150	inline_eq twoFlat33	splitMTF par_fused inline_eq twoFlat33
+jcc32	split/tile	26	split/inline/P65	P65	187.117350	87.822350	0.000000	0	100.291945	34	150	inline_eq twoFlat65	splitMTF par_fused inline_eq twoFlat65
+jcc32	split/tile	27	split/inline/P17	H17	187.753496	88.458496	0.000000	0	100.345138	35	150	inline_eq twoFlat17	splitMTF par_fused inline_eq twoFlat17
+jcc32	split/tile	28	split/inline/P17	P17	188.235997	88.940997	0.000000	0	100.914961	41	150	inline_eq twoFlat17	splitMTF par_fused inline_eq twoFlat17
+jcc32	split/tile	29	split/permute	ship	195.979654	96.684654	0.000000	0	195.979654	121	150	-par_fused -renumber	splitMTF -renumber
+jcc32	split/tile	30	split/permute/P65	H65	197.085918	97.790918	0.000000	0	196.672026	126	150	-par_fused -renumber twoFlat65	splitMTF -renumber twoFlat65
+jcc32	split/tile	31	split/permute/P33	H33	197.428597	98.133597	0.000000	0	196.944932	128	150	-par_fused -renumber twoFlat33	splitMTF -renumber twoFlat33
+jcc32	split/tile	32	split/permute/P33	P33	198.742091	99.447091	0.000000	0	197.514755	132	150	-par_fused -renumber twoFlat33	splitMTF -renumber twoFlat33
+jcc32	split/tile	33	split/permute/P65	P65	198.888944	99.593944	0.000000	0	197.241849	130	150	-par_fused -renumber twoFlat65	splitMTF -renumber twoFlat65
+jcc32	split/tile	34	split/permute/P17	H17	199.525090	100.230090	0.000000	0	197.295042	131	150	-par_fused -renumber twoFlat17	splitMTF -renumber twoFlat17
+jcc32	split/tile	35	split/permute/P17	P17	200.007591	100.712591	0.000000	0	197.864865	133	150	-par_fused -renumber twoFlat17	splitMTF -renumber twoFlat17

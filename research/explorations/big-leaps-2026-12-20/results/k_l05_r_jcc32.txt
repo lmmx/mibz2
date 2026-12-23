@@ -1,0 +1,3 @@
+EXACTNESS OK: 233/233 blocks bit-for-bit identical edges[0..m]
+k_l05_r Arm 0 FlatQ16+Wire AVX2 : med=40.20 ms [min=39.28, max=56.28] (2.794 ns/run, 1.513 ns/row)
+k_l05_r Arm 1 L05-R Direct AVX2 : med=116.23 ms [min=113.26, max=155.42] (8.079 ns/run, 4.375 ns/row) (2.891x vs FlatQ16 AVX2)

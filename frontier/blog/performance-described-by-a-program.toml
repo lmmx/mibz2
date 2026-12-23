@@ -1,0 +1,27 @@
+id = "performance-described-by-a-program"
+title = "A program's performance, described by a smaller program"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = ["docs/site/blog/2026-12-17-performance-described-by-a-program.md"]
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-17-performance-described-by-a-program.md"
+drafted_by = "claude"
+reviewed_by = ""
+news_kind = "methodology"
+news = "mibz2's proposed performance model takes its form from seven earlier ways of describing a program's cost, and the reading shows what to copy, what the closest tools cannot model (overlapping loads) and two gaps no paper fills."
+evidence = [
+  "docs/journal/2026-12-17-performance-described-by-a-program.md",
+  "docs/journal/2026-12-17-performance-model-proposal.md",
+]
+use = [
+  "docs/journal/2026-12-17-performance-model-proposal.md",
+  "docs/journal/2026-12-17-performance-model-proposal/releases.tsv",
+]
+question = "Turn the 17 December journal reading of seven performance-description papers into a methodology post, with every figure checked against the papers."
+why = "The owner decided it is a post: it reviews the work closest to the proposed performance model and says what the decoder should take from it."
+stop_test = "Strict build, render and prose checks; no claim that the proposed model exists or predicts anything."
+done_when = "Published through the normal blog PR route with index, navigation and social card."

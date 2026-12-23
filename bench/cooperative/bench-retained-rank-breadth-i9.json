@@ -1,0 +1,83 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "retained-rank-breadth",
+  "investigation_budget_seconds": 1800,
+  "roles": {
+    "baseline": "7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b",
+    "candidate": "792b492424e7a0fdddfa8a9537839fb631deefc4"
+  },
+  "question": "Does the direct retained-rank constructor (b607368c ported to 792b49242) pass PERFORMANCE-POLICY \u00a7\u00a71-2c across Wikidata x4, text, runs, pattern, records and random at 1, 6, 8 and 10 threads on the i9-10900K, holding par-fused, worker-kernel-stack, split-flatq, Rust 1.99.1 and inputs fixed against master 7adb4a0d8?",
+  "decision_rule": "Score complete, matching final cooperative evidence only. Any contract, fallback, or independent-digest failure stops (STOP). PROMOTE only if both default and jcc32 independently pass PERFORMANCE-POLICY \u00a7\u00a71-2c rules 1-4 (primary Wikidata 10T improvement beyond noise, no primary regression outside rule 2 delegated envelope, secondary guards bounded under rule 3, peak RSS under rule 4). Otherwise HOLD and list failing cells.",
+  "note": "Locked Rust 1.99.1 release (default and jcc32). Both child binaries are compiled from the registered role pins with the same clock.rs via git archive. Warm pass + timed pass + untimed independent-digest verification on every cell. Preserves #3786/#3789 KEEP separately.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "sources": {
+    "research/retained-rank-breadth/clock.rs": "6a7f41ec2ff08f68977dc191f20ca9fbbcb0a63dada241a2b2baf504ae4ce260",
+    "research/retained-rank-breadth/score.py": "9d2c1f5d246336475a7bbe4f2cc05cc27fcbeab2f6cbef9ba8ae1197c7d11499"
+  },
+  "batches": 2,
+  "rounds_per_batch": 6,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "base@research/retained-rank-breadth/child.sh",
+      "rank@research/retained-rank-breadth/child.sh",
+      "base32@research/retained-rank-breadth/child.sh",
+      "rank32@research/retained-rank-breadth/child.sh"
+    ],
+    "threads": [
+      1,
+      6,
+      8,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/retained-rank-breadth/child.sh": "01be2c706c824494e2fd31d990386267c6c84e3dac0911ac62263c413e611b51"
+    }
+  }
+}

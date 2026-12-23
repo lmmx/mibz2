@@ -93,6 +93,20 @@ class Lineage(unittest.TestCase):
             names = [d.name for d in brs.newest_first(list(root.iterdir()))]
             self.assertEqual(names, ["2026-11-21-cpu-0.5.10", "2026-11-21-cpu-0.5.9", "2026-11-19-cpu-0.5.8"])
 
+    def test_a_run_recovered_late_does_not_displace_the_newest_release(self):
+        # 0.5.29's runs were recorded on 16 December, after 0.5.30's on the 15th: the view
+        # opens on the newest release, never on the most recently dated run
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            walls = {v: {1: 1.0} for v in ("0.5.27", "0.5.28", "0.5.29", "0.5.30")} | {ANCHOR: {1: 2.0}}
+            write_run(root, "2026-12-15-cpu-0.5.30", "0.5.30", "0.5.29", walls, date="2026-12-15")
+            write_run(root, "2026-12-16-cpu-0.5.29", "0.5.29", "0.5.28", walls, date="2026-12-16")
+            write_run(root, "2026-12-15-cpu-0.5.28", "0.5.28", "0.5.27", walls, date="2026-12-15")
+            names = [d.name for d in brs.newest_first(list(root.iterdir()))]
+            self.assertEqual(
+                names, ["2026-12-15-cpu-0.5.30", "2026-12-16-cpu-0.5.29", "2026-12-15-cpu-0.5.28"]
+            )
+
     def test_recorded_runs(self):
         """The recorded i9 runs reproduce the coordinator's figures for 0.2.1 over 0.3.0.
 

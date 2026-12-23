@@ -1,0 +1,32 @@
+id = "hot-loop-chain-huffman"
+title = "Critical-path screen of the Huffman decoding hot loop: llvm-mca bottlenecks, spill/STLF/reload audit, at least four variants against a verbatim copy"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "done"
+owned_paths = ["research/explorations/hot-loop-chain-huffman/"]
+mechanisms = ["hot-loop-chain-huffman"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026 (hot-loop critical-path swarm; one claim per hot loop). Apply the method of `docs/journal/2026-12-19-elimination-chain.md` to Huffman decoding.
+
+Loop: `Huff::decode_run` and its slow entry (`src/huff.rs`, ~lines 735-950), including the LUT/pair/triple lookup and the `SymSink` writes.
+Share: Huffman is 12% of i9 single-thread decode time (17 December profile), ~1.4M Ir per block (round-4 estimate).
+
+Method (the elimination-chain method, copied):
+1. Copy the hot loop verbatim into a standalone kernel harness (model it on `research/explorations/elimination-chain/` on branch `research/elimination-chain`, `d06cfb99a`), driven by the real per-block inputs captured from all 233 Open Wikidata x4 blocks and from text_x4.
+2. Disassemble the compiled hot loop (default and 32-byte-aligned builds) and run `llvm-mca -mcpu=skylake -iterations=100 -bottleneck-analysis` on the real straight-line hot paths, with `-noalias=true` and `-noalias=false`; report instructions, uOps, Block RThroughput and port pressure per path, and the share of executions each path takes.
+3. Audit for (a) cold paths inlined into the loop that force stack spills (count spill instructions, frame bytes, `rsp` references, calls); (b) partial store-to-load forwarding stalls (a narrow store followed by a wider load of the same word); (c) loop state reloaded from memory every iteration. Name the critical path with cycles per link.
+4. Write at least four variants that fix what was found (e.g. outlined `#[cold]` slow paths, load widths matching store widths, register-hoisted loop state, reordered stores to publish the next iteration's address earlier). Before each variant check `frontier/dead-ends.tsv` (`frontier.py evidence TERM --source dead-ends`) and name the nearest row and what is new.
+5. Verify every variant exact against the verbatim copy on all 233 Open Wikidata blocks and text_x4 before timing; then time paired medians (at least 15 interleaved, rotated rounds) against the verbatim copy in the default and the 32-byte-aligned (`-C llvm-args=-x86-branches-within-32B-boundaries`) builds, with a spill table per arm.
+"""
+why = """
+The elimination-chain screen showed that instruction cuts alone did nothing on a loop bound by spills, partial STLF and reloaded loop state, while fixing those cut step time 29-31%. The same three hazards may pin other hot loops; each needs the compiled-loop audit, not instruction counting.
+"""
+stop_test = """
+Research only: no production `src/` merge under this claim. Bounded: one critical-path screen of this loop, at least four variants and at most about ten, VM timing only (no i9 spend under this claim). Freeze each comparison's contract and keep/kill rule before timing; an arm that is not exact is void. A keeper must beat the verbatim copy in both builds and survive the spill audit; translate its step-level gain to a whole-decode estimate as in elimination-chain section 4. Zero keepers is a valid result recorded with reasons and dead-ends rows. No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, no gating by CPU model name. New unsafe code in a production port carries B5. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "`docs/journal/<date>-hot-loop-chain-huffman.md` (critical path with llvm-mca evidence, dead-ends check, variants, paired-median table in both builds with spill counts, keep or kill per arm, whole-decode estimate) and `research/explorations/hot-loop-chain-huffman/` (harness, verbatim copy, variants, raw llvm-mca and timing outputs) on master or a pinned research branch; a `frontier/dead-ends.tsv` row for each measured kill; for a keeper, a production-port claim registered (status open) carrying an i9 confirmation like elimination-chain section 5 (prototype in the real decoder, two builds, `examples/ab.rs` cells wikidata 1T/6T/10T and text guards, perf counters for the named stall, frozen confirm/stop rule); a delta."
+premises = ["docs/journal/2026-12-19-elimination-chain.md", "docs/journal/2026-12-18-instruction-count-ideation-round3.md", "frontier/dead-ends.tsv", "src/huff.rs"]
+links = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md", "research/hot-loop-chain-huffman-harness@2c2f5bb8cd:research/explorations/hot-loop-chain-huffman/", "frontier/deltas/2026-12-19-hot-loop-chain-huffman.md"]

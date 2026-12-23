@@ -1,0 +1,40 @@
+
+=== wikidata_heldout (211 blks) (5894672 B, 12445072 syms, n=11, cold32m) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  32.922    1.0000               [ref]       -
+D7_direct_1lane           33.005    1.0015 [0.9825, 1.0235]    5/11 (delta +0.08 ms)
+D11_adaptive_1lane        32.703    0.9912 [0.9765, 1.0104]    7/11 (delta -0.22 ms)
+D11g_adaptive_1lane_g     32.613    0.9888 [0.9760, 1.0057]    8/11 (delta -0.31 ms)
+D8_direct_2lane_unp       34.756    1.0484 [1.0283, 1.0805]    1/11 (delta +1.83 ms)
+D9_direct_2lane_paid      35.887    1.1006 [1.0770, 1.1087]    0/11 (delta +2.97 ms)
+  VmHWM: 77956 KiB
+
+=== text (2378190 B, 5260894 syms, n=11, cold32m) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  14.399    1.0000               [ref]       -
+D7_direct_1lane           14.734    1.0242 [0.9815, 1.0956]    5/11 (delta +0.34 ms)
+D11_adaptive_1lane        13.895    0.9767 [0.9618, 1.0206]    8/11 (delta -0.50 ms)
+D11g_adaptive_1lane_g     14.003    0.9719 [0.9648, 0.9995]    9/11 (delta -0.40 ms)
+D8_direct_2lane_unp       15.138    1.0731 [1.0285, 1.1005]    1/11 (delta +0.74 ms)
+D9_direct_2lane_paid      15.409    1.0742 [1.0552, 1.1210]    0/11 (delta +1.01 ms)
+  VmHWM: 78688 KiB
+
+=== records (9587840 B, 9599920 syms, n=11, cold32m) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  43.162    1.0000               [ref]       -
+D7_direct_1lane           40.444    0.9222 [0.9134, 0.9513]   10/11 (delta -2.72 ms)
+D11_adaptive_1lane        39.991    0.9279 [0.9162, 0.9459]   11/11 (delta -3.17 ms)
+D11g_adaptive_1lane_g     40.732    0.9258 [0.8895, 0.9665]   11/11 (delta -2.43 ms)
+D8_direct_2lane_unp       36.424    0.8457 [0.8222, 0.8639]   11/11 (delta -6.74 ms)
+D9_direct_2lane_paid      38.042    0.8771 [0.8694, 0.9012]   11/11 (delta -5.12 ms)
+  VmHWM: 79756 KiB
+
+=== random (7097921 B, 7999529 syms, n=11, cold32m) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  33.845    1.0000               [ref]       -
+D7_direct_1lane           25.971    0.7600 [0.7575, 0.7689]   11/11 (delta -7.87 ms)
+D11_adaptive_1lane        25.812    0.7599 [0.7529, 0.7639]   11/11 (delta -8.03 ms)
+D11g_adaptive_1lane_g     25.914    0.7583 [0.7405, 0.7758]   11/11 (delta -7.93 ms)
+D8_direct_2lane_unp       27.919    0.8226 [0.8103, 0.8370]   11/11 (delta -5.93 ms)
+D9_direct_2lane_paid      28.973    0.8523 [0.8392, 0.8699]   11/11 (delta -4.87 ms)
+  VmHWM: 79600 KiB

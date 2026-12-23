@@ -25,29 +25,53 @@ class Validation(unittest.TestCase):
     def ab(self, *args):
         return subprocess.run([AB, *args], cwd=self.work, capture_output=True, text=True, timeout=5)
 
-    def test_recalibration_rejects_missing_oce_and_dp_before_any_row(self):
-        # The failed 0.5.29 recipe used these names with a build that lacked
-        # the eager occupancy and dispatch routes. A valid arm comes first.
-        for name in ("mibz2-oce-6-24", "mibz2-dp-pool-from-10", "mibz2-dp-stream"):
-            with self.subTest(name=name):
-                arms = f"mibz2-occ-6-24,{name}"
-                call = (
-                    "run",
-                    str(self.rows),
-                    "--arms",
-                    arms,
-                    "--threads",
-                    "6",
-                    "--rounds",
-                    "1",
-                    "wikidata.bz2",
-                )
-                for args in (call, ("validate", *call), ("child", name, "6", "wikidata.bz2")):
+    def test_recalibration_supports_eager_and_reader_routes(self):
+        arms = "mibz2-occ-6-24,mibz2-oce-6-24,mibz2-inmem,mibz2-mem"
+        listed = self.ab("validate", "--arms", arms)
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertEqual(listed.stdout.splitlines(), ["ab validate/1 parallel"] * 4)
+        checked = self.ab(
+            "validate", "run", self.rows, "--arms", arms, "--threads", "6,10", "absent.bz2"
+        )
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertFalse(self.rows.exists())
+
+    def test_recalibration_rejects_bad_arms_before_any_row(self):
+        # Put a supported arm first. Invalid plans must fail before the first
+        # child or output open, independently of every other subtest.
+        for index, name in enumerate(
+            (
+                "mibz2-oce-0-24",
+                "mibz2-oce-6-0",
+                "mibz2-oce-6",
+                "mibz2-oce-6-24-1",
+                "mibz2-dp-pool-from-10",
+                "mibz2-dp-stream",
+            )
+        ):
+            for mode in ("run", "validate", "child"):
+                with self.subTest(name=name, mode=mode):
+                    rows = self.work / f"rejected-{index}-{mode}.jsonl"
+                    args = (
+                        "run",
+                        rows,
+                        "--arms",
+                        f"mibz2-occ-6-24,{name}",
+                        "--threads",
+                        "6",
+                        "--rounds",
+                        "1",
+                        "wikidata.bz2",
+                    )
+                    if mode == "validate":
+                        args = ("validate", *args)
+                    elif mode == "child":
+                        args = ("child", name, "6", "wikidata.bz2")
                     result = self.ab(*args)
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertIn(name, result.stderr)
                     self.assertEqual(result.stdout, "")
-                    self.assertFalse(self.rows.exists())
+                    self.assertFalse(rows.exists())
 
     def test_validate_accepts_a_plan_without_a_corpus_or_output(self):
         run = self.ab(
@@ -214,6 +238,45 @@ class Admission(unittest.TestCase):
             self.assertIn("must succeed", problem(dict(check, conclusion="skipped")))
             self.assertIn("must succeed", problem(check, dict(check, id=2, conclusion="failure")))
             self.assertIn("outside the validated", problem(check, args=("other-plan",)))
+
+    def test_signal_checks_the_queue_rows_the_runner_will_take_at_the_signalled_pin(self):
+        """A release's rows merge after its tag commit: the tag commit cannot be the ready pin."""
+        with tempfile.TemporaryDirectory() as tmp:
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=tmp, text=True).strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            Path(tmp, "Justfile").write_text("validate-bench-example OLD NEW:\n    echo dry\n")
+            queue = Path(tmp, "bench", "workstation-queue.txt")
+            queue.parent.mkdir()
+            queue.write_text("bench-example    master    args=v1,v0    expect=1m\n")
+            git("add", "-A")
+            git("commit", "-qm", "tag commit, previous release rows")
+            tag_commit = git("rev-parse", "HEAD")
+            queue.write_text("bench-example    master    args=v2,v1    expect=1m\n")
+            git("commit", "-qam", "queue: the next release rows")
+            rows_commit = git("rev-parse", "HEAD")
+
+            def check(pin):
+                return {
+                    "id": 1,
+                    "name": ab_recipe_ci.CHECK,
+                    "head_sha": pin,
+                    "app": {"slug": "github-actions"},
+                    "status": "completed",
+                    "conclusion": "success",
+                }
+
+            def problem(pin):
+                return ab_recipe_ci.signal_refusal(
+                    tmp, pin, "bench-example", lambda: {"check_runs": [check(pin)]}
+                )
+
+            self.assertIn("queue-row merge", problem(tag_commit))
+            self.assertIsNone(problem(rows_commit))
 
 
 if __name__ == "__main__":

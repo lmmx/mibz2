@@ -1,0 +1,45 @@
+id = "i9-kernel-bench"
+title = "Fast copied-kernel variant test loop on the i9: one standing cooperative recipe (default + jcc32, 233 Open Wikidata exactness, paired medians, per-variant hardware counters)"
+kind = "build"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 1
+status = "done"
+pr = 3729
+owned_paths = [
+    "bench/coop_kernel_bench.py",
+    "bench/test_coop_kernel_bench.py",
+    "bench/cooperative/bench-i9-kernel-bench.json",
+    "bench/kernel_bench/",
+    "research/explorations/i9-kernel-bench/",
+]
+mechanisms = ["i9-kernel-bench"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026: build a fast test loop for copied-kernel variants on the i9 as research tooling.
+
+Build one standing cooperative recipe (`bench/cooperative/bench-i9-kernel-bench.json`, per `bench/cooperative/LIFECYCLE.md` and `frontier/OPERATIONS.md`, standing queue authorisation) that takes a branch/pin and a list of copied-kernel variants and, in one short i9 batch (target under 10 minutes):
+- builds them in `default` and `jcc32` (`-C llvm-args=-x86-branches-within-32B-boundaries`);
+- checks exactness on the 233 Open Wikidata blocks;
+- times paired medians against the verbatim copy;
+- reads per-variant hardware counters (cycles, instructions, IPC, Top-Down L1).
+
+Adding a variant must be one line, with no new recipe registration and no new review per variant, while keeping the frozen-rule discipline: each batch states its `question` and `decision_rule` before it runs.
+
+Validate by running the elimination-chain variants (`A, B, V1, V3, V6` from `research/elimination-chain`) and the hot-loop sweep's keepers on origin (`hot-loop-chain-spelling`: `P0, P6, P7` and `T0, T5`), and report the i9 numbers against the VM's.
+"""
+why = """
+Copied-kernel harnesses (`elim-screen`, `spell-screen`, etc.) screen kernel ideas in minutes on the VM, but confirming them on the i9 currently requires a bespoke queue entry and hours of turnaround. One standing cooperative recipe with per-variant hardware counters closes that loop to under 10 minutes per batch without new recipe registrations or per-variant reviews.
+"""
+stop_test = """
+Research tooling only: no production `src/` changes, no production acceptance verdicts. Target under 10 minutes per i9 batch (`batch_seconds <= 600`). Frozen `question` and `decision_rule` required before every batch; exactness on all 233 Open Wikidata blocks required before timing; unavailable hardware counters recorded, never silently ignored; no CPU-model-name gating (runtime PMU discovery). Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+"""
+done_when = "Standing cooperative recipe `bench/cooperative/bench-i9-kernel-bench.json` + `bench/coop_kernel_bench.py` + queue row on `master`, hermetic tests green, validated on the i9 with elimination-chain (`A, B, V1, V3, V6`) and hot-loop-chain-spelling keepers (`P0, P6, P7`, `T0, T5`), i9 vs VM report in `research/explorations/i9-kernel-bench/README.md`, and a delta."
+premises = [
+    "bench/cooperative/LIFECYCLE.md",
+    "frontier/OPERATIONS.md",
+    "research/explorations/stage-counters-i9/discover_pmu.py",
+    "research/explorations/hot-loop-chain-spelling/README.md",
+    "docs/journal/2026-12-19-elimination-chain.md",
+]
+links = []

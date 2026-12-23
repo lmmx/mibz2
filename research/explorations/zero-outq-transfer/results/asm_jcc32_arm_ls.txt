@@ -1,0 +1,372 @@
+00000000000ad8a0 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell>:
+   ad8a0:	55                   	push   %rbp
+   ad8a1:	41 57                	push   %r15
+   ad8a3:	41 56                	push   %r14
+   ad8a5:	41 55                	push   %r13
+   ad8a7:	41 54                	push   %r12
+   ad8a9:	53                   	push   %rbx
+   ad8aa:	48 81 ec 88 00 00 00 	sub    $0x88,%rsp
+   ad8b1:	4c 89 c3             	mov    %r8,%rbx
+   ad8b4:	49 89 cc             	mov    %rcx,%r12
+   ad8b7:	49 89 d6             	mov    %rdx,%r14
+   ad8ba:	49 89 f2             	mov    %rsi,%r10
+   ad8bd:	66 0f ef c0          	pxor   %xmm0,%xmm0
+   ad8c1:	66 0f 7f 44 24 50    	movdqa %xmm0,0x50(%rsp)
+   ad8c7:	48 83 fa 20          	cmp    $0x20,%rdx
+   ad8cb:	0f 92 c0             	setb   %al
+   ad8ce:	49 81 f8 00 01 00 00 	cmp    $0x100,%r8
+   ad8d5:	0f 92 c1             	setb   %cl
+   ad8d8:	08 c1                	or     %al,%cl
+   ad8da:	48 89 7c 24 20       	mov    %rdi,0x20(%rsp)
+   ad8df:	90                   	nop
+   ad8e0:	74 0a                	je     ad8ec <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x4c>
+   ad8e2:	31 ff                	xor    %edi,%edi
+   ad8e4:	45 31 c0             	xor    %r8d,%r8d
+   ad8e7:	e9 fd 02 00 00       	jmp    adbe9 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x349>
+   ad8ec:	48 8b 6f 38          	mov    0x38(%rdi),%rbp
+   ad8f0:	4c 8b 5f 40          	mov    0x40(%rdi),%r11
+   ad8f4:	48 8b 47 68          	mov    0x68(%rdi),%rax
+   ad8f8:	48 89 44 24 08       	mov    %rax,0x8(%rsp)
+   ad8fd:	48 8b 47 70          	mov    0x70(%rdi),%rax
+   ad901:	48 89 04 24          	mov    %rax,(%rsp)
+   ad905:	b8 20 00 00 00       	mov    $0x20,%eax
+   ad90a:	31 ff                	xor    %edi,%edi
+   ad90c:	31 d2                	xor    %edx,%edx
+   ad90e:	4c 89 64 24 38       	mov    %r12,0x38(%rsp)
+   ad913:	48 89 5c 24 30       	mov    %rbx,0x30(%rsp)
+   ad918:	4c 89 74 24 10       	mov    %r14,0x10(%rsp)
+   ad91d:	49 89 c0             	mov    %rax,%r8
+   ad920:	f3 41 0f 6f 04 12    	movdqu (%r10,%rdx,1),%xmm0
+   ad926:	f3 41 0f 6f 4c 12 10 	movdqu 0x10(%r10,%rdx,1),%xmm1
+   ad92d:	66 0f 7f 4c 24 70    	movdqa %xmm1,0x70(%rsp)
+   ad933:	66 0f 7f 44 24 60    	movdqa %xmm0,0x60(%rsp)
+   ad939:	66 0f 6f 1d bf a3 f5 	movdqa -0xa5c41(%rip),%xmm3        # 7d00 <__abi_tag+0x7a04>
+   ad940:	ff 
+   ad941:	66 0f 6f d3          	movdqa %xmm3,%xmm2
+   ad945:	66 0f d9 d1          	psubusw %xmm1,%xmm2
+   ad949:	66 0f ef e4          	pxor   %xmm4,%xmm4
+   ad94d:	66 0f 75 d4          	pcmpeqw %xmm4,%xmm2
+   ad951:	66 0f d9 d8          	psubusw %xmm0,%xmm3
+   ad955:	66 0f 75 dc          	pcmpeqw %xmm4,%xmm3
+   ad959:	66 0f 63 da          	packsswb %xmm2,%xmm3
+   ad95d:	66 44 0f d7 eb       	pmovmskb %xmm3,%r13d
+   ad962:	66 0f 6f 15 86 a2 f5 	movdqa -0xa5d7a(%rip),%xmm2        # 7bf0 <__abi_tag+0x78f4>
+   ad969:	ff 
+   ad96a:	66 0f db ca          	pand   %xmm2,%xmm1
+   ad96e:	66 0f db c2          	pand   %xmm2,%xmm0
+   ad972:	66 0f 67 c1          	packuswb %xmm1,%xmm0
+   ad976:	66 0f 7f 44 24 40    	movdqa %xmm0,0x40(%rsp)
+   ad97c:	0f 1f 40 00          	nopl   0x0(%rax)
+   ad980:	45 85 ed             	test   %r13d,%r13d
+   ad983:	0f 84 d7 01 00 00    	je     adb60 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x2c0>
+   ad989:	48 89 54 24 18       	mov    %rdx,0x18(%rsp)
+   ad98e:	4c 89 44 24 28       	mov    %r8,0x28(%rsp)
+   ad993:	31 d2                	xor    %edx,%edx
+   ad995:	eb 3c                	jmp    ad9d3 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x133>
+   ad997:	f3 0f 6f 44 16 f0    	movdqu -0x10(%rsi,%rdx,1),%xmm0
+   ad99d:	f3 0f 7f 44 10 f0    	movdqu %xmm0,-0x10(%rax,%rdx,1)
+   ad9a3:	44 89 f8             	mov    %r15d,%eax
+   ad9a6:	c1 e0 04             	shl    $0x4,%eax
+   ad9a9:	48 89 f9             	mov    %rdi,%rcx
+   ad9ac:	48 29 c1             	sub    %rax,%rcx
+   ad9af:	48 81 c1 f0 00 00 00 	add    $0xf0,%rcx
+   ad9b6:	48 39 d9             	cmp    %rbx,%rcx
+   ad9b9:	0f 87 13 02 00 00    	ja     adbd2 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x332>
+   ad9bf:	49 8d 57 01          	lea    0x1(%r15),%rdx
+   ad9c3:	41 8d 45 ff          	lea    -0x1(%r13),%eax
+   ad9c7:	44 21 e8             	and    %r13d,%eax
+   ad9ca:	41 89 c5             	mov    %eax,%r13d
+   ad9cd:	0f 84 9d 01 00 00    	je     adb70 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x2d0>
+   ad9d3:	48 8d 77 10          	lea    0x10(%rdi),%rsi
+   ad9d7:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+   ad9de:	00 00 
+   ad9e0:	48 83 ff ef          	cmp    $0xffffffffffffffef,%rdi
+   ad9e4:	0f 87 d3 03 00 00    	ja     addbd <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x51d>
+   ad9ea:	48 39 de             	cmp    %rbx,%rsi
+   ad9ed:	0f 87 ca 03 00 00    	ja     addbd <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x51d>
+   ad9f3:	f3 45 0f bc fd       	tzcnt  %r13d,%r15d
+   ad9f8:	f3 0f 6f 44 14 40    	movdqu 0x40(%rsp,%rdx,1),%xmm0
+   ad9fe:	f3 41 0f 7f 04 3c    	movdqu %xmm0,(%r12,%rdi,1)
+   ada04:	42 0f b7 4c 7c 60    	movzwl 0x60(%rsp,%r15,2),%ecx
+   ada0a:	49 39 cb             	cmp    %rcx,%r11
+   ada0d:	0f 86 1b 04 00 00    	jbe    ade2e <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x58e>
+   ada13:	4c 89 f8             	mov    %r15,%rax
+   ada16:	48 29 d0             	sub    %rdx,%rax
+   ada19:	48 01 f8             	add    %rdi,%rax
+   ada1c:	c1 e1 04             	shl    $0x4,%ecx
+   ada1f:	48 8d 14 29          	lea    (%rcx,%rbp,1),%rdx
+   ada23:	0f b6 7c 0d 0f       	movzbl 0xf(%rbp,%rcx,1),%edi
+   ada28:	48 81 ff ff 00 00 00 	cmp    $0xff,%rdi
+   ada2f:	74 2f                	je     ada60 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x1c0>
+   ada31:	48 8d 70 10          	lea    0x10(%rax),%rsi
+   ada35:	48 83 f8 ef          	cmp    $0xffffffffffffffef,%rax
+   ada39:	0f 87 8d 03 00 00    	ja     addcc <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x52c>
+   ada3f:	90                   	nop
+   ada40:	48 39 de             	cmp    %rbx,%rsi
+   ada43:	0f 87 83 03 00 00    	ja     addcc <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x52c>
+   ada49:	f3 0f 6f 02          	movdqu (%rdx),%xmm0
+   ada4d:	f3 41 0f 7f 04 04    	movdqu %xmm0,(%r12,%rax,1)
+   ada53:	48 01 c7             	add    %rax,%rdi
+   ada56:	e9 64 ff ff ff       	jmp    ad9bf <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x11f>
+   ada5b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+   ada60:	44 8b 0a             	mov    (%rdx),%r9d
+   ada63:	44 8b 42 04          	mov    0x4(%rdx),%r8d
+   ada67:	4c 39 04 24          	cmp    %r8,(%rsp)
+   ada6b:	0f 92 c1             	setb   %cl
+   ada6e:	45 39 c8             	cmp    %r9d,%r8d
+   ada71:	0f 82 cf 00 00 00    	jb     adb46 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x2a6>
+   ada77:	84 c9                	test   %cl,%cl
+   ada79:	0f 85 5f 03 00 00    	jne    addde <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x53e>
+   ada7f:	4c 89 c2             	mov    %r8,%rdx
+   ada82:	4c 29 ca             	sub    %r9,%rdx
+   ada85:	48 89 d7             	mov    %rdx,%rdi
+   ada88:	48 01 c7             	add    %rax,%rdi
+   ada8b:	0f 82 3a 01 00 00    	jb     adbcb <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x32b>
+   ada91:	48 39 df             	cmp    %rbx,%rdi
+   ada94:	0f 87 31 01 00 00    	ja     adbcb <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x32b>
+   ada9a:	48 8b 4c 24 08       	mov    0x8(%rsp),%rcx
+   ada9f:	4a 8d 34 09          	lea    (%rcx,%r9,1),%rsi
+   adaa3:	4c 01 e0             	add    %r12,%rax
+   adaa6:	48 83 fa 10          	cmp    $0x10,%rdx
+   adaaa:	72 0a                	jb     adab6 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x216>
+   adaac:	48 83 fa 20          	cmp    $0x20,%rdx
+   adab0:	73 3c                	jae    adaee <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x24e>
+   adab2:	31 c9                	xor    %ecx,%ecx
+   adab4:	eb 74                	jmp    adb2a <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x28a>
+   adab6:	45 39 c8             	cmp    %r9d,%r8d
+   adab9:	0f 84 e4 fe ff ff    	je     ad9a3 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x103>
+   adabf:	49 89 fe             	mov    %rdi,%r14
+   adac2:	48 89 c7             	mov    %rax,%rdi
+   adac5:	4d 89 d4             	mov    %r10,%r12
+   adac8:	4c 89 db             	mov    %r11,%rbx
+   adacb:	ff 15 97 80 07 00    	call   *0x78097(%rip)        # 125b68 <memcpy@GLIBC_2.14>
+   adad1:	49 89 db             	mov    %rbx,%r11
+   adad4:	4d 89 e2             	mov    %r12,%r10
+   adad7:	4c 89 f7             	mov    %r14,%rdi
+   adada:	4c 8b 74 24 10       	mov    0x10(%rsp),%r14
+   adadf:	48 8b 5c 24 30       	mov    0x30(%rsp),%rbx
+   adae4:	4c 8b 64 24 38       	mov    0x38(%rsp),%r12
+   adae9:	e9 b5 fe ff ff       	jmp    ad9a3 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x103>
+   adaee:	45 31 c0             	xor    %r8d,%r8d
+   adaf1:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   adaf8:	0f 1f 84 00 00 00 00 
+   adaff:	00 
+   adb00:	f3 42 0f 6f 04 06    	movdqu (%rsi,%r8,1),%xmm0
+   adb06:	f3 42 0f 6f 4c 06 10 	movdqu 0x10(%rsi,%r8,1),%xmm1
+   adb0d:	f3 42 0f 7f 4c 00 10 	movdqu %xmm1,0x10(%rax,%r8,1)
+   adb14:	f3 42 0f 7f 04 00    	movdqu %xmm0,(%rax,%r8,1)
+   adb1a:	49 8d 48 20          	lea    0x20(%r8),%rcx
+   adb1e:	49 83 c0 40          	add    $0x40,%r8
+   adb22:	49 39 d0             	cmp    %rdx,%r8
+   adb25:	49 89 c8             	mov    %rcx,%r8
+   adb28:	76 d6                	jbe    adb00 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x260>
+   adb2a:	4c 8d 41 10          	lea    0x10(%rcx),%r8
+   adb2e:	49 39 d0             	cmp    %rdx,%r8
+   adb31:	0f 87 60 fe ff ff    	ja     ad997 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0xf7>
+   adb37:	f3 0f 6f 04 0e       	movdqu (%rsi,%rcx,1),%xmm0
+   adb3c:	f3 0f 7f 04 08       	movdqu %xmm0,(%rax,%rcx,1)
+   adb41:	e9 51 fe ff ff       	jmp    ad997 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0xf7>
+   adb46:	b1 01                	mov    $0x1,%cl
+   adb48:	84 c9                	test   %cl,%cl
+   adb4a:	0f 84 2f ff ff ff    	je     ada7f <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x1df>
+   adb50:	e9 89 02 00 00       	jmp    addde <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x53e>
+   adb55:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+   adb5c:	00 00 00 00 
+   adb60:	31 d2                	xor    %edx,%edx
+   adb62:	eb 17                	jmp    adb7b <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x2db>
+   adb64:	66 66 66 2e 0f 1f 84 	data16 data16 cs nopw 0x0(%rax,%rax,1)
+   adb6b:	00 00 00 00 00 
+   adb70:	41 83 ff 0f          	cmp    $0xf,%r15d
+   adb74:	4c 8b 44 24 28       	mov    0x28(%rsp),%r8
+   adb79:	73 2b                	jae    adba6 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x306>
+   adb7b:	48 8d 77 10          	lea    0x10(%rdi),%rsi
+   adb7f:	90                   	nop
+   adb80:	48 83 ff ef          	cmp    $0xffffffffffffffef,%rdi
+   adb84:	0f 87 80 02 00 00    	ja     ade0a <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x56a>
+   adb8a:	48 39 de             	cmp    %rbx,%rsi
+   adb8d:	0f 87 77 02 00 00    	ja     ade0a <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x56a>
+   adb93:	f3 0f 6f 44 14 40    	movdqu 0x40(%rsp,%rdx,1),%xmm0
+   adb99:	f3 41 0f 7f 04 3c    	movdqu %xmm0,(%r12,%rdi,1)
+   adb9f:	48 29 d7             	sub    %rdx,%rdi
+   adba2:	48 83 c7 10          	add    $0x10,%rdi
+   adba6:	49 8d 40 20          	lea    0x20(%r8),%rax
+   adbaa:	4c 39 f0             	cmp    %r14,%rax
+   adbad:	77 30                	ja     adbdf <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x33f>
+   adbaf:	48 8d 8f 00 01 00 00 	lea    0x100(%rdi),%rcx
+   adbb6:	4c 89 c2             	mov    %r8,%rdx
+   adbb9:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+   adbc0:	48 39 d9             	cmp    %rbx,%rcx
+   adbc3:	0f 86 54 fd ff ff    	jbe    ad91d <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x7d>
+   adbc9:	eb 14                	jmp    adbdf <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x33f>
+   adbcb:	31 c0                	xor    %eax,%eax
+   adbcd:	e9 d2 01 00 00       	jmp    adda4 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x504>
+   adbd2:	48 8b 44 24 18       	mov    0x18(%rsp),%rax
+   adbd7:	4e 8d 04 78          	lea    (%rax,%r15,2),%r8
+   adbdb:	49 83 c0 02          	add    $0x2,%r8
+   adbdf:	90                   	nop
+   adbe0:	4d 39 f0             	cmp    %r14,%r8
+   adbe3:	0f 87 30 02 00 00    	ja     ade19 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x579>
+   adbe9:	45 29 c6             	sub    %r8d,%r14d
+   adbec:	41 81 e6 fe ff 01 00 	and    $0x1fffe,%r14d
+   adbf3:	0f 84 a6 01 00 00    	je     add9f <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x4ff>
+   adbf9:	4d 01 c2             	add    %r8,%r10
+   adbfc:	48 8b 44 24 20       	mov    0x20(%rsp),%rax
+   adc01:	48 8b 68 38          	mov    0x38(%rax),%rbp
+   adc05:	48 8b 48 40          	mov    0x40(%rax),%rcx
+   adc09:	48 89 0c 24          	mov    %rcx,(%rsp)
+   adc0d:	48 8b 48 68          	mov    0x68(%rax),%rcx
+   adc11:	48 89 4c 24 10       	mov    %rcx,0x10(%rsp)
+   adc16:	48 8b 40 70          	mov    0x70(%rax),%rax
+   adc1a:	48 89 44 24 08       	mov    %rax,0x8(%rsp)
+   adc1f:	90                   	nop
+   adc20:	eb 28                	jmp    adc4a <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x3aa>
+   adc22:	f3 0f 6f 44 16 f0    	movdqu -0x10(%rsi,%rdx,1),%xmm0
+   adc28:	f3 0f 7f 44 17 f0    	movdqu %xmm0,-0x10(%rdi,%rdx,1)
+   adc2e:	66 90                	xchg   %ax,%ax
+   adc30:	4c 89 ff             	mov    %r15,%rdi
+   adc33:	49 83 c2 02          	add    $0x2,%r10
+   adc37:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+   adc3e:	00 00 
+   adc40:	49 83 c6 fe          	add    $0xfffffffffffffffe,%r14
+   adc44:	0f 84 55 01 00 00    	je     add9f <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x4ff>
+   adc4a:	41 0f b7 02          	movzwl (%r10),%eax
+   adc4e:	48 39 04 24          	cmp    %rax,(%rsp)
+   adc52:	0f 86 e8 01 00 00    	jbe    ade40 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x5a0>
+   adc58:	c1 e0 04             	shl    $0x4,%eax
+   adc5b:	48 8d 34 28          	lea    (%rax,%rbp,1),%rsi
+   adc5f:	0f b6 54 05 0f       	movzbl 0xf(%rbp,%rax,1),%edx
+   adc64:	48 81 fa ff 00 00 00 	cmp    $0xff,%rdx
+   adc6b:	74 43                	je     adcb0 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x410>
+   adc6d:	80 fa 11             	cmp    $0x11,%dl
+   adc70:	0f 83 7e 01 00 00    	jae    addf4 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x554>
+   adc76:	49 89 ff             	mov    %rdi,%r15
+   adc79:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+   adc80:	49 01 d7             	add    %rdx,%r15
+   adc83:	0f 82 30 01 00 00    	jb     addb9 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x519>
+   adc89:	b8 00 00 00 00       	mov    $0x0,%eax
+   adc8e:	49 39 df             	cmp    %rbx,%r15
+   adc91:	0f 87 0d 01 00 00    	ja     adda4 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x504>
+   adc97:	4c 01 e7             	add    %r12,%rdi
+   adc9a:	4d 89 d5             	mov    %r10,%r13
+   adc9d:	ff 15 c5 7e 07 00    	call   *0x77ec5(%rip)        # 125b68 <memcpy@GLIBC_2.14>
+   adca3:	4d 89 ea             	mov    %r13,%r10
+   adca6:	eb 88                	jmp    adc30 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x390>
+   adca8:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+   adcaf:	00 
+   adcb0:	44 8b 06             	mov    (%rsi),%r8d
+   adcb3:	44 8b 4e 04          	mov    0x4(%rsi),%r9d
+   adcb7:	4c 39 4c 24 08       	cmp    %r9,0x8(%rsp)
+   adcbc:	0f 92 c0             	setb   %al
+   adcbf:	90                   	nop
+   adcc0:	45 39 c1             	cmp    %r8d,%r9d
+   adcc3:	0f 82 af 00 00 00    	jb     add78 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x4d8>
+   adcc9:	84 c0                	test   %al,%al
+   adccb:	0f 85 b7 00 00 00    	jne    add88 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x4e8>
+   adcd1:	4c 89 ca             	mov    %r9,%rdx
+   adcd4:	4c 29 c2             	sub    %r8,%rdx
+   adcd7:	49 89 d7             	mov    %rdx,%r15
+   adcda:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   adce0:	49 01 ff             	add    %rdi,%r15
+   adce3:	0f 82 d0 00 00 00    	jb     addb9 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x519>
+   adce9:	b8 00 00 00 00       	mov    $0x0,%eax
+   adcee:	49 39 df             	cmp    %rbx,%r15
+   adcf1:	0f 87 ad 00 00 00    	ja     adda4 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x504>
+   adcf7:	48 8b 44 24 10       	mov    0x10(%rsp),%rax
+   adcfc:	4a 8d 34 00          	lea    (%rax,%r8,1),%rsi
+   add00:	4c 01 e7             	add    %r12,%rdi
+   add03:	48 83 fa 10          	cmp    $0x10,%rdx
+   add07:	72 0a                	jb     add13 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x473>
+   add09:	48 83 fa 20          	cmp    $0x20,%rdx
+   add0d:	73 16                	jae    add25 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x485>
+   add0f:	31 c0                	xor    %eax,%eax
+   add11:	eb 43                	jmp    add56 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x4b6>
+   add13:	45 39 c1             	cmp    %r8d,%r9d
+   add16:	0f 84 14 ff ff ff    	je     adc30 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x390>
+   add1c:	0f 1f 40 00          	nopl   0x0(%rax)
+   add20:	e9 75 ff ff ff       	jmp    adc9a <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x3fa>
+   add25:	31 c9                	xor    %ecx,%ecx
+   add27:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+   add2e:	00 00 
+   add30:	f3 0f 6f 04 0e       	movdqu (%rsi,%rcx,1),%xmm0
+   add35:	f3 0f 6f 4c 0e 10    	movdqu 0x10(%rsi,%rcx,1),%xmm1
+   add3b:	f3 0f 7f 4c 0f 10    	movdqu %xmm1,0x10(%rdi,%rcx,1)
+   add41:	f3 0f 7f 04 0f       	movdqu %xmm0,(%rdi,%rcx,1)
+   add46:	48 8d 41 20          	lea    0x20(%rcx),%rax
+   add4a:	48 83 c1 40          	add    $0x40,%rcx
+   add4e:	48 39 d1             	cmp    %rdx,%rcx
+   add51:	48 89 c1             	mov    %rax,%rcx
+   add54:	76 da                	jbe    add30 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x490>
+   add56:	48 8d 48 10          	lea    0x10(%rax),%rcx
+   add5a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   add60:	48 39 d1             	cmp    %rdx,%rcx
+   add63:	0f 87 b9 fe ff ff    	ja     adc22 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x382>
+   add69:	f3 0f 6f 04 06       	movdqu (%rsi,%rax,1),%xmm0
+   add6e:	f3 0f 7f 04 07       	movdqu %xmm0,(%rdi,%rax,1)
+   add73:	e9 aa fe ff ff       	jmp    adc22 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x382>
+   add78:	b0 01                	mov    $0x1,%al
+   add7a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   add80:	84 c0                	test   %al,%al
+   add82:	0f 84 49 ff ff ff    	je     adcd1 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x431>
+   add88:	48 8d 0d c1 57 07 00 	lea    0x757c1(%rip),%rcx        # 123550 <__frame_dummy_init_array_entry+0x3430>
+   add8f:	4c 89 c7             	mov    %r8,%rdi
+   add92:	4c 89 ce             	mov    %r9,%rsi
+   add95:	48 8b 54 24 08       	mov    0x8(%rsp),%rdx
+   add9a:	e8 41 7e f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   add9f:	b8 01 00 00 00       	mov    $0x1,%eax
+   adda4:	48 89 fa             	mov    %rdi,%rdx
+   adda7:	48 81 c4 88 00 00 00 	add    $0x88,%rsp
+   addae:	5b                   	pop    %rbx
+   addaf:	41 5c                	pop    %r12
+   addb1:	41 5d                	pop    %r13
+   addb3:	41 5e                	pop    %r14
+   addb5:	41 5f                	pop    %r15
+   addb7:	5d                   	pop    %rbp
+   addb8:	c3                   	ret
+   addb9:	31 c0                	xor    %eax,%eax
+   addbb:	eb e7                	jmp    adda4 <_RNvMNtNtNtCsjHMt1CVeYG1_5mibz24open13out_tail_tour7programNtB2_7Program5spell+0x504>
+   addbd:	48 8d 0d 2c 42 07 00 	lea    0x7422c(%rip),%rcx        # 121ff0 <__frame_dummy_init_array_entry+0x1ed0>
+   addc4:	48 89 da             	mov    %rbx,%rdx
+   addc7:	e8 14 7e f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   addcc:	48 8d 0d 05 42 07 00 	lea    0x74205(%rip),%rcx        # 121fd8 <__frame_dummy_init_array_entry+0x1eb8>
+   addd3:	48 89 c7             	mov    %rax,%rdi
+   addd6:	48 89 da             	mov    %rbx,%rdx
+   addd9:	e8 02 7e f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   addde:	48 8d 0d 6b 57 07 00 	lea    0x7576b(%rip),%rcx        # 123550 <__frame_dummy_init_array_entry+0x3430>
+   adde5:	4c 89 cf             	mov    %r9,%rdi
+   adde8:	4c 89 c6             	mov    %r8,%rsi
+   addeb:	48 8b 14 24          	mov    (%rsp),%rdx
+   addef:	e8 ec 7d f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   addf4:	48 8d 0d ad 41 07 00 	lea    0x741ad(%rip),%rcx        # 121fa8 <__frame_dummy_init_array_entry+0x1e88>
+   addfb:	48 89 d6             	mov    %rdx,%rsi
+   addfe:	ba 10 00 00 00       	mov    $0x10,%edx
+   ade03:	31 ff                	xor    %edi,%edi
+   ade05:	e8 d6 7d f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   ade0a:	48 8d 0d 4f 41 07 00 	lea    0x7414f(%rip),%rcx        # 121f60 <__frame_dummy_init_array_entry+0x1e40>
+   ade11:	48 89 da             	mov    %rbx,%rdx
+   ade14:	e8 c7 7d f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   ade19:	48 8d 0d a0 41 07 00 	lea    0x741a0(%rip),%rcx        # 121fc0 <__frame_dummy_init_array_entry+0x1ea0>
+   ade20:	4c 89 c7             	mov    %r8,%rdi
+   ade23:	4c 89 f6             	mov    %r14,%rsi
+   ade26:	4c 89 f2             	mov    %r14,%rdx
+   ade29:	e8 b2 7d f8 ff       	call   35be0 <_RNvNtNtCskADBYZwJmSU_4core5slice5index16slice_index_fail>
+   ade2e:	48 8d 15 43 41 07 00 	lea    0x74143(%rip),%rdx        # 121f78 <__frame_dummy_init_array_entry+0x1e58>
+   ade35:	48 89 cf             	mov    %rcx,%rdi
+   ade38:	4c 89 de             	mov    %r11,%rsi
+   ade3b:	e8 81 7e f8 ff       	call   35cc1 <_RNvNtCskADBYZwJmSU_4core9panicking18panic_bounds_check>
+   ade40:	48 8d 15 49 41 07 00 	lea    0x74149(%rip),%rdx        # 121f90 <__frame_dummy_init_array_entry+0x1e70>
+   ade47:	48 89 c7             	mov    %rax,%rdi
+   ade4a:	48 8b 34 24          	mov    (%rsp),%rsi
+   ade4e:	e8 6e 7e f8 ff       	call   35cc1 <_RNvNtCskADBYZwJmSU_4core9panicking18panic_bounds_check>
+   ade53:	cc                   	int3
+   ade54:	cc                   	int3
+   ade55:	cc                   	int3
+   ade56:	cc                   	int3
+   ade57:	cc                   	int3
+   ade58:	cc                   	int3
+   ade59:	cc                   	int3
+   ade5a:	cc                   	int3
+   ade5b:	cc                   	int3
+   ade5c:	cc                   	int3
+   ade5d:	cc                   	int3
+   ade5e:	cc                   	int3
+   ade5f:	cc                   	int3

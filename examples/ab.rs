@@ -31,7 +31,23 @@
 //!     --max-busy C     before each run, wait until the other processes keep at most C
 //!                      cores busy (default 1.5; sampled over 2 s while nothing of ours runs)
 //!     --settle S       that sample's length in seconds (default 2; CI's runners, which
-//!                      run nothing else, take a shorter one)
+//!                      run nothing else, take a shorter one). `--settle 0` (bench 3.10.0)
+//!                      sleeps before no run: the gate reads the other processes from the
+//!                      runs themselves, over up to the latest 2 s of this invocation's runs
+//!                      since its last sample (each run's busy jiffies less the child's CPU and
+//!                      the held spinner's; a CPU's own share where the run left it free or
+//!                      had that one CPU, and what no CPU accounts for, such as anything on
+//!                      an unpinned run's CPUs, counted as one CPU's), and the instantaneous
+//!                      runnable count. Only
+//!                      before the first run, or when that window or count shows the others
+//!                      busy, does it take the 2 s sample above (and wait as above). Never a
+//!                      gap shorter than 2 s: 0.2 s lands in the clock's ramp-down
+//!                      (docs/notebook/2026-11-28-i9-clock-modes-verdict.md). Each record
+//!                      carries `gate`: {kind window|sample, settle_s, span_s, runs,
+//!                      procs_running, why}
+//!     --settle-at T=S,..
+//!                      a different settle S at T threads (bench 3.10.0): pause only in the
+//!                      cells that need it, e.g. `--settle 0 --settle-at 20=2`
 //!     --machine-state  also record, beside each run, its cycles and instructions and the
 //!                      clock and package temperature before and after (`machine`: off by
 //!                      default, recorded and never judged)
@@ -40,6 +56,12 @@
 //!                      is spawned and after it exits, with their timestamps. The child is
 //!                      untouched: no counters, no CPU-set sampling, `AB_MACHINE_STATE`
 //!                      cleared (bench 3.5.0; recorded and never judged)
+//!     --cores T=N,..   pin a run of T threads to every CPU (every SMT sibling) of the
+//!                      first N cores (`cores_list`): `--cores 8=4,10=10` runs 8 threads on
+//!                      4 whole cores of the i9, 10 on all ten, so the affinity is whole
+//!                      cores, as an unpinned process's is; refused where the affinity has
+//!                      fewer than N cores, and beside --unpinned; other thread counts are
+//!                      placed as without it (--spread's, say)
 //!     --unpinned       run every run, whatever its threads (1 included), on every online
 //!                      CPU (`taskset -c` with the explicit list, recorded as the record's
 //!                      `cpus`), so an unpinned record names its CPUs rather than `all`
@@ -926,20 +948,38 @@ impl Drop for Held {
 
 /// An occupancy arm's workers and blocks in flight: `mibz2-occ-N-S`, N and S at least 1
 fn occ_arm(arm: &str) -> Option<(usize, usize)> {
-    let (n, s) = arm.strip_prefix("mibz2-occ-")?.split_once('-')?;
+    counts(arm.strip_prefix("mibz2-occ-")?)
+}
+
+/// An eager occupancy arm's workers and blocks in flight: `mibz2-oce-N-S`, N and S at least 1
+fn oce_arm(arm: &str) -> Option<(usize, usize)> {
+    counts(arm.strip_prefix("mibz2-oce-")?)
+}
+
+/// `N-S`, N and S at least 1
+fn counts(ns: &str) -> Option<(usize, usize)> {
+    let (n, s) = ns.split_once('-')?;
     let (n, s): (usize, usize) = (n.parse().ok()?, s.parse().ok()?);
     (n >= 1 && s >= 1).then_some((n, s))
 }
 
 #[cfg(test)]
 mod occ_arm_tests {
-    use super::occ_arm;
+    use super::{occ_arm, oce_arm};
 
     #[test]
     fn occupancy_arms_parse() {
         assert_eq!(occ_arm("mibz2-occ-8-32"), Some((8, 32)));
         assert_eq!(occ_arm("mibz2-occ-6-24"), Some((6, 24)));
         assert_eq!(occ_arm("mibz2-occ-2-8"), Some((2, 8)));
+        assert_eq!(occ_arm("mibz2-occ-5-20"), Some((5, 20)));
+        assert_eq!(occ_arm("mibz2-occ-4-16"), Some((4, 16)));
+        assert_eq!(oce_arm("mibz2-oce-5-20"), Some((5, 20)));
+        assert_eq!(oce_arm("mibz2-oce-7-28"), Some((7, 28)));
+        assert_eq!(occ_arm("mibz2-oce-5-20"), None);
+        assert_eq!(oce_arm("mibz2-occ-5-20"), None);
+        assert_eq!(oce_arm("mibz2-oce-0-20"), None);
+        assert_eq!(oce_arm("mibz2-oce-5-20-1"), None);
         for bad in [
             "mibz2-occ-9",
             "mibz2-occ-0-36",
@@ -1155,7 +1195,7 @@ mod cycle_tape {
     use mibz2::{BzReader, Kernels};
 
     fn run<I: InverseBwt + 'static>(
-        f: std::fs::File,
+        f: Box<dyn std::io::Read + Send>,
         threads: usize,
         h: &mut Hash,
         last: &dyn Fn(),
@@ -1170,7 +1210,7 @@ mod cycle_tape {
 
     pub(super) fn decode(
         arm: CycleWorkers,
-        f: std::fs::File,
+        f: Box<dyn std::io::Read + Send>,
         threads: usize,
         h: &mut Hash,
         last: &dyn Fn(),
@@ -1204,7 +1244,7 @@ mod cycle_tape {
     /// own decoder, so such a cell compares nothing.
     pub(super) fn decode_default(
         arm: CycleDefault,
-        f: std::fs::File,
+        f: Box<dyn std::io::Read + Send>,
         threads: usize,
         h: &mut Hash,
         last: &dyn Fn(),
@@ -1300,6 +1340,49 @@ impl Marks {
     }
 }
 
+/// A `.concat` input: a descriptor whose lines each name a file (relative to the working
+/// directory), the input their bytes in order, so a multi-member corpus (Wikidata x4: four
+/// copies of `corpora/wikidata.bz2`) is pinned by its descriptor and its member's digest
+/// without a copy on disk. Any other path is the file itself. Only the streaming arms read
+/// one (`open_input`, members chained as the decoder reads). An arm that reads its input
+/// whole takes one prepared file, never a `.concat`: joining the members inside the timed
+/// region cost bench-general-dispatch-i9's candidate 2.4-4.1% at 4 and 6 cores against a
+/// baseline reading one file (bench-general-dispatch-x4-i9), so a recipe joins them before
+/// the run and gives every arm the joined file (`decode` fails on, and names, a `.concat` read whole).
+fn concat_members(path: &str) -> std::io::Result<Option<Vec<String>>> {
+    if !path.ends_with(".concat") {
+        return Ok(None);
+    }
+    let text = std::fs::read_to_string(path)?;
+    let members: Vec<String> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect();
+    if members.is_empty() || members.iter().any(|m| m.ends_with(".concat")) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("{path}: a .concat names one or more files, none of them a .concat"),
+        ));
+    }
+    Ok(Some(members))
+}
+
+/// The input at `path`, streamed (`concat_members`)
+fn open_input(path: &str) -> std::io::Result<Box<dyn Read + Send>> {
+    match concat_members(path)? {
+        None => Ok(Box::new(std::fs::File::open(path)?)),
+        Some(members) => {
+            let mut r: Box<dyn Read + Send> = Box::new(std::io::empty());
+            for m in members {
+                r = Box::new(r.chain(std::fs::File::open(m)?));
+            }
+            Ok(r)
+        }
+    }
+}
+
 /// A whole-output arm's run, marked: the file read whole, the decode call, then the
 /// serial hash of its output
 fn whole(
@@ -1349,6 +1432,82 @@ fn in_memory(
             last,
         ),
     }
+}
+
+/// The output file of a `to_file` run, removed once the child has printed its record, so
+/// neither the run's wall nor its CPU includes the unlink
+static TO_FILE_OUT: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+/// An end-to-end arm's run (`mibz2-file`, `mibz2-file-inmem`, `mibz2-file-whole`): decode the
+/// `.bz2` file at `path` and write every output byte to a new file, as a user's "decompress
+/// this file to that file" does, each byte hashed as it is written. The output goes beside
+/// the input (or into `AB_OUT_DIR`), on the same filesystem, through the page cache: it is
+/// written and closed inside the timed region but not synced to the device (`fsync` would
+/// time the disk, not the decoder). Streaming and in-memory copy through one 4 MiB buffer,
+/// as `drain` reads; whole-output writes its Vec once. The file is removed after the record.
+fn to_file(
+    arm: ToFile,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    let dir = std::env::var_os("AB_OUT_DIR")
+        .map(std::path::PathBuf::from)
+        .or_else(|| {
+            std::path::Path::new(path)
+                .parent()
+                .map(std::path::Path::to_path_buf)
+        })
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or_else(|| ".".into());
+    let out_path = dir.join(format!(".ab-out-{}.tmp", std::process::id()));
+    *TO_FILE_OUT.lock().unwrap() = Some(out_path.clone());
+    let mut out = std::fs::File::create(&out_path).map_err(|e| e.to_string())?;
+    fn copy(mut r: impl Read, out: &mut std::fs::File, h: &mut Hash) -> Result<(), String> {
+        let mut buf = vec![0u8; 4 << 20];
+        loop {
+            match r.read(&mut buf) {
+                Ok(0) => return Ok(()),
+                Ok(n) => {
+                    h.update(&buf[..n]);
+                    out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => {
+                    record_err_id(&e);
+                    return Err(e.to_string());
+                }
+            }
+        }
+    }
+    match arm {
+        ToFile::Stream => {
+            let f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+            copy(mibz2::BzReader::parallel(f, threads), &mut out, h)?;
+        }
+        ToFile::Inmem => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            marks().read = Some(Instant::now());
+            copy(
+                mibz2::BzReader::parallel_in_memory(data, threads),
+                &mut out,
+                h,
+            )?;
+        }
+        ToFile::Whole => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            marks().read = Some(Instant::now());
+            let v = mibz2::decode_parallel(&data, threads).map_err(|e| e.to_string())?;
+            marks().api = Some(Instant::now());
+            h.update(&v);
+            out.write_all(&v).map_err(|e| e.to_string())?;
+        }
+    }
+    drop(out);
+    marks().last_byte = Some(Instant::now());
+    last();
+    Ok(())
 }
 
 /// `drain`, each block lent through `fill_buf` and hashed where the reader holds it
@@ -1516,7 +1675,13 @@ enum Decoder {
     Planned(Schedule),
     Pipe(usize, PipeMode),
     InMemory(InMemory),
+    ToFile(ToFile),
     Occupancy {
+        workers: usize,
+        slots: usize,
+    },
+    /// the same fixed workers on the eager kernel: `mibz2-oce-N-S`
+    OccupancyEager {
         workers: usize,
         slots: usize,
     },
@@ -1559,6 +1724,17 @@ enum InMemory {
     MemLent,
 }
 
+/// The end-to-end file-to-file arms (`to_file`): which public API decodes the file
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ToFile {
+    /// `mibz2-file`: `BzReader::parallel` over the opened file, copied out as it is read
+    Stream,
+    /// `mibz2-file-inmem`: the file read whole, `BzReader::parallel_in_memory`, copied out
+    Inmem,
+    /// `mibz2-file-whole`: the file read whole, `decode_parallel`, the Vec written out
+    Whole,
+}
+
 #[cfg(feature = "moonshot")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum CycleWorkers {
@@ -1577,10 +1753,41 @@ enum CycleDefault {
     CycletapePacked16,
 }
 
+/// `ARM+general` and `ARM+older`: an in-process arm decoded under
+/// `mibz2::parallel::with_general_from`, 1 (the general dispatch rule at every core count)
+/// or `usize::MAX` (the older route everywhere: the plan's decoder and the stream route),
+/// so one build measures the rule against the route it replaces at core counts below its
+/// thresholds. The arm without a suffix is the shipped dispatch.
+fn route_of(name: &str) -> (&str, Option<usize>) {
+    if let Some(base) = name.strip_suffix("+general") {
+        (base, Some(1))
+    } else if let Some(base) = name.strip_suffix("+older") {
+        (base, Some(usize::MAX))
+    } else {
+        (name, None)
+    }
+}
+
+/// This child's route (`route_of`), set once from its arm's name
+static ROUTE: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+
 impl std::str::FromStr for Arm {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
+        let (base, route) = route_of(name);
+        let arm = Self::parse_base(base)?;
+        match (arm, route) {
+            (Self::Program(_), Some(_)) => Err(format!(
+                "{name:?}: a route suffix applies to in-process arms only"
+            )),
+            _ => Ok(arm),
+        }
+    }
+}
+
+impl Arm {
+    fn parse_base(name: &str) -> Result<Self, String> {
         let decoder = match name {
             "mibz2" => Decoder::Mibz2,
             "mibz2-scalar" => Decoder::Scalar,
@@ -1649,6 +1856,9 @@ impl std::str::FromStr for Arm {
             "mibz2-inmem-lent" => Decoder::InMemory(InMemory::InmemLent),
             "mibz2-mem" => Decoder::InMemory(InMemory::Mem),
             "mibz2-mem-lent" => Decoder::InMemory(InMemory::MemLent),
+            "mibz2-file" => Decoder::ToFile(ToFile::Stream),
+            "mibz2-file-inmem" => Decoder::ToFile(ToFile::Inmem),
+            "mibz2-file-whole" => Decoder::ToFile(ToFile::Whole),
             #[cfg(feature = "moonshot")]
             "cells-workers-shipped-a" => Decoder::CycleWorkers(CycleWorkers::ShippedA),
             #[cfg(feature = "moonshot")]
@@ -1669,9 +1879,10 @@ impl std::str::FromStr for Arm {
             "cells-default-cycletape-packed16" => {
                 Decoder::CycleDefault(CycleDefault::CycletapePacked16)
             }
-            _ => match occ_arm(name) {
-                Some((workers, slots)) => Decoder::Occupancy { workers, slots },
-                None => return Err(format!("unknown arm {name:?} in this build of the harness")),
+            _ => match (occ_arm(name), oce_arm(name)) {
+                (Some((workers, slots)), _) => Decoder::Occupancy { workers, slots },
+                (_, Some((workers, slots))) => Decoder::OccupancyEager { workers, slots },
+                _ => return Err(format!("unknown arm {name:?} in this build of the harness")),
             },
         };
         Ok(Self::Decode(decoder))
@@ -1933,7 +2144,35 @@ fn decode(
     h: &mut Hash,
     last: &dyn Fn(),
 ) -> Result<(), String> {
-    let open = || std::fs::File::open(path).map_err(|e| e.to_string());
+    let run = match ROUTE.get() {
+        Some(&from) => {
+            mibz2::parallel::with_general_from(from, || decode_routed(arm, threads, path, h, last))
+        }
+        None => decode_routed(arm, threads, path, h, last),
+    };
+    // (an arm that reads its input whole read a `.concat`'s descriptor, not its members:
+    // `concat_members`)
+    run.map_err(|e| {
+        if path.ends_with(".concat") {
+            format!(
+                "{e} ({path}: only a streaming arm reads a .concat; an arm that reads its \
+                 input whole takes one prepared file, joined before the run)"
+            )
+        } else {
+            e
+        }
+    })
+}
+
+/// `decode`, under whatever route this child runs (`ROUTE`)
+fn decode_routed(
+    arm: Decoder,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    let open = || open_input(path).map_err(|e| e.to_string());
     match arm {
         Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),
         Decoder::Mibz2 => drain(mibz2::BzReader::parallel(open()?, threads), h, last),
@@ -2206,6 +2445,7 @@ fn decode(
         // reference, BzReader::parallel over the same bytes in memory: each read through
         // `Read` (as `mibz2` reads) or lent through `fill_buf` (`-lent`); `in_memory`
         Decoder::InMemory(mode) => in_memory(mode, threads, path, h, last),
+        Decoder::ToFile(mode) => to_file(mode, threads, path, h, last),
         #[cfg(mibz2_alternatives)]
         Decoder::Fbz => {
             let opts = fbz::DecodeOptions {
@@ -2230,6 +2470,17 @@ fn decode(
                 slots,
                 mibz2::Kernels::detect(),
                 true,
+            ),
+            h,
+            last,
+        ),
+        Decoder::OccupancyEager { workers, slots } => drain(
+            mibz2::BzReader::parallel_workers(
+                open()?,
+                workers,
+                slots,
+                mibz2::Kernels::detect(),
+                false,
             ),
             h,
             last,
@@ -2418,6 +2669,10 @@ fn child(arm: Arm, threads: usize, path: &str, hold: Option<Hold>) {
                 .as_ref()
                 .map_or(",\"sha256\":null".into(), |s| format!(",\"sha256\":\"{}\"", s.hex()))
     );
+    // (a `to_file` run's output, removed after its record: never timed)
+    if let Some(out) = TO_FILE_OUT.lock().unwrap().take() {
+        let _ = std::fs::remove_file(out);
+    }
 }
 
 /// (busy, steal, total) jiffies over all CPUs
@@ -2495,6 +2750,159 @@ fn others_busy(secs: f64, held: Option<&Held>) -> (f64, f64, Option<(f64, f64)>)
     }
     let (busy, one) = sum_max(&each);
     (busy, one, Some(raw))
+}
+
+/// The busy gate's sample, in seconds, wherever `--settle 0` takes one (before an
+/// invocation's first run, or when its window shows the others busy): never shorter, so the
+/// gate never leaves an idle gap in the clock's ramp-down (0.2 s: the i9 clock-modes verdict)
+const GATE_SAMPLE_S: f64 = 2.0;
+
+/// `--settle-at T=S,..`: a settle of S seconds at T threads (bench 3.10.0)
+fn parse_settle_at(spec: &str) -> Result<BTreeMap<usize, f64>, String> {
+    let mut out = BTreeMap::new();
+    for part in spec.split(',').filter(|p| !p.is_empty()) {
+        let (t, v) = part
+            .split_once('=')
+            .ok_or_else(|| format!("--settle-at expects THREADS=SECONDS, not {part:?}"))?;
+        let t: usize = t
+            .trim()
+            .parse()
+            .map_err(|_| format!("--settle-at: bad thread count in {part:?}"))?;
+        let v: f64 = v
+            .trim()
+            .parse()
+            .map_err(|_| format!("--settle-at: bad seconds in {part:?}"))?;
+        if t == 0 || !(v.is_finite() && v >= 0.0) {
+            return Err(format!(
+                "--settle-at: {part:?} needs threads >= 1 and seconds >= 0"
+            ));
+        }
+        if out.insert(t, v).is_some() {
+            return Err(format!("--settle-at names {t} threads twice"));
+        }
+    }
+    Ok(out)
+}
+
+/// The runnable tasks at this instant (/proc/stat's procs_running, this reader among them)
+fn procs_running() -> Option<u64> {
+    let s = std::fs::read_to_string("/proc/stat").ok()?;
+    s.lines()
+        .find_map(|l| l.strip_prefix("procs_running "))
+        .and_then(|v| v.trim().parse().ok())
+}
+
+/// One run as the `--settle 0` gate sees the other processes: its span, the CPU seconds the
+/// others took over it (all busy jiffies less the child's CPU and the held spinner's), each
+/// CPU's own others-seconds where they are attributable (a CPU the run left free, less the
+/// held spinner's seconds on its own CPU, or the run's one CPU less the child's CPU), and the
+/// others-seconds no CPU accounts for: those on the run's own CPUs, which is all of them when
+/// the run is unpinned or as wide as the machine. The gate treats that remainder as if it sat
+/// on one CPU, so a competitor sharing the run's CPUs is caught as the 2 s sample would
+#[derive(Debug, Clone, PartialEq)]
+struct BusyObs {
+    span: f64,
+    others_s: f64,
+    per_cpu: Vec<(usize, f64)>,
+    unseen_s: f64,
+}
+
+impl BusyObs {
+    fn of(
+        span: f64,
+        others_s: f64,
+        before: &[(usize, u64)],
+        after: &[(usize, u64)],
+        mask: &[usize],
+        child_cpu: f64,
+        held: Option<(usize, f64)>,
+    ) -> BusyObs {
+        let mut per_cpu = Vec::new();
+        for (c, x) in before {
+            let Some((_, y)) = after.iter().find(|(d, _)| d == c) else {
+                continue;
+            };
+            let secs = y.saturating_sub(*x) as f64 / HZ;
+            if !mask.contains(c) {
+                let spun = held.filter(|h| h.0 == *c).map_or(0.0, |h| h.1);
+                per_cpu.push((*c, (secs - spun).max(0.0)));
+            } else if mask.len() == 1 {
+                per_cpu.push((*c, (secs - child_cpu).max(0.0)));
+            }
+        }
+        let seen: f64 = per_cpu.iter().map(|(_, x)| x).sum();
+        BusyObs {
+            span,
+            others_s,
+            per_cpu,
+            unseen_s: (others_s - seen).max(0.0),
+        }
+    }
+}
+
+/// `--settle 0`'s window: the latest runs of this invocation since its last sample, the
+/// oldest dropped while the rest still cover `GATE_SAMPLE_S`
+#[derive(Debug, Default)]
+struct BusyWindow {
+    runs: std::collections::VecDeque<BusyObs>,
+}
+
+impl BusyWindow {
+    fn push(&mut self, o: BusyObs) {
+        if !(o.span.is_finite() && o.span > 0.0) {
+            return;
+        }
+        self.runs.push_back(o);
+        while self.runs.len() > 1 && self.span() - self.runs[0].span >= GATE_SAMPLE_S {
+            self.runs.pop_front();
+        }
+    }
+    fn clear(&mut self) {
+        self.runs.clear();
+    }
+    fn span(&self) -> f64 {
+        self.runs.iter().map(|o| o.span).sum()
+    }
+    fn len(&self) -> usize {
+        self.runs.len()
+    }
+    /// Ok((cores the others kept busy, the busiest CPU's share)) when the window has runs,
+    /// they show the others within `max_busy` and no CPU over half (the others no CPU
+    /// accounts for counted as one CPU), and the instantaneous runnable count (this reader
+    /// less) is at most twice `max_busy`; else why the gate must sample
+    fn judge(&self, max_busy: f64, procs: Option<u64>) -> Result<(f64, f64), String> {
+        let span = self.span();
+        if self.runs.is_empty() || span <= 0.0 {
+            return Err("first run".into());
+        }
+        let busy = self.runs.iter().map(|o| o.others_s).sum::<f64>() / span;
+        let mut each: BTreeMap<usize, (f64, f64)> = BTreeMap::new();
+        for o in &self.runs {
+            for &(c, x) in &o.per_cpu {
+                let e = each.entry(c).or_default();
+                e.0 += x;
+                e.1 += o.span;
+            }
+        }
+        let unseen = self.runs.iter().map(|o| o.unseen_s).sum::<f64>() / span;
+        let one = each
+            .values()
+            .filter(|(_, s)| *s > 0.0)
+            .map(|(x, s)| x / s)
+            .fold(unseen, f64::max);
+        if busy > max_busy || one > 0.5 {
+            return Err(format!(
+                "the window's others keep {busy:.2} cores busy, one CPU {one:.2}"
+            ));
+        }
+        if let Some(p) = procs {
+            let others = p.saturating_sub(1) as f64;
+            if others > 2.0 * max_busy {
+                return Err(format!("{others:.0} other tasks runnable now"));
+            }
+        }
+        Ok((busy, one))
+    }
 }
 
 /// A CPU list ("0-3,6"), as sysfs and /proc write them
@@ -2605,6 +3013,38 @@ fn unpinned_refusal(
 
 /// `--spread`'s CPUs for `t` threads: the first CPU of each of the first `t` cores, where
 /// there are at least `t` (and `t` > 1); None runs unpinned
+/// `--cores`'s CPUs for a run on `n` cores: every CPU of the first `n` cores, None where
+/// there are fewer
+fn cores_list(cores: &[Vec<usize>], n: usize) -> Option<String> {
+    (n > 0 && n <= cores.len()).then(|| {
+        cores[..n]
+            .iter()
+            .flatten()
+            .map(|c| c.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
+    })
+}
+
+/// `--cores T=N,..`: each thread count's cores
+fn parse_cores(spec: &str) -> Result<std::collections::BTreeMap<usize, usize>, String> {
+    spec.split(',')
+        .map(|pair| {
+            let (t, n) = pair
+                .split_once('=')
+                .ok_or_else(|| format!("--cores {pair:?}: THREADS=CORES"))?;
+            let t: usize = t
+                .parse()
+                .map_err(|_| format!("--cores {pair:?}: THREADS"))?;
+            let n: usize = n.parse().map_err(|_| format!("--cores {pair:?}: CORES"))?;
+            if t == 0 || n == 0 {
+                return Err(format!("--cores {pair:?}: positive counts"));
+            }
+            Ok((t, n))
+        })
+        .collect()
+}
+
 fn spread_list(cores: &[Vec<usize>], t: usize) -> Option<String> {
     (t > 1 && t <= cores.len()).then(|| {
         cores[..t]
@@ -3354,9 +3794,11 @@ fn run(args: &[String], validate_only: bool) {
     let mut rounds = 5;
     let mut round_start = 0usize;
     let mut max_busy = 1.5;
-    let mut settle = 2.0;
+    let mut settle: f64 = 2.0;
+    let mut settle_at: BTreeMap<usize, f64> = BTreeMap::new();
     let mut pin = "1".to_string();
     let mut spread = false;
+    let mut whole_cores = std::collections::BTreeMap::new();
     let mut unpinned = false;
     let mut pinned_to = false;
     let mut machine_state = false;
@@ -3391,6 +3833,11 @@ fn run(args: &[String], validate_only: bool) {
                 i += 1;
             }
             "--spread" => spread = true,
+            "--cores" => {
+                whole_cores = parse_cores(args.get(i + 1).map_or("", String::as_str))
+                    .unwrap_or_else(|e| configuration_error(command, e));
+                i += 1;
+            }
             "--unpinned" => unpinned = true,
             "--machine-state" => machine_state = true,
             "--sysfs-state" => sysfs_state = true,
@@ -3414,6 +3861,11 @@ fn run(args: &[String], validate_only: bool) {
                 settle = args[i + 1].parse().unwrap();
                 i += 1;
             }
+            "--settle-at" => {
+                settle_at = parse_settle_at(&args[i + 1])
+                    .unwrap_or_else(|e| configuration_error(command, e));
+                i += 1;
+            }
             "--cap" => {
                 for c in args[i + 1].split(',') {
                     let (arm, n) = c.split_once('=').expect("--cap ARM=ROUNDS,..");
@@ -3434,8 +3886,31 @@ fn run(args: &[String], validate_only: bool) {
     if threads.contains(&0) {
         configuration_error(command, "--threads must be positive".into());
     }
+    if !(settle.is_finite() && settle >= 0.0) {
+        configuration_error(
+            command,
+            format!("--settle must be 0 or more seconds, not {settle}"),
+        );
+    }
     if let Some(e) = unpinned_refusal(unpinned, spread, pinned_to, hold.is_some()) {
         configuration_error(command, e.into());
+    }
+    if !whole_cores.is_empty() && unpinned {
+        configuration_error(
+            command,
+            "--cores beside --unpinned: a run has one placement".into(),
+        );
+    }
+    {
+        let have = cores().len();
+        for (t, n) in &whole_cores {
+            if *n > have {
+                configuration_error(
+                    command,
+                    format!("--cores {t}={n}: the affinity has {have} cores"),
+                );
+            }
+        }
     }
     if validate_only {
         println!(
@@ -3461,7 +3936,12 @@ fn run(args: &[String], validate_only: bool) {
     // (--spread: a run of t threads, where there are t cores, on each core's first CPU)
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
-    let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
+    let spread_cpus = |t: usize| match whole_cores.get(&t) {
+        Some(&n) => cores_list(&cores, n),
+        None => spread.then(|| spread_list(&cores, t)).flatten(),
+    };
+    // (--settle 0: the others measured over this invocation's own latest runs)
+    let mut window = BusyWindow::default();
     for round in rounds_of(round_start, rounds) {
         for file in &files {
             for &t in &threads {
@@ -3506,12 +3986,50 @@ fn run(args: &[String], validate_only: bool) {
                     // (and no CPU more than half busy: a 1-thread run is pinned to one, and
                     // a pinned job of someone else's would share it. The held spinner's own
                     // CPU is taken off, its raw readings kept)
-                    let (mut busy, mut one, mut raw) = others_busy(settle, held.as_ref());
-                    while busy > max_busy || one > 0.5 {
-                        eprintln!("  waiting: others keep {busy:.2} cores busy, one CPU {one:.2} (load {:.2})", load1());
-                        std::thread::sleep(Duration::from_secs(20));
-                        (busy, one, raw) = others_busy(settle, held.as_ref());
-                    }
+                    // (--settle 0, or 0 at this count by --settle-at: no sample while the
+                    // window of this invocation's latest runs, and the runnable count, show
+                    // the others quiet; else the 2 s sample, never a shorter gap)
+                    let st = settle_at.get(&t).copied().unwrap_or(settle);
+                    let procs = procs_running();
+                    let judged = (st == 0.0).then(|| window.judge(max_busy, procs));
+                    let (busy, one, raw, sampled_s, gate_why) = match judged {
+                        Some(Ok((busy, one))) => (busy, one, None, 0.0, None),
+                        judged => {
+                            let len = if st == 0.0 { GATE_SAMPLE_S } else { st };
+                            let why = judged.and_then(Result::err);
+                            if let Some(w) = &why {
+                                eprintln!("  gate: {w}; sampling {len} s");
+                            }
+                            window.clear();
+                            let (mut busy, mut one, mut raw) = others_busy(len, held.as_ref());
+                            while busy > max_busy || one > 0.5 {
+                                eprintln!("  waiting: others keep {busy:.2} cores busy, one CPU {one:.2} (load {:.2})", load1());
+                                std::thread::sleep(Duration::from_secs(20));
+                                (busy, one, raw) = others_busy(len, held.as_ref());
+                            }
+                            (
+                                busy,
+                                one,
+                                raw,
+                                len,
+                                Some(why.unwrap_or_else(|| {
+                                    if st == 0.0 {
+                                        "first run".into()
+                                    } else {
+                                        "settle".into()
+                                    }
+                                })),
+                            )
+                        }
+                    };
+                    let gate_json = format!(
+                        "\"gate\":{{\"kind\":\"{}\",\"settle_s\":{st},\"span_s\":{:.3},\"runs\":{},\"procs_running\":{},\"why\":{}}},",
+                        if gate_why.is_some() { "sample" } else { "window" },
+                        if gate_why.is_some() { sampled_s } else { window.span() },
+                        if gate_why.is_some() { 0 } else { window.len() },
+                        procs.map_or("null".into(), |p| p.to_string()),
+                        gate_why.map_or("null".into(), |w| format!("\"{w}\""))
+                    );
                     let exe = executable.map_or(me.as_os_str(), std::ffi::OsStr::new);
                     let mut cmd = match &cpus {
                         Some(list) => {
@@ -3534,7 +4052,7 @@ fn run(args: &[String], validate_only: bool) {
                         cmd.env_remove(machine::ENV);
                     }
                     let state_pre = sysfs.as_ref().map(|s| s.state(&mask).json());
-                    let waited_s = waited.elapsed().as_secs_f64() - settle;
+                    let waited_s = waited.elapsed().as_secs_f64() - sampled_s;
                     // (--prespin-ms: every CPU this process may use spun until a shared
                     // deadline, the held spinner's CPU left out, then the child spawned at
                     // once; never passed to the child, so an ARM@EXE build runs as before)
@@ -3554,6 +4072,7 @@ fn run(args: &[String], validate_only: bool) {
                     let t_spawn = machine::unix_ns();
                     let load = load1();
                     let spun0 = held.as_ref().map(Held::ticks);
+                    let mask_cpus = per_cpu();
                     let (b0, s0, tot0) = stat();
                     let (th0, psi0) = (throttled(), psi_cpu());
                     let w0 = Instant::now();
@@ -3600,6 +4119,15 @@ fn run(args: &[String], validate_only: bool) {
                     let cpu = json_f(line, "cpu");
                     let others_raw = ((b1 - b0) as f64 / HZ - cpu).max(0.0) / span;
                     let others = ((b1 - b0) as f64 / HZ - cpu - spun).max(0.0) / span;
+                    window.push(BusyObs::of(
+                        span,
+                        ((b1 - b0) as f64 / HZ - cpu - spun).max(0.0),
+                        &mask_cpus,
+                        &per_cpu(),
+                        &mask,
+                        cpu,
+                        held.as_ref().map(|h| (h.cpu, spun)),
+                    ));
                     let held_json = held.map_or(String::new(), |h| {
                         let facts = h.facts();
                         let (raw_busy, raw_one) = raw.unwrap_or((busy, one));
@@ -3615,7 +4143,7 @@ fn run(args: &[String], validate_only: bool) {
                         .to_string_lossy()
                         .to_string();
                     let rec = format!(
-                        "{{\"round\":{round},\"corpus\":\"{base}\",\"threads\":{t},\"arm\":\"{label}\",\"parallel\":{},\"cpus\":\"{}\",\"load1\":{load:.2},\"others_busy\":{others:.2},\"pre_busy\":{busy:.2},\"steal_pct\":{steal:.1},\"throttled_n\":{},\"throttled_ms\":{},\"psi_cpu_ms\":{},\"waited_s\":{:.0},\"observed_threads\":\"{observed}\",{held_json}{}{state}{}",
+                        "{{\"round\":{round},\"corpus\":\"{base}\",\"threads\":{t},\"arm\":\"{label}\",\"parallel\":{},\"cpus\":\"{}\",\"load1\":{load:.2},\"others_busy\":{others:.2},\"pre_busy\":{busy:.2},\"steal_pct\":{steal:.1},\"throttled_n\":{},\"throttled_ms\":{},\"psi_cpu_ms\":{},\"waited_s\":{:.0},{gate_json}\"observed_threads\":\"{observed}\",{held_json}{}{state}{}",
                         parallel,
                         cpus.as_deref().unwrap_or("all"),
                         opt(throttle.map(|x| x.0 as f64)),
@@ -3872,12 +4400,27 @@ fn main() {
                 None => None,
             };
             let arm = args[1].parse().unwrap_or_else(|e| configuration_error("child", e));
+            if let (_, Some(from)) = route_of(&args[1]) {
+                ROUTE.set(from).unwrap();
+            }
             child(arm, args[2].parse().unwrap(), &args[3], hold)
         }
         Some("run") => run(&args[1..], false),
         Some("validate") => validate(&args[1..]),
         Some("summary") => summary(&args[1..]),
         Some("gen") => gen(&args[1..]),
+        // `ab cores-list N`: every CPU of the affinity's first N cores, as `--cores` takes
+        // them (a recipe's ARM@child.sh restricts its child with it); exit 2 if fewer
+        Some("cores-list") => {
+            let n: usize = args.get(1).and_then(|a| a.parse().ok()).unwrap_or(0);
+            match cores_list(&cores(), n) {
+                Some(list) => println!("{list}"),
+                None => {
+                    eprintln!("ab cores-list: the affinity has {} cores, not {n}", cores().len());
+                    std::process::exit(2)
+                }
+            }
+        }
         Some("env") => match args.get(1).map(String::as_str) {
             None => println!("{}", env_line()),
             Some("--facts") if args.len() == 2 => println!("{}", facts::live()),
@@ -6637,6 +7180,206 @@ mod tests {
     /// killed by a signal, and one that writes nothing (the controls). Output before a
     /// failure is recorded with that failure, never as a success
     #[test]
+    fn settle_at_parses_and_refuses() {
+        let m = parse_settle_at("20=2,10=0.5").unwrap();
+        assert_eq!(m.get(&20), Some(&2.0));
+        assert_eq!(m.get(&10), Some(&0.5));
+        assert!(parse_settle_at("").unwrap().is_empty());
+        for bad in ["20", "x=2", "20=y", "0=2", "4=-1", "4=nan", "4=1,4=2"] {
+            assert!(parse_settle_at(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_busy_observation_attributes_only_what_it_can() {
+        let before = [(0, 100), (1, 100), (2, 100), (3, 100)];
+        let after = [(0, 120), (1, 101), (2, 150), (3, 130)];
+        // a 2-CPU run on 0 and 1: CPUs 2 and 3 are free, 3 holds the spinner (0.3 s)
+        let o = BusyObs::of(0.5, 0.1, &before, &after, &[0, 1], 0.2, Some((3, 0.3)));
+        assert_eq!(o.per_cpu, vec![(2, 0.5), (3, 0.0)]);
+        // a 1-CPU run on CPU 0 that took 0.15 s of its 0.2 s: 0.05 s someone else's
+        let o = BusyObs::of(0.2, 0.0, &before, &after, &[0], 0.15, None);
+        assert!(
+            (o.per_cpu[0].1 - 0.05).abs() < 1e-9 && o.per_cpu[0].0 == 0,
+            "{o:?}"
+        );
+        assert_eq!(o.per_cpu.len(), 4);
+    }
+
+    #[test]
+    fn the_busy_window_judges_and_keeps_two_seconds() {
+        let obs = |span: f64, others: f64, cpu: Vec<(usize, f64)>| BusyObs {
+            span,
+            others_s: others,
+            unseen_s: (others - cpu.iter().map(|c| c.1).sum::<f64>()).max(0.0),
+            per_cpu: cpu,
+        };
+        let mut w = BusyWindow::default();
+        assert_eq!(w.judge(1.5, Some(1)), Err("first run".into()));
+        w.push(obs(0.5, 0.05, vec![(5, 0.0)]));
+        // the 0.05 s no CPU accounts for counts as one CPU's: 0.1 of it
+        assert_eq!(w.judge(1.5, Some(1)), Ok((0.1, 0.1)));
+        // a busy other process: 1 core over a 0.5 s run, window 1 s
+        w.push(obs(0.5, 0.5, vec![(5, 0.5)]));
+        let r = w.judge(1.5, Some(2));
+        assert_eq!(r.map(|x| (x.0 * 100.0).round()), Ok(55.0));
+        // that CPU busy half the window or more: sample
+        w.push(obs(0.25, 0.25, vec![(5, 0.25)]));
+        assert!(w.judge(1.5, Some(1)).is_err());
+        // many runnable now: sample, however quiet the window
+        let mut q = BusyWindow::default();
+        q.push(obs(1.0, 0.0, vec![]));
+        assert!(q.judge(1.5, Some(4)).is_ok(), "three others is twice 1.5");
+        assert!(q.judge(1.5, Some(5)).unwrap_err().contains("runnable"));
+        assert!(q.judge(1.5, None).is_ok());
+        // the window drops its oldest runs while the rest still cover 2 s
+        let mut k = BusyWindow::default();
+        for _ in 0..10 {
+            k.push(obs(0.5, 0.0, vec![]));
+        }
+        assert_eq!(k.len(), 4);
+        assert!((k.span() - 2.0).abs() < 1e-9);
+        k.push(obs(0.0, 0.0, vec![]));
+        assert_eq!(k.len(), 4, "a run without a span is not an observation");
+        k.clear();
+        assert!(k.judge(1.5, None).is_err());
+        // an unpinned or full-width run attributes no CPU: one core of others over the
+        // window (a competitor sharing the run's CPUs) must sample, as the 2 s sample would
+        // (review of #3631, B1: it passed as 1.0 <= 1.5 cores)
+        let mut u = BusyWindow::default();
+        u.push(obs(1.0, 1.0, vec![]));
+        u.push(obs(1.0, 1.0, vec![]));
+        assert!(u.judge(1.5, Some(1)).unwrap_err().contains("one CPU 1.00"));
+        // a quiet unpinned window still passes
+        let mut v = BusyWindow::default();
+        v.push(obs(2.0, 0.1, vec![]));
+        assert!(v.judge(1.5, Some(1)).is_ok());
+    }
+
+    #[test]
+    fn a_competitor_on_the_runs_own_cpus_is_seen() {
+        // a 4-CPU pinned run on 0-3 of 8; a busy loop on CPU 2 takes 0.5 s of its 0.5 s span.
+        // The free CPUs are quiet, so only the remainder no CPU accounts for shows it
+        let before: Vec<(usize, u64)> = (0..8).map(|c| (c, 100)).collect();
+        let after: Vec<(usize, u64)> = (0..8).map(|c| (c, if c < 4 { 150 } else { 100 })).collect();
+        let o = BusyObs::of(0.5, 0.5, &before, &after, &[0, 1, 2, 3], 1.5, None);
+        assert_eq!(o.per_cpu.len(), 4);
+        assert!((o.unseen_s - 0.5).abs() < 1e-9, "{o:?}");
+        let mut w = BusyWindow::default();
+        for _ in 0..4 {
+            w.push(o.clone());
+        }
+        assert!(w.judge(1.5, Some(1)).is_err());
+        // unpinned (mask = every CPU): nothing attributable, all of it unseen
+        let o = BusyObs::of(
+            0.5,
+            0.5,
+            &before,
+            &after,
+            &(0..8).collect::<Vec<_>>(),
+            1.5,
+            None,
+        );
+        assert!(o.per_cpu.is_empty() && (o.unseen_s - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn settle_zero_samples_only_before_the_first_run() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("ab-settle0-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("quick");
+        std::fs::write(
+            &p,
+            format!("#!/bin/sh\nif [ \"$1\" = validate ]; then echo '{VALIDATE_PARALLEL}'; exit 0; fi\nsleep 0.3\necho '{{\"wall\":0.3,\"cpu\":0.0,\"rss_kb\":1,\"out\":3,\"hash\":\"0123456789abcdef\"}}'\n"),
+        )
+        .unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let corpus = dir.join("c.bz2");
+        std::fs::write(&corpus, b"BZh9").unwrap();
+        let out = dir.join("runs.jsonl");
+        let arm = format!("quick@{}", p.display());
+        let args: Vec<String> = [
+            out.to_str().unwrap(),
+            "--arms",
+            &arm,
+            "--threads",
+            "2,3",
+            "--rounds",
+            "4",
+            "--max-busy",
+            "64",
+            "--settle",
+            "0",
+            "--settle-at",
+            "3=0.1",
+            corpus.to_str().unwrap(),
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let t = Instant::now();
+        run(&args, false);
+        let took = t.elapsed().as_secs_f64();
+        let text = std::fs::read_to_string(&out).unwrap();
+        let kinds: Vec<(String, String)> = text
+            .lines()
+            .map(|l| {
+                (
+                    l.split("\"threads\":")
+                        .nth(1)
+                        .unwrap()
+                        .split(',')
+                        .next()
+                        .unwrap()
+                        .to_string(),
+                    l.split("\"gate\":{\"kind\":\"")
+                        .nth(1)
+                        .unwrap()
+                        .split('"')
+                        .next()
+                        .unwrap()
+                        .to_string(),
+                )
+            })
+            .collect();
+        // two seconds' sample before the first run, then none at 2 threads; 3 threads'
+        // settle of 0.1 s samples (as any settle above 0 does) before each of its runs
+        assert_eq!(kinds[0], ("2".into(), "sample".into()), "{text}");
+        for (t, k) in &kinds[1..] {
+            assert_eq!(k, if t == "3" { "sample" } else { "window" }, "{text}");
+        }
+        assert!(text.contains("\"settle_s\":0.1"), "{text}");
+        // The bound excludes the time each gate spent waiting for other processes to go
+        // quiet (each row's waited_s, which leaves out the sampling itself, rounded to the
+        // second, so half a second of slack per row): on a busy test runner that wait can
+        // be tens of seconds, and it is not what this test is about. A settle of 0 that
+        // still sampled 2 s before every run would add 14 s, far beyond the slack.
+        let waited: f64 = text
+            .lines()
+            .map(|l| {
+                l.split("\"waited_s\":")
+                    .nth(1)
+                    .unwrap()
+                    .split(',')
+                    .next()
+                    .unwrap()
+                    .parse::<f64>()
+                    .unwrap()
+            })
+            .sum();
+        let rows = text.lines().count() as f64;
+        assert_eq!(rows, 8.0, "{text}");
+        let slack = 0.5 * rows;
+        assert!(
+            took - waited < 2.0 + 8.0 * 0.3 + 4.0 * 0.1 + 1.5 + slack,
+            "{took} s, {waited} s of it waiting for other processes"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn the_run_records_each_childs_termination() {
         use std::os::unix::fs::PermissionsExt;
         let dir = std::env::temp_dir().join(format!("ab-term-{}", std::process::id()));
@@ -6733,6 +7476,79 @@ mod tests {
         assert_eq!(cores, vec![vec![0], vec![2]]);
         // siblings unreadable: each CPU a core of its own
         assert_eq!(group(&[0, 1], |_| None), vec![vec![0], vec![1]]);
+    }
+
+    #[test]
+    fn cores_takes_every_cpu_of_the_first_cores() {
+        // the i9: 10 cores, siblings c and c + 10
+        let cores = group(&(0..20).collect::<Vec<_>>(), |c| {
+            Some(vec![c % 10, c % 10 + 10])
+        });
+        assert_eq!(
+            cores_list(&cores, 4).as_deref(),
+            Some("0,10,1,11,2,12,3,13")
+        );
+        assert_eq!(cpu_list(&cores_list(&cores, 10).unwrap()).len(), 20);
+        assert_eq!(cores_list(&cores, 11), None);
+        assert_eq!(cores_list(&cores, 0), None);
+        let map = parse_cores("4=4,8=4,10=10").unwrap();
+        assert_eq!(
+            map.into_iter().collect::<Vec<_>>(),
+            [(4, 4), (8, 4), (10, 10)]
+        );
+        for bad in ["", "4", "4=", "x=4", "0=4", "4=0"] {
+            assert!(parse_cores(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_concat_input_is_its_members_in_order() {
+        let dir = std::env::temp_dir().join(format!("ab-concat-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (a, b) = (dir.join("a.bin"), dir.join("b.bin"));
+        std::fs::write(&a, b"one").unwrap();
+        std::fs::write(&b, b"two").unwrap();
+        let d = dir.join("x.concat");
+        let lines = format!("{}\n\n{}\n{}\n", a.display(), b.display(), a.display());
+        std::fs::write(&d, lines).unwrap();
+        let d = d.to_str().unwrap();
+        let streamed = |p: &str| -> std::io::Result<Vec<u8>> {
+            let mut out = Vec::new();
+            open_input(p)?.read_to_end(&mut out)?;
+            Ok(out)
+        };
+        assert_eq!(streamed(d).unwrap(), b"onetwoone");
+        // a plain file is itself, a .concat of nothing or of a .concat refused
+        assert_eq!(streamed(a.to_str().unwrap()).unwrap(), b"one");
+        let empty = dir.join("e.concat");
+        std::fs::write(&empty, "\n").unwrap();
+        assert!(streamed(empty.to_str().unwrap()).is_err());
+        let nested = dir.join("n.concat");
+        std::fs::write(&nested, format!("{d}\n")).unwrap();
+        assert!(streamed(nested.to_str().unwrap()).is_err());
+        // an arm that reads its input whole never joins one (inside its timed region): it
+        // fails, naming the .concat
+        let mut h = Hash::new();
+        let e = decode(Decoder::Whole, 2, d, &mut h, &|| ()).unwrap_err();
+        assert!(e.contains("one prepared file"), "{e}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_route_suffix_names_the_dispatch() {
+        assert_eq!(route_of("mibz2+general"), ("mibz2", Some(1)));
+        assert_eq!(
+            route_of("mibz2-whole+older"),
+            ("mibz2-whole", Some(usize::MAX))
+        );
+        assert_eq!(route_of("mibz2-whole"), ("mibz2-whole", None));
+        for name in ["mibz2+general", "mibz2-whole+older", "mibz2-inmem+general"] {
+            let arm: Arm = name.parse().unwrap();
+            let base: Arm = route_of(name).0.parse().unwrap();
+            assert_eq!(arm, base, "{name}");
+        }
+        assert!("lbzip2+general".parse::<Arm>().is_err());
+        assert!("mibz2+fast".parse::<Arm>().is_err());
     }
 
     #[test]

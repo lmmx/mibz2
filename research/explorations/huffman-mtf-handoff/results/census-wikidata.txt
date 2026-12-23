@@ -1,0 +1,7 @@
+# wikidata.bz2: 383 records-route blocks (233 Open); column route 48 blocks, 465 symbols, 1 run digits
+open=true symbols=24970771 literals=15141602 run_digits=9829169 run_tokens=4289862 selector_runs=188898 lookups=12005458 slow=170331
+  tokens within one lookup=2814988 closed by both literals in it=128376 lookups holding a run digit=5684507 gshare misses on that=4055009
+  {"L": 2256510, "LL": 3892254, "LLL": 171954, "LLR": 132734, "LR": 1268081, "LRL": 128376, "LRR": 835612, "R": 201091, "RL": 727399, "RLL": 118062, "RLR": 494475, "RR": 241968, "RRL": 500811, "RRR": 1035898}
+open=false symbols=7632 literals=6019 run_digits=1613 run_tokens=1356 selector_runs=171 lookups=7782 slow=150
+  tokens within one lookup=1147 closed by both literals in it=0 lookups holding a run digit=1613 gshare misses on that=1699
+  {"L": 6019, "R": 1613}

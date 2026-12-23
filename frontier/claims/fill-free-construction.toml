@@ -1,0 +1,38 @@
+id = "fill-free-construction"
+title = "Fill-free construction: no zero-fill of the output and links tables, priced in first-touched lines and instructions"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "done"
+pr = 3678
+owned_paths = ["research/explorations/fill-free-construction/"]
+mechanisms = ["fill-free-construction-validity-epoch"]
+needs_louis = ""
+question = """
+Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): merged into worker-resident-decode (frontier/claims/worker-resident-decode.toml). This item had already finished before the amendment landed: KILL in #3678 (299691ed), see frontier/deltas/2026-12-18-fill-free-construction.md and its dead-ends row. The flagship reuses those findings (fills mostly absent on worker routes; removing them changes Ir by the fill and wall by nothing) and needs no further handoff from this claim. The text below is kept as the record of the original item.
+Owner direction, 18 December 2026 (tier 1; #3661 idea b6, Neon round 2 R2-A4). Construction zero-fills the output buffer (about 879 KiB) and the links table (about 408 KiB) before using about 370 KiB of the output as queues. Avoid those fills, for example with reused tables and a validity epoch (an entry is live only if its epoch matches the block's), or by writing every entry before it is read.
+Price the gain in first-touched lines and instructions, not store counts: the tracer's 1.34M construction "stores" on block 85 are mostly Valgrind splitting one bulk `rep stos` into bytes; the hardware writes about 20,000 lines, and the memset is about 0.63M instructions a decode (Neon round 2: __memset_avx2_unaligned_erms 633,357 Ir, 5.5%). First establish where the fill actually runs on the route measured: dead-ends row 55 found the pooled route preserves out.len() (POOLED_FROM), so a recycled buffer's clear cost 0.00 ms there, while decode_block pays the memset. Measure with and without reused-worker-arena (expect overlap: #3661 b6 projected 12.5k -> 1.1k DRAM lines a block at 10 workers only on top of consumer delivery, and #3501's uninitialised output alone was null at 1.006 on the i9).
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+Construction's misses are almost all first touches, so the only construction lever the projectors endorse is touching fewer lines. This is the cheapest such cut, and it decides whether a worker's footprint can fall from about 1,732 to 1,260 KiB.
+"""
+stop_test = """
+Kill rule (frozen here; the owner gave the pricing and the overlap, not a number): kill if the whole-decode wall gain is under the 8.5% floor both alone and incrementally on top of reused-worker-arena, at every worker count measured (1 and 4 on the VM; 7 and 10 on the i9), in both builds. Report first-touched lines and Ir per output byte in every arm. If it clears on the VM, the i9 rule is #3661's: LLC misses per block fall by half or more and CPU per block does not rise. Nearest dead end: uninitialised output in #3501 (merged research, 1.006 on the i9) and row 55 (output-buffer clear 0.64-1.24% of Open time; preservation is load-bearing). What is new: both tables, priced by lines touched, and composed with per-worker reuse. Safety: any MaybeUninit or epoch scheme must never expose stale or uninitialised bytes; new unsafe keeps B5 (research only here).
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/fill-free-construction/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/fill-free-construction/ holds the prototype, where-the-fill-runs census, frozen prediction, VM results alone and on top of reused-worker-arena in both builds, lines touched and Ir per output byte; a dead-ends row or an i9 recipe read back; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "research/explorations/projected-ideas/results/staged-census.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3661", "https://github.com/lmmx/mibz2/pull/3501", "frontier/claims/reused-worker-arena.toml"]

@@ -1,0 +1,25 @@
+{
+  "about": "Arms of bench-v6-in-context-i9 (claim v6-in-context). Each arm is the base decoder (master's src, identical to f529dc4b) with its patches applied in order. Every file in `files` is checked by git blob id before building: the arm's `blobs` entry where it has one, else the base blob (the file must be unchanged). powered: in the paired wall-time A/B and the whole-process perf stat; stage: in the bracketed stage counters.",
+  "files": {
+    "src/open/endpoint/out_scratch_flat.rs": "93b4d104861338908945d0fac5667d3147d09566",
+    "src/open/out_tail_tour.rs": "749c1206363c561cf4bd825eb37533b0b7b63708"
+  },
+  "arms": [
+    {"name": "v6", "patches": ["v6.patch"], "powered": true, "stage": true,
+     "blobs": {"src/open/endpoint/out_scratch_flat.rs": "c34ca8923f2a41e5189964139ed62ce2f9c2cec3"},
+     "what": "#3724 at 8f9c9d8f (the file byte-identical to that head's), B5 accepted at #3741"},
+    {"name": "v6b", "patches": ["v6b.patch"], "powered": true, "stage": true,
+     "blobs": {"src/open/endpoint/out_scratch_flat.rs": "bfe720cc3d976d81cd1bc4c44af834dd989131d0"},
+     "what": "v6 with node()'s link-word zeroing stored directly (the slice fill compiled to a libc memset call per node); same semantics, rescue candidate"},
+    {"name": "t5", "patches": ["t5.patch"], "powered": true, "stage": true,
+     "blobs": {"src/open/out_tail_tour.rs": "e34fc61fa18e4e01008c25c761dc46e041aed742"},
+     "what": "RESEARCH ARM, NOT B5-REVIEWED: the hot-loop-chain-spelling T5 shape in production out_tail_tour (LONG words copied inside the page loop, AVX2 32/64-byte copy where the CPU has it), the spelling keeper on the 1T and BzReader::parallel paths; for the composite's additivity"},
+    {"name": "v6b_t5", "patches": ["v6b.patch", "t5.patch"], "powered": true, "stage": true,
+     "blobs": {"src/open/endpoint/out_scratch_flat.rs": "bfe720cc3d976d81cd1bc4c44af834dd989131d0",
+               "src/open/out_tail_tour.rs": "e34fc61fa18e4e01008c25c761dc46e041aed742"},
+     "what": "the composite: v6b and t5 together"},
+    {"name": "v6c", "patches": ["v6c.patch"], "powered": false, "stage": true,
+     "blobs": {"src/open/endpoint/out_scratch_flat.rs": "0bf78092b5ff93fb663585bd58b43f10dbd0e965"},
+     "what": "CEILING ONLY, NOT B5-VALID: v6b with the construction asserts (node, append_to, close) debug-only, to price them; never a merge candidate"}
+  ]
+}

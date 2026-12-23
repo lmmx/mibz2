@@ -1,0 +1,4 @@
+dated16 test result: ok. 254 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 506.62s
+group test result: ok. 256 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 562.88s
+group-lf test result: ok. 261 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 512.20s
+fused test result: ok. 256 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 470.98s

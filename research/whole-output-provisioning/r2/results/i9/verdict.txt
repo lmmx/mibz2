@@ -1,0 +1,23 @@
+VERDICT: SLOWER
+- a Wikidata cell's call time is worse beyond noise
+
+Huge-page policy madvise. The aligned build is reported and never decides.
+
+## Default build (deciding)
+
+| corpus | call ms | call ratio | wall ratio | CPU ratio | call sys ms | peak RSS MiB | RSS ratio | huge MiB |
+|---|--:|---|---|---|--:|--:|--:|--:|
+| wikidata-x4 | 136.5 to 142.8 | 1.0373 [1.0181, 1.0568] | 1.0308 [1.0171, 1.0446] | 1.0027 [0.9869, 1.0188] | 237.7 to 227.0 | 901.2 to 902.9 | 0.9997 | 0.0 to 0.0 |
+| wikidata-distinct-1200 | 230.1 to 235.2 | 1.0289 [1.0143, 1.0438] | 1.0184 [1.0071, 1.0298] | 1.0068 [0.9933, 1.0204] | 276.0 to 249.0 | 1017.3 to 1020.9 | 1.0008 | 0.0 to 0.0 |
+| text-x8 | 64.9 to 65.0 | 1.0007 [0.9802, 1.0216] | 0.9958 [0.9797, 1.0120] | 0.9753 [0.9550, 0.9960] | 53.6 to 47.3 | 148.4 to 147.7 | 1.0010 | 0.0 to 0.0 |
+| text | 14.4 to 14.5 | 1.0154 [0.9825, 1.0495] | 1.0140 [0.9822, 1.0467] | 1.0089 [0.9869, 1.0313] | 26.9 to 28.0 | 69.4 to 69.5 | 1.0000 | 0.0 to 0.0 |
+| random | 14.0 to 14.1 | 1.0090 [0.9940, 1.0243] | 1.0054 [0.9909, 1.0200] | 1.0037 [0.9914, 1.0162] | 7.1 to 6.6 | 24.4 to 24.4 | 0.9937 | 0.0 to 0.0 |
+
+## 32-byte-aligned build
+
+| corpus | call ms | call ratio | wall ratio | CPU ratio | call sys ms | peak RSS MiB | RSS ratio | huge MiB |
+|---|--:|---|---|---|--:|--:|--:|--:|
+| wikidata-x4 | 136.1 to 143.2 | 1.0388 [1.0215, 1.0564] | 1.0320 [1.0154, 1.0488] | 1.0052 [0.9893, 1.0213] | 241.0 to 231.5 | 902.0 to 903.8 | 1.0017 | 0.0 to 0.0 |
+| wikidata-distinct-1200 | 230.2 to 235.1 | 1.0226 [1.0171, 1.0282] | 1.0222 [1.0154, 1.0290] | 1.0035 [0.9984, 1.0087] | 268.6 to 246.0 | 1016.0 to 1021.6 | 1.0029 | 0.0 to 0.0 |
+
+Wikidata x4 call: 136.5 to 142.8 ms, -6.3 ms recovered by batching alone.

@@ -2537,6 +2537,20 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
         lease = None
+    # The same holds for an admission-shaped PR (checked above) whose consolidator released
+    # before integrating, but only for the bare decision lease (well formed, owning no paths
+    # or mechanisms, never an integration/parked phase, never terminal) and only when the
+    # PR's head does not descend from its base. A descending PR keeps the lease, and with it
+    # the recorded producer. Anything else keeps its ancestry, phase and terminal refusals.
+    # The dropped lease's holder stays ineligible below: recovery is never self-review.
+    finished_decision = None
+    if (lease is not None and admission and lease.get("purpose") == "consolidation"
+            and not lease.get("_malformed") and not live(lease)
+            and lease.get("owned_paths", []) == [] and lease.get("mechanisms", []) == []
+            and lease.get("phase") is None and not lease.get("terminal")
+            and (not lease.get("base")
+                 or git("merge-base", "--is-ancestor", lease["base"], head)[0])):
+        finished_decision, lease = lease, None
     # A released reservation whose terminal records the verified merge of a different PR
     # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
     # is no part of it, so it is recovered like never-reserved work below. The previous
@@ -2599,6 +2613,15 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if by == producer and not producer_instance:
         sys.exit("refused: integration handoff requires a participant different from the producer "
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
+    if finished_decision is not None:
+        decided_by = finished_decision.get("producer", finished_decision.get("holder"))
+        decided_instance = (finished_decision.get("producer_instance")
+                            if "producer" in finished_decision
+                            else finished_decision.get("instance"))
+        if (decided_instance and instance == decided_instance) or (
+                not decided_instance and by == decided_by):
+            sys.exit("refused: integration handoff requires a participant different from the "
+                     "consolidator whose released decision lease this recovery drops")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
     diff_paths = []
@@ -2831,7 +2854,16 @@ def _release_terminal_ordinary(cid, sha, lease, trunk):
 
 
 def reconcile_integrations(all_holds, *, fetch_master=True):
-    """Recover terminal reservations before admitting new work; never release on uncertainty."""
+    """Recover terminal reservations before admitting new work; never release on uncertainty.
+
+    The inventory is re-read only after this call attempted a release write or met
+    uncertainty, never merely because an integration or parked hold exists (claim
+    admission-read-window, slice 2). Freshness: every acquisition (claim, investigation,
+    take-review, renew, editorial acquire) pushes atomically against the admission epoch the
+    caller read before `all_holds`, so a later rival acquisition fails the caller's push; the
+    writes that skip the epoch only release or park a lease, so an unrefreshed view can only
+    over-count live holds and refuse, never admit a conflict.
+    """
     refresh = False
     master_ok = True
     has_ordinary = any(live(v) and v.get("phase") is None for _, v in all_holds.values())
@@ -2842,7 +2874,6 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
-            refresh = True
             try:
                 pr = read_pr(lease["pr"])
                 if pr.get("state") == "closed" and isinstance(pr.get("merged"), bool):
@@ -2853,6 +2884,8 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
                             head = pr_head
                     elif _trunk_item(cid).get("status") in TERMINAL_CLAIM_STATES:
                         head = pr["head"]["sha"]
+                    # A release write is attempted: re-read even if it ends uncertainly.
+                    refresh = True
                     finish_review(cid, lease["pr"], head, cancelled=not pr["merged"])
             except (SystemExit, KeyError, TypeError, ValueError):
                 print(
@@ -3671,7 +3704,7 @@ def _recipe_bundles(queue_state, recipe):
     tree = queue_state.get("tree_files")
     out = []
     for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
-        if d != "cooperative":
+        if d not in ("cooperative", "exploratory"):
             out.extend(by_dir.get(d, []))
     seen = set(out)
     attempts = queue_state.get("attempts") or {}
@@ -3683,7 +3716,7 @@ def _recipe_bundles(queue_state, recipe):
             isinstance(rel, str)
             and rel.endswith(".tar.gz")
             and "/" in rel
-            and rel.split("/", 1)[0] != "cooperative"
+            and rel.split("/", 1)[0] not in ("cooperative", "exploratory")
             and (tree is None or rel in tree)
             and rel not in seen
         ):
@@ -3815,6 +3848,21 @@ def _evidence_commits(run_ids, ref="origin/evidence", deltas_ref="origin/master"
     return {"by_run": by_run, "paths": paths}
 
 
+def _exploratory_attempt(queue_state, recipe, sha):
+    """The newest finished lane-labelled attempt of `recipe` at `sha`, or None."""
+    found = None
+    for attempt, events in sorted((queue_state.get("attempts") or {}).items()):
+        events = events or {}
+        started = events.get("started") or {}
+        if not (events.get("ended") or events.get("evidence")):
+            continue  # still running (or unread): the workstation is occupied, as for any run
+        if started.get("recipe") == recipe and started.get("pin") == sha and _lifecycle_module().exploratory_attempt(
+            started, events.get("evidence"), events.get("ended")
+        ):
+            found = attempt
+    return found
+
+
 def workstation_ledger(queue_state):
     """The whole repository queue's exact-pin ledger, for barriers and ready-tag hygiene.
 
@@ -3857,8 +3905,13 @@ def workstation_ledger(queue_state):
                 continue
             sha = ready_tags[r]
             state, attempt, _ = pin_lifecycle(queue_state, r, sha)
+            lane_attempt = None if state == "complete" else _exploratory_attempt(queue_state, r, sha)
             if state == "complete":
                 out["evidenced"].append((r, sha))
+            elif lane_attempt:
+                # an exploratory run used the pin up and is no one's evidence: neither supply nor
+                # occupied capacity; the row is removed by hand (frontier/OPERATIONS.md)
+                out["consumed"].append((r, sha, "exploratory", lane_attempt))
             elif state in CONSUMED_STATES:
                 out["consumed"].append((r, sha, state, attempt))
             else:
@@ -4160,6 +4213,16 @@ def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
     return lines
 
 
+def workstation_refusals(rows, mod, queue_state):
+    """Unresolved refusal receipts (a job the runner saw and would not start), as pairs for
+    frontier/tools/workstation_receipts.py's refusal_lines; [] when none or unreadable."""
+    if mod is None:
+        return []
+    refusals, _ = mod.read_refusals(cwd=str(ROOT.parent))
+    current = {r: sha for r, sha in (queue_state.get("runnable") or [])} if queue_state else {}
+    return mod.unresolved_refusals(refusals, rows, current)
+
+
 def workstation_report():
     """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
     claims = load("claims")
@@ -4172,6 +4235,9 @@ def workstation_report():
         print(f"- unknown: {error}")
     else:
         print("\n".join(mod.lines(rows, error)))
+        refused = mod.refusal_lines(workstation_refusals(rows, mod, queue_state), limit=8)
+        if refused:
+            print("\n".join(refused))
     print("")
     for r, sha in ledger["outstanding"]:
         print(f"- outstanding: {r} @ {sha[:12]}")
@@ -6577,6 +6643,23 @@ def brief_rule(rules=False):
     return text
 
 
+def queue_watch_lines():
+    """The run-signal reconciler's watchdog (bench/run_requests.py watch_lines): every pinned
+    queue row on origin/master for over 20 minutes without ready/<recipe> at its pin, with the
+    failing gate and its fix. Read-only; unreadable state is reported, never hidden."""
+    import importlib.util
+    try:
+        mod = sys.modules.get("run_requests")
+        if mod is None:
+            spec = importlib.util.spec_from_file_location("run_requests", REPO / "bench" / "run_requests.py")
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["run_requests"] = mod
+            spec.loader.exec_module(mod)
+        return mod.watch_lines(REPO)
+    except Exception as e:  # noqa: BLE001 - the brief reports, never fails, on this section
+        return [f"- unknown: queue watchdog unreadable ({type(e).__name__}: {e})"[:300]]
+
+
 def brief(can, rules=False, full=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
@@ -6611,8 +6694,14 @@ def brief(can, rules=False, full=False):
         + "\n".join(recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can))
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
+    print("\n## Queue rows without their ready tag after 20 minutes (blockers: recipe, gate, fix)\n"
+          + ("\n".join(queue_watch_lines()) or "- none"))
     ws_rows, ws_error, ws_mod = workstation_receipt_rows()
-    ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
+    ws_lines = (
+        ws_mod.brief_lines(ws_rows, ws_error, workstation_refusals(ws_rows, ws_mod, queue_state))
+        if ws_mod
+        else [f"- unknown: {ws_error}"]
+    )
     if ws_lines:
         print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
     print("\n## Research flow (shadow forecast; read-only, decides nothing)\n"
@@ -6712,6 +6801,12 @@ def brief(can, rules=False, full=False):
         print(
             f"\n## Or synthesise (about one session in five; explore is a programme above): {', '.join(c['id'] for c in other)}"
         )
+    print(
+        "\n## Stage pages: docs/site/stages/index.md "
+        "(huffman, mtf-and-runs, pass-1, induction, wiring, chase, spelling, settle). "
+        "Read the matching stage page before working on a stage; its numbers render from "
+        "research/cost-map/results/ (`python3 docs/scripts/render_stages.py --check`)."
+    )
     n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(
         f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Search relevant attempts with "

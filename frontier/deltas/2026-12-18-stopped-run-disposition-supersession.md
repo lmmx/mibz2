@@ -1,0 +1,15 @@
+claim: stopped-run-disposition-supersession
+by: claude-code
+outcome: done
+evidence: origin refs swarm/disposition/20261212T163952Z-fef7c5 (94736129f693), swarm/disposition/20261212T163951Z-e16abd (1c8b03e75967), swarm/disposition/20261212T171702Z-b6e122 (5beab94bc537), swarm/disposition/20261212T164059Z-fc222c (5a62795776ab); stopped snapshots swarm/run/<tag> unchanged at 8d78165d, 46a84df4, dba70458, 206ead17; tests/test_swarm.py StoppedRunDispositionTests (stop test a-e), tests/test_health.py
+
+**What was asked:** let a later preservation and custody record supersede an immutable stopped-run snapshot in current-state sensing, per handle, without rewriting history or merging preservation, retirement and completion (owner, 13 December 2026).
+**What changed:**
+- `swarm.py run dispose TAG --file JSON` appends a validated record to `swarm/disposition/<tag>`. It names the snapshot's exact revision and, per original handle, *preserved* (ref, commit, `depart --repo` exit 0, evidencing run pin), *retired* (native archive, physical kill or verified terminal, with evidence) and *complete* (merge commit on master, or a stop verdict at a master path).
+- Validation is read-only against origin and fails closed. A wrong revision or run, an absent ref, a commit outside its ref, a merge off master, a failed depart, an unknown retirement mechanism or a malformed field leaves the snapshot governing and is reported. Omitted handles stay unknown and count as outstanding custody.
+- `swarm.py runs` prints each disposed run's current state under its unchanged snapshot; `swarm.py dispositions` lists totals and invalid records; health's flow mechanism reports the totals and degrades to unknown on an invalid one. `disposition_lines()` is ready for the brief.
+- It never retires, reactivates or relieves terminal-pulse or bootstrap custody. Those gates are unchanged, since they never read stopped swarm-mode snapshots.
+**The four runs, recorded through it:** 50 of 50 handles preserved at their current exact refs. fef7c5's 16 are physically retired as 21bb5a records. The 34 handles of e16abd (16), b6e122 (6) and fc222c (12) are not retired and remain outstanding custody. 19 investigations are complete by merged PR (#3186–#3204) and 31 are unfinished. This reproduces the recovery records and the 13 December decision.
+**Discrepancy left visible:** c85eb3's launching revision 939b2a58 says e16abd's "expired unspecified handles retired post-closure". It names no mechanism, and its final record and the owner's decision do not repeat it, so it does not count as retirement here. e16abd is recorded not retired. A custodian holding real kill or archive evidence can append a later disposition.
+**What's next:** the brief's swarm section (frontier/tools/frontier.py, currently under anticipatory-research-flow's hold) can add `mod.disposition_lines()` beside `incident_lines` in one guarded line. Residual custody of the 34 handles belongs to whoever holds it; this claim does not close it.
+**Utility:** 2 | stopped snapshots stop generating obsolete preservation pressure, and the remaining custody is counted rather than guessed.

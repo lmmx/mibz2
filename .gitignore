@@ -34,6 +34,8 @@ target/
 # just bench-occupancy's and bench-imc's corpus, its windows and their result files
 /corpora/
 /windows/
+# the distinct-block corpus's chunks (bench/wikidata_distinct.py fetch)
+/prefix/
 /occupancy-*.json
 /imc-*.json
 /thermal-*.json

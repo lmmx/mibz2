@@ -6,6 +6,67 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.35](https://github.com/lmmx/mibz2/compare/v0.5.34...v0.5.35) - 2026-12-22
+
+### Performance
+
+- Four worker kernels are now on by default: rank cursors retained from the block's sort instead of rebuilt (retained ranks), an AVX2 narrow-run elimination over 8-entry bitmasks (bm8), a vectorised CRC and RLE1 settle (settle-v6) and an AVX2 block-magic scan (magic-avx2). They were selected together by a factorial composition study; the gains below are for the set, and no single kernel's share was isolated. Which APIs run them: `BzReader::parallel_in_memory` runs all four; `BzReader::parallel` (the streaming reader) runs retained ranks, bm8 and settle-v6, since it finds blocks with its own sequential scanner; `decode_parallel` keeps its deferred interval tour, which retained ranks would replace, and runs bm8 and the magic scan. Released-tag measurements against 0.5.34 on an i9-10900K (Wikidata):
+  - `decode_parallel`, whole output: 6.085 GB/s on Wikidata x4 at 10 unrestricted threads (0.5.34: 5.84), 0.962 [0.950, 0.974] of 0.5.34's time; 6.079 GB/s at 20 threads.
+  - `BzReader::parallel_in_memory`, lent: 7.736 GB/s on Wikidata x4 at 10 pinned threads (0.5.34's record: 7.10), 26% less time than the streaming reader in the same run.
+  - `BzReader::parallel`, streaming, one Wikidata copy: at low thread counts 0.913 [0.898, 0.928] of 0.5.34's time at 1 thread and 0.906 [0.884, 0.928] at 4; smaller at high counts, 0.967 [0.954, 0.979] at 8 and 0.989 [0.984, 0.993] at 10, and level within the interval from 12 to 20 threads.
+- BzReader::parallel at exactly 10 threads on a ten-core SMT machine runs 6 lazy workers instead of 8 (window 24): Wikidata x4 0.984 [0.980, 0.989] and text 0.820 [0.794, 0.848] of 8 workers' wall on the i9-10900K unpinned, with 10-19% less peak memory.
+## [0.5.34](https://github.com/lmmx/mibz2/compare/v0.5.33...v0.5.34) - 2026-12-21
+
+A decoder release with small Wikidata x4 gains. The larger gain is in the in-memory reader on the 1x Wikidata corpus. Two measured trade-offs, both on the in-memory reader, are accepted for this release and named below.
+
+### Performance
+
+Each public decode API was timed against 0.5.33 on an Intel i9-10900K at ten unrestricted threads, in twelve paired rounds. Times are API wall in ms, 0.5.33 to 0.5.34, with the paired wall ratio and its 95% interval. Wikidata x1 is 209,700,196 output bytes and x4 838,800,784.
+
+- **`decode_parallel` (whole output, fresh buffer):** x4 267.3 to 265.2 ms (0.994, 0.977–1.011: no clear change), 3.14 to 3.16 GB/s; x1 74.6 to 72.8 ms (0.970, 0.953–0.987). Faster on every breadth corpus but text and records, where the change is inside the noise. Python's `mibz2.decompress` is this function.
+- **`BzReader::parallel_in_memory`:** x4 148.4 to 148.1 ms (0.984, 0.959–1.010: no clear change); x1 44.3 to 40.2 ms (0.915, 0.884–0.948), 4.74 to 5.22 GB/s, the release's largest gain. It now decodes on the whole-block pool (`par_fused`) by default on six or more pinned cores, or eight or more shared cores at eight or more threads. Peak memory on x1 is 16% lower, and 17% (12.4 MiB) higher on the repetitive *pattern* corpus.
+- **`BzReader::parallel_in_memory` read through `fill_buf` (lent blocks):** x4 146.1 to 141.0 ms (0.984, 0.944–1.026); x1 42.1 to 38.6 ms (0.917, 0.892–0.943). **Accepted trade-off:** text is 2.5% slower at ten threads (1.025, 1.003–1.048).
+- **`BzReader::parallel` (streaming; Python's `mibz2.open`):** x4 152.8 to 152.5 ms (1.027, 0.990–1.064) and x1 43.5 to 42.8 ms (0.962, 0.924–1.001): no clear change. Read through `fill_buf`, x4 169.0 to 167.0 ms and x1 47.7 to 46.4 ms, also no clear change.
+- **File to file** (decode a .bz2 file and write the output to a file): through the streaming reader, x4 1128 to 1159 ms (1.011, 0.996–1.027), and through `decode_parallel`, x4 1243 to 1240 ms (0.997, 0.993–1.001): no clear change either way. Through the in-memory reader, x4 1150 to 1147 ms (0.996, 0.989–1.004) and x1 301 to 297 ms (0.983, 0.971–0.996). **Accepted trade-off:** its peak memory is 10.5 MiB (11.5%) higher on the *pattern* corpus, with no compensating 5% speed gain on that path.
+
+The comparison's frozen rule failed the two trade-offs above. The maintainer accepted both for this release (docs/journal/decisions.md, 20 December 2026). The other six APIs passed. Everywhere else the changes are V6b register-resident elimination of the Narrow endpoint's work, and routes chosen from core counts and CPU affinity rather than the CPU's identity.
+
+- The standard release gate, the streaming reader on the regular Wikidata corpus at 1 to 20 threads, passed: Wikidata 0.959x of 0.5.33 at ten threads.
+- After release, the published tags on the same i9: the streaming reader at 0.980x of 0.5.33 at ten threads (release scaling), and `decode_parallel` at 0.974x on Wikidata x4 (144.8 to 142.4 ms for the call alone, each release in its own harness) and 0.949x on x1.
+- Narrow elimination in Open construction uses register-resident chains with direct link-word stores, on every route (-1.46% default / -0.93% jcc32 wall on Wikidata 1T, i9, measured in its own change).
+- ARMv8 NEON and PMULL SIMD kernels for CRC-32, MTF, run-record fronts and RLE1 on little-endian aarch64 cut Wikidata 1-thread wall time to 0.39x of scalar (2.59x faster) and 4-thread wall time to 0.58x on Linux Arm (text 1-thread 0.70x), with peak 1-thread RSS within 0.8%
+
+### Features and API
+
+- StreamDecoder::next_block lends each decoded block without a copy through a BlockGuard that recycles its buffer on drop.
+
+### Compatibility and distribution
+
+- The library no longer reads /proc/cpuinfo or recognises the Intel i9-10900K by vendor, family, model or name: its tuned routes are chosen from the AVX2 and carry-less-multiply instruction sets, the physical cores and SMT siblings in the process's CPU affinity, and the CPU quota (none under any cpu.max limit, or where it cannot be read). One CPU a core on exactly the threads asked, from four cores, takes the trimmed lazy workers (3 at four threads, 5 at six, 6 at seven and eight, 7 at nine and ten); every SMT sibling of at least ten cores with at least as many threads as cores, where the plan runs a worker a core, takes two lazy workers fewer than the cores; and whole outputs (decode_parallel, BzReader::parallel_in_memory) on every SMT sibling of at least eight cores, with at least as many threads as cores, take the whole-block routes on one worker a core (on the i9's eight cores at sixteen threads 0.964x of the previous wall time on Wikidata x4). Fewer cores, other affinities, other instruction sets or a CPU quota keep the plan's decoder and the stream route, as before. At the i9's other placements these rules take 0.5.33's routes; other CPUs with eight or more cores, and other machines one CPU a core, now take them too and are unmeasured. A user who finds another plan faster can select it: BzReader::parallel_planned(reader, Plan::Workers(n), slots, Kernels::detect()) (or Plan::Teams { teams, k }) for the streaming reader, StreamDecoder::planned or StreamDecoder::workers for the decoder itself; reading such a reader to the end gives a whole output without the whole-block routes.
+## [0.5.33](https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33) - 2026-12-17
+
+A decoder release: Wikidata whole-output `decode_parallel` on the i9-10900K takes about 9% less API time at ten or more unpinned threads, from a deferred interval tour that learns each block's length early.
+
+### Performance
+
+- Whole-output `decode_parallel` on Wikidata at ten and twenty unpinned threads on an Intel i9-10900K decodes in 0.910x of 0.5.32's API time (95% interval 0.895-0.925) at ten threads and 0.912x at twenty, on the 4x corpus (838,800,784 output bytes): 160.4 to 145.6 ms, 5.22 to 5.76 GB/s. The same corpus at 1x is 0.907x (0.883-0.931) at ten threads. Where a block's runs can be edited out in a bounded number of places, the decoder now learns the block's exact length early, from the positions of its run-length count bytes, and a worker later spells the block straight into its slice of the output with the checksum folded in per 32 KiB; any refusal falls back to the previous route unchanged. The gain applies to `decode_parallel` on the i9-10900K at ten or more unpinned threads. Outputs above 1 GiB do not get it, and other thread counts take the unchanged route. Text at 8x is 1.017x (0.991-1.045), not a confirmed change; text and random are unchanged. These figures are from the pre-release physical comparison of the exact candidate against 0.5.32.
+## [0.5.32](https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32) - 2026-12-17
+
+### Performance
+
+- Whole-output `decode_parallel` on Wikidata at ten unpinned workers on the i9 decodes in 0.949x of 0.5.31's API time (95% interval 0.935-0.962) at 4x, 170.8 to 160.6 ms, 4.912 to 5.222 GB/s for 838,800,784 output bytes, measured on the released tags. The workers spell each page directly into the output and settle its run-length and CRC passes together over a small local buffer. The same code runs wherever the direct contiguous route of 0.5.31 is admitted; other thread counts take the unchanged route, with the previous settlement as the fallback.
+
+  The standard release scaling run (the streaming reader, regular Wikidata corpus) found 0.5.32 faster than 0.5.31 at four to twelve threads (ten threads 0.980 of the wall time, interval 0.961-0.999).
+## [0.5.31](https://github.com/lmmx/mibz2/compare/v0.5.30...v0.5.31) - 2026-12-16
+
+### Performance
+
+- Wikidata at ten unpinned workers on the i9 decodes in 0.956x API time (95% interval 0.941-0.971) at 1x and 0.936x (0.924-0.948) at 4x, 4.557 to 4.868 GB/s for 838,800,784 output bytes, against the pre-placement route; other thread counts take the unchanged route.
+
+  The standard release scaling run, which times the streaming reader, found no clear change at its
+  eight counts (ten threads 1.001, interval 0.993-1.009). The whole-output `decode_parallel`
+  run on the single Wikidata corpus found none at ten threads either (0.996, 0.971-1.023);
+  the gain is measured on the larger 4x output.
 ## [0.5.30](https://github.com/lmmx/mibz2/compare/v0.5.29...v0.5.30) - 2026-12-15
 
 ### Performance
@@ -40,6 +101,16 @@ thread counts. Output is byte-identical; no public API changes.
     its interval, and peak memory is lower on text at every thread count and on Wikidata at all
     but two threads.
 - mibz2.decompress() on large outputs fills its result with up to four threads: on Wikidata (200 MiB decoded) wall time falls about 20% at four threads and 7% at two, with the same peak memory
+- **Release scaling** (i9-10900K, after publication). Against 0.5.28 on Wikidata, the streaming
+  reader is faster at four of the eight thread counts (0.5.28's wall over 0.5.29's, each with its
+  95% interval): 1.009 [1.003, 1.014] at 1 thread, 1.017 [1.003, 1.032] at 4, 1.023 [1.004, 1.042]
+  at 8 and 1.035 [1.024, 1.046] at 10, about 3% less time at 10 threads. At 2, 12, 16 and 20
+  threads it is within noise. Whole-output `decode_parallel` is within noise at six counts and
+  2.2% and 2.5% faster at 16 and 20 threads (1.022 [1.002, 1.043] and 1.025 [1.009, 1.041]).
+  Both runs (`bench/release-scaling/2026-12-16-...-0.5.29/` and
+  `bench/release-decode-parallel/2026-12-16-...-0.5.29/`) compare 0.5.29 with 0.5.28 in the older
+  release's own harness, which the first attempts could not do.
+
 ## [0.5.28](https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28) - 2026-12-15
 
 ### Summary

@@ -1,0 +1,18 @@
+s8q32-def run_out_u16_v2_fast @0000000000072310: 521 insns, 158 rsp ops in function
+  loop 725f0-726aa: 43 insns, rsp ops 0, gathers 0, links loads 8
+s8q16-def run_out_u16_v2_fast @0000000000072310: 482 insns, 173 rsp ops in function
+  loop 72660-7271a: 43 insns, rsp ops 0, gathers 0, links loads 8
+s12q16-def run_out_u16_v2_fast @0000000000072310: 541 insns, 211 rsp ops in function
+  loop 726b0-72846: 85 insns, rsp ops 24, gathers 0, links loads 12
+s16q16-def run_out_u16_v2_fast @0000000000072310: 602 insns, 248 rsp ops in function
+  loop 72730-7298e: 125 insns, rsp ops 42, gathers 0, links loads 16
+g16q16-def/release/examples/wide_lane_chase: gathers 32, insns 241, rsp ops 18, of which vector step-buffer stores 17, other: lea 0x3de(%rsp),%rcx;
+s8q32-jcc run_out_u16_v2_fast @00000000000747a0: 540 insns, 158 rsp ops in function
+  loop 74a90-74b4a: 43 insns, rsp ops 0, gathers 0, links loads 8
+s8q16-jcc run_out_u16_v2_fast @00000000000747a0: 497 insns, 173 rsp ops in function
+  loop 74af0-74baa: 43 insns, rsp ops 0, gathers 0, links loads 8
+s12q16-jcc run_out_u16_v2_fast @00000000000747a0: 555 insns, 211 rsp ops in function
+  loop 74b40-74cd6: 85 insns, rsp ops 24, gathers 0, links loads 12
+s16q16-jcc run_out_u16_v2_fast @00000000000747a0: 617 insns, 248 rsp ops in function
+  loop 74bc0-74e24: 126 insns, rsp ops 42, gathers 0, links loads 16
+g16q16-jcc/release/examples/wide_lane_chase: gathers 32, insns 241, rsp ops 18, of which vector step-buffer stores 17, other: lea 0x3de(%rsp),%rcx;

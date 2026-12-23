@@ -1,0 +1,5 @@
+=== k_l07 DEFAULT ===
+EXACTNESS OK: 3-clmul Barrett combine matches update_bytewise! (ref=0x9748e64f)
+k_l07 combine_3clmul_serial (dependent): med=10.458 ns/visit [min=9.915, max=10.956]
+k_l07 combine_3clmul_4lane  (ILP x4)   : med=3.273 ns/visit [min=2.990, max=3.564]
+k_l07 bulk_clmul_8KiB (anchor)         : med=0.0726 ns/byte -> breakeven_serial=144.0 B, breakeven_4lane=45.1 B

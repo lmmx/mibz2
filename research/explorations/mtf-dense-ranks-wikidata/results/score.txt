@@ -1,0 +1,6 @@
+wikidata: median front 41.8 ms, oracle 28.5 ms, decode 448.3 ms; bound A 9.33%, bound B 2.97% (per-round B 0.29%..6.25%)
+  decision: STOP (bound B < 8.5%)
+text: median front 62.8 ms, oracle 30.1 ms, decode 406.6 ms; bound A 15.44%, bound B 8.02% (per-round B 3.88%..11.74%)
+text.bz2 records: 69 blocks, selector 0, n 61848602, literals 18672102 (0.3019/row), ranks 1-16 87.7%, 17-31 7.8%, >=32 4.55%
+wikidata.bz2 column: 48 blocks, selector 0, n 465, literals 464 (0.9978/row), ranks 1-16 97.8%, 17-31 2.2%, >=32 0.00%
+wikidata.bz2 records: 383 blocks, selector 0, n 209706092, literals 15147621 (0.0722/row), ranks 1-16 87.6%, 17-31 10.9%, >=32 1.52%

@@ -59,6 +59,16 @@
 # A repository that still declares "# channel: N" (an issue for notices) also gets a short
 # start and failure notice there, as before; mibz2 declares none. AWAIT_SUBMIT_NOTICES=0 turns
 # notices and receipts off.
+# The exploratory lane (owner sign-off, 21 December 2026; frontier/OPERATIONS.md, "The exploratory
+# lane"): a recipe whose queue rows carry lane=exploratory is admitted, in place of the benchmark
+# validation check above, by bench/exploratory.py (read from origin's default branch, never the
+# pin's): the pin's diff against the default branch touches nothing in src/, Cargo.toml or
+# Cargo.lock, and the Exploratory check workflow has set exploratory-ok/<recipe>/<pin>. Before and
+# after the run the checkout is reset to a clean copy of the pin, its untracked files discarded
+# (a dirty checkout is not a refusal here, and a file the recipe leaves behind is not a failure).
+# Housed, the host checkout is reset to the commit it already has, never to the pin. The run's
+# receipts and archive carry the label (bench/receipt.sh, bench/submit.sh); it is never
+# acceptance or adoption evidence.
 # Nothing here names a repository: the file is the same in every repository that uses it.
 set -uo pipefail
 
@@ -70,6 +80,8 @@ if [[ "${AWAIT_SUBMIT_COPY:-}" != 1 ]]; then
 fi
 
 usage="usage: await-submit.sh <recipe> <branch> [--no-suspend] [--hours N] [--args A,B]"
+# the lane is this waiter's own decision, below, from the default branch's queue: nothing inherited
+unset WORKSTATION_LANE
 recipe=${1:?$usage}
 branch=${2:?$usage}
 shift 2
@@ -143,7 +155,7 @@ stop_watcher() {
   wait "$watcher" 2>/dev/null || true
   watcher=""
 }
-cleanup_tmp() { stop_watcher; rm -f "${watcher_script:-}"; rm -f "${receipt_sh:-}" "${housing_py:-}" "${ab_validation_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
+cleanup_tmp() { stop_watcher; rm -f "${watcher_script:-}"; rm -f "${receipt_sh:-}" "${housing_py:-}" "${ab_validation_py:-}" "${exploratory_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
   [[ -z ${runner_dir:-} ]] || rm -rf "$runner_dir"; }
 trap cleanup_tmp EXIT
 # bench/receipt.sh from origin's default branch (else this checkout's), copied now, before the
@@ -154,6 +166,13 @@ if [[ $receipts == evidence ]]; then
   git show "$def_branch:bench/receipt.sh" > "$receipt_sh" 2>/dev/null \
     || cp bench/receipt.sh "$receipt_sh" 2>/dev/null \
     || { say "no bench/receipt.sh on $def_branch or here: receipts are off for this run"; receipts=""; }
+fi
+
+# The exploratory lane's rule and reset, from origin's default branch (never the pin's), copied now.
+exploratory_py=""
+if git cat-file -e "$def_branch:bench/exploratory.py" 2>/dev/null; then
+  exploratory_py=$(mktemp /tmp/exploratory.XXXXXX.py)
+  git show "$def_branch:bench/exploratory.py" > "$exploratory_py" || exploratory_py=""
 fi
 
 # The housing backend, decided now by origin's default branch's housing.py (never the pin's).
@@ -198,9 +217,28 @@ notice() {
   return 0
 }
 
+# A signalled job this runner saw and would not start, before anything ran or was marked: say why
+# on the evidence branch (bench/receipt.sh refuse), once per recipe, pin, stage and reason, so an
+# agent with repository access alone can repair it. Best effort; it consumes nothing.
+stage=startup refusal_detail=""
+refuse_receipt() {  # <REFUSED: message>
+  [[ $receipts == evidence && -n ${receipt_sh:-} && -z ${attempt:-} && ${ready:-} =~ ^[0-9a-f]{40}$ ]] || return 0
+  local head why=${1#REFUSED: }
+  head=$(git rev-parse -q --verify "$def_branch^{commit}" 2>/dev/null || true)
+  [[ -z $refusal_detail ]] || why="$why: $refusal_detail"
+  REFUSAL_LANE=${lane:-} REFUSAL_BRANCH=$branch REFUSAL_BRANCH_HEAD=$head timeout 120 bash "$receipt_sh" refuse \
+    "$recipe" "$ready" "$stage" "$why" "${args[@]}" 2>&1 | sed 's/^/  /'
+  [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the refusal receipt was not published (the refusal stands; see this log)"
+}
 finish() {
   stop_watcher
   say "outcome: $1"
+  # an exploratory run leaves a clean checkout behind, whatever its outcome
+  if [[ -n ${reset_target:-} ]]; then
+    python3 -I "$exploratory_py" reset --pin "$reset_target" --cwd "$(git rev-parse --show-toplevel)" \
+      || say "WARNING: the exploratory reset after the run failed; the checkout may be dirty"
+  fi
+  [[ $1 != REFUSED:* ]] || refuse_receipt "$1"
   if ((suspend)); then
     say "suspending in 30 s (Ctrl-C to cancel)"
     sleep 30
@@ -243,28 +281,70 @@ while :; do
   sleep "$poll"
 done
 [[ -z "$ready" ]] && finish "TIMEOUT: no ready/$recipe after ${hours} h; nothing was run" 4
+stage=signal-pin
 [[ -z ${WORKSTATION_EXPECTED_PIN:-} || $ready == "$WORKSTATION_EXPECTED_PIN" ]] \
   || finish "REFUSED: selected ready pin moved" 5
 say "ready/$recipe -> $ready"
 
-if [[ -n "$(git status --porcelain)" ]]; then
+# The lane comes from the default branch's queue rows for this recipe, never from the pin or the
+# environment; an unreadable or mixed lane, or a lane this runner cannot judge, is a refusal.
+stage=lane
+lane=""; reset_target=""
+queue_text=$(git show "$def_branch:bench/workstation-queue.txt" 2>/dev/null || true)
+if [[ -n $exploratory_py ]]; then
+  lane=$(python3 -I "$exploratory_py" lane --recipe "$recipe" --queue - <<<"$queue_text" 2>&1) \
+    || finish "REFUSED: the queue's lane for $recipe is unreadable ($lane); nothing was run" 5
+  [[ $lane != production ]] || lane=""
+elif grep -Eq '(^|[[:space:]])lane=' <<<"$queue_text"; then
+  finish "REFUSED: the queue has lane= rows and $def_branch has no bench/exploratory.py to judge them; nothing was run" 5
+fi
+# (receipt.sh and submit.sh label every record from it, as well as from the queue's row)
+[[ -z $lane ]] || { export WORKSTATION_LANE=$lane
+  say "lane: $lane (its own admission, a reset checkout before and after, never acceptance evidence)"; }
+
+stage=checkout-clean
+if [[ -n $lane ]]; then
+  : # reset below, once admitted: a dirty checkout is cleaned, not refused
+elif [[ -n "$(git status --porcelain)" ]]; then
   git status --short
   finish "REFUSED: the checkout has uncommitted changes; nothing was run" 5
 fi
+stage=fetch
 git fetch origin "$branch" || finish "REFUSED: could not fetch $branch" 5
+stage=pin-not-on-branch
 git merge-base --is-ancestor "$ready" "origin/$branch" 2>/dev/null \
-  || finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5
+  || { refusal_detail="signal a commit on $branch that carries the queue row (its head is $(git rev-parse -q --verify "origin/$branch" | cut -c1-12))"
+       finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5; }
 # Check CI using the trusted default branch's reader. The ready commit is only
 # inspected as Git data, and a refusal leaves the attempt marker unconsumed.
-if git cat-file -e "$def_branch:bench/ab_recipe_ci.py" 2>/dev/null; then
+if [[ -n $lane ]]; then
+  stage=admission
+  admit_out=$(timeout 60 python3 -I "$exploratory_py" admit --pin "$ready" --recipe "$recipe" --base "$def_branch" 2>&1) \
+    || { printf '%s\n' "$admit_out"; refusal_detail=$admit_out
+         finish "REFUSED: exploratory admission failed; nothing was run" 5; }
+  tags=$(timeout 60 git ls-remote --tags origin "refs/tags/exploratory-ok/$recipe/$ready" 2>&1) \
+    || finish "REFUSED: could not read the exploratory check's tag; nothing was run" 5
+  [[ $(awk -v r="refs/tags/exploratory-ok/$recipe/$ready" '$2 == r {print $1}' <<<"$tags") == "$ready" ]] \
+    || { refusal_detail="dispatch the Exploratory check workflow for this recipe and pin"
+         finish "REFUSED: no exploratory-ok/$recipe/$ready on origin: the fast check has not passed; nothing was run" 5; }
+elif git cat-file -e "$def_branch:bench/ab_recipe_ci.py" 2>/dev/null; then
   ab_validation_py=$(mktemp /tmp/ab-validation.XXXXXX.py) \
     || finish "REFUSED: could not stage the benchmark validation reader" 5
+  stage=admission
   git show "$def_branch:bench/ab_recipe_ci.py" > "$ab_validation_py" \
-    && timeout 45 python3 -I "$ab_validation_py" admit "$ready" "$recipe" "$repo" "${args[@]}" \
-    || finish "REFUSED: benchmark validation check failed; nothing was run" 5
+    && admit_out=$(timeout 45 python3 -I "$ab_validation_py" admit "$ready" "$recipe" "$repo" "${args[@]}" 2>&1) \
+    || { printf '%s\n' "${admit_out:-}"; refusal_detail=${admit_out:-}
+         finish "REFUSED: benchmark validation check failed; nothing was run" 5; }
 fi
 # Housed, the pin is never checked out here: the host checkout stays as it is (no host tool can
 # then read the pin's configuration), and the housing makes its own exact-pin clone.
+if [[ -n $lane ]]; then
+  stage=reset
+  reset_target=$ready
+  [[ $housing == native ]] || reset_target=$(git rev-parse HEAD)
+  python3 -I "$exploratory_py" reset --pin "$reset_target" --cwd "$(git rev-parse --show-toplevel)" \
+    || { reset_target=""; finish "REFUSED: could not reset the checkout for an exploratory run; nothing was run" 5; }
+fi
 if [[ $housing == native ]]; then
   git checkout --quiet --detach "$ready" || finish "REFUSED: could not check out $ready" 5
   head=$(git rev-parse HEAD)
@@ -272,17 +352,20 @@ if [[ $housing == native ]]; then
 fi
 
 # HOLD once more, just before the run.
+stage=dispatch-recheck
 refs=$(query) || finish "REFUSED: unknown origin state before dispatch" 5
 [[ $(ready_commit "$refs") == "$ready" ]] || finish "REFUSED: ready pin moved before dispatch" 5
 if grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
   finish "HOLD: hold/$recipe was set before the run started; nothing was run" 3
 fi
 if [[ -n ${WORKSTATION_EXPECTED_PIN:-} ]]; then
+  stage=queue-row
   timeout 60 git fetch -q origin "${def_branch#origin/}" || finish "REFUSED: queue refresh failed" 5
   git show "$def_branch:bench/workstation-queue.txt" | awk -v r="$recipe" -v b="$branch" -v expected="${WORKSTATION_QUEUE_ARGS:--}" \
     '$1==r && $2==b {a="-"; for(k=3;k<=4 && k<=NF;k++) if($k ~ /^args=./) a=substr($k,6); if(a==expected) found=1} END {exit !found}'  \
     || finish "REFUSED: selected queue row removed" 5
 fi
+stage=machine-lock
 # One run at a time on the machine: keep the lock a queue runner passed down (flock on the same
 # open file succeeds), else take it, held on fd 9 until this waiter exits.
 if ! { [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && flock -n "$WORKSTATION_LOCK_FD" 2>/dev/null; }; then
@@ -299,6 +382,35 @@ fi
 if [[ -n $housing_py ]] && command -v "${WORKSTATION_PODMAN:-podman}" > /dev/null 2>&1; then
   python3 -I "$housing_py" orphans || true
 fi
+# An abrupt end (power loss, SIGKILL) leaves a started receipt and a marker on this machine but no
+# end. We hold the machine lock, so nothing here is running: give each such attempt, once, a
+# terminal ended receipt with outcome=interrupted (never a guess at its result; a bundle that was
+# archived is still read from its evidence receipt). Best effort; the marker stays, so the pin
+# is not rerun by this runner.
+reconcile_interrupted() {
+  [[ $receipts == evidence && -n ${receipt_sh:-} ]] || return 0
+  timeout 60 git fetch -q origin "+refs/heads/evidence:refs/remotes/origin/evidence" 2>/dev/null || return 0
+  local m a st name pin r ev=refs/remotes/origin/evidence
+  for m in "$state"/ran/*/; do
+    m=${m%/}; name=${m##*/}
+    [[ -f $m/receipt && ! -f $m/resumable && ! -f $m/reconciled ]] || continue
+    read -r a st < "$m/receipt" || continue
+    git cat-file -e "$ev:receipts/$a/started.json" 2>/dev/null || continue
+    if git cat-file -e "$ev:receipts/$a/ended.json" 2>/dev/null \
+       || git cat-file -e "$ev:receipts/$a/evidence.json" 2>/dev/null; then
+      touch "$m/reconciled"; continue
+    fi
+    pin=${name: -40}; r=${a%%/*}
+    [[ $pin =~ ^[0-9a-f]{40}$ ]] || continue
+    if timeout 120 bash "$receipt_sh" interrupted "$a" "$r" "$pin" "$st" "" \
+         "no end receipt; the runner found it unended at a later dispatch (killed or power loss)" 2>&1 | sed 's/^/  /' \
+       && [[ ${PIPESTATUS[0]} == 0 ]]; then
+      touch "$m/reconciled"; say "receipt: $a recorded as interrupted"
+    fi
+  done
+}
+reconcile_interrupted
+
 # At most once per recipe and commit on this machine (mkdir is atomic).
 mark=$state/ran/$recipe-$ready
 cooperative=0
@@ -324,6 +436,7 @@ housed() {
 # refusal here consumes nothing (and is retried at a later dispatch, like an unready entry).
 staging=""
 if [[ $housing == podman ]]; then
+  stage=housing
   [[ -e $mark && ! -f $mark/resumable ]] \
     && finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
   staging=$state/housing/$recipe-$ready
@@ -331,6 +444,7 @@ if [[ $housing == podman ]]; then
       --pin "$ready" --runner "$runner_dir" --runner-commit "$runner_commit" --staging "$staging" \
     || finish "REFUSED: the podman housing could not be established (above); nothing was run" 5
 fi
+stage=already-ran
 resuming=0
 if ! mkdir "$mark" 2>/dev/null; then
   if ((cooperative)) && [[ -f $mark/resumable ]]; then
@@ -413,7 +527,7 @@ link_legacy_evidence() {
     bash "$receipt_sh" json schema:int=1 event=evidence attempt="$attempt" run="$run" \
       bundle="$run.tar.gz" evidence_commit="$commit" sha256="$digest" \
       size:int="$(git cat-file -s "refs/remotes/origin/evidence:$run.tar.gz" 2>/dev/null)" \
-      outcome="$(sed -n 's/^- \*\*Outcome:\*\* //p' "$f" | head -1)" head="$ready" repo="$repo" \
+      outcome="$(sed -n 's/^- \*\*Outcome:\*\* //p' "$f" | head -1)" head="$ready" repo="$repo" ${lane:+lane=$lane} \
       linked_from=captured-notice > "$rec"
     timeout 120 bash "$receipt_sh" publish "$attempt" evidence "$rec" 2>&1 | sed 's/^/  /'
     rm -f "$rec"
@@ -425,7 +539,10 @@ end_receipt() {  # <exit status>
   printf '%s %s\n' "${started:-}" "$1" > "$mark/observer-stage"
   [[ -n $attempt ]] || return 0
   link_legacy_evidence
-  timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
+  # a child ended by a signal (128+n) that this waiter forwarded or observed is interrupted, not failed
+  local outcome=""
+  (( $1 > 128 && $1 <= 159 )) && outcome=interrupted
+  RECEIPT_OUTCOME=$outcome timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
     | sed 's/^/  /'
   [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the ended receipt was not published"
 }
@@ -531,9 +648,29 @@ except (ValueError, TypeError):
 }
 start_overrun_watch
 
+check_status_unchanged() {
+  local before=$1 after
+  after=$(git status --porcelain)
+  if [[ "$after" != "$before" ]]; then
+    if [[ -n ${lane:-} ]]; then
+      # the exploratory lane resets the checkout after the run: a file left behind is discarded
+      say "note: recipe $recipe changed git status; the exploratory reset discards it"
+      diff -u <(printf '%s\n' "$before") <(printf '%s\n' "$after") | sed 's/^/  /' || true
+      return 0
+    fi
+    say "DIRTY: recipe $recipe changed git status (checkout left dirty)"
+    diff -u <(printf '%s\n' "$before") <(printf '%s\n' "$after") | sed 's/^/  /' || true
+    git status --short | sed 's/^/  /'
+    return 1
+  fi
+  return 0
+}
+
 if ((cooperative)); then
   [[ -n $attempt && $receipts == evidence ]] || finish "REFUSED: cooperative execution needs durable start receipt" 5
   ((${#args[@]} == 0)) || finish "REFUSED: cooperative arguments belong in the immutable plan" 5
+  status_before=""
+  [[ $housing == native ]] && status_before=$(git status --porcelain)
   if [[ $housing == podman ]]; then
     # the trusted driver, in the exact-pin clone's read-only working tree (data only)
     housed env -C "$staging/src" WORKSTATION_HOUSING_STAGING="$staging" \
@@ -542,11 +679,19 @@ if ((cooperative)); then
     python3 bench/cooperative.py "$plan" "$mark/batches" "$ready"
   fi
   rc=$?
-  if ((rc == 75)) && [[ -f $mark/resumable ]]; then
+  dirty=0
+  if [[ $housing == native ]] && ! check_status_unchanged "$status_before"; then
+    dirty=1
+    ((rc == 0 || rc == 75)) && rc=1
+  fi
+  if ((dirty == 0 && rc == 75)) && [[ -f $mark/resumable ]]; then
     finish "YIELDED: complete archived balanced batch; same exact attempt resumes" 75
   fi
   end_receipt "$rc"
   [[ -z $staging ]] || python3 -I "$runner_dir/bench/podman/housing.py" cleanup --staging "$staging"
+  if ((dirty)); then
+    finish "RUN FAILED: recipe $recipe changed git status (checkout left dirty)" 1
+  fi
   finish "cooperative demonstration ended with $rc" "$rc"
 fi
 
@@ -580,12 +725,25 @@ fi
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
 started=${started:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)."
-if just submit "$recipe" "${args[@]}"; then
+status_before=$(git status --porcelain)
+if housed just submit "$recipe" "${args[@]}"; then
+  rc=0
+else
+  rc=$?
+fi
+dirty=0
+if ! check_status_unchanged "$status_before"; then
+  dirty=1
+  ((rc == 0)) && rc=1
+fi
+if ((rc == 0)); then
   end_receipt 0
   finish "RUN DONE: just submit $recipe exited 0" 0
 else
-  rc=$?
   end_receipt "$rc"
   notice "**Failed:** \`just submit $recipe\` at \`$ready\` exited $rc, started $started, ended $(date -u +%Y-%m-%dT%H:%M:%SZ). The waiter's log on the workstation: \`$log\`."
+  if ((dirty)); then
+    finish "RUN FAILED: recipe $recipe changed git status (checkout left dirty)" 1
+  fi
   finish "RUN FAILED: just submit $recipe exited $rc" 1
 fi

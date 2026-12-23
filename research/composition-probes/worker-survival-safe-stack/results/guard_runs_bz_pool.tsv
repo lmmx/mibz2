@@ -1,0 +1,17 @@
+round	variant	arm	route	corpus	workers	hugetlb	width	api_ms	full_ms	user_ms	sys_ms	cpu_ms	minflt	majflt	rss_kib	out_len	fold
+1	default	stock	bz_pool	runs.bz2	2	0	2	8.291	8.291	4.019	4.019	8.038	916	0	4812	2500444	0xe1dac4291401d6b8
+1	default	full_safe	bz_pool	runs.bz2	2	0	2	13.360	13.360	7.445	0.000	7.445	946	0	5200	2500444	0xe1dac4291401d6b8
+1	default	wspell	bz_pool	runs.bz2	2	0	2	24.253	24.253	3.926	3.886	7.812	951	0	5172	2500444	0xe1dac4291401d6b8
+1	default	huff	bz_pool	runs.bz2	2	0	2	12.286	12.286	2.361	5.222	7.583	942	0	5456	2500444	0xe1dac4291401d6b8
+2	default	wspell	bz_pool	runs.bz2	2	0	2	10.383	10.383	2.295	5.772	8.067	946	0	5272	2500444	0xe1dac4291401d6b8
+2	default	full_safe	bz_pool	runs.bz2	2	0	2	12.218	12.218	7.300	0.000	7.300	946	0	5388	2500444	0xe1dac4291401d6b8
+2	default	stock	bz_pool	runs.bz2	2	0	2	9.511	9.511	2.375	6.109	8.484	945	0	4984	2500444	0xe1dac4291401d6b8
+2	default	huff	bz_pool	runs.bz2	2	0	2	13.027	13.027	2.319	5.315	7.634	944	0	5080	2500444	0xe1dac4291401d6b8
+3	default	huff	bz_pool	runs.bz2	2	0	2	8.507	8.507	7.340	0.000	7.340	942	0	5308	2500444	0xe1dac4291401d6b8
+3	default	full_safe	bz_pool	runs.bz2	2	0	2	12.267	12.267	7.296	0.000	7.296	947	0	5244	2500444	0xe1dac4291401d6b8
+3	default	wspell	bz_pool	runs.bz2	2	0	2	8.182	8.182	6.792	0.000	6.792	946	0	5388	2500444	0xe1dac4291401d6b8
+3	default	stock	bz_pool	runs.bz2	2	0	2	12.524	12.524	7.101	0.000	7.101	946	0	5368	2500444	0xe1dac4291401d6b8
+4	default	wspell	bz_pool	runs.bz2	2	0	2	9.651	9.651	2.508	4.985	7.493	947	0	5268	2500444	0xe1dac4291401d6b8
+4	default	stock	bz_pool	runs.bz2	2	0	2	13.042	13.042	2.238	5.796	8.034	947	0	4888	2500444	0xe1dac4291401d6b8
+4	default	full_safe	bz_pool	runs.bz2	2	0	2	14.046	14.046	2.289	5.774	8.063	946	0	4988	2500444	0xe1dac4291401d6b8
+4	default	huff	bz_pool	runs.bz2	2	0	2	8.770	8.770	2.120	4.578	6.698	943	0	5380	2500444	0xe1dac4291401d6b8

@@ -1,0 +1,1 @@
+No exclusive window after two waits. Shared four-CPU quota, unpinned.

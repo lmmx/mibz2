@@ -32,11 +32,27 @@ ROUTE = """        Decoder::Budget => whole(path, h, last, |d| {
 """
 
 
+
+def _pin():
+    """The registered pin, fetched once if this checkout lacks it (a shallow CI clone)."""
+    if sp.run(["git", "cat-file", "-e", f"{PIN}^{{commit}}"], cwd=ROOT).returncode:
+        sp.run(["git", "fetch", "--no-tags", "--depth=1", "origin", PIN], cwd=ROOT, check=True)
+    return PIN
+
 def before(path, needle, insert):
     data = path.read_text()
     if data.count(needle) != 1:
         raise ValueError(f"expected one insertion point {needle!r} in {path}")
     path.write_text(data.replace(needle, insert + needle))
+
+
+BASELINE = "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b"
+# The registered run's exact pin (its queue row, bench-prefix-budget-placement-i9). Everything staged from the
+# checkout besides the baseline `src/` comes from it, not from the working tree: the run at
+# the pin stages the same bytes as before, and a later `examples/ab.rs` (a dry run on a later
+# master) can neither move the staging's insertion points nor reach for library API the
+# baseline lacks.
+PIN = "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96"
 
 
 def append(path, data):
@@ -49,10 +65,21 @@ def stage(dest):
     if (ROOT / "target").resolve() not in dest.parents:
         raise ValueError("choose a fresh directory in target/")
     dest.mkdir(parents=True)
+    # The overlay is on the registered baseline's decoder source (the control, 15b5aaa0),
+    # not on whatever master's src has since become: once the placement is ported into src
+    # (0.5.31) staging it from HEAD would define its modules twice.
+    others = [f for f in FILES if f != "src"]
     archive = sp.check_output(
-        ["git", "archive", "HEAD", *FILES, *(PROBE / name for name in SOURCE)], cwd=ROOT
+        ["git", "archive", _pin(), *others, *(PROBE / name for name in SOURCE)], cwd=ROOT
     )
     sp.run(["tar", "-x", "-C", dest], check=True, input=archive)
+    try:
+        base = sp.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
+    except sp.CalledProcessError:
+        # a shallow checkout (CI fetches two commits) has no such tree: fetch exactly it
+        sp.run(["git", "fetch", "--no-tags", "--depth=1", "origin", BASELINE], cwd=ROOT, check=True)
+        base = sp.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
+    sp.run(["tar", "-x", "-C", dest], check=True, input=base)
     src = dest / "src"
     probe = dest / PROBE
     if hashlib.sha256((probe / "linear.rs").read_bytes()).hexdigest() != LINEAR_DIGEST:
