@@ -90,14 +90,36 @@ def test_shipped_forecasts_against_measured_walls():
     assert errors["bzreader_x1_1t"] == pytest.approx(0.1, abs=0.2)
 
 
-def test_prices_marked_current_apply_to_the_release_commit():
+def test_every_priced_stage_has_a_provenance_entry():
     doc = json.loads((HERE / "price-provenance.json").read_text())
-    rows = provenance_report(doc["release_commit"])
-    if any(r["state"] == "UNKNOWN" for r in rows):
+    covered = {st for e in doc["entries"] for st in e["stages"]}
+    planner = CostPlanner(release=SHIPPED_RELEASE)
+    for mode in MODES:
+        assert set(planner._base_stage_table(mode)) <= covered, mode
+
+
+def test_provenance_rule_invalidates_on_a_changed_file_or_build():
+    """Against the stage-counter pin, whose src/ and default features differ from the release."""
+    old_pin = "3271d52f660922c0d5d08856b407fa67e069f665"
+    rows = {r["price"]: r for r in provenance_report(old_pin)}
+    if any(r["state"] == "UNKNOWN" for r in rows.values()):
         pytest.skip("shallow clone: a pin is missing")
-    for row in rows:
-        if row["status"] == "current":
-            assert row["state"] == "applies", row
+    assert rows["mtf_rle2"]["state"] == "INVALIDATED"
+    assert "src/mtf.rs" in rows["mtf_rle2"]["changed"]
+    # no source file of this entry differs, but the default build does
+    assert rows["huffman_scan"]["changed"] == ["Cargo.toml default features"]
+
+
+@pytest.mark.parametrize("mode", ["1t_fused", "10t_stream", "10t_par_fused"])
+def test_fused_modes_flag_spell_settle(mode):
+    idea = IdeaSpec(price_deltas={"spell_settle": "0.8x"})
+    assert "spell_settle" in wall(CostPlanner(release=SHIPPED_RELEASE), mode, idea)["stale_stages_touched"]
+
+
+def test_streaming_saving_carries_its_caveat():
+    idea = IdeaSpec(price_deltas={"huffman_scan": "0.8x"})
+    res = wall(CostPlanner(release=SHIPPED_RELEASE), "10t_stream", idea)
+    assert any("provisional" in c for c in res["caveats"])
 
 
 def test_release_prices_match_the_evidence():

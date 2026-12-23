@@ -22,12 +22,18 @@ only what held evidence establishes.
    `10t_direct` that is 44.1 ms of a 193.9 ms wall (first repetition 155.5), and 29.1 ms of
    1,120 ms in `1t`. The model then spread this serial time over every stage through its
    efficiency factor (1.30), so **every `decode_parallel` saving was overstated by about a
-   quarter**. Call-only the wall is 149.8 ms and the factor 1.04. The 0.5.33 release receipts
+   quarter in milliseconds**. As a fraction of the wall, which the 3% and 5% bars use, it was
+   not: the baseline was inflated by the same factor (Huffman 20% cheaper reads -1.9% before and
+   -2.0% after). Call-only the wall is 149.8 ms and the factor 1.04. The 0.5.33 release receipts
    put the same call at 144.9 to 145.2 ms.
 2. **First touch was priced as per-row work.** On a fresh output the page faults land in
    `spelling`. `long-visit-pmu-i9` puts them at 3,049 kernel and 892 user cycles a 4 KiB page,
    flat across visit lengths: about 165 ms of CPU on x4, 37% of the stage. A rows (`m`) cut had
-   been credited with saving it. It now follows output bytes.
+   been credited with saving it. That part now follows output bytes. It does not account for
+   everything: rows still carry about 216 ms of the stage, against 99 ms for the same work at one
+   thread rescaled to the 10-core clock. The other 117 ms is unexplained (contended faults or SMT
+   sharing are candidates, neither measured), so a rows cut here is still credited with part of
+   it.
 3. **The long-word visit (#3877).** 8.685 ns at one thread (8.52 to 8.83 across three corpora and
    two methods), against the 14.1 and 15.2 ns coefficients and the 15.7 ns the count weights
    assumed. The effect depends on the route: on `decode_parallel` the long-visit share of
@@ -41,9 +47,11 @@ only what held evidence establishes.
    estimate registered for `wire-branchless`. The i9 arm carrying that kernel alone read 0.978
    [0.949, 1.008] on the whole wall, which does not resolve the ratio. The profile uses 0.294
    with the interval left open up to 0.453, and 3.76 ns a band (VM marginal; 8.1 on distinct
-   chunks) in place of the 8.0 to 9.3 ns a fixed 0.36/0.64 split implied.
+   chunks) in place of what a fixed 0.36/0.64 split implied (8.0 ns at one thread, 9.3 fused, 15.8 on
+   `decode_parallel`).
 5. **Routes.** `parallel_in_memory` was modelled by splicing stages of two other routes with an
-   assumed 1.04 tail; `par-fused-i9` had measured the route itself (tail 0.998). The streaming
+   assumed 1.04 tail; `par-fused-i9` had measured the route itself (tail 0.998), on a build before
+   0.5.34 and so before V6b elimination (`par_fused.rs` itself matches 0.5.34). The streaming
    reader runs 6 lazy workers at 10 unpinned threads since #3873, not 8. Fresh
    `decode_parallel`, the recycled-buffer engine, the lent readers and `decode_parallel_into`
    are different boundaries; only the first pays first touch every call. The kept-output
@@ -88,9 +96,10 @@ No price was fitted to any of these walls. Wikidata, x4 unless noted.
 | Huffman 20% cheaper, streaming reader | -28.96 ms (-19.4%) | -6.32 ms (-4.2%) | with 6 workers the worker station binds 6 ms below the scanner |
 | merge continuation bands (-25.9%), recycled engine | -1.55 ms | -1.10 ms (3.5 ns: -1.08; 8.1 ns: -1.41) | smaller wiring price and band marginal; small under both |
 
-The second is the least firm: the workers' per-thread prices are stale (cheaper shipped kernels
-would move the worker station down) and were measured with 8 workers. It says that the scanner is
-no longer comfortably the only station, not that the headroom is 6 ms.
+The second is the least firm, and the tool prints a caveat on it: the workers' per-thread prices
+predate the shipped kernels and were measured with 8 workers. With worker CPU 5%, 8% or 12.4%
+cheaper the same candidate reads -9.0%, -11.8% or -16.0% instead of -4.2%. It says that the
+scanner is no longer comfortably the only station, not that the headroom is 6 ms.
 
 ## Calibration debts, and the smallest experiment for each
 
@@ -100,8 +109,9 @@ no longer comfortably the only station, not that the headroom is 6 ms.
    `front-half-0535-stages` investigation is measuring the front half now.
 2. **Wiring price and band marginal.** If debt 1 waits: the `bandtime` pair (original against
    merged continuations) on the i9, one pinned core and ten.
-3. **Contended long visit and first touch.** The `long-visit-pmu` probe on ten threads; #3906
-   already pursues the first-touch half.
+3. **Contended long visit and first touch, and the 117 ms of `decode_parallel` spelling they do
+   not explain.** The `long-visit-pmu` probe on ten threads; #3906 already pursues the
+   first-touch half. Debt 1's `10t_direct` run would size the remainder.
 4. **Worker prices at 6 streaming workers**: `10t_stream` of debt 1 at the shipped cell.
 5. **Non-Open model on 0.5.35**: one breadth run of the six corpora on the release tag, then
    `validate-corpora` against it.

@@ -14,6 +14,7 @@ Usage examples:
   python3 research/cost-map/plan.py validate
   python3 research/cost-map/plan.py predict --release 0.5.33 --mode 1t --impl elimination=V6_in_ctx --impl elim_construct=V6b
   python3 research/cost-map/plan.py predict --mode 10t_par_fused --delta m=-30% --delta steps=+40%
+  python3 research/cost-map/plan.py atlas-rank candidates.json --release 0.5.35
   python3 research/cost-map/plan.py boundaries
   python3 research/cost-map/plan.py provenance
   python3 research/cost-map/plan.py predict --counts-tsv path/to/counts.tsv --mode 1t
@@ -26,6 +27,7 @@ import csv
 import json
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -272,7 +274,8 @@ class CostPlanner:
             return c4[tbl[st]["unit_key"]] * tbl[st]["ns"] / 1e6
 
         # 1. parallel_in_memory: the stages measured on the par_fused route itself
-        #    (par-fused-i9, par_fused.rs identical to 0.5.34), not spliced from two other routes.
+        #    (par-fused-i9: a build before 0.5.34, so before V6b elimination; par_fused.rs itself
+        #    matches 0.5.34), not spliced from two other routes.
         if mode == "10t_par_fused":
             measured = rp["par_fused_stages"]["stage_cpu_ms_x4"]
             induction = measured["induction"]
@@ -334,7 +337,9 @@ class CostPlanner:
         """Stages of `mode` whose measured price predates a kernel that ships in this release."""
         if self.release != SHIPPED_RELEASE:
             return {}
-        fused = mode in ("10t_par_fused", "10t_stream")
+        # 1t_fused is BzReader::new; kernel_routes.rs does not cover it, so it is taken to run
+        # the streaming route's kernels.
+        fused = mode in ("10t_par_fused", "10t_stream", "1t_fused")
         stale = {
             "elimination": "atlas-elim-bm8 ships; priced before it",
             "elim_construct": "elim-v6b ships; priced before it"
@@ -350,6 +355,24 @@ class CostPlanner:
         if mode in ("10t_par_fused", "10t_direct"):
             stale["magic_scan"] = "atlas-magic-avx2 ships; priced before it"
         return stale
+
+    def caveats(self, mode: str, changed: set[str]) -> list[str]:
+        """What a 0.5.35 prediction of `changed` stages in `mode` rests on beyond stale prices."""
+        if self.release != SHIPPED_RELEASE:
+            return []
+        out = []
+        if mode == "10t_stream" and changed:
+            out.append(
+                "streaming: worker prices were measured with 8 workers and older kernels; which "
+                "station binds (scanner or the 6 workers), and so any saving, is provisional"
+            )
+        if mode == "10t_direct" and "spelling" in changed:
+            out.append(
+                "decode_parallel spelling: about 117 ms of its CPU is neither 1-thread row work nor "
+                "first touch at the 1-thread price; it is carried on rows, so a row cut is credited "
+                "with part of it"
+            )
+        return out
 
     def _historical_stage_table(self, mode: str) -> dict[str, dict[str, Any]]:
         """Return baseline stage table for a given execution mode on Wikidata x4.
@@ -1020,6 +1043,7 @@ class CostPlanner:
                 for st, why in self.stale_stages(mode).items()
                 if st in stage_diffs and abs(stage_diffs[st]["delta_ms"]) > 1e-6
             },
+            "caveats": self.caveats(mode, {st for st, d in stage_diffs.items() if abs(d["delta_ms"]) > 1e-6}),
             "baseline": {
                 "wall_ms": base_wall["wall_ms"],
                 "wall_ci": [base_wall["wall_lo"], base_wall["wall_hi"]],
@@ -2069,8 +2093,28 @@ def cmd_boundaries(build: str) -> None:
     print("Lent-reader boundaries include hashing every delivered byte; 1-thread rows use the nearest mode.")
 
 
+def build_config(ref: str) -> dict[str, Any] | None:
+    """What Cargo.toml at `ref` says the default build compiles: features, dependencies, profiles."""
+    r = subprocess.run(["git", "show", f"{ref}:Cargo.toml"], cwd=HERE.parents[1], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    doc = tomllib.loads(r.stdout)
+    features = doc.get("features", {})
+    todo, enabled = list(features.get("default", [])), set()
+    while todo:
+        name = todo.pop()
+        if name not in enabled:
+            enabled.add(name)
+            todo.extend(features.get(name, []))
+    return {
+        "default features": sorted(enabled),
+        "dependencies": doc.get("dependencies", {}),
+        "profiles": doc.get("profile", {}),
+    }
+
+
 def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
-    """Whether each registered price still applies to `ref`: no file changed since `valid_at`."""
+    """Whether each registered price still applies to `ref`: same files and build since `valid_at`."""
     doc = json.loads((HERE / "price-provenance.json").read_text())
     root = HERE.parents[1]
     out = []
@@ -2085,6 +2129,9 @@ def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
             state, changed = "UNKNOWN", [f"commit missing; git fetch origin {e['valid_at']}"]
         else:
             changed = r.stdout.split()
+            then, now = build_config(e["valid_at"]), build_config(ref)
+            if then is not None and now is not None:
+                changed += [f"Cargo.toml {k}" for k in then if then[k] != now[k]]
             state = "INVALIDATED" if changed else "applies"
         out.append({**e, "state": state, "changed": changed})
     return out
@@ -2187,6 +2234,8 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
         print(f"\n=== Idea: {res['idea']} | mode={res['mode']} build={res['build']} release={res['release']} ===")
         for st, why in res["stale_stages_touched"].items():
             print(f"  STALE PRICE {st}: {why}")
+        for note in res["caveats"]:
+            print(f"  CAVEAT {note}")
         print(
             f"  Baseline:  {b['wall_ms']:7.2f} ms [{b['wall_ci'][0]:.2f}, {b['wall_ci'][1]:.2f}]  "
             f"{b['gb_s']:5.2f} GB/s  ({b['binding_station']})"
@@ -2288,7 +2337,12 @@ def main() -> None:
     pa.add_argument("candidates_json", help="JSON file containing candidate IdeaSpec list")
     pa.add_argument("--mode", choices=["1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="10t_par_fused")
     pa.add_argument("--json", action="store_true")
-    pa.add_argument("--release", choices=RELEASES, default=SHIPPED_RELEASE)
+    pa.add_argument(
+        "--release",
+        choices=RELEASES,
+        default=None,
+        help=f"Default {HISTORICAL_RELEASE}, so committed ranking scripts reproduce; pass {SHIPPED_RELEASE} for a new ranking",
+    )
 
     pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
     pp.add_argument("--name", default=None)
@@ -2313,8 +2367,8 @@ def main() -> None:
     pp.add_argument(
         "--release",
         choices=RELEASES,
-        default=SHIPPED_RELEASE,
-        help=f"Release profile; {HISTORICAL_RELEASE} reproduces records made before 2026-12-23",
+        default=None,
+        help=f"Release profile; default {SHIPPED_RELEASE} ({HISTORICAL_RELEASE} for --build jcc32, which has no overlay)",
     )
     pp.add_argument("--band-ns", type=float, default=None, help="0.5.35 wiring ns per band (measured range 3.5-8.1)")
 
@@ -2329,11 +2383,13 @@ def main() -> None:
         cmd_provenance(args.ref)
         return
     # prices, headroom and the validations are records of the historical profile
-    planner = CostPlanner(
-        build=args.build,
-        release=getattr(args, "release", HISTORICAL_RELEASE),
-        band_ns=getattr(args, "band_ns", None),
-    )
+    if args.cmd == "predict":
+        release = args.release or (SHIPPED_RELEASE if args.build == "default" else HISTORICAL_RELEASE)
+    elif args.cmd == "atlas-rank":
+        release = args.release  # None: historical, with the notice on stderr
+    else:
+        release = HISTORICAL_RELEASE
+    planner = CostPlanner(build=args.build, release=release, band_ns=getattr(args, "band_ns", None))
     if args.cmd == "prices":
         cmd_prices(planner, show_primitives=args.primitives)
     elif args.cmd == "headroom":
