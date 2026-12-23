@@ -5,11 +5,11 @@
   "custodian": "4dafd4ec74f0e5dd",
   "custody_deadline": "2026-12-23T12:17:48Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; 12:12Z sweep: peers 1 (#3921) and 3 (#3912) merged and natively archived; peer 2 (#3923 at 6ee005af, 30 passed, 2 running, 18 queued, needs independent recipe review, own check 16:10Z) idle, hold live; native archives=2; verified terminal retirements=2; outstanding custody=1",
+  "reason": "Custody deadline 12:17:48Z reached (final check 12:18Z). pref swarm, owner bound 3, all started, no refusal. Native archives 2: peer 1 (#3921 merged 508c4256), peer 3 (#3912 merged b17c4f07); holds released, unpushed_work false. Outstanding custody 1: peer 2 idle, not terminal, unpushed_work false; PR #3923 open at 6ee005af (30 passed, 5 running, 15 queued including rust, miri, fuzz-smoke; none failed), hold decoder-composition--stream-source-pool live to 18:22Z, own check 16:10Z; its i9 recipe is registered, not queued, and needs independent review. Left unarchived; independently takeable if the peer fails. No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:48Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-23T12:12:36Z"
+  "updated_at": "2026-12-23T12:18:41Z"
 }
