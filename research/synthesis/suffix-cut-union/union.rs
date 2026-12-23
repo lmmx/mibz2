@@ -58,6 +58,9 @@ struct Counts {
     bytes: usize,
     max_nodes: usize,
     max_temp: usize,
+    dp_reads: usize,
+    dp_tests: usize,
+    dp_arcs: usize,
 }
 fn scalar(a: &mut Arena) -> (Id, Id, usize) {
     let [x, y] = a[0].prev;
@@ -189,6 +192,59 @@ fn scatter(a: &mut Arena, s: usize, opp: &[Cut], cells: &[Cell], total: usize, c
     }
 }
 
+// Every admissible arc is a prefix of the exact 32x32 read at this
+// scalar position. Record costs and incoming arc, then replay the path.
+fn oracle(mut a: Arena, mut rem: usize, tax: usize, c: &mut Counts) -> (usize, Vec<[usize; 2]>) {
+    let mut best = vec![(0usize, 0usize, [0usize; 2])];
+    let mut i = 0;
+    while rem > 0 {
+        let lists = [read(&a, 0, 32, rem), read(&a, 1, 32, rem)];
+        c.dp_reads += lists[0].len() + lists[1].len();
+        let mut probes = Counts::default();
+        let (cells, _, _) = overlay(&lists, rem, false, &mut probes);
+        c.dp_tests += probes.compares;
+        let mut touched = [1usize, 1usize];
+        for j in 0..cells.len().max(1) {
+            if j > 0 {
+                for s in 0..2 {
+                    touched[s] += usize::from(cells[j].pair[s] != cells[j - 1].pair[s]);
+                }
+            }
+            let dest = i + j + 1;
+            if dest == best.len() {
+                best.push((usize::MAX, 0, [0; 2]));
+            }
+            let proposal = (best[i].0 + touched[0].max(touched[1]) + tax, i, touched);
+            if proposal < best[dest] {
+                best[dest] = proposal;
+            }
+            c.dp_arcs += 1;
+        }
+        rem -= scalar(&mut a).2;
+        i += 1;
+    }
+    assert_eq!(best.len(), i + 1);
+    let score = best[i].0;
+    let mut path = vec![];
+    while i != 0 {
+        let (_, from, cap) = best[i];
+        path.push(cap);
+        i = from;
+    }
+    path.reverse();
+    (score, path)
+}
+
+fn bands(a: &Arena, b: &Block) -> usize {
+    let (mut i, mut count) = (0, 0);
+    for id in list(a, 0) {
+        let rows = &b.q[i..i + a[id].w];
+        count += 1 + rows.windows(2).filter(|w| w[0].1 != w[1].1).count();
+        i += a[id].w;
+    }
+    count
+}
+
 fn reduce(
     mut a: Arena,
     mut remaining: usize,
@@ -198,9 +254,18 @@ fn reduce(
     c: &mut Counts,
 ) -> Arena {
     let mut control = a.clone();
+    let plan = if k <= 1 {
+        Some(oracle(a.clone(), remaining, k, c))
+    } else {
+        None
+    };
     c.max_nodes = c.max_nodes.max(a.len());
     while remaining > 0 {
-        let lists = [read(&a, 0, k, remaining), read(&a, 1, k, remaining)];
+        let caps = plan.as_ref().map_or([k, k], |(_, path)| path[c.groups]);
+        let lists = [
+            read(&a, 0, caps[0], remaining),
+            read(&a, 1, caps[1], remaining),
+        ];
         c.probes += lists[0].len() + lists[1].len();
         c.depth += lists[0].len().max(lists[1].len());
         let (cells, ends, amount) = overlay(&lists, remaining, mask, c);
@@ -292,6 +357,7 @@ fn reduce(
                     c.width_stores += 1;
                 }
                 a[cell.out].word = [&a[x].word[..], &a[y].word[..]].concat();
+                assert_eq!(a[cell.out].word, control[cell.out].word);
             }
             c.mixed += usize::from(strict == [true, true]);
             remaining -= amount;
@@ -305,6 +371,10 @@ fn reduce(
                 }
             }
         }
+    }
+    if let Some((score, path)) = plan {
+        assert_eq!(c.groups, path.len());
+        assert_eq!(c.depth + c.groups * k, score);
     }
     a
 }
@@ -506,7 +576,7 @@ fn small() {
                         t = end;
                     }
                 }
-                for k in [2, 4, 8, 16, 32] {
+                for k in [2, 4, 8, 16, 32, 0, 1] {
                     reduce(nodes.clone(), width, k, false, true, &mut Counts::default());
                 }
                 cases += 1;
@@ -520,7 +590,7 @@ fn small() {
         }
     }
     assert!(witness);
-    println!("{cases} exchanges x 5 widths");
+    println!("{cases} exchanges x 7 schedules");
     let (mut count, mut unfinished, mut periodic) = (0, 0, 0);
     for n in 1..=9 {
         for z in 0..(1 << n) {
@@ -558,7 +628,7 @@ fn main() {
     let Some(w) = env::args().nth(1) else {
         return small();
     };
-    println!("split\tid\tk\tmask\tn\tm\tbands\tsteps\tself\tgroups\tmixed\tboth\tprobes\tcompares\tdepth\tuseful_depth\tfallback\tedits\tscalar_links\tlinks\tstrict\twidth_stores\twords\tbytes\tnodes\tmax_temp");
+    println!("split\tid\tk\tmask\tn\tm\tfinal_nodes\tsteps\tself\tgroups\tmixed\tboth\tprobes\tcompares\tdepth\tuseful_depth\tfallback\tedits\tscalar_links\tlinks\tstrict\twidth_stores\twords\tbytes\tnodes\tmax_temp\tbands\tdp_reads\tdp_tests\tdp_arcs");
     for (split, size) in [("train", 117), ("heldout", 116)] {
         for id in 0..size {
             let f = format!("{w}/cols/{split}/{id}");
@@ -576,7 +646,10 @@ fn main() {
             let expected = fs::read(&block).unwrap();
             let mut reference = None;
             for mask in [false, true] {
-                for k in [2, 4, 8, 16, 32] {
+                for k in [2, 4, 8, 16, 32, 0, 1] {
+                    if mask && k <= 1 {
+                        continue;
+                    }
                     let mut c = Counts::default();
                     let a = reduce(b.a.clone(), b.n, k, mask, false, &mut c);
                     // Full equality of both live lists, widths and words transfers the
@@ -618,6 +691,10 @@ fn main() {
                         c.bytes,
                         c.max_nodes,
                         c.max_temp,
+                        bands(&a, &b),
+                        c.dp_reads,
+                        c.dp_tests,
+                        c.dp_arcs,
                     ] {
                         print!("\t{v}");
                     }

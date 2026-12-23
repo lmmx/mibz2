@@ -62,3 +62,15 @@ Also optimize that cost with a per-window surcharge of one level. Include
 self-closes via a scalar arc. Establish a finite ceiling, charge its own
 discovery and distinguish this from constructing the batches online.
 Use exactly the same objective and gate.
+
+### First census and replay lock
+
+84927b416, 233 blocks × 10 plans, all exact. The first TSV called the
+live node count (816,102) "bands". Those nodes still split at byte
+bucket boundaries. The replay labels that field final_nodes, adds the
+sealed band count, checks every individual put against the scalar word,
+and adds both optimum paths. Compare the first 26 fields of every
+original row numerically. Output is kept once, with every original
+counter. The DP arms use k=0/1 to denote per-window tax, always exact
+guard with at most 32 names per side. Their extra census pass includes
+another complete scalar reduction. Small replay passed.
