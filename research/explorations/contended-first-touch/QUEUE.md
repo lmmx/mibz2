@@ -11,6 +11,8 @@ an independent exact-head recipe review, the ordinary signal and a verified star
 ## Row at the pin
 
 The ab-recipe-validation gate validates only a recipe with a live row at the signalled commit, so this branch carries the
-recipe's unsignalled row in `bench/workstation-queue.txt` (as the PMU split's branch did). The queue-only change replaces
-it on master by the pinned form (`pin=` this branch's reviewed head, `claim=contended-first-touch-queue`, `pr=3906`,
-`review=`). The row is retired by the readback and the branch takes master's retirement when it merges.
+recipe's row in `bench/workstation-queue.txt`. It was added bare (as the PMU split's branch did) and then took master's
+pinned form when master was merged in, because both added the row at the same place and GitHub starts no pull-request
+checks while a pull request conflicts. The queue-only change moves the row's `pin=` and `review=` to this branch's
+reviewed head; the signalled head's own row names an earlier pin. The row is retired by the readback and the branch takes
+master's retirement when it merges.
