@@ -251,7 +251,7 @@ fn open_cells_admits_on_lazy_cells_count_gates() {
     );
 }
 
-/// The gates' edges, exactly: outright admission in `[1/64, 0.10)`, `m <= 0.27*n` capped band in
+/// The gates' edges, exactly: outright admission in `[1/64, 0.10)`, `m <= 0.30*n` capped band in
 /// `[0.10, 0.21)`, `Segmented` from `0.21` and below `1/64`, and the kernel's entry condition
 #[test]
 fn open_cells_gate_edges() {

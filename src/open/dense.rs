@@ -23,7 +23,7 @@ pub(super) fn dense_column(g: &mut Lcg, n: usize, long: u32) -> Vec<u8> {
 }
 
 /// The two-tier record-count gates' edges: sparse below 1/64, outright `Cap::NONE` for
-/// `1/64 <= r/n < 0.10`, capped `Cap::dense(n)` (`m <= 0.27 * n`) for `0.10 <= r/n < 0.21`
+/// `1/64 <= r/n < 0.10`, capped `Cap::dense(n)` (`m <= 0.30 * n`) for `0.10 <= r/n < 0.21`
 /// (retaining all 5 `wikidata` dense blocks at `r/n <= 0.206`, `m/n <= 0.257`), `None`
 /// (`Segmented`) for `r/n >= 0.21`, and the kernel's entry condition
 #[test]
@@ -66,20 +66,20 @@ fn dense_band_gate_edges() {
     assert_eq!(
         O::cap(120_000, 900_000, 0),
         Some(Cap {
-            m: 243_000,
+            m: 270_000,
             strips: 16_384,
         })
     );
-    assert_eq!(Cap::dense(1_000).m, 270, "exact 0.27 * n cap at n=1,000");
+    assert_eq!(Cap::dense(1_000).m, 300, "exact 0.30 * n cap at n=1,000");
     assert_eq!(
         Cap::dense(800_000).m,
-        216_000,
-        "exact 0.27 * n cap at n=800,000"
+        240_000,
+        "exact 0.30 * n cap at n=800,000"
     );
     assert_eq!(
         Cap::dense(900_000).m,
-        243_000,
-        "exact 0.27 * n cap at n=900,000 (> wikidata max 231,600)"
+        270_000,
+        "exact 0.30 * n cap at n=900,000 (> wikidata max 231,600)"
     );
     assert_eq!(ForcedOpenCells::cap(500, 1000, 0), Some(Cap::NONE));
 }
@@ -184,7 +184,7 @@ fn refusal_is_sticky_in_the_queues() {
 }
 
 /// `OpenCells` on columns spanning all three bands (`r/n < 0.10`, `0.10 <= r/n < 0.21`,
-/// `r/n >= 0.21`): opened outright below 0.10, gated by `Cap::dense` (`m <= 0.27 * n`) in
+/// `r/n >= 0.21`): opened outright below 0.10, gated by `Cap::dense` (`m <= 0.30 * n`) in
 /// `[0.10, 0.21)`, and routed straight to `Segmented` from 0.21; the plain inverse's output
 /// whatever the route, through one decoder reused
 #[test]
@@ -199,7 +199,7 @@ fn dense_band_routes_and_decodes_exactly() {
             2_000 + g.below(120_000) as usize
         };
         let l = if i % 4 == 0 {
-            // Moderate short runs (1..=6) with periodic long runs: r/n in [0.10, 0.21) with m/n > 0.27
+            // Moderate short runs (1..=6) with periodic long runs: r/n in [0.10, 0.21) with m/n > 0.30
             let mut col = Vec::with_capacity(n);
             let mut c = 0u8;
             let long = 20 + g.below(25);
@@ -302,7 +302,7 @@ fn within_cap_matches_construction_and_skips_first_pass() {
         }
     }
 
-    // A refused `[0.15, 0.21)` dense-band block (`!lazy_counts_admit`, `m > 0.27 * n`) skips
+    // A refused `[0.15, 0.21)` dense-band block (`!lazy_counts_admit`, `m > 0.30 * n`) skips
     // `Kernel::try_run` entirely via `within_cap`, while a refused `[0.10, 0.15)` block skips
     // `within_cap` and refuses cleanly inside Pass 1 with identical route and output.
     let mut cells = OpenCells::default();

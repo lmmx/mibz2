@@ -2222,7 +2222,7 @@ pub(crate) const LIMIT: u32 = 16;
 /// - `1/64 <= r/n < 0.10` (`OPEN_OUTRIGHT`): admitted outright (`Cap::NONE`), zero `within_cap`
 ///   overhead on 194/233 full `wikidata` blocks;
 /// - `0.10 <= r/n < 0.21` (`OPEN_BAND`): checked by `within_cap` against `Cap::dense(n)`
-///   (`m <= min(256_000, 0.27 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
+///   (`m <= min(270_000, 0.30 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
 ///   blocks (including the 5 dense blocks at `r/n = 0.151..0.206`, `m/n = 0.221..0.257`) inside
 ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
 ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
@@ -2231,8 +2231,8 @@ pub(crate) const LIMIT: u32 = 16;
 ///   dropping the dead `[0.21, 0.28)` dense tail.
 const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
 const OPEN_BAND: (usize, usize) = (21, 100);
-const DENSE_M: u32 = 256_000;
-const DENSE_M_RATIO: (u64, u64) = (27, 100);
+const DENSE_M: u32 = 270_000;
+const DENSE_M_RATIO: (u64, u64) = (30, 100);
 const DENSE_STRIPS: usize = 16_384;
 
 /// What the open kernel may take of a block, checked by its first pass
@@ -2251,7 +2251,7 @@ impl Cap {
         strips: usize::MAX,
     };
 
-    /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
+    /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(270_000, 0.30 * n)`)
     pub(crate) fn dense(n: usize) -> Cap {
         Cap {
             m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
@@ -2261,7 +2261,7 @@ impl Cap {
 }
 
 /// The workers' default inverse-BWT kernel: the open kernel outright on run-route blocks in
-/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.27 * n`
+/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.30 * n`
 /// and `strips <= 16_384`; `Segmented` directly on every other block (`r/n >= 0.21`, `r/n < 1/64`,
 /// and the column route). The output is the same either way.
 pub type OpenCells = OpenCellsOf<false>;
