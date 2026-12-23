@@ -5,11 +5,11 @@
   "custodian": "ea205cab358d7518",
   "custody_deadline": "2026-12-23T12:18:42Z",
   "mode": "swarm",
-  "reason": "Owner bound and runtime headroom 3. Formal Lean cost maps of structural decoder work. native archives=0; verified terminal retirements=0; outstanding custody=3; First independent full clone, live permissions, atomic push path and pinned Rust verified. Finite bounded join, no refill.",
+  "reason": "Owner bound and runtime headroom 3. Formal Lean cost maps of structural decoder work. native archives=0; verified terminal retirements=2; outstanding custody=1; PRs 3926 da29a0630 and 3927 e215c1458 have exact pending integration continuations, released reservations and clean departure audits. Remaining peer active. Bounded join, no refill.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-23T10:18:42Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:20:38Z"
+  "updated_at": "2026-12-23T10:59:21Z"
 }
