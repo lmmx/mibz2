@@ -10,8 +10,8 @@ Every changed path falls into one scope:
 - research: an artifact under research/ that no job here reads. Workflows with their own
   triggers are not affected: AB recipe validation, frontier, attribution, site and Lean docs.
 - anything else (None): the full suite. That includes a research path that the decoder build
-  or its tests read (RESEARCH_BUILD_INPUTS) or that a live queue row's validator reads
-  (live_recipe_inputs).
+  or its tests read (RESEARCH_BUILD_INPUTS) or that a live queue row's validator can read,
+  directly or through the code it runs (live_recipe_inputs).
 Data mixes with any one scope; two scopes together, any unknown path, an empty diff or an
 unavailable comparison select the full suite.
 
@@ -120,31 +120,89 @@ def within(path, roots):
     return any(path == root or path.startswith(root + "/") for root in roots)
 
 
+CODE = (".py", ".sh", ".rs", ".toml", ".just")
+# How code names a path: research/x/y, ../y, "research" / "x" / "y" or "research", "x", "y"
+NAMED = (r"(research|\.\.)/[A-Za-z0-9_./-]+"
+         r"""|["']research["']( *[/,] *["'][A-Za-z0-9_./-]+["'])+""")
+
+
+def committed(ref, *paths, cwd=ROOT):
+    """The files at `ref` under `paths`. Raises when git cannot say."""
+    listing = subprocess.run(
+        ["git", "ls-tree", "-r", "-z", "--name-only", ref, "--", *paths],
+        cwd=cwd, capture_output=True, text=True, check=True,
+    ).stdout
+    return [path for path in listing.split("\0") if path]
+
+
+def follow_references(ref, roots, cwd=ROOT):
+    """`roots`, and every research path that code in them names, and so on.
+
+    A driver can import a planner or copy a sibling's source, so a recipe's inputs do not end at
+    its own directory. Whole paths (research/x/y) and relative ones (../y) both count, comments
+    included. A name counts when a file or directory at `ref` has it.
+    """
+    files = set(committed(ref, "research", cwd=cwd))
+    folders = {parent for path in files for parent in parents(path)}
+    roots, todo = set(roots), list(roots)
+    while todo:
+        root = todo.pop()
+        code = [path for path in files if within(path, {root}) and path.endswith(CODE)]
+        if not code:
+            continue
+        found = subprocess.run(
+            ["git", "grep", "-I", "-o", "-z", "-E", NAMED, ref, "--", *code],
+            cwd=cwd, capture_output=True, text=True,
+        )
+        if found.returncode not in (0, 1):
+            raise ValueError(found.stderr.strip())
+        for line in found.stdout.splitlines():
+            source, name = line.removeprefix(f"{ref}:").split("\0")
+            name = re.sub(r"[\"'] *[/,] *[\"']", "/", name).strip("\"'")
+            if name.startswith("../"):
+                name = os.path.normpath(os.path.join(os.path.dirname(source), name))
+            name = name.rstrip("./")
+            if name in files and name.count("/") > 1:
+                name = os.path.dirname(name)
+            if name.count("/") and (name in files or name in folders) and not within(name, roots):
+                roots.add(name)
+                todo.append(name)
+    return roots
+
+
+def parents(path):
+    while path := os.path.dirname(path):
+        yield path
+
+
 def live_recipe_inputs(ref, cwd=ROOT):
-    """Research paths read by the validators of the recipes with a live queue row at `ref`.
+    """Research paths that the validators of the recipes with a live queue row at `ref` can read.
 
     The recipes and their declared inputs come from bench/ab_recipe_ci.py, which keys AB recipe
-    validation on them. A file also named in the validator's definition or in the recipe's plan
-    counts with its whole directory. Raises when any of it cannot be read.
+    validation on them. To those are added the files named in the validator's definition or in the
+    recipe's plan, each with its directory, and whatever the code in all of them names in turn.
+    Raises when any of it cannot be read, so that the caller runs everything.
     """
     sys.path.insert(0, os.path.join(ROOT, "bench"))
     import ab_recipe_ci
 
+    if not committed(ref, ab_recipe_ci.QUEUE, cwd=cwd):
+        raise ValueError(f"no {ab_recipe_ci.QUEUE} at {ref}")
     spec = ab_recipe_ci.inputs_spec(cwd, ref)
-    found = set()
+    found = {path.rstrip("/") for path in spec["shared"]}
     for name in ab_recipe_ci.live_validators(cwd, ref):
         entry = spec["recipes"].get(name) or ab_recipe_ci.static_entry(cwd, ref, name)
         found |= {path.rstrip("/") for path in entry["paths"]}
-        plan = subprocess.run(
-            ["git", "show", f"{ref}:bench/cooperative/{name}.json"],
-            cwd=cwd, capture_output=True, text=True,
-        ).stdout
-        text = "\n".join([*ab_recipe_ci._definition_closure(cwd, ref, name), plan])
-        for path in RESEARCH_PATH.findall(text):
+        text = ab_recipe_ci._definition_closure(cwd, ref, name)
+        for plan in committed(ref, f"bench/cooperative/{name}.json", cwd=cwd):
+            text.append(subprocess.run(
+                ["git", "show", f"{ref}:{plan}"], cwd=cwd, capture_output=True, text=True, check=True,
+            ).stdout)
+        for path in RESEARCH_PATH.findall("\n".join(text)):
             folder = os.path.dirname(path)
             is_file = "." in os.path.basename(path)
             found.add(folder if is_file and folder != "research" else path)
-    return {path for path in found if path.startswith("research/")}
+    return follow_references(ref, {path for path in found if path.startswith("research/")}, cwd)
 
 
 def scope(path, live=()):
@@ -342,12 +400,18 @@ def self_test_events():
         full, light = (True, True), (False, False)
         run("init", "-q")
         # bench-r's inputs are read from its own text; bench-d's are only declared
-        spec = json.dumps({"version": 1, "shared": [], "recipes": {
+        spec = json.dumps({"version": 1, "shared": ["research/shared/s.txt"], "recipes": {
             "bench-d": {"paths": ["research/declared"], "builds": False}}})
         base = commit({queue: row + row_d, "Justfile": "import '.just/r.just'\n", just: recipe,
                        "bench/ab-validation-inputs.json": spec, "src/lib.rs": "\n",
                        "bench/cooperative/bench-r.json": '{"child": "research/planned/child.sh"}\n',
-                       "research/r/validate.py": "\n", "research/r/data.txt": "\n",
+                       # the driver imports a planner, which reads its results and a sibling
+                       "research/r/validate.py": "sys.path.insert(0, 'research/plan')\n",
+                       "research/plan/plan.py": "open('../sib/clock.rs')\n"
+                                         "ROOT / 'research' / 'split' / 'x.rs'\n",
+                       "research/split/x.rs": "\n",
+                       "research/plan/results/prices.json": "{}\n", "research/sib/clock.rs": "\n",
+                       "research/shared/s.txt": "\n", "research/r/data.txt": "\n",
                        "research/other/x.rs": "\n"})
         pure = {"research/other/x.rs": "// new\n", "research/new/README.md": "x\n",
                 "docs/journal/x.md": "x\n", "frontier/deltas/x.md": "x\n"}
@@ -363,6 +427,10 @@ def self_test_events():
                      "research/declared/x.txt"):
             assert outcome(base, {path: "changed\n"}) == full, path
         assert outcome(base, {"research/top2.txt": "x\n"}) == light
+        # one that is only reached through the driver's code, or that every recipe shares
+        for path in ("research/plan/plan.py", "research/plan/results/prices.json",
+                     "research/sib/clock.rs", "research/split/x.rs", "research/shared/s.txt"):
+            assert outcome(base, {path: "changed\n"}) == full, path
         # mixed with production source, or with the queue
         assert outcome(base, {**pure, "src/lib.rs": "// x\n"}) == full
         assert outcome(base, {**pure, queue: "# " + row + row_d}) == full
@@ -377,6 +445,8 @@ def self_test_events():
         run("checkout", "-q", "--detach", base)
         broken = commit({"bench/ab-validation-inputs.json": "{"})
         assert outcome(broken, pure) == full
+        run("checkout", "-q", "--detach", base)
+        assert outcome(commit({queue: None}), pure) == full, "no queue is not an empty queue"
 
 
 def self_test():
