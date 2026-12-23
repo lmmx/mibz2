@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-contended-first-touch-i9/20261223T164552Z-4ec4a8a9d54f",
+ "branch": "claude/eager-pasteur-j0qzhs",
+ "eta": "2026-12-23T17:30:52Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2700,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-contended-first-touch-i9-20261223T164540Z.log",
+ "overdue_at": "2026-12-23T18:15:52Z",
+ "overrun_factor": 2,
+ "pin": "4ec4a8a9d54f55b70a46588425b4cca259a730f9",
+ "recipe": "bench-contended-first-touch-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-23T16:45:52Z"
+}
