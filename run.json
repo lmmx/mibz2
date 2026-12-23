@@ -5,11 +5,11 @@
   "custodian": "2fc38e5a040c4437",
   "custody_deadline": "2026-12-23T14:09:18Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; peer 2 verified terminally retired (clone depart exit 0; no active processes; read-only PR #3923 review 6479067843 at 6ee005af FIT TO QUEUE, B5 not required, plus #3940 vs #3925/#3936 overlap check; no holds taken; 17 CI checks still pending on #3923); peer 1 active on #3940; native archives=0; verified terminal retirements=1; outstanding custody=1",
+  "reason": "pref swarm, owner bound 2, no refill; both peers verified terminally retired (both clone depart exit 0, no active processes); PR #3940 at 9935e93e reviewed 6479065963 (B5 PASS off-by-default front-ranks, Miri NOT RUN, FIT TO QUEUE pending CI and queue; hold decoder-composition--program-retained-ranks released=true); PR #3923 at 6ee005af reviewed 6479067843 and 6479086888 (B5 not required, FIT TO QUEUE pending CI and queue; live hold untouched); #3940 vs #3925/#3936 overlap documented; native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T12:09:18Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-23T12:21:56Z"
+  "updated_at": "2026-12-23T12:23:17Z"
 }
