@@ -5,11 +5,11 @@
   "custodian": "a2cb9d129a55efbb",
   "custody_deadline": "2026-12-23T14:09:19Z",
   "mode": "swarm",
-  "reason": "12:15Z sweep: peers 1 and 2 running, nothing to archive. No refill; custody deadline 14:09:19Z. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "12:21Z sweep: peers 1 and 2 running, nothing to archive. No refill; custody deadline 14:09:19Z. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T12:09:19Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-23T12:15:42Z"
+  "updated_at": "2026-12-23T12:21:27Z"
 }
