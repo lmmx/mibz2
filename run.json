@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0e70ef46972e16f7",
   "custody_deadline": "2026-12-23T12:17:57Z",
   "mode": "swarm",
-  "reason": "Custody deadline 12:17:57Z reached. pref swarm, owner bound 3, all started, no refusal. Native archives 1: peer 3 (PR #3936 at 86c7749e, hold released; now conflicts with master, independently takeable). Outstanding custody 2, both idle awaiting backlogged CI, unpushed_work false, work on origin: peer 1 PR #3940 at 9935e93e (needs independent B5 and FIT TO QUEUE; hold program-retained-ranks re-acquired for repair, live to 14:13Z, own check 12:30Z); peer 2 PR #3920 at 22bb912d (own gated merge armed; hold explore--output-page-install live to 18:26Z). Left unarchived; independently takeable if they fail. No refill, successor or further wakeup. native archives=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "Post-deadline update 12:54Z: peer 2 archived (PR #3920 merged as b077946031 at verified head 22bb912d, hold released, unpushed_work false, READY TO ARCHIVE stated). Peer 3 archived earlier (PR #3936 open, independently takeable, needs master conflict check). Outstanding custody 1: peer 1 running on its own PR #3940 at f821432b (needs independent B5 and FIT TO QUEUE; hold program-retained-ranks released). No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:57Z",
   "state": "draining",
-  "unarchived": 2,
-  "updated_at": "2026-12-23T12:17:36Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T12:53:55Z"
 }
