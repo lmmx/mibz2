@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "grothendieckian-synthesis--suffix-cut-union"
+critical = false
+declared_at = 1798022371
+dep = "pr:3915@214f5127de8de77e8916b636eb23c11197e39504"
+independent = false
+key = "grothendieckian-synthesis--suffix-cut-union--integrate"
+next = "Carry PR #3915 under grothendieckian-synthesis --investigation suffix-cut-union --mechanism mixed-rauzys-cut-merge --checkpoint research/suffix-cut-union, question and draws-on as recorded on its origin lease. Confirm all checks on 214f5127de8de77e8916b636eb23c11197e39504, verify lease, merge under frontier/OPERATIONS.md only at that head, verify merged SHA, release. No further measurements."
+priority = 3
+state = "waiting"
