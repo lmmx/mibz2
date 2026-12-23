@@ -63,8 +63,21 @@ mibz2::BzReader::parallel_in_memory(data, threads).read_to_end(&mut whole)?;
 
 This gives the same contiguous bytes in 0.5.35 already, keeps its memory in the same way, and lets the caller own the `Vec`. It differs in three
 ways: its input must be `'static`; an error is an `io::Error` and leaves the blocks before it in the `Vec`; and every block is copied into the `Vec` by the calling thread.
-**Whether the new API is worth its place depends on how much faster it is than this,** which no run had measured. On the VM at 4 threads the two looked level.
-`bench-decode-into-r5-i9` times them side by side: first, repeat and growing-file calls, frees, and memory. It decides nothing by itself.
+**Whether the new API is worth its place depends on how much faster it is than this.** On a 4-core VM at 4 threads it is not faster
+(eight paired rounds, `r5/results/vm.jsonl`; ratio of `into` to the reader, under 1 being faster):
+
+| | first call | later calls | each file once, with frees | peak RSS | held between calls |
+|---|--:|--:|--:|--:|--:|
+| x4 | 0.989 [0.954, 1.025] | 1.039 [0.999, 1.081] | 0.991 [0.956, 1.027] | 1.020 | 899 against 880 MiB |
+| six files | 1.002 [0.941, 1.066] | 1.028 [0.969, 1.091] | 1.022 [0.972, 1.075] | 1.021 | 950 against 936 MiB |
+| text, 63.5 MB | 0.920 [0.840, 1.007] | 1.067 [0.935, 1.218] | 0.924 [0.843, 1.012] | 1.619 | 85 against 42 MiB |
+
+So there the gain over `decode_parallel` on later calls (0.856 and 0.890) is the reused memory's, and the reader has it too. 4 threads is the general route, where
+`into` copies as the reader does. The direct route, which copies no blocks, needs more threads than this VM has: **only the i9 can say whether it separates the two.**
+`bench-decode-into-r5-i9` times them side by side at 10 threads and at 4. It decides nothing by itself.
+
+The same rounds on the fallback: first call on x4 1.004 [0.940, 1.072] times v0.5.35's (3.180 on the i9 before the fix), the six files once each 0.904 [0.866, 0.943], and
+`decode_parallel` itself 1.000 [0.946, 1.057] and 0.978 [0.920, 1.039]. The VM's intervals are too wide to pass the registered limits; the i9 decides.
 
 ## 4. The i9 confirmation
 

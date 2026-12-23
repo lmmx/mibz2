@@ -22,3 +22,6 @@ long as `into`. Ratios to v0.5.35's `decode_parallel` unless said.
 | memory held between calls | the same within 10% |
 
 Classes: NO LOSS, UNCHANGED twice, MATERIAL, NO COST, HOLDS, RESOLVED, WITHIN. Least sure: the reader at 10 threads.
+
+Added the same day, still before any i9 row, with nothing above changed: eight VM rounds at 4 threads gave `into` over the reader as 0.989 first and 1.039
+[0.999, 1.081] later on x4 (`results/vm.jsonl`).
