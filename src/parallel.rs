@@ -5532,6 +5532,43 @@ mod plan_tests {
         }
     }
 
+    /// A block of long runs expands far past twice its length. The settle declines it at the first
+    /// page that shows so. It used to put that page off and search the whole region again with
+    /// each later one.
+    #[test]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
+    fn a_block_of_long_runs_is_declined_without_rescanning() {
+        let mut x = 0x2545_f491_4f6c_dd1du64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let mut raw = Vec::new();
+        while raw.len() < 20_000_000 {
+            let n = 1 + next() as usize % 900;
+            raw.extend(std::iter::repeat_n(b"xyz"[next() as usize % 3], n));
+        }
+        let enc = crate::placed::tests::bzip2(&raw, "-9");
+        let coded = raw.len() / 20; // at most: about 5 coded bytes for each run of up to 255
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let walked = crate::open::witness::WALKED.load(std::sync::atomic::Ordering::Relaxed);
+        crate::open::SCANNED.with(|s| s.set(0));
+        // one worker: this thread
+        let (out, _) = crate::placed::contiguous::budget::attempt_budget(&enc, 1, usize::MAX)
+            .unwrap_or_else(|| (crate::decode(&enc).unwrap(), 0));
+        assert!(out == raw);
+        let walked =
+            crate::open::witness::WALKED.load(std::sync::atomic::Ordering::Relaxed) - walked;
+        let scanned = crate::open::SCANNED.with(|s| s.get());
+        eprintln!("walked {walked}, scanned {scanned}, coded at most {coded}");
+        assert!(walked > 0, "the block no longer reaches the settle");
+        assert!(scanned < coded, "{scanned} bytes searched");
+    }
+
     /// (Miri-sized) the deferred interval tour end to end on a checked-in 400 KB stream (19 KB compressed) of word
     /// text with runs of many lengths: capture, edited dictionary, tape recording through
     /// `chase_pages`, spelling with tile CRCs, a reused `Program`, and the forced bypass, all at

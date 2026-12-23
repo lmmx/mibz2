@@ -3592,6 +3592,12 @@ mod direct_spell_tests;
 pub(crate) use out_tail_tour::program::witness;
 #[cfg(feature = "out-scratch-flat")]
 pub(crate) use out_tail_tour::program::Program;
+#[cfg(all(
+    test,
+    feature = "out-scratch-flat",
+    not(feature = "a6b-endpoint-redesign")
+))]
+pub(crate) use out_tail_tour::SCANNED;
 
 /// What [`OpenCells::try_program`] made of a block
 #[cfg(feature = "out-scratch-flat")]
