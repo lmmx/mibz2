@@ -1,0 +1,11 @@
+action = "review-worker-only-0535-v2"
+by = "codex"
+claim = "low-thread-open-unification"
+critical = false
+declared_at = 1798023393
+dep = "pr:3402@395fb191d8479db3eaf82d49a0052f248e91af3d"
+independent = true
+key = "low-thread-open-unification--review-worker-only-0535-v2"
+next = "Independently review the amended bench-low-thread-worker-only-i9 registration and its pins under C6 at PR #3402 395fb191d8479db3eaf82d49a0052f248e91af3d. Use take-review low-thread-open-unification --pr 3402 --head 395fb191d8479db3eaf82d49a0052f248e91af3d, verify CI including occupancy, queue only with FIT TO QUEUE, ownership and exact green gates. Read the hardware verdict before merge and finalise the ledger upon adoption."
+priority = 1
+state = "waiting"
