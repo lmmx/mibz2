@@ -1,0 +1,131 @@
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/f3dec31efdf76500c3159d1288056a17/scratch/cg_direct_wd.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 395403276
+Trigger: Program termination
+Profiled target:  research/composition-probes/front-half-0535-stages/target/release/front-half-0535-probe bench direct_i9 8 /home/antigravity/.gemini/jetski/brain/f3dec31efdf76500c3159d1288056a17/scratch/corpora/wikidata.bz2 1 (PID 41778, part 1)
+Events recorded:  Ir Bc Bcm Bi Bim
+Events shown:     Ir Bc Bcm Bi Bim
+Event sort order: Ir Bc Bcm Bi Bim
+Thresholds:       0.2 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     Bc                   Bcm                 Bi               Bim            
+--------------------------------------------------------------------------------
+3,285,597,207 (100.0%) 360,592,948 (100.0%) 11,626,884 (100.0%) 557,873 (100.0%) 4,766 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Bc                  Bcm                Bi               Bim           file:function
+--------------------------------------------------------------------------------
+419,400,465 (12.76%)          3 ( 0.00%)         0                4 ( 0.00%)   4 ( 0.08%)  research/composition-probes/front-half-0535-stages/src/main.rs:front_half_0535_probe::main [/home/antigravity/lmmx/peers/20261223T101619Z-185de0-1/research/composition-probes/front-half-0535-stages/target/release/front-half-0535-probe]
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: research/composition-probes/front-half-0535-stages/src/main.rs
+--------------------------------------------------------------------------------
+Ir                   Bc         Bcm        Bi         Bim        
+
+-- line 121 ----------------------------------------
+          .          .          .          .          .               w.write(0x177245, 24);
+          .          .          .          .          .               w.write(0x385090, 24);
+          .          .          .          .          .               w.write(combined as u64, 32);
+          .          .          .          .          .               (w.finish(), blocks.len(), total_out)
+          .          .          .          .          .           }
+          .          .          .          .          .           
+          .          .          .          .          .           fn fnv1a(bytes: &[u8]) -> u64 {
+          .          .          .          .          .               let mut h = 0xcbf2_9ce4_8422_2325u64;
+209,700,196 ( 6.38%) .          .          .          .               for &b in bytes {
+209,700,196 ( 6.38%) .          .          .          .                   h = (h ^ b as u64).wrapping_mul(0x100_0000_01b3);
+          .          .          .          .          .               }
+          .          .          .          .          .               h
+          .          .          .          .          .           }
+          .          .          .          .          .           
+          8 ( 0.00%) .          .          .          .           fn main() {
+          3 ( 0.00%) 0          0          1 ( 0.00%) 1 ( 0.02%)      let args: Vec<String> = std::env::args().collect();
+      1,722 ( 0.00%) 281 ( 0.00%) 43 ( 0.00%) 34 ( 0.01%) 7 ( 0.15%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/env.rs:std::env::args (1x)
+          2 ( 0.00%) 1 ( 0.00%) .          .          .               if args.len() < 2 {
+          .          .          .          .          .                   eprintln!("usage: probe <extract OUT IN... | extract-n N OUT IN | bench MODE THREADS CORPUS [REPS]>");
+          .          .          .          .          .                   std::process::exit(2);
+          .          .          .          .          .               }
+          .          .          .          .          .               match args[1].as_str() {
+          .          .          .          .          .                   "extract" => {
+          .          .          .          .          .                       let out = Path::new(&args[2]);
+          .          .          .          .          .                       let mut stream = Vec::new();
+          .          .          .          .          .                       let (mut tot_b, mut tot_n) = (0, 0);
+-- line 145 ----------------------------------------
+-- line 156 ----------------------------------------
+          .          .          .          .          .                   "extract-n" => {
+          .          .          .          .          .                       let max_b: usize = args[2].parse().unwrap();
+          .          .          .          .          .                       let out = Path::new(&args[3]);
+          .          .          .          .          .                       let p = Path::new(&args[4]);
+          .          .          .          .          .                       let (s, nb, nn) = extract_window(p, 9, Some(max_b));
+          .          .          .          .          .                       std::fs::write(out, &s).unwrap();
+          .          .          .          .          .                       eprintln!("{}: {nb} blocks, {nn} decoded bytes, {} bz2 bytes", args[4], s.len());
+          .          .          .          .          .                   }
+          1 ( 0.00%) 1 ( 0.00%) .          .          .                   "bench" => {
+          1 ( 0.00%) .          .          .          .                       let mode = &args[2];
+          1 ( 0.00%) .          .          .          .                       let threads: usize = args[3].parse().unwrap();
+          .          .          .          .          .                       let corpus = std::fs::read(&args[4]).unwrap();
+          1 ( 0.00%) .          .          .          .                       let reps: usize = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(1);
+          .          .          .          .          .                       let mut times_ms = Vec::with_capacity(reps);
+          1 ( 0.00%) .          .          .          .                       let mut out_len = 0usize;
+          1 ( 0.00%) .          .          .          .                       let mut hash = 0u64;
+          .          .          .          .          .                       for _ in 0..reps {
+          4 ( 0.00%) 0          0          1 ( 0.00%) 1 ( 0.02%)                  let t0 = Instant::now();
+         29 ( 0.00%) 4 ( 0.00%) 1 ( 0.00%) 1 ( 0.00%) 1 ( 0.02%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/time/unix.rs:<std::time::Instant>::now (1x)
+          .          .          .          .          .                           let (len, h) = match mode.as_str() {
+          .          .          .          .          .                               "direct" => {
+          .          .          .          .          .                                   let out = decode_parallel(&corpus, threads).expect("decode_parallel");
+          .          .          .          .          .                                   (out.len(), fnv1a(&out))
+          .          .          .          .          .                               }
+          1 ( 0.00%) 1 ( 0.00%) .          .          .                               "direct_i9" => {
+          .          .          .          .          .                                   let i9 = mibz2::parallel::Machine::of(10, 2, 20 << 20);
+          4 ( 0.00%) .          .          .          .                                   let out = mibz2::parallel::with_machine(i9, || {
+    604,519 ( 0.02%) 75,000 ( 0.02%) 9,739 ( 0.08%) 4,609 ( 0.83%) 725 (15.21%)  => /home/antigravity/lmmx/peers/20261223T101619Z-185de0-1/src/parallel.rs:mibz2::parallel::with_machine::<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, front_half_0535_probe::main::{closure#1}> (1x)
+          2 ( 0.00%) 0          0          1 ( 0.00%) 1 ( 0.02%)                              decode_parallel(&corpus, threads)
+    604,418 ( 0.02%) 74,997 ( 0.02%) 9,738 ( 0.08%) 4,607 ( 0.83%) 723 (15.17%)  => /home/antigravity/lmmx/peers/20261223T101619Z-185de0-1/src/lib.rs:mibz2::decode_parallel (1x)
+          .          .          .          .          .                                   })
+          .          .          .          .          .                                   .expect("decode_parallel");
+          .          .          .          .          .                                   (out.len(), fnv1a(&out))
+          .          .          .          .          .                               }
+          .          .          .          .          .                               "decode" => {
+          .          .          .          .          .                                   let out = mibz2::decode(&corpus).expect("decode");
+          .          .          .          .          .                                   (out.len(), fnv1a(&out))
+          .          .          .          .          .                               }
+-- line 190 ----------------------------------------
+-- line 207 ----------------------------------------
+          .          .          .          .          .                                       let l = b.len();
+          .          .          .          .          .                                       n += l;
+          .          .          .          .          .                                       r.consume(l);
+          .          .          .          .          .                                   }
+          .          .          .          .          .                                   (n, h)
+          .          .          .          .          .                               }
+          .          .          .          .          .                               _ => panic!("unknown mode: {mode}"),
+          .          .          .          .          .                           };
+          4 ( 0.00%) 0          0          1 ( 0.00%) 1 ( 0.02%)                  let dt = t0.elapsed().as_secs_f64() * 1000.0;
+         89 ( 0.00%) 6 ( 0.00%) 3 ( 0.00%) 1 ( 0.00%) 1 ( 0.02%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/time.rs:<std::time::Instant>::elapsed (1x)
+          1 ( 0.00%) .          .          .          .                           out_len = len;
+          1 ( 0.00%) .          .          .          .                           hash = h;
+          .          .          .          .          .                           times_ms.push(dt);
+          .          .          .          .          .                       }
+          2 ( 0.00%) .          .          .          .                       for (i, t) in times_ms.iter().enumerate() {
+         24 ( 0.00%) 0          0          1 ( 0.00%) 1 ( 0.02%)                  println!("rep={i} mode={mode} threads={threads} ms={t:.3} len={out_len} hash={hash:016x}");
+      4,342 ( 0.00%) 625 ( 0.00%) 216 ( 0.00%) 89 ( 0.02%) 32 ( 0.67%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/io/stdio.rs:std::io::stdio::_print (1x)
+          .          .          .          .          .                       }
+          .          .          .          .          .                   }
+          .          .          .          .          .                   _ => panic!("unknown subcommand"),
+          .          .          .          .          .               }
+          8 ( 0.00%) .          .          .          .           }
+
+          6 ( 0.00%) .          .          .          .           <counts for unidentified lines in research/composition-probes/front-half-0535-stages/src/main.rs>
+
+--------------------------------------------------------------------------------
+Ir                   Bc         Bcm        Bi         Bim        
+--------------------------------------------------------------------------------
+419,400,462 (12.76%) 3 ( 0.00%) 0          5 ( 0.00%) 5 ( 0.10%)  events annotated
+

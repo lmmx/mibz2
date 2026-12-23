@@ -19,6 +19,7 @@
 
 use super::flat_atom;
 
+#[cfg(test)]
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
 pub(super) fn rank_nodes_from_edges(
@@ -32,6 +33,23 @@ pub(super) fn rank_nodes_from_edges(
     a: &mut [u32],
     tape_limit: usize,
 ) -> (u32, u32) {
+    rank_nodes_from_edges_meta::<false>(ns, n, m, thin, thick, strips_raw, image, a, tape_limit, None)
+}
+
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+pub(super) fn rank_nodes_from_edges_meta<const WITH_META: bool>(
+    ns: usize,
+    n: u32,
+    m: u32,
+    thin: &[u32; 256],
+    thick: &[u32; 256],
+    strips_raw: &[u32],
+    image: &mut [u32],
+    a: &mut [u32],
+    tape_limit: usize,
+    mut rle_meta: Option<(&[u32; 256], &mut [u32; 257])>,
+) -> (u32, u32) {
     let most = 3 * ns + 3;
     assert!(strips_raw.len() == 3 * ns && image.len() >= 2 * ns && most <= 65536);
     assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
@@ -40,6 +58,7 @@ pub(super) fn rank_nodes_from_edges(
     let mut write = crate::open::starts(*thick);
     let (mut last, mut prev, mut tail) = (0u32, 0u32, 0u32);
     let (mut x, mut widest) = (0u32, 0u32);
+    let (mut cum_ret, mut fb) = (0u32, 0usize);
     a[..4].fill(0);
     // Write both neighbours when the successor arrives. This also writes the
     // head to the sentinel on the very first append.
@@ -73,6 +92,19 @@ pub(super) fn rank_nodes_from_edges(
         let w = wb >> 8;
         assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
         if x < from {
+            if WITH_META {
+                if let Some((first, ret_start)) = rle_meta.as_mut() {
+                    while fb < 256 && first[fb] <= x {
+                        ret_start[fb] = cum_ret;
+                        fb += 1;
+                    }
+                    while fb < 256 && first[fb] < from {
+                        ret_start[fb] = cum_ret + (first[fb] - x);
+                        fb += 1;
+                    }
+                    cum_ret += from - x;
+                }
+            }
             emit!(from - x, 0);
             bottom!(last);
         }
@@ -83,8 +115,29 @@ pub(super) fn rank_nodes_from_edges(
         x = from + w;
     }
     if x < n {
+        if WITH_META {
+            if let Some((first, ret_start)) = rle_meta.as_mut() {
+                while fb < 256 && first[fb] <= x {
+                    ret_start[fb] = cum_ret;
+                    fb += 1;
+                }
+                while fb < 256 && first[fb] < n {
+                    ret_start[fb] = cum_ret + (first[fb] - x);
+                    fb += 1;
+                }
+                cum_ret += n - x;
+            }
+        }
         emit!(n - x, 0);
         bottom!(last);
+    }
+    if WITH_META {
+        if let Some((_, ret_start)) = rle_meta.as_mut() {
+            while fb <= 256 {
+                ret_start[fb] = cum_ret;
+                fb += 1;
+            }
+        }
     }
     let domain_end = last;
     x = 0;
@@ -411,6 +464,7 @@ mod tests {
                 inp.m,
                 &inp.thin,
                 &inp.thick,
+                None,
                 &mut Counts::default(),
                 &mut [],
             )
@@ -433,10 +487,82 @@ mod tests {
                 inp_wide.m,
                 &inp_wide.thin,
                 &inp_wide.thick,
+                None,
                 &mut Counts::default(),
                 &mut [0u8; 8192],
             )
             .is_none());
         assert_eq!(&kernel.edges[..3 * inp_wide.ns], &saved_w[..]);
+    }
+
+    #[test]
+    fn ret_start_matches_reference() {
+        use super::rank_nodes_from_edges_meta;
+        let cases: &[(&[(u8, u32)], u32)] = &[
+            (&[(b'a', 5), (b'b', 30), (b'c', 3), (b'a', 20), (b'z', 1)], 0),
+            (&[(b'b', 25), (b'a', 4), (b'c', 20), (b'a', 17), (b'd', 2)], 25),
+            (&[(b'm', 50), (b'a', 3), (b'm', 40)], 10),
+            (&[(b'a', 1), (b'b', 20), (b'b', 18), (b'c', 22)], 12),
+            (&[(b'x', 3), (b'y', 25), (b'z', 30)], 6),
+        ];
+        for &(runs, p) in cases {
+            let inp = build_edges(runs, p);
+            let mut all = [0u32; 256];
+            for &(b, w) in runs {
+                all[usize::from(b)] += w;
+            }
+            let first = crate::open::starts(all);
+            // Reference: classic ret_start computation from domain gaps.
+            let mut want = [0u32; 257];
+            let (mut x, mut cum_ret, mut fb) = (0u32, 0u32, 0usize);
+            for sw in inp.strips_raw.chunks_exact(3) {
+                let from = sw[0];
+                let w = sw[2] >> 8;
+                if x < from {
+                    while fb < 256 && first[fb] <= x {
+                        want[fb] = cum_ret;
+                        fb += 1;
+                    }
+                    while fb < 256 && first[fb] < from {
+                        want[fb] = cum_ret + (first[fb] - x);
+                        fb += 1;
+                    }
+                    cum_ret += from - x;
+                }
+                x = from + w;
+            }
+            if x < inp.n {
+                while fb < 256 && first[fb] <= x {
+                    want[fb] = cum_ret;
+                    fb += 1;
+                }
+                while fb < 256 && first[fb] < inp.n {
+                    want[fb] = cum_ret + (first[fb] - x);
+                    fb += 1;
+                }
+                cum_ret += inp.n - x;
+            }
+            while fb <= 256 {
+                want[fb] = cum_ret;
+                fb += 1;
+            }
+            let mut got = [u32::MAX; 257];
+            let mut image = vec![0u32; 2 * inp.ns];
+            let mut a = vec![0u32; 4 * (3 * inp.ns + 3)];
+            rank_nodes_from_edges_meta::<true>(
+                inp.ns,
+                inp.n,
+                inp.m,
+                &inp.thin,
+                &inp.thick,
+                &inp.strips_raw,
+                &mut image,
+                &mut a,
+                4096,
+                Some((&first, &mut got)),
+            );
+            assert_eq!(got, want, "runs={runs:?} p={p}");
+            assert_eq!(got[256], inp.m);
+        }
     }
 }
