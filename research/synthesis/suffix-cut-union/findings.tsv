@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Merge suffix cuts and scatter into opposite anchors using the exhausted name, top on ties. This preserves ordered words and the complete live named exchange across mixed winners.	union.rs and README.md	Disjoint touched name sets, complete scalar cut endpoint, no-spiral reduction
+counterexample	Unit widths with top [1,2] and bottom [2,1] pass pointwise inequality but the first tie makes the second pair (2,2).	small-replay.txt	Reusing old suffix names without checking earlier cells
+obstruction	A fresh pair of linked suffix scans saves at most min(strict top wins, strict bottom wins) levels, 632144 here. Optimal 32-name scheduling saves 499359 before discovery.	price.py and replay.tsv	Two parallel predecessor chains per batch, no future tail cache, no cross-window overlap
