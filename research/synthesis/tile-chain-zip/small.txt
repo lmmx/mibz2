@@ -1,0 +1,4 @@
+witness 2: L=[0, 0, 0, 0] p=1 t=3 Strip { a: 0, b: 0, w: 1, byte: 0 } Strip { a: 2, b: 2, w: 2, byte: 0 }
+witness 0: L=[1, 0, 0, 0] p=0 t=2 Strip { a: 1, b: 0, w: 3, byte: 0 } Strip { a: 1, b: 0, w: 3, byte: 0 }
+witness 1: L=[1, 1, 0, 0] p=1 t=1 Strip { a: 0, b: 2, w: 1, byte: 1 } Strip { a: 2, b: 0, w: 2, byte: 0 }
+28803 marked cases, five arms each
