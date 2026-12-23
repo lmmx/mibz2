@@ -5,11 +5,11 @@
   "custodian": "f2a14aead7fc3b6e",
   "custody_deadline": "2026-12-23T12:18:00Z",
   "mode": "swarm",
-  "reason": "Preference for distinct mathematical labelled inverse-BWT formulations, owner bound 3, runtime headroom 3 at launch. native archives=0; verified terminal retirements=1; outstanding custody=2. PR 3911 exact-head handoff, release and departure verified. Two still running.",
+  "reason": "Preference for distinct mathematical labelled inverse-BWT formulations, owner bound 3, runtime headroom 3 at launch. native archives=0; verified terminal retirements=2; outstanding custody=1. PRs 3911 and 3916 exact-head handoffs, releases and departures verified. One running.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-23T10:18:00Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:37:20Z"
+  "updated_at": "2026-12-23T10:38:29Z"
 }
