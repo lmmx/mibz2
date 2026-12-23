@@ -286,6 +286,21 @@
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-18-performance-interface-and-ideation/</loc>
       </url>
       <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-19-costs-defined-by-the-proof/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-19-from-cache-traces-to-compiled-loops/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-22-unwritten-output-as-scratch-space/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/</loc>
+      </url>
+      <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/concepts/</loc>
       </url>
       <url>
@@ -305,6 +320,9 @@
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/getting-started/quickstart/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/getting-started/which-api/</loc>
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/health/</loc>
@@ -329,5 +347,32 @@
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/reference/rust/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/chase/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/huffman/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/induction/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/mtf-and-runs/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/pass-1/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/settle/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/spelling/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3628/stages/wiring/</loc>
       </url>
 </urlset>

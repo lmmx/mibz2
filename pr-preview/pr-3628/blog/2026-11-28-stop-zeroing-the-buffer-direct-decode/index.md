@@ -93,6 +93,8 @@ Respecting the natural 900 KiB bzip2 block boundary removes that waste in both l
 
 All timings above come from paired container benchmarks confirming API-layer CPU and memory savings. Physical workstation release verification stays separate through our automated hardware preflight gate. Both advances are merged on the main branch today and queued for the next mibz2 release.
 
+*Update (22 December 2026).* The kernel also zeroes new memory before a program can write to it. [When returning the output becomes the bottleneck](<https://lmmx.github.io/mibz2/pr-preview/pr-3628/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/index.md>) follows that cost through the parallel whole-output call.
+
 ---
 
 **Sources:**

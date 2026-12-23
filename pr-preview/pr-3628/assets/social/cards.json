@@ -546,11 +546,46 @@
     "title": "A program's performance, described by a smaller program"
   },
   "assets/social/blog-2026-12-18-performance-interface-and-ideation.png": {
-    "description": "mibz2 now screens ideas against recorded traces of its own memory accesses before building them, which has made rejection far cheaper but has not yet improved the ideas.",
+    "description": "Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost.",
     "foot": "lmmx.github.io/mibz2 · 18 December 2026",
     "kind": "synthesis",
     "section": " · Research blog",
     "title": "What a performance interface has done for idea generation"
+  },
+  "assets/social/blog-2026-12-19-costs-defined-by-the-proof.png": {
+    "description": "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds.",
+    "foot": "lmmx.github.io/mibz2 · 19 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Costs defined by the proof: separating algorithm from machine"
+  },
+  "assets/social/blog-2026-12-19-from-cache-traces-to-compiled-loops.png": {
+    "description": "Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core.",
+    "foot": "lmmx.github.io/mibz2 · 19 December 2026",
+    "kind": "synthesis",
+    "section": " · Research blog",
+    "title": "From cache traces to compiled loops: looking inside the CPU core"
+  },
+  "assets/social/blog-2026-12-19-proving-what-unsafe-rust-takes-on-trust.png": {
+    "description": "A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says.",
+    "foot": "lmmx.github.io/mibz2 · 19 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Proving what unsafe Rust takes on trust"
+  },
+  "assets/social/blog-2026-12-22-unwritten-output-as-scratch-space.png": {
+    "description": "Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads.",
+    "foot": "lmmx.github.io/mibz2 · 22 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Using a block's unwritten output as its own scratch space"
+  },
+  "assets/social/blog-2026-12-22-when-returning-the-output-becomes-the-bottleneck.png": {
+    "description": "When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy.",
+    "foot": "lmmx.github.io/mibz2 · 22 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "When returning the output becomes the bottleneck"
   },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
