@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0e70ef46972e16f7",
   "custody_deadline": "2026-12-23T12:17:57Z",
   "mode": "swarm",
-  "reason": "Check 11:26Z: peers 1 and 3 running (peer 3 has a research PR in CI); peer 2 not terminal, awaiting CI on its own PR #3920 at 91b276d6, hold live; no refill; custody deadline 12:17:57Z; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "11:28Z: peer 3 archived (PR #3936 at 86c7749e handed off, hold direct-output-residency released, unpushed_work false; CI queued at handoff). Peer 1 running; peer 2 awaiting CI on its own PR #3920 at 91b276d6, hold live. No refill; custody deadline 12:17:57Z; native archives=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:57Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-23T11:26:31Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-23T11:28:27Z"
 }
