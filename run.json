@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "ea205cab358d7518",
   "custody_deadline": "2026-12-23T12:18:42Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference for formal Lean cost maps of structural decoder work. Owner bound 3, runtime headroom 3. First-peer preflight. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-23T10:18:42Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-23T10:18:42Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T10:19:14Z"
 }
