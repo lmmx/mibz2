@@ -265,3 +265,97 @@ in-context capture (the distillate recorder pattern) is the follow-up. The recip
 validated but not queued: the exploratory lane needs a queue claim on master naming the recipe, which
 needs a queue-only change the authoring session may not push (`pmu-i9/QUEUE.md` has the exact claim
 and row). Until the evidence is read, #3877 stays open.
+
+## Round 4: the registered i9 split, read back
+
+**One visit.** On the default (v0.5.35) build, the mean Wikidata long-word visit (99.8 B) costs 46.8
+cycles, 8.83 ns at the measured 5.3 GHz, 15.7 short codes (a short code is 2.98 cycles, 11.5
+instructions). Of those 46.8 cycles, 19.4 are the floor: 57.6 instructions at IPC 2.96 on a tape
+sorted so that nothing mispredicts. Another 20.5 are the 0.83 extra mispredicts that real entry and
+length orders add to a fixed 64 B length (about 25 cycles each), and 6.9 are the bytes themselves.
+On the two distinct chunks the visits are about half as long (52 to 55 B) and the bytes term shrinks
+to 2.9 cycles, but the floor (20.6, 20.7) and ordering (22.2, 22.7) barely move.
+
+**The surprise.** The control-flow account was wrong about its own share: the floor, not the
+mispredicts, is the larger unexplained item. Control flow is 0.44 to 0.49 of the visit (registered
+0.55 to 0.80), the 58-instruction floor is 0.42 to 0.45 (the VM said 0.30 to 0.35), and a mispredict
+costs about 25 cycles, not 17. So the 14.1 ns of the cost map is not a kernel price: the kernel visit
+is 8.5 to 8.7 ns, under two-thirds of it, and nothing about the visit can be worth more than 4.2% of
+the fresh decode even if it were free.
+
+**What the rule says.** The frozen scorer (`readback/score.txt`, rerun offline from the returned
+bundle with the registered `--time` arguments: byte-identical) prints `VERDICT EXPLANATION_REJECTED`.
+P1, P4 and P5 missed on all three corpora; per the rule that pre-empts closing or naming. The
+yardstick it would have applied is still printed and is small: `Cf` = 0.019 (x1), 0.021 (c00), 0.021
+(c07) with the 95th-percentile bound at the same 0.019 to 0.021 and the looser `real - sorted64`
+ceiling at 0.024 to 0.025; transfer is 1.00 on all three because the fresh price is not lower than the
+warm one. That headroom (1.8 to 2.5% of the fresh decode, 2.8 to 3.1% of the 94.49 ms warm best) is
+recorded, not promoted: no candidate is named under this rule, and the owner's instruction to merge the
+research after review is carried out as a record, not as the rule's CLOSE branch.
+
+| item | x1 | c00 | c07 | registered |
+|---|---|---|---|---|
+| visit, cycles (ns at 5.3 GHz) | 46.8 (8.83) | 45.7 (8.62) | 46.3 (8.73) | P3 38 to 52 HIT |
+| interleaved min-time ns per visit | 8.69 | 8.52 | 8.59 | P9 7.5 to 12.0 HIT |
+| in short codes | 15.7 | 15.1 | 15.4 | (VM 15.7 to 17.1) |
+| floor `sorted64 - short`, cycles | 19.4 | 20.6 | 20.7 | P2b at most 20: HIT, MISS, MISS |
+| ordering `fix64 - sorted64`, cycles | 20.5 | 22.2 | 22.7 | |
+| bytes `real - fix64`, cycles | 6.9 | 2.9 | 2.9 | |
+| mispredicts per visit `real - short` | 1.10 | 1.12 | 1.14 | P1 1.2 to 1.8: MISS |
+| ordering share | 0.44 | 0.49 | 0.49 | P5 0.55 to 0.80: MISS |
+| mispredicts x 17 / cycles | 0.40 | 0.42 | 0.42 | P4 0.45 to 0.80: MISS |
+| `real - hot` (locality), cycles | 1.58 | 0.95 | 0.89 | P6 at most 10: HIT |
+| L2 misses per visit | 0.079 | 0.054 | 0.051 | P7a 1.0 to 3.0: MISS (lower; tape is L2-resident) |
+| 0.5.34 / 0.5.35 visit cycles | 1.19 | 1.25 | 1.23 | P8 at least 1.05: HIT |
+| jcc32 / default | 1.031 | 1.016 | 1.016 | P12 0.95 to 1.05: HIT (no alignment effect) |
+| fresh kernel cycles per 4 KiB page | 3,049 | 3,163 | 3,135 | P10a 2,500 to 6,500: HIT |
+| P10b equal across streams (spread) | 0.129 | 0.055 | 0.062 | at most 0.10: MISS, HIT, HIT |
+| fresh vs warm user price, real - short | +43% | +23% | +21% | P11 within 10%: MISS |
+| `Cf` (frozen rule) | 0.019 | 0.021 | 0.021 | 0.05 |
+
+The jcc32 and 0.5.34 builds and all 918 counted runs are in the bundle. Before counting, the probe
+verified byte-exact output with identical CRC lines in the three builds on every Open block captured
+(233 on x1, 343 and 358 on the two chunks); the counts and timings use the registered 233 and the 150
+evenly strided blocks of each chunk.
+
+**What is identified and what is not.** The kernel price of a long visit on the 0.5.35 default build,
+single thread, warm, is 8.5 to 8.8 ns (46 cycles); it replaces the stale figure wherever the cost map
+means "what the spelling kernel pays per LONG word". It does not replace the regression row: 14.1 ns
+(10T) and 15.2 ns (1T) are coefficients of fits at the pre-P6 pin, with settle, evacuation, RLE1 and a
+rows term correlated 0.863 with the long count in the same equation, and the 0.5.34 kernel is only
+1.19 to 1.25 times today's visit (10.3 ns), so the gap of 3.8 to 6.5 ns per visit is unattributed, not
+a measured kernel cost. Track T (evacuation, `PageSettlement`) is still unmeasured; the recipe measures
+Track P's `Program::emit` kernel, which Track T shares.
+
+**First touch, kept apart.** The kernel side of a fresh page is 3,049 to 3,163 cycles, 0.58 to 0.60
+microseconds per 4 KiB at one thread (one minor fault per page), equal across the short, real and long
+streams: it follows pages, not visits or codes. The user side adds about 890 to 915 cycles per page
+over a warm run (892, 914, 887 on the three corpora), constant per page; seen per visit it is +43%
+on x1 and +21 to 23% on the chunks, exactly the ratio of their bytes per visit (99.8 against 52 to 55
+bytes): first touch follows output bytes, so P11 was a model error in the unit, not a measurement
+noise problem. Per page that is about 3,950 to 4,050 cycles (0.75 microseconds). For the
+Wikidata x4 output (204,785 pages) that is 118 to 121 ms of kernel and 34 to 35 ms of user CPU:
+15.2 to 15.6 ms of wall at perfect ten-way scaling, 10.6 to 10.9% of the 143.6 ms fresh call, five
+times the 1.8 to 2.0% control-flow ceiling above.
+
+**Reconciliation with #3895 and #3892.** The single-thread arithmetic agrees with #3892: its kept
+output buffer saved 14.5 ms of 138 ms on later calls, against 15.2 to 15.6 ms of ideal-scaling wall.
+It does not reproduce the 231 to 254 ms of system CPU per call that #3895 left after 128 KiB requests,
+which is 1.13 to 1.24 microseconds per page: about twice the single-thread price here. Whatever doubles
+it at ten threads (page-table or memory-cgroup contention, zeroing bandwidth) is not measured by this
+recipe, and the 14.5 ms gain suggests it is partly off the critical path or not recovered by reuse.
+Equal kernel cycles per page across streams also fits #3895: asking for the pages in 128 KiB pieces does
+not change what the kernel does per page, so only not fetching fresh pages (the output-memory claim's
+reuse lane) removes it. No arm repeating either is here.
+
+**Consequence for the decode.** All of the visit work on the Wikidata x4 output (6,832,204 visits at
+about 8.7 ns, ten threads) is 5.9 to 6.0 ms, 4.1 to 4.2% of the fresh call and 6.2 to 6.4% of the warm
+best, with bytes included: no change confined to the visit kernel can reach the 5% fresh bar, and the
+control-flow part alone is 1.8 to 2.0%. A candidate would have to change what the kernel does per page,
+not per visit, or remove the visits (the 6.43% of codes that carry 81% of the bytes) rather than
+speed them. Both belong to other claims.
+
+**Not covered.** Track T evacuation and settle; the ten-thread contended first touch; more than one
+CPU model (this is one i9-10900K at governor `powersave`, `no_turbo` 0, 5.3 GHz observed); perf
+counters here count whole-region user cycles, so overlap between the floor and ordering is the
+difference of two measured streams, not a separate sample.

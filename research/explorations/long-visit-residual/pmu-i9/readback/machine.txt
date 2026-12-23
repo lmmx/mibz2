@@ -1,0 +1,14 @@
+kernel: 6.8.0-57-generic
+model name	: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+perf_event_paranoid: 0
+thp: always [madvise] never
+governor: powersave
+no_turbo: 0
+perf version 6.8.12
+Model name:                           Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+CPU(s) scaling MHz:                   92%
+CPU max MHz:                          5300.0000
+CPU min MHz:                          800.0000
+L1d cache:                            320 KiB (10 instances)
+L2 cache:                             2.5 MiB (10 instances)
+L3 cache:                             20 MiB (1 instance)

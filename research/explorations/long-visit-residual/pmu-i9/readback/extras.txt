@@ -1,0 +1,40 @@
+== x1 (blocks 233, visits 1708051, LONG bytes/visit 99.8)
+  short code 2.98 cycles (0.562 ns), 11.55 instr/code
+  visit 46.8 cycles = 8.83 ns = 15.7 short codes (stale unit: 14.1 ns, 27 codes)
+  split (cycles/visit): floor 19.4 [57.6 instr, IPC 2.96] + ordering 20.5 [same instructions] + bytes 6.9 = 46.8
+  shares: floor 0.42, ordering 0.44, bytes 0.15
+  mispredicts fix64-sorted64 0.825/visit -> 24.8 cycles each (registered 17)
+  whole visit, x4 CPU 60.3 ms = 6.03 ms wall at 10 threads = 0.042 of fresh api 143.6 ms, 0.064 of warm best 94.49 ms
+  ordering (tight ceiling): 2.64 ms wall = 0.018 of fresh api
+  ordering + bytes (looser): 3.53 ms wall = 0.025 of fresh api
+  fresh kernel cycles/page: short 3443, real 3049, long 3049  (0.575 us/page)
+  real: warm user 3001 cycles/page vs fresh user 3893 -> fresh adds 892 user cycles/page
+  x4 output 204785 pages: kernel 118 ms CPU = 11.8 ms wall at perfect 10-way scaling (0.082 of api); fresh user excess 34 ms CPU = 3.4 ms wall
+  (the same single-thread bytes through the visit stream: 14.0 ns of kernel per visit on top of the visit's 8.8 ns)
+== c00 (blocks 150, visits 1471338, LONG bytes/visit 54.6)
+  short code 3.02 cycles (0.570 ns), 11.55 instr/code
+  visit 45.7 cycles = 8.62 ns = 15.1 short codes (stale unit: 14.1 ns, 27 codes)
+  split (cycles/visit): floor 20.6 [57.6 instr, IPC 2.80] + ordering 22.2 [same instructions] + bytes 2.9 = 45.7
+  shares: floor 0.45, ordering 0.49, bytes 0.06
+  mispredicts fix64-sorted64 0.909/visit -> 24.4 cycles each (registered 17)
+  whole visit, x4 CPU 58.9 ms = 5.89 ms wall at 10 threads = 0.041 of fresh api 143.6 ms, 0.062 of warm best 94.49 ms
+  ordering (tight ceiling): 2.86 ms wall = 0.020 of fresh api
+  ordering + bytes (looser): 3.24 ms wall = 0.023 of fresh api
+  fresh kernel cycles/page: short 3298, real 3125, long 3163  (0.590 us/page)
+  real: warm user 4748 cycles/page vs fresh user 5662 -> fresh adds 914 user cycles/page
+  x4 output 204785 pages: kernel 121 ms CPU = 12.1 ms wall at perfect 10-way scaling (0.084 of api); fresh user excess 35 ms CPU = 3.5 ms wall
+  (the same single-thread bytes through the visit stream: 7.9 ns of kernel per visit on top of the visit's 8.6 ns)
+== c07 (blocks 150, visits 1601709, LONG bytes/visit 52.0)
+  short code 3.01 cycles (0.568 ns), 11.55 instr/code
+  visit 46.3 cycles = 8.73 ns = 15.4 short codes (stale unit: 14.1 ns, 27 codes)
+  split (cycles/visit): floor 20.7 [57.6 instr, IPC 2.79] + ordering 22.7 [same instructions] + bytes 2.9 = 46.3
+  shares: floor 0.45, ordering 0.49, bytes 0.06
+  mispredicts fix64-sorted64 0.930/visit -> 24.4 cycles each (registered 17)
+  whole visit, x4 CPU 59.6 ms = 5.96 ms wall at 10 threads = 0.042 of fresh api 143.6 ms, 0.063 of warm best 94.49 ms
+  ordering (tight ceiling): 2.92 ms wall = 0.020 of fresh api
+  ordering + bytes (looser): 3.30 ms wall = 0.023 of fresh api
+  fresh kernel cycles/page: short 3316, real 3135, long 3121  (0.591 us/page)
+  real: warm user 4934 cycles/page vs fresh user 5821 -> fresh adds 887 user cycles/page
+  x4 output 204785 pages: kernel 121 ms CPU = 12.1 ms wall at perfect 10-way scaling (0.084 of api); fresh user excess 34 ms CPU = 3.4 ms wall
+  (the same single-thread bytes through the visit stream: 7.5 ns of kernel per visit on top of the visit's 8.7 ns)
+== #3895 cross-check (arithmetic on its journal): 231-254 ms system CPU per call over 204785 pages = 1.13-1.24 us/page at 10 threads
