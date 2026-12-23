@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-front-ranks-i9/20261223T233051Z-7e5f5508a724",
+ "branch": "research/program-retained-ranks",
+ "eta": "2026-12-24T00:15:51Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2700,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-front-ranks-i9-20261223T233040Z.log",
+ "overdue_at": "2026-12-24T01:00:51Z",
+ "overrun_factor": 2,
+ "pin": "7e5f5508a724d25fe9828d8067ccd0dd7a322800",
+ "recipe": "bench-front-ranks-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-23T23:30:51Z"
+}
