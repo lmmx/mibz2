@@ -1,0 +1,10 @@
+id = "decode-into-r5-i9-queue"
+holder = "claude-code"
+instance = "7361fa80836193e7"
+session = "fef162c70822"
+claimed_at = "2026-12-23T12:50:17+00:00"
+expires = "2026-12-23T18:50:17+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "b077946031f3cbbe3d494d18563885f4874897bd"
+released = false
