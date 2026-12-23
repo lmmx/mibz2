@@ -1,0 +1,21 @@
+# Exploratory (RULES C5), 23 December 2026. VM, 4 vCPU Xeon 2.10 GHz, 4 threads, one process a decode,
+# arms rotated each round after one warmup, outputs hashed and equal. Paired wall ratio [95% t interval].
+# base: v0.5.35 (de62367f), attempt_budget then decode_parallel_shaped on refusal, the dispatch bypassed.
+# before: 700981fb (growth by half). now: that with the projected reservation. fb: base decoded twice.
+# corpora: ab gen 4 (CI's bytes), xN = the file repeated N times. Medians in ms, peak RSS in MiB.
+corpus        out_bytes   rounds  fb   base_ms  base_MiB  before/base            now/base               now_MiB
+pattern        19600000   12      yes    39.8     52.6    0.965 [0.921, 1.010]   0.659 [0.623, 0.697]    51.7
+runs           10000235   12      yes    17.5     25.1    0.461 [0.435, 0.489]   0.406 [0.373, 0.442]    15.2
+onebyte        20000000   12      yes    26.7     44.4    0.489 [0.466, 0.514]   0.393 [0.354, 0.436]    25.8
+text           15875364   12      yes    74.0     77.0    0.499 [0.470, 0.530]   0.480 [0.452, 0.508]    55.8
+# ab gen 8, repeated 8 times
+pattern-x8    313600000   6       yes   268.4    336.7    1.168 [1.031, 1.322]   0.810 [0.735, 0.893]   333.5
+runs-x8       160003000   6       yes    94.0    254.3    0.977 [0.931, 1.024]   0.366 [0.332, 0.403]   176.4
+text-x8       254005936   6       yes   837.7    358.0    0.518 [0.460, 0.583]   0.480 [0.441, 0.524]   327.7
+wikidata      209700196   8       no    110.8    234.3    -                      0.995 [0.857, 1.156]   234.5
+wikidata-x4   838800784   8       no    440.9    871.3    -                      0.979 [0.897, 1.069]   871.3
+wikidata-x8  1677601568   6       yes  1623.9   1736.6    -                      0.568 [0.489, 0.659]  1718.3
+# the i9 recipe's tracked guards (a6b-aos6fp-ship-i9/corpora)
+text            7937675   8       no     23.5     45.4    -                      0.973 [0.903, 1.047]    46.1
+pattern         4900000   8       yes    24.1     33.5    -                      0.646 [0.577, 0.723]    34.8
+runs            2500444   8       yes     7.1      9.1    -                      0.379 [0.315, 0.457]     6.1

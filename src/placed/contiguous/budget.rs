@@ -67,7 +67,7 @@ pub(crate) fn attempt_budget(
                     .flatten()
             })
         },
-        super::grow,
+        reserve_past,
     )
 }
 
@@ -86,7 +86,7 @@ pub(crate) fn attempt_within(
         workers,
         limit,
         |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve).min(limit)),
-        super::grow,
+        reserve_past,
     )
 }
 
@@ -94,18 +94,21 @@ pub(crate) fn attempt_within(
 /// next block does not fit it (the first reservation was clamped, or a run-heavy block
 /// expanded past its share of the estimate), the epoch has joined with that block planned
 /// and unwritten: the destination grows by a fallible reservation to at least the end of
-/// that block (to the estimate where the estimate is larger, else by half), and the next
-/// epoch continues from the same plans. No block is decoded twice and no written prefix is
-/// discarded. (Growth initialises its new bytes on this thread, so it is the fallback, not
-/// the route: `attempt_budget` reserves the whole estimate first.) `extend(dst, n)` grows
-/// `dst` to `n` bytes by a fallible reservation, leaving it unchanged on failure; where it
+/// that block (to the estimate where the estimate is larger, else by half, at most to the
+/// output `State::projected` expects), and the next epoch continues from the same plans. No
+/// block is decoded twice and no written prefix is discarded. Growth initialises its new bytes
+/// on this thread, so it is the fallback, not the route: `attempt_budget` reserves the whole
+/// estimate first, and where not even the first block fitted it (`at == 0`: a highly repetitive
+/// input, whose compressed bytes say little of its size) the destination is reserved afresh,
+/// lazily zeroed, at the projected output. `extend(dst, at, n)` makes `dst` `n` bytes by a
+/// fallible reservation, keeping its first `at`, or leaves it unchanged on failure; where it
 /// fails, `grow_toward` retries smaller, down to the end of the waiting block.
 fn attempt_with(
     data: &[u8],
     workers: usize,
     limit: usize,
     first: impl FnOnce(usize) -> Option<Vec<u8>>,
-    mut extend: impl FnMut(&mut Vec<u8>, usize) -> Option<()>,
+    mut extend: impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
 ) -> Option<(Vec<u8>, usize)> {
     let workers = workers.clamp(1, MAX_WORKERS);
     let bits = candidates(data, workers)?;
@@ -132,12 +135,16 @@ fn attempt_with(
         if want > limit {
             return None;
         }
-        let grown = if shape.capacity > end {
+        let projected = at.saturating_add(carry.projected());
+        let grown = if at == 0 {
+            // (nothing written: a fresh reservation, lazily zeroed, so its size costs nothing)
+            shape.capacity.max(projected.min(MAX_OUTPUT))
+        } else if shape.capacity > end {
             shape.capacity
         } else {
-            end.saturating_add(end / 2)
+            end.saturating_add(end / 2).min(projected)
         };
-        grow_toward(&mut dst, want, grown.max(want).min(limit), &mut extend)?;
+        grow_toward(&mut dst, at, want, grown.max(want).min(limit), &mut extend)?;
     }
     drop(carry);
     dst.truncate(at);
@@ -145,8 +152,18 @@ fn attempt_with(
     Some((dst, shape.workers))
 }
 
-/// Grow `dst` to `target` bytes or, where that fallible reservation fails, to the largest
-/// size that succeeds as the extension past `want` (the end of the waiting block, at most
+/// `dst` made `n` bytes, its first `at` (all that is written) kept: a fresh lazily zeroed
+/// reservation where nothing is written, else `grow`. Unchanged where the reservation fails.
+fn reserve_past(dst: &mut Vec<u8>, at: usize, n: usize) -> Option<()> {
+    if at == 0 {
+        *dst = crate::demand_zero::try_zeroed(n)?;
+        return Some(());
+    }
+    super::grow(dst, n)
+}
+
+/// Make `dst`, written up to `at`, `target` bytes long or, where that fallible reservation
+/// fails, the largest size that succeeds as the extension past `want` (the end of the waiting block, at most
 /// `target`) is halved. The fallback is reached when the whole estimate could not be
 /// reserved, which is where growing straight back to the estimate is likely to fail too:
 /// an address space with room for the output but not the estimate then completes the
@@ -155,18 +172,37 @@ fn attempt_with(
 /// attempt per bit of the extension.
 fn grow_toward(
     dst: &mut Vec<u8>,
+    at: usize,
     want: usize,
     mut target: usize,
-    extend: &mut impl FnMut(&mut Vec<u8>, usize) -> Option<()>,
+    extend: &mut impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
 ) -> Option<()> {
     loop {
-        if extend(dst, target).is_some() {
+        if extend(dst, at, target).is_some() {
             return Some(());
         }
         if target <= want {
             return None;
         }
         target = want + (target - want) / 2;
+    }
+}
+
+impl State<'_> {
+    /// The bytes expected from the first unassigned block on: the exact lengths of the blocks
+    /// planned, and for each one not yet planned the longest of those
+    fn projected(&self) -> usize {
+        let (mut sum, mut longest, mut unplanned) = (0usize, 0, 0);
+        for plan in &self.plans[self.front..] {
+            match plan {
+                Some(p) => {
+                    sum = sum.saturating_add(p.len);
+                    longest = longest.max(p.len);
+                }
+                None => unplanned += 1,
+            }
+        }
+        sum.saturating_add(longest.saturating_mul(unplanned))
     }
 }
 
@@ -184,7 +220,7 @@ fn attempt_capped(
         workers,
         usize::MAX,
         |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve)),
-        |dst, n| (n <= cap).then(|| super::grow(dst, n)).flatten(),
+        |dst, at, n| (n <= cap).then(|| reserve_past(dst, at, n)).flatten(),
     )
 }
 
@@ -366,6 +402,33 @@ mod tests {
                     assert!(heavy || n == 1, "{what}: {n} epochs");
                 }
             }
+        }
+    }
+
+    /// Below 1 GiB too the estimate can fall short, and the shipped attempt was then refused
+    /// and the input decoded again. A repetitive input's (many short blocks, each expanding
+    /// far past 24 times its compressed bytes) does not hold its first block: with nothing
+    /// written, the projection from the planned blocks reserves the rest at once, in one
+    /// growth. One whose last blocks pass their share grows only by what those blocks need.
+    #[test]
+    fn an_estimate_below_the_output_grows_to_the_projection() {
+        let pattern: Vec<u8> = b"abcdefghij"
+            .iter()
+            .copied()
+            .cycle()
+            .take(900_000)
+            .collect();
+        let enc = bzip2(&pattern, "-1");
+        for workers in [1, 3, 10] {
+            let (_, capacity, _) = projected(&enc, workers).expect("a budget");
+            assert!(capacity < pattern.len() / 9, "the first block does not fit");
+            let (got, n) = epochs(|| attempt_budget(&enc, workers, MAX_OUTPUT));
+            assert!(got.expect("accepted").0 == pattern, "workers {workers}");
+            assert_eq!(n, 2, "workers {workers}");
+            // refused at the projection, it still completes at the output's own size
+            let cap = pattern.len();
+            let (out, _) = attempt_capped(&enc, workers, 0, cap).expect("retried");
+            assert!(out == pattern, "workers {workers} capped");
         }
     }
 

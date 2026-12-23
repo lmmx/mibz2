@@ -38,7 +38,8 @@ validate-bench-contiguous-large-output-i9:
     import json, sys
     rows = []
     for rnd in range(12):
-        for corpus, fixed, master in (("wikidata-x8", 0.8, 1.6), ("wikidata-x4", 0.4, 0.4)):
+        for corpus, fixed, master in (("wikidata-x8", 0.8, 1.6), ("wikidata-x4", 0.4, 0.4),
+                                      ("text", 0.02, 0.02), ("pattern", 0.01, 0.01), ("runs", 0.01, 0.01)):
             for t in (10, 20):
                 for arm, wall in (("fixed-whole", fixed), ("master-whole", master)):
                     rows.append({"round": rnd, "corpus": corpus, "threads": t, "arm": f"{arm}@x",
@@ -49,7 +50,14 @@ validate-bench-contiguous-large-output-i9:
         if r["corpus"] == "wikidata-x8" and r["arm"].startswith("fixed"):
             r["wall"] = 1.7
     open(f"{sys.argv[1]}/fail.jsonl", "w").write("".join(json.dumps(r) + "\n" for r in rows))
+    for r in rows:
+        if r["corpus"] == "wikidata-x8" and r["arm"].startswith("fixed"):
+            r["wall"] = 0.8
+        if r["corpus"] == "pattern" and r["arm"].startswith("fixed"):
+            r["wall"] *= 1.08
+    open(f"{sys.argv[1]}/guard.jsonl", "w").write("".join(json.dumps(r) + "\n" for r in rows))
     PY
     python3 -B "$dir/score.py" "$t/pass.jsonl" | tail -1 | grep -qx PASS
     python3 -B "$dir/score.py" "$t/fail.jsonl" | tail -1 | grep -qx FAIL
+    python3 -B "$dir/score.py" "$t/guard.jsonl" | tail -1 | grep -qx FAIL
     echo "validate-bench-contiguous-large-output-i9: plan, frozen paths, descriptors, arms and scorer valid"
