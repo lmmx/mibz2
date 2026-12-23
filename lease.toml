@@ -11,4 +11,4 @@ question = "Is the serial Huffman scanner of BzReader::parallel (any Read) a nec
 draws_on = ["decoder-composition@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
 checkpoint = "research/stream-source-pool"
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
