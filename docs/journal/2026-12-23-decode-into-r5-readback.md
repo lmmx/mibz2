@@ -83,5 +83,6 @@ compressible input all the same. Rows: `r5/results/reader-layout-*.jsonl.gz`.
 ## 6. What stands between this and a merge
 
 - **The owner's decision** on the API and the version.
-- **`tests (macos-15)` has never run on this code:** every such job was cancelled with no machine. Performance on macOS and Windows is unverified, and nothing has been timed on either.
+- **Native tests.** `tests (macos-15)` first ran later the same day, at #3899's `4263bf0907`, and passed: 11 of the API's own tests on Apple silicon. That job does not run `tests/decode_into.rs`, the tests through
+  the public API, and CI runs no Rust tests on Windows. Performance on macOS and Windows is unverified: nothing has been timed on either.
 - A few sentences of the documentation were corrected after the run (the review's findings). The code is the code measured.
