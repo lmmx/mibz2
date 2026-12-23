@@ -205,6 +205,8 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             }
         }
 
+        #[cfg(test)]
+        SCANNED.with(|s| s.set(s.get() + data.len()));
         let runs = &mut *self.runs;
         if find_runs(data, runs, self.k).is_err() && last {
             // Unfinished terminal quartet must reach the stock RunUnfinished error path.
@@ -223,13 +225,15 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             }
             let shift = shift as usize;
             let end = *d + shift;
+            if end + (raw_n - raw) > 2 * raw_n {
+                // Large positive excursion: decline and rebuild via stock staging. Asked before
+                // the deferral below: a deferred region is scanned again with every later page,
+                // so a block of long runs would be scanned over and over and then declined.
+                return false;
+            }
             if top.is_some_and(|limit| end > limit) {
                 // Moving upwards could touch unread tail pages: defer entire unsettled region.
                 return true;
-            }
-            if end + (raw_n - raw) > 2 * raw_n {
-                // Large positive excursion: decline and rebuild via stock staging.
-                return false;
             }
             let first = at + first as usize;
             if shift != 0 {
@@ -272,6 +276,12 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         self.crc = crc::update_with(self.crc, &out[at..self.at], self.k);
         true
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Bytes `PageSettlement::settle` has searched for runs on this thread
+    pub(crate) static SCANNED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Step result from spelling a direct-page slice until either completion or a `LONG` word.

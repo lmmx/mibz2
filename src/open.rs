@@ -1509,8 +1509,27 @@ impl Kernel {
         let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE>(
             records, injective, n as u32, p, limit, cap, out, k.avx2,
         )?;
+        let settled = self.settle_built(n, stats.retained, mark, bits, out, rle_runs, k);
+        Some((stats, settled))
+    }
+
+    /// Walk the block the kernel has just constructed (`retained` rows from `mark`) into `out`:
+    /// settled with its CRC, `Some(Err(()))` where it must be inverted again from its run
+    /// records, or `None` once inverted without the settle
+    #[cfg(feature = "out-scratch-flat")]
+    #[allow(clippy::too_many_arguments)]
+    fn settle_built(
+        &mut self,
+        n: usize,
+        retained: usize,
+        mark: u32,
+        bits: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> Option<Result<u32, ()>> {
         match self.tour.try_walk_settle(
-            &mut self.edges[..stats.retained],
+            &mut self.edges[..retained],
             self.predecessor.is_none() && self.extra.is_empty(),
             mark,
             bits,
@@ -1522,11 +1541,11 @@ impl Kernel {
             rle_runs,
             k,
         ) {
-            out_tail_tour::SettleOutcome::Finished(crc) => Some((stats, Some(Ok(crc)))),
-            out_tail_tour::SettleOutcome::RetryFromRuns => Some((stats, Some(Err(())))),
+            out_tail_tour::SettleOutcome::Finished(crc) => Some(Ok(crc)),
+            out_tail_tour::SettleOutcome::RetryFromRuns => Some(Err(())),
             out_tail_tour::SettleOutcome::NotApplied => {
-                self.walk(n, stats.retained, mark, bits, out);
-                Some((stats, None))
+                self.walk(n, retained, mark, bits, out);
+                None
             }
         }
     }
@@ -2203,7 +2222,7 @@ pub(crate) const LIMIT: u32 = 16;
 /// - `1/64 <= r/n < 0.10` (`OPEN_OUTRIGHT`): admitted outright (`Cap::NONE`), zero `within_cap`
 ///   overhead on 194/233 full `wikidata` blocks;
 /// - `0.10 <= r/n < 0.21` (`OPEN_BAND`): checked by `within_cap` against `Cap::dense(n)`
-///   (`m <= min(256_000, 0.27 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
+///   (`m <= min(270_000, 0.30 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
 ///   blocks (including the 5 dense blocks at `r/n = 0.151..0.206`, `m/n = 0.221..0.257`) inside
 ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
 ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
@@ -2212,8 +2231,8 @@ pub(crate) const LIMIT: u32 = 16;
 ///   dropping the dead `[0.21, 0.28)` dense tail.
 const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
 const OPEN_BAND: (usize, usize) = (21, 100);
-const DENSE_M: u32 = 256_000;
-const DENSE_M_RATIO: (u64, u64) = (27, 100);
+const DENSE_M: u32 = 270_000;
+const DENSE_M_RATIO: (u64, u64) = (30, 100);
 const DENSE_STRIPS: usize = 16_384;
 
 /// What the open kernel may take of a block, checked by its first pass
@@ -2232,7 +2251,7 @@ impl Cap {
         strips: usize::MAX,
     };
 
-    /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
+    /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(270_000, 0.30 * n)`)
     pub(crate) fn dense(n: usize) -> Cap {
         Cap {
             m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
@@ -2242,7 +2261,7 @@ impl Cap {
 }
 
 /// The workers' default inverse-BWT kernel: the open kernel outright on run-route blocks in
-/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.27 * n`
+/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.30 * n`
 /// and `strips <= 16_384`; `Segmented` directly on every other block (`r/n >= 0.21`, `r/n < 1/64`,
 /// and the column route). The output is the same either way.
 pub type OpenCells = OpenCellsOf<false>;
@@ -3573,9 +3592,30 @@ mod direct_spell_tests;
 pub(crate) use out_tail_tour::program::witness;
 #[cfg(feature = "out-scratch-flat")]
 pub(crate) use out_tail_tour::program::Program;
+#[cfg(all(
+    test,
+    feature = "out-scratch-flat",
+    not(feature = "a6b-endpoint-redesign")
+))]
+pub(crate) use out_tail_tour::SCANNED;
+
+/// What [`OpenCells::try_program`] made of a block
+#[cfg(feature = "out-scratch-flat")]
+pub(crate) enum Planned {
+    /// Captured: its exact length after RLE1, to be spelled once it has a destination
+    Program(usize),
+    /// Not captured. The block, or the need to invert it plainly, as
+    /// [`InverseBwt::invert_and_unrle_runs`] reports it
+    Block(crate::bwt::RunsInvertResult),
+    /// Not a block for this kernel, and nothing was done
+    Declined,
+}
 
 #[cfg(feature = "out-scratch-flat")]
 impl OpenCellsOf<false> {
+    /// Construct the block and capture it as a `Program`. A block that cannot be captured
+    /// (one with thousands of RLE1 runs, for one) is walked from the construction just made, and
+    /// one past the cap goes to `Segmented` on the count just taken. Neither is worked out twice.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn try_program(
         &mut self,
@@ -3585,15 +3625,19 @@ impl OpenCellsOf<false> {
         work: &mut Vec<u8>,
         scratch: &mut Vec<u8>,
         plan: &mut Program,
+        rle_runs: &mut Vec<crate::rle::Run>,
         k: Kernels,
-    ) -> Option<usize> {
+    ) -> Planned {
+        use crate::bwt::RunsInvertResult::{FinishedCrc, Inverted, NotHandled};
         let recs = runs.records();
-        let cap = Self::cap(recs.len(), n, p)?;
+        let Some(cap) = Self::cap(recs.len(), n, p) else {
+            return Planned::Declined;
+        };
         if cap.m != u32::MAX
             && !crate::cells::lazy_counts_admit(recs.len(), n)
             && !within_cap(recs, p, LIMIT, cap)
         {
-            return None;
+            return self.past_cap(runs, n, p, scratch, k);
         }
         // The page tape goes to `scratch`; construction uses `work`.
         self.open.rle_meta.enabled = true;
@@ -3608,12 +3652,55 @@ impl OpenCellsOf<false> {
             k.avx2,
         );
         self.open.rle_meta.enabled = false;
-        let (stats, root, bits) = built?;
-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
-        if captured.is_some() {
-            kernel_hit!(ProgramCaptured);
+        let Some((stats, root, bits)) = built else {
+            // the first pass found the block past `cap`
+            return self.past_cap(runs, n, p, scratch, k);
+        };
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = true;
         }
-        captured
+        match plan.capture(&mut self.open, n, stats.retained, root, bits, scratch) {
+            Ok(len) => {
+                kernel_hit!(ProgramCaptured);
+                Planned::Program(len)
+            }
+            Err(out_tail_tour::program::Refusal::Edited) => Planned::Block(NotHandled),
+            Err(out_tail_tour::program::Refusal::Whole) => {
+                #[cfg(test)]
+                {
+                    self.opened += 1;
+                    witness::WALKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                }
+                let settled =
+                    self.open
+                        .settle_built(n, stats.retained, root, bits, work, rle_runs, k);
+                // The block is in the construction's buffer: hand that over
+                std::mem::swap(work, scratch);
+                Planned::Block(match settled {
+                    Some(Ok(crc)) => FinishedCrc(crc),
+                    Some(Err(())) => NotHandled,
+                    None => Inverted,
+                })
+            }
+        }
+    }
+
+    /// `Segmented`, for a block just found past its cap
+    fn past_cap(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> Planned {
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = false;
+        }
+        #[cfg(test)]
+        {
+            self.capped += 1;
+        }
+        Planned::Block(if self.fallback.invert_runs(r, n, p, out, k) {
+            crate::bwt::RunsInvertResult::Inverted
+        } else {
+            crate::bwt::RunsInvertResult::NotHandled
+        })
     }
 }
 

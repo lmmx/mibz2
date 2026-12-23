@@ -19,7 +19,18 @@ pub(crate) mod witness {
     use std::sync::atomic::{AtomicBool, AtomicUsize};
     pub(crate) static ACCEPTED: AtomicUsize = AtomicUsize::new(0);
     pub(crate) static BYPASS: AtomicBool = AtomicBool::new(false);
+    /// Refused captures whose own construction was walked, not built again
+    pub(crate) static WALKED: AtomicUsize = AtomicUsize::new(0);
     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+}
+
+/// Why a block was not captured, by what the refusal left behind
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::open) enum Refusal {
+    /// Before any edit: the kernel still holds the block's construction, ready to walk
+    Whole,
+    /// After the dictionary was edited: only the run records can give the block
+    Edited,
 }
 
 #[derive(Default)]
@@ -40,8 +51,8 @@ impl Program {
     }
 
     /// The BWT calculation edits the dictionary. Keep the edited suffix
-    /// alive until the destination becomes available. The caller can
-    /// rebuild the block from its unchanged run records on any refusal.
+    /// alive until the destination becomes available. A refusal says whether
+    /// the construction is still whole ([`Refusal`]).
     #[allow(clippy::too_many_arguments)]
     pub(in crate::open) fn capture(
         &mut self,
@@ -51,13 +62,13 @@ impl Program {
         root: u32,
         bits: u32,
         scratch: &mut Vec<u8>,
-    ) -> Option<usize> {
+    ) -> Result<usize, Refusal> {
         #[cfg(test)]
         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
-            return None;
+            return Err(Refusal::Whole);
         }
         if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
-            return None;
+            return Err(Refusal::Whole);
         }
         let pages = m / PAGE_CODES + N + 2;
         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
@@ -66,18 +77,19 @@ impl Program {
             || pages * U16_PAGE_BYTES > n
             || o.lens.len() > stop as usize
         {
-            return None;
+            return Err(Refusal::Whole);
         }
         let (codes, spelled) = (o.lens.len(), o.spelling.len());
         let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
             // a refusal leaves the dictionary as it found it (the documented postcondition)
             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
-            return None;
+            return Err(Refusal::Whole);
         };
         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
-            return None;
+            return Err(Refusal::Edited);
         }
-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)
+            .ok_or(Refusal::Edited)?;
         // Reuse the previous job's vector allocations in this decoder.
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
@@ -85,7 +97,7 @@ impl Program {
         self.len = end;
         #[cfg(test)]
         witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Some(end)
+        Ok(end)
     }
 
     #[allow(clippy::too_many_arguments)]

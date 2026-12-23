@@ -143,27 +143,40 @@ impl Decoder {
             if ptr as usize >= n {
                 return None;
             }
+            #[allow(unused_mut)]
+            let mut done = None;
             #[cfg(feature = "out-scratch-flat")]
             if n >= 65_536 {
                 let program = buf.program.get_or_insert_with(Box::default);
-                if let Some(len) =
-                    s.inverse
-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
-                {
-                    self.syms = b.syms;
-                    return Some(Plan {
-                        end: br.bit_pos(),
-                        level,
-                        len,
-                        crc: b.crc,
-                    });
+                match s.inverse.try_program(
+                    &s.runs,
+                    n,
+                    ptr,
+                    &mut s.rle,
+                    &mut buf.pre,
+                    program,
+                    &mut buf.runs,
+                    k,
+                ) {
+                    crate::open::Planned::Program(len) => {
+                        self.syms = b.syms;
+                        return Some(Plan {
+                            end: br.bit_pos(),
+                            level,
+                            len,
+                            crc: b.crc,
+                        });
+                    }
+                    crate::open::Planned::Block(r) => done = Some(r),
+                    crate::open::Planned::Declined => {}
                 }
             }
-            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
-            match s
-                .inverse
-                .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
-            {
+            let done = done.unwrap_or_else(|| {
+                buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+                s.inverse
+                    .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
+            });
+            match done {
                 crate::bwt::RunsInvertResult::FinishedCrc(crc) => {
                     if crc != b.crc {
                         return None;
