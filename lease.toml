@@ -1,0 +1,14 @@
+id = "explore--cap-heads"
+holder = "codex"
+instance = "30e54a5c837257cd"
+session = "1ac8b9177a88"
+claimed_at = "2026-12-23T10:41:44+00:00"
+expires = "2026-12-23T12:02:44+00:00"
+owned_paths = ["research/explorations/cap-heads/"]
+mechanisms = ["lean-cap127-head-sum"]
+programmes = ["explore"]
+question = "Can a local head sum on cap-127 records decide Open dense admission exactly without coalescing or locating the marked row and certify a bound on readoutTourLength? Formal exploration, shared-model screen and distinct-window validation only."
+draws_on = ["research/cost-map@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/lean-bwt/LeanBwt/Cost.lean@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "src/open.rs@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+checkpoint = "research/cap-heads"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
