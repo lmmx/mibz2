@@ -62,3 +62,28 @@
 - **Minor-win note:** Any arm between `0.94` and `0.98` in both builds & both corpora will be tested in full `decode` / `decode_parallel` context only if `Bcm` and `D1mr` do not regress; otherwise clean STOP.
 - **Whole-decode pricing:** If any arm passes the KEEP gate, port to a scratch `src/runs.rs` patch, verify all library tests + malformed-input parity + Miri (for any changed `unsafe`), and measure full `decode_parallel` and `decode` on `wikidata` and `c00` before deciding on a PR / i9 recipe.
 - **Budget:** 1 session, VM only, no i9 queue spend, no `src/` edit unless a KEEP survives.
+
+---
+
+## Round 2 Addendum (before Round 2 timing)
+
+**Round 1 findings (`results/time-*.txt`, `results/callgrind-jcc32-w00.tsv`):**
+1. **`Mask16` padding bug caught by `objdump`:** `#[repr(C, align(64))]` on `struct Mask16([u8; 16])` padded every element to **64 bytes** (`STEPS16` = 1,024 B instead of 256 B; `COMP16` = **17,472 B** instead of **4,368 B**!), explaining `+17.8k..+24.1k D1mr` in `M3a`/`M3b`/`M4`.
+2. **LLVM stack spills in `M2`/`M3a`/`M3b`/`M4`/`M4b`:** putting `pass1` + `second()` + a second Pass-2 loop + `gtp` in one function spilled `f1` (`vmovdqa 0xc0(%rsp)`) and `spw` (`0x80(%rsp)`) in the fallback loop (`M4b`: `4.09M -> 6.16M Dw`, `6.57M -> 11.13M Dr`!).
+3. **`Bcm` explosion confirmed for stretch-based loops (`M2`/`M3a`/`M3b`):** `Bcm` jumped `91.6k -> 304.6k` (`3.33x`) in `M2`/`M3a` and `478.7k` (`5.23x`) in `M3b` — proving stretch-entry/exit branches transfer the unpredictable `s<=16`/`w=1` transition into loop exits. By contrast, word-level `M4`/`M4b` kept `Bcm = 95.4k–95.6k` (+4%) and `M1_word32` kept `Bcm = 101.6k` (+11%).
+4. **`M1_word32` result:** even WITH `f.extra` (`+4.3k D1mr`, `+4.3k D1mw`, `+390 DLmw`), `M1_word32` cut `Ir` **-8.9%** (`35.95M -> 32.74M`) and `Bc` **-21.7%** (`4.13M -> 3.24M`), hitting **`0.9891x` (11/15 wins)** on `jcc32` Wikidata and **`0.9942x` (8/15 wins)** on `default` `c00`.
+
+**Round 2 arms (fixed 4 KiB `COMP16`, 256 B `STEPS16`, inline word-header `gt32`/`gt16` with zero `f.extra` Vec!):**
+- `A_verbatim`: unchanged `0.5.35` baseline.
+- `R1_word32_inline`: Pass 1 unchanged (no `f.extra`); compute `gt32` at the top of each 64-symbol word via 2x32B AVX2 loads; run the zero-`s<33`-check loop on `gt32 == 0` words (75.5% WD / 71.6% `c00`).
+- `R2_word32_and_word16_comp`: Pass 1 unchanged; compute both `gt16` and `gt32` from the same 2x32B loads per word; `gt16 == 0` runs 4 KiB `COMP16` (2-lit 1-`vpshufb`); `gt32 == 0` runs `s<33`-free `STEPS`; else standard loop (with fallback loop cleanly structured).
+- `R3_word16_comp_4k`: Pass 1 unchanged; inline `gt16 == 0` -> 4 KiB `COMP16`, else standard loop (isolates fixed 4 KiB `COMP16` from `R1_word32`).
+- `R4_word32_gtp`: `M1_word32` with `pass1::<2>` kept as direct comparison against `R1_word32_inline`.
+- `R5_pair16_stretch_4k`: `M3a` with fixed 4 KiB `COMP16` + 256 B `STEPS16` (checks whether fixing the 4x table bloat overcomes `Bcm = 308k`).
+- `R6_word16_comp_only_nospill`: `R3` with the `else` fallback kept `#[inline(never)]`-free and `f1` verified spill-free via `objdump` (and `COMP16` = exact 4,096 B via `-17` base offset!).
+
+**Round 2 predictions (frozen before Round 2 timing):**
+- `P2-1`: `R1_word32_inline` eliminates `f.extra`'s `+4.3k D1mr`/`D1mw` and will land **0.95–0.99x** on both corpora in both builds (beats `M1_word32`, likely near/above 0.94 gate).
+- `P2-2`: Fixing `COMP16` `17.1 KiB -> 4.3 KiB` will cut `R3`/`R5` `D1mr` back to `~79–83k` and improve `R3` over Round 1's `M4` (`1.125x -> ~0.95–1.03x` depending on `f1` spill).
+- `P2-3`: `R2_word32_and_word16_comp` will be the fastest arm overall (**0.91–0.98x**) if `f1` stays in register across the `gt32 == 0` and fallback loops.
+- `P2-4`: `R5_pair16_stretch_4k` will stay **> 1.05x** because fixing table size does not fix `Bcm = 308k`.

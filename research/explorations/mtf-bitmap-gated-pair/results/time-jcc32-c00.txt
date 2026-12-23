@@ -1,0 +1,12 @@
+=== JCC32 C00 DISTINCT ===
+=== TIMING /home/antigravity/.gemini/jetski/brain/66387aba254f43c5c75249b776c75300/scratch/bench-data/c00.bz2 (436 blocks, 15 rotated rounds) ===
+arm                       med_ms     ratio     min_r     max_r     wins
+A_verbatim               358.353    1.0000    1.0000    1.0000    0/15
+M1_word32                351.339    1.0066    0.7885    1.1334    7/15
+M2_stretch16             482.803    1.3645    1.0642    1.6482    0/15
+M3a_pair16_stretch       506.631    1.4440    1.1272    1.6031    0/15
+M3b_pair16_pure_w1       698.113    2.0099    1.5344    2.2663    0/15
+M4_word16                407.038    1.1598    0.8849    1.3248    2/15
+M4b_word16_single        474.806    1.3463    1.0561    1.5616    0/15
+M5_eq2_pure              422.399    1.1610    0.8912    1.4160    2/15
+M6_v3b_ctrl              372.639    1.0817    0.8000    1.3550    3/15

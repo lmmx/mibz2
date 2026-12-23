@@ -1,0 +1,12 @@
+=== DEFAULT WIKIDATA ===
+=== TIMING /home/antigravity/.gemini/jetski/brain/66387aba254f43c5c75249b776c75300/scratch/bench-data/wikidata.bz2 (431 blocks, 15 rotated rounds) ===
+arm                       med_ms     ratio     min_r     max_r     wins
+A_verbatim                87.113    1.0000    1.0000    1.0000    0/15
+M1_word32                 79.171    1.0119    0.3635    1.8847    6/15
+M2_stretch16              94.343    1.1392    0.3930    2.1530    5/15
+M3a_pair16_stretch       106.148    1.2050    0.4481    3.0671    4/15
+M3b_pair16_pure_w1       150.962    1.6884    0.6401    3.0132    2/15
+M4_word16                100.390    1.0573    0.4106    2.5803    6/15
+M4b_word16_single        106.531    1.1942    0.4711    3.1447    4/15
+M5_eq2_pure              116.473    1.2953    0.5831    3.2751    3/15
+M6_v3b_ctrl               81.720    0.9544    0.4636    1.9490   14/15

@@ -1,0 +1,10 @@
+[package]
+name = "mtf-screen"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+debug = true
