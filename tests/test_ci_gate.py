@@ -302,6 +302,9 @@ class Judgement(unittest.TestCase):
         self.assertEqual(states(self.facts)["test.yml/rust"], "never run")
         r["changed"] = []
         self.assertTrue(passes({**self.facts, "now": T0 + dt.timedelta(days=6)}))
+        said = {r["check"]: r["why"] for r in gate.judge({**self.facts, "now": T0 + dt.timedelta(days=8)})}
+        self.assertIn("(ask again)", said["test.yml/rust"])  # the label does not start the light checks
+        self.assertIn("(merge master and push)", said["frontier.yml/check"])
         self.assertFalse(passes({**self.facts, "now": T0 + dt.timedelta(days=8)}))
 
     def test_a_pass_against_another_base_branch_is_refused(self):

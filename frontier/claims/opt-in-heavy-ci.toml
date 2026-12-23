@@ -24,6 +24,7 @@ owned_paths = [
   ".github/workflows/site.yml",
   ".github/workflows/test.yml",
   ".github/workflows/walk-stats.yml",
+  "bench/cells-gap/live/test_driver.py",
   "bench/release_inputs.py",
   "bench/test_release_plan_validate.py",
   "docs/RELEASING.md",

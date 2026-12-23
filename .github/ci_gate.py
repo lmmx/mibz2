@@ -138,15 +138,15 @@ def newest_run(facts, workflow, kind):
     if not runs:
         return None, ("never run", "no run of the workflow at this head")
     run = max(runs, key=lambda r: r["id"])
-    at = when(run["created_at"])
+    at, renew = when(run["created_at"]), "ask again" if asked else "merge master and push"
     if asked and at < facts["asked_at"]:
         return None, ("never run", f"run {run['id']} is older than the request; the new run has not appeared")
     if facts["retargeted_at"] and at <= facts["retargeted_at"]:
-        return None, ("never run", f"run {run['id']} is stale: the base branch changed after it")
+        return None, ("never run", f"run {run['id']} is stale: the base branch changed after it ({renew})")
     if facts["now"] - at > dt.timedelta(days=facts["tables"][0]["max_age_days"]):
-        return None, ("never run", f"run {run['id']} is stale: older than {facts['tables'][0]['max_age_days']} days")
+        return None, ("never run", f"run {run['id']} is stale: older than {facts['tables'][0]['max_age_days']} days ({renew})")
     if run["changed"]:
-        return None, ("never run", f"run {run['id']} is stale: master has since changed {', '.join(run['changed'])}")
+        return None, ("never run", f"run {run['id']} is stale: master has since changed {', '.join(run['changed'])} ({renew})")
     return run, None
 
 
