@@ -5,11 +5,11 @@
   "custodian": "00b6c6ab210535d3",
   "custody_deadline": "2026-12-23T12:17:44Z",
   "mode": "swarm",
-  "reason": "10:48Z sweep: all three peers running, none terminal; two mechanism overlaps between live holds recorded as incident 2026-12-23T105200Z-226b39.md; no refill; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "10:57Z sweep: peers 2 and 3 running; peer 1 idle, not terminal: PR #3928 open, hold unit-price-drift live to 18:24Z, i9 recipe awaiting the queue file (own check 16:06Z); no refill; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:44Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:51:27Z"
+  "updated_at": "2026-12-23T10:57:42Z"
 }
