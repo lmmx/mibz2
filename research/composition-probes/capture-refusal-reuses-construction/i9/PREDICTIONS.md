@@ -1,9 +1,9 @@
-# i9 comparison: one construction a block, and a 0.33 n cap. Frozen before the run
+# i9 comparison: one construction a block, and a 0.30 n cap. Frozen before the run
 
 `bench-one-construction-i9`: i9-10900K, public `decode_parallel(data, 10)`, a new process a call, 20 rounds,
 default and branch-aligned builds. Arms: `base` and `base2` (v0.5.35 twice, the A/A), `one` (a refused
-capture walks its own construction; a cap refusal is not counted twice), `both` (`one` plus
-`Cap::dense` at min(297,000, 0.33 n)). Ratios are to the round's two base calls, 95% bootstrap over
+capture walks its own construction, a cap refusal is not counted twice, and a block of long runs is declined
+early), `both` (`one` plus `Cap::dense` at min(270,000, 0.30 n)). Ratios are to the round's two base calls, 95% bootstrap over
 rounds, call time.
 
 Why the i9: the direct route runs from eight physical cores up. CI and the VM never take it publicly.
@@ -25,14 +25,19 @@ Rule (`score.py`, frozen):
 
 - **ADOPT ONE CONSTRUCTION** if json's interval is wholly below 1 in both builds, neither Wikidata input is
   slower beyond noise, and no other input is more than 1.5% slower beyond noise.
-- **ADOPT CAP 0.33** if distinct is faster beyond noise in the default build and below 1 in the aligned
+- **ADOPT CAP 0.30** if distinct is faster beyond noise in the default build and below 1 in the aligned
   one, under the same limits.
 - Otherwise that commit is not merged as a performance change, and the result is recorded.
 
-## Amended before any i9 run, after CI's bench on #3935
+## Amended before any i9 run
 
-`both` is now the branch's head, which adds the settle's early decline. CI showed the cap alone making the
-`runs` guardrail 51% slower at 4 threads, against I5: it let in a block of long runs, which the settle searched
-again for every page. With the early decline `runs` is back level on the VM (26.7 against 28.4 ms). I5
-stands as written and now also tests that repair. The checked-in `runs.bz2` here is a different file from
-CI's, so CI's bench remains a gate of its own.
+Three things were learned after the freeze and before any i9 data, so the arms were rebuilt and the figures and rule kept:
+
+- CI's bench on #3935 read `runs` at 4 threads 51% slower with the 0.33 n cap. The settle searched a block of long runs again
+  for every page. That is repaired, and the repair changes no route, so it belongs to `one`.
+- #3932 found the same two costs independently and stopped caps of 0.33 n and up: other data loses between 0.30
+  and 0.33 n (median 0.976, worst 1.47), and the refused Wikidata blocks end at 0.302 n. **`both` is now 0.30 n**, #3932's patch.
+- So `one` holds only what leaves every route alone, and `both` adds only the cap. They are judged apart.
+
+At 0.30 n one or two of the 21 blocks behind I2 stay refused. I2 stands as written. The `runs.bz2` here is not
+CI's file, so CI's bench remains a gate of its own.

@@ -81,7 +81,16 @@ page that shows it.
 | call | 28.4 ms | 70.0 | **26.7** |
 | bytes searched for runs, 20 MB of such text | | 21.7 million | 41 thousand |
 
-The defect was already shipped, for any such block under the old cap. No benchmark file has one.
+**The shipped decoder has this without any cap change**, for such a block under 0.27 n. A 60 MB file of the same kind of
+text takes 89.8 ms at 4 threads in v0.5.35 and 53.7 with the repair alone (ten rounds, ranges apart). No
+benchmark file has one.
+
+## 2c. The same finding from another direction
+
+[#3932](https://github.com/lmmx/mibz2/pull/3932) reached the double construction and the cap independently the same day. It
+counted 32 refused full blocks in all 3,532 of the prefix, and stopped caps of 0.33 n and up: between 0.30 and
+0.33 n other data loses (median 0.976, worst 1.47), and the Wikidata blocks end at 0.302 n. This entry's own seven
+such blocks had looked favourable. **The cap here is now 0.30 n**, theirs. The two measure one saving, not two.
 
 ## 3. Tried and dropped
 
@@ -98,10 +107,13 @@ Branch `fix/direct-route-one-construction`, all safe Rust.
 
 1. A refused capture is walked by the streaming workers' settle. A block past the cap goes to Segmented on the
    count just taken; it used to be counted twice.
-2. The cap becomes min(297,000, 0.33 n). The r/n limit of 0.21 stays, so `text` keeps its route.
-3. The settle declines a block of long runs before deferring it. The second needs it.
+2. The settle declines a block of long runs before deferring it. Neither of these changes a block's route.
+3. The cap becomes min(270,000, 0.30 n). The r/n limit of 0.21 stays, so `text` keeps its route.
 
-327 library tests pass. 1,760 damaged files (crate sources, JSON, Python, distinct Wikidata, `runs`) give the stream
+All three together, 4 threads: `runs` 29.9 ms against 30.8 in v0.5.35, and 60 dense Wikidata blocks 49.0 against 55.9
+(wide ranges).
+
+327 library tests pass. More than 2,000 damaged files (crate sources, JSON, Python, distinct Wikidata, `runs`) give the stream
 decoder's bytes, or its error, block and bit; the new path ran 2,200 times or more in them.
 
 ## 5. Predictions that missed
@@ -119,10 +131,10 @@ decoder's bytes, or its error, block and bit; the new path ran 2,200 times or mo
 
 ## 6. Next
 
-`bench-one-construction-i9` compares v0.5.35 with the first commit and with all three at ten threads, the only place this route is
+`bench-one-construction-i9` compares v0.5.35 with the first two changes, and with all three, at ten threads, the only place this route is
 public. Its predictions and rule are in
 `research/composition-probes/capture-refusal-reuses-construction/i9/PREDICTIONS.md`. The recipe needs an independent
-review and a queue row, which the `one-construction-i9-queue` card covers. The production branch waits for the result.
+review and a queue row, which the `one-construction-i9-queue` card covers. The production branch waits for the result, under #3932's card `open-build-once`.
 
 **Seen and left alone.** Heavily indented JSON (60 MB from 1.9 MB) outgrows the direct route's 24-times output
 budget, so the whole attempt is dropped and the file decoded again. That is the budget

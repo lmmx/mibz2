@@ -5,8 +5,8 @@ set -euo pipefail
 mode=${1:-run}
 here=$(cd "$(dirname "$0")" && pwd)
 BASE=de62367f42d7912b58bc93cbffe32e556aa2a11a # v0.5.35
-ONE=eabed7b1317ba00648deb33b2dbf319a12a99b0f # a refused capture walks its own construction
-BOTH=f19050c1c695e5502b0006e893f725df7a86941e # and Cap::dense at 0.33 n, with the settle's early decline
+ONE=c797168f3ebf026cb4a5b6009ec399f76a66fcf2 # one construction a block, and long runs declined early: no block changes route
+BOTH=925fb4e7c58c0be7daf5e517ff04663d41f7ea08 # and Cap::dense at 0.30 n
 W=$PWD/target/one-construction-i9
 mkdir -p "$W/corpora"
 python3 -B "$here/score.py" --selftest

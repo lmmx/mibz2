@@ -37,23 +37,23 @@ def judge(t):
     d = "wikidata-distinct-1200"
     both = unharmed("both") and t[d, "default", "both"][2] < 1 and t[d, "jcc32", "both"][0] < 1
     return ("ADOPT ONE CONSTRUCTION" if one else "ONE CONSTRUCTION NOT SHOWN",
-            "ADOPT CAP 0.33" if both else "CAP 0.33 NOT SHOWN")
+            "ADOPT CAP 0.30" if both else "CAP 0.30 NOT SHOWN")
 
 
 def selftest():
     names = PRIMARY + CODE + ("text-x8", "rust")
     flat = {(i, b, a): (1.0, 0.99, 1.01) for i in names for b in ("default", "jcc32") for a in ("one", "both")}
-    assert judge(flat) == ("ONE CONSTRUCTION NOT SHOWN", "CAP 0.33 NOT SHOWN")
+    assert judge(flat) == ("ONE CONSTRUCTION NOT SHOWN", "CAP 0.30 NOT SHOWN")
     good = dict(flat)
     for b in ("default", "jcc32"):
         for i in CODE:
             good[i, b, "one"] = (0.93, 0.91, 0.95)
         good[PRIMARY[1], b, "both"] = (0.97, 0.96, 0.98)
-    assert judge(good) == ("ADOPT ONE CONSTRUCTION", "ADOPT CAP 0.33")
+    assert judge(good) == ("ADOPT ONE CONSTRUCTION", "ADOPT CAP 0.30")
     for bad in (PRIMARY[0], "text-x8"):
         harmed = dict(good)
         harmed[bad, "default", "one"] = harmed[bad, "default", "both"] = (1.03, 1.02, 1.04)
-        assert judge(harmed) == ("ONE CONSTRUCTION NOT SHOWN", "CAP 0.33 NOT SHOWN")
+        assert judge(harmed) == ("ONE CONSTRUCTION NOT SHOWN", "CAP 0.30 NOT SHOWN")
     print("score.py: self-test passed")
 
 
