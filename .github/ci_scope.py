@@ -59,6 +59,7 @@ FRONTIER_TESTS = {
     "tests/test_permutation_atlas.py",
     "tests/test_editorial_pressure.py",
     "tests/test_convergence.py",
+    "tests/test_release_scope.py",
     "tests/test_ledger.py",
     "tests/test_workstation_receipts.py",
     "tests/test_health.py",
@@ -78,6 +79,10 @@ WORKSTATION = {
     "bench/test_refusal_receipts.py",
     "bench/test_run_requests.py",
     "bench/test_submit.py",
+    # the exploratory lane (frontier/OPERATIONS.md): its rule and reset, and their tests
+    "bench/exploratory.py",
+    "bench/test_exploratory.py",
+    "bench/test_exploratory_lane.py",
     # the cooperative lifecycle (bench/cooperative/LIFECYCLE.md): its batch runner, the
     # measurement interface and their fixtures; plans and contract under bench/cooperative/
     "bench/cooperative.py",

@@ -37,7 +37,7 @@ name = "mibz2"
 readme = "README.md"
 repository = "https://github.com/lmmx/mibz2"
 rust-version = "1.80"
-version = "0.5.32"
+version = "0.5.35"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -53,11 +53,37 @@ pyo3 = { features = ["abi3-py310"], optional = true, version = "0.29" }
 # it can go. They are reviewed at each release (docs/RELEASING.md §3); one whose reason has
 # lapsed is removed in its own PR (#145, LOG 6893084445).
 [features]
-default = ["out-scratch-flat"]
+# 0.5.35 (release-0-5-35): the bench-factorial-v5-i9 selection S* = worker-kernel-stack (the
+# factorial's held base) + retained-ranks (R) + atlas-elim-bm8 (B) + atlas-settle-v6 (S) +
+# atlas-magic-avx2 (M); elim-pair33 (P), spell-xmm8 (X) and atlas-fused-seal-wire (F) stay off.
+# The previous path builds with --no-default-features --features out-scratch-flat,par-fused
+default = [
+  "atlas-elim-bm8",
+  "atlas-magic-avx2",
+  "atlas-settle-v6",
+  "out-scratch-flat",
+  "par-fused",
+  "retained-ranks",
+  "worker-kernel-stack",
+]
 # Research: the equal-core whole-block pool (src/pooled.rs), the arm of
 # pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
 # that claim's verdict, or promote under its own adoption claim
 pooled-division = []
+# Shipped (default): parallel-scan + L1-tiled fused spell_settle + recycled-buffer pool
+# (src/pooled/par_fused.rs; investigation decoder-composition--par-fused-10t, breadth screen
+# bench-par-fused-breadth-i9 PROMOTE_SCOPED(6c_6t, all_8t, all_10t)): all admitted cores
+# (including the calling thread) share parallel magic scanning, parallel Huffman decoding, and
+# OpenCells L1-tiled spell_settle into POOLED_FROM-guarded LIFO-recycled worker buffers with
+# cooperative ordered delivery and streaming fallback. Turning it off
+# (--no-default-features --features out-scratch-flat) builds the previous whole-block pool
+par-fused = []
+# Research: co-designed SplitMtf + Branchless FlatQ-u16 producer (src/runs/split16.rs,
+# src/open/flatq.rs; docs/journal/2026-12-19-whole-span-representation.md): splits maximal runs at
+# LIMIT=16 during MTF, emitting thin_runs + WordIET strips + exact thin_cnt[256] directly so Open's
+# Pass 1 becomes zero-branch AVX2 into a 231 KiB L2-resident flat u16 queue inside `out`. Never a
+# default. Retain until the i9 readback verdict is recorded, or promote under its own adoption claim
+split-flatq = ["out-scratch-flat"]
 # Research: compact flat spelling in Open's induced construction (src/open/endpoint/compact_flat.rs),
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim
@@ -67,6 +93,15 @@ compact-flat = []
 # adopted under research/composition-probes/osf-production-port/adopt/ADOPTION.md. Turning it off
 # (--no-default-features) builds the previous stock construction and walk
 out-scratch-flat = []
+# Shipped (default, 0.5.35; factorial factor R): direct retained-rank arena construction on the
+# merged worker stack (post-OpenCells::cap, no split-flatq; src/open/endpoint/out_scratch_flat/retained.rs),
+# selected by bench-factorial-v5-i9. Turning it off builds the previous Pass 1 + elim_construct
+retained-ranks = ["out-scratch-flat"]
+# Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
+# shows which construction, elimination, settle and magic-scan kernels each public decode API
+# executes on the default build (release-0-5-35's routing check). Never a default; adds nothing
+# to the code when off. Retain while the default kernel composition is changing
+kernel-hits = []
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the
@@ -183,6 +218,63 @@ ideal-parts = [
   "ideal-mtf",
   "ideal-rle1",
 ]
+# Compatibility alias: V6b Narrow register-chain elimination with direct link-word zero stores
+# landed unconditionally in #3781. Retained as a no-op feature alias per #3782 so existing
+# `--features par-fused,worker-kernel-stack` recipes keep building cleanly.
+elim-v6b = []
+# Research: Rank 4a — unified spill-minimal 1x in-loop LONG spelling (PB6/P6) with AVX2 32B/64B +
+# branchless 16..=64B LONG copy (portable SSE2 fallback) and fixed 64B loop alignment inside fused
+# spell_settle and Program::spell (claims hot-loop-chain-spelling-production,
+# decoder-composition--worker-kernel-stack). Never a default. Retain until the combined i9 run is read.
+spell-inline-long = []
+# Research (diagnostic): Rank 4b — 4-code SWAR all-literal fast-skip layered on spell-inline-long.
+# Retained as an opt-in diagnostic arm (excluded from worker-kernel-stack after VM branch-entropy
+# regression vs spell-inline-long). Never a default. Retain until the combined i9 run is read.
+spell-literal-prefix = ["spell-inline-long"]
+# Research: Rank 7a — branch-minimized forward wiring (AVX2 two-vpmaskmovd for 1..=16 spans,
+# 16-wide vpmovzxwd for >16, portable branchless 1..=3 fallback, and hoisted wide/collect_aa
+# dispatch in wire_fwd_edges) to cut wiring's 42% i9 BadSpec stall. Never a default. Retain until
+# the combined i9 run is read.
+wire-branchless = []
+# Research: Rank 7b — const-BITS (17/18) specialized 12-lane spill-free scalar chase in out_tail_tour,
+# freeing the 3 GPRs spent on dynamic shift/mask and cutting Skylake 3-uop `shr reg, cl` to 1-uop
+# immediate shifts. Never a default. Retain until the combined i9 run is read.
+chase-wide-const-bits = []
+# Shipped (default, 0.5.35): combined worker-side kernel stack (V6b + P6 + Rank 7a + Rank 7b),
+# the base every bench-factorial-v5-i9 arm held on top of par-fused. Excludes spell-literal-prefix
+# (measured negative on VM). Turning it off builds the 0.5.34 worker kernels
+worker-kernel-stack = [
+  "chase-wide-const-bits",
+  "elim-v6b",
+  "spell-inline-long",
+  "wire-branchless",
+]
+# Atlas hill-climb stack (I1b + D1 + D9 + D5 + H2). Since 0.5.35, bench-factorial-v5-i9's S* ships
+# atlas-elim-bm8 (B, D1 only), atlas-settle-v6 (S) and atlas-magic-avx2 (M, I1b, runtime AVX2
+# dispatch) by default. atlas-elim-v6c (D9, which relaxes arena asserts to debug_assert!) and
+# atlas-fused-seal-wire (F, +1.75% D / +2.09% J on the i9) stay opt-in, and atlas-stack remains
+# the research bundle. Original projection:
+# Measured in isolated micro-kernels (default & jcc32) and projected with plan.py alpha=0.1641:
+#   - vs worker-kernel-stack (#3772, 101.13 D / 102.13 J): 97.57 D (-3.52%) / 98.66 J (-3.40%)
+#   - vs default par_fused (#3801, 111.36 D / 112.27 J):   107.72 D (-3.27%) / 108.73 J (-3.15%)
+atlas-elim-bm8 = []
+atlas-elim-v6c = []
+atlas-fused-seal-wire = ["out-scratch-flat"]
+atlas-magic-avx2 = []
+atlas-settle-v6 = []
+atlas-stack = [
+  "atlas-elim-bm8",
+  "atlas-elim-v6c",
+  "atlas-fused-seal-wire",
+  "atlas-magic-avx2",
+  "atlas-settle-v6",
+]
+
+# Research (factorial-stack-composition): additional opt-in individual flags for the post-#3772
+# i9 factorial. Both excluded from S* by bench-factorial-v5-i9 and OFF by default; retain until
+# the factorial's frozen confirmation run is read, then remove or re-register.
+elim-pair33 = ["out-scratch-flat"]
+spell-xmm8 = ["spell-inline-long"]
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source

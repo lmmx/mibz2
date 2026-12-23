@@ -1,0 +1,36 @@
+id = "release-0-5-34"
+title = "Release 0.5.34: scoped par_fused default, V6b Narrow elimination, and CPU-identity-free dispatch"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+candidate_pin = "7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b"
+previous_release = "3271d52f660922c0d5d08856b407fa67e069f665"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0534"]
+question = """
+Release mibz2 0.5.34 by docs/RELEASING.md (owner rule: no release without a measured Wikidata x4 speedup). The release combines three user-facing default improvements on master at candidate_pin 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b: #3714 (CPU-identity-free dispatch, whole-output direct from 8 shared cores), #3781 (V6b register-resident Narrow elimination with direct link-word stores), and #3801 (scoped par_fused default on BzReader::parallel_in_memory for 6c_6t, all_8t, and all_10t). Opt-in research features #3778 (split-flatq) and #3772 (worker-kernel-stack) are also on master off by default.
+
+Gates: owner release approval, given conditionally on 20 December 2026 (docs/journal/decisions.md: publish if the §3.5 preflight and the paired per-API run pass); the version bump, patch (0.5.34) or minor (0.6.0), is the owner's choice on release-0-5-34-version; RELEASING.md section 3.5 combined physical i9 preflight (bench-release-preflight comparing 7adb4a0d8 against v0.5.33 across fresh-buffer decode_parallel and recycled-buffer in-memory paths); the owner-directed paired i9 comparison of the candidate against v0.5.33 on each public decode API separately (decode_parallel on Wikidata x1 and x4 at 10T, BzReader::parallel_in_memory, BzReader::parallel, and end-to-end file-to-file decode) with breadth corpora under PERFORMANCE-POLICY guardrails, queued behind bench-retained-rank-breadth-i9; the §5c worker-count sweep (V6b changes the work per block); paired CI benchmark; Deploy Release; publication checks; released-tag x4, scaling, and in-memory History runs.
+
+Owner condition (20 December 2026, docs/journal/decisions.md): a paired per-API run whose frozen rule finds a Wikidata loss on any API, or a breadth loss outside PERFORMANCE-POLICY section 2, also blocks publication, reported with which gate failed and why.
+
+Recipes this claim runs on the workstation: bench-release-preflight (section 3.5), bench-release-decode-parallel-x4, bench-release-decode-parallel, bench-release-scaling, and bench-release-in-memory.
+"""
+why = """
+Scoped par_fused default (#3801) moves recycled-buffer BzReader::parallel_in_memory on Wikidata x4 10T from 125.60 ms (6.68 GB/s) to 111.36 ms (7.53 GB/s, -11.7% wall, -2.8 to -5.8 MiB RSS) and -27% vs streaming (7.71 GB/s). Fresh-buffer decode_parallel gains -3.64% default / -2.66% jcc32 on 8 shared cores (#3714) and V6b cuts Wikidata 1T wall by -1.46% default / -0.93% jcc32 and 10T jcc32 by -2.12% (#3781).
+"""
+stop_test = """
+A section 3.5 bench-release-preflight VALID FAIL, any Wikidata regression against v0.5.33, or a secondary regression outside PERFORMANCE-POLICY section 2 blocks publication: isolate and fix under a fresh candidate_pin, or hold the release. Never publish without owner release approval and green section 3.5 physical i9 preflight.
+"""
+done_when = """
+The release (0.5.34, or 0.6.0 if the owner chooses the minor bump) is on crates.io, PyPI and docs.rs with a measured i9 x4 comparison against v0.5.33 on both fresh-buffer decode_parallel and recycled-buffer in-memory paths, the released-tag History runs are read back, and the live History page shows it beside 0.5.33, and the CHANGELOG reports each public API's before/after separately; or a documented terminal disposition (hold or revert) with the evidence.
+"""
+links = [
+  "https://github.com/lmmx/mibz2/pull/3714",
+  "https://github.com/lmmx/mibz2/pull/3781",
+  "https://github.com/lmmx/mibz2/pull/3778",
+  "https://github.com/lmmx/mibz2/pull/3772",
+  "https://github.com/lmmx/mibz2/pull/3801",
+]

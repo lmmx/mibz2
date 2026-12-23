@@ -115,6 +115,12 @@ pub(super) struct Endpoint {
     flat: compact_flat::FlatScratch,
     #[cfg(feature = "a6b-endpoint-redesign")]
     redesign: redesign::State,
+    /// Disjoint elimination arena used when `seal` fuses directly into `edges` (`atlas-fused-seal-wire`)
+    #[cfg(feature = "atlas-fused-seal-wire")]
+    arena: Vec<u32>,
+    /// Reusable deferred 33-byte flat-pair table (`elim-pair33`).
+    #[cfg(feature = "elim-pair33")]
+    pairs: Vec<[u32; 2]>,
     /// (test only) make every elimination take `Wide` links
     #[cfg(test)]
     pub(super) force_wide: bool,
@@ -149,20 +155,29 @@ pub(super) enum Clobber {
 }
 
 impl Endpoint {
-    /// (test only) the scratch it keeps, in bytes (its nodes and rules are in `edges`)
+    /// (test only) the scratch it keeps, in bytes (its nodes and rules are in `edges`, except
+    /// the disjoint `arena` kept under `atlas-fused-seal-wire`)
     #[cfg(test)]
     pub(super) fn scratch(&self) -> usize {
         #[cfg(feature = "compact-flat")]
         let flat = self.flat.scratch();
         #[cfg(not(feature = "compact-flat"))]
         let flat = 0;
+        #[cfg(feature = "atlas-fused-seal-wire")]
+        let arena_bytes = 4 * self.arena.capacity();
+        #[cfg(not(feature = "atlas-fused-seal-wire"))]
+        let arena_bytes = 0;
+        #[cfg(feature = "elim-pair33")]
+        let pair_bytes = 8 * self.pairs.capacity();
+        #[cfg(not(feature = "elim-pair33"))]
+        let pair_bytes = 0;
         #[cfg(feature = "a6b-endpoint-redesign")]
         {
-            4 * self.stack.capacity() + self.redesign.scratch() + flat
+            4 * self.stack.capacity() + self.redesign.scratch() + flat + arena_bytes + pair_bytes
         }
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         {
-            4 * self.stack.capacity() + flat
+            4 * self.stack.capacity() + flat + arena_bytes + pair_bytes
         }
     }
 }
@@ -612,7 +627,7 @@ fn spelling_hash(entry: &[u8; INLINE], len: u8, bytes: &[u8]) -> u64 {
 impl Kernel {
     /// The most nodes `ns` strips make: a node per strip, at most one gap before each strip
     /// and one after the last, on each side, and the sentinel
-    fn nodes_most(ns: usize) -> usize {
+    pub(super) fn nodes_most(ns: usize) -> usize {
         3 * ns + 3
     }
 

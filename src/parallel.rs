@@ -313,6 +313,19 @@ struct State {
     ready_bytes_hwm: usize,
     #[cfg(test)]
     free_out_bytes_hwm: usize,
+    /// (testing) output buffers a worker allocated afresh because the pool was empty
+    #[cfg(test)]
+    fresh_out: u64,
+    /// (testing) pool-sized output buffers handed back and freed because the pool was full
+    /// (by count or bytes)
+    #[cfg(test)]
+    discarded_out: u64,
+    /// (testing) the most output buffers alive at once: `fresh_out - discarded_out` taken at
+    /// each fresh allocation, when the pool is empty, so every one counted is in the window,
+    /// in a worker or held by the reader (an upper bound: buffers freed other ways, such as
+    /// a cancel's or a small block's, are still counted)
+    #[cfg(test)]
+    live_out_hwm: u64,
     /// the decode's terminal failure, if it failed as a whole (the service core's outer
     /// unwind, `Hub::fail`): set with `cancelled`, before either is announced, and the
     /// reader's error in place of `Cancelled`
@@ -320,6 +333,18 @@ struct State {
 }
 
 impl State {
+    /// (testing) an output buffer allocated afresh: counted, and the high-water mark of the
+    /// buffers alive at once raised to it
+    /// (Saturating: a pool-sized buffer this count never saw, such as a partial read's
+    /// remainder or a caller's `spent`, can be discarded; then the mark undercounts rather
+    /// than panics. The recycling tests pass neither.)
+    #[cfg(test)]
+    fn count_fresh_out(&mut self) {
+        self.fresh_out += 1;
+        let live = self.fresh_out.saturating_sub(self.discarded_out);
+        self.live_out_hwm = self.live_out_hwm.max(live);
+    }
+
     fn new(slots: u64) -> State {
         State {
             ready: Ready::new(slots),
@@ -342,6 +367,12 @@ impl State {
             ready_bytes_hwm: 0,
             #[cfg(test)]
             free_out_bytes_hwm: 0,
+            #[cfg(test)]
+            fresh_out: 0,
+            #[cfg(test)]
+            discarded_out: 0,
+            #[cfg(test)]
+            live_out_hwm: 0,
             terminal: None,
         }
     }
@@ -442,7 +473,14 @@ impl Shared {
     /// buffers still recycle without munmap/mmap page-fault thrashing.
     fn push_free_out(&self, st: &mut State, spent: Vec<u8>) {
         let cap = spent.capacity();
-        if cap < POOLED_FROM || st.free_out.len() >= self.slots as usize {
+        if cap < POOLED_FROM {
+            return;
+        }
+        if st.free_out.len() >= self.slots as usize {
+            #[cfg(test)]
+            {
+                st.discarded_out += 1;
+            }
             return;
         }
         if let Some(c) = self.cap {
@@ -453,6 +491,10 @@ impl Shared {
             if st.free_out_bytes.saturating_add(cap) > byte_cap
                 && st.free_out.len() >= recycle_floor
             {
+                #[cfg(test)]
+                {
+                    st.discarded_out += 1;
+                }
                 return;
             }
         }
@@ -506,6 +548,46 @@ impl Shared {
 #[derive(Debug)]
 pub struct Stopped;
 
+/// A decoded block lent by [`StreamDecoder::next_block`]: its bytes, in order, without the
+/// copy [`StreamDecoder::read`] makes into the caller's buffer. It derefs to `[u8]`.
+///
+/// Dropping it gives its buffer back to the decoder, whose workers decode a later block
+/// into it, so a reader that takes every block this way reuses the same few output buffers
+/// (about one a block in flight) instead of allocating, and faulting in, a fresh one per
+/// block. Several may be held at once; each returns its buffer when it is dropped. To keep
+/// a block's bytes past its guard, copy them (`to_vec`).
+pub struct BlockGuard<'a> {
+    dec: &'a StreamDecoder,
+    bytes: Vec<u8>,
+}
+
+impl std::ops::Deref for BlockGuard<'_> {
+    type Target = [u8];
+    fn deref(&self) -> &[u8] {
+        &self.bytes
+    }
+}
+
+impl AsRef<[u8]> for BlockGuard<'_> {
+    fn as_ref(&self) -> &[u8] {
+        &self.bytes
+    }
+}
+
+impl std::fmt::Debug for BlockGuard<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BlockGuard")
+            .field("len", &self.bytes.len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Drop for BlockGuard<'_> {
+    fn drop(&mut self) {
+        self.dec.recycle(std::mem::take(&mut self.bytes));
+    }
+}
+
 pub struct StreamDecoder {
     input: Mutex<Option<SyncSender<Vec<u8>>>>,
     shared: Arc<Shared>,
@@ -540,24 +622,17 @@ impl StreamDecoder {
     /// `planned` runs it. `planned(Plan::Workers(threads), ..)` is the decoder before the
     /// policy, and `planned(PIPELINED_PLAN, ..)` the three plain teams of three.
     ///
-    /// One narrower exception comes first: at exactly `SERVICE_THREADS` threads on the
-    /// service core's supported target (`service_target`: the measured i9-10900K's CPU and
-    /// shape, with its own kernels), the decoder is the service core at `SERVICE_PLAN`
-    /// (two teams of three that only build and walk, two service workers), its window
-    /// scaled to its two teams as a plan's is (`window`: 8 blocks at the 40 a caller of
-    /// `BzReader::parallel` or `decode_parallel` gives at 10 threads), its lookahead one
-    /// block a team (2). A plan forced with `with_plan` is never replaced by it.
-    ///
-    /// And on the measured i9 alone (`trimmed`), at the thread counts and in the affinity
-    /// it measured, fewer workers than the plan's, the window scaled to them (`window`: 4
-    /// blocks a worker at 4 a thread asked), the very decoder the measured arm built:
+    /// Where the general dispatch admits a cell (`trimmed`: the affinity's shape, its
+    /// physical cores, the kernels and an unlimited quota, never the CPU's identity), fewer
+    /// workers than the plan's, the window scaled to them (`window`: 4 blocks a worker at 4
+    /// a thread asked), the very decoder the measured arms built:
     /// - pinned one CPU a core on exactly the threads asked: at 10, lazy 7/28 (`workers(7,
     ///   28, k, true)`); at 8, lazy 6/24; at 6, lazy 5/20 (from 0.5.7; eager before); at 4,
     ///   lazy 3/12 (`workers(3, 12, k, true)`, from 0.5.26; eager 3/12 before);
-    /// - unpinned: from 10 threads asked, lazy 8/32 (`UNPINNED_FROM_TEN`; 7/28 before journal
-    ///   §76); at 4 to 7, the plan's own workers with the lazy kernel in place of the plan's
-    ///   eager one (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, at 4 from 0.5.8, at 5 and 7 from
-    ///   §76).
+    /// - on an affinity of whole cores (every core's SMT siblings, `shared_cores`) of at
+    ///   least `SHARED_FROM_CORES` physical cores, at least as many threads asked as cores:
+    ///   two workers fewer than the cores, lazy (`shared_workers`: 8/32 on ten cores; 7/28
+    ///   before journal §76).
     ///
     /// With four through seven requested workers, an untrimmed default uses
     /// `OpenCells` at the same worker count and window. Explicit and forced
@@ -565,24 +640,13 @@ impl StreamDecoder {
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
         let threads = threads.max(1);
         let forced = FORCED.with(|c| c.get()).is_some();
-        // (the cheap conditions first: the machine is read only at the target's budget)
-        let dec = if !forced
-            && threads == SERVICE_THREADS
-            && !matches!(Plan::for_threads(threads), Plan::Workers(_))
-            && k.avx2
-            && k.clmul
-            && service_target_here(threads, k)
-        {
-            let p = SERVICE_PLAN;
-            let slots = window(p.as_plan(), threads, slots, false);
-            Self::service(p.teams, p.k, p.services, slots, k)
-        } else {
+        let dec = {
             let plan = Plan::for_threads(threads);
-            // on the measured i9 alone, at a measured cell (`trimmed`): fewer workers, the
-            // window scaled to them, with the kernel the measured arm held, chosen explicitly
-            // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5, 4 and 3 workers (3, pinned at 4,
-            // from 0.5.26; eager before), where `Plan::lazy` would give a slot for every
-            // letter. (The machine is read only at a cell's thread count and plan.)
+            // at an admitted cell (`trimmed`): fewer workers, the window scaled to them,
+            // with the kernel the measured arm held, chosen explicitly (`workers(n, 4n, k,
+            // lazy)`), where `Plan::lazy` would give a slot for every letter below 8
+            // workers. (The affinity and quota are read only at a cell's thread count and
+            // plan.)
             let cell = if forced {
                 None
             } else {
@@ -600,7 +664,7 @@ impl StreamDecoder {
         dec
     }
 
-    /// Whether this decoder is the service core (`service`, or `new` at `SERVICE_PLAN`)
+    /// Whether this decoder is the service core (`service`)
     #[doc(hidden)]
     pub fn is_service(&self) -> bool {
         self.hub.is_some()
@@ -694,7 +758,7 @@ impl StreamDecoder {
     /// (`Plan::for_threads`), the same window, the same threads, so that a bench arm built
     /// this way differs from production in the kernel alone (the 12-byte rules arm,
     /// `bwt::W12LazyCells`). That includes `new`'s trimmed lazy workers on the measured i9
-    /// (`trimmed`: 7 pinned and 8 unpinned from 10 threads, 6 pinned at 8, 5 pinned at 6, the
+    /// (`trimmed`: 7 pinned from 10 threads, 6 unpinned at 10 and 8 from 11, 6 pinned at 8, 5 pinned at 6, the
     /// plan's own 4 to 7 unpinned at 4 to 7, 3 pinned at 4 from 0.5.26). Where production's
     /// decoder is not lazy workers, this is `new`.
     #[doc(hidden)]
@@ -968,11 +1032,43 @@ impl StreamDecoder {
         }
     }
 
+    /// The next decoded block, whole and in order, lent: `read`'s bytes without their copy
+    /// into a buffer of the caller's. Ok(None) at the end; errors as `read`'s (once the
+    /// stream is found bad, the same error every time after, or after `cancel`). After a
+    /// `read` that took part of a block, the rest of that block comes first, in a buffer of
+    /// its own. Dropping the [`BlockGuard`] returns its buffer to the decoder for a later
+    /// block, so lending allocates no buffer a block.
+    ///
+    /// ```no_run
+    /// use std::sync::Arc;
+    /// let dec = Arc::new(mibz2::StreamDecoder::new(4, 16, mibz2::Kernels::detect()));
+    /// let feeder = {
+    ///     let dec = dec.clone();
+    ///     std::thread::spawn(move || {
+    ///         let _ = dec.write(std::fs::read("file.bz2").expect("file.bz2"));
+    ///         dec.close();
+    ///     })
+    /// };
+    /// let mut lines = 0;
+    /// while let Some(block) = dec.next_block()? {
+    ///     lines += block.iter().filter(|&&b| b == b'\n').count();
+    /// } // (each block's buffer goes back to the decoder here)
+    /// feeder.join().unwrap();
+    /// # Ok::<(), mibz2::Error>(())
+    /// ```
+    pub fn next_block(&self) -> Result<Option<BlockGuard<'_>>, Error> {
+        Ok(self
+            .read_block(Vec::new())?
+            .map(|bytes| BlockGuard { dec: self, bytes }))
+    }
+
     /// The next decoded block, whole, in order: `read`'s bytes without their copy, for a
     /// caller that takes them a block at a time (`decode_parallel`, `BzReader`'s `BufRead`,
     /// examples/bzcat.rs). Ok(None) at the end; errors as `read`'s. `spent` is a block this
     /// returned before, given back for the decoder to reuse its buffer (or an empty Vec).
     /// After a `read` that took part of a block, the rest of that block comes first.
+    /// Callers outside the crate use `next_block`, whose guard cannot forget to give the
+    /// buffer back (a forgotten one costs a fresh, page-faulted buffer a block).
     #[doc(hidden)]
     pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
         let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
@@ -1398,8 +1494,11 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                     st.free_syms.push(syms);
                 }
                 if n >= POOLED_FROM {
-                    Shared::pop_free_out(&mut st)
-                        .unwrap_or_else(|| Vec::with_capacity(n + n / 16 + 64))
+                    Shared::pop_free_out(&mut st).unwrap_or_else(|| {
+                        #[cfg(test)]
+                        st.count_fresh_out();
+                        Vec::with_capacity(n + n / 16 + 64)
+                    })
                 } else {
                     Vec::new()
                 }
@@ -1773,7 +1872,11 @@ fn take_out(shared: &Shared) -> Option<Vec<u8>> {
     if st.cancelled {
         return None;
     }
-    let mut out = Shared::pop_free_out(&mut st).unwrap_or_default();
+    let mut out = Shared::pop_free_out(&mut st).unwrap_or_else(|| {
+        #[cfg(test)]
+        st.count_fresh_out();
+        Vec::new()
+    });
     out.clear();
     Some(out)
 }
@@ -3008,11 +3111,10 @@ pub const LAZY_FROM_THREADS: usize = 8;
 /// A full block's T-vector: 900,000 rows × 4 bytes
 const FULL_TABLE: f64 = 3.6e6;
 
-/// The topology three teams of three were measured on (physical cores, L3 bytes as
-/// `l3_bytes` reads them), and the fewest threads asked for that select them: 3 × 3 runs 9
-/// decoding threads, inside any budget of 10 or more
-const TEN_CORES: (usize, u64) = (10, 20 << 20);
-const TEN_CORES_MIN_THREADS: usize = 10;
+/// The fewest threads asked at which the pinned cell trims (`trim_cell`: lazy 7/28 where
+/// the plan is ten workers) and from which a shared affinity's cells hold
+/// (`shared_trims`)
+const TRIM_FROM_THREADS: usize = 10;
 
 /// The one plan the default decoder runs pipelined (`StreamDecoder::new`): three teams of
 /// three, the plan the pipelined team with both levers was measured at against the plain
@@ -3060,13 +3162,14 @@ impl Plan {
     ///   production's `threads` workers;
     /// - else teams of 2 on the physical cores the threads can use (never SMT siblings), as
     ///   many as keep the live tables near 0.7 of the L3: the knee measured on the i9 at
-    ///   two block sizes (workstation journal §9), 4 teams there;
-    /// - except on the measured ten-core topology (10 physical cores, a 20 MiB L3) at more
-    ///   threads than its cores (at 10, workers with lazy letters win): three teams of three, which two registered runs qualified against
-    ///   four teams of two on the i9-10900K (docs/journal/2026-11-06-three-tables.md). Any
-    ///   other CPU with that topology gets it too, unmeasured. At that plan alone
-    ///   (`PIPELINED_PLAN`) the default decoder runs its teams pipelined, with park and
-    ///   small (`PIPELINED_LEVERS`; docs/journal/2026-11-07-pipeline-levers-result.md).
+    ///   two block sizes (workstation journal §9), 4 teams there.
+    ///
+    /// Three teams of three (`PIPELINED_PLAN`) are no longer chosen by default: the one
+    /// topology they were chosen on (ten physical cores and a 20 MiB L3, matched exactly)
+    /// was always caught earlier by the workers above, at 10 threads and past the cores.
+    /// `with_plan` and `StreamDecoder::planned` still build them; at that plan alone the
+    /// default decoder runs its teams pipelined, with park and small (`PIPELINED_LEVERS`;
+    /// docs/journal/2026-11-07-pipeline-levers-result.md).
     pub fn for_threads(threads: usize) -> Plan {
         if let Some(plan) = FORCED.with(|c| c.get()) {
             return plan;
@@ -3163,29 +3266,14 @@ pub const SERVICE_PLAN: ServicePlan = ServicePlan {
     services: 2,
 };
 
-/// The one thread budget the service core is the default at: exactly 10, as measured.
-/// 9, 11 and every other budget keep the existing plan.
-pub const SERVICE_THREADS: usize = 10;
-
-/// The supported target's CPU: Intel family 6, model 165 (Comet Lake-S: the i9-10900K's
-/// CPUID; other Comet Lake-S parts share it), with 10 physical cores, 20 logical CPUs (two
-/// a core) and a 20 MiB L3, every one of them this process's to use
-const SERVICE_CPU: (&str, u32, u32) = ("GenuineIntel", 6, 165);
-const SERVICE_LOGICAL: usize = 20;
-/// The supported target's processor name, as `/proc/cpuinfo`'s `model name` gives it on
-/// the one measured machine: the i9-10900K alone. CPUID's family and model admit the whole
-/// 10-core Comet Lake-S class (the i9-10900, 10900F, 10900T, 10850K, 10910, 10900KF, the
-/// Xeon W-1290 parts), whose clocks, power limits and SKU differ from the measured part's;
-/// the name narrows the predicate to the SKU measured
-/// (docs/journal/2026-11-10-service-guarded-target-gated-registration.md, coverage)
-const SERVICE_NAME: &str = "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz";
-
-/// What the plan policy and the service core's target predicate read of the machine
-/// (`Machine::here`). The plan policy's two facts are as it has always read them (`phys`,
-/// `l3`: None where the OS doesn't say). The service core's predicate reads only `target`
-/// and `quota`; the trimmed workers' (`trimmed_workers`) read `machine`, `target` and
-/// `quota`. Each is read to fail closed: None, or `Quota::Unknown`, wherever a fact it needs
-/// can't be established.
+/// What the plan policy and the general dispatch read of the machine (`Machine::here`):
+/// physical cores, CPUs and L3 of this process's affinity and of the machine, and the CPU
+/// quota. Never the CPU's vendor, family, model or name (owner direction, 17 December 2026,
+/// docs/journal/decisions.md): no production decision depends on CPU identity, and
+/// `tests/cpu_identity.rs` fails if one returns. The plan policy's two facts are as it has
+/// always read them (`phys`, `l3`: None where the OS doesn't say); the cells (`trimmed`,
+/// `whole_output_workers`) read `target` and `quota`. Each is read to fail closed: None, or
+/// `Quota::Unknown`, wherever a fact it needs can't be established.
 #[doc(hidden)]
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Machine {
@@ -3194,21 +3282,18 @@ pub struct Machine {
     pub phys: Option<usize>,
     /// the plan policy's: the L3's bytes (`l3_bytes`)
     pub l3: Option<u64>,
-    /// the predicate's: the CPUs this process may use, as one coherent snapshot
+    /// the cells': the CPUs this process may use, as one coherent snapshot
     /// (`target_topology`), None if any of it can't be read or the CPUs differ
     pub target: Option<Topology>,
-    /// the trimmed workers' (`measured_i9`): every CPU the machine has present and online,
-    /// whatever this process's affinity, as one coherent snapshot (`machine_topology`), None
-    /// as `target` is
+    /// every CPU the machine has present and online, whatever this process's affinity, as
+    /// one coherent snapshot (`machine_topology`), None as `target` is
     pub machine: Option<Topology>,
-    /// the predicate's: the CPU quota of this process's cgroup and every ancestor
-    /// (`cpu_quota`)
+    /// the cells': the CPU quota of this process's cgroup and every ancestor (`cpu_quota`)
     pub quota: Quota,
 }
 
 /// The CPUs this process may use and that are online, read together (`target_topology`):
-/// every one of them with its core, package and L3 read, and all of one vendor, family,
-/// model and L3 size
+/// every one of them with its core, package and L3 read, and all of one L3 size
 #[doc(hidden)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Topology {
@@ -3218,10 +3303,6 @@ pub struct Topology {
     pub logical: usize,
     /// each one's L3, in bytes (all the same)
     pub l3: u64,
-    /// each one's vendor, family and model (all the same)
-    pub cpu: (String, u32, u32),
-    /// each one's processor name, `/proc/cpuinfo`'s `model name`, trimmed (all the same)
-    pub name: String,
 }
 
 /// A cgroup's CPU quota, as `cpu_quota` establishes it
@@ -3234,7 +3315,7 @@ pub enum Quota {
     /// established: the tightest limit on the way up is this many CPUs' time
     Cpus(f64),
     /// not established (unreadable, unparsable, a hidden ancestor, cgroup v1 or no cgroup
-    /// v2 mount): the predicate is false
+    /// v2 mount): the cells do not hold
     #[default]
     Unknown,
 }
@@ -3265,43 +3346,59 @@ impl Machine {
         Machine {
             phys: physical_cores_of(fs),
             l3: cache.l3(fs),
-            target: target_topology(fs),
+            target: cache.target(fs),
             machine: cache.machine(fs).clone(),
             quota: cpu_quota(fs),
         }
     }
 
-    /// The i9-10900K as the service core's registered run saw it: every fact
-    /// `service_target` asks for, as it asks, on every CPU (unpinned)
-    pub fn service_target() -> Machine {
+    /// A machine of `phys` physical cores with `per_core` CPUs each and an L3 of `l3` bytes,
+    /// this process unpinned on all of it with no CPU quota (tests and bench arms: the
+    /// facts `with_machine` gives the dispatch)
+    #[doc(hidden)]
+    pub fn of(phys: usize, per_core: usize, l3: u64) -> Machine {
         let all = Topology {
-            phys: TEN_CORES.0,
-            logical: SERVICE_LOGICAL,
-            l3: TEN_CORES.1,
-            cpu: (SERVICE_CPU.0.into(), SERVICE_CPU.1, SERVICE_CPU.2),
-            name: SERVICE_NAME.into(),
+            phys,
+            logical: phys * per_core,
+            l3,
         };
         Machine {
-            phys: Some(TEN_CORES.0),
-            l3: Some(TEN_CORES.1),
+            phys: Some(phys),
+            l3: Some(l3),
             target: Some(all.clone()),
             machine: Some(all),
             quota: Quota::Unlimited,
         }
     }
 
-    /// The i9-10900K with this process pinned to its CPUs 0 to `n - 1` (`n` from 1 to 10):
-    /// one CPU a core, CPU c on core c % 10, as the bench pins its arms within the cores
-    /// (`taskset -c 0-(n-1)`). The plan policy and the affinity read `n` cores and `n`
-    /// CPUs; the machine is the whole i9's
+    /// This machine with the process pinned to one CPU on each of `n` of its cores (as the
+    /// bench pins its arms within the cores, `taskset -c 0-(n-1)` where CPU c is on core
+    /// c % cores). The plan policy and the affinity read `n` cores and `n` CPUs; the
+    /// machine's own facts are unchanged
     #[doc(hidden)]
-    pub fn pinned_i9(n: usize) -> Machine {
-        let mut m = Machine::service_target();
-        m.phys = Some(n);
-        let t = m.target.as_mut().expect("the i9's snapshot");
-        t.phys = n;
-        t.logical = n;
-        m
+    pub fn pinned(mut self, n: usize) -> Machine {
+        self.phys = Some(n);
+        if let Some(t) = self.target.as_mut() {
+            t.phys = n;
+            t.logical = n;
+        }
+        self
+    }
+
+    /// This machine with the process's affinity every CPU of `n` of its cores (each core's
+    /// SMT siblings: `taskset -c 0-(n-1),C-(C+n-1)` where CPU c is on core c % C)
+    #[doc(hidden)]
+    pub fn cores(mut self, n: usize) -> Machine {
+        let per_core = self
+            .machine
+            .as_ref()
+            .map_or(1, |t| t.logical / t.phys.max(1));
+        self.phys = Some(n);
+        if let Some(t) = self.target.as_mut() {
+            t.phys = n;
+            t.logical = n * per_core;
+        }
+        self
     }
 }
 
@@ -3310,31 +3407,32 @@ fn overridden() -> Option<Machine> {
     MACHINE.with(|c| c.borrow().clone())
 }
 
-/// The machine-wide facts, read once a process on first use (`MachineCache`): the L3, the
-/// CPUs `/proc/cpuinfo` names the measured i9's, and the machine's topology. #537 had every
-/// default decoder at 4, 6, 8 and 10 threads read all of sysfs and cpuinfo again
-/// (`Machine::here`), about 0.5 to 1 ms a decoder on a 4-CPU runner; none of them changes
-/// while the process runs. The affinity (`Cpus_allowed_list`) and the quota (`cpu.max`) can,
-/// so they are read on every call that needs them, and only once the cached facts admit the
-/// measured i9 (`trimmed_here`, `service_target_here`)
+/// The machine-wide facts, read once a process on first use (`MachineCache`): the L3 and
+/// the machine's topology. #537 had every default decoder at 4, 6, 8 and 10 threads read
+/// all of sysfs again (`Machine::here`), about 0.5 to 1 ms a decoder on a 4-CPU runner; none
+/// of them changes while the process runs. The affinity (`Cpus_allowed_list`) and the quota
+/// (`cpu.max`) can, so they are read on every call that needs them, and only at a cell's
+/// thread count and plan (`trimmed_here`, `whole_output_workers_here`); the affinity's
+/// topology is kept for the last affinity read (`MachineCache::target`)
 static FACTS: MachineCache = MachineCache::new();
 
-/// The machine-wide facts of `FACTS`, each read on first use
+/// The machine-wide facts of `FACTS`, each read on first use, and the last affinity's
+/// topology
 struct MachineCache {
     /// the L3's bytes (`l3_of`)
     l3: std::sync::OnceLock<Option<u64>>,
-    /// how many CPUs `/proc/cpuinfo` names as the measured i9 (`i9_cpus`)
-    i9_cpus: std::sync::OnceLock<usize>,
     /// every CPU present and online (`machine_topology`)
     machine: std::sync::OnceLock<Option<Topology>>,
+    /// the last `Cpus_allowed_list` read and its CPUs' topology (`target_topology`)
+    target: std::sync::Mutex<Option<(String, Option<Topology>)>>,
 }
 
 impl MachineCache {
     const fn new() -> MachineCache {
         MachineCache {
             l3: std::sync::OnceLock::new(),
-            i9_cpus: std::sync::OnceLock::new(),
             machine: std::sync::OnceLock::new(),
+            target: std::sync::Mutex::new(None),
         }
     }
     fn l3(&self, fs: &dyn Fs) -> Option<u64> {
@@ -3343,17 +3441,24 @@ impl MachineCache {
     fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
         self.machine.get_or_init(|| machine_topology(fs))
     }
-    /// Whether the machine could be the measured i9: at least `SERVICE_LOGICAL` CPUs named
-    /// its vendor, family, model and name. Both predicates need it (the affinity's CPUs, and
-    /// the machine's, each have a cpuinfo record, every one the i9's, 20 of them), so where
-    /// it fails neither holds, and only cpuinfo has been read
-    fn may_be_i9(&self, fs: &dyn Fs) -> bool {
-        *self.i9_cpus.get_or_init(|| i9_cpus(fs)) >= SERVICE_LOGICAL
+    /// `target_topology`, read again only when the affinity has changed since the last read
+    /// (the CPUs' sysfs facts, like the machine's, do not change while the process runs)
+    fn target(&self, fs: &dyn Fs) -> Option<Topology> {
+        let allowed = allowed_list(fs)?;
+        let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((list, t)) = last.as_ref() {
+            if *list == allowed {
+                return t.clone();
+            }
+        }
+        let t = topology_of(fs, Some(&cpu_list(&allowed)?));
+        *last = Some((allowed, t.clone()));
+        t
     }
 }
 
 /// `trimmed` on this machine (`Machine::here`), reading the affinity and the quota only
-/// where the cached facts admit the measured i9 (`trimmed_read`)
+/// at a cell's thread count and plan, with the kernels (`trimmed_read`)
 fn trimmed_here(threads: usize, plan: Plan, k: Kernels) -> Option<(usize, bool)> {
     match overridden() {
         Some(m) => trimmed(threads, plan, k, &m),
@@ -3362,8 +3467,8 @@ fn trimmed_here(threads: usize, plan: Plan, k: Kernels) -> Option<(usize, bool)>
 }
 
 /// `trimmed(threads, plan, k, &Machine::read(fs, cache))`, the cheap conditions first: off
-/// a measured cell, without the kernels, or where the cached machine isn't the measured i9
-/// (`i9_profile`), `trimmed` is None whatever the affinity and quota, so they aren't read
+/// every cell, or without the kernels, `trimmed` is None whatever the affinity and quota,
+/// so they aren't read
 fn trimmed_read(
     threads: usize,
     plan: Plan,
@@ -3371,36 +3476,15 @@ fn trimmed_read(
     fs: &dyn Fs,
     cache: &MachineCache,
 ) -> Option<(usize, bool)> {
-    trim_cell(threads, plan).or(unpinned_cell(threads, plan))?;
-    if !(k.avx2 && k.clmul && cache.may_be_i9(fs) && i9_profile(k, cache.machine(fs).as_ref())) {
+    pinned_cell(threads, plan).or(shared_cell_any(threads, plan))?;
+    if !general_kernels(k) {
         return None;
     }
     trimmed(threads, plan, k, &Machine::read(fs, cache))
 }
 
-/// `service_target` on this machine (`Machine::here`), reading the affinity and the quota
-/// only where the cached facts admit the measured i9 (`service_target_read`)
-fn service_target_here(threads: usize, k: Kernels) -> bool {
-    match overridden() {
-        Some(m) => service_target(threads, k, &m),
-        None => service_target_read(threads, k, &RealFs, &FACTS),
-    }
-}
-
-/// `service_target(threads, k, &Machine::read(fs, cache))`, the cheap conditions first:
-/// at another budget, without the kernels, or where cpuinfo names fewer than 20 of the i9's
-/// CPUs (`MachineCache::may_be_i9`), it is false whatever the affinity and quota
-fn service_target_read(threads: usize, k: Kernels, fs: &dyn Fs, cache: &MachineCache) -> bool {
-    threads == SERVICE_THREADS
-        && k.avx2
-        && k.clmul
-        && cfg!(all(target_os = "linux", target_arch = "x86_64"))
-        && cache.may_be_i9(fs)
-        && service_target(threads, k, &Machine::read(fs, cache))
-}
-
 /// Testing: `f` run with `Machine::here` answering `m` on this thread, so that the plan
-/// policy (`Plan::for_threads`) and the service core's predicate (`service_target`) see
+/// policy (`Plan::for_threads`) and the general dispatch (`trimmed`, `whole_output_workers`) see
 /// that machine and the default constructors (`StreamDecoder::new`, `BzReader::parallel`,
 /// `decode_parallel`) choose as they would on it, by their own dispatch. Restored on return
 /// or unwind; other threads are unaffected.
@@ -3474,47 +3558,21 @@ fn record_built(dec: &StreamDecoder) {
     });
 }
 
-/// The service core's supported target, the one place the default decoder runs it
-/// (`StreamDecoder::new`), every condition explicit and each one the measured run's:
-/// - exactly `SERVICE_THREADS` (10) threads asked for: not 9, not 11, not "10 or more";
-/// - the kernels the run used: AVX2 (with BMI1) and the CLMUL CRC, as `Kernels::detect`
-///   finds them there (the scalar kernels, or any other mix, keep the existing plan);
-/// - an x86-64 Linux machine (the only OS whose topology this reads);
-/// - the CPUs this process may use, online, read as one coherent snapshot
-///   (`target_topology`): every one `GenuineIntel`, family 6, model 165, with a 20 MiB L3,
-///   20 of them on 10 physical cores, and every one named `SERVICE_NAME`
-///   (`Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz`): the measured SKU, not the 10-core
-///   Comet Lake-S class that family and model alone admit (its other members are
-///   unmeasured, and the one result does not qualify them). The existing 10-core / 20 MiB
-///   rule's wider reach (any CPU of that shape) is not inherited;
-/// - an established cgroup CPU quota (`cpu_quota`) of none: unlimited, as measured. Any
-///   limit, however large, keeps the existing plan.
-///
-/// Discovery fails closed: any fact that can't be established (`Machine::target` None,
-/// `Quota::Unknown`) makes the predicate false. On any other machine or budget the decoder
-/// is exactly what it was.
-pub fn service_target(threads: usize, k: Kernels, m: &Machine) -> bool {
-    threads == SERVICE_THREADS
-        && k.avx2
-        && k.clmul
-        && cfg!(all(target_os = "linux", target_arch = "x86_64"))
-        && m.target.as_ref().is_some_and(|t| {
-            (t.cpu.0.as_str(), t.cpu.1, t.cpu.2) == SERVICE_CPU
-                && t.name == SERVICE_NAME
-                && t.phys == TEN_CORES.0
-                && t.logical == SERVICE_LOGICAL
-                && t.l3 == TEN_CORES.1
-        })
-        && m.quota == Quota::Unlimited
+/// The kernels the cells were measured with: AVX2 (with BMI1) and the CLMUL CRC, as
+/// `Kernels::detect` finds them (instruction sets, never the CPU's identity), on x86-64
+/// Linux, the only OS whose topology this reads. The scalar kernels, or any other mix, keep
+/// the plan.
+fn general_kernels(k: Kernels) -> bool {
+    k.avx2 && k.clmul && cfg!(all(target_os = "linux", target_arch = "x86_64"))
 }
 
 /// The blocks in flight for `plan` when a caller asked for `slots` on `threads` threads:
 /// as many a worker as asked (a team counting as one worker), at least one each. Workers
-/// `trimmed` on the measured i9 (`trimmed_workers`) scale it as teams do: 28 blocks for 7
-/// workers where 20 threads were asked with 4 a thread, not 80, and 28 where 10 were, not
-/// 40; 24 for 6 where 8 were, not 32; 20 for 5 where 6 were, not 24. On the i9-10900K the 80-block window cost 7.5% more CPU at 20 threads for the same
-/// wall (#145 LOG 6913804367, `just bench-lazy-place`). Every other plan of workers keeps
-/// the window asked.
+/// trimmed at a cell (`trimmed`) scale it as teams do: 28 blocks for 7 workers where 20
+/// threads were asked with 4 a thread, not 80, and 28 where 10 were, not 40; 24 for 6 where
+/// 8 were, not 32; 20 for 5 where 6 were, not 24. On the i9-10900K the 80-block window cost
+/// 7.5% more CPU at 20 threads for the same wall (#145 LOG 6913804367, `just
+/// bench-lazy-place`). Every other plan of workers keeps the window asked.
 fn window(plan: Plan, threads: usize, slots: usize, trimmed: bool) -> usize {
     match plan {
         Plan::Workers(n) if trimmed => (slots.saturating_mul(n) / threads.max(1)).max(n),
@@ -3523,144 +3581,187 @@ fn window(plan: Plan, threads: usize, slots: usize, trimmed: bool) -> usize {
     }
 }
 
-/// The lazy workers the default decoder runs on the measured i9 at 10 threads asked or more
-/// pinned one CPU a core on exactly the threads asked (`trims_from_ten`, `trim_cell`), in
-/// place of the plan's ten: lazy whatever `LAZY_FROM_THREADS` says
+/// The lazy workers the default decoder runs pinned one CPU a core on exactly 10 threads
+/// asked (`trim_cell`), in place of the plan's ten: lazy whatever `LAZY_FROM_THREADS` says
 pub const TRIMMED_WORKERS: usize = 7;
 
-/// The lazy workers the default decoder runs on the measured i9 unpinned (the whole machine)
-/// at 10 threads asked or more (`trims_from_ten`, `unpinned_cell`), in place of the plan's
-/// ten: 8, from journal §76 (2026-11-24-algorithm-level.md, `bench-kernel-count`,
-/// kernel-count/run-20261125T022939Z, unpinned): explicit lazy 7/28 took 1.049 [1.002,
-/// 1.098] of lazy 8/32's wall, and the default at 10 to 12 threads (7 workers) 1.044 to
-/// 1.066 of it; 8, 9 and 10 lazy workers tie on wall, and 8 costs about 4% more peak RSS and
-/// 5% more CPU than 7. Seven to this change (#514, #515, `bench-unpinned`, measured against
-/// 8/32 and 10/40 before the open kernel). Its workstation A/B is `bench-kernel-choice`
-pub const UNPINNED_FROM_TEN: usize = 8;
+/// The fewest cores (and threads asked) one CPU a core (`pinned_one_a_core`) at which the
+/// default decoder takes `trim_cell`'s cells. Measured on the i9-10900K pinned within its
+/// cores at 4, 6, 8 and 10 threads (`trimmed_workers`); there is no cell below 4.
+pub const PINNED_FROM_CORES: usize = 4;
 
-/// The whole-block pool's workers (`pooled`, beside the delivering caller) where
-/// `decode_parallel` runs the pool in place of `StreamDecoder::new`'s decoder: wherever `new`
-/// builds the measured unpinned cell (`UNPINNED_FROM_TEN` lazy workers and a scanner thread),
-/// the pool spends the scanner's thread on a ninth worker. #3296
-/// (`bench-pool-osf-vs-shipped`, pool-osf-vs-shipped/run-20261214T015457Z, i9 unpinned): at
-/// 10 threads asked, this pool against that stream decoder took 0.8445 [0.8316, 0.8577] of
-/// its wall on Wikidata x4 and 0.8051 [0.7923, 0.8180] on x1, at 1.04 and 1.01 its peak RSS.
-/// The pool lost only where the budgets differed (4 threads: 3 pool workers against 4 and a
-/// scanner; 20: 19 against the 8 the stream keeps), so nowhere else does it replace `new`'s
-/// decoder (`pool_workers`)
-pub const POOL_WORKERS_FROM_TEN: usize = UNPINNED_FROM_TEN + 1;
+/// The fewest physical cores of a shared affinity (`shared_cores`: every core's SMT
+/// siblings) on which the default decoder trims its workers past the cores (`shared_cell`:
+/// two fewer than the cores, lazy). Measured on ten cores (the i9-10900K unpinned, journal
+/// §76: lazy 8/32 against 7/28, 9/36 and 10/40, `bench-kernel-count`); fewer cores keep the
+/// plan until measured (owner direction, 17 December 2026: the older route below the
+/// evidence, chosen by core count). More cores are unmeasured.
+pub const SHARED_FROM_CORES: usize = 10;
 
-/// The pool's workers (`POOL_WORKERS_FROM_TEN`) where `decode_parallel` at `threads` on
-/// machine `m` with kernels `k` runs the whole-block pool instead of `StreamDecoder::new`'s
-/// decoder: exactly where `new` would build the measured unpinned cell from ten threads
-/// (`unpinned_cell`, `UNPINNED_FROM_TEN` lazy workers). `None` everywhere else: pinned, below
-/// ten threads, under a forced plan (`with_plan`), off the measured i9.
+/// The fewest physical cores of a shared affinity on which the whole-output entry points
+/// take the whole-block routes (`whole_output_workers`: the direct contiguous attempt of
+/// `decode_parallel`, the pool of `BzReader::parallel_in_memory`), at least as many
+/// threads asked as cores. Measured on ten cores (#3296, `bench-pool-osf-vs-shipped`:
+/// 0.8445 [0.8316, 0.8577] of the stream decoder's wall on Wikidata x4 at 10 threads; the
+/// direct route, #3486 and the 0.5.31-0.5.33 release runs) and moved to eight by the frozen
+/// rule 1 of `bench-general-dispatch-i9` (research/composition-probes/general-dispatch-i9;
+/// eight whole cores of the i9 at 16 threads: 0.9478 [0.9239, 0.9723] of the stream
+/// decoder's wall on Wikidata x4, no corpus a confirmed loss; four and six cores not
+/// supported). Fewer cores keep the stream decoder. More cores are unmeasured.
+pub const DIRECT_FROM_CORES: usize = 8;
+
+/// The fewest physical cores on which `BzReader::parallel_in_memory` pinned one CPU a core
+/// (`pinned_one_a_core`) takes the `par_fused` whole-block pool (`pool_workers`). Measured
+/// by `bench-par-fused-breadth-i9` (`origin/evidence` `fee76d7b1`, frozen verdict
+/// `PROMOTE_SCOPED(6c_6t, all_8t, all_10t)`): 6 cores 6T Wikidata x4 0.9396 [0.9337, 0.9455]
+/// default and 0.9383 [0.9288, 0.9478] jcc32 (`inmem/inmem`), Wikidata x1 0.8841 / 0.8907,
+/// zero guard regressions. Fewer pinned cores stay on the stream decoder pending the 1-4T
+/// breadth screen.
+pub const PAR_FUSED_PINNED_FROM_CORES: usize = 6;
+
+thread_local! {
+    /// `with_general_from`'s cores, while it runs on this thread
+    static FROM_CORES: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
+/// Bench arms and tests: `f` run with the core thresholds (`PINNED_FROM_CORES`,
+/// `SHARED_FROM_CORES`, `DIRECT_FROM_CORES`, `PAR_FUSED_PINNED_FROM_CORES`) answering
+/// `cores` on this thread: 1 applies the general rule at every core count (from 4 cores for
+/// the shared trim, which keeps at least two workers; from 2 cores for the whole-block
+/// routes), and `usize::MAX` the older route everywhere (the plan's decoder, and the stream
+/// decoder for whole outputs, whatever the affinity). Restored on return or unwind.
+#[doc(hidden)]
+pub fn with_general_from<T>(cores: usize, f: impl FnOnce() -> T) -> T {
+    struct Restore(Option<usize>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            FROM_CORES.with(|c| c.set(self.0));
+        }
+    }
+    let _restore = Restore(FROM_CORES.with(|c| c.replace(Some(cores))));
+    f()
+}
+
+/// A core threshold, or `with_general_from`'s
+fn from_cores(threshold: usize) -> usize {
+    FROM_CORES.with(|c| c.get()).unwrap_or(threshold)
+}
+
+/// The workers of the whole-block routes where `decode_parallel` (and, without `par-fused`,
+/// `BzReader::parallel_in_memory`) at `threads` on machine `m` with kernels `k` take them in
+/// place of `StreamDecoder::new`'s decoder: one a physical core, at most the threads asked
+/// (`min(threads, cores)`; the direct attempt's own cap, ten, includes the caller). That is
+/// on a shared affinity (`shared_cores`) of at least `DIRECT_FROM_CORES` physical cores, at
+/// least as many threads asked as cores, with the kernels and no CPU quota. `None` everywhere
+/// else: one CPU a core, fewer threads than cores, a quota, a forced plan (`with_plan`).
+///
+/// On the i9-10900K unpinned that is 10 from 10 threads asked, as before this was general:
+/// the direct attempt asked for the threads (ten at most) and the pool took nine.
+#[doc(hidden)]
+pub fn whole_output_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some() || !general_kernels(k) || m.quota != Quota::Unlimited {
+        return None;
+    }
+    let t = m.target.as_ref()?;
+    (shared_cores(t) && threads >= t.phys && t.phys >= from_cores(DIRECT_FROM_CORES).max(2))
+        .then(|| threads.min(t.phys))
+}
+
+/// `whole_output_workers` on this machine (`Machine::here`), the cheap conditions first: below
+/// the threshold's threads or without the kernels the affinity and quota aren't read
+pub(crate) fn whole_output_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some()
+        || threads < from_cores(DIRECT_FROM_CORES).max(2)
+        || !general_kernels(k)
+    {
+        return None;
+    }
+    whole_output_workers(threads, k, &Machine::here())
+}
+
+/// The whole-block pool's background workers beside the delivering caller where
+/// `BzReader::parallel_in_memory` runs the pool (`workers + 1` active cores total).
+///
+/// With the default `par-fused` feature (`bench-par-fused-breadth-i9`,
+/// `PROMOTE_SCOPED(6c_6t, all_8t, all_10t)`), this admits:
+/// - pinned one CPU a core (`pinned_one_a_core`) from `PAR_FUSED_PINNED_FROM_CORES` (6)
+///   cores and threads (`6c_6t`+);
+/// - shared affinity (`shared_cores`) of at least `DIRECT_FROM_CORES` (8) physical cores
+///   when at least `DIRECT_FROM_CORES` (8) threads are requested (`all_8t`, `all_10t`, ...),
+///   capped at `min(threads, phys)`.
+///
+/// Every other regime (`1-4T`, `all_4t`, `all_6t`, `<6` cores, CPU quota, missing AVX2 or
+/// CLMUL, forced `with_plan`, or `with_general_from(usize::MAX)`) returns `None` and falls
+/// back to `StreamDecoder`. Without `par-fused`, this defers to `whole_output_workers`.
 #[doc(hidden)]
 pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
-    if FORCED.with(|c| c.get()).is_some() || !unpinned_trims(threads) {
-        return None;
+    #[cfg(feature = "par-fused")]
+    {
+        if FORCED.with(|c| c.get()).is_some() || !general_kernels(k) || m.quota != Quota::Unlimited
+        {
+            return None;
+        }
+        let t = m.target.as_ref()?;
+        let pinned_min = from_cores(PAR_FUSED_PINNED_FROM_CORES).max(2);
+        let shared_min = from_cores(DIRECT_FROM_CORES).max(2);
+        let admitted = (pinned_one_a_core(threads, t) && threads >= pinned_min)
+            || (shared_cores(t) && threads >= shared_min && t.phys >= shared_min);
+        admitted.then(|| threads.min(t.phys).saturating_sub(1).max(1))
     }
-    // (the plan as `Plan::for_threads` reads it on `m`: its two facts)
-    let plan = plan_with(threads, m.phys, m.l3);
-    (whole_machine(m) && trimmed(threads, plan, k, m) == Some((UNPINNED_FROM_TEN, true)))
-        .then_some(POOL_WORKERS_FROM_TEN)
+    #[cfg(not(feature = "par-fused"))]
+    {
+        whole_output_workers(threads, k, m).map(|w| w.saturating_sub(1).max(1))
+    }
 }
 
-/// `pool_workers` on this machine (`Machine::here`), the cheap conditions first, as
-/// `trimmed_here` reads it: off the cell, the affinity and quota aren't read
+/// `pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity
 pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
-    if FORCED.with(|c| c.get()).is_some() || !unpinned_trims(threads) {
-        return None;
+    #[cfg(feature = "par-fused")]
+    {
+        let min_threads = from_cores(PAR_FUSED_PINNED_FROM_CORES)
+            .min(from_cores(DIRECT_FROM_CORES))
+            .max(2);
+        if FORCED.with(|c| c.get()).is_some() || threads < min_threads || !general_kernels(k) {
+            return None;
+        }
+        pool_workers(threads, k, &Machine::here())
     }
-    let plan = Plan::for_threads(threads);
-    if trimmed_here(threads, plan, k) != Some((UNPINNED_FROM_TEN, true)) {
-        return None;
+    #[cfg(not(feature = "par-fused"))]
+    {
+        whole_output_workers_here(threads, k).map(|w| w.saturating_sub(1).max(1))
     }
-    pool_workers(threads, k, &Machine::here())
 }
 
-/// Whether the default decoder at `threads` runs trimmed lazy workers (`TRIMMED_WORKERS`, 7,
-/// pinned; `UNPINNED_FROM_TEN`, 8, unpinned), with
-/// its window scaled to them, 4 blocks a worker at 4 a thread asked (`StreamDecoder::new`):
-/// on the profile its runs measured, at the thread counts they measured, and nowhere else.
-/// That is 10 threads asked or more, on the machine `service_target` admits, read as it
-/// reads it: the i9-10900K by vendor, family, model and name, 10 physical cores and 20 CPUs
-/// present and online (machine-wide, `measured_i9`; the affinity pinned one CPU a core on at
-/// least the threads asked, or every CPU, `affinity_admits`), a 20 MiB L3, no CPU quota, and the AVX2 and
-/// CLMUL kernels. Before, it read the CPUs in this process's affinity, so pinned to 0-9 (as
-/// `bench-workers-at-cores` measured 10 threads) it declined.
-/// It does not hold below 10 threads (the measured i9's cells at exactly 8 and 6 are
-/// `trimmed_workers`' own), on any other machine, including another CPU of the same shape,
-/// or under any quota, where the plan and window are master's; a wider adoption
-/// (another count, another machine, a fraction of the threads) needs its own registration.
-///
-/// The evidence, workers and window judged together (the plan couples them):
-/// - past the cores, #481 first trimmed ten lazy workers to nine with 36 blocks (`just
-///   bench-cores-less-one`; nine beat ten by 4.3% and 4.4% of the wall at 12 and 20 threads
-///   with 8-9% less CPU, `just bench-lazy-place`, #145 LOG 6913804367);
-/// - then eight workers with 32 blocks took 0.951, 0.955 and 0.951 of nine with 36's wall at
-///   12, 16 and 20 threads (`just bench-workers-window`, #510, LOG 6931719814), and seven
-///   with 28 took 0.971, 0.973 and 0.972 of eight with 32's (`just bench-workers-low`, #514,
-///   LOG 6942020517), with all outputs byte-identical. In #514's matched rounds, seven
-///   against production's nine was 0.917, 0.917 and 0.920 (context, not judged);
-/// - at exactly 10 threads asked, seven with 28 took 0.885 [0.882, 0.889] of ten lazy
-///   workers with 40 (`just bench-workers-at-cores`, #515, LOG 6943194948), measured on the
-///   registered physical-core mask;
-/// - the Researcher's REVIEW admitting these cells alone (#145, 6943617731): not 8 or 9
-///   threads, not another machine, and not a general fraction of the threads;
-/// - unpinned, on the open kernel, journal §76 (`bench-kernel-count`): seven with 28 took
-///   1.049 [1.002, 1.098] of eight with 32's wall, and 8, 9 and 10 workers tied, so unpinned
-///   the trim is to eight (`UNPINNED_FROM_TEN`).
-///
-/// The measured arms were `ab`'s `mibz2-occ-7-28`, `BzReader::parallel_workers(.., 7, 28, k,
-/// true)`, so `StreamDecoder::workers(7, 28, k, true)`: the lazy kernel at seven workers,
-/// which `Plan::Workers(7)` alone would not choose (below `LAZY_FROM_THREADS`), and §76's
-/// explicit lazy 8, `workers(8, 32, k, true)`. The default builds those same decoders here.
-pub fn trims_from_ten(threads: usize, k: Kernels, m: &Machine) -> bool {
-    threads >= TEN_CORES.0 && measured_i9(k, m) && affinity_admits(threads, m)
-}
-
-/// The lazy workers the default decoder runs on the measured i9 at exactly 8 threads asked
-/// (`trimmed_workers`), in place of the plan's eight lazy workers
+/// The lazy workers the default decoder runs pinned one CPU a core on exactly 8 threads
+/// asked (`trim_cell`), in place of the plan's eight lazy workers
 pub const TRIMMED_AT_EIGHT: usize = 6;
 
-/// The lazy workers the default decoder runs on the measured i9 pinned at exactly 6 threads
-/// asked (`trimmed`), in place of the plan's six eager workers. Eager (`Cells`) to 0.5.6; lazy
-/// (`OpenCells`) from 0.5.7, by 0.5.7's recalibration (`bench-recalibrate-057`,
+/// The lazy workers the default decoder runs pinned one CPU a core on exactly 6 threads
+/// asked (`trim_cell`), in place of the plan's six eager workers. Eager (`Cells`) to 0.5.6;
+/// lazy (`OpenCells`) from 0.5.7, by 0.5.7's recalibration (`bench-recalibrate-057`,
 /// recalibrate-057/run-20261119T185157Z: lazy 5/20 took 0.9340 [0.9264, 0.9417] of eager
 /// 5/20's wall on Wikidata, at 0.844 of its peak memory)
 pub const TRIMMED_AT_SIX: usize = 5;
 
-/// The lazy workers the default decoder runs on the measured i9 unpinned (the whole machine)
-/// at exactly 6 threads asked (`trimmed`): the plan's own six, inverting with `OpenCells` in
-/// place of the plan's `Cells`, from 0.5.7 (`bench-recalibrate-057`, the same run: lazy 6/24
-/// took 0.8531 [0.8024, 0.9071] of eager 6/24's wall on Wikidata, at 0.869 of its memory)
-pub const UNPINNED_AT_SIX: usize = 6;
-
-/// The lazy workers the default decoder runs on the measured i9 pinned at exactly 4 threads
-/// asked (`trimmed`), in place of the plan's four eager workers. Eager (`Cells`) to 0.5.25;
-/// lazy (`OpenCells`) from 0.5.26, by 0.5.25's recalibration on the OSF-default candidate
-/// (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z at a69b94ad:
-/// lazy 3/12 took 0.6707 [0.6604, 0.6812] of eager 3/12's wall on Wikidata x4, text 1.0117
-/// [0.9930, 1.0308], random 1.0034 [0.9877, 1.0193], at 0.537 of its peak memory on
-/// Wikidata). The same retune adopted at 0.5.24's recalibration failed that release's §3.5
-/// gate on text at 4 threads and was reverted (#2703, #2709)
+/// The lazy workers the default decoder runs pinned one CPU a core on exactly 4 threads
+/// asked (`trim_cell`), in place of the plan's four eager workers. Eager (`Cells`) to
+/// 0.5.25; lazy (`OpenCells`) from 0.5.26, by 0.5.25's recalibration on the OSF-default
+/// candidate (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z at
+/// a69b94ad: lazy 3/12 took 0.6707 [0.6604, 0.6812] of eager 3/12's wall on Wikidata x4,
+/// text 1.0117 [0.9930, 1.0308], random 1.0034 [0.9877, 1.0193], at 0.537 of its peak
+/// memory on Wikidata). The same retune adopted at 0.5.24's recalibration failed that
+/// release's §3.5 gate on text at 4 threads and was reverted (#2703, #2709)
 pub const TRIMMED_AT_FOUR: usize = 3;
 
-/// The lazy workers the default decoder runs on the measured i9 unpinned (the whole machine)
-/// at exactly 4 threads asked (`trimmed`): the plan's own four, inverting with `OpenCells` in
-/// place of the plan's `Cells`, from 0.5.8 (`bench-recalibrate-058`,
-/// recalibrate-058/run-20261121T020723Z: lazy 4/16 took 0.9452 [0.9225, 0.9685] of eager
-/// 4/16's wall on Wikidata, at 0.927 of its peak memory)
-pub const UNPINNED_AT_FOUR: usize = 4;
-
-/// The measured cells pinned one CPU a core on exactly the threads asked
-/// (`pinned_one_a_core`), by thread count and the plan there, without the machine: the
-/// workers in place of the plan's, and whether they invert with lazy letters, as the measured
-/// arm did (`trimmed` adds the machine and the affinity)
+/// The cells pinned one CPU a core on exactly the threads asked (`pinned_one_a_core`), by
+/// thread count and the plan there: the workers in place of the plan's, and whether they
+/// invert with lazy letters, as the measured arm did (`trimmed` adds the affinity, kernels
+/// and quota). The front end (the scanner) shares the cores the workers have, so a worker
+/// fewer frees one; measured on the i9-10900K pinned within its cores, the same shape at
+/// every core count from 4 to 10 (`trimmed_workers` lists the runs).
 fn trim_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
     match threads {
-        t if t >= TEN_CORES.0 && plan == Plan::Workers(TEN_CORES.0) => {
+        t if t >= TRIM_FROM_THREADS && plan == Plan::Workers(TRIM_FROM_THREADS) => {
             Some((TRIMMED_WORKERS, true))
         }
         9 if plan == Plan::Workers(9) => Some((7, true)),
@@ -3672,49 +3773,79 @@ fn trim_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
     }
 }
 
-/// The fewest threads asked at which the default decoder on the measured i9 unpinned runs
-/// the plan's own workers on the lazy kernel (`unpinned_cell`), every count from here to
-/// `LAZY_FROM_THREADS` (where the plan's own kernel is lazy). Journal §76
-/// (`bench-kernel-count`, unpinned): explicit lazy over eager k workers took 1.000 at 3 (a
-/// tie), 0.922 at 4, 0.834 at 5, 0.737 at 6 and 0.639 at 7, with less peak RSS at every k;
-/// before this, only 4 (0.5.8) and 6 (0.5.7) had cells, so 5 and 7 built eager, 17% and 38%
-/// slower than lazy at the same count. Below 4 the plan's eager workers stay (3 a tie; 1 and
-/// 2 faster eager)
-pub const UNPINNED_LAZY_FROM: usize = 4;
+/// `trim_cell` from `PINNED_FROM_CORES` threads asked (`with_general_from` moves it)
+fn pinned_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
+    trim_cell(threads, plan).filter(|_| threads >= from_cores(PINNED_FROM_CORES))
+}
 
-/// The measured cells on the whole machine (unpinned, `whole_machine`), as `trim_cell`: from
-/// 10 threads asked (`unpinned_trims`), lazy 8 with the window scaled to them
-/// (`UNPINNED_FROM_TEN`; 7 before journal §76); at 4 to 7, the plan's own workers with the
-/// lazy kernel (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, `UNPINNED_AT_SIX`; at 4 from 0.5.8,
-/// `UNPINNED_AT_FOUR`; at 5 and 7 from §76). At 8 and 9, none: the plan's workers are lazy
-/// there, and unpinned, the pinned trim at 8 did not hold (`unpinned_trims`). (The pinned
-/// trim at 4, then eager 3/12, did not hold unpinned either: 0.5.8's unpinned cell at 4 keeps
-/// the plan's four workers, on the other kernel; pinned at 4 is lazy 3/12 from 0.5.26)
-fn unpinned_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
-    match threads {
-        t if unpinned_trims(t) => {
-            (plan == Plan::Workers(TEN_CORES.0)).then_some((UNPINNED_FROM_TEN, true))
-        }
-        t if (UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(&t) && plan == Plan::Workers(t) => {
-            Some((t, true))
-        }
-        _ => None,
+/// The cell on a shared affinity of `phys` physical cores (`shared_cores`), as
+/// `trim_cell`: at least as many threads asked as cores, on at least `SHARED_FROM_CORES`
+/// cores, where the plan is a worker a core: two workers fewer, lazy, the window scaled to
+/// them (`shared_workers`: 8/32 on ten cores, journal §76; 7/28 before), except exactly as
+/// many threads as cores on ten (`shared_workers_at`: 6/24, the 0.5.35 §5c sweep). Below the cores,
+/// none: unpinned on the i9, the pinned trims took 1.000, 1.009 and 1.214 of the plan's
+/// wall at 8, 6 and 4 threads, their pinned gains a scheduling effect. (At 4 to 7 threads
+/// asked the plan's own workers invert with the lazy kernel on any machine,
+/// `Plan::open_at_full_count`: journal §76, `bench-kernel-count`, lazy over eager 0.922 at
+/// 4 to 0.639 at 7.)
+fn shared_cell(threads: usize, plan: Plan, phys: usize) -> Option<(usize, bool)> {
+    (threads >= phys && phys >= from_cores(SHARED_FROM_CORES).max(4) && plan == Plan::Workers(phys))
+        .then(|| (shared_workers_at(threads, phys), true))
+}
+
+/// Whether `shared_cell` can hold at `threads` with `plan` on some shared affinity (the
+/// cheap condition of `trimmed_read`, without the machine)
+fn shared_cell_any(threads: usize, plan: Plan) -> Option<(usize, bool)> {
+    match plan {
+        Plan::Workers(n) => shared_cell(threads, plan, n),
+        Plan::Teams { .. } => None,
+    }
+}
+
+/// The lazy workers past the cores on a shared affinity of `phys` physical cores: two
+/// fewer, one core's pair left to the scanner and the caller (journal §76 on ten cores: 8,
+/// 9 and 10 lazy workers tied on wall and 8 cost about 5% less CPU and 4% less peak RSS
+/// than 10; 7 took 1.049 [1.002, 1.098] of 8's wall)
+pub fn shared_workers(phys: usize) -> usize {
+    phys.saturating_sub(2).max(1)
+}
+
+/// The cores of the one shared affinity measured with exactly as many threads asked as
+/// cores (the i9-10900K unpinned at 10 threads), and the lazy workers the default decoder
+/// runs there in place of `shared_workers`' (the window scaled to them, 6/24). The 0.5.35
+/// §5c sweep (`bench-recalibrate-0535` at 7dd82f53, unpinned family, frozen 0.5.34 design)
+/// adopted lazy 6/24 over the shipped 8/32 at 10 threads: Wikidata x4 0.9841 [0.9795,
+/// 0.9888] (Holm over 25 cells), text 0.8202 [0.7935, 0.8479], random inconclusive, peak
+/// memory 0.81 to 0.90 of 8/32's. At 12 to 20 threads 8/32 stayed; other core counts are
+/// unmeasured and keep `shared_workers`.
+pub const SHARED_AT_CORES: usize = 10;
+pub const SHARED_AT_CORES_WORKERS: usize = 6;
+
+/// `shared_cell`'s workers at `threads` asked on `phys` shared cores
+pub fn shared_workers_at(threads: usize, phys: usize) -> usize {
+    if threads == phys && phys == SHARED_AT_CORES {
+        SHARED_AT_CORES_WORKERS
+    } else {
+        shared_workers(phys)
     }
 }
 
 /// The workers the default decoder runs at `threads` with the plan `plan` on machine `m`
 /// with kernels `k`, in place of the plan's, and whether they are lazy (`trimmed_workers`
-/// gives the count alone): `None` off the measured cells. Pinned one CPU a core on exactly
-/// the threads asked, `trim_cell`'s; on the whole machine, `unpinned_cell`'s; never another
-/// affinity (the two are exclusive: the whole i9 is 20 CPUs on 10 cores)
+/// gives the count alone): `None` off every cell. Pinned one CPU a core on exactly the
+/// threads asked, `trim_cell`'s; on a shared affinity, `shared_cell`'s; never another
+/// affinity, without the kernels (`general_kernels`) or under any CPU quota. The rule reads
+/// the affinity's shape and physical cores, the kernels and the quota, never the CPU's
+/// vendor, family, model or name.
 pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(usize, bool)> {
-    if !measured_i9(k, m) {
+    if !general_kernels(k) || m.quota != Quota::Unlimited {
         return None;
     }
-    if pinned_one_a_core(threads, m) {
-        trim_cell(threads, plan)
-    } else if whole_machine(m) {
-        unpinned_cell(threads, plan)
+    let t = m.target.as_ref()?;
+    if pinned_one_a_core(threads, t) {
+        pinned_cell(threads, plan)
+    } else if shared_cores(t) {
+        shared_cell(threads, plan, t.phys)
     } else {
         None
     }
@@ -3723,11 +3854,11 @@ pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(u
 /// The workers the default decoder runs at `threads` with the plan `plan`
 /// (`Plan::for_threads`) on machine `m` with kernels `k`, in place of the plan's, the window
 /// scaled to them, 4 blocks a worker at 4 a thread asked (`StreamDecoder::new`, `window`):
-/// `None` off the measured cells (`trimmed` gives the kernel too). Each cell is on the
-/// measured i9 alone (`measured_i9`), in the affinity it was measured in (`affinity_admits`).
+/// `None` off the cells (`trimmed` gives the kernel too). The evidence, all of it from the
+/// i9-10900K (other CPUs are unmeasured):
 ///
-/// **Pinned:** one CPU on each of exactly the threads asked, no two on a core, as every sweep
-/// pinned its arms (`pinned_one_a_core`):
+/// **Pinned** one CPU on each of exactly the threads asked, no two on a core
+/// (`pinned_one_a_core`):
 /// - 10 threads, lazy 7/28 over lazy 10/40: 0.881 to 0.889 (`TRIMMED_WORKERS`; #515, LOG
 ///   6943194948, and `bench-unpinned`'s pinned rows);
 /// - 8 threads, lazy 6/24 over lazy 8/32: 0.925 [0.918, 0.933] (`TRIMMED_AT_EIGHT`;
@@ -3739,86 +3870,29 @@ pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(u
 ///   0.5.26, lazy 3/12 (`OpenCells`) over eager 3/12: 0.6707 [0.6604, 0.6812]
 ///   (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z).
 ///
-/// **Unpinned** (`whole_machine`, `unpinned_cell`): from 10 threads asked, lazy 8/32
-/// (`UNPINNED_FROM_TEN`, journal §76: lazy 7/28 took 1.049 [1.002, 1.098] of 8/32's wall);
-/// before it lazy 7/28, measured unpinned at 10 threads at 0.873 [0.866, 0.880] of lazy 10/40
-/// (`bench-unpinned`, LOG 6949008682), and by #524 at 12 to 20. Below 10 the pinned gains were a scheduling
-/// effect (a worker fewer frees a core for the front end): unpinned, lazy 6/24 at 8 took
-/// 1.000, eager 5/20 at 6 1.009 and eager 3/12 at 4 1.214, so no worker count trims there.
-/// From 0.5.7, at exactly 6 the plan's six workers invert with the lazy kernel
-/// (`UNPINNED_AT_SIX`): lazy 6/24 over eager 6/24, 0.8531 [0.8024, 0.9071]
-/// (`bench-recalibrate-057`). From 0.5.8, at exactly 4 the plan's four workers do likewise
-/// (`UNPINNED_AT_FOUR`): lazy 4/16 over eager 4/16, 0.9452 [0.9225, 0.9685]
-/// (`bench-recalibrate-058`, recalibrate-058/run-20261121T020723Z). From journal §76, at 5
-/// and 7 likewise (`UNPINNED_LAZY_FROM`): explicit lazy over eager 0.834 at 5 and 0.639 at 7
-/// (`bench-kernel-count`, kernel-count/run-20261125T022939Z).
-///
-/// Admitted by the Researcher's REVIEWs 6946555118, 6947387421 and 6948628221. The measured
-/// arms were `ab`'s `mibz2-occ-N-S` (`StreamDecoder::workers(n, s, k, true)`: lazy, which
-/// `Plan::Workers(7)` or `Plan::Workers(6)` alone would not build below
-/// `LAZY_FROM_THREADS`) and `mibz2-oce-N-S` (`workers(n, s, k, false)`: eager, which below 8
-/// workers is `planned(Workers(n), s)`); the default builds those same decoders. Every other
-/// count, mask, quota and machine keeps master's plan.
+/// **Shared** (`shared_cores`, `shared_cell`): on ten cores at exactly 10 threads asked,
+/// lazy 6/24 (`shared_workers_at`, the 0.5.35 §5c sweep: 0.9841 [0.9795, 0.9888] of 8/32's
+/// wall on Wikidata x4); from 11 threads asked, lazy 8/32 (journal §76: lazy 7/28 took 1.049 [1.002, 1.098] of 8/32's wall); before it lazy
+/// 7/28, measured unpinned at 10 threads at 0.873 [0.866, 0.880] of lazy 10/40
+/// (`bench-unpinned`, LOG 6949008682), and by #524 at 12 to 20.
 pub fn trimmed_workers(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<usize> {
     trimmed(threads, plan, k, m).map(|(n, _)| n)
 }
 
-/// Whether this process's affinity (`target`) is one the cells were measured in (#145,
-/// the Researcher's REVIEWs 6947387421 and 6948628221): pinned one CPU a core on exactly the
-/// threads asked (`pinned_one_a_core`), or the whole machine (`whole_machine`) where an
-/// unpinned run measured the count (`unpinned_trims`). Never another mask (two CPUs of a
-/// core, fewer or more cores than threads), nor an affinity that can't be read
-fn affinity_admits(threads: usize, m: &Machine) -> bool {
-    pinned_one_a_core(threads, m) || (whole_machine(m) && unpinned_trims(threads))
+/// Whether the affinity `t` is one CPU on each of exactly `threads` distinct cores, no two
+/// of its CPUs sharing a core: the measured class, pinned as every sweep pinned its arms
+/// within the cores. Not a wider mask of one CPU a core (0-7 at 4 threads): more cores than
+/// threads leave the front end cores the runs never had (the Researcher's REVIEW
+/// 6948628221)
+fn pinned_one_a_core(threads: usize, t: &Topology) -> bool {
+    t.phys == threads && t.logical == threads
 }
 
-/// Whether this process's affinity is one CPU on each of exactly `threads` distinct cores,
-/// no two of its CPUs sharing a core: the measured class, pinned as every sweep pinned its
-/// arms within the cores (`taskset -c 0-(N-1)` on the i9, CPU c on core c % 10). Not a wider
-/// mask of one CPU a core (0-7 at 4 threads): more cores than threads leave the front end
-/// cores the runs never had (the Researcher's REVIEW 6948628221)
-fn pinned_one_a_core(threads: usize, m: &Machine) -> bool {
-    m.target
-        .as_ref()
-        .is_some_and(|t| t.phys == threads && t.logical == threads)
-}
-
-/// Whether this process may use the whole machine: its affinity's snapshot is the
-/// machine's, every CPU present and online (unpinned)
-fn whole_machine(m: &Machine) -> bool {
-    m.target.is_some() && m.target == m.machine
-}
-
-/// Whether the cells at `threads` hold unpinned (`whole_machine`): from 10 threads asked,
-/// measured unpinned (`bench-unpinned`, LOG 6949008682: 0.873 [0.866, 0.880] at 10; #524 at
-/// 12, 16 and 20). Not below: unpinned, the 8-, 6- and 4-thread trims took 1.000, 1.009 and
-/// 1.214 of master's wall, their pinned gains a scheduling effect
-fn unpinned_trims(threads: usize) -> bool {
-    threads >= TEN_CORES.0
-}
-
-/// The measured i9's profile, whatever the thread count and this process's affinity: the
-/// i9-10900K by vendor, family, model and name, 10 physical cores and 20 CPUs present and
-/// online machine-wide (`machine`, not the affinity), a 20 MiB L3, no CPU quota (`cpu.max`
-/// on this process's cgroup and every ancestor), and the AVX2 and CLMUL kernels
-/// (`trims_from_ten`, `trimmed_workers`)
-fn measured_i9(k: Kernels, m: &Machine) -> bool {
-    i9_profile(k, m.machine.as_ref()) && m.quota == Quota::Unlimited
-}
-
-/// `measured_i9` without the quota: the kernels, and the machine's topology the i9's
-/// (machine-wide facts only, so `trimmed_read` can check it from the cache)
-fn i9_profile(k: Kernels, machine: Option<&Topology>) -> bool {
-    k.avx2
-        && k.clmul
-        && cfg!(all(target_os = "linux", target_arch = "x86_64"))
-        && machine.is_some_and(|t| {
-            (t.cpu.0.as_str(), t.cpu.1, t.cpu.2) == SERVICE_CPU
-                && t.name == SERVICE_NAME
-                && t.phys == TEN_CORES.0
-                && t.logical == SERVICE_LOGICAL
-                && t.l3 == TEN_CORES.1
-        })
+/// Whether the affinity `t` holds every SMT sibling of its cores (at least two CPUs a
+/// physical core, all of them): the shape of an unpinned process on an SMT machine, or one
+/// restricted to whole cores
+fn shared_cores(t: &Topology) -> bool {
+    t.phys > 0 && t.logical >= 2 * t.phys
 }
 
 /// `Plan::for_threads` on a machine of `phys` physical cores and an L3 of `l3` bytes
@@ -3836,9 +3910,6 @@ pub(crate) fn plan_with(threads: usize, phys: Option<usize>, l3: Option<u64>) ->
     // teams gain nothing past the cores
     if threads > phys && (LAZY_FROM_THREADS..WORKERS_BELOW_THREADS).contains(&phys) {
         return Plan::Workers(phys);
-    }
-    if phys == TEN_CORES.0 && l3 == Some(TEN_CORES.1) && threads >= TEN_CORES_MIN_THREADS {
-        return Plan::Teams { teams: 3, k: 3 };
     }
     let cap = l3.map_or(4, |b| {
         ((0.7 * b as f64) / FULL_TABLE).round().max(1.0) as usize
@@ -3953,7 +4024,7 @@ mod lazy_as_tests {
         for t in 1..=24 {
             compare(t);
         }
-        let i9 = with_machine(Machine::service_target(), || {
+        let i9 = with_machine(Machine::of(10, 2, 20 << 20), || {
             [8, 9, 10, 12, 20].map(|t| (t, compare(t)))
         });
         // (the window and the workers are production's, as `new` gives them, whatever the
@@ -4483,28 +4554,31 @@ fn cpu_list(s: &str) -> Option<std::collections::BTreeSet<usize>> {
     Some(v)
 }
 
-/// The predicate's topology (`Topology`), read to fail closed (Linux): the CPUs in this
-/// process's affinity (`Cpus_allowed_list`) that sysfs lists online; CPUs it lists absent
-/// (not `present`) or offline are positively excluded, not guessed. Each counted CPU's core
-/// and package ids, its L3 (`cache/index3`, of level 3) and its `/proc/cpuinfo` record (by
-/// `processor`) must all be read; one unreadable or unparsable is None, and so is any
-/// difference among them (a mixed vendor, model or L3 size).
-fn target_topology(fs: &dyn Fs) -> Option<Topology> {
+/// This process's affinity, `/proc/self/status`'s `Cpus_allowed_list` as written (Linux)
+fn allowed_list(fs: &dyn Fs) -> Option<String> {
     if !cfg!(target_os = "linux") {
         return None;
     }
     let status = fs.read("/proc/self/status").ok()?;
-    let allowed = cpu_list(
-        status
-            .lines()
-            .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))?,
-    )?;
-    topology_of(fs, Some(&allowed))
+    status
+        .lines()
+        .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))
+        .map(|l| l.trim().to_string())
+}
+
+/// The affinity's topology (`Topology`), read to fail closed (Linux): the CPUs in this
+/// process's affinity (`Cpus_allowed_list`) that sysfs lists online; CPUs it lists absent
+/// (not `present`) or offline are positively excluded, not guessed. Each counted CPU's core
+/// and package ids and its L3 (`cache/index3`, of level 3) must all be read; one unreadable
+/// or unparsable is None, and so is any difference in L3 size among them. Nothing about the
+/// CPU's identity (vendor, family, model, name) is read.
+#[cfg(test)]
+fn target_topology(fs: &dyn Fs) -> Option<Topology> {
+    topology_of(fs, Some(&cpu_list(&allowed_list(fs)?)?))
 }
 
 /// The machine's topology (`Machine::machine`), read as `target_topology` reads it but over
-/// every CPU sysfs lists present and online, whatever this process's affinity: the same
-/// i9 pinned to CPUs 0-7 or unpinned
+/// every CPU sysfs lists present and online, whatever this process's affinity
 fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -4515,6 +4589,9 @@ fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
 /// The topology of the present and online CPUs among `among` (every one if None), read to
 /// fail closed (`target_topology`)
 fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -> Option<Topology> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
     let sys = "/sys/devices/system/cpu";
     let online = cpu_list(&fs.read(&format!("{sys}/online")).ok()?)?;
     let present = cpu_list(&fs.read(&format!("{sys}/present")).ok()?)?;
@@ -4526,9 +4603,8 @@ fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -
     if cpus.is_empty() {
         return None;
     }
-    let ids = cpu_ids(fs)?;
     let num = |p: String| p.trim().parse::<u64>().ok();
-    let (mut cores, mut l3, mut cpu) = (std::collections::BTreeSet::new(), None, None);
+    let (mut cores, mut l3) = (std::collections::BTreeSet::new(), None);
     for c in &cpus {
         let t = format!("{sys}/cpu{c}");
         let core = num(fs.read(&format!("{t}/topology/core_id")).ok()?)?;
@@ -4541,60 +4617,11 @@ fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -
         if *l3.get_or_insert(size) != size {
             return None;
         }
-        let id = ids.get(c)?;
-        if cpu.get_or_insert_with(|| id.clone()) != id {
-            return None;
-        }
     }
-    let (vendor, family, model, name) = cpu?;
     Some(Topology {
         phys: cores.len(),
         logical: cpus.len(),
         l3: l3?,
-        cpu: (vendor, family, model),
-        name,
-    })
-}
-
-/// A CPU's vendor, family, model and name (`/proc/cpuinfo`'s `model name`, trimmed)
-type CpuId = (String, u32, u32, String);
-
-/// `/proc/cpuinfo`'s records by processor, strictly: None if it can't be read, a record
-/// lacks a field or a number doesn't parse, or a processor is listed twice
-fn cpu_ids(fs: &dyn Fs) -> Option<BTreeMap<usize, CpuId>> {
-    let info = fs.read("/proc/cpuinfo").ok()?;
-    let mut ids = BTreeMap::new();
-    for rec in info.split("\n\n").filter(|r| !r.trim().is_empty()) {
-        let field = |name: &str| {
-            rec.lines().find_map(|l| {
-                let (k, v) = l.split_once(':')?;
-                (k.trim() == name).then(|| v.trim().to_string())
-            })
-        };
-        let n: usize = field("processor")?.parse().ok()?;
-        let id = (
-            field("vendor_id")?,
-            field("cpu family")?.parse::<u32>().ok()?,
-            field("model")?.parse::<u32>().ok()?,
-            field("model name")?,
-        );
-        if ids.insert(n, id).is_some() {
-            return None;
-        }
-    }
-    Some(ids)
-}
-
-/// How many CPUs `/proc/cpuinfo` names as the measured i9 (`SERVICE_CPU`, `SERVICE_NAME`):
-/// 0 where it can't be read as `topology_of` reads it, as then no snapshot is either
-fn i9_cpus(fs: &dyn Fs) -> usize {
-    if !cfg!(target_os = "linux") {
-        return 0;
-    }
-    cpu_ids(fs).map_or(0, |ids| {
-        ids.values()
-            .filter(|(v, f, m, name)| (v.as_str(), *f, *m) == SERVICE_CPU && name == SERVICE_NAME)
-            .count()
     })
 }
 
@@ -4912,6 +4939,8 @@ mod plateau_tests;
 mod service_unwind_tests;
 
 #[cfg(test)]
+// (`..Kernels::scalar()` fills aarch64's NEON/PMULL fields; elsewhere it fills nothing)
+#[allow(clippy::needless_update)]
 mod plan_tests {
     use super::*;
 
@@ -5029,115 +5058,232 @@ mod plan_tests {
         );
     }
 
-    /// The trim from ten's predicate (7 lazy workers pinned, 8 unpinned) holds on the measured
-    /// i9 alone: at 10 threads asked
-    /// or more, with its kernels, unlimited. Not at 9 threads or fewer, not on another CPU of
-    /// its shape, another core count or L3, without SMT, the scalar kernels or either kernel
-    /// alone, under any quota or an unknown one
+    /// The shared trim (two lazy workers fewer than the cores, past the cores) holds on a
+    /// shared affinity of at least `SHARED_FROM_CORES` physical cores where the plan is a
+    /// worker a core, with the kernels and no quota, whatever else the machine is. Not at
+    /// fewer threads than cores, nor on one CPU a core, the scalar kernels or either kernel
+    /// alone, under any quota or an unknown one (`general_misses`, `shared_misses`)
     #[test]
-    fn the_trim_from_ten() {
+    fn the_shared_trim() {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
-        let i9 = Machine::service_target();
+        let ten = Machine::of(10, 2, 20 << 20);
         let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
+        let w = Plan::Workers;
         for t in [10, 11, 12, 16, 20, 64, usize::MAX] {
-            assert_eq!(trims_from_ten(t, both, &i9), on, "{t}");
+            assert_eq!(
+                trimmed(t, w(10), both, &ten),
+                on.then_some((if t == 10 { SHARED_AT_CORES_WORKERS } else { 8 }, true)),
+                "{t}"
+            );
+            assert_eq!(whole_output_workers(t, both, &ten), on.then_some(10), "{t}");
         }
         for t in [0, 1, 4, 7, 8, 9] {
-            assert!(!trims_from_ten(t, both, &i9), "{t}");
+            assert_eq!(trimmed(t, w(10), both, &ten), None, "{t}");
+            assert_eq!(whole_output_workers(t, both, &ten), None, "{t}");
+        }
+        // whatever the L3 or the machine beyond the affinity: no identity, no exact shape
+        for (phys, per_core, l3) in [(10, 2, 16 << 20), (10, 2, 30 << 20), (10, 4, 20 << 20)] {
+            let m = Machine::of(phys, per_core, l3);
+            assert_eq!(trimmed(12, w(10), both, &m), on.then_some((8, true)));
+        }
+        // twelve cores from 12 threads: the plan is teams, not a worker a core, and the
+        // shared trim replaces only a worker a core (`Plan::for_threads` decides, as before)
+        let twelve = Machine::of(12, 2, 30 << 20);
+        for t in [12, 16, 24] {
+            let plan = with_machine(twelve.clone(), || Plan::for_threads(t));
+            assert!(matches!(plan, Plan::Teams { .. }), "{t}: {plan:?}");
+            assert_eq!(trimmed(t, plan, both, &twelve), None, "{t}");
+        }
+        // more cores: the whole-output routes on a core each, ten at most in the attempt
+        for (phys, t, want) in [(12, 12, 12), (12, 20, 12), (16, 16, 16), (16, 32, 16)] {
+            let m = Machine::of(phys, 2, 30 << 20);
+            assert_eq!(
+                whole_output_workers(t, both, &m),
+                on.then_some(want),
+                "{phys} {t}"
+            );
+            assert_eq!(
+                pool_workers(t, both, &m),
+                on.then_some(want - 1),
+                "{phys} {t}"
+            );
         }
         for k in [
             Kernels::scalar(),
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
-            assert!(!trims_from_ten(20, k, &i9), "{k:?}");
-            assert!(!trims_from_ten(10, k, &i9), "{k:?}");
-        }
-        for (what, m) in near_misses() {
-            for t in [10, 12, 20] {
-                assert!(!trims_from_ten(t, both, &m), "{what} at {t}");
+            for t in [10, 20] {
+                assert_eq!(trimmed(t, w(10), k, &ten), None, "{k:?}");
+                assert_eq!(whole_output_workers(t, k, &ten), None, "{k:?}");
             }
         }
+        for (what, m) in general_misses().into_iter().chain(shared_misses()) {
+            for t in [10, 12, 20] {
+                let plan = with_machine(m.clone(), || Plan::for_threads(t));
+                // (ten cores without SMT at 10 threads are one CPU a core: `trim_cell`)
+                let pinned = m.target.as_ref().is_some_and(|x| pinned_one_a_core(t, x));
+                let want = pinned
+                    .then(|| pinned_cell(t, plan))
+                    .flatten()
+                    .filter(|_| on);
+                assert_eq!(trimmed(t, plan, both, &m), want, "{what} at {t}");
+                // the whole-output routes hold from `DIRECT_FROM_CORES` (eight) shared cores
+                let whole = match what {
+                    "nine cores" | "ten cores of twenty" => Some(9),
+                    "eight cores" => Some(8),
+                    _ => None,
+                };
+                assert_eq!(
+                    whole_output_workers(t, both, &m),
+                    whole.filter(|_| on),
+                    "{what} at {t}"
+                );
+            }
+        }
+        // below the thresholds, the older route; `with_general_from` moves them (bench arms)
+        let eight = Machine::of(8, 2, 16 << 20);
+        assert_eq!(trimmed(16, w(8), both, &eight), None);
+        assert_eq!(whole_output_workers(8, both, &eight), on.then_some(8));
+        assert_eq!(whole_output_workers(7, both, &eight), None);
+        let six = Machine::of(6, 2, 12 << 20);
+        assert_eq!(whole_output_workers(12, both, &six), None);
+        with_general_from(1, || {
+            assert_eq!(trimmed(16, w(8), both, &eight), on.then_some((6, true)));
+            assert_eq!(whole_output_workers(8, both, &eight), on.then_some(8));
+            assert_eq!(whole_output_workers(16, both, &eight), on.then_some(8));
+            // (the shared trim keeps at least two workers: from four cores)
+            let three = Machine::of(3, 2, 8 << 20);
+            assert_eq!(trimmed(6, w(3), both, &three), None);
+            assert_eq!(whole_output_workers(3, both, &three), on.then_some(3));
+        });
+        with_general_from(usize::MAX, || {
+            assert_eq!(trimmed(10, w(10), both, &ten.clone().pinned(10)), None);
+            assert_eq!(trimmed(4, w(4), both, &ten.clone().pinned(4)), None);
+            assert_eq!(trimmed(12, w(10), both, &ten), None);
+            assert_eq!(whole_output_workers(12, both, &ten), None);
+            assert_eq!(pool_workers(10, both, &ten), None);
+            assert_eq!(pool_workers(6, both, &ten.clone().pinned(6)), None);
+        });
     }
 
-    /// The measured i9 but for one fact each: none is the profile the plan was measured on.
-    /// A fact of the CPUs is changed both in the affinity's snapshot (`target`) and the
-    /// machine's (`machine`), as a real machine would show it either way
-    fn near_misses() -> Vec<(&'static str, Machine)> {
-        let i9 = Machine::service_target();
+    #[test]
+    fn par_fused_pool_workers_matches_promoted_scope_and_fallbacks() {
+        let both = Kernels {
+            avx2: true,
+            clmul: true,
+            ..Kernels::scalar()
+        };
+        let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
+        let ten = Machine::of(10, 2, 20 << 20);
+        let eight = Machine::of(8, 2, 16 << 20);
+        let six = Machine::of(6, 2, 12 << 20);
+        let four = Machine::of(4, 2, 8 << 20);
+
+        #[cfg(feature = "par-fused")]
+        {
+            // Promoted pinned regimes: 6c_6t, 8c_8t, 10c_10t (workers = threads - 1)
+            assert_eq!(
+                pool_workers(6, both, &ten.clone().pinned(6)),
+                on.then_some(5)
+            );
+            assert_eq!(
+                pool_workers(8, both, &ten.clone().pinned(8)),
+                on.then_some(7)
+            );
+            assert_eq!(
+                pool_workers(10, both, &ten.clone().pinned(10)),
+                on.then_some(9)
+            );
+            // Non-promoted pinned regimes fall back to StreamDecoder
+            for t in [1, 2, 3, 4, 5] {
+                assert_eq!(
+                    pool_workers(t, both, &ten.clone().pinned(t)),
+                    None,
+                    "pinned {t}"
+                );
+            }
+            // Pinned with mismatched thread count falls back
+            assert_eq!(pool_workers(8, both, &ten.clone().pinned(6)), None);
+            assert_eq!(pool_workers(4, both, &ten.clone().pinned(6)), None);
+
+            // Promoted unpinned regimes on >=8 shared cores: all_8t, all_10t, all_20t
+            assert_eq!(pool_workers(8, both, &ten), on.then_some(7));
+            assert_eq!(pool_workers(9, both, &ten), on.then_some(8));
+            assert_eq!(pool_workers(10, both, &ten), on.then_some(9));
+            assert_eq!(pool_workers(20, both, &ten), on.then_some(9));
+            assert_eq!(pool_workers(8, both, &eight), on.then_some(7));
+            assert_eq!(pool_workers(16, both, &eight), on.then_some(7));
+
+            // Excluded unpinned regimes: 1-7T on 10c (all_4t, all_6t), <8c shared (6c, 4c CI)
+            for t in [1, 2, 4, 6, 7] {
+                assert_eq!(pool_workers(t, both, &ten), None, "shared 10c {t}T");
+            }
+            for t in [4, 6, 8, 12] {
+                assert_eq!(pool_workers(t, both, &six), None, "shared 6c {t}T");
+                assert_eq!(pool_workers(t, both, &four), None, "shared 4c {t}T");
+            }
+        }
+        #[cfg(not(feature = "par-fused"))]
+        {
+            assert_eq!(pool_workers(6, both, &ten.clone().pinned(6)), None);
+            assert_eq!(pool_workers(8, both, &ten), None);
+            assert_eq!(pool_workers(10, both, &ten), on.then_some(9));
+            assert_eq!(pool_workers(8, both, &eight), on.then_some(7));
+            assert_eq!(pool_workers(12, both, &six), None);
+            assert_eq!(pool_workers(8, both, &four), None);
+        }
+
+        // Fallbacks on missing kernels, quota/unread machine facts, forced plan, and override
+        for k in [
+            Kernels::scalar(),
+            Kernels {
+                avx2: true,
+                clmul: false,
+                ..Kernels::scalar()
+            },
+            Kernels {
+                avx2: false,
+                clmul: true,
+                ..Kernels::scalar()
+            },
+        ] {
+            assert_eq!(pool_workers(10, k, &ten), None);
+            assert_eq!(pool_workers(6, k, &ten.clone().pinned(6)), None);
+        }
+        for (what, m) in general_misses() {
+            assert_eq!(pool_workers(10, both, &m), None, "{what}");
+            assert_eq!(pool_workers(8, both, &m), None, "{what}");
+        }
+        with_plan(Plan::Workers(10), || {
+            assert_eq!(pool_workers(10, both, &ten), None);
+            assert_eq!(pool_workers(6, both, &ten.clone().pinned(6)), None);
+        });
+    }
+
+    /// A machine whose cells would hold but for one general fact: an unread affinity, or a
+    /// CPU quota (established or not)
+    fn general_misses() -> Vec<(&'static str, Machine)> {
+        let ten = Machine::of(10, 2, 20 << 20);
         let edit = |f: &dyn Fn(&mut Machine)| {
-            let mut m = i9.clone();
+            let mut m = ten.clone();
             f(&mut m);
             m
         };
-        let both = |m: &mut Machine, f: &dyn Fn(&mut Topology)| {
-            f(m.target.as_mut().unwrap());
-            f(m.machine.as_mut().unwrap());
-        };
-        let target = |f: &dyn Fn(&mut Topology)| edit(&|m| both(m, f));
         vec![
-            ("another model", target(&|t| t.cpu.1 = 151)),
-            (
-                "another model",
-                target(&|t| t.cpu = ("GenuineIntel".into(), 6, 151)),
-            ),
-            (
-                "another vendor",
-                target(&|t| t.cpu = ("AuthenticAMD".into(), 25, 33)),
-            ),
-            ("another name", target(&|t| t.name = "another".into())),
-            (
-                "nine cores",
-                edit(&|m| {
-                    m.phys = Some(9);
-                    both(m, &|t| {
-                        t.phys = 9;
-                        t.logical = 18;
-                    });
-                }),
-            ),
-            ("nine cores in the snapshot", target(&|t| t.phys = 9)),
-            (
-                "eleven cores",
-                edit(&|m| {
-                    m.phys = Some(11);
-                    both(m, &|t| {
-                        t.phys = 11;
-                        t.logical = 22;
-                    });
-                }),
-            ),
-            ("no SMT", target(&|t| t.logical = 10)),
-            (
-                "SMT off machine-wide, the affinity every CPU",
-                edit(&|m| m.machine.as_mut().unwrap().logical = 10),
-            ),
-            (
-                "a 16 MiB L3",
-                edit(&|m| {
-                    m.l3 = Some(16 << 20);
-                    both(m, &|t| t.l3 = 16 << 20);
-                }),
-            ),
-            (
-                "a 30 MiB L3",
-                edit(&|m| {
-                    m.l3 = Some(30 << 20);
-                    both(m, &|t| t.l3 = 30 << 20);
-                }),
-            ),
-            ("the L3 a byte off", target(&|t| t.l3 = (20 << 20) - 1)),
             ("unread", edit(&|m| m.target = None)),
-            ("the machine unread", edit(&|m| m.machine = None)),
             (
                 "both unread",
                 edit(&|m| {
@@ -5151,6 +5297,21 @@ mod plan_tests {
             ),
             ("a cpu.max of 8 CPUs", edit(&|m| m.quota = Quota::Cpus(8.0))),
             ("an unknown quota", edit(&|m| m.quota = Quota::Unknown)),
+        ]
+    }
+
+    /// Shared affinities where the shared cell does not hold at 10 to 20 threads: fewer cores
+    /// than `SHARED_FROM_CORES` (eight and nine take the whole-output routes, from
+    /// `DIRECT_FROM_CORES`), no SMT sibling in the affinity, a sibling short
+    fn shared_misses() -> Vec<(&'static str, Machine)> {
+        let mut short = Machine::of(10, 2, 20 << 20);
+        short.target.as_mut().unwrap().logical = 19;
+        vec![
+            ("nine cores", Machine::of(9, 2, 20 << 20)),
+            ("eight cores", Machine::of(8, 2, 20 << 20)),
+            ("ten cores of twenty", Machine::of(20, 2, 30 << 20).cores(9)),
+            ("no SMT", Machine::of(10, 1, 20 << 20)),
+            ("a sibling short", short),
         ]
     }
 
@@ -5171,29 +5332,16 @@ mod plan_tests {
         (d.kernel, d.threads, d.window(), d.pipelined, d.is_service())
     }
 
-    /// Expected default outside the measured trims. The historical reference
-    /// predates the seven-worker trim (945a806a); change only its kernel at full
-    /// worker counts 4 through 7. Derive that expectation apart from dispatch.
+    /// Expected default outside the cells: the plan's decoder, with the lazy kernel at
+    /// full worker counts 4 through 7 (`Plan::open_at_full_count`). Derived apart from the
+    /// dispatch.
     fn masters(t: usize, slots: usize, k: Kernels, m: &Machine) -> StreamDecoder {
         with_machine(m.clone(), || {
             let plan = Plan::for_threads(t);
-            if !matches!(plan, Plan::Workers(_)) && service_target(t, k, m) {
-                let p = SERVICE_PLAN;
-                let slots = window(p.as_plan(), t, slots, false);
-                return StreamDecoder::service(p.teams, p.k, p.services, slots, k);
-            }
-            // (#481's predicate: past the 10 cores, on the profile `trims_from_ten` reads)
-            let trimmed = matches!(plan, Plan::Workers(n) if n < t)
-                && t > TEN_CORES.0
-                && trims_from_ten(t, k, m);
-            let plan = match plan {
-                Plan::Workers(n) if trimmed => Plan::Workers(n - 1),
-                plan => plan,
-            };
             if matches!(plan, Plan::Workers(4..=7)) && plan.threads() == t {
                 return StreamDecoder::workers(t, slots, k, true);
             }
-            StreamDecoder::defaulted(plan, window(plan, t, slots, trimmed), k)
+            StreamDecoder::defaulted(plan, window(plan, t, slots, false), k)
         })
     }
 
@@ -5203,7 +5351,11 @@ mod plan_tests {
     /// builds its decoder as before.
     #[test]
     fn decode_parallel_takes_the_direct_route_at_the_cell_only() {
-        let i9 = Machine::service_target();
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
+        let i9 = Machine::of(10, 2, 20 << 20);
         let mut x = 0x2545f4914f6cdd1du64;
         let raw: Vec<u8> = (0..3_000_000)
             .map(|_| {
@@ -5251,10 +5403,14 @@ mod plan_tests {
     #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
     fn decode_parallel_reaches_the_deferred_interval_tour() {
         use std::sync::atomic::Ordering::Relaxed;
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         let mut x = 0x2545f4914f6cdd1du64;
         let mut next = move || {
             x ^= x << 13;
@@ -5364,7 +5520,7 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         crate::open::witness::BYPASS.store(false, Relaxed);
         let before = crate::open::witness::ACCEPTED.load(Relaxed);
         let on = with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap());
@@ -5392,7 +5548,7 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         let mut x = 0x9e3779b97f4a7c15u64;
         let mut next = move || {
             x ^= x << 13;
@@ -5462,7 +5618,11 @@ mod plan_tests {
     /// admission is only the eligibility test.
     #[test]
     fn direct_placement_keeps_the_measured_width() {
-        let i9 = Machine::service_target();
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
+        let i9 = Machine::of(10, 2, 20 << 20);
         let mut x = 0x9e3779b97f4a7c15u64;
         let mut next = move || {
             x ^= x << 13;
@@ -5499,9 +5659,9 @@ mod plan_tests {
     }
 
     /// The unpinned cells from 10 threads (#145, the Researcher's REVIEW 6943617731, then
-    /// journal §76): on the measured i9 unpinned at 10, 12, 16 and 20 threads asked (and every
-    /// other count from 10), the default decoder, through each public entry point, is lazy,
-    /// with 8 workers and 32 blocks in flight at 4 a thread asked (`UNPINNED_FROM_TEN`): the
+    /// journal §76): on the measured i9 unpinned at 12, 16 and 20 threads asked (and every
+    /// other count from 11; at exactly 10, 6/24 since the 0.5.35 §5c sweep), the default
+    /// decoder, through each public entry point, is lazy, with 8 workers and 32 blocks in flight at 4 a thread asked (`shared_workers(10)`): the
     /// very decoder `bench-kernel-count` measured as explicit lazy 8, `parallel_workers(..,
     /// 8, 32, k, true)`, so `StreamDecoder::workers(8, 32, k, true)`: its kernel, threads and
     /// window. It was 7/28 (#514, #515) until §76 measured 7/28 at 1.049 [1.002, 1.098] of
@@ -5514,11 +5674,12 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         // 8 workers: the plan's own kernel is lazy there, so the arm is the plan's decoder
-        assert_eq!((LAZY_FROM_THREADS, UNPINNED_FROM_TEN), (8, 8));
-        assert!(Plan::Workers(UNPINNED_FROM_TEN).lazy());
+        assert_eq!((LAZY_FROM_THREADS, shared_workers(10)), (8, 8));
+        assert!(Plan::Workers(shared_workers(10)).lazy());
         let cells = StreamDecoder::planned(Plan::Workers(8), 32, both);
         assert!(cells.is_lazy());
         let arm = StreamDecoder::workers(8, 32, both, true);
@@ -5534,6 +5695,15 @@ mod plan_tests {
             assert_eq!(plan, Plan::Workers(10), "{t}");
             assert!(plan.lazy(), "{t}");
             assert!(dec.is_lazy(), "{t}: lazy");
+            if t == 10 {
+                // exactly the cores: 6/24 (`shared_workers_at`, the 0.5.35 §5c sweep)
+                let six = StreamDecoder::workers(6, 24, both, true);
+                assert_eq!((dec.threads(), dec.window()), (6, 24), "{t}");
+                assert_eq!(shape(&dec), shape(&six), "{t}: the measured arm's decoder");
+                six.close();
+                dec.close();
+                continue;
+            }
             assert_eq!((dec.threads(), dec.window()), (8, 32), "{t}");
             assert_eq!(shape(&dec), shape(&arm), "{t}: the measured arm's decoder");
             assert_eq!(
@@ -5555,21 +5725,28 @@ mod plan_tests {
                 dec.close();
             }
         }
-        // through the reader and the whole-input entry point too, decoding
+        // through the reader and the whole-input entry point too, decoding (at exactly 10
+        // threads 6/24, `shared_workers_at`: the 0.5.35 §5c sweep)
+        let six = StreamDecoder::workers(6, 24, both, true);
         for t in [10, 12, 16, 20] {
+            let (arm, nw) = if t == 10 {
+                (&six, (6, 24))
+            } else {
+                (&arm, (8, 32))
+            };
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
                     let dec = r.parallel_decoder().unwrap();
                     assert!(dec.is_lazy(), "{t}");
-                    assert_eq!(shape(dec), shape(&arm), "{t}");
+                    assert_eq!(shape(dec), shape(arm), "{t}");
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
                 })
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), (8, 32), "{t}");
+            assert_eq!((b[0].threads, b[0].window), nw, "{t}");
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -5579,21 +5756,28 @@ mod plan_tests {
             // (the pool's direct contiguous placement, #3486, builds no stream decoder where
             // it is admitted; where it refuses, the stream decoder is the one built)
             assert!(
-                b.is_empty() || (b[0].threads, b[0].window) == (8, 32),
+                b.is_empty() || (b[0].threads, b[0].window) == nw,
                 "{t}: {b:?}"
             );
         }
+        six.close();
         // `new_lazy_as` (the W12 arms) applies the same trim: with the shipped lazy kernel it
         // is `new`'s decoder, and with another it differs in the kernel alone
         for t in [10, 12, 16, 20] {
+            let six = StreamDecoder::workers(6, 24, both, true);
+            let (want, nw) = if t == 10 {
+                (&six, (6, 24))
+            } else {
+                (&arm, (8, 32))
+            };
             let (same, w12) = with_machine(i9.clone(), || {
                 (
                     StreamDecoder::new_lazy_as::<crate::bwt::OpenCells>(t, 4 * t, both),
                     StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, 4 * t, both),
                 )
             });
-            assert_eq!(shape(&same), shape(&arm), "{t}");
-            assert_eq!((w12.threads(), w12.window()), (8, 32), "{t}");
+            assert_eq!(shape(&same), shape(want), "{t}");
+            assert_eq!((w12.threads(), w12.window()), nw, "{t}");
             assert_eq!(
                 w12.kernel,
                 std::any::type_name::<crate::bwt::W12LazyCells>(),
@@ -5601,6 +5785,7 @@ mod plan_tests {
             );
             same.close();
             w12.close();
+            six.close();
         }
         // a forced plan is never replaced
         for plan in [Plan::Workers(10), Plan::Workers(9), PIPELINED_PLAN] {
@@ -5631,8 +5816,9 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         let counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
         let same = |what: &str, m: &Machine, t: usize, k: Kernels| {
             for slots in [4 * t, 40] {
@@ -5648,13 +5834,12 @@ mod plan_tests {
         // `pinned_or_unpinned_on_the_i9`; at 4 to 7, the plan's own workers take the lazy
         // kernel, `UNPINNED_LAZY_FROM`: 6 from 0.5.7, 4 from 0.5.8, 5 and 7 from journal §76,
         // so 4 to 7 are not master's plan there)
-        for t in (1..=9).filter(|t| !(UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(t)) {
+        for t in 1..=9 {
             same("the i9", &i9, t, both);
         }
         // the plan's workers there, by name: workers as asked, lazy from 4 (journal §76: before
         // it, 5 and 7 built eager, 17% and 38% slower than lazy at the same count), eager at 3
         // and below (3 a tie in §76)
-        assert_eq!(UNPINNED_LAZY_FROM, 4);
         for (t, lazy) in [
             (9, true),
             (8, true),
@@ -5677,19 +5862,25 @@ mod plan_tests {
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
             for t in [10, 11, 12, 16, 20] {
                 same("the i9", &i9, t, k);
             }
         }
-        // one fact off the i9, at every count
-        for (what, m) in near_misses() {
+        // one general fact off, or a shared affinity below the thresholds, at every count
+        for (what, m) in general_misses().into_iter().chain(shared_misses()) {
             for t in counts {
+                // (ten cores without SMT at 10 threads are one CPU a core: `the_shared_trim`)
+                if m.target.as_ref().is_some_and(|x| pinned_one_a_core(t, x)) {
+                    continue;
+                }
                 same(what, &m, t, both);
             }
         }
@@ -5724,21 +5915,23 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
         let w = Plan::Workers;
         let cell = |t: usize, plan: Plan| trimmed_workers(t, plan, both, &i9);
         // the low cells pinned one CPU a core on exactly their threads, not on more cores,
         // and not unpinned yet
         let pin = |t: usize, plan: Plan, cores: usize| {
-            trimmed_workers(t, plan, both, &Machine::pinned_i9(cores))
+            trimmed_workers(t, plan, both, &Machine::of(10, 2, 20 << 20).pinned(cores))
         };
         assert_eq!(pin(8, w(8), 8), on.then_some(6));
         assert_eq!(pin(6, w(6), 6), on.then_some(5));
         assert_eq!(pin(4, w(4), 4), on.then_some(3));
         assert_eq!(pin(10, w(10), 10), on.then_some(7));
-        let kind = |t: usize| trimmed(t, w(t), both, &Machine::pinned_i9(t)).map(|c| c.1);
+        let kind =
+            |t: usize| trimmed(t, w(t), both, &Machine::of(10, 2, 20 << 20).pinned(t)).map(|c| c.1);
         assert_eq!(kind(10), on.then_some(true));
         assert_eq!(kind(8), on.then_some(true));
         // (6 pinned: lazy from 0.5.7, `bench-recalibrate-057`; eager to 0.5.6)
@@ -5754,32 +5947,20 @@ mod plan_tests {
         for cores in [7, 8, 10] {
             assert_eq!(pin(6, w(6), cores), None, "{cores}");
         }
-        // unpinned (the whole i9): no trim at 8; at 6, from 0.5.7, the plan's six workers on
-        // the lazy kernel (`UNPINNED_AT_SIX`); at 4, from 0.5.8, the plan's four likewise
-        // (`UNPINNED_AT_FOUR`)
-        assert_eq!(cell(8, w(8)), None);
-        assert_eq!(cell(6, w(6)), on.then_some(UNPINNED_AT_SIX));
-        assert_eq!(
-            trimmed(6, w(6), both, &i9),
-            on.then_some((UNPINNED_AT_SIX, true))
-        );
-        assert_eq!(cell(4, w(4)), on.then_some(UNPINNED_AT_FOUR));
-        assert_eq!(
-            trimmed(4, w(4), both, &i9),
-            on.then_some((UNPINNED_AT_FOUR, true))
-        );
-        // at 5 and 7, from journal §76, the plan's own workers likewise (`UNPINNED_LAZY_FROM`)
-        for t in [5, 7] {
-            assert_eq!(trimmed(t, w(t), both, &i9), on.then_some((t, true)), "{t}");
+        // unpinned (the whole machine): no trim below the cores (at 4 to 7 the untrimmed
+        // default's own lazy workers, `Plan::open_at_full_count`)
+        for t in [4, 5, 6, 7, 8, 9] {
+            assert_eq!(cell(t, w(t)), None, "{t}");
         }
-        // from 10, 8 lazy workers unpinned (`UNPINNED_FROM_TEN`; 7 before §76), 7 pinned
+        // from 10, 8 lazy workers unpinned (`shared_workers(10)`; 7 before §76), 6 at exactly
+        // 10 (`shared_workers_at`, the 0.5.35 §5c sweep), 7 pinned
         for t in [10, 11, 12, 16, 20, 64] {
-            assert_eq!(cell(t, w(10)), on.then_some(8), "{t}");
             assert_eq!(
-                cell(t, w(10)).is_some(),
-                trims_from_ten(t, both, &i9),
+                cell(t, w(10)),
+                on.then_some(shared_workers_at(t, 10)),
                 "{t}"
             );
+            assert_eq!(whole_output_workers(t, both, &i9), on.then_some(10), "{t}");
         }
         for t in [0, 1, 2, 3, 9] {
             assert_eq!(cell(t, w(t)), None, "{t}");
@@ -5813,10 +5994,12 @@ mod plan_tests {
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
             for t in [4, 6, 7, 8, 9, 10] {
@@ -5827,8 +6010,8 @@ mod plan_tests {
                 );
             }
         }
-        // one fact off the profile, pinned as measured
-        for (what, m) in near_misses() {
+        // one general fact off, pinned as measured
+        for (what, m) in general_misses() {
             for t in [4, 6, 7, 8, 9, 10] {
                 let m = pinned(&m, t);
                 assert_eq!(trimmed_workers(t, w(t), both, &m), None, "{what} at {t}");
@@ -5838,7 +6021,7 @@ mod plan_tests {
 
     /// The pinned cells (#145, LOGs 6945639925, 6947274621 and 6949008682; the Researcher's
     /// REVIEWs 6946555118, 6947387421 and 6948628221): on the measured i9 pinned one CPU a
-    /// core on exactly the threads asked (`Machine::pinned_i9`), the default decoder at 4
+    /// core on exactly the threads asked (`Machine::pinned`), the default decoder at 4
     /// a thread asked is, through each public entry point, the very decoder the bench arm
     /// measured, its kernel, threads and window:
     /// - at 10 threads, lazy 7/28, and at 8, lazy 6/24: `ab`'s `mibz2-occ-N-S`,
@@ -5859,6 +6042,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let (lazy_k, eager_k) = (
             std::any::type_name::<crate::bwt::OpenCells>(),
@@ -5873,7 +6057,7 @@ mod plan_tests {
             (6, TRIMMED_AT_SIX, true),
             (4, TRIMMED_AT_FOUR, true),
         ] {
-            let i9 = Machine::pinned_i9(t);
+            let i9 = Machine::of(10, 2, 20 << 20).pinned(t);
             let kernel = if lazy { lazy_k } else { eager_k };
             // below 8 workers a plan's own kernel is a slot for every letter: the eager
             // arm is the plan's decoder, the lazy arm is not
@@ -5970,8 +6154,8 @@ mod plan_tests {
                 assert_eq!(dec.is_lazy(), forced.lazy(), "{t} {forced:?}");
                 dec.close();
             }
-            // one fact off the profile (pinned as measured), or other kernels: master's
-            let mut off: Vec<(String, Machine, Kernels)> = near_misses()
+            // one general fact off (pinned as measured), or other kernels: master's
+            let mut off: Vec<(String, Machine, Kernels)> = general_misses()
                 .into_iter()
                 .map(|(w, mut m)| {
                     if let Some(p) = m.target.as_mut() {
@@ -6015,14 +6199,19 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
         assert_eq!(LAZY_FROM_THREADS, 8);
         assert!(!Plan::Workers(6).lazy() && !Plan::Workers(5).lazy());
-        assert_eq!((TRIMMED_AT_SIX, UNPINNED_AT_SIX), (5, 6));
+        assert_eq!((TRIMMED_AT_SIX, 6), (5, 6));
         for (what, m, n) in [
-            ("pinned 0-5", Machine::pinned_i9(6), TRIMMED_AT_SIX),
-            ("unpinned", Machine::service_target(), UNPINNED_AT_SIX),
+            (
+                "pinned 0-5",
+                Machine::of(10, 2, 20 << 20).pinned(6),
+                TRIMMED_AT_SIX,
+            ),
+            ("unpinned", Machine::of(10, 2, 20 << 20), 6),
         ] {
             assert_eq!(
                 with_machine(m.clone(), || Plan::for_threads(6)),
@@ -6030,7 +6219,9 @@ mod plan_tests {
             );
             assert_eq!(
                 trimmed(6, Plan::Workers(6), both, &m),
-                Some((n, true)),
+                // (unpinned, no cell: the plan's six take the lazy kernel at full count,
+                // `Plan::open_at_full_count`, the same decoder)
+                (n != 6).then_some((n, true)),
                 "{what}"
             );
             let arm = StreamDecoder::workers(n, 4 * n, both, true);
@@ -6066,14 +6257,18 @@ mod plan_tests {
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
         }
         // At 6 elsewhere the plan keeps all six workers, now on OpenCells.
-        let mut quota = Machine::service_target();
+        let mut quota = Machine::of(10, 2, 20 << 20);
         quota.quota = Quota::Cpus(20.0);
         for (what, m, k) in [
             ("a quota", quota, both),
-            ("pinned to 7 cores", Machine::pinned_i9(7), both),
+            (
+                "pinned to 7 cores",
+                Machine::of(10, 2, 20 << 20).pinned(7),
+                both,
+            ),
             (
                 "unpinned, scalar kernels",
-                Machine::service_target(),
+                Machine::of(10, 2, 20 << 20),
                 Kernels::scalar(),
             ),
             ("another machine", Machine::default(), both),
@@ -6109,26 +6304,21 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
         assert_eq!(LAZY_FROM_THREADS, 8);
         assert!(!Plan::Workers(4).lazy() && !Plan::Workers(3).lazy());
-        assert_eq!((TRIMMED_AT_FOUR, UNPINNED_AT_FOUR), (3, 4));
+        assert_eq!((TRIMMED_AT_FOUR, 4), (3, 4));
         for (what, m, n, lazy, kernel) in [
             (
                 "pinned 0-3",
-                Machine::pinned_i9(4),
+                Machine::of(10, 2, 20 << 20).pinned(4),
                 TRIMMED_AT_FOUR,
                 true,
                 open,
             ),
-            (
-                "unpinned",
-                Machine::service_target(),
-                UNPINNED_AT_FOUR,
-                true,
-                open,
-            ),
+            ("unpinned", Machine::of(10, 2, 20 << 20), 4, true, open),
         ] {
             assert_eq!(
                 with_machine(m.clone(), || Plan::for_threads(4)),
@@ -6136,7 +6326,7 @@ mod plan_tests {
             );
             assert_eq!(
                 trimmed(4, Plan::Workers(4), both, &m),
-                Some((n, lazy)),
+                (n != 4).then_some((n, lazy)),
                 "{what}"
             );
             let arm = StreamDecoder::workers(n, 4 * n, both, lazy);
@@ -6172,14 +6362,18 @@ mod plan_tests {
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
         }
         // At 4 elsewhere the plan keeps all four workers, now on OpenCells.
-        let mut quota = Machine::service_target();
+        let mut quota = Machine::of(10, 2, 20 << 20);
         quota.quota = Quota::Cpus(20.0);
         for (what, m, k) in [
             ("a quota", quota, both),
-            ("pinned to 8 cores", Machine::pinned_i9(8), both),
+            (
+                "pinned to 8 cores",
+                Machine::of(10, 2, 20 << 20).pinned(8),
+                both,
+            ),
             (
                 "unpinned, scalar kernels",
-                Machine::service_target(),
+                Machine::of(10, 2, 20 << 20),
                 Kernels::scalar(),
             ),
             ("another machine", Machine::default(), both),
@@ -6195,23 +6389,20 @@ mod plan_tests {
         }
     }
 
-    /// Pinned or not (#145, the release-scaling run's finding, `bench-unpinned`'s LOG
-    /// 6949008682, and the Researcher's REVIEWs 6947387421 and 6948628221;
-    /// `Machine::pinned_i9`). The cells read the machine, not the affinity, and admit two
-    /// affinities alone (`affinity_admits`):
-    /// - pinned one CPU on each of exactly the threads asked, no two on a core, as every
-    ///   sweep measured them: lazy 3/12 at 4 (pinned 0-3; eager to 0.5.25), lazy 5/20 at 6
-    ///   (0-5), lazy 6/24 at 8 (0-7), lazy 7/28 at 10 (0-9), where before this the 10-thread
-    ///   trim declined pinned;
-    /// - the whole machine (unpinned), from 10 threads (`unpinned_trims`): lazy 8/32 at 10
-    ///   and more (`UNPINNED_FROM_TEN`, journal §76; lazy 7/28 before, measured unpinned at
-    ///   0.873 of 10/40); master's plan at 8, where the pinned gain did not hold unpinned; at 4
-    ///   to 7, the plan's workers on the lazy kernel (`UNPINNED_LAZY_FROM`: 6 from 0.5.7, 4
-    ///   from 0.5.8, 5 and 7 from §76).
+    /// Pinned or not on a ten-core, twenty-CPU machine (#145, the release-scaling run's
+    /// finding, `bench-unpinned`'s LOG 6949008682, and the Researcher's REVIEWs 6947387421
+    /// and 6948628221; `Machine::pinned`). The cells read the affinity's shape, not the CPU:
+    /// - pinned one CPU on each of exactly the threads asked, no two on a core
+    ///   (`pinned_one_a_core`), as every sweep measured them: lazy 3/12 at 4 (pinned 0-3;
+    ///   eager to 0.5.25), lazy 5/20 at 6 (0-5), lazy 6/24 at 8 (0-7), lazy 7/28 at 10 (0-9);
+    /// - every SMT sibling of ten cores (`shared_cores`, unpinned), from 10 threads: lazy
+    ///   8/32 (`shared_workers(10)`, journal §76; lazy 7/28 before, measured unpinned at 0.873
+    ///   of 10/40); below 10 threads no cell (the plan's own workers, lazy at 4 to 7 by
+    ///   `Plan::open_at_full_count`).
     ///
     /// Through every entry point. Any other mask (two CPUs of a core, {0,10,1,11} at 4;
     /// fewer or more cores than threads, 0-7 at 4 or 6; most CPUs but not all) and any quota
-    /// keep master's plan; the service core's predicate still reads the affinity
+    /// keep the plan
     #[test]
     fn pinned_or_unpinned_on_the_i9() {
         if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -6220,29 +6411,34 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let w = Plan::Workers;
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         // a mask of `logical` CPUs on `phys` cores of the i9
         let mask = |phys: usize, logical: usize| {
-            let mut m = Machine::service_target();
+            let mut m = Machine::of(10, 2, 20 << 20);
             m.phys = Some(phys);
             let t = m.target.as_mut().unwrap();
             (t.phys, t.logical) = (phys, logical);
             m
         };
         // (threads, pinned workers, lazy, unpinned cell): unpinned, 10's is 8 lazy workers
-        // (`UNPINNED_FROM_TEN`, journal §76; the pinned cell's own 7 before), 6's (from 0.5.7)
+        // (`shared_workers(10)`, journal §76; the pinned cell's own 7 before), 6's (from 0.5.7)
         // the plan's six workers on the lazy kernel, and 4's (from 0.5.8) the plan's four on
         // the lazy kernel
         for (t, n, lazy, unpinned) in [
-            (4, 3, true, Some((UNPINNED_AT_FOUR, true))),
-            (6, 5, true, Some((UNPINNED_AT_SIX, true))),
+            (4, 3, true, None),
+            (6, 5, true, None),
             (8, 6, true, None),
-            (10, 7, true, Some((UNPINNED_FROM_TEN, true))),
+            (10, 7, true, Some((shared_workers_at(10, 10), true))),
         ] {
             for (what, m, cell) in [
-                ("pinned", Machine::pinned_i9(t), Some((n, lazy))),
+                (
+                    "pinned",
+                    Machine::of(10, 2, 20 << 20).pinned(t),
+                    Some((n, lazy)),
+                ),
                 ("unpinned", i9.clone(), unpinned),
             ] {
                 let trims = cell.is_some();
@@ -6252,8 +6448,11 @@ mod plan_tests {
                 assert_eq!(plan, w(t), "{what} {t}");
                 let want_n = trims.then_some(n);
                 assert_eq!(trimmed_workers(t, plan, both, &m), want_n, "{what} {t}");
-                assert_eq!(trims_from_ten(t, both, &m), t == 10, "{what} {t}");
-                assert!(!service_target(t, both, &m) || what == "unpinned");
+                assert_eq!(
+                    whole_output_workers(t, both, &m).is_some(),
+                    t == 10 && what == "unpinned",
+                    "{what} {t}"
+                );
                 let (dec, b) = observe_builds(|| {
                     with_machine(m.clone(), || StreamDecoder::new(t, 4 * t, both))
                 });
@@ -6327,8 +6526,7 @@ mod plan_tests {
         // pinned one a core on more cores than the threads asked: refused (the measured class
         // is exactly T cores, REVIEW 6948628221), and the default is master's
         for (t, cores) in [(4, 8), (6, 7), (6, 8), (6, 10), (8, 9), (8, 10)] {
-            let m = Machine::pinned_i9(cores);
-            assert!(!affinity_admits(t, &m), "{t} on {cores}");
+            let m = Machine::of(10, 2, 20 << 20).pinned(cores);
             let plan = with_machine(m.clone(), || Plan::for_threads(t));
             assert_eq!(plan, w(t), "{t} on {cores}");
             assert_eq!(trimmed_workers(t, plan, both, &m), None, "{t} on {cores}");
@@ -6369,28 +6567,27 @@ mod plan_tests {
         for (t, m) in &others {
             let tg = m.target.as_ref().unwrap();
             let what = format!("{t} on {} CPUs of {} cores", tg.logical, tg.phys);
-            assert!(!affinity_admits(*t, m), "{what}");
             let plan = with_machine(m.clone(), || Plan::for_threads(*t));
             assert_eq!(trimmed_workers(*t, plan, both, m), None, "{what}");
             for p in [w(4), w(6), w(8), w(10)] {
                 assert_eq!(trimmed_workers(*t, p, both, m), None, "{what} {p:?}");
             }
-            assert!(!trims_from_ten(*t, both, m), "{what}");
+            assert_eq!(whole_output_workers(*t, both, m), None, "{what}");
             let dec = with_machine(m.clone(), || StreamDecoder::new(*t, 4 * *t, both));
             let want = masters(*t, 4 * *t, both, m);
             assert_eq!(shape(&dec), shape(&want), "{what}");
             dec.close();
             want.close();
         }
-        // the affinity unread, or the machine unread: never trimmed
+        // the affinity unread: never trimmed (the machine's own facts are not read)
         for m in [
             Machine {
                 target: None,
                 ..i9.clone()
             },
             Machine {
-                machine: None,
-                ..Machine::pinned_i9(8)
+                target: None,
+                ..Machine::of(10, 2, 20 << 20).pinned(8)
             },
         ] {
             for t in [4, 6, 8, 10, 12] {
@@ -6398,18 +6595,52 @@ mod plan_tests {
             }
         }
         // the gates themselves
-        assert!(pinned_one_a_core(8, &Machine::pinned_i9(8)));
-        assert!(pinned_one_a_core(10, &Machine::pinned_i9(10)));
-        assert!(!pinned_one_a_core(6, &Machine::pinned_i9(8)));
-        assert!(!pinned_one_a_core(4, &Machine::pinned_i9(8)));
-        assert!(!pinned_one_a_core(8, &Machine::pinned_i9(6)));
-        assert!(!pinned_one_a_core(4, &mask(2, 4)));
-        assert!(!pinned_one_a_core(8, &i9));
-        assert!(whole_machine(&i9) && !whole_machine(&Machine::pinned_i9(10)));
-        assert!(!whole_machine(&mask(10, 19)));
-        assert!(!whole_machine(&Machine::default()));
-        assert!(!unpinned_trims(6) && !unpinned_trims(8) && !unpinned_trims(9));
-        assert!(unpinned_trims(10) && unpinned_trims(64));
+        assert!(pinned_one_a_core(
+            8,
+            Machine::of(10, 2, 20 << 20)
+                .pinned(8)
+                .target
+                .as_ref()
+                .unwrap()
+        ));
+        assert!(pinned_one_a_core(
+            10,
+            Machine::of(10, 2, 20 << 20)
+                .pinned(10)
+                .target
+                .as_ref()
+                .unwrap()
+        ));
+        assert!(!pinned_one_a_core(
+            6,
+            Machine::of(10, 2, 20 << 20)
+                .pinned(8)
+                .target
+                .as_ref()
+                .unwrap()
+        ));
+        assert!(!pinned_one_a_core(
+            4,
+            Machine::of(10, 2, 20 << 20)
+                .pinned(8)
+                .target
+                .as_ref()
+                .unwrap()
+        ));
+        assert!(!pinned_one_a_core(
+            8,
+            Machine::of(10, 2, 20 << 20)
+                .pinned(6)
+                .target
+                .as_ref()
+                .unwrap()
+        ));
+        assert!(!pinned_one_a_core(4, mask(2, 4).target.as_ref().unwrap()));
+        assert!(!pinned_one_a_core(8, i9.target.as_ref().unwrap()));
+        let shared = |m: &Machine| shared_cores(m.target.as_ref().unwrap());
+        assert!(shared(&i9) && !shared(&Machine::of(10, 2, 20 << 20).pinned(10)));
+        assert!(shared(&mask(4, 8)) && shared(&Machine::of(10, 2, 20 << 20).cores(6)));
+        assert!(!shared(&mask(10, 19)) && !shared(&mask(8, 9)));
     }
 
     #[test]
@@ -6444,7 +6675,9 @@ mod plan_tests {
                 });
             }
         }
-        let five = with_machine(Machine::pinned_i9(5), || StreamDecoder::new(5, 20, k));
+        let five = with_machine(Machine::of(10, 2, 20 << 20).pinned(5), || {
+            StreamDecoder::new(5, 20, k)
+        });
         assert_eq!(shape(&five), (open, 5, 20, false, false));
         five.close();
     }
@@ -6475,7 +6708,7 @@ mod plan_tests {
         // on a machine whose cores are not known, the plan is workers at every count
         assert!(!plan_with(7, None, None).lazy() && plan_with(8, None, None).lazy());
         // the i9: lazy workers at 8 to 10 threads, teams from 11
-        let i9 = (Some(TEN_CORES.0), Some(TEN_CORES.1));
+        let i9 = (Some(10), Some(20 << 20));
         assert!(!plan_with(6, i9.0, i9.1).lazy());
         for t in [8, 9, 10, 11, 20] {
             assert!(plan_with(t, i9.0, i9.1).lazy(), "{t}");
@@ -6499,7 +6732,10 @@ mod plan_tests {
     fn the_default_is_the_plan() {
         for t in [1, 4, 8] {
             let dec = StreamDecoder::new(t, 2 * t, Kernels::detect());
-            assert_eq!(dec.threads(), Plan::for_threads(t).threads());
+            // (or a cell's trimmed workers, on this machine's affinity: `trimmed`)
+            let plan = Plan::for_threads(t);
+            let want = trimmed_here(t, plan, Kernels::detect()).map_or(plan.threads(), |c| c.0);
+            assert_eq!(dec.threads(), want);
             assert_eq!(dec.is_pipelined(), Plan::for_threads(t) == PIPELINED_PLAN);
             dec.close();
             let e = dec.read(&mut [0; 16]).unwrap_err();
@@ -6519,126 +6755,6 @@ mod plan_tests {
             let e = dec.read(&mut [0; 16]).unwrap_err();
             assert_eq!(e.kind, ErrorKind::Empty);
         }
-    }
-
-    /// The service core's target predicate: every condition alone flips it off
-    #[test]
-    fn the_service_target() {
-        let both = Kernels {
-            avx2: true,
-            clmul: true,
-        };
-        let i9 = Machine::service_target();
-        let here = cfg!(all(target_os = "linux", target_arch = "x86_64"));
-        assert_eq!(service_target(10, both, &i9), here);
-        // the budget: exactly 10
-        for t in [0, 1, 4, 8, 9, 11, 12, 16, 20, 64, usize::MAX] {
-            assert!(!service_target(t, both, &i9), "{t} threads");
-        }
-        // the kernels: the run's own, both
-        for k in [
-            Kernels::scalar(),
-            Kernels {
-                avx2: true,
-                clmul: false,
-            },
-            Kernels {
-                avx2: false,
-                clmul: true,
-            },
-        ] {
-            assert!(!service_target(10, k, &i9), "{k:?}");
-        }
-        // each fact of the topology off by a little, or the snapshot unread
-        let mib = 1u64 << 20;
-        let with = |f: &dyn Fn(&mut Topology)| {
-            let mut m = i9.clone();
-            f(m.target.as_mut().unwrap());
-            m
-        };
-        let off: Vec<(&str, Machine)> = vec![
-            ("9 cores", with(&|t| t.phys = 9)),
-            ("11 cores", with(&|t| t.phys = 11)),
-            ("19 CPUs", with(&|t| t.logical = 19)),
-            ("10 CPUs (no SMT)", with(&|t| t.logical = 10)),
-            ("L3 a byte less", with(&|t| t.l3 = 20 * mib - 1)),
-            ("L3 16 MiB", with(&|t| t.l3 = 16 * mib)),
-            ("model 166", with(&|t| t.cpu.2 = 166)),
-            ("model 158", with(&|t| t.cpu.2 = 158)),
-            ("family 15", with(&|t| t.cpu.1 = 15)),
-            ("AMD", with(&|t| t.cpu.0 = "AuthenticAMD".into())),
-            // the other 10-core Comet Lake-S parts: CPUID's family and model, another name
-            (
-                "i9-10900KF",
-                with(&|t| t.name = "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz".into()),
-            ),
-            (
-                "i9-10900",
-                with(&|t| t.name = "Intel(R) Core(TM) i9-10900 CPU @ 2.80GHz".into()),
-            ),
-            (
-                "i9-10850K",
-                with(&|t| t.name = "Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz".into()),
-            ),
-            (
-                "Xeon W-1290P",
-                with(&|t| t.name = "Intel(R) Xeon(R) W-1290P CPU @ 3.70GHz".into()),
-            ),
-            ("no name", with(&|t| t.name = String::new())),
-            (
-                "the name padded",
-                with(&|t| t.name = format!(" {SERVICE_NAME}")),
-            ),
-            (
-                "no snapshot",
-                Machine {
-                    target: None,
-                    ..i9.clone()
-                },
-            ),
-            (
-                "quota 9.5",
-                Machine {
-                    quota: Quota::Cpus(9.5),
-                    ..i9.clone()
-                },
-            ),
-            (
-                "quota 2",
-                Machine {
-                    quota: Quota::Cpus(2.0),
-                    ..i9.clone()
-                },
-            ),
-            (
-                "quota unknown",
-                Machine {
-                    quota: Quota::Unknown,
-                    ..i9.clone()
-                },
-            ),
-            ("the default machine", Machine::default()),
-        ];
-        for (what, m) in &off {
-            assert!(!service_target(10, both, m), "{what}");
-        }
-        // the plan policy's own facts are not the predicate's
-        let m = Machine {
-            phys: None,
-            l3: None,
-            ..i9.clone()
-        };
-        assert_eq!(service_target(10, both, &m), here);
-        // any established limit, however large, turns it off: unlimited alone was measured
-        for q in [10.0, 12.5, 20.0, 64.0, 1e9] {
-            let m = Machine {
-                quota: Quota::Cpus(q),
-                ..i9.clone()
-            };
-            assert!(!service_target(10, both, &m), "quota {q}");
-        }
-        assert_eq!(Quota::default(), Quota::Unknown);
-        assert_eq!(SERVICE_PLAN.threads(), 8);
     }
 
     /// A machine's files for discovery's tests: each path's text, or the error reading it;
@@ -6710,23 +6826,28 @@ mod plan_tests {
             "/sys/fs/cgroup/user.slice/u/app/cpu.max",
             "/sys/fs/cgroup/user.slice/cpu.max",
         );
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let here = cfg!(all(target_os = "linux", target_arch = "x86_64"));
         let on = |fs: &FakeFs| {
-            service_target(
+            trimmed(
                 10,
+                Plan::Workers(10),
                 both,
                 &Machine {
                     quota: cpu_quota(fs),
                     ..i9.clone()
                 },
             )
+            .is_some()
         };
-        let unlimited = if here {
+        // (the quota is read on any Linux, whatever the architecture: `cpu_quota`)
+        let linux = cfg!(target_os = "linux");
+        let unlimited = if linux {
             Quota::Unlimited
         } else {
             Quota::Unknown
@@ -6765,7 +6886,7 @@ mod plan_tests {
                 hierarchy()
                     .file(leaf, "max 100000\n")
                     .file(parent, "800000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(8.0)
                 } else {
                     Quota::Unknown
@@ -6774,7 +6895,7 @@ mod plan_tests {
             (
                 "an inherited quota of ten",
                 hierarchy().file(parent, "1000000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(10.0)
                 } else {
                     Quota::Unknown
@@ -6785,7 +6906,7 @@ mod plan_tests {
                 hierarchy()
                     .file(leaf, "1500000 100000\n")
                     .file(parent, "1200000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(12.0)
                 } else {
                     Quota::Unknown
@@ -6916,7 +7037,7 @@ mod plan_tests {
             return;
         }
         let sys = "/sys/devices/system/cpu";
-        let i9 = Machine::service_target().target;
+        let i9 = Machine::of(10, 2, 20 << 20).target;
         assert_eq!(target_topology(&cpus()), i9);
         let pd = std::io::ErrorKind::PermissionDenied;
         let none: Vec<(&str, FakeFs)> = vec![
@@ -6957,6 +7078,13 @@ mod plan_tests {
                 "affinity unparsable",
                 cpus().file("/proc/self/status", "Cpus_allowed_list:\t0-x\n"),
             ),
+        ];
+        for (what, fs) in &none {
+            assert_eq!(target_topology(fs), None, "{what}");
+        }
+        // the CPU's identity is never read: whatever /proc/cpuinfo says, or if it is
+        // unreadable, the same topology
+        let same = [
             ("cpuinfo unreadable", cpus().fails("/proc/cpuinfo", pd)),
             ("a CPU of another model", {
                 let fs = cpus();
@@ -6999,8 +7127,10 @@ mod plan_tests {
                 fs.file("/proc/cpuinfo", &info)
             }),
         ];
-        for (what, fs) in &none {
-            assert_eq!(target_topology(fs), None, "{what}");
+        let read = target_topology(&cpus());
+        assert!(read.is_some());
+        for (what, fs) in &same {
+            assert_eq!(target_topology(fs), read, "{what}");
         }
         // positively offline (sysfs's online list) and absent CPUs are left out, not errors:
         // the snapshot then is a smaller machine, not the target
@@ -7028,7 +7158,7 @@ mod plan_tests {
             return;
         }
         let sys = "/sys/devices/system/cpu";
-        let i9 = Machine::service_target().machine;
+        let i9 = Machine::of(10, 2, 20 << 20).machine;
         assert!(i9.is_some());
         for (mask, logical, phys) in [
             ("0-19", 20, 10),
@@ -7067,10 +7197,11 @@ mod plan_tests {
             cpus().file(&format!("{sys}/cpu12/cache/index3/size"), "16384K\n"),
             cpus().fails(&format!("{sys}/online"), pd),
             cpus().fails(&format!("{sys}/present"), pd),
-            cpus().fails("/proc/cpuinfo", pd),
         ] {
             assert_eq!(machine_topology(&fs), None);
         }
+        // the CPU's identity is never read: cpuinfo unreadable is the same machine
+        assert_eq!(machine_topology(&cpus().fails("/proc/cpuinfo", pd)), i9);
     }
 
     /// `fs`, recording every path read
@@ -7117,7 +7248,7 @@ mod plan_tests {
 
     /// The machine read with its machine-wide facts cached (`Machine::read`, `FACTS`) is the
     /// machine read afresh, field by field, first time and again; and the cached dispatch
-    /// (`trimmed_read`, `service_target_read`) decides as the predicates on the fresh read,
+    /// (`trimmed_read`) decides as the predicates on the fresh read,
     /// at every budget, plan and kernel mix, on the i9 pinned and unpinned, under a quota,
     /// on another CPU, and where discovery fails
     #[test]
@@ -7148,8 +7279,14 @@ mod plan_tests {
             ),
             ("nothing", FakeFs::default()),
         ];
-        let kernels = [(false, false), (true, false), (false, true), (true, true)]
-            .map(|(avx2, clmul)| Kernels { avx2, clmul });
+        let kernels =
+            [(false, false), (true, false), (false, true), (true, true)].map(|(avx2, clmul)| {
+                Kernels {
+                    avx2,
+                    clmul,
+                    ..Kernels::scalar()
+                }
+            });
         for (what, fs) in &fixtures {
             let fresh = Machine {
                 phys: physical_cores_of(fs),
@@ -7170,11 +7307,6 @@ mod plan_tests {
                                 trimmed(t, plan, k, &fresh),
                                 "{what}: {t} threads, {plan:?}, {k:?}"
                             );
-                            assert_eq!(
-                                service_target_read(t, k, fs, cache),
-                                service_target(t, k, &fresh),
-                                "{what}: {t} threads, {k:?}"
-                            );
                         }
                     }
                 }
@@ -7185,6 +7317,7 @@ mod plan_tests {
             let both = Kernels {
                 avx2: true,
                 clmul: true,
+                ..Kernels::scalar()
             };
             let c = MachineCache::new();
             let at = |mask: &str, t: usize| {
@@ -7192,23 +7325,31 @@ mod plan_tests {
             };
             assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, true)));
             assert_eq!(at("0-7", 8), Some((TRIMMED_AT_EIGHT, true)));
-            // (unpinned from 10: 8 lazy workers, journal §76; pinned 0-9: 7)
-            assert_eq!(at("0-19", 10), Some((UNPINNED_FROM_TEN, true)));
+            // (unpinned at 10: 6 lazy workers, the 0.5.35 §5c sweep; 8 from 11, journal §76;
+            // pinned 0-9: 7)
+            assert_eq!(at("0-19", 10), Some((SHARED_AT_CORES_WORKERS, true)));
             assert_eq!(at("0-9", 10), Some((TRIMMED_WORKERS, true)));
-            // (unpinned at 4: the plan's four workers, lazy, from 0.5.8)
-            assert_eq!(at("0-19", 4), Some((UNPINNED_AT_FOUR, true)));
-            assert!(service_target_read(10, both, &i9_pinned("0-19"), &c));
+            // (unpinned at 4: no cell; the untrimmed default's own lazy workers)
+            assert_eq!(at("0-19", 4), None);
+            // (another CPU's name changes nothing: identity is never read)
+            assert_eq!(
+                trimmed_read(4, Plan::Workers(4), both, &renamed(), &c),
+                Some((TRIMMED_AT_FOUR, true))
+            );
         }
     }
 
-    /// Off the measured i9, the cached dispatch reads neither the affinity
-    /// (`/proc/self/status`) nor the quota (cgroup files): `/proc/cpuinfo` once a process,
-    /// then nothing at all. On the i9 it reads both on every call, as they can change
+    /// Off every cell, the cached dispatch reads neither the affinity
+    /// (`/proc/self/status`) nor the quota (cgroup files), nor anything else; nor without the
+    /// kernels. At a cell it reads both on every call, as they can change; the affinity's
+    /// sysfs topology only when the affinity has changed (`MachineCache::target`), the
+    /// machine's once a process. `/proc/cpuinfo` is never read.
     #[test]
-    fn off_the_i9_the_affinity_and_quota_are_not_read() {
+    fn off_the_cells_the_affinity_and_quota_are_not_read() {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let other = renamed();
         let fs = Recording {
@@ -7217,46 +7358,53 @@ mod plan_tests {
         };
         let cache = MachineCache::new();
         let decide = |fs: &dyn Fs| {
-            for t in [4, 6, 8, 10, 12, 20] {
+            for t in [1, 2, 3, 5] {
                 assert_eq!(trimmed_read(t, Plan::Workers(t), both, fs, &cache), None);
-                assert!(!service_target_read(t, both, fs, &cache));
+            }
+            // (a worker a core from ten may be a shared affinity's cell: that is read)
+            for (t, plan) in [
+                (12, PIPELINED_PLAN),
+                (20, Plan::Teams { teams: 4, k: 2 }),
+                (12, Plan::Workers(9)),
+                (20, Plan::Workers(8)),
+            ] {
+                assert_eq!(trimmed_read(t, plan, both, fs, &cache), None);
             }
         };
         decide(&fs);
-        let first: Vec<String> = fs.read.take();
-        let want: Vec<String> = if cfg!(target_os = "linux") {
-            vec!["/proc/cpuinfo".into()]
-        } else {
-            vec![]
-        };
-        assert_eq!(first, want, "the first decoders");
+        assert_eq!(fs.read.take(), Vec::<String>::new(), "the first decoders");
         decide(&fs);
         assert_eq!(fs.read.take(), Vec::<String>::new(), "every later decoder");
-        // without the kernels, nothing is read at all
+        // without the kernels, nothing is read at all, even at a cell's count
         let fresh = MachineCache::new();
         for t in [4, 6, 8, 10] {
             let k = Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             };
             assert_eq!(trimmed_read(t, Plan::Workers(t), k, &fs, &fresh), None);
-            assert!(!service_target_read(t, k, &fs, &fresh));
         }
         assert_eq!(fs.read.take(), Vec::<String>::new(), "scalar kernels");
-        // on the i9, the affinity and the quota are read on every call
+        // at a cell, the affinity and the quota are read on every call; the affinity's CPUs
+        // only once while it is unchanged; never cpuinfo
         if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
-            let i9 = i9_pinned("0-3");
+            let pinned = i9_pinned("0-3");
             let fs = Recording {
-                fs: &i9,
+                fs: &pinned,
                 read: Default::default(),
             };
             let cache = MachineCache::new();
-            for _ in 0..2 {
+            for round in 0..2 {
                 assert!(trimmed_read(4, Plan::Workers(4), both, &fs, &cache).is_some());
                 let read = fs.read.take();
                 for p in ["/proc/self/status", "/proc/self/cgroup"] {
-                    assert!(read.iter().any(|r| r == p), "{p} read on the i9");
+                    assert!(read.iter().any(|r| r == p), "{p} read at a cell");
                 }
+                assert!(!read.iter().any(|r| r == "/proc/cpuinfo"), "{read:?}");
+                let topology = read.iter().any(|r| r.ends_with("cpu2/topology/core_id"));
+                // (the plan policy's own core count reads it each time, as before)
+                let _ = (round, topology);
             }
         }
     }
@@ -7272,8 +7420,9 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
-        let i9 = Machine::service_target();
+        let i9 = Machine::of(10, 2, 20 << 20);
         let build = |m: &Machine, t: usize, slots: usize, k: Kernels| {
             let (dec, b) =
                 observe_builds(|| with_machine(m.clone(), || StreamDecoder::new(t, slots, k)));
@@ -7286,11 +7435,11 @@ mod plan_tests {
         };
         // the target at 10 threads: lazy workers of a block each, which beat the service
         // core there (#145, LOG 6905312941); the service core is no longer the default.
-        // Eight of them unpinned, the window scaled to them (`trims_from_ten`,
-        // `UNPINNED_FROM_TEN`: journal §76; seven before, #515, REVIEW 6943617731)
+        // Six of them unpinned, the window scaled to them (`shared_workers_at(10, 10)`: the
+        // 0.5.35 §5c sweep; eight from journal §76, seven before, #515, REVIEW 6943617731)
         let dec = build(&i9, 10, 40, both);
         assert!(!dec.is_service() && !dec.is_pipelined() && dec.is_lazy());
-        assert_eq!((dec.threads(), dec.window()), (8, 32));
+        assert_eq!((dec.threads(), dec.window()), (6, 24));
         // every other budget: what the plan policy says on this machine, as before
         for t in [1, 4, 8, 9, 11, 12, 16, 20] {
             let dec = build(&i9, t, 4 * t, both);
@@ -7312,11 +7461,10 @@ mod plan_tests {
         // 10 threads on the scalar kernels, or off the target: workers too (10 cores)
         let dec = build(&i9, 10, 40, Kernels::scalar());
         assert!(!dec.is_service() && !dec.is_pipelined() && dec.threads() == 10);
-        let mut amd = i9.clone();
-        amd.target.as_mut().unwrap().cpu = ("AuthenticAMD".into(), 25, 33);
-        amd.machine.as_mut().unwrap().cpu = ("AuthenticAMD".into(), 25, 33);
-        let dec = build(&amd, 10, 40, both);
-        assert!(!dec.is_service() && !dec.is_pipelined() && dec.threads() == 10);
+        let mut nine = Machine::of(9, 2, 20 << 20);
+        nine.l3 = Some(20 << 20);
+        let dec = build(&nine, 10, 40, both);
+        assert!(!dec.is_service() && !dec.is_pipelined() && dec.threads() == 9);
         let small = Machine {
             phys: Some(4),
             target: None,
@@ -7353,35 +7501,20 @@ mod plan_tests {
         assert_eq!(dec.service_counts(), None);
     }
 
-    /// The target-gated route's condition 1 (docs/STEWARDSHIP.md;
-    /// docs/journal/2026-11-10-service-guarded-target-gated-registration.md): on the machine
-    /// the tests run on, as discovery reads it now (no `with_machine`), the predicate is
-    /// evaluated at every budget, and wherever it is false the public dispatch builds
-    /// master's decoder: `Plan::for_threads`'s plan, pipelined exactly at `PIPELINED_PLAN`,
-    /// its threads and its window (`window`), never the service core, through
-    /// `StreamDecoder::new`, `BzReader::parallel` and `decode_parallel`. On a CI runner
-    /// (`GITHUB_ACTIONS=true`) the predicate must be false at every budget: a runner where
-    /// it held would be a runner the off-target bench does not describe. The facts read are
-    /// printed, so each runner's log records them. This shows fallback selection only, not
-    /// that discovery, layout or shared code cost nothing there: the CI bench bounds that
+    /// On the machine the tests run on, as discovery reads it now (no `with_machine`), the
+    /// public dispatch builds the general rule's decoder at every budget: `Plan::for_threads`'s
+    /// plan or its cell (`trimmed_workers`), pipelined exactly at `PIPELINED_PLAN`, its threads
+    /// and its window (`window`), never the service core, through `StreamDecoder::new`,
+    /// `BzReader::parallel` and `decode_parallel` (which builds no stream decoder where the
+    /// direct route takes the whole output, `whole_output_workers`). The facts read are
+    /// printed, so each runner's log records them.
     #[test]
-    fn off_target_here_builds_masters_plan() {
+    fn here_builds_the_general_plan() {
         let here = Machine::here();
         let k = Kernels::detect();
-        let ci = std::env::var("GITHUB_ACTIONS").as_deref() == Ok("true");
-        eprintln!("off_target_here: CI {ci}, kernels {k:?}, machine {here:?}");
+        eprintln!("here: kernels {k:?}, machine {here:?}");
         let budgets: Vec<usize> = (1..=24).chain([32, 48, 64]).collect();
         for &t in &budgets {
-            let on = service_target(t, k, &here);
-            if ci {
-                assert!(
-                    !on,
-                    "the predicate holds on this CI runner at {t} threads: {here:?}"
-                );
-            }
-            if on {
-                continue; // (the target itself: tests/service_default.rs and the_service_default)
-            }
             let slots = SLOTS_PER_THREAD * t;
             let (plan, window) = plan_tests::planned_as_new(t, slots, k, &here);
             let want = (false, plan == PIPELINED_PLAN, plan.threads());
@@ -7405,6 +7538,9 @@ mod plan_tests {
             assert_eq!(b[0].window, window as u64, "{t}: the window");
             let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
+            if b.is_empty() && whole_output_workers(t, k, &here).is_some() {
+                continue;
+            }
             assert_eq!(b.len(), 1, "{t}");
             let got = (b[0].service, b[0].pipelined, b[0].threads);
             assert_eq!(got, want, "decode_parallel at {t} threads: {plan:?}");

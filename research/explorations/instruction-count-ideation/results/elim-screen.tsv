@@ -1,0 +1,10 @@
+# Copied-kernel micro-screen of Open's Narrow elimination step (elim-screen/), 233 Open blocks of Wikidata x4, inputs dumped at master ebe048eaf6 by census.patch (ICR3_DUMP).
+# All arms exact against arm A on every block: same steps (2,668,970), tape bytes, final lists, widths and words.
+# Ir and mispredicts: Callgrind 3.22 (--branch-sim=yes; its predictor is a model, not the CPU's). Time: 4-vCPU Xeon @ 2.10GHz VM, 15 rounds, arms interleaved and rotated, whole-corpus eliminate time per round; paired = per-round arm/A.
+# build: default = cargo --release (codegen-units=1); jcc32 = RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'.
+arm	what	Ir_per_step	Ir_vs_A	mispred_per_step	default_ns_per_step	default_paired_median	default_paired_min	default_paired_max	jcc32_ns_per_step	jcc32_paired_median	jcc32_paired_min	jcc32_paired_max
+A	verbatim safe copy of FlatSliceElim<Narrow>::eliminate::<false> + FlatSlice::put	136.1	1.000	0.963	16.95	1.0000	1.0000	1.0000	16.32	1.0000	1.0000	1.0000
+B	A with unchecked indexing (no bounds checks; u16 link stores)	87.7	0.644	0.771	17.14	0.9985	0.7768	1.0671	16.21	0.9936	0.7360	1.0384
+Z	B + Zorich batch: a same-type strict run as one scan and one splice	91.0	0.669	1.158	21.08	1.2734	1.0236	1.3265	20.86	1.2542	0.9075	1.5264
+L	B with branchless type/equality/empty-word selection (cmov, dummy node)	128.0	0.940	0.530	23.88	1.4567	1.1767	1.6721	24.57	1.4892	1.0879	1.9064
+T	B with the two tails carried in registers (no reload through the sentinel)	91.4	0.672	0.772	17.75	1.0477	0.8814	1.0987	17.26	1.0446	0.8996	1.1562

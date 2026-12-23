@@ -1,0 +1,23 @@
+# memset callers (callgrind, 1T decode of corpora/wikidata.bz2): Ir and calls
+== base
+      256,827 Ir         932 calls  <mibz2::open::Kernel>::construct_first_slot8
+      120,348 Ir         466 calls  <mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast
+       20,970 Ir       2,796 calls  <mibz2::huff::Huff>::fill_lut
+        2,097 Ir         466 calls  <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+        1,724 Ir         431 calls  mibz2::block::read_item_compact_with_scratch
+          952 Ir         238 calls  <mibz2::open::Kernel>::construct_capped::<true, true>
+          768 Ir          48 calls  mibz2::mtf::mtf_avx2_compact
+          591 Ir         197 calls  mibz2::bwt::walk_back
+== v6
+    5,159,180 Ir   1,803,440 calls  <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+      256,827 Ir         932 calls  <mibz2::open::Kernel>::construct_first_slot8
+      120,348 Ir         466 calls  <mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast
+       20,970 Ir       2,796 calls  <mibz2::huff::Huff>::fill_lut
+        1,724 Ir         431 calls  mibz2::block::read_item_compact_with_scratch
+        1,724 Ir           1 calls  mibz2::crc::update
+          952 Ir         238 calls  <mibz2::open::Kernel>::construct_capped::<true, true>
+          768 Ir          48 calls  mibz2::mtf::mtf_avx2_compact
+== base: eliminate_narrow / put_cold calls
+== v6: eliminate_narrow / put_cold calls
+          233 Ir         233 calls  <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+          466 Ir     286,621 calls  <mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_n

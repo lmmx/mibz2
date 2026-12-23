@@ -1,0 +1,672 @@
+{
+  "wikidata-x4": {
+    "pool-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 4399.917,
+      "median_wall_ms": 4586.1,
+      "median_user_ms": 2523.275,
+      "median_sys_ms": 3880.7575,
+      "median_minflt": 6490.0,
+      "median_rss_mib": 861.607421875,
+      "median_vm_hwm_mib": 861.607421875,
+      "median_vm_peak_mib": 1278.35546875,
+      "median_anon_huge_mib": 649.0,
+      "api_ratio": [
+        1.2727392326411744,
+        0.8506187284495903,
+        1.904337513537409
+      ],
+      "wall_ratio": [
+        1.2415675959689427,
+        0.8381535713473914,
+        1.8391499458530554
+      ]
+    },
+    "pool-hugetlb": {
+      "n": 6,
+      "median_api_ms": 2736.105,
+      "median_wall_ms": 2864.3999999999996,
+      "median_user_ms": 2582.0629999999996,
+      "median_sys_ms": 1437.5650000000003,
+      "median_minflt": 6999.0,
+      "median_rss_mib": 861.970703125,
+      "median_vm_hwm_mib": 861.970703125,
+      "median_vm_peak_mib": 1859.39453125,
+      "median_anon_huge_mib": 106.0,
+      "api_ratio": [
+        0.9463862216404876,
+        0.6690495248857541,
+        1.3386854742388428
+      ],
+      "wall_ratio": [
+        0.9284090946432725,
+        0.6661625698435041,
+        1.2938935419605309
+      ]
+    },
+    "pool-plain": {
+      "n": 6,
+      "median_api_ms": 2548.5135000000005,
+      "median_wall_ms": 2751.5499999999997,
+      "median_user_ms": 2820.0435,
+      "median_sys_ms": 889.789,
+      "median_minflt": 220874.5,
+      "median_rss_mib": 863.138671875,
+      "median_vm_hwm_mib": 863.138671875,
+      "median_vm_peak_mib": 1861.423828125,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        0.7893441189967012,
+        0.6458953865089647,
+        0.9646517860458979
+      ],
+      "wall_ratio": [
+        0.8030208677297166,
+        0.6659013300577777,
+        0.9683754708125248
+      ]
+    },
+    "stock-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 4817.348,
+      "median_wall_ms": 4954.0,
+      "median_user_ms": 3189.837,
+      "median_sys_ms": 3976.5539999999996,
+      "median_minflt": 21331.0,
+      "median_rss_mib": 911.8203125,
+      "median_vm_hwm_mib": 911.8203125,
+      "median_vm_peak_mib": 1847.287109375,
+      "median_anon_huge_mib": 206.0,
+      "api_ratio": [
+        1.45762788024342,
+        1.0666049384298149,
+        1.9920018750248216
+      ],
+      "wall_ratio": [
+        1.4171647044833284,
+        1.0414637378152551,
+        1.9283972419878732
+      ]
+    },
+    "stock-hugetlb": {
+      "n": 6,
+      "median_api_ms": 3888.5885,
+      "median_wall_ms": 4019.9999999999995,
+      "median_user_ms": 3238.6724999999997,
+      "median_sys_ms": 2657.286,
+      "median_minflt": 19089.0,
+      "median_rss_mib": 905.99609375,
+      "median_vm_hwm_mib": 905.99609375,
+      "median_vm_peak_mib": 2011.91015625,
+      "median_anon_huge_mib": 106.0,
+      "api_ratio": [
+        1.3448262672776905,
+        1.0539207242834836,
+        1.7160282054322527
+      ],
+      "wall_ratio": [
+        1.3056636395932006,
+        1.0244693548949435,
+        1.664039565078627
+      ]
+    },
+    "stock-plain": {
+      "n": 6,
+      "median_api_ms": 3133.5829999999996,
+      "median_wall_ms": 3343.0499999999997,
+      "median_user_ms": 3459.1755,
+      "median_sys_ms": 1056.8564999999999,
+      "median_minflt": 242397.5,
+      "median_rss_mib": 903.75,
+      "median_vm_hwm_mib": 903.75,
+      "median_vm_peak_mib": 2008.623046875,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wall_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "wikidata-x1": {
+    "pool-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 564.8555,
+      "median_wall_ms": 597.05,
+      "median_user_ms": 647.7175,
+      "median_sys_ms": 114.3575,
+      "median_minflt": 5793.5,
+      "median_rss_mib": 229.07421875,
+      "median_vm_hwm_mib": 229.07421875,
+      "median_vm_peak_mib": 589.009765625,
+      "median_anon_huge_mib": 162.0,
+      "api_ratio": [
+        0.8085306763360937,
+        0.6408222092871783,
+        1.020129834925153
+      ],
+      "wall_ratio": [
+        0.7844920561024081,
+        0.627352687564531,
+        0.9809917105431694
+      ]
+    },
+    "pool-hugetlb": {
+      "n": 6,
+      "median_api_ms": 744.5809999999999,
+      "median_wall_ms": 781.0500000000001,
+      "median_user_ms": 630.7779999999999,
+      "median_sys_ms": 340.418,
+      "median_minflt": 6256.0,
+      "median_rss_mib": 228.685546875,
+      "median_vm_hwm_mib": 228.685546875,
+      "median_vm_peak_mib": 740.099609375,
+      "median_anon_huge_mib": 28.0,
+      "api_ratio": [
+        1.046621747192248,
+        0.7268438347985543,
+        1.5070872576078882
+      ],
+      "wall_ratio": [
+        1.0077881950760526,
+        0.7077815841368257,
+        1.43495828218428
+      ]
+    },
+    "pool-plain": {
+      "n": 6,
+      "median_api_ms": 633.7660000000001,
+      "median_wall_ms": 691.95,
+      "median_user_ms": 691.7180000000001,
+      "median_sys_ms": 181.62449999999998,
+      "median_minflt": 58329.5,
+      "median_rss_mib": 228.498046875,
+      "median_vm_hwm_mib": 228.498046875,
+      "median_vm_peak_mib": 773.224609375,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        0.8490397233479944,
+        0.7305455562472717,
+        0.9867535921043131
+      ],
+      "wall_ratio": [
+        0.8522712850990783,
+        0.7535408077634228,
+        0.9639376340617244
+      ]
+    },
+    "stock-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 787.002,
+      "median_wall_ms": 823.6999999999999,
+      "median_user_ms": 823.568,
+      "median_sys_ms": 338.6205,
+      "median_minflt": 15783.5,
+      "median_rss_mib": 263.80078125,
+      "median_vm_hwm_mib": 263.80078125,
+      "median_vm_peak_mib": 881.62890625,
+      "median_anon_huge_mib": 28.0,
+      "api_ratio": [
+        1.1201829042221034,
+        0.8805411672845868,
+        1.425043808889764
+      ],
+      "wall_ratio": [
+        1.087184529528552,
+        0.843247339185518,
+        1.4016886224483898
+      ]
+    },
+    "stock-hugetlb": {
+      "n": 6,
+      "median_api_ms": 782.507,
+      "median_wall_ms": 816.1,
+      "median_user_ms": 844.3784999999999,
+      "median_sys_ms": 186.93300000000002,
+      "median_minflt": 16441.0,
+      "median_rss_mib": 265.931640625,
+      "median_vm_hwm_mib": 265.931640625,
+      "median_vm_peak_mib": 882.1875,
+      "median_anon_huge_mib": 28.0,
+      "api_ratio": [
+        1.121873372365125,
+        0.9325581145276889,
+        1.349620837581087
+      ],
+      "wall_ratio": [
+        1.078347637878543,
+        0.8987126362060155,
+        1.2938881476366293
+      ]
+    },
+    "stock-plain": {
+      "n": 6,
+      "median_api_ms": 767.5430000000001,
+      "median_wall_ms": 827.05,
+      "median_user_ms": 904.8119999999999,
+      "median_sys_ms": 191.58249999999998,
+      "median_minflt": 73879.0,
+      "median_rss_mib": 258.2890625,
+      "median_vm_hwm_mib": 258.2890625,
+      "median_vm_peak_mib": 882.00390625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wall_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "text-x8": {
+    "pool-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 378.1525,
+      "median_wall_ms": 393.65,
+      "median_user_ms": 458.9785,
+      "median_sys_ms": 94.49350000000001,
+      "median_minflt": 7747.0,
+      "median_rss_mib": 96.599609375,
+      "median_vm_hwm_mib": 96.599609375,
+      "median_vm_peak_mib": 452.861328125,
+      "median_anon_huge_mib": 29.0,
+      "api_ratio": [
+        1.0406684656272787,
+        0.8683851857298135,
+        1.2471318870333568
+      ],
+      "wall_ratio": [
+        1.0217715754823555,
+        0.8719917211868595,
+        1.1972787437049208
+      ]
+    },
+    "pool-hugetlb": {
+      "n": 6,
+      "median_api_ms": 370.51250000000005,
+      "median_wall_ms": 384.65,
+      "median_user_ms": 448.7395,
+      "median_sys_ms": 70.53999999999999,
+      "median_minflt": 7520.5,
+      "median_rss_mib": 98.8125,
+      "median_vm_hwm_mib": 98.8125,
+      "median_vm_peak_mib": 454.189453125,
+      "median_anon_huge_mib": 30.0,
+      "api_ratio": [
+        1.0264602389197495,
+        0.7895941173665475,
+        1.3343825630277268
+      ],
+      "wall_ratio": [
+        1.0020991089637459,
+        0.777336471046625,
+        1.291850648450664
+      ]
+    },
+    "pool-plain": {
+      "n": 6,
+      "median_api_ms": 360.565,
+      "median_wall_ms": 382.90000000000003,
+      "median_user_ms": 468.73600000000005,
+      "median_sys_ms": 76.5735,
+      "median_minflt": 24600.0,
+      "median_rss_mib": 95.916015625,
+      "median_vm_hwm_mib": 95.916015625,
+      "median_vm_peak_mib": 448.025390625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.005994409416953,
+        0.9100374039047148,
+        1.1120694022419852
+      ],
+      "wall_ratio": [
+        1.0073757354221176,
+        0.9178005014416214,
+        1.1056933077757762
+      ]
+    },
+    "stock-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 378.70500000000004,
+      "median_wall_ms": 391.2,
+      "median_user_ms": 430.479,
+      "median_sys_ms": 132.58800000000002,
+      "median_minflt": 10296.0,
+      "median_rss_mib": 107.419921875,
+      "median_vm_hwm_mib": 107.419921875,
+      "median_vm_peak_mib": 592.521484375,
+      "median_anon_huge_mib": 30.0,
+      "api_ratio": [
+        1.0926592438209224,
+        0.8783442483035151,
+        1.3592668539849673
+      ],
+      "wall_ratio": [
+        1.0623572684074414,
+        0.8606111696912022,
+        1.3113970692979464
+      ]
+    },
+    "stock-hugetlb": {
+      "n": 6,
+      "median_api_ms": 357.20450000000005,
+      "median_wall_ms": 370.2,
+      "median_user_ms": 435.35400000000004,
+      "median_sys_ms": 77.331,
+      "median_minflt": 9195.0,
+      "median_rss_mib": 105.845703125,
+      "median_vm_hwm_mib": 105.845703125,
+      "median_vm_peak_mib": 590.888671875,
+      "median_anon_huge_mib": 29.0,
+      "api_ratio": [
+        1.0277994544208418,
+        0.7723596733603271,
+        1.367719930161286
+      ],
+      "wall_ratio": [
+        1.0121249646817998,
+        0.7568031433928043,
+        1.3535844203020717
+      ]
+    },
+    "stock-plain": {
+      "n": 6,
+      "median_api_ms": 356.9045,
+      "median_wall_ms": 378.95,
+      "median_user_ms": 453.195,
+      "median_sys_ms": 88.262,
+      "median_minflt": 28502.0,
+      "median_rss_mib": 105.404296875,
+      "median_vm_hwm_mib": 105.404296875,
+      "median_vm_peak_mib": 590.087890625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wall_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "text": {
+    "pool-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 75.56949999999999,
+      "median_wall_ms": 78.69999999999999,
+      "median_user_ms": 58.762,
+      "median_sys_ms": 34.1235,
+      "median_minflt": 6238.0,
+      "median_rss_mib": 31.25390625,
+      "median_vm_hwm_mib": 31.25390625,
+      "median_vm_peak_mib": 384.275390625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0230777083822924,
+        0.7643697363056268,
+        1.3693477746092413
+      ],
+      "wall_ratio": [
+        1.0127934531631044,
+        0.7714974245283889,
+        1.3295580077886584
+      ]
+    },
+    "pool-hugetlb": {
+      "n": 6,
+      "median_api_ms": 70.07150000000001,
+      "median_wall_ms": 72.5,
+      "median_user_ms": 60.3215,
+      "median_sys_ms": 25.904,
+      "median_minflt": 6002.5,
+      "median_rss_mib": 31.619140625,
+      "median_vm_hwm_mib": 31.619140625,
+      "median_vm_peak_mib": 455.919921875,
+      "median_anon_huge_mib": 2.0,
+      "api_ratio": [
+        0.9299418223226749,
+        0.7508669176985798,
+        1.15172445678579
+      ],
+      "wall_ratio": [
+        0.915611028767179,
+        0.7411876297123663,
+        1.1310814190536735
+      ]
+    },
+    "pool-plain": {
+      "n": 6,
+      "median_api_ms": 69.729,
+      "median_wall_ms": 72.6,
+      "median_user_ms": 70.44149999999999,
+      "median_sys_ms": 18.9955,
+      "median_minflt": 7901.5,
+      "median_rss_mib": 29.70703125,
+      "median_vm_hwm_mib": 29.70703125,
+      "median_vm_peak_mib": 362.16796875,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        0.9094658090370696,
+        0.7559073722486109,
+        1.0942188000455388
+      ],
+      "wall_ratio": [
+        0.9091230652722391,
+        0.7620565440243383,
+        1.0845714196551735
+      ]
+    },
+    "stock-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 68.21,
+      "median_wall_ms": 70.8,
+      "median_user_ms": 57.647999999999996,
+      "median_sys_ms": 26.812,
+      "median_minflt": 6426.0,
+      "median_rss_mib": 32.236328125,
+      "median_vm_hwm_mib": 32.236328125,
+      "median_vm_peak_mib": 495.89453125,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        0.956614116961298,
+        0.7744572816378164,
+        1.1816152943056784
+      ],
+      "wall_ratio": [
+        0.9428168698876553,
+        0.7639549183481606,
+        1.1635551114282532
+      ]
+    },
+    "stock-hugetlb": {
+      "n": 6,
+      "median_api_ms": 74.585,
+      "median_wall_ms": 77.85000000000001,
+      "median_user_ms": 58.978500000000004,
+      "median_sys_ms": 27.662499999999998,
+      "median_minflt": 6723.0,
+      "median_rss_mib": 32.724609375,
+      "median_vm_hwm_mib": 32.724609375,
+      "median_vm_peak_mib": 538.50390625,
+      "median_anon_huge_mib": 1.0,
+      "api_ratio": [
+        1.0216985465806985,
+        0.6944564168614009,
+        1.5031438903003844
+      ],
+      "wall_ratio": [
+        1.008149711599795,
+        0.6888047651700537,
+        1.4755499560863625
+      ]
+    },
+    "stock-plain": {
+      "n": 6,
+      "median_api_ms": 77.055,
+      "median_wall_ms": 79.94999999999999,
+      "median_user_ms": 61.788999999999994,
+      "median_sys_ms": 28.5745,
+      "median_minflt": 8494.5,
+      "median_rss_mib": 30.26953125,
+      "median_vm_hwm_mib": 30.26953125,
+      "median_vm_peak_mib": 516.21875,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wall_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "random": {
+    "pool-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 54.82,
+      "median_wall_ms": 56.800000000000004,
+      "median_user_ms": 54.7165,
+      "median_sys_ms": 11.938,
+      "median_minflt": 4832.5,
+      "median_rss_mib": 21.345703125,
+      "median_vm_hwm_mib": 21.345703125,
+      "median_vm_peak_mib": 358.46484375,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        0.9818409733432164,
+        0.8346535987518237,
+        1.1549841735268123
+      ],
+      "wall_ratio": [
+        0.9769184039708602,
+        0.8354488935067668,
+        1.1423434460617223
+      ]
+    },
+    "pool-hugetlb": {
+      "n": 6,
+      "median_api_ms": 59.50750000000001,
+      "median_wall_ms": 61.5,
+      "median_user_ms": 50.299,
+      "median_sys_ms": 20.191,
+      "median_minflt": 5135.5,
+      "median_rss_mib": 21.244140625,
+      "median_vm_hwm_mib": 21.244140625,
+      "median_vm_peak_mib": 358.65625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.1318898038419076,
+        0.8973194208426754,
+        1.4277797830767078
+      ],
+      "wall_ratio": [
+        1.1223049110381071,
+        0.8949970673843602,
+        1.4073435089808248
+      ]
+    },
+    "pool-plain": {
+      "n": 6,
+      "median_api_ms": 51.31,
+      "median_wall_ms": 53.199999999999996,
+      "median_user_ms": 49.58,
+      "median_sys_ms": 18.354000000000003,
+      "median_minflt": 5685.5,
+      "median_rss_mib": 21.353515625,
+      "median_vm_hwm_mib": 21.353515625,
+      "median_vm_peak_mib": 358.2890625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0065636331830616,
+        0.8249409632997523,
+        1.2281731574996808
+      ],
+      "wall_ratio": [
+        1.001412580307309,
+        0.8266293196510529,
+        1.213152173722883
+      ]
+    },
+    "stock-econ-hugetlb": {
+      "n": 6,
+      "median_api_ms": 53.205000000000005,
+      "median_wall_ms": 55.800000000000004,
+      "median_user_ms": 47.0405,
+      "median_sys_ms": 17.9315,
+      "median_minflt": 5098.0,
+      "median_rss_mib": 21.03125,
+      "median_vm_hwm_mib": 21.03125,
+      "median_vm_peak_mib": 487.89453125,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0066847554426446,
+        0.8146724979099395,
+        1.2439528760827867
+      ],
+      "wall_ratio": [
+        1.0051552070864371,
+        0.8202327288659013,
+        1.231768685614296
+      ]
+    },
+    "stock-hugetlb": {
+      "n": 6,
+      "median_api_ms": 52.8205,
+      "median_wall_ms": 54.699999999999996,
+      "median_user_ms": 47.6265,
+      "median_sys_ms": 17.3935,
+      "median_minflt": 5016.5,
+      "median_rss_mib": 21.599609375,
+      "median_vm_hwm_mib": 21.599609375,
+      "median_vm_peak_mib": 514.306640625,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        0.9834882685846282,
+        0.8411523421981458,
+        1.1499096250697236
+      ],
+      "wall_ratio": [
+        0.9788147391405441,
+        0.8423707147058355,
+        1.1373594509316982
+      ]
+    },
+    "stock-plain": {
+      "n": 6,
+      "median_api_ms": 54.339999999999996,
+      "median_wall_ms": 56.65,
+      "median_user_ms": 50.333000000000006,
+      "median_sys_ms": 16.934,
+      "median_minflt": 6096.5,
+      "median_rss_mib": 21.53125,
+      "median_vm_hwm_mib": 21.53125,
+      "median_vm_peak_mib": 486.859375,
+      "median_anon_huge_mib": 0.0,
+      "api_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "wall_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

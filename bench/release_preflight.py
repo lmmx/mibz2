@@ -2021,6 +2021,22 @@ def _cmd_run(args: argparse.Namespace) -> int:
         (out / "lscpu.txt").write_text(lscpu_txt, encoding="utf-8")
 
         threads = args.threads or ",".join(str(t) for t in _default_thread_grid())
+        # (the settle, from bench/settle_policy.json's pinned family, only where the candidate's
+        # ab has bench 3.10.0's windowed busy gate; an older ab keeps its own 2 s default)
+        import settle_policy  # (run only: the verifier's imports stay as they were)
+
+        policy = settle_policy.load()
+        sec_threads = ",".join(str(t) for t in (1, 8, 10) if t <= (os.cpu_count() or 1)) or "1"
+        settle_primary = settle_policy.ab_args(
+            policy, "pinned", built["candidate"], settle_policy._threads(threads)
+        )
+        settle_secondary = settle_policy.ab_args(
+            policy, "pinned", built["candidate"], settle_policy._threads(sec_threads)
+        )
+        print(settle_policy.describe(policy, "pinned", built["candidate"], None))
+        inputs_lines.append(f"settle_primary={' '.join(settle_primary) or 'ab default'}")
+        inputs_lines.append(f"settle_secondary={' '.join(settle_secondary) or 'ab default'}")
+        (out / "inputs.txt").write_text("\n".join(inputs_lines) + "\n", encoding="utf-8")
         arms = ["mibz2", f"mibz2@{built['base']}"]
         if recovery_base_sha:
             arms.append(f"mibz2@{built['recovery_base']}")
@@ -2045,6 +2061,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 str(args.rounds),
                 "--spread",
                 *hold_args,
+                *settle_primary,
                 *primary_files,
             ],
             check=True,
@@ -2056,7 +2073,6 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 if (corpora_dir / f"{name}.bz2").is_file()
             ]
             if sec_files:
-                sec_threads = ",".join(str(t) for t in (1, 8, 10) if t <= (os.cpu_count() or 1))
                 subprocess.run(
                     [
                         str(built["candidate"]),
@@ -2065,11 +2081,12 @@ def _cmd_run(args: argparse.Namespace) -> int:
                         "--arms",
                         ",".join(arms[:2]),
                         "--threads",
-                        sec_threads or "1",
+                        sec_threads,
                         "--rounds",
                         str(args.rounds),
                         "--spread",
                         *hold_args,
+                        *settle_secondary,
                         *sec_files,
                     ],
                     check=True,

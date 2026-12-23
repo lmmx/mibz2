@@ -7,8 +7,11 @@
     python3 frontier/tools/queue_rows.py --confirm PROGRAMME--SLUG=20m [...]
 
 Run on a fresh branch from origin/master. Check the committed PR
-tree against a new snapshot before merging. Confirm the exact ready tags after
-the separate, authorised signal step. On a collision,
+tree against a new snapshot before merging. Each row carries pin=, claim=, pr=
+and review= columns: once merged, the run-signal reconciler treats the row as a
+run request and sets its ready tag under the request gates, within minutes of
+the merge (bench/run_requests.py, "Queue rows"). --before-signal and --confirm
+remain for the manual route and to check the tag. On a collision,
 start again on the new master, omitting already landed rows. Never replace the
 queue with an older snapshot. The usual release and dispatch gates still apply.
 """
@@ -57,8 +60,10 @@ def render(base, rows):
         why = f.queue_row_queue_error(cid, recipe, lines)
         if why:
             refuse(why)
-        row = (f"{recipe}    {branch}    expect={seconds}    pin={pin}    "
-               f"{cid} (#{pr}, review {review})")
+        # pin=, claim=, pr= and review= are the columns the run-signal reconciler reads to
+        # treat the merged row as its own run request (bench/run_requests.py, "Queue rows")
+        row = (f"{recipe}    {branch}    expect={seconds}    pin={pin}    claim={cid}    "
+               f"pr={pr}    review={review}    {cid} (#{pr}, review {review})")
         lines.append(row)
         additions.append(row)
     if not additions:
@@ -66,15 +71,22 @@ def render(base, rows):
     return base + ("\n".join(additions) + "\n").encode()
 
 
+def legacy_row(row):
+    """The row as written before the request columns (rows already landed in that shape)."""
+    cid, recipe, branch, seconds, pin, pr, review = row
+    return (f"{recipe}    {branch}    expect={seconds}    pin={pin}    "
+            f"{cid} (#{pr}, review {review})").encode()
+
+
 def verify_landed(base, row):
     """Exactly one matching row, still behind every release and recalibration."""
     expected = render(b"#\n", [row]).splitlines()[-1]
     lines = [line for line in base.splitlines() if line.strip() and not line.lstrip().startswith(b"#")]
     actual = [line for line in lines if f.queue_row_queue_error(row[0], row[1], [line.decode()])]
-    if actual != [expected]:
+    if actual not in ([expected], [legacy_row(row)]):
         refuse(f"{row[1]}: master lacks the unique submitted row")
     if any(line.split()[0].startswith((b"bench-release-", b"bench-recalibrate-"))
-           for line in lines[lines.index(expected) + 1:]):
+           for line in lines[lines.index(actual[0]) + 1:]):
         refuse(f"{row[1]}: release priority was lost")
 
 
@@ -83,7 +95,7 @@ def remote_refs():
             git("ls-remote", "--refs", "origin").decode().splitlines())}
 
 
-def check_refs(refs, master, evidence, grants, confirm, epoch):
+def check_refs(refs, master, evidence, grants, confirm, epoch, landed=False):
     if refs.get(f.ADMISSION_REF, "") != epoch:
         refuse("admission changed during the final hold check; refresh and reconcile again")
     if refs.get("refs/heads/master") != master or refs.get("refs/heads/evidence") != evidence:
@@ -94,9 +106,18 @@ def check_refs(refs, master, evidence, grants, confirm, epoch):
             refuse(f"{cid}: lease moved")
         if refs.get("refs/heads/" + branch) != pin:
             refuse(f"{recipe}: reviewed branch moved")
-        if any("refs/tags/" + tag in refs for tag in ("hold/" + recipe, f"run-receipt/{recipe}/{pin}")):
-            refuse(f"{recipe}: held or already signalled by request")
+        if "refs/tags/hold/" + recipe in refs:
+            refuse(f"{recipe}: held")
         ready = refs.get(f"refs/tags/ready/{recipe}")
+        receipt = f"refs/tags/run-receipt/{recipe}/{pin}" in refs
+        if landed and ready == pin:
+            # the reconciler signals a landed row itself (its receipt names the pin), or a
+            # manual dispatch already did: nothing remains to dispatch, only to confirm
+            print(f"{recipe}: ready/{recipe} is at the pin"
+                  + (" (signalled by the reconciler)" if receipt else ""))
+            continue
+        if receipt:
+            refuse(f"{recipe}: already signalled by request")
         if confirm and ready != pin:
             refuse(f"{recipe}: ready tag missing or different")
         if not confirm and ready is not None:
@@ -282,7 +303,7 @@ def main():
     # Fence just the short final conflict check, including maintenance.
     epoch = f.admission_snapshot()
     latest = f.holds()
-    check_refs(remote_refs(), master, evidence, grants, args.confirm, epoch)
+    check_refs(remote_refs(), master, evidence, grants, args.confirm, epoch, landed)
     for cid in grants:
         lease = snapshot[cid][1]
         f.mine(cid, lease["session"], latest)

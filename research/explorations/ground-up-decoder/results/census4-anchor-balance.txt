@@ -1,0 +1,9 @@
+wikidata.bz2 1 newline None | oracle-best byte 122 K 1429 max/n 0.004 | median over usable bytes max/n 0.087 28 usable bytes
+wikidata.bz2 81 newline None | oracle-best byte 81 K 3086 max/n 0.006 | median over usable bytes max/n 0.033 36 usable bytes
+wikidata.bz2 168 newline (121, np.float64(0.014)) | oracle-best byte 81 K 2904 max/n 0.001 | median over usable bytes max/n 0.03 29 usable bytes
+wikidata.bz2 257 newline None | oracle-best byte 122 K 1348 max/n 0.003 | median over usable bytes max/n 0.17 27 usable bytes
+wikidata.bz2 344 newline None | oracle-best byte 65 K 1983 max/n 0.005 | median over usable bytes max/n 0.059 30 usable bytes
+c00.bin 16 newline None | oracle-best byte 84 K 793 max/n 0.027 | median over usable bytes max/n 0.061 30 usable bytes
+c00.bin 249 newline None | oracle-best byte 122 K 1239 max/n 0.015 | median over usable bytes max/n 0.033 31 usable bytes
+c07.bin 11 newline None | oracle-best byte 67 K 1849 max/n 0.012 | median over usable bytes max/n 0.051 33 usable bytes
+c07.bin 208 newline None | oracle-best byte 81 K 2970 max/n 0.012 | median over usable bytes max/n 0.067 31 usable bytes

@@ -3,7 +3,7 @@
 //! cell, the arm the run names as the shipped trim is the decoder the default builds on the
 //! measured i9 there (`StreamDecoder::new` under `with_machine`), in its worker count, its
 //! window and its kernel, pinned one CPU a core (`Machine::pinned_i9`) or unpinned
-//! (`Machine::service_target`); and the arm it names as the untrimmed plan is the decoder the
+//! (`ten_core`); and the arm it names as the untrimmed plan is the decoder the
 //! plan builds there (`Plan::for_threads`, `StreamDecoder::planned`). The neighbours are the
 //! shipped arm but for one worker more or fewer, 4 blocks a worker; the sweep's lazy 7, 8, 9
 //! and 10 workers at 4 blocks a worker differ from each other in one worker at a time, and its
@@ -47,8 +47,9 @@ const CELLS: [(bool, usize, &str, &str); 11] = [
     (false, 4, "mibz2-occ-4-16", "mibz2-oce-4-16"),
     (false, 6, "mibz2-occ-6-24", "mibz2-oce-6-24"),
     (false, 8, "mibz2-occ-8-32", "mibz2-occ-8-32"),
-    // unpinned from 10 threads: lazy 8/32 (`UNPINNED_FROM_TEN = 8`, journal §76)
-    (false, 10, "mibz2-occ-8-32", "mibz2-occ-10-40"),
+    // unpinned at exactly 10 threads: lazy 6/24 (`shared_workers_at`, the 0.5.35 §5c sweep);
+    // from 11, lazy 8/32 (`shared_workers(10)`, journal §76)
+    (false, 10, "mibz2-occ-6-24", "mibz2-occ-10-40"),
     (false, 12, "mibz2-occ-8-32", "mibz2-occ-10-48"),
     (false, 16, "mibz2-occ-8-32", "mibz2-occ-10-64"),
     (false, 20, "mibz2-occ-8-32", "mibz2-occ-10-80"),
@@ -64,9 +65,9 @@ fn the_shipped_and_untrimmed_arms_are_the_defaults() {
     for (pinned, t, shipped, untrimmed) in CELLS {
         let m = || {
             if pinned {
-                Machine::pinned_i9(t)
+                Machine::of(10, 2, 20 << 20).pinned(t)
             } else {
-                Machine::service_target()
+                Machine::of(10, 2, 20 << 20)
             }
         };
         let prod = with_machine(m(), || StreamDecoder::new(t, 4 * t, k));

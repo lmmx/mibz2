@@ -1,0 +1,39 @@
+clmul_update_clean_rle1_avx2: FOUND 1
+  <mibz2::crc::clmul_update_clean_rle1_avx2>:
+     b5180:	55                   	push   %rbp
+     b5181:	41 57                	push   %r15
+     b5183:	41 56                	push   %r14
+     b5185:	41 55                	push   %r13
+     b5187:	41 54                	push   %r12
+     b5189:	53                   	push   %rbx
+     b518a:	50                   	push   %rax
+     b518b:	c5 fe 6f 06          	vmovdqu (%rsi),%ymm0
+     b518f:	c5 fe 6f 4e 20       	vmovdqu 0x20(%rsi),%ymm1
+     b5194:	c5 fd 74 56 01       	vpcmpeqb 0x1(%rsi),%ymm0,%ymm2
+     b5199:	c5 fd d7 c2          	vpmovmskb %ymm2,%eax
+     b519d:	c5 f5 74 56 21       	vpcmpeqb 0x21(%rsi),%ymm1,%ymm2
+     b51a2:	c5 7d d7 c2          	vpmovmskb %ymm2,%r8d
+     b51a6:	4c 89 c1             	mov    %r8,%rcx
+     b51a9:	48 c1 e1 20          	shl    $0x20,%rcx
+     b51ad:	48 09 c1             	or     %rax,%rcx
+     b51b0:	48 89 c8             	mov    %rcx,%rax
+clmul_update_clean_rle1_v6_avx2: FOUND 1
+  <mibz2::crc::clmul_update_clean_rle1_v6_avx2>:
+     49660:	41 57                	push   %r15
+     49662:	41 56                	push   %r14
+     49664:	41 54                	push   %r12
+     49666:	53                   	push   %rbx
+     49667:	50                   	push   %rax
+     49668:	c5 fe 6f 1a          	vmovdqu (%rdx),%ymm3
+     4966c:	c5 fe 6f 4a 20       	vmovdqu 0x20(%rdx),%ymm1
+     49671:	c5 e5 74 42 01       	vpcmpeqb 0x1(%rdx),%ymm3,%ymm0
+     49676:	c5 fd d7 c0          	vpmovmskb %ymm0,%eax
+     4967a:	c5 f5 74 42 21       	vpcmpeqb 0x21(%rdx),%ymm1,%ymm0
+     4967f:	c5 7d d7 d0          	vpmovmskb %ymm0,%r10d
+     49683:	4d 89 d0             	mov    %r10,%r8
+     49686:	49 c1 e0 20          	shl    $0x20,%r8
+     4968a:	49 09 c0             	or     %rax,%r8
+     4968d:	4c 89 c0             	mov    %r8,%rax
+     49690:	48 d1 e8             	shr    $1,%rax
+     49693:	4d 89 c1             	mov    %r8,%r9
+clmul_finish_4lanes: MISSING

@@ -6824,6 +6824,15 @@ class TestReceiptDeclaredBundles(unittest.TestCase):
         q["attempts"] = {}
         self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), q["bundles_by_dir"]["x"])
 
+    def test_exploratory_archives_never_count(self) -> None:
+        rel = "exploratory/run-20261203T120000Z.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel)
+        for r in q["attempts"].values():  # the lane labels every receipt of the attempt
+            r["started"]["lane"] = r["evidence"]["lane"] = "exploratory"
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertNotEqual(self.mod.pin_lifecycle(q, "bench-x", FAKE_PIN)[0], "complete")
+
     def test_cooperative_and_partial_never_count(self) -> None:
         q = self.qs("bench-x", FAKE_PIN, "cooperative/run-1.tar.gz")
         self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
@@ -6876,6 +6885,26 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         q["bundle_cache"][q["bundles_by_dir"]["x"][0]]["final"] = False  # one batch of several
         self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
         self.assertEqual(self.mod.workstation_ledger(q)["outstanding"], [("bench-x", FAKE_PIN)])
+
+    def test_a_finished_exploratory_run_is_consumed_not_occupied_capacity(self) -> None:
+        rel = "exploratory/bench-x/20261203T120000Z.tar.gz"
+        att = _receipts("bench-x", FAKE_PIN, started={"lane": "exploratory"},
+                        evidence={"bundle": rel, "run": rel[:-7], "lane": "exploratory"})
+        q = self.qs(att, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual((led["outstanding"], led["evidenced"]), ([], []))
+        self.assertEqual([c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "exploratory")])
+
+    def test_a_running_exploratory_run_still_occupies_the_workstation(self) -> None:
+        att = _receipts("bench-x", FAKE_PIN, started={"lane": "exploratory"})
+        q = self.qs(att, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual((led["outstanding"], led["consumed"]), ([("bench-x", FAKE_PIN)], []))
+
+    def test_a_recipe_named_exploratory_does_not_read_the_exploratory_archive(self) -> None:
+        q = _qs()
+        q["bundles_by_dir"]["exploratory"] = ["exploratory/bench-y/1.tar.gz"]
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-exploratory"), [])
 
     def test_failed_and_superseded_attempts_are_consumed_not_supply(self) -> None:
         failed = _receipts("bench-x", FAKE_PIN, ended={"exit": 1, "ended_at": "2026-12-03T12:30:00Z"})
@@ -10398,6 +10427,42 @@ class TestQueueReconciliation(unittest.TestCase):
         verify(refs, False)
         with self.assertRaises(SystemExit):
             verify(refs)
+
+    def test_landed_row_signalled_by_the_reconciler_is_confirmed_not_refused(self):
+        cid, recipe, branch, _, pin, _, _ = self.row
+        receipt = f"refs/tags/run-receipt/{recipe}/{pin}"
+        refs = {self.rows.f.ADMISSION_REF: "a", "refs/heads/master": "m", "refs/heads/evidence": "e",
+                "refs/heads/" + branch: pin, "refs/heads/hold/" + cid: "h",
+                "refs/tags/ready/" + recipe: pin, receipt: "t"}
+        def verify(snapshot, confirm, landed=True):
+            self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm, "a", landed)
+        for confirm in (False, True):  # --before-signal and --confirm after the reconciler
+            verify(refs, confirm)
+        with self.assertRaises(SystemExit):  # a write mode still refuses a signalled recipe
+            verify(refs, False, landed=False)
+        with self.assertRaises(SystemExit):  # a hold still refuses
+            verify({**refs, "refs/tags/hold/" + recipe: pin}, True)
+        with self.assertRaises(SystemExit):  # a receipt without the tag at the pin refuses
+            verify({**refs, "refs/tags/ready/" + recipe: "c" * 40}, True)
+
+    def test_written_row_is_a_run_request_the_reconciler_reads(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "run_requests_contract", REPO_ROOT / "bench" / "run_requests.py")
+        rr = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"run_requests_contract": rr}):
+            spec.loader.exec_module(rr)
+        landed = self.rows.render(self.base, [self.row])
+        rows = rr.queue_rows_of(landed.decode())
+        self.assertEqual(len(rows), 1)
+        cid, recipe, branch, _, pin, pr, review = self.row
+        got = rows[0]
+        self.assertEqual((got.recipe, got.branch, got.pin, got.claim, got.pr, got.review, got.missing),
+                         (recipe, branch, pin, cid, pr, review, ""))
+        # a row landed before the columns still verifies and still reads as a request
+        legacy = self.base + self.rows.legacy_row(self.row) + b"\n"
+        self.rows.verify_landed(legacy, self.row)
+        self.assertEqual(rr.queue_rows_of(legacy.decode())[0].claim, cid)
 
 
     def test_budget_rejects_exhaustion_wrong_owner_or_unknown_spend(self):

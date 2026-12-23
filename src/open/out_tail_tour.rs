@@ -164,6 +164,9 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         let data = &out[at..*d];
         let carry_default = if last { 0 } else { data.len().min(4) };
 
+        #[cfg(feature = "atlas-settle-v6")]
+        let mut prefix_hint: Option<(usize, u32)> = None;
+
         if FUSED {
             // Check <=7-byte commit/carry seam first, then run single-pass early-break AVX2+PCLMULQDQ.
             // On run-free 8 KiB chunks (~65%), both RLE1 verification and CRC-32 finish in one pass;
@@ -171,6 +174,25 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             let commit_len = data.len() - carry_default;
             let seam_start = commit_len.saturating_sub(3);
             if !crc::has_rle1_quartet(&data[seam_start..]) {
+                #[cfg(feature = "atlas-settle-v6")]
+                match crc::try_update_clean_rle1_v6_with(self.crc, &data[..commit_len], self.k) {
+                    crc::CleanRle1Result::Clean(new_crc) => {
+                        self.raw = raw;
+                        self.dest = *d;
+                        self.at = *d - carry_default;
+                        self.crc = new_crc;
+                        return true;
+                    }
+                    crc::CleanRle1Result::Quartet {
+                        prefix_len,
+                        prefix_crc,
+                    } => {
+                        if prefix_len > 0 {
+                            prefix_hint = Some((prefix_len, prefix_crc));
+                        }
+                    }
+                }
+                #[cfg(not(feature = "atlas-settle-v6"))]
                 if let Some(new_crc) =
                     crc::try_update_clean_rle1_with(self.crc, &data[..commit_len], self.k)
                 {
@@ -191,6 +213,8 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         self.raw = raw;
         self.dest = *d;
         let mut carry = carry_default;
+        #[cfg(feature = "atlas-settle-v6")]
+        let first_rel = runs.first().map_or(usize::MAX, |&(j, _, _)| j as usize);
         if let Some(&(first, _, _)) = runs.first() {
             let (mut excess, mut shift) = (0isize, 0isize);
             for &(_, _, e) in runs.iter() {
@@ -236,6 +260,15 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             self.dest = *d;
         }
         self.at = *d - carry;
+        #[cfg(feature = "atlas-settle-v6")]
+        {
+            if let Some((prefix_len, prefix_crc)) = prefix_hint {
+                if prefix_len <= first_rel && prefix_len <= (self.at - at) {
+                    self.crc = crc::update_with(prefix_crc, &out[at + prefix_len..self.at], self.k);
+                    return true;
+                }
+            }
+        }
         self.crc = crc::update_with(self.crc, &out[at..self.at], self.k);
         true
     }
@@ -260,6 +293,7 @@ pub(super) enum ChunkHit {
 ///   `(w as usize) < widths.len()`, and every non-`LONG` entry `widths[w]` satisfies
 ///   `usize::from(widths[w]) <= INLINE` (hence `(len & 0x80) == 0`).
 #[inline(always)]
+#[cfg_attr(all(not(test), feature = "spell-inline-long"), allow(dead_code))]
 pub(super) unsafe fn spell_codes_until_long(
     page_bytes: &[u8],
     start_wi: usize,
@@ -335,6 +369,515 @@ pub(super) unsafe fn spell_codes_until_long(
     ChunkHit::Done(dst.offset_from(out_ptr) as usize)
 }
 
+/// Branchless `16..=64` B + 64 B-stepped AVX2 `LONG`-word copy (Rank 4a / `#3734` `bl64` shape).
+///
+/// # Safety (B5)
+/// - `dst..dst + len` is writable, `src..src + len` is readable, and the two ranges do not overlap.
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2")]
+#[inline]
+unsafe fn copy_long_avx2_bl64(dst: *mut u8, src: *const u8, len: usize) {
+    use std::arch::x86_64::*;
+    if len <= 64 {
+        if len >= 16 {
+            // 61.3% of Wikidata LONG words fall in 16..=64 B.
+            // Four overlapping 16 B loads issued before four stores: zero branches, zero STLF.
+            // Proof of coverage: a = min(len - 16, 16) in [0, 16] satisfies a <= len - 16 and
+            // 2*a + 32 >= len (for len <= 32: 2*len >= len; for 32 < len <= 64: 64 >= len),
+            // so [0, a+16) and [len-16-a, len) meet/overlap and stay within [0, len).
+            let a = (len - 16).min(16);
+            let b = len - 16 - a;
+            let c = len - 16;
+            let v0 = _mm_loadu_si128(src as *const __m128i);
+            let v1 = _mm_loadu_si128(src.add(a) as *const __m128i);
+            let v2 = _mm_loadu_si128(src.add(b) as *const __m128i);
+            let v3 = _mm_loadu_si128(src.add(c) as *const __m128i);
+            _mm_storeu_si128(dst as *mut __m128i, v0);
+            _mm_storeu_si128(dst.add(a) as *mut __m128i, v1);
+            _mm_storeu_si128(dst.add(b) as *mut __m128i, v2);
+            _mm_storeu_si128(dst.add(c) as *mut __m128i, v3);
+        } else {
+            copy_long_small_cold(dst, src, len);
+        }
+        return;
+    }
+    // len > 64: 64 B AVX2 loop + unconditional overlapping 64 B tail (loads before stores).
+    let mut i = 0usize;
+    while i + 64 <= len {
+        let v0 = _mm256_loadu_si256(src.add(i) as *const __m256i);
+        let v1 = _mm256_loadu_si256(src.add(i + 32) as *const __m256i);
+        _mm256_storeu_si256(dst.add(i) as *mut __m256i, v0);
+        _mm256_storeu_si256(dst.add(i + 32) as *mut __m256i, v1);
+        i += 64;
+    }
+    let t0 = _mm256_loadu_si256(src.add(len - 64) as *const __m256i);
+    let t1 = _mm256_loadu_si256(src.add(len - 32) as *const __m256i);
+    _mm256_storeu_si256(dst.add(len - 64) as *mut __m256i, t0);
+    _mm256_storeu_si256(dst.add(len - 32) as *mut __m256i, t1);
+}
+
+#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
+#[cold]
+#[inline(never)]
+unsafe fn copy_long_small_cold(dst: *mut u8, src: *const u8, len: usize) {
+    std::ptr::copy_nonoverlapping(src, dst, len);
+}
+
+/// Portable non-AVX2 inline LONG copy (no PLT `memcpy` clobber on the `len >= 16` path).
+///
+/// # Safety (B5)
+/// - `dst..dst + len` is writable, `src..src + len` is readable, and the two ranges do not overlap.
+#[cfg(feature = "spell-inline-long")]
+#[inline(always)]
+unsafe fn copy_long_portable(dst: *mut u8, src: *const u8, len: usize) {
+    if len >= 16 {
+        let mut i = 0usize;
+        while i + 32 <= len {
+            std::ptr::copy_nonoverlapping(src.add(i), dst.add(i), 32);
+            i += 32;
+        }
+        if i + 16 <= len {
+            std::ptr::copy_nonoverlapping(src.add(i), dst.add(i), 16);
+        }
+        std::ptr::copy_nonoverlapping(src.add(len - 16), dst.add(len - 16), 16);
+    } else {
+        std::ptr::copy_nonoverlapping(src, dst, len);
+    }
+}
+
+/// Unified spill-minimal 2x in-loop `LONG` spelling body (Rank 4a: `P6`/`T5` + `bl64`).
+/// Stops with `ChunkHit::Long` only when `end > end_max` or `end + (cnt - wi - 1) * INLINE > limit`,
+/// preserving every caller's evacuation, clamping, RLE1 ceiling, and malformed-input path identically.
+///
+/// # Safety (B5)
+/// - `start_wi <= cnt` and `page_bytes.len() == cnt * 2`.
+/// - `out_ptr` points to a writable buffer of at least `limit` bytes, disjoint from `page_bytes`,
+///   `slots`, `widths`, and `long`.
+/// - `d + (cnt - start_wi) * INLINE <= limit`.
+/// - `slots.len() == widths.len()`, every `u16` code `w` in `page_bytes` satisfies
+///   `(w as usize) < widths.len()`, and every non-`LONG` entry `widths[w]` satisfies
+///   `usize::from(widths[w]) <= INLINE` (hence `(len & 0x80) == 0`).
+/// - If `AVX2` is `true`, the running x86-64 CPU supports `avx2`.
+#[cfg(feature = "spell-inline-long")]
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_body<const AVX2: bool>(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    debug_assert!(start_wi <= cnt);
+    debug_assert_eq!(page_bytes.len(), cnt * 2);
+    debug_assert_eq!(slots.len(), widths.len());
+    debug_assert!(d + (cnt - start_wi) * INLINE <= limit);
+    let p_base = page_bytes.as_ptr();
+    let mut p_cur = p_base.add(start_wi * 2);
+    let p_end = p_base.add(cnt * 2);
+    let w_ptr = widths.as_ptr();
+    let s_ptr = slots.as_ptr();
+    let mut dst = out_ptr.add(d);
+
+    // Fix hot-loop alignment to 64 B (per #3747 placement-sensitivity diagnosis) so surrounding
+    // code layout changes cannot shift the loop header across DSB / 32 B fetch boundaries.
+    #[cfg(all(target_arch = "x86_64", not(miri)))]
+    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+    while p_cur < p_end {
+        let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
+        debug_assert!(w < widths.len());
+        let len = *w_ptr.add(w);
+        if len != LONG {
+            debug_assert!(usize::from(len) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(len));
+            p_cur = p_cur.add(2);
+            continue;
+        }
+        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
+        let ld = dst.offset_from(out_ptr) as usize;
+        let value = long_word(&*s_ptr.add(w), long);
+        let end = ld + value.len();
+        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
+            return ChunkHit::Long { wi, w, d: ld };
+        }
+        if AVX2 {
+            #[cfg(target_arch = "x86_64")]
+            copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
+        } else {
+            copy_long_portable(dst, value.as_ptr(), value.len());
+        }
+        dst = out_ptr.add(end);
+        p_cur = p_cur.add(2);
+    }
+    ChunkHit::Done(dst.offset_from(out_ptr) as usize)
+}
+
+/// Outlined AVX2 leaf for `spell-inline-long` (Rank 4a).
+#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_avx2(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    spell_inline_long_body::<true>(
+        page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+    )
+}
+
+/// Outlined portable leaf for `spell-inline-long` (Rank 4a fallback).
+#[cfg(feature = "spell-inline-long")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_portable(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    spell_inline_long_body::<false>(
+        page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+    )
+}
+
+/// Rank 4b (`spell-literal-prefix`): 4-code SWAR all-literal fast-skip layered on `spell-inline-long`
+/// (`copy_long_avx2_bl64` + 64 B loop alignment).
+///
+/// Loads 4 `u16` codes in one 64-bit GPR read (`q`). When all 4 codes are `< 256` (`(q & 0xFF00_...) == 0`,
+/// ~45% of 4-code groups on Wikidata with mean streak 8.81 literals), packs all 4 literal bytes in
+/// 3 ALU ops with a single 4-byte store and constant `p_cur += 8` (zero `widths[]` loads, zero `slots[]`
+/// loads, zero XMM/YMM domain crossing, zero `vpmovmskb`/`tzcnt` serial address dependency chain).
+/// Otherwise spells the low pair `(w0, w1)` directly from `q` using the 2x inline-LONG fast path.
+///
+/// # Safety (B5)
+/// All preconditions of `spell_inline_long_body`, plus:
+/// - `widths.len() >= 256` and for every `c in 0..256`, `widths[c] == 1 && slots[c][0] == c as u8`
+///   (guaranteed by `begin_inline_reset` and preserved by `interval_rle::edited_length`).
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+#[cfg(all(feature = "spell-literal-prefix", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_literal_prefix_avx2(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    debug_assert!(start_wi <= cnt);
+    debug_assert_eq!(page_bytes.len(), cnt * 2);
+    debug_assert_eq!(slots.len(), widths.len());
+    debug_assert!(widths.len() >= 256);
+    debug_assert!((0..256).all(|c| widths[c] == 1 && slots[c][0] == c as u8));
+    debug_assert!(d + (cnt - start_wi) * INLINE <= limit);
+
+    let p_base = page_bytes.as_ptr();
+    let mut p_cur = p_base.add(start_wi * 2);
+    let p_end = p_base.add(cnt * 2);
+    let w_ptr = widths.as_ptr();
+    let s_ptr = slots.as_ptr();
+    let mut dst = out_ptr.add(d);
+
+    #[cfg(not(miri))]
+    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+    while (p_end.offset_from(p_cur) as usize) >= 8 {
+        // SAFETY: `p_end - p_cur >= 8`, so 4 `u16` codes are readable at `p_cur`, and remaining
+        // codes `rem >= 4` guarantees `cur_d + 4 <= cur_d + 4 * INLINE <= limit`.
+        let q = u64::from_le((p_cur as *const u64).read_unaligned());
+        if (q & 0xFF00_FF00_FF00_FF00) == 0 {
+            let a = q | (q >> 8);
+            let packed = (a as u16 as u32) | (((a >> 32) as u16 as u32) << 16);
+            (dst as *mut u32).write_unaligned(packed.to_le());
+            dst = dst.add(4);
+            p_cur = p_cur.add(8);
+            continue;
+        }
+        // Spell the first pair `(w0, w1)` directly from `q` (zero reload from `p_cur`).
+        let w0 = (q & 0xFFFF) as usize;
+        let w1 = ((q >> 16) & 0xFFFF) as usize;
+        debug_assert!(w0 < widths.len() && w1 < widths.len());
+        let l0 = *w_ptr.add(w0);
+        let l1 = *w_ptr.add(w1);
+        if ((l0 | l1) & 0x80) == 0 {
+            debug_assert!(usize::from(l0) <= INLINE && usize::from(l1) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l0));
+            std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l1));
+            p_cur = p_cur.add(4);
+            continue;
+        }
+        let w = if l0 != LONG {
+            debug_assert!(usize::from(l0) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l0));
+            p_cur = p_cur.add(2);
+            w1
+        } else {
+            w0
+        };
+        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
+        let ld = dst.offset_from(out_ptr) as usize;
+        let value = long_word(&*s_ptr.add(w), long);
+        let end = ld + value.len();
+        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
+            return ChunkHit::Long { wi, w, d: ld };
+        }
+        copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
+        dst = out_ptr.add(end);
+        p_cur = p_cur.add(2);
+    }
+
+    // Tail (< 4 codes remaining): reuse the exact in-loop LONG 2x/1x body.
+    let tail_wi = (p_cur.offset_from(p_base) as usize) >> 1;
+    let tail_d = dst.offset_from(out_ptr) as usize;
+    spell_inline_long_body::<true>(
+        page_bytes, tail_wi, cnt, out_ptr, tail_d, slots, widths, long, end_max, limit,
+    )
+}
+
+/// Outlined SSE2+AVX2 leaf for `spell-xmm8` (`C1_spell8_xmm`, merged into `spell-inline-long`
+/// `P6`): compacts 8 consecutive `u16` codes via `_mm_packus_epi16` + `_mm_storel_epi64`,
+/// skipping all-literal octets (`mask == 0`) and immediately handling the first non-literal
+/// code (including `LONG` words via `copy_long_avx2_bl64` and exact `ChunkHit::Long` overflow).
+///
+/// # Safety (B5)
+/// - Same preconditions as `spell_inline_long_body`, plus `widths.len() >= 256` with `0..256`
+///   unedited 1-byte literals (`begin_inline_reset`).
+/// - Caller has verified `avx2` (which implies SSE2) on the running x86-64 CPU.
+/// - Inside the `p_end.offset_from(p_cur) >= 16` loop, at least 8 codes remain, so
+///   `d + (cnt - wi) * INLINE <= limit` implies `dst + 8 <= out_ptr + limit` (at least 128 B
+///   remain) before `_mm_storel_epi64`; after advancing `k in 0..8` literals (1 B each),
+///   `cnt - (wi + k) >= 1`, so the 16-byte non-`LONG` overstore and `LONG` bounds check remain
+///   strictly in-bounds identically to `spell_inline_long_body`.
+#[cfg(all(
+    feature = "spell-inline-long",
+    feature = "spell-xmm8",
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_xmm8_avx2(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    use std::arch::x86_64::*;
+    debug_assert!(start_wi <= cnt);
+    debug_assert_eq!(page_bytes.len(), cnt * 2);
+    debug_assert_eq!(slots.len(), widths.len());
+    debug_assert!(widths.len() >= 256);
+    debug_assert!(d + (cnt - start_wi) * INLINE <= limit);
+    let p_base = page_bytes.as_ptr();
+    let mut p_cur = p_base.add(start_wi * 2);
+    let p_end = p_base.add(cnt * 2);
+    let w_ptr = widths.as_ptr();
+    let s_ptr = slots.as_ptr();
+    let mut dst = out_ptr.add(d);
+    let hi_mask = _mm_set1_epi16(0xFF00u16 as i16);
+    let lo_mask = _mm_set1_epi16(0x00FF);
+    let zero = _mm_setzero_si128();
+
+    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+    while (p_end.offset_from(p_cur) as usize) >= 16 {
+        let v = _mm_loadu_si128(p_cur as *const __m128i);
+        let is_lit = _mm_cmpeq_epi16(_mm_and_si128(v, hi_mask), zero);
+        let mask = (!_mm_movemask_epi8(is_lit)) & 0xFFFF;
+        let packed = _mm_packus_epi16(_mm_and_si128(v, lo_mask), zero);
+        _mm_storel_epi64(dst as *mut __m128i, packed);
+        if mask == 0 {
+            dst = dst.add(8);
+            p_cur = p_cur.add(16);
+            continue;
+        }
+        let k = (mask.trailing_zeros() >> 1) as usize;
+        dst = dst.add(k);
+        p_cur = p_cur.add(k * 2);
+        let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
+        debug_assert!(w < widths.len());
+        let len = *w_ptr.add(w);
+        if len != LONG {
+            debug_assert!(usize::from(len) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(len));
+            p_cur = p_cur.add(2);
+            continue;
+        }
+        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
+        let ld = dst.offset_from(out_ptr) as usize;
+        let value = long_word(&*s_ptr.add(w), long);
+        let end = ld + value.len();
+        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
+            return ChunkHit::Long { wi, w, d: ld };
+        }
+        copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
+        dst = out_ptr.add(end);
+        p_cur = p_cur.add(2);
+    }
+    let tail_wi = (p_cur.offset_from(p_base) as usize) >> 1;
+    let tail_d = dst.offset_from(out_ptr) as usize;
+    spell_inline_long_body::<true>(
+        page_bytes, tail_wi, cnt, out_ptr, tail_d, slots, widths, long, end_max, limit,
+    )
+}
+
+/// Runtime-dispatched spelling leaf for `spell-inline-long` / `spell-literal-prefix` / `spell-xmm8`.
+///
+/// # Safety (B5)
+/// Same preconditions as `spell_inline_long_body` (plus `widths.len() >= 256` literal table when
+/// `spell-literal-prefix` or `spell-xmm8` is enabled; falls back to `spell_inline_long_avx2` if
+/// `widths.len() < 256`).
+#[cfg(feature = "spell-inline-long")]
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+pub(super) unsafe fn spell_codes_fast(
+    avx2: bool,
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    #[cfg(target_arch = "x86_64")]
+    if avx2 {
+        #[cfg(all(feature = "spell-xmm8", not(miri)))]
+        if widths.len() >= 256 {
+            return spell_inline_long_xmm8_avx2(
+                page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+            );
+        }
+        #[cfg(feature = "spell-literal-prefix")]
+        if widths.len() >= 256 {
+            return spell_literal_prefix_avx2(
+                page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+            );
+        }
+        return spell_inline_long_avx2(
+            page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+        );
+    }
+    let _ = avx2;
+    spell_inline_long_portable(
+        page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+    )
+}
+
+/// Safe entry point for `Program::spell` (`program.rs` keeps `#![forbid(unsafe_code)]`) when
+/// `spell-inline-long` is active.
+///
+/// Precondition upheld by `Program::capture`: every `u16` code in `page` came from `o.edges`
+/// (`< widths.len()`) and every non-`LONG` width satisfies `widths[w] <= INLINE` (with `0..256`
+/// unedited 1-byte literals).
+#[cfg(feature = "spell-inline-long")]
+#[inline]
+pub(super) fn spell_program_page(
+    page: &[u8],
+    dst: &mut [u8],
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    avx2: bool,
+) -> Option<usize> {
+    if page.len() % 2 != 0 || slots.len() != widths.len() {
+        return None;
+    }
+    let cnt = page.len() / 2;
+    let mut d = 0usize;
+    let mut wi = 0usize;
+    let dst_len = dst.len();
+    if cnt * INLINE <= dst_len {
+        while wi < cnt {
+            // SAFETY: `d + (cnt - wi) * INLINE <= dst_len == dst.len()`, `page` and `dst` are
+            // disjoint borrows, `slots.len() == widths.len()`, and `Program::capture` verified
+            // every code in `page` is `< widths.len()` with non-LONG widths `<= INLINE`.
+            let hit = unsafe {
+                spell_codes_fast(
+                    avx2,
+                    page,
+                    wi,
+                    cnt,
+                    dst.as_mut_ptr(),
+                    d,
+                    slots,
+                    widths,
+                    long,
+                    dst_len,
+                    dst_len,
+                )
+            };
+            match hit {
+                ChunkHit::Done(new_d) => return Some(new_d),
+                ChunkHit::Long { wi: lwi, w, d: ld } => {
+                    let bytes = long_word(&slots[w], long);
+                    dst.get_mut(ld..ld + bytes.len())?.copy_from_slice(bytes);
+                    d = ld + bytes.len();
+                    wi = lwi + 1;
+                    if d + (cnt - wi) * INLINE > dst_len {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    for pair in page[wi * 2..].chunks_exact(2) {
+        let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+        let len = widths[w];
+        let bytes = if len == LONG {
+            long_word(&slots[w], long)
+        } else {
+            &slots[w][..usize::from(len)]
+        };
+        dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+        d += bytes.len();
+    }
+    Some(d)
+}
+
 impl Arena {
     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
     /// caller then walks it the stock way, rewriting `out`).
@@ -373,8 +916,10 @@ impl Arena {
         k: Kernels,
     ) -> SettleOutcome {
         if !eligible {
+            kernel_hit!(WalkSettleIneligible);
             return SettleOutcome::NotApplied;
         }
+        kernel_hit!(WalkSettle);
         self.try_walk_direct_settle::<true>(
             links, root, bits, slots, widths, long, size, out, rle_runs, k,
         )
@@ -446,19 +991,64 @@ impl Arena {
         // never `e & mask`, so the same holds there; every caller has checked `1 <= bits <= 20`
         // and `m <= 1 << bits`.
         let phase1 = unsafe {
-            self.run_out_u16_v2_fast(
-                links,
-                &initial,
-                root,
-                bits,
-                stop,
-                n,
-                max_pages,
-                out,
-                &mut seg_head,
-                &mut seg_tail,
-                &mut seg_tail_len,
-            )
+            #[cfg(feature = "chase-wide-const-bits")]
+            {
+                match bits {
+                    17 => self.run_out_u16_const_bits::<17, 12>(
+                        links,
+                        &initial,
+                        root,
+                        stop,
+                        n,
+                        max_pages,
+                        out,
+                        &mut seg_head,
+                        &mut seg_tail,
+                        &mut seg_tail_len,
+                    ),
+                    18 => self.run_out_u16_const_bits::<18, 12>(
+                        links,
+                        &initial,
+                        root,
+                        stop,
+                        n,
+                        max_pages,
+                        out,
+                        &mut seg_head,
+                        &mut seg_tail,
+                        &mut seg_tail_len,
+                    ),
+                    _ => self.run_out_u16_v2_fast(
+                        links,
+                        &initial,
+                        root,
+                        bits,
+                        stop,
+                        n,
+                        max_pages,
+                        out,
+                        &mut seg_head,
+                        &mut seg_tail,
+                        &mut seg_tail_len,
+                    ),
+                }
+            }
+            #[cfg(not(feature = "chase-wide-const-bits"))]
+            {
+                self.run_out_u16_v2_fast(
+                    links,
+                    &initial,
+                    root,
+                    bits,
+                    stop,
+                    n,
+                    max_pages,
+                    out,
+                    &mut seg_head,
+                    &mut seg_tail,
+                    &mut seg_tail_len,
+                )
+            }
         };
         for (a, e) in at.into_iter().zip(initial) {
             links[a] = e;
@@ -611,6 +1201,8 @@ impl Arena {
         out: &mut Vec<u8>,
         links: &mut [u32],
     ) -> bool {
+        #[cfg(feature = "spell-inline-long")]
+        let avx2 = Kernels::detect().avx2;
         let mut d = 0usize;
         for (idx, &seg) in path.iter().enumerate() {
             let mut p = seg_head[seg];
@@ -653,15 +1245,34 @@ impl Arena {
                         // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
                         // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
                         unsafe {
-                            spell_codes_until_long(
-                                page_bytes,
-                                wi,
-                                cnt,
-                                head.as_mut_ptr(),
-                                d,
-                                slots,
-                                widths,
-                            )
+                            #[cfg(feature = "spell-inline-long")]
+                            {
+                                spell_codes_fast(
+                                    avx2,
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
+                                    slots,
+                                    widths,
+                                    long,
+                                    n,
+                                    safe_top,
+                                )
+                            }
+                            #[cfg(not(feature = "spell-inline-long"))]
+                            {
+                                spell_codes_until_long(
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
+                                    slots,
+                                    widths,
+                                )
+                            }
                         }
                     };
                     match hit {
@@ -772,15 +1383,34 @@ impl Arena {
                         // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
                         // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
                         unsafe {
-                            spell_codes_until_long(
-                                page_bytes,
-                                wi,
-                                cnt,
-                                head.as_mut_ptr(),
-                                d,
-                                slots,
-                                widths,
-                            )
+                            #[cfg(feature = "spell-inline-long")]
+                            {
+                                spell_codes_fast(
+                                    st.k.avx2,
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
+                                    slots,
+                                    widths,
+                                    long,
+                                    st.ceiling(n),
+                                    safe_top,
+                                )
+                            }
+                            #[cfg(not(feature = "spell-inline-long"))]
+                            {
+                                spell_codes_until_long(
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
+                                    slots,
+                                    widths,
+                                )
+                            }
                         }
                     };
                     match hit {
@@ -958,6 +1588,135 @@ impl Arena {
         let path = trace_cycle(&follower)?;
         Some((path, num_pages))
     }
+
+    /// Rank 7b (`chase-wide-const-bits`): `const BITS`-specialized (`17`/`18`, 99.6% of Open
+    /// Wikidata blocks) `L`-lane scalar chase (`L = 12`, dividing `N = 96` evenly).
+    ///
+    /// Specializing `BITS` at compile time turns `shr reg, cl` (3 uops on Skylake + 2 GPRs for
+    /// `bits`/`cl`) and `and reg, mask` (1 GPR for `mask`) into 1-uop immediate shifts/masks,
+    /// freeing 3 GPRs (+ unused `r12` = 4 GPRs) to hold 12 scalar lane states in registers
+    /// (saturating all 12 Skylake/Comet Lake Line Fill Buffers) without `vpgatherdd` micro-ops.
+    ///
+    /// # Safety (B5)
+    /// Same preconditions as `run_out_u16_v2_fast`: every entry `e` in `links` and `initial` must
+    /// satisfy `((e & ((1 << BITS) - 1)) as usize) < links.len()`, and `L <= N`.
+    #[cfg(feature = "chase-wide-const-bits")]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize>(
+        &mut self,
+        links: &[u32],
+        initial: &[u32; N],
+        root: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        out: &mut [u8],
+        seg_head: &mut [u16; N],
+        seg_tail: &mut [u16; N],
+        seg_tail_len: &mut [u16; N],
+    ) -> Option<([usize; N], usize)> {
+        const { assert!(L > 0 && L <= N) };
+        let mask: u32 = (1u32 << BITS) - 1;
+        let m = links.len();
+        debug_assert!(links.iter().all(|&e| ((e & mask) as usize) < m));
+        debug_assert!(initial.iter().all(|&e| ((e & mask) as usize) < m));
+        let links_ptr = links.as_ptr();
+        let mut follower = [N; N];
+        let mut owner: [usize; L] = std::array::from_fn(|k| k);
+        let mut state: [u32; L] = std::array::from_fn(|k| initial[k]);
+        let mut batch = [[0u16; QUANTUM]; L];
+        let mut next = L;
+        let mut complete = 0;
+        let mut taken = 0;
+        let mut num_pages = 0usize;
+
+        while complete < N {
+            #[cfg(all(target_arch = "x86_64", not(miri)))]
+            core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+            #[allow(clippy::needless_range_loop)]
+            for step in 0..QUANTUM {
+                for lane in 0..L {
+                    let x = state[lane];
+                    batch[lane][step] = (x >> BITS) as u16;
+                    let idx = (x & mask) as usize;
+                    debug_assert!(idx < m);
+                    state[lane] = *links_ptr.add(idx);
+                }
+            }
+            for lane in 0..L {
+                let part = owner[lane];
+                if part == N {
+                    continue;
+                }
+                let done = (state[lane] >> BITS) == stop;
+                let len = if done {
+                    batch[lane]
+                        .iter()
+                        .position(|&x| x == stop as u16)
+                        .unwrap_or(QUANTUM)
+                } else {
+                    QUANTUM
+                };
+                taken += len;
+                if taken > m || len == 0 {
+                    return None;
+                }
+                let mut tpage = seg_tail[part];
+                let mut tlen = usize::from(seg_tail_len[part]);
+                if tpage == NONE_PAGE || tlen == PAGE_CODES {
+                    if num_pages >= max_pages {
+                        return None;
+                    }
+                    let p = num_pages as u16;
+                    num_pages += 1;
+                    self.next_page.push(NONE_PAGE);
+                    if tpage == NONE_PAGE {
+                        seg_head[part] = p;
+                    } else {
+                        self.next_page[usize::from(tpage)] = p;
+                    }
+                    seg_tail[part] = p;
+                    tpage = p;
+                    tlen = 0;
+                }
+                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                if len == QUANTUM {
+                    write_u16_quantum32_fast(
+                        (&mut out[base..base + 64]).try_into().unwrap(),
+                        &batch[lane],
+                    );
+                } else {
+                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                }
+                seg_tail_len[part] = (tlen + len) as u16;
+
+                if done {
+                    let x = (state[lane] & mask) as usize;
+                    let offset = (x + m - root as usize) % m;
+                    let id = (offset * N).div_ceil(m);
+                    if id >= N || id * m / N != offset {
+                        return None;
+                    }
+                    follower[part] = id;
+                    complete += 1;
+                    if next < N {
+                        owner[lane] = next;
+                        state[lane] = initial[next];
+                        next += 1;
+                    } else {
+                        owner[lane] = N;
+                    }
+                }
+            }
+        }
+        if taken != m {
+            return None;
+        }
+        let path = trace_cycle(&follower)?;
+        Some((path, num_pages))
+    }
 }
 
 /// Evacuated packed-`u16` speller (Mode 1, no local RLE1): uses the hoisted zero-check loop
@@ -974,6 +1733,8 @@ fn spell_evac_u16_no_settle(
     n: usize,
     out: &mut Vec<u8>,
 ) -> bool {
+    #[cfg(feature = "spell-inline-long")]
+    let avx2 = Kernels::detect().avx2;
     for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
         let cnt = chunk.len() / 2;
         if d + cnt * INLINE <= n {
@@ -982,7 +1743,26 @@ fn spell_evac_u16_no_settle(
                 // SAFETY: `d + (cnt - wi) * INLINE <= n < out.len()`, `evac_bytes` lives in
                 // `edges` (disjoint from `out`), and every code is `< widths.len()`.
                 let hit = unsafe {
-                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        spell_codes_fast(
+                            avx2,
+                            chunk,
+                            wi,
+                            cnt,
+                            out.as_mut_ptr(),
+                            d,
+                            slots,
+                            widths,
+                            long,
+                            n,
+                            n,
+                        )
+                    }
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    {
+                        spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    }
                 };
                 match hit {
                     ChunkHit::Done(new_d) => {
@@ -1081,7 +1861,26 @@ fn spell_evac_u16_settle<const FUSED: bool>(
                 // SAFETY: `d + (cnt - wi) * INLINE <= ceiling < out.len()`, `evac_bytes` lives in
                 // `edges` (disjoint from `out`), and every code is `< widths.len()`.
                 let hit = unsafe {
-                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        spell_codes_fast(
+                            st.k.avx2,
+                            chunk,
+                            wi,
+                            cnt,
+                            out.as_mut_ptr(),
+                            d,
+                            slots,
+                            widths,
+                            long,
+                            ceiling,
+                            ceiling,
+                        )
+                    }
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    {
+                        spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    }
                 };
                 match hit {
                     ChunkHit::Done(new_d) => {
@@ -1172,3 +1971,292 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
 }
 
 pub(crate) mod program;
+
+#[cfg(all(
+    test,
+    feature = "spell-inline-long",
+    feature = "spell-xmm8",
+    target_arch = "x86_64",
+    not(miri)
+))]
+mod spell_xmm8_tests {
+    use super::*;
+
+    fn ref_spell(
+        codes: &[u16],
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        end_max: usize,
+        limit: usize,
+    ) -> (Vec<u8>, ChunkHit) {
+        let page: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
+        let mut out = vec![0xAAu8; limit + 32];
+        let hit = unsafe {
+            spell_inline_long_portable(
+                &page,
+                0,
+                codes.len(),
+                out.as_mut_ptr(),
+                0,
+                slots,
+                widths,
+                long,
+                end_max,
+                limit,
+            )
+        };
+        let n = match hit {
+            ChunkHit::Done(d) => d,
+            ChunkHit::Long { d, .. } => d,
+        };
+        (out[..n].to_vec(), hit)
+    }
+
+    #[test]
+    fn spell_xmm8_matches_portable_all_cases() {
+        if !crate::Kernels::detect().avx2() {
+            return;
+        }
+        // Build dictionary: 0..256 literals, 256..260 inline (len 2, 5, 15, 16), 260..262 LONG (len 24, 70).
+        let mut slots = vec![[0u8; INLINE]; 262];
+        let mut widths = vec![1u8; 262];
+        for (b, slot) in slots.iter_mut().enumerate().take(256) {
+            slot[0] = b as u8;
+        }
+        for (idx, len) in [(256usize, 2usize), (257, 5), (258, 15), (259, 16)] {
+            for (j, byte) in slots[idx].iter_mut().enumerate().take(len) {
+                *byte = (0x41 + (idx + j) % 26) as u8;
+            }
+            widths[idx] = len as u8;
+        }
+        let mut long = Vec::new();
+        for (idx, len) in [(260usize, 24usize), (261, 70usize)] {
+            let start = long.len() as u32;
+            for j in 0..len {
+                long.push((0x61 + (idx + j) % 26) as u8);
+            }
+            let end = long.len() as u32;
+            slots[idx][0..4].copy_from_slice(&start.to_le_bytes());
+            slots[idx][4..8].copy_from_slice(&end.to_le_bytes());
+            widths[idx] = LONG;
+        }
+
+        let cases: Vec<Vec<u16>> = vec![
+            vec![],
+            (0..7u16).collect(),
+            (0..8u16).collect(),
+            (0..24u16).collect(),
+            vec![1, 2, 3, 256, 4, 5, 257, 6, 7, 258, 259, 8, 9, 10, 11, 12],
+            vec![
+                260, 0, 1, 2, 3, 4, 5, 6, 7, 261, 8, 9, 10, 11, 12, 13, 14, 15,
+            ],
+            vec![0, 1, 2, 3, 4, 5, 6, 261, 1, 2, 3, 260, 259, 258],
+        ];
+        for (ci, codes) in cases.iter().enumerate() {
+            let limit = codes.len() * INLINE + 256;
+            for end_max in [limit, 10, 32] {
+                let (want_bytes, want_hit) =
+                    ref_spell(codes, &slots, &widths, &long, end_max, limit);
+                let page: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
+                let mut out = vec![0x55u8; limit + 32];
+                let got_hit = unsafe {
+                    spell_codes_fast(
+                        true,
+                        &page,
+                        0,
+                        codes.len(),
+                        out.as_mut_ptr(),
+                        0,
+                        &slots,
+                        &widths,
+                        &long,
+                        end_max,
+                        limit,
+                    )
+                };
+                assert_eq!(got_hit, want_hit, "case {ci} end_max {end_max}");
+                let n = match got_hit {
+                    ChunkHit::Done(d) => d,
+                    ChunkHit::Long { d, .. } => d,
+                };
+                assert_eq!(
+                    &out[..n],
+                    &want_bytes[..],
+                    "bytes case {ci} end_max {end_max}"
+                );
+            }
+        }
+        // Fallback when widths.len() < 256 must not panic and must match portable.
+        let short_slots = &slots[..16];
+        let short_widths = &widths[..16];
+        let codes: Vec<u16> = (0..12u16).collect();
+        let limit = codes.len() * INLINE + 32;
+        let (want_bytes, want_hit) =
+            ref_spell(&codes, short_slots, short_widths, &[], limit, limit);
+        let page: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
+        let mut out = vec![0u8; limit + 32];
+        let got_hit = unsafe {
+            spell_codes_fast(
+                true,
+                &page,
+                0,
+                codes.len(),
+                out.as_mut_ptr(),
+                0,
+                short_slots,
+                short_widths,
+                &[],
+                limit,
+                limit,
+            )
+        };
+        assert_eq!(got_hit, want_hit);
+        let ChunkHit::Done(d) = got_hit else {
+            panic!("expected Done")
+        };
+        assert_eq!(&out[..d], &want_bytes[..]);
+    }
+}
+
+/// B5 differential for `chase-wide-const-bits` (release 0.5.35 review): the 12-lane
+/// `run_out_u16_const_bits::<17 | 18, 12>` against the 8-lane `run_out_u16_v2_fast` on the same
+/// links, comparing the accepted path and each segment's logical code sequence (page layout
+/// differs legitimately). Before this, no library test reached the const-bits chase.
+#[cfg(all(test, feature = "chase-wide-const-bits"))]
+mod const_bits_chase_tests {
+    use super::*;
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+    }
+
+    fn run(links0: &[u32], root: u32, bits: u32, konst: bool) -> R {
+        let mut links = links0.to_vec();
+        let m = links.len();
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        let max_pages = m / PAGE_CODES + N + 2;
+        let n = max_pages * U16_PAGE_BYTES + 64;
+        let mut out = vec![0u8; n];
+        let mut arena = Arena::default();
+        arena.next_page.clear();
+        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
+        let initial: [u32; N] = std::array::from_fn(|i| {
+            std::mem::replace(&mut links[at[i]], (stop << bits) | at[i] as u32)
+        });
+        let (mut sh, mut st, mut sl) = ([NONE_PAGE; N], [NONE_PAGE; N], [0u16; N]);
+        let r = unsafe {
+            if konst {
+                match bits {
+                    17 => arena.run_out_u16_const_bits::<17, 12>(
+                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                        &mut sl,
+                    ),
+                    18 => arena.run_out_u16_const_bits::<18, 12>(
+                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                        &mut sl,
+                    ),
+                    _ => unreachable!(),
+                }
+            } else {
+                arena.run_out_u16_v2_fast(
+                    &links, &initial, root, bits, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                    &mut sl,
+                )
+            }
+        };
+        (r, out, arena.next_page.clone(), sh, st, sl)
+    }
+
+    type R = (
+        Option<([usize; N], usize)>,
+        Vec<u8>,
+        Vec<u16>,
+        [u16; N],
+        [u16; N],
+        [u16; N],
+    );
+    fn logical(r: &R) -> Vec<Vec<u16>> {
+        let (path, _) = r.0.unwrap();
+        let n = r.1.len();
+        let mut v = Vec::new();
+        for &seg in &path {
+            let mut codes = Vec::new();
+            let mut p = r.3[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == r.4[seg] {
+                    usize::from(r.5[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let base = page_start(n, p, U16_PAGE_BYTES);
+                for i in 0..cnt {
+                    codes.push(u16::from_le_bytes([
+                        r.1[base + 2 * i],
+                        r.1[base + 2 * i + 1],
+                    ]));
+                }
+                p = r.2[usize::from(p)];
+            }
+            v.push(codes);
+        }
+        v
+    }
+    #[test]
+    fn miri_const_bits_chase_matches_v2_fast() {
+        let mut rng = Rng(0xfeed_beef_1234_5678);
+        let mut some = 0;
+        let ms: &[usize] = if cfg!(miri) {
+            &[65_537, 131_073]
+        } else {
+            &[65_537, 70_001, 100_003, 131_072, 131_073, 200_000, 262_144]
+        };
+        for &m in ms {
+            let bits = (u32::BITS - ((m as u32) - 1).leading_zeros()).max(1);
+            assert!(bits == 17 || bits == 18);
+            let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+            for shape in 0..(if cfg!(miri) { 1 } else { 4 }) {
+                // permutation
+                let mut perm: Vec<u32> = (0..m as u32).collect();
+                for i in (1..m).rev() {
+                    let j = (rng.next() % (i as u64 + 1)) as usize;
+                    perm.swap(i, j);
+                }
+                let mut links = vec![0u32; m];
+                let ncycles = match shape {
+                    0 | 1 => 1,
+                    2 => 2,
+                    _ => 7,
+                };
+                let seg = m / ncycles;
+                for c in 0..ncycles {
+                    let lo = c * seg;
+                    let hi = if c + 1 == ncycles { m } else { (c + 1) * seg };
+                    for i in lo..hi {
+                        let nxt = if i + 1 == hi { perm[lo] } else { perm[i + 1] };
+                        let mut code = (rng.next() % u64::from(stop)) as u32;
+                        if shape == 1 && rng.next() % 50 == 0 {
+                            code = stop;
+                        } // embedded sentinel code
+                        links[perm[i] as usize] = (code << bits) | nxt;
+                    }
+                }
+                let root = (rng.next() % m as u64) as u32;
+                let a = run(&links, root, bits, false);
+                let b = run(&links, root, bits, true);
+                assert_eq!(a.0, b.0, "m {m} shape {shape}");
+                if a.0.is_some() {
+                    some += 1;
+                    assert_eq!(logical(&a), logical(&b), "m {m} shape {shape}");
+                }
+            }
+        }
+        eprintln!("const-bits differential: {some} accepted cases");
+        assert!(some > 0);
+    }
+}

@@ -1,0 +1,153 @@
+Iterations:        100
+Instructions:      3100
+Total Cycles:      1211
+Total uOps:        3100
+
+Dispatch Width:    6
+uOps Per Cycle:    2.56
+IPC:               2.56
+Block RThroughput: 12.0
+
+
+Cycles with backend pressure increase [ 96.86% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 96.86% ]
+  - SKLPort2  [ 0.25% ]
+  - SKLPort3  [ 0.25% ]
+  - SKLPort5  [ 96.78% ]
+  Data Dependencies:      [ 96.53% ]
+  - Register Dependencies [ 96.53% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 21.   pxor	xmm2, xmm8
+ |
+ |    < loop carried > 
+ |
+ |      0.    movdqu	xmm8, xmmword ptr [rsi + rcx + 64]
+ |      1.    movdqu	xmm9, xmmword ptr [rsi + rcx + 80]
+ |      2.    movdqu	xmm10, xmmword ptr [rsi + rcx + 96]
+ |      3.    movdqu	xmm7, xmmword ptr [rsi + rcx + 112]
+ |      4.    pshufb	xmm8, xmm0
+ |      5.    movdqa	xmm11, xmm4
+ |      6.    pclmulqdq	xmm11, xmm5, 17
+ |      7.    pclmulqdq	xmm4, xmm6, 0
+ |      8.    pxor	xmm4, xmm8
+ |      9.    pxor	xmm4, xmm11
+ |      10.   pshufb	xmm9, xmm0
+ |      11.   movdqa	xmm8, xmm3
+ |      12.   pclmulqdq	xmm8, xmm5, 17
+ |      13.   pclmulqdq	xmm3, xmm6, 0
+ |      14.   pxor	xmm3, xmm9
+ |      15.   pxor	xmm3, xmm8
+ |      16.   pshufb	xmm10, xmm0
+ +----> 17.   movdqa	xmm8, xmm2                        ## REGISTER dependency:  xmm2
+ +----> 18.   pclmulqdq	xmm8, xmm5, 17                    ## REGISTER dependency:  xmm8
+ +----> 19.   pclmulqdq	xmm2, xmm6, 0                     ## RESOURCE interference:  SKLPort5 [ probability: 97% ]
+ |      20.   pxor	xmm2, xmm10
+ |      21.   pxor	xmm2, xmm8
+ +----> 22.   pshufb	xmm7, xmm0                        ## RESOURCE interference:  SKLPort5 [ probability: 98% ]
+ |      23.   movdqa	xmm8, xmm1
+ |      24.   pclmulqdq	xmm8, xmm5, 17
+ |      25.   pclmulqdq	xmm1, xmm6, 0
+ +----> 26.   pxor	xmm1, xmm7                        ## REGISTER dependency:  xmm7
+        27.   pxor	xmm1, xmm8
+        28.   add	rcx, 64
+        29.   cmp	rax, rcx
+        30.   jne	L0
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      6     0.50    *                   movdqu	xmm8, xmmword ptr [rsi + rcx + 64]
+ 1      6     0.50    *                   movdqu	xmm9, xmmword ptr [rsi + rcx + 80]
+ 1      6     0.50    *                   movdqu	xmm10, xmmword ptr [rsi + rcx + 96]
+ 1      6     0.50    *                   movdqu	xmm7, xmmword ptr [rsi + rcx + 112]
+ 1      1     1.00                        pshufb	xmm8, xmm0
+ 1      1     0.33                        movdqa	xmm11, xmm4
+ 1      6     1.00                        pclmulqdq	xmm11, xmm5, 17
+ 1      6     1.00                        pclmulqdq	xmm4, xmm6, 0
+ 1      1     0.33                        pxor	xmm4, xmm8
+ 1      1     0.33                        pxor	xmm4, xmm11
+ 1      1     1.00                        pshufb	xmm9, xmm0
+ 1      1     0.33                        movdqa	xmm8, xmm3
+ 1      6     1.00                        pclmulqdq	xmm8, xmm5, 17
+ 1      6     1.00                        pclmulqdq	xmm3, xmm6, 0
+ 1      1     0.33                        pxor	xmm3, xmm9
+ 1      1     0.33                        pxor	xmm3, xmm8
+ 1      1     1.00                        pshufb	xmm10, xmm0
+ 1      1     0.33                        movdqa	xmm8, xmm2
+ 1      6     1.00                        pclmulqdq	xmm8, xmm5, 17
+ 1      6     1.00                        pclmulqdq	xmm2, xmm6, 0
+ 1      1     0.33                        pxor	xmm2, xmm10
+ 1      1     0.33                        pxor	xmm2, xmm8
+ 1      1     1.00                        pshufb	xmm7, xmm0
+ 1      1     0.33                        movdqa	xmm8, xmm1
+ 1      6     1.00                        pclmulqdq	xmm8, xmm5, 17
+ 1      6     1.00                        pclmulqdq	xmm1, xmm6, 0
+ 1      1     0.33                        pxor	xmm1, xmm7
+ 1      1     0.33                        pxor	xmm1, xmm8
+ 1      1     0.25                        add	rcx, 64
+ 1      1     0.25                        cmp	rax, rcx
+ 1      1     0.50                        jne	L0
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     6.00   6.00   2.00   2.00    -     12.02  2.98    -     
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -      -     1.00    -      -      -      -     movdqu	xmm8, xmmword ptr [rsi + rcx + 64]
+ -      -      -      -     1.00    -      -      -      -      -     movdqu	xmm9, xmmword ptr [rsi + rcx + 80]
+ -      -      -      -      -     1.00    -      -      -      -     movdqu	xmm10, xmmword ptr [rsi + rcx + 96]
+ -      -      -      -     1.00    -      -      -      -      -     movdqu	xmm7, xmmword ptr [rsi + rcx + 112]
+ -      -      -      -      -      -      -     1.00    -      -     pshufb	xmm8, xmm0
+ -      -     0.99    -      -      -      -     0.01    -      -     movdqa	xmm11, xmm4
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm11, xmm5, 17
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm4, xmm6, 0
+ -      -     0.99   0.01    -      -      -      -      -      -     pxor	xmm4, xmm8
+ -      -     0.01   0.99    -      -      -      -      -      -     pxor	xmm4, xmm11
+ -      -      -      -      -      -      -     1.00    -      -     pshufb	xmm9, xmm0
+ -      -     0.01   0.99    -      -      -      -      -      -     movdqa	xmm8, xmm3
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm8, xmm5, 17
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm3, xmm6, 0
+ -      -     0.01   0.99    -      -      -      -      -      -     pxor	xmm3, xmm9
+ -      -     0.98   0.02    -      -      -      -      -      -     pxor	xmm3, xmm8
+ -      -      -      -      -      -      -     1.00    -      -     pshufb	xmm10, xmm0
+ -      -     1.00    -      -      -      -      -      -      -     movdqa	xmm8, xmm2
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm8, xmm5, 17
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm2, xmm6, 0
+ -      -     0.99   0.01    -      -      -      -      -      -     pxor	xmm2, xmm10
+ -      -     0.01   0.99    -      -      -      -      -      -     pxor	xmm2, xmm8
+ -      -      -      -      -      -      -     1.00    -      -     pshufb	xmm7, xmm0
+ -      -      -     1.00    -      -      -      -      -      -     movdqa	xmm8, xmm1
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm8, xmm5, 17
+ -      -      -      -      -      -      -     1.00    -      -     pclmulqdq	xmm1, xmm6, 0
+ -      -     0.01   0.99    -      -      -      -      -      -     pxor	xmm1, xmm7
+ -      -     0.99    -      -      -      -     0.01    -      -     pxor	xmm1, xmm8
+ -      -      -      -      -      -      -      -     1.00    -     add	rcx, 64
+ -      -      -     0.01    -      -      -      -     0.99    -     cmp	rax, rcx
+ -      -     0.01    -      -      -      -      -     0.99    -     jne	L0

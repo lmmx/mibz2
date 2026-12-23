@@ -1,0 +1,8 @@
+== N=1 arena
+estimate	6320360 cycles (1289.9 us at 4.9 GHz)
+== N=1 fresh
+estimate	8623308 cycles (1759.9 us at 4.9 GHz)
+== N=10 arena
+estimate	6320360 cycles (1289.9 us at 4.9 GHz)
+== N=10 fresh
+estimate	8623308 cycles (1759.9 us at 4.9 GHz)

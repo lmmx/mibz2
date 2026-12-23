@@ -1,0 +1,2 @@
+clean groups aligned 1334246, skipped at CRC 1222365
+431/431 both arms match 209700196 bytes and stored CRCs, 233/233 exact structures, 0 retries, ["long_bands", "dictionary_bytes", "tickets"] and peak ticket capacity in bytes [106866, 10244526, 1708133, 4704]

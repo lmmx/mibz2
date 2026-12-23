@@ -1,0 +1,42 @@
+id = "interleaved-walks"
+title = "Interleaved walks: two blocks' walks fused on one core (the part of walk-shape still alive), blocked until worker-resident-decode has a verdict"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "blocked"
+owned_paths = ["research/explorations/interleaved-walks/"]
+mechanisms = ["two-block-interleaved-walk"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (prototype batch 2, deferred: registered blocked, not launched). This is what remains of walk-shape, which it replaces (walk-shape is dropped, merged_into this claim). Two of walk-shape's three parts are dead: wide lanes (#3670: scalar 12/16 lanes spill, 24 and 42 rsp ops in the step loop; the 16-lane vpgatherdd lane-state kernel is exact and spill-free but 1.116x / 1.150x slower at one worker) and narrow links (#3668: 1 of 233 Open blocks has m <= 65,536). What is left is interleaving two blocks' walks on one core.
+
+Unblock condition (exact): frontier/claims/worker-resident-decode.toml on origin/master has status "done" or "dropped", with its delta merged; both claims change the worker's memory shape (an interleaved worker holds two blocks' links and destinations), so this waits for the flagship's destination. Its hold (lease to 2026-12-18T21:24Z) and draft PR #3685 are its holder's until then. Then admit to open through the ordinary route, within max_open_claims. Build on the flagship's feature if it survives, otherwise on the shipped path, and say which.
+
+Why #3674 said the kill stands, recorded before any rebuilding (docs/journal/2026-12-18-reconcile-screens.md section 2): #3661 a6's merged log, one record of each block in turn, reproduces at 0.783 of the two walks in turn (blocks 85 + 87, i9 model, warm, stream prefetch; 0.789 without; 116 pairs 0.73-0.86 in results/zip-screen.tsv). The gain needs fine interleaving: 0.797 at Q = 8, gone at Q = 64 (0.998) and a 10% loss at Q = 512 from cache interference, which is what Neon's arm measured (+10.6-12.3% at every quantum: its --interleave changes only the cache simulation and replays each log alone, so it could not show overlap). Two reasons were given: (a) a 22% walk saving is about 5-6% of a decode, under the 8.5% floor; (b) Neon's A6, one block with 16 lanes, would get the same sixteen-chain overlap without doubling the footprint. Reason (b) has since lapsed: A6 died in #3670. Reason (a) stands and decides whether this is ever built.
+
+Before building anything, DESIGN.md (research/explorations/interleaved-walks/DESIGN.md) must establish, with a frozen projection on the flagship's settled destination: (1) the walk's share of a whole decode at 1, 4 and 10 workers after the flagship (today about a quarter; at a 0.783 walk the whole-decode gain clears 8.5% only if the walk is at least about 39% of the decode); (2) a lane-state layout that keeps both walks' chains live at Q <= 8 without spilling the dependence chain: sixteen u32 lane states plus two links bases is the layout that spilled at 16 lanes in #3670, so name what differs (vector state as g16q16 did, without its gather cost; or designed state stores declared before the audit, as g16q16's 17 were); (3) the footprint per worker (two blocks' links, about 408 KiB each, and destinations) under #3666's corrected spill price; (4) emission order: two blocks finish together, so say how ordered delivery and the consumer API are kept and what a block waits for. If (1) cannot reach the floor, record that and close the claim without building.
+
+Sources: docs/journal/2026-12-18-reconcile-screens.md and research/explorations/reconcile-screens/ (results/interleave.tsv, zipq/); docs/journal/2026-12-18-projected-ideas/README.md (#3661 a6) and research/explorations/projected-ideas/results/zip-screen.tsv; research/explorations/wide-lane-chase/ (#3670: spill audit tools/spill.py, the g16q16 layout); research/explorations/narrow-links/ (#3668); docs/journal/2026-12-18-neon-projected-ideas.md (A6, A9); research/distillate/README.md (the i9 run).
+"""
+why = """
+Interleaving is the one walk-overlap lever the 18 December screens projected above 20% of the walk that has not died on registers or on a census. It is under the floor only as a share of today's decode, which the flagship may change. It needs one decisive paper check before any code.
+"""
+stop_test = """
+Kill rule (frozen here): close without building if the frozen projection on the flagship's destination gives a whole-decode gain under the 8.5% floor at every worker count. Otherwise kill on any spill on the walk's dependence chain in the hot loop (rsp reloads; stores declared in DESIGN.md before the audit are allowed, as #3670's g16q16 declared its 17), checked in the assembly in both builds before any timing; or a walk gain under the floor in either build; then report the whole-decode figure beside it, and kill if the whole-decode gain is under the floor. Kill rules stated at 7-10 workers are decided on the i9; the VM screens.
+Nearest dead ends: wider K > 4 MLP and decoupled batch-chase (row 35), K = 6/8 forward lanes (row 65), register-lean-wide-lanes (row 136), boxed-wide-lanes-i9 (row 148), wide-lane-chase (#3670) and narrow-links (#3668), decoder-composition--mtf-symbolic-two-chain-native (row 105: two chains of one block's MTF interleaved in one thread, 1.24-1.27x slower), staggered-phase-pool (row 145) for any parking of a constructed block. What is new: two blocks' walks, each already decoupled from spelling, sharing one load window at fine quanta, on a destination the flagship settled.
+
+Prototype standard (owner, 18 December 2026, prototype batch 2; copied verbatim):
+- Built in the real decoder on its own branch behind a cargo feature, default off. It goes through the real parallel path, with a usable API, on whole files end to end. Not merged: the branch is the deliverable. Production qualification is a separate claim.
+- Starts with a one-page design note: the mechanism, its instruction and memory budget, and a frozen projector prediction.
+- Iterate to the best version, not the first that works. Stop when the gain stops moving or the kill rule fires.
+- Exact against libbzip2 on Wikidata x4 and text_x4, plus malformed inputs. New unsafe code carries B5.
+- Default and 32-byte-aligned builds; nothing under the 8.5% floor counts as a win. Report instructions per output byte alongside time.
+- If the VM result clears the kill rule, queue one short i9 recipe per OPERATIONS.md with an `expect=` estimate.
+- No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name.
+- Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+Placement: branch `prototype/interleaved-walks` on origin; DESIGN.md committed before the code with the frozen prediction; the record lands on master under research/explorations/interleaved-walks/ with a delta. The 32-byte-aligned build is RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'.
+"""
+done_when = "After worker-resident-decode's verdict: research/explorations/interleaved-walks/DESIGN.md with the frozen projection and either a recorded close without building, or origin/prototype/interleaved-walks at a pinned SHA with the spill audit, exactness and malformed parity, VM walk and whole-decode timing in both builds, Ir per output byte, and an i9 recipe read back; a dead-ends row or a follow-up claim; a delta."
+premises = ["docs/journal/2026-12-18-reconcile-screens.md", "research/explorations/reconcile-screens/README.md", "docs/journal/2026-12-18-projected-ideas/README.md", "research/explorations/projected-ideas/results/zip-screen.tsv", "research/explorations/wide-lane-chase/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "frontier/claims/worker-resident-decode.toml"]
+links = ["frontier/claims/worker-resident-decode.toml", "frontier/claims/walk-shape.toml", "https://github.com/lmmx/mibz2/pull/3674", "https://github.com/lmmx/mibz2/pull/3670", "https://github.com/lmmx/mibz2/pull/3668"]

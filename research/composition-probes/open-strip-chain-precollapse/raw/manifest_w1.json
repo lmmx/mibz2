@@ -1,0 +1,14 @@
+{
+  "corpus": "/home/antigravity/lmmx/peers/20261217T151221Z-f41baa-2/corpora/wikidata.bz2",
+  "corpus_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "copies": 4,
+  "workers": 1,
+  "rounds": 9,
+  "arms": {
+    "Q": "0b3ef9e54fd50a2a0fe2b91f1ae5ced9645c9fd2a87a8fd35907b8e019a84817",
+    "M1": "6fdb8113f8ca066344d69dbc34730e5126c6ba7619cdb06711a3769b07f53ac4",
+    "P0": "53a89fdad02753923f9553394cd0f1feb79621836fc18b5218428971b7c7c07a",
+    "M1P": "dfa0f156d99992699fad5d7c0bfb1a1d1a71d9b4cb424e1bdc78e221e6a9d08f",
+    "M1_L12": "49cb0cb2a617020ee23d83e07bb60b897ad2242f04aa6df55c6fe65e74506158"
+  }
+}

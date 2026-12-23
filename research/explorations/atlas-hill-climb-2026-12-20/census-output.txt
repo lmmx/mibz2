@@ -1,0 +1,50 @@
+=== CORPUS: wikidata ===
+  blocks=431 (ge8K=233 lt8K=198 lt8K_bytes=8895) comp_bytes=11854933 magic_hits=431
+  A_huff: used_tbl_hist[0..6]=[0, 190, 7, 0, 1, 0, 233] adj_pair_le7=0/116 (0.0%) all_pair_le7=0/27028 (0.0%) sel_runs=189117 top2_grp_share=50.16% syms=24978868
+  B_mtf: lits=15148085 le7=47.26% le16=84.83% le32=98.48% ge33=1.52% pair16=5940992 (78.44% of lits*0.5) pair16_same_w64=5790714 (76.45%) trip7=1172929 (23.23% of lits/3)
+  B_w64: w64_with_lit=390519 all_le16=64662 (16.56%) all_le32=294797 (75.49%) far16_bins[<1,<5,<15,<30,<50,>=50]=[120, 0, 112, 149, 46, 3]
+  D_F_L16: m=26567574 strips=755015 init=1802955 final=816095 steps=2668945 (sc=0 bw=632132 tw=1049953 eq=986860)
+    puts=1647729 (le3=589551 [35.78%] 4..7=398843 [24.21%] 8..16=281417 [17.08%] 17..32=152527 [9.26%] gt32=225391 [13.68%])
+    put_bytes=32908194 (le3=1420367 4..7=2069933 8..16=3102477 17..32=3443070 gt32=22872347)
+    seal: bands=827851 (lit=458985 [55.44%] inl=262000 [31.65%] long=106866 [12.91%] long_dup_hits=42550 [39.82% of long_bands]) long_codes=64316 long_spells=1708133
+    G2_len16: len16_codes=3331 len16_visits=39767 (vs inline_le15_codes=258669 visits=3146767)
+  D_F_L12: m=24023623 strips=931747 init=2180268 final=959041 steps=3255652 (sc=0 bw=768236 tw=1266189 eq=1221227)
+    puts=2066016 (le3=720087 [34.85%] 4..7=491402 [23.79%] 8..16=352366 [17.06%] 17..32=194926 [9.43%] gt32=307235 [14.87%])
+    put_bytes=45030494 (le3=1736538 4..7=2551032 8..16=3882927 17..32=4399593 gt32=32460404)
+    seal: bands=969943 (lit=543187 [56.00%] inl=293571 [30.27%] long=133185 [13.73%] long_dup_hits=53841 [40.43% of long_bands]) long_codes=79344 long_spells=1624738
+    G2_len16: len16_codes=3936 len16_visits=34165 (vs inline_le15_codes=289635 visits=2656967)
+  D_F_L10: m=22377095 strips=1075206 init=2491845 final=1078994 steps=3724097 (sc=0 bw=878421 tw=1432825 eq=1412851)
+    puts=2394163 (le3=820369 [34.27%] 4..7=563336 [23.53%] 8..16=411188 [17.17%] 17..32=226301 [9.45%] gt32=372969 [15.58%])
+    put_bytes=55183186 (le3=1978769 4..7=2921108 8..16=4540772 17..32=5112124 gt32=40630413)
+    seal: bands=1089278 (lit=614546 [56.42%] inl=322609 [29.62%] long=152123 [13.97%] long_dup_hits=61922 [40.71% of long_bands]) long_codes=90201 long_spells=1560603
+    G2_len16: len16_codes=5230 len16_visits=36693 (vs inline_le15_codes=317379 visits=2409237)
+  D_F_L8: m=20390392 strips=1285931 init=2928821 final=1230452 steps=4373579 (sc=0 bw=1016109 tw=1659101 eq=1698369)
+    puts=2867363 (le3=964726 [33.65%] 4..7=667573 [23.28%] 8..16=492928 [17.19%] 17..32=272574 [9.51%] gt32=469562 [16.38%])
+    put_bytes=70433295 (le3=2324955 4..7=3464418 8..16=5457242 17..32=6161058 gt32=53025622)
+    seal: bands=1239975 (lit=707417 [57.05%] inl=352796 [28.45%] long=179762 [14.50%] long_dup_hits=75699 [42.11% of long_bands]) long_codes=104063 long_spells=1472420
+    G2_len16: len16_codes=6764 len16_visits=37043 (vs inline_le15_codes=346032 visits=2142989)
+=== CORPUS: text ===
+  blocks=52 (ge8K=52 lt8K=0 lt8K_bytes=0) comp_bytes=8343999 magic_hits=3
+  A_huff: used_tbl_hist[0..6]=[0, 0, 0, 0, 0, 0, 52] adj_pair_le7=0/26 (0.0%) all_pair_le7=0/1326 (0.0%) sel_runs=212277 top2_grp_share=43.21% syms=18443704
+  B_mtf: lits=10240638 le7=67.09% le16=85.06% le32=94.86% ge33=5.14% pair16=4027131 (78.65% of lits*0.5) pair16_same_w64=3909733 (76.36%) trip7=1622533 (47.53% of lits/3)
+  B_w64: w64_with_lit=288209 all_le16=52246 (18.13%) all_le32=111718 (38.76%) far16_bins[<1,<5,<15,<30,<50,>=50]=[0, 0, 16, 36, 0, 0]
+=== CORPUS: runs ===
+  blocks=2 (ge8K=2 lt8K=0 lt8K_bytes=0) comp_bytes=149907 magic_hits=1
+  A_huff: used_tbl_hist[0..6]=[0, 0, 0, 0, 0, 0, 2] adj_pair_le7=0/1 (0.0%) all_pair_le7=0/1 (0.0%) sel_runs=2218 top2_grp_share=49.70% syms=247973
+  B_mtf: lits=180023 le7=51.50% le16=53.94% le32=57.14% ge33=42.86% pair16=27253 (30.28% of lits*0.5) pair16_same_w64=26551 (29.50%) trip7=16007 (26.67% of lits/3)
+  B_w64: w64_with_lit=3876 all_le16=1147 (29.59%) all_le32=1148 (29.62%) far16_bins[<1,<5,<15,<30,<50,>=50]=[0, 0, 0, 0, 2, 0]
+=== CORPUS: pattern ===
+  blocks=88 (ge8K=88 lt8K=0 lt8K_bytes=0) comp_bytes=4411 magic_hits=13
+  A_huff: used_tbl_hist[0..6]=[0, 88, 0, 0, 0, 0, 0] adj_pair_le7=44/44 (100.0%) all_pair_le7=3828/3828 (100.0%) sel_runs=88 top2_grp_share=100.00% syms=10538
+  B_mtf: lits=703 le7=100.00% le16=100.00% le32=100.00% ge33=0.00% pair16=351 (99.86% of lits*0.5) pair16_same_w64=300 (85.35%) trip7=176 (75.11% of lits/3)
+  B_w64: w64_with_lit=176 all_le16=176 (100.00%) all_le32=176 (100.00%) far16_bins[<1,<5,<15,<30,<50,>=50]=[88, 0, 0, 0, 0, 0]
+=== CORPUS: records ===
+  blocks=43 (ge8K=43 lt8K=0 lt8K_bytes=0) comp_bytes=38349160 magic_hits=8
+  A_huff: used_tbl_hist[0..6]=[0, 0, 0, 0, 0, 0, 43] adj_pair_le7=0/21 (0.0%) all_pair_le7=0/903 (0.0%) sel_runs=587072 top2_grp_share=44.18% syms=38065034
+  B_mtf: lits=38278496 le7=2.71% le16=5.39% le32=10.27% ge33=89.73% pair16=104519 (0.55% of lits*0.5) pair16_same_w64=102939 (0.54%) trip7=705 (0.01% of lits/3)
+  B_w64: w64_with_lit=600033 all_le16=1 (0.00%) all_le32=1 (0.00%) far16_bins[<1,<5,<15,<30,<50,>=50]=[0, 0, 0, 0, 0, 43]
+=== CORPUS: random ===
+  blocks=36 (ge8K=36 lt8K=0 lt8K_bytes=0) comp_bytes=28380250 magic_hits=6
+  A_huff: used_tbl_hist[0..6]=[0, 0, 0, 0, 0, 0, 36] adj_pair_le7=0/18 (0.0%) all_pair_le7=0/630 (0.0%) sel_runs=368735 top2_grp_share=66.38% syms=31948188
+  B_mtf: lits=31749768 le7=4.87% le16=11.94% le32=24.44% ge33=75.56% pair16=405676 (2.56% of lits*0.5) pair16_same_w64=399246 (2.51%) trip7=3521 (0.03% of lits/3)
+  B_w64: w64_with_lit=499993 all_le16=0 (0.00%) all_le32=0 (0.00%) far16_bins[<1,<5,<15,<30,<50,>=50]=[0, 0, 0, 0, 0, 36]

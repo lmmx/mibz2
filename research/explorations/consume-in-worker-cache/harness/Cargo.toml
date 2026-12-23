@@ -1,0 +1,18 @@
+[package]
+name = "ciwc"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "consume-in-worker-cache: per-block consumers on the decoding worker vs decode-to-buffer then consume (research only)"
+license = "MIT OR Apache-2.0"
+
+# `mibz2-hooked` is a worktree of the pinned base with hook.patch applied (run.sh makes it);
+# master's src/ is never changed (claim rule R1).
+[dependencies]
+mibz2 = { path = "mibz2-hooked", default-features = true }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1

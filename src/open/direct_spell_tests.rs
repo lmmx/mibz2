@@ -478,3 +478,151 @@ fn placed_contiguous_direct_spell_all_arms_exact_and_malformed() {
 }
 
 static ARM_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Verifies `spell_codes_fast` and `spell_program_page` across every `LONG` copy boundary
+/// (`1..=196` including `15/16/17/31/32/33/63/64/65/127/128/129`), exact-sized slices,
+/// `end_max`/`limit` bailouts, and both AVX2 and portable fallback paths.
+#[cfg(feature = "spell-inline-long")]
+#[test]
+fn miri_spell_inline_long_boundaries_and_bailout() {
+    let mut slots = vec![[0u8; INLINE]; 300];
+    let mut widths = vec![0u8; 300];
+    let mut long = Vec::new();
+    for c in 0..256usize {
+        widths[c] = 1;
+        slots[c][0] = c as u8;
+    }
+    for c in 256..272usize {
+        let len = (c - 255).min(INLINE);
+        widths[c] = len as u8;
+        for j in 0..len {
+            slots[c][j] = b'A' + ((c + j) % 26) as u8;
+        }
+    }
+    let long_lens: &[usize] = if cfg!(miri) {
+        &[1, 15, 16, 17, 32, 64, 65, 129]
+    } else {
+        &[
+            1, 2, 7, 15, 16, 17, 24, 31, 32, 33, 47, 48, 63, 64, 65, 95, 96, 127, 128, 129, 195,
+        ]
+    };
+    let avx2_modes: &[bool] = if cfg!(miri) || !Kernels::detect().avx2 {
+        &[false]
+    } else {
+        &[false, true]
+    };
+    for &llen in long_lens {
+        long.clear();
+        let off = long.len() as u32;
+        for j in 0..llen {
+            long.push(((j * 31 + llen) & 0xFF) as u8);
+        }
+        widths[280] = LONG;
+        slots[280][0..4].copy_from_slice(&off.to_le_bytes());
+        slots[280][4..8].copy_from_slice(&(llen as u32).to_le_bytes());
+
+        // Mix literals (0..256), inline non-literals (256..272), and the LONG code (280).
+        let codes: Vec<u16> = vec![
+            b'a' as u16,
+            b'b' as u16,
+            b'c' as u16,
+            b'd' as u16,
+            260,
+            280,
+            b'x' as u16,
+            b'y' as u16,
+            b'z' as u16,
+            b'!' as u16,
+            280,
+            265,
+            b'\n' as u16,
+        ];
+        let mut page = Vec::with_capacity(codes.len() * 2);
+        let mut want = Vec::new();
+        for &c in &codes {
+            page.extend_from_slice(&c.to_le_bytes());
+            let w = widths[usize::from(c)];
+            if w == LONG {
+                want.extend_from_slice(&long);
+            } else {
+                want.extend_from_slice(&slots[usize::from(c)][..usize::from(w)]);
+            }
+        }
+        let exact = page.into_boxed_slice();
+        for &avx2 in avx2_modes {
+            let mut dst = vec![0xAAu8; want.len() + codes.len() * INLINE + 64];
+            let got_n =
+                out_tail_tour::spell_program_page(&exact, &mut dst, &slots, &widths, &long, avx2)
+                    .expect("spell_program_page");
+            assert_eq!(got_n, want.len(), "llen={llen} avx2={avx2}");
+            assert_eq!(&dst[..got_n], want.as_slice(), "llen={llen} avx2={avx2}");
+
+            // Force early bailout on the second LONG word by capping end_max.
+            let first_long_end = 4 + usize::from(widths[260]) + llen;
+            let mut out = vec![0x55u8; want.len() + codes.len() * INLINE + 64];
+            let hit = unsafe {
+                out_tail_tour::spell_codes_fast(
+                    avx2,
+                    &exact,
+                    0,
+                    codes.len(),
+                    out.as_mut_ptr(),
+                    0,
+                    &slots,
+                    &widths,
+                    &long,
+                    first_long_end + 4,
+                    out.len(),
+                )
+            };
+            assert_eq!(
+                hit,
+                out_tail_tour::ChunkHit::Long {
+                    wi: 10,
+                    w: 280,
+                    d: first_long_end + 4,
+                },
+                "bailout llen={llen} avx2={avx2}"
+            );
+            assert_eq!(&out[..first_long_end + 4], &want[..first_long_end + 4]);
+        }
+    }
+}
+
+/// Whole-decode parity on a ~420 KiB repetitive JSON-like block, OpenCells (detected and scalar
+/// kernels), sequential and `decode_parallel` against `Segmented`. It was written to exercise
+/// `wire-branchless` and `chase-wide-const-bits`, but the 0.5.35 B5 review's counters found it
+/// reaches neither the const-bits chase, the AVX2 wire band nor the inline-long speller: it is a
+/// parity check only. The chase's direct differential is
+/// `out_tail_tour::const_bits_chase_tests::miri_const_bits_chase_matches_v2_fast`.
+#[test]
+fn worker_kernel_stack_large_open_block_parity() {
+    if cfg!(miri) {
+        return;
+    }
+    // ~420 KiB semi-structured repetitive JSON-like payload -> single bzip2-9 block.
+    let mut raw = Vec::with_capacity(420_000);
+    let mut seed = 0x1234_5678u32;
+    let keys = [
+        "id", "label", "value", "type", "lang", "rank", "snak", "hash",
+    ];
+    for i in 0..10_500usize {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let k = keys[(seed >> 24) as usize % keys.len()];
+        let v = (seed >> 8) % 997;
+        let line = format!("{{\"k\":\"{k}\",\"i\":{i},\"v\":{v}}}\n");
+        raw.extend_from_slice(line.as_bytes());
+    }
+    let bz = compress_bz2(&raw, 9);
+    let want = decode_with::<crate::bwt::Segmented>(&bz, Kernels::detect()).unwrap();
+    assert_eq!(want, raw);
+
+    let got_open_avx2 = decode_with::<OpenCells>(&bz, Kernels::detect()).unwrap();
+    assert_eq!(got_open_avx2, want);
+    let got_open_scalar = decode_with::<OpenCells>(&bz, Kernels::scalar()).unwrap();
+    assert_eq!(got_open_scalar, want);
+    let got_seq = decode(&bz).unwrap();
+    assert_eq!(got_seq, want);
+    let got_par = crate::decode_parallel(&bz, 2).unwrap();
+    assert_eq!(got_par, want);
+}

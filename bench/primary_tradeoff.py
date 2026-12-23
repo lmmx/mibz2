@@ -23,6 +23,7 @@ Absolute latency (milliseconds), CPU (§2d) and memory (rule 4) are reported and
 says; they are not inputs here. Correctness, memory safety and bounded resources are §1.
 """
 
+TEXT_SMALL_MAX = 1.015
 TEXT_MAX = 1.05
 WIKIDATA_SUBSTANTIAL = 0.95
 RATIO = 3.0
@@ -47,9 +48,18 @@ def assess(cells):
             "precedence): " + "; ".join(map(label, wiki_loss))
         ]
     worst = max(c["point"] for c in text) - 1.0
-    gains = [c for c in wiki if c["hi"] < 1.0 and c["point"] <= WIKIDATA_SUBSTANTIAL]
-    best = max(gains, key=lambda c: 1.0 - c["hi"], default=None)
     head = "text wall loss beyond noise: " + "; ".join(map(label, text_loss))
+    any_gains = [c for c in wiki if c["hi"] < 1.0]
+    if max(c["point"] for c in text) <= TEXT_SMALL_MAX and any_gains:
+        best_any = max(any_gains, key=lambda c: 1.0 - c["hi"])
+        return "delegated", [
+            head,
+            f"inside the delegated envelope (§2 rule 2, 2026-12-20 small-loss clause): "
+            f"worst text loss {worst:.1%} <= {TEXT_SMALL_MAX - 1:.1%} with Wikidata gain "
+            f"{label(best_any)} and no Wikidata loss beyond noise",
+        ]
+    gains = [c for c in any_gains if c["point"] <= WIKIDATA_SUBSTANTIAL]
+    best = max(gains, key=lambda c: 1.0 - c["hi"], default=None)
     why = []
     if max(c["point"] for c in text) > TEXT_MAX:
         why.append(f"a text cell is more than {TEXT_MAX - 1:.0%} slower")

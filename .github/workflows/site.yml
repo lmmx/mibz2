@@ -36,6 +36,8 @@ on:
       - "docs/scripts/**"
       - "docs/site/**"
       - "python/**"
+      - "research/cost-map/results/**"
+      - "research/lean-bwt/**"
       - "src/**"
       - "zensical.toml"
   workflow_run:
@@ -43,6 +45,11 @@ on:
     types: [completed]
     branches: [master]
   workflow_dispatch:
+    inputs:
+      lean_docs:
+        description: "Force rebuild of LeanBwt doc-gen4 HTML (site/lean/)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,12 +68,17 @@ env:
 
 jobs:
   # "legacy" once Pages serves a branch; "unknown" while Pages is not enabled.
+  # Also checks whether research/lean-bwt/** (or the doc-gen4 builder) changed so the
+  # separate cached lean-docs job runs only when needed.
   pages:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: read
+      pull-requests: read
     outputs:
       build_type: ${{ steps.pages.outputs.build_type }}
+      run_lean_docs: ${{ steps.lean.outputs.run_lean_docs }}
     steps:
       - id: pages
         env:
@@ -79,6 +91,42 @@ jobs:
           esac
           echo "Pages build type: ${build_type}"
           echo "build_type=${build_type}" >> "$GITHUB_OUTPUT"
+      - id: lean
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          FORCE_LEAN: ${{ inputs.lean_docs || false }}
+        run: |
+          run_lean=false
+          if [ "${EVENT_ACTION}" = "closed" ]; then
+            run_lean=false
+          elif [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${FORCE_LEAN}" = "true" ]; then
+            run_lean=true
+          elif [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_NUM}" ]; then
+            if gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUM}/files" --paginate --jq '.[].filename' \
+              | grep -Eq '^(research/lean-bwt/|docs/scripts/build_lean_docs\.py$)'; then
+              run_lean=true
+            fi
+          elif [ "${EVENT_NAME}" = "push" ]; then
+            if [ -n "${BEFORE_SHA}" ] && [ "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+              if gh api "repos/${GITHUB_REPOSITORY}/compare/${BEFORE_SHA}...${HEAD_SHA}" --jq '.files[].filename' \
+                | grep -Eq '^(research/lean-bwt/|docs/scripts/build_lean_docs\.py$)'; then
+                run_lean=true
+              fi
+            fi
+            if [ "${run_lean}" = "false" ]; then
+              if ! gh api "repos/${GITHUB_REPOSITORY}/contents/lean/LeanBwt.html?ref=gh-pages" >/dev/null 2>&1; then
+                echo "gh-pages/lean/LeanBwt.html not yet published; bootstrapping lean-docs."
+                run_lean=true
+              fi
+            fi
+          fi
+          echo "run_lean_docs=${run_lean}"
+          echo "run_lean_docs=${run_lean}" >> "$GITHUB_OUTPUT"
 
   build:
     if: github.event.action != 'closed'
@@ -91,7 +139,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
       # The benchmark's records (data only): none yet before master's first Benchmark run
-      - name: Benchmark history, release notes and the journal's bibliography
+      - name: Benchmark history, release notes, stage pages and the journal's bibliography
         run: |
           git fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "no bench-results branch yet"
           python3 docs/scripts/bench_history.py
@@ -100,6 +148,9 @@ jobs:
           python3 docs/scripts/test_record_release_x4.py
           python3 docs/scripts/release_notes.py
           python3 docs/scripts/test_release_notes.py
+          python3 docs/scripts/render_stages.py --check
+          python3 docs/scripts/test_render_stages.py
+          python3 docs/scripts/test_build_lean_docs.py
           python3 docs/scripts/test_check_prose.py
           python3 docs/scripts/bibliography.py
           python3 docs/scripts/test_bibliography.py
@@ -186,10 +237,54 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # LeanBwt-only API docs (doc-gen4 Path B), published under site/lean/. Runs only when
+  # research/lean-bwt/** or docs/scripts/build_lean_docs.py changes (or on first master
+  # bootstrap / explicit workflow_dispatch), keeping normal docs builds fast.
+  lean-docs:
+    if: github.event.action != 'closed' && needs.pages.outputs.run_lean_docs == 'true'
+    needs: pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read Lean toolchain version
+        id: toolchain
+        run: |
+          tag=$(python3 -c "import sys; sys.path.insert(0, 'docs/scripts'); import build_lean_docs as b; print(b.read_toolchain_tag())")
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Lean toolchain tag: ${tag}"
+      - name: Cache elan, doc-gen4 binary, Mathlib index, and Lake oleans
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            ~/.cache/mibz2
+            research/lean-bwt/.lake
+          key: lean-docs-${{ runner.os }}-${{ steps.toolchain.outputs.tag }}-${{ hashFiles('research/lean-bwt/lake-manifest.json', 'research/lean-bwt/lakefile.toml') }}
+          restore-keys: |
+            lean-docs-${{ runner.os }}-${{ steps.toolchain.outputs.tag }}-
+      - name: Install elan if not cached
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build LeanBwt doc-gen4 HTML (Path B)
+        run: python3 docs/scripts/build_lean_docs.py --out site/lean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-docs
+          path: site/lean
+          retention-days: 7
+
   # Production, on the gh-pages branch (created by the first run).
   deploy-branch:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-    needs: build
+    if: >-
+      !cancelled()
+      && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/master'
+      && needs.build.result == 'success'
+      && (needs.lean-docs.result == 'success' || needs.lean-docs.result == 'skipped')
+    needs: [build, lean-docs]
     runs-on: ubuntu-latest
     concurrency:
       group: gh-pages-production
@@ -202,14 +297,37 @@ jobs:
         with:
           name: site
           path: site
+      - if: needs.lean-docs.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-docs
+          path: site/lean
+      - name: Verify stage links against freshly built site/lean/
+        if: needs.lean-docs.result == 'success'
+        # This fresh checkout also needs the generated source for the nav and description checks.
+        run: |
+          python3 docs/scripts/bibliography.py
+          python3 docs/scripts/check_site.py --site site
       # Serve the files as built, without Jekyll.
       - run: touch site/.nojekyll
-      - uses: JamesIves/github-pages-deploy-action@v4.7.4
+      - if: needs.lean-docs.result == 'success'
+        uses: JamesIves/github-pages-deploy-action@v4.7.4
         with:
           branch: gh-pages
           folder: site
           clean: true
           clean-exclude: pr-preview/
+          force: false
+          commit-message: Deploy the documentation site and Lean docs from ${{ github.sha }}
+      - if: needs.lean-docs.result != 'success'
+        uses: JamesIves/github-pages-deploy-action@v4.7.4
+        with:
+          branch: gh-pages
+          folder: site
+          clean: true
+          clean-exclude: |
+            pr-preview/
+            lean/
           force: false
           commit-message: Deploy the documentation site from ${{ github.sha }}
 
@@ -243,7 +361,8 @@ jobs:
       && github.event.pull_request.head.repo.full_name == github.repository
       && needs.pages.outputs.build_type == 'legacy'
       && (needs.build.result == 'success' || github.event.action == 'closed')
-    needs: [pages, build]
+      && (needs.lean-docs.result == 'success' || needs.lean-docs.result == 'skipped' || github.event.action == 'closed')
+    needs: [pages, build, lean-docs]
     runs-on: ubuntu-latest
     concurrency:
       group: gh-pages-preview-${{ github.event.pull_request.number }}
@@ -262,6 +381,11 @@ jobs:
         with:
           name: site
           path: site
+      - if: github.event.action != 'closed' && needs.lean-docs.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-docs
+          path: site/lean
       - uses: rossjrw/pr-preview-action@v1.8.1
         with:
           source-dir: site

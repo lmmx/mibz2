@@ -1,0 +1,565 @@
+{
+  "egraph": {
+    "classes": 13,
+    "enodes": 22,
+    "terms": 80,
+    "local_equations": 9,
+    "ground_equations": 204
+  },
+  "measurement_lock": "a40ffcd0e235d15fd00877bc611dba030c83aee8",
+  "primary": "capRank/tile/P33",
+  "overlap": 0.1641,
+  "non_open_blocks": 198,
+  "default": {
+    "capRank/tile": {
+      "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
+      "features": "par-fused,worker-kernel-stack,retained-ranks",
+      "ms": 98.552,
+      "context": "ship",
+      "gate_ms": 95.59544000000001,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "capRank/tile",
+        "term": "capRank/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "retainedAtPass1",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 99.5077027112573,
+        "retries": 0,
+        "additive_rank": 25,
+        "wall_ms": 98.5286969374359,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "capRank/tile",
+        "term": "capRank/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "retainedAtPass1",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 99.5077027112573,
+        "retries": 0,
+        "additive_rank": 25,
+        "wall_ms": 98.5286969374359,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "capRank/tile",
+        "term": "capRank/tile/P65",
+        "arm": "P65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "retainedAtPass1",
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 99.78227636697498,
+        "retries": 0,
+        "additive_rank": 31,
+        "wall_ms": 99.83300233402264,
+        "delta_ms": 1.2810023340226309,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    },
+    "cap/tile": {
+      "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
+      "features": "par-fused,worker-kernel-stack",
+      "ms": 102.424,
+      "context": "control",
+      "gate_ms": 99.35128,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "cap/tile",
+        "term": "cap/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 103.3797027112573,
+        "retries": 0,
+        "additive_rank": 51,
+        "wall_ms": 102.4006969374359,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "cap/tile",
+        "term": "cap/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 103.3797027112573,
+        "retries": 0,
+        "additive_rank": 51,
+        "wall_ms": 102.4006969374359,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "cap/tile",
+        "term": "cap/tile/P65",
+        "arm": "P65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 103.65427636697498,
+        "retries": 0,
+        "additive_rank": 56,
+        "wall_ms": 103.70500233402264,
+        "delta_ms": 1.2810023340226309,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    },
+    "rank/tile": {
+      "pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "features": "par-fused,worker-kernel-stack,split-flatq,retained-ranks",
+      "ms": 94.494,
+      "context": "STOP",
+      "gate_ms": 91.65917999999999,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "rank/tile",
+        "term": "rank/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "retained",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 95.44970271125729,
+        "retries": 150,
+        "additive_rank": 6,
+        "wall_ms": 94.47069693743589,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "rank/tile",
+        "term": "rank/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "retained",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 95.44970271125729,
+        "retries": 150,
+        "additive_rank": 6,
+        "wall_ms": 94.47069693743589,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "rank/tile",
+        "term": "rank/tile/P65",
+        "arm": "P65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "retained",
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 95.72427636697498,
+        "retries": 150,
+        "additive_rank": 9,
+        "wall_ms": 95.77500233402263,
+        "delta_ms": 1.2810023340226309,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    },
+    "split/tile": {
+      "pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "features": "par-fused,worker-kernel-stack,split-flatq",
+      "ms": 98.614,
+      "context": "STOP",
+      "gate_ms": 95.65558,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "split/tile",
+        "term": "split/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 99.56970271125729,
+        "retries": 150,
+        "additive_rank": 27,
+        "wall_ms": 98.5906969374359,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "split/tile",
+        "term": "split/tile/P33",
+        "arm": "H33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 99.56970271125729,
+        "retries": 150,
+        "additive_rank": 27,
+        "wall_ms": 98.5906969374359,
+        "delta_ms": -0.023303062564110633,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "split/tile",
+        "term": "split/tile/P65",
+        "arm": "P65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 99.84427636697498,
+        "retries": 150,
+        "additive_rank": 33,
+        "wall_ms": 99.89500233402264,
+        "delta_ms": 1.2810023340226309,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    }
+  },
+  "jcc32": {
+    "capRank/tile": {
+      "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
+      "features": "par-fused,worker-kernel-stack,retained-ranks",
+      "ms": 98.646,
+      "context": "ship",
+      "gate_ms": 95.68662,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "capRank/tile",
+        "term": "capRank/tile",
+        "arm": "ship",
+        "from_parent": [],
+        "from_spec": [
+          "retainedAtPass1",
+          "par_fused"
+        ],
+        "additive_ms": 98.646,
+        "retries": 0,
+        "additive_rank": 16,
+        "wall_ms": 98.646,
+        "delta_ms": 0.0,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "capRank/tile",
+        "term": "capRank/tile/P65",
+        "arm": "H65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "retainedAtPass1",
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 99.33837262566625,
+        "retries": 0,
+        "additive_rank": 20,
+        "wall_ms": 99.75226399528185,
+        "delta_ms": 1.10626399528185,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "capRank/tile",
+        "term": "capRank/tile/P33",
+        "arm": "P33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "retainedAtPass1",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 100.1811013417462,
+        "retries": 0,
+        "additive_rank": 31,
+        "wall_ms": 101.4084370342705,
+        "delta_ms": 2.762437034270505,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    },
+    "cap/tile": {
+      "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
+      "features": "par-fused,worker-kernel-stack",
+      "ms": 102.782,
+      "context": "control",
+      "gate_ms": 99.69854,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "cap/tile",
+        "term": "cap/tile",
+        "arm": "ship",
+        "from_parent": [],
+        "from_spec": [
+          "par_fused"
+        ],
+        "additive_ms": 102.782,
+        "retries": 0,
+        "additive_rank": 44,
+        "wall_ms": 102.782,
+        "delta_ms": 0.0,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "cap/tile",
+        "term": "cap/tile/P65",
+        "arm": "H65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 103.47437262566625,
+        "retries": 0,
+        "additive_rank": 47,
+        "wall_ms": 103.88826399528185,
+        "delta_ms": 1.10626399528185,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "cap/tile",
+        "term": "cap/tile/P33",
+        "arm": "P33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 104.3171013417462,
+        "retries": 0,
+        "additive_rank": 59,
+        "wall_ms": 105.5444370342705,
+        "delta_ms": 2.762437034270505,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    },
+    "rank/tile": {
+      "pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "features": "par-fused,worker-kernel-stack,split-flatq,retained-ranks",
+      "ms": 94.98,
+      "context": "STOP",
+      "gate_ms": 92.1306,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "rank/tile",
+        "term": "rank/tile",
+        "arm": "ship",
+        "from_parent": [],
+        "from_spec": [
+          "splitMTF",
+          "retained",
+          "par_fused"
+        ],
+        "additive_ms": 94.98,
+        "retries": 150,
+        "additive_rank": 2,
+        "wall_ms": 94.98,
+        "delta_ms": 0.0,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "rank/tile",
+        "term": "rank/tile/P65",
+        "arm": "H65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "retained",
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 95.67237262566626,
+        "retries": 150,
+        "additive_rank": 4,
+        "wall_ms": 96.08626399528185,
+        "delta_ms": 1.10626399528185,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "rank/tile",
+        "term": "rank/tile/P33",
+        "arm": "P33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "retained",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 96.5151013417462,
+        "retries": 150,
+        "additive_rank": 12,
+        "wall_ms": 97.74243703427051,
+        "delta_ms": 2.762437034270505,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    },
+    "split/tile": {
+      "pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "features": "par-fused,worker-kernel-stack,split-flatq",
+      "ms": 99.295,
+      "context": "STOP",
+      "gate_ms": 96.31615,
+      "programs": 20,
+      "priced": 35,
+      "best": {
+        "parent": "split/tile",
+        "term": "split/tile",
+        "arm": "ship",
+        "from_parent": [],
+        "from_spec": [
+          "splitMTF",
+          "par_fused"
+        ],
+        "additive_ms": 99.295,
+        "retries": 150,
+        "additive_rank": 19,
+        "wall_ms": 99.295,
+        "delta_ms": 0.0,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_pair": {
+        "parent": "split/tile",
+        "term": "split/tile/P65",
+        "arm": "H65",
+        "from_parent": [
+          "twoFlat65"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "par_fused",
+          "twoFlat65"
+        ],
+        "additive_ms": 99.98737262566625,
+        "retries": 150,
+        "additive_rank": 29,
+        "wall_ms": 100.40126399528185,
+        "delta_ms": 1.10626399528185,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "best_worker_copy_pair": {
+        "parent": "split/tile",
+        "term": "split/tile/P33",
+        "arm": "P33",
+        "from_parent": [
+          "twoFlat33"
+        ],
+        "from_spec": [
+          "splitMTF",
+          "par_fused",
+          "twoFlat33"
+        ],
+        "additive_ms": 100.8301013417462,
+        "retries": 150,
+        "additive_rank": 40,
+        "wall_ms": 102.0574370342705,
+        "delta_ms": 2.762437034270505,
+        "overlap_ms": 0.0,
+        "gate": false
+      },
+      "clears": []
+    }
+  }
+}

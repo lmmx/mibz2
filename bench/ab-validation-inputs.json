@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "shared": [
+  "Cargo.lock",
+  "Cargo.toml",
+  "examples/ab.rs",
+  "rust-toolchain.toml",
+  "bench/ab_recipe_ci.py",
+  ".github/workflows/ab-recipe-validation.yml"
+ ],
+ "recipes": {}
+}

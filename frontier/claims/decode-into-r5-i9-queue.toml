@@ -1,0 +1,22 @@
+id = "decode-into-r5-i9-queue"
+title = "Confirm the decode_parallel_into fallback on the i9 after its fix"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-decode-into-r5-i9 record (PR #3899; registration, rules and predictions in research/whole-output-provisioning/r5/ at its reviewed pin)? It asks whether the memory of systems without mremap, SLOWER in bench-decode-into-i9, has no loss after its fix, by the same registered rules, with decode_parallel's general route and the earlier results as guards; and compares the API with the in-memory reader into a reused Vec, which decides nothing.
+"""
+why = """
+Owner decision, 23 December 2026 (docs/journal/decisions.md): take decode_parallel_into to production acceptance on all supported systems, with an independent review of the fix and a short i9 confirmation first. whole-output-provisioning cannot be held while the prototype's PR is open on it, so the run has this card.
+"""
+stop_test = """
+One attempt at the exact reviewed pin, expect=45m, behind live release rows and never displacing them. A void run is repeated only for a named, fixed cause. Registered rules and predictions unchanged. No evidence about fresh-buffer throughput, or about macOS or Windows. The result merges and ships nothing.
+"""
+done_when = """
+The exact-pin receipt and bundle read, the bundle's SHA-256 checked, score.py rerun offline, the result journaled by the registered rule with its misses, and the row retired.
+"""

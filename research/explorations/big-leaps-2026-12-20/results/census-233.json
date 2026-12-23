@@ -1,0 +1,10 @@
+{
+"open_blocks":233,"m_total":26567581,"r_thin":14386594,"bands":405146,"n_total":209697662,
+"l01":{"sel_syms":24971004,"sel_groups_50":499534,"mid_sync_syms_est":11417},
+"l04":{"lf_m_upper_intervals":14791740},
+"l05":{"w1":10851747,"w2":1601666,"w3_8":1402265,"w9_16":530916,"crossings":228016,"parity_ok":0,"outq_p1_l1m":911467,"outq_p1_l2m":853948,"outq_wr_l1m":2153848,"outq_wr_l2m":1758376,"flatq_p1_l1m":868597,"flatq_p1_l2m":843245,"flatq_wr_l1m":2660303,"flatq_wr_l2m":2562716,"direct_acc":30132983,"direct_l1m":2014980,"direct_l2m":1797348},
+"l07_total_visits":26567581,"l07_total_bytes":209697662,"l07":[{"T":16,"visits":1708133,"clean_visits":1703799,"clean_seam_visits":1703799,"covered_bytes":170461048,"clean_bytes":168936857,"distinct_words":64278,"distinct_bytes":6850618},{"T":32,"visits":1241741,"clean_visits":1237861,"clean_seam_visits":1237861,"covered_bytes":160100768,"clean_bytes":158586302,"distinct_words":46730,"distinct_bytes":6444358},{"T":64,"visits":661385,"clean_visits":657642,"clean_seam_visits":657642,"covered_bytes":132233259,"clean_bytes":130723478,"distinct_words":28688,"distinct_bytes":5603345},{"T":128,"visits":398730,"clean_visits":395228,"clean_seam_visits":395228,"covered_bytes":108300472,"clean_bytes":106814364,"distinct_words":16164,"distinct_bytes":4472459},{"T":256,"visits":155215,"clean_visits":151851,"clean_seam_visits":151851,"covered_bytes":62976172,"clean_bytes":61513883,"distinct_words":6478,"distinct_bytes":2727544},{"T":512,"visits":23413,"clean_visits":22834,"clean_seam_visits":22834,"covered_bytes":16321874,"clean_bytes":15951177,"distinct_words":952,"distinct_bytes":739653}],
+"l08":{"top1_rows":31566556,"top4_rows":67615781,"top16_rows":136837328,"top16_runs":3793616,"bot128_rows":0},
+"l12":{"w3_16_cand_runs":1933181,"w3_16_cand_rows":12512502,"w3_16_sel_runs":1035179,"w3_16_sel_rows":6410053,"w2_16_cand_runs":3534847,"w2_16_cand_rows":15715834,"w2_16_sel_runs":1815770,"w2_16_sel_rows":7241373},
+"l13":{"steps":31516613,"puts":7880340,"max_depth":465075,"distinct_long_roots":4989,"lazy_ops":327998}
+}

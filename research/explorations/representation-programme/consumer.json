@@ -1,0 +1,151 @@
+{
+  "x4_front_and_settle_cpu_ms": {
+    "default": {
+      "huffman_scan": 142.5072635,
+      "mtf_rle2": 130.0428575,
+      "rle1": 14.43327,
+      "crc": 50.731523
+    },
+    "jcc32": {
+      "huffman_scan": 142.53527799999998,
+      "mtf_rle2": 128.886091,
+      "rle1": 14.5228005,
+      "crc": 50.639548
+    }
+  },
+  "fixed_wall_ms": 33.65837175,
+  "steps": 838790648.0,
+  "bytes": 838800784.0,
+  "budget_ns_per_step": 0.5987385335035351,
+  "service_proxy_ns": 0.45,
+  "service_fixture_lines": 296,
+  "scope": "32 segmented walks, simulated cache mix, hot chase_k4 service transfer",
+  "gate": "empirical admission only, no measured 32-lane throughput or constructor time",
+  "arms": {
+    "A": {
+      "law": "runs.affineLF",
+      "table_KiB_min_mean_max": [
+        415.09375,
+        547.2416174892704,
+        1447.2734375
+      ],
+      "probes_per_step": 16.087671964602066,
+      "skips_per_step": 0.0,
+      "charged_per_step": 3.8708414212076434,
+      "l2_misses_per_step": 0.3661671726220772,
+      "service_ns_per_byte": 1.7418575908245695,
+      "ideal32_latency_ns_per_byte": 0.6663278847328784,
+      "stream_ns_per_byte": 0.0,
+      "latency_only_lanes_required": 35.612790526519824,
+      "one_service_per_pair_wall_ms": 179.76552303,
+      "no_service_transfer_wall_ms": 89.5500069615,
+      "reuse_dram_bytes_x4": 0,
+      "consumer_ns_per_byte": 1.7418575908245695,
+      "consumer_wall_ms": 146.10715128,
+      "decode_wall_ms": 179.76552303,
+      "free_mtf_decode_ms": 166.87435693,
+      "break_even_ns_per_charged_access": 0.15467916877791854,
+      "decision": "STOP"
+    },
+    "Q": {
+      "law": "runs.affinePsi",
+      "table_KiB_min_mean_max": [
+        415.09375,
+        547.2416174892704,
+        1447.2734375
+      ],
+      "probes_per_step": 16.087469330010936,
+      "skips_per_step": 0.0,
+      "charged_per_step": 3.8442318112254394,
+      "l2_misses_per_step": 0.3642861454506822,
+      "service_ns_per_byte": 1.7298834110293346,
+      "ideal32_latency_ns_per_byte": 0.6620561173930067,
+      "stream_ns_per_byte": 0.0,
+      "latency_only_lanes_required": 35.3844801722055,
+      "one_service_per_pair_wall_ms": 178.76112789,
+      "no_service_transfer_wall_ms": 89.19169078212501,
+      "reuse_dram_bytes_x4": 0,
+      "consumer_ns_per_byte": 1.7298834110293346,
+      "consumer_wall_ms": 145.10275614,
+      "decode_wall_ms": 178.76112789,
+      "free_mtf_decode_ms": 165.86996179,
+      "break_even_ns_per_charged_access": 0.15574985144110576,
+      "decision": "STOP"
+    },
+    "M": {
+      "law": "runs.affinePsi.move",
+      "table_KiB_min_mean_max": [
+        622.640625,
+        820.8624262339056,
+        2170.91015625
+      ],
+      "probes_per_step": 3.570505893384734,
+      "skips_per_step": 0.5705222836485416,
+      "charged_per_step": 1.6356460760158595,
+      "l2_misses_per_step": 0.29669651729355,
+      "service_ns_per_byte": 0.7360318399511654,
+      "ideal32_latency_ns_per_byte": 0.34101609402972377,
+      "stream_ns_per_byte": 0.0016363570017836322,
+      "latency_only_lanes_required": 18.2260640761284,
+      "one_service_per_pair_wall_ms": 93.03900321,
+      "no_service_transfer_wall_ms": 62.262828452875,
+      "reuse_dram_bytes_x4": 4522496,
+      "consumer_ns_per_byte": 0.7360318399511654,
+      "consumer_wall_ms": 61.73840844000001,
+      "decode_wall_ms": 95.39678019000002,
+      "free_mtf_decode_ms": 82.50561409000001,
+      "break_even_ns_per_charged_access": 0.36605628948895524,
+      "decision": "STOP"
+    },
+    "W": {
+      "law": "runs.weightedMatrix",
+      "table_KiB_min_mean_max": [
+        2076.53125,
+        2737.270587446352,
+        7237.4296875
+      ],
+      "probes_per_step": 9.0,
+      "skips_per_step": 0.0,
+      "charged_per_step": 8.293268253033741,
+      "l2_misses_per_step": 4.462956277500128,
+      "service_ns_per_byte": 3.7319256170366195,
+      "ideal32_latency_ns_per_byte": 4.279229126322562,
+      "stream_ns_per_byte": 2.973935648662913,
+      "latency_only_lanes_required": 228.7091595330743,
+      "one_service_per_pair_wall_ms": 392.60044635750006,
+      "no_service_transfer_wall_ms": 392.60044635750006,
+      "reuse_dram_bytes_x4": 8219240704,
+      "consumer_ns_per_byte": 4.279229126322562,
+      "consumer_wall_ms": 358.94207460750005,
+      "decode_wall_ms": 392.60044635750006,
+      "free_mtf_decode_ms": 379.70928025750004,
+      "break_even_ns_per_charged_access": 0.07219572733397499,
+      "decision": "STOP"
+    },
+    "D": {
+      "law": "symbols.column.densePsi",
+      "table_KiB_min_mean_max": [
+        3514.87890625,
+        3515.585803379828,
+        3515.625
+      ],
+      "probes_per_step": 1.0,
+      "skips_per_step": 0.0,
+      "charged_per_step": 0.9267817492404851,
+      "l2_misses_per_step": 0.9208420549772272,
+      "service_ns_per_byte": 0.41704674753856696,
+      "ideal32_latency_ns_per_byte": 1.3244093529036327,
+      "stream_ns_per_byte": 6.4587447135814795,
+      "latency_only_lanes_required": 70.78484022206109,
+      "one_service_per_pair_wall_ms": 575.4183846908,
+      "no_service_transfer_wall_ms": 575.4183846908,
+      "reuse_dram_bytes_x4": 17850412288,
+      "consumer_ns_per_byte": 6.4587447135814795,
+      "consumer_wall_ms": 541.7600129408,
+      "decode_wall_ms": 575.4183846908,
+      "free_mtf_decode_ms": 562.5272185908001,
+      "break_even_ns_per_charged_access": 0.6460404879511411,
+      "decision": "STOP"
+    }
+  }
+}

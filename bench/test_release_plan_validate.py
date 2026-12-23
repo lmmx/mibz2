@@ -174,6 +174,150 @@ class SignalAncestry(unittest.TestCase):
         self.assertIn("is not on master", done.stderr)
 
 
+class SignalAfterUnrelatedPushes(unittest.TestCase):
+    """A History signal waits for ab-recipe-validation on the exact queue-row commit. Unrelated
+    pushes after it must not restart the wait (the pin stays signallable on its own green check),
+    and nothing borrows a later commit's check. A changed or removed row blocks the old pin, for a
+    recipe with a validator (scaling) and one without (in-memory, which none validates)."""
+
+    ROWS = (
+        "bench-release-scaling    master    args=v0.5.33,py-0.5.32    expect=90m    desc\n"
+        "bench-release-in-memory    master    args=v0.5.33    expect=40m    desc\n"
+    )
+    JUST = "validate-bench-release-scaling NEW OLD:\n    echo scaling {{NEW}} {{OLD}}\n"
+    RECIPES = ("bench-release-scaling", "bench-release-in-memory")
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        root = Path(t.name)
+        self.sh("init", "-q", "--bare", "-b", "master", str(root / "origin.git"), cwd=root)
+        self.repo = root / "clone"
+        self.sh("clone", "-q", str(root / "origin.git"), str(self.repo), cwd=root)
+        for k, v in (("user.name", "T"), ("user.email", "t@example.com")):
+            self.sh("config", k, v)
+        (self.repo / "bench").mkdir()
+        (self.repo / "Justfile").write_text(self.JUST)
+        self.commit("base", "# queue\n")
+        self.pin = self.commit("queue: the History runs", "# queue\n" + self.ROWS)
+
+    def sh(self, *args, cwd=None):
+        return subprocess.check_output(["git", *args], cwd=cwd or self.repo, text=True).strip()
+
+    def commit(self, message, queue=None):
+        if queue is None:
+            (self.repo / "unrelated.txt").write_text(message)
+        else:
+            (self.repo / "bench/workstation-queue.txt").write_text(queue)
+        self.sh("add", ".")
+        self.sh("commit", "-qm", message)
+        self.sh("push", "-q", "origin", "HEAD:master")
+        self.sh("fetch", "-q", "origin")
+        return self.sh("rev-parse", "HEAD")
+
+    def check(self, sha, conclusion, id_):
+        return dict(OK["check_runs"][0], id=id_, head_sha=sha, conclusion=conclusion)
+
+    def verdict(self, recipe, checks):
+        runs = {"total_count": len(checks), "check_runs": checks}
+        return ab_recipe_ci.ancestry_refusal(self.repo, self.pin, recipe, queue_at="origin/master") or (
+            ab_recipe_ci.signal_refusal(self.repo, self.pin, recipe, lambda: runs, queue_at="origin/master"))
+
+    def test_unrelated_pushes_leave_the_pin_signallable_on_its_own_check(self):
+        for n in range(3):
+            self.commit(f"unrelated {n}")
+        for recipe in self.RECIPES:
+            self.assertIsNone(self.verdict(recipe, [self.check(self.pin, "success", 1)]), recipe)
+
+    def test_a_cancelled_pin_is_not_rescued_by_a_later_commits_green_check(self):
+        head = self.commit("unrelated")
+        checks = [self.check(self.pin, "cancelled", 1), self.check(head, "success", 2)]
+        why = self.verdict("bench-release-scaling", checks)
+        self.assertIn("ab-recipe-validation must succeed", why)
+        self.assertIn(self.pin[:12], why)
+
+    def test_a_changed_row_blocks_the_old_pin(self):
+        self.commit("unrelated")
+        self.commit("queue: the next release", "# queue\n" + self.ROWS.replace("v0.5.33", "v0.5.34"))
+        for recipe in self.RECIPES:
+            why = self.verdict(recipe, [self.check(self.pin, "success", 1)])
+            self.assertIn("does not carry the default branch's queue row", why, recipe)
+            self.assertIn("v0.5.34", why)
+
+    def test_a_removed_row_blocks_the_old_pin(self):
+        self.commit("queue: retire the History runs", "# queue\n")
+        for recipe in self.RECIPES:
+            why = self.verdict(recipe, [self.check(self.pin, "success", 1)])
+            self.assertIn("no queue row on the default branch any more", why, recipe)
+
+    def test_a_pin_carrying_no_rows_keeps_its_existing_judgement(self):
+        # a research branch's pin carries no queue rows: nothing new is required of it
+        before = self.sh("rev-parse", f"{self.pin}~1")
+        runs = {"check_runs": []}
+        self.assertIsNone(
+            ab_recipe_ci.signal_refusal(self.repo, before, "bench-release-in-memory", lambda: runs, queue_at="origin/master"))
+
+    def test_the_signal_command_refuses_the_old_pin_once_its_row_is_gone(self):
+        self.commit("queue: retire the History runs", "# queue\n")
+        env = {**os.environ, "GH": "false"}
+        done = subprocess.run(
+            ["python3", str(Path(__file__).with_name("ab_recipe_ci.py")), "signal", self.pin,
+             "bench-release-in-memory", "o/r"],
+            cwd=self.repo, env=env, capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("no queue row on the default branch any more", done.stderr)
+
+
+class ValidationWorkflow(unittest.TestCase):
+    """ab-recipe-validation runs in a workflow of its own whose default-branch runs are grouped
+    per commit, so a later push neither cancels nor replaces a pending run for an earlier one."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def workflow(self, name):
+        import yaml
+        return yaml.safe_load((self.ROOT / ".github/workflows" / name).read_text())
+
+    # The workflow's two expressions, pinned verbatim and evaluated with GitHub's `a && b || c`
+    # short-circuit semantics (github.ref and github.sha are never empty).
+    GROUP = (
+        "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}"
+        "-${{ github.event_name == 'schedule' && 'daily' || 'commit' }}"
+    )
+    CANCEL = "${{ github.event_name == 'pull_request' }}"
+
+    def group(self, text, event, ref, sha):
+        self.assertEqual(text, self.GROUP)
+        return f"AB recipe validation-{ref if event == 'pull_request' else sha}-{'daily' if event == 'schedule' else 'commit'}"
+
+    def evaluate(self, text, event, ref, sha):
+        self.assertEqual(text, self.CANCEL)
+        return event == "pull_request"
+
+    def test_the_job_left_test_and_keeps_its_check_name(self):
+        self.assertNotIn("ab-recipe-validation", self.workflow("test.yml")["jobs"])
+        flow = self.workflow("ab-recipe-validation.yml")
+        job = flow["jobs"]["ab-recipe-validation"]
+        self.assertNotIn("name", job)  # the check run is named by the job id
+        checkout = job["steps"][0]
+        self.assertEqual(checkout["with"]["ref"], "${{ github.event.pull_request.head.sha || github.sha }}")
+        self.assertIn("ab_recipe_ci.py aggregate", job["steps"][-1]["run"])  # the aggregate of the matrix
+        on = flow[True]  # YAML 1.1 reads `on` as true
+        self.assertEqual(on["push"]["branches"], ["main", "master"])
+        self.assertNotIn("paths", on["push"])  # every default-branch commit gets its own check
+
+    def test_default_branch_runs_never_share_a_group_but_pull_requests_do(self):
+        conc = self.workflow("ab-recipe-validation.yml")["concurrency"]
+        a = self.group(conc["group"], "push", "refs/heads/master", "a" * 40)
+        b = self.group(conc["group"], "push", "refs/heads/master", "b" * 40)
+        self.assertNotEqual(a, b)
+        self.assertFalse(self.evaluate(conc["cancel-in-progress"], "push", "", ""))
+        p = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "a" * 40)
+        q = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "b" * 40)
+        self.assertEqual(p, q)
+        self.assertTrue(self.evaluate(conc["cancel-in-progress"], "pull_request", "", ""))
+
+
 class WikidataX4(unittest.TestCase):
     """The Wikidata x4 form takes the same two releases and the same whole-output arm."""
 

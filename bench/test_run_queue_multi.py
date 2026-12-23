@@ -487,6 +487,78 @@ fi
         # the new pin is a new experiment: a fresh attempt, never the old one's batches
         self.assertEqual(turns, ["coop-a", "short1", "coop-a", "coop-a", "coop-a"])
 
+    def probe_during(self, recipe):
+        """A hook for a recipe's run: asks the waiting probe its run was given, as the
+        cooperative batch runner does at a batch past batch_seconds, and keeps the answer."""
+        hook = self.tmp / "probe-hook.sh"
+        hook.write_text(
+            f"if [[ $1 == {recipe} ]]; then\n"
+            f"$WORKSTATION_WAITING_PROBE > {self.tmp}/probe.out 2> {self.tmp}/probe.err\n"
+            f"echo $? > {self.tmp}/probe.code\nfi\n"
+        )
+        return hook
+
+    def probe_answer(self):
+        return (
+            int((self.tmp / "probe.code").read_text()),
+            (self.tmp / "probe.out").read_text().splitlines(),
+        )
+
+    def test_waiting_probe_names_other_ready_entries_across_repositories(self):
+        self.a.set_queue("a1", "a2", "a3")
+        self.a.ready("a1", "a2", "a3")
+        git(self.a.dev, "tag", "hold/a3", env=self.env)
+        git(self.a.dev, "push", "-q", "origin", "refs/tags/hold/a3", env=self.env)
+        self.b.set_queue("b1")
+        self.b.ready("b1")
+        self.write_config(self.a.ws, self.b.ws)
+        r = self.run_queue(FAKE_AFTER_RUN=str(self.probe_during("a1")))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        code, lines = self.probe_answer()
+        # the asking attempt and the held entry are left out; the rest are waiting
+        self.assertEqual(code, 0, (self.tmp / "probe.err").read_text())
+        # another repository's entries are counted, never named (the answer is published in
+        # the asking repository's evidence)
+        self.assertEqual(lines, [f"alpha a2 {self.a.head}", "1 entry in another served repository"])
+        # the probe took no lock and ran nothing: the runs are the queue's own
+        self.assertEqual(self.runs(), [("alpha", "a1"), ("beta", "b1"), ("alpha", "a2")])
+
+    def test_waiting_probe_answers_none_when_nothing_else_is_ready(self):
+        self.a.set_queue("a1", "a2")
+        self.a.ready("a1")
+        r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(self.probe_during("a1")))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.probe_answer(), (1, []))
+
+    def test_waiting_probe_leaves_out_the_asking_attempt_by_name(self):
+        # with no ran/ marker to hide it, the asking attempt is left out by
+        # WORKSTATION_QUEUE_CURRENT alone; any other runnable entry is still named
+        self.a.set_queue("a1", "a2")
+        self.a.ready("a1", "a2")
+        probe = lambda current: subprocess.run(
+            ["bash", str(HERE / "run-queue.sh"), "--waiting-probe"],
+            cwd=self.tmp, capture_output=True, text=True, timeout=120,
+            env={**self.env, "WORKSTATION_QUEUE_REPOS": f"{self.a.ws}\n",
+                 "WORKSTATION_QUEUE_CURRENT": current},
+        )
+        r = probe(f"{self.a.ws} a1 {self.a.head}")
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [f"alpha a2 {self.a.head}"]), r.stderr)
+        git(self.a.dev, "tag", "hold/a2", env=self.env)
+        git(self.a.dev, "push", "-q", "origin", "refs/tags/hold/a2", env=self.env)
+        r = probe(f"{self.a.ws} a1 {self.a.head}")
+        self.assertEqual((r.returncode, r.stdout), (1, ""), r.stderr)
+        # a different pin of the same recipe is not the asking attempt
+        r = probe(f"{self.a.ws} a1 {'f' * 40}")
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [f"alpha a1 {self.a.head}"]), r.stderr)
+
+    def test_waiting_probe_cannot_tell_without_its_repositories(self):
+        r = subprocess.run(
+            ["bash", str(HERE / "run-queue.sh"), "--waiting-probe"],
+            cwd=self.tmp, env=self.env, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertEqual(r.stdout, "")
+
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")
         self.a.ready("a1", "a2", "a3")

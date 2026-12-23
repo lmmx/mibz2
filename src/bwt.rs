@@ -155,6 +155,28 @@ pub trait InverseBwt: Default + Send {
         let _ = (r, n, orig_ptr, out, rle_runs, k);
         RunsInvertResult::NotHandled
     }
+
+    /// Research (`split-flatq`): whether this kernel supports the co-designed `SplitMtf + FlatQ16`
+    /// handoff directly from `Runs::split`.
+    #[cfg(feature = "split-flatq")]
+    fn supports_split_flatq(&self) -> bool {
+        false
+    }
+
+    /// Research (`split-flatq`): invert and optionally RLE1-settle directly from `Runs::split`.
+    #[cfg(feature = "split-flatq")]
+    fn invert_and_unrle_split(
+        &mut self,
+        r: &crate::runs::Runs,
+        n: usize,
+        orig_ptr: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: crate::Kernels,
+    ) -> RunsInvertResult {
+        let _ = (r, n, orig_ptr, out, rle_runs, k);
+        RunsInvertResult::NotHandled
+    }
 }
 
 /// Result of [`InverseBwt::invert_and_unrle_runs`].
@@ -1894,7 +1916,8 @@ pub(crate) fn prefetch<const H: u8>(t: *const u32, row: u32) {
             _ => _mm_prefetch::<_MM_HINT_T0>(p as *const i8),
         }
     };
-    #[cfg(target_arch = "aarch64")]
+    // (not under Miri, which interprets no inline assembly: a prefetch is only a hint)
+    #[cfg(all(target_arch = "aarch64", not(miri)))]
     // SAFETY: a prefetch never faults and writes nothing
     unsafe {
         match H {
@@ -1909,7 +1932,7 @@ pub(crate) fn prefetch<const H: u8>(t: *const u32, row: u32) {
             }
         }
     };
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(not(any(target_arch = "x86_64", all(target_arch = "aarch64", not(miri)))))]
     let _ = p;
 }
 

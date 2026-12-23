@@ -1,0 +1,3 @@
+wikidata.bz2 blocks 10 m/n 0.1323 rows/piece 1.889 pieces>16: 275 rows in them: 0.0052 pieces>4: 48184 rows 0.3723
+c00.bin blocks 4 m/n 0.237 rows/piece 1.794 pieces>16: 155 rows in them: 0.0039 pieces>4: 32845 rows 0.3157
+c07.bin blocks 4 m/n 0.2267 rows/piece 1.745 pieces>16: 125 rows in them: 0.0031 pieces>4: 27798 rows 0.2826

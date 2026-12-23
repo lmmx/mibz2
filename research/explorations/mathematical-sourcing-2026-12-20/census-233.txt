@@ -1,0 +1,40 @@
+=== NON-OPEN SUMMARY ===
+non_open_blocks=198 non_open_bytes=8895 (0.00424% of total)
+
+=== OPEN SUMMARY (233 blocks, 1x Wikidata) ===
+open_n=209697662 open_m=26567581 (12.67% of n)
+lit_rows=21672913 (81.58%) inl_2_16=3186535 (11.99%) long=1708133 (6.43%)
+mean_lit_run=258.28 max_nonlit_gap=85053 max_fbucket_m=31256 fbucket_gt_65536=0
+distinct_words=206078 (mean 884.5/blk) unique_long=64278 (mean 275.9/blk) unique_long_bytes=6850618 (mean 28.7 KiB/blk) reuse=24.88x
+bits17_blks=187/233 bits18_blks=46/233 F_kept[k]==L[psi(r)] VERIFIED 26,567,581/26,567,581 (100%)
+
+=== BRIDGE A: PACKED EDGES 8-LANE i9 L1/L2 CACHE SIM ===
+  4.00B (prod edges)  : L1_miss=87.05% (23128365)  L2_miss=32.04% (8511007)
+  2.50B (20-bit)      : L1_miss=81.39% (21622443)  L2_miss=11.71% (3111382)
+  2.25B (18-bit)      : L1_miss=79.83% (21209718)  L2_miss=9.28% (2464572)
+  2.00B (16-bit LB)   : L1_miss=77.94% (20705911)  L2_miss=7.19% (1909052)
+
+=== BRIDGE F: RETURN-WORD LENGTH HISTOGRAM ===
+  len 1      :   21672913 (81.58% rows)     21672913 B (10.34% bytes)  mean=   1.0 B
+  len 2..4   :    1673143 ( 6.30% rows)      4445871 B ( 2.12% bytes)  mean=   2.7 B
+  len 5..8   :     934987 ( 3.52% rows)      5838357 B ( 2.78% bytes)  mean=   6.2 B
+  len 9..16  :     578405 ( 2.18% rows)      7279473 B ( 3.47% bytes)  mean=  12.6 B
+  len 17..32 :     466392 ( 1.76% rows)     10360280 B ( 4.94% bytes)  mean=  22.2 B
+  len 33..64 :     580356 ( 2.18% rows)     27867509 B (13.29% bytes)  mean=  48.0 B
+  len 65..128:     262655 ( 0.99% rows)     23932787 B (11.41% bytes)  mean=  91.1 B
+  len >128   :     398730 ( 1.50% rows)    108300472 B (51.65% bytes)  mean= 271.6 B
+  total_bytes_by_nonlit_first=4894668 long_first_byte_saved=1708133
+
+=== BRIDGE G: OPEN Psi_m MONOTONE PIECES / PGM-INDEX OBSTRUCTION ===
+  psi_m_pieces=14353190 (1.85 rows/piece) f_same_bucket_trans=12214389
+  des(Psi_m)=211711 (0.80% of m)  des(LF_m)=7176377 (27.01% of m)
+  open_f_runs=19505 open_word_runs=405146 (65.58 rows/word_run)
+
+=== FIRST BRIDGE CHAIN 2: L -> Open(LIMIT=16) -> B2 (233 blocks, 233/233 single-cycle) ===
+  quote (") : m2=  2687898 (10.12% of m1)  sum_refs= 26567581 (==m1? true)  inl8_fits=74.00%  distinct_ref_words=  731505  distinct_ref_toks= 17211548 (1.54x dedup)
+  top-4 F   : m2=  6813783 (25.65% of m1)  sum_refs= 26567581 (==m1? true)  inl8_fits=89.90%  distinct_ref_words= 1785615  distinct_ref_toks= 13353522 (1.99x dedup)
+  top-16 F  : m2= 18888024 (71.09% of m1)  sum_refs= 26567581 (==m1? true)  inl8_fits=99.73%  distinct_ref_words=  745693  distinct_ref_toks=  2601324 (10.21x dedup)
+  top-1 F   : m2=  2689041 (10.12% of m1)  sum_refs= 26567581 (==m1? true)  inl8_fits=73.95%  distinct_ref_words=  733161  distinct_ref_toks= 17210595 (1.54x dedup)
+
+=== BRIDGE H: DEPARTURE (N->) VS ARRIVAL (N<-) WAVEFRONT (16 Open blocks, '"' bucket) ===
+  N->=2161135 (mean 135071/blk)  N<-=1249150 (mean 78072/blk)  ratio N<-/N->=0.5780  arr_merges_needed=3965

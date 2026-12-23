@@ -16,16 +16,19 @@ A change merges or becomes a default only with all of these:
   - corrupt input gives the same error as before.
 - **Memory safety:** new `unsafe` code meets B5. That means a written safety argument; Miri, differential, fuzz and mutation testing; and an adversarial review by an agent other than the implementer.
 - **Reproducible evidence:** the figures come from CI's paired bench, or from a workstation run under C5, archived with its digest.
+- **Machine-code parity (owner direction, 20 December 2026):** every paired kernel or binary comparison confirms from the machine code (`objdump -d` / disassembly check archived with the bundle) that both arms were compiled with the same target features and that the hot loop is the intended one, before any result is reported. (The hill-climb session's K1 "-24.5%" was a baseline missing `#[target_feature(enable = "avx2")]`.) Scope (Louis, 20 December 2026): research comparisons (research kernels and hand-built comparison binaries, where one arm can silently lack a target feature), not release gates, which compare published library versions built by the same harness with identical flags; a lost feature there is a real regression the timing catches.
 - **Green CI** on the exact head merged.
 
-## 2. Performance: net useful gain, weighted to what the decoder is for
+## 2. Performance: Wikidata wall time objective, breadth guardrails
 
-The decoder exists mainly for Wikidata dumps and text-like data.
+**The objective is Wikidata wall time.** The other corpora (`text`, `records`, `random`, `pattern`, `onebyte`, `runs`) are **guardrails**: no regression beyond the tolerances below. They are constraints, not equal-weight objectives.
 
 | class | corpora |
 |---|---|
-| **primary** | `wikidata`, `text` |
-| **secondary** | `records`, `random`, `pattern`, `onebyte`, `runs` |
+| **primary** | `wikidata` (objective), `text` (guardrail with delegated envelope) |
+| **secondary** | `records`, `random`, `pattern`, `onebyte`, `runs` (guardrails) |
+
+**Use the cost model asymmetrically (owner direction, 20 December 2026).** Paper pricing (`research/cost-map/plan.py`) may kill a candidate **only on the Wikidata objective**, where the model is calibrated against the i9. On guardrail corpora the model only flags a risk, which the i9 breadth run decides. Never kill a viable idea on an uncalibrated guardrail prediction.
 
 A performance change is **accepted** on its CI paired bench when all of these hold:
 
@@ -36,14 +39,21 @@ A performance change is **accepted** on its CI paired bench when all of these ho
    reject a change; small costs on the less important primary workload must not routinely block a
    substantially larger gain on the principal one.
    - **No primary loss beyond noise:** accepted, as before.
-   - **Delegated envelope.** A `text` wall loss beyond noise is accepted by rule, and reported with
-     its thread counts, percentage and absolute milliseconds, when all of these hold:
-     - there is no Wikidata wall loss beyond noise at any thread count;
-     - every `text` cell is at most 5% slower (point estimate) at every thread count;
-     - some Wikidata cell is at least 5% faster beyond noise (any thread count; it need not be
-       where `text` loses);
-     - that cell's conservative gain (1 − its interval's upper end) is at least three times the
-       largest `text` loss (its point estimate − 1).
+   - **Delegated envelope.**
+     - **Small guardrail / secondary-corpus loss (owner decision, 20 December 2026; prospective):**
+       a non-Wikidata (`text` or secondary-corpus) wall loss of **at most 1.5%** beyond noise (point
+       estimate ≤ 1.015) is within the delegated envelope when at least one Wikidata cell gains
+       beyond noise in the primary build and no Wikidata cell regresses beyond noise. Larger
+       secondary losses still come to the owner.
+     - **Larger `text` loss (> 1.5%, up to 5%; owner decision, 14 December 2026):** a `text` wall
+       loss beyond noise is accepted by rule, and reported with its thread counts, percentage and
+       absolute milliseconds, when all of these hold:
+       - there is no Wikidata wall loss beyond noise at any thread count;
+       - every `text` cell is at most 5% slower (point estimate) at every thread count;
+       - some Wikidata cell is at least 5% faster beyond noise (any thread count; it need not be
+         where `text` loses);
+       - that cell's conservative gain (1 − its interval's upper end) is at least three times the
+         largest `text` loss (its point estimate − 1).
    - **Owner-reserved:** any Wikidata loss beyond noise, and any `text` loss outside the envelope,
      needs Louis's sign-off (the claim's `needs_louis`). The integrating author may defer or abandon
      such a change without asking, and may still refuse a loss inside the envelope whose absolute
@@ -55,10 +65,16 @@ A performance change is **accepted** on its CI paired bench when all of these ho
      §5c recalibration scorer (`two_arm.py --primary-rule 2026-12-14`), new adoption scorers and the
      trade-off sensor (§2a); a scorer frozen for an earlier registration keeps its frozen verdict,
      and production admission is assessed under this rule.
-   - Calibration (the owner's cases): whole-output first-touch (Wikidata 0.77–0.78 at 8–20T against
-     `text` +1.4–3.3%) and the pinned-4 lazy 3/12 retune (Wikidata 0.67 against `text` 4T +3.2%) are
-     inside; the pool dispatch at 10T (Wikidata 0.94 against `text` +15.8%) is outside.
+   - Calibration (the owner's cases): `bench-retained-rank-stack-i9` (`text` 1T +1.3% against
+     Wikidata x1 1T −2.1% and x4 10T −3.9% `jcc32`, 20 December 2026), whole-output first-touch
+     (Wikidata 0.77–0.78 at 8–20T against `text` +1.4–3.3%) and the pinned-4 lazy 3/12 retune
+     (Wikidata 0.67 against `text` 4T +3.2%) are inside; the pool dispatch at 10T (Wikidata 0.94
+     against `text` +15.8%) is outside.
 3. **Bounded secondary losses:**
+   - **At most 1.5% slower beyond noise (owner decision, 20 December 2026):** within the delegated
+     envelope when at least one Wikidata cell gains beyond noise in the primary build and no
+     Wikidata cell regresses beyond noise (see rule 2). Larger secondary losses outside the
+     tolerances below still come to the owner.
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
    - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
@@ -122,10 +138,13 @@ A performance change is **accepted** on its CI paired bench when all of these ho
 
 Such a change merges and releases like a speed gain (RELEASING §1). It is never held for want of a speed gain, and it needs no workstation run unless its memory gain appears only on the target machine. Where its code runs only at thread counts CI can't reach, as with the Open kernel at 6–20 threads, the paired native run in the PR is the evidence, and CI's bench shows there is no loss elsewhere. A change with no memory gain and no speed gain is not a gain under either rule.
 
-A change built for a specific machine, gated on its hardware, is judged on that machine (C5) for its gain. On every other machine it must show that it stays inactive. A deterministic check that the route is not taken, plus a neutral CI bench, settles that. Statistical non-inferiority is not required where the code path is not taken.
+**Routes are gated on general properties, never on CPU identity** (Louis, 17 December 2026; `docs/journal/decisions.md`). No production decision in `src/` may depend on the CPU's vendor, family, model or name. A route measured on one machine is gated on properties the library observes: instruction sets, physical cores, cache size, affinity, CPU quota, and properties of the input. An exact match of those properties chosen to single out the measured machine (its cores plus its cache, say) is identity in disguise and is not allowed either. `tests/cpu_identity.rs` fails if identity returns.
+- **Judging the gain:** a route is judged on the machines that measured it: the i9 (C5), and CI's free runners where their CPUs allow the thread counts. Another machine is not rented or provisioned for it.
+- **Where evidence is missing:** where the evidence does not support the route on a class of machines, such as low core counts, the older route is chosen there by a general property such as core count. Where the property admits machines nobody has measured (other CPUs of the same core count, say), the changelog says so and says how a user selects a different plan.
+- **Inactive elsewhere:** where the route is not taken, a deterministic check that it is not, plus a neutral CI bench, shows it stays inactive. Statistical non-inferiority is not required where the code path is not taken.
 
-**Adaptive dispatch is fair; changing the measurement is not** (Louis, 19 November 2026: "it is ok to detect properties of the input and switch approach accordingly but not to artificially modify the benchmark etc").
-- **Allowed:** choosing a kernel or route per block from properties the decoder observes at run time, such as run density or run structure. LazyCells' density line is an example. The rule should predict which route is cheaper, fitted to measured per-block cost, not to which corpus a block came from. It must hold on held-out data that wasn't used to fit it.
+**Adaptive dispatch is fair; changing the measurement is not** (Louis, 19 November 2026: "it is ok to detect properties of the input and switch approach accordingly but not to artificially modify the benchmark etc"; reinforced 20 December 2026).
+- **Allowed (and required for mixed block effects):** when a change helps one class of block and hurts another, route per block on an intrinsic property known before the costly work, such as run density or run structure. LazyCells' density line is an example. The rule should predict which route is cheaper, fitted to measured per-block cost, not to which corpus a block came from. It must hold on held-out data that wasn't used to fit it. Never route by recognising a corpus or file.
 - **Not allowed:** changing what is measured so that a candidate passes. That covers adding, dropping or reweighting corpora, loosening a guard or bound, swapping the reference, or moving a threshold after its data has been seen.
 - The bench corpora, their classes above and the registered guards stay as they are. A dispatch rule passes or fails on them unchanged.
 
@@ -359,7 +378,11 @@ Prefer designs that are small and exact: paired runs, sign tests, a deterministi
 
 Every experiment names the integration decision it will settle, and when. An instruction-count result is followed promptly by a wall-clock measurement. If the change is faster, it moves towards integration; if not, it is dropped.
 
-Complete causal explanations are welcome, but they are never a precondition for merging a measured gain.
+Complete causal explanations are welcome, and they are not a precondition for merging a measured §1–2 gain. However, **every mechanism claim (cache residency, misses, mispredicts) comes with a counter prediction checked alongside the timing.** A time gain whose stated mechanism is absent from the counters is unexplained, not confirmed (and must not be relied on in downstream forecasts).
+
+**Every paired research kernel or binary comparison confirms from the machine code that both arms were compiled with the same target features and that the hot loop is the intended one, before any result is reported** (e.g., `objdump -d` / disassembly check archived in the run bundle). This guards against silent target-feature mismatches such as the hill-climb session's K1 "-24.5%" baseline missing `#[target_feature(enable = "avx2")]`. It covers research comparisons, not release gates (see §1).
+
+Composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799), recalibrated as new composed readbacks land. Validate the single shared model on each corpus separately; fix misses by finding the missing physical term (often a block statistic such as run-length distribution), never by fitting separate per-corpus prices (a per-corpus correction factor is allowed only as recorded debt, with the gap named).
 
 ### 4a. Decision quality: the cost of evidence must match the decision (Louis, 19 November 2026)
 
@@ -422,3 +445,5 @@ demonstrably near-unchanged, the evidence is:
 - **29 November 2026 — narrow random exception:** the owner favours Wikidata and text over synthetic incompressible data. The 6% ceiling is an explicit policy choice made with #1567's results known, not a blind experimental threshold. #1567's original STOP (including its tighter secondary and memory criteria) remains immutable. A separate production admission may use the revised standing policy on a fresh current-master candidate under the normal exact-head evidence and safety gates, as with #324; no repeat of the old pinned experiment and no relabelling its verdict. Keep `records` and every other secondary corpus and its original policy limits unchanged. A causal explanation is optional if the new production admission passes.
 - **13 December 2026 — CPU time as a weighed cost (§2d):** the owner set this with #3255's whole-output first-touch result known (Wikidata 10T wall 0.818, CPU 1.0285 against a registered 1.02 bound). It is an explicit policy choice, not a blind threshold, and introduces no numerical CPU limit or exchange rate. The r1 verdict remains immutable; a separate production admission may use §2d.
 - **14 December 2026 — peak RSS as a weighed resource cost (§2 rule 4):** the owner set this with #3255's whole-output first-touch result known (Wikidata 10T wall 0.818; peak RSS +11–14%, about 3–4 MiB, on `text` 4T and `random`). It replaces rule 4's former accepted-by-rule path, which required a ≥5% primary gain in the same cell as the growth and growth at most twice that gain, and keeps the 64 MiB absolute line as the rule's boundary rather than a veto. It is an explicit policy choice, not a blind threshold. Frozen verdicts, including those decided on the former memory rule, stand; a separate production admission may use the amended rule.
+- **20 December 2026 — Wikidata objective, breadth guardrails, asymmetric model screening, intrinsic routing, counter-backed mechanism claims, and overlap-corrected forecasts:** standing owner direction recorded verbatim in `docs/journal/decisions.md`. Paper pricing (`research/cost-map/plan.py`) may kill a candidate only on calibrated Wikidata wall time; guardrail corpora only flag risks decided by the i9 breadth run. Every mechanism claim carries a counter prediction checked alongside timing. Composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799).
+- **20 December 2026 — machine-code confirmation for paired kernel and binary comparisons:** standing owner direction recorded verbatim in `docs/journal/decisions.md`. Every paired kernel or binary comparison confirms from the machine code that both arms were compiled with the same target features and that the hot loop is the intended one, before any result is reported (motivated by the hill-climb session's K1 "-24.5%" baseline missing `#[target_feature(enable = "avx2")]`). Scoped the same day to research comparisons, not release gates.

@@ -1,0 +1,146 @@
+Iterations:        100
+Instructions:      2600
+Total Cycles:      927
+Total uOps:        3200
+
+Dispatch Width:    6
+uOps Per Cycle:    3.45
+IPC:               2.80
+Block RThroughput: 5.3
+
+
+Cycles with backend pressure increase [ 65.37% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 18.23% ]
+  - ADLPPort00  [ 0.97% ]
+  - ADLPPort01  [ 18.12% ]
+  - ADLPPort05  [ 8.63% ]
+  - ADLPPort06  [ 0.97% ]
+  Data Dependencies:      [ 65.37% ]
+  - Register Dependencies [ 65.37% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 15.   tzcnt	r11, rdi
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    movzx	r8d, byte ptr [r15 + r11]         ## REGISTER dependency:  r11
+ |      1.    cmp	r8, 33
+ |      2.    jae	.Lt
+ +----> 3.    shl	r8d, 6                            ## REGISTER dependency:  r8d
+ +----> 4.    lea	rdx, [r8 + rcx]                   ## REGISTER dependency:  r8d
+ +----> 5.    add	rdx, -64                          ## REGISTER dependency:  rdx
+ +----> 6.    vpshufb	xmm7, xmm2, xmmword ptr [rdx]     ## REGISTER dependency:  rdx
+ |      7.    vpshufb	xmm8, xmm1, xmmword ptr [rdx + 16]
+ |      8.    vpshufb	xmm9, xmm2, xmmword ptr [rdx + 48]
+ +----> 9.    vpor	xmm2, xmm8, xmm7                  ## REGISTER dependency:  xmm7
+ |      10.   vpshufb	xmm8, xmm1, xmmword ptr [rdx + 32]
+ |      11.   vpor	xmm1, xmm9, xmm8
+ +----> 12.   vmovd	r10d, xmm2                        ## REGISTER dependency:  xmm2
+ |      13.   movzx	r8d, r10b
+ |      14.   test	rdi, rdi
+ |      15.   tzcnt	r11, rdi
+ |      16.   blsr	rdi, rdi
+ |      17.   bzhi	rdx, r9, r11
+ |      18.   shrx	rdx, rdx, rax
+ |      19.   cmp	rdx, 127
+ |      20.   ja	.Lt
+ |      21.   mov	byte ptr [rsi], dl
+ +----> 22.   mov	byte ptr [rsi + 1], r10b          ## REGISTER dependency:  r10d
+ |      23.   add	rsi, 2
+ |      24.   add	dword ptr [rsp + 4*r8 + 448], edx
+ |      25.   jmp	.Lt
+ |
+ |    < loop carried > 
+ |
+ +----> 21.   mov	byte ptr [rsi], dl                ## RESOURCE interference:  ADLPPort04 [ probability: 45% ]
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      5     0.33    *                   movzx	r8d, byte ptr [r15 + r11]
+ 1      1     0.20                        cmp	r8, 33
+ 1      1     0.50                        jae	.Lt
+ 1      1     0.50                        shl	r8d, 6
+ 1      1     1.00                        lea	rdx, [r8 + rcx]
+ 0      1     0.00                        add	rdx, -64
+ 2      8     0.50    *                   vpshufb	xmm7, xmm2, xmmword ptr [rdx]
+ 2      8     0.50    *                   vpshufb	xmm8, xmm1, xmmword ptr [rdx + 16]
+ 2      8     0.50    *                   vpshufb	xmm9, xmm2, xmmword ptr [rdx + 48]
+ 1      1     0.33                        vpor	xmm2, xmm8, xmm7
+ 2      8     0.50    *                   vpshufb	xmm8, xmm1, xmmword ptr [rdx + 32]
+ 1      1     0.33                        vpor	xmm1, xmm9, xmm8
+ 1      3     1.00                        vmovd	r10d, xmm2
+ 1      0     0.20                        movzx	r8d, r10b
+ 1      2     0.20                        test	rdi, rdi
+ 1      3     1.00                        tzcnt	r11, rdi
+ 1      2     0.33                        blsr	rdi, rdi
+ 1      3     1.00                        bzhi	rdx, r9, r11
+ 1      3     0.50                        shrx	rdx, rdx, rax
+ 1      1     0.20                        cmp	rdx, 127
+ 1      1     0.50                        ja	.Lt
+ 2      13    0.50           *            mov	byte ptr [rsi], dl
+ 2      13    0.50           *            mov	byte ptr [rsi + 1], r10b
+ 0      1     0.00                        add	rsi, 2
+ 4      12    0.50    *      *            add	dword ptr [rsp + 4*r8 + 448], edx
+ 0      0     0.00                        jmp	.Lt
+
+
+Resources:
+[0]   - ADLPPort00
+[1]   - ADLPPort01
+[2]   - ADLPPort02
+[3]   - ADLPPort03
+[4]   - ADLPPort04
+[5]   - ADLPPort05
+[6]   - ADLPPort06
+[7]   - ADLPPort07
+[8]   - ADLPPort08
+[9]   - ADLPPort09
+[10]  - ADLPPort10
+[11]  - ADLPPort11
+[12]  - ADLPPortInvalid
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   
+4.03   5.15   2.00   2.00   1.50   4.04   3.80   1.50   1.50   1.50   2.98   2.00    -     
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   Instructions:
+ -      -     0.10   0.13    -      -      -      -      -      -      -     0.77    -     movzx	r8d, byte ptr [r15 + r11]
+0.01    -      -      -      -     0.09   0.11    -      -      -     0.79    -      -     cmp	r8, 33
+0.19    -      -      -      -      -     0.81    -      -      -      -      -      -     jae	.Lt
+0.89    -      -      -      -      -     0.11    -      -      -      -      -      -     shl	r8d, 6
+ -     1.00    -      -      -      -      -      -      -      -      -      -      -     lea	rdx, [r8 + rcx]
+ -      -      -      -      -      -      -      -      -      -      -      -      -     add	rdx, -64
+ -     0.81   0.10   0.08    -     0.19    -      -      -      -      -     0.82    -     vpshufb	xmm7, xmm2, xmmword ptr [rdx]
+ -     0.08   0.10   0.80    -     0.92    -      -      -      -      -     0.10    -     vpshufb	xmm8, xmm1, xmmword ptr [rdx + 16]
+ -     0.92   0.79   0.12    -     0.08    -      -      -      -      -     0.09    -     vpshufb	xmm9, xmm2, xmmword ptr [rdx + 48]
+0.24   0.02    -      -      -     0.74    -      -      -      -      -      -      -     vpor	xmm2, xmm8, xmm7
+ -     0.20   0.10   0.77    -     0.80    -      -      -      -      -     0.13    -     vpshufb	xmm8, xmm1, xmmword ptr [rdx + 32]
+0.86   0.03    -      -      -     0.11    -      -      -      -      -      -      -     vpor	xmm1, xmm9, xmm8
+1.00    -      -      -      -      -      -      -      -      -      -      -      -     vmovd	r10d, xmm2
+ -      -      -      -      -     0.08    -      -      -      -     0.92    -      -     movzx	r8d, r10b
+ -     0.09    -      -      -     0.12    -      -      -      -     0.79    -      -     test	rdi, rdi
+ -     1.00    -      -      -      -      -      -      -      -      -      -      -     tzcnt	r11, rdi
+ -      -      -      -      -     0.79    -      -      -      -     0.21    -      -     blsr	rdi, rdi
+ -     1.00    -      -      -      -      -      -      -      -      -      -      -     bzhi	rdx, r9, r11
+0.03    -      -      -      -      -     0.97    -      -      -      -      -      -     shrx	rdx, rdx, rax
+0.69    -      -      -      -     0.04   0.08    -      -      -     0.19    -      -     cmp	rdx, 127
+0.12    -      -      -      -      -     0.88    -      -      -      -      -      -     ja	.Lt
+ -      -      -      -     0.50    -      -     0.50   0.50   0.50    -      -      -     mov	byte ptr [rsi], dl
+ -      -      -      -     0.50    -      -     0.50   0.50   0.50    -      -      -     mov	byte ptr [rsi + 1], r10b
+ -      -      -      -      -      -      -      -      -      -      -      -      -     add	rsi, 2
+ -      -     0.81   0.10   0.50   0.08   0.84   0.50   0.50   0.50   0.08   0.09    -     add	dword ptr [rsp + 4*r8 + 448], edx
+ -      -      -      -      -      -      -      -      -      -      -      -      -     jmp	.Lt

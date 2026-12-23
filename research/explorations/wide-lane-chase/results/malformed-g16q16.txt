@@ -1,0 +1,30 @@
+0 truncate@592540 direct=refused public=err:Error { kind: Truncated, block: Some(22), bit: Some(4557720) }
+1 flip@10920700.7 direct=refused public=err:Error { kind: RunTooLong, block: Some(393), bit: Some(87324656) }
+2 crc@13 direct=refused public=err:Error { kind: BlockCrc { stored: 4128540830, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+3 truncate@10366730 direct=refused public=err:Error { kind: Truncated, block: Some(383), bit: Some(82699776) }
+4 flip@4284893.1 direct=refused public=err:Error { kind: BlockCrc { stored: 4219528800, computed: 541177374 }, block: Some(159), bit: Some(33946496) }
+5 crc@10 direct=refused public=err:Error { kind: BlockCrc { stored: 2887026884, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+6 truncate@8266828 direct=refused public=err:Error { kind: Truncated, block: Some(299), bit: Some(65789832) }
+7 flip@6829284.5 direct=refused public=err:Error { kind: BlockTooLong, block: Some(257), bit: Some(54334760) }
+8 crc@12 direct=refused public=err:Error { kind: BlockCrc { stored: 4128559812, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+9 truncate@7988821 direct=refused public=err:Error { kind: Truncated, block: Some(287), bit: Some(63701240) }
+10 flip@1632991.2 direct=refused public=err:Error { kind: BlockCrc { stored: 3094114496, computed: 4043442827 }, block: Some(53), bit: Some(12737736) }
+11 crc@10 direct=refused public=err:Error { kind: BlockCrc { stored: 2887026884, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+12 truncate@4763558 direct=refused public=err:Error { kind: Truncated, block: Some(170), bit: Some(37802704) }
+13 flip@8046890.1 direct=refused public=err:Error { kind: BlockCrc { stored: 3512092372, computed: 2127293350 }, block: Some(289), bit: Some(64050488) }
+14 crc@13 direct=refused public=err:Error { kind: BlockCrc { stored: 4128540830, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+15 truncate@9694915 direct=refused public=err:Error { kind: Truncated, block: Some(365), bit: Some(77537736) }
+16 flip@3903235.2 direct=refused public=err:Error { kind: BlockCrc { stored: 178502102, computed: 82177252 }, block: Some(147), bit: Some(31216832) }
+17 crc@10 direct=refused public=err:Error { kind: BlockCrc { stored: 2887026884, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+18 truncate@623197 direct=refused public=err:Error { kind: Truncated, block: Some(24), bit: Some(4885608) }
+19 flip@5398874.1 direct=refused public=err:Error { kind: BlockCrc { stored: 2011288960, computed: 2507078307 }, block: Some(194), bit: Some(42968616) }
+20 crc@11 direct=refused public=err:Error { kind: BlockCrc { stored: 4132341956, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+21 truncate@8747386 direct=refused public=err:Error { kind: Truncated, block: Some(321), bit: Some(69685320) }
+22 flip@3111114.1 direct=refused public=err:Error { kind: BlockTooLong, block: Some(110), bit: Some(24611544) }
+23 crc@13 direct=refused public=err:Error { kind: BlockCrc { stored: 4128540830, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+24 truncate@6987092 direct=refused public=err:Error { kind: Truncated, block: Some(266), bit: Some(55686904) }
+25 flip@3815593.7 direct=refused public=err:Error { kind: BlockCrc { stored: 3913949885, computed: 1969411009 }, block: Some(143), bit: Some(30507896) }
+26 crc@12 direct=refused public=err:Error { kind: BlockCrc { stored: 4128559812, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+27 truncate@8616062 direct=refused public=err:Error { kind: Truncated, block: Some(315), bit: Some(68618696) }
+28 flip@1515270.1 direct=refused public=err:Error { kind: BlockCrc { stored: 3161826311, computed: 4137508746 }, block: Some(52), bit: Some(12061456) }
+29 crc@12 direct=refused public=err:Error { kind: BlockCrc { stored: 4128559812, computed: 4128540868 }, block: Some(0), bit: Some(32) }

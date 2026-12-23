@@ -1,0 +1,10 @@
+# Memory side of the elimination step (Cachegrind via Callgrind --cache-sim, D1 48 KiB 12-way, LL 2 MiB 16-way, as the
+# Emerald Rapids VM's L1d), one timed pass of each arm on elim.dump (233 blocks, 2,668,970 steps a pass). The exactness
+# check runs every arm once more; the rows below are one pass of the arm named.
+arm	Ir	D1 read misses	D1 write misses	LL misses	D1 read misses a step	D1 write misses a step
+A	294967937	776696	503061	0	0.291	0.188
+B	165317420	298	1272053	0	0.000	0.477
+V6	146471887	298	1270121	0	0.000	0.476
+# Every miss is an L2 hit (no LL miss). Charged in full at an L2 latency of about 14-17 cycles, A's read misses add at most
+# about 4-5 cycles a step (estimate 48.5 -> at most ~53 against 44.4 measured); B, V1, V3 and V6 have no read misses,
+# and write misses retire through the store buffer. The memory side cannot close B's or V1's residual (-14%, -10%).

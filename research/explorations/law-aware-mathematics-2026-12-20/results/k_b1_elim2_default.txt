@@ -1,0 +1,5 @@
+EXACTNESS OK: 232/233 blocks (2652805 steps + hash exact)
+Arm 0: 1-blk V6b branched    : med= 22.55 ms [min=21.69, max=24.07] (1.000x, 8.50 ns/step)
+Arm 1: 1-blk Z2-symm b-free  : med= 30.66 ms [min=28.91, max=33.25] (1.359x, 11.56 ns/step)
+Arm 2: 2-blk V6b branched    : med= 26.10 ms [min=24.68, max=27.48] (1.157x, 9.84 ns/step)
+Arm 3: 2-blk Z2-symm b-free  : med= 28.59 ms [min=27.58, max=29.67] (1.268x, 10.78 ns/step)

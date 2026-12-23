@@ -1,0 +1,21 @@
+LEDGER (x1 pass, 10-thread CPU ms):
+  huffman       36.2  15.0%
+  mtf_rle2      30.7  12.7%
+  pass1         22.5   9.3%
+  induction     47.2  19.5%
+  wiring        12.8   5.3%
+  chase         35.3  14.6%
+  spelling      37.0  15.3%
+  settle        19.9   8.2%
+  TOTAL        241.7   (measured stage-counters 10t_par_fused ~ 1070/4 = 267 incl. magic 6)
+  wall estimate x4: 98.6 ms (A1 retained-ranks default measured 94.5, 10t_par_fused 109.1)
+  CPU/x1 needed for 83.88 ms wall: 205.6 -> 14.9% below ledger
+  fresh api_s 143.6 ms: needs 41.6% off wall; best warm 94.49 ms: 11.2% off
+
+Share of regimes (ledger):
+  LONG visits 1.71M cost 24.1 ms = 10.0% of CPU for 81.0% of bytes; unit 14.11 ns for 99.8 B (pure copy 1.70 ns, chunk price 0.017/B)
+
+A: extra 183.1M hops at L1 hit 0.67 ns = 122.7 ms  vs constructor deleted (strip pass1 + induction + wiring) 69.2 ms  -> 1.77x
+A: extra 183.1M hops at L2 hit 1.33 ns = 243.6 ms  vs constructor deleted (strip pass1 + induction + wiring) 69.2 ms  -> 3.52x
+B: chase headroom if every hop were an L1 hit: 17.5 ms = 7.3% of ledger (anchor placement itself is free: 17,561 singleton seeds < 0.04 ms, dead-ends row 142)
+C: settle 19.9 ms; CRC-only floor 12.7 ms; best case 7.2 ms = 3.0% of ledger

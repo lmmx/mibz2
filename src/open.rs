@@ -119,7 +119,14 @@ pub struct Kernel {
     /// the out-tail tour's page list (`out_tail_tour`)
     #[cfg(feature = "out-scratch-flat")]
     tour: out_tail_tour::Arena,
+    #[cfg(feature = "split-flatq")]
+    flatq: flatq::FlatQ16,
     rle_meta: interval_rle::RleMeta,
+    /// The caller's `Kernels::avx2` for this construction (set by `construct_capped`): the
+    /// AVX2 elimination (`atlas-elim-bm8`) runs only when it is set and the CPU has AVX2, so
+    /// `Kernels::scalar()` gets the scalar elimination
+    #[cfg_attr(not(feature = "out-scratch-flat"), allow(dead_code))]
+    elim_avx2: bool,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -296,11 +303,11 @@ impl<const CHUNK: usize, const STRIDE: usize> Pass<'_, CHUNK, STRIDE> {
                     self.grow_edges(at);
                 }
                 let f = &self.f;
-                self.edges[at..at + 3].copy_from_slice(&[
-                    x,
-                    f.thin[a] + f.thick_rows[a],
-                    (w << 8) | u32::from(c),
-                ]);
+                #[cfg(feature = "retained-ranks")]
+                let to_field = f.thin[a];
+                #[cfg(not(feature = "retained-ranks"))]
+                let to_field = f.thin[a] + f.thick_rows[a];
+                self.edges[at..at + 3].copy_from_slice(&[x, to_field, (w << 8) | u32::from(c)]);
             }
             self.ns += 1;
             self.f.thick[a] += 1;
@@ -367,11 +374,11 @@ impl StripState<'_> {
             if self.edges.len() < at + 3 {
                 self.grow_edges(at);
             }
-            self.edges[at..at + 3].copy_from_slice(&[
-                x,
-                thin_a + self.thick_rows[a],
-                (w << 8) | u32::from(c),
-            ]);
+            #[cfg(feature = "retained-ranks")]
+            let to_field = thin_a;
+            #[cfg(not(feature = "retained-ranks"))]
+            let to_field = thin_a + self.thick_rows[a];
+            self.edges[at..at + 3].copy_from_slice(&[x, to_field, (w << 8) | u32::from(c)]);
         }
         self.ns += 1;
         self.thick[a] += 1;
@@ -697,6 +704,7 @@ impl Kernel {
         out: &mut Vec<u8>,
         avx2: bool,
     ) -> Option<(Counts, u32, u32)> {
+        self.elim_avx2 = avx2;
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
         out.resize(n as usize + INLINE, 0);
         #[cfg(feature = "ideal-construction")]
@@ -922,14 +930,29 @@ impl Kernel {
         assert!(m > 0 && all.iter().sum::<u32>() == n);
         stats.retained = m as usize;
         stats.thick = ns;
-        let first = starts(all);
-        let mut write = starts(thick);
         #[cfg(feature = "a6b-endpoint-redesign")]
         let use_redesign = INDUCE && !self.wide(ns);
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         let use_redesign = false;
+        #[cfg(feature = "retained-ranks")]
+        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
+        if INDUCE {
+            kernel_hit!(OpenConstruct);
+            if self.rle_meta.enabled {
+                kernel_hit!(RankSkipProgram);
+            } else if self.wide(ns) {
+                kernel_hit!(RankSkipWide);
+            }
+        }
         let need = if INDUCE {
-            self.arena_words(ns, m as usize)
+            let base = self.arena_words(ns, m as usize);
+            #[cfg(feature = "retained-ranks")]
+            let base = if try_rank {
+                base.max(5 * ns + 4 * Self::nodes_most(ns))
+            } else {
+                base
+            };
+            base
         } else {
             4 * ns
         };
@@ -939,55 +962,6 @@ impl Kernel {
             self.edges.resize(need, 0);
         }
         self.tiles.clear();
-        if !use_redesign {
-            let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
-            let image_order = &mut rest_edges[..ns];
-            let (mut last_x, mut retained_x) = (0, 0u32);
-            for i in 0..ns {
-                let sw = &mut strips_raw[3 * i..3 * i + 3];
-                let byte = (sw[2] & 0xFF) as u8;
-                let width = sw[2] >> 8;
-                let from = sw[0];
-                let a = usize::from(byte);
-                sw[1] += first[a];
-                let to = sw[1];
-                image_order[write[a] as usize] = i as u32;
-                write[a] += 1;
-                if !INDUCE {
-                    if from > last_x {
-                        self.tiles.push(Tile {
-                            end: from,
-                            delta: retained_x.wrapping_sub(last_x),
-                            symbol: TERMINAL,
-                        });
-                        retained_x += from - last_x;
-                    }
-                    last_x = from + width;
-                    self.tiles.push(Tile {
-                        end: last_x,
-                        delta: to.wrapping_sub(from),
-                        symbol: byte.into(),
-                    });
-                }
-            }
-            if !INDUCE {
-                if last_x < n {
-                    self.tiles.push(Tile {
-                        end: n,
-                        delta: retained_x.wrapping_sub(last_x),
-                        symbol: TERMINAL,
-                    });
-                }
-                self.directory.clear();
-                let mut ti = 0;
-                for x in (0..n).step_by(PAGE) {
-                    while self.tiles[ti].end <= x {
-                        ti += 1;
-                    }
-                    self.directory.push(ti as u32);
-                }
-            }
-        }
         self.bands.clear();
         self.spelling.clear();
         if INDUCE && n >= 65_536 {
@@ -1000,32 +974,292 @@ impl Kernel {
         // every block starts from clean metadata, whichever induction route (including the
         // redesign, which collects none) runs: a stale `valid` must never reach `edited_length`
         self.rle_meta.reset();
-        if self.rle_meta.enabled {
-            self.rle_meta.first = first;
-        }
-        let mut cursors = if INDUCE {
-            #[cfg(feature = "a6b-endpoint-redesign")]
-            if use_redesign {
-                self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
-            } else {
-                self.induced_shipped(
-                    ns,
-                    n,
-                    &thin,
-                    &mut stats,
-                    #[cfg(feature = "out-scratch-flat")]
-                    &mut out[heads.free_offset(STRIDE)..],
-                )
-            }
-            #[cfg(not(feature = "a6b-endpoint-redesign"))]
-            self.induced_shipped(
+        #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+        let mut fused_bands: Option<usize> = None;
+        #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+        let try_fused =
+            INDUCE && QUEUE && !use_redesign && !self.rle_meta.enabled && !self.wide(ns) && {
+                #[cfg(test)]
+                {
+                    self.endpoint.clobber == endpoint::Clobber::None
+                }
+                #[cfg(not(test))]
+                {
+                    true
+                }
+            };
+
+        #[cfg(all(
+            feature = "out-scratch-flat",
+            feature = "atlas-fused-seal-wire",
+            feature = "retained-ranks"
+        ))]
+        let fused_rank_res = if try_rank && try_fused {
+            let free_off = heads.free_offset(STRIDE);
+            let (queues_out, scratch_out) = out.split_at_mut(free_off);
+            self.induced_out_scratch_flat_fused::<CHUNK, STRIDE>(
                 ns,
                 n,
+                m,
                 &thin,
+                Some(&thick),
                 &mut stats,
-                #[cfg(feature = "out-scratch-flat")]
+                queues_out,
+                heads,
+                scratch_out,
+            )
+            .map(|(c, fb)| {
+                fused_bands = fb;
+                c
+            })
+        } else {
+            None
+        };
+        #[cfg(not(all(
+            feature = "out-scratch-flat",
+            feature = "atlas-fused-seal-wire",
+            feature = "retained-ranks"
+        )))]
+        let fused_rank_res: Option<[usize; 256]> = None;
+
+        #[cfg(feature = "retained-ranks")]
+        let rank_cursors = if fused_rank_res.is_none() && try_rank {
+            self.induced_rank_edges(
+                ns,
+                n,
+                m,
+                &thin,
+                &thick,
+                &mut stats,
                 &mut out[heads.free_offset(STRIDE)..],
             )
+        } else {
+            None
+        };
+        #[cfg(not(feature = "retained-ranks"))]
+        let rank_cursors: Option<[usize; 256]> = None;
+
+        #[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(unused_mut))]
+        let (first, mut write) = if fused_rank_res.is_some() || rank_cursors.is_some() {
+            ([0u32; 256], [0u32; 256])
+        } else {
+            let first = starts(all);
+            let mut write = starts(thick);
+            #[cfg(feature = "retained-ranks")]
+            if use_redesign {
+                let mut thick_seen = [0u32; 256];
+                let strips_raw = &mut self.edges[..3 * ns];
+                for sw in strips_raw.chunks_exact_mut(3) {
+                    let a = (sw[2] & 0xFF) as usize;
+                    let width = sw[2] >> 8;
+                    sw[1] += thick_seen[a];
+                    thick_seen[a] += width;
+                }
+            }
+            if !use_redesign {
+                #[cfg(feature = "retained-ranks")]
+                let mut thick_seen = [0u32; 256];
+                let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
+                let image_order = &mut rest_edges[..ns];
+                let (mut last_x, mut retained_x) = (0, 0u32);
+                for i in 0..ns {
+                    let sw = &mut strips_raw[3 * i..3 * i + 3];
+                    let byte = (sw[2] & 0xFF) as u8;
+                    let width = sw[2] >> 8;
+                    let from = sw[0];
+                    let a = usize::from(byte);
+                    #[cfg(feature = "retained-ranks")]
+                    {
+                        sw[1] += first[a] + thick_seen[a];
+                        thick_seen[a] += width;
+                    }
+                    #[cfg(not(feature = "retained-ranks"))]
+                    {
+                        sw[1] += first[a];
+                    }
+                    let to = sw[1];
+                    image_order[write[a] as usize] = i as u32;
+                    write[a] += 1;
+                    if !INDUCE {
+                        if from > last_x {
+                            self.tiles.push(Tile {
+                                end: from,
+                                delta: retained_x.wrapping_sub(last_x),
+                                symbol: TERMINAL,
+                            });
+                            retained_x += from - last_x;
+                        }
+                        last_x = from + width;
+                        self.tiles.push(Tile {
+                            end: last_x,
+                            delta: to.wrapping_sub(from),
+                            symbol: byte.into(),
+                        });
+                    }
+                }
+                if !INDUCE {
+                    if last_x < n {
+                        self.tiles.push(Tile {
+                            end: n,
+                            delta: retained_x.wrapping_sub(last_x),
+                            symbol: TERMINAL,
+                        });
+                    }
+                    self.directory.clear();
+                    let mut ti = 0;
+                    for x in (0..n).step_by(PAGE) {
+                        while self.tiles[ti].end <= x {
+                            ti += 1;
+                        }
+                        self.directory.push(ti as u32);
+                    }
+                }
+            }
+            if self.rle_meta.enabled {
+                self.rle_meta.first = first;
+            }
+            (first, write)
+        };
+        let mut cursors = if INDUCE {
+            #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+            let pre_cursors = if let Some(c) = fused_rank_res {
+                Some(c)
+            } else if let Some(c) = rank_cursors {
+                Some(c)
+            } else if try_fused {
+                let free_off = heads.free_offset(STRIDE);
+                let (queues_out, scratch_out) = out.split_at_mut(free_off);
+                self.induced_out_scratch_flat_fused::<CHUNK, STRIDE>(
+                    ns,
+                    n,
+                    m,
+                    &thin,
+                    #[cfg(feature = "retained-ranks")]
+                    None,
+                    &mut stats,
+                    queues_out,
+                    heads,
+                    scratch_out,
+                )
+                .map(|(c, fb)| {
+                    fused_bands = fb;
+                    c
+                })
+            } else {
+                None
+            };
+            #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+            if let Some(c) = pre_cursors {
+                c
+            } else {
+                #[cfg(feature = "retained-ranks")]
+                if try_rank {
+                    self.induced_inline_short(ns, n, &thin, &mut stats)
+                } else {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+                #[cfg(not(feature = "retained-ranks"))]
+                {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+            }
+            #[cfg(not(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire")))]
+            {
+                #[cfg(feature = "retained-ranks")]
+                if let Some(c) = rank_cursors {
+                    kernel_hit!(RankBuilt);
+                    c
+                } else if try_rank {
+                    kernel_hit!(RankFallback);
+                    self.induced_inline_short(ns, n, &thin, &mut stats)
+                } else {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            #[cfg(feature = "out-scratch-flat")]
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+                #[cfg(not(feature = "retained-ranks"))]
+                {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            #[cfg(feature = "out-scratch-flat")]
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+            }
         } else {
             let mut cursors = [0usize; 256];
             let (mut k, mut si) = (0, 0);
@@ -1051,6 +1285,15 @@ impl Kernel {
             cursors
         };
         stats.bands = self.bands.len();
+        #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+        if let Some(nbands) = fused_bands {
+            stats.bands = nbands;
+            self.extra.clear();
+            stats.table_bytes = 4 * m as usize;
+            self.predecessor = None;
+            let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+            return (stats, mark, bits);
+        }
         // the image order and the arena are dead from here: `edges` is written over them
         #[cfg(test)]
         if self.endpoint.clobber == endpoint::Clobber::AllBeforeWire {
@@ -1288,6 +1531,162 @@ impl Kernel {
         }
     }
 
+    /// Research (`split-flatq`): construct directly from `Runs::split` via zero-branch AVX2
+    /// `FlatQ16` inside `out`, run unchanged `induced_out_scratch_flat` on the larger dead tail,
+    /// wire via contiguous AVX2 `FlatQ16`, and run unchanged `out_tail_tour::try_walk_settle`.
+    #[cfg(all(feature = "split-flatq", feature = "out-scratch-flat"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_run_split_with_settle(
+        &mut self,
+        sr: &crate::runs::split16::SplitRuns,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> Option<Result<u32, ()>> {
+        #[cfg(not(target_arch = "x86_64"))]
+        {
+            let _ = (sr, n, p, out, rle_runs, k);
+            return None;
+        }
+        #[cfg(target_arch = "x86_64")]
+        {
+            if !k.avx2
+                || n == 0
+                || n > 900_000
+                || (p as usize) >= n
+                || sr.m == 0
+                || sr.strips.len() < 3 * sr.ns
+            {
+                return None;
+            }
+            out.resize(n + INLINE, 0);
+            // SAFETY: `k.avx2` verified above; `pass1_branchless_u16_avx2` checks `used_bytes <= out.len()`.
+            if !unsafe { flatq::pass1_branchless_u16_avx2(sr, &mut out[..], &mut self.flatq) } {
+                return None;
+            }
+            #[cfg(feature = "trace")]
+            crate::trace::mark(crate::trace::Kind::OpenPass1End, crate::trace::NONE);
+
+            let m = sr.m;
+            let ns = sr.ns;
+            let mut stats = Counts {
+                n,
+                runs: sr.runs,
+                retained: m as usize,
+                thick: ns,
+                ..Counts::default()
+            };
+            let all = std::array::from_fn(|a| sr.thin_cnt[a] + sr.thick_rows[a]);
+            debug_assert!(m > 0 && all.iter().sum::<u32>() == n as u32);
+            let first = starts(all);
+            let mut write = starts(sr.thick);
+            let need = self.arena_words(ns, m as usize);
+            if self.edges.len() < need {
+                let add = need - self.edges.len();
+                self.edges.reserve_exact(add);
+                self.edges.resize(need, 0);
+            }
+            self.tiles.clear();
+            {
+                let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
+                let image_order = &mut rest_edges[..ns];
+                let src = &sr.strips[..3 * ns];
+                for i in 0..ns {
+                    let s0 = src[3 * i];
+                    let s1 = src[3 * i + 1];
+                    let s2 = src[3 * i + 2];
+                    let a = (s2 & 0xFF) as usize;
+                    strips_raw[3 * i] = s0;
+                    strips_raw[3 * i + 1] = s1 + first[a];
+                    strips_raw[3 * i + 2] = s2;
+                    image_order[write[a] as usize] = i as u32;
+                    write[a] += 1;
+                }
+            }
+            self.bands.clear();
+            self.spelling.clear();
+            if n >= 65_536 {
+                self.spelling.reserve_exact(48 * 1024);
+            }
+            self.offsets.clear();
+            self.rle_meta.reset();
+            if self.rle_meta.enabled {
+                self.rle_meta.first = first;
+            }
+            let cursors = self.induced_out_scratch_flat(
+                ns,
+                n as u32,
+                &sr.thin_cnt,
+                &mut stats,
+                &mut out[self.flatq.used_bytes..],
+            );
+            let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+            let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+            if self.edges.len() < m as usize {
+                self.edges.resize(m as usize, 0);
+            }
+            self.extra.clear();
+            if wide {
+                self.extra.resize(m as usize, 0);
+            }
+            self.predecessor = None;
+            let mark = sr.mark;
+            let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+            if !wide && m >= 65_536 && xor {
+                let mark_byte = sr.resolve_mark_byte();
+                self.predecessor = Some(flatq::wire_xor_flatq_u16(
+                    out,
+                    &self.flatq,
+                    &self.bands,
+                    &cursors,
+                    m as usize,
+                    mark,
+                    mark_byte,
+                    bits,
+                    &mut self.edges,
+                ));
+            } else {
+                // SAFETY: `k.avx2` verified above; bands partition `[0..m)` and each byte's bands
+                // sum to `sr.thin_cnt[a]`, staying within `FlatQ16`'s slice inside `out`.
+                unsafe {
+                    flatq::wire_fwd_flatq_u16_avx2(
+                        out,
+                        &self.flatq,
+                        &self.bands,
+                        &cursors,
+                        bits,
+                        wide,
+                        &mut self.edges,
+                        &mut self.extra,
+                        &mut self.rle_meta,
+                    );
+                }
+            }
+            match self.tour.try_walk_settle(
+                &mut self.edges[..m as usize],
+                self.predecessor.is_none() && self.extra.is_empty(),
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                out,
+                rle_runs,
+                k,
+            ) {
+                out_tail_tour::SettleOutcome::Finished(crc) => Some(Ok(crc)),
+                out_tail_tour::SettleOutcome::RetryFromRuns => None,
+                out_tail_tour::SettleOutcome::NotApplied => {
+                    self.walk(n, m as usize, mark, bits, out);
+                    Some(Err(()))
+                }
+            }
+        }
+    }
+
     /// Runs `construct_capped` and, under `ideal-construction`, counts and times the real
     /// construction and records Open's built structures (with the 256 literal slots
     /// pre-populated) in `Mode::Record`.
@@ -1469,6 +1868,29 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
     rle_meta: &mut interval_rle::RleMeta,
 ) {
     let collect_aa = rle_meta.enabled && rle_meta.valid && !wide;
+    #[cfg(feature = "wire-branchless")]
+    {
+        if !wide && !collect_aa {
+            #[cfg(all(target_arch = "x86_64", not(miri)))]
+            if crate::Kernels::detect().avx2 {
+                // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
+                unsafe {
+                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE>(
+                        out, spill, heads, bands, cursors, bits, edges,
+                    );
+                }
+                return;
+            }
+            wire_fwd_edges_plain::<CHUNK, STRIDE>(out, spill, heads, bands, cursors, bits, edges);
+            return;
+        }
+        if !wide {
+            wire_fwd_edges_aa::<CHUNK, STRIDE>(
+                out, spill, heads, bands, cursors, bits, edges, rle_meta,
+            );
+            return;
+        }
+    }
     let mask = (1u32 << bits) - 1;
     let mut k = 0;
     for a in 0..256 {
@@ -1511,6 +1933,242 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
     if collect_aa {
         rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
     }
+}
+
+/// 32-byte-aligned 8-lane `VPMASKMOVD` store masks for `n in 0..=8` (Rank 7a AVX2 path).
+#[cfg(all(
+    any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[repr(align(32))]
+struct WireMask8([[i32; 8]; 9]);
+
+#[cfg(all(
+    any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
+    target_arch = "x86_64",
+    not(miri)
+))]
+static WIRE_MASK8: WireMask8 = WireMask8([
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [-1, 0, 0, 0, 0, 0, 0, 0],
+    [-1, -1, 0, 0, 0, 0, 0, 0],
+    [-1, -1, -1, 0, 0, 0, 0, 0],
+    [-1, -1, -1, -1, 0, 0, 0, 0],
+    [-1, -1, -1, -1, -1, 0, 0, 0],
+    [-1, -1, -1, -1, -1, -1, 0, 0],
+    [-1, -1, -1, -1, -1, -1, -1, 0],
+    [-1, -1, -1, -1, -1, -1, -1, -1],
+]);
+
+/// Branchless AVX2 store of one forward-wiring band (`edges[dst..dst + span] = hi | u16(cur)`).
+/// Shared between `wire_fwd_edges_plain_avx2` and `atlas-fused-seal-wire` (`seal_fused_avx2`).
+///
+/// # Safety (B5)
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+/// - Caller guarantees `cur.len() >= 2 * span`, `dst + span <= edges.len()`, and
+///   `edges_len == edges.len()`.
+/// - Masked stores (`_mm256_maskstore_epi32`) leave lanes `span..` untouched in memory.
+/// - Caller must execute inside `#[target_feature(enable = "avx2")]`.
+#[cfg(all(
+    any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[inline(always)]
+pub(super) unsafe fn wire_band_avx2(
+    edges: &mut [u32],
+    cur: &[u8],
+    dst: usize,
+    span: usize,
+    hi: u32,
+    edges_len: usize,
+) {
+    use std::arch::x86_64::*;
+    let hi_v = _mm256_set1_epi32(hi as i32);
+    if span <= 16 {
+        if cur.len() >= 32 && dst + 16 <= edges_len {
+            let s0 = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
+            let s1 = _mm_loadu_si128(cur.as_ptr().add(16) as *const __m128i);
+            let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+            let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+            let m0 = _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span.min(8)) as *const __m256i);
+            let m1 = _mm256_load_si256(
+                WIRE_MASK8.0.as_ptr().add(span.saturating_sub(8)) as *const __m256i
+            );
+            let dp = edges.as_mut_ptr().add(dst) as *mut i32;
+            _mm256_maskstore_epi32(dp, m0, v0);
+            _mm256_maskstore_epi32(dp.add(8), m1, v1);
+        } else if span >= 8 {
+            let dslice = &mut edges[dst..dst + span];
+            let dst_ptr = dslice.as_mut_ptr();
+            let src_ptr = cur.as_ptr();
+            let s0 = _mm_loadu_si128(src_ptr as *const __m128i);
+            let s1 = _mm_loadu_si128(src_ptr.add(2 * (span - 8)) as *const __m128i);
+            _mm256_storeu_si256(
+                dst_ptr as *mut __m256i,
+                _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v),
+            );
+            _mm256_storeu_si256(
+                dst_ptr.add(span - 8) as *mut __m256i,
+                _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v),
+            );
+        } else if cur.len() >= 16 && dst + 8 <= edges_len {
+            let s = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
+            let v = _mm256_or_si256(_mm256_cvtepu16_epi32(s), hi_v);
+            let mask = _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span) as *const __m256i);
+            _mm256_maskstore_epi32(edges.as_mut_ptr().add(dst) as *mut i32, mask, v);
+        } else {
+            outq::fill_fwd_overlap_branchless(&mut edges[dst..dst + span], &cur[..span * 2], hi);
+        }
+    } else {
+        let dslice = &mut edges[dst..dst + span];
+        let dst_ptr = dslice.as_mut_ptr();
+        let src_ptr = cur.as_ptr();
+        let mut i = 0usize;
+        let limit = span - 16;
+        while i < limit {
+            let s0 = _mm_loadu_si128(src_ptr.add(2 * i) as *const __m128i);
+            let s1 = _mm_loadu_si128(src_ptr.add(2 * i + 16) as *const __m128i);
+            let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+            let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+            _mm256_storeu_si256(dst_ptr.add(i) as *mut __m256i, v0);
+            _mm256_storeu_si256(dst_ptr.add(i + 8) as *mut __m256i, v1);
+            i += 16;
+        }
+        let s0 = _mm_loadu_si128(src_ptr.add(2 * limit) as *const __m128i);
+        let s1 = _mm_loadu_si128(src_ptr.add(2 * limit + 16) as *const __m128i);
+        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+        _mm256_storeu_si256(dst_ptr.add(limit) as *mut __m256i, v0);
+        _mm256_storeu_si256(dst_ptr.add(limit + 8) as *mut __m256i, v1);
+    }
+}
+
+/// Specialized `!wide && !collect_aa` AVX2 forward wiring loop (Rank 7a).
+/// Zero `if wide` / `if collect_aa` checks in the band loop, zero `vzeroupper` transitions, and
+/// branchless two-`vpmaskmovd` (`1..=16`) / 16-wide `vpmovzxwd` (`> 16`) stores via safe
+/// `ReaderOf::wire_with`.
+///
+/// # Safety (B5)
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+/// - `ReaderOf::wire_with` guarantees `cur.len() >= 2 * span` before invoking the fast closure.
+/// - Delegates per-band stores to [`wire_band_avx2`] with exact `edges_len = edges.len()`.
+#[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+) {
+    let edges_len = edges.len();
+    let mut k = 0;
+    for a in 0..256 {
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire_with(edges, dst, span, pack, |edges, cur, hi| {
+                wire_band_avx2(edges, cur, dst, span, hi, edges_len);
+            });
+            k = bend;
+        }
+    }
+}
+
+/// Specialized `!wide && !collect_aa` portable forward wiring loop (Rank 7a).
+#[cfg(feature = "wire-branchless")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+) {
+    let mut k = 0;
+    for a in 0..256 {
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire(&mut edges[dst..dst + span], pack);
+            k = bend;
+        }
+    }
+}
+
+/// Specialized `!wide && collect_aa` forward wiring loop (for `10t_direct` `Program::capture`).
+#[cfg(feature = "wire-branchless")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+    rle_meta: &mut interval_rle::RleMeta,
+) {
+    let mask = (1u32 << bits) - 1;
+    let mut k = 0;
+    for a in 0..256 {
+        rle_meta.aa_band_starts[a] = rle_meta.aa_bands.len() as u32;
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let lo1 = rle_meta.ret_start[a];
+        let hi1 = rle_meta.ret_start[a + 1];
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire(&mut edges[dst..dst + span], pack);
+            if lo1 < hi1 {
+                let y_first = edges[dst] & mask;
+                let y_last = edges[dst + span - 1] & mask;
+                if y_last >= lo1 && y_first < hi1 {
+                    rle_meta.aa_bands.push(interval_rle::AaBand {
+                        dst: dst as u32,
+                        span: span as u32,
+                        y_first,
+                        y_last,
+                    });
+                }
+            }
+            k = bend;
+        }
+    }
+    rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
 }
 
 /// Emit from borrowed Open slices (zero copy): called both from `Kernel::walk` and directly on
@@ -2113,6 +2771,63 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
     ) {
         self.fallback.invert_checkpointed(l, c, checkpoints, p, out);
     }
+
+    #[cfg(feature = "split-flatq")]
+    fn supports_split_flatq(&self) -> bool {
+        cfg!(feature = "out-scratch-flat")
+    }
+
+    #[cfg(feature = "split-flatq")]
+    fn invert_and_unrle_split(
+        &mut self,
+        r: &Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> crate::bwt::RunsInvertResult {
+        #[cfg(not(feature = "out-scratch-flat"))]
+        {
+            let _ = (r, n, p, out, rle_runs, k);
+            crate::bwt::RunsInvertResult::NotHandled
+        }
+        #[cfg(feature = "out-scratch-flat")]
+        {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.took = false;
+            }
+            match self
+                .open
+                .try_run_split_with_settle(&r.split, n, p, out, rle_runs, k)
+            {
+                Some(Ok(crc)) => {
+                    #[cfg(any(test, feature = "trace"))]
+                    {
+                        self.took = true;
+                    }
+                    #[cfg(test)]
+                    {
+                        self.opened += 1;
+                    }
+                    crate::bwt::RunsInvertResult::FinishedCrc(crc)
+                }
+                Some(Err(())) => {
+                    #[cfg(any(test, feature = "trace"))]
+                    {
+                        self.took = true;
+                    }
+                    #[cfg(test)]
+                    {
+                        self.opened += 1;
+                    }
+                    crate::bwt::RunsInvertResult::Inverted
+                }
+                None => crate::bwt::RunsInvertResult::NotHandled,
+            }
+        }
+    }
 }
 
 /// Fast header rule on the block's exact symbol count: a block whose MTF/RLE2 symbols are under
@@ -2553,6 +3268,8 @@ fn records_of(l: &[u8]) -> Vec<u16> {
 }
 
 mod endpoint;
+#[cfg(feature = "split-flatq")]
+mod flatq;
 pub(crate) mod interval_rle;
 mod lanes;
 #[cfg(feature = "out-scratch-flat")]
@@ -2892,6 +3609,156 @@ impl OpenCellsOf<false> {
         );
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+}
+
+#[cfg(all(test, feature = "retained-ranks"))]
+mod retained_e2e_tests {
+    use super::*;
+
+    fn pack_records(runs: &[(u8, u32)]) -> (Vec<u16>, Vec<u8>) {
+        let mut recs = Vec::new();
+        let mut l = Vec::new();
+        for &(c, mut w) in runs {
+            l.extend(std::iter::repeat(c).take(w as usize));
+            while w > 0 {
+                let take = w.min(127);
+                recs.push((u16::from(c) << 8) | (take as u16));
+                w -= take;
+            }
+        }
+        (recs, l)
+    }
+
+    type Case = (&'static [(u8, u32)], &'static [u32]);
+
+    #[test]
+    fn retained_ranks_end_to_end_matches_plain() {
+        let cases: &[Case] = &[
+            // thin-only (ns == 0)
+            (
+                &[(b'a', 5), (b'b', 3), (b'c', 16), (b'a', 2)],
+                &[0, 5, 12, 25],
+            ),
+            // thick run holding primary at start, middle, end
+            (
+                &[(b'z', 1), (b'a', 40), (b'b', 20), (b'a', 17)],
+                &[0, 1, 20, 40, 61, 77],
+            ),
+            // multi-127 merged thick runs with interleaved thin runs
+            (
+                &[
+                    (0, 130),
+                    (1, 3),
+                    (2, 260),
+                    (1, 16),
+                    (0, 18),
+                    (255, 45),
+                    (1, 1),
+                    (0, 127),
+                ],
+                &[0, 65, 130, 200, 392, 412, 500],
+            ),
+            // small block forcing short-tape fallback
+            (&[(b'x', 20), (b'y', 25)], &[0, 10, 44]),
+        ];
+        let mut k = Kernel::default();
+        let mut out = Vec::new();
+        for &(runs, ps) in cases {
+            let (recs, l) = pack_records(runs);
+            let n = l.len();
+            let inj = records_injective(&recs);
+            for &p in ps {
+                let want = b5::plain(&l, p);
+                out.clear();
+                let stats = k
+                    .try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap");
+                assert_eq!(stats.n, n);
+                assert_eq!(&out[..n], &want[..], "mismatch for n={n} p={p}");
+                // Also verify Wide fallback path
+                k.endpoint.force_wide = true;
+                out.clear();
+                k.try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap wide");
+                k.endpoint.force_wide = false;
+                assert_eq!(&out[..n], &want[..], "wide mismatch for n={n} p={p}");
+            }
+        }
+    }
+
+    #[cfg(all(
+        feature = "retained-ranks",
+        any(feature = "atlas-stack", feature = "atlas-fused-seal-wire")
+    ))]
+    #[test]
+    fn composed_retained_and_atlas_matches_plain() {
+        // Includes thin-only, thick-run, multi-127, short-tape fallback, and a large block
+        // exercising composed `retained-ranks` + `atlas-fused-seal-wire` (and any enabled B/D9/P/S/X/M).
+        let mut big = Vec::new();
+        for i in 0..400u32 {
+            let b = (i % 13) as u8;
+            big.push((b, 1 + (i % 15)));
+            if i % 10 == 0 {
+                big.push(((i % 7) as u8, 25 + (i % 140)));
+            }
+        }
+        type DynCase<'a> = (&'a [(u8, u32)], &'a [u32]);
+        let cases: &[DynCase<'_>] = &[
+            (
+                &[(b'a', 5), (b'b', 3), (b'c', 16), (b'a', 2)],
+                &[0, 5, 12, 25],
+            ),
+            (
+                &[(b'z', 1), (b'a', 40), (b'b', 20), (b'a', 17)],
+                &[0, 1, 20, 40, 61, 77],
+            ),
+            (
+                &[
+                    (0, 130),
+                    (1, 3),
+                    (2, 260),
+                    (1, 16),
+                    (0, 18),
+                    (255, 45),
+                    (1, 1),
+                    (0, 127),
+                ],
+                &[0, 65, 130, 200, 392, 412, 500],
+            ),
+            (&[(b'x', 20), (b'y', 25)], &[0, 10, 44]),
+            (&big, &[0, 123, 1024]),
+        ];
+        let mut k = Kernel::default();
+        let mut out = Vec::new();
+        for &(runs, ps) in cases {
+            let (recs, l) = pack_records(runs);
+            let n = l.len();
+            let inj = records_injective(&recs);
+            for &p in ps {
+                let want = b5::plain(&l, p);
+                out.clear();
+                let stats = k
+                    .try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap");
+                assert_eq!(stats.n, n);
+                assert_eq!(&out[..n], &want[..], "composed mismatch for n={n} p={p}");
+                k.endpoint.force_wide = true;
+                out.clear();
+                k.try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap wide");
+                k.endpoint.force_wide = false;
+                assert_eq!(
+                    &out[..n],
+                    &want[..],
+                    "composed wide mismatch for n={n} p={p}"
+                );
+            }
+        }
     }
 }

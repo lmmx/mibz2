@@ -1,0 +1,39 @@
+induced_out_scratch_flat_with: MISSING
+d9_capture: FOUND 1
+  <mibz2::open::endpoint::out_scratch_flat::d9_capture::replay_classic>:
+     b0170:	55                   	push   %rbp
+     b0171:	41 57                	push   %r15
+     b0173:	41 56                	push   %r14
+     b0175:	41 55                	push   %r13
+     b0177:	41 54                	push   %r12
+     b0179:	53                   	push   %rbx
+     b017a:	48 81 ec 00 10 00 00 	sub    $0x1000,%rsp
+     b0181:	48 c7 04 24 00 00 00 	movq   $0x0,(%rsp)
+     b0188:	00 
+     b0189:	48 81 ec 58 07 00 00 	sub    $0x758,%rsp
+     b0190:	48 89 f3             	mov    %rsi,%rbx
+     b0193:	49 89 fe             	mov    %rdi,%r14
+     b0196:	48 8d bc 24 30 03 00 	lea    0x330(%rsp),%rdi
+     b019d:	00 
+     b019e:	4c 8b 3d 93 cb 03 00 	mov    0x3cb93(%rip),%r15        # ecd38 <memset@GLIBC_2.2.5>
+     b01a5:	ba 00 04 00 00       	mov    $0x400,%edx
+     b01aa:	31 f6                	xor    %esi,%esi
+replay_classic: FOUND 1
+  <mibz2::open::endpoint::out_scratch_flat::d9_capture::replay_classic>:
+     b0170:	55                   	push   %rbp
+     b0171:	41 57                	push   %r15
+     b0173:	41 56                	push   %r14
+     b0175:	41 55                	push   %r13
+     b0177:	41 54                	push   %r12
+     b0179:	53                   	push   %rbx
+     b017a:	48 81 ec 00 10 00 00 	sub    $0x1000,%rsp
+     b0181:	48 c7 04 24 00 00 00 	movq   $0x0,(%rsp)
+     b0188:	00 
+     b0189:	48 81 ec 58 07 00 00 	sub    $0x758,%rsp
+     b0190:	48 89 f3             	mov    %rsi,%rbx
+     b0193:	49 89 fe             	mov    %rdi,%r14
+     b0196:	48 8d bc 24 30 03 00 	lea    0x330(%rsp),%rdi
+     b019d:	00 
+     b019e:	4c 8b 3d 93 cb 03 00 	mov    0x3cb93(%rip),%r15        # ecd38 <memset@GLIBC_2.2.5>
+     b01a5:	ba 00 04 00 00       	mov    $0x400,%edx
+     b01aa:	31 f6                	xor    %esi,%esi

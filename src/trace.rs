@@ -1058,7 +1058,7 @@ mod tests {
         let mut data = compress(&letters(70_000, 7), level);
         data.extend(compress(&letters(99_000, 11), level));
         let k = Kernels::detect();
-        let pad = if k.avx2 { 64 } else { 0 };
+        let pad = if k.avx2 || k.neon() { 64 } else { 0 };
         let mut sc = Scanner::new(SliceSource(&data));
         let mut scratch = Scratch::<crate::bwt::Segmented>::default();
         let (mut out, mut syms) = (Vec::new(), Vec::new());
@@ -1138,8 +1138,8 @@ mod tests {
         }
         assert_eq!(compact_cap, entry(&l, "symbols").alloc);
         assert_eq!(syms_cap, 2 * entry(&l, "symbols").alloc);
-        // a block's output buffer: rows + 64 reserved (AVX2's RLE1, rows for the scalar
-        // one), grown as Vec grows
+        // a block's output buffer: rows + 64 reserved (the SIMD RLE1's, AVX2 or NEON; rows
+        // for the scalar one), grown as Vec grows
         assert_eq!(out.capacity(), out_cap);
         within("out", out.capacity() + 64 - pad);
         // every buffer a worker has is in the ledger

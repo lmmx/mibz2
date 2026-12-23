@@ -1,0 +1,392 @@
+seq Error { kind: Truncated, block: Some(1), bit: Some(740) }
+local Error { kind: Truncated, block: Some(1), bit: Some(740) }
+direct Error { kind: Truncated, block: Some(1), bit: Some(740) }
+pool 22000 7668902758651356762 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(740) } }
+seq Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+local Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+direct Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+local Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+direct Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+local Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+direct Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadCodeLength, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+local Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+direct Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } }
+seq Error { kind: TrailingData, block: None, bit: Some(824) }
+local Error { kind: TrailingData, block: None, bit: Some(824) }
+direct Error { kind: TrailingData, block: None, bit: Some(824) }
+pool 22000 7668902758651356762 Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(824) } }
+seq Error { kind: NotBz2, block: None, bit: Some(0) }
+local Error { kind: NotBz2, block: None, bit: Some(0) }
+direct Error { kind: NotBz2, block: None, bit: Some(0) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } }
+seq Error { kind: Randomised, block: Some(0), bit: Some(32) }
+local Error { kind: Randomised, block: Some(0), bit: Some(32) }
+direct Error { kind: Randomised, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Randomised, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(1), bit: Some(856) }
+local Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(1), bit: Some(856) }
+direct Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(1), bit: Some(856) }
+pool 22000 7668902758651356762 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4306119, computed: 2151789767 }, block: Some(1), bit: Some(856) } }
+seq Error { kind: Truncated, block: Some(1), bit: Some(856) }
+local Error { kind: Truncated, block: Some(1), bit: Some(856) }
+direct Error { kind: Truncated, block: Some(1), bit: Some(856) }
+pool 22000 7668902758651356762 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(856) } }
+seq 5000000 a502d677ee4dc2e5
+local 5000000 a502d677ee4dc2e5
+direct 5000000 a502d677ee4dc2e5
+pool 5000000 1808504320951679080
+seq 31750700 6d2b7e4b6b9655fd
+local 31750700 6d2b7e4b6b9655fd
+direct 31750700 6d2b7e4b6b9655fd
+pool 31750700 1028288895935529104
+seq 869001 e6f107d1a1f32348
+local 869001 e6f107d1a1f32348
+direct 869001 e6f107d1a1f32348
+pool 869001 279090110285149342
+seq 869000 b15a1735728adbb9
+local 869000 b15a1735728adbb9
+direct 869000 b15a1735728adbb9
+pool 869000 279090110285149309
+seq 3269061 b97228d673a4cf91
+local 3269061 b97228d673a4cf91
+direct 3269061 b97228d673a4cf91
+pool 3269061 9051681729581019628
+seq Error { kind: Empty, block: None, bit: Some(0) }
+local Error { kind: Empty, block: None, bit: Some(0) }
+direct Error { kind: Empty, block: None, bit: Some(0) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Empty, block: None, bit: Some(0) } }
+seq Error { kind: NotBz2, block: None, bit: Some(0) }
+local Error { kind: NotBz2, block: None, bit: Some(0) }
+direct Error { kind: NotBz2, block: None, bit: Some(0) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+local Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+direct Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+local Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+direct Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+local Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+direct Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadCodeLength, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+local Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+direct Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+local Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+direct Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq 869001 e6f107d1a1f32348
+local 869001 e6f107d1a1f32348
+direct 869001 e6f107d1a1f32348
+pool 869001 279090110285149342
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+local Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+direct Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+local Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+direct Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+local Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+direct Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+local Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+direct Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+local Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+direct Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 1108214261 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 1108214261 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 1108214261 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 1108214261 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 534797579 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 534797579 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 534797579 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 534797579 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 2711892582 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 2711892582 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 2711892582 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 2711892582 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 2697869174 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 2697869174 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 2697869174 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 2697869174 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 2055367002 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 2055367002 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 2055367002 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 2055367002 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 515393287 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 515393287 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 515393287 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 515393287 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 2051216643 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 2051216643 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 2051216643 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 2051216643 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 88606688 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 88606688 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 88606688 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 88606688 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 558593906 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 558593906 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 558593906 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 558593906 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 2298392553 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 2298392553 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 2298392553 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 2298392553 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 3713152400 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 3713152400 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 3713152400 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 3713152400 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 669273348 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 669273348 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 669273348 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 669273348 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 2555831269 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 2555831269 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 2555831269 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 2555831269 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 399570145 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 399570145 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 399570145 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 399570145 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 1072024864 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 1072024864 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 1072024864 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 1072024864 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 3088923970 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 3088923970 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 3088923970 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 3088923970 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 3098632424 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 3098632424 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 3098632424 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 3098632424 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 793514881 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 793514881 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 793514881 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 793514881 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 415586231 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 415586231 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 415586231 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 415586231 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockCrc { stored: 1329572170, computed: 120357249 }, block: Some(0), bit: Some(32) }
+local Error { kind: BlockCrc { stored: 1329572170, computed: 120357249 }, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockCrc { stored: 1329572170, computed: 120357249 }, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1329572170, computed: 120357249 }, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+local Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+direct Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: BlockTooLong, block: Some(0), bit: Some(32) } }
+seq Error { kind: Truncated, block: Some(0), bit: Some(32) }
+local Error { kind: Truncated, block: Some(0), bit: Some(32) }
+direct Error { kind: Truncated, block: Some(0), bit: Some(32) }
+pool 0 0 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } }
+seq Error { kind: BadBlockMagic, block: Some(1), bit: Some(2189) }
+local Error { kind: BadBlockMagic, block: Some(1), bit: Some(2189) }
+direct Error { kind: BadBlockMagic, block: Some(1), bit: Some(2189) }
+pool 869001 279090110285149342 Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(1), bit: Some(2189) } }
+seq Error { kind: Truncated, block: Some(1), bit: Some(2189) }
+local Error { kind: Truncated, block: Some(1), bit: Some(2189) }
+direct Error { kind: Truncated, block: Some(1), bit: Some(2189) }
+pool 869001 279090110285149342 Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(2189) } }
+seq Error { kind: StreamCrc { stored: 1327475018, computed: 1329572170 }, block: Some(1), bit: Some(2189) }
+local Error { kind: StreamCrc { stored: 1327475018, computed: 1329572170 }, block: Some(1), bit: Some(2189) }
+direct Error { kind: StreamCrc { stored: 1327475018, computed: 1329572170 }, block: Some(1), bit: Some(2189) }
+pool 869001 279090110285149342 Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1327475018, computed: 1329572170 }, block: Some(1), bit: Some(2189) } }

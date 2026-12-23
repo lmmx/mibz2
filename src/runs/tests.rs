@@ -1238,6 +1238,92 @@ fn miri_runs_front_word_boundaries_and_edges() {
     }
 }
 
+/// Exercise the compact byte front and its implicit end marker independently of
+/// the public SIMD front. Both use the same NEON move-to-front pass.
+#[test]
+fn compact_front_against_scalar_column() {
+    let mut rng = Rng(0x3c6e_f372_fe94_f82b);
+    let k = Kernels::detect();
+    let mut got = Runs::default();
+    let (mut col, mut counts) = (Vec::new(), [0; 256]);
+    for case in 0..1024 {
+        let mut b = synthetic(&mut rng, 1024);
+        b.syms.push(b.eob);
+        b.max_len = rng.below(10_000) as usize;
+        let compact = crate::block::CompactSymbols {
+            crc: 0,
+            orig_ptr: b.orig_ptr,
+            seq_to_unseq: b.seq_to_unseq,
+            syms: crate::block::SymBuf::from_u16_slice(&b.syms, b.eob),
+            eob: b.eob,
+            max_len: b.max_len,
+        };
+        let want = mtf::mtf_scalar(&b, &mut col, &mut counts);
+        assert_eq!(front_compact(&compact, &mut got, k), want, "case {case}");
+        if let Ok(n) = want {
+            let (runs, per) = runs_of_column(&col);
+            assert_eq!(got.runs, runs, "case {case}");
+            assert_eq!(got.per, per, "case {case}");
+            assert_eq!(got.counts, counts, "case {case}");
+            assert!(got.trusted && got.len == n);
+        } else {
+            assert!(!got.trusted);
+        }
+    }
+}
+
+/// Check the last bitmap word, both slack words and the unaligned count across
+/// word boundaries. A fresh allocation for each call exposes undersized reserves.
+#[test]
+fn miri_runs_front_fresh_bitmaps() {
+    for end in [191, 192, 193, 255, 256, 257, 319, 320] {
+        for trailing in [0, 1, 3] {
+            let mut syms: Vec<u16> = (0..end - trailing)
+                .map(|i| [2, 3, 17, 32, 33, 255][i % 6])
+                .collect();
+            syms.resize(end, 0);
+            syms.push(257);
+            let b = Symbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: std::array::from_fn(|i| i as u8),
+                syms,
+                eob: 257,
+                max_len: 512,
+            };
+            let compact = crate::block::CompactSymbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: b.seq_to_unseq,
+                syms: crate::block::SymBuf::from_u16_slice(&b.syms, b.eob),
+                eob: b.eob,
+                max_len: b.max_len,
+            };
+            let k = Kernels::detect();
+            let mut scalar = Runs::default();
+            let want = front_scalar(&b, &mut scalar).unwrap();
+            for narrow in [false, true] {
+                let mut got = Runs::default();
+                let n = if narrow {
+                    front_compact(&compact, &mut got, k)
+                } else {
+                    front(&b, &mut got, k)
+                };
+                assert_eq!(n, Ok(want));
+                assert_eq!(got.runs, scalar.runs);
+                assert_eq!(got.counts, scalar.counts);
+                assert_eq!(got.per, scalar.per);
+                assert!(got.trusted && got.len == want);
+                #[cfg(target_arch = "aarch64")]
+                if k.neon {
+                    assert_eq!(got.lit.len(), end / 64 + 3);
+                    assert_eq!(got.one.len(), got.lit.len());
+                }
+            }
+        }
+    }
+}
+
 /// Compact `u8 + pos256` `takes_runs_compact` / `front_compact` parity against shipped `Vec<u16>`
 /// across SIMD 64-byte boundaries, `n_in_use == 255` & `256` (index 0, middle, consecutive, end),
 /// empty/run-only blocks, and error paths. Safe under Miri.

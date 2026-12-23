@@ -1,0 +1,6 @@
+EXACTNESS OK: 233/233 blocks (exact m visits + code-sum parity, all 5 arms)
+Arm 0: uniform  N=96    : med=165.49 ms [min=159.31, max=173.39] (1.000x, 6.229 ns/row)
+Arm 1: cluster  N=96    : med=185.61 ms [min=179.85, max=189.17] (1.122x, 6.986 ns/row)
+Arm 2: cluster  N=384   : med=184.98 ms [min=182.42, max=195.99] (1.118x, 6.963 ns/row)
+Arm 3: unif-ref N=96    : med=140.95 ms [min=138.53, max=149.96] (0.852x, 5.305 ns/row)
+Arm 4: clus-ref N=96    : med=146.68 ms [min=144.41, max=151.19] (0.886x, 5.521 ns/row) (1.041x vs unif-ref)

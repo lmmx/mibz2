@@ -1,0 +1,10 @@
+=== default (research/explorations/pass1-out-zero-audit/bench_zero/target/release/bench_zero) ===
+  pass1_slot8_avx2_inner     insns= 139 vmovdqu/a= 4 vpaddw= 1 vzeroupper= 3 memset_calls= 0
+  pass1_slot8_avx2           insns= 139 vmovdqu/a= 4 vpaddw= 1 vzeroupper= 3 memset_calls= 0
+  bench_arms                 insns= 216 vmovdqu/a= 0 vpaddw= 0 vzeroupper= 0 memset_calls= 3
+=== jcc32 (/tmp/bench-zero-jcc32/release/bench_zero) ===
+  pass1_slot8_avx2_inner     insns= 139 vmovdqu/a= 4 vpaddw= 1 vzeroupper= 3 memset_calls= 0
+  pass1_slot8_avx2           insns= 139 vmovdqu/a= 4 vpaddw= 1 vzeroupper= 3 memset_calls= 0
+  bench_arms                 insns= 223 vmovdqu/a= 0 vpaddw= 0 vzeroupper= 0 memset_calls= 3
+  default pass1_slot8_avx2_inner<true,true> instances: 0
+  jcc32 pass1_slot8_avx2_inner<true,true> instances: 0

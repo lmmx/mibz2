@@ -1,0 +1,10 @@
+[package]
+name = "spell-screen"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+debug = true
+lto = false
+codegen-units = 1

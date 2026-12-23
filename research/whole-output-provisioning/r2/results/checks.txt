@@ -1,0 +1,22 @@
+# VM, 2026-12-22, source 7dd82f53, default build. b48 = first 48 distinct Wikidata blocks, sha256 68ad3107baf0b5ab
+## libbzip2's output, by length and FNV
+27900000 a63d56f652e736d4
+## switch off, switch on
+Ok((27900000, "a63d56f652e736d4")) direct=true calls=0 bytes=0 failed=0 errno=0
+Ok((27900000, "a63d56f652e736d4")) direct=true calls=31 bytes=27770880 failed=0 errno=0
+## every populate request refused: ENOMEM, EFAULT, EINVAL
+Ok((27900000, "a63d56f652e736d4")) direct=true calls=31 bytes=0 failed=31 errno=12
+Ok((27900000, "a63d56f652e736d4")) direct=true calls=31 bytes=0 failed=31 errno=14
+Ok((27900000, "a63d56f652e736d4")) direct=true calls=31 bytes=0 failed=31 errno=22
+## 1,200 seeded mutants of b48: off, on and one-thread decode
+0..600: 0 decode, 600 refuse, switch acted on 518, direct accepted 0; all agree
+600..1200: 0 decode, 600 refuse, switch acted on 514, direct accepted 0; all agree
+## RLIMIT_AS on wikidata-x4: both arms abort on a failed allocation at 60000-1200000 KiB and decode exactly at 1400000 and 1800000
+## not run: a hard physical-memory limit (memory cgroup)
+
+# Repeated at source f90814c8 (the re-pinned i9 arm), default build
+5000..5300: 0 decode, 300 refuse, switch acted on 255, direct accepted 0; all agree
+5300..5600: 0 decode, 300 refuse, switch acted on 265, direct accepted 0; all agree
+b48 exact with the switch off and on, and with every request refused (12, 14, 22)
+just validate-bench-direct-prefault-r2-i9: exit 0
+Repeated after review 6457530613's corrections: scorer tests pass, and just validate-bench-direct-prefault-r2-i9 exits 0

@@ -1,0 +1,24 @@
+=== BIG-LEAPS 233-BLOCK CENSUS (Wikidata Open x1) ===
+open_blocks = 233
+m_total = 26567581, r_thin = 14386594, bands = 405146
+L01: sel_syms=24971004 sel_groups_50=499534 mid_sync_est=11417
+L04: lf_m_upper_intervals=14791740 (ratio_to_m=0.5568)
+L05: w1=10851747 (75.43%) w2=1601666 (11.13%) w3_8=1402265 (9.75%) w9_16=530916 (3.69%)
+L05: band_crossings=228016 (bands=405146), parity_ok=0/233
+L05 cache sim (per-access L1d=32K/8W, L2=256K/4W):
+  OutQ16_P1   : acc=28773188 l1_miss=911467 (3.17%) l2_miss=853948 (2.97%)
+  OutQ16_Wire : acc=2991877 l1_miss=2153848 (71.99%) l2_miss=1758376 (58.77%)
+  FlatQ16_P1  : acc=29304104 l1_miss=868597 (2.96%) l2_miss=843245 (2.88%)
+  FlatQ16_Wire: acc=2991877 l1_miss=2660303 (88.92%) l2_miss=2562716 (85.66%)
+  L05_Direct  : acc=30132983 l1_miss=2014980 (6.69%) l2_miss=1797348 (5.96%)
+L07 (total_visits=26567581, total_bytes=209697662):
+  T> 16: visits=1708133 clean=1703799 clean_seam=1703799 (99.7% seam) cov_B= 170461048 (81.29%) clean_B= 168936857 (80.56%) dist_w= 64278 dist_B=  6850618 reuse=24.9x
+  T> 32: visits=1241741 clean=1237861 clean_seam=1237861 (99.7% seam) cov_B= 160100768 (76.35%) clean_B= 158586302 (75.63%) dist_w= 46730 dist_B=  6444358 reuse=24.8x
+  T> 64: visits= 661385 clean= 657642 clean_seam= 657642 (99.4% seam) cov_B= 132233259 (63.06%) clean_B= 130723478 (62.34%) dist_w= 28688 dist_B=  5603345 reuse=23.6x
+  T>128: visits= 398730 clean= 395228 clean_seam= 395228 (99.1% seam) cov_B= 108300472 (51.65%) clean_B= 106814364 (50.94%) dist_w= 16164 dist_B=  4472459 reuse=24.2x
+  T>256: visits= 155215 clean= 151851 clean_seam= 151851 (97.8% seam) cov_B=  62976172 (30.03%) clean_B=  61513883 (29.33%) dist_w=  6478 dist_B=  2727544 reuse=23.1x
+  T>512: visits=  23413 clean=  22834 clean_seam=  22834 (97.5% seam) cov_B=  16321874 (7.78%) clean_B=  15951177 (7.61%) dist_w=   952 dist_B=   739653 reuse=22.1x
+L08: top1=15.05% top4=32.24% top16=65.25% (3793616 runs) bot128=0.00%
+L12: w3..16 cand=1933181 runs (12512502 rows, 47.10% m) -> sel=1035179 runs (6410053 rows, 24.13% m)
+L12: w2..16 cand=3534847 runs (15715834 rows, 59.15% m) -> sel=1815770 runs (7241373 rows, 27.26% m)
+L13: slp_steps=31516613 puts=7880340 max_depth=465075 dist_long_roots=4989 lazy_ops=327998

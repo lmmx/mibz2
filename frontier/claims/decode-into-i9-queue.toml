@@ -1,0 +1,22 @@
+id = "decode-into-i9-queue"
+title = "Run the decode_parallel_into prototype against v0.5.35 on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-decode-into-i9 record (PR #3899; registration, rule and predictions in research/whole-output-provisioning/r4/ at the pin 8b40c17c39d1bb819943cba56d3a5dc7820621f4)? It compares decode_parallel_into, a prototype on a branch, with v0.5.35's decode_parallel: first, repeat, growing and single-use calls, release and the memory held between calls, each apart.
+"""
+why = """
+Owner direction, 22 December 2026: register and measure the prototype against 0.5.35 on the i9, and present the API design before any merge or release. Its parent claim, whole-output-provisioning, cannot be held while the prototype's own PR is open, so the run has this card.
+"""
+stop_test = """
+One attempt at the exact reviewed pin (review 6471738033), expect=60m, behind live release rows and never displacing them. A void run is repeated only for a named, fixed cause. The registered rule and predictions unchanged. Repeat calls only: no evidence about fresh-buffer throughput. The result merges and ships nothing.
+"""
+done_when = """
+The exact-pin receipt and bundle read, the bundle's SHA-256 checked, score.py rerun offline, the result journaled by the registered rule with its misses, and the row retired.
+"""

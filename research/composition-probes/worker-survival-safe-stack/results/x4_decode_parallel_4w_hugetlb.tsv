@@ -1,0 +1,7 @@
+round	variant	arm	route	corpus	workers	hugetlb	width	api_ms	full_ms	user_ms	sys_ms	cpu_ms	minflt	majflt	rss_kib	out_len	fold
+1	default	stock	decode_parallel	wikidata_x4.bz2	4	1	4	7954.936	8250.611	2420.326	3515.353	5935.679	11902	0	902112	838800784	0x7a6d88e87877ba40
+1	default	wspell	decode_parallel	wikidata_x4.bz2	4	1	4	12760.074	13039.148	1959.690	5250.360	7210.050	10576	0	904976	838800784	0x7a6d88e87877ba40
+1	default	full_safe	decode_parallel	wikidata_x4.bz2	4	1	4	5481.980	5781.254	2263.725	1782.557	4046.282	12366	0	904480	838800784	0x7a6d88e87877ba40
+2	default	wspell	decode_parallel	wikidata_x4.bz2	4	1	4	6267.292	6545.130	2353.941	2146.704	4500.645	11437	0	900780	838800784	0x7a6d88e87877ba40
+2	default	stock	decode_parallel	wikidata_x4.bz2	4	1	4	5624.308	5874.935	2482.606	1780.574	4263.180	12532	0	898944	838800784	0x7a6d88e87877ba40
+2	default	full_safe	decode_parallel	wikidata_x4.bz2	4	1	4	8005.046	8296.467	2382.981	2670.388	5053.369	12659	0	907412	838800784	0x7a6d88e87877ba40

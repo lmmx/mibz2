@@ -7,6 +7,11 @@
 //!   cargo run --release --example mtf_column_front_probe -- exact /tmp/mtf_col_corpora/*.bz2
 //!   cargo run --release --example mtf_column_front_probe -- bench /tmp/mtf_col_corpora/*.bz2
 //!   RUSTFLAGS="-C target-cpu=native" cargo run --release --target-dir target/native --example mtf_column_front_probe -- bench /tmp/mtf_col_corpora/*.bz2
+// x86_64-only kernels: off x86_64 their helpers go unused (aarch64 clippy, aarch64.yml)
+#![cfg_attr(
+    not(target_arch = "x86_64"),
+    allow(dead_code, unused_imports, unused_mut)
+)]
 
 use mibz2::block::Symbols;
 use mibz2::runs;

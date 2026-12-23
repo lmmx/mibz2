@@ -1,0 +1,107 @@
+.intel_syntax noprefix
+mov    ecx,DWORD PTR [r13+r12*1+0x0]
+movzx  edi,cx
+shr    ecx,0x10
+movzx  r9d,BYTE PTR [rbp+rdi*1+0x0]
+movzx  r14d,BYTE PTR [rbp+rcx*1+0x0]
+mov    esi,r14d
+or     sil,r9b
+shl    edi,0x4
+movups xmm0,XMMWORD PTR [rbx+rdi*1]
+movups XMMWORD PTR [r15],xmm0
+lea    rsi,[r15+r9*1]
+shl    ecx,0x4
+movups xmm0,XMMWORD PTR [rbx+rcx*1]
+movups XMMWORD PTR [r15+r9*1],xmm0
+add    r14,rsi
+lea    rcx,[r12+r13*1]
+add    rcx,0x4
+add    r12,0x4
+mov    r15,r14
+cmp    rcx,rax
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      2000
+Total Cycles:      414
+Total uOps:        2200
+
+Dispatch Width:    6
+uOps Per Cycle:    5.31
+IPC:               4.83
+Block RThroughput: 3.7
+
+
+No resource or data dependency bottlenecks discovered.
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      5     0.50    *                   mov	ecx, dword ptr [r13 + r12]
+ 1      1     0.25                        movzx	edi, cx
+ 1      1     0.50                        shr	ecx, 16
+ 1      5     0.50    *                   movzx	r9d, byte ptr [rbp + rdi]
+ 1      5     0.50    *                   movzx	r14d, byte ptr [rbp + rcx]
+ 1      1     0.25                        mov	esi, r14d
+ 1      1     0.25                        or	sil, r9b
+ 1      1     0.50                        shl	edi, 4
+ 1      6     0.50    *                   movups	xmm0, xmmword ptr [rbx + rdi]
+ 2      1     1.00           *            movups	xmmword ptr [r15], xmm0
+ 1      1     0.50                        lea	rsi, [r15 + r9]
+ 1      1     0.50                        shl	ecx, 4
+ 1      6     0.50    *                   movups	xmm0, xmmword ptr [rbx + rcx]
+ 2      1     1.00           *            movups	xmmword ptr [r15 + r9], xmm0
+ 1      1     0.25                        add	r14, rsi
+ 1      1     0.50                        lea	rcx, [r12 + r13]
+ 1      1     0.25                        add	rcx, 4
+ 1      1     0.25                        add	r12, 4
+ 1      1     0.25                        mov	r15, r14
+ 1      1     0.25                        cmp	rcx, rax
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     3.40   3.20   2.51   2.51   2.00   3.20   3.20   1.98   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -     0.50   0.50    -      -      -      -     mov	ecx, dword ptr [r13 + r12]
+ -      -     0.20   0.19    -      -      -     0.40   0.21    -     movzx	edi, cx
+ -      -     0.21    -      -      -      -      -     0.79    -     shr	ecx, 16
+ -      -      -      -     0.49   0.51    -      -      -      -     movzx	r9d, byte ptr [rbp + rdi]
+ -      -      -      -     0.51   0.49    -      -      -      -     movzx	r14d, byte ptr [rbp + rcx]
+ -      -     0.01   0.39    -      -      -     0.40   0.20    -     mov	esi, r14d
+ -      -     0.20   0.20    -      -      -     0.40   0.20    -     or	sil, r9b
+ -      -     0.59    -      -      -      -      -     0.41    -     shl	edi, 4
+ -      -      -      -     0.49   0.51    -      -      -      -     movups	xmm0, xmmword ptr [rbx + rdi]
+ -      -      -      -      -     0.01   1.00    -      -     0.99   movups	xmmword ptr [r15], xmm0
+ -      -      -     0.61    -      -      -     0.39    -      -     lea	rsi, [r15 + r9]
+ -      -     0.41    -      -      -      -      -     0.59    -     shl	ecx, 4
+ -      -      -      -     0.51   0.49    -      -      -      -     movups	xmm0, xmmword ptr [rbx + rcx]
+ -      -      -      -     0.01    -     1.00    -      -     0.99   movups	xmmword ptr [r15 + r9], xmm0
+ -      -     0.39   0.20    -      -      -     0.40   0.01    -     add	r14, rsi
+ -      -      -     0.39    -      -      -     0.61    -      -     lea	rcx, [r12 + r13]
+ -      -     0.98    -      -      -      -     0.01   0.01    -     add	rcx, 4
+ -      -      -     0.61    -      -      -     0.39    -      -     add	r12, 4
+ -      -     0.20   0.20    -      -      -     0.20   0.40    -     mov	r15, r14
+ -      -     0.21   0.41    -      -      -      -     0.38    -     cmp	rcx, rax

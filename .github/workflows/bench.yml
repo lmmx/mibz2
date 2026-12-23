@@ -67,6 +67,9 @@ on:
       - "!bench/test_refusal_receipts.py"
       - "!bench/test_run_requests.py"
       - "!bench/test_submit.py"
+      - "!bench/exploratory.py"
+      - "!bench/test_exploratory.py"
+      - "!bench/test_exploratory_lane.py"
       - "!bench/cooperative.py"
       - "!bench/test_cooperative.py"
       - "!bench/cooperative_probe.py"
@@ -102,6 +105,9 @@ on:
       - "!bench/test_refusal_receipts.py"
       - "!bench/test_run_requests.py"
       - "!bench/test_submit.py"
+      - "!bench/exploratory.py"
+      - "!bench/test_exploratory.py"
+      - "!bench/test_exploratory_lane.py"
       - "!bench/cooperative.py"
       - "!bench/test_cooperative.py"
       - "!bench/cooperative_probe.py"
@@ -441,7 +447,7 @@ jobs:
           if [ "$WINDOWS_SOURCE" != kept ] || ! git cat-file -e "origin/bench-data:$WINDOWS_DIR" 2>/dev/null; then
             open_branch bench-data .data
             mkdir -p ".data/$WINDOWS_DIR" && cp "$WINDOWS_DIR"/*.bin ".data/$WINDOWS_DIR/" && cp bench/wikidata.json ".data/$WINDOWS_DIR/"
-            python3 bench/wikidata.py readme bench/wikidata.json > .data/README.md
+            { python3 bench/wikidata.py readme bench/wikidata.json; echo; python3 bench/wikidata_distinct.py readme bench/wikidata-distinct.json; } > .data/README.md
             git -C .data add -A
             if git -C .data diff --cached --quiet; then
               echo "bench-data already holds $WINDOWS_DIR"
