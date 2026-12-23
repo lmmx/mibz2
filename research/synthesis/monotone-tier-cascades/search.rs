@@ -96,14 +96,18 @@ struct Policy {
     score: u64,
 }
 struct Hist {
+    gathers: Vec<Vec<u64>>,
+    rows: usize,
     freq: [u64; 256],
     pairs: Vec<Vec<u64>>,
 }
 impl Hist {
     fn add(&mut self, g: &Graph) {
+        self.rows += g.next.len();
         for (i, &t) in g.next.iter().enumerate() {
             if let [a] = g.word(i) {
                 self.freq[*a as usize] += 1;
+                self.gathers[*a as usize][g.word(t)[0] as usize] += 1;
                 if !g.anchors[t] {
                     if let [b] = g.word(t) {
                         self.pairs[*a as usize][*b as usize] += 1;
@@ -412,6 +416,8 @@ fn main() {
         .map(|s| s.split('\t').take(7).map(|x| x.parse().unwrap()).collect())
         .collect();
     let mut hist = Hist {
+        gathers: vec![vec![0; 256]; 256],
+        rows: 0,
         freq: [0; 256],
         pairs: vec![vec![0; 256]; 256],
     };
@@ -479,6 +485,10 @@ fn main() {
         }
         if train {
             assert_eq!(open, 117);
+            if std::env::args().nth(1).as_deref() == Some("--orders") {
+                hist.orders();
+                return;
+            }
             policies = hist.search();
         } else {
             assert_eq!((block, open), (431, 233));
@@ -490,4 +500,58 @@ fn main() {
             );
         }
     }
+}
+
+mod orders;
+
+#[test]
+fn counterexamples() {
+    // A tier test alone loses a nonliteral continuation. A first-hop-only
+    // digit loses an already contracted suffix. Total merges need not be
+    // the primary orbit's saving. Find actual BWT columns for all three.
+    let mut seen = [false; 3];
+    let mut book = Book::new(&Policy {
+        tiers: vec![vec![0], vec![1], vec![2]],
+        reverse: false,
+        size: 8,
+        score: 0,
+    });
+    let mut cases = 0;
+    for n in 1..=6 {
+        for mask in 0..3usize.pow(n as u32) {
+            let l: Vec<_> = (0..n)
+                .map(|j| ((mask / 3usize.pow(j as u32)) % 3) as u8)
+                .collect();
+            for p in 0..n {
+                for limit in [1, 6] {
+                    let g = Graph::make(&l, p, limit, 1);
+                    let (_, s) = run(&g, &mut book, 8);
+                    cases += 1;
+                    let nonliteral = (0..g.next.len()).any(|i| {
+                        let t = g.next[i];
+                        !g.anchors[t]
+                            && g.word(i).len() == 1
+                            && g.word(t).len() > 1
+                            && g.word(t)[0] < g.word(i)[0]
+                    });
+                    for (k, bad) in [
+                        nonliteral,
+                        s.chains > 0,
+                        s.merges > 0 && s.visits + s.merges != g.next.len(),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        if bad && !seen[k] {
+                            seen[k] = true;
+                            let w: Vec<_> = (0..g.next.len()).map(|j| g.word(j)).collect();
+                            eprintln!("case {k} L={l:?} p={p} limit={limit} mark={} words={w:?} next={:?} merges={} visits={}",g.mark,g.next,s.merges,s.visits);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(seen, [true; 3]);
+    eprintln!("{cases} ternary checks");
 }
