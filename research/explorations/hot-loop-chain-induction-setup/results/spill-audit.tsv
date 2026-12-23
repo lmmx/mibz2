@@ -1,0 +1,49 @@
+build	fn	insns	frame_B	rsp_refs	calls	mem_libc	stack_bounce
+default	rank_nodes_from_edges_verbatim	403	2088	48	20	2	0
+default	rank_nodes_r1_safe	450	2088	51	26	2	0
+default	rank_nodes_raw::<false, true>	328	2072	29	10	2	0
+default	rank_nodes_raw::<true, true>	334	2072	29	10	2	0
+default	rank_nodes_raw::<true, false>	307	2088	30	6	1	0
+default	construct_classic_verbatim::<true>	944	88	130	47	0	0
+default	construct_classic_c1_direct::<true>	630	88	90	32	0	0
+default	assign_bottom_verbatim	91	0	10	9	0	0
+default	assign_bottom_b1_unchecked	64	0	9	3	0	0
+default	assign_bottom_b2_single	54	0	5	4	0	0
+default	elim_seal_verbatim::<false>	502	2232	131	29	5	2
+default	elim_seal_s1_safe::<false>	485	2216	107	28	5	2
+default	elim_seal_raw::<false, false, false, false>	267	2152	57	13	3	0
+default	elim_seal_raw::<false, true, false, false>	267	2152	57	13	3	0
+default	elim_seal_raw::<false, true, true, false>	267	2152	57	13	3	0
+default	elim_seal_raw::<false, true, true, true>	294	2152	54	13	3	0
+default	elim_seal_s7_ctx::<false, false>	274	2216	58	13	3	0
+default	elim_seal_s7_ctx::<false, true>	292	2216	56	13	3	0
+default	elim_seal_verbatim::<true>	679	2216	152	36	5	2
+default	elim_seal_s1_safe::<true>	671	2248	146	34	5	2
+default	elim_seal_raw::<true, true, true, false>	401	2200	86	15	3	0
+default	elim_seal_raw::<true, true, true, true>	407	2200	93	15	3	0
+default	elim_seal_s7_ctx::<true, false>	391	2264	87	15	3	0
+default	elim_seal_s7_ctx::<true, true>	389	2264	89	15	3	0
+jcc32	rank_nodes_from_edges_verbatim	431	2088	48	20	2	0
+jcc32	rank_nodes_r1_safe	472	2088	51	26	2	0
+jcc32	rank_nodes_raw::<false, true>	345	2072	29	10	2	0
+jcc32	rank_nodes_raw::<true, true>	359	2072	29	10	2	0
+jcc32	rank_nodes_raw::<true, false>	327	2088	30	6	1	0
+jcc32	construct_classic_verbatim::<true>	973	88	130	47	0	0
+jcc32	construct_classic_c1_direct::<true>	661	88	90	32	0	0
+jcc32	assign_bottom_verbatim	107	0	10	9	0	0
+jcc32	assign_bottom_b1_unchecked	80	0	9	3	0	0
+jcc32	assign_bottom_b2_single	70	0	5	4	0	0
+jcc32	elim_seal_verbatim::<false>	539	2232	131	29	5	2
+jcc32	elim_seal_s1_safe::<false>	505	2216	107	28	5	2
+jcc32	elim_seal_raw::<false, false, false, false>	294	2152	57	13	3	0
+jcc32	elim_seal_raw::<false, true, false, false>	294	2152	57	13	3	0
+jcc32	elim_seal_raw::<false, true, true, false>	294	2152	57	13	3	0
+jcc32	elim_seal_raw::<false, true, true, true>	293	2152	54	13	3	0
+jcc32	elim_seal_s7_ctx::<false, false>	283	2216	58	13	3	0
+jcc32	elim_seal_s7_ctx::<false, true>	308	2216	56	13	3	0
+jcc32	elim_seal_verbatim::<true>	715	2216	152	36	5	2
+jcc32	elim_seal_s1_safe::<true>	684	2248	146	34	5	2
+jcc32	elim_seal_raw::<true, true, true, false>	407	2200	86	15	3	0
+jcc32	elim_seal_raw::<true, true, true, true>	424	2200	93	15	3	0
+jcc32	elim_seal_s7_ctx::<true, false>	415	2264	87	15	3	0
+jcc32	elim_seal_s7_ctx::<true, true>	416	2264	89	15	3	0

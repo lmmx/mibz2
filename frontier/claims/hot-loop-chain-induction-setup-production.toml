@@ -1,0 +1,31 @@
+id = "hot-loop-chain-induction-setup-production"
+title = "Production port and i9 confirmation of induction setup/seal/bottom kernels (C1_direct safe + B5-gated R2_raw/S3_raw_dedup/S7_ctx/B1_unchecked)"
+kind = "build"
+zone = "smooth"
+needs = ["shell", "rust", "i9"]
+priority = 3
+status = "open"
+owned_paths = ["src/open/endpoint/out_scratch_flat.rs", "src/open/endpoint/out_scratch_flat/retained.rs"]
+mechanisms = ["hot-loop-chain-induction-setup-production"]
+needs_louis = ""
+question = """
+Do the winning kernels from `docs/journal/2026-12-23-hot-loop-chain-induction-setup.md` transfer cleanly to physical i9-10900K in both default and JCC-32B builds without regressing guards, when ported behind B5 review (with `C1_direct` pure safe Rust)?
+
+Note on scope & overlap:
+- `C1_direct` applies to classic `induced_out_scratch_flat_with` (`else` branch, 0.5.35 `decode_parallel` until `decoder-composition--program-retained-ranks` lands, plus classic fallback).
+- `R2_raw`, `S3_raw_dedup` (`<F>`), `S7_ctx<T>` (`<T>`), and `B1_unchecked` apply to `retained.rs` and `out_scratch_flat.rs` (`R` and `Program` routes). Wait for `program-retained-ranks` before editing overlapping lines in `retained.rs`.
+
+Protocol:
+1. Port `C1_direct` (safe), and B5-reviewed `R2_raw` (keeping all malformed-input strip asserts), `S3_raw_dedup`/`S7_ctx<T>` (eliminating `[rsp+0x80]` and SWAR partial STLF stalls + dedup-before-copy `long_table`), and `B1_unchecked`.
+2. Verify Miri (safe/portable paths), malformed-input tests, and 431/431 Wikidata + distinct + `text` SHA-256 parity against `libbzip2`.
+3. Dual-build (`default`, `jcc32`) `examples/ab.rs` confirmation on `wikidata.bz2` (`1T`/`6T`/`10T`) and `text.bz2` guards (`1T`/`10T`), 16 order-balanced paired rounds; `perf stat` for `cycles`, `instructions`, `ld_blocks.store_forward`, `branch-misses`.
+"""
+why = """
+In `hot-loop-chain-induction-setup` (`docs/journal/2026-12-23-hot-loop-chain-induction-setup.md`), all four keepers verified bit-for-bit exact on 315/315 real Open blocks (233 Wikidata + 38 c00 + 44 c07) and eliminated the compiled-loop hazards found by `objdump` and `llvm-mca`: `C1_direct` (-20..-26%, safe Rust), `R2_raw` (-12..-21% quiet r1, strip asserts kept), `S3_raw_dedup`/`S7_ctx<T>` (-8..-15% <F>, -6..-10% <T>, stack_bounce 2 -> 0, insns -42..-47%), `B1_unchecked` (-12..-18% L2-warm). Estimated whole-decode gain is modest (~0.3-1.1% on 1T/10T), so priority is 3 (behind larger fresh-output / cross-stage levers).
+"""
+stop_test = """
+Confirm if `cand/base` paired median wall time improves `wikidata/1T` or `wikidata/10T` in both default and JCC-32B builds with <= 1.005 on all guard cells (`6T`, `text`), 100% SHA-256 parity, independent B5 review pass for any `unsafe`, and zero RSS increase. Stop if neither build shows a real gain above noise. No gating by CPU model name.
+"""
+done_when = "B5-reviewed prototype (or scoped STOP), dual-build i9 confirmation evidence archived on origin/evidence and read back under the frozen rule, merged or stopped with a delta."
+premises = ["docs/journal/2026-12-23-hot-loop-chain-induction-setup.md", "src/open/endpoint/out_scratch_flat.rs", "src/open/endpoint/out_scratch_flat/retained.rs"]
+links = ["docs/journal/2026-12-23-hot-loop-chain-induction-setup.md"]

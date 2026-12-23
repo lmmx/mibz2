@@ -1,0 +1,57 @@
+verify_construct_equiv(wikidata): 233/233 blocks IDENTICAL labelled arenas
+=== CENSUS wikidata (233 Open blocks, n=209697662, m=26567581) ===
+  strips:          755021 (3240.4/block)
+  domain_gaps:     544612 (2337.4/block)
+  image_gaps:      503341 (2160.3/block)
+  init_nodes:     1802974 (7738.1/block, 2.388/strip)
+  surv_nodes:      816102 (3502.6/block)
+  bands:           827858 (3553.0/block, splits=11756)
+    wlen==0:       458991 (55.4%)
+    inline1-15:    258670 (31.2%)
+    long>=16:      110197 (13.3%, unique=64332, dict_bytes=6853794)
+    rle_meta:   suffix=13370 interior=388
+=== BASELINE TIMINGS wikidata (median of 15 rounds, ms) ===
+  construct_retained:      14.291 ms
+  construct_classic<F>:    25.665 ms
+  construct_classic<T>:    29.440 ms
+  assign_bottom:           11.561 ms
+  elim_seal<F>:            29.797 ms
+  elim_seal<T>:            38.676 ms
+verify_construct_equiv(c00): 38/38 blocks IDENTICAL labelled arenas
+=== CENSUS c00 (38 Open blocks, n=34199085, m=8008065) ===
+  strips:           99884 (2628.5/block)
+  domain_gaps:      89823 (2363.8/block)
+  image_gaps:       79004 (2079.1/block)
+  init_nodes:      268711 (7071.3/block, 2.690/strip)
+  surv_nodes:      171744 (4519.6/block)
+  bands:           174747 (4598.6/block, splits=3003)
+    wlen==0:        75033 (42.9%)
+    inline1-15:     75871 (43.4%)
+    long>=16:       23843 (13.6%, unique=10248, dict_bytes=827983)
+    rle_meta:   suffix=2777 interior=58
+=== BASELINE TIMINGS c00 (median of 15 rounds, ms) ===
+  construct_retained:       1.680 ms
+  construct_classic<F>:     3.021 ms
+  construct_classic<T>:     3.472 ms
+  assign_bottom:            0.780 ms
+  elim_seal<F>:             5.288 ms
+  elim_seal<T>:             6.348 ms
+verify_construct_equiv(c07): 44/44 blocks IDENTICAL labelled arenas
+=== CENSUS c07 (44 Open blocks, n=39597420, m=9088969) ===
+  strips:          143439 (3260.0/block)
+  domain_gaps:     126509 (2875.2/block)
+  image_gaps:      111306 (2529.7/block)
+  init_nodes:      381254 (8664.9/block, 2.658/strip)
+  surv_nodes:      231374 (5258.5/block)
+  bands:           234596 (5331.7/block, splits=3222)
+    wlen==0:       103746 (44.2%)
+    inline1-15:     98538 (42.0%)
+    long>=16:       32312 (13.8%, unique=14484, dict_bytes=894839)
+    rle_meta:   suffix=3404 interior=32
+=== BASELINE TIMINGS c07 (median of 15 rounds, ms) ===
+  construct_retained:       2.394 ms
+  construct_classic<F>:     4.291 ms
+  construct_classic<T>:     4.917 ms
+  assign_bottom:            1.227 ms
+  elim_seal<F>:             6.620 ms
+  elim_seal<T>:             8.306 ms
