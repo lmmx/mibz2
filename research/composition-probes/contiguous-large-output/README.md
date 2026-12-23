@@ -58,7 +58,7 @@ indicative only (RULES C5); this is the i9 run.
 | threads | 10 and 20, `--unpinned` (every CPU of the i9: the direct route's admitted cell on both builds) |
 | harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed |
 | batches | 1 batch of 12 rounds after 1 warmup, ≤ 1500 s |
-| pin | `git diff --quiet @C@ <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
+| pin | `git diff --quiet 1deda13c4263e117ef587a4090affa38f6d72023 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
 
 **Amended 19 December 2026, before any data.** The candidate moved from `b8e37952` to
 `4b2d4cbc`, which adds only the growth retry (`grow_toward`, `src/placed/contiguous/budget.rs`;
@@ -84,7 +84,7 @@ the input), and CI's `text` (15,875,364 bytes out against 15 blocks' 15,728,640:
 last block). This change alters that route too, and neither x8 nor x4 measures it. Its growth
 also zero-filled on one thread over 8 to 18 epochs on repetitive inputs (`pattern` repeated 8
 times took 1.17 of v0.5.35's time on a VM; review 6479151016 found the same independently).
-- **Candidate:** `060d776f` moves to `@C@`. Where the output is expected to pass twice the
+- **Candidate:** `060d776f` moves to `1deda13c4263e117ef587a4090affa38f6d72023`. Where the output is expected to pass twice the
   destination, that is reserved afresh, lazily zeroed, at the output projected from the planned
   blocks, and the short written prefix is copied into it; growth in place stops at the
   projection (`State::projected`, `reserve_past`, `src/placed/contiguous/budget.rs`). The route

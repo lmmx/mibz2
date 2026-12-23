@@ -4,7 +4,7 @@
   "investigation": "contiguous-large-output",
   "investigation_budget_seconds": 1500,
   "roles": {
-    "candidate": "19e172004f0253df744ff235292dc95036a8f44b",
+    "candidate": "1deda13c4263e117ef587a4090affa38f6d72023",
     "baseline": "de62367f42d7912b58bc93cbffe32e556aa2a11a"
   },
   "note": "Registered, frozen before data, 17 December 2026; reconciled onto v0.5.35 before any data, 23 December 2026: research/composition-probes/contiguous-large-output/README.md, i9 registration (owner direction of 17 December 2026, docs/journal/decisions.md, item 2: benchmark an output above 1 GiB; claim contiguous-large-output, #3628). decode_parallel through the fixed direct contiguous route (the pin's ab, mibz2-whole) against the frozen v0.5.35 release de62367f's own ab (built by child.sh), which fills 1 GiB, discards it and decodes again past 1 GiB. Wikidata x8 (1.68 GB out) and x4 (the control below 1 GiB) at 10 and 20 threads unpinned, with text, pattern and runs as guards on the outputs that pass the route's estimate below 1 GiB (amended before any data, 23 December 2026). Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs and the directory's child.sh, score.py and two .concat descriptors holds.",
