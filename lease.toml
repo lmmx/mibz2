@@ -7,4 +7,4 @@ expires = "2026-12-23T18:21:13+00:00"
 owned_paths = ["research/composition-probes/par-fused-lowt/", ".just/par-fused-lowt-i9.just"]
 mechanisms = ["par-fused-lowt-breadth"]
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
