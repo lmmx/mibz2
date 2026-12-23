@@ -928,3 +928,17 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Why:** `bench-retained-rank-breadth-i9` overran its 15-minute allowance (28m40s against 15 minutes) and produced no score. The allowance exists to keep the machine free for waiting work; with none waiting, an overrun costs no one.
 - **Applies:** `bench/cooperative.py` and `bench/run-queue.sh` (the waiting probe), from the commit that carries them. "Waiting" means a ready tag with no hold at an unattempted pin, or another attempt's pending turn; an unknown answer counts as waiting. `budget_seconds` is unchanged. The rule is in `frontier/OPERATIONS.md`, "A batch past its allowance with nothing waiting".
+
+## 2026-12-23: `decode_parallel_into` goes to production acceptance on all supported systems
+
+- **Source:** Louis, in direct session on 23 December 2026 (RULES A4, D), answering `whole-output-provisioning`'s `needs_louis`.
+- **Observed:** 2026-12-23, about 09:20 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision: take decode_parallel_into and OutputBuffer forward to production acceptance on all supported systems, not Linux only. Independently review the fallback fix at the new head, then register and run a short i9 confirmation of the failed fallback cells and relevant regression guards. Preserve the registered rules and the existing decode_parallel contract.
+> You may create a temporary, isolated memory-limited cgroup in the cloud container for the hard physical-memory test, provided the environment permits it. Compare the prototype and v0.5.35 under the same limits, with valid and malformed inputs, and clean up only the cgroup and test processes you created. Do not bypass any environment restriction.
+> Also compare the new API against the existing library composition of the in-memory reader plus read_to_end into a cleared, reused Vec, with identical contiguous output and matched first/repeat/growing-file costs. This is a research comparison, not a new acceptance threshold.
+> Document the measured RAM retention, explicit release cost and error contract. Keep macOS/Windows performance unverified until tested natively. If all acceptance and safety gates pass, bring the final API design and version recommendation back to me; do not merge or release it yet. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** #3899 proceeds to acceptance: independent B5 review at its new head, then `bench-decode-into-r5-i9`. Neither merge nor release follows from a pass; the API design and version recommendation return to the owner.
+- **Applies:** `whole-output-provisioning` arm (c), `decode-into-r5-i9-queue`, #3899.
