@@ -7,4 +7,4 @@ expires = "2026-12-23T18:45:46+00:00"
 owned_paths = ["research/cost-map/", "research/lean-bwt/LeanBwt/Cost.lean"]
 mechanisms = ["cost-model"]
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
