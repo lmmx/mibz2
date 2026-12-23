@@ -75,4 +75,38 @@ theorem delay_correct (f : Nat → Nat) (q d : Hint) (isolated : Isolated q)
 termination_by n
 decreasing_by all_goals omega
 
+/-- Walk coordinates count input steps even for an empty output label. -/
+def row {α : Type} (ψ : α → α) (p : α) : Nat → α
+  | 0 => p
+  | n+1 => ψ (row ψ p n)
+
+def edit {α : Type} (lf : α → α) (q : α → Option Nat) (x : α) :=
+  q (lf (lf (lf (lf x))))
+
+def delayed {α : Type} (ψ lf : α → α) (q : α → Option Nat) (p : α) (i : Nat) :=
+  if i < 4 then none else edit lf q (row ψ p i)
+
+/-- Conjugate the quartet hints back to count rows. Neither transitivity
+    nor a particular end coordinate is needed. -/
+theorem row_correct {α : Type} (ψ lf : α → α) (cancel : ∀ x, lf (ψ x) = x)
+    (f : α → Nat) (q : α → Option Nat) (p : α) (n : Nat)
+    (isolated : Isolated (q ∘ row ψ p)) :
+    greedy (f ∘ row ψ p) (q ∘ row ψ p) 0 n =
+    emitted (f ∘ row ψ p) (delayed ψ lf q p) 0 n := by
+  apply delay_correct _ _ _ isolated
+  · intro t
+    simp [delayed, edit, row, cancel]
+    omega
+  · simp [Clear, delayed]
+
+/-- A first-return factorisation can cut at any encoded length, provided
+    the second spelling keeps the elapsed input offset. -/
+theorem spelling_append (f : Nat → Nat) (d : Hint) (i a b : Nat) :
+    spelling f d i (a+b) = spelling f d i a ++ spelling f d (i+a) b := by
+  induction a generalizing i with
+  | zero => simp [spelling]
+  | succ k ih =>
+    have h : i+1+k = i+(k+1) := by omega
+    simp [Nat.succ_add, spelling, ih, h]
+
 end Delayed

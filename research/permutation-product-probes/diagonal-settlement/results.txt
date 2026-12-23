@@ -1,0 +1,38 @@
+first 117 {'n': 105298817, 'out': 105295270, 'm': 13042101, 'strips': 375526, 'pages': 19935, 'iso': 117, 'starts': 6448, 'thick': 3875, 'empty': 5770, 'repeat': 2901, 'changed': 6448, 'rank': 35402, 'select': 25792, 'bucket': 6448, 'probes': 1592288}
+payload B 4637636 max/block 59680
+gross 10.003051 ms  minus CRC scenario 3.601098 ms
+break-even per probe alone 2.2616 ns, per strip alone 9.5895 ns
+0 acquisition ms 13.194537 scan ms 14.609702 ratio 0.9031
+1 acquisition ms 11.271306 scan ms 8.602131 ratio 1.3103
+2 acquisition ms 8.841830 scan ms 8.935016 ratio 0.9896
+3 acquisition ms 8.024824 scan ms 8.733847 ratio 0.9188
+4 acquisition ms 7.640155 scan ms 10.456438 ratio 0.7307
+5 acquisition ms 8.362834 scan ms 8.747090 ratio 0.9561
+6 acquisition ms 7.538803 scan ms 11.242356 ratio 0.6706
+paired median 0.9188
+held 116 {'n': 104398845, 'out': 104396034, 'm': 13525480, 'strips': 379495, 'pages': 20375, 'iso': 116, 'starts': 5578, 'thick': 3309, 'empty': 4979, 'repeat': 2767, 'changed': 5578, 'rank': 35310, 'select': 22312, 'bucket': 5578, 'probes': 1566578}
+payload B 4680064 max/block 64136
+gross 9.917623 ms  minus CRC scenario 3.570344 ms
+break-even per probe alone 2.2791 ns, per strip alone 9.4081 ns
+0 acquisition ms 10.195938 scan ms 12.494144 ratio 0.8161
+1 acquisition ms 8.501154 scan ms 8.003942 ratio 1.0621
+2 acquisition ms 9.310841 scan ms 7.496022 ratio 1.2421
+3 acquisition ms 7.478450 scan ms 8.093425 ratio 0.9240
+4 acquisition ms 7.913492 scan ms 8.017686 ratio 0.9870
+5 acquisition ms 7.717900 scan ms 8.595701 ratio 0.8979
+6 acquisition ms 6.660273 scan ms 7.774597 ratio 0.8567
+paired median 0.9240
+integration analysis only
+all Open 233 {'n': 209697662, 'out': 209691304, 'm': 26567581, 'strips': 755021, 'pages': 40310, 'iso': 233, 'starts': 12026, 'thick': 7184, 'empty': 10749, 'repeat': 5668, 'changed': 12026, 'rank': 70712, 'select': 48104, 'bucket': 12026, 'probes': 3158866}
+payload B 9317700 max/block 64136
+gross 19.920674 ms  minus CRC scenario 7.171443 ms
+break-even per probe alone 2.2703 ns, per strip alone 9.4983 ns
+0 acquisition ms 23.390475 scan ms 27.103846 ratio 0.8630
+1 acquisition ms 19.772460 scan ms 16.606073 ratio 1.1907
+2 acquisition ms 18.152671 scan ms 16.431038 ratio 1.1048
+3 acquisition ms 15.503274 scan ms 16.827272 ratio 0.9213
+4 acquisition ms 15.553647 scan ms 18.474124 ratio 0.8419
+5 acquisition ms 16.080734 scan ms 17.342791 ratio 0.9272
+6 acquisition ms 14.199076 scan ms 19.016953 ratio 0.7467
+paired median 0.9213
+non-Open (no change) 198 {'n': 8895, 'out': 8892, 'm': 8800, 'strips': 4, 'pages': 3185, 'iso': 197, 'starts': 4, 'thick': 0, 'empty': 3, 'repeat': 0, 'changed': 3, 'rank': 6662, 'select': 13, 'bucket': 3, 'probes': 11407}
