@@ -596,16 +596,14 @@ impl StreamPool {
                 Ok(true) => return Ok(Some(&self.cur)),
                 Ok(false) => self.done = true,
                 Err(e) => {
+                    let of_source = matches!(e.kind, ErrorKind::Io(..));
                     self.failed = Some(e);
                     self.shared.halt();
-                    if let Some(e) = self.shared.lock().source_error.take() {
-                        if matches!(
-                            self.failed.as_ref().map(|f| &f.kind),
-                            Some(ErrorKind::Io(..))
-                        ) {
-                            self.failed = Some(Error::new(ErrorKind::Cancelled));
-                            return Err(e);
-                        }
+                    // (the source's own error first, then its kind and text: an `io::Error`
+                    // can't be cloned)
+                    let own = self.shared.lock().source_error.take();
+                    if let Some(e) = own.filter(|_| of_source) {
+                        return Err(e);
                     }
                 }
             }
@@ -619,10 +617,16 @@ impl StreamPool {
     /// The next block into `cur`, or false at the input's end
     fn advance(&mut self) -> Result<bool, Error> {
         if let Some((bit, level)) = self.chain.at_block()? {
-            if let Some(d) = self.ready(bit).filter(|d| d.level == level) {
-                self.chain.accept(d.end, d.crc);
-                self.cur = d.bytes;
-                return Ok(true);
+            if let Some(d) = self.ready(bit) {
+                let mut st = self.shared.lock();
+                if d.level == level {
+                    st.stats.blocks += 1;
+                    drop(st);
+                    self.chain.accept(d.end, d.crc);
+                    self.cur = d.bytes;
+                    return Ok(true);
+                }
+                self.shared.recycle(&mut st, d.bytes);
             }
         }
         // the chain's own read: the end, an error, or a block the pool has no result for
@@ -675,9 +679,7 @@ impl StreamPool {
                 None => None,
             };
             if here == Some(true) {
-                let d = self.pop(&mut st);
-                st.stats.blocks += u64::from(d.is_some());
-                return d;
+                return self.pop(&mut st);
             }
             if let Some(job) = shared.claim(&mut st) {
                 st.stats.caller_decoded += 1;
@@ -829,7 +831,8 @@ mod tests {
         let z = sample();
         agrees(&z, "sample");
         agrees(&bzip2(b"", 9), "an empty stream");
-        assert!(pool(&z, 4, 1 << 20, None).2.repaired == 0);
+        let st = pool(&z, 4, 1 << 20, None).2;
+        assert_eq!((st.repaired, st.blocks), (0, st.candidates));
         assert!(pool(&z, 4, 4096, Some(97)).2.candidates > 1000);
     }
 
@@ -916,6 +919,13 @@ mod tests {
             };
             assert_eq!(got.as_deref(), want);
             assert!(t.starts_with(&out) && (end != 0 || out == t));
+            if end == 1 {
+                for _ in 0..2 {
+                    let again = p.next_block().unwrap_err();
+                    assert_eq!(again.kind(), io::ErrorKind::TimedOut);
+                    assert!(again.to_string().contains("gone"));
+                }
+            }
             assert!(end == 0 || p.next_block().is_err());
         }
     }

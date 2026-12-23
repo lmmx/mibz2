@@ -23,11 +23,28 @@ fn hwm() -> u64 {
 }
 
 fn crc(mut c: u32, b: &[u8]) -> u32 {
-    for &x in b {
-        c ^= u32::from(x);
-        for _ in 0..8 {
-            c = (c >> 1) ^ (0xEDB8_8320 & (c & 1).wrapping_neg());
+    static T: std::sync::OnceLock<[[u32; 256]; 8]> = std::sync::OnceLock::new();
+    let t = T.get_or_init(|| {
+        let mut t = [[0u32; 256]; 8];
+        for (i, x) in t[0].iter_mut().enumerate() {
+            *x = (0..8).fold(i as u32, |c, _| {
+                (c >> 1) ^ (0xEDB8_8320 & (c & 1).wrapping_neg())
+            });
         }
+        for k in 1..8 {
+            for i in 0..256 {
+                t[k][i] = (t[k - 1][i] >> 8) ^ t[0][(t[k - 1][i] & 255) as usize];
+            }
+        }
+        t
+    });
+    let words = b.chunks_exact(8);
+    for w in words.clone() {
+        let x = u64::from_le_bytes(w.try_into().unwrap()) ^ u64::from(c);
+        c = (0..8).fold(0, |a, i| a ^ t[7 - i][(x >> (8 * i)) as usize & 255]);
+    }
+    for &x in words.remainder() {
+        c = (c >> 8) ^ t[0][((c ^ u32::from(x)) & 255) as usize];
     }
     c
 }

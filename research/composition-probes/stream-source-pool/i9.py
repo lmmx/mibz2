@@ -126,6 +126,7 @@ def inputs(d, cut, chunks):
     pre.write_bytes(b"".join(Path(c).read_bytes() for c in chunks))
     subprocess.run([cut, pre, d / "distinct-1200.bz2", "1200"], check=True, stdout=2)
     pre.unlink()
+    # (tracked files, so the pin fixes these bytes; their hash is in the bundle)
     prose = b"".join(Path(f).read_bytes() for f in sorted(glob.glob("docs/journal/*.md")))
     put("text-x8", bz2.compress(prose[:8_000_000]) * 8)
     put("random", bz2.compress(random.Random(0).randbytes(60_000_000)))

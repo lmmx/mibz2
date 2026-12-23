@@ -109,3 +109,14 @@ are interrupted, fail or panic; readers dropped early. The default build's libra
 
 Known difference: a single block of more than 64 MiB compressed (possible only with padded code tables) may be refused at
 a slightly different size, since how far production has read by then depends on its 4 MiB chunks.
+
+## Review, and what changed after it (still before any i9 data)
+
+An independent review of 6ee005af (review 6479067843) said FIT TO QUEUE. That commit cannot run, because the workstation refuses a pin
+without its own queue row. The new head adds the row and fixes the review's findings:
+
+- after the source fails, later reads repeat its error (kind and text), not `Cancelled`;
+- a block decoded at the wrong level is counted once, and its buffer is kept;
+- the check pass uses a table CRC (about 3 minutes less before timing).
+
+The cells, rule and predictions are as they were. The guard text comes from tracked files, so the pin fixes its bytes.
