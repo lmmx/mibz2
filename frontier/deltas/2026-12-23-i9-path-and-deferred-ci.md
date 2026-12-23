@@ -36,8 +36,4 @@ No i9 receipt has been published since 02:49 UTC.
 | #3926 | `da29a063071eeac5bb1cb0c04e004f21ee507185` | Test 51314126920, AB recipe validation 51314126957, CI 51314126859 |
 | #3927 | `e215c1458f2bc5439599a5fa04f255086d0f57e3` | Test 51314375789, AB recipe validation 51314375741, CI 51314375771 |
 
-**5. Later the same day.** The runs above were restarted at 15:17, 18:07 and 20:16 UTC, except CI 51312426999 (#3922) and the three each of #3926 and #3927, which are still owed. macOS jobs that never got a runner are not retried repeatedly.
-
-At 22:57 to 23:01 UTC, queued research CI was holding up the overnight i9 signals (owner direction), so these were cancelled on #3940. They are owed one batch re-run if the PR still has this head: `23ce04bc5391a3c8df03f7e942c35a25101d9f9c`, CI 51458187493, Benchmark 51458187441, Documentation site 51458187460, aarch64 51458187486, Test 51458187403, walk-stats 51458187585, Miri 51458187589. CI 51456180636 was at a superseded head and needs nothing.
-
 incidents: none
