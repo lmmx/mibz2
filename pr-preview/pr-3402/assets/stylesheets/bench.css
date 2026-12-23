@@ -790,3 +790,59 @@
   font-weight: 600;
   color: var(--md-default-fg-color);
 }
+
+.bh-hero .bh-release-picker {
+  flex: 1 1 100%;
+  align-items: center;
+}
+.bh-hero .bh-release-picker button,
+.bh-hero .bh-release-picker select {
+  min-height: 36px;
+  font-size: 0.74rem;
+}
+.bh-hero .bh-release-picker button[aria-pressed="true"] {
+  border-color: var(--bh-ink-2);
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+.bh-hero .bh-release-picker select {
+  max-width: min(100%, 16rem);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--bh-grid);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: inherit;
+}
+.bh-hero .bh-release-picker select:focus-visible {
+  outline: 2px solid var(--md-default-fg-color);
+  outline-offset: 1px;
+}
+.bh-hero .bh-whole-output-chart {
+  position: relative;
+}
+.bh-hero .bh-scaling-point {
+  cursor: pointer;
+}
+.bh-hero .bh-scaling-readout {
+  min-height: 1.2em;
+}
+.bh-hero .bh-series-archive {
+  font-size: 0.72rem;
+  margin-block: 0.25rem 0.6rem;
+  overflow-wrap: anywhere;
+}
+.bh-hero .bh-reader-card {
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--bh-grid);
+}
+.md-typeset .bh-hero h3.bh-run-title {
+  font-size: 0.83rem;
+  font-weight: 600;
+  margin: 0.35rem 0 0;
+}
+.bh-hero .bh-dp-col:focus-visible > rect {
+  stroke: var(--bh-ink-2);
+  stroke-dasharray: 3 3;
+}

@@ -277,6 +277,30 @@
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-12-a-physical-research-glider/</loc>
       </url>
       <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-17-in-memory-reader-one-block-at-a-time/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-17-performance-described-by-a-program/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-18-performance-interface-and-ideation/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-19-costs-defined-by-the-proof/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-19-from-cache-traces-to-compiled-loops/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-22-unwritten-output-as-scratch-space/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/</loc>
+      </url>
+      <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/concepts/</loc>
       </url>
       <url>
@@ -296,6 +320,9 @@
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/getting-started/quickstart/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/getting-started/which-api/</loc>
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/health/</loc>
@@ -320,5 +347,32 @@
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/reference/rust/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/chase/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/huffman/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/induction/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/mtf-and-runs/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/pass-1/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/settle/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/spelling/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/wiring/</loc>
       </url>
 </urlset>

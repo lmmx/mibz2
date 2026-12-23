@@ -29,7 +29,8 @@ Its name is for "multi-chain inversion of bzip2". It was written in [wikidata-pq
 - [Installation](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/getting-started/installation/index.md>) and the [quickstart](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/getting-started/quickstart/index.md>), in Python and in Rust.
 - [What is checked, and when](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/concepts/checks/index.md>): each block's CRC before its bytes are returned, each stream's at its end, and what an error reports.
 - [Why 32 couriers beat one](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/concepts/couriers/index.md>): memory-level parallelism, the idea the decoder is built on.
-- [How it works](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/concepts/how-it-works/index.md>): the scanner, the workers and the multi-chain walk.
+- [Decoder stages](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/stages/index.md>): the eight pipeline stages from Huffman to settle, with i9 cycle shares at one and ten threads, KaTeX mathematics, Lean proofs, Rust functions, and levers tried.
+- [How it works](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/concepts/how-it-works/index.md>): threads, Open's eight-stage pipeline, deferred direct placement, fallback walks, and SIMD kernels.
 - [Benchmarks](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/benchmarks/index.md>): master's figures over its commits, and mibz2 against the other bzip2 decoders.
 - [Reference](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/reference/index.md>): the Python API, and the Rust API on docs.rs.
 - [Swarm health](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/health/index.md>): the live condition of the agent swarm that develops mibz2, read from its six regulatory mechanisms.

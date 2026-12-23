@@ -5,8 +5,8 @@ The crate's API documentation is on [docs.rs](<https://docs.rs/mibz2>).
 | API | what |
 | --- | --- |
 | `decode`, `decode_parallel` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
-| `BzReader::new`, `with_kernels`,<br>`parallel`, `parallel_with`,<br>`parallel_planned` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly); `parallel` defaults to `SLOTS_PER_THREAD` (4) blocks per thread; a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
-| `StreamDecoder::new`, `planned` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` or `read_block` decoded bytes from another, `close`, `cancel`; at most `slots` blocks in flight (`Plan::for_threads` chooses workers or cooperative teams) |
+| `BzReader::new`, `with_kernels`,<br>`parallel`, `parallel_with`,<br>`parallel_planned`,<br>`parallel_in_memory` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly; `parallel_in_memory` takes the whole input in memory and streams the output: see [Which API should I use?](<https://lmmx.github.io/mibz2/pr-preview/pr-3402/getting-started/which-api/index.md>)); `parallel` defaults to `SLOTS_PER_THREAD` (4) blocks per thread; a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
+| `StreamDecoder::new`, `planned` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; at most `slots` blocks in flight (`Plan::for_threads` chooses workers or cooperative teams) |
 | `scan` → `BlockSpan` | block boundaries (`index`, `start_bit`, `end_bit`, `crc`, `stream`, `level`), without decoding |
 | `decode_blocks` → `Range`, `combine` | a range of whole blocks, each CRC checked; `combine` computes a stream's combined CRC from its blocks' |
 | `Error { kind, block, bit }` | what is wrong with the input (`ErrorKind`), and where |
