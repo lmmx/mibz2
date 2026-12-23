@@ -1,0 +1,522 @@
+diff --git a/examples/lfs_calls.rs b/examples/lfs_calls.rs
+new file mode 100644
+index 0000000000..16b0cf4cb9
+--- /dev/null
++++ b/examples/lfs_calls.rs
+@@ -0,0 +1,47 @@
++//! `lfs_calls FILE WORKERS MODE CALLS`: CALLS fresh direct attempts, one line each: call and
++//! free ms, minor faults (all, and beyond the output's pages), context switches. A write of
++//! `C<i>` / `E<i>` to fd -1 marks each call's start and end in an strace.
++use mibz2::placed::contiguous::{budget, knob};
++use std::sync::atomic::Ordering::Relaxed;
++use std::time::Instant;
++extern "C" {
++    fn getrusage(who: i32, r: *mut [i64; 18]) -> i32;
++    fn write(fd: i32, p: *const u8, n: usize) -> isize;
++}
++fn ru() -> [i64; 18] {
++    let mut r = [0i64; 18];
++    // SAFETY: the LP64 rusage is 18 words
++    unsafe { getrusage(0, &mut r) };
++    r
++}
++fn mark(s: String) {
++    // SAFETY: a refused write of an owned string
++    unsafe { write(-1, s.as_ptr(), s.len()) };
++}
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let w: usize = a[2].parse().unwrap();
++    knob::MODE.store(a[3].parse().unwrap(), std::sync::atomic::Ordering::Relaxed);
++    if let Some(v) = a.get(5) {
++        knob::WINDOW.store(v.parse().unwrap(), Relaxed);
++    }
++    for i in 0..a[4].parse::<usize>().unwrap() {
++        knob::EPOCH_NS.store(0, Relaxed);
++        knob::SCAN_NS.store(0, Relaxed);
++        mark(format!("C{i}"));
++        let r0 = ru();
++        let t = Instant::now();
++        let (out, _) = budget::probe_attempt(&data, w).expect("direct");
++        let call = t.elapsed();
++        let r1 = ru();
++        mark(format!("E{i}"));
++        let len = out.len();
++        let t = Instant::now();
++        drop(out);
++        let free = t.elapsed();
++        let f = r1[8] - r0[8];
++        println!("bufs {} call {i} rest {:.2} {:.1} ms free {:.1} ms user {} sys {} minflt {f} beyond-output {} nvcsw {}", knob::BUFS.swap(0, Relaxed), call.as_secs_f64() * 1e3 - (knob::EPOCH_NS.load(Relaxed) + knob::SCAN_NS.load(Relaxed)) as f64 / 1e6, call.as_secs_f64() * 1e3, free.as_secs_f64() * 1e3,
++            (r1[0] - r0[0]) * 1000 + (r1[1] - r0[1]) / 1000, (r1[2] - r0[2]) * 1000 + (r1[3] - r0[3]) / 1000, f - (len / 4096) as i64, r1[16] - r0[16]);
++    }
++}
+diff --git a/examples/lfs_probe.rs b/examples/lfs_probe.rs
+new file mode 100644
+index 0000000000..b6e8f5273b
+--- /dev/null
++++ b/examples/lfs_probe.rs
+@@ -0,0 +1,72 @@
++//! `lfs_probe FILE WORKERS ARMS ROUNDS`: fresh direct attempts, arms rotated each round, every
++//! output compared with libbzip2-checked production bytes by hash. ARM = mode[b] ('b': given
++//! block starts), e.g. 0,1,2,0b,1b,2b, optional wN window per worker.
++use mibz2::placed::contiguous::{budget, knob};
++use std::sync::atomic::Ordering::Relaxed;
++use std::time::Instant;
++extern "C" {
++    fn getrusage(who: i32, r: *mut [i64; 18]) -> i32;
++}
++fn cpu() -> f64 {
++    let mut r = [0i64; 18];
++    // SAFETY: the LP64 rusage is 18 words
++    unsafe { getrusage(0, &mut r) };
++    (r[0] + r[2]) as f64 * 1e3 + (r[1] + r[3]) as f64 * 1e-3
++}
++fn hash(b: &[u8]) -> u64 {
++    b.chunks(8).fold(b.len() as u64, |h, c| {
++        let mut w = [0u8; 8];
++        w[..c.len()].copy_from_slice(c);
++        (h ^ u64::from_le_bytes(w)).wrapping_mul(0x9e37_79b9_7f4a_7c15).rotate_left(29)
++    })
++}
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let w: usize = a[2].parse().unwrap();
++    let arms: Vec<&str> = a[3].split(',').collect();
++    let rounds: usize = a[4].parse().unwrap();
++    let (out, _) = budget::probe_attempt(&data, w).expect("direct"); // warm-up, fills LENS
++    let want = hash(&out);
++    assert_eq!(want, hash(&mibz2::decode_parallel(&data, w).unwrap()));
++    drop(out);
++    let bits = budget::probe_bits(&data, w);
++    let mut t: Vec<Vec<[f64; 8]>> = vec![vec![]; arms.len()];
++    for r in 0..rounds {
++        for j in 0..arms.len() {
++            let i = if r % 2 == 0 { (j + r / 2) % arms.len() } else { (2 * arms.len() - 1 - j - r / 2 % arms.len()) % arms.len() };
++            let s = arms[i];
++            knob::MODE.store(s.split(['b','w']).next().unwrap().parse().unwrap(), Relaxed);
++            *knob::BITS.lock().unwrap() = if s.contains('b') { bits.clone() } else { vec![] };
++            knob::WINDOW.store(s.split('w').nth(1).map_or(4, |x| x.parse().unwrap()), Relaxed);
++            let c = [&knob::OWN, &knob::OTHER, &knob::WAIT_NS, &knob::BUFS, &knob::SCAN_NS, &knob::EPOCH_NS];
++            c.iter().for_each(|c| c.store(0, Relaxed));
++            let c0 = cpu();
++            let t0 = Instant::now();
++            let (out, _) = budget::probe_attempt(&data, w).expect("direct");
++            let wall = t0.elapsed().as_secs_f64() * 1e3;
++            let used = cpu() - c0;
++            assert_eq!(hash(&out), want, "{s}");
++            let v = |k: usize| c[k].load(Relaxed) as f64;
++            t[i].push([wall, used, v(0), v(1), v(2) / 1e6, v(3), v(4) / 1e6, v(5) / 1e6]);
++        }
++    }
++    let med = |mut v: Vec<f64>| { v.sort_by(f64::total_cmp); v[v.len() / 2] };
++    println!("arm wall cpu own other wait_ms bufs scan_ms epoch_ms | wall/arm0 med [q1 q3] cpu/arm0");
++    for i in 0..arms.len() {
++        let m: Vec<String> = (0..8).map(|k| format!("{:.1}", med(t[i].iter().map(|x| x[k]).collect()))).collect();
++        let mut q: Vec<f64> = (0..rounds).map(|r| t[i][r][0] / t[0][r][0]).collect();
++        q.sort_by(f64::total_cmp);
++        let c = med((0..rounds).map(|r| t[i][r][1] / t[0][r][1]).collect());
++        // paired log-ratio mean with a bootstrap 95% interval, wall then CPU
++        let ci = |k: usize| {
++            let l: Vec<f64> = (0..rounds).map(|r| (t[i][r][k] / t[0][r][k]).ln()).collect();
++            let mut x = 0x9e37_79b9_7f4a_7c15u64;
++            let mut b: Vec<f64> = (0..2000).map(|_| (0..rounds).map(|_| { x ^= x << 13; x ^= x >> 7; x ^= x << 17; l[(x % rounds as u64) as usize] }).sum::<f64>() / rounds as f64).collect();
++            b.sort_by(f64::total_cmp);
++            format!("{:.4} [{:.4}, {:.4}]", (l.iter().sum::<f64>() / rounds as f64).exp(), b[50].exp(), b[1949].exp())
++        };
++        let min = t[i].iter().map(|x| x[0]).fold(f64::MAX, f64::min);
++        println!("{} {} | med {:.4} cpu {:.4} min {min:.1} | wall {} cpu {}", arms[i], m.join(" "), q[rounds / 2], c, ci(0), ci(1));
++    }
++}
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..426e0d9212 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -3586,6 +3586,7 @@ impl OpenCellsOf<false> {
+         scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
++        named: &mut dyn FnMut(usize),
+     ) -> Option<usize> {
+         let recs = runs.records();
+         let cap = Self::cap(recs.len(), n, p)?;
+@@ -3609,7 +3610,7 @@ impl OpenCellsOf<false> {
+         );
+         self.open.rle_meta.enabled = false;
+         let (stats, root, bits) = built?;
+-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
++        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch, named);
+         if captured.is_some() {
+             kernel_hit!(ProgramCaptured);
+         }
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 7faa67c9fc..e597306738 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -51,6 +51,7 @@ impl Program {
+         root: u32,
+         bits: u32,
+         scratch: &mut Vec<u8>,
++        named: &mut dyn FnMut(usize),
+     ) -> Option<usize> {
+         #[cfg(test)]
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+@@ -77,6 +78,8 @@ impl Program {
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
++        // The exact expanded length is known here, before the tour is walked.
++        named(end);
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 89525c8f50..49f1ceceaf 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -73,8 +73,38 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+     })
+ }
+ 
++/// Research knobs and counters (probe only).
++/// MODE 0: stock. 1: the length is named before the chase and a placed block is finished by
++/// the worker that built it. 2: as 1 with every length given (oracle).
++#[doc(hidden)]
++pub mod knob {
++    use std::sync::atomic::{AtomicU64, AtomicU32, Ordering::Relaxed};
++    use std::sync::Mutex;
++    pub static MODE: AtomicU32 = AtomicU32::new(0);
++    pub static WINDOW: AtomicU32 = AtomicU32::new(4);
++    pub static LENS: Mutex<Vec<usize>> = Mutex::new(Vec::new());
++    pub static BITS: Mutex<Vec<u64>> = Mutex::new(Vec::new());
++    pub static OWN: AtomicU64 = AtomicU64::new(0);
++    pub static OTHER: AtomicU64 = AtomicU64::new(0);
++    pub static WAIT_NS: AtomicU64 = AtomicU64::new(0);
++    pub static BUFS: AtomicU64 = AtomicU64::new(0);
++    pub static SCAN_NS: AtomicU64 = AtomicU64::new(0);
++    pub static EPOCH_NS: AtomicU64 = AtomicU64::new(0);
++    pub fn mode() -> u32 {
++        MODE.load(Relaxed) % 10
++    }
++    /// +10: each worker frees its own scratch, and the last blocks' buffers, before the join
++    pub fn teardown() -> bool {
++        MODE.load(Relaxed) >= 10
++    }
++    pub fn add(c: &AtomicU64, v: u64) {
++        c.fetch_add(v, Relaxed);
++    }
++}
++
+ #[derive(Default)]
+ struct Buffer {
++    owner: usize,
+     #[cfg(feature = "out-scratch-flat")]
+     program: Option<Box<crate::open::Program>>,
+     pre: Vec<u8>,
+@@ -116,6 +146,7 @@ impl Decoder {
+         level: u32,
+         buf: &mut Buffer,
+         k: Kernels,
++        named: &mut dyn FnMut(usize),
+     ) -> Option<Plan> {
+         let mut br = Bits::at(item_window(data, bit), bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+@@ -148,7 +179,7 @@ impl Decoder {
+                 let program = buf.program.get_or_insert_with(Box::default);
+                 if let Some(len) =
+                     s.inverse
+-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
++                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k, named)
+                 {
+                     self.syms = b.syms;
+                     return Some(Plan {
+@@ -284,6 +315,11 @@ struct State<'a> {
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+     free: Vec<Buffer>,
++    /// (early modes) lengths named so far, destinations carved but not yet written, and
++    /// placed blocks parked by a worker that finished building them too early
++    lens: Vec<Option<usize>>,
++    dsts: Vec<Option<&'a mut [u8]>>,
++    ready: std::collections::VecDeque<usize>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -329,10 +365,128 @@ impl<'a> Pool<'a> {
+                 st.next += 1;
+                 return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
+             }
++            let t = std::time::Instant::now();
++            st = self.moved.wait(st).unwrap();
++            knob::add(&knob::WAIT_NS, t.elapsed().as_nanos() as u64);
++        }
++    }
++
++    /// A written block's buffer: back to the pool while a block is still to be planned, else
++    /// freed here, off the lock.
++    fn give_back(&self, buf: Buffer) {
++        let mut st = self.state.lock().unwrap();
++        if knob::teardown() && st.next == st.pending.len() {
++            drop(st);
++            drop(buf);
++        } else {
++            st.free.push(buf);
++        }
++    }
++
++    /// Record a length and carve every destination whose prefix is now known.
++    fn name(&self, st: &mut State<'a>, i: usize, len: usize) -> bool {
++        match st.lens[i] {
++            Some(l) if l != len => {
++                st.failed = true;
++                self.moved.notify_all();
++                return false;
++            }
++            Some(_) => return true,
++            None => st.lens[i] = Some(len),
++        }
++        let mut woke = false;
++        while let Some(&Some(len)) = st.lens.get(st.front) {
++            if len > st.tail.len() {
++                st.need = len;
++                woke = true;
++                break;
++            }
++            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(len);
++            st.tail = tail;
++            let f = st.front;
++            st.dsts[f] = Some(dst);
++            if st.pending[f].is_some() {
++                st.ready.push_back(f);
++            }
++            st.front += 1;
++            woke = true;
++        }
++        if woke {
++            self.moved.notify_all();
++        }
++        true
++    }
++
++    fn take_early(&self) -> Option<Work<'a>> {
++        let mut st = self.state.lock().unwrap();
++        loop {
++            if st.failed || st.need != 0 {
++                return None;
++            }
++            if let Some(i) = st.ready.pop_front() {
++                let buf = st.pending[i].take()?;
++                let dst = st.dsts[i].take()?;
++                let crc = st.plans[i]?.crc;
++                return Some(Work::Finish(buf, dst, crc));
++            }
++            let n = st.pending.len();
++            if st.next < n && st.next.saturating_sub(st.front) < self.window {
++                let i = st.next;
++                st.next += 1;
++                return Some(Work::Plan(i, st.free.pop().unwrap_or_default()));
++            }
++            if st.next == n && st.front == n {
++                return None;
++            }
++            let t = std::time::Instant::now();
+             st = self.moved.wait(st).unwrap();
++            knob::add(&knob::WAIT_NS, t.elapsed().as_nanos() as u64);
+         }
+     }
+ 
++    fn worker_early(
++        &self,
++        data: &[u8],
++        bits: &[u64],
++        levels: &[u32],
++        k: Kernels,
++        decoder: &mut Decoder,
++    ) -> Option<()> {
++        while let Some(job) = self.take_early() {
++            let (buf, dst, stored) = match job {
++                Work::Plan(i, mut buf) => {
++                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, &mut |len| {
++                        self.name(&mut self.state.lock().unwrap(), i, len);
++                    })?;
++                    let mut st = self.state.lock().unwrap();
++                    st.plans[i] = Some(plan);
++                    if !self.name(&mut st, i, plan.len) {
++                        return None;
++                    }
++                    match st.dsts[i].take() {
++                        Some(dst) => {
++                            knob::add(&knob::OWN, (plan.len >= 65_536) as u64);
++                            (buf, dst, plan.crc)
++                        }
++                        None => {
++                            st.pending[i] = Some(buf);
++                            continue;
++                        }
++                    }
++                }
++                Work::Finish(buf, dst, stored) => {
++                    knob::add(&knob::OTHER, (dst.len() >= 65_536) as u64);
++                    (buf, dst, stored)
++                }
++            };
++            if buf.finish(dst, k)? != stored {
++                return None;
++            }
++            self.give_back(buf);
++        }
++        Some(())
++    }
++
+     fn worker(
+         &self,
+         data: &[u8],
+@@ -341,10 +495,15 @@ impl<'a> Pool<'a> {
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
++        if knob::mode() != 0 {
++            return self.worker_early(data, bits, levels, k, decoder);
++        }
++        let me = decoder as *const Decoder as usize;
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, &mut |_| {})?;
++                    buf.owner = me;
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -353,10 +512,11 @@ impl<'a> Pool<'a> {
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
++                    knob::add(if buf.owner == me { &knob::OWN } else { &knob::OTHER }, (dst.len() >= 65_536) as u64);
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+-                    self.state.lock().unwrap().free.push(buf);
++                    self.give_back(buf);
+                 }
+             }
+         }
+@@ -421,6 +581,9 @@ impl State<'static> {
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            lens: vec![None; count],
++            dsts: (0..count).map(|_| None).collect(),
++            ready: Default::default(),
+             failed: false,
+             need: 0,
+         }
+@@ -431,6 +594,7 @@ impl State<'_> {
+     /// Rebind only after an epoch has joined. Completed prefixes cannot
+     /// be referenced, and a pending block has no assigned destination.
+     fn rebind(self, tail: &mut [u8]) -> State<'_> {
++        let count = self.dsts.len();
+         State {
+             next: self.next,
+             front: self.front,
+@@ -438,6 +602,9 @@ impl State<'_> {
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            lens: self.lens,
++            dsts: (0..count).map(|_| None).collect(),
++            ready: Default::default(),
+             failed: self.failed,
+             need: 0,
+         }
+@@ -481,8 +648,15 @@ impl<'a> Decode<'a> {
+         let pool = Pool {
+             state: Mutex::new(state),
+             moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
++            window: self.decoders.len() * knob::WINDOW.load(std::sync::atomic::Ordering::Relaxed) as usize,
+         };
++        if knob::mode() == 2 {
++            let lens = knob::LENS.lock().unwrap().clone();
++            let mut st = pool.state.lock().unwrap();
++            for (i, l) in lens.into_iter().enumerate() {
++                pool.name(&mut st, i, l);
++            }
++        }
+         let run = |decoder: &mut Decoder| {
+             // Wake every waiter even when a speculative parse panics. No
+             // reference to the destination survives the enclosing scope.
+@@ -494,6 +668,15 @@ impl<'a> Decode<'a> {
+             ) {
+                 pool.cancel();
+             }
++            if knob::teardown() {
++                *decoder = Decoder::default();
++                loop {
++                    let b = pool.state.lock().unwrap_or_else(|e| e.into_inner()).free.pop();
++                    if b.is_none() {
++                        break;
++                    }
++                }
++            }
+         };
+         std::thread::scope(|scope| {
+             let (primary, others) = self.decoders.split_first_mut().unwrap();
+@@ -509,6 +692,7 @@ impl<'a> Decode<'a> {
+             run(primary);
+         });
+         let st = pool.state.into_inner().ok()?;
++        knob::add(&knob::BUFS, st.free.len() as u64);
+         if st.failed {
+             return None;
+         }
+@@ -878,4 +1062,4 @@ mod pooled_contiguous_tests {
+     }
+ }
+ 
+-pub(crate) mod budget;
++pub mod budget;
+diff --git a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
+index c59aaeb90d..ac59275ef4 100644
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -48,7 +48,10 @@ pub(crate) fn attempt_budget(
+     limit: usize,
+ ) -> Option<(Vec<u8>, usize)> {
+     let workers = workers.clamp(1, MAX_WORKERS);
+-    let bits = candidates(data, workers)?;
++    let t = std::time::Instant::now();
++    let given = knob::BITS.lock().unwrap().clone();
++    let bits = if given.is_empty() { candidates(data, workers)? } else { given };
++    knob::add(&knob::SCAN_NS, t.elapsed().as_nanos() as u64);
+     let mut decode = Decode::new(data, &bits, 1)?;
+     let shape = budget(data, &bits, &decode.levels, workers)?;
+     if shape.capacity > limit {
+@@ -56,7 +59,12 @@ pub(crate) fn attempt_budget(
+     }
+     let mut dst = crate::demand_zero::try_zeroed(shape.capacity)?;
+     decode.decoders.resize_with(shape.workers, Decoder::default);
++    let t = std::time::Instant::now();
+     let state = decode.epoch(State::fresh(bits.len()).rebind(&mut dst))?;
++    knob::add(&knob::EPOCH_NS, t.elapsed().as_nanos() as u64);
++    if knob::LENS.lock().unwrap().is_empty() {
++        *knob::LENS.lock().unwrap() = state.plans.iter().map(|p| p.map_or(0, |p| p.len)).collect();
++    }
+     if state.need != 0 {
+         return None;
+     }
+@@ -170,3 +178,13 @@ mod tests {
+         assert!(attempt_budget(&enc, 4, 0).is_none());
+     }
+ }
++
++/// Research entry: the direct attempt at any width, and the candidates it would find.
++#[doc(hidden)]
++pub fn probe_attempt(data: &[u8], workers: usize) -> Option<(Vec<u8>, usize)> {
++    attempt_budget(data, workers, MAX_OUTPUT)
++}
++#[doc(hidden)]
++pub fn probe_bits(data: &[u8], workers: usize) -> Vec<u64> {
++    candidates(data, workers).unwrap_or_default()
++}
