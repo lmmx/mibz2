@@ -1,0 +1,11 @@
+action = "merge-3911"
+by = "codex"
+claim = "permutation-product-discovery--gap-unimodular"
+critical = false
+declared_at = 1798021982
+dep = "pr:3911@b4832b1ba17a0a0dab7fd633792c555d08e11168"
+independent = false
+key = "permutation-product-discovery--gap-unimodular--merge-3911"
+next = "Reacquire permutation-product-discovery--gap-unimodular with --mechanism adjacency-gap-unimodular-solve --path frontier/atlas/products/2026-12-23-gap-unimodular.md --checkpoint research/gap-unimodular for integration of PR #3911. Check exact head, resolve applicable failures, squash under OPERATIONS.md and verify merged head. Preserve both constructor STOPs and release."
+priority = 3
+state = "waiting"
