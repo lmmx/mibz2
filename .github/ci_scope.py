@@ -10,8 +10,9 @@ Every changed path falls into one scope:
 - research: an artifact under research/ that no job here reads. Workflows with their own
   triggers are not affected: AB recipe validation, frontier, attribution, site and Lean docs.
 - anything else (None): the full suite. That includes a research path that the decoder build
-  or its tests read (RESEARCH_BUILD_INPUTS) or that a live queue row's validator can read,
-  directly or through the code it runs (live_recipe_inputs).
+  or its tests read (RESEARCH_BUILD_INPUTS), a manifest that would cut them out of the package
+  (PACKAGE_BOUNDARIES), or one that a live queue row's validator can read, directly or through
+  the code it runs (live_recipe_inputs).
 Data mixes with any one scope; two scopes together, any unknown path, an empty diff or an
 unavailable comparison select the full suite.
 
@@ -21,6 +22,7 @@ import contextlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -114,6 +116,12 @@ RESEARCH_BUILD_INPUTS = {
     # decoded by a test in src/open.rs
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
 }
+# Cargo packages no file below a nested Cargo.toml, so one in any folder above those inputs drops
+# them from the crate and the sdist, which no job on the light path would notice.
+PACKAGE_BOUNDARIES = {
+    f"{'/'.join(root.split('/')[:depth])}/Cargo.toml"
+    for root in RESEARCH_BUILD_INPUTS for depth in range(1, root.count("/") + 1)
+}
 RESEARCH_PATH = re.compile(r"\bresearch/[A-Za-z0-9_./-]*[A-Za-z0-9_-]")
 
 
@@ -155,7 +163,7 @@ def follow_references(ref, roots, cwd=ROOT):
             ["git", "grep", "-I", "-o", "-z", "-E", NAMED, ref, "--", *code],
             cwd=cwd, capture_output=True, text=True,
         )
-        if found.returncode not in (0, 1):
+        if found.returncode not in (0, 1) or found.stderr:
             raise ValueError(found.stderr.strip())
         for line in found.stdout.splitlines():
             source, name = line.removeprefix(f"{ref}:").split("\0")
@@ -176,6 +184,26 @@ def parents(path):
         yield path
 
 
+@contextlib.contextmanager
+def every_read_checked(reader):
+    """`reader` (bench/ab_recipe_ci.py) takes some failed reads as "nothing there". While this
+    lasts, each git command it runs raises unless git answered: 0, or 1 for a search that found
+    nothing, and no complaint either way."""
+    real = reader._git
+
+    def checked(cwd, *args):
+        result = real(cwd, *args)
+        if result.stderr or result.returncode > 1:
+            raise ValueError(f"git {' '.join(args[:2])}: {result.stderr.strip()}")
+        return result
+
+    reader._git = checked
+    try:
+        yield
+    finally:
+        reader._git = real
+
+
 def live_recipe_inputs(ref, cwd=ROOT):
     """Research paths that the validators of the recipes with a live queue row at `ref` can read.
 
@@ -187,7 +215,12 @@ def live_recipe_inputs(ref, cwd=ROOT):
     sys.path.insert(0, os.path.join(ROOT, "bench"))
     import ab_recipe_ci
 
-    # ab_recipe_ci reads a file it cannot show as empty, so read each one it depends on first
+    with every_read_checked(ab_recipe_ci):
+        return _live_recipe_inputs(ab_recipe_ci, ref, cwd)
+
+
+def _live_recipe_inputs(ab_recipe_ci, ref, cwd):
+    # a search passes over a file that is missing, so ask for each one they depend on first
     needed = committed(ref, ab_recipe_ci.QUEUE, ab_recipe_ci.INPUTS, *ab_recipe_ci.JUSTFILES, cwd=cwd)
     if ab_recipe_ci.QUEUE not in needed:
         raise ValueError(f"no {ab_recipe_ci.QUEUE} at {ref}")
@@ -212,7 +245,8 @@ def live_recipe_inputs(ref, cwd=ROOT):
 
 def scope(path, live=()):
     if path.startswith("research/"):
-        return None if within(path, RESEARCH_BUILD_INPUTS) or within(path, live) else "research"
+        heavy = path in PACKAGE_BOUNDARIES or within(path, RESEARCH_BUILD_INPUTS) or within(path, live)
+        return None if heavy else "research"
     if lightweight(path):
         return "data"
     if re.fullmatch(r"frontier/tools/[^/]+\.py", path) or path in FRONTIER_TESTS:
@@ -350,12 +384,15 @@ def self_test_research():
 
 
 @contextlib.contextmanager
-def failing_show(path):
-    """`git show REF:path` fails as an unreadable object does; every other command runs."""
-    real = subprocess.run
+def failing_show(path, after=0):
+    """`git show REF:path` fails as an unreadable object does, once it has worked `after` times;
+    every other command runs. Yields the list of the reads seen."""
+    real, seen = subprocess.run, []
 
     def run(argv, *args, **kwargs):
         if argv[:2] == ["git", "show"] and argv[2].endswith(":" + path):
+            seen.append(argv)
+        if seen and seen[-1] is argv and len(seen) > after:
             if kwargs.get("check"):
                 raise subprocess.CalledProcessError(128, argv)
             return subprocess.CompletedProcess(argv, 128, "", "unreadable")
@@ -363,9 +400,47 @@ def failing_show(path):
 
     subprocess.run = run
     try:
-        yield
+        yield seen
     finally:
         subprocess.run = real
+
+
+def self_test_package():
+    """What a nested manifest does to the crate's file list, by cargo itself where it is installed."""
+    root = "research/composition-probes/cycle-tape-emitter-i9/src"
+    above = [f"{folder}/Cargo.toml" for folder in parents(root)]
+    assert len(above) == 3 and set(above) <= PACKAGE_BOUNDARIES
+    for path in above:
+        assert select([path, "docs/journal/x.md"]) == (True, True), path
+        assert not os.path.exists(os.path.join(ROOT, path)), f"{path} hides {root} from the crate"
+    # manifests beside or below other artifacts, and other files above the packaged source
+    for path in ("research/composition-probes/other/Cargo.toml", "research/explorations/Cargo.toml",
+                 "research/composition-probes/cycle-tape-emitter-i9/probe/Cargo.toml",
+                 "research/composition-probes/cycle-tape-emitter-i9/README.md"):
+        assert select([path]) == (False, False), path
+    if not shutil.which("cargo"):
+        return
+    with open(os.path.join(ROOT, "Cargo.toml"), encoding="utf-8") as file:
+        exclude = re.search(r"^exclude = \[.*?^\]", file.read(), re.M | re.S).group()
+
+    def packaged(extra):
+        with tempfile.TemporaryDirectory() as crate:
+            manifest = '[package]\nname = "x"\nversion = "0.1.0"\nedition = "2021"\n'
+            for name, text in {"Cargo.toml": manifest + exclude, "src/lib.rs": "",
+                               f"{root}/emitters.rs": "", **{path: manifest for path in extra}}.items():
+                os.makedirs(os.path.dirname(os.path.join(crate, name)), exist_ok=True)
+                with open(os.path.join(crate, name), "w", encoding="utf-8") as file:
+                    file.write(text)
+            # cargo lists a repository's files, as in a release, from its index
+            for step in (["init", "-q"], ["add", "-A"]):
+                subprocess.run(["git", *step], cwd=crate, check=True)
+            return subprocess.run(["cargo", "package", "--list", "--offline", "--allow-dirty"],
+                                  cwd=crate, capture_output=True, text=True, check=True).stdout.splitlines()
+
+    assert f"{root}/emitters.rs" in packaged([])
+    assert f"{root}/emitters.rs" in packaged(["research/composition-probes/other/Cargo.toml"])
+    for path in above:
+        assert f"{root}/emitters.rs" not in packaged([path]), f"{path} no longer needs the full suite"
 
 
 def self_test_events():
@@ -459,6 +534,13 @@ def self_test_events():
         assert outcome(base, gone) == full
         moved = {**gone, "research/planner/plan.py": "open('../sib/clock.rs')\n"}
         assert outcome(base, moved) == full
+        # a manifest above the packaged source: added, then deleted or moved away
+        nested = "research/composition-probes/cycle-tape-emitter-i9/Cargo.toml"
+        assert outcome(base, {nested: "[package]\n"}) == full
+        run("checkout", "-q", "--detach", base)
+        hidden = commit({nested: "[package]\n"})
+        assert outcome(hidden, {nested: None}) == full
+        assert outcome(hidden, {nested: None, "research/other/Cargo.toml": "[package]\n"}) == full
         # mixed with production source, or with the queue
         assert outcome(base, {**pure, "src/lib.rs": "// x\n"}) == full
         assert outcome(base, {**pure, queue: "# " + row + row_d}) == full
@@ -480,12 +562,17 @@ def self_test_events():
         assert "research/plan" in live_recipe_inputs("HEAD", repo)
         for unreadable in (queue, just, "Justfile", "bench/ab-validation-inputs.json",
                            "bench/cooperative/bench-r.json"):
-            try:
-                with failing_show(unreadable):
-                    live_recipe_inputs("HEAD", repo)
-            except (ValueError, subprocess.CalledProcessError):
-                continue
-            raise AssertionError(f"an unreadable {unreadable} was taken as empty")
+            with failing_show(unreadable, after=10**6) as seen:
+                live_recipe_inputs("HEAD", repo)
+            assert seen, unreadable
+            # whichever of its reads is the one that fails
+            for after in range(len(seen)):
+                try:
+                    with failing_show(unreadable, after):
+                        live_recipe_inputs("HEAD", repo)
+                except (ValueError, subprocess.CalledProcessError):
+                    continue
+                raise AssertionError(f"{unreadable}, unreadable after {after} reads, was taken as empty")
 
 
 def self_test():
@@ -560,6 +647,7 @@ def self_test():
             ignored = set(re.findall(r'^\s*- "!(bench/[^"]+)"$', file.read(), re.M))
         assert ignored == WORKSTATION, (name, ignored ^ WORKSTATION)
     self_test_research()
+    self_test_package()
     self_test_events()
     print("CI scope tests passed")
 
