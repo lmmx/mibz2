@@ -5,11 +5,11 @@
   "custodian": "4dafd4ec74f0e5dd",
   "custody_deadline": "2026-12-23T12:17:48Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; 10:36Z sweep: peers 1 and 2 running; peer 3 idle with PR #3912 awaiting checks, hold decoder-composition--epoch-edge-scratch-ownership live, own merge check armed; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3, no refill; 10:42Z sweep: peers 1 and 2 running (peer 1 writing its closing record); peer 3 idle with PR #3912 awaiting checks, own merge check armed; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:48Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-23T10:36:29Z"
+  "updated_at": "2026-12-23T10:42:37Z"
 }
