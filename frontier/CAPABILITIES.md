@@ -62,7 +62,7 @@ Owner direction, 20 December 2026 ([decisions.md](../docs/journal/decisions.md))
 - **Asymmetric screening.** Paper may kill a candidate only on the Wikidata objective, where the model is calibrated against the i9. On guardrail corpora the model only flags a risk, which the i9 breadth run decides; never kill a viable idea on an uncalibrated guardrail prediction.
 - **Intrinsic per-block routing.** When a change helps one class of block and hurts another, route per block on an intrinsic property known before the costly work. Never route by recognising a corpus or file.
 - **Counter-backed mechanism claims.** Every mechanism claim (cache residency, misses, mispredicts) comes with a counter prediction checked alongside the timing. A time gain whose stated mechanism is absent from the counters is unexplained, not confirmed.
-- **Overlap-corrected composed forecasts.** Composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799), recalibrated as new composed readbacks land.
+- **Overlap-corrected composed forecasts.** Composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799), recalibrated as new composed readbacks land. Price a change against the shipped release profile; [which price applies to which kernel](../research/cost-map/README.md).
 
 ## Capabilities that can combine
 
