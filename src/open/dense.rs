@@ -84,6 +84,77 @@ fn dense_band_gate_edges() {
     assert_eq!(ForcedOpenCells::cap(500, 1000, 0), Some(Cap::NONE));
 }
 
+/// The band's second bound: up to `0.31 * n` retained rows at two rows a record or fewer, never
+/// below the first bound, and never past `0.31 * n` however many records there are
+#[test]
+fn dense_cap_second_bound_edges() {
+    let n = 900_000;
+    assert_eq!(Cap::dense(121_500, n).m, 243_000, "the bounds meet");
+    assert_eq!(Cap::dense(121_501, n).m, 243_002, "two rows a record");
+    assert_eq!(Cap::dense(139_500, n).m, 279_000, "0.31 * n reached");
+    assert_eq!(Cap::dense(188_999, n).m, 279_000, "0.31 * n holds");
+    assert_eq!(Cap::dense(90_000, n).m, 243_000, "the first bound holds");
+}
+
+/// The one-pass count decides exactly as the run-by-run walk does, at every cap around the true
+/// counts, for every kind of record list: injective or not, split at 127, short, long and empty,
+/// with the marked row anywhere (outside the block included)
+#[test]
+fn counted_admission_matches_the_exact_walk() {
+    let mut g = Lcg(0x636f_756e);
+    let (mut counted, mut walked) = (0, 0);
+    for i in 0..3_000 {
+        let len = [0, 1, 2, 127, 128, 129, 130, 257, 1 + g.below(700) as usize][i % 9];
+        let merges = i % 4 == 0;
+        let mut recs: Vec<u16> = Vec::new();
+        let mut c = 0u16;
+        while recs.len() < len {
+            c = (c + 1 + g.below(254) as u16) % 256;
+            let mut w =
+                [1, 1 + g.below(16), 15 + g.below(4), 1 + g.below(600)][g.below(4) as usize];
+            while w > 0 && recs.len() < len {
+                let take = w.min(127);
+                recs.push((c << 8) | take as u16);
+                w -= take;
+            }
+            if merges && g.below(9) == 0 && recs.len() < len {
+                recs.push((c << 8) | (1 + g.below(127) as u16));
+            }
+        }
+        match count_rows(&recs, LIMIT) {
+            Some(_) => counted += 1,
+            None => walked += 1,
+        }
+        let n: u32 = recs.iter().map(|r| u32::from(r & 0xFF)).sum();
+        for p in [0, g.below(n + 1), n.saturating_sub(1), n + 9] {
+            let (mut m, mut ns, mut pos) = (0u32, 0usize, 0u32);
+            maximal(&recs, |_, _, w| {
+                if w <= LIMIT {
+                    m += w;
+                } else {
+                    ns += 1;
+                }
+                pos += w;
+            });
+            assert_eq!(pos, n);
+            for cm in m.saturating_sub(2)..=m + 2 {
+                for strips in ns.saturating_sub(2)..=ns + 2 {
+                    let cap = Cap { m: cm, strips };
+                    assert_eq!(
+                        within_cap(&recs, p, LIMIT, cap),
+                        within_cap_exact(&recs, p, LIMIT, cap),
+                        "case {i}, p {p}, {cap:?}, m {m}, ns {ns}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(
+        counted > 1_000 && walked > 200,
+        "counted {counted}, walked {walked}"
+    );
+}
+
 /// `try_run`'s cap, exactly: a block is taken at its own retained rows and thick strips and
 /// refused one below either, whichever of the queues' cold path (`over`) or the pass's end
 /// sees it; a refused block leaves the kernel to decode the next exactly, and takes no chunk
