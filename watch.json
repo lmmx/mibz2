@@ -1,7 +1,7 @@
 {
- "at": "2026-12-23T15:18:17+00:00",
+ "at": "2026-12-23T15:48:12+00:00",
  "blocked": [],
- "default_head": "0315b5ff1324ce7331335a33895d308802633f31",
+ "default_head": "12607331b1b5c90099a8acbb5bffc0a46b26d722",
  "rows": [
   {
    "gate": "",
@@ -94,9 +94,9 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "",
-   "outcome": "done",
-   "pin": "5decc56751f967bec3142975ce7fb874cfc9d1da",
+   "gate": "ci",
+   "outcome": "refused",
+   "pin": "4ec4a8a9d54f55b70a46588425b4cca259a730f9",
    "recipe": "bench-contended-first-touch-i9"
   },
   {
