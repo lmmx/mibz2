@@ -1,0 +1,13 @@
+id = "permutation-product-discovery--psi-m-two-strand-closure-algebra"
+holder = "antigravity-peer-96ab70-1"
+instance = "471fa2b0b4323b33"
+session = "67e3a37b33b1"
+claimed_at = "2026-12-23T10:23:52+00:00"
+expires = "2026-12-23T18:23:52+00:00"
+owned_paths = ["research/permutation-product-probes/psi-m-two-strand-closure-algebra/"]
+mechanisms = ["two-strand-band-composition-and-nonlit-quotient"]
+programmes = ["permutation-product-discovery"]
+question = "Exact two-strand (S_lit / S_nl) and terminating-L-rank band algebra of Psi_m: prove non-literal band monotonicity and exact descent decomposition explaining closure decay across Psi_m^k and LF_m; test whether S_lit chains contract in band space or via the non-literal induced map Psi_{S_nl} (with constructor cost strictly priced from upstream FlatQ/bands before any consumer); measure on all 233 Open Wikidata blocks and harder distinct Wikidata blocks."
+draws_on = ["frontier/atlas/products/2026-12-22-closure-decay.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-22-psi-closure-decay.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-19-whole-span-representation.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-20-decoder-algebra.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
