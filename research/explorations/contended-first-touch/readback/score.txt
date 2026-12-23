@@ -1,4 +1,4 @@
-run: /tmp/claude-0/s/981742047983/scratchpad/ftbundle2/x/run-20261223T164557Z/counts.jsonl; host groups {'priv': True, 'rfo': True, 'llc': True, 'tlb': True, 'stall': True} imc True symbols False; max load1 3.18
+run: counts.jsonl; host groups {'priv': True, 'rfo': True, 'llc': True, 'tlb': True, 'stall': True} imc True symbols False; max load1 3.18
 thp: always [madvise] never; AnonHugePages max 0 kB; faults/page check below
 == per cell (medians over reps): wall ms fresh / populated, F, ideal, E; kappa, upsilon, GHz
   W= 1 shared   pace    0: wall   175.5 /    54.8  F  120.7  ideal 122.3  E   -1.6 [-3.2, 0.8]  kappa   3511 upsilon  -397 GHz 5.21 faults/page 1.000

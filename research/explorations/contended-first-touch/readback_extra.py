@@ -49,6 +49,16 @@ print(f"  kernel cycles beyond faults x kappa(c*): {rest / 1e6:.0f} M cycles = {
 print(f"  per-page kernel + user cycles, burst: W=1 {W1['kappa'] + W1['upsilon']:.0f}, W=10 {W10['kappa'] + W10['upsilon']:.0f} (kernel rises {W10['kappa'] - W1['kappa']:.0f}, user falls {W1['upsilon'] - W10['upsilon']:.0f})")
 print(f"  rusage system CPU of the in-situ call {med([x['st_us'] for x in d.t[ins]]) / 1000:.0f} ms; perf kernel cycles / clock {kin / (ghz_in * 1e9) * 1e3:.0f} ms")
 
+print("== per page with the spin taken out of the user cycles (paced shared cells; spin_us x clock)")
+for w in (1, 4, 10):
+    for pg in ("fresh", "populated"):
+        c = cell(w, "shared", pg, BURST)
+        spin = med([r["spin_us"] for r in d.t[c]])
+        pages = d.pages(c)
+        k, u, tc = d.ev(c, "priv", "cycles:k"), d.ev(c, "priv", "cycles:u"), d.ev(c, "priv", "task-clock")
+        f = (k + u) / (tc * 1e6)
+        sc = spin * 1e-6 * f * 1e9
+        print(f"  W={w:2} {pg:9}: kernel {k / pages:5.0f}  copy {(u - sc) / pages:5.0f}  spin {sc / pages:6.0f}  clock {f:.2f} GHz")
 print("== DRAM traffic per page and against the ceiling (whole-machine IMC bytes in the bracket)")
 top = max(x[2] for x in (imc_rate(d, c) for c in d.imc if c.startswith("micro")) if x and x[2])
 for c in ("micro-w10-shared-fresh-p0", "micro-w10-shared-populated-p0", "micro-w10-shared-fresh-p4500", "micro-w10-shared-populated-p4500"):

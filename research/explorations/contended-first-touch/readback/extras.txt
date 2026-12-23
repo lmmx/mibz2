@@ -17,6 +17,13 @@
   kernel cycles beyond faults x kappa(c*): 239 M cycles = 49 ms CPU = 4.9 ms of ten-way wall (the scorer's A)
   per-page kernel + user cycles, burst: W=1 3293, W=10 3119 (kernel rises 529, user falls 703)
   rusage system CPU of the in-situ call 248 ms; perf kernel cycles / clock 237 ms
+== per page with the spin taken out of the user cycles (paced shared cells; spin_us x clock)
+  W= 1 fresh    : kernel  3725  copy  1013  spin  23839  clock 5.29 GHz
+  W= 1 populated: kernel    40  copy  1379  spin  23864  clock 5.30 GHz
+  W= 4 fresh    : kernel  3848  copy  1033  spin  22420  clock 4.98 GHz
+  W= 4 populated: kernel    41  copy  1446  spin  22467  clock 4.99 GHz
+  W=10 fresh    : kernel  4270  copy  1053  spin  22077  clock 4.90 GHz
+  W=10 populated: kernel    56  copy  2133  spin  22092  clock 4.90 GHz
 == DRAM traffic per page and against the ceiling (whole-machine IMC bytes in the bracket)
   micro-w10-shared-fresh-p0: 5.16 KiB/page (1.05 read, 4.12 write), 32.6 GB/s = 96% of the highest rate seen (33.9 GB/s)
   micro-w10-shared-populated-p0: 8.00 KiB/page (4.01 read, 3.99 write), 32.1 GB/s = 95% of the highest rate seen (33.9 GB/s)

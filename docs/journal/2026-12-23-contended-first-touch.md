@@ -1,4 +1,4 @@
-# 23 Dec 2026 — Is the first touch of a fresh output contended? No: the factor of two was accounting
+# 23 Dec 2026 — Is the first touch of a fresh output contended? Barely: the factor of two was mostly accounting
 
 Follow-up to [the PMU split of the long visit](2026-12-22-long-visit-residual.md) (#3877), which priced one core's
 first touch at about 3,100 kernel cycles per 4 KiB page while [#3895](2026-12-22-direct-prefault-128k-readback.md)'s
@@ -14,18 +14,25 @@ One 4 KiB page of the output, written by one of ten pinned workers at the pace t
 compute per page, then a block's worth of writes), into the one shared mapping `alloc_zeroed` returns — the production
 path:
 
-| | cycles in the kernel | cycles in the copy | total | clock |
-|---|---:|---:|---:|---:|
-| the same page, one worker alone | 3,685 | −392 relative to a populated page | 3,293 | 5.29 GHz |
-| ten workers, shared mapping | 4,214 | −1,095 | 3,119 | 4.90 GHz |
-| ten workers, ten separate mappings with guard gaps | 3,867 | −976 | 2,891 | 4.90 GHz |
+Per page, spin removed from the user cycles (`readback/extras.txt`, `spin_us` of each cell), paced shared cells:
 
-(A fresh page costs the user's copy *fewer* cycles than a populated one: the kernel has just zeroed those lines, so the copy
-hits cache; a populated page misses to DRAM. "Relative" is fresh minus populated.) The kernel's share rises by 529 cycles
-from one worker to ten, and the copy's falls by 703: the sum does not rise. Spread ten ways at the lower clock the whole
-first touch costs 13.0 ms, and the measured wall difference between a fresh and a pre-populated output is 12.5 ms (fresh
-115.2 ms against populated 102.8 ms, seven repetitions each within 1 ms). Ten workers contend for nothing the page-table or
-the allocator is charging for.
+| cycles per page | one worker | ten workers |
+|---|---:|---:|
+| fresh page, kernel | 3,725 | 4,270 |
+| fresh page, the copy | 1,013 | 1,053 |
+| populated page, the copy | 1,379 | 2,133 |
+| clock | 5.29 GHz | 4.90 GHz |
+
+A fresh page therefore costs 4,738 cycles alone and 5,323 with ten workers, 12% more: about 2.4 ms of ten-way wall over the
+output, before the lower clock. The rule's E subtracts a populated baseline measured at the same W, and the populated copy
+is itself about 750 cycles dearer at ten workers (the populated arm moves 8.0 KiB of DRAM traffic per page against 5.2, and
+runs at 48% of the ceiling at this pace against the fresh arm's 28%), so the subtraction hides most of the kernel's rise:
+E = −0.5 ms. Holding the populated baseline at its one-worker cost instead gives about +3.2 ms, on the other side of TAU. So
+"no contention" is not robust to the baseline; **co-running adds a small cost, 2.4 to 3.2 ms (1.7 to 2.2% of the call), partly
+hidden by the baseline** — below the 7.18 ms bar either way, and with no sign of a lock: κ grows 14% and the separate
+mappings (no shared page-table pages, no shared VMA) save only 0.8 ms. The measured wall difference between a fresh and a
+pre-populated output is F = 12.5 ms (fresh 115.2 ms against populated 102.8 ms, seven repetitions each within 1 ms); the
+single-worker price spread ten ways at this clock is 13.0 ms.
 
 ## The most surprising result
 
@@ -45,8 +52,10 @@ The frozen rule applied mechanically (`readback/score.txt`; an offline rerun fro
 **`NO_CONTENTION_UNAVOIDABLE`**. E(c\*) = −0.5 ms (90% interval −0.8 to −0.0; TAU is 3.0), so contention does not explain the
 excess; q = 1.260 (the in-situ call's kernel cycles per fault over the micro's κ(c\*)), just above the 1.25 line, so the rule
 looked for the kernel work the memory path does not reproduce: A = 4.9 ms, under the 7.18 ms bar (5% of 143.6 ms). STOP, bound
-F + A = 17.3 ms (12.1% of the fresh call). Both branches of the rule end in a STOP; a q of 1.25 would have given the bound
-F = 12.5 ms.
+F + A = 17.3 ms (12.1% of the fresh call). The three in-situ repeats give q = 1.239, 1.259 and 1.262, so the line is
+straddled; both branches of the rule end in a STOP (a q of 1.25 or less would have given the bound F = 12.5 ms). E is
+baseline-sensitive, as the limitation registered in PREDICTIONS.md section 5 said it would be (both unpaced walls sit at 96%
+and 95% of the highest memory rate): the verdict is robust, the word "no" in "no contention" is not.
 
 Where #3895's "twice" came from, as one chain of kernel CPU for a fresh x4 call (perf cycles over the clock at which each cell
 ran, `readback/extras.txt`):
@@ -54,32 +63,36 @@ ran, `readback/extras.txt`):
 | step | ms CPU | change |
 |---|---:|---:|
 | the PMU split's single core: 3,100 cycles per page at 5.3 GHz | 119.8 | |
-| this run, one worker, κ = 3,511 at 5.21 GHz | 137.9 | +18.1 (the micro's copy pattern costs 13% more kernel cycles than the decoder-derived figure; Q1 missed by 11 cycles) |
+| this run, one worker, κ = 3,511 at 5.21 GHz | 137.9 | +18.1 (the micro's κ is 13% above the decoder-derived figure, a different write pattern; cause not measured; Q1 missed by 11 cycles) |
 | one worker, paced, κ = 3,685 at 5.29 GHz | 142.6 | +4.7 |
 | ten workers, paced, κ = 4,214 at 4.90 GHz | 176.1 | +33.5 (κ up 14%, clock down 7%) |
-| the real call: 218,452 faults × 5,308 cycles at 4.89 GHz | 237.0 | +60.9 (6.7% more faults than output pages: scratch; and 239 M kernel cycles that are not faults) |
+| the real call: 218,452 faults × 5,308 cycles at 4.89 GHz | 237.0 | +60.9 (13,666 faults beyond the output's pages, 11.8 ms at κ(c\*); and a residual of 239 M kernel cycles above faults × κ(c\*), 49 ms) |
 
 The call's rusage system CPU, 248 ms, agrees with perf's 237 ms. The factor of two is therefore a one-core price taken at a
-higher clock, a copy that is a little dearer in the kernel, ten busy cores at a lower clock, and 61 ms of CPU the call does
-besides first-touching its output. Only the last 61 ms is not the page-fault path: A = 4.9 ms of wall once spread ten ways,
-3.4% of the call, below the bar and unnamed (see below).
+higher clock (+18 ms for this micro's dearer κ, itself unexplained), a real but small co-running cost at ten busy cores (the
+14% rise in κ is about 20 of the 33.5 ms, the rest is the clock), and 61 ms of CPU the call does besides first-touching its
+output. The last step splits into 11.8 ms of extra faults and a 49 ms residual, which is A = 4.9 ms of wall once spread ten
+ways, 3.4% of the call, below the bar. The residual is an inference, cycles above faults times the micro's κ: faults that
+cost more inside the real call (unpinned, a colder cache) would look the same, and there is no profile to separate them.
 
 Separate mappings changed nothing material. At ten workers the paced cell's F is 11.8 ms with separate mappings against 12.5
-ms shared, E −1.3 against −0.5 ms (intervals touching at −0.7 and −0.8): a shared-mapping penalty of about 0.8 ms, 0.6% of
-the call. The unpaced cells are 33.1 and 33.2 ms. The hypotheses, as registered: page-table or mapping contention (B) is
-absent at the bar; allocator contention (C) and bandwidth (D) cannot be told apart in the unpaced arm without symbols, but
-neither shows at the production pace, where the controller is at 28% and κ grows only 14%.
+ms shared, E −1.3 against −0.5 ms (the intervals overlap): a shared-mapping penalty of about 0.8 ms, 0.6% of the call. The unpaced cells are 33.1 and 33.2 ms. The hypotheses, as registered: page-table or mapping contention (B) is
+absent at the bar; allocator contention (C) and bandwidth (D) cannot be told apart without symbols, and the unpaced arm is
+bandwidth-bound on both sides; at the production pace the fresh arm's controller is at 28% of the ceiling (the populated
+baseline's at 48%) and κ grows only 14%.
 
 ## Memory-only result against a possible full-decode gain
 
 Memory only: first touch on the critical path of a ten-worker, decode-paced write of 838 MB is 12.5 ms, 8.7% of the 143.6 ms
-fresh call; it equals its single-worker price spread ten ways. The in-situ call adds 4.9 ms (scratch faults and other kernel
-work), 17.3 ms together. That is the most any change to how a fresh call obtains pages could remove, and it matches what the
-kept-buffer experiments measured directly (#3892: 14.5 ms; #3903: 18.6 to 21.3 ms) without needing a second explanation:
-**what is removable is exactly what the reusable-buffer API already removes**, and nothing is left for a different
-provisioning of fresh pages inside the whole-span cost. Even removing all 17.3 ms leaves 126 ms (6.7 GB/s) against the
-83.88 ms target. Full decode was not re-timed here; the in-situ call's 135.9 ms (134.9 to 141.3 over seven calls) is only the
-reference.
+fresh call; the single-worker price spread ten ways at this clock is 13.0 ms. The in-situ call adds a 4.9 ms residual
+(unnamed) beyond it, 17.3 ms together by the rule's reckoning, and 13,666 extra faults, 1.2 ms of ten-way wall at κ(c\*), so
+18.5 ms (12.9%) with them. That is the size
+of what the kept-buffer experiments measured directly (#3892: 14.5 ms; #3903: 18.6 to 21.3 ms), consistent with it though not
+a strict maximum (#3903's saving is above 17.3 ms), and no kept-buffer arm ran here, so it is not shown that the residual is
+what a kept buffer removes. Within 4 KiB pages, kernel 6.8 and THP `madvise` — huge pages are not priced — nothing in this
+data points at a provisioning of fresh pages that would remove more than the single-worker price of the first touch. Even
+removing 17.3 ms leaves 126 ms (6.6 GB/s) against the 83.88 ms target. Full decode was not re-timed here; the in-situ call's
+135.9 ms (134.9 to 141.3 over seven calls) is only the reference.
 
 ## What went wrong on the way (disclosure)
 
@@ -89,7 +102,7 @@ user's `perf record -e cycles:k` shows unresolved addresses. Counters and the me
 changed with no data in hand (symbols optional; a missing profile reads `UNEXPLAINED_UNNAMED` or `UNMEASURED`, never a
 nomination; the sample period moved to 250,000 because the machine's `perf_event_max_sample_rate` is 25,000), reviewed again
 (6482272801) and re-pinned; a new pin, not a same-pin retry. Earlier, a first pin had no live queue row at its commit and was
-refused by the signal's validation before anything ran. A fourth, smaller slip: the scorer's report crashed on the in-situ
+refused by the signal's validation before anything ran. A third, smaller slip: the scorer's report crashed on the in-situ
 memory-controller rows after the run (a missing `map_pages`); the verdict function was unaffected and is the one the review
 read. The report is fixed (`score.py`, one line) and its output is in `readback/`.
 
@@ -112,13 +125,13 @@ read. The report is fixed (`score.py`, one line) and its output is in `readback/
 ## An unregistered lead, not a nomination
 
 The controller figures say a recycled output pays 4 KiB per page of read-for-ownership that a fresh page does not (8.0 against
-5.2 KiB per page). The reusable-buffer calls (#3899) write spelled words, not whole pages, so full-line stores may not be
+5.2 KiB per page), and the populated copy is about 750 cycles dearer per page at ten workers than at one. The reusable-buffer calls (#3899) write spelled words, not whole pages, so full-line stores may not be
 available, and no timing shows that read on the critical path (the populated paced arm's 102.8 ms is 10.6 ms above its spin).
 Recorded for the output-reuse work; nothing here supports changing it.
 
 ## Decision
 
-STOP. The excess is not contention and not removable inside the whole-span cost; the removable part is already what #3892 and
-#3903 priced. Raw rows are on the evidence branch (`contended-first-touch/run-20261223T164557Z.tar.gz`, sha256
+STOP. Contention is below the bar (2.4 to 3.2 ms of co-running cost, baseline-dependent); the excess of #3895 is mostly
+accounting; within 4 KiB pages the removable part is of the size #3892 and #3903 priced. Raw rows are on the evidence branch (`contended-first-touch/run-20261223T164557Z.tar.gz`, sha256
 `6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8`, receipt
 `receipts/bench-contended-first-touch-i9/20261223T164552Z-4ec4a8a9d54f/`).
