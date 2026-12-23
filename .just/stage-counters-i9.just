@@ -39,3 +39,11 @@ bench-decode-into-i9:
 
 validate-bench-decode-into-i9:
     bash research/whole-output-provisioning/r4/run.sh validate
+
+# The same after the fallback's fix, by the same rules, and beside the in-memory reader with a reused
+# Vec (registration, predictions research/whole-output-provisioning/r5/). Decides nothing by itself.
+bench-decode-into-r5-i9:
+    bash research/whole-output-provisioning/r5/run.sh
+
+validate-bench-decode-into-r5-i9:
+    bash research/whole-output-provisioning/r5/run.sh validate

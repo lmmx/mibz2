@@ -144,11 +144,13 @@ pub struct Trace {
 
 /// Memory for [`decode_parallel_into`]'s output, kept between calls.
 ///
-/// It grows to hold the largest output so far and stays that size, and it keeps the decoder's
-/// working memory too: [`release`](Self::release) gives both back, as dropping the buffer does. A
-/// decode that fails after growing the buffer releases all of the output's memory, what was held
-/// before it included; one that fails without growing it keeps it. Making a buffer allocates
-/// nothing.
+/// **What it holds.** Room for the largest output so far, and the decoder's working memory (some
+/// tens of megabytes), until [`release`](Self::release) or drop: after an output of 839 MB, about
+/// 907 MiB, where a process that frees each `decode_parallel` output holds about 70. Nothing gives
+/// it back on its own. The address space reserved can be up to twice the output's.
+///
+/// Making a buffer allocates nothing. One buffer serves one decode at a time; it can move between
+/// threads.
 pub struct OutputBuffer {
     room: Held,
     spare: Spare,
@@ -187,8 +189,10 @@ impl OutputBuffer {
         }
     }
 
-    /// Gives back all the memory it holds. The next decode starts as a new buffer's does. (The
-    /// allocator may itself keep memory that a decode has freed, as after `decode_parallel`.)
+    /// Gives back all the memory it holds, as dropping it does. The next decode starts as a new
+    /// buffer's does. It takes the time that freeing the output would have: about 45 ms for 839 MB,
+    /// on a machine where decoding it took 117. (The allocator may itself keep memory that a decode
+    /// has freed, as after `decode_parallel`.)
     pub fn release(&mut self) {
         self.room = Held::default();
         self.spare = Spare::default();
@@ -204,11 +208,37 @@ impl OutputBuffer {
 /// [`decode_parallel`](crate::decode_parallel) into memory kept in `out`: the same bytes, or the
 /// same error. The output is borrowed from `out` until its next use.
 ///
-/// The first call costs what `decode_parallel` does. Later ones save the kernel's work of
-/// supplying and taking back the output's pages. `out` holds that memory in between: see
-/// [`OutputBuffer::release`].
+/// For decoding several inputs, of any sizes, in one process. The first call costs what
+/// `decode_parallel` does. Later ones save the system's work of supplying the output's pages and
+/// taking them back, and in exchange `out` holds that memory in between: see [`OutputBuffer`]. For
+/// a single input `decode_parallel` is the simpler call and as fast.
+///
+/// # Errors
+///
+/// Exactly `decode_parallel`'s, and as there no part of the output comes with one. `out` can be
+/// used again at once. A decode that fails without having grown the buffer leaves its memory held;
+/// one that had grown it gives back all of the output's memory, what was held before included.
 ///
 /// As `decode_parallel` does, it aborts the process if memory for the output is refused.
+///
+/// ```
+/// # fn main() -> Result<(), mibz2::Error> {
+/// # let files = [
+/// #     &b"\x42\x5a\x68\x39\x31\x41\x59\x26\x53\x59\xc1\xc0\x80\xe2\x00\x00\x01\x41\x00\x00\x10\x02\x44\xa0\x00\x30\xcd\x00\xc3\x46\x29\x97\x17\x72\x45\x38\x50\x90\xc1\xc0\x80\xe2"[..],
+/// #     &b"\x42\x5a\x68\x39\x31\x41\x59\x26\x53\x59\x1d\x5e\x59\xd5\x00\x00\x00\xc1\x00\x00\x10\x00\x60\x20\x00\x21\x98\x19\x84\x61\x77\x24\x53\x85\x09\x01\xd5\xe5\x9d\x50"[..],
+/// # ];
+/// # let mut all = Vec::new();
+/// let mut out = mibz2::OutputBuffer::new();
+/// for file in files {
+///     let text: &[u8] = mibz2::decode_parallel_into(file, 4, &mut out)?;
+///     // `text` borrows `out` until the next call
+/// #   all.extend_from_slice(text);
+/// }
+/// # assert_eq!(all, b"hello\nhi\n");
+/// out.release(); // or drop it
+/// # Ok(())
+/// # }
+/// ```
 pub fn decode_parallel_into<'a>(
     data: &[u8],
     threads: usize,
