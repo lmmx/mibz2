@@ -27,3 +27,26 @@ and 128 KiB populate (STOP: they change the kernel's side), READY_BYTES (STOP: r
 2. STOP `clflushopt` as the mechanism if it costs more than half of what the replay says it can save.
    A different mechanism for the same residue may then be tried.
 3. A survivor goes to one registered i9 measurement. No `src/` change from this record.
+
+## Addendum A, frozen before the arms below were built (23 December 2026)
+
+Seen by now: the ten-worker replay (P1 held, P2 missed: 57% against 60%) and `clflushopt`'s price on this
+VM (P3 missed: call 1.065 [1.029, 1.103], about 8 ns a line). Rule 2 stops `clflushopt`.
+
+**Arm R: retained ranks that keep the tour's obligation.** `decode_parallel` captures every Open block as a
+`Program`, whose length pass needs `RleMeta`. The retained-rank constructor is skipped whenever that
+metadata is wanted (`RankSkipProgram`, 233 of 233 blocks). Release 0.5.35 tried the choice the other way,
+retained ranks without the tour, and lost about 5%. The two are not exclusive: the constructor lacks one
+item, `ret_start` (retained rows before each letter's bucket), which the strip list gives in one pass.
+
+| | prediction |
+|---|---|
+| R1 | every decoded byte equal, and `RleMeta` equal field by field to the shipped construction's, on all Open blocks |
+| R2 | call time on this VM, Wikidata x4, 4 workers: 0.965 to 0.99 |
+| R3 | i9, ten threads: 0.97 to 0.985 (retained ranks took 4.1 of 98.6 ms on the warm route; same work, longer call) |
+
+**Rule for R.** Carry to a production PR and one i9 measurement if exact and the paired interval's upper
+end is below 1.00 on Wikidata x4 and on distinct blocks. Otherwise STOP.
+
+**Arm O: one work buffer.** Symbols, run records, queues with word tape, and the tour tape take turns in one
+allocation. Only arms that the replay ranked first are built. Same rule.
