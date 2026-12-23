@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Can moving the s<=16 / s<=32 classification into front_avx2_u8 Pass 1's SIMD bitmap (emitting gt16/gt32 alongside lit/one) eliminate the unpredictable per-pair branch wall that killed B2_PAIR16 (1.464x) and PAIR32 (1.107x), enabling L1d-resident 1-vpshufb STEPS16 (256 B) / 2-literal COMP16 (4 KiB) / gt32-free / pure16-w1 fast paths on both Wikidata (431 blks) and distinct c00 (436 blks)?"
 draws_on = ["docs/journal/2026-12-20-atlas-hill-climb.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "research/composition-probes/rle2-executing-huff-front/findings.tsv@0164e72d0a7fc7e0924d649e4dd2917b80239f30", "docs/journal/2026-12-19-hot-loop-chain-mtf-front.md@0164e72d0a7fc7e0924d649e4dd2917b80239f30"]
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
