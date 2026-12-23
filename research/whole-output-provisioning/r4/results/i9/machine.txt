@@ -1,0 +1,9 @@
+6.8.0-57-generic
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.4) 2.39
+always [madvise] never
+always defer defer+madvise [madvise] never
+powersave
+intel_pstate
+               total        used        free      shared  buff/cache   available
+Mem:          128709        9290        3789         171      117024      119419
+Swap:           2047           0        2047
