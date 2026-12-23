@@ -1,0 +1,24 @@
+id = "par-fused-lowt-0535-queue"
+title = "Run bench-par-fused-lowt-i9 again on the 0.5.35 kernels, to settle unpinned 4-7 threads"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+On the 0.5.35 kernels, does par_fused with one spare core still beat the stream decoder at 4 and 6 unpinned threads on the i9? bench-par-fused-lowt-i9 passed both on 20 December 2026, but on source identical to v0.5.34 and with Wikidata x4 margins of 5% and 1.4%. The release history then has the stream decoder 9.4% faster at pinned 4 threads and 3.3% at 8 in 0.5.35. The recipe, scorer and rule are unchanged; the reason for the repeat and the use of each outcome are fixed before data in research/composition-probes/par-fused-lowt/README.md section 6.
+"""
+why = """
+PR #3910 admits pinned 1-5 threads and unpinned 2-3, where the old run transfers by a bound. Unpinned 4-7 threads stay on the stream decoder until this run. It also confirms the admitted placements on the shipped kernels.
+"""
+stop_test = """
+One attempt, expect=25m, behind the live release rows. Pin: the merged head of PR #3910, with an independent review at that head saying FIT TO QUEUE for this repeat. Before queueing, retire ready/bench-par-fused-lowt-i9 at 6d1c8efa410ad72cd7e60248addac4e6857fb848 (read back in frontier/deltas/2026-12-23-par-fused-lowt-readback.md) and replace that row's pin, claim, pr and review in bench/workstation-queue.txt. The frozen rule of score_lowt.py decides; no change to it, no same-pin retry.
+"""
+done_when = """
+The bundle's SHA-256 is checked, score_lowt.py is rerun offline, the outcome is applied as README section 6 says (or the failing cells are recorded), and the row and tag are retired.
+"""
+premises = ["research/composition-probes/par-fused-lowt/README.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/deltas/2026-12-23-par-fused-lowt-readback.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3910"]

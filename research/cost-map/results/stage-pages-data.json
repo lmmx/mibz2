@@ -1219,7 +1219,7 @@
         {
           "name": "Program::record",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 92,
+          "line": 99,
           "role": "Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling."
         },
         {
@@ -1415,7 +1415,7 @@
         {
           "name": "Program::spell",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 182,
+          "line": 189,
           "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output."
         },
         {

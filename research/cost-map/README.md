@@ -27,7 +27,7 @@ from held evidence by `calibrate_release.py`):
 | `parallel_in_memory` stages | spliced from two other routes, tail 1.04 | measured on the route (par-fused-i9, a build before 0.5.34), tail 0.998 | measured, predates V6b and the 0.5.35 kernels |
 | `BzReader::parallel(10)` workers | 8 | 6 (#3873) | measured cell; per-thread prices at 6 workers not measured |
 | long-word visit (scales `long_spells`) | 15.7 ns inside fixed weights 0.40 / 0.31 | 8.685 ns (1T); 9.43 ns (10T) | 1T measured (#3877); 10T clock-scaled |
-| first touch of fresh output | rides on rows (`m`) | rides on output bytes (37% of `spelling` on `decode_parallel`) | 1T page price; contended price unknown (#3906) |
+| first touch of fresh output | rides on rows (`m`) | rides on output bytes (37% of `spelling` on `decode_parallel`) | 1T decoder-derived page price drives the model; the matched 4 KiB decode-paced measurement (#3906) sits beside it as `first_touch_matched`, descriptive and unfitted: see below |
 | wiring price | 0.453 ns/row | 0.294 ns/row, interval up to 0.453 | **provisional: a paper estimate**, never measured per stage on the i9 |
 | wiring per band | implied by a 0.36/0.64 split: 8.0 ns (1T), 9.3 (fused), 15.8 (`decode_parallel`) | 3.76 ns (`--band-ns`, range 3.5 to 8.1) | provisional: VM marginal |
 
@@ -39,6 +39,20 @@ unexplained part of `spelling` on `decode_parallel`).
 
 Named `--impl` ratios are all relative to kernels 0.5.35 no longer ships, so the `0.5.35`
 profile refuses them.
+
+**First touch is recorded as parts, not one coefficient** (`first_touch_matched` in
+`results/release-prices.json`; #3906, matched i9 run at 4ec4a8a9d54f, 4 KiB pages, THP off,
+decode-paced writers, Wikidata x1 block lengths x4). One worker, 5.29 GHz: 3,725 kernel cycles
+per fresh page plus a copy of 1,013 (1,379 on a populated page). Ten workers, 4.90 GHz: 4,270
+and 1,053 (2,133 populated; the populated baseline pays read-for-ownership, 8.0 against 5.2 KiB of
+DRAM traffic per page). Co-running increment of a fresh page: +12% cycles, **2.4 to 3.2 ms** of
+ten-way wall depending on the populated baseline (the rule's E of -0.5 ms hides most of it).
+First touch on the critical path of the call is 12.5 ms (8.7% of 143.6 ms); a **49 ms-CPU
+residual** of kernel cycles above faults times the micro's kappa (4.9 ms of wall) is unnamed
+(no kernel profile: `kptr_restrict` 1). The model's first-touch term is unchanged and no
+coefficient was fitted; nothing here is a universal floor. The 1T decoder-derived 3,049 kernel
+cycles is 13% below the micro's W=1 kappa (3,511 unpaced) for a cause not measured. Eight-worker
+in-situ call (189.7 ms against 135.9 ms at ten) is descriptive only.
 
 **The long-word coefficients are fits, not prices.** 14.1 ns (10T) and 15.2 ns (1T), and the
 15.67 ns of the three-term fit, came from regressions at a pre-P6 pin with a rows term correlated
