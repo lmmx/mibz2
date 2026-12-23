@@ -3,14 +3,11 @@ by: codex
 outcome: partial
 evidence: [PR #3402](https://github.com/lmmx/mibz2/pull/3402), [route proof and counts](../../research/low-thread-worker-only-adopt/ROUTES.md), [C6 registration](../../research/low-thread-worker-only-adopt/ADOPTION.md), source 305a453956e7640fa56d8209350fabaadcd1ac19, baseline 0164e72d0a7fc7e0924d649e4dd2917b80239f30
 
-The old PR conflicted with the shared full-count worker predicate and its
-occupancy check failed. Integrated the preserved pre-data readability fix
-(`ea1c945d`) and current master. Extend the full-count predicate to include
-2/3 in both constructors. The only executable difference from current master
-outside tests is the lower bound on that range. Re-pinned the recipe and
-baseline launcher because master changed the default decoder. No new unsafe
-code, no change to the December 2 STOP, no workstation dispatch. Corrected
-the unmerged December 15 handoff's invalid outcome field to `partial`.
+Resolved the worker dispatch conflict and integrated the preserved
+pre-data readability fix (`ea1c945d`). Both constructors now extend the
+full-count worker range to 2/3. Re-pinned the recipe and launcher to
+current master. No new unsafe code or workstation dispatch. The December 2
+STOP stands. Repaired the December 15 handoff's invalid outcome field.
 
 All 597 sampled block pairs returned identical bytes with CRC checks. The
 new Lean 4.37.1 proof links the marker cut to retained rows and elimination
@@ -33,10 +30,10 @@ with ledger checks and event reconciliation OK. These are local correctness
 checks. Exact-head release CI, independent review and the original physical
 gates still apply.
 
-Next, independently review the amended registration at the exact PR head,
-including its revised pins, then take the ordinary queue and ready-signal
-path once the gates pass. Require the registered target-machine verdict
-before merging. Update the provisional ledger state and date on adoption.
-The exact continuation is `low-thread-open-unification--review-worker-only-0535`.
+Next, independently review the amended registration and pins at the exact
+PR head. Queue only after the gates pass. Require the registered verdict
+before merging. Finalise the provisional ledger on adoption.
+`low-thread-open-unification--review-worker-only-0535-v2` supersedes the
+earlier wait at 9d17b7497 after shortening this handoff.
 
 Utility: 2 | Restores a testable worker choice and separates the two baseline algorithms it replaces.
