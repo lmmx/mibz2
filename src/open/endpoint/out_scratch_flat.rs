@@ -538,6 +538,7 @@ impl Kernel {
                 image,
                 e.a,
                 e.tape.limit,
+                #[cfg(feature = "program-ranks")]
                 collect_meta
                     .then(|| retained::Starts::new(&rle_meta.first, &mut rle_meta.ret_start)),
             )
@@ -983,6 +984,7 @@ impl Kernel {
                 image,
                 e.a,
                 e.tape.limit,
+                #[cfg(feature = "program-ranks")]
                 None,
             )
         });

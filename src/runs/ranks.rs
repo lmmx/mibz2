@@ -106,7 +106,13 @@ unsafe fn front(
     const CHUNK: u32 = open::CHUNK as u32;
     const STRIDE: u32 = open::STRIDE as u32;
     const NONE: u32 = u32::MAX;
-    const EPOCHS: usize = 900_000 / 65_536 + 1;
+    const EPOCHS: usize = 900_000 / open::EPOCH as usize + 1;
+    // what the queue store and the 16-bit ranks below rest on
+    const {
+        assert!(open::CHUNK + 16 <= open::STRIDE);
+        assert!(LIMIT <= 16);
+        assert!(open::EPOCH == 1 << 16);
+    }
     #[derive(Clone, Copy)]
     #[repr(C)]
     struct Slot {
@@ -194,9 +200,10 @@ unsafe fn front(
     let mut sout = strip0;
     let strip_end = strip0.add(3 * strip_cap);
 
-    let in_out = (dst.len() / (2 * STRIDE as usize)) as u32;
+    let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
     let (next, cuts) = sr.queues.begin(in_out as usize, EPOCHS);
-    let q = dst.as_mut_ptr().cast::<u16>();
+    // (byte offsets: `dst` is not known to be aligned for `u16`)
+    let q = dst.as_mut_ptr();
     let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
     let mut slots = [Slot { cur: 0, end: 0 }; 256];
     // a byte's retained rows so far are `done[a] + slots[a].cur`
@@ -225,13 +232,13 @@ unsafe fn front(
             let cur = (*s).cur;
             let ranks = _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16);
             if cur + w <= (*s).end {
-                _mm256_storeu_si256(q.add(cur as usize).cast(), ranks);
+                _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
                 (*s).cur = cur + w;
             } else {
                 // the chunk's last ranks, then the rest in a new one
                 let k = (*s).end - cur;
                 if k > 0 {
-                    _mm256_storeu_si256(q.add(cur as usize).cast(), ranks);
+                    _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
                 }
                 if chunks == in_out {
                     return None;
@@ -248,7 +255,7 @@ unsafe fn front(
                 let base = id * STRIDE;
                 done[a] = done[a].wrapping_add(cur + k).wrapping_sub(base);
                 let rest = _mm256_add_epi16(ranks, _mm256_set1_epi16(k as i16));
-                _mm256_storeu_si256(q.add(base as usize).cast(), rest);
+                _mm256_storeu_si256(q.add(2 * base as usize).cast(), rest);
                 *s = Slot {
                     cur: base + w - k,
                     end: base + CHUNK,

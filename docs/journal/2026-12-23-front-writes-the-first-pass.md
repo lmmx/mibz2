@@ -81,6 +81,12 @@ Later calls in a process, ratio to 0.5.35, 95% interval:
 `text` may be about 1% slower: its short last block is tried and refused. `records` and `random` were level in an earlier,
 noisier run and never enter. Peak RSS on x4 is unchanged (876 against 880 MiB).
 
+**Correction, same day.** The base in every timing here was this branch built without the feature, and that build was
+not quite 0.5.35: three of Open's construction functions carried the unused `ret_start` recorder. Output was
+unaffected. The recorder is now compiled only with the feature, and every library function of the default build has
+master's machine code (`onebyte`'s 2 to 3% in CI prompted the comparison; it runs none of those three). The timings are being
+repeated against the corrected base.
+
 ## 6. Checks
 
 - Wikidata and c05 match libbzip2. Every timed run's output matched the base's.

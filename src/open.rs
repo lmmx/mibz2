@@ -1096,7 +1096,7 @@ impl Kernel {
 
         #[cfg(feature = "retained-ranks")]
         let rank_cursors = if fused_rank_res.is_none() && try_rank {
-            if self.rle_meta.enabled {
+            if cfg!(feature = "program-ranks") && self.rle_meta.enabled {
                 self.rle_meta.first = starts(all);
             }
             self.induced_rank_edges(
@@ -3353,7 +3353,7 @@ mod outq;
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 pub(crate) use outq::RankQueues;
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-pub(crate) use outq::{CHUNK, STRIDE};
+pub(crate) use outq::{CHUNK, EPOCH, STRIDE};
 
 #[cfg(test)]
 mod checks;

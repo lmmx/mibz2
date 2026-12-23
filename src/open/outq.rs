@@ -39,7 +39,7 @@ pub(super) const FOLD_STRIDE: usize = 1024;
 /// No chunk
 const NONE: u32 = u32::MAX;
 /// Ranks an epoch holds
-pub(super) const EPOCH: u32 = 1 << 16;
+pub(crate) const EPOCH: u32 = 1 << 16;
 /// High bit of `fill[a]` marking an overflow (or not-yet-allocated) chunk when `HAS_GUARD` is
 /// enabled: folds `tail < in_out` into the single `f.wrapping_add(w) <= C` check on the fast path
 const OVF_BIT: u32 = 1 << 31;
