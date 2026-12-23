@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "6ec82630b4d11a31",
   "custody_deadline": "2026-12-23T12:15:41Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 2; shared preference: concrete decoder capabilities beyond repeat-call buffer API (#3628 contiguous-large-output, low-thread Open/fused breadth); peer 1 own-clone preflight; rustup 1.99.1 warmed; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 2,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-23T10:15:41Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-23T10:15:41Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-23T10:15:55Z"
 }
