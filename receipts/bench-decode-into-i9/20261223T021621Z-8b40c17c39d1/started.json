@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-decode-into-i9/20261223T021621Z-8b40c17c39d1",
+ "branch": "claude/dreamy-keller-w8fxwc",
+ "eta": "2026-12-23T03:16:21Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-decode-into-i9-20261223T021610Z.log",
+ "overdue_at": "2026-12-23T04:16:21Z",
+ "overrun_factor": 2,
+ "pin": "8b40c17c39d1bb819943cba56d3a5dc7820621f4",
+ "recipe": "bench-decode-into-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-23T02:16:21Z"
+}
