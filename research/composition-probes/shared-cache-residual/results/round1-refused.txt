@@ -1,0 +1,33 @@
+wikidata-distinct-1200 total block ms 2106.8
+  blk    4 rec/n 0.174 route rleplan->program m/n 0.302  shipped 6.76  open 2.66  ratio 0.39
+  blk   20 rec/n 0.177 route rleplan->program m/n 0.290  shipped 6.45  open 2.58  ratio 0.40
+  blk   21 rec/n 0.164 route rleplan->program m/n 0.273  shipped 5.49  open 2.25  ratio 0.41
+  blk   24 rec/n 0.167 route rleplan->program m/n 0.273  shipped 4.30  open 2.09  ratio 0.49
+  blk   50 rec/n 0.170 route rleplan->program m/n 0.283  shipped 6.85  open 2.40  ratio 0.35
+  blk   76 rec/n 0.156 route rleplan->program m/n 0.271  shipped 7.03  open 2.25  ratio 0.32
+  blk   82 rec/n 0.158 route rleplan->program m/n 0.276  shipped 6.33  open 2.39  ratio 0.38
+  blk  103 rec/n 0.162 route rleplan->program m/n 0.275  shipped 6.67  open 2.27  ratio 0.34
+  blk  106 rec/n 0.162 route rleplan->program m/n 0.272  shipped 5.77  open 2.11  ratio 0.37
+  blk  110 rec/n 0.166 route rleplan->program m/n 0.279  shipped 6.42  open 2.29  ratio 0.36
+  blk  118 rec/n 0.175 route rleplan->program m/n 0.292  shipped 6.51  open 2.55  ratio 0.39
+  blk  133 rec/n 0.162 route rleplan->program m/n 0.271  shipped 7.42  open 2.32  ratio 0.31
+  blk  151 rec/n 0.160 route rleplan->program m/n 0.283  shipped 5.23  open 2.44  ratio 0.47
+  blk  315 rec/n 0.164 route rleplan->program m/n 0.278  shipped 5.21  open 2.30  ratio 0.44
+  blk  319 rec/n 0.163 route rleplan->program m/n 0.280  shipped 4.50  open 2.31  ratio 0.51
+  blk  335 rec/n 0.167 route rleplan->program m/n 0.274  shipped 5.35  open 2.34  ratio 0.44
+  blk  341 rec/n 0.165 route rleplan->program m/n 0.273  shipped 5.20  open 2.33  ratio 0.45
+  blk  342 rec/n 0.156 route rleplan->program m/n 0.276  shipped 4.53  open 2.36  ratio 0.52
+  blk  361 rec/n 0.164 route rleplan->program m/n 0.275  shipped 5.52  open 2.34  ratio 0.42
+  blk  956 rec/n 0.166 route rleplan->program m/n 0.281  shipped 5.95  open 2.39  ratio 0.40
+  blk  971 rec/n 0.157 route rleplan->program m/n 0.270  shipped 6.07  open 2.26  ratio 0.37
+  sum shipped 123.6 open 49.2 best 49.2 -> 3.53% of all
+text total block ms 49.3
+  blk    0 rec/n 0.287 route rleplan->rleplan m/n 0.569  shipped 9.38  open 11.81  ratio 1.26
+  blk    1 rec/n 0.268 route rleplan->rleplan m/n 0.548  shipped 6.26  open 8.93  ratio 1.43
+  blk    2 rec/n 0.189 route rleplan->rleplan m/n 0.457  shipped 6.15  open 7.79  ratio 1.27
+  blk    3 rec/n 0.164 route rleplan->rleplan m/n 0.441  shipped 6.31  open 7.30  ratio 1.16
+  blk    4 rec/n 0.195 route rleplan->rleplan m/n 0.473  shipped 6.50  open 7.48  ratio 1.15
+  blk    5 rec/n 0.242 route rleplan->rleplan m/n 0.536  shipped 6.09  open 8.02  ratio 1.32
+  blk    6 rec/n 0.203 route rleplan->rleplan m/n 0.482  shipped 6.55  open 8.29  ratio 1.27
+  blk    7 rec/n 0.091 route rleplan->rleplan m/n 0.204  shipped 2.03  open 2.92  ratio 1.44
+  sum shipped 49.3 open 62.5 best 49.3 -> 0.00% of all
