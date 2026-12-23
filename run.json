@@ -5,11 +5,11 @@
   "custodian": "a087578b7e436cb3",
   "custody_deadline": "2026-12-23T12:14:54Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2 (evidence-backed frontier consolidation and recovery); peer 1 audited (depart --repo exit 0, 0 procs, 0 live holds, PR #3909 open at 802f9f2f7d2ae15e90dc11e012144175be2d041c, clone intact) and retired via kill; peer 2 still running; no refill; native archives=0; verified terminal retirements=1; outstanding custody=1",
+  "reason": "pref swarm, owner bound 2 complete (evidence-backed frontier consolidation and recovery; requested 2, started 2, refused 0; no refill, successor, or wakeup; departure-feedback skipped on shallow primary checkout): both own-clone peers completed cleanly, passed independent depart --repo audits (exit 0, 1 clean worktree, 0 untracked/changed, 0 stashes), 0 clone procs, 0 live holds owned, and retired via individual kill with clones preserved on disk. Peer 1 opened PR #3909 at exact head 802f9f2f7d2ae15e90dc11e012144175be2d041c (frontier/reconcile-merged-review-cards, Claim: none; closes 3231/3224/3366, narrows 3318/3281/3856, audits release-0-5-31, #3537, spelling-production, single-thread-fused-settle, queued-workstation-signals). Peer 2 repaired PR #3537 at exact head 3a953d8f598cf84da307bd07aaf1649c4ad6844a (claude/merged-review-card-closure; addresses all 3 da1a9ec33d2b08e1 findings, restores released-lease base ancestry 000b09a1, 303 tests OK, read-only audit delta). Both PRs open awaiting independent exact-head review. native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T10:14:54Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-23T10:25:02Z"
+  "updated_at": "2026-12-23T10:36:08Z"
 }
