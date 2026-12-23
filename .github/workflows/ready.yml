@@ -1,0 +1,44 @@
+# Keeps the `ready` label truthful (frontier/OPERATIONS.md, "The merge gates"). A push leaves behind
+# a label that asked for the earlier head: this withdraws it, stops that head's unfinished heavy
+# runs, and posts the `ready` status, pending until the heavy checks are asked for at this head.
+# It is a convenience and never evidence: the merge gate reads neither this job nor its status, and
+# refuses the same heads without it. So an error here is a warning, not a failed check.
+#
+# Not workflow_run: that attaches its check runs to master's head, where the release chain and the
+# signal gate read them.
+name: Ready request
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+  actions: write # stop an earlier head's runs
+  issues: write # withdraw the label
+  pull-requests: write
+  statuses: write
+
+# (no concurrency group: a job it cancelled would be a cancelled check at this head)
+jobs:
+  request:
+    if: >
+      github.event.pull_request.head.repo.full_name == github.repository
+      && (github.event.label == null || github.event.label.name == 'ready')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            .github
+            frontier/tools
+          persist-credentials: false
+      - name: Withdraw a stale request, and say whether this head has one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 .github/ci_gate.py request --pr "$PR" --sha "$HEAD_SHA" ||
+            echo "::warning::the ready label or status may be out of date; the merge gate does not depend on them"

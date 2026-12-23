@@ -26,6 +26,7 @@ owned_paths = [
   ".github/workflows/walk-stats.yml",
   "bench/release_inputs.py",
   "bench/test_release_plan_validate.py",
+  "docs/RELEASING.md",
   "docs/STEWARDSHIP.md",
   "docs/team/CI-INCIDENTS.md",
   "frontier/SWARM.md",

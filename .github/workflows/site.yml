@@ -6,7 +6,7 @@ name: Documentation site
 # Production (pushes to master) goes to the root of gh-pages, served at
 # https://lmmx.github.io/mibz2/. Each pull request from this repository that touches the site
 # or the package's source gets a preview under gh-pages/pr-preview/pr-<number>/, linked from
-# a comment on the pull request, updated on every push and removed when it closes.
+# a comment on the pull request, updated each time `ready` is added and removed when it closes.
 # Production deploys leave pr-preview/ alone, and previews touch only their own directory. A
 # preview passes once its own files are served, whichever Pages build published them.
 #
@@ -25,7 +25,7 @@ on:
     branches:
       - master
   pull_request:
-    types: [opened, reopened, synchronize, closed]
+    types: [labeled, closed] # `ready` asks for the build and its preview; closing removes it
     paths:
       - ".github/workflows/site.yml"
       - "bench/report.py"
@@ -55,7 +55,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: site-${{ github.event.pull_request.number || github.ref }}
+  # (a requested build and the close that removes its preview share a group, so closing stops the
+  # build; adding any other label has a group of its own and stops nothing)
+  group: site-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'ready' && '-other-label' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -71,6 +73,7 @@ jobs:
   # Also checks whether research/lean-bwt/** (or the doc-gen4 builder) changed so the
   # separate cached lean-docs job runs only when needed.
   pages:
+    if: github.event.action == 'closed' || github.event_name != 'pull_request' || github.event.label.name == 'ready'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -129,7 +132,7 @@ jobs:
           echo "run_lean_docs=${run_lean}" >> "$GITHUB_OUTPUT"
 
   build:
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && (github.event_name != 'pull_request' || github.event.label.name == 'ready')
     runs-on: ubuntu-latest
     steps:
       # Master's history for the benchmark history's commits (their order, dates and
