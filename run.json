@@ -5,11 +5,11 @@
   "custodian": "6ec82630b4d11a31",
   "custody_deadline": "2026-12-23T12:15:41Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, 2 of 2 own-clone peers started after peer 1 preflight (no refill); shared preference: concrete decoder capabilities beyond repeat-call buffer API (#3628 contiguous-large-output, low-thread Open/fused breadth); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2, 2 started (no refill); peer 2 verified terminally retired after idle, zero procs, hold/par-fused-lowt-breadth released=true, depart --repo exit 0, PR #3910 OPEN at d1d1f2881f10 (par-fused-lowt-breadth readback & scoped promotion); peer 1 still active; native archives=0; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-23T10:15:41Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-23T10:16:24Z"
+  "updated_at": "2026-12-23T10:30:30Z"
 }
