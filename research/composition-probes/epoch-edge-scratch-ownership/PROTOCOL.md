@@ -49,3 +49,21 @@ Budget: at most 24 rounds a cell and one further changed mechanism. No i9 time f
 
 Release after the join, `base`: 4-10 ms at 4 workers on every corpus. `leak`: 0.98 on x4 and distinct, 0.93 on x1.
 `own`: half to all of that. RSS unchanged.
+
+# Amendment 1 (after the release arms stopped at rule 1; before any timing below)
+
+`bench-stage-counters-i9` (v0.5.33) charges the direct route about 490 M more cycles than the stream route
+in MTF, Pass 1, induction, wiring and chase together, the same kernels on the same blocks. `live.py`
+rules out one cause, retained programs overflowing the L3. This asks about another.
+
+**Question.** Does writing fresh output slow the *plan* half of a block (Huffman to chase), which never
+touches the destination? If so, part of the fresh-output cost is charged to stages that look innocent.
+
+**Arms**, one process each, 4 workers and 1 worker, Wikidata x4: `fresh` (a new demand-zero destination)
+and `kept` (the destination already written by an identical call). The timed call is the second in both,
+through the same `try_decode_into`; the first call's destination is dropped in `fresh`. Statistic:
+summed plan time and summed emit time over blocks, paired by round, 12 rounds, order alternated.
+
+**Rule.** INDIRECT if `fresh`/`kept` plan time at 4 workers has a lower 95% bound above 1.01; NONE if its
+upper bound is below 1.01; otherwise UNRESOLVED. Prediction: UNRESOLVED or NONE on this VM, whose L2 is
+2 MiB against the i9's 256 KiB. It is a cause for this machine only; the i9 needs its own counters.

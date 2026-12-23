@@ -1,0 +1,27 @@
+wikidata-x4.bz2: 1724 blocks, 932 programs, dictionary bytes median 60 KiB, plan 786 us, emit 363 us; work 1140 ms
+  W  4 window 16: span  285.32 ms (1.0000) idle 0.0014; retained programs mean 1.42, dictionaries mean 0.09 peak 0.37 MiB
+  W  4 window  8: span  289.11 ms (1.0133) idle 0.0145; retained programs mean 1.36, dictionaries mean 0.08 peak 0.36 MiB
+  W  4 window  6: span  300.16 ms (1.0520) idle 0.0507; retained programs mean 1.24, dictionaries mean 0.08 peak 0.30 MiB
+  W  4 window  4: span  365.00 ms (1.2792) idle 0.2194; retained programs mean 0.98, dictionaries mean 0.06 peak 0.29 MiB
+  W 10 window 40: span  114.79 ms (1.0000) idle 0.0072; retained programs mean 4.52, dictionaries mean 0.27 peak 1.00 MiB
+  W 10 window 20: span  116.51 ms (1.0150) idle 0.0218; retained programs mean 4.01, dictionaries mean 0.24 peak 0.82 MiB
+  W 10 window 15: span  123.60 ms (1.0767) idle 0.0779; retained programs mean 3.43, dictionaries mean 0.21 peak 0.69 MiB
+  W 10 window 10: span  156.16 ms (1.3603) idle 0.2702; retained programs mean 2.59, dictionaries mean 0.16 peak 0.51 MiB
+wikidata-distinct-1200.bz2: 1200 blocks, 927 programs, dictionary bytes median 70 KiB, plan 1239 us, emit 441 us; work 1689 ms
+  W  4 window 16: span  422.63 ms (1.0000) idle 0.0012; retained programs mean 1.37, dictionaries mean 0.10 peak 0.57 MiB
+  W  4 window  8: span  426.70 ms (1.0096) idle 0.0107; retained programs mean 1.27, dictionaries mean 0.09 peak 0.38 MiB
+  W  4 window  6: span  437.24 ms (1.0346) idle 0.0345; retained programs mean 1.23, dictionaries mean 0.09 peak 0.40 MiB
+  W  4 window  4: span  484.60 ms (1.1466) idle 0.1289; retained programs mean 1.03, dictionaries mean 0.07 peak 0.32 MiB
+  W 10 window 40: span  169.70 ms (1.0000) idle 0.0050; retained programs mean 4.90, dictionaries mean 0.34 peak 1.69 MiB
+  W 10 window 20: span  178.27 ms (1.0505) idle 0.0528; retained programs mean 4.24, dictionaries mean 0.30 peak 1.07 MiB
+  W 10 window 15: span  186.54 ms (1.0992) idle 0.0948; retained programs mean 3.86, dictionaries mean 0.27 peak 0.81 MiB
+  W 10 window 10: span  202.82 ms (1.1952) idle 0.1674; retained programs mean 2.88, dictionaries mean 0.20 peak 0.65 MiB
+wikidata.bz2: 431 blocks, 233 programs, dictionary bytes median 60 KiB, plan 822 us, emit 369 us; work 298 ms
+  W  4 window 16: span   75.20 ms (1.0000) idle 0.0107; retained programs mean 1.47, dictionaries mean 0.09 peak 0.42 MiB
+  W  4 window  8: span   75.75 ms (1.0073) idle 0.0179; retained programs mean 1.32, dictionaries mean 0.08 peak 0.29 MiB
+  W  4 window  6: span   78.19 ms (1.0398) idle 0.0485; retained programs mean 1.21, dictionaries mean 0.07 peak 0.29 MiB
+  W  4 window  4: span   95.57 ms (1.2709) idle 0.2215; retained programs mean 0.95, dictionaries mean 0.06 peak 0.23 MiB
+  W 10 window 40: span   30.32 ms (1.0000) idle 0.0184; retained programs mean 4.20, dictionaries mean 0.25 peak 0.93 MiB
+  W 10 window 20: span   30.84 ms (1.0173) idle 0.0351; retained programs mean 3.78, dictionaries mean 0.23 peak 0.82 MiB
+  W 10 window 15: span   33.04 ms (1.0900) idle 0.0994; retained programs mean 3.40, dictionaries mean 0.21 peak 0.65 MiB
+  W 10 window 10: span   40.96 ms (1.3511) idle 0.2735; retained programs mean 2.47, dictionaries mean 0.15 peak 0.47 MiB
