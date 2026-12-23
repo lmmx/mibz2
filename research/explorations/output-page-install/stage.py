@@ -19,7 +19,7 @@ def once(path, old, new):
 
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
-tar = subprocess.run(["git", "archive", PIN, *INPUTS], cwd=HERE, check=True, stdout=subprocess.PIPE).stdout
+tar = subprocess.run(["git", "archive", PIN, *INPUTS], cwd=HERE.parents[2], check=True, stdout=subprocess.PIPE).stdout
 subprocess.run(["tar", "x", "-C", out], input=tar, check=True)
 src = out / "src"
 (src / "install.rs").write_text((HERE / "install.rs").read_text())
