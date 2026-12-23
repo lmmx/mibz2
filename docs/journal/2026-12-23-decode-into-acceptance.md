@@ -25,7 +25,7 @@ all supported systems (`docs/journal/decisions.md`). **Not merged and not releas
 | `release()` | 44 ms | 46 ms |
 | held after it | 58 MiB | 133 MiB |
 
-No decode that succeeds gives the memory back; `release()`, drop, or a failed decode that had grown the buffer does: a caller who decodes one large file and then many small ones holds the large one's room.
+No decode that succeeds gives the output's room back; `release()`, drop, or a failed decode that had grown the buffer does: a caller who decodes one large file and then many small ones holds the large one's room.
 
 ## 2. Hard limits on physical memory
 
@@ -85,7 +85,7 @@ Registered in `research/whole-output-provisioning/r5/`: the first run's rules, a
 on the general route, whose assembly the fix split into two functions.
 
 **Result, at `130f39a871`: the fallback has NO LOSS** (first call on x4 at 4 threads 1.000 [0.996, 1.004]; it was 3.180), and `decode_parallel` is UNCHANGED on both routes. Later calls are 0.845
-and 0.898 of v0.5.35's. Small outputs are UNCLEAR, on one cell that is noisy in every arm. Against the reader and a reused `Vec`, later calls are **0.749 and 0.879 at 10 threads and 1.001 at 4**.
+and 0.898 of v0.5.35's. Small outputs are UNCLEAR, on one cell that is noisy in every arm. Against the better of the two existing ways, repeat calls on large files are **0.75 to 0.89 at 10 threads and 1.00 at 4**.
 In full: 2026-12-23-decode-into-r5-readback.md, on master.
 
 Compiled code: of 355 functions common to v0.5.35's build and this one, 351 have the same instructions in the same order, and none changed vector width.

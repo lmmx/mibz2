@@ -147,9 +147,9 @@ pub struct Trace {
 /// **What it holds.** Room for the largest output so far, and the decoder's working memory (some
 /// tens of megabytes), until [`release`](Self::release) or drop: after an output of 839 MB, about
 /// 907 MiB, where a process that frees each `decode_parallel` output holds about 70. No decode that
-/// succeeds gives any of it back. The room is reserved before the output's size is known, so its
-/// address space can be several times the output's: at first four times the *input's* length, or 1
-/// MiB if that is more. The part never written takes no physical memory on Linux.
+/// succeeds gives the output's room back. The room is reserved from an estimate, before the
+/// output's size is known, so its address space can be several times the output's. The part never
+/// written takes no physical memory on Linux.
 ///
 /// Making a buffer allocates nothing. One buffer serves one decode at a time; it can move between
 /// threads.
@@ -212,9 +212,9 @@ impl OutputBuffer {
 ///
 /// For decoding several inputs, of any sizes, in one process. The first call costs what
 /// `decode_parallel` does. Later ones save the system's work of supplying the output's pages and
-/// taking them back, and in exchange `out` holds that memory in between: see [`OutputBuffer`]. With
-/// few threads most of that saving is in not freeing each output, after the call. For a single
-/// input `decode_parallel` is the simpler call and as fast.
+/// taking them back, and in exchange `out` holds that memory in between: see [`OutputBuffer`]. On
+/// large outputs most of that saving is in not freeing each one, after the call; with few threads
+/// nearly all of it is. For a single input `decode_parallel` is the simpler call and as fast.
 ///
 /// # Errors
 ///
