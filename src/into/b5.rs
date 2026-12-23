@@ -130,7 +130,7 @@ fn miri_rooms_keep_their_prefix_and_zero_the_rest() {
 /// Miri: the assembly's threads writing into the mapping, over growth, reuse and errors
 #[test]
 fn miri_assembly_into_a_room() {
-    fn one<R: Room>(r: &mut Rng, room: &mut R) {
+    fn one<R: Room>(r: &mut Rng, room: &mut R, own: bool) {
         let shape = Shape {
             first: r.below(40),
             piece: r.below(18),
@@ -142,7 +142,11 @@ fn miri_assembly_into_a_room() {
             .collect();
         let want = blocks.concat();
         let (mut it, mut grows) = (blocks.into_iter(), 0);
-        let n = room.assemble(shape, &mut grows, |_| it.next().map(Ok));
+        let n = if own {
+            room.assemble(shape, &mut grows, |_| it.next().map(Ok))
+        } else {
+            crate::whole::assemble_into(shape, room, &mut grows, |_| it.next().map(Ok))
+        };
         assert!(room.bytes()[..n.unwrap()] == want[..], "{shape:?}");
         let e = room.assemble(shape, &mut grows, |_| {
             Some(Err(Error::new(crate::ErrorKind::Truncated)))
@@ -152,13 +156,29 @@ fn miri_assembly_into_a_room() {
     let mut r = Rng(7);
     let (mut kept, mut vector) = (Other::default(), Plain::default());
     for _ in 0..if cfg!(miri) { 12 } else { 2000 } {
-        one(&mut r, &mut kept);
-        one(&mut r, &mut vector);
-        one(&mut r, &mut Plain::default());
+        one(&mut r, &mut kept, true);
+        one(&mut r, &mut vector, true);
+        one(&mut r, &mut Plain::default(), true);
+        one(&mut r, &mut Plain::default(), false);
         // (as the direct route takes the room next)
         let len = r.below(90);
         vector.fit(len).unwrap();
         assert!(vector.bytes().len() >= len);
+    }
+}
+
+/// The vector's room is its capacity, whatever the last output's length, and its growths count
+#[test]
+fn a_vector_holds_its_capacity() {
+    let (mut room, mut grows) = (Plain::default(), 0);
+    let shape = Shape::for_input(1);
+    for (blocks, grew) in [(5, true), (5, false), (1, false)] {
+        let mut it = vec![vec![7u8; 700_000]; blocks].into_iter();
+        let before = (room.held(), std::mem::take(&mut grows));
+        let n = room.assemble(shape, &mut grows, |_| it.next().map(Ok));
+        assert_eq!(n.unwrap(), blocks * 700_000);
+        assert_eq!(grows > 0, grew, "{before:?}");
+        assert!(room.held() >= 3_500_000 && room.held() >= before.0);
     }
 }
 

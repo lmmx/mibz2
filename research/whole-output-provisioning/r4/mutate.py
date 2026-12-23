@@ -185,6 +185,8 @@ def run(job: tuple) -> tuple:
             return name, "killed (hangs)"
         if "could not compile" in said:
             return name, "BAD EDIT (does not compile)"
+        if "SIGKILL" in said:  # the system, short of memory: not the tests' verdict
+            return name, "NO RESULT (out of memory)"
         return name, "SURVIVED" if p.returncode == 0 else "killed"
     finally:
         f.write_text(text)
@@ -216,7 +218,7 @@ def main() -> None:
             for part in pool.map(lane, [[j for j in jobs if j[1] % 3 == k] for k in range(3)])
             for r in part
         ]
-    if any(w.startswith(("BAD", "SURVIVED")) for _, w in done):
+    if any(w.startswith(("BAD", "SURVIVED", "NO RESULT")) for _, w in done):
         sys.exit(1)
 
 
