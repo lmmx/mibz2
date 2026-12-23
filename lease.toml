@@ -1,0 +1,13 @@
+id = "decoder-composition--shared-cache-residual"
+holder = "claude-code"
+instance = "02cfde0f34332381"
+session = "3c167f711b3d"
+claimed_at = "2026-12-23T10:23:05+00:00"
+expires = "2026-12-23T18:23:05+00:00"
+owned_paths = ["research/composition-probes/shared-cache-residual/"]
+mechanisms = ["block-order-shared-cache-refetch"]
+programmes = ["decoder-composition"]
+question = "On the shipped 0.5.35 fresh decode_parallel, which work do the x1-calibrated shared prices miss on distinct Wikidata blocks and at ten workers (5.96 B of L3 misses per output byte on x4 and 9.5 on distinct blocks against 1 B of output; user CPU rising 70 ms when output pages are kept), which buffer's re-fetch or which block statistic carries it, and does changing the lifetime, order or representation of that buffer remove a paid part of the call?"
+checkpoint = "research/shared-cache-residual"
+base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
+released = false
