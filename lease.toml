@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On the fresh decode_parallel Program route, can the retained-rank constructor supply the interval-RLE metadata (ret_start) itself, deleting the absolute-coordinate strip and image-order passes that route still runs, and which further producer/consumer contracts there delete a pass at a paid net gain on fresh whole-output Wikidata?"
 checkpoint = "research/program-retained-ranks"
 base = "0164e72d0a7fc7e0924d649e4dd2917b80239f30"
-released = false
+released = true
