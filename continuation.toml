@@ -1,0 +1,11 @@
+action = "decide-3935"
+by = "claude-code"
+claim = "open-build-once"
+critical = false
+declared_at = 1798031108
+dep = "claim:one-construction-i9-queue=done"
+independent = false
+key = "open-build-once--decide-3935"
+next = "Read frontier/deltas/2026-12-23-open-admission-reconciliation.md (#3942) first. Replaces one-construction-a-block--decide-commits. After the i9 readback decide #3935 (last seen 1660596dd9142a2858cdec425bf8b9adf2cd647d) by the frozen score.py: arm one = eabed7b131 + c797168f3e (no route changes); arm both adds only 925fb4e7c5 (0.30 n cap). The cap never lands without c797168f3e. CI's runs cells must be level too. Not mergeable before that result."
+priority = 2
+state = "waiting"
