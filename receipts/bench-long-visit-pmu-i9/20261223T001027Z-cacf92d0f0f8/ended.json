@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-long-visit-pmu-i9/20261223T001027Z-cacf92d0f0f8",
+ "ended_at": "2026-12-23T00:19:16Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-long-visit-pmu-i9-20261223T001016Z.log",
+ "outcome": "passed",
+ "pin": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
+ "recipe": "bench-long-visit-pmu-i9",
+ "schema": 1,
+ "started_at": "2026-12-23T00:10:27Z"
+}
