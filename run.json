@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4dafd4ec74f0e5dd",
   "custody_deadline": "2026-12-23T12:17:48Z",
   "mode": "swarm",
-  "reason": "Custody deadline 12:17:48Z reached (final check 12:18Z). pref swarm, owner bound 3, all started, no refusal. Native archives 2: peer 1 (#3921 merged 508c4256), peer 3 (#3912 merged b17c4f07); holds released, unpushed_work false. Outstanding custody 1: peer 2 idle, not terminal, unpushed_work false; PR #3923 open at 6ee005af (30 passed, 5 running, 15 queued including rust, miri, fuzz-smoke; none failed), hold decoder-composition--stream-source-pool live to 18:22Z, own check 16:10Z; its i9 recipe is registered, not queued, and needs independent review. Left unarchived; independently takeable if the peer fails. No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=1",
+  "reason": "All accounted for 16:12Z. Peer 1: #3921 merged 508c4256. Peer 3: #3912 merged b17c4f07. Peer 2: #3923 open, durably handed off at exact head 2d864b5a (needs independent exact-head review, then stream-source-pool-i9-queue once bench/workstation-queue.txt is free; steps in the PR's last comment; do not push to its branch before the run). Holds released, unpushed_work false. No refill or successor. native archives=3; verified terminal retirements=3; outstanding custody=0",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:48Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-23T12:18:41Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-23T16:12:15Z"
 }
