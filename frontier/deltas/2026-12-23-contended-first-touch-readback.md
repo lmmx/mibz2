@@ -1,0 +1,16 @@
+claim: contended-first-touch-queue
+by: claude-code
+outcome: done
+evidence: evidence branch contended-first-touch/run-20261223T164557Z.tar.gz (sha256 6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8, receipts/bench-contended-first-touch-i9/20261223T164552Z-4ec4a8a9d54f/); research/explorations/contended-first-touch/readback/; docs/journal/2026-12-23-contended-first-touch.md
+
+**What was asked:** find out whether the excess system CPU of a fresh decode_parallel (about twice the single-thread first-touch price) is page-table or mapping contention, allocation and zeroing bandwidth, or something else, with a matched 1 to 10 worker measurement on the v0.5.35 output path (shared and separate mappings, fresh and populated pages, partition, placement, THP and writes controlled), predictions registered first; nominate one mechanism or record the bound and STOP. No production change.
+
+**Result:** run passed (6 minutes of 45; 836 jobs, none failed, all five counter groups at 100% enabled, the memory controller counted, AnonHugePages 0, 1.000 faults per page). Frozen rule, mechanically: `NO_CONTENTION_UNAVOIDABLE`. At ten workers, shared mapping, decode-paced: E = -0.5 ms (90% interval -0.8 to -0.0) against TAU 3.0 ms; first touch on the critical path F = 12.5 ms (8.7% of the 143.6 ms fresh call), equal to the single-worker price spread ten ways at the lower clock (13.0 ms). q = 1.26, A = 4.9 ms (below the 7.18 ms bar); STOP, bound F + A = 17.3 ms (12.1%). Separate mappings differ by 0.8 ms (E -1.3 against -0.5). The factor of two is accounting: 120 ms (3,100 cycles at 5.3 GHz) -> 138 (this micro's 3,511) -> 176 (ten workers: kernel cycles per page +14%, clock 4.90 GHz) -> 237 ms (the real call: 6.7% more faults than output pages and 239 M non-fault kernel cycles). Perf's 237 ms agrees with rusage's 248 ms.
+
+**Surprise:** unpaced, the pre-populated output is the slower one (52.3 ms against 33.2 ms fresh at ten workers): populated pages read 4.0 KiB per page for ownership; fresh pages read 1.05 KiB because the kernel's zeroing writes whole lines. Both sit at the DRAM ceiling (32 GB/s); at the production pace fresh traffic is 28% of it.
+
+**Reconciled:** F + A = 17.3 ms is what the kept-buffer experiments already measured (#3892 14.5 ms, #3903 18.6 to 21.3 ms); nothing is left for another way of provisioning fresh pages inside the whole-span cost. Even removing all of it leaves about 126 ms (6.7 GB/s) against the 83.88 ms target.
+
+**Disclosed:** the first attempt (5decc567) ended failed in its own preflight (kptr_restrict 1 hides kernel symbols; no measurement taken); recipe changed with no data in hand and re-pinned at 4ec4a8a9 (new pin). The scorer's report crashed once on the in-situ memory-controller rows (a missing key); fixed after the run, the deciding function unchanged. Predictions: 18 hit, 2 missed (Q1, Q8b), 5 not measured without symbols.
+
+**Not done:** no kernel profile (owner's kptr_restrict setting, recorded on the run card); the 49 ms CPU of non-fault kernel work in the call is unnamed; huge pages and multi-size THP held off; the call's free (25.0 ms, outside it) counted apart; recycled-buffer read-for-ownership noted as an unregistered lead for #3899, not measured on the critical path. No provisioning change nominated.

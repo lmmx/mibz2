@@ -120,7 +120,7 @@ class Data:
 
     def pages(self, c):
         rs = self.t.get(c) or [x for x in self.c.get((c, "priv"), {}).get("_res", [])]
-        return rs[0]["map_pages"] if rs else None
+        return rs[0].get("map_pages") if rs else None
 
 
 def profile_shares(texts):
