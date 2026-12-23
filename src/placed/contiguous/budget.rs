@@ -96,11 +96,11 @@ pub(crate) fn attempt_within(
 /// and unwritten: the destination grows by a fallible reservation to at least the end of
 /// that block (to the estimate where the estimate is larger, else by half, at most to the
 /// output `State::projected` expects), and the next epoch continues from the same plans. No
-/// block is decoded twice and no written prefix is discarded. Growth initialises its new bytes
-/// on this thread, so it is the fallback, not the route: `attempt_budget` reserves the whole
-/// estimate first, and where not even the first block fitted it (`at == 0`: a highly repetitive
-/// input, whose compressed bytes say little of its size) the destination is reserved afresh,
-/// lazily zeroed, at the projected output. `extend(dst, at, n)` makes `dst` `n` bytes by a
+/// block is decoded twice and no written prefix is discarded. Growth in place initialises its
+/// new bytes on this thread, so it is the fallback, not the route: `attempt_budget` reserves the
+/// whole estimate first, and where the output is expected to pass twice that (a highly
+/// repetitive input, whose compressed bytes say little of its size) the destination goes
+/// straight to the projection, lazily zeroed. `extend(dst, at, n)` makes `dst` `n` bytes by a
 /// fallible reservation, keeping its first `at`, or leaves it unchanged on failure; where it
 /// fails, `grow_toward` retries smaller, down to the end of the waiting block.
 fn attempt_with(
@@ -136,11 +136,12 @@ fn attempt_with(
             return None;
         }
         let projected = at.saturating_add(carry.projected());
-        let grown = if at == 0 {
-            // (nothing written: a fresh reservation, lazily zeroed, so its size costs nothing)
-            shape.capacity.max(projected.min(MAX_OUTPUT))
-        } else if shape.capacity > end {
+        let grown = if shape.capacity > end {
             shape.capacity
+        } else if projected / 2 >= end {
+            // (lazily zeroed by `reserve_past`, so a size past the output costs address space
+            // alone, which this bounds)
+            projected.min(end.saturating_mul(4).max(MAX_OUTPUT))
         } else {
             end.saturating_add(end / 2).min(projected)
         };
@@ -152,12 +153,17 @@ fn attempt_with(
     Some((dst, shape.workers))
 }
 
-/// `dst` made `n` bytes, its first `at` (all that is written) kept: a fresh lazily zeroed
-/// reservation where nothing is written, else `grow`. Unchanged where the reservation fails.
+/// `dst` made `n` bytes, its first `at` (all that is written) kept: where that is at most half
+/// of `n`, a fresh lazily zeroed reservation with the prefix copied into it (each copy follows
+/// at least a doubling, so together they stay linear in the output), else, or where that
+/// fails, `grow`. Unchanged where the reservation fails.
 fn reserve_past(dst: &mut Vec<u8>, at: usize, n: usize) -> Option<()> {
-    if at == 0 {
-        *dst = crate::demand_zero::try_zeroed(n)?;
-        return Some(());
+    if at <= n / 2 {
+        if let Some(mut fresh) = crate::demand_zero::try_zeroed(n) {
+            fresh[..at].copy_from_slice(&dst[..at]);
+            *dst = fresh;
+            return Some(());
+        }
     }
     super::grow(dst, n)
 }
@@ -407,9 +413,9 @@ mod tests {
 
     /// Below 1 GiB too the estimate can fall short, and the shipped attempt was then refused
     /// and the input decoded again. A repetitive input's (many short blocks, each expanding
-    /// far past 24 times its compressed bytes) does not hold its first block: with nothing
-    /// written, the projection from the planned blocks reserves the rest at once, in one
-    /// growth. One whose last blocks pass their share grows only by what those blocks need.
+    /// far past 24 times its compressed bytes) holds none or few of its blocks: the
+    /// projection from the planned blocks reserves the rest at once, in one growth. One whose
+    /// last blocks pass their share grows only by what those blocks need.
     #[test]
     fn an_estimate_below_the_output_grows_to_the_projection() {
         let pattern: Vec<u8> = b"abcdefghij"
@@ -418,17 +424,22 @@ mod tests {
             .cycle()
             .take(900_000)
             .collect();
-        let enc = bzip2(&pattern, "-1");
-        for workers in [1, 3, 10] {
-            let (_, capacity, _) = projected(&enc, workers).expect("a budget");
-            assert!(capacity < pattern.len() / 9, "the first block does not fit");
-            let (got, n) = epochs(|| attempt_budget(&enc, workers, MAX_OUTPUT));
-            assert!(got.expect("accepted").0 == pattern, "workers {workers}");
-            assert_eq!(n, 2, "workers {workers}");
-            // refused at the projection, it still completes at the output's own size
-            let cap = pattern.len();
-            let (out, _) = attempt_capped(&enc, workers, 0, cap).expect("retried");
-            assert!(out == pattern, "workers {workers} capped");
+        let one = bzip2(&pattern, "-1");
+        let block = 100_000 - 19;
+        // once, the estimate is shorter than a block; repeated, it holds one or two
+        for (copies, holds) in [(1, 0), (40, 1)] {
+            let (pattern, enc) = (pattern.repeat(copies), one.repeat(copies));
+            for workers in [1, 3, 10] {
+                let (_, capacity, _) = projected(&enc, workers).expect("a budget");
+                assert_eq!((capacity / block).min(1), holds, "capacity {capacity}");
+                let (got, n) = epochs(|| attempt_budget(&enc, workers, MAX_OUTPUT));
+                assert!(got.expect("accepted").0 == pattern, "workers {workers}");
+                assert_eq!(n, 2, "workers {workers}");
+                // refused at the projection, it still completes at the output's own size
+                let cap = pattern.len();
+                let (out, _) = attempt_capped(&enc, workers, 0, cap).expect("retried");
+                assert!(out == pattern, "workers {workers} capped");
+            }
         }
     }
 

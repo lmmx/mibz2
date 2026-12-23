@@ -58,7 +58,7 @@ indicative only (RULES C5); this is the i9 run.
 | threads | 10 and 20, `--unpinned` (every CPU of the i9: the direct route's admitted cell on both builds) |
 | harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed |
 | batches | 1 batch of 12 rounds after 1 warmup, ≤ 1500 s |
-| pin | `git diff --quiet 19e172004f0253df744ff235292dc95036a8f44b <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
+| pin | `git diff --quiet @C@ <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
 
 **Amended 19 December 2026, before any data.** The candidate moved from `b8e37952` to
 `4b2d4cbc`, which adds only the growth retry (`grow_toward`, `src/placed/contiguous/budget.rs`;
@@ -82,12 +82,13 @@ The v0.5.35 route also refuses, and decodes again on the stream route, any input
 passes its estimate, whatever its size: `pattern` and `runs` (the first block passes 24 times
 the input), and CI's `text` (15,875,364 bytes out against 15 blocks' 15,728,640: refused at the
 last block). This change alters that route too, and neither x8 nor x4 measures it. Its growth
-also started from nothing on repetitive inputs, zero-filling on one thread over 8 to 15 epochs
-(`pattern` repeated 8 times took 1.17 of v0.5.35's time on a VM).
-- **Candidate:** `060d776f` moves to `19e172004f0253df744ff235292dc95036a8f44b`. With nothing written yet, the destination is reserved afresh, lazily zeroed, at
-  the output projected from the planned blocks; later growth is at most that projection
-  (`State::projected`, `reserve_past`, `src/placed/contiguous/budget.rs`). The route that
-  reserves the whole estimate, x8's and x4's, is unchanged.
+also zero-filled on one thread over 8 to 18 epochs on repetitive inputs (`pattern` repeated 8
+times took 1.17 of v0.5.35's time on a VM; review 6479151016 found the same independently).
+- **Candidate:** `060d776f` moves to `@C@`. Where the output is expected to pass twice the
+  destination, that is reserved afresh, lazily zeroed, at the output projected from the planned
+  blocks, and the short written prefix is copied into it; growth in place stops at the
+  projection (`State::projected`, `reserve_past`, `src/placed/contiguous/budget.rs`). The route
+  that reserves the whole estimate, x8's and x4's, is unchanged.
 - **Guards:** the tracked `text`, `pattern` and `runs` corpora of `a6b-aos6fp-ship-i9` join the
   grid at 10 and 20 threads and are judged (rule below). Arms, threads, harness, batches and
   budget are unchanged, as are the x8 and x4 rules. No run of this recipe has been queued or read.
