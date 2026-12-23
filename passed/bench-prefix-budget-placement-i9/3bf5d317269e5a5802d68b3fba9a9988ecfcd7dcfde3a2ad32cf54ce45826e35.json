@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-23T16:33:35Z",
+ "commit": "7cfb36bf1be2c7c5993e8e6bd6a1d402d77908a5",
+ "components": {
+  "bench": "0611c02831273477a263242c45fd1fec58d311f9ed079b3d61be8f44989ca720",
+  "build": {
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "7fd4d4e0b5f14da1f69cedede49720c24282d110",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "c8921cdcbfe17828ec2ba14d8acee03e6ce2aa8c",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "7fadf41b20c23bb95bbc342467701fafa46e2d11",
+   "tests": "6220c5ee58c59e1774f0c9b982f8d6c14c040350"
+  },
+  "definition": "8c892ccd2609d635aed69a567eedaa87ccecba3ad2675f85bf4d1059eac09938",
+  "entry": "48dacc9927e80baf895dfda0362c375ff6557d6ed170c980fc10c07f06282bd8",
+  "paths": {
+   "research/composition-probes/prefix-budget-placement": "f78e7308f74b484088398e637454fa9e996ac6bb"
+  },
+  "plan": "b6c65d28b60cca56313d46ce6decabb32d2c12e6",
+  "preamble": "d49e78692531cd43e225d3ebbf1ada06b684c7d11d03e22999f0d6f8152d51d1",
+  "queue_rows": "3506465572b33dadbbe212bc68fea6921bc8db0852d9f6f689f23d6c66c5c18b",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "c818ada1488399477abd1661898100b291aaf496",
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "7fd4d4e0b5f14da1f69cedede49720c24282d110",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "3bf5d317269e5a5802d68b3fba9a9988ecfcd7dcfde3a2ad32cf54ce45826e35",
+ "recipe": "bench-prefix-budget-placement-i9",
+ "run_id": "51367127651",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51367127651"
+}
