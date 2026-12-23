@@ -1,0 +1,9 @@
+[workspace]
+
+[package]
+name = "front-half-0535-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../.." }

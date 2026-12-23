@@ -452,6 +452,7 @@ impl Kernel {
     /// `Wide` links or if `scratch_out` is too small / overflows the flat tape, so the caller can
     /// reconstruct classic `strips_raw` + `image_order` and fall back to `induced_inline_short`.
     #[cfg(feature = "retained-ranks")]
+    #[allow(clippy::too_many_arguments)]
     pub(in crate::open) fn induced_rank_edges(
         &mut self,
         ns: usize,
@@ -459,6 +460,7 @@ impl Kernel {
         m: u32,
         thin: &[u32; 256],
         thick: &[u32; 256],
+        first_opt: Option<[u32; 256]>,
         stats: &mut Counts,
         scratch_out: &mut [u8],
     ) -> Option<[usize; 256]> {
@@ -466,6 +468,9 @@ impl Kernel {
             return None;
         }
         self.rle_meta.reset();
+        if let Some(first) = first_opt {
+            self.rle_meta.first = first;
+        }
         let most = Self::nodes_most(ns);
         let res = self.induced_out_scratch_flat_with::<Narrow>(
             ns,
@@ -528,17 +533,33 @@ impl Kernel {
         let direct = rank.map(|(m, thick)| {
             assert_eq!(L::STRIDE, 4);
             let (strips_raw, image) = hdr.split_at_mut(3 * ns);
-            retained::rank_nodes_from_edges(
-                ns,
-                n,
-                m,
-                thin,
-                thick,
-                strips_raw,
-                image,
-                e.a,
-                e.tape.limit,
-            )
+            if collect_meta {
+                retained::rank_nodes_from_edges_meta::<true>(
+                    ns,
+                    n,
+                    m,
+                    thin,
+                    thick,
+                    strips_raw,
+                    image,
+                    e.a,
+                    e.tape.limit,
+                    Some((&rle_meta.first, &mut rle_meta.ret_start)),
+                )
+            } else {
+                retained::rank_nodes_from_edges_meta::<false>(
+                    ns,
+                    n,
+                    m,
+                    thin,
+                    thick,
+                    strips_raw,
+                    image,
+                    e.a,
+                    e.tape.limit,
+                    None,
+                )
+            }
         });
         #[cfg(not(feature = "retained-ranks"))]
         let direct: Option<(u32, u32)> = None;
