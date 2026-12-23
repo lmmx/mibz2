@@ -333,41 +333,6 @@ impl<'a> Pool<'a> {
         }
     }
 
-    /// A written block's buffer goes back for the next plan. Once every candidate is planned
-    /// nothing will take it, so it is freed here, by this worker and off the lock, not by the
-    /// caller after the join.
-    fn give_back(&self, buf: Buffer) {
-        let mut st = self.state.lock().unwrap();
-        if st.next < st.pending.len() {
-            st.free.push(buf);
-        }
-        // (the guard, declared last, is dropped before `buf`)
-    }
-
-    /// The end of one worker: with every block placed, or the attempt refused, no later epoch
-    /// uses its scratch or the spare buffers. Each worker frees its own scratch and takes
-    /// spare buffers one at a time, so their pages are unmapped by all the workers while the
-    /// last blocks finish, not by the caller alone after the join.
-    fn retire(&self, decoder: &mut Decoder) {
-        let st = self.state.lock().unwrap_or_else(|e| e.into_inner());
-        let spent = st.failed || st.front == st.pending.len();
-        drop(st);
-        if !spent {
-            return;
-        }
-        *decoder = Decoder::default();
-        loop {
-            // (the lock is held only to take a buffer)
-            let buf = {
-                let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
-                st.free.pop()
-            };
-            if buf.is_none() {
-                return;
-            }
-        }
-    }
-
     fn worker(
         &self,
         data: &[u8],
@@ -391,7 +356,7 @@ impl<'a> Pool<'a> {
                     if buf.finish(dst, k)? != stored {
                         return None;
                     }
-                    self.give_back(buf);
+                    self.state.lock().unwrap().free.push(buf);
                 }
             }
         }
@@ -529,7 +494,6 @@ impl<'a> Decode<'a> {
             ) {
                 pool.cancel();
             }
-            pool.retire(decoder);
         };
         std::thread::scope(|scope| {
             let (primary, others) = self.decoders.split_first_mut().unwrap();

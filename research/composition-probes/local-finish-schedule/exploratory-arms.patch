@@ -1,9 +1,9 @@
 diff --git a/examples/lfs_calls.rs b/examples/lfs_calls.rs
 new file mode 100644
-index 0000000000..92dc7dcd8b
+index 0000000000..16b0cf4cb9
 --- /dev/null
 +++ b/examples/lfs_calls.rs
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,47 @@
 +//! `lfs_calls FILE WORKERS MODE CALLS`: CALLS fresh direct attempts, one line each: call and
 +//! free ms, minor faults (all, and beyond the output's pages), context switches. A write of
 +//! `C<i>` / `E<i>` to fd -1 marks each call's start and end in an strace.
@@ -29,6 +29,9 @@ index 0000000000..92dc7dcd8b
 +    let data = std::fs::read(&a[1]).unwrap();
 +    let w: usize = a[2].parse().unwrap();
 +    knob::MODE.store(a[3].parse().unwrap(), std::sync::atomic::Ordering::Relaxed);
++    if let Some(v) = a.get(5) {
++        knob::WINDOW.store(v.parse().unwrap(), Relaxed);
++    }
 +    for i in 0..a[4].parse::<usize>().unwrap() {
 +        knob::EPOCH_NS.store(0, Relaxed);
 +        knob::SCAN_NS.store(0, Relaxed);
@@ -44,7 +47,7 @@ index 0000000000..92dc7dcd8b
 +        drop(out);
 +        let free = t.elapsed();
 +        let f = r1[8] - r0[8];
-+        println!("call {i} rest {:.2} {:.1} ms free {:.1} ms user {} sys {} minflt {f} beyond-output {} nvcsw {}", call.as_secs_f64() * 1e3 - (knob::EPOCH_NS.load(Relaxed) + knob::SCAN_NS.load(Relaxed)) as f64 / 1e6, call.as_secs_f64() * 1e3, free.as_secs_f64() * 1e3,
++        println!("bufs {} call {i} rest {:.2} {:.1} ms free {:.1} ms user {} sys {} minflt {f} beyond-output {} nvcsw {}", knob::BUFS.swap(0, Relaxed), call.as_secs_f64() * 1e3 - (knob::EPOCH_NS.load(Relaxed) + knob::SCAN_NS.load(Relaxed)) as f64 / 1e6, call.as_secs_f64() * 1e3, free.as_secs_f64() * 1e3,
 +            (r1[0] - r0[0]) * 1000 + (r1[1] - r0[1]) / 1000, (r1[2] - r0[2]) * 1000 + (r1[3] - r0[3]) / 1000, f - (len / 4096) as i64, r1[16] - r0[16]);
 +    }
 +}
