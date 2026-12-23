@@ -42,3 +42,23 @@ hypothesis if even this allowance falls short. Separately price an
 optimistic full rewrite and state its required residual cost, whatever
 the outcome. A new primitive with no price is an unknown, never a paid
 win. This is a conditional model and mathematical result only.
+
+### Guard refinement and last family, before corpus scoring
+
+The first exhaustive check (Rust 1.99.1, safe standalone union.rs)
+rejects testing only x ≠ y at each apparent intersection. Top [1,2],
+bottom [2,1], both unit widths. The first tie retains 2, so the next
+two tails are both 2. The simultaneous overlay incorrectly predicts
+(1,2). The next language has a prefix-wide disjointness guard. Test exact
+ID comparison and conservative two-mask rejection (bit ID mod 64).
+The former can pay a quadratic number of comparisons, the latter can
+refuse useful batches. Small outputs in small.txt.
+
+The two independent list loads per round may lose on imbalanced suffix
+widths. The last family is an oracle segmentation of the *same* scalar
+trace. Minimize summed max(touched top, touched bottom) by a shortest
+path through all legal windows bounded by 32 distinct names per side.
+Also optimize that cost with a per-window surcharge of one level. Include
+self-closes via a scalar arc. Establish a finite ceiling, charge its own
+discovery and distinguish this from constructing the batches online.
+Use exactly the same objective and gate.
