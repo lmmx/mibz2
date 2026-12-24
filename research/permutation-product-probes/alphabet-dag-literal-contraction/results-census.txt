@@ -1,0 +1,178 @@
+   Compiling alphabet-dag-literal-contraction v0.1.0 (/home/antigravity/lmmx/peers/20261223T101722Z-96ab70-2/research/permutation-product-probes/alphabet-dag-literal-contraction)
+    Finished `release` profile [optimized] target(s) in 6.48s
+     Running `research/permutation-product-probes/alphabet-dag-literal-contraction/target/release/alphabet-dag-literal-contraction /home/antigravity/.cache/mibz2-corpora`
+Loaded Wikidata Open blocks: 233 (train 117, held-out 116)
+Loaded distinct Open-shaped blocks: c00=150, c07=150
+
+=== Co-lexicographic monotonicity: wikidata-233 ===
+total_descents=211711 forced_boundary=18232 in_bucket=193479
+colex_violations=0 eq_word_desc_violations=0
+  lit-lit      : total=  21571902 desc=       0 ( 0.00%) | desc by last_diff=0 earlier_rev_diff=0 proper_suffix=0 eq_word=0
+  mixed        : total=    165549 desc=   81337 (49.13%) | desc by last_diff=77503 earlier_rev_diff=0 proper_suffix=3834 eq_word=0
+  nonlit-nonlit: total=   4810625 desc=  112142 ( 2.33%) | desc by last_diff=107368 earlier_rev_diff=4193 proper_suffix=581 eq_word=0
+  nonlit-nonlit share sharing last(w)=95.63%, sharing EXACT same word w=95.42%
+
+=== Co-lexicographic monotonicity: distinct-c00 ===
+total_descents=227021 forced_boundary=13230 in_bucket=213791
+colex_violations=0 eq_word_desc_violations=0
+  lit-lit      : total=  24157384 desc=       0 ( 0.00%) | desc by last_diff=0 earlier_rev_diff=0 proper_suffix=0 eq_word=0
+  mixed        : total=    154107 desc=   76878 (49.89%) | desc by last_diff=74560 earlier_rev_diff=0 proper_suffix=2318 eq_word=0
+  nonlit-nonlit: total=   7456146 desc=  136913 ( 1.84%) | desc by last_diff=130792 earlier_rev_diff=5443 proper_suffix=678 eq_word=0
+  nonlit-nonlit share sharing last(w)=96.50%, sharing EXACT same word w=96.32%
+
+=== Co-lexicographic monotonicity: distinct-c07 ===
+total_descents=233716 forced_boundary=13466 in_bucket=220250
+colex_violations=0 eq_word_desc_violations=0
+  lit-lit      : total=  24137165 desc=       0 ( 0.00%) | desc by last_diff=0 earlier_rev_diff=0 proper_suffix=0 eq_word=0
+  mixed        : total=    161351 desc=   80425 (49.84%) | desc by last_diff=77775 earlier_rev_diff=0 proper_suffix=2650 eq_word=0
+  nonlit-nonlit: total=   6881465 desc=  139825 ( 2.03%) | desc by last_diff=133063 earlier_rev_diff=5681 proper_suffix=1081 eq_word=0
+  nonlit-nonlit share sharing last(w)=96.14%, sharing EXACT same word w=95.91%
+
+=== Train forward-literal bigram mass (blocks 0..117, m=13042101) ===
+all-in : total=10692591 (81.99% of m), self-loops=553851 (4.25% of m)
+lit-in : total=9520278 (73.00% of m), self-loops=501578 (3.85% of m)
+Top 15 asymmetric forward-literal bigrams (a -> b vs b -> a):
+  '-'   -> '4'  : diff=  101144 (fwd=131424 vs rev=30280)
+  't'   -> '"'  : diff=   35067 (fwd=37873 vs rev=2806)
+  'u'   -> '0'  : diff=   31953 (fwd=31956 vs rev=3)
+  '6'   -> '-'  : diff=   14980 (fwd=31380 vs rev=16400)
+  '5'   -> '-'  : diff=   14828 (fwd=31346 vs rev=16518)
+  '7'   -> '-'  : diff=   14486 (fwd=30797 vs rev=16311)
+  'e'   -> ' '  : diff=   14279 (fwd=17697 vs rev=3418)
+  'o'   -> 'n'  : diff=   13475 (fwd=17102 vs rev=3627)
+  'E'   -> '-'  : diff=   13223 (fwd=26306 vs rev=13083)
+  '-'   -> 'A'  : diff=   13124 (fwd=39533 vs rev=26409)
+  'D'   -> '-'  : diff=   13085 (fwd=26282 vs rev=13197)
+  'F'   -> '-'  : diff=   13058 (fwd=26337 vs rev=13279)
+  '-'   -> 'B'  : diff=   12853 (fwd=39464 vs rev=26611)
+  'n'   -> ' '  : diff=   12792 (fwd=16275 vs rev=3483)
+  '1'   -> '5'  : diff=   12672 (fwd=46368 vs rev=33696)
+
+=== Train cut comparison ===
+bipartite1 (lit-in): 20.00% of m
+bipartite1 (all-in): 22.78% of m
+dagOrder   (lit-in): 37.16% of m  (of 69.15% non-self-loop)
+dagOrder   (all-in): 43.22% of m  (of 77.74% non-self-loop)
+non-self-loop forward share captured by static pi: all-in 55.60%, lit-in 53.74%
+wikidata-train: m= 13042101 fwdLit=81.99% self=4.25% | bip_lit=20.00% bip_all=22.78% | oracleAlt_lit=38.41% oracleAlt_all=43.58% | static_dag_lit=37.16% static_dag_all=43.22%
+wikidata-held : m= 13525480 fwdLit=81.18% self=4.12% | bip_lit=19.70% bip_all=22.69% | oracleAlt_lit=37.85% oracleAlt_all=43.34% | static_dag_lit=36.47% static_dag_all=42.92%
+distinct-c00  : m= 31781798 fwdLit=76.30% self=3.73% | bip_lit=17.66% bip_all=21.93% | oracleAlt_lit=34.42% oracleAlt_all=41.87% | static_dag_lit=32.75% static_dag_all=41.72%
+distinct-c07  : m= 31194250 fwdLit=77.68% self=3.93% | bip_lit=18.02% bip_all=22.45% | oracleAlt_lit=35.24% oracleAlt_all=42.44% | static_dag_lit=33.67% static_dag_all=42.43%
+
+Per-block vs static DAG (held-out 116 blocks, dag_all): static=42.92% vs per-block=43.97% (gap=+1.05 pp)
+
+=== Exact contraction sweep: wikidata-held-116 (116 blocks) ===
+dag_all K=1                    | ok=116/116 | cut=32.02% | m'=  9194368 | gathers/m=0.320 pLines/m=0.135 dLines/m=0.060 cLines/m=0.217 | maxH=  1 | 8Bm'/6Bm=0.906 inl5=100.0% | desc'= 3.32% r/p=1.83
+dag_lit K=1                    | ok=116/116 | cut=27.34% | m'=  9827199 | gathers/m=0.273 pLines/m=0.122 dLines/m=0.045 cLines/m=0.192 | maxH=  1 | 8Bm'/6Bm=0.969 inl5=100.0% | desc'= 2.92% r/p=1.91
+dag_all K=2                    | ok=116/116 | cut=40.31% | m'=  8073403 | gathers/m=0.403 pLines/m=0.169 dLines/m=0.060 cLines/m=0.217 | maxH=  2 | 8Bm'/6Bm=0.796 inl5=100.0% | desc'= 5.04% r/p=1.83
+dag_lit K=2                    | ok=116/116 | cut=34.22% | m'=  8897027 | gathers/m=0.342 pLines/m=0.151 dLines/m=0.045 cLines/m=0.192 | maxH=  2 | 8Bm'/6Bm=0.877 inl5=100.0% | desc'= 4.30% r/p=1.94
+dag_all K=3                    | ok=116/116 | cut=42.42% | m'=  7788284 | gathers/m=0.424 pLines/m=0.176 dLines/m=0.060 cLines/m=0.217 | maxH=  3 | 8Bm'/6Bm=0.768 inl5=100.0% | desc'= 5.50% r/p=1.84
+dag_lit K=3                    | ok=116/116 | cut=35.97% | m'=  8660137 | gathers/m=0.360 pLines/m=0.158 dLines/m=0.045 cLines/m=0.192 | maxH=  3 | 8Bm'/6Bm=0.854 inl5=100.0% | desc'= 4.64% r/p=1.95
+dag_all K=4                    | ok=116/116 | cut=42.85% | m'=  7730253 | gathers/m=0.428 pLines/m=0.178 dLines/m=0.060 cLines/m=0.217 | maxH=  4 | 8Bm'/6Bm=0.762 inl5=100.0% | desc'= 5.42% r/p=1.84
+dag_lit K=4                    | ok=116/116 | cut=36.37% | m'=  8605844 | gathers/m=0.364 pLines/m=0.160 dLines/m=0.045 cLines/m=0.192 | maxH=  4 | 8Bm'/6Bm=0.848 inl5=100.0% | desc'= 4.57% r/p=1.95
+dag_all K=7                    | ok=116/116 | cut=42.92% | m'=  7720127 | gathers/m=0.429 pLines/m=0.178 dLines/m=0.060 cLines/m=0.217 | maxH=  7 | 8Bm'/6Bm=0.761 inl5= 99.9% | desc'= 5.39% r/p=1.84
+dag_lit K=7                    | ok=116/116 | cut=36.47% | m'=  8592942 | gathers/m=0.365 pLines/m=0.160 dLines/m=0.045 cLines/m=0.192 | maxH=  7 | 8Bm'/6Bm=0.847 inl5= 99.8% | desc'= 4.54% r/p=1.95
+dag_all K=15                   | ok=116/116 | cut=42.92% | m'=  7720121 | gathers/m=0.429 pLines/m=0.178 dLines/m=0.060 cLines/m=0.217 | maxH=  8 | 8Bm'/6Bm=0.761 inl5= 99.9% | desc'= 5.39% r/p=1.84
+dag_lit K=15                   | ok=116/116 | cut=36.47% | m'=  8592913 | gathers/m=0.365 pLines/m=0.160 dLines/m=0.045 cLines/m=0.192 | maxH=  8 | 8Bm'/6Bm=0.847 inl5= 99.8% | desc'= 4.54% r/p=1.95
+dag_all K=inf                  | ok=116/116 | cut=42.92% | m'=  7720121 | gathers/m=0.429 pLines/m=0.178 dLines/m=0.060 cLines/m=0.217 | maxH=  8 | 8Bm'/6Bm=0.761 inl5= 99.9% | desc'= 5.39% r/p=1.84
+dag_lit K=inf                  | ok=116/116 | cut=36.47% | m'=  8592913 | gathers/m=0.365 pLines/m=0.160 dLines/m=0.045 cLines/m=0.192 | maxH=  8 | 8Bm'/6Bm=0.847 inl5= 99.8% | desc'= 4.54% r/p=1.95
+dag_all+self K=inf             | ok=116/116 | cut=44.58% | m'=  7495338 | gathers/m=0.410 pLines/m=0.170 dLines/m=0.060 cLines/m=0.217 | maxH=  8 | 8Bm'/6Bm=0.739 inl5= 99.9% | desc'= 6.01% r/p=1.85
+
+=== Exact contraction sweep: distinct-c00 (150 blocks) ===
+dag_all K=1                    | ok=150/150 | cut=31.08% | m'= 21903507 | gathers/m=0.311 pLines/m=0.138 dLines/m=0.061 cLines/m=0.228 | maxH=  1 | 8Bm'/6Bm=0.919 inl5=100.0% | desc'= 2.90% r/p=1.70
+dag_lit K=1                    | ok=150/150 | cut=24.86% | m'= 23879942 | gathers/m=0.249 pLines/m=0.120 dLines/m=0.045 cLines/m=0.198 | maxH=  1 | 8Bm'/6Bm=1.002 inl5=100.0% | desc'= 2.48% r/p=1.78
+dag_all K=2                    | ok=150/150 | cut=39.13% | m'= 19344909 | gathers/m=0.391 pLines/m=0.171 dLines/m=0.061 cLines/m=0.228 | maxH=  2 | 8Bm'/6Bm=0.812 inl5=100.0% | desc'= 4.32% r/p=1.69
+dag_lit K=2                    | ok=150/150 | cut=31.00% | m'= 21927908 | gathers/m=0.310 pLines/m=0.148 dLines/m=0.045 cLines/m=0.198 | maxH=  2 | 8Bm'/6Bm=0.920 inl5=100.0% | desc'= 3.51% r/p=1.80
+dag_all K=3                    | ok=150/150 | cut=41.25% | m'= 18670841 | gathers/m=0.413 pLines/m=0.179 dLines/m=0.061 cLines/m=0.228 | maxH=  3 | 8Bm'/6Bm=0.783 inl5=100.0% | desc'= 4.79% r/p=1.69
+dag_lit K=3                    | ok=150/150 | cut=32.42% | m'= 21479085 | gathers/m=0.324 pLines/m=0.154 dLines/m=0.045 cLines/m=0.198 | maxH=  3 | 8Bm'/6Bm=0.901 inl5=100.0% | desc'= 3.80% r/p=1.80
+dag_all K=4                    | ok=150/150 | cut=41.66% | m'= 18540234 | gathers/m=0.417 pLines/m=0.181 dLines/m=0.061 cLines/m=0.228 | maxH=  4 | 8Bm'/6Bm=0.778 inl5=100.0% | desc'= 4.70% r/p=1.69
+dag_lit K=4                    | ok=150/150 | cut=32.69% | m'= 21391316 | gathers/m=0.327 pLines/m=0.155 dLines/m=0.045 cLines/m=0.198 | maxH=  4 | 8Bm'/6Bm=0.897 inl5=100.0% | desc'= 3.73% r/p=1.81
+dag_all K=7                    | ok=150/150 | cut=41.72% | m'= 18521700 | gathers/m=0.417 pLines/m=0.181 dLines/m=0.061 cLines/m=0.228 | maxH=  7 | 8Bm'/6Bm=0.777 inl5= 99.9% | desc'= 4.67% r/p=1.69
+dag_lit K=7                    | ok=150/150 | cut=32.75% | m'= 21373569 | gathers/m=0.327 pLines/m=0.155 dLines/m=0.045 cLines/m=0.198 | maxH=  7 | 8Bm'/6Bm=0.897 inl5= 99.9% | desc'= 3.71% r/p=1.81
+dag_all K=15                   | ok=150/150 | cut=41.72% | m'= 18521686 | gathers/m=0.417 pLines/m=0.181 dLines/m=0.061 cLines/m=0.228 | maxH=  9 | 8Bm'/6Bm=0.777 inl5= 99.9% | desc'= 4.67% r/p=1.69
+dag_lit K=15                   | ok=150/150 | cut=32.75% | m'= 21373538 | gathers/m=0.327 pLines/m=0.155 dLines/m=0.045 cLines/m=0.198 | maxH= 10 | 8Bm'/6Bm=0.897 inl5= 99.9% | desc'= 3.71% r/p=1.81
+dag_all K=inf                  | ok=150/150 | cut=41.72% | m'= 18521686 | gathers/m=0.417 pLines/m=0.181 dLines/m=0.061 cLines/m=0.228 | maxH=  9 | 8Bm'/6Bm=0.777 inl5= 99.9% | desc'= 4.67% r/p=1.69
+dag_lit K=inf                  | ok=150/150 | cut=32.75% | m'= 21373538 | gathers/m=0.327 pLines/m=0.155 dLines/m=0.045 cLines/m=0.198 | maxH= 10 | 8Bm'/6Bm=0.897 inl5= 99.9% | desc'= 3.71% r/p=1.81
+dag_all+self K=inf             | ok=150/150 | cut=43.10% | m'= 18082453 | gathers/m=0.399 pLines/m=0.173 dLines/m=0.061 cLines/m=0.228 | maxH=  9 | 8Bm'/6Bm=0.759 inl5= 99.9% | desc'= 5.18% r/p=1.70
+
+=== Exact contraction sweep: distinct-c07 (150 blocks) ===
+dag_all K=1                    | ok=150/150 | cut=31.54% | m'= 21355470 | gathers/m=0.315 pLines/m=0.141 dLines/m=0.062 cLines/m=0.233 | maxH=  1 | 8Bm'/6Bm=0.913 inl5=100.0% | desc'= 3.08% r/p=1.66
+dag_lit K=1                    | ok=150/150 | cut=25.49% | m'= 23241277 | gathers/m=0.255 pLines/m=0.123 dLines/m=0.046 cLines/m=0.202 | maxH=  1 | 8Bm'/6Bm=0.993 inl5=100.0% | desc'= 2.63% r/p=1.74
+dag_all K=2                    | ok=150/150 | cut=39.73% | m'= 18801880 | gathers/m=0.397 pLines/m=0.176 dLines/m=0.062 cLines/m=0.233 | maxH=  2 | 8Bm'/6Bm=0.804 inl5=100.0% | desc'= 4.58% r/p=1.66
+dag_lit K=2                    | ok=150/150 | cut=31.79% | m'= 21276518 | gathers/m=0.318 pLines/m=0.152 dLines/m=0.046 cLines/m=0.202 | maxH=  2 | 8Bm'/6Bm=0.909 inl5=100.0% | desc'= 3.73% r/p=1.76
+dag_all K=3                    | ok=150/150 | cut=41.93% | m'= 18115867 | gathers/m=0.419 pLines/m=0.184 dLines/m=0.062 cLines/m=0.233 | maxH=  3 | 8Bm'/6Bm=0.774 inl5=100.0% | desc'= 5.08% r/p=1.65
+dag_lit K=3                    | ok=150/150 | cut=33.30% | m'= 20805442 | gathers/m=0.333 pLines/m=0.159 dLines/m=0.046 cLines/m=0.202 | maxH=  3 | 8Bm'/6Bm=0.889 inl5=100.0% | desc'= 4.05% r/p=1.77
+dag_all K=4                    | ok=150/150 | cut=42.36% | m'= 17980606 | gathers/m=0.424 pLines/m=0.186 dLines/m=0.062 cLines/m=0.233 | maxH=  4 | 8Bm'/6Bm=0.769 inl5=100.0% | desc'= 4.99% r/p=1.65
+dag_lit K=4                    | ok=150/150 | cut=33.60% | m'= 20712125 | gathers/m=0.336 pLines/m=0.160 dLines/m=0.046 cLines/m=0.202 | maxH=  4 | 8Bm'/6Bm=0.885 inl5=100.0% | desc'= 3.98% r/p=1.77
+dag_all K=7                    | ok=150/150 | cut=42.42% | m'= 17960107 | gathers/m=0.424 pLines/m=0.186 dLines/m=0.062 cLines/m=0.233 | maxH=  7 | 8Bm'/6Bm=0.768 inl5= 99.9% | desc'= 4.96% r/p=1.65
+dag_lit K=7                    | ok=150/150 | cut=33.67% | m'= 20691365 | gathers/m=0.337 pLines/m=0.160 dLines/m=0.046 cLines/m=0.202 | maxH=  7 | 8Bm'/6Bm=0.884 inl5= 99.9% | desc'= 3.95% r/p=1.77
+dag_all K=15                   | ok=150/150 | cut=42.43% | m'= 17960007 | gathers/m=0.424 pLines/m=0.186 dLines/m=0.062 cLines/m=0.233 | maxH=  9 | 8Bm'/6Bm=0.768 inl5= 99.9% | desc'= 4.96% r/p=1.65
+dag_lit K=15                   | ok=150/150 | cut=33.67% | m'= 20691320 | gathers/m=0.337 pLines/m=0.160 dLines/m=0.046 cLines/m=0.202 | maxH= 10 | 8Bm'/6Bm=0.884 inl5= 99.9% | desc'= 3.95% r/p=1.77
+dag_all K=inf                  | ok=150/150 | cut=42.43% | m'= 17960007 | gathers/m=0.424 pLines/m=0.186 dLines/m=0.062 cLines/m=0.233 | maxH=  9 | 8Bm'/6Bm=0.768 inl5= 99.9% | desc'= 4.96% r/p=1.65
+dag_lit K=inf                  | ok=150/150 | cut=33.67% | m'= 20691320 | gathers/m=0.337 pLines/m=0.160 dLines/m=0.046 cLines/m=0.202 | maxH= 10 | 8Bm'/6Bm=0.884 inl5= 99.9% | desc'= 3.95% r/p=1.77
+dag_all+self K=inf             | ok=150/150 | cut=43.85% | m'= 17516169 | gathers/m=0.405 pLines/m=0.178 dLines/m=0.062 cLines/m=0.233 | maxH=  9 | 8Bm'/6Bm=0.749 inl5= 99.9% | desc'= 5.48% r/p=1.66
+
+=== Word length histogram & distinct short words: held-out dag_all K=inf (m'=7720121) ===
+  len= 1:  2108099 (27.31% of m', cum 27.31%)
+  len= 2:  2228327 (28.86% of m', cum 56.17%)
+  len= 3:  1074377 (13.92% of m', cum 70.09%)
+  len= 4:   446071 ( 5.78% of m', cum 75.87%)
+  len= 5:   241597 ( 3.13% of m', cum 78.99%)
+  len= 6:   248554 ( 3.22% of m', cum 82.21%)
+  len= 7:    79104 ( 1.02% of m', cum 83.24%)
+  len= 8:    54381 ( 0.70% of m', cum 83.94%)
+  len= 9:    58246 ( 0.75% of m', cum 84.70%)
+  len=10:    52488 ( 0.68% of m', cum 85.38%)
+  len=11:    54166 ( 0.70% of m', cum 86.08%)
+  len=12:    37044 ( 0.48% of m', cum 86.56%)
+  len=13:    19914 ( 0.26% of m', cum 86.82%)
+  len=14:    45716 ( 0.59% of m', cum 87.41%)
+  len=15:    57752 ( 0.75% of m', cum 88.16%)
+  len=16:    19968 ( 0.26% of m', cum 88.42%)
+  len>16:   894317 (11.58% of m')
+  distinct pure-literal composed words (2..=16 B) summed over 116 blocks: 358544 (3090.9/block)
+  surviving breakdown: nonlit=2545170 (32.97%), lit_len1=2108099 (27.31%), lit_composed=3066852 (39.73%)
+
+=== Word length histogram & distinct short words: held-out dag_lit K=inf (m'=8592913) ===
+  len= 1:  2665001 (31.01% of m', cum 31.01%)
+  len= 2:  2672554 (31.10% of m', cum 62.12%)
+  len= 3:  1145251 (13.33% of m', cum 75.44%)
+  len= 4:   383896 ( 4.47% of m', cum 79.91%)
+  len= 5:   201211 ( 2.34% of m', cum 82.25%)
+  len= 6:   193906 ( 2.26% of m', cum 84.51%)
+  len= 7:    58935 ( 0.69% of m', cum 85.20%)
+  len= 8:   104766 ( 1.22% of m', cum 86.41%)
+  len= 9:    50049 ( 0.58% of m', cum 87.00%)
+  len=10:    20637 ( 0.24% of m', cum 87.24%)
+  len=11:    42629 ( 0.50% of m', cum 87.73%)
+  len=12:    31026 ( 0.36% of m', cum 88.09%)
+  len=13:    13486 ( 0.16% of m', cum 88.25%)
+  len=14:    53264 ( 0.62% of m', cum 88.87%)
+  len=15:    63250 ( 0.74% of m', cum 89.61%)
+  len=16:    20608 ( 0.24% of m', cum 89.85%)
+  len>16:   872444 (10.15% of m')
+  distinct pure-literal composed words (2..=16 B) summed over 116 blocks: 388711 (3351.0/block)
+  surviving breakdown: nonlit=2545170 (29.62%), lit_len1=2665001 (31.01%), lit_composed=3382742 (39.37%)
+
+=== Word length histogram & distinct short words: held-out dag_lit K=3   (m'=8660137) ===
+  len= 1:  2719294 (31.40% of m', cum 31.40%)
+  len= 2:  2683759 (30.99% of m', cum 62.39%)
+  len= 3:  1146757 (13.24% of m', cum 75.63%)
+  len= 4:   451311 ( 5.21% of m', cum 80.84%)
+  len= 5:   146947 ( 1.70% of m', cum 82.54%)
+  len= 6:   182701 ( 2.11% of m', cum 84.65%)
+  len= 7:    57429 ( 0.66% of m', cum 85.31%)
+  len= 8:   104575 ( 1.21% of m', cum 86.52%)
+  len= 9:    50020 ( 0.58% of m', cum 87.10%)
+  len=10:    20637 ( 0.24% of m', cum 87.34%)
+  len=11:    42629 ( 0.49% of m', cum 87.83%)
+  len=12:    31026 ( 0.36% of m', cum 88.19%)
+  len=13:    13486 ( 0.16% of m', cum 88.34%)
+  len=14:    53264 ( 0.62% of m', cum 88.96%)
+  len=15:    63250 ( 0.73% of m', cum 89.69%)
+  len=16:    20608 ( 0.24% of m', cum 89.93%)
+  len>16:   872444 (10.07% of m')
+  distinct pure-literal composed words (2..=16 B) summed over 116 blocks: 371993 (3206.8/block)
+  surviving breakdown: nonlit=2545170 (29.39%), lit_len1=2719294 (31.40%), lit_composed=3395673 (39.21%)
+
+Saved order-frozen.tsv

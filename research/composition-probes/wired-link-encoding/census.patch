@@ -1,0 +1,85 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f..e831db582f 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1454,3 +1454,64 @@ impl Scratch<open::SeqRouted> {
+         self.inverse.open_capped()
+     }
+ }
++
++/// Scratch census for wired-link-encoding (never merged).
++#[doc(hidden)]
++pub fn wle_census(e: &[u32], bits: u32, dict: usize, fwd: bool, n: usize) {
++    let m = e.len();
++    if let Some(path) = std::env::var_os("WLE_DUMP") {
++        use std::io::Write;
++        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
++        let _g = LOCK.lock().unwrap();
++        let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++        let mut buf = Vec::with_capacity(8 + 4 * m);
++        buf.extend_from_slice(&(m as u32).to_le_bytes());
++        buf.extend_from_slice(&bits.to_le_bytes());
++        for &x in e { buf.extend_from_slice(&x.to_le_bytes()); }
++        f.write_all(&buf).unwrap();
++    }
++    let mask = (1u32 << bits) - 1;
++    let code = |u: usize| e[u] >> bits;
++    let nx = |u: usize| (e[u] & mask) as usize;
++    let mut lit = 0usize;
++    let mut maxc = 0u32;
++    let mut lit_desc = 0usize;
++    let mut last_lit: Option<u32> = None;
++    for u in 0..m {
++        let c = code(u);
++        maxc = maxc.max(c);
++        if c < 256 {
++            lit += 1;
++            if let Some(l) = last_lit { if c < l { lit_desc += 1; } }
++            last_lit = Some(c);
++        }
++    }
++    // runs of equal code (bands seen by the chase table, adjacent equal codes merged)
++    let mut runs = 1usize;
++    for u in 1..m { if code(u) != code(u - 1) { runs += 1; } }
++    // predecessor code per target row
++    let mut pc = vec![u32::MAX; m];
++    for u in 0..m { let v = nx(u); if v < m { pc[v] = code(u); } }
++    let mut out = format!("WLE\t{n}\t{m}\t{bits}\t{dict}\t{maxc}\t{fwd}\t{lit}\t{lit_desc}\t{runs}");
++    for &r in &[16usize, 21, 32, 64] {
++        // source windows: max/mean distinct codes, max/mean code-runs; target windows: same for pc
++        let (mut sd_max, mut sd_sum, mut sr_max, mut sr_sum, mut td_max, mut td_sum) = (0, 0, 0, 0, 0, 0);
++        let mut over4 = 0usize; let mut over8 = 0usize; let mut wins = 0usize;
++        let mut j = 0;
++        while j < m {
++            let hi = (j + r).min(m);
++            let mut d: Vec<u32> = (j..hi).map(code).collect();
++            let mut rr = 1; for k in 1..d.len() { if d[k] != d[k-1] { rr += 1; } }
++            d.sort_unstable(); d.dedup();
++            let mut t: Vec<u32> = pc[j..hi].to_vec(); t.sort_unstable(); t.dedup();
++            sd_max = sd_max.max(d.len()); sd_sum += d.len();
++            sr_max = sr_max.max(rr); sr_sum += rr;
++            td_max = td_max.max(t.len()); td_sum += t.len();
++            if d.len() > 4 { over4 += 1; } if d.len() > 8 { over8 += 1; }
++            wins += 1; j = hi;
++        }
++        out += &format!("\t{r}:{sd_max}:{:.3}:{sr_max}:{:.3}:{td_max}:{:.3}:{over4}:{over8}:{wins}",
++            sd_sum as f64 / wins as f64, sr_sum as f64 / wins as f64, td_sum as f64 / wins as f64);
++    }
++    eprintln!("{out}");
++}
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..d2e2a02d9c 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -1709,6 +1709,11 @@ impl Kernel {
+         let t_construct = std::time::Instant::now();
+         let res =
+             self.construct_capped::<INDUCE, QUEUE>(records, injective, n, p, limit, cap, out, avx2);
++        if std::env::var_os("WLE_CENSUS").is_some() {
++            if let Some((stats, _mark, bits)) = &res {
++                crate::wle_census(&self.edges[..stats.retained], *bits, self.lens.len(), self.predecessor.is_none(), n as usize);
++            }
++        }
+         #[cfg(feature = "ideal-construction")]
+         crate::ideal::construction::record_construct(
+             res.is_some(),
