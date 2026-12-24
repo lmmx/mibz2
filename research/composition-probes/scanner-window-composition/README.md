@@ -36,7 +36,7 @@ not separated these causes, and neither number predicts the i9.
 
 ## i9 measurements
 
-1. **The current scanner:** `bench-scanner-input-window-i9`, registered in #4025, unchanged. It alone
+1. **The current scanner:** `bench-scanner-input-window-i9`, registered in #4025. It alone
    decides whether #4025 is adopted.
 2. **Compositions:** the 2x2 above on the i9, once `bench-stream-pool-gate-i9` names the placements it
    admits and their cap C. The arms are serial, serial with the window, the pool at the admitted C,

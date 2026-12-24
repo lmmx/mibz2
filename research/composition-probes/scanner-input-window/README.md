@@ -72,21 +72,40 @@ to a copy of each tree, `main.rs` reads a file to its end, `paired.py` pairs the
 - The 3,532 distinct blocks decode to their registered SHA-256 (2.67 GB); six generated corpora
   decode as `bzip2` decodes them.
 - 150 damaged files, cut, bit-flipped or padded, mostly within 300 kB of a chunk boundary, give
-  the same bytes and then the same error as the base (`damaged.py`).
+  the same bytes and then the same error as the base (`damaged.py`, which says how to rebuild it).
+- The independent review compared 333 random inputs. One visible difference is meant: when the
+  source itself fails part-way, `BzReader::new` delivers more correct blocks before that same
+  error, because it asks for less input ahead.
 
 ## i9 registration (frozen before any i9 data)
 
 `bench-scanner-input-window-i9`: `BzReader::parallel` over a file, this change against the base,
-16 paired rounds of Wikidata x4 and x1, text and random at 4, 8, 10 and 20 threads, one CPU a
-core where there are cores enough. `score.py` holds the rule; `registered.sha256` pins it and
-the runner.
+16 paired rounds, in two batches of eight, of Wikidata x4 and x1, text and random at 1, 2, 4, 8,
+10, 12, 16 and 20 threads. Those are release-scaling's thread counts and its placement
+(`--spread`: one CPU a core where there are cores enough). One thread is `BzReader::new`, which
+shares the scanner's lookahead but not the window. One condition differs: release-scaling holds a
+spinner through each run at 10 threads or fewer, and this plan spins the CPUs for 100 ms before
+each run instead. `score.py` holds the rule and reads the archived `batch-NNNN.json` files;
+`registered.sha256` pins it and the runner.
+
+An independent review before any i9 data widened the grid from 4, 8, 10 and 20 threads, and had
+the scorer read the archived form and refuse repeated, unregistered or non-finite runs. The
+thresholds did not change.
 
 **ADMIT** needs a Wikidata cell faster beyond noise at 8 or more threads, no Wikidata cell slower
 beyond noise, no `text` cell slower beyond noise by more than 1.5%, no `random` cell more than 5%
-slower, and no cell's peak RSS up by more than 10%.
+slower, and no cell's peak RSS up by more than 10%. Any one of ten cells can supply the gain, so
+the scorer counts those that do. In the reviewer's simulations of the smaller grid, with no real
+change and 1.5% noise, 34 of 300 still said ADMIT: read a single marginal cell with care.
+
+**What ADMIT covers.** The current scanner only. No arm runs #3923's whole-block pool, so ADMIT
+says nothing about it. The four combinations of scanner or pool, each with and without this
+change, get their own rule before their own data, at the placements #3923's gate run admits
+(`../scanner-window-composition/README.md`).
 
 **Predictions.** Wikidata x4 at 10 threads 0.94 to 0.98, x1 less sure because its fixed costs are
 a larger share; level at 4 threads, where the workers set the time; peak RSS 0.88 to 1.0.
 
-If the whole-block pool of #3923 becomes the default where it wins, this change no longer runs
-there. It then matters only for the placements left on the scanner.
+If the whole-block pool of #3923 becomes the default where it wins, the in-place window no longer
+runs there, because the pool has its own feeder. The new lookahead still does: the pool calls
+`Scanner::next_compact` for a block it does not hold whole.

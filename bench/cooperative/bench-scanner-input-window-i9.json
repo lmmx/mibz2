@@ -2,17 +2,17 @@
   "schema": 2,
   "purpose": "comparative-development",
   "investigation": "scanner-adaptive-seam-composed",
-  "investigation_budget_seconds": 1800,
+  "investigation_budget_seconds": 3600,
   "roles": {
     "candidate": "539087168a0683c0dd874457c396fd09bc234a3b",
     "baseline": "371555799c7d587f57388020af37941104d6e313"
   },
-  "note": "Registered, frozen before i9 data, 24 December 2026: research/composition-probes/scanner-input-window/README.md, i9 registration. BzReader::parallel (ab's mibz2) reading input chunks in place, with a lookahead that follows the recent blocks, against the base 37155579 built by child.sh, which copies every chunk into one window. Wikidata x4 and x1, text and random at 4, 8, 10 and 20 threads, placed as release-scaling places them. Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds, and where child.sh and score.py have the registered SHA-256 in README.md.",
-  "batches": 1,
-  "rounds_per_batch": 16,
+  "note": "Registered, frozen before i9 data, 24 December 2026: research/composition-probes/scanner-input-window/README.md, i9 registration. BzReader::parallel (ab's mibz2) reading input chunks in place, with a lookahead that follows the recent blocks, against the base 37155579 built by child.sh, which copies every chunk into one window. Wikidata x4 and x1, text and random at the thread counts release-scaling runs (1, 2, 4, 8, 10, 12, 16 and 20), placed as it places them; one thread is BzReader::new. Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds, and where child.sh and score.py have the registered SHA-256 in README.md.",
+  "batches": 2,
+  "rounds_per_batch": 8,
   "warmups": 1,
   "batch_seconds": 1800,
-  "budget_seconds": 1800,
+  "budget_seconds": 3600,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [
@@ -28,9 +28,13 @@
       "copied@research/composition-probes/scanner-input-window/child.sh"
     ],
     "threads": [
+      1,
+      2,
       4,
       8,
       10,
+      12,
+      16,
       20
     ],
     "files": {
