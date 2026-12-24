@@ -1,6 +1,6 @@
 # `bench-settled-front-ranks-adopt-i9`: may `settled-ranks` be a default?
 
-Frozen before any i9 run (24 December 2026; the rule was tightened the same day after review 6497429956, still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
+Frozen before any i9 run (24 December 2026; the rule was tightened the same day after review 6497429956 and the one that followed it, still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
 that release scaling uses. It replaces the exploratory `bench-settled-front-ranks-i9` of #3994, which never ran.
 
 **Question.** `front-ranks` (#3940) lets the MTF front write Open's first pass itself, on `decode_parallel`'s fresh output only.
@@ -75,11 +75,17 @@ Small blocks and the Open workers are measured, and their losses count, but thei
 
 **A Wikidata loss** is either of two things:
 - a cell slower by that same corrected interval;
-- a pool of cells wholly above 1 by its plain 95% interval, each round one sample. The pools are x1 at 1 to 6 threads, x1 at 8 to 20, and x4 with the
-  distinct blocks.
+- a pool of cells wholly above 1 by its plain 95% interval, each round one sample. The pools are x1 at 1 to 6 threads, x1 at 8 to 20, x4 with the
+  distinct blocks at 1 and 4 threads, and the same two at 10.
 
-A cell above 1 by its own interval alone is printed. In simulation at 2% noise a run, a loss of 2% on x1 at every count from 8 threads is caught 99.5% of the time and
-one of 1% 67%. A change that does nothing is flagged 12.5% of the time, which is the price of the pools.
+A cell above 1 by its own interval alone is printed. In simulation at 2% noise a run, with everything else as predicted below:
+
+| a true loss of | on x1 from 8 threads, caught | on x4 and distinct at 10 threads, caught |
+|---|--:|--:|
+| 2% | 99% | 97% |
+| 1% | 63% | 50% |
+
+With no loss anywhere, a change with the predicted gains is still flagged 6% of the time, and one that does nothing 13%. That is the price of the pools.
 
 **Predictions.** Contract: 1 thread 0.96 (0.94 to 0.985); 2 and 3 threads 1.00; 4 threads 0.96 (0.94 to 0.98); 6 threads 0.98; 8 and more 1.00 (0.985 to 1.01),
 because the serial scanner is the longest station there. Open workers 0.95 to 0.98. `b1`, `b2` 0.80 to 0.92. `text` 1.00 to 1.01, `runs` 1.01 to 1.04.

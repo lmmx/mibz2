@@ -43,7 +43,9 @@ SHIPPED = [x for x in CELLS if x[2] == READER and x[4] in ("wikidata", *BIG)]
 POOLS = {
     "x1, 1 to 6 threads": [x for x in CONTRACT if x[3] <= 6],
     "x1, 8 to 20 threads": [x for x in CONTRACT if x[3] >= 8],
-    "x4 and distinct": [x for x in SHIPPED if x[4] in BIG],
+    # apart, or the gains expected at 1 and 4 threads would hide a loss at 10
+    "x4 and distinct, 1 and 4 threads": [x for x in SHIPPED if x[4] in BIG and x[3] < 10],
+    "x4 and distinct, 10 threads": [x for x in SHIPPED if x[4] in BIG and x[3] == 10],
 }
 LOSS, RSS, RSS_MIB, SUBSTANTIAL = 1.05, 1.10, 64, 0.95
 FRONT = re.compile(r"^[0-9a-f]+ <mibz2::runs::ranks::front(?:::h[0-9a-f]+)?>:$", re.M)
@@ -266,13 +268,17 @@ def self_test() -> None:
     for i, (data, want) in enumerate(cases):
         got = judge(data, 10)
         assert got["verdict"] == want, (i, got["verdict"], want, got["notes"])
-    # a 1% loss from 8 threads, too small to show in any one cell once noise is added
-    rng = random.Random(1)
-    noisy = rows(lambda x: 1.01 if x in POOLS["x1, 8 to 20 threads"] else few(x))
-    for rs in noisy.values():
-        for x in rs:
-            x["wall"] *= math.exp(rng.gauss(0, 0.004 if x["threads"] >= 8 else 0))
-    assert judge(noisy, 10)["verdict"] == "OWNER OR REPAIR"
+    # a 2% loss at the high counts under 2% noise a run, seen in its own pool and no other
+    for label in ("x1, 8 to 20 threads", "x4 and distinct, 10 threads"):
+        rng = random.Random(1)
+        noisy = rows(lambda x, group=POOLS[label]: 1.02 if x in group else few(x))
+        for rs in noisy.values():
+            for x in rs:
+                x["wall"] *= math.exp(rng.gauss(0, 0.02 if x["threads"] >= 8 else 0))
+        got = judge(noisy, 10)
+        flagged = [n for n in got["notes"] if n.startswith("Wikidata loss, pooled")]
+        assert got["verdict"] == "OWNER OR REPAIR"
+        assert [label in n for n in flagged] == [True], flagged
     wrong = rows(few)
     wrong["default", "spread"][0]["hash"] = "other"
     assert judge(wrong, 10)["verdict"] == "VOID"
