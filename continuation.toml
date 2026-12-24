@@ -1,0 +1,11 @@
+action = "merge-4007"
+by = "codex-lf-text-anchors-producer"
+claim = "decoder-composition--lf-text-anchors"
+critical = false
+declared_at = 1798113184
+dep = "pr:4007@89483dc70a88930f8405bd3a943562028036b09b"
+independent = true
+key = "decoder-composition--lf-text-anchors--merge-4007"
+next = "Integration only. Research STOP frozen on research/lf-text-anchors at 89483dc70a88930f8405bd3a943562028036b09b, PR #4007. Ready already requested at this exact head. Only AB recipe validation run 51576644661 pending at handoff. Do not request ready again, reopen experiments or change the record. Reacquire decoder-composition --investigation lf-text-anchors --mechanism cyclic-lf-spaced-text-anchors --path research/composition-probes/lf-text-anchors/ --question 'Integrate the frozen LF anchor STOP from PR 4007' --checkpoint research/lf-text-anchors and verify. Apply frontier/OPERATIONS.md incl coord.py checks, head-sha before and after, squash with expected head only on green. Preserve README.md, LOG.md, Anchors.lean, REPLAY.md, all implementations, observations and frontier delta. Record disposition and release."
+priority = 3
+state = "waiting"
