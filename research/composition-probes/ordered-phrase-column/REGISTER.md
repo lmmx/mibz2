@@ -136,3 +136,36 @@ not a hardware lower bound. If both builds fail on held, at most
 two changed mechanisms as registered above. Retain any failed
 assumptions. A positive needs both layouts, all missing charges
 and the normal production process.
+## Outcome A and second construction, before B code, data and timing
+
+A at 839bcd085. The held effects are +44.81% bands, −39.39% m.
+The new visit check reconciles exactly after counting row-local
+RLE1 edits (details in the main text). The first guess of a
+1,708,051 *sealed* control is false. The same mark and post-edit
+price rule applies from here on. Training selection stays frozen.
+A costs 8.7721 / 10.0774 ns per maximal run on the matched transfer
+against even the zero-saving, high-price fused cap of 5.8899.
+STOP A. Direct ordered-interval outputs without the U dictionary
+could help with later work but cannot repair that entrance price.
+
+Rescue B uses the registered `d+` cut at 53. It changes the
+constructor from a recursive prefix transducer to *direct read*
+of the original run records. Only the high F suffix can contain
+deleted rows. For a high demand the byte at the corresponding
+F occurrence already describes its entire prefix. A low demand
+is a literal in the first slice and absent in the second.
+Use one backwards scan of just the high slice to locate cursors,
+one forward pass emitting fixed u32 records in token order, no
+materialized prefix array, queue of demands, recursion, sort or
+hash. Include cursor discovery and mark/skip. Exact byte-valid
+token labels have a fixed unsigned order. Give label compression,
+coalescence and edit handling away, use the same generous ceilings.
+
+This is an exploratory rescue on the same blocks, not a fresh
+independent holdout. Select it on the pre-timing training price
+(1.35 ns/run extra, 3.22 ns/run with all Pass1 loop cost gone).
+Predict more than 4 ns/run transferred and under 23% m reduction
+on held. Check `id,d+` on held and the five guard inputs, count
+visits identically. Require exact equality with the reference.
+Same two builds, 12 paired rounds, transfer, sensitivity and
+gates. One further materially different rescue at most.
