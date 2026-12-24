@@ -1,0 +1,25 @@
+['train'] {'id': 12365, 'n': 105298817, 'r': 7632909, 'states': 5083845, 'nodes': 1155997, 'children': 6239725, 'endnodes': 18508, 'endkids': 82304, 'uniform': 735311, 'uniformkids': 3144060, 'mixed': 402178, 'mixedkids': 3013361, 'contacts': 29004292, 'reports': 9535299, 'light': 22875116, 'lightreports': 8113873, 'lightkeys': 2608970, 'letters': 3161502} {'peak': 2869, 'readbytes': 2254320, 'allbytes': 3053152}
+base C E 16.7 24.3 CE after discovery full low 53.42 full + reports 66.10 distinct 57.57 light 78.75 real intersections 259.52 free failed links 46.43
+VM open 223.309 read 47.420 cuts 502.181
+['test'] {'id': 37651, 'n': 104398845, 'r': 7508693, 'states': 5306124, 'nodes': 1228494, 'children': 6534502, 'endnodes': 20083, 'endkids': 89201, 'uniform': 786648, 'uniformkids': 3312252, 'mixed': 421763, 'mixedkids': 3133049, 'contacts': 28561629, 'reports': 9693474, 'light': 22545979, 'lightreports': 8220983, 'lightkeys': 2694619, 'letters': 3285387} {'peak': 3048, 'readbytes': 2512488, 'allbytes': 3199264}
+base C E 16.93 24.27 CE after discovery full low 53.69 full + reports 66.58 distinct 58.18 light 79.94 real intersections 256.65 free failed links 46.92
+VM open 196.331 read 55.118 cuts 534.072
+['c00'] {'id': 5966, 'n': 80096753, 'r': 11216055, 'states': 7712724, 'nodes': 1277103, 'children': 8989738, 'endnodes': 18254, 'endkids': 107667, 'uniform': 774962, 'uniformkids': 4724817, 'mixed': 483887, 'mixedkids': 4157254, 'contacts': 47872081, 'reports': 13846268, 'light': 34887625, 'lightreports': 11615046, 'lightkeys': 3578586, 'letters': 4420949} {'peak': 3250, 'readbytes': 2187384, 'allbytes': 2875616}
+base C E 24.72 28.97 CE after discovery full low 72.92 full + reports 91.34 distinct 77.27 light 106.32 real intersections 413.10 free failed links 60.55
+VM open 203.245 read 59.017 cuts 777.581
+['c07'] {'id': 5232, 'n': 89994844, 'r': 12289713, 'states': 8840092, 'nodes': 1432310, 'children': 10272302, 'endnodes': 22109, 'endkids': 144726, 'uniform': 870632, 'uniformkids': 5465498, 'mixed': 539569, 'mixedkids': 4662078, 'contacts': 51323961, 'reports': 15288820, 'light': 38101775, 'lightreports': 12910785, 'lightkeys': 4018800, 'letters': 4879771} {'peak': 3348, 'readbytes': 2500624, 'allbytes': 3301264}
+base C E 27.7 31.87 CE after discovery full low 80.50 full + reports 100.84 distinct 85.75 light 118.41 real intersections 445.21 free failed links 67.32
+VM open 201.920 read 61.164 cuts 814.962
+['train', 'test'] {'id': 50016, 'n': 209697662, 'r': 15141602, 'states': 10389969, 'nodes': 2384491, 'children': 12774227, 'endnodes': 38591, 'endkids': 171505, 'uniform': 1521959, 'uniformkids': 6456312, 'mixed': 823941, 'mixedkids': 6146410, 'contacts': 57565921, 'reports': 19228773, 'light': 45421095, 'lightreports': 16334856, 'lightkeys': 5303589, 'letters': 6446889} {'peak': 3048, 'readbytes': 2512488, 'allbytes': 3199264}
+base C E 33.62 48.58 CE after discovery full low 107.11 full + reports 132.68 distinct 115.76 light 158.69 real intersections 516.17 free failed links 93.35
+full low                     C=   58.53 E=   48.58 wall=  109.66 save=   37.14 shifted138=  100.86
+full + reports               C=   84.11 E=   48.58 wall=  118.56 save=   28.24 shifted138=  109.76
+distinct                     C=   67.18 E=   48.58 wall=  112.67 save=   34.13 shifted138=  103.87
+light                        C=  110.12 E=   48.58 wall=  127.61 save=   19.19 shifted138=  118.81
+real intersections           C=  467.59 E=   48.58 wall=  272.65 save= -125.84 shifted138=  263.84
+free failed links            C=   44.78 E=   48.58 wall=  104.88 save=   41.93 shifted138=   96.07
+room for discovery VM ms with C-rest, incl free C-rest, node price 348.79 431.2 31.11
+VM open 411.343 read 112.835 cuts 1103.874
+paid classifier only /4      C=  275.97 E=   48.58 wall=  192.88 save=  -46.08 shifted138=  184.08
+paid classifier + rest /4    C=  296.57 E=   48.58 wall=  201.46 save=  -54.65 shifted138=  192.65
+paid classifier + rest freq  C=  540.77 E=   48.58 wall=  303.11 save= -156.30 shifted138=  294.30
