@@ -5,11 +5,11 @@
   "custodian": "a11a7bf4769a9039",
   "custody_deadline": "2026-12-24T09:46:23Z",
   "mode": "swarm",
-  "reason": "preference: fewer operations per MTF move via the recency-permutation representation; owner bound 2; created 2, both starts refused for an unnamed limit and pending; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "restart requested once for each sibling at 07:53Z; both still pending at 07:55Z; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 0,
   "started_at": "2026-12-24T07:46:23Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:47:04Z"
+  "updated_at": "2026-12-24T07:54:42Z"
 }
