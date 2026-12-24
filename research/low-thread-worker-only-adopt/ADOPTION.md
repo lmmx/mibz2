@@ -162,3 +162,59 @@ Both arms use the identical release harness and flags. This is a change in
 which kernel a worker calls. The kernel implementations are unchanged.
 Structural checks in this directory are outside the transfer measurement and
 cannot affect or replace its score.
+
+## Transfer to 0.5.36 and two more inputs before data, 24 December
+
+The independent review of 395fb191 ([#3402](https://github.com/lmmx/mibz2/pull/3402#pullrequestreview-6496408710))
+found the code sound and this registration not fit to queue. No physical data of this recipe
+exists. The current registration is the text above as this section changes it.
+
+**Pins.** #3910 and #3628 changed decoder sources, so no result against the 0.5.35 pair could be
+merged under the rule above. The baseline is now master
+`371555799c7d587f57388020af37941104d6e313` (the 0.5.36 decoder) and the candidate
+`1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0`, that baseline plus this change. The `src/` change is
+the reviewed one, unaltered: `Plan::open_at_full_count` from 4–7 to 2–7. Before queueing,
+
+```sh
+git diff --exit-code 1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0 HEAD -- src Cargo.toml Cargo.lock rust-toolchain.toml examples/ab.rs
+```
+
+must hold at the dispatch pin.
+
+**Inputs.** On Wikidata x1 the change mostly replaces the eager `Cells`; on distinct blocks it
+replaces `Segmented` ([ROUTES.md](ROUTES.md)). Two inputs are added at 2 and 3 threads, which
+makes 14 cells:
+
+| corpus | class | path | sha256 | expected `ab` hash |
+|---|---|---|---|---|
+| `wikidata-x4` | no loss | `wikidata-x4.concat`, four times `corpora/wikidata.bz2` | descriptor `c98e9a39…` | `0bb184f44d120804` |
+| `wikidata-distinct-1200` | no loss | `wikidata-distinct-1200.concat`, one file made by `child.sh validate` | descriptor `212e5a2a…`, file `7a5e6d1c…` | `4a44f05c9ad89fd6` |
+
+`ab`'s streaming arms read a `.concat` as the members' bytes in order, the same way in every arm.
+The distinct file is the first 1,200 blocks of the dump prefix on the `bench-data` branch, the
+corpus `research/whole-output-provisioning/r2` uses. It is made once, before the first warmup, and
+checked by its SHA-256.
+
+**Rule for the two inputs.** These clauses add to the decision above and loosen nothing:
+
+- **`STOP`** if a readable cell of either input has a wall lower bound `> 1.00`. `score.py`
+  passes the loss to `primary_tradeoff.assess` as a Wikidata loss, because that function knows
+  Wikidata by one name only.
+- **`INCONCLUSIVE`** if an unreadable cell of either shows such a loss, or either input has no
+  readable cell.
+- A gain on either is reported but counts for nothing: it cannot supply the `PASS` and it cannot
+  buy a text loss under §2 rule 2. Both still need `wikidata` (x1).
+- Validity, readability and the `1.10` peak RSS line apply to these cells as to the others.
+
+**Launcher.** `ab run` asks each `ARM@child.sh` to accept its arm (`child.sh validate --arms ARM`)
+before the first run. The earlier `child.sh` refused that call, so the recipe would have ended
+before measuring anything. It now answers it, and builds both trees and the distinct file there.
+The recipe also had no `validate-bench-low-thread-worker-only-i9`, which admission to the
+workstation requires; `validate.py` is that dry run.
+
+**Unchanged:** arms, threads, 4 batches of 6 paired rounds, warmups, `batch_seconds`,
+`budget_seconds`, `investigation_budget_seconds` and every earlier bar. @TIMING@
+
+**What this run cannot show.** #3994 and #3923 are measured under their own registrations, and no
+gain of theirs is counted here. Release scaling's 1-thread cell runs `BzReader::new`, which this
+change does not reach.

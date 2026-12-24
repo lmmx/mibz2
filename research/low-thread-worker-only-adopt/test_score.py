@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import unittest
@@ -20,21 +21,23 @@ import score  # noqa: E402
 
 FILES = {
     "wikidata": "corpora/wikidata.bz2",
+    "wikidata-x4": "research/low-thread-worker-only-adopt/wikidata-x4.concat",
+    "wikidata-distinct-1200": "research/low-thread-worker-only-adopt/wikidata-distinct-1200.concat",
     "text": "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2",
     "runs": "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2",
     "records": "research/pooled-division/corpora/records.bz2",
     "random": "research/pooled-division/corpora/random.bz2",
 }
-NEUTRAL = {"wikidata": 1.0, "text": 1.0, "runs": 1.0, "records": 1.0, "random": 1.0}
+NEUTRAL = dict.fromkeys(FILES, 1.0)
 CHILD = "research/low-thread-worker-only-adopt/child.sh"
 
 
 def ratios(**over: float) -> dict[tuple[str, int], float]:
-    """Per-(corpus, threads) ratios: neutral, with `corpus_T=value` overrides."""
+    """Per-(corpus, threads) ratios: neutral, with `corpus_T=value` overrides (`-` as `_`)."""
     out = {(c, t): v for c, v in NEUTRAL.items() for t in score.THREADS}
     for k, v in over.items():
         c, t = k.rsplit("_", 1)
-        out[(c, int(t))] = v
+        out[(c.replace("_", "-"), int(t))] = v
     return out
 
 
@@ -93,7 +96,25 @@ class TestScoreAndRecipe(unittest.TestCase):
         self.assertEqual(plan["investigation"], "low-thread-open-unification")
         self.assertEqual(plan["batches"] * plan["rounds_per_batch"], score.EXPECTED_ROUNDS)
         self.assertEqual(plan["measure"]["threads"], list(score.THREADS))
+        self.assertEqual(plan["measure"]["files"].keys(), set(FILES.values()))
         self.assertEqual({score.stem(p) for p in plan["measure"]["files"]}, set(score.ALL_CORPORA))
+        self.assertEqual(set(score.HASHES), set(score.ALL_CORPORA))
+
+    def test_launcher_pins_the_plan(self):
+        """child.sh's BASE is the plan's baseline, and the descriptors name what it makes."""
+        plan = json.loads((ROOT / "bench/cooperative" / f"{score.RECIPE}.json").read_text())
+        launcher = dict(
+            line.split("=", 1)
+            for line in (HERE / "child.sh").read_text().splitlines()
+            if line.startswith(("BASE=", "DISTINCT="))
+        )
+        self.assertEqual(launcher["BASE"], plan["roles"]["baseline"])
+        distinct = (HERE / "wikidata-distinct-1200.concat").read_text().split()
+        self.assertEqual(distinct, [launcher["DISTINCT"]])
+        self.assertEqual((HERE / "wikidata-x4.concat").read_text().split(), [FILES["wikidata"]] * 4)
+        for path, want in plan["measure"]["files"].items():
+            if path.endswith(".concat"):
+                self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), want)
 
     def test_pass_verdict(self):
         """PASS: Wikidata faster, no primary loss, guards and RSS within bounds."""
@@ -117,6 +138,37 @@ class TestScoreAndRecipe(unittest.TestCase):
         res = score.summarise(make_samples(wall=ratios(wikidata_2=0.89, wikidata_3=1.03)))
         self.assertEqual(res["verdict"], "STOP", res)
         self.assertEqual(res["tradeoff"][0], "owner")
+
+    def test_stop_no_loss_input_loses(self):
+        """A loss beyond noise on x4 or the distinct blocks stops, whatever x1 gains."""
+        for name in score.NO_LOSS:
+            for t in score.THREADS:
+                cell = {f"{name.replace('-', '_')}_{t}": 1.01}
+                res = score.summarise(make_samples(wall=ratios(wikidata_2=0.60, **cell)))
+                self.assertEqual(res["verdict"], "STOP", (name, t, res))
+                self.assertEqual(res["tradeoff"][0], "owner")
+                self.assertTrue(any(f"{name}/{t}" in r for r in res["reasons"]))
+
+    def test_no_loss_input_supplies_no_gain(self):
+        """A gain on x4 and the distinct blocks neither passes nor buys a text loss."""
+        gains = {f"{n.replace('-', '_')}_{t}": 0.55 for n in score.NO_LOSS for t in score.THREADS}
+        res = score.summarise(make_samples(wall=ratios(**gains)))
+        self.assertEqual(res["verdict"], "STOP", res)
+        self.assertTrue(any("no readable Wikidata cell" in r for r in res["reasons"]))
+        res = score.summarise(make_samples(wall=ratios(wikidata_2=0.96, text_2=1.04, **gains)))
+        self.assertEqual(res["verdict"], "STOP", res)
+        self.assertEqual(res["tradeoff"][0], "owner")
+
+    def test_unreadable_no_loss_input_is_inconclusive(self):
+        """An unreadable loss there, or no readable cell at all, never passes."""
+        for name in score.NO_LOSS:
+            key = name.replace("-", "_")
+            wall = ratios(wikidata_2=0.60, **{f"{key}_3": 1.01})
+            res = score.summarise(make_samples(wall=wall, aa={(name, 3): 0.96}))
+            self.assertEqual(res["verdict"], "INCONCLUSIVE", res)
+            res = score.summarise(make_samples(aa={(name, 2): 1.05, (name, 3): 0.95}))
+            self.assertEqual(res["verdict"], "INCONCLUSIVE", res)
+            self.assertTrue(any(f"{name}: no readable cell" in r for r in res["reasons"]))
 
     def test_text_loss_inside_envelope_passes(self):
         """A text loss at most 5% with a large Wikidata gain is delegated (§2 rule 2)."""

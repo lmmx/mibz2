@@ -15,14 +15,16 @@ then applies the frozen stop_test decision rule:
     registrations use it (amended before any data, 15 December 2026; the earlier all-cells
     "A/A interval contains 1" gate made a null bundle INVALID with probability up to ~40%);
   - STOP if bench/primary_tradeoff.assess over the *readable* Wikidata and text cells is
-    neither `none` nor `delegated` (PERFORMANCE-POLICY §2 rule 2), or a readable secondary
+    neither `none` nor `delegated` (PERFORMANCE-POLICY §2 rule 2), or a readable `wikidata-x4` or
+    `wikidata-distinct-1200` cell loses beyond noise (wall 95% CI lower > 1.00; assessed under
+    the policy's Wikidata name, and never counted as a gain), or a readable secondary
     (`runs`, `records`, `random`) cell has wall 95% CI lower > 1.02, or any cell's median peak
     RSS ratio > 1.10 (§2 rule 4);
-  - else INCONCLUSIVE if an unreadable cell shows such a loss (a Wikidata or text wall lower
-    bound > 1.00, or a secondary wall lower bound > 1.02), or either primary corpus has no
-    readable cell (never a pass; next is the smallest justified redesign, not an unchanged
+  - else INCONCLUSIVE if an unreadable cell shows such a loss (a Wikidata, no-loss or text wall
+    lower bound > 1.00, or a secondary wall lower bound > 1.02), or a primary or no-loss corpus
+    has no readable cell (never a pass; next is the smallest justified redesign, not an unchanged
     rerun);
-  - else PASS iff some *readable* Wikidata cell's wall 95% CI upper < 0.98;
+  - else PASS iff some *readable* `wikidata` (x1) cell's wall 95% CI upper < 0.98;
   - STOP otherwise (every failing clause named).
 
 `--samples` scores raw `ab run` JSONL records (rehearsal only; never evidence).
@@ -49,13 +51,19 @@ import primary_tradeoff  # noqa: E402
 RECIPE = "bench-low-thread-worker-only-i9"
 PRIMARY = "wikidata"
 TEXT = "text"
+# Wikidata inputs that must not lose and cannot supply the gain (added before any data, 24
+# December 2026). primary_tradeoff.assess knows one Wikidata name, so a loss here is passed to
+# it as PRIMARY's.
+NO_LOSS = ("wikidata-x4", "wikidata-distinct-1200")
 GUARDS = ("runs", "records", "random")
-ALL_CORPORA = (PRIMARY, TEXT, *GUARDS)
+ALL_CORPORA = (PRIMARY, *NO_LOSS, TEXT, *GUARDS)
 THREADS = (2, 3)
 EXPECTED_ROUNDS = 24
 
 HASHES = {
     "wikidata": "a8830caee5c511a6",
+    "wikidata-x4": "0bb184f44d120804",
+    "wikidata-distinct-1200": "4a44f05c9ad89fd6",
     "text": "fc777964fd9417b8",
     "runs": "2327458fba6bc7db",
     "records": "077c6c54f38afda7",
@@ -246,9 +254,21 @@ def summarise(
         for v in readable.values()
         if v["corpus"] in (PRIMARY, TEXT)
     ]
+    lost = [
+        v for v in readable.values() if v["corpus"] in NO_LOSS and v["wall_lo"] > 1.0
+    ]
+    primary += [
+        {"corpus": PRIMARY, "threads": v["threads"], "point": v["wall_gm"],
+         "lo": v["wall_lo"], "hi": v["wall_hi"]}
+        for v in lost
+    ]
     tradeoff, tradeoff_lines = primary_tradeoff.assess(primary)
     if tradeoff not in ("none", "delegated"):
         stop_reasons.append("primary loss outside §2 rule 2: " + "; ".join(tradeoff_lines))
+    for v in lost:
+        stop_reasons.append(
+            f"no-loss {v['corpus']}/{v['threads']} wall lower bound {v['wall_lo']:.4f} > 1.00"
+        )
     for key, v in cells_out.items():
         if v["corpus"] in GUARDS and v["readable"] and v["wall_lo"] > GUARD_LOWER_MAX:
             stop_reasons.append(
@@ -262,13 +282,13 @@ def summarise(
     inconclusive: list[str] = []
     if not stop_reasons:
         for key, v in unreadable.items():
-            limit = 1.0 if v["corpus"] in (PRIMARY, TEXT) else GUARD_LOWER_MAX
+            limit = GUARD_LOWER_MAX if v["corpus"] in GUARDS else 1.0
             if v["wall_lo"] > limit:
                 inconclusive.append(
                     f"unreadable {key} (A/A {v['aa_gm']:.4f} [{v['aa_lo']:.4f}, "
                     f"{v['aa_hi']:.4f}]) has wall lower bound {v['wall_lo']:.4f} > {limit:.2f}"
                 )
-        for c in (PRIMARY, TEXT):
+        for c in (PRIMARY, *NO_LOSS, TEXT):
             if not any(v["corpus"] == c for v in readable.values()):
                 inconclusive.append(f"{c}: no readable cell")
     if inconclusive:
