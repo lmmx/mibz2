@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb",
+ "batches": 1,
+ "bundle": "bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb-batch-0000.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "262cb19755fa23107da4ceb323481706fa9fa8ba",
+ "head": "37026838bafbb0fde2beec2aa189aace961ba73f",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-24T00:04:02Z",
+ "registration": "da4910287d2332448b9d82b22ff1fb1d70a1961a6cad8e821ca83fab2d10fea1",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+  "candidate": "1deda13c4263e117ef587a4090affa38f6d72023"
+ },
+ "run": "bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb-batch-0000",
+ "schema": 1,
+ "sha256": "998d1c76e4e931675fc39fdfc1f4da625e940afc1ab038060e1a4f8130415a94",
+ "size": 12368
+}
