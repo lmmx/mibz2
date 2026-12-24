@@ -1,0 +1,23 @@
+train missing 0 seam bound 3211244 events 3407156 3407684 allow self 3279790 3286360 budget 3986400
+test missing 0 seam bound 3336080 events 3533776 3552595 allow self 3404650 3410538 budget 4039709
+c00 missing 0 seam bound 5307048 events 5536597 5562671 allow self 5440225 5439836 budget 6244789
+c07 missing 0 seam bound 5942278 events 6210593 6218562 allow self 6090041 6088405 budget 7072518
+primary {'id': 50016, 'bands': 3736247, 'nonempty': 1791863, 'pairs': 4755461, 'H': 124967977, 'lf': 6940932, 'lf_lit': 4563692, 'lf_multi': 1713690, 'lf_long': 860829, 'lf_self': 6684440, 'lf_slit': 4289862, 'lf_smulti': 1755732, 'lf_slong': 864375, 'psi': 6960279, 'psi_lit': 4569076, 'psi_multi': 1710668, 'psi_long': 855138, 'psi_self': 6696898, 'psi_slit': 4289862, 'psi_smulti': 1755710, 'psi_slong': 858404, 'u': 10851740, 'r': 15141602, 'area': 194676765, 'long': 1039305}
+init 9.3324964 emit 32.645431555
+lf ns/factor excluding setup and visits and one index access per wide run 15.65950445631797
+lf 1.33                      C=   24.27 E=   32.65 wall=   92.20 save=   54.61 shifted138=   83.39
+lf 4.45                      C=   45.93 E=   32.65 wall=   99.73 save=   47.07 shifted138=   90.93
+lf 7.40                      C=   66.40 E=   32.65 wall=  106.86 save=   39.95 shifted138=   98.05
+psi ns/factor excluding setup and visits and one index access per wide run 15.615976828658736
+psi 1.33                     C=   24.30 E=   32.65 wall=   92.21 save=   54.60 shifted138=   83.40
+psi 4.45                     C=   46.01 E=   32.65 wall=   99.76 save=   47.04 shifted138=   90.96
+psi 7.40                     C=   66.54 E=   32.65 wall=  106.91 save=   39.90 shifted138=   98.10
+lf_self ns/factor excluding setup and visits and one index access per wide run 16.260383156255422
+lf_self 1.33                 C=   23.93 E=   32.65 wall=   92.08 save=   54.73 shifted138=   83.27
+lf_self 4.45                 C=   44.78 E=   32.65 wall=   99.34 save=   47.47 shifted138=   90.53
+lf_self 7.40                 C=   64.50 E=   32.65 wall=  106.20 save=   40.61 shifted138=   97.39
+psi_self ns/factor excluding setup and visits and one index access per wide run 16.230134546621436
+psi_self 1.33                C=   23.94 E=   32.65 wall=   92.09 save=   54.72 shifted138=   83.28
+psi_self 4.45                C=   44.84 E=   32.65 wall=   99.36 save=   47.45 shifted138=   90.55
+psi_self 7.40                C=   64.60 E=   32.65 wall=  106.23 save=   40.58 shifted138=   97.42
+one hop per insertion        C=  175.54 E=   32.65 wall=  144.83 save=    1.97 shifted138=  136.03

@@ -1,0 +1,6 @@
+b'nnbaaa' 3 2 [[(0, 3, 3, b'a'), (4, 6, -4, b'n')], [(1, 3, -1, b'an'), (4, 6, -1, b'na')], [], []] b'banana'
+b'ccccaaaabbbb' 1 3 [[(0, 4, 4, b'a'), (4, 8, 4, b'b'), (8, 12, -8, b'c')], [(0, 4, 8, b'ab'), (4, 8, -4, b'bc'), (8, 12, -4, b'ca')], [(0, 4, 4, b'abca'), (4, 8, 4, b'bcab'), (8, 12, -8, b'cabc')], [(0, 4, 8, b'abcabcab'), (4, 8, -4, b'bcabcabc'), (8, 12, -4, b'cabcabca')]] b'abcabcabcabc'
+b'abbbbbbbbaaaa' 7 3 [[(1, 5, 8, b'a'), (5, 13, -4, b'b')], [(1, 5, 4, b'ab'), (5, 9, 4, b'ba'), (9, 13, -8, b'bb')], [(1, 5, 8, b'abba'), (5, 9, -4, b'babb'), (9, 13, -4, b'bbab')], [(1, 5, 4, b'abbabbab'), (5, 9, 4, b'babbabba'), (9, 13, -8, b'bbabbabb')]] b'babbabbabbabb'
+b'baaaaaaaaa' 0 3 [[(0, 9, 1, b'a')], [(0, 8, 2, b'aa')], [(0, 6, 4, b'aaaa')], []] b'aaaaaaaaab'
+b'aba' 1 2 [[], [], [], []] b'aba'
+88554 comparisons

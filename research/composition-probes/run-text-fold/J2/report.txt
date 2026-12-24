@@ -1,0 +1,35 @@
+J2 train
+open           median   166.28 ms (freq   78.36 quarter   41.57) 191.68 162.29 166.28 250.88 162.73
+assemble       median    64.56 ms (freq   30.42 quarter   16.14) 64.56 66.78 62.84 97.76 61.86
+wire           median    79.38 ms (freq   37.40 quarter   19.84) 89.84 78.55 75.47 84.02 79.38
+recover        median   169.30 ms (freq   79.77 quarter   42.32) 183.93 162.58 169.3 169.86 160.18
+publish        median   198.53 ms (freq   93.55 quarter   49.63) 206.94 207.68 191.64 198.53 192.37
+tier           median   211.48 ms (freq   99.65 quarter   52.87) 212.58 206.02 232.71 211.48 207.26
+J2 test
+open           median   182.86 ms (freq   86.17 quarter   45.71) 182.86 167.98 170.67 203.46 195.93
+assemble       median    71.88 ms (freq   33.87 quarter   17.97) 84.76 65.76 71.88 62.55 119.02
+wire           median    85.25 ms (freq   40.17 quarter   21.31) 85.25 77.9 81.85 88.5 127.23
+recover        median   172.90 ms (freq   81.47 quarter   43.22) 169.0 178.27 172.9 163.56 175.99
+publish        median   218.99 ms (freq  103.19 quarter   54.75) 240.22 229.74 198.21 208.47 218.99
+tier           median   230.44 ms (freq  108.59 quarter   57.61) 222.19 230.44 275.99 221.16 261.03
+J2 c00
+open           median   218.09 ms (freq  102.77 quarter   54.52) 214.68 218.09 254.75 218.42 209.73
+assemble       median    73.16 ms (freq   34.47 quarter   18.29) 82.77 68.99 84.51 67.17 73.16
+wire           median    87.18 ms (freq   41.08 quarter   21.80) 86.13 92.89 87.18 86.57 94.55
+recover        median   169.93 ms (freq   80.07 quarter   42.48) 159.39 183.78 169.93 169.65 176.52
+publish        median   222.16 ms (freq  104.69 quarter   55.54) 222.16 241.69 215.9 219.66 232.86
+tier           median   263.15 ms (freq  124.00 quarter   65.79) 288.87 345.57 263.15 257.56 254.92
+J2 c07
+open           median   219.74 ms (freq  103.54 quarter   54.93) 210.62 221.49 213.91 219.74 230.46
+assemble       median    80.08 ms (freq   37.74 quarter   20.02) 80.03 79.08 80.08 83.8 81.93
+wire           median    97.20 ms (freq   45.80 quarter   24.30) 89.26 88.93 97.2 107.27 99.53
+recover        median   196.04 ms (freq   92.38 quarter   49.01) 196.77 191.59 193.87 251.96 196.04
+publish        median   239.58 ms (freq  112.89 quarter   59.90) 239.58 246.94 237.41 262.98 234.03
+tier           median   250.33 ms (freq  117.96 quarter   62.58) 244.83 250.33 251.72 246.24 258.88
+J2 primary
+open           median   358.67 ms (freq  169.01 quarter   89.67) 374.54 330.27 336.95 454.34 358.67
+assemble       median   149.33 ms (freq   70.36 quarter   37.33) 149.33 132.53 134.73 160.31 180.89
+wire           median   172.52 ms (freq   81.30 quarter   43.13) 175.09 156.45 157.32 172.52 206.61
+recover        median   340.86 ms (freq  160.62 quarter   85.21) 352.93 340.86 342.2 333.42 336.17
+publish        median   411.36 ms (freq  193.84 quarter  102.84) 447.17 437.42 389.84 407.0 411.36
+tier           median   436.46 ms (freq  205.66 quarter  109.11) 434.77 436.46 508.7 432.64 468.3

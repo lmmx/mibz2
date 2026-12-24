@@ -1,0 +1,7 @@
+95837 arbitrary sets of successes with fixed core identities
+1451162 strictly smaller partitions rejected
+two runs, primitive rotation by two, n 5 groups 5
+two runs, primitive rotation by two, n 7 groups 7
+two runs, primitive rotation by two, n 19 groups 19
+two runs, primitive rotation by two, n 101 groups 101
+two runs, primitive rotation by two, n 1001 groups 1001

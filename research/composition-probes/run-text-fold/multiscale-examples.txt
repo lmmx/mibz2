@@ -1,0 +1,5 @@
+b'nnbaaa' 3 2 2 ([(3, 4, -1, b'b')], [(2, 3, 1, b'anana', 1, 1, 2)], (3, 3, 1, b'', 1, 0, 0)) b'banana'
+b'baaaaaaaaa' 0 3 2 ([(9, 10, -9, b'b')], [(0, 9, 1, b'aaaaaaaaa', 1, 1, 2)], (0, 9, 1, b'aaaaaaaaa', 1, 1, 2)) b'aaaaaaaaab'
+b'aba' 1 4 3 ([(0, 1, 0, b'a'), (1, 2, 1, b'a'), (2, 3, -1, b'b')], [(0, 0, 3, b'', 3, 0, 0)], (1, 1, 1, b'', 1, 0, 0)) b'aba'
+b'aaaa' 0 4 2 None b'aaaa'
+88554 multiscale comparisons

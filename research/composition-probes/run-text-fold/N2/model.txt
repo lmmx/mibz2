@@ -1,0 +1,20 @@
+['train'] peak {'gather': 3892528, 'geometry': 4691248, 'ranges': 7050544, 'publish': 7948944} CE 32.48 29.17
+VM open 193.37 gather 170.64 geometry 457.25 ranges 593.95 publish 658.85
+['test'] peak {'gather': 4637512, 'geometry': 5972808, 'ranges': 8332104, 'publish': 9231704} CE 34.1 28.41
+VM open 170.48 gather 140.57 geometry 486.84 ranges 577.47 publish 628.68
+['c00'] peak {'gather': 4074440, 'geometry': 5397448, 'ranges': 7756744, 'publish': 8656728} CE 63.87 20.22
+VM open 221.42 gather 188.98 geometry 903.45 ranges 1206.61 publish 1244.05
+['c07'] peak {'gather': 4482464, 'geometry': 5371296, 'ranges': 7730592, 'publish': 8630160} CE 72.41 21.85
+VM open 217.08 gather 204.58 geometry 1035.12 ranges 1338.21 publish 1397.60
+['train', 'test'] peak {'gather': 4637512, 'geometry': 5972808, 'ranges': 8332104, 'publish': 9231704} CE 66.58 57.58
+VM open 359.30 gather 309.96 geometry 903.95 ranges 1171.42 publish 1300.06
+gather /4                    C=   77.49 E=   57.58 wall=  119.39 save=   27.41 shifted138=  110.59
+gather freq                  C=  146.06 E=   57.58 wall=  143.25 save=    3.56 shifted138=  134.44
+geometry /4                  C=  225.99 E=   57.58 wall=  175.83 save=  -29.02 shifted138=  167.02
+geometry freq                C=  425.95 E=   57.58 wall=  259.07 save= -112.26 shifted138=  250.26
+ranges /4                    C=  292.85 E=   57.58 wall=  203.66 save=  -56.85 shifted138=  194.85
+ranges freq                  C=  551.99 E=   57.58 wall=  311.53 save= -164.72 shifted138=  302.72
+publish /4                   C=  325.01 E=   57.58 wall=  217.05 save=  -70.24 shifted138=  208.24
+publish freq                 C=  612.61 E=   57.58 wall=  336.76 save= -189.96 shifted138=  327.96
+room for C at quarter 395.18505968 ns/I after free routing 5.184 observed 36.131
+paired ratio C to Open 3.919367391291261

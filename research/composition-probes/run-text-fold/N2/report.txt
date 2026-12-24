@@ -1,0 +1,30 @@
+N2 train
+open           median   193.37 ms (freq   91.12 quarter   48.34) 212.41 193.37 203.93 167.54 166.21
+gather         median   170.64 ms (freq   80.41 quarter   42.66) 197.17 170.64 171.3 166.42 137.45
+geometry       median   457.25 ms (freq  215.46 quarter  114.31) 481.36 486.04 431.35 405.49 457.25
+ranges         median   593.95 ms (freq  279.88 quarter  148.49) 689.91 683.31 556.64 593.95 540.78
+publish        median   658.85 ms (freq  310.46 quarter  164.71) 1022.47 779.55 609.51 614.66 658.85
+N2 test
+open           median   170.48 ms (freq   80.33 quarter   42.62) 185.7 165.93 170.48 161.46 172.8
+gather         median   140.57 ms (freq   66.24 quarter   35.14) 141.77 148.52 138.65 133.35 140.57
+geometry       median   486.84 ms (freq  229.41 quarter  121.71) 422.59 417.51 532.09 486.84 554.66
+ranges         median   577.47 ms (freq  272.11 quarter  144.37) 621.72 633.28 562.84 577.47 575.15
+publish        median   628.68 ms (freq  296.24 quarter  157.17) 644.11 628.68 592.18 685.4 592.5
+N2 c00
+open           median   221.42 ms (freq  104.34 quarter   55.36) 201.12 231.09 208.82 253.28 221.42
+gather         median   188.98 ms (freq   89.05 quarter   47.25) 274.97 199.29 178.5 188.98 183.87
+geometry       median   903.45 ms (freq  425.72 quarter  225.86) 1066.63 903.45 871.28 861.99 987.79
+ranges         median  1206.61 ms (freq  568.57 quarter  301.65) 1129.0 1809.82 1206.61 1169.94 1458.92
+publish        median  1244.05 ms (freq  586.22 quarter  311.01) 1244.05 1194.25 1240.43 1287.64 1299.12
+N2 c07
+open           median   217.08 ms (freq  102.29 quarter   54.27) 217.08 212.04 218.16 226.9 212.12
+gather         median   204.58 ms (freq   96.40 quarter   51.14) 200.57 240.65 213.03 204.58 196.36
+geometry       median  1035.12 ms (freq  487.77 quarter  258.78) 1067.81 997.06 1015.77 1050.14 1035.12
+ranges         median  1338.21 ms (freq  630.59 quarter  334.55) 1350.15 1307.98 1312.51 1753.04 1338.21
+publish        median  1397.60 ms (freq  658.57 quarter  349.40) 1397.6 1422.82 1367.22 1382.97 1682.17
+N2 primary
+open           median   359.30 ms (freq  169.31 quarter   89.83) 398.11 359.3 374.41 329.0 339.01
+gather         median   309.96 ms (freq  146.06 quarter   77.49) 338.94 319.16 309.96 299.78 278.02
+geometry       median   903.95 ms (freq  425.95 quarter  225.99) 903.95 903.54 963.44 892.33 1011.91
+ranges         median  1171.42 ms (freq  551.99 quarter  292.85) 1311.63 1316.59 1119.48 1171.42 1115.93
+publish        median  1300.06 ms (freq  612.61 quarter  325.01) 1666.58 1408.23 1201.69 1300.06 1251.34

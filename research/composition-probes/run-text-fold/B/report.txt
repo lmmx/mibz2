@@ -1,0 +1,25 @@
+B train
+open           median   146.31 ms (freq   68.94 quarter   36.58) 214.08 146.31 144.18 146.85 138.05
+bins           median    38.42 ms (freq   18.10 quarter    9.60) 41.1 38.42 37.04 37.2 41.17
+ports          median    99.44 ms (freq   46.86 quarter   24.86) 99.44 102.98 110.97 96.39 92.26
+touch          median   172.48 ms (freq   81.27 quarter   43.12) 171.11 172.48 177.01 175.57 169.72
+B test
+open           median   143.89 ms (freq   67.80 quarter   35.97) 150.7 143.1 139.98 143.89 165.9
+bins           median    39.45 ms (freq   18.59 quarter    9.86) 41.48 39.45 37.13 40.41 38.02
+ports          median   103.22 ms (freq   48.64 quarter   25.81) 103.22 104.06 146.86 99.88 98.78
+touch          median   181.42 ms (freq   85.49 quarter   45.35) 181.42 231.08 189.37 167.56 167.52
+B c00
+open           median   213.19 ms (freq  100.46 quarter   53.30) 233.64 229.82 213.19 185.34 186.89
+bins           median    62.38 ms (freq   29.40 quarter   15.60) 83.01 57.6 58.87 62.38 74.61
+ports          median   169.02 ms (freq   79.64 quarter   42.25) 179.95 144.88 155.2 204.79 169.02
+touch          median   275.28 ms (freq  129.71 quarter   68.82) 275.28 253.59 327.39 397.79 254.29
+B c07
+open           median   210.79 ms (freq   99.33 quarter   52.70) 210.79 264.57 436.01 186.83 204.95
+bins           median    68.61 ms (freq   32.33 quarter   17.15) 62.63 108.68 93.4 57.19 68.61
+ports          median   198.88 ms (freq   93.71 quarter   49.72) 201.44 201.07 176.99 162.99 198.88
+touch          median   354.46 ms (freq  167.03 quarter   88.61) 282.63 354.46 292.89 396.27 367.66
+B primary
+open           median   290.74 ms (freq  137.00 quarter   72.69) 364.79 289.41 284.17 290.74 303.95
+bins           median    77.87 ms (freq   36.69 quarter   19.47) 82.59 77.87 74.17 77.61 79.19
+ports          median   202.66 ms (freq   95.50 quarter   50.67) 202.66 207.04 257.83 196.27 191.04
+touch          median   352.52 ms (freq  166.12 quarter   88.13) 352.52 403.55 366.38 343.13 337.24

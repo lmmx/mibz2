@@ -1,0 +1,15 @@
+train {'id': 12365, 'n': 105298817, 'writes': 28681578, 'patch': 6607487, 'extra': 5086442, 'words': 156094, 'v': 19932494, 'pos': 3320949, 'seed': 3, 'natural': 1426516, 'best': 1423190, 'warm': 943958, 'belady': 4141137, 'warmbelady': 3661905}
+test {'id': 37651, 'n': 104398845, 'writes': 29378002, 'patch': 6972198, 'extra': 5335555, 'words': 169659, 'v': 20695509, 'pos': 3510469, 'seed': 3, 'natural': 1479450, 'best': 1476360, 'warm': 1001224, 'belady': 4435042, 'warmbelady': 3959906}
+c00 {'id': 5966, 'n': 80096753, 'writes': 29923007, 'patch': 7657718, 'extra': 6042863, 'words': 159937, 'v': 27116126, 'pos': 5188154, 'seed': 1, 'natural': 1826042, 'best': 1823838, 'warm': 1459294, 'belady': 8098619, 'warmbelady': 7734075}
+c07 {'id': 5232, 'n': 89994844, 'writes': 33486936, 'patch': 8191503, 'extra': 6235075, 'words': 182572, 'v': 29652778, 'pos': 5423588, 'seed': 1, 'natural': 2007626, 'best': 2005156, 'warm': 1595556, 'belady': 8705991, 'warmbelady': 8296391}
+primary {'id': 50016, 'n': 209697662, 'writes': 58059580, 'patch': 13579685, 'extra': 10421997, 'words': 325753, 'v': 40628003, 'pos': 6831418, 'seed': 6, 'natural': 2905966, 'best': 2899550, 'warm': 1945182, 'belady': 8576179, 'warmbelady': 7621811}
+allowance ns/store 0.13688656768044774 including metadata 71639265 325753
+no publication               C=   53.17 E=   93.40 wall=  123.39 save=   23.41 shifted138=  114.59
+warm break-even miss increment 5.041406458110362
+warm excl writes             C=   53.17 E=   99.47 wall=  125.51 save=   21.30 shifted138=  116.70
+warmbelady break-even miss increment 1.2866303162070052
+warmbelady excl writes       C=   53.17 E=  117.18 wall=  131.67 save=   15.14 shifted138=  122.86
+publish 0.294 all L2         C=   74.42 E=   93.40 wall=  130.79 save=   16.02 shifted138=  121.98
+publish 0.294 MIN            C=   74.42 E=  117.18 wall=  139.06 save=    7.74 shifted138=  130.26
+publish 1.204 all L2         C=  140.24 E=   93.40 wall=  155.04 save=   -8.24 shifted138=  146.24
+publish 1.204 MIN            C=  140.24 E=  117.18 wall=  164.94 save=  -18.14 shifted138=  156.14

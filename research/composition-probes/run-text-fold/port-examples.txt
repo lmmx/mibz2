@@ -1,0 +1,20 @@
+chains [Path(s=0, t=4, w=2, code=b'n', length=1, mark=None), Path(s=3, t=0, w=3, code=b'a', length=1, mark=(0, 0)), Path(s=2, t=6, w=1, code=b'', length=0, mark=None), Path(s=6, t=3, w=1, code=b'', length=0, mark=None)] peaks [(1, 0, 1)] base {0: 0}
+chains [] peaks [] base {}
+terms [(98, 3, 0)] send [0] equations [Path(s=6, t=6, w=1, code=b'anana', length=5, mark=(0, 0))] mark ('P', 0, 0)
+b'nnbaaa' 3 (b'banana', False)
+b'bbbbaaaa' 2 (b'abababab', True)
+chains [Path(s=1, t=0, w=7, code=b'a', length=1, mark=(3, 0)), Path(s=0, t=8, w=1, code=b'', length=0, mark=None), Path(s=8, t=7, w=1, code=b'', length=0, mark=None)] peaks [(0, 0, None)] base {0: 0}
+chains [Path(s=0, t=8, w=1, code=b'a', length=1, mark=None), Path(s=1, t=0, w=6, code=b'a', length=1, mark=(2, 0)), Path(s=8, t=6, w=1, code=b'', length=0, mark=None)] peaks [(0, 0, None)] base {1: 0}
+chains [Path(s=0, t=8, w=1, code=b'aa', length=2, mark=None), Path(s=1, t=0, w=5, code=b'a', length=1, mark=(1, 0)), Path(s=8, t=5, w=1, code=b'', length=0, mark=None)] peaks [(0, 0, None)] base {1: 0}
+chains [Path(s=0, t=8, w=1, code=b'aaa', length=3, mark=None), Path(s=1, t=0, w=4, code=b'a', length=1, mark=(0, 0)), Path(s=8, t=4, w=1, code=b'', length=0, mark=None)] peaks [(0, 0, None)] base {1: 0}
+chains [Path(s=0, t=8, w=1, code=b'aaaa', length=4, mark=(0, 0)), Path(s=1, t=0, w=3, code=b'a', length=1, mark=None), Path(s=8, t=3, w=1, code=b'', length=0, mark=None)] peaks [(0, 0, None)] base {1: 0}
+chains [Path(s=0, t=8, w=1, code=b'aaaaa', length=5, mark=(0, 1)), Path(s=1, t=0, w=2, code=b'a', length=1, mark=None), Path(s=8, t=2, w=1, code=b'', length=0, mark=None)] peaks [(0, 0, None)] base {1: 0}
+chains [] peaks [] base {}
+terms [(98, 7, 0)] send [0] equations [Path(s=8, t=8, w=1, code=b'aaaaaaa', length=7, mark=(0, 3))] mark ('P', 0, 3)
+b'baaaaaaa' 4 (b'aaabaaaa', False)
+chains [] peaks [] base {}
+terms [(97, 0, 0), (98, 2, 1), (99, 3, 2), (97, 1, 3)] send [0, 2, 3, 1] equations [Path(s=4, t=4, w=4, code=b'', length=0, mark=None)] mark ('U', 2, 0)
+b'abca' 2 (b'bacb', False)
+chains [Path(s=0, t=6, w=2, code=b'c', length=1, mark=(1, 0)), Path(s=2, t=3, w=3, code=b'b', length=1, mark=None), Path(s=5, t=0, w=3, code=b'a', length=1, mark=None)] peaks [(0, 0, None)] base {0: 0, 1: 2, 2: 5}
+b'ccbbbaaa' 1 (b'acabbbac', True)
+Counter({False: 16841, True: 12677})

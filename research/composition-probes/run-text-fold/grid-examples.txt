@@ -1,0 +1,6 @@
+b'nnbaaa' 3 2 [(3, b'a'), [(3, b'a'), (-1, b'b')], (-1, b'na')] b'banana'
+b'ccccaaaabbbb' 2 2 [(8, b'abcabcab'), (8, b'abcabcab'), (-4, b'bcabcabc'), (-4, b'bcabcabc'), (-4, b'cabcabca'), (-4, b'cabcabca')] b'abcabcabcabc'
+b'baaaaaaaaa' 0 2 [(4, b'aaaa'), (4, b'aaaa'), (2, b'aa'), (1, b'a'), [(1, b'a'), (-9, b'b')]] b'aaaaaaaaab'
+b'bbaaaaaccc' 4 2 [(4, b'aa'), (2, b'a'), [(2, b'a'), (-5, b'b')], [(-5, b'b'), (0, b'c')], (0, b'cccccccc')] b'abaabaaaba'
+b'aba' 1 2 [[(0, b'a'), (1, b'a')], [(-1, b'b')]] b'aba'
+177108 comparisons

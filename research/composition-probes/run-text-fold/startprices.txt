@@ -1,0 +1,16 @@
+['train'] {'id': 12365, 'n': 105298817, 'raw': 7240345, 'segments': 412180, 'both': 382411, 'stamps': 7270114, 'positive': 2289882, 'full': 2289983, 'nonempty': 9993, 'slots': 13218721, 'cold': 327948, 'codes': 210948, 'legal': 117, 'blocks': 117, 'm': 12769441, 'long': 826953, 'area': 86631980, 'visits': 12769328, 'eq': 406667}
+book 108.45 logical MB written 465.287 E code cold total 32.464 3.046 1.023 36.533
+['test'] {'id': 37651, 'n': 104398845, 'raw': 7107213, 'segments': 447547, 'both': 415922, 'stamps': 7138838, 'positive': 2464974, 'full': 2465071, 'nonempty': 10005, 'slots': 13619109, 'cold': 357315, 'codes': 230644, 'legal': 116, 'blocks': 116, 'm': 13173669, 'long': 866763, 'area': 84941144, 'visits': 13173556, 'eq': 441509}
+book 110.642 logical MB written 456.886 E code cold total 33.538 3.278 1.115 37.931
+['c00'] {'id': 5966, 'n': 80096753, 'raw': 10922998, 'segments': 493132, 'both': 440525, 'stamps': 10975605, 'positive': 4489518, 'full': 4489580, 'nonempty': 8567, 'slots': 19066483, 'cold': 813582, 'codes': 307499, 'legal': 89, 'blocks': 89, 'm': 18724723, 'long': 886182, 'area': 47183817, 'visits': 18724636, 'eq': 486506}
+book 105.443 logical MB written 702.439 E code cold total 43.339 5.971 2.538 51.848
+['c07'] {'id': 5232, 'n': 89994844, 'raw': 11945575, 'segments': 562520, 'both': 503601, 'stamps': 12004494, 'positive': 4543568, 'full': 4543645, 'nonempty': 9651, 'slots': 20804858, 'cold': 875537, 'codes': 339647, 'legal': 100, 'blocks': 100, 'm': 20420858, 'long': 1076957, 'area': 56278955, 'visits': 20420759, 'eq': 555215}
+book 125.447 logical MB written 768.288 E code cold total 48.331 6.043 2.732 57.106
+['train', 'test'] {'id': 50016, 'n': 209697662, 'raw': 14347558, 'segments': 859727, 'both': 798333, 'stamps': 14408952, 'positive': 4754856, 'full': 4755054, 'nonempty': 19998, 'slots': 26837830, 'cold': 685263, 'codes': 441592, 'legal': 233, 'blocks': 233, 'm': 25943110, 'long': 1693716, 'area': 171573124, 'visits': 25942884, 'eq': 848176}
+book 219.093 logical MB written 922.173 E code cold total 66.002 6.324 2.138 74.464
+stamp 0.86                   C=   67.16 E=   74.46 wall=  121.68 save=   25.13 shifted138=  112.87
+stamp 1.33                   C=   73.94 E=   74.46 wall=  124.03 save=   22.77 shifted138=  115.23
+stamp 4.45                   C=  118.89 E=   74.46 wall=  139.68 save=    7.13 shifted138=  130.87
+stamp 7.4                    C=  161.40 E=   74.46 wall=  155.97 save=   -9.16 shifted138=  147.16
+stamp 0.384                  C=   60.31 E=   74.46 wall=  119.29 save=   27.52 shifted138=  110.48
+room VM 327.64 ns/start 7.534

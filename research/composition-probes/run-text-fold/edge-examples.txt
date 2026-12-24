@@ -1,0 +1,5 @@
+b'nnbaaa' 3 2 (b'', 2, [(b'a', 2), (b'a', 4), (b'bana', 3), (b'n', 0), (b'nana', 2)]) b'banana'
+b'baaaaaaaaa' 0 3 (b'aaaaaaa', 2, [(b'aaaaaaaa', 3), (b'aaaaaaaa', 4), (b'a', 3), (b'a', 4), (b'baaaaaaa', 2)]) b'aaaaaaaaab'
+b'aba' 1 2 (b'', 1, [(b'a', 0), (b'a', 2), (b'b', 1)]) b'aba'
+b'aaaa' 3 2 None b'aaaa'
+88554 direct edge comparisons

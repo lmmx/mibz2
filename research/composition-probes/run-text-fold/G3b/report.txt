@@ -1,0 +1,25 @@
+G3b train
+open           median   189.13 ms (freq   89.12 quarter   47.28) 265.98 360.3 182.65 176.61 189.13
+affine         median    95.78 ms (freq   45.13 quarter   23.94) 113.92 115.46 95.16 95.78 85.12
+generate       median   228.37 ms (freq  107.61 quarter   57.09) 284.31 222.79 365.06 228.37 207.49
+residue        median   277.63 ms (freq  130.82 quarter   69.41) 257.4 293.31 277.63 284.13 239.28
+G3b test
+open           median   201.72 ms (freq   95.05 quarter   50.43) 225.35 201.72 196.52 207.91 190.09
+affine         median    89.92 ms (freq   42.37 quarter   22.48) 89.92 87.86 94.81 80.28 191.06
+generate       median   215.43 ms (freq  101.51 quarter   53.86) 202.3 215.43 218.36 214.84 240.12
+residue        median   252.08 ms (freq  118.79 quarter   63.02) 322.59 237.4 268.54 252.08 224.19
+G3b c00
+open           median   257.82 ms (freq  121.49 quarter   64.45) 257.82 234.82 252.02 264.09 263.33
+affine         median   106.20 ms (freq   50.05 quarter   26.55) 102.79 106.2 113.73 118.55 90.94
+generate       median   235.53 ms (freq  110.99 quarter   58.88) 237.6 232.03 221.01 352.1 235.53
+residue        median   287.94 ms (freq  135.68 quarter   71.99) 297.25 287.94 415.26 255.98 258.38
+G3b c07
+open           median   290.38 ms (freq  136.83 quarter   72.60) 292.31 399.62 290.38 265.14 239.94
+affine         median   118.53 ms (freq   55.85 quarter   29.63) 109.89 185.88 214.4 118.53 103.43
+generate       median   270.47 ms (freq  127.45 quarter   67.62) 270.47 302.27 265.54 254.12 289.3
+residue        median   330.71 ms (freq  155.83 quarter   82.68) 330.71 400.58 339.67 328.15 294.87
+G3b primary
+open           median   384.52 ms (freq  181.19 quarter   96.13) 491.32 562.02 379.17 384.52 379.23
+affine         median   203.32 ms (freq   95.81 quarter   50.83) 203.84 203.32 189.97 176.06 276.18
+generate       median   447.61 ms (freq  210.92 quarter  111.90) 486.61 438.22 583.42 443.21 447.61
+residue        median   536.21 ms (freq  252.67 quarter  134.05) 580.0 530.72 546.17 536.21 463.47

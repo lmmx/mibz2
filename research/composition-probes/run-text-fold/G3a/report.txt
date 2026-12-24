@@ -1,0 +1,25 @@
+G3a train
+open           median   200.79 ms (freq   94.62 quarter   50.20) 200.79 239.13 233.36 163.91 161.04
+parse          median    39.48 ms (freq   18.60 quarter    9.87) 54.14 45.01 33.55 30.18 39.48
+base           median    52.19 ms (freq   24.59 quarter   13.05) 53.6 48.93 52.19 50.44 56.67
+affine         median    75.02 ms (freq   35.35 quarter   18.76) 79.58 75.73 75.02 72.8 71.13
+G3a test
+open           median   174.61 ms (freq   82.28 quarter   43.65) 249.57 174.61 206.4 168.59 173.69
+parse          median    34.90 ms (freq   16.44 quarter    8.72) 34.9 39.41 41.49 33.42 30.08
+base           median    54.63 ms (freq   25.74 quarter   13.66) 63.66 67.7 51.5 52.75 54.63
+affine         median    80.96 ms (freq   38.15 quarter   20.24) 71.75 89.46 87.24 80.96 75.59
+G3a c00
+open           median   209.97 ms (freq   98.94 quarter   52.49) 209.97 203.64 205.71 343.7 330.09
+parse          median    44.32 ms (freq   20.88 quarter   11.08) 44.32 39.32 44.29 50.47 69.11
+base           median    94.47 ms (freq   44.51 quarter   23.62) 176.75 71.55 69.25 94.47 108.51
+affine         median   100.52 ms (freq   47.37 quarter   25.13) 198.28 100.52 97.09 88.37 106.48
+G3a c07
+open           median   233.05 ms (freq  109.82 quarter   58.26) 247.84 236.53 222.56 233.05 232.33
+parse          median    52.08 ms (freq   24.54 quarter   13.02) 52.08 57.71 50.16 57.45 47.33
+base           median    99.54 ms (freq   46.90 quarter   24.88) 85.14 99.54 76.95 102.97 108.94
+affine         median   101.55 ms (freq   47.85 quarter   25.39) 101.96 101.38 101.55 102.72 99.25
+G3a primary
+open           median   413.74 ms (freq  194.96 quarter  103.44) 450.36 413.74 439.76 332.5 334.73
+parse          median    75.05 ms (freq   35.36 quarter   18.76) 89.04 84.41 75.05 63.6 69.56
+base           median   111.30 ms (freq   52.45 quarter   27.83) 117.26 116.63 103.69 103.19 111.3
+affine         median   153.77 ms (freq   72.46 quarter   38.44) 151.33 165.19 162.26 153.77 146.72

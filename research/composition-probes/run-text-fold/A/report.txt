@@ -1,0 +1,25 @@
+A train
+open           median   141.26 ms (freq   66.56 quarter   35.31) 141.26 138.35 190.2 143.56 137.97
+scatter        median    42.06 ms (freq   19.82 quarter   10.52) 42.06 37.65 56.8 36.4 42.15
+aligned        median    96.27 ms (freq   45.36 quarter   24.07) 96.27 98.16 103.89 94.71 92.74
+chains         median   201.00 ms (freq   94.71 quarter   50.25) 232.45 200.8 201.0 296.75 195.82
+A test
+open           median   149.00 ms (freq   70.21 quarter   37.25) 140.32 149.0 145.5 191.97 187.62
+scatter        median    41.00 ms (freq   19.32 quarter   10.25) 43.32 39.44 43.07 40.3 41.0
+aligned        median    93.60 ms (freq   44.10 quarter   23.40) 93.13 91.44 94.91 93.6 95.03
+chains         median   195.60 ms (freq   92.17 quarter   48.90) 195.6 236.39 188.49 187.25 208.78
+A c00
+open           median   179.99 ms (freq   84.81 quarter   45.00) 179.68 191.99 179.99 177.21 180.58
+scatter        median    59.28 ms (freq   27.93 quarter   14.82) 57.41 82.33 56.84 61.84 59.28
+aligned        median   141.09 ms (freq   66.48 quarter   35.27) 142.09 135.88 132.45 141.09 260.57
+chains         median   316.32 ms (freq  149.05 quarter   79.08) 294.12 316.32 347.86 369.78 301.43
+A c07
+open           median   192.15 ms (freq   90.54 quarter   48.04) 189.58 237.57 194.09 186.17 192.15
+scatter        median    67.10 ms (freq   31.62 quarter   16.78) 67.1 64.93 67.16 67.49 61.89
+aligned        median   149.88 ms (freq   70.63 quarter   37.47) 149.88 148.14 157.38 145.21 163.54
+chains         median   325.46 ms (freq  153.36 quarter   81.37) 329.37 325.46 334.56 312.32 318.77
+A primary
+open           median   325.59 ms (freq  153.42 quarter   81.40) 281.58 287.35 335.7 335.53 325.59
+scatter        median    83.14 ms (freq   39.18 quarter   20.79) 85.38 77.08 99.86 76.71 83.14
+aligned        median   189.40 ms (freq   89.25 quarter   47.35) 189.4 189.6 198.8 188.3 187.77
+chains         median   428.05 ms (freq  201.70 quarter  107.01) 428.05 437.19 389.48 484.0 404.59

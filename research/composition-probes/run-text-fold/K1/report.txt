@@ -1,0 +1,25 @@
+K1 train
+open           median   176.32 ms (freq   83.09 quarter   44.08) 205.22 176.32 265.38 161.01 168.78
+parse          median    57.70 ms (freq   27.19 quarter   14.42) 57.26 54.87 69.03 71.65 57.7
+base           median   127.18 ms (freq   59.93 quarter   31.79) 129.52 137.02 109.19 127.18 109.68
+gapbuild       median   197.99 ms (freq   93.30 quarter   49.50) 190.68 197.99 191.97 214.97 199.83
+K1 test
+open           median   180.22 ms (freq   84.92 quarter   45.05) 180.22 170.12 175.33 184.54 262.04
+parse          median    57.70 ms (freq   27.19 quarter   14.42) 55.83 60.14 57.7 58.6 55.54
+base           median   127.63 ms (freq   60.14 quarter   31.91) 179.81 127.63 111.39 132.01 114.75
+gapbuild       median   205.59 ms (freq   96.88 quarter   51.40) 203.26 205.03 205.59 214.42 229.2
+K1 c00
+open           median   210.71 ms (freq   99.29 quarter   52.68) 241.18 217.06 207.72 210.71 210.15
+parse          median    78.99 ms (freq   37.22 quarter   19.75) 78.99 101.63 89.55 76.15 78.27
+base           median   147.07 ms (freq   69.30 quarter   36.77) 135.86 167.27 142.48 147.6 147.07
+gapbuild       median   221.84 ms (freq  104.54 quarter   55.46) 219.93 221.84 229.29 224.11 218.31
+K1 c07
+open           median   228.31 ms (freq  107.58 quarter   57.08) 263.01 228.31 214.3 227.38 242.48
+parse          median    90.38 ms (freq   42.59 quarter   22.59) 87.86 90.38 93.35 78.74 97.74
+base           median   159.71 ms (freq   75.26 quarter   39.93) 150.78 159.71 165.08 166.25 140.98
+gapbuild       median   270.05 ms (freq  127.25 quarter   67.51) 253.65 271.64 270.05 271.46 237.78
+K1 primary
+open           median   385.43 ms (freq  181.62 quarter   96.36) 385.43 346.44 440.72 345.55 430.83
+parse          median   115.01 ms (freq   54.19 quarter   28.75) 113.09 115.01 126.73 130.25 113.24
+base           median   259.19 ms (freq  122.13 quarter   64.80) 309.33 264.65 220.58 259.19 224.43
+gapbuild       median   403.02 ms (freq  189.91 quarter  100.75) 393.95 403.02 397.56 429.39 429.03

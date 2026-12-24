@@ -1,0 +1,30 @@
+F1 train
+open           median   174.33 ms (freq   82.15 quarter   43.58) 146.52 214.73 159.15 207.87 174.33
+prepare        median    81.69 ms (freq   38.50 quarter   20.42) 84.04 81.69 80.29 88.79 71.31
+graph          median   166.25 ms (freq   78.34 quarter   41.56) 166.25 164.58 157.67 199.68 167.44
+schedule       median   272.31 ms (freq  128.32 quarter   68.08) 230.45 240.28 276.97 284.45 272.31
+dag            median   410.60 ms (freq  193.48 quarter  102.65) 389.68 449.6 400.33 523.31 410.6
+F1 test
+open           median   167.14 ms (freq   78.76 quarter   41.79) 170.45 162.46 150.32 167.14 170.52
+prepare        median    78.78 ms (freq   37.12 quarter   19.69) 78.78 82.52 72.68 74.65 167.55
+graph          median   167.46 ms (freq   78.91 quarter   41.86) 150.23 167.46 242.96 161.42 173.74
+schedule       median   252.40 ms (freq  118.93 quarter   63.10) 252.4 250.22 270.47 257.99 250.75
+dag            median   412.30 ms (freq  194.28 quarter  103.08) 471.78 408.69 492.4 412.12 412.3
+F1 c00
+open           median   188.69 ms (freq   88.92 quarter   47.17) 181.81 195.52 188.69 210.68 185.22
+prepare        median   124.65 ms (freq   58.74 quarter   31.16) 124.65 111.37 126.98 146.08 108.41
+graph          median   241.46 ms (freq  113.78 quarter   60.36) 241.46 229.33 283.09 246.01 237.27
+schedule       median   397.51 ms (freq  187.31 quarter   99.38) 399.47 397.94 382.89 395.12 397.51
+dag            median   721.64 ms (freq  340.05 quarter  180.41) 787.42 721.64 713.59 708.87 748.72
+F1 c07
+open           median   212.73 ms (freq  100.24 quarter   53.18) 200.22 261.52 285.74 196.94 212.73
+prepare        median   184.47 ms (freq   86.93 quarter   46.12) 169.86 212.14 184.47 127.73 234.63
+graph          median   300.99 ms (freq  141.83 quarter   75.25) 295.05 473.84 436.37 300.99 285.76
+schedule       median   545.48 ms (freq  257.04 quarter  136.37) 507.8 545.48 791.82 556.39 482.85
+dag            median   850.38 ms (freq  400.71 quarter  212.60) 798.6 799.74 1096.1 949.68 850.38
+F1 primary
+open           median   344.85 ms (freq  162.50 quarter   86.21) 316.97 377.19 309.47 375.02 344.85
+prepare        median   163.44 ms (freq   77.01 quarter   40.86) 162.82 164.21 152.97 163.44 238.86
+graph          median   341.18 ms (freq  160.77 quarter   85.29) 316.47 332.03 400.63 361.1 341.18
+schedule       median   523.06 ms (freq  246.48 quarter  130.77) 482.85 490.5 547.44 542.44 523.06
+dag            median   861.46 ms (freq  405.93 quarter  215.37) 861.46 858.3 892.73 935.43 822.91

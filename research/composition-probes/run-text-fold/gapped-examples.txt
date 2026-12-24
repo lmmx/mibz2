@@ -1,0 +1,5 @@
+b'nnbaaa' 3 (b'banana', 4)
+b'aba' 1 (b'aba', 3)
+b'aaaa' 0 (b'aaaa', 1)
+saves b'baaba' 0 2 2 4 b'aaabb' 5 4 [[(0, 2, 1, b'a'), (2, 3, 2, b'a'), (3, 4, -3, b'b'), (4, 5, -1, b'b')], [(0, 1, 2, b'aa'), (1, 2, 3, b'aa')], [], []]
+118072 gapped comparisons

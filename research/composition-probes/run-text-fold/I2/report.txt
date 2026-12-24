@@ -1,0 +1,35 @@
+I2 train
+open           median   178.07 ms (freq   83.91 quarter   44.52) 159.93 185.81 178.07 227.39 171.34
+base           median    79.38 ms (freq   37.40 quarter   19.84) 68.85 88.25 92.1 79.38 73.45
+index          median    97.91 ms (freq   46.13 quarter   24.48) 90.27 95.41 97.91 111.59 246.15
+trace          median   204.50 ms (freq   96.36 quarter   51.12) 200.73 188.11 204.5 290.03 274.88
+publish        median   250.11 ms (freq  117.85 quarter   62.53) 221.72 230.18 250.11 306.54 262.51
+direct         median   303.13 ms (freq  142.84 quarter   75.78) 294.99 303.13 292.46 303.71 317.91
+I2 test
+open           median   205.68 ms (freq   96.92 quarter   51.42) 205.68 220.7 179.42 327.73 188.0
+base           median    81.97 ms (freq   38.63 quarter   20.49) 81.97 91.8 80.57 95.95 80.11
+index          median   102.25 ms (freq   48.18 quarter   25.56) 103.07 124.17 91.19 99.87 102.25
+trace          median   238.68 ms (freq  112.47 quarter   59.67) 238.68 503.62 205.57 206.4 242.04
+publish        median   263.54 ms (freq  124.18 quarter   65.89) 263.54 359.95 260.52 264.26 239.14
+direct         median   345.23 ms (freq  162.68 quarter   86.31) 417.73 386.92 345.23 339.73 339.36
+I2 c00
+open           median   236.21 ms (freq  111.31 quarter   59.05) 227.03 283.64 236.21 223.22 281.53
+base           median    96.46 ms (freq   45.45 quarter   24.12) 90.91 96.46 126.0 74.69 125.72
+index          median   112.52 ms (freq   53.02 quarter   28.13) 88.84 119.1 130.44 100.24 112.52
+trace          median   208.37 ms (freq   98.19 quarter   52.09) 215.79 193.89 191.07 208.37 267.2
+publish        median   268.11 ms (freq  126.34 quarter   67.03) 268.11 260.44 242.81 289.41 338.19
+direct         median   331.34 ms (freq  156.13 quarter   82.83) 351.93 331.34 285.68 281.89 348.12
+I2 c07
+open           median   216.30 ms (freq  101.92 quarter   54.07) 215.25 347.88 235.98 210.31 216.3
+base           median    90.03 ms (freq   42.42 quarter   22.51) 90.03 163.83 90.13 82.16 85.3
+index          median   112.35 ms (freq   52.94 quarter   28.09) 112.63 143.73 105.09 112.35 108.49
+trace          median   217.39 ms (freq  102.44 quarter   54.35) 385.28 217.39 202.75 203.5 290.55
+publish        median   273.55 ms (freq  128.90 quarter   68.39) 311.44 271.5 266.89 273.55 300.46
+direct         median   316.22 ms (freq  149.01 quarter   79.05) 309.65 324.41 307.71 316.22 514.21
+I2 primary
+open           median   365.61 ms (freq  172.28 quarter   91.40) 365.61 406.52 357.49 555.12 359.34
+base           median   172.67 ms (freq   81.36 quarter   43.17) 150.83 180.05 172.67 175.33 153.56
+index          median   211.46 ms (freq   99.64 quarter   52.87) 193.34 219.58 189.1 211.46 348.4
+trace          median   496.44 ms (freq  233.93 quarter  124.11) 439.41 691.72 410.07 496.44 516.91
+publish        median   510.62 ms (freq  240.61 quarter  127.66) 485.26 590.13 510.62 570.79 501.65
+direct         median   657.27 ms (freq  309.71 quarter  164.32) 712.71 690.04 637.69 643.43 657.27

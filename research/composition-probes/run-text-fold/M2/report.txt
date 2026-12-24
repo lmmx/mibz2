@@ -1,0 +1,25 @@
+M2 train
+open           median   176.93 ms (freq   83.37 quarter   44.23) 287.29 176.93 156.39 168.94 234.8
+book           median   114.17 ms (freq   53.80 quarter   28.54) 109.97 113.91 114.17 188.09 131.89
+direct         median   208.79 ms (freq   98.39 quarter   52.20) 235.0 208.79 205.51 206.83 242.87
+starts         median   139.82 ms (freq   65.89 quarter   34.96) 135.93 176.51 136.01 139.82 152.29
+M2 test
+open           median   163.84 ms (freq   77.20 quarter   40.96) 168.21 163.84 160.45 156.3 175.7
+book           median   107.51 ms (freq   50.66 quarter   26.88) 110.89 107.51 106.52 103.55 130.36
+direct         median   211.91 ms (freq   99.86 quarter   52.98) 209.73 205.74 212.79 216.28 211.91
+starts         median   150.29 ms (freq   70.82 quarter   37.57) 152.68 145.66 150.29 159.81 144.99
+M2 c00
+open           median   194.02 ms (freq   91.43 quarter   48.51) 187.31 189.6 194.79 209.51 194.02
+book           median   108.17 ms (freq   50.97 quarter   27.04) 118.24 110.86 103.67 108.17 101.34
+direct         median   271.20 ms (freq  127.79 quarter   67.80) 288.44 259.39 266.59 284.6 271.2
+starts         median   161.06 ms (freq   75.89 quarter   40.26) 174.57 163.09 161.06 154.98 160.76
+M2 c07
+open           median   202.74 ms (freq   95.53 quarter   50.68) 211.48 202.74 197.49 204.65 202.25
+book           median   120.61 ms (freq   56.83 quarter   30.15) 121.83 120.61 111.68 121.38 115.36
+direct         median   303.40 ms (freq  142.96 quarter   75.85) 292.11 304.36 306.03 303.4 291.29
+starts         median   178.11 ms (freq   83.93 quarter   44.53) 181.81 176.2 177.62 178.11 187.38
+M2 primary
+open           median   340.76 ms (freq  160.57 quarter   85.19) 455.5 340.76 316.84 325.24 410.5
+book           median   221.42 ms (freq  104.33 quarter   55.35) 220.85 221.42 220.69 291.64 262.26
+direct         median   423.10 ms (freq  199.37 quarter  105.78) 444.73 414.54 418.3 423.1 454.78
+starts         median   297.28 ms (freq  140.08 quarter   74.32) 288.61 322.17 286.3 299.63 297.28

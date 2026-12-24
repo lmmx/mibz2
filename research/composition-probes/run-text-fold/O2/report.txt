@@ -1,0 +1,20 @@
+O2 train
+open           median   223.31 ms (freq  105.23 quarter   55.83) 159.66 260.25 238.13 223.31 211.17
+read           median    47.42 ms (freq   22.34 quarter   11.85) 45.93 115.96 74.85 45.26 47.42
+cuts           median   502.18 ms (freq  236.64 quarter  125.55) 487.51 772.91 603.48 487.13 502.18
+O2 test
+open           median   196.33 ms (freq   92.51 quarter   49.08) 227.92 196.33 173.21 202.97 194.37
+read           median    55.12 ms (freq   25.97 quarter   13.78) 68.86 45.19 37.98 55.12 59.17
+cuts           median   534.07 ms (freq  251.66 quarter  133.52) 611.94 534.07 500.4 622.97 508.07
+O2 c00
+open           median   203.24 ms (freq   95.77 quarter   50.81) 203.24 213.85 211.46 193.81 193.3
+read           median    59.02 ms (freq   27.81 quarter   14.75) 55.93 59.27 59.02 58.62 63.69
+cuts           median   777.58 ms (freq  366.41 quarter  194.40) 881.25 775.94 765.87 777.58 1039.48
+O2 c07
+open           median   201.92 ms (freq   95.15 quarter   50.48) 243.52 201.92 200.98 200.94 208.94
+read           median    61.16 ms (freq   28.82 quarter   15.29) 59.73 59.11 61.16 67.38 69.21
+cuts           median   814.96 ms (freq  384.02 quarter  203.74) 814.96 870.74 841.21 788.32 790.61
+O2 primary
+open           median   411.34 ms (freq  193.83 quarter  102.84) 387.59 456.58 411.34 426.28 405.54
+read           median   112.83 ms (freq   53.17 quarter   28.21) 114.79 161.15 112.83 100.38 106.59
+cuts           median  1103.87 ms (freq  520.16 quarter  275.97) 1099.44 1306.98 1103.87 1110.1 1010.25
