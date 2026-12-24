@@ -1,6 +1,6 @@
 # Reading compressed input where it arrived
 
-Claim: `scanner-adaptive-seam-composed`. Base: master at 37155579.
+Claim: `scanner-adaptive-seam-composed`. Base: master at fbc95900, which has #4028 (designed on 37155579).
 
 ## The cost
 
@@ -103,6 +103,10 @@ each run instead. `score.py` holds the rule and reads the archived `batch-NNNN.j
 An independent review before any i9 data widened the grid from 4, 8, 10 and 20 threads, and had
 the scorer read the archived form and refuse repeated, unregistered or non-finite runs. The
 thresholds did not change.
+
+Before any i9 data the pair moved from 37155579 onto master at fbc95900, because #4028 changed the
+default decoder at two and three threads. The change to `src/` is otherwise the same. The thread
+counts and thresholds stay.
 
 **ADMIT** needs a Wikidata cell faster beyond noise at 8 or more threads, no Wikidata cell slower
 beyond noise, no `text` cell slower beyond noise by more than 1.5%, no `random` cell more than 5%
