@@ -49,17 +49,19 @@ allowances in §2 rule 2 need a Wikidata gain, which #3992 does not claim.
 
 ## What to expect
 
-Binaries at 0.65 to 0.85. Wikidata, `text` and `runs` at 1.00. **Source is uncertain.** #3992 reports
-0.80 to 0.85 on its Rust input. The reviewer's VM (Xeon at 2.1 GHz) did not reproduce that on this
-repository's Rust files, 10.6 MB, one decode a process:
+Binaries at 0.65 to 0.85. Everything else at 1.00, **Rust source included**. #3992 first reported
+0.80 to 0.85 on source, but that input was a tar that also held compressed test fixtures, and the
+two of its ten blocks that use all 256 byte values gave the gain. On the `.rs` files alone its
+author reads 0.960 [0.935, 1.038] at 1 thread and 0.996 [0.957, 1.135] at 4, and has withdrawn the
+claim (#3992 at 8f5dbc7f). The reviewer's VM (Xeon at 2.1 GHz), one decode a process, agrees:
 
 | input | 1 thread, `decode` | 4 threads, `decode_parallel` |
 |---|--:|--:|
 | executables, 14 MB of `/usr/bin` | 0.661 [0.585, 0.754] | 0.743 [0.700, 0.757] |
 | Rust source | 1.010 [0.984, 1.082] | 0.981 [0.952, 1.029] |
 
-25 paired rounds at 1 thread and 41 at 4, #3992's `paired.py`, 27a820d6 against 9eaca3b5. The two
-Rust inputs are not the same bytes and the machines may differ; which one matters is not known.
+25 paired rounds at 1 thread and 41 at 4, #3992's `paired.py`, 27a820d6 against 9eaca3b5, on
+10.6 MB of this repository's Rust files. The rule is unchanged: source must not lose.
 
 **Trial of this harness** on the same VM, 5b6a33cc against its merge base b48edda3, through
 `ab run` and `child.sh`: six rounds, a check that it works and not evidence. `wide-exe` read 0.67 at
