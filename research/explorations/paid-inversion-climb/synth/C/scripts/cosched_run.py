@@ -53,7 +53,7 @@ class SetLRU:
         return False
 
 
-def fused_levels(rate_batches_per_step, drain_only, sel, nsym, assoc="fa", seed=11):
+def fused_levels(rate_batches_per_step, drain_only, sel, nsym, assoc="fa", seed=11, blk=("x1", 325)):
     """Replay chase lines + Huffman LUT/input/output lines in fused program order through
     L1 (32 KiB) and L2 (256 KiB); returns chase levels (per executed hop) and LUT levels (per lookup)."""
     rng = np.random.default_rng(seed)
@@ -64,7 +64,7 @@ def fused_levels(rate_batches_per_step, drain_only, sel, nsym, assoc="fa", seed=
     # rebuild chase line ids in program order from the cache script's replay
     from cosched_cache import chase_program_order
     from load import load
-    ranks, live, m = chase_program_order(load(("x1", 325)))
+    ranks, live, m = chase_program_order(load(blk))
     lines = np.where(ranks >= 0, ranks // 16, -(1 + 10 ** 6) - (-ranks))
     groups = np.repeat(sel, 50)[:nsym]
     sym_per_lookup = 2.10

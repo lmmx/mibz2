@@ -56,18 +56,23 @@ class Pred:
         self.n = 0
         self.miss_g = 0
         self.miss_b = 0
+        self.site = {}                  # per-site [branches, gshare misses, bimodal misses]
 
     def br(self, site, taken):
         self.n += 1
         t = 1 if taken else 0
         i = ((site * 0x9E3779B1) >> 7 ^ self.h) & self.mask
         c = self.g[i]
+        sc = self.site.setdefault(site, [0, 0, 0])
+        sc[0] += 1
         if (c >= 2) != bool(t):
             self.miss_g += 1
+            sc[1] += 1
         self.g[i] = min(3, c + 1) if t else max(0, c - 1)
         cb = self.b.get(site, 2)
         if (cb >= 2) != bool(t):
             self.miss_b += 1
+            sc[2] += 1
         self.b[site] = min(3, cb + 1) if t else max(0, cb - 1)
         self.h = ((self.h << 1) | t) & self.mask
 
@@ -124,6 +129,7 @@ def node_build(st, n, folded, P):
     cnt = dict(strip_nodes=0, dgaps=0, igaps=0, gap_merges_dom=0, gap_merges_img=0, chain_word_bytes=0,
                chain_words=0)
     nid = [0] * ns                       # node id of strip i (0 = none)
+    chlen = {}                           # survivor -> strips on its chain (the head walk in the domain pass)
     if folded is None:
         absorbed = [False] * ns
         hassucc = [False] * ns
@@ -141,6 +147,7 @@ def node_build(st, n, folded, P):
             for y in ch[:-1]:
                 hassucc[y] = True
             headof[ch[-1]] = ch[0]
+            chlen[ch[0]] = len(ch)
             if len(ch) > 1:
                 words[ch[0]] = bytes(c[s] for s in reversed(ch))   # forward text order: tail byte first
                 cnt["chain_words"] += 1
@@ -163,6 +170,10 @@ def node_build(st, n, folded, P):
             if gap:
                 cnt["gap_merges_dom"] += 1
             continue
+        if folded is not None:           # head walk: test succ != NONE once per strip on the chain
+            for _k in range(chlen.get(i, 1) - 1):
+                P.br(105, True)
+            P.br(105, False)
         P.br(102, gap > 0)
         if gap:
             g = node(gap, b""); app(order[0], g, 0); app(term[1], g, 1); cnt["dgaps"] += 1
@@ -378,7 +389,8 @@ def run(b, C=None):
         bands, sc = seal(arena, thin_cnt)
         ok = check(bands, ref_d, ref_w)
         out[name] = dict(exact=ok, **bc, **es, **sc, build_br=Pb.n, build_miss_g=Pb.miss_g, build_miss_b=Pb.miss_b,
-                         elim_br=Pe.n, elim_miss_g=Pe.miss_g, elim_miss_b=Pe.miss_b)
+                         elim_br=Pe.n, elim_miss_g=Pe.miss_g, elim_miss_b=Pe.miss_b,
+                         **{f"bsite{k}_{f}": v[j] for k, v in Pb.site.items() for j, f in enumerate(("br", "mg", "mb"))})
     # placement work items
     frm, to, w = st[:, 0], st[:, 1], st[:, 2]
     # K1 as a branchy merged walk: the "which list advances" branch through the predictor proxies
