@@ -347,6 +347,8 @@ class Keys(unittest.TestCase):
             ("cd research && ln -s .. L && cat L/bench/chain.toml; rm L", self.UNREAD),
             ("mv bench b; cat b/chain.toml; mv b bench", self.UNREAD[:2]),
             ("git grep -q -f bench/chain.toml HEAD -- src", self.UNREAD),
+            (f'git -C "$PWD/bench/records" diff --quiet {pin} HEAD -- 0.1/meta.json', ["bench/records"]),
+            ("git -C bench/records status", ["bench/records"]),
             ("GIT_EXTERNAL_DIFF='cat bench/chain.toml #' git diff HEAD~1 -- research/a", ["bench/chain.toml"]),
         ):
             with self.subTest(script=script):
@@ -362,6 +364,20 @@ class Keys(unittest.TestCase):
         ):
             with self.subTest(script=script):
                 self.assertEqual(self.leg_of(script)["status"], "passed")
+
+    @unittest.skipUnless(shutil.which("strace") and shutil.which("just"), "needs strace and just")
+    def test_a_release_row_that_names_its_candidate_by_commit_is_not_refused(self):
+        """The History recipes' own code: today's rows name tags, which take another way through it."""
+        self.with_unread()
+        pin = self.git("rev-parse", "HEAD")
+        self.git("tag", "v0.5.36")
+        self.git("update-ref", "refs/remotes/origin/master", pin)
+        for name in (pin, "v0.5.36"):
+            leg = self.leg_of("python3 -c \"import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+                              "import release_plan_validate as r; assert r.resolve(Path('.'), sys.argv[2]) == sys.argv[3]\" "
+                              f"'{Path(__file__).resolve().parent}' {name} {pin} && touch {self.tmp}/{name}")
+            self.assertEqual((leg["status"], leg["uncovered"]), ("passed", []))
+            self.assertTrue((self.tmp / name).exists(), "resolve() answered")
 
     @unittest.skipUnless(shutil.which("strace") and shutil.which("just"), "needs strace and just")
     def test_a_recipes_own_entry_can_take_an_unread_path_as_its_input(self):
@@ -403,7 +419,11 @@ class Keys(unittest.TestCase):
             ("diff --quiet HEAD -- bench//chain.toml", {"bench/chain.toml"}), ("diff --quiet HEAD -- bench/./chain.toml", {"bench/chain.toml"}),
             ("-C bench diff --quiet HEAD -- records/0.1/meta.json", {"bench/records"}),
             ("-C research diff --quiet HEAD -- other", {"research/other/page.json"}),
-            ("-C bench/records diff --quiet HEAD -- 0.1", {"bench/records"}), ("-C bench/records status", {"bench/records"}),
+            ("archive --prefix v0.5.36 HEAD", every), ("archive --prefix=x/ v0.5.36", set()), ("archive --prefix=v0.5.36 HEAD", every),
+            # what the validators ask, in rows of other kinds than today's
+            ("rev-parse --is-shallow-repository", set()), ("fetch -q --no-tags --depth=1 origin " + other, set()),
+            ("rev-list -n 1 v0.5.36", set()), ("log -1 --format=%T HEAD", every),
+            ("symbolic-ref --quiet --short HEAD", set()), ("tag -l v*", set()), ("tag v1", set()),
             ("grep -f bench/chain.toml HEAD -- src", every), ("grep -q armed HEAD -- src", set()),
             ("-c diff.external=x diff HEAD -- src", every), ("-c user.name=x diff HEAD -- src", set()), ("--exec-path=/x status", every),
             ("archive -o v1.2 HEAD", every), ("archive --format=tar v1.2.3 bench", set()), ("clone . /x", every), ("stash", every), ("unheard-of", every),
