@@ -438,3 +438,99 @@ along the permutation. Thus another bound is
 
 Both reported bounds also reserve the stated base and store charges.
 Neither is a bound on techniques that avoid these cut or seed probes.
+
+### L. Forced extensions on equal prefixes
+
+A stronger check is possible when the predicate k(x)>v depends only
+on the first v run IDs. This includes every fixed or weighted clock
+in L. Observe that the predicate is about *continuing after v*, not
+the length after looking at the next run. Retain the primitive lap,
+nondecreasing G, same cut-and-seed costs and a sequential query per
+tile. No restriction to nearly regular spacings.
+
+Take the cylinder C of a v-step run itinerary, v≥1. It is a row
+interval. Call it active if the rule continues after v steps there.
+Every time j such that [j,j+v] is inside a single sampled tile
+**forces** its entire cylinder active. In fact G(j) is no earlier
+than the end of the tile, so k(j)>v, and the premise transfers that
+fact to C. Include these demands at every internal j, not just the
+sampled start. This implication survives clipping the final tile.
+
+Use a primitive lap to put the rows in circular time. Let D be the
+original cuts in that order. For each u outside D let d+ and d− be
+the positive distances to the next and previous D respectively.
+
+* **Split.** Assign a split event for u to the cylinder of length d+
+  at u. If active, u's action reaches its first D and necessarily
+  introduces a cut. For d+≥H it cannot be active. Distinct u charge
+  distinct records. Every D already pays one probe and one record.
+* **Coverage.** The paid probes include the union of the time
+  positions covered by actions starting at D. To see this, follow
+  consecutive cut positions after any D. Each costs a probe. If they
+  end at a tail, the tail's forward seed supplies the rest of the
+  original action by monotonicity of G. A closed cut chain is covered
+  already. Thus every covered position costs at least one probe,
+  even if many actions pass through it.
+* **Ownership.** Either charge all extra probes solely to the splits,
+  or assign each u to a unique prospective source of its probe. For
+  d+≤d− choose its split event. Otherwise choose the length-d−
+  cylinder at its previous D. Activation forces coverage of u.
+  This second allocation can charge a non-cut position. Regardless
+  of probe allocation the posting charge always follows the split.
+
+For each cylinder add its associated event prices, then give every
+occurrence the same share, rounded down to 0.0001 ns. At a fixed v
+each occurrence belongs to at most one tile. Primitivity implies
+at most |C| such demands, so the total never exceeds the active
+cylinder cost. Inactive cylinders contribute zero. The two ownership
+rules are alternatives. Take maxima of valid bounds, never a sum.
+Using both split-only and nearer-D allocations is helpful because
+the relaxation can assign a small share to an infrequent demand.
+
+Let A(i,k) sum these shares at i for 1≤v<k. The cost of the demands
+in one tile starting at i is
+
+    T(i,0) = 0
+    T(i,k) = A(i,k) + T(i+1,k−1).
+
+The minimum over arbitrary tilings obeys
+
+    V(n) = 0
+    V(i) = query + min( T(i,k) + V(i+k) : 1 ≤ k ≤ min(H,n−i) ).
+
+Add the fixed D charges, run metadata and stores. The oracle in
+[forced.rs](forced.rs) enumerates events by walking the gaps from both
+ends and maintaining minimum slacks. Group by (v, left edge) and
+distribute through the inverse of the known lap. The tile recurrence
+costs O(nH) time and O(H) additional space beyond the occurrence
+lists and the oracle path. This is a lower bound under a particular
+cost model. The full lap, the positions of D in time and the DP
+are **not** assumed available to an actual decoder. Explicit tests
+check run-ID equality classes, all tilings and all prefix-consistent
+nondecreasing clocks of cap four on short primitive examples.
+
+## Checked laws and their limits
+
+[Anchors.lean](Anchors.lean) uses Lean 4.37.1 with Std alone. Its stable
+ordering premise is the forward form of the repository's
+[lf_lt_lf_iff](../../lean-bwt/LeanBwt/BWT.lean). It proves the following
+laws without assumptions about cycle length.
+
+* `sampled` indexes a time point by a whole jump count and remainder.
+  `base_cut` identifies the LF images of the maximal run starts.
+  `cut_pullback` proves the exact positive-horizon formula for the
+  coarsest labelled translation cuts.
+* `paired_stops` handles a common subinterval-closed predicate and
+  `weighted_pair` instantiates it with nonnegative additive costs.
+  `arrivals`, `inverse_schedule` and `force_prefix` give the inclusive
+  preimage thresholds, the reversed iteration law, and L's local
+  implication for decisions shared by a prefix class.
+* `flag_complete` proves inclusion of any hit in the possible word IDs
+  and `disjoint` proves non-overlap for independently weighted positions,
+  including zero-width count bytes.
+
+These facts are conditional on the stated maps, tests and widths. They
+do not verify Rust, establish the equivalence of the machine parser,
+prove the complete cost relaxations or attest a hardware price. The
+direct column, parser and numerical checks exercise those other layers
+separately. [Axiom readback](data/lean.txt).

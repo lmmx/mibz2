@@ -693,3 +693,15 @@ one pass per set and one repair if invalid, no fresh timing claim.
 Checker note: balance C's subqueries through ceil(n/32) full trees,
 so counts at d < 32 can include up to (32/d) ceil(n/32) − ceil(n/d)
 more keys than B. Checked exact equality at d = 32.
+
+L proof training at a593a46fe. 1,513 marked primitive columns,
+56,722 clock checks. The H=32 bound with the 4.45 price increases
+from 0.699938 to 0.805887. Prediction that this closes 0.9192 fails.
+The 1.33 lower charge remains 0.417979 at H=128. Both can exclude
+specific costs without excluding every adaptive length rule. Validate
+unchanged on the reserved sets. Serialised the CPU-intensive scans
+after the initial chunks to stay within the allocation. These are
+count-only passes. Shifted unused train time to the tail within the
+2,000-second cap. Lean 4.37.1 checked positive-horizon cuts and
+prefix transport, forward and reverse stopping, sampled flags and
+non-overlap. No toolchain or production additions.

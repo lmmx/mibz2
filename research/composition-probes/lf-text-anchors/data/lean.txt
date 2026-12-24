@@ -1,0 +1,8 @@
+'TextAnchors.sampled' depends on axioms: [propext]
+'TextAnchors.base_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TextAnchors.cut_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TextAnchors.weighted_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TextAnchors.inverse_schedule' depends on axioms: [propext, Quot.sound]
+'TextAnchors.force_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TextAnchors.flag_complete' does not depend on any axioms
+'TextAnchors.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
