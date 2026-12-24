@@ -273,3 +273,69 @@ At depth d, intersect every current interval with L, group by preceding letter a
 Alternatively visit only right-branching prefixes of multiplicity above B and depth below k. In [Belazzougui §5](https://arxiv.org/abs/1401.0936), a node is given by its list of disjoint children. Group their LF images by letter. A letter in two or more children generates a new explicit Weiner link with exactly that child list in order. The [earlier circular-column argument](../../permutation-product-probes/bwt-direct-return-boundaries/INVESTIGATION.md) proves completeness on arbitrary cycles. Pruning here is exact because a qualifying node cu always has a qualifying suffix u. Every separating gap is written once, at the node where its two continuations first differ. For V such nodes with D total children the classifier has 1+D−V classes, including the single-class case. Example with B=2, k=3 above. The empty prefix separates a,b,c,f,h at ranks 6,7,8,9. Visiting a contributes 2,3,4,5. No other qualifying node remains.
 
 [branchcuts.py](branchcuts.py) cross-checks this against direct rotation prefixes. [branch.rs](branch.rs) transports the whole child list by one displacement at a uniform node. A mixed node scans just the needed L pieces and groups the reports per child, carrying no previous level's class table. A node at depth k−1 writes cuts without asking for extensions. Costs in [branchprice.py](branchprice.py) expose full contacts, distinct reports, the alternative of scanning children other than the largest and asking for ranks in that largest child, and free failures. The cap means success on discovery alone would still leave prediction, interruption, routing, spelling, publication, reading and settlement to buy.
+
+## P. Minimum variable-length prefix groups
+
+### Which minimum
+
+Use zero-based ranks and half-open cells. Write p for origPtr, F for the stable sort of L and Ψ for LF inverse. A success is a source row x where the prediction L[x] will be used. The *cores* are ordered nonempty lists of successes. All successes of one core precede those of the next in L. Inside a core they have one colour and map in order to a consecutive F interval [t,u). Non-successes may intervene in L.
+
+Choose a single partition of the rank axis for both input and output. Each cell's successes must belong to at most one core and all their LF targets to at most one cell. Then continuing an arbitrary number of successful steps from that cell spells a prefix of one word. Two ranks can request different lengths. There is no requirement that all rotations in a cell agree for any prescribed number of steps. **For fixed cores and successes, the following construction minimizes the number of cells.** Choosing the predictions, erasing edges to stop cycles, the sizes of the actual words and the cost of routing them are separate questions.
+
+### Get the cores from runs
+
+For a new maximal run (c,w), extend a subsequence of selected runs, scoring total selected width minus λ per colour change. D[c] is the best score ending in that colour so far, initialized to zero, and M is the maximum including zero. Update only D[c] to w + max(D[c], M−λ). The first term also allows a free start. Skipping the current run cannot improve the old D[c] since appending w is strictly better. Store the winning predecessor and update M only on strict improvement. Continue the colour on a tie. Trace back from the best end, then group consecutive selections of one colour. This is linear in the maximal run count with a 256-entry front.
+
+An omitted c between successive selected c runs in one group would add weight without a change. Thus no such c is missing, which proves contiguity of its F image. The same insertion argument excludes gaining extra successes by extending a core into the unselected gap beside it. Any colouring supplies a scored subsequence by retaining its matches and dropping redundant changes. Conversely a selected subsequence permits a colouring by extending to the gaps. This establishes optimality for that score, independently of how many cuts it induces.
+
+### Exact cut lemma
+
+A gap y with 1 ≤ y < n separates y−1 and y. For two consecutive successes x < x′ of different cores, at least one cut in the **inclusive** interval [x+1,x′] is compulsory. Call each such interval a seed. For a gap y strictly inside a core's F image, cutting y forces a cut anywhere in
+
+    I(y) = [Ψ(y−1)+1, Ψ(y)].
+
+Indeed the corresponding two source successes would otherwise share a cell with two destinations. A gap outside every image interior is safe and forces nothing. These implications and the seeds suffice. If the destinations of successes in one cell straddled a cut, some consecutive pair would straddle it, because their images are consecutive. Its forced interval would already separate that pair.
+
+Every I(y) is the gap interval between one particular adjacent pair of successes within a core. Such intervals are disjoint for different y and disjoint from every seed. In the directed graph with arcs y to each gap in I(y), every possible successor has a unique parent and seeds have none. A cycle cannot be reached from any seed, since entry from outside would give its first vertex two parents. Trees from distinct seed choices cannot meet. The graph is finite, so each seed reaches a safe gap. Any valid solution contains at least one path to safety per seed. Conversely one such path per seed satisfies every requirement at once. Hence a shortest path per seed realizes the minimum. With K cores and D total forced steps, there are (K−1)+D cuts and **K+D cells**.
+
+No enumeration of a wide frontier is necessary. Start with the whole seed [a,b]. If a is safe, choose it. Otherwise let [t,u) be its containing F core. If b ≥ u, choose u, which is safe. Else the entire interval lies inside one core. The child intervals are adjacent without holes, so their union is exactly
+
+    [Ψ(a−1)+1, Ψ(b)].
+
+Transport these two endpoints together until the first safe choice. This searches one distance level at a time. Given a chosen child gap z, its unique parent is t plus the number of this core's selected source positions strictly below z. On one translated run, invert its displacement directly. On a bent step use the second endpoint and then a rank on the way back. The sum of all searched widths per block is at most n−1 by disjointness. The number of interval steps is the number of emitted cuts. This last count assumes direct endpoint access. [lift.rs](lift.rs) uses predecessor searches in ordered vectors, a sort of the core images and a final sort of the cuts. Its two endpoint-only sweeps compare heuristics and are diagnostic. [lift.py](lift.py) is the simpler independent reference.
+
+### Worked examples and obstruction
+
+Take L = 101100, p = 0, λ = 1. LF in source order is [3,0,4,5,1,2]. The chosen 1s at 0,2,3 map to [3,6) and the 0s at 4,5 to [1,3). The score is 5−1 = 4. The single seed is [4,4]. Its children are [1,2]. Gap 1 is safe. This gives cells [0,1), [1,4), [4,6). Always taking the rightmost permissible gap would cut at 4,2,5,3. For L = 110010 the leftmost-only rule similarly needs four cuts while {2,5} suffices.
+
+In the first example removing the mark deletes the first cell's only success. The remaining two cells form a cycle and the tie breaks by removing the middle cell's outgoing link. The last cell's longest word is 0. Starting at terminal row 0 the successive terminal rows are 0,1,2,3, then 0 again. The returned chunks are 0, 01, 01, 1, yielding 001011. The printable example L = nnbaaa, p = 3 yields banana in [lift-examples.txt](lift-examples.txt).
+
+At λ = 1 the two runs L = bb followed by n−2 copies of a, odd n ≥ 5, select every row. LF is rotation by −2 and has one cycle. Seed 2 forces 4,6,…,n−1,1,3,…,n−2, where it finally meets the F boundary. Even this primitive input needs n cells for these successes. There is no bound proportional to the run count alone.
+
+### Correctness and scope of the checks
+
+Use [predict.py](predict.py) with the supplied partition, applying the mark and cycle erasures **after** minimization, then the forest and reverse-prefix reader of §O. The decoded stream is exactly n pre-RLE1 bytes, with any last overrun of the marked cycle truncated. It uses only runs and p. The per-block census instead uses the ordinary LF orbit to *audit* the terminal lengths and longest prefix per origin, independently of route construction. This row-sized audit cannot supply a decoder. RLE1 expansion, CRC and independent decoder comparisons on real data check the controls. No P speed or modified error handling is inferred from these tests.
+
+* [lift.py](lift.py) checks the DP against all run colourings, the cuts against every potentially smaller rank partition and the inverse against plain LF for every mark, binary through length 10 and ternary through 6, λ in {1,2,4}. Total 73,347 outcomes including nonprimitive and multi-cycle columns.
+* [liftcounts.rs](liftcounts.rs) independently checks legality and minimality with bit masks for 9,414 column/penalty pairs.
+* [liftproof.py](liftproof.py) removes the DP assumption. For every nonempty subset of successes, start a new core at a colour change or a discontinuous F rank. Binary through length 8 and ternary through 5 give 95,837 instances, ruling out 1,451,162 strictly smaller partitions. See [liftproof.txt](liftproof.txt).
+
+### Charged identity
+
+All terms below are in ns, divided by 10^6 to obtain x1 core ms. R counts maximal L runs, S selected runs, G cells and B bent steps. The first gate prices the registered units once. It grants free spare capacity, no separate sorting/search overhead beyond the listed proxies, perfect multi-lane overlap within the load prices and no extra traffic penalty.
+
+    selection = (.86 + .294) R + .86 S
+    lift      = (1.33 + .294) G + (1.33 + 5.20) B
+    graph     = 1.33 G + .294 m + .095 book
+    C         = selection + lift + graph + 7.40 Q
+    E         = 1.33 m + .52 (m − long) + 9.43 long + .017 deep
+
+Here m = n − successes + [p selected] + additional cycle erasures in rows. The m terminal visits include their final letter. Long visits exceed 16 bytes, deep sums their bytes, book sums the longest required nonterminal prefix per starting cell. In a primitive block the encoded lengths sum to n. The mark, not a periodicity heuristic, determines the starting point.
+
+At a cell the ordered list of incoming spans plus uncovered origins partitions its entire rank interval. Every nonempty L run × cell intersection therefore needs at least one overlap operation in the reference zipper. More exactly, the number of overlaps is one plus the size of the union of the two lists' internal boundaries, summed per cell. Q = contacts charges only the run partition, ignoring extra incoming boundaries and mark splits. For an even cheaper relaxation merge every adjacent terminal portion in a cell regardless of letter. Q = goodruns + gaps counts only the maximal live and terminal segments after erasures. This grants free recovery of the lost letter subdivisions. Neither version charges an additional splice per gap.
+
+Use [the 0.5.35 price profile](../../cost-map/README.md) and [finalprice.py](finalprice.py). The 7.40 interval_isect is a medium-confidence transfer from ordered band intersections. The .294 wiring proxy is provisional, 9.43 is clock-scaled. The remaining units are pass1_thin_run, rand_hop_mlp_open_l2, rank_wavefront_op, put_byte, word_copy_le16 and word_copy_chunk32_byte. The stricter sensitivity adds .214 m for the separate terminal map, (3.91−1.33) G for one serialized L2 lookup, 1.33 per positive prefix descriptor and (14.11−9.43) per long exit. These prices test the specified realization. Only the group and operation counts have combinatorial proofs.
+
+Memory is visible even at the cheap settings. On this 64-bit Rust build, one logical copy of the lifting vectors uses 20R + 20S + 48K + 16·depth + 5G + 4 bytes (16-byte piece, 40-byte core, 16-byte saved step). The per-block maximum is 4,047,240 bytes on the primary. An eight-byte terminal plus the prefix book would add up to 1,386,951 bytes in a block. This excludes vector over-allocation, ordering queues, graph, raw inputs, output and the separate audit. No persistent table is permitted. The low charge assumes the listed work pays for all memory accesses despite this footprint.
+
+[Final numbers](finalprices.txt) apply [the planner](price.py) only to the primary combined census. The fresh page term is restored once. All other workloads report actual count charges and volume-normalized comparisons. No extrapolation is an observed whole call.

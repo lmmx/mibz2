@@ -35,4 +35,3 @@ test every_sample_decodes_exactly_in_place ... ok
 test the_parallel_decoder_in_place ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.27s
-

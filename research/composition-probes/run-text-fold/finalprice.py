@@ -120,6 +120,18 @@ def main():
         print(name, *(a[k] for k in keys), a['goodruns'] + a['gaps'], '|',
               *(f'{x:.5f}' for x in [c, e, t, u, t + dc + de]), '|',
               *(f'{x / a["n"]:.5f}' for x in [t*1e6, u*1e6, t*FULL, u*FULL]))
+    # Logical arena volumes for this 64-bit Rust layout. Exclude audit-only
+    # sweeps, spare capacity and the owner's row oracle. Count each array once.
+    for name, gs in [('primary', PRIMARY), ('unseen', NEW), ('prefix', PREFIX)]:
+        size = []
+        for g in gs:
+            for x in data[g]:
+                lift_bytes = (20*x['r'] + 20*x['selected'] + 48*x['cores']
+                              + 16*x['depth'] + 5*x['states'] + 4)
+                size.append((lift_bytes, 8*x['m'] + x['book']))
+        print(name, 'lift arrays and hypothetical 8-byte terminals + book, bytes',
+              'sum', *map(sum, zip(*size)), 'max each', *map(max, zip(*size)),
+              'max combined', max(map(sum, size)))
     a = main
     c, e, f, h, dc, de = costs(a)
     pre, lift, graph, *_ = estimate(a)
