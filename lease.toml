@@ -1,0 +1,13 @@
+id = "decoder-composition--crc-sparse-frobenius-fold"
+holder = "claude-code"
+instance = "31ccfe234cc592f6"
+session = "08e9595e6133"
+claimed_at = "2026-12-24T07:41:17+00:00"
+expires = "2026-12-24T15:41:17+00:00"
+owned_paths = ["research/composition-probes/crc-sparse-frobenius-fold/", "research/composition-probes/crc-sparse-frobenius-fold"]
+mechanisms = ["crc-sparse-frobenius-fold"]
+programmes = ["decoder-composition"]
+question = "Can bzip2's CRC-32 be folded with XORs alone? P divides sparse multiples in x^256 (Frobenius), so 32-byte words reduce by a 4- to 8-tap linear recurrence with no byte swap and no carry-less multiply. Does it cost at most 0.6 of the shipped PCLMUL fold at the direct route's tile sizes, and what does the whole fresh decode_parallel call gain?"
+checkpoint = "claude/project-thread-f79m76"
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+released = false
