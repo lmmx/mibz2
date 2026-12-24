@@ -340,3 +340,48 @@ Raw times of these concurrent assertion passes are particularly noisy.
 Only correctness and counts are predictions. D on the second dump is
 a validation call per arm, no wall claim. The dense oracle, arbitrary
 binary bound and cover DP may run independently with no pairing.
+
+## I. Repeated adaptive jumps on shrinking images
+
+The two directions in E have almost exactly the same query count.
+In text order G(i)=i+k(i) is nondecreasing, where k is the extra
+policy's first narrow length, capped by H. Two predecessors can land
+on the same row. That is impossible with a fixed power of a permutation.
+Check the inverse-count identity below. After b individual hops the
+only possible starting set is R_b=image(G^b). These sets decrease.
+Can we discard the other phases *before* sampling the mark and compose
+only on the surviving rows? This would attack the dependency depth
+without B or G's fixed-power explosion. Contrast the full retained
+permutation of psi-closure-decay, affine-gap-doubling's distance map,
+the fixed maps of move-pointer-band-squaring, and per-trajectory
+adaptive probes in E. The grouped Φ port construction already missed
+its 0.8r test (10 December 10:45 meter) and phi-literal-chain-units
+would still have to order its literals. Do not charge that unit chain
+as free. Here the primitive can discard transient states precisely
+because it is many-to-one.
+
+Oracle before constructor. Use (8,4) and (32,8), b=0,1,2,4,8,16,32,64
+and j=1,2,4,8,16,32. For G^j, count all canonical interval keys that
+intersect R_b even in holes (allow queries anywhere in the same full
+piece). Charge first b probes and ceil of remaining probes divided by j,
+including final truncation. Check every row of arbitrary small cycles.
+Predict the forward multiplicity at e equals 1+k_rev(e-1)-k_rev(e).
+Predict at least a halving of the table for j=8 and b=8 vs b=0,
+but failure once restriction and powering are paid. Charge H base
+calls at 1.33 and postings at 0.294, 0.10 ns/B for stores and 4.45
+per serial probe. Each additional squaring requires at least one
+lookup and post per retained child in this scheme (1.33+0.294).
+Show a separate cheap-addressing sensitivity at 0.294+0.294.
+Compute both free restriction and a sufficient list of charges:
+one bulk range insertion per contributing piece per image iteration
+and a scan of n/64 words, both 0.294. Use already constructed binary
+powers for faster descent to R_b where available. Keep copies, scanning
+the limit, hole tracking and the base cost outside these optimistic
+tariffs and visible in any execution. Select by training minimum with
+restriction and 1.33, break ties by H,b,j. If even free restriction
+with 1.33 fails 0.9192 stop that method. If the cheap case survives
+look for a proof/way of avoiding lookups. An optimistic paid point
+passing the normal tariff earns a reference kernel subject to having
+a credible way around H's high constants. Thirty CPU minutes including
+unseen. No new full call unless <1 ns/B. Use generic small-cycle
+identities and the same unseen splits independently.
