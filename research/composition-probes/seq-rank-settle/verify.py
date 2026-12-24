@@ -203,6 +203,13 @@ def compatibility():
     assert (RESULTS / "bufcheck.txt").read_text().count("8 sticky CRC checks matched B P U") == 2
     assert "fill_buf exposed 99000 bytes" in (RESULTS / "bufnegative.txt").read_text()
     print("U delivery lengths and sticky CRC checks present in both layouts")
+    tests = (RESULTS / "upstream-tests.txt").read_text()
+    assert "337 passed; 0 failed; 7 ignored" in tests and "test read::rank_storage ... ok" in tests
+    miri = (RESULTS / "upstream-miri.txt").read_text().split("miri 0.1.0", 1)[1]
+    assert "test read::miri_reader_reuse ... ok" in miri
+    assert miri.count("test runs::ranks::tests::miri_front_ranks_") == 2
+    assert miri.count("test result: ok.") == 2 and "2 passed; 0 failed" in miri
+    print("U test transcripts present, including reader reuse under Miri")
 
 
 if __name__ == "__main__":

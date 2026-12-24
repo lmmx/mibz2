@@ -164,3 +164,17 @@ python3 -B "$d/miri_reader.py" "$w/miri-reader" "$inputs/wikidata.bz2"
     cargo +nightly-2026-12-24 miri test --locked --lib -j2 -- miri_front_ranks
 )
 ```
+
+[U library check](results/upstream-tests.txt), 337 passed, seven ignored.
+With `inputs` containing the pinned scale-16 files and Wikidata, run
+the following on the unchanged U build, outside the test-only Miri tree.
+
+```sh
+(cd "$w/upstream" && SEQ_VERIFY_DIR="$inputs" taskset -c 0-3 cargo test --lib --locked -j2)
+```
+
+[The native smoke check, the reuse test under Miri and both updated
+writer tests](results/upstream-miri.txt) passed. The smoke check includes
+an assertion on both attempts. The unchanged full library run above does
+not include this extra test or assertion. The reuse test exercises one
+short block twice. It does not prove all valid and malformed states safe.
