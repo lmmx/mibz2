@@ -1,29 +1,5 @@
 [
  {
-  "id": "cell-identifiers",
-  "kind": "cell",
-  "priority": 0.91,
-  "cell": "identifiers"
- },
- {
-  "id": "cell-composition",
-  "kind": "cell",
-  "priority": 0.9,
-  "cell": "composition"
- },
- {
-  "id": "cell-distinct",
-  "kind": "cell",
-  "priority": 0.89,
-  "cell": "distinct"
- },
- {
-  "id": "cell-algebra",
-  "kind": "cell",
-  "priority": 0.88,
-  "cell": "algebra"
- },
- {
   "id": "cell-format",
   "kind": "cell",
   "priority": 0.87,
@@ -208,5 +184,15 @@
   "prior": "words-repetitions",
   "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
   "priority": 0.51
+ },
+ {
+  "id": "feed-feed-scratch-residency",
+  "kind": "feed",
+  "title": "Per-worker scratch footprint and residency: cut the induced DRAM traffic and stage stalls by shrinking, aliasing or reordering the ~1.2 MB scratch (output eviction is E1, Links-over-Syms aliasing is W...",
+  "sig": "RawRuns->Output",
+  "brief": "Shipped call moves 4.121 B/B; 2.709 B/B is induced by a ~1.2 MB per-worker scratch evicted and refetched each block (vocab/prices.md). Bound E2 caps traffic-neutral bodies at 8.23 GB/s; 10 GB/s needs <=3.39 B/B. Attribute the 1.2 MB (links 4 B/row, page tape 2m + ~285 KB dictionary, arena, Syms/Runs, ThinQ); find exact narrower or aliased forms, cross-block placement (first-touched = previous block's last-touched lines), live-range-shortening stage orders. Price B/B removed and ms x1 stall per stage (wiring +7.63 ms). Read dead-ends.tsv:175 first; sub-additive with E1, W2. Plausibility 0.6.",
+  "prior": "memory-locality",
+  "source": "research/explorations/paid-inversion-climb/synth/FEED/scratch-residency.md",
+  "priority": 0.8
  }
 ]

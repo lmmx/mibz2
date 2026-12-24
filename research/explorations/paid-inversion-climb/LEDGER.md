@@ -23,3 +23,8 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb | R01 | c9 | cell-bands | sub-bar | ceiling 10.4 est 2.6 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/bands.md |
 | climb | R01 | c10 | cell-bands | pruned | ceiling 2.96 est -1.39 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/bands.md |
 | 2026-12-24T18:15Z | R01 | CAL | blind calibration (rule 8) | PASS at the checked stage; single pricer fails bookkeeping (0.41x) | C1 rejected (book 55.6/52.5 vs 71.7), C2 kept (saving ~21.0; realised ~14.1 x4, 0.67x), C3 rejected; native lane open for checked shortlist | synth/CAL/VERDICT.md |
+| climb | R01 | c11 | cell-wiring | pruned | ceiling 4.41 est -5.61 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/wiring.md |
+| climb | R01 | c12 | cell-induction | pruned | ceiling 0.24 est -1.53 p 0.01 | research/explorations/paid-inversion-climb/synth/INV1/induction.md |
+| climb | R01 | c13 | cell-cross-block | pruned | ceiling 4.94 est 0.45 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/cross-block.md |
+| climb | R01 | c14 | cell-composition | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/composition.md |
+| climb | R01 | c15 | cell-distinct | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/distinct.md |
