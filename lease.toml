@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Blocks that use all 256 byte values decode their MTF runs in the scalar front since the one-byte symbol handover (#3399); does the vector front reading the pos256 side list, and a short-piece RLE1 finish on the direct route, materially cut fresh decode of real binaries and source text with Wikidata unchanged?"
 checkpoint = "claude/project-thread-w67n30"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
