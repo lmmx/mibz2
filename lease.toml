@@ -11,4 +11,4 @@ question = "Fold crossing paths into cyclic text from run input without acquirin
 draws_on = ["research/cost-map@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/permutation-product-probes/derived-acquisition-by-composition@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
 checkpoint = "explore/run-text-fold"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
