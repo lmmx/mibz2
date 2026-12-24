@@ -3,6 +3,7 @@
     python3 tools/deliver.py OUT              # film, chapters, stills, poster, preview card
     python3 tools/deliver.py OUT --master M   # the same, from a master rendered earlier
     python3 tools/deliver.py OUT --stills     # only the still pictures
+    python3 tools/deliver.py OUT --page --master M   # only page.mp4, the small copy for the documentation page
 
 fframes draws and encodes every frame (`film render`). ffmpeg then makes one smaller encode of that master, with a
 key frame at the start of each chapter, and copies the chapters out of it without encoding again.
@@ -72,6 +73,17 @@ def film_and_chapters(master, out, words):
         sys.exit(f"the chapters add up to {total:.3f} s, the film is {seconds(film):.3f} s")
 
 
+def page_copy(master, out, words):
+    """A 1280 x 720 copy, small enough to keep in the repository: docs/site/assets/film/film.mp4."""
+    marks = out / "chapters.ffmetadata"
+    marks.write_text(run(words, "chapters", capture_output=True, text=True).stdout)
+    ffmpeg("-i", master, "-i", marks, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
+           "-vf", "scale=1280:720:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p", *BT709,
+           "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "30", "-g", "300",
+           "-movflags", "+faststart", out / "page.mp4")
+    marks.unlink()
+
+
 def stills(film, out):
     folder = out / "stills"
     folder.mkdir(exist_ok=True)
@@ -98,16 +110,20 @@ def main():
     ask.add_argument("out", type=Path)
     ask.add_argument("--master", type=Path, help="a full render made earlier; otherwise it is made now")
     ask.add_argument("--stills", action="store_true", help="only the still pictures")
+    ask.add_argument("--page", action="store_true", help="only the small copy for the documentation page")
     given = ask.parse_args()
     given.out.mkdir(parents=True, exist_ok=True)
     film, words = programs()
-    stills(film, given.out)
+    if not given.page:
+        stills(film, given.out)
     if given.stills:
         return
     master = given.master
     if master is None:
         master = given.out / "master.mp4"
         run(film, "render", "-o", master)
+    if given.page:
+        return page_copy(master, given.out, words)
     film_and_chapters(master, given.out, words)
 
 

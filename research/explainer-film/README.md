@@ -10,7 +10,8 @@ builds it or depends on it.
 | | |
 |---|---|
 | [`STORYBOARD.md`](STORYBOARD.md) | the picture language, and what happens in every scene |
-| [`SCRIPT.md`](SCRIPT.md) | the narration script beside the captions, with times |
+| [`SCRIPT.md`](SCRIPT.md) | the narration script beside the captions: every scene's and every line's start, to the frame, and the room each line has |
+| [`narration.srt`](narration.srt) | the narrator's lines alone, as subtitles, to record a voice against |
 | [`EVIDENCE.md`](EVIDENCE.md) | the release shown, what is illustrative, where the benchmarks come from, and where the picture simplifies |
 | [`FIGURES.md`](FIGURES.md) | every number on screen, and its source |
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
@@ -61,6 +62,7 @@ builds `corpora/wikidata.bz2`; give that path to both scripts with `--corpus`.
     python3 tools/deliver.py OUT                # the film, its chapters, the stills and the poster
 
 writes `film.mp4` with chapter markers, one MP4 for each chapter, and the still pictures named in `tools/stills.json`.
+With `--page` it writes only `page.mp4`, the 1280 × 720 copy that the documentation page plays.
 It needs `ffmpeg` for the last step only: fframes renders the whole film, and ffmpeg makes the smaller file and cuts it
 at the chapters.
 

@@ -44,6 +44,10 @@ recomputes each figure from the raw runs on the repository's `evidence` branch a
 | the wait for one row, 60 cycles | none: a memory probe | loads that each need the last one's answer, over 4 MiB, the other cores idle: 11.34 ns at 5.294 GHz | `distillate-i9/run-20261218T105848Z` |
 | what one thread can read, 5.8 GB/s, and the shares of one thread's cycles | **0.5.33** | cycle counters around each stage | `research/cost-map/results/i9-stage-counters.json` |
 
+The three bundles named `release-scaling/` are the runs that the release's History records were made from:
+`bench/release-in-memory/`, `bench/release-scaling/` and `bench/release-decode-parallel-x4/`, entries for 0.5.36. The
+16 points of the film's two curves equal the in-memory record's.
+
 Two clocks are never put on one axis. For the smallest file the project's own page gives 2.88 GB/s for `decode_parallel`
 because it times the whole process; the film's 5.38 GB/s is the call alone, and says so.
 
