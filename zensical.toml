@@ -343,7 +343,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Concepts" = [
   { "concepts/index.md" = "What mibz2 decodes, what it checks, and how it decodes in parallel." },
-  { "concepts/film.md" = "A silent seven-minute film of how mibz2 0.5.36 undoes bzip2's sort, with chapters, still pictures and a text account that says everything it shows." },
+  { "concepts/film.md" = "A silent seven-minute film of how mibz2 0.5.36 undoes bzip2's sort, with chapters, still pictures and an account in words." },
   { "concepts/couriers.md" = "mibz2's premise, memory-level parallelism in the inverse BWT, explained through couriers and a dispatcher: independent lanes, prefetching, the per-step cost that binds next, and the measurements." },
   { "concepts/checks.md" = "Which CRCs mibz2 checks and when, what its errors report, and the inputs it refuses." },
   { "concepts/how-it-works.md" = "How mibz2's threads, eight-stage Open pipeline, deferred direct placement, fallback walks, Lean proofs, and SIMD kernels fit together." },

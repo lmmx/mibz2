@@ -102,13 +102,15 @@ The same decoder can be called in three ways, and each leaves something else wai
 - **`BzReader::parallel_in_memory`** takes the whole compressed file in memory. Every block begins with the same 48-bit mark, so the threads first search the file for those marks together, and then each reads and decodes blocks of its own. The curve goes on to 7.8 GB/s, with all ten cores busy. With one to three threads version 0.5.35 still read memory like a stream, and 0.5.36 is 1.7 to 1.9 times as fast there.
 - **`decode_parallel`** returns one contiguous result. All of it is new memory, which the system hands out page by page as it is first touched: 204,786 pages for four copies of the file, where a reader sends the same few buffers round again. Past 1 GiB of result, version 0.5.35 had to start again as a stream and gave 3.0 GB/s for eight copies of the file; 0.5.36 does not, and gives 6.3. One and four copies, at 5.4 and 6.1 GB/s, are as before. These four speeds time the call alone, so they do not belong beside the two curves.
 
-| you have | the call | in Python | memory | first bytes | limited by |
-|---|---|---|---|---|---|
-| a pipe, a socket or a file | `BzReader::parallel` | `mibz2.open` | a few blocks per thread | after 4 MiB of input, or at its end | one thread, in order |
-| a whole `.bz2`, read or mapped to memory | `BzReader::parallel_in_memory` | | a few blocks per thread | after a search for block marks | your cores |
-| the whole `.bz2`, and room for the result | `decode_parallel` | `mibz2.decompress` | the whole result | when all is done | cores and new memory |
-| one thread | `BzReader::new`, or `decode` | | | | |
-| data you push in | `StreamDecoder`, whose `next_block` lends you each block | | | | |
+| | `BzReader::parallel` | `BzReader::parallel_in_memory` | `decode_parallel` |
+|---|---|---|---|
+| **you have** | a pipe, a socket or a file | a whole `.bz2`, read or mapped to memory | the whole `.bz2`, and room for the result |
+| **memory** | a few blocks per thread | a few blocks per thread | the whole result |
+| **first bytes** | after 4 MiB of input, or at its end | after a search for block marks | when all is done |
+| **limited by** | one thread, in order | your cores | cores and new memory |
+| **in Python** | `mibz2.open` | Rust only | `mibz2.decompress` |
+
+For one thread there are `BzReader::new` and `decode`, and for data that your program pushes in there is `StreamDecoder`, whose `next_block` lends you each block.
 
 Only on x86-64 Linux, as a rule with eight or more cores, do the second and third call search for the marks; elsewhere they read in order, like the first. [Which API should I use?](../getting-started/which-api.md) compares the calls at more length. Its speeds time the whole program, so they are lower than the film's. The [quickstart](../getting-started/quickstart.md) has code.
 
