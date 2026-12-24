@@ -87,7 +87,7 @@ def ppl(B, prepaired=True):
     init_active = ns + len(dg) + len(ig)
     # elimination (same loop as bands_census.shipped)
     left = n - int(lit.sum())
-    steps = puts = put_bytes = 0
+    steps = puts = put_bytes = cold = 0
     kinds = dict(sc=0, bw=0, tw=0, eq=0)
     x, y = prev[0][0], prev[1][0]
     aw, bw = width[x], width[y]; wx, wy = word[x], word[y]
@@ -104,6 +104,7 @@ def ppl(B, prepaired=True):
             wd = wx
         else:
             wd = wx + wy; puts += 1; put_bytes += len(wd)
+            cold += len(wd) > 16
         if aw < bw:
             kinds["bw"] += 1
             px = prev[0][x]; nxt[0][px] = 0; ny = nxt[0][y]
@@ -167,7 +168,7 @@ def ppl(B, prepaired=True):
             if in_node == width[i]:
                 i = nxt[0][i]; in_node = 0
     return dict(init_active=init_active, lit_nodes=len(lr), dg=len(dg), ig=len(ig), steps=steps, puts=puts,
-                put_bytes=put_bytes, final_nodes=final_nodes, bands=bands, **kinds)
+                put_bytes=put_bytes, cold_puts=cold, final_nodes=final_nodes, bands=bands, **kinds)
 
 
 def exact(B, bands):

@@ -83,7 +83,7 @@ def shipped(B):
         nxt[side][p] = 0; prev[side][0] = p
     init_nodes = len(width) - 1
     # elimination
-    left = n; steps = puts = put_bytes = 0; kinds = dict(sc=0, bw=0, tw=0, eq=0)
+    left = n; steps = puts = put_bytes = cold = 0; kinds = dict(sc=0, bw=0, tw=0, eq=0)
     x, y = prev[0][0], prev[1][0]
     aw, bw = width[x], width[y]; wx, wy = word[x], word[y]
     while left:
@@ -99,6 +99,7 @@ def shipped(B):
             wd = wx
         else:
             wd = wx + wy; puts += 1; put_bytes += len(wd)
+            cold += len(wd) > 16
         if aw < bw:
             kinds["bw"] += 1
             px = prev[0][x]; nxt[0][px] = 0; ny = nxt[0][y]
@@ -162,7 +163,7 @@ def shipped(B):
                 i = nxt[0][i]; in_node = 0
     final = init_nodes - kinds["eq"] - kinds["sc"]
     return dict(ns=ns, init_nodes=init_nodes, steps=steps, puts=puts, put_bytes=put_bytes,
-                final=final, bands=bands, **kinds)
+                cold_puts=cold, final=final, bands=bands, **kinds)
 
 
 # ---------------------------------------------------------------- tour-side reference (per retained row)
