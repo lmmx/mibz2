@@ -1,6 +1,6 @@
 """Build only in an empty directory. The PR is a source dependency, never the base."""
 
-import pathlib, subprocess, sys
+import os, pathlib, subprocess, sys
 
 here = pathlib.Path(__file__).resolve().parent
 root = here.parents[2]
@@ -62,7 +62,13 @@ if variant != "base":
         "src/runs.rs",
         "src/runs",
     )
-    subprocess.run(["git", "apply", "-"], input=diff, cwd=out, check=True)
+    # git apply from a subdirectory of a checkout silently filters out paths
+    # outside that subdirectory. This archive has its own source root, even
+    # when the caller places the archive inside target/ for a dry run.
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE")}
+    env["GIT_CEILING_DIRECTORIES"] = str(out.parent)
+    subprocess.run(["git", "apply", "-"], input=diff, cwd=out, check=True, env=env)
+    assert (out / "src/runs/ranks.rs").is_file()
     change(
         "src/open.rs",
         "impl SeqRouted {",
