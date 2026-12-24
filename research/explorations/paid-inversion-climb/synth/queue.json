@@ -1,15 +1,5 @@
 [
  {
-  "id": "seed-dyn-rope-elim-materialize-strips",
-  "kind": "seed",
-  "title": "Rope elimination with final-word materialisation at seal (from strips)",
-  "sig": "Strips->Bands",
-  "brief": "Strips->Bands (budget 42.67; replaces arena+eliminate+seal 53.251), D1 rope-elim-materialize: existing arena 9.819 + elim_rope (rope-node joins, no tape copies; lb 12.01 / est 20.3) + seal_materialize (InducedRope->Bands, final band words only; lb 7.90 / est 17.19). lb 29.73 / est 47.31: misses by 4.6 without the wire fusion. Shares the library step elim_rope with the Arena+ThinQ->Links rope pick; decisive counts are rope-node reachability and expansion visits (Python elimination replay, build-free). Precedents: L16 SLP 1.110x, #4010 nested composition 1.97x. p 0.02.",
-  "prior": "grammar-slp",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
-  "priority": 0.51
- },
- {
   "id": "seed-dyn-class-string-matching-prune",
   "kind": "seed",
   "title": "Class-string stable matching for bands (recorded prune F4)",
@@ -60,16 +50,6 @@
   "priority": 0.5025
  },
  {
-  "id": "seed-words-rankcut-level-composition",
-  "kind": "seed",
-  "title": "Branch-free level-batched nested composition with rank cuts",
-  "sig": "Strips->Bands",
-  "brief": "Strips->Bands (budget 42.67): level-synchronous composition on the container forest (83.2% of strip images lie in one strip x1). A strip's pieces = its container's pieces cut to the image by two rank queries on a piece-start bitvector (~112 KB, L2) + bulk translated copy, stream-compacted, no per-piece branches; words as suffix references, only distinct LONG words (24-157 KiB/block) flattened at seal; exact-chain fold pre-pass. lb 15.2 / est ~48, unc 1.0. #4010 v1/v2 died on control flow (1.52x instr, 2.57x misp). Kill: simulate the level schedule; STOP if work > ~3x compositions. p 0.03.",
-  "prior": "succinct-rank",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
-  "priority": 0.515
- },
- {
   "id": "seed-words-chainfold-strips-bands",
   "kind": "seed",
   "title": "Exact-chain strip fold for band construction (no wire share)",
@@ -88,16 +68,6 @@
   "prior": "order-monotone",
   "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
   "priority": 0.51
- },
- {
-  "id": "seed-sys-wire-run-contract",
-  "kind": "seed",
-  "title": "Literal contraction fused into wiring at run granularity (CLinks, LitMap)",
-  "sig": "Induced+ThinQ->Output",
-  "brief": "Induced+ThinQ->Output (budget 183.97): alphabet-DAG literal contraction fused into wiring per run, 4 B links at original row index. Seal emits LitMap (0.5); wiring flags pulled targets by L1 LitMap gather; per run of pulled targets (4,028 runs/block, 10.49 rows) one affine band lookup; writes CLinks. Exact on 13,428 small cases (K=1,3,inf); cycle safety AlphabetDagElim.lean:79. Cuts 31.45% (K=1) / 42.80% (K=3) of visits (dev). K3 est 193.5 / lb 156.8; K1 193.7 / 167.5. Decisive: realised ns per removed visit (L138 1.074x; 60% haircut). Bands+ThinQ->Output variant ~4-5 ms more. p 0.03.",
-  "prior": "graph-contraction",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
-  "priority": 0.515
  },
  {
   "id": "seed-sys-chase-mtf-coschedule",

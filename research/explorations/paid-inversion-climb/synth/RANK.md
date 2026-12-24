@@ -1,6 +1,6 @@
-# Climb ranking (checkpoint 4)
+# Climb ranking (checkpoint 5)
 
-Tasks done 21 of 120; search effort: inventors 21, checkers 11, feed polls 10 (search effort is never charged to the decoder).
+Tasks done 25 of 120; search effort: inventors 25, checkers 11, feed polls 10 (search effort is never charged to the decoder).
 Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured prices; none is a measured wall time. Native implementation and timing stay held until the blind calibration in ../synth/CAL passes.
 
 ## Shortlist (realistic saving >= bar, reproduced, semantics checked or proved)
@@ -9,7 +9,9 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 
 ## Survivors (charged ceiling >= bar), best first
 
-(none yet)
+| id | mechanism | signature | ceiling ms x1 | est saving ms x1 | p | novelty | next action | file |
+|---|---|---|---:|---:|---:|---|---|---|
+| c30 | S1 CSP: class-split page spelling. A test-free slot pass with true adv... | ClassTape + ClassDict -> Output (new typ... | 15.15 | 7.7 | 0.07 | new-representation | Native lane, cheapest kill/raise step: in the existing lv_pmu harness (research/exploratio... | research/explorations/paid-inversion-climb/synth/INV1/spelling.md |
 
 ## Below the bar (kept for composition, not refined)
 
@@ -17,7 +19,7 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 - c6 One-YMM recency head: vperm2i128 + 2 vpshufb + vpor on lane-regrouped STEPS rows, one-regi...: ceiling 3.81, est 1.5 (research/explorations/paid-inversion-climb/synth/INV1/mtf.md)
 - c25 S2: the shipped single-pass loop over the ClassTape representation (pre-scaled signed code...: ceiling 3, est 1.2 (research/explorations/paid-inversion-climb/synth/INV1/spelling.md)
 
-## Pruned (23)
+## Pruned (26)
 
 - c1 STOP for Syms -> Runs: AVX2 slot floor caps any exact MTF/RLE2 body at 8.53 ms x...: inventor STOP: Every exact body for Syms -> Runs on the AVX2 i9 has a charged ceiling of at most 8.53 ms x1, below the 10.58 bar, even with free bitmaps, a trimmed walk and mispredicts granted. The bi... (research/explorations/paid-inversion-climb/synth/INV1/mtf.md)
 - c2 STOP: two-loop joint-front levers on #3940 (LUT shape, handoff, MTF list, carrie...: inventor STOP: Every two-loop lever's free-oracle ceiling is below the 10.58 bar: the largest is MTF moves free at 10.35, and that oracle is unattainable by rigidity. The one oracle over the bar, ever... (research/explorations/paid-inversion-climb/synth/INV1/front-joint.md)
@@ -43,19 +45,19 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 - c23 The (L,F) pair decision moved into Pass 1 via a ThinBits bit-field read per thin...: inventor STOP: The ceiling with classification at the 4-wide floor is 0.58 ms x1 (5.11 even with free classification), far below 10.58. The realistic saving is -5.8 ms x1 (-7.9 held-out). Moving the d... (research/explorations/paid-inversion-climb/synth/INV1/identifiers.md)
 - c24 RankCert16: window-certified 16-entry MTF head (one XMM shuffle, no far check, i...: inventor STOP: The standalone ceiling is 1.95 ms x1 (2.27 held-out) and the realistic saving 1.11 (1.27 held-out), well below 10.58. Even on top of c1's generous floor body the total is 9.17 (10.25 wi... (research/explorations/paid-inversion-climb/synth/INV1/identifiers.md)
 - c26 STOP (duplicate): climb instance b already covers the seed pick seed-dyn-rope-el...: inventor STOP: The principal redirect (f10c0d257a) gives this seed pick to climb instance b. b built, priced and checked it: b2 is a STOP (best rope body V3, ceiling 5.49, est -3.24 x1) and b12 is a c... (research/explorations/paid-inversion-climb/synth/C/seed-dyn-rope-elim-fused-sealwire.md)
+- c27 STOP (duplicate, bound verified): the exact-chain strip fold as a separate branc...: inventor STOP: x1 gross saving, realistic / ceiling: 9.37 / 12.25 (arena 3.09/3.62, eliminate 4.34/5.03 at the corrected BM8 22.4/24.6 ns a step, seal 1.24/1.75, wire 0.70/1.63 at the measured 3.75 ns... (research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-merge-pass.md)
+- c28 STOP (duplicate): climb instance b already covers the seed pick seed-sys-chase-h...: inventor STOP: Principal redirect f10c0d257a gives this seed to instance b, which built, priced and checked every placement. b4: inventor STOP, ceiling 7.8 < 10.58 even in a window model that is 2.3-3... (research/explorations/paid-inversion-climb/synth/C/seed-sys-chase-huff-coschedule.md)
+- c29 STOP (duplicate, bound verified): climb instance b already covers the seed pick ...: inventor STOP: Duplicate under the principal redirect f10c0d257a. Instance b covers this pick completely and an independent checker has confirmed it, and instance a reproduced the binding numbers byte... (research/explorations/paid-inversion-climb/synth/C/seed-words-rankcut-level-composition.md)
 
 ## Queue
 
-- seed-dyn-rope-elim-materialize-strips (seed, priority 0.51)
 - seed-dyn-class-string-matching-prune (seed, priority 0.50)
 - seed-dyn-census-floor-order (seed, priority 0.50)
 - seed-dyn-rope-elim-materialize-arena (seed, priority 0.51)
 - seed-dyn-links-tour-chase-prunes (seed, priority 0.50)
 - seed-dyn-bands-tour-chase-prunes (seed, priority 0.50)
-- seed-words-rankcut-level-composition (seed, priority 0.52)
 - seed-words-chainfold-strips-bands (seed, priority 0.51)
 - seed-words-aa-interval-fused-sealwire (seed, priority 0.51)
-- seed-sys-wire-run-contract (seed, priority 0.52)
 - seed-sys-chase-mtf-coschedule (seed, priority 0.51)
 - seed-sys-copy-phrase-spell (seed, priority 0.51)
 

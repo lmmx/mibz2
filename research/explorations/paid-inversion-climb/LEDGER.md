@@ -60,3 +60,7 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb | R01 | c24 | cell-identifiers | pruned | ceiling 1.95 est 1.11 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/identifiers.md |
 | climb | R01 | c25 | cell-spelling | sub-bar | ceiling 3 est 1.2 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/spelling.md |
 | climb | R01 | c26 | seed-dyn-rope-elim-fused-sealwire | pruned | ceiling 9.11 est -3.24 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-dyn-rope-elim-fused-sealwire.md |
+| climb | R01 | c27 | seed-words-chainfold-merge-pass | pruned | ceiling 10.42 est 5.42 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-merge-pass.md |
+| climb | R01 | c28 | seed-sys-chase-huff-coschedule | pruned | ceiling 7.82 est 0.7 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-sys-chase-huff-coschedule.md |
+| climb | R01 | c29 | seed-words-rankcut-level-composition | pruned | ceiling 27.26 est -1.38 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-words-rankcut-level-composition.md |
+| climb | R01 | c30 | cell-spelling | survivor | ceiling 15.15 est 7.7 p 0.07 | research/explorations/paid-inversion-climb/synth/INV1/spelling.md |
