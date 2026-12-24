@@ -278,6 +278,13 @@ fn run<const T: usize>(b: &corpus::Block, base: &Runs, init: u128) {
         base.xs.len()
     );
 }
+#[cfg(overlap)]
+mod overlap;
+#[cfg(overlap)]
+fn main() {
+    overlap::bench()
+}
+#[cfg(not(overlap))]
 fn main() {
     println!("id\tn\tm\tt\tlabelled\tseeds\tloops\tqueries\tused\tbase_ns\tlayer_ns\tquery_ns\temit_ns\tsettle_ns\tcrc_ns\tbytes\tr");
     corpus::blocks(|b| {
