@@ -1,6 +1,6 @@
 claim: decoder-composition--stream-source-pool
 by: decoder-composition--stream-source-pool
-outcome: progress
+outcome: partial
 evidence: PR #3923; research/composition-probes/stream-source-pool/shape/README.md
 
 # The file pool takes the stream decoder's shape while blocks walk
