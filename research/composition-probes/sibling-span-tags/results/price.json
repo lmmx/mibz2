@@ -1,0 +1,50 @@
+{
+ "direct": {
+  "bar": 10.58,
+  "T_twin_lanes (#4010)": {
+   "saved": 28.17,
+   "added": 9.18,
+   "net": 18.99,
+   "allowed": 8.41,
+   "chased_fraction": 0.7599
+  },
+  "tags_death_lanes": {
+   "saved": 35.5,
+   "added": 10.97,
+   "net": 24.53,
+   "allowed": 13.95,
+   "chased_fraction": 0.7009
+  },
+  "tags_wider_lanes": {
+   "saved": 37.8,
+   "added": 13.96,
+   "net": 23.83,
+   "allowed": 13.25,
+   "chased_fraction": 0.6926
+  }
+ },
+ "par_fused": {
+  "bar": 8.05,
+  "T_twin_lanes (#4010)": {
+   "saved": 20.89,
+   "added": 8.97,
+   "net": 11.92,
+   "allowed": 3.87,
+   "chased_fraction": 0.7599
+  },
+  "tags_death_lanes": {
+   "saved": 26.29,
+   "added": 10.62,
+   "net": 15.66,
+   "allowed": 7.61,
+   "chased_fraction": 0.7009
+  },
+  "tags_wider_lanes": {
+   "saved": 27.87,
+   "added": 13.35,
+   "net": 14.52,
+   "allowed": 6.47,
+   "chased_fraction": 0.6926
+  }
+ }
+}
