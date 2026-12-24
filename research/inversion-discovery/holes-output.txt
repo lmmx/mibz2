@@ -1,0 +1,251 @@
+{
+ "blocks": 4476,
+ "routes": {
+  "par_fused": {
+   "total_ms_x1": 268.415,
+   "bar_ms_x1": 8.052,
+   "stages": {
+    "scan+huffman": 40.886,
+    "mtf": 32.273,
+    "pass1": 33.408,
+    "arena": 8.823,
+    "eliminate": 29.351,
+    "seal": 9.673,
+    "wire": 8.99,
+    "chase": 38.073,
+    "spell+check": 60.585
+   }
+  },
+  "direct": {
+   "total_ms_x1": 352.677,
+   "bar_ms_x1": 10.58,
+   "stages": {
+    "scan+huffman": 41.586,
+    "mtf": 32.537,
+    "pass1": 34.534,
+    "arena": 9.819,
+    "eliminate": 32.666,
+    "seal": 10.766,
+    "wire": 13.312,
+    "chase": 42.644,
+    "spell+check": 127.829
+   }
+  }
+ },
+ "control_3940": {
+  "possible": true,
+  "budget": 57.63,
+  "body": 45.6,
+  "affordable": true
+ },
+ "control_3993": {
+  "strict_rise": {
+   "budget_ns_per_run": 2.82,
+   "body_ns_per_run": [
+    8.77,
+    10.08
+   ],
+   "rejected": true
+  },
+  "two_range": {
+   "budget_ns_per_run": 2.06,
+   "body_ns_per_run": [
+    6.99,
+    6.78
+   ],
+   "rejected": true
+  }
+ },
+ "nested_composition": {
+  "budget": 39.79,
+  "body_vm_ratio_scaled": 93.38
+ },
+ "part2_links_output": {
+  "par_fused": {
+   "floors": {
+    "first_touch": 0.0,
+    "crc": 10.09,
+    "stores": 3.56
+   },
+   "budget_after_floors": 76.96,
+   "bar": 8.05,
+   "A_adjacent_written": {
+    "saved": 29.24,
+    "added": 16.17,
+    "net": 13.07,
+    "clears_bar": true
+   },
+   "A_twelve_lanes": {
+    "saved": 28.52,
+    "added": 16.05,
+    "net": 12.47,
+    "clears_bar": true
+   },
+   "T_twin_text": {
+    "saved": 25.06,
+    "added": 9.62,
+    "net": 15.44,
+    "clears_bar": true,
+    "full_charge_net": -21.13
+   },
+   "T_twin_lanes": {
+    "saved": 20.89,
+    "added": 8.97,
+    "net": 11.92,
+    "clears_bar": true,
+    "full_charge_net": -18.38
+   },
+   "B_adjacent_either_side": {
+    "saved": 45.59,
+    "added": 23.1,
+    "net": 22.5,
+    "clears_bar": true
+   },
+   "C_lz77_oracle": {
+    "saved": 84.0,
+    "added": 15.67,
+    "net": 68.33,
+    "clears_bar": true
+   }
+  },
+  "direct": {
+   "floors": {
+    "first_touch": 41.34,
+    "crc": 10.09,
+    "stores": 3.56
+   },
+   "budget_after_floors": 104.9,
+   "bar": 10.58,
+   "A_adjacent_written": {
+    "saved": 39.78,
+    "added": 17.03,
+    "net": 22.75,
+    "clears_bar": true
+   },
+   "A_twelve_lanes": {
+    "saved": 38.82,
+    "added": 16.9,
+    "net": 21.91,
+    "clears_bar": true
+   },
+   "T_twin_text": {
+    "saved": 33.79,
+    "added": 9.87,
+    "net": 23.92,
+    "clears_bar": true,
+    "full_charge_net": -12.65
+   },
+   "T_twin_lanes": {
+    "saved": 28.17,
+    "added": 9.18,
+    "net": 18.99,
+    "clears_bar": true,
+    "full_charge_net": -11.31
+   },
+   "B_adjacent_either_side": {
+    "saved": 62.09,
+    "added": 24.54,
+    "net": 37.55,
+    "clears_bar": true
+   },
+   "C_lz77_oracle": {
+    "saved": 112.76,
+    "added": 16.52,
+    "net": 96.24,
+    "clears_bar": true
+   }
+  }
+ },
+ "part2_passes": [
+  "T_twin_text",
+  "T_twin_lanes"
+ ]
+}
+234 holes, 198 possible, 198 possible with budget
+RawRuns            -> Output         yes pf  254.01 direct  335.11 ms    10.17 ns/syms
+Syms               -> Output         yes pf  213.12 direct  293.53 ms     8.53 ns/syms
+RawRuns            -> Tour           yes pf  193.43 direct  207.28 ms     7.75 ns/syms
+Runs               -> Output         yes pf  180.85 direct  260.99 ms    11.08 ns/runs
+RawRuns            -> Links          yes pf  155.35 direct  164.64 ms     6.22 ns/syms
+Syms               -> Tour           yes pf  152.54 direct  165.70 ms     6.11 ns/syms
+ThinQ+Strips       -> Output         yes pf  147.44 direct  226.46 ms     5.55 ns/m
+RawRuns            -> ThinQ+Bands    yes pf  146.36 direct  151.33 ms     5.86 ns/syms
+ThinQ+Arena        -> Output         yes pf  138.62 direct  216.64 ms     5.22 ns/m
+Runs               -> Tour           yes pf  120.27 direct  133.16 ms     7.37 ns/runs
+Syms               -> Links          yes pf  114.47 direct  123.05 ms     4.58 ns/syms
+ThinQ+Induced      -> Output         yes pf  109.27 direct  183.97 ms     4.11 ns/m
+RawRuns            -> ThinQ+Arena    yes pf  107.34 direct  107.90 ms     4.30 ns/syms
+Syms               -> ThinQ+Bands    yes pf  105.48 direct  109.74 ms     4.22 ns/syms
+ThinQ+Bands        -> Output         yes pf   99.60 direct  173.20 ms     3.75 ns/m
+RawRuns            -> ThinQ+Strips   yes pf   98.52 direct   98.08 ms     3.95 ns/syms
+Links              -> Output         yes pf   90.61 direct  159.89 ms     3.41 ns/m
+ThinQ+Strips       -> Tour           yes pf   86.86 direct   98.63 ms     3.27 ns/m
+Runs               -> Links          yes pf   82.19 direct   90.52 ms     5.04 ns/runs
+ThinQ+Arena        -> Tour           yes pf   78.04 direct   88.81 ms     2.94 ns/m
+Runs               -> ThinQ+Bands    yes pf   73.20 direct   77.20 ms     4.49 ns/runs
+Syms               -> ThinQ+Arena    yes pf   66.45 direct   66.31 ms     2.66 ns/syms
+RawRuns            -> Runs           yes pf   65.11 direct   63.54 ms     2.61 ns/syms
+Syms               -> ThinQ+Strips   yes pf   57.63 direct   56.49 ms     2.31 ns/syms
+Tour               -> Output         yes pf   52.53 direct  117.25 ms     1.98 ns/m
+ThinQ+Strips       -> Links          yes pf   48.78 direct   55.98 ms     1.84 ns/m
+ThinQ+Induced      -> Tour           yes pf   48.68 direct   56.14 ms     1.83 ns/m
+ThinQ+Arena        -> Links          yes pf   39.96 direct   46.16 ms     1.50 ns/m
+RawRuns            -> Bands          yes pf   39.79 direct   42.67 ms     1.59 ns/syms
+Syms               -> Bands          yes pf   39.79 direct   42.67 ms     1.59 ns/syms
+Runs               -> Bands          yes pf   39.79 direct   42.67 ms     2.44 ns/runs
+Strips             -> Bands          yes pf   39.79 direct   42.67 ms    52.71 ns/strips
+ThinQ+Bands        -> Tour           yes pf   39.01 direct   45.38 ms     1.47 ns/m
+Runs               -> ThinQ+Arena    yes pf   34.18 direct   33.77 ms     2.09 ns/runs
+RawRuns            -> Syms           yes pf   32.83 direct   31.01 ms     1.31 ns/syms
+Arena              -> Bands          yes pf   30.97 direct   32.85 ms    41.02 ns/strips
+RawRuns            -> Induced        yes pf   30.12 direct   31.90 ms     1.21 ns/syms
+Syms               -> Induced        yes pf   30.12 direct   31.90 ms     1.21 ns/syms
+Runs               -> Induced        yes pf   30.12 direct   31.90 ms     1.85 ns/runs
+Strips             -> Induced        yes pf   30.12 direct   31.90 ms    39.89 ns/strips
+Links              -> Tour           yes pf   30.02 direct   32.06 ms     1.13 ns/m
+Runs               -> ThinQ+Strips   yes pf   25.36 direct   23.95 ms     1.55 ns/runs
+Syms               -> Runs           yes pf   24.22 direct   21.96 ms     0.97 ns/syms
+Arena              -> Induced        yes pf   21.30 direct   22.09 ms    28.21 ns/strips
+ThinQ+Induced      -> Links          yes pf   10.61 direct   13.50 ms     0.40 ns/m
+Induced            -> Bands          yes pf    1.62 direct    0.19 ms     1.96 ns/bands
+ThinQ+Bands        -> Links          yes pf    0.94 direct    2.73 ms     0.04 ns/m
+RawRuns            -> Arena          yes pf    0.77 direct   -0.76 ms     0.03 ns/syms
+Syms               -> Arena          yes pf    0.77 direct   -0.76 ms     0.03 ns/syms
+Runs               -> Arena          yes pf    0.77 direct   -0.76 ms     0.05 ns/runs
+Strips             -> Arena          yes pf    0.77 direct   -0.76 ms     1.02 ns/strips
+ThinQ              -> Output         NO  pf  147.44 direct  226.46 ms     5.55 ns/m
+Strips             -> Output         NO  pf  147.44 direct  226.46 ms   195.28 ns/strips
+Arena              -> Output         NO  pf  138.62 direct  216.64 ms   183.60 ns/strips
+Strips+Arena       -> Output         NO  pf  138.62 direct  216.64 ms   183.60 ns/strips
+Induced            -> Output         NO  pf  109.27 direct  183.97 ms   131.99 ns/bands
+Strips+Induced     -> Output         NO  pf  109.27 direct  183.97 ms   131.99 ns/bands
+Arena+Induced      -> Output         NO  pf  109.27 direct  183.97 ms   131.99 ns/bands
+Bands              -> Output         NO  pf   99.60 direct  173.20 ms   120.31 ns/bands
+Strips+Bands       -> Output         NO  pf   99.60 direct  173.20 ms   120.31 ns/bands
+Arena+Bands        -> Output         NO  pf   99.60 direct  173.20 ms   120.31 ns/bands
+Induced+Bands      -> Output         NO  pf   99.60 direct  173.20 ms   120.31 ns/bands
+ThinQ              -> Tour           NO  pf   86.86 direct   98.63 ms     3.27 ns/m
+Strips             -> Tour           NO  pf   86.86 direct   98.63 ms   115.04 ns/strips
+Arena              -> Tour           NO  pf   78.04 direct   88.81 ms   103.36 ns/strips
+Strips+Arena       -> Tour           NO  pf   78.04 direct   88.81 ms   103.36 ns/strips
+ThinQ              -> Links          NO  pf   48.78 direct   55.98 ms     1.84 ns/m
+Strips             -> Links          NO  pf   48.78 direct   55.98 ms    64.61 ns/strips
+Induced            -> Tour           NO  pf   48.68 direct   56.14 ms    58.81 ns/bands
+Strips+Induced     -> Tour           NO  pf   48.68 direct   56.14 ms    58.81 ns/bands
+Arena+Induced      -> Tour           NO  pf   48.68 direct   56.14 ms    58.81 ns/bands
+Arena              -> Links          NO  pf   39.96 direct   46.16 ms    52.93 ns/strips
+Strips+Arena       -> Links          NO  pf   39.96 direct   46.16 ms    52.93 ns/strips
+ThinQ              -> Bands          NO  pf   39.79 direct   42.67 ms     1.50 ns/m
+Bands              -> Tour           NO  pf   39.01 direct   45.38 ms    47.12 ns/bands
+Strips+Bands       -> Tour           NO  pf   39.01 direct   45.38 ms    47.12 ns/bands
+Arena+Bands        -> Tour           NO  pf   39.01 direct   45.38 ms    47.12 ns/bands
+Induced+Bands      -> Tour           NO  pf   39.01 direct   45.38 ms    47.12 ns/bands
+ThinQ              -> Induced        NO  pf   30.12 direct   31.90 ms     1.13 ns/m
+Induced            -> Links          NO  pf   10.61 direct   13.50 ms    12.82 ns/bands
+Strips+Induced     -> Links          NO  pf   10.61 direct   13.50 ms    12.82 ns/bands
+Arena+Induced      -> Links          NO  pf   10.61 direct   13.50 ms    12.82 ns/bands
+Bands              -> Links          NO  pf    0.94 direct    2.73 ms     1.13 ns/bands
+Strips+Bands       -> Links          NO  pf    0.94 direct    2.73 ms     1.13 ns/bands
+Arena+Bands        -> Links          NO  pf    0.94 direct    2.73 ms     1.13 ns/bands
+Induced+Bands      -> Links          NO  pf    0.94 direct    2.73 ms     1.13 ns/bands
+ThinQ              -> Arena          NO  pf    0.77 direct   -0.76 ms     0.03 ns/m
