@@ -1,0 +1,13 @@
+id = "decoder-composition--heavy-tail-huff-tables"
+holder = "claude-code"
+instance = "7e53149f064ef63d"
+session = "39b57642ab68"
+claimed_at = "2026-12-24T07:49:15+00:00"
+expires = "2026-12-24T13:49:15+00:00"
+owned_paths = ["research/composition-probes/heavy-tail-huff-tables/"]
+mechanisms = ["per-table-long-code-route-by-kraft-tail"]
+programmes = ["decoder-composition"]
+question = "On tables whose Kraft mass beyond the 10-bit root is large (real binaries: 5-6% of lookups against 1.4% on Wikidata), does a per-table choice of long-code route or wider single-symbol root, made only from the code lengths, cut whole-scan CPU on held-out real binaries with no loss on Wikidata?"
+checkpoint = "claude/project-thread-wrfyy2"
+base = "89bf5174b7d688baa31b74cc22eb6cfae4620adb"
+released = false
