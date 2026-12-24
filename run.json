@@ -5,11 +5,11 @@
   "custodian": "1022fdce7bea964d",
   "custody_deadline": "2026-12-24T09:39:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, both started, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). 08:49Z: both idle but not terminal, awaiting CI on their own PRs, #3988 at d06e8538 and #3991 at ee53a9b9; holds decoder-composition--heavy-tail-huff-tables and decoder-composition--run-charged-table-arity live; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "Closed on the owner's 09:03Z instruction to hand off without waiting for CI (depart, not retire: neither peer archived). 2 of 2 started, 0 refused, no refill. Both terminal: raw git status clean, swarm.py depart 'work preserved' exit 0, holds released on origin, check-ins cancelled. #3988 open at 4015cc52, continuation decoder-composition--heavy-tail-huff-tables--review-and-i9: safety review and bench-heavy-tail-huff-i9 claimable, no production merge before the physical results. #3991 (STOP) open at 61eaaede, continuation decoder-composition--run-charged-table-arity--integrate. native archives=0; verified terminal departures=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:39:58Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:49:38Z"
+  "updated_at": "2026-12-24T09:26:47Z"
 }
