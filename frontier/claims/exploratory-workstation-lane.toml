@@ -4,13 +4,14 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "review"
-pr = 3856
+status = "open"
 owned_paths = [".github/workflows/run-signal.yml", ".github/workflows/exploratory-check.yml", "bench/exploratory.py", "bench/test_exploratory.py", "bench/test_exploratory_lane.py", "bench/run_requests.py", "bench/test_run_requests.py", "bench/run-queue.sh", "bench/await-submit.sh", "bench/receipt.sh", "bench/submit.sh", "bench/test_submit.py", "bench/workstation-queue.txt", "docs/ops/run-requests.md", "frontier/OPERATIONS.md"]
 mechanisms = ["workstation-ready-signal", "workstation-exploratory-lane"]
 needs_louis = ""
 question = """
 Owner sign-off, Louis, 21 December 2026: production-grade gating (independent review, full CI, ab-recipe-validation, a merge to master) costs about 75 minutes per research-only experiment on the i9 workstation. A recipe whose diff touches nothing in src/, Cargo.toml or Cargo.lock may be signalled ready directly from its pushed branch head once a fast check passes: the recipe builds and its own validate-bench-* recipe passes, nothing else. Exploratory runs are labelled exploratory in the queue, the evidence branch and every record, and can never serve as acceptance or adoption evidence. The runner resets to a clean checkout of the signalled head before and after each exploratory run, discarding untracked files. Exclusive holds, the time cap and custody are unchanged.
+
+Narrowed 23 December 2026 (consolidation, master 0164e72d; delta `2026-12-23-reconcile-merged-review-cards.md`): `#3856` merged (`2a6417735125dc7c4d7319d7f97dd21192dc3432`, exact head `7bf77c2efc28bf99fafce0369ab5edd50dfa963d`, CI green, no `hold/exploratory-workstation-lane` ref on origin). Removed stale `pr = 3856` pointer; remaining verification obligations are (1) record independent scrutiny of the gate change (`#3856` has no GitHub review object, 0 inline review comments, and no `frontier/` review record), and (2) verify `.github/workflows/exploratory-check.yml` on the first live `lane=exploratory` row (caveat in `frontier/deltas/2026-12-21-exploratory-workstation-lane.md`). Frozen `stop_test` and `done_when` are unchanged.
 """
 why = """
 A research-only recipe changes no decoder code, so the review, CI and merge of the production gate protect nothing the run could harm, yet they dominate the time to a measurement. The lane removes exactly those gates for exactly that class of diff and keeps every gate that bounds the machine's time, ownership and evidence.

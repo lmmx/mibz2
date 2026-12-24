@@ -4,8 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write", "long-context"]
 priority = 1
-status = "review"
-pr = 3281
+status = "open"
 owned_paths = ["frontier/tools/research_intent.py", "tests/test_research_intent.py", "frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["research-intent-pressure"]
 regulates = ["pressure-sensing"]
@@ -54,6 +53,8 @@ tests for that rendering hook and the shared editorial exclusion. It reads progr
 model and blog identities read-only and attracts at most one assessment per programme identity.
 Direct frontier.py/pressure_relief.py changes, if still needed, are a later take in this claim once
 those holds release; they widen owned_paths through an ordinary card edit, not a new claim.
+
+Narrowed 23 December 2026 (consolidation, master 0164e72d; delta `2026-12-23-reconcile-merged-review-cards.md`): `#3281` merged (`21b6f353c75bde43c421b178191a82f2e6495e9e`, exact head `16bb718d4a36d548367d5e38f2b556f2bea13e25`, independent exact-head review `FIT TO MERGE` by `23f6cffda9453a79`, lease `released = true`), delivering `frontier/tools/research_intent.py` and its `editorial_pressure.py` integration. Removed stale `pr = 3281` pointer; remaining `done_when` obligation is the actual permutation-programme assessment (`editorial_pressure.py take e32c8d1291e82b0ab9100470`; no receipt exists yet in `frontier/editorial/`, and `ideal-parts-model-renewal` is still `idea`) or its exact scoped obstruction. Frozen `stop_test` and `done_when` are unchanged.
 """
 why = """
 The public introduction can be a durable conceptual reference and reveal a discrepancy
