@@ -1,0 +1,25 @@
+outdir /tmp/claude-0/s/467982003294/scratchpad/ropedup2 | rope_elim 2.7 s, rope_price 0.3 s
+regenerated JSON equals committed: {'rope_elim.json': True, 'rope_price.json': True}
+production match x1: 8/8 blocks
+exact (rope expansion, band words, mass): 16/16 captures
+[x1 captures] steps 84488 joins 50676 put_bytes 948218 bands 27235 band_word_bytes 344231 pure-rope visits 672117 unreferenced joins 0 memo mispredicts 46970
+[dev captures] steps 110758 joins 59636 put_bytes 905840 bands 41440 band_word_bytes 360945 pure-rope visits 693407 unreferenced joins 0 memo mispredicts 56743
+[x1 ms x1-scaled] G_copy 7.441 F_fwd {'callgrind': 3.447, 'gshare14': 1.871, 'oracle_h20': 1.088} seal credit 0.237
+   bounds {'zero_cost_rope': 7.441, 'zero_cost_rope_plus_fwd': 10.888, 'per_join_allowance_ns': 0.187, 'per_join_floor_ns': 1.08, 'any_rope_le': 9.109, 'downclosed_nomemo_preBM8_atlas': 10.107}
+   V1_pure_rope_dfs: ceiling -1.524 est -34.684
+   V2_hybrid_ops16: ceiling 2.191
+   V2_hybrid_ops32: ceiling 1.894
+   V2_hybrid_ops64: ceiling 1.132
+   V3_memo_seal: ceiling 5.494 est -3.236
+   V3_plus_branchfree_log: ceiling 8.457 est 0.457
+   V4_join_log_replay: ceiling 8.068 est 0.812
+[dev ms x1-scaled] G_copy 7.176 F_fwd {'callgrind': 4.166, 'gshare14': 2.001, 'oracle_h20': 1.087} seal credit 0.238
+   bounds {'zero_cost_rope': 7.176, 'zero_cost_rope_plus_fwd': 11.342, 'per_join_allowance_ns': 0.439, 'per_join_floor_ns': 1.08, 'any_rope_le': 9.467, 'downclosed_nomemo_preBM8_atlas': 9.909}
+   V1_pure_rope_dfs: ceiling -1.652 est -34.529
+   V2_hybrid_ops16: ceiling 1.682
+   V2_hybrid_ops32: ceiling 1.340
+   V2_hybrid_ops64: ceiling 0.749
+   V3_memo_seal: ceiling 5.074 est -4.290
+   V3_plus_branchfree_log: ceiling 8.604 est -0.545
+   V4_join_log_replay: ceiling 8.352 est 0.548
+DUPLICATE CHECK PASS
