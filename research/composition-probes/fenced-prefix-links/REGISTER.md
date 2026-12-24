@@ -106,3 +106,55 @@ Check each output against the standalone reference for the selected
 table and preserve every AA boundary. Compare one paired aggregate
 ratio times each row price. A failure of both leaves no paid-implementation
 claim for the product.
+## Whole-call extension, before integration measurements
+
+Both constructions beat 2.30248× on held blocks in both builds. The
+machine code shows that the nominal scalar Rust loop in the 1.99.1
+Skylake build is itself vectorised (dword gathers, unsigned minima).
+Pick **stable 1.99.1, C** for the paid test. The upper x4 i9 forecast
+after this constructor alone is 140.72–140.89 ms (model scale), about
+4.0–4.2% saved versus 146.81. On the 137.843 ms observed reference
+this would be about 132.1–132.3 ms with proportional transfer.
+The fixed-residual case saves only 2.2–2.3%, the pair sensitivity
+about 1.5–1.6%. All precede the new charges. My physical prediction
+for a complete implementation on that i9 is **no clear 3% saving**,
+central ratio 1.02 and plausible 0.97–1.10, because count checks,
+dictionary deployment and less local spelling require part of the
+remaining 17–20 core-ms optimistic allowance. On distinct data I
+expect a ratio at least 1.00 (plausible 0.97–1.12). Guardrails are
+unchanged in route so predict 1.00 with ±3% uncertainty. These are
+prospective hypotheses, not an application for adoption.
+
+Implement in a disposable export only. Keep packed targets, all 96
+anchors, the original cap and route. Compute a true visit count,
+check the anchored cycle against that count, update interval lookup
+for absorbed literals, edit the actual emitted words and require
+the full expanded length and CRC. No changes inside any unsafe
+function. New consumer code must be safe. Verify every accepted
+candidate against the original decoder with admission counters
+in a separate diagnostic. Exercise unsupported cases, disconnected
+cycles, malformed input including CRC and truncation, edits at
+literal and word boundaries, canonical x1/x4, the 3,532-block
+`wikidata-distinct.bz2` (input SHA-256 `cfa7f4a454f3a2080f240ef02a989baf57529113d2c02cba9c69e7afb1d92b00`),
+and the six guard families. A mismatch voids a build. Repair exactness
+before timing and preserve the counterexample. No tuning to timings.
+
+Compare uninstrumented matched binaries from the pinned tree via
+fresh `decode_parallel` in one process, wall clock including dispatch,
+allocation, fallback, length, CRC and output. Drop each returned
+buffer after the call. Check output equality separately. Identical
+Skylake target features, default and JCC32, inspect disassembly.
+Ordinary fresh in-memory bytes. No request for ten-way VM timing.
+Primary VM screen at four workers, 12 balanced pairs x4 and 6 pairs
+distinct per build, plus 6 pairs x1 at one worker, 6 pairs per
+guard family at four workers. One warm pair per cell. Paired
+geometric mean and a deterministic 95% bootstrap. Time each
+valid build once. Record unusual slowdowns rather than rerunning.
+Budget up to one further implementation **only** with a new named
+cost assumption and a separate pre-data decision.
+
+Require x4 ratio ≤0.97 with the upper endpoint below 1 in **both**
+builds for physical review. Distinct and guard VM results are
+diagnostics. The repository's physical guardrails, uncertainty,
+memory and exact-head rules remain binding regardless of this
+screen. No launch or acceptance on VM results.
