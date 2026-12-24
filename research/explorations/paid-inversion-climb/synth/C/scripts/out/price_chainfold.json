@@ -1,0 +1,482 @@
+{
+ "x1": {
+  "out": {
+   "1a": {
+    "save": [
+     [
+      "arena: removed node emissions",
+      2.353724693503076,
+      2.75640772
+     ],
+     [
+      "eliminate: removed steps (puts + link work + mispredicts)",
+      4.318305432003069,
+      6.673350831968886
+     ],
+     [
+      "seal: removed literal bands",
+      1.2405949390464286,
+      2.443596092061147
+     ],
+     [
+      "wire: removed literal bands",
+      0.7048834880945616,
+      2.182807198491387
+     ]
+    ],
+    "cost": [
+     [
+      "tile fill (L order, u16 n/16 table, stale-tolerant)",
+      0.3020084,
+      0.1510042
+     ],
+     [
+      "probe+validate fused in the image pass (run first)",
+      0.7550209999999999,
+      0.37751049999999997
+     ],
+     [
+      "net build mispredicts: skip 101/103 + head walk 105 - gap 102/104",
+      2.3544321953576,
+      2.089618704552079
+     ],
+     [
+      "head-walk hops (dependent, L1)",
+      0.4087305,
+      0.279026688
+     ],
+     [
+      "chain words (one tape append a chain >= 2)",
+      0.6706771774704962,
+      0.07361914519835062
+     ],
+     [
+      "cycle guard (hits == reached per block, else stock build)",
+      0.0,
+      0.0
+     ]
+    ],
+    "gross_R": 8.617508552647136,
+    "gross_C": 14.05616184252142,
+    "cost_R": 4.490869272828096,
+    "cost_F": 2.97077923775043,
+    "net_R": 4.12663927981904,
+    "ceil": 11.08538260477099
+   },
+   "1a-bf": {
+    "save": [
+     [
+      "arena: removed node emissions",
+      2.353724693503076,
+      2.75640772
+     ],
+     [
+      "eliminate: removed steps (puts + link work + mispredicts)",
+      4.318305432003069,
+      6.673350831968886
+     ],
+     [
+      "seal: removed literal bands",
+      1.2405949390464286,
+      2.443596092061147
+     ],
+     [
+      "wire: removed literal bands",
+      0.7048834880945616,
+      2.182807198491387
+     ]
+    ],
+    "cost": [
+     [
+      "tile fill (replaces the strip-node creation loop; creation moves to survivors)",
+      0.3020084,
+      0.1510042
+     ],
+     [
+      "probe+validate fused in the image pass (run first)",
+      0.7550209999999999,
+      0.37751049999999997
+     ],
+     [
+      "branch-free skip: cmov list tail and gap carry in both passes (~6 Ir a strip)",
+      0.3020084,
+      0.1510042
+     ],
+     [
+      "net build mispredicts: head walk 105 - gap 102/104 (skips are selects)",
+      0.4348536849495237,
+      0.3859437513663069
+     ],
+     [
+      "head-walk hops (dependent, L1)",
+      0.4087305,
+      0.279026688
+     ],
+     [
+      "chain words (one tape append a chain >= 2)",
+      0.6706771774704962,
+      0.07361914519835062
+     ],
+     [
+      "cycle guard",
+      0.0,
+      0.0
+     ]
+    ],
+    "gross_R": 8.617508552647136,
+    "gross_C": 14.05616184252142,
+    "cost_R": 2.87329916242002,
+    "cost_F": 1.4181084845646574,
+    "net_R": 5.744209390227116,
+    "ceil": 12.638053357956762
+   },
+   "1b": {
+    "save": [
+     [
+      "arena: removed nodes incl. absorbed strips' loop work",
+      3.0913184905378173,
+      3.6201915099999997
+     ],
+     [
+      "eliminate: removed steps (puts + link work + mispredicts)",
+      4.318305432003069,
+      6.673350831968886
+     ],
+     [
+      "seal: removed literal bands",
+      1.2405949390464286,
+      2.443596092061147
+     ],
+     [
+      "wire: removed literal bands",
+      0.7048834880945616,
+      2.182807198491387
+     ]
+    ],
+    "cost": [
+     [
+      "tile fill (L order)",
+      0.3020084,
+      0.1510042
+     ],
+     [
+      "probe pass (image order) -> succ, absorbed, compacted image stream with merged gaps",
+      0.9815273,
+      0.5285147
+     ],
+     [
+      "compaction pass (L order, branch-free) -> survivors + merged domain gaps + ret_start",
+      0.9060252,
+      0.4530126
+     ],
+     [
+      "head-walk hops (dependent, L1)",
+      0.4087305,
+      0.279026688
+     ],
+     [
+      "net build mispredicts: head walk 105 - gap 102/104",
+      0.4348536849495237,
+      0.3859437513663069
+     ],
+     [
+      "chain words",
+      0.6706771774704962,
+      0.07361914519835062
+     ],
+     [
+      "cycle guard",
+      0.0,
+      0.0
+     ]
+    ],
+    "gross_R": 9.355102349681877,
+    "gross_C": 14.919945632521419,
+    "cost_R": 3.7038222624200197,
+    "cost_F": 1.8711210845646575,
+    "net_R": 5.651280087261857,
+    "ceil": 13.04882454795676
+   },
+   "1c/1a-bf": {
+    "net_R": 7.316860806845991,
+    "ceil": 15.678053357956763,
+    "free_R": 10.190159969266011
+   },
+   "1d/1a-bf": {
+    "net_R": 5.039325902132554,
+    "ceil": 10.455246159465375,
+    "free_R": 7.912625064552574
+   },
+   "1c/1b": {
+    "net_R": 7.223931503880732,
+    "ceil": 16.08882454795676,
+    "free_R": 10.927753766300752
+   },
+   "1d/1b": {
+    "net_R": 4.946396599167295,
+    "ceil": 10.866017349465373,
+    "free_R": 8.650218861587316
+   }
+  },
+  "info": {
+   "ns": 755021,
+   "absorbed": 272487,
+   "rm_nodes": 669031,
+   "rm_gaps": 396544,
+   "rm_steps": 545245,
+   "rm_puts": 362561,
+   "rm_bands": 187968.93015854977,
+   "chains2": 120842.73467936869,
+   "link_ns": 2.159263105294954,
+   "misp_step": 0.7690618786099801,
+   "rm_misp": 309250.5397689104,
+   "m1a_b": 0.7582547706881633,
+   "m1a_g": 1.1739764084346678,
+   "m1b_b": 0.1400464544336658,
+   "m1b_g": 0.27827116637063354,
+   "p_scale": 1.1267281395541897,
+   "gshare_extra_1a": 1.2908437190956916,
+   "gshare_extra_1b": 0.4291970516493674
+  }
+ },
+ "dev": {
+  "out": {
+   "1a": {
+    "save": [
+     [
+      "arena: removed node emissions",
+      1.651013481621754,
+      1.933271055763178
+     ],
+     [
+      "eliminate: removed steps (puts + link work + mispredicts)",
+      3.340999655812851,
+      4.872191730213508
+     ],
+     [
+      "seal: removed literal bands",
+      0.9572961526741985,
+      1.8855833310249366
+     ],
+     [
+      "wire: removed literal bands",
+      0.5439182685648856,
+      1.684347458930871
+     ]
+    ],
+    "cost": [
+     [
+      "tile fill (L order, u16 n/16 table, stale-tolerant)",
+      0.28506851113283393,
+      0.14253425556641697
+     ],
+     [
+      "probe+validate fused in the image pass (run first)",
+      0.7126712778320847,
+      0.35633563891604236
+     ],
+     [
+      "net build mispredicts: skip 101/103 + head walk 105 - gap 102/104",
+      1.7064558271251902,
+      1.7064558271251902
+     ],
+     [
+      "head-walk hops (dependent, L1)",
+      0.2516441146131519,
+      0.171789048909245
+     ],
+     [
+      "chain words (one tape append a chain >= 2)",
+      0.4645717336759261,
+      0.04900157497090337
+     ],
+     [
+      "cycle guard (hits == reached per block, else stock build)",
+      0.0,
+      0.0
+     ]
+    ],
+    "gross_R": 6.49322755867369,
+    "gross_C": 10.375393575932494,
+    "cost_R": 3.4204114643791868,
+    "cost_F": 2.426116345487798,
+    "net_R": 3.072816094294503,
+    "ceil": 7.949277230444696
+   },
+   "1a-bf": {
+    "save": [
+     [
+      "arena: removed node emissions",
+      1.651013481621754,
+      1.933271055763178
+     ],
+     [
+      "eliminate: removed steps (puts + link work + mispredicts)",
+      3.340999655812851,
+      4.872191730213508
+     ],
+     [
+      "seal: removed literal bands",
+      0.9572961526741985,
+      1.8855833310249366
+     ],
+     [
+      "wire: removed literal bands",
+      0.5439182685648856,
+      1.684347458930871
+     ]
+    ],
+    "cost": [
+     [
+      "tile fill (replaces the strip-node creation loop; creation moves to survivors)",
+      0.28506851113283393,
+      0.14253425556641697
+     ],
+     [
+      "probe+validate fused in the image pass (run first)",
+      0.7126712778320847,
+      0.35633563891604236
+     ],
+     [
+      "branch-free skip: cmov list tail and gap carry in both passes (~6 Ir a strip)",
+      0.28506851113283393,
+      0.14253425556641697
+     ],
+     [
+      "net build mispredicts: head walk 105 - gap 102/104 (skips are selects)",
+      0.43681952365171983,
+      0.43681952365171983
+     ],
+     [
+      "head-walk hops (dependent, L1)",
+      0.2516441146131519,
+      0.171789048909245
+     ],
+     [
+      "chain words (one tape append a chain >= 2)",
+      0.4645717336759261,
+      0.04900157497090337
+     ],
+     [
+      "cycle guard",
+      0.0,
+      0.0
+     ]
+    ],
+    "gross_R": 6.49322755867369,
+    "gross_C": 10.375393575932494,
+    "cost_R": 2.4358436720385503,
+    "cost_F": 1.2990142975807446,
+    "net_R": 4.057383886635139,
+    "ceil": 9.076379278351748
+   },
+   "1b": {
+    "save": [
+     [
+      "arena: removed nodes incl. absorbed strips' loop work",
+      2.1051774244207087,
+      2.4650789513123055
+     ],
+     [
+      "eliminate: removed steps (puts + link work + mispredicts)",
+      3.340999655812851,
+      4.872191730213508
+     ],
+     [
+      "seal: removed literal bands",
+      0.9572961526741985,
+      1.8855833310249366
+     ],
+     [
+      "wire: removed literal bands",
+      0.5439182685648856,
+      1.684347458930871
+     ]
+    ],
+    "cost": [
+     [
+      "tile fill (L order)",
+      0.28506851113283393,
+      0.14253425556641697
+     ],
+     [
+      "probe pass (image order) -> succ, absorbed, compacted image stream with merged gaps",
+      0.9264726611817102,
+      0.49886989448245933
+     ],
+     [
+      "compaction pass (L order, branch-free) -> survivors + merged domain gaps + ret_start",
+      0.8552055333985017,
+      0.42760276669925085
+     ],
+     [
+      "head-walk hops (dependent, L1)",
+      0.2516441146131519,
+      0.171789048909245
+     ],
+     [
+      "net build mispredicts: head walk 105 - gap 102/104",
+      0.43681952365171983,
+      0.43681952365171983
+     ],
+     [
+      "chain words",
+      0.4645717336759261,
+      0.04900157497090337
+     ],
+     [
+      "cycle guard",
+      0.0,
+      0.0
+     ]
+    ],
+    "gross_R": 6.947391501472644,
+    "gross_C": 10.90720147148162,
+    "cost_R": 3.2197820776538437,
+    "cost_F": 1.7266170642799954,
+    "net_R": 3.7276094238188007,
+    "ceil": 9.180584407201625
+   },
+   "1c/1a-bf": {
+    "net_R": 5.946337426241524,
+    "ceil": 12.116379278351747,
+    "free_R": 8.382181098280073
+   },
+   "1d/1a-bf": {
+    "net_R": 3.5134656180702537,
+    "ceil": 7.392031819420877,
+    "free_R": 5.949309290108804
+   },
+   "1c/1b": {
+    "net_R": 5.616562963425185,
+    "ceil": 12.220584407201624,
+    "free_R": 8.836345041079028
+   },
+   "1d/1b": {
+    "net_R": 3.183691155253915,
+    "ceil": 7.496236948270754,
+    "free_R": 6.403473232907759
+   }
+  },
+  "info": {
+   "ns": 712671.2778320848,
+   "absorbed": 167762.74307543458,
+   "rm_nodes": 469240.54751533445,
+   "rm_gaps": 301477.80443989986,
+   "rm_steps": 391679.40431917435,
+   "rm_puts": 253275.1412819408,
+   "rm_bands": 145044.87161730282,
+   "chains2": 83706.61868034705,
+   "link_ns": 2.1630118887819916,
+   "misp_step": 0.7680348146409288,
+   "rm_misp": 298113.81193552265,
+   "m1a_b": 0.6560137316604684,
+   "m1a_g": 1.0996771425068455,
+   "m1b_b": 0.16792676447750216,
+   "m1b_g": 0.3378151947361968,
+   "p_scale": 1.0,
+   "gshare_extra_1a": 1.1540795202635854,
+   "gshare_extra_1b": 0.4419223070869309
+  }
+ }
+}

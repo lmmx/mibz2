@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """bands_ppl_check.py: independent adversarial check of INV1 bands C1 `bands-ppl` (pre-paired literal
-nodes). Written from the Lean step (research/lean-bwt/LeanBwt/Elimination.lean:146-183) and the census
+nodes). Written from the Lean step (research/lean-bwt/LeanBwt/Elimination.lean:162-189) and the census
 strip definition only; it shares no code with bands_census.py / bands_ppl.py.
 
 What it does, per block:
@@ -18,9 +18,13 @@ What it does, per block:
      row by row, and the two final-node lists must be equal;
   5. gshare and bimodal predictor screens (Callgrind-like, ratios only) on the two branch traces.
 
-    python3 bands_ppl_check.py captures      # 16 shared captures (about 1 min)
+    python3 bands_ppl_check.py captures      # 16 shared captures (about 5 s)
     python3 bands_ppl_check.py small         # exhaustive small suite + fixed suite + random/periodic blocks
-    python3 bands_ppl_check.py all
+    python3 bands_ppl_check.py edges         # edge-case coverage of the two suites
+    python3 bands_ppl_check.py walks         # node-build branch screen: shipped two walks vs merged walk
+    python3 bands_ppl_check.py capacity      # PPL arena nodes against Kernel::nodes_most(ns) = 3ns+3
+    python3 bands_ppl_check.py price         # the checker's charge sheet (x1 CPU ms)
+    python3 bands_ppl_check.py all           # small + captures + edges
 """
 import itertools
 import random
@@ -632,52 +636,106 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "walks":
 
 # ---------------------------------------------------------------- charged prices (x1 CPU ms, 10t_direct)
 def price():
-    """Checker's own charge sheet. Counts: captures (this script) and the 233-block census of the Schur-T
-    record (docs/journal/2026-12-23-schur-strip-complement.md: 1,920.1 removed empty_both steps a block).
-    Prices: vocab/prices.md, map/prices.md:52-53, INV1/induction.md (corrected eliminate 18.2-24.6),
-    PR #3996 README (BM8 (1,1) step removal 9.9 ns VM against a 13.2 ns VM mean), Schur-T timing table
-    (sweep_contig 32.10, build delta +11.26, elim-only win -26.73 us a block, VM)."""
-    steps_x1, puts_x1, strips_x1, gaps_x1 = 2_668_970, 1_647_746, 755_021, 1_802_974 - 755_021
-    rem_cap = 13_534 / 84_488 * steps_x1          # captures fraction (inventor)
-    rem_233 = 1_920.1 * 233                       # Schur-T census, all 233 Open blocks
-    stale_nonput = (32.666 - puts_x1 * 6.99e-6) / steps_x1 * 1e6
+    """Checker's own charge sheet (PRICED; every input printed). Counts: this script's captures runs and the
+    233-block census of the Schur-T record (docs/journal/2026-12-23-schur-strip-complement.md: 1,920.1
+    removed empty_both steps a block; the PPL interior IET is that record's Schur-T IET, see the check
+    file). Prices: vocab/prices.md (branch_miss 3.65, elim_step_l2_prod 6.19, gap node 4.12), map/prices.md
+    (BM8/kernel-A ratio 0.5558-0.6116), INV1/induction.md (corrected eliminate 18.2-24.6 ms x1), #3996
+    (BM8 (1,1) step removal 9.9 ns VM against a 13.2 ns VM mean), Schur-T timing table (VM, per block:
+    Open build 86.62, Open elim 136.66, sweep_contig 32.10, build delta +11.26, elim-only win -26.73;
+    distinct: sweep 43.87, build delta +40.90, elim win -31.90)."""
+    steps_x1, puts_x1, strips_x1 = 2_668_970, 1_647_746, 755_021
+    gaps_x1 = 1_802_974 - strips_x1
+    rem_cap = 13_534 / 84_488 * steps_x1
+    rem_233 = 1_920.1 * 233
     lo, hi = 18.2, 24.6
-    per = dict(kernelA_bm8=(6.19 * 0.5558, 6.19 * 0.6116), corrected_share=(stale_nonput * lo / 32.666,
-               stale_nonput * hi / 32.666), bm8_11_removal=(9.9 / 13.2 * lo / steps_x1 * 1e6,
-               9.9 / 13.2 * hi / steps_x1 * 1e6))
-    print(f"removed steps x1: captures {rem_cap:,.0f} ({rem_cap / steps_x1:.2%}), 233-block {rem_233:,.0f} "
-          f"({rem_233 / steps_x1:.2%})")
-    print(f"stale stage non-put share {stale_nonput:.2f} ns a step")
-    for k, (a, b) in per.items():
-        print(f"  per removed step {k}: {a:.2f}-{b:.2f} ns")
-    s1_real, s1_lo, s1_hi, s1_cap = (rem_233 * x * 1e-6 for x in (4.5, 3.4, 6.0, stale_nonput))
-    s2_real, s2_cap = (gaps_x1 - gaps_x1 * 29_220 / 31_627) * 4.12e-6 * 0.6, \
-        (gaps_x1 - gaps_x1 * 29_220 / 31_627) * 4.12e-6
-    vm_i9_build = 9.819 / (86.62 * 233 / 1000)    # i9 arena x1 ms over the Schur-T harness's Open build
-    sweep_contig = 32.10 * 233 / 1000 * vm_i9_build
-    sweep_gather = 81.97 * 233 / 1000 * vm_i9_build
-    build_delta = 11.26 * 233 / 1000 * vm_i9_build
-    k_inv = 2 * strips_x1 * 1.5e-6 + gaps_x1 * 29_220 / 31_627 * 0.3 * 3.65e-6
-    k_branchy = strips_x1 * 0.914 * 3.65e-6 + 2 * strips_x1 * 1.0e-6
-    k_floor = 2 * strips_x1 * 0.5e-6
-    print(f"S1 removed steps: realistic {s1_real:.2f} (range {s1_lo:.2f}-{s1_hi:.2f}), ceiling {s1_cap:.2f}")
-    print(f"S2 fewer gap-type nodes: realistic {s2_real:.2f}, ceiling {s2_cap:.2f}")
-    print(f"K identification: inventor fused branch-free {k_inv:.2f}; branchy gshare screen {k_branchy:.2f}; "
-          f"Schur-T sweep_contig scaled {sweep_contig:.2f} (with image gather {sweep_gather:.2f}); "
-          f"build delta {build_delta:.2f}; floor {k_floor:.2f}")
-    k_real = 3.6
-    print(f"NET master x1: realistic {s1_real + s2_real - k_real:.2f} "
-          f"(range {s1_lo + s2_real - 4.5:.2f} .. {s1_hi + s2_real - 3.3:.2f}), "
-          f"ceiling {s1_cap + s2_cap - k_floor:.2f}")
+    stale_nonput = (32.666 - puts_x1 * 6.99e-6) / steps_x1 * 1e6
+    print(f"removed steps x1: captures-scaled {rem_cap:,.0f} ({rem_cap / steps_x1:.2%}); "
+          f"233-block census {rem_233:,.0f} ({rem_233 / steps_x1:.2%})")
+    print("per removed step (ns): kernel-A x BM8 ratio %.2f-%.2f; stale non-put share %.2f, corrected "
+          "%.2f-%.2f; #3996 (1,1) removal ratio on the corrected mean %.2f-%.2f" % (
+              6.19 * 0.5558, 6.19 * 0.6116, stale_nonput, stale_nonput * lo / 32.666,
+              stale_nonput * hi / 32.666, 9.9 / 13.2 * lo / steps_x1 * 1e6, 9.9 / 13.2 * hi / steps_x1 * 1e6))
+    schur_frac = 26.73 / 136.66
+    s1 = dict(real=rem_233 * 4.5e-6, lo=rem_233 * 3.4e-6, hi=rem_233 * 6.0e-6,
+              opt=schur_frac * hi, stale_opt=schur_frac * 32.666)
+    print("S1 eliminate (removed literal steps): realistic %.2f (%.2f-%.2f); optimistic, Schur-T measured "
+          "elim fraction %.4f x corrected 24.6: %.2f; at the stale 32.666: %.2f" % (
+              s1["real"], s1["lo"], s1["hi"], schur_frac, s1["opt"], s1["stale_opt"]))
+    dg = gaps_x1 * (1 - 29_220 / 31_627)
+    s2 = dict(real=dg * 4.12e-6 * 0.6, opt=dg * 4.12e-6)
+    print("S2 arena (fewer gap-type nodes, x1 %.0f): realistic %.2f, optimistic %.2f; held-out sign is "
+          "negative (+4.1%% pieces)" % (dg, s2["real"], s2["opt"]))
+    vm_b = 9.819 / (86.62 * 233 / 1000)
+    vm_e = (lo / (136.66 * 233 / 1000), hi / (136.66 * 233 / 1000))
+    k = dict(inv=2 * strips_x1 * 1.5e-6 + gaps_x1 * 29_220 / 31_627 * 0.3 * 3.65e-6,
+             branchy=strips_x1 * 0.914 * 3.65e-6 + 2 * strips_x1 * 1.0e-6,
+             schur_b=32.10 * 233 / 1000 * vm_b, schur_e=(32.10 * 233 / 1000 * vm_e[0], 32.10 * 233 / 1000 * vm_e[1]),
+             build_b=11.26 * 233 / 1000 * vm_b, floor=2 * strips_x1 * 0.5e-6)
+    print("K identification + build: inventor branch-free K1+K2 %.2f; branchy merged walk (gshare +0.914 "
+          "miss a strip) %.2f; Schur-T sweep_contig at the build VM->i9 ratio %.3f: %.2f, at the elim ratio "
+          "%.3f-%.3f: %.2f-%.2f; Schur-T build delta %.2f; floor %.2f" % (
+              k["inv"], k["branchy"], vm_b, k["schur_b"], vm_e[0], vm_e[1], k["schur_e"][0], k["schur_e"][1],
+              k["build_b"], k["floor"]))
+    k_real, k_lo, k_hi = 3.6, 2.3, 4.9
+    real = s1["real"] + s2["real"] - k_real
+    rng = (s1["lo"] + s2["real"] - k_hi, s1["hi"] + s2["real"] - k_lo)
+    ceil = s1["opt"] + s2["opt"] - k["floor"]
+    print("NET master x1: realistic %.2f (range %.2f .. %.2f); ceiling %.2f; stale-price ceiling %.2f; "
+          "zero-identification stale upper bound %.2f; bar 10.58" % (
+              real, rng[0], rng[1], ceil, s1["stale_opt"] + s2["opt"] - k["floor"], s1["stale_opt"] + s2["opt"]))
+    same = (32.10 / 26.73, (32.10 + 11.26) / 26.73, 43.87 / 31.90, (43.87 + 40.90) / 31.90)
+    print("Schur-T same-harness: sweep / elim win %.3f, (sweep+build) / elim win %.3f (Wikidata); "
+          "distinct %.3f, %.3f" % same)
     k3 = (strips_x1 * 0.5e-6, strips_x1 * 1.0e-6)
-    k4 = (1_802_974 * 0.25e-6, 1_802_974 * 0.5e-6)
-    print(f"#3940 head extra: absolute image starts {k3[0]:.2f}-{k3[1]:.2f}, explicit top links "
-          f"{k4[0]:.2f}-{k4[1]:.2f}; S2 x0.56")
-    print(f"NET #3940 x1: realistic {s1_real + 0.56 * s2_real - sweep_contig - sum(k3) / 2 - sum(k4) / 2:.2f}, "
-          f"ceiling {s1_cap + 0.56 * s2_cap - k_floor - k3[0] - k4[0]:.2f}")
-    print(f"Schur-T same-harness ratios: sweep/elim-win {32.10 / 26.73:.3f}, (sweep+build)/elim-win "
-          f"{(32.10 + 11.26) / 26.73:.3f}; distinct {43.87 / 31.90:.3f}, {(43.87 + 40.90) / 31.90:.3f}")
+    k4 = (0.0, 1_802_974 * 0.5e-6)
+    real40 = s1["real"] + 0.56 * s2["real"] - k_real - sum(k3) / 2 - sum(k4) / 2
+    ceil40 = s1["opt"] + 0.56 * s2["opt"] - k["floor"] - k3[0] - k4[0]
+    print("#3940 head 3e28f5db (retained build): K3 absolute image starts %.2f-%.2f, K4 explicit top links "
+          "%.2f-%.2f (0 if ids follow top order), S2 x0.56; NET realistic %.2f, ceiling %.2f" % (
+              k3[0], k3[1], k4[0], k4[1], real40, ceil40))
+    # held-out (dev captures) against x1 captures, per 8 blocks, at the inventor's per-item prices
+    for tag, lit, ns, pieces, gaps, miss, avg in (("x1", 13_534, 21_957, 29_220, 31_627, 9_044 / 13_534,
+                                                  56_524 / 84_488),
+                                                 ("dev", 17_488, 24_469, 42_542, 40_852, 6_992 / 17_488,
+                                                  69_411 / 110_758)):
+        s1c = lit * (4.5 - (avg - miss) * 3.65) * 1e-3
+        kc = (2 * ns * 1.5 + pieces * 0.3 * 3.65) * 1e-3
+        s2c = (gaps - pieces) * 4.12 * 0.6 * 1e-3
+        print("captures %s (8 blocks, us): S1 %.1f (removed-step miss %.3f) S2 %.1f K %.1f NET %.1f" % (
+            tag, s1c, miss, s2c, kc, s1c + s2c - kc))
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "price":
     price()
+
+
+# ---------------------------------------------------------------- arena capacity (sentinel included)
+def capacity():
+    """PPL's arena (sentinel + strips + dgap + igap + literal pieces) against the shipped allocation
+    Kernel::nodes_most(ns) = 3ns+3 (endpoint.rs:630, sentinel included) and the PPL worst case 5ns+2."""
+    over, worst, blocks_ = 0, (0.0, None), 0
+    for col, p, lim, name in small_suite():
+        L = np.array(col, dtype=np.int64)
+        st, _ = strips_of(L, p, lim)
+        runs, _ = sweep(len(L), st)
+        used = 1 + len(st) + sum(len(v) for v in runs.values())
+        assert used <= 5 * len(st) + 2
+        blocks_ += 1
+        over += int(used > 3 * len(st) + 3)
+        r = used / (3 * len(st) + 3)
+        if r > worst[0]:
+            worst = (r, (name, len(st), used, 3 * len(st) + 3, 5 * len(st) + 2))
+    print(f"CAPACITY small blocks={blocks_} over_3ns+3={over} worst={worst}")
+    from load import blocks, load
+    for b in blocks():
+        B = load(b)
+        st, _ = strips_of(np.asarray(B.L), B.p, 16)
+        runs, _ = sweep(B.n, st)
+        used = 1 + len(st) + sum(len(v) for v in runs.values())
+        print(f"CAPACITY {b[0]}-b{b[1]} ns={len(st)} ppl_nodes={used} shipped_alloc={3 * len(st) + 3} "
+              f"ratio={used / (3 * len(st) + 3):.3f}")
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "capacity":
+    capacity()

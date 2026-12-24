@@ -34,6 +34,7 @@ class Prog:
 
     def __init__(self):
         self.cls, self.srcs, self.lat, self.lvl, self.mp, self.tag = [], [], [], [], [], []
+        self.marks = []          # (uop id, label): run() reports the cycle each retires
 
     def add(self, cls, srcs=(), lat=1, lvl=0, mp=False, tag=0):
         self.cls.append(cls)
@@ -79,6 +80,8 @@ class Core:
         stats = dict(lfb_full_cycles=0, rob_full_cycles=0, rs_full_cycles=0, flushes=0, squashed=0,
                      alloc_stall_redirect=0)
         W = p["width"]
+        markset = {i: k for k, (i, _lab) in enumerate(P.marks)}
+        mark_cyc = [None] * len(P.marks)
         while retired < n and cyc < max_cycles:
             # 1. completions due this cycle
             while events and events[0][0] <= cyc:
@@ -118,6 +121,8 @@ class Core:
                 j = rob.popleft()
                 inrob[j] = 0
                 retired = j + 1
+                if j in markset:
+                    mark_cyc[markset[j]] = cyc
                 if cls[j] == LD:
                     lb_n -= 1
                 elif cls[j] == ST:
@@ -218,7 +223,7 @@ class Core:
                     alloc += 1
                     k += 1
             cyc += 1
-        stats.update(cycles=cyc, uops=n)
+        stats.update(cycles=cyc, uops=n, marks=[(lab, c) for (_i, lab), c in zip(P.marks, mark_cyc)])
         return stats
 
 
@@ -244,7 +249,8 @@ class ChaseGen:
 
 def build(levels, live, huff_batches_per_step=0.0, spill_uops=0, drain_only=False, huff_lut_levels=None,
           chase=True, huff_total_batches=None, two_chain=False, lanes=12, quantum=32, epi_uops=36,
-          chase_mp_per_useful=0.0159, huff_slow_per_lookup=0.0155, seed=3, step_limit=None):
+          chase_mp_per_useful=0.0159, huff_slow_per_lookup=0.0155, seed=3, step_limit=None,
+          batches_per_run=None, boundary_lookups=16, group=1, compact_drain=False, compact_spill_free_lanes=4):
     rng = np.random.default_rng(seed)
     P = Prog()
     st = [-1] * lanes                     # lane state producers
@@ -307,6 +313,32 @@ def build(levels, live, huff_batches_per_step=0.0, spill_uops=0, drain_only=Fals
         P.add(SH, (r14, cmp_))
         h.update(r15=r15, rbx=rbx, rsi=rsi, r13=r13, r14=r14)
         hb_done[0] += 1
+        if batches_per_run and hb_done[0] % batches_per_run == 0:
+            run_boundary(h)
+
+    def run_boundary(h):
+        """Run end: the data-dependent loop exit (mispredicted), single-symbol tail lookups on the r15
+        chain, then the next run's set-up (selector, table base, budgets)."""
+        r15, rbx, rsi, r13, r14 = h["r15"], h["rbx"], h["rsi"], h["r13"], h["r14"]
+        P.add(SH, (rbx, r13), 1, mp=True)
+        for k in range(boundary_lookups):
+            m0 = P.add(NOP, (r15,), 0)
+            s = P.add(SH, (m0,))
+            ld = P.add(LD, (s,), 5)
+            r15 = P.add(SH, (r15, ld))
+            rbx = P.add(ALU, (rbx, ld))
+            P.add(SH, (ld,))
+            v = P.add(SH, (ld,))
+            P.add(ST, (r14, v))
+            r14 = P.add(ALU, (r14,))
+        sel = P.add(LD, (r13,), 5)
+        tb = P.add(LD, (sel,), 5)
+        a = tb
+        for k in range(12):
+            a = P.add(ALU, (a,) if k % 3 == 0 else ())
+        P.add(ST, (a,)); P.add(ST, (a,)); P.add(ST, (r14,))
+        r13 = P.add(ALU, (r13, sel))
+        h.update(r15=r15, rbx=rbx, rsi=rsi, r13=r13, r14=r14)
 
     def spill(n_uops, srcs):
         out = []
@@ -320,17 +352,23 @@ def build(levels, live, huff_batches_per_step=0.0, spill_uops=0, drain_only=Fals
     steps = 0
     for q in range(nq):
         # prologue: reload lane states (12 loads from the stack)
+        qmask = live[hop:hop + lanes * quantum].reshape(quantum, lanes).max(axis=0)
+        live_lanes_q = int(qmask.sum())
+        in_drain = live_lanes_q < lanes
+        run_lane = [bool(qmask[l]) or not (compact_drain and in_drain) for l in range(lanes)]
         if chase:
             for l in range(lanes):
-                st[l] = P.add(LD, (st[l],), 5)
+                if run_lane[l]:
+                    st[l] = P.add(LD, (st[l],), 5)
             r12 = P.add(ALU, ())
-        live_lanes_q = int(live[hop:hop + lanes * quantum].reshape(quantum, lanes).max(axis=0).sum())
-        in_drain = live_lanes_q < lanes
+            P.marks.append((r12, ("drain" if in_drain else "full", live_lanes_q)))
         for step in range(quantum):
             if chase:
                 for l in range(lanes):
                     lv = int(levels[hop])
                     hop += 1
+                    if not run_lane[l]:
+                        continue
                     mv = P.add(NOP, (st[l],), 0)
                     sh = P.add(SH, (mv,))
                     P.add(ST, (sh, r12))
@@ -341,15 +379,26 @@ def build(levels, live, huff_batches_per_step=0.0, spill_uops=0, drain_only=Fals
             steps += 1
             if huff_batches_per_step > 0 and (not drain_only or in_drain):
                 acc += huff_batches_per_step
+                if group > 1 and steps % group:
+                    continue
+                first = True
                 while acc >= 1.0 and (huff_total_batches is None or hb_done[0] < huff_total_batches):
                     acc -= 1.0
-                    if spill_uops:
+                    spill_uops_eff = spill_uops
+                    if compact_drain and in_drain and live_lanes_q <= compact_spill_free_lanes:
+                        spill_uops_eff = 0
+                    if spill_uops_eff and first:
                         spill(spill_uops // 2, [st[0]])
                     huff_batch(H)
                     if two_chain:
                         huff_batch(H2)
-                    if spill_uops:
+                    last = not (acc >= 1.0 and (huff_total_batches is None or hb_done[0] < huff_total_batches))
+                    if spill_uops_eff and (group == 1 or last):
                         spill(spill_uops - spill_uops // 2, [H["r15"]])
+                    if group == 1 and spill_uops:
+                        first = True
+                    else:
+                        first = False
             if step_limit is not None and steps >= step_limit:
                 break
         if step_limit is not None and steps >= step_limit:
@@ -357,9 +406,12 @@ def build(levels, live, huff_batches_per_step=0.0, spill_uops=0, drain_only=Fals
         if chase:
             # epilogue: store lane states, per-lane bookkeeping (L1 loads/stores, branches)
             for l in range(lanes):
-                P.add(ST, (st[l],))
+                if run_lane[l]:
+                    P.add(ST, (st[l],))
             qlive = live[hop - lanes * quantum:hop].reshape(quantum, lanes).max(axis=0)
             for l in range(lanes):
+                if not run_lane[l]:
+                    continue
                 prev = st[l]
                 groups = epi_uops // 4 if qlive[l] else 1
                 for k in range(groups):

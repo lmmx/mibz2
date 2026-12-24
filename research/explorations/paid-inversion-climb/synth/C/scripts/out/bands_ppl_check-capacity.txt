@@ -1,0 +1,17 @@
+CAPACITY small blocks=5976 over_3ns+3=118 worst=(1.3333333333333333, ('col172', 4, 20, 15, 22))
+CAPACITY x1-b1 ns=3448 ppl_nodes=6967 shipped_alloc=10347 ratio=0.673
+CAPACITY x1-b51 ns=2611 ppl_nodes=7080 shipped_alloc=7836 ratio=0.904
+CAPACITY x1-b106 ns=3644 ppl_nodes=7933 shipped_alloc=10935 ratio=0.725
+CAPACITY x1-b160 ns=1520 ppl_nodes=4082 shipped_alloc=4563 ratio=0.895
+CAPACITY x1-b216 ns=3155 ppl_nodes=6185 shipped_alloc=9468 ratio=0.653
+CAPACITY x1-b270 ns=568 ppl_nodes=1490 shipped_alloc=1707 ratio=0.873
+CAPACITY x1-b325 ns=2819 ppl_nodes=6654 shipped_alloc=8460 ratio=0.787
+CAPACITY x1-b379 ns=4192 ppl_nodes=10794 shipped_alloc=12579 ratio=0.858
+CAPACITY dev-b25 ns=2579 ppl_nodes=7014 shipped_alloc=7740 ratio=0.906
+CAPACITY dev-b75 ns=3485 ppl_nodes=9718 shipped_alloc=10458 ratio=0.929
+CAPACITY dev-b175 ns=2394 ppl_nodes=6495 shipped_alloc=7185 ratio=0.904
+CAPACITY dev-b225 ns=3191 ppl_nodes=8766 shipped_alloc=9576 ratio=0.915
+CAPACITY dev-b275 ns=3079 ppl_nodes=8692 shipped_alloc=9240 ratio=0.941
+CAPACITY dev-b325 ns=3402 ppl_nodes=9502 shipped_alloc=10209 ratio=0.931
+CAPACITY dev-b375 ns=2768 ppl_nodes=7129 shipped_alloc=8307 ratio=0.858
+CAPACITY dev-b126 ns=3571 ppl_nodes=9703 shipped_alloc=10716 ratio=0.905

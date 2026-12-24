@@ -1,0 +1,5 @@
+suite {'blocks': 4476, 'strips': 6195, 'absorbed': 207, 'cycle_strips': 1975, 'longest_chain': 3}
+FoldedStrips -> Bands   True
+FoldedStrips -> Induced True
+lossy(word->len) -> Bands      False
+lossy(word->head byte) -> Bands False

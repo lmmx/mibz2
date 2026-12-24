@@ -1,0 +1,92 @@
+== x1: ns=755,021 absorbed=272,487 rm_nodes=669,031 rm_gaps=396,544 rm_steps=545,245 rm_puts=362,561 rm_bands=187,968.930 chains2=120,842.735 link_ns=2.159 misp_step=0.769 rm_misp=309,250.540 m1a_b=0.758 m1a_g=1.174 m1b_b=0.140 m1b_g=0.278 p_scale=1.127 gshare_extra_1a=1.291 gshare_extra_1b=0.429
+ 1a savings (R / ceiling):
+    arena: removed node emissions                                            2.35 /   2.76
+    eliminate: removed steps (puts + link work + mispredicts)                4.32 /   6.67
+    seal: removed literal bands                                              1.24 /   2.44
+    wire: removed literal bands                                              0.70 /   2.18
+ 1a costs (R / floor):
+    tile fill (L order, u16 n/16 table, stale-tolerant)                      0.30 /   0.15
+    probe+validate fused in the image pass (run first)                       0.76 /   0.38
+    net build mispredicts: skip 101/103 + head walk 105 - gap 102/104        2.35 /   2.09
+    head-walk hops (dependent, L1)                                           0.41 /   0.28
+    chain words (one tape append a chain >= 2)                               0.67 /   0.07
+    cycle guard (hits == reached per block, else stock build)                0.00 /   0.00
+ 1a gross 8.62 / 14.06  cost 4.49 / 2.97  NET realistic 4.13  ceiling 11.09  (bar 10.58)
+ 1a-bf savings (R / ceiling):
+    arena: removed node emissions                                            2.35 /   2.76
+    eliminate: removed steps (puts + link work + mispredicts)                4.32 /   6.67
+    seal: removed literal bands                                              1.24 /   2.44
+    wire: removed literal bands                                              0.70 /   2.18
+ 1a-bf costs (R / floor):
+    tile fill (replaces the strip-node creation loop; creation moves to survivors)   0.30 /   0.15
+    probe+validate fused in the image pass (run first)                       0.76 /   0.38
+    branch-free skip: cmov list tail and gap carry in both passes (~6 Ir a strip)   0.30 /   0.15
+    net build mispredicts: head walk 105 - gap 102/104 (skips are selects)   0.43 /   0.39
+    head-walk hops (dependent, L1)                                           0.41 /   0.28
+    chain words (one tape append a chain >= 2)                               0.67 /   0.07
+    cycle guard                                                              0.00 /   0.00
+ 1a-bf gross 8.62 / 14.06  cost 2.87 / 1.42  NET realistic 5.74  ceiling 12.64  (bar 10.58)
+ 1b savings (R / ceiling):
+    arena: removed nodes incl. absorbed strips' loop work                    3.09 /   3.62
+    eliminate: removed steps (puts + link work + mispredicts)                4.32 /   6.67
+    seal: removed literal bands                                              1.24 /   2.44
+    wire: removed literal bands                                              0.70 /   2.18
+ 1b costs (R / floor):
+    tile fill (L order)                                                      0.30 /   0.15
+    probe pass (image order) -> succ, absorbed, compacted image stream with merged gaps   0.98 /   0.53
+    compaction pass (L order, branch-free) -> survivors + merged domain gaps + ret_start   0.91 /   0.45
+    head-walk hops (dependent, L1)                                           0.41 /   0.28
+    net build mispredicts: head walk 105 - gap 102/104                       0.43 /   0.39
+    chain words                                                              0.67 /   0.07
+    cycle guard                                                              0.00 /   0.00
+ 1b gross 9.36 / 14.92  cost 3.70 / 1.87  NET realistic 5.65  ceiling 13.05  (bar 10.58)
+ 1c/1a-bf NET realistic 7.32  ceiling 15.68  free-fold realistic 10.19
+ 1c/1b NET realistic 7.22  ceiling 16.09  free-fold realistic 10.93
+ 1d/1a-bf NET realistic 5.04  ceiling 10.46  free-fold realistic 7.91
+ 1d/1b NET realistic 4.95  ceiling 10.87  free-fold realistic 8.65
+== dev: ns=712,671.278 absorbed=167,762.743 rm_nodes=469,240.548 rm_gaps=301,477.804 rm_steps=391,679.404 rm_puts=253,275.141 rm_bands=145,044.872 chains2=83,706.619 link_ns=2.163 misp_step=0.768 rm_misp=298,113.812 m1a_b=0.656 m1a_g=1.100 m1b_b=0.168 m1b_g=0.338 p_scale=1.000 gshare_extra_1a=1.154 gshare_extra_1b=0.442
+ 1a savings (R / ceiling):
+    arena: removed node emissions                                            1.65 /   1.93
+    eliminate: removed steps (puts + link work + mispredicts)                3.34 /   4.87
+    seal: removed literal bands                                              0.96 /   1.89
+    wire: removed literal bands                                              0.54 /   1.68
+ 1a costs (R / floor):
+    tile fill (L order, u16 n/16 table, stale-tolerant)                      0.29 /   0.14
+    probe+validate fused in the image pass (run first)                       0.71 /   0.36
+    net build mispredicts: skip 101/103 + head walk 105 - gap 102/104        1.71 /   1.71
+    head-walk hops (dependent, L1)                                           0.25 /   0.17
+    chain words (one tape append a chain >= 2)                               0.46 /   0.05
+    cycle guard (hits == reached per block, else stock build)                0.00 /   0.00
+ 1a gross 6.49 / 10.38  cost 3.42 / 2.43  NET realistic 3.07  ceiling 7.95  (bar 10.58)
+ 1a-bf savings (R / ceiling):
+    arena: removed node emissions                                            1.65 /   1.93
+    eliminate: removed steps (puts + link work + mispredicts)                3.34 /   4.87
+    seal: removed literal bands                                              0.96 /   1.89
+    wire: removed literal bands                                              0.54 /   1.68
+ 1a-bf costs (R / floor):
+    tile fill (replaces the strip-node creation loop; creation moves to survivors)   0.29 /   0.14
+    probe+validate fused in the image pass (run first)                       0.71 /   0.36
+    branch-free skip: cmov list tail and gap carry in both passes (~6 Ir a strip)   0.29 /   0.14
+    net build mispredicts: head walk 105 - gap 102/104 (skips are selects)   0.44 /   0.44
+    head-walk hops (dependent, L1)                                           0.25 /   0.17
+    chain words (one tape append a chain >= 2)                               0.46 /   0.05
+    cycle guard                                                              0.00 /   0.00
+ 1a-bf gross 6.49 / 10.38  cost 2.44 / 1.30  NET realistic 4.06  ceiling 9.08  (bar 10.58)
+ 1b savings (R / ceiling):
+    arena: removed nodes incl. absorbed strips' loop work                    2.11 /   2.47
+    eliminate: removed steps (puts + link work + mispredicts)                3.34 /   4.87
+    seal: removed literal bands                                              0.96 /   1.89
+    wire: removed literal bands                                              0.54 /   1.68
+ 1b costs (R / floor):
+    tile fill (L order)                                                      0.29 /   0.14
+    probe pass (image order) -> succ, absorbed, compacted image stream with merged gaps   0.93 /   0.50
+    compaction pass (L order, branch-free) -> survivors + merged domain gaps + ret_start   0.86 /   0.43
+    head-walk hops (dependent, L1)                                           0.25 /   0.17
+    net build mispredicts: head walk 105 - gap 102/104                       0.44 /   0.44
+    chain words                                                              0.46 /   0.05
+    cycle guard                                                              0.00 /   0.00
+ 1b gross 6.95 / 10.91  cost 3.22 / 1.73  NET realistic 3.73  ceiling 9.18  (bar 10.58)
+ 1c/1a-bf NET realistic 5.95  ceiling 12.12  free-fold realistic 8.38
+ 1c/1b NET realistic 5.62  ceiling 12.22  free-fold realistic 8.84
+ 1d/1a-bf NET realistic 3.51  ceiling 7.39  free-fold realistic 5.95
+ 1d/1b NET realistic 3.18  ceiling 7.50  free-fold realistic 6.40
