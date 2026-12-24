@@ -24,6 +24,8 @@ No guard loses, so PERFORMANCE-POLICY section 2 needs no envelope.
 
 **Integration.** The measured `src` is candidate 1deda13c4263's. Merging master added #3910's in-memory reader dispatch and a test-only counter; neither touches this route. The hand-written CHANGELOG entry is gone: release-plz writes the section from the squash trailer.
 
+**Recipe validator.** It compared all of `src` at HEAD with the candidate, so any merge from master failed it. The run is complete, so it now compares the source at 37026838, the commit the i9 ran. The scorer, `child.sh` and the input descriptors are still checked at HEAD. The plan and the rule are unchanged.
+
 **Release.** 0.5.36 stays pinned at 06f2cce2, before this change. By that card's scope rule this belongs to the next release.
 
 **What's next:**

@@ -1,6 +1,6 @@
 # The contiguous large-output comparison (#3628; research/composition-probes/contiguous-large-output,
-# i9 registration): the plan's schema and measure, the frozen paths unchanged from its registered
-# candidate, the tracked descriptors' digests, both compiled arms through ab's own validation
+# i9 registration): the plan's schema and measure, the source the i9 ran and the frozen
+# paths unchanged from its registered candidate, the tracked descriptors' digests, both compiled arms through ab's own validation
 # (child.sh builds master's ab, de62367f / v0.5.35, as the run does) and the frozen scorer on synthetic rows.
 # No timing; the corpora themselves exist only on the workstation.
 validate-bench-contiguous-large-output-i9:
@@ -14,7 +14,14 @@ validate-bench-contiguous-large-output-i9:
     for c in "$candidate" "$base"; do
       git cat-file -e "$c^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$c"
     done
-    git diff --quiet "$candidate" HEAD -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs       "$dir/child.sh" "$dir/score.py" "$dir/wikidata-x4.concat" "$dir/wikidata-x8.concat"       || { echo "validate-bench-contiguous-large-output-i9: frozen paths differ from $candidate"; exit 1; }
+    # The registered run is complete: its source is frozen at the commit the i9 ran, not at HEAD,
+    # which has since merged master. A new run needs a new candidate, registered in the plan.
+    ran=37026838bafbb0fde2beec2aa189aace961ba73f
+    git cat-file -e "$ran^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$ran"
+    git diff --quiet "$candidate" "$ran" -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs \
+      || { echo "validate-bench-contiguous-large-output-i9: the source run at $ran differs from $candidate"; exit 1; }
+    git diff --quiet "$candidate" HEAD -- "$dir/child.sh" "$dir/score.py" "$dir/wikidata-x4.concat" "$dir/wikidata-x8.concat" \
+      || { echo "validate-bench-contiguous-large-output-i9: frozen paths differ from $candidate"; exit 1; }
     python3 -B - "$plan" <<'PY'
     import hashlib, json, sys
     sys.path.insert(0, "bench")
