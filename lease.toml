@@ -1,0 +1,11 @@
+id = "open-build-once"
+holder = "codex"
+instance = "8221c2c778fb1bf4"
+session = "974d3d4f1010"
+claimed_at = "2026-12-24T08:03:08+00:00"
+expires = "2026-12-24T16:03:08+00:00"
+owned_paths = []
+mechanisms = []
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
+purpose = "consolidation"
