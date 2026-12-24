@@ -30,3 +30,41 @@ blocks by `examples/windows`. Neither was used by #3940, #3989 or #3994.
 
 **Predictions.** Bytes zeroed: about 180 MB of 210 MB on x1, 20 to 40 MB on each held-out chunk. At 10 to 20 GB/s that is 9 to
 18 ms: 0.95 to 0.98 on x1 and 0.99 to 1.00 on the held-out chunks.
+
+## Result: STOP
+
+`results/vm.txt`; the change is `keep.patch`. The bytes were predicted well and their price was not.
+
+| input | zeroed again, before / after | reader, on / off |
+|---|--:|--:|
+| x1 | 170 / 0.9 MB | 0.9872 [0.9860, 0.9885] |
+| `c03` | 20 / 0.9 MB | 1.0024 [0.9977, 1.0071] |
+| `c04` | 37 / 0.9 MB | 0.9957 [0.9947, 0.9966] |
+
+It is a real gain of 1.3% on x1 and below 0.5% elsewhere, so it misses the rule. `decode` on x1 is 0.9891 [0.9852, 0.9929]. No guard moved.
+The buffer is warm when it is zeroed: 170 MB cost 3.8 ms, about 45 GB/s, where 10 to 20 was assumed.
+
+**What this corrects in #3989.** Its sequential reader gained twice as much on x1 as on held-out data, and the record named this zeroing as
+much of the difference, from Callgrind counts (181 of 210 MB). Callgrind counts an instruction for each byte of `rep stosb`. In wall time the
+zeroing is about 1 of those 4 points.
+
+## Addendum: why #3994 and #3989 disagree on the pooled reader (written before any timing)
+
+The same front on the same route gave 0.918 to 0.925 in #3994 and 0.955 to 0.959 in #3989 (default builds, 4 threads). An i9 run is
+about to be registered on the first figure. Three things differ, and nobody has separated them:
+
+| | #3994 | #3989 |
+|---|---|---|
+| timed consumer | never reads the output | reads every byte |
+| base | the same binary, switched off | another binary |
+| where the queues go | the block's output buffer | a worker's buffer, swapped with the output's |
+
+**Cells.** Both patches unmodified in their decoder code, except that #3989's gets a run-time switch at its one gate. One driver for both.
+Wiring {#3994, #3989} x consumer {none, reads} x {x1, `c03`, `c04`}, pooled reader, 4 threads on 4 CPUs, 24 rounds, order alternating.
+`c03` and `c04` are new to both. This is a replication: it adopts nothing and changes neither verdict.
+
+**Reading.** If a factor explains the gap, switching it alone moves the ratio by at least 0.02 on two of three inputs. If none does, the
+rest is the separate-binary base or the host, and #3994's own registration should quote the range and not its best figure.
+
+**Predictions.** The consumer explains under 0.01 (it adds a few percent of work to both arms). The wiring explains under 0.01. So most of the
+gap is the separate binaries.
