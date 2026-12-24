@@ -21,6 +21,8 @@ rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/
 "$root/target/tier-tests"
 rustc --edition=2021 --cfg moving --cfg spelling -A dead_code -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib movercheck.rs -o "$root/target/move-tests"
 "$root/target/move-tests"
+rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib gapcheck.rs -o "$root/target/gap-tests"
+"$root/target/gap-tests"
 for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
