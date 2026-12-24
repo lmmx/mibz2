@@ -147,7 +147,8 @@ fn kernel_m<S: SymSink, const A: usize>(
             let nb = if A == 3 {
                 // (oracle ceiling: the run's exact batch count, free)
                 unsafe {
-                    let n = *(*std::ptr::addr_of!(ORACLE)).get_unchecked(ORACLE_AT) as usize;
+                    let o = &*std::ptr::addr_of!(ORACLE);
+                    let n = *o.get_unchecked(ORACLE_AT) as usize;
                     ORACLE_AT += 1;
                     n
                 }
@@ -171,10 +172,10 @@ fn kernel_m<S: SymSink, const A: usize>(
             }
             let stop_ck = end_ck.min(CHUNK_STOP + 1);
             while ck < stop_ck {
-                batch4!();
                 if A == 4 {
                     extra += 1;
                 }
+                batch4!();
             }
             if ck >= end_ck {
                 break;
