@@ -55,6 +55,9 @@ block stops reaching the wall, while CPU still falls by 3 to 6%. So expect nothi
 that the open kernel's row cap then refuses. #3940's front has the same case. Peak memory is unchanged. 400 damaged files give
 the same bytes and the same error on four routes.
 
+**Tests.** The library's 330 tests and all integration suites pass with the arm on from the start (`SETTLED_ON=1 cargo test --release
+--features settled-ranks`). `kernel_routes` was compiled out, since it needs `kernel-hits`.
+
 **Refusals.** The front fills the output buffer before the block is accepted, so the symbols are kept until the block is done and any
 refusal decodes it again by the shipped path. On the streaming route a worker therefore returns its symbol buffer later.
 
