@@ -986,3 +986,16 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** (1) For #3992 alone, a gain on binaries and source code stands in for rule 1's primary gain. (2) #3992 changes the default route, so its merge is the promotion and waits for the i9 comparison. (3) That comparison is registered and queued behind 0.5.36's i9 work. (4) No Wikidata or `text` cell may lose beyond noise: rule 2's allowances need a Wikidata gain, which #3992 does not claim. (5) The rule is unchanged for every other change.
 - **Applies:** #3992, `wide-symbol-front`, `wide-symbol-front-i9` (`research/composition-probes/wide-symbol-front-i9/README.md`).
+
+## 2026-12-24: the `pattern` 4-thread CI flag on #4028 is accepted, for that change alone
+
+- **Source:** Louis, in the project chat on 24 December 2026 (RULES A4, D), answering whether #4028 may merge with a secondary loss that PERFORMANCE-POLICY section 2 rule 3 does not accept.
+- **Observed:** 2026-12-24, 20:03 UTC.
+- **Owner's words, verbatim:**
+
+> I accept the specific pattern 4-thread CI regression flag on #4028 (head 27a44b8a32adac1881b159465e570ac15a088782), given the independent review and substantial measured 2–3-thread streaming gains. Record my decision in the journal, retain the actual flagged result, merge under the remaining normal gates, and proceed with the focused 0.5.37 release. No general policy exception or rerun to erase the flag.
+
+- **The flagged result, which stands:** CI's paired bench at `27a44b8a` against `8b618a6e` (run 51644690419, 10 rounds, AMD EPYC 7763) reads `pattern` at 4 threads +5.1% (+0.6%, +9.8%) wall, about 1 ms, with CPU −0.8% (−5.8%, +4.6%) and peak memory +5.2%. Neither Wikidata nor `text` gains at 4 threads.
+- **What it was weighed against:** the i9 readback, Wikidata x1 wall 0.582 and 0.525 of 0.5.36 at 2 and 3 threads (`frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md`), and the independent reading in review 6500110540 of #4028, which finds that no decoding code changed at 4 threads and recommends accepting.
+- **Decision:** (1) #4028 merges with this one flag accepted, once its other gates pass; it merged as `fbc95900`. (2) The flag is neither rescored nor measured again to remove it. (3) Rule 3 is unchanged for every other change, including later flags on this cell. (4) A focused 0.5.37 release follows.
+- **Applies:** #4028, `low-thread-open-unification`, the 0.5.37 release.

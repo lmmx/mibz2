@@ -1,0 +1,3 @@
+233 Open blocks, 209697662 rows, all equal to Open and CRC-checked
+totals Counts { runs: 15141602, cells: 4882688, contacts: 18897130, live_cells: 4879164, cycles_cut: 3524, terminals: 17633145, terminal_pieces: 12036556, queue_units: 0, items_moved: 52346224, parts: 12269274, book: 18624680, long: 1382583, max_d: 8786, scratch_bytes: 0 }
+peak scratch 32755238 bytes
