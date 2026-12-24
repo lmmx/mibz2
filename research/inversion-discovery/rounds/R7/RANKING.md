@@ -27,3 +27,10 @@ Working F2 table (to be priced):
 - delivery: M3 IMPOSSIBILITY (successor = resume row); D-rows realised 41.0-68.1 (central 54.5) vs radix+G 46.0-49.5.
 - certificate: orbit-local -> free (chain_delivers); single-text -> class H >= 6.81 (premise), cheapest found 55.51.
 - consumer: K 34.09-47.15 (OPL; check range 38-54).
+
+## Checkpoint 2 (derivation in progress)
+Key skeptical finding being priced: R5 RANKING N1's intra-block-chain room (B2 select stream only, 41.2-56.4 ms)
+omits the source side that R5 parse-vs-ranks itself charges (frame R k_c = 2: source row + select per crossing;
+lambda = 1 search access per copy; held-row index inserts). By concavity of the exact all-parse LB in the access
+price (59.96 at 1.33, 88.80 at 2.85), the LB at the MLP-mix price 1.86 is >= 70.0 ms (16 blocks 69.65) of A_10 72.01
+before per-phrase handling and delivery. Materialised row-log alternative also priced. Script: ranking/arith.py.

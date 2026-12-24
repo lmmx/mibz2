@@ -35,3 +35,4 @@
 - 2026-12-24 ~20:40Z: wave 6 completed (ranker: structure x floors frontier T1 101.88 / T2 92.51 / T3 80.76;
   spell_settle is the binding stage up to T2; native lane EMPTY). Checkpointed. Next: a narrow round R9 from the
   checked ranker seeds W7-1, W7-2 and W7-3; W7-4 is already covered by R8.
+- 2026-12-24 ~20:45Z: launched R9 (wf_f0002c8b-273): 3 inventors + 3 checks from R6 seeds W7-1..W7-3.
