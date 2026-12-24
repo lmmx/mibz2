@@ -42,6 +42,16 @@ On a day with the same pushes and merges:
 
 If the first two fail on a comparable day, opt-in was not the remedy, and a cache of earlier passes becomes worth pricing. Until then none is built.
 
+## Landed
+
+#3955 merged as bd5281b7 at 03:29 UTC on 24 December, at the head its last review found fit. One macOS job there was excepted: no runner took it.
+
+What the change's own last heads showed, before it landed. They ran under the new workflows, since GitHub reads a pull request's from its merge with master:
+
+- a push started the three light workflows and `ready.yml`, and nothing else;
+- the label started the heavy ones at that head, and a second push withdrew it and cancelled those still going;
+- the gate refused the head at each stage until the last check ended.
+
 ## Limits
 
 One day, an unusually busy one. The comparison will not be controlled: the number of pushes and merges differs from day to day, so the "after" table must report them beside the waits. "Merged" is by exact head, so a head that was tested, reviewed and then rebased before merging counts among the others.
