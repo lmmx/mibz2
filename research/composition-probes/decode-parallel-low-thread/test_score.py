@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """test_score.py: score.py's rules on made rows, one change at a time"""
 
+import contextlib
 import copy
+import io
+import json
 import random
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -65,6 +69,71 @@ def failing(r: list[dict]) -> list[str]:
 
 def one(p, c, by):
     return lambda q, d, a: by if (q, d, a) == (p, c, "pool") else 1.0
+
+
+def verdict(r: list[dict], e: list[dict] | None = None) -> str:
+    """The last line of `judge`'s verdict, by `score.main` itself"""
+    with tempfile.TemporaryDirectory() as t:
+        paths = [Path(t) / n for n in ("rows", "errors", "expected")]
+        for p, v in zip(paths, (r, e or errors()), strict=False):
+            p.write_text("\n".join(map(json.dumps, v)))
+        paths[2].write_text(json.dumps(EXPECTED))
+        sys.argv = ["score.py", "judge", *map(str, paths)]
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said), contextlib.suppress(SystemExit):
+            score.main()
+    return next(x for x in said.getvalue().splitlines() if x.startswith(("ADMIT", "HOLD", "VOID")))
+
+
+def whole_run() -> None:
+    every = "p1, p2, p3, p4, p5, u2, u3, u4, u5, u6, u7"
+    ends = "WHOLE_POOL_PINNED_TO = {}, WHOLE_POOL_SHARED_TO = {}"
+    good = rows()
+    assert verdict(good) == f"ADMIT({every}): " + ends.format(5, 7)
+    lost = rows(one("u4", "wikidata", 2.0))
+    assert verdict(lost) == "ADMIT(p1, p2, p3, p4, p5, u2, u3): " + ends.format(5, 3)
+    unpinned = rows(lambda p, c, a: 2.0 if p == "u2" and a == "pool" else 1.0)
+    assert verdict(unpinned) == "ADMIT(p1, p2, p3, p4, p5): " + ends.format(5, "none")
+    none = rows(lambda p, c, a: 2.0 if p in ("p1", "u2") and a == "pool" else 1.0)
+    assert verdict(none) == "HOLD (placements that would be admitted: none)"
+    held = f"HOLD (placements that would be admitted: {every})"
+    assert verdict(good, errors("u4")) == held
+    slow = lambda p, c, a: 1.02 if p == "p6" and a == "pool" else 1.0  # noqa: E731
+    assert verdict(rows(slow)) == held
+    # a guard too noisy to say, in both builds
+    noisy = copy.deepcopy(good)
+    for r in noisy:
+        if r["placement"] == "u8" and r["cell"] == "wikidata-x4" and r["arm"] == "pool":
+            for c in r["calls"]:
+                c["call_ms"] *= 1.1 if r["round"] % 2 else 0.92
+    assert score.guard(score.group(noisy))[0] == "UNCLEAR" and verdict(noisy) == held
+    # 20% more of a small peak is under the 16 MiB floor
+    small = copy.deepcopy(good)
+    for r in small:
+        if r["cell"] == "random":
+            r["hwm_kib"] = 20 * 1024 * (1.2 if r["arm"] == "pool" else 1.0)
+    assert failing(small) == []
+    # what voids: each in one row
+    for pick, change in (
+        (lambda r: r["arm"] == "shipped" and r["placement"] == "p1", {"route": "pool"}),
+        (lambda r: r["cell"].endswith("damaged"), {"route": "pool"}),
+    ):
+        r = copy.deepcopy(good)
+        next(x for x in r if pick(x))["calls"][0].update(change)
+        assert verdict(r) == "VOID"
+    r = copy.deepcopy(good)
+    for x in r:
+        if x["placement"] == "u8":
+            for c in x["calls"]:
+                c["route"] = "pool"
+    assert verdict(r) == "VOID"
+    r = copy.deepcopy(good)
+    next(x for x in r if x["placement"] == "u3").update(cores=4, cpus=4)
+    assert verdict(r) == "VOID"
+    assert verdict([x for x in good if x["round"] < 10]) == "VOID"
+    e = errors()
+    e[0]["quota"] = "Unknown"
+    assert verdict(good, e) == "VOID"
 
 
 def main() -> None:
@@ -132,6 +201,7 @@ def main() -> None:
         for a in arms:
             for b in arms:
                 assert a == b or sum(o.index(a) < o.index(b) for o in seen) == 6
+    whole_run()
     print("score.py: every rule and check behaves as registered")
 
 

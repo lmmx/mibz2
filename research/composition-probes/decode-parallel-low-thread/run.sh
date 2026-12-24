@@ -5,7 +5,7 @@
 #                      untimed pass of a few placements with the dispatch chosen
 # The candidate is this checkout's own src/; what it is measured against is BASE's.
 set -euo pipefail
-BASE=db4638be15ee5cee4122905204b29fad7bcfbc4f # master where the candidate branched
+BASE=db20935fbd58a85f7134feb48366f389027abe8d # master, merged into the candidate
 mode=${1:-run}
 here=research/composition-probes/decode-parallel-low-thread
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"

@@ -129,4 +129,10 @@ on code placement alone, and the memory and late-error rules left out cells. The
 inputs at `p5` had not reached the pool on the 4-core VM; the dispatch is now supplied there, and
 checked.
 
+Review 6492845085 passed the design. After it, still before any workstation timing: current master was
+merged and made the base of both builds (#3628 had changed the direct route, which the guards measure;
+the candidate's own source did not change), the scorer's tests came to cover the printed verdict, and
+the recipe's queue row was added, which its validation at the pin needs. Arms, cells, rounds, limits
+and predictions are the same.
+
 About 55 minutes, `expect=70m`. One attempt; a void run is repeated only for a named and fixed cause.
