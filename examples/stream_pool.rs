@@ -4,7 +4,9 @@
 //! bytes, and with `check` the output's CRC-32 (its blocks', in order; outside any timing).
 //!
 //! Arms: `serial` (production's `BzReader::parallel` over the file), `pool` (`StreamPool` over
-//! the file; `pool-cN` holds N threads past the symbols, src/pooled/gate.rs), `mem` (the file read whole, then the in-memory pool on the same threads).
+//! the file), `mem` (the file read whole, then the in-memory pool on the same threads). A pool's
+//! arm may end in `-wN` (N decoding threads in place of THREADS, the caller among them) and
+//! `-cN` (at most N of them past a block's symbols while blocks walk, src/pooled/gate.rs).
 
 use mibz2::pooled::stream_pool::StreamPool;
 use std::io::{BufRead, Read};
@@ -75,22 +77,27 @@ fn main() {
     let mut note = String::new();
     let (t, c0) = (Instant::now(), cpu());
     let open = || std::fs::File::open(file).expect("open");
-    // (`pool-c6`: at most six threads past a block's symbols while blocks walk)
-    let (arm, hold) = match arm.split_once("-c") {
-        Some((a, n)) => (a, Some(n.parse().expect("the cap"))),
-        None => (arm, None),
-    };
+    let mut parts = arm.split('-');
+    let arm = parts.next().expect("an arm");
+    let (mut workers, mut hold) = (threads, None);
+    for p in parts {
+        match p.split_at(1) {
+            ("w", n) => workers = n.parse().expect("the threads"),
+            ("c", n) => hold = Some(n.parse().expect("the cap")),
+            _ => panic!("arm option {p}"),
+        }
+    }
     match arm {
         "serial" => drain(mibz2::BzReader::parallel(open(), threads), sink),
         "mem" => {
             let mut v = Vec::new();
             open().read_to_end(&mut v).expect("read");
-            let r = mibz2::BzReader::parallel_in_memory_held(v, threads, threads - 1, hold);
+            let r = mibz2::BzReader::parallel_in_memory_held(v, threads, workers - 1, hold);
             drain(r, sink);
         }
         "pool" => {
             let mut sink = sink;
-            let mut p = StreamPool::held(open(), threads, mibz2::Kernels::detect(), hold);
+            let mut p = StreamPool::held(open(), workers, mibz2::Kernels::detect(), hold);
             while let Some(b) = p.next_block().expect("decode") {
                 sink(b);
             }

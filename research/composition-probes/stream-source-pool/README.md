@@ -120,3 +120,9 @@ without its own queue row. The new head adds the row and fixes the review's find
 - the check pass uses a table CRC (about 3 minutes less before timing).
 
 The cells, rule and predictions are as they were. The guard text comes from tracked files, so the pin fixes its bytes.
+
+## i9 result: GUARD (text-x8, pattern), 23 December
+
+`bench-stream-source-pool-i9` at 2d864b5a; `origin/evidence` ad89b75d, sha256 382965fa; every row in `results/i9-summary.txt`; readback #3958.
+The pool takes 0.754 [0.731, 0.778] of `BzReader::parallel`'s time on Wikidata x4 and 0.762 [0.747, 0.776] on distinct blocks at 10 unrestricted threads, and
+loses text x8 (1.343) and `pattern` (1.310). The cause, a cap that removes it, and the next registration are in `gate/README.md`.
