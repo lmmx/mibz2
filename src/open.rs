@@ -807,6 +807,52 @@ impl Kernel {
         Some((stats, r.mark, bits))
     }
 
+    /// `settled-ranks`: `InverseBwt::invert_ranks`
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn run_ranks(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let n = r.n;
+        self.rle_meta.reset();
+        let (mut stats, mut mark, mut bits) = self.construct_ranks(r, queues, k.avx2)?;
+        let mut out = take(n);
+        // the walk's buffer: `n` bytes and its copies' 16
+        out.resize(n + INLINE, 0);
+        if settle {
+            match self.tour.try_walk_settle(
+                &mut self.edges[..stats.retained],
+                self.predecessor.is_none() && self.extra.is_empty(),
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                &mut out,
+                rle_runs,
+                k,
+            ) {
+                out_tail_tour::SettleOutcome::Finished(crc) => return Some((out, Some(crc))),
+                out_tail_tour::SettleOutcome::NotApplied => {}
+                // The walk has spent the table. The queues are untouched, so the same table is
+                // built again, for the plain walk.
+                out_tail_tour::SettleOutcome::RetryFromRuns => {
+                    (stats, mark, bits) = self
+                        .construct_ranks(r, queues, k.avx2)
+                        .expect("built once from the same queues");
+                }
+            }
+        }
+        self.walk(n, stats.retained, mark, bits, &mut out);
+        Some((out, None))
+    }
+
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
     /// and with no cap; everything after the first pass is the shipped construction
@@ -2665,6 +2711,35 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
 }
 
 impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn takes_ranks(&self) -> bool {
+        !FORCED
+    }
+
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn invert_ranks(
+        &mut self,
+        r: &Runs,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let done = self
+            .open
+            .run_ranks(&r.ranks, queues, rle_runs, k, settle, take)?;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = true;
+        }
+        #[cfg(test)]
+        {
+            self.opened += 1;
+        }
+        Some(done)
+    }
+
     #[cfg(any(test, feature = "trace"))]
     fn buffers(&self) -> Vec<crate::trace::Buffer> {
         // The worker ledger validates the fallback T-vector and segmented scratch.
@@ -2975,6 +3050,36 @@ impl SeqRouted {
 }
 
 impl InverseBwt for SeqRouted {
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn takes_ranks(&self) -> bool {
+        self.sym_open
+    }
+
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn invert_ranks(
+        &mut self,
+        r: &Runs,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let done = self
+            .open
+            .invert_ranks(r, queues, rle_runs, k, settle, take)?;
+        self.sym_open = false;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.last_cells = false;
+        }
+        #[cfg(test)]
+        {
+            self.open_blocks += 1;
+        }
+        Some(done)
+    }
+
     fn reads_runs(&self) -> bool {
         true
     }

@@ -30,6 +30,10 @@ const MAX_LITERALS: usize = 16;
 /// run out: its full chunks hold `CHUNK` ranks each, so the block's own length has room for them.
 const SPARE: usize = 256 * 2 * open::STRIDE;
 
+/// The queues' buffer for any block the front takes: no block makes a buffer of this length grow
+#[cfg(feature = "settled-ranks")]
+pub(crate) const ROOM: usize = 900_000 + 16 + SPARE;
+
 /// A block's strips and totals beside its queues
 #[derive(Default)]
 pub(crate) struct Ranks {

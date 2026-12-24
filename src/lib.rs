@@ -468,6 +468,10 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
     runs: runs::Runs,
     /// the runs `decode_owned`'s in-place RLE1 found in a block (`rle::unrle_in_place`)
     rle_runs: Vec<rle::Run>,
+    /// `settled-ranks`: the retained ranks the front queues (`runs::ranks`), apart from the
+    /// block's output buffer, so that a block it declines has taken none
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    queues: Vec<u8>,
     #[cfg(any(test, feature = "trace"))]
     allocation_history: Vec<trace::AllocationSample>,
 }
@@ -535,6 +539,10 @@ impl<I: bwt::InverseBwt> Scratch<I> {
         if self.rle_runs.capacity() > 0 {
             v.push(trace::Buffer::of("rle_runs", &self.rle_runs));
         }
+        #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+        if self.queues.capacity() > 0 {
+            v.push(trace::Buffer::of("queues", &self.queues));
+        }
         v.extend(self.inverse.buffers());
         v
     }
@@ -550,6 +558,8 @@ impl<I: bwt::InverseBwt> Default for Scratch<I> {
             rle: Vec::new(),
             runs: runs::Runs::default(),
             rle_runs: Vec::new(),
+            #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+            queues: Vec::new(),
             #[cfg(any(test, feature = "trace"))]
             allocation_history: Vec::new(),
         }
@@ -645,6 +655,20 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
     out: &mut Vec<u8>,
 ) -> Result<u32, ErrorKind> {
     let cooperative = s.inverse.wants_checkpoints();
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    if queue_ranks(b, k, s) {
+        // (the walk's bytes go to `ll`, as `invert_runs`' do below)
+        let mut ll = std::mem::take(&mut s.ll);
+        match invert_queued(s, k, false, &mut |_| std::mem::take(&mut ll)) {
+            Some((rows, _)) => {
+                s.ll = rows;
+                #[cfg(any(test, feature = "trace"))]
+                s.record_allocation(trace::OutputRoute::Runs, s.ll.len(), b.max_len, k);
+                return finish(&s.ll, b.crc, k, out);
+            }
+            None => s.ll = ll,
+        }
+    }
     if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
         let n = runs::front_compact(b, &mut s.runs, k)?;
         if b.orig_ptr as usize >= n {
@@ -685,6 +709,57 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
         return Err(ErrorKind::BadOrigPtr);
     }
     column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
+}
+
+/// `settled-ranks`: the block's retained ranks queued in the scratch by the front itself, with no
+/// run records and no first pass (`runs::ranks`). False, with nothing of the block's kept, where
+/// it declines: the shipped path decides from the symbols, its errors included.
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+fn queue_ranks<I: bwt::InverseBwt>(
+    b: &block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+) -> bool {
+    // (the builds that record or replay the stages this removes keep the shipped path)
+    if cfg!(any(
+        feature = "ideal-mtf",
+        feature = "ideal-rle1",
+        feature = "ideal-construction",
+        feature = "census"
+    )) || !s.inverse.takes_ranks()
+        || b.max_len < 65_536
+        || !runs::takes_runs_compact(b)
+    {
+        return false;
+    }
+    if s.queues.is_empty() {
+        // zeroed by the allocator: only the pages the queues reach are ever touched
+        s.queues = vec![0; runs::ranks::ROOM];
+    }
+    runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k).is_some_and(|n| n >= 65_536)
+}
+
+/// `settled-ranks`: the block `queue_ranks` queued (`InverseBwt::invert_ranks`)
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+fn invert_queued<I: bwt::InverseBwt>(
+    s: &mut Scratch<I>,
+    k: Kernels,
+    settle: bool,
+    take: &mut dyn FnMut(usize) -> Vec<u8>,
+) -> Option<(Vec<u8>, Option<u32>)> {
+    #[cfg(feature = "trace")]
+    trace::mark_sized(
+        trace::Kind::InvertStart,
+        trace::NONE,
+        s.runs.ranks.n as u64,
+        trace::UNREAD,
+    );
+    let done = s
+        .inverse
+        .invert_ranks(&s.runs, &mut s.queues, &mut s.rle_runs, k, settle, take);
+    #[cfg(feature = "trace")]
+    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+    done
 }
 
 /// Research only (`mtf-fold`): `decode_owned`'s run route for a kernel that folds
@@ -802,6 +877,41 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         take.expect("not taken: the fold handed nothing over")
     };
     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    let take = {
+        let mut take = Some(take);
+        if queue_ranks(b, k, s) {
+            let n = s.runs.ranks.n;
+            let done = invert_queued(s, k, true, &mut |n| {
+                (take.take().expect("taken once"))(n, std::mem::take(&mut b.syms))
+            });
+            if let Some((mut out, settled)) = done {
+                #[cfg(any(test, feature = "trace"))]
+                let ll_before = s.ll.as_ptr();
+                let computed = match settled {
+                    Some(crc) => Ok(crc),
+                    None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k),
+                };
+                #[cfg(any(test, feature = "trace"))]
+                {
+                    let staged = s.ll.as_ptr() != ll_before;
+                    let route = trace::OutputRoute::Runs;
+                    s.record_owned(route, n, b.max_len, k, Some(&out), staged);
+                }
+                #[cfg(not(any(test, feature = "trace")))]
+                let _ = n;
+                let computed = computed?;
+                if computed != crc {
+                    return Err(ErrorKind::BlockCrc {
+                        stored: crc,
+                        computed,
+                    });
+                }
+                return Ok(out);
+            }
+        }
+        take.expect("declined before a buffer was taken")
+    };
     #[cfg(all(
         feature = "split-flatq",
         feature = "out-scratch-flat",
