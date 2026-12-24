@@ -9,7 +9,7 @@ rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/
 "$root/target/sparse-tests"
 rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib dagcheck.rs -o "$root/target/dag-tests"
 "$root/target/dag-tests"
-for x in fold forests ports ray factor feedback; do
+for x in fold forests ports ray factor feedback grid; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done
