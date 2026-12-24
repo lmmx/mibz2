@@ -1,2 +1,32 @@
     x1-b1: identifier share of m 0.4602; identifier local-rule exact UB 0.3175 of its identifier visits
     x1-b51: identifier share of m 0.4069; identifier local-rule exact UB 0.3190 of its identifier visits
+    x1-b106: identifier share of m 0.3778; identifier local-rule exact UB 0.3110 of its identifier visits
+    x1-b160: identifier share of m 0.4255; identifier local-rule exact UB 0.3077 of its identifier visits
+    x1-b216: identifier share of m 0.5049; identifier local-rule exact UB 0.2990 of its identifier visits
+    x1-b270: identifier share of m 0.8079; identifier local-rule exact UB 0.2868 of its identifier visits
+    x1-b325: identifier share of m 0.3773; identifier local-rule exact UB 0.3286 of its identifier visits
+    x1-b379: identifier share of m 0.3315; identifier local-rule exact UB 0.3485 of its identifier visits
+x1: m 1122942; eligible visits (u literal and v literal) 825118 (0.7348 m)
+  local pair rule, per-block choice: greedy 229973 (0.2048 m), exact UB 400272 (0.3564 m); identifier-only UB 248075 (0.4659 of identifier visits)
+  local pair rule, one rule for all blocks: exact UB 397770 (0.3542 m)
+  exact top-22 enumeration, per-block rule: all visits max 174690 + residual 174250 = 348940 (0.3107 m); identifier visits max 128304 + residual 36665 = 164969 (0.3098 of identifier visits; top part alone 0.2409)
+  exact top-22 enumeration, one rule for all blocks, identifier visits: 123977 + 44297 = 168274 (0.3160 of identifier visits)
+  2-gram rule L < F > F2: valid deletions 261163 (0.2326 m), identifier 160283 (0.3010 of identifier visits)
+  repeats: 1851 of 13545 streaks are repeated strings; visits removable if every later copy were free: 57223 (0.1075 of identifier visits, 0.0510 m)
+  classes, share of identifier visits: guid 0.5976 (8167 streaks), sha1 0.3079 (4137 streaks), other 0.0945 (1241 streaks)
+    dev-b25: identifier share of m 0.4252; identifier local-rule exact UB 0.3088 of its identifier visits
+    dev-b75: identifier share of m 0.3253; identifier local-rule exact UB 0.3052 of its identifier visits
+    dev-b175: identifier share of m 0.4256; identifier local-rule exact UB 0.2896 of its identifier visits
+    dev-b225: identifier share of m 0.3741; identifier local-rule exact UB 0.3061 of its identifier visits
+    dev-b275: identifier share of m 0.3388; identifier local-rule exact UB 0.3085 of its identifier visits
+    dev-b325: identifier share of m 0.3410; identifier local-rule exact UB 0.3227 of its identifier visits
+    dev-b375: identifier share of m 0.4043; identifier local-rule exact UB 0.3054 of its identifier visits
+    dev-b126: identifier share of m 0.3280; identifier local-rule exact UB 0.3228 of its identifier visits
+dev: m 1678336; eligible visits (u literal and v literal) 1081095 (0.6441 m)
+  local pair rule, per-block choice: greedy 306291 (0.1825 m), exact UB 533579 (0.3179 m); identifier-only UB 287092 (0.4666 of identifier visits)
+  local pair rule, one rule for all blocks: exact UB 532203 (0.3171 m)
+  exact top-22 enumeration, per-block rule: all visits max 221691 + residual 261334 = 483025 (0.2878 m); identifier visits max 144801 + residual 45040 = 189841 (0.3086 of identifier visits; top part alone 0.2354)
+  exact top-22 enumeration, one rule for all blocks, identifier visits: 143500 + 45429 = 188929 (0.3071 of identifier visits)
+  2-gram rule L < F > F2: valid deletions 345279 (0.2057 m), identifier 183953 (0.2990 of identifier visits)
+  repeats: 3501 of 15871 streaks are repeated strings; visits removable if every later copy were free: 97253 (0.1581 of identifier visits, 0.0579 m)
+  classes, share of identifier visits: guid 0.3629 (5903 streaks), sha1 0.4091 (6307 streaks), other 0.2280 (3661 streaks)

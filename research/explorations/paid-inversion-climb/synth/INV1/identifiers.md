@@ -136,8 +136,8 @@ is UNKNOWN to about +-30%.
     +3.4).
 - **Uncertainty.** The price of a removed identifier hop is the main unknown (open question 2 of theory-data). At 1.39
   measured on average, every reachable body is at or below 5.9. Shares come from 8+8 captures. Per-block identifier
-  shares run 0.33-0.81 of m, but the shares of identifier visits used here vary less (local upper bound 0.28-0.34 per
-  block).
+  shares run 0.33-0.81 of m, but the shares of identifier visits used here vary less: the local upper bound is
+  0.287-0.349 a block on x1 and 0.290-0.323 held-out. The largest block value gives 6.6 ms.
   - Plausibility that some single identifier body clears the bar: 0.03.
 - **Prior records and STOP repeats.** This STOP repeats L249's CONSTR + SHARE, C3's constructor bound and the
   alphabet-DAG STOP for the identifier sector. It adds three exhaustive caps that those records lack:
@@ -218,9 +218,9 @@ is UNKNOWN to about +-30%.
 - **Replaces.** The mtf stage's move slots (32.537 ms) on master. On #3940, the move inside front-ranks' literal step
   (slot count UNKNOWN).
 - **Mechanism.**
-  - In each aligned window of W symbols (W = 16 or 32), one SIMD compare of the u16 symbols against
-    `min(17, EOB)` plus movemask and test gives the certificate: every literal in the window has rank <= 15, and EOB
-    is not inside.
+  - In each aligned window of W symbols (W = 16 or 32), one SIMD compare of the window's symbols (in SymBuf's element
+    width) against `min(17, EOB)` plus movemask and test gives the certificate: every literal in the window has
+    rank <= 15, and EOB is not inside. It can share the walk's existing 64-symbol bitmap pass.
   - Inside a certified window the move is `f0 = pshufb(f0, M[r])` on one XMM, with the byte at lane 0 after the
     shuffle. That is 3-4 slots (shl, vpshufb with its load, vmovd) against the shipped 14 and c1's 9-slot floor. There
     is no far check and no cross-lane work, and f1 (entries 16..31) is untouched.
