@@ -77,7 +77,8 @@ A miss on any bar ends the investigation. Prediction: Wikidata 0.94 (0.91 to 0.9
 | Wikidata x1 | 0.922 [0.892, 0.952] | 0.946 [0.905, **0.988**] | 1.047, 1.049 |
 | Wikidata x4 | 0.929 [0.909, 0.949] | 0.945 [0.907, **0.984**] | 1.031, 1.032 |
 
-Memory now passes on both inputs. The second run's wall upper bounds miss 0.98 by 0.008 and 0.004, so the rule ends the investigation.
+Memory now passes on both inputs. (It is not settled: a 9-round check of the tidied script afterwards, not part of the
+screen, read x1 at wall 0.937 [0.897, 0.979] and memory **1.067**.) The second run's wall upper bounds miss 0.98 by 0.008 and 0.004, so the rule ends the investigation.
 The guards were not run on the repaired form, and the bar is not moved.
 
 What stands: all eight Wikidata intervals, before and after the repair, lie below 1 (points 0.906 to 0.952), so the dilution is a real

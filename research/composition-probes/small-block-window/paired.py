@@ -18,6 +18,7 @@ T95 = {9: 2.306, 10: 2.262, 12: 2.201, 15: 2.145, 20: 2.093, 25: 2.064, 30: 2.04
 
 
 def main() -> None:
+    """Time the arms and print their ratios."""
     ab, threads, rounds, path = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     arms = []
     for arg in sys.argv[5:]:
