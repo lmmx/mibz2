@@ -1,0 +1,10 @@
+id = "release-0-5-36"
+holder = "claude-code"
+instance = "47fc719fe3a9988a"
+session = "82dfc9ee4dca"
+claimed_at = "2026-12-24T07:05:15+00:00"
+expires = "2026-12-24T19:05:15+00:00"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0536"]
+base = "da34a725533dab85bdb3caee06fa2ec4cfa25889"
+released = false
