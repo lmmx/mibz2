@@ -213,7 +213,9 @@ fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patc
 /// schedule (V7's exactness test)
 fn same_bits(x: &Reg, y: &Reg) -> bool {
     let n = x.live.min(y.live);
-    x.bit_pos() == y.bit_pos() && (n == 0 || (x.buf >> (64 - n)) == (y.buf >> (64 - n)))
+    // (a captured block starts at position 0 with bits already live: positions may wrap)
+    let at = |r: &Reg| (r.pos as u64 * 8).wrapping_sub(r.live as u64);
+    at(x) == at(y) && (n == 0 || (x.buf >> (64 - n)) == (y.buf >> (64 - n)))
 }
 
 fn same_reg(x: &Reg, y: &Reg) -> bool {
@@ -295,6 +297,62 @@ fn main() {
             }
         }
         eprintln!("{name}: {} blocks, {n_syms} symbols; exact: {}", blocks.len(), arms.join(","));
+    }
+
+    // HRE_FUZZ=N: N truncated, corrupted or selector-swapped copies of each corpus's blocks; every
+    // arm must give A's result and bit position, and A's symbols where the block completes
+    if let Some(cases) = std::env::var("HRE_FUZZ").ok().and_then(|n| n.parse::<usize>().ok()) {
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = move |n: usize| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            (x >> 11) as usize % n.max(1)
+        };
+        for (name, blocks) in corpora.iter_mut() {
+            let mut kinds = std::collections::BTreeMap::<String, usize>::new();
+            for case in 0..cases {
+                let bi = rnd(blocks.len());
+                let b = &mut blocks[bi];
+                let (data, runs) = (b.data.clone(), b.runs.clone());
+                let used = b.end.pos.min(b.data.len());
+                match case % 4 {
+                    0 => b.data.truncate(rnd(used + 12)),
+                    1 => {
+                        for _ in 0..1 + rnd(4) {
+                            let i = rnd(used);
+                            b.data[i] ^= 1 << rnd(8);
+                        }
+                    }
+                    2 => {
+                        let (i, j) = (rnd(b.runs.len()), rnd(b.runs.len()));
+                        let g = b.runs[j].0;
+                        b.runs[i].0 = g;
+                    }
+                    _ => {
+                        let n = 1 + rnd(b.runs.len());
+                        b.runs.truncate(n); // the block's end is never reached
+                        b.data.truncate(used.saturating_sub(rnd(64)));
+                    }
+                }
+                syms.bytes.clear();
+                syms.pos256.clear();
+                let (ra, rega) = run_arm("A", b, &mut chunk, &mut patches, &mut syms);
+                let want = syms.clone();
+                *kinds.entry(format!("{ra:?}")).or_default() += 1;
+                for arm in arms.iter().filter(|a| !matches!(**a, "A" | "W3o" | "W4o")) {
+                    syms.bytes.clear();
+                    syms.pos256.clear();
+                    let (r, reg) = run_arm(arm, b, &mut chunk, &mut patches, &mut syms);
+                    assert!(r == ra && same_bits(&reg, &rega), "{name} case {case}: {arm} {r:?} against {ra:?}");
+                    assert!(ra.is_err() || syms == want, "{name} case {case}: {arm} symbols");
+                }
+                b.data = data;
+                b.runs = runs;
+            }
+            println!("{name}: {cases} malformed cases agree: {kinds:?}");
+        }
+        return;
     }
 
     // HLC_PERBLOCK=ARM: per-block minimum of 9 repetitions, for the cost model
