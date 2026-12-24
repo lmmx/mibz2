@@ -266,3 +266,49 @@ query savings. Same 117 training and two unseen sets. At most 20 CPU
 minutes, one paired 10-round subset on training for timing parity, no
 claims on hardware from it. Only advance a sub-1 ns/B result to another
 whole-call grid.
+
+## F, G readback and H. Prune by width at birth
+
+F training, 53c2611b9. At H=128 the optimistic charges are 0.56585 ns/B
+forward, 0.58713 backward with the 4.45 tariff, rising to 0.93485 and
+0.97269 at 8. Both predictions hold. This does not prove a machine
+price. The stronger reason to change mechanism is how many depth
+extensions are billed even if the final table is small.
+
+G, 059363cac, all 117 and ten rounds of the subset with id <24
+(14 Open blocks). Both generic and explicit +popcnt builds (paired
+within each). The compact tape has 0.19259 and 0.41838 bytes per row,
+including seeds. Dense direct posting and query together lose to
+rank in the paired median by factors of 3.77 and 5.33 generic, 4.46
+and 5.92 POPCNT at 8 and 32. Stop the dense variant and eager G
+at both horizons. Check overlap-code.txt. Generic sample loops have
+two software masks in each rank version, hardware variants use the
+instruction. Same build for both sides. No causal cache inference.
+
+H. New construction, before its data. Use E's narrow-child extension
+policy. Instead of traversing all active prefixes, propagate only cuts
+backwards in generations, ending a chain when its previous-generation
+parent width is below w. Test whether the pruned set, adjacent birth
+depths and shared variable windows are sufficient. Prove and check all
+starts including malformed/multi-cycle columns. Predict equality to the
+E extra policy including exact children promoted on the same generation.
+Oracle: F's 4.45 model has room, E's partial counts favour (32,8) and
+(8,4), and G shows full overlap reuse. Compare both of those and a
+long adaptive horizon (128,16) to the frozen E choice. Do not alter
+the E scoring or retune H. Predict fewer base calls than the E child
+count at 32 and 128, but too much serial index work. Measure construction,
+actual queries, complete output, RLE1, CRC, scratch. Independent contiguous
+pre-RLE segments with bounded overhang by a token. Use P from the mark.
+Advance an exact result under 1 ns/B to another paired fresh grid.
+Otherwise test the surviving component separately if justified.
+Limit 30 CPU minutes. Reuse these configurations without change on the
+disjoint split and the distinct tail. No timing credit for a lower bound.
+
+For the remaining unseen screens, keep every input pin from the initial
+freeze. To avoid re-decoding 3276 unused blocks on each diagnostic,
+use a bit-preserving suffix from the original dump, verify its decompressed
+bytes against the tail of the hash-checked reference. The last 116 Open
+primary blocks are reserved for per-block predictions. They participated
+in D's aggregate whole-call grid. The distinct tail has never been used
+to design or time an arm in this study. E evaluates only the winning
+training policies on unseen blocks to keep its CPU cap.
