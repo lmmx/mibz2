@@ -24,3 +24,21 @@ rounds, the order rotated. `random` at 1 and 2 threads, `records` at 1. Scale 4,
 **Dispatch 1 (run 51590537464) measured nothing.** Builds side by side raced to install `rust-toolchain.toml`'s
 clippy and rustfmt, some failed, and a bare `wait` hid that, so arms were missing. All eight jobs stopped before timing anything, one of them on
 an EPYC 9V45. The harness is repaired and dispatched again. Arms, rule and prediction are unchanged.
+
+**Dispatch 2 (run 51603685610, head 3e28f5db), stopped with two or three of eight jobs done** because #3940's head moved. `random` at 1 thread, `head/base`, then
+`head64/base64`: EPYC 9V45 1.039 [0.996, 1.085], 1.004 [0.990, 1.019]; EPYC 9V74 1.000 [0.987, 1.014], 1.029 [0.992, 1.067]. By the rule the one deciding
+job is *not reproduced*, on an interval too wide to exclude a 7% loss. A job that finished later is in the run's logs.
+
+# Second test: the head that would ship
+
+Frozen before its data. Head `21115bc3d4400290bd5f465c7b2c7987d012da1b`, whose four hot functions start at the same offsets in a cache line as 3e28f5db's
+(`mtf_avx2_compact` at 0, against 16 in the base). Same arms, machines and base source (master's `src/` has not moved). Changed for power, and for no
+other reason: 120 rounds of `random` at 1 thread and 60 at 2, `records` dropped.
+
+**Rule.** `random` at 1 thread, all rounds of all EPYC 9V45 jobs taken together, paired within a round, geometric mean and 95% interval:
+- **No loss:** `head/base` wholly below 1.03.
+- **Placement:** `head/base` wholly above 1.03 and `head64/base64` wholly below 1.02.
+- **The feature:** `head64/base64` wholly above 1.02.
+- **Unresolved:** anything else, or no EPYC 9V45 drawn. One more dispatch only if none was drawn.
+
+2 threads is reported beside it. **Prediction:** placement, with `head/base` 1.04 to 1.07.

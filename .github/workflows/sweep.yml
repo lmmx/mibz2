@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir -p bin corpora
           git fetch -q origin research/program-retained-ranks
-          B=371555799c H=3e28f5dbf0f0127ffd45c5b5cc27a22079e0b9ad A="-C llvm-args=-align-all-functions=6"
+          B=371555799c H=21115bc3d4400290bd5f465c7b2c7987d012da1b A="-C llvm-args=-align-all-functions=6"
           git worktree add -q --detach src-base $B; git worktree add -q --detach src-base64 $B
           git worktree add -q --detach src-head $H; git worktree add -q --detach src-head64 $H
           # rust-toolchain.toml's components, once: builds side by side raced to install them
@@ -60,4 +60,4 @@ jobs:
           done
           bin/base gen corpora 4
       - name: Measure
-        run: python3 research/composition-probes/program-retained-ranks/placement/pair.py bin corpora 24
+        run: python3 research/composition-probes/program-retained-ranks/placement/pair.py bin corpora 120 60
