@@ -75,7 +75,17 @@
    "removed_one_level": 5896462.219302511,
    "ceiling_L2_access": 3.569906003583451,
    "ceiling_chase_access": 4.926092314023029,
-   "all_streaks_one_visit_gross": 29.295202307312902
+   "all_streaks_one_visit_gross": 29.295202307312902,
+   "full_streak_terms_ms": {
+    "gross": 29.295202307312902,
+    "access": 13.505751273279207,
+    "test_level1": 2.6567581,
+    "test_later": 1.4319432738022413,
+    "puts": 5.619196147066269,
+    "long_heads": 4.355050084800061
+   },
+   "full_streak_ceiling": 1.7265034283651224,
+   "levels_needed": 5.817065751940917
   }
  },
  "dev": {
@@ -154,7 +164,17 @@
    "removed_one_level": 8400719.359502386,
    "ceiling_L2_access": 3.9829261165120795,
    "ceiling_chase_access": 5.915091569197627,
-   "all_streaks_one_visit_gross": 41.652181441797055
+   "all_streaks_one_visit_gross": 41.652181441797055,
+   "full_streak_terms_ms": {
+    "gross": 41.652181441797055,
+    "access": 19.202598317676767,
+    "test_level1": 4.88823352712244,
+    "test_later": 2.030330957018145,
+    "puts": 8.081375987944003,
+    "long_heads": 6.281983387466931
+   },
+   "full_streak_ceiling": 1.1676592645687676,
+   "levels_needed": 5.781362613071889
   }
  }
 }

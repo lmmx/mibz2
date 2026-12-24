@@ -176,6 +176,20 @@ def main():
             "ceiling_chase_access": (removed * (save_opt - HOP) - m * SCAN_FLOOR) * MS,
             "all_streaks_one_visit_gross": (P["ident_visits"] - P["ident_streaks"]) * k * save_opt * MS,
         }
+        # full streak contraction (every identifier streak -> one visit) by repeated one-level pulls:
+        # one dependent access per removed visit (chase-hop price), a test of all m rows at level 1 and of the
+        # surviving candidates at later levels (geometric, ratio 1 - ascent fraction), one cold LONG put per
+        # streak (identifiers are unique words) and the head's spell moving from inline to LONG
+        rem = (P["ident_visits"] - P["ident_streaks"]) * k
+        streaks = P["ident_streaks"] * k
+        mean_len = P["ident_visits"] / P["ident_streaks"]
+        later = P["ident_visits"] * k * SCAN_FLOOR * ((1 - frac) / frac)
+        terms = {"gross": rem * save_opt, "access": rem * HOP, "test_level1": m * SCAN_FLOOR,
+                 "test_later": later, "puts": streaks * (PUTCOLD + mean_len * PUTB), "long_heads": streaks * LONG_EXTRA}
+        res[tag]["ident"]["full_streak_terms_ms"] = {kk: v * MS for kk, v in terms.items()}
+        res[tag]["ident"]["full_streak_ceiling"] = (terms["gross"] - terms["access"] - terms["test_level1"]
+                                                   - terms["test_later"] - terms["puts"] - terms["long_heads"]) * MS
+        res[tag]["ident"]["levels_needed"] = float(np.log(mean_len) / np.log(1 / (1 - frac)))
     (HERE / "out" / "alg_price.json").write_text(json.dumps(res, indent=1) + "\n")
     for tag in ("x1", "dev"):
         R = res[tag]
@@ -185,7 +199,8 @@ def main():
         print("  F3a detail", {kk: round(v, 3) for kk, v in R["F3a_exitmap"].items() if isinstance(v, float)})
         print("  F4 detail", {kk: (round(v, 3) if isinstance(v, float) else v) for kk, v in R["F4_sadic"].items()})
         print("  F5 detail", {kk: round(v, 2) for kk, v in R["F5_batch"].items()})
-        print("  ident", {kk: round(v, 4) for kk, v in R["ident"].items()})
+        print("  ident", {kk: (round(v, 4) if isinstance(v, float) else {a: round(b, 3) for a, b in v.items()})
+                          for kk, v in R["ident"].items()})
 
 
 if __name__ == "__main__":
