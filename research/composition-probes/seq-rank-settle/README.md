@@ -11,6 +11,63 @@ one-thread plain-walk `decode` control. This probe asks whether *settling
 into the reader's consumed block* pays, including all refusals and delivery.
 It neither advances that control nor tests parallel dispatch.
 
+### Decision in one table
+
+| Old STOP at the source pin | Changed price | Executable discriminator |
+|---|---|---|
+| [Fold batch](https://github.com/lmmx/mibz2/blob/db20935fbd58a85f7134feb48366f389027abe8d/frontier/dead-ends.tsv#L59) paid 1.4743 on text and up to 1.3193 on runs against 1.02. | The proposed front can refuse before queueing. Only one of 52 text blocks queues. The current text guard allows about 2.15 / 2.26 ms in the screen. | [R vs B](results/bounds.tsv) changes only the producer. It misses default text. [Coverage](COVERAGE.md) separates bitmap, queue and replay. |
+| [Fused finish](https://github.com/lmmx/mibz2/blob/db20935fbd58a85f7134feb48366f389027abe8d/frontier/dead-ends.tsv#L243) needed at most 0.97. The reader swap got 0.9806 / 0.9695. | With the first pass moved into the front, the saving needed over the swap on this VM is 19.40 / 17.11 ms per x1. A block already consumed by the reader can hold the ranks and final bytes. | [X vs S and X vs R](RESULTS.md) expose both costs. Swapping before eligibility loses up to 32% on onebyte. The [last overlay](LAZY.md) eliminates that swap and the eager allocation. |
+
+On the final separately linked **one-thread** comparison with stock,
+Wikidata x1 took **8.6% / 8.4% less elapsed time**. Peak RSS rose
+about 1.4%. The local nomination missed on one of 12 guard cells
+(aligned pattern 1.01563, limit 1.015, interval includes one).
+The distinct default interval includes a tie too. The matched finish-only
+benefit is unresolved. [Read the intervals and scope](RESULTS.md) before
+using the result. The [physical registration](i9/README.md) is separate.
+
+### Try the reader
+
+With the source commits below present, use a fresh directory and a trusted
+test stream on Linux x86-64. This builds a private copy, leaving production
+unchanged. No Miri or test result here replaces independent safety review.
+
+```sh
+d=research/composition-probes/seq-rank-settle
+trial=$(mktemp -d)
+python3 "$d/overlay.py" "$trial/lazy" lazy
+cp "$d/seqcat.rs" "$trial/lazy/examples/"
+(cd "$trial/lazy" && cargo build --release --locked --example seqcat)
+"$trial/lazy/target/release/examples/seqcat" < sample.bz2 > sample.out
+```
+
+The optional pipe example [matched bzip2](results/seqcat.txt) on x1 and the
+mixed-member input. Removing four bytes from the mixed stream produced the
+same prefix and error as the unmodified decoder. This example was added
+after the comparisons and contributes no timed data.
+
+### Related work on the live frontier
+
+The concurrent [#3989 B](https://github.com/lmmx/mibz2/blob/091af444883c66bbb73f044e92663128ecde9b0b/research/composition-probes/recycled-front-ranks/README.md)
+also tested the sequential reader. Its original lease named the pool and
+stream workers. Our reader plan was frozen at 69aba5f74 before B appeared.
+There is a common hypothesis and a different buffer contract.
+
+* B routes through `decode_owned`, holds an extra queue Vec in Scratch,
+  excludes blocks below 64 KiB and exchanges the allocation on a hit.
+  Through 256 KiB reads, it obtained 0.916 / 0.913 on x1 and 0.958 / 0.953
+  on h01. Both held-out upper bounds missed 0.97. The STOP stands. B did
+  not time guards, and no comparison with B is implied here.
+* This experiment writes directly into `Seq::out`, with no `decode_owned`,
+  extra queue Vec, block-size cutoff or exchange. Its plain control uses
+  the identical rank writer. It measures complete refusals, expanded blocks,
+  two independent layouts, a long prefix and every scale-16 guard.
+* [#3998](../calling-thread-scratch-zeroing/README.md) tested keeping scratch
+  long across short blocks. Its small held-out effect does not pay for
+  the change alone. No zero-fill refund or new small-block route here.
+  [#3994](https://github.com/lmmx/mibz2/pull/3994) retains the pool and
+  stream question. Its single-thread physical control is fresh `decode`.
+
 ## What is different here
 
 A calling thread has the complete block of compact Huffman symbols and owns
@@ -77,7 +134,17 @@ removed per x1. That leaves at most 43.1 M from these terms alone, excluding
 the Program-specific node change and before charging fallback. This motivated
 the test. A measurement of a different route cannot decide it.
 
-Run `python3 research/cost-map/plan.py provenance --ref db20935f`.
+The [older fold calculation](../../../docs/journal/2026-12-20-backward-observability.md#44-climb-limits--boundary-summary)
+charged 143.97 ms of scatter against 122.29 ms of first pass per x4.
+At 14.39 M thin runs per x1 that meant a cap near 2.12 ns per run,
+below the 2.50 ns paid. Dividing the new 27.2 M by the same count gives
+1.89 **cycles** per nominal run. This is a scale check on the change in
+the whole front, not a measurement of a store or a current i9 price. The
+two-worker experiment took minima, changed the representation and had
+some misses. Its arithmetic cannot set a one-thread guard allowance.
+
+[Price provenance](results/provenance.txt) from
+`python3 research/cost-map/plan.py provenance --ref db20935f`.
 The 3271d52f Huffman, old MTF and unfused CRC costs apply to those kernels.
 Pass 1, induction, chase, spelling and fused settlement are stale. Wiring is
 provisional. The [reconciliation](../../../docs/journal/2026-12-23-cost-map-reconciliation.md)
@@ -208,8 +275,16 @@ python3 "$d/owned.py" "$work" "$work/data" "$work/matched.tsv"
 python3 "$d/owned.py" "$work/matched.tsv"
 ```
 
+The [instrumented coverage check](COVERAGE.md) exercises both consumers and
+the final lazy reader. Its binaries contribute no times.
+
 The [pattern instruction-count diagnostic](PATTERN.md) is reproducible with
 `python3 "$d/pattern.py" "$work" "$work/data"` on the exact VM binaries and
 Valgrind 3.24.0. It refuses an unmatched executable digest, even if the
 difference is a different build path. The raw profile identities, whole
 process instruction counts and active SIMD symbols are archived.
+
+## Physical transfer
+
+[One-thread registration](i9/README.md). A separate decision with the
+standard reader, file input and output hash. No automatic adoption.

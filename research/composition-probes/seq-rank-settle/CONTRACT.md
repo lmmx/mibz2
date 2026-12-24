@@ -82,3 +82,23 @@ not a proof of safety. A production port needs the normal B5 evidence on
 the exact code, the portable and feature-disabled builds, trace and test
 accounting, the default library CI and independent physical review. The
 VM verdict cannot introduce a default or decide another proposal.
+
+## Differential reader fuzzing
+
+The pinned crate's [read-api fuzz run](results/read-api.txt) completed
+2,041 cases with zero failures. It includes 680 short-source cases,
+511 partial `fill_buf` / drain cases and 1,020 string checks. Two cases
+accepted by libbzip2 were refused with the decoder's documented
+`Randomised` error, which the harness records separately. The check is
+upstream of this change in `src/block.rs`. The harness is time-limited,
+so a replay with the same seed can cover a different length of the case
+sequence. It supplements the fixed edit transcripts. Reproduce with
+
+```sh
+(
+    cd "$work/lazy"
+    CARGO_TARGET_DIR="$work/lazy-default" cargo build --release --locked --example fuzz -j2
+    mkdir "$work/read-fail"
+    taskset -c 0-3 "$work/lazy-default/release/examples/fuzz" 180 39403628 "$work/read-fail" read-api
+)
+```

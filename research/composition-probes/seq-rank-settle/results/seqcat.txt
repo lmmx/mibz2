@@ -1,0 +1,6 @@
+seqcat optional smoke test, 64 KiB Read from stdin
+lazy vs bzip2 -dc, wikidata and mixed: cmp exit 0
+mixed, last four compressed bytes removed: both refused, cmp stdout and stderr exit 0
+8c72a4c90d41d5b092a624252f184b840c6f8ecde65172b8d4fc5c18358299b3  /tmp/sq/base.out
+8c72a4c90d41d5b092a624252f184b840c6f8ecde65172b8d4fc5c18358299b3  /tmp/sq/lazy.out
+Error: Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(4), bit: Some(2044086) } }

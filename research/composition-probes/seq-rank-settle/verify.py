@@ -59,6 +59,34 @@ def resources():
     )
 
 
+def coverage():
+    """Check the screen's route predictions against the actual winner and both controls."""
+
+    def counts(stem):
+        with (RESULTS / (stem + ".txt")).open() as f:
+            rows = list(csv.DictReader(f, delimiter=" "))
+        result = {}
+        for row in rows:
+            key = row.pop("corpus")
+            assert key not in result
+            values = {k: int(v) for k, v in row.items()}
+            assert values["blocks"] == values["fallback"] + values["settled"]
+            assert values["queued"] == values["late_refusal"] + values["settled"]
+            assert values["settled"] <= values["admitted"] <= values["queued"]
+            assert values["queued"] <= values["bitmap"] <= values["blocks"]
+            result[key] = values
+        return result
+
+    screen = counts("audit")
+    primary = {name: screen[name] for name in ("wikidata", "distinct")}
+    lazy = counts("lazy-coverage")
+    assert lazy == {**primary, **counts("audit-scale16")}
+    assert counts("plain-coverage") == counts("direct-coverage") == primary
+    for name, row in lazy.items():
+        assert 0 <= row["bytes"] <= sizes[name]
+        print(name, "settled", row["settled"], "of", row["blocks"], "late", row["late_refusal"])
+
+
 def replay(scorer, data, summary):
     """Reject partial results, inconsistent output lengths and stale summaries."""
     raw = RESULTS / f"{data}.tsv"
@@ -79,6 +107,10 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("run verification with Python assertions enabled")
     sizes = {}
+    print("Historical scatter cap ns per thin run", round(122.29 / (4 * 14.39), 3))
+    moved = 96.2 - 69.0
+    print("Proposal front increment in cycles per nominal thin run", round(moved / 14.39, 3))
+    print("Two-worker constructor scale check M cycles", round(70.8 - 0.5 - moved, 1))
     screen_order()
     screen = replay("score", "screen", "screen-summary")
     rss = replay("score", "rss", "rss-summary")
@@ -98,5 +130,6 @@ if __name__ == "__main__":
         print(variant, "missed" if missed else "screen passed", *missed)
     resources()
     matched = replay("owned", "matched", "matched-summary")
+    coverage()
     for row in matched:
         print("settlement", row["corpus"], row["layout"], row["verdict"])

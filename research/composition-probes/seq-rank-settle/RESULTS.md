@@ -52,7 +52,10 @@ worker CPU. This test has tighter guard limits on full API wall.
    queueing, acceptance and settlement. Compare R/B to measure the cost of
    the new producer with the old consumer. On text its medians are 1.066
    and 0.952, with an allowed increase of only 2.15 / 2.26 ms at the new
-   1.005 guard on the two baseline medians. The first layout misses.
+   1.005 guard on the two baseline medians. Repricing the old 1.02 factor on these same
+   calls would allow 8.60 / 9.03 ms. The default median excess is
+   28.26 ms, so even the looser factor would miss on this endpoint.
+   The first layout misses the registered test.
    On x1 R/B is 1.003 / 0.892. Code layout and VM noise preclude a
    transferable stand-alone saving. On onebyte the constructor is never
    invoked, yet X/B loses clearly. Even the 1.015 allowance permits only
@@ -198,11 +201,28 @@ per call, so subtracting the two marginal times does not reproduce them.
 **Increment unresolved** by the registered rule. All four points favour
 in-place settlement. Only the last interval excludes one. Peak and minor
 fault ratios are within 0.1% of one. This comparison cannot apportion the
-whole stock gain between the producer and consumer. It does rule out
-crediting the proposed route's entire saving to a memory allocation refund.
-Neither arm needs a second expanded allocation on this workload.
+whole stock gain between the producer and consumer. There is no measurable
+page-count advantage to explain the difference on these two inputs. The expanded-allocation saving above applies to
+onebyte and the rejected X implementation.
 
 Both modes in both layouts agreed with bzip2 on mixed members, x1 and
 distinct and with the stock reader on all 1,024 edits and the source fault.
 The [two producer microtests](CONTRACT.md) also passed Miri with the lazy
 box. No changes to the candidate or earlier verdicts.
+
+### Direct coverage check
+
+[Registered diagnostic](COVERAGE.md) on the final [lazy reader](results/lazy-coverage.txt)
+and both matched arms, [plain](results/plain-coverage.txt) and
+[in-place](results/direct-coverage.txt). All three agree on counts and bytes.
+On x1, 232 of 431 blocks settle, accounting for 208,791,323 bytes. On the
+distinct prefix, 2,928 of 3,532 settle for 2,635,182,791 bytes. Of the
+604 remaining blocks, 18 started queueing and later refused. Neither
+consumer lost a block after successful admission. The lazy reader confirms
+the scale-16 prediction on every guard. A single text block reached
+queueing, all 52 returned by the stock path. No secondary queued.
+
+The instrumented builds report events only. They were never used for
+the costs or their intervals. The [read-api fuzz run](results/read-api.txt)
+also returned zero failures in 2,041 cases, with the usual exception for
+two old-style randomised streams. See [scope and commands](CONTRACT.md).
