@@ -52,3 +52,24 @@ other reason: 120 rounds of `random` at 1 thread and 60 at 2, `records` dropped.
    0 between `base` and `base64`, yet that ratio is 0.982 [0.940, 1.027]. Where something else sits may still be the cause. "Placement" in the
    rule means any placement, and no function is named.
 3. **The pooled interval treats rounds from different machines as independent**, so it is too narrow where jobs disagree. Every job is reported beside it.
+
+# Second test, read back (run 51612008472): Unresolved, no EPYC 9V45
+
+By the rule. All eight jobs succeeded and none drew that CPU (`results/second-test.txt`, every round). So there is no pooled figure. `random`, `head/base` as built, then `head64/base64`:
+
+| job | CPU | 1 thread | aligned | 2 threads | aligned |
+|---|---|--:|--:|--:|--:|
+| 1 | EPYC 7763 | 1.002 [1.000, 1.005] | 1.001 [0.999, 1.004] | 0.985 [0.970, 0.999] | 1.020 [1.000, 1.040] |
+| 6 | EPYC 7763 | 1.002 [1.000, 1.004] | 0.998 [0.996, 1.001] | 1.002 [0.980, 1.024] | 1.009 [0.984, 1.034] |
+| 7 | EPYC 7763 | 1.002 [1.000, 1.004] | 0.999 [0.996, 1.002] | 0.994 [0.978, 1.010] | 1.001 [0.980, 1.023] |
+| 8 | EPYC 7763 | 1.004 [1.001, 1.007] | 1.002 [0.999, 1.006] | 0.995 [0.975, 1.015] | 0.995 [0.976, 1.014] |
+| 2 | EPYC 9V74 | 0.986 [0.975, 0.998] | 1.007 [0.998, 1.016] | 0.977 [0.955, 0.999] | 0.998 [0.975, 1.022] |
+| 3 | EPYC 9V74 | 1.004 [0.993, 1.016] | 0.994 [0.984, 1.005] | 0.980 [0.957, 1.003] | 0.985 [0.963, 1.007] |
+| 4 | Xeon 6975P-C | 0.979 [0.973, 0.985] | 1.002 [0.995, 1.009] | 0.979 [0.964, 0.994] | 1.017 [0.995, 1.039] |
+| 5 | Xeon 6975P-C | 0.975 [0.969, 0.980] | 0.998 [0.992, 1.005] | 0.989 [0.968, 1.011] | 0.981 [0.960, 1.002] |
+
+- On these three CPUs `random` is at most 0.4% slower at 1 thread and nowhere slower beyond noise at 2. CI's loss has been seen on the EPYC 9V45 alone.
+- With every function on a 64-byte boundary, no job is slower beyond noise at 1 thread (at most 0.7%). At 2, job 1 is, by 2.0% [0.0, 4.0]. On the Xeon the as-built head is 2 to 3% *faster*, and `base64` gains the
+  same: how the build is laid out moves `random` by that much there, with no feature involved.
+- None of this says what happens on an EPYC 9V45. The rule allows one more dispatch, because none was drawn. It waits until the 0.5.36 History
+  charts are published, so as not to take their runners.
