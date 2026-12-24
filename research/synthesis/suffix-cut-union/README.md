@@ -337,3 +337,66 @@ The original first.tsv (SHA-256
 is recovered by keeping only header and k≥2, fields 1–26,
 renaming final_nodes to bands in the header. The final replay.tsv is
 0183b53ff1dca17a13da7b08cf731cc85448096d3144e0af7dd77f1180c773fb.
+
+## Fresh output, integration check on 24 December
+
+The historical S* decision above is frozen. Run
+`python3 research/synthesis/suffix-cut-union/fresh.py` to check
+the following bounds against all 2,796 saved rows (train and held out)
+and [the reconciled price book](../../cost-map/README.md).
+This check uses no new timing or corpus search.
+
+### Which writes can a wider union actually erase?
+
+Count a call to `join` as two logical link stores. For a batch with
+$N$ cells, let $E$ count changed opposite anchors and $C$ count
+axes with at least one exhausted suffix name. Each cell donates its
+output name exactly once. At its own exhausted anchor the name stays
+in place, while at the opposite anchor it must be inserted. This
+includes a tie, which retains the top name and replaces the bottom
+one. Different cells at one anchor share exactly one closing join.
+Cropping each exhausted suffix needs one further join. Thus a
+nonempty accepted batch costs exactly
+
+$$J=N+E+C,\qquad 1\le C\le2.$$
+
+Every tie forces a distinct bottom-anchor replacement by disjointness,
+so $E$ is at least the number of ties. A scalar fallback is one group
+of one step and takes two joins for a self-close, three for a strict
+win, four for a tie. Define $T$ to count ordinary ties only. Summing
+over $G$ groups gives $J\ge N+T+G$ including fallbacks. The executable
+checks this and the residual interval for $J-N-E$ on every saved row.
+There are 2,668,970 steps, 986,872 ties and at least 233 groups per
+copy. Even unlimited windows therefore leave at least **7,312,150
+logical link stores** in this scatter algorithm. Packing and alternative
+representations may change physical store counts.
+
+### The full geometry rewrite on the fresh route
+
+Now allow a replacement to erase **all** scalar geometry, including
+every one of those stores. Let $a,b$ count strict wins in the two
+directions. The earlier inequality requires at least
+$D=N-\min(a,b)=2,036,826$ dependent read levels for two fresh chains,
+even with free choice of windows. Let $g$ be the old geometry price
+in ns/step, $r$ the marginal wall ms on x4 per CPU ms on x1 and $W$
+the fresh x4 wall estimate. The chain price $p$ in ns/level needed to
+save 3% must satisfy
+
+$$pD\le Ng-10^6(0.03W)/r.$$
+
+The 0.5.35 `10t_direct` profile gives $W=146.807$ ms and $r=0.416265$.
+At the atlas geometry price $g=4.50$, the 4.404 ms target leaves
+**1.430 CPU ms per copy**, or at most **0.702 ns/level**. Even
+the atlas L1 sensitivity of 1.024 ns would require eliminating
+**640,283 more levels** beyond the all-width bound. The supplied
+32-name optimum would need to remove 773,068 of its levels.
+At L1 an old geometry price of at least 4.746 ns/step is needed
+even before paying for guards, merge, scatter, storage and dispatch.
+
+These are conditional prices. The elimination coefficient predates
+BM8, the L1 value is a sensitivity and the extra work was given away.
+An implementation reusing already known tails across batches could
+violate the fresh-chain premise. A change of batch width alone cannot.
+Puts, bands, wiring, chase, spelling, RLE1, CRC, fallback routes and
+first touch retain their costs. No guardrail timings or production
+claims follow from this calculation.

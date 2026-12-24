@@ -270,6 +270,8 @@ fn reduce(
         c.depth += lists[0].len().max(lists[1].len());
         let (cells, ends, amount) = overlay(&lists, remaining, mask, c);
         c.groups += 1;
+        // Integration check: logical joins for the scatter law in README.md.
+        let before = (c.links, c.edits, c.strict);
         if cells.is_empty() {
             c.fallback += 1;
             let [u, v] = a[0].prev;
@@ -296,6 +298,8 @@ fn reduce(
             c.links += links;
             c.scalar_links += links;
             c.steps += 1;
+            // One cell, one group, plus a replacement on a non-self tie.
+            assert!(links >= 2 * (2 + usize::from(x != y && equal)));
             c.useful_depth += 1;
             remaining -= w;
         } else {
@@ -335,6 +339,7 @@ fn reduce(
                 scatter(&mut a, s, &lists[1 - s], &cells, amount, c);
             }
             // An output reuses only a name ending here, so its old word has no later use.
+            let output_cells = cells.len();
             let mut offsets = [0, 0];
             let mut t = 0;
             for cell in cells {
@@ -359,6 +364,11 @@ fn reduce(
                 a[cell.out].word = [&a[x].word[..], &a[y].word[..]].concat();
                 assert_eq!(a[cell.out].word, control[cell.out].word);
             }
+            let crops = ends.iter().filter(|&&count| count != 0).count();
+            let edits = c.edits - before.1;
+            let ties = output_cells - (c.strict - before.2);
+            assert!(crops >= 1 && edits >= ties);
+            assert_eq!(c.links - before.0, 2 * (output_cells + edits + crops));
             c.mixed += usize::from(strict == [true, true]);
             remaining -= amount;
         }
