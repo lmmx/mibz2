@@ -442,3 +442,10 @@ trajectories and boundary words. Test held and distinct without
 retuning. Stop unless complete <1 ns/B or a separate viable bypass
 of a priced stage emerges. Maximum 30 CPU minutes of J including the
 oracle. No hardware promotion on counts.
+
+J seed oracle 79381cf01 (for this run the equivalent first encountered
+D on a closed component, then standardised to minimum D, zero such
+components). K/q match I on every training block. Extra forward probes
+0.117203 n exceed the prediction but fit the cutoff. Even optimistic
+setup, query and store total 0.89623 ns/B. Proceed to check the exact
+single-pass proposal. Also preserve I's first finite tests and proof.

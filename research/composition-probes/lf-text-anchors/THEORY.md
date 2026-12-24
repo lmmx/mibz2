@@ -193,3 +193,104 @@ its whole interval to an equally long image. The model covers
 horizon-limited, labelled, explicit prefix tries with separate terminal
 posting. It cannot exclude compressed paths, token inference from
 existing metadata or cheaper query primitives.
+
+## G and H. Shared tokens, including variable lengths
+
+Consecutive cut representatives in one chain spell overlapping
+substrings of the same trajectory. With fixed length t, a chain of a
+starts spells exactly a+t−1 bytes including its last suffix. A closed
+component is unrolled once with that suffix as well. Store predecessor
+links during discovery. Seed each chain from the first cut with no
+following cut, or one base cut in a closed chain. Writing one byte per
+start backwards and reversing the pooled tape suffices. For G the exact
+tape size is K+(t−1)s and the base probe count is K+ts. This saves both
+the second traversal and almost all duplication of token bytes in B.
+A denser consumer can post the same shift and tape address to every
+row of its interval to eliminate rank at query time. This avoids a
+serial tour for posting, but the n writes and larger array are real.
+
+In H let W(x,d) be the size of the equivalence class of the length-d
+**run itinerary** at x. A fixed itinerary determines a consecutive
+interval, since every prefix acts by translation and each next run is
+an interval. Distance from the left and right boundaries is the minimum
+of the corresponding slacks on the path. Let k(x) be the first positive
+d with W(x,d) < w or H if that happens no earlier. This is exactly E's
+extra policy. For d≥1, W(x,d+1) ≤ W(Px,d) since deleting the first step
+retains every lane and may admit more. Therefore
+
+    1 ≤ k(x) ≤ H,       k(x) ≤ 1 + k(Px).
+
+The last inequality is what makes the pooled tape possible without
+padding each token to the maximum. Only the first window on each chain
+is initialised with individual forward steps. If the window beginning
+at x has length k, its immediate predecessor needs at most k+1, so one
+prepended symbol and a circular buffer of the previous H rows suffice.
+For seeds s the exact tape size is K + Σ_s (k(s)−1) and the number of
+base probes is K + Σ_s k(s). The implementation also pays for the
+postings and the final reversal. The capacity of temporary arrays,
+separate sample pairs (two u32 values each), run input, output buffers
+and checks are additional to the logical tape bytes.
+
+**Pruning proof.** At generation d we have the terminal leaves and
+the length-d partition of starts still active. A cut introduced by the
+next step must pull back the *new* split at length d in the shifted
+suffix. It is eligible only if its length-d parent is wide. That wide
+parent implies its suffix of length d−1 was wide, so the contributing
+suffix split could not have been pruned. Conversely a genuine split
+inside a wide parent is required. Base cuts persist, and an interior
+start cannot be born twice because P is invertible. Induction from
+the base cuts gives exactly the unpruned policy's leaves. Testing all
+siblings before inserting any is essential. Two adjacent final cuts
+bound a narrow leaf from the first time they were both present, hence
+its depth is one plus the later zero-based birth index. Put a depth-zero
+sentinel at n. A wide leaf lasts to the cap. The directory needs only
+distances truncated at w≤64, including across machine words.
+
+## I. Why reversing the greedy rule counts forward arrivals
+
+Use integer **time**, unrolling any cycle in both directions without
+identifying equal rows. Write k(i) for the forward rule above, b(e)
+for the same rule going backwards from time e, using the images of
+the base pieces. Reversing a given itinerary exchanges its domain
+and image, preserving width. Set
+
+    G(i) = i + k(i),         B(e) = e − b(e).
+
+Both functions are nondecreasing. The exact inequality is
+
+    G(i) > z   iff   i ≥ B(z)+1.
+
+For i ≤ z, the forward jump passes z precisely when the z−i steps
+from i to z are fewer than the cap and still wide. For zero steps
+treat the empty prefix as wide even if n < w. Reverse that prefix
+and apply the same test at z. For i > z both sides hold immediately.
+Thus the number of forward starts landing at e is the difference of
+two successive lower thresholds, 1+b(e−1)−b(e). Periodic extension
+makes this true for row indegrees as well. A nondecreasing G is also
+why taking the longest allowed next jump minimises the number needed
+to cover an extent. Iteration gives G^j(i)>z iff B^j(z)<i. Thus a
+forward cover of [i,i+n) and a reverse one starting at i+n−1 and
+ending at or before i−1 have equal counts. Starting the reverse rule
+at the original mark on a closed length-n path shifts this comparison
+by one. Equality of the two measured counts is not required.
+
+The image of a function contains all later images under composition.
+A table restricted to R_b = image(G^b) is therefore sufficient after
+b ordinary samples. The oracle obtains the time a row leaves the image
+by repeated indegree-zero peeling. This is dense analysis only. A key
+of a square is the pair of its two successive keys, since the shift of
+the first translates to the domain of the second. Count maximal
+consecutive equal keys. To pay for holes separately, count active rows
+minus adjacent pairs active in the same key. That gives exactly the
+number of contiguous fragments for range insertion. A bitmap union can
+use masked first and last words, plus a difference counter for spans
+of completely covered words and a scan of the word indices.
+
+The pricing DP starts at (b,j)=(0,1). Squaring moves to (b,2j).
+A restriction by any already-built d=1,2,...,j (powers of two) moves
+to (b+d,j). At each state we can instead finish with the b initial
+samples, capped by the required length, and ceil of the remaining
+sample count divided by j. The transition prices in LOG.md are
+optimistic. In particular identifying new keys in the presence of
+holes, keeping old tables and reconstructing token payloads are not
+free operations in a decoder.
