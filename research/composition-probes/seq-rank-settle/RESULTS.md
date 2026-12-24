@@ -1,0 +1,63 @@
+# What the two old limits buy now
+
+[Plan](PLAN.md) at 69aba5f74, input correction 14fe970a1 before any wall
+samples. Branch experiment on db20935f with the queue writer from c92ce3b1.
+See [implementation and replay](README.md). Single caller, Xeon 8573C KVM,
+Rust 1.99.1. Ratios are paired times, below one is faster. The layouts are
+release default and release with branches within 32 B. No physical acceptance.
+
+## Screen 1. STOP for the swap and for rank construction alone
+
+The [complete table](results/screen-summary.tsv) comes from
+[raw samples](results/screen.tsv). X includes both changes. B is the stock
+algorithm in the same binary. R changes only construction. S is the earlier
+swap control. Intervals are paired bootstrap 95%. CPU 3.
+No samples removed.
+
+| Reader | X/B default | X/B aligned |
+|---|---:|---:|
+| Wikidata x1 | 0.945 [0.907, 0.992] | 0.945 [0.885, 1.043] |
+| distinct | 0.933 [0.917, 0.963] | 0.926 [0.904, 0.963] |
+| text | 1.085 [0.970, 1.592] | 0.978 [0.868, 1.068] |
+| onebyte | 1.325 [1.205, 1.423] | 1.246 [1.182, 1.416] |
+| runs | 1.042 [0.876, 1.331] | 0.867 [0.800, 1.089] |
+
+1. **Late fold refusal** ([line 59](../../../frontier/dead-ends.tsv#L59)).
+   The earlier 28/28 text queues were all thrown away. Today, of 52 text
+   blocks only one even queues, then refuses. Neither runs block queues.
+   [Scale-16 counts](results/audit-scale16.txt) distinguish entering the bitmap,
+   queueing, acceptance and settlement. Compare R/B to measure the cost of
+   the new producer with the old consumer. On text its medians are 1.066
+   and 0.952, with an allowed increase of only 2.15 / 2.26 ms at the new
+   1.005 guard on the two baseline medians. The first layout misses.
+   On x1 R/B is 1.003 / 0.892. Code layout and VM noise preclude a
+   transferable stand-alone saving. On onebyte the constructor is never
+   invoked, yet X/B loses clearly. Even the 1.015 allowance permits only
+   1.32 / 1.31 ms. The paired deficit beyond that is 25.70 / 19.23 ms.
+   This isolates a cost off the rank path, where early refusal cannot help.
+2. **Separate finish** ([line 243](../../../frontier/dead-ends.tsv#L243),
+   [reader addenda](../../explorations/single-thread-fused-settle/PLAN.md)).
+   On x1 the current incremental saving needed over S, median of S − 0.97 B,
+   is 19.40 / 17.11 ms. Measured X leaves 13.26 / 13.20 ms inside the
+   budget by the same paired calculation. The aligned interval misses.
+   Against R, X is 0.944 / 1.056, so the extra settlement change does
+   not win independently in both layouts. Peak X/B 1.005 / 1.005
+   ([single processes](results/rss.tsv)). On distinct, the reader gain
+   survives 18 late refusals in 3,532 blocks and 604 total fallbacks.
+   [Audit](results/audit.txt) counts 208,791,323 of 209,700,196 x1 bytes and
+   2,635,182,791 of 2,671,200,000 distinct bytes settled from the ranks.
+   The small guards in that file are extra checks only.
+
+**Fresh Vec is a different endpoint.** X/B x1 0.867 / 1.114 and distinct
+0.987 / 0.955, all intervals include one. R/B x1 0.935 / 0.925 misses
+the aligned interval and default text (1.024), among other guards. Neither
+can advance, so there is no distinct R follow-up. No claim about a first-touch
+saving, sequential append change or direct parallel placement.
+
+The [parity log](results/parity.txt) lists default then aligned for each
+input. Both layouts agreed in all four arms, including the 1,024 deterministic
+edits and their delivered prefixes. The [library run](results/environment.txt)
+first failed the topology assumption (five allowed cores against quota four),
+then passed with matching affinity, 335 passed and seven ignored. The bench
+processes ran after correctness work finished. Shared-host noise is large.
+The original X verdict stands even if [the repair](OWNED.md) works.
