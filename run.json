@@ -5,11 +5,11 @@
   "custodian": "1022fdce7bea964d",
   "custody_deadline": "2026-12-24T09:39:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). create_session absent; owner-authorised one-off scheduled tasks. Peer 1 scheduled 07:42Z, peer 2 held until isolation and self-chosen hold are verified; native archives=0; verified terminal retirements=0; outstanding custody=0",
+  "reason": "pref swarm, owner bound 2, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). Owner-authorised one-off scheduled tasks. Peer 1 verified fresh context, own container checkout and branch, live GitHub access, unchanged brief; still surveying, no hold yet. Peer 2 waits for peer 1's self-chosen claim; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 2,
-  "started": 0,
+  "started": 1,
   "started_at": "2026-12-24T07:39:58Z",
   "state": "launching",
-  "unarchived": 0,
-  "updated_at": "2026-12-24T07:40:18Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-24T07:47:54Z"
 }
