@@ -75,6 +75,58 @@ if phase == "oracle":
                 r.replay::<false>(remaining,steps);
     """)
     main = """fn main() {mibz2::decode(&std::fs::read(std::env::args().nth(1).unwrap()).unwrap()).unwrap();}"""
+elif phase in ("train", "held"):
+    here = Path(__file__).parent
+    # Narrow register-chain control flow is common to V6b and BM8.
+    i = text.index("    unsafe fn eliminate_narrow_bm8_avx2")
+    loop = text[text.index("        let mut x = a.prev", i):text.index("        (self.tape.stop, self.tape.failed)", i)]
+    begin = loop.index("            let word = if wx")
+    end = loop.index("            if aw < bw", begin)
+    loop = loop[:begin] + """            let word = join::<R,AUDIT>(&mut self.tape,wx,wy,aw,bw,c);
+""" + loop[end:]
+    loop = loop.replace("if x == y {", "if x == y { if AUDIT { c.closed+=1; }")
+    loop = loop.replace("!failed","!self.tape.failed")
+    for method in ("next","prev","set_next","set_prev"):
+        loop = loop.replace(f"a.{method}(",f"L::{method}(self.a,")
+    loop = loop.replace("a.", "self.").replace("step_out_of_range()", "super::step_out_of_range()")
+    assert "unsafe" not in loop and "*mut" not in loop
+    directory = path.with_suffix("")
+    (directory / "splice.in").write_text("{ let (mut left,mut taken)=(*remaining,*steps);\n" + loop + "\n(*remaining,*steps)=(left,taken); }")
+    (directory / "ends.rs").write_text((here / "ends.rs").read_text())
+    (src / "study.rs").write_text((here / "driver.rs").read_text())
+    with (src / "lib.rs").open("a") as f:
+        f.write("\npub mod study;\n")
+    # Instrument the enclosing safe constructor, outside the shipping raw loop.
+    body = cut("    fn induced_out_scratch_flat_with<L:", "    /// Fused `elim -> seal")
+    new = body.replace("        let tape = FlatSlice::create", """
+        use crate::study::{ARM,BLOCKS,NS,RETRIES};
+        let started = std::time::Instant::now();
+        let tape = FlatSlice::create""")
+    new = new.replace("        if spirals {", """
+        let selected = !spirals && L::STRIDE==4 && L::BOTTOM==1 && e.avx2 && crate::Kernels::detect().avx2;
+        let mask = if selected && ARM.get()!=0 {0x7fff_ffff} else {u32::MAX};
+        if spirals {""",1)
+    call = "                e.eliminate_plain(&mut remaining, &mut steps);"
+    pos = new.rindex(call)
+    new = new[:pos] + """
+                if selected {
+                    e.study(&mut remaining, &mut steps);
+                    BLOCKS.set(BLOCKS.get()+1);
+                    if e.tape.failed { RETRIES.set(RETRIES.get()+1); }
+                } else {
+                    e.eliminate_plain(&mut remaining, &mut steps);
+                }""" + new[pos+len(call):]
+    new = new.replace("tape.get(node_word);","tape.get(node_word & mask);")
+    new = new.replace("        Some(cursors)", """
+        if ARM.get()==3 && selected {
+            println!("seal {} {} {} {} {} {}", bands.len(),lens.len(),spelling.len(),
+                inline16.capacity(),spelling.capacity(),collect_meta as usize);
+        }
+        NS.set(NS.get()+started.elapsed().as_nanos());
+        Some(cursors)""")
+    splice(body,new)
+    text += "\nmod ends;\n"
+    main = "fn main() { mibz2::study::driver() }"
 else:
     raise ValueError(phase)
 path.write_text(text)
