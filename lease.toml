@@ -11,4 +11,4 @@ question = "The multi-symbol root is chosen by minimum code length alone. Each s
 draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
 checkpoint = "claude/project-thread-yu59d7"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
