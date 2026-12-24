@@ -1,0 +1,48 @@
+default constructor skylake e79a34a361faf7b51d9ab84922f9e32b63d007b2207cf64e68e2e023f2a7d712
+00000000000692a0 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+69670:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+000000000005c180 <mibz2::open::radix::paid::wire::<1008, 1024>>: ymm 99 gather 1 min 1 add 6
+5cd8d:	c4 e2 75 90 14 83    	vpgatherdd %ymm1,(%rbx,%ymm0,4),%ymm2
+5cd93:	c5 fd fe 84 24 40 02 	vpaddd 0x240(%rsp),%ymm0,%ymm0
+5cd9a:	00 00
+5cd9c:	c4 e2 7d 3b c2       	vpminud %ymm2,%ymm0,%ymm0
+5cda1:	c5 fd fe 84 24 20 02 	vpaddd 0x220(%rsp),%ymm0,%ymm0
+5cda8:	00 00
+5cdaa:	c5 fe 7f 84 24 e0 03 	vmovdqu %ymm0,0x3e0(%rsp)
+5cdb1:	00 00
+5cdb3:	48 83 ff f7          	cmp    $0xfffffffffffffff7,%rdi
+5cdb7:	0f 87 74 05 00 00    	ja     5d331 <mibz2::open::radix::paid::wire::<1008, 1024>+0x11b1>
+5cdbd:	4c 8d 6f 08          	lea    0x8(%rdi),%r13
+5cdc1:	4d 39 dd             	cmp    %r11,%r13
+5cdc4:	0f 87 67 05 00 00    	ja     5d331 <mibz2::open::radix::paid::wire::<1008, 1024>+0x11b1>
+5cdca:	c4 e2 7d 3f 8c 24 00 	vpmaxud 0x200(%rsp),%ymm0,%ymm1
+5cdd1:	02 00 00
+5cdd4:	c5 fd 76 c1          	vpcmpeqd %ymm1,%ymm0,%ymm0
+5cdd8:	c5 f5 76 c9          	vpcmpeqd %ymm1,%ymm1,%ymm1
+5cddc:	c5 fd ef c1          	vpxor  %ymm1,%ymm0,%ymm0
+0000000000043880 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+0000000000059880 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0
+jcc32 constructor skylake b2ed77c4049b62a038665dc5ee9d086739fb53d60ad4cec8ffd250be575e59dc
+000000000006a980 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+6ad70:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+000000000005d2c0 <mibz2::open::radix::paid::wire::<1008, 1024>>: ymm 99 gather 1 min 1 add 6
+5df2d:	c4 e2 75 90 14 83    	vpgatherdd %ymm1,(%rbx,%ymm0,4),%ymm2
+5df33:	c5 fd fe 84 24 40 02 	vpaddd 0x240(%rsp),%ymm0,%ymm0
+5df3a:	00 00
+5df3c:	c4 e2 7d 3b c2       	vpminud %ymm2,%ymm0,%ymm0
+5df41:	c5 fd fe 84 24 20 02 	vpaddd 0x220(%rsp),%ymm0,%ymm0
+5df48:	00 00
+5df4a:	c5 fe 7f 84 24 e0 03 	vmovdqu %ymm0,0x3e0(%rsp)
+5df51:	00 00
+5df53:	48 83 ff f7          	cmp    $0xfffffffffffffff7,%rdi
+5df57:	0f 87 a8 05 00 00    	ja     5e505 <mibz2::open::radix::paid::wire::<1008, 1024>+0x1245>
+5df5d:	4c 8d 6f 08          	lea    0x8(%rdi),%r13
+5df61:	4d 39 dd             	cmp    %r11,%r13
+5df64:	0f 87 9b 05 00 00    	ja     5e505 <mibz2::open::radix::paid::wire::<1008, 1024>+0x1245>
+5df6a:	c4 e2 7d 3f 8c 24 00 	vpmaxud 0x200(%rsp),%ymm0,%ymm1
+5df71:	02 00 00
+5df74:	c5 fd 76 c1          	vpcmpeqd %ymm1,%ymm0,%ymm0
+5df78:	c5 f5 76 c9          	vpcmpeqd %ymm1,%ymm1,%ymm1
+5df7c:	c5 fd ef c1          	vpxor  %ymm1,%ymm0,%ymm0
+0000000000043e40 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+000000000005a840 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0
