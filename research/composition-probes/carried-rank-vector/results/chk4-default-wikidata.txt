@@ -1,0 +1,1 @@
+blocks 431 compared 431 finished 430 taken 232 damaged 600 finished 130: exact
