@@ -5,11 +5,11 @@
   "custodian": "03acc4a7bcc91e88",
   "custody_deadline": "2026-12-24T08:32:11Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; preference: harvest measured gains around #3628, #3940, #3923; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3, no refill; 06:38Z: live holds seen on contiguous-large-output (#3628), decoder-composition--program-retained-ranks (#3940), decoder-composition--stream-source-pool (#3923); native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T06:32:11Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-24T06:32:39Z"
+  "updated_at": "2026-12-24T06:38:53Z"
 }
