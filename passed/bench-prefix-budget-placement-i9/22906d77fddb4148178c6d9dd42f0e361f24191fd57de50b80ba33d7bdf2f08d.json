@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-24T17:01:13Z",
+ "commit": "21115bc3d4400290bd5f465c7b2c7987d012da1b",
+ "components": {
+  "bench": "bf68bdbe2cc99e01a55075fc2a37af58dff8c68953ddbb397b31ab24f52c976e",
+  "build": {
+   "Cargo.lock": "8197f25b363934745a158670505ef2e63fd54d2a",
+   "Cargo.toml": "b824c6c799b11d3bbbe3b6ddf7a9f43d527ae1f1",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "80ccb911d981874994f0a862492d339f07345537",
+   "tests": "0a62b9a3066149ad4dd934fbb025dc6d79d6d123"
+  },
+  "definition": "8c892ccd2609d635aed69a567eedaa87ccecba3ad2675f85bf4d1059eac09938",
+  "entry": "48dacc9927e80baf895dfda0362c375ff6557d6ed170c980fc10c07f06282bd8",
+  "paths": {
+   "research/composition-probes/prefix-budget-placement": "f78e7308f74b484088398e637454fa9e996ac6bb"
+  },
+  "plan": "b6c65d28b60cca56313d46ce6decabb32d2c12e6",
+  "preamble": "29709f892c64efbb841b3c2b3c6de20a37f66190401d998b4b1df24d30544604",
+  "queue_rows": "3506465572b33dadbbe212bc68fea6921bc8db0852d9f6f689f23d6c66c5c18b",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "8197f25b363934745a158670505ef2e63fd54d2a",
+   "Cargo.toml": "b824c6c799b11d3bbbe3b6ddf7a9f43d527ae1f1",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "22906d77fddb4148178c6d9dd42f0e361f24191fd57de50b80ba33d7bdf2f08d",
+ "recipe": "bench-prefix-budget-placement-i9",
+ "run_id": "51611639759",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51611639759"
+}
