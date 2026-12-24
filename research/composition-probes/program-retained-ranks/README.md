@@ -95,3 +95,32 @@ feature only reaches the discarded part. The `decode_parallel` call alone (`resu
 [0.881, 0.934] from this feature, against 0.982 [0.961, 1.004] without it (`results/over-1gib-vm.txt`, `quad.py`).
 
 **Next, by the frozen rule: compose first.** After #3628 lands, register this feature again on top of it.
+
+## Composition with #3628 and #3925 (24 December 2026; frozen before any timing below)
+
+**One contract, three copies.** `ret_start`, the retained rank of each byte's first row, is supplied by #3925 (M1, inside the
+node build), #3936 (arm R, one pass over the strips) and this branch (`program-ranks`, inside the node build). They are the same
+number for the same reader, so their gains (0.98 here, 0.981 on #3936's x4) are one gain. `front-ranks` contains it. #3925's M2
+(skip the injectivity check of the records) has nothing left to skip where there are no records. Its **M3**, AVX2 wiring on a
+Program's bands, is separate: `front-ranks` still wires those bands with the portable loop.
+
+**Arms.** One source: this branch, with #3628 at 37026838 and M3 behind `program-wire-avx2`.
+
+| arm | features | what it prices |
+|---|---|---|
+| `once` | none | the base: one decode above 1 GiB, shipped front |
+| `prog` | `program-ranks` | the shared contract alone |
+| `progw` | `program-ranks`, `program-wire-avx2` | #3925 without M2 |
+| `ranks` | `front-ranks` | this branch |
+| `stack` | `front-ranks`, `program-wire-avx2` | the composition |
+
+**Inputs.** Wikidata x1 and held-out `h07` (whole calls after the first, 4 workers); 1,832 distinct blocks, 1.4 GB out, over
+the old 1 GiB limit.
+
+**Rule.** M3 joins the candidate only if, over `ranks`: instructions and simulated mispredicted branches both fall on Wikidata x1, and
+the paired whole call's upper 95% bound is at most 1.005 with the point below 1 on both inputs in both code layouts. Otherwise the
+candidate is `front-ranks` alone and M3 returns to #3925. The candidate goes to a new i9 registration if its ratio to `once` has
+an upper bound below 0.97 on the distinct corpus. No VM result changes a default.
+
+**Predictions.** `ranks`/`once` 0.90 to 0.93 on x1 and `h07`, 0.91 to 0.94 on the distinct corpus. `stack`/`ranks` 0.985 to 0.997.
+`progw`/`once` 0.965 to 0.985, so `stack`/`once` is well short of the product of `ranks`/`once` and `progw`/`once`.
