@@ -5,11 +5,11 @@
   "custodian": "d31bae46888d9ce5",
   "custody_deadline": "2026-12-24T09:24:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; one-off scheduled tasks (create_session absent). Peer 1 isolated, self-selected and holding decoder-composition--huff-run-end-rewind. Owner authorised equivalent custody verification at 07:35Z (raw git status and depart output, origin head and hold checks, idle terminal state). Peers 2-3 scheduled for 07:38Z with the identical brief; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 3, all started, one-off launch tasks spent, no refill; peer 1 holds decoder-composition--huff-run-end-rewind, peers 2-3 reading; custody by owner-authorised equivalent checks; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-24T07:24:10Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T07:36:07Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-24T07:43:15Z"
 }
