@@ -13,17 +13,17 @@ for l in body:
         ins.append((int(x[1], 16), re.sub(r"\s*(#|<).*", "", x[2]).strip()))
 at = {a: i for i, (a, _) in enumerate(ins)}
 start = next(i for i, (_, t) in enumerate(ins) if re.match(r"cmp\s+\w+,0x21$", t))
-out, i, first = [], start, True
-while first or i != start:
-    first = False
+out, i, seen = [], start, {}
+while i not in seen:
+    seen[i] = len(out)
     t = ins[i][1]
     op = t.split()[0]
     to = at.get(int(t.split()[1], 16)) if op.startswith("j") else None
     if op == "jmp":
         out.append("jmp .Lt")
         i = to
-    elif op == "jbe":  # the packet fits
-        out.append("jbe .Lt")
+    elif op == "jbe" or op == "jb" and re.match(r"cmp\s+\w+,0x(11|21)$", ins[i - 1][1]):  # it fits; thin, or near
+        out.append(op + " .Lt")
         i = to
     elif op.startswith("j"):
         out.append(op + " .Lt")
@@ -32,5 +32,6 @@ while first or i != start:
         if "nop" not in t and not t.startswith("data16"):
             out.append(re.sub(r"\[rip\+0x[0-9a-f]+\]", "[rip+0x40]", t))
         i += 1
-    assert len(out) < 90, "lost the loop"
+    assert len(out) < 200, "lost the loop"
+out = out[seen[i]:]  # the loop may be entered through a copy of its head
 print(".intel_syntax noprefix\n.Lt:\n" + "\n".join(out))

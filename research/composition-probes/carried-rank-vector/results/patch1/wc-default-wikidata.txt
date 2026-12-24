@@ -1,0 +1,3 @@
+default wikidata.bz2 workers=4 rounds=40 hash=7c8f9ec6cf35f47a
+  base             median    68.65 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  carried          median    70.44 ms  later 1.0258 [1.0199, 1.0319]  first 1.0449 [1.0097, 1.0814]

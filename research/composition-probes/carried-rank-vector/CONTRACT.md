@@ -81,3 +81,21 @@ Round 2 (`results/t2-*`): exact; `CMT`, best on `wikidata` in both builds, passe
 `program-retained-ranks`, `examples/fresh_call`, four workers, 40 rounds of six calls a process, the mean
 of the calls after the first, one timing at a time. At a 7% shorter front, near 16% of the worker by the
 #3978 figures (41 of 259 ms), I predict a whole call of 0.985 to 0.995, close to what this VM can resolve.
+
+## Addendum 3 (after the first whole-call round, before the second)
+
+The first `front.patch` (`results/patch1/`) **fails** rule 4: later calls take 1.026 [1.020, 1.032] and
+1.029 [1.022, 1.035] (default), 1.016 [1.004, 1.029] and 1.027 [1.017, 1.037] (JCC-32B).
+
+Its compiled loop is not the arm that passed rule 2. The patch took its table pointers from
+`black_box`'s return value, which hides that they point into the frame, so the pointer is reloaded from the
+stack for each literal and pushes another live value out of a register (`hh-carried-default.s`: `mov rdx,
+[rsp+0xd0]`, and the symbol pointer from `[rsp+0x48]`). The arm passed the table to `black_box` and then
+addressed the local itself. That is an error in my transcription, not a new variant: the patch is corrected
+to the arm's form, its hot path is checked against the arm's *before* it is timed, and rule 4 is run once
+more, unchanged. Its result is final, and the failed round stays on record.
+
+Before the second round: two cleaner rewrites of the arm still compiled to other hot loops (block order and
+register allocation move with the source text), so `front.patch` is now the arm's text itself. Its hot path in
+the crate is the arm's: 34 instructions, 38 micro-ops, no rebuilt address (35 and 41 in JCC-32B;
+`results/hotpaths.txt`). This is the build rule 4 is read on.
