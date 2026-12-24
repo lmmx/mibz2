@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can integral elimination of shared adjacent-row differences replace the labelled tour by a reduced unimodular solve and prefix placement, and what matrix acquisition is unavoidable from L runs?"
 checkpoint = "research/gap-unimodular"
 base = "5e215b132338bd5574976893d5142c5f4d008927"
-released = false
+released = true
