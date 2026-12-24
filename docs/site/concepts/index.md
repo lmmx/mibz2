@@ -10,6 +10,9 @@ libbzip2 makes, and decodes several blocks at once.
 - [Decoder stages](../stages/index.md): the pipeline's eight stages from Huffman to settle,
   with KaTeX mathematics, linked Lean definitions and Rust functions, i9 cycle shares at
   one and ten threads, permutation atlas roles, and levers tried.
+- [The decoder as a film](film.md): seven silent minutes on how a block is decoded, from the
+  ordinary walk to first-return induction and the three ways to call it, with the same
+  account in text and still pictures.
 - [Why 32 couriers beat one](couriers.md): memory-level parallelism, the decoder's
   premise. One courier waits at every stop to learn the next address; 32 couriers'
   waits overlap. The lanes, the prefetch, the per-step cost that binds next, and the

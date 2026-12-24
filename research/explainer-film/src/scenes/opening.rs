@@ -28,7 +28,7 @@ const CUES: &[Cue] = &[
 
 impl Act for Opening {
     const NAME: &'static str = "Opening";
-    const CHAPTER: Option<&'static str> = Some("First return");
+    const CHAPTER: Option<&'static str> = Some("Two ways through a text");
 
     fn seconds(&self) -> f32 {
         SECONDS

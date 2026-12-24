@@ -3,7 +3,7 @@
 The film is silent. This is what a narrator would say, with the caption that is on screen at the same time.
 Written by `cargo run --release --bin words script`; a test compares the two.
 
-## 1. First return (0:00 to 0:09)
+## 1. Two ways through a text (0:00 to 0:09)
 
 | time | narrator | on screen |
 |---|---|---|

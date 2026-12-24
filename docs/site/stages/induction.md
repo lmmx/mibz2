@@ -20,6 +20,8 @@ Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md)
 
 ## What the stage does
 
+The [film's centrepiece](../concepts/film.md#first-return) shows every elimination step on a block of 33 rows, with the words growing as rows go.
+
 Induction runs in three consecutive sub-stages inside `induced_out_scratch_flat_with`:
 
 1. **Arena construction (`elim_construct`):** builds the doubly linked *open-complement* auxiliary interval exchange. Each thick strip becomes a piece carrying its single byte `[c]` on both the domain list (`top`) and the image list (`bot`), while each gap of retained thin rows becomes a zero-word terminal piece placed at the left end of the active prefix. Total initial width is $m + n$.
