@@ -18,7 +18,7 @@
     2.75640772
    ],
    "S2": [
-    4.321544320849264,
+    4.260833922436932,
     6.673350831968886
    ],
    "S3": [
@@ -30,12 +30,12 @@
     2.1828071984913864
    ],
    "share": 0.14608979055425214,
-   "link_ns": 2.2060286222914507,
-   "rm_misp": 303151.97114738676,
+   "link_ns": 2.1087822677795676,
+   "rm_misp": 301045.85886067443,
    "misp_line": 0.4348536849495237,
    "inv_m_per_strip": 0.1400464544336658,
    "gross": [
-    8.620747441493329,
+    8.560037043080998,
     14.05616184252142
    ],
    "cost": [
@@ -43,7 +43,7 @@
     1.4221647331983507
    ],
    "net": [
-    5.747448279073309,
+    5.686737880660978,
     12.633997109323069
    ]
   },
@@ -65,8 +65,8 @@
     "saving"
    ],
    [
-    "saving: eliminate, mean of M1 0.76x (3.48) and component model (4.32); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666",
-    3.899692208233337,
+    "saving: eliminate, mean of M1 0.76x (3.48) and component model (4.26); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666",
+    3.869337009027171,
     5.025544311101286,
     "saving"
    ],
@@ -100,7 +100,7 @@
     0.1510042
    ],
    [
-    "net build mispredicts of the consistent select shape bf_v1 (bimodal +12986 on the captures: walk+hop 6328, emission +6653, fb +5; gshare +17478 = 2.47 ms)",
+    "net build mispredicts of the consistent select shape bf_v1 (bimodal +12986 on the captures: walk+hop 6328, emission +6653, fb +5; gshare +17711 = 2.50 ms)",
     1.836426000895777,
     1.3660062340715198
    ],
@@ -136,22 +136,22 @@
    ]
   ],
   "gross": [
-   7.585722199120002,
+   7.5553669999138355,
    11.851479369033887
   ],
   "cost": [
    5.81266766031809,
    3.2307682885795765
   ],
-  "net_R": 1.7730545388019117,
+  "net_R": 1.7426993395957453,
   "ceiling": 8.62071108045431,
-  "net_R_10t": -6.0092148611247085,
-  "net_R_gshare": 1.137814619194347,
-  "free_fold_R": 7.585722199120002,
+  "net_R_10t": -6.039570060330875,
+  "net_R_gshare": 1.0745095310147699,
+  "free_fold_R": 7.5553669999138355,
   "free_fold_C": 11.851479369033887,
   "ceiling_stale_elim": 10.26851760132191,
   "ceiling_inv_seal_wire_stale": 10.825393553941844,
-  "no_table_R": 3.0850039982242254,
+  "no_table_R": 3.054648799018059,
   "no_table_C": 9.394949111962367
  },
  "dev": {
@@ -173,8 +173,8 @@
     1.933271055763178
    ],
    "S2": [
-    3.3542021830667794,
-    4.891445022859795
+    3.305322048809356,
+    4.820162948500286
    ],
    "S3": [
     0.9572961526741985,
@@ -185,21 +185,21 @@
     1.684347458930871
    ],
    "share": 0.146,
-   "link_ns": 2.2227752918770274,
-   "rm_misp": 295317.76621759875,
+   "link_ns": 2.1047644032730437,
+   "rm_misp": 294589.6293118894,
    "misp_line": 0.43681952365171983,
    "inv_m_per_strip": 0.16792676447750216,
    "gross": [
-    6.506430085927617,
-    10.39464686857878
+    6.4575499516701935,
+    10.323364794219271
    ],
    "cost": [
     2.4358436720385503,
     1.253826070996084
    ],
    "net": [
-    4.070586413889067,
-    9.140820797582696
+    4.021706279631643,
+    9.069538723223188
    ]
   },
   "table": {
@@ -220,8 +220,8 @@
     "saving"
    ],
    [
-    "saving: eliminate, mean of M1 0.76x (2.50) and component model (3.35); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666",
-    2.9262627867059887,
+    "saving: eliminate, mean of M1 0.76x (2.50) and component model (3.31); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666",
+    2.901822719577277,
     3.8077964712565566,
     "saving"
    ],
@@ -255,7 +255,7 @@
     0.14253425556641697
    ],
    [
-    "net build mispredicts of the consistent select shape bf_v1 (bimodal +15086 on the captures: walk+hop 5239, emission +9844, fb +3; gshare +19324 = 2.05 ms)",
+    "net build mispredicts of the consistent select shape bf_v1 (bimodal +15086 on the captures: walk+hop 5239, emission +9844, fb +3; gshare +19544 = 2.08 ms)",
     1.6037623104915661,
     1.080514392405958
    ],
@@ -291,22 +291,22 @@
    ]
   ],
   "gross": [
-   5.700914815401192,
+   5.67647474827248,
    8.881288997534341
   ],
   "cost": [
    5.126969474581784,
    2.807643261204429
   ],
-  "net_R": 0.5739453408194075,
+  "net_R": 0.5495052736906958,
   "ceiling": 6.073645736329912,
-  "net_R_10t": -7.773861556315462,
-  "net_R_gshare": 0.12341208668555748,
-  "free_fold_R": 5.700914815401192,
+  "net_R_10t": -7.798301623444174,
+  "net_R_gshare": 0.07558426214546188,
+  "free_fold_R": 5.67647474827248,
   "free_fold_C": 8.881288997534341,
-  "ceiling_stale_elim": 7.15729428793315,
-  "ceiling_inv_seal_wire_stale": 7.587003607374351,
-  "no_table_R": 2.00454820140103,
+  "ceiling_stale_elim": 7.086012213573641,
+  "ceiling_inv_seal_wire_stale": 7.515721533014842,
+  "no_table_R": 1.9801081342723181,
   "no_table_C": 6.924162720466312
  }
 }

@@ -137,6 +137,32 @@
     ]
    },
    "arm": "affine_4_0_24-late"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.2,
+   "accesses": 5416720,
+   "induced_read_KB_block": 674.6,
+   "induced_write_KB_block": 664.8,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     410.7,
+     429.6
+    ],
+    "tape": [
+     263.9,
+     235.2
+    ],
+    "output": [
+     0.0,
+     887.9
+    ]
+   },
+   "arm": "affine_4_0_24-late"
   }
  ]
 }
