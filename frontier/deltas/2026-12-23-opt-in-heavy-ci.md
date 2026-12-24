@@ -15,7 +15,9 @@ evidence: docs/notebook/2026-12-23-opt-in-heavy-ci/; tests/test_ci_gate.py; .git
 
 **Replaced:** jobs argued to be out of reach are omitted by the classifier, and content that CI passed at another head is checked again.
 
-**What's next:** `frontier/OPERATIONS.md` is held by research-ci-scope; its merge-gate section is folded once that hold ends, before this merges. Independent review at the exact head. After landing: relabel pull requests in flight, check one research-only head live, and add the "after" latency to the notebook.
+**The runbook:** `frontier/OPERATIONS.md` is on research-ci-scope's lease because that lease was recovered from #3933's diff; its card does not list it. No command drops one path from a review lease. An integrator took it at 01:14 UTC on 24 December, so the edit waits for that lease to be finished or yielded. If yielded, `take-review` lets this session make the edit as the path's owner and yield it back. The exact text is in #3955's description. It leaves #3933's own line alone, and the two merge cleanly in either order.
+
+**What's next:** that edit, before this merges. Independent review at the exact head. After landing: relabel pull requests in flight, check one research-only head live, and add the "after" latency to the notebook.
 
 **Caveats:**
 - Editing ab-recipe-validation.yml changes every recipe's key once, so each is validated again once.
