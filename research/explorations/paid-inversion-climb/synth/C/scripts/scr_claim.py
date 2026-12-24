@@ -136,7 +136,7 @@ def regions_x1(g, ranks=False):
     wt = 256 + g["put_bytes"]
     r = dict(
         W=dict(stage="wiring", touch=lines(tail), claim=lines(tail), calls=1, units=0),
-        X=dict(stage="chase", touch=tape_touch, claim=tape_claim, calls=-(-pages // 8), units=0,
+        X=dict(stage="chase", touch=tape_touch, claim=tape_claim, calls=(1 - S_RZ) * -(-pages // 8), units=pages,
                rezero=rezero_claim),
         E=dict(stage="induction", touch=lines(16 * (init + 1)) + lines(wt), claim=lines(16 * (init + 1)) + lines(wt) + 32,
                calls=1 + -(-wt // 4096), units=init),
@@ -169,10 +169,10 @@ def price(regs_list, sel, case, tq=None):
             claim = r["claim"]
             extra = claim - r["touch"]
             if k == "X":
-                # the shipped record() already re-zeroes the whole reserve on S_RZ of blocks: ClaimDead replaces
-                # that work, removes its larger over-claim, and adds a claim only on the others
-                net_claim = claim - S_RZ * r["rezero"]
-                extra = (claim - r["touch"]) - S_RZ * (r["rezero"] - r["touch"])
+                # the shipped record() already zero-fills the whole reserve (resize) on S_RZ of blocks, which safe
+                # Rust must keep (the slice must be initialised): ClaimDead claims only on the other blocks
+                net_claim = (1 - S_RZ) * claim
+                extra = (1 - S_RZ) * (claim - r["touch"])
                 rfo_lines = (1 - S_RZ) * r["touch"]
             else:
                 net_claim = claim

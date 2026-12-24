@@ -180,96 +180,96 @@
     "ceil": {
      "case": "ceil",
      "sel": "WX",
-     "cost_ms_x1": 0.572,
+     "cost_ms_x1": 0.516,
      "stall_saved_ms_x1": 12.43,
-     "net_ms_x1": 11.858,
+     "net_ms_x1": 11.914,
      "cost_items": {
       "W": 0.418,
-      "X": 0.153
+      "X": 0.097
      },
      "reads_removed_kb_block": 327.3,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.3785
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.3584
     },
     "real": {
      "case": "real",
      "sel": "WX",
-     "cost_ms_x1": 2.218,
+     "cost_ms_x1": 2.292,
      "stall_saved_ms_x1": 7.379,
-     "net_ms_x1": 5.161,
+     "net_ms_x1": 5.088,
      "cost_items": {
       "W": 1.889,
-      "X": 0.329
+      "X": 0.402
      },
      "reads_removed_kb_block": 179.2,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.214
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.1939
     }
    },
    "WXE": {
     "ceil": {
      "case": "ceil",
      "sel": "WXE",
-     "cost_ms_x1": 1.029,
+     "cost_ms_x1": 0.973,
      "stall_saved_ms_x1": 14.97,
-     "net_ms_x1": 13.941,
+     "net_ms_x1": 13.997,
      "cost_items": {
       "W": 0.418,
-      "X": 0.153,
+      "X": 0.097,
       "E": 0.457
      },
      "reads_removed_kb_block": 592.6,
-     "writebacks_added_kb_block": -11.3,
-     "dBpB": -0.6711
+     "writebacks_added_kb_block": 6.7,
+     "dBpB": -0.651
     },
     "real": {
      "case": "real",
      "sel": "WXE",
-     "cost_ms_x1": 4.619,
+     "cost_ms_x1": 4.693,
      "stall_saved_ms_x1": 7.989,
-     "net_ms_x1": 3.37,
+     "net_ms_x1": 3.296,
      "cost_items": {
       "W": 1.889,
-      "X": 0.329,
+      "X": 0.402,
       "E": 2.401
      },
      "reads_removed_kb_block": 324.5,
-     "writebacks_added_kb_block": -11.3,
-     "dBpB": -0.3732
+     "writebacks_added_kb_block": 6.7,
+     "dBpB": -0.3531
     }
    },
    "WXEH": {
     "ceil": {
      "case": "ceil",
      "sel": "WXEH",
-     "cost_ms_x1": 1.236,
+     "cost_ms_x1": 1.18,
      "stall_saved_ms_x1": 14.97,
-     "net_ms_x1": 13.734,
+     "net_ms_x1": 13.79,
      "cost_items": {
       "W": 0.418,
-      "X": 0.153,
+      "X": 0.097,
       "E": 0.457,
       "H": 0.207
      },
      "reads_removed_kb_block": 699.8,
-     "writebacks_added_kb_block": -9.3,
-     "dBpB": -0.7879
+     "writebacks_added_kb_block": 8.8,
+     "dBpB": -0.7678
     },
     "real": {
      "case": "real",
      "sel": "WXEH",
-     "cost_ms_x1": 5.399,
+     "cost_ms_x1": 5.472,
      "stall_saved_ms_x1": 7.989,
-     "net_ms_x1": 2.59,
+     "net_ms_x1": 2.517,
      "cost_items": {
       "W": 1.889,
-      "X": 0.329,
+      "X": 0.402,
       "E": 2.401,
       "H": 0.78
      },
      "reads_removed_kb_block": 383.2,
-     "writebacks_added_kb_block": -9.3,
-     "dBpB": -0.4361
+     "writebacks_added_kb_block": 8.8,
+     "dBpB": -0.4161
     }
    },
    "WT": {
@@ -306,98 +306,98 @@
     "ceil": {
      "case": "ceil",
      "sel": "WXT",
-     "cost_ms_x1": 0.863,
+     "cost_ms_x1": 0.807,
      "stall_saved_ms_x1": 14.801,
-     "net_ms_x1": 13.939,
+     "net_ms_x1": 13.994,
      "cost_items": {
       "W": 0.418,
-      "X": 0.153,
+      "X": 0.097,
       "T": 0.291
      },
      "reads_removed_kb_block": 496.3,
-     "writebacks_added_kb_block": 13.5,
-     "dBpB": -0.5364
+     "writebacks_added_kb_block": 31.6,
+     "dBpB": -0.5164
     },
     "real": {
      "case": "real",
      "sel": "WXT",
-     "cost_ms_x1": 3.537,
+     "cost_ms_x1": 3.61,
      "stall_saved_ms_x1": 8.209,
-     "net_ms_x1": 4.672,
+     "net_ms_x1": 4.599,
      "cost_items": {
       "W": 1.889,
-      "X": 0.329,
+      "X": 0.402,
       "T": 1.319
      },
      "reads_removed_kb_block": 271.8,
-     "writebacks_added_kb_block": 13.5,
-     "dBpB": -0.287
+     "writebacks_added_kb_block": 31.6,
+     "dBpB": -0.2669
     }
    },
    "WXEHTM": {
     "ceil": {
      "case": "ceil",
      "sel": "WXEHTM",
-     "cost_ms_x1": 1.847,
+     "cost_ms_x1": 1.791,
      "stall_saved_ms_x1": 18.811,
-     "net_ms_x1": 16.965,
+     "net_ms_x1": 17.021,
      "cost_items": {
       "W": 0.418,
-      "X": 0.153,
+      "X": 0.097,
       "E": 0.457,
       "H": 0.207,
       "M": 0.32,
       "T": 0.291
      },
      "reads_removed_kb_block": 1035.8,
-     "writebacks_added_kb_block": 19.6,
-     "dBpB": -1.1291
+     "writebacks_added_kb_block": 37.7,
+     "dBpB": -1.109
     },
     "real": {
      "case": "real",
      "sel": "WXEHTM",
-     "cost_ms_x1": 7.924,
+     "cost_ms_x1": 7.997,
      "stall_saved_ms_x1": 9.172,
-     "net_ms_x1": 1.248,
+     "net_ms_x1": 1.175,
      "cost_items": {
       "W": 1.889,
-      "X": 0.329,
+      "X": 0.402,
       "E": 2.401,
       "H": 0.78,
       "M": 1.206,
       "T": 1.319
      },
      "reads_removed_kb_block": 567.2,
-     "writebacks_added_kb_block": 19.6,
-     "dBpB": -0.6084
+     "writebacks_added_kb_block": 37.7,
+     "dBpB": -0.5884
     }
    },
    "X": {
     "ceil": {
      "case": "ceil",
      "sel": "X",
-     "cost_ms_x1": 0.153,
+     "cost_ms_x1": 0.097,
      "stall_saved_ms_x1": 4.8,
-     "net_ms_x1": 4.647,
+     "net_ms_x1": 4.703,
      "cost_items": {
-      "X": 0.153
+      "X": 0.097
      },
      "reads_removed_kb_block": 46.8,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.0669
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.0468
     },
     "real": {
      "case": "real",
      "sel": "X",
-     "cost_ms_x1": 0.329,
+     "cost_ms_x1": 0.402,
      "stall_saved_ms_x1": 0.768,
-     "net_ms_x1": 0.439,
+     "net_ms_x1": 0.366,
      "cost_items": {
-      "X": 0.329
+      "X": 0.402
      },
      "reads_removed_kb_block": 25.6,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.0433
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.0233
     }
    },
    "E": {
@@ -546,96 +546,96 @@
     "ceil": {
      "case": "ceil",
      "sel": "WX",
-     "cost_ms_x1": 0.553,
+     "cost_ms_x1": 0.497,
      "stall_saved_ms_x1": 12.43,
-     "net_ms_x1": 11.877,
+     "net_ms_x1": 11.933,
      "cost_items": {
       "W": 0.399,
-      "X": 0.153
+      "X": 0.097
      },
      "reads_removed_kb_block": 314.3,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.3641
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.344
     },
     "real": {
      "case": "real",
      "sel": "WX",
-     "cost_ms_x1": 2.131,
+     "cost_ms_x1": 2.204,
      "stall_saved_ms_x1": 7.379,
-     "net_ms_x1": 5.248,
+     "net_ms_x1": 5.175,
      "cost_items": {
       "W": 1.802,
-      "X": 0.329
+      "X": 0.402
      },
      "reads_removed_kb_block": 172.1,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.2061
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.186
     }
    },
    "WXE": {
     "ceil": {
      "case": "ceil",
      "sel": "WXE",
-     "cost_ms_x1": 1.01,
+     "cost_ms_x1": 0.954,
      "stall_saved_ms_x1": 14.97,
-     "net_ms_x1": 13.96,
+     "net_ms_x1": 14.016,
      "cost_items": {
       "W": 0.399,
-      "X": 0.153,
+      "X": 0.097,
       "E": 0.457
      },
      "reads_removed_kb_block": 579.7,
-     "writebacks_added_kb_block": -11.3,
-     "dBpB": -0.6567
+     "writebacks_added_kb_block": 6.7,
+     "dBpB": -0.6366
     },
     "real": {
      "case": "real",
      "sel": "WXE",
-     "cost_ms_x1": 4.532,
+     "cost_ms_x1": 4.605,
      "stall_saved_ms_x1": 7.989,
-     "net_ms_x1": 3.457,
+     "net_ms_x1": 3.384,
      "cost_items": {
       "W": 1.802,
-      "X": 0.329,
+      "X": 0.402,
       "E": 2.401
      },
      "reads_removed_kb_block": 317.4,
-     "writebacks_added_kb_block": -11.3,
-     "dBpB": -0.3653
+     "writebacks_added_kb_block": 6.7,
+     "dBpB": -0.3452
     }
    },
    "WXEH": {
     "ceil": {
      "case": "ceil",
      "sel": "WXEH",
-     "cost_ms_x1": 1.217,
+     "cost_ms_x1": 1.161,
      "stall_saved_ms_x1": 14.97,
-     "net_ms_x1": 13.753,
+     "net_ms_x1": 13.809,
      "cost_items": {
       "W": 0.399,
-      "X": 0.153,
+      "X": 0.097,
       "E": 0.457,
       "H": 0.207
      },
      "reads_removed_kb_block": 686.9,
-     "writebacks_added_kb_block": -9.3,
-     "dBpB": -0.7735
+     "writebacks_added_kb_block": 8.8,
+     "dBpB": -0.7534
     },
     "real": {
      "case": "real",
      "sel": "WXEH",
-     "cost_ms_x1": 5.312,
+     "cost_ms_x1": 5.385,
      "stall_saved_ms_x1": 7.989,
-     "net_ms_x1": 2.677,
+     "net_ms_x1": 2.604,
      "cost_items": {
       "W": 1.802,
-      "X": 0.329,
+      "X": 0.402,
       "E": 2.401,
       "H": 0.78
      },
      "reads_removed_kb_block": 376.1,
-     "writebacks_added_kb_block": -9.3,
-     "dBpB": -0.4282
+     "writebacks_added_kb_block": 8.8,
+     "dBpB": -0.4082
     }
    },
    "WT": {
@@ -672,96 +672,96 @@
     "ceil": {
      "case": "ceil",
      "sel": "WXT",
-     "cost_ms_x1": 0.844,
+     "cost_ms_x1": 0.788,
      "stall_saved_ms_x1": 14.801,
-     "net_ms_x1": 13.958,
+     "net_ms_x1": 14.014,
      "cost_items": {
       "W": 0.399,
-      "X": 0.153,
+      "X": 0.097,
       "T": 0.291
      },
      "reads_removed_kb_block": 483.3,
-     "writebacks_added_kb_block": 13.5,
-     "dBpB": -0.522
+     "writebacks_added_kb_block": 31.6,
+     "dBpB": -0.502
     },
     "real": {
      "case": "real",
      "sel": "WXT",
-     "cost_ms_x1": 3.45,
+     "cost_ms_x1": 3.523,
      "stall_saved_ms_x1": 8.209,
-     "net_ms_x1": 4.76,
+     "net_ms_x1": 4.686,
      "cost_items": {
       "W": 1.802,
-      "X": 0.329,
+      "X": 0.402,
       "T": 1.319
      },
      "reads_removed_kb_block": 264.7,
-     "writebacks_added_kb_block": 13.5,
-     "dBpB": -0.2791
+     "writebacks_added_kb_block": 31.6,
+     "dBpB": -0.259
     }
    },
    "WXEHT": {
     "ceil": {
      "case": "ceil",
      "sel": "WXEHT",
-     "cost_ms_x1": 1.508,
+     "cost_ms_x1": 1.452,
      "stall_saved_ms_x1": 17.341,
-     "net_ms_x1": 15.834,
+     "net_ms_x1": 15.89,
      "cost_items": {
       "W": 0.399,
-      "X": 0.153,
+      "X": 0.097,
       "E": 0.457,
       "H": 0.207,
       "T": 0.291
      },
      "reads_removed_kb_block": 855.9,
-     "writebacks_added_kb_block": 17.6,
-     "dBpB": -0.9315
+     "writebacks_added_kb_block": 35.7,
+     "dBpB": -0.9114
     },
     "real": {
      "case": "real",
      "sel": "WXEHT",
-     "cost_ms_x1": 6.63,
+     "cost_ms_x1": 6.704,
      "stall_saved_ms_x1": 8.819,
-     "net_ms_x1": 2.189,
+     "net_ms_x1": 2.115,
      "cost_items": {
       "W": 1.802,
-      "X": 0.329,
+      "X": 0.402,
       "E": 2.401,
       "H": 0.78,
       "T": 1.319
      },
      "reads_removed_kb_block": 468.7,
-     "writebacks_added_kb_block": 17.6,
-     "dBpB": -0.5013
+     "writebacks_added_kb_block": 35.7,
+     "dBpB": -0.4812
     }
    },
    "X": {
     "ceil": {
      "case": "ceil",
      "sel": "X",
-     "cost_ms_x1": 0.153,
+     "cost_ms_x1": 0.097,
      "stall_saved_ms_x1": 4.8,
-     "net_ms_x1": 4.647,
+     "net_ms_x1": 4.703,
      "cost_items": {
-      "X": 0.153
+      "X": 0.097
      },
      "reads_removed_kb_block": 46.8,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.0669
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.0468
     },
     "real": {
      "case": "real",
      "sel": "X",
-     "cost_ms_x1": 0.329,
+     "cost_ms_x1": 0.402,
      "stall_saved_ms_x1": 0.768,
-     "net_ms_x1": 0.439,
+     "net_ms_x1": 0.366,
      "cost_items": {
-      "X": 0.329
+      "X": 0.402
      },
      "reads_removed_kb_block": 25.6,
-     "writebacks_added_kb_block": -13.4,
-     "dBpB": -0.0433
+     "writebacks_added_kb_block": 4.7,
+     "dBpB": -0.0233
     }
    },
    "E": {
@@ -853,34 +853,34 @@
  "composition": {
   "OM1": {
    "scale": 0.507,
-   "claimdead_wx_given_ceil": 6.01,
-   "claimdead_wx_given_real": 2.62,
+   "claimdead_wx_given_ceil": 6.04,
+   "claimdead_wx_given_real": 2.58,
    "other_ceil": 12.73,
    "other_real": 8.27
   },
   "#3936 O4 (word tape under the tail)": {
    "scale": 0.503,
-   "claimdead_wx_given_ceil": 5.97,
-   "claimdead_wx_given_real": 2.6,
+   "claimdead_wx_given_ceil": 6.0,
+   "claimdead_wx_given_real": 2.56,
    "other_ceil": null,
    "other_real": null
   },
   "W2 repair V1 (Syms + bitmaps under the tail)": {
    "scale": 0.522,
-   "claimdead_wx_given_ceil": 6.19,
-   "claimdead_wx_given_real": 2.69,
+   "claimdead_wx_given_ceil": 6.22,
+   "claimdead_wx_given_real": 2.66,
    "other_ceil": 3.61,
    "other_real": 1.25
   }
  },
  "E2": {
   "ceil": {
-   "bpb": 2.992,
-   "wall": 74.0
+   "bpb": 3.012,
+   "wall": 74.5
   },
   "real": {
-   "bpb": 3.513,
-   "wall": 86.9
+   "bpb": 3.533,
+   "wall": 87.4
   }
  },
  "heldout_W": {

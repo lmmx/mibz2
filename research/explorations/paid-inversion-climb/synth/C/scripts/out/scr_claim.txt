@@ -3,13 +3,13 @@ ThinQ chunk-at-take rule (byte already filled one): covers 0.721 of touched line
 
 [master] per block dead lines: W 4382, X 3626 (re-zero 4343), E 4146, H 1675, M 2608
   W        ceiling   7.21 (stall  7.63 - claim 0.42; dB/B -0.312)   realistic   4.72 (stall  6.61 - claim 1.89; reads -154 KB, wb +0 KB a block; dB/B -0.171)
-  WX       ceiling  11.86 (stall 12.43 - claim 0.57; dB/B -0.379)   realistic   5.16 (stall  7.38 - claim 2.22; reads -179 KB, wb -13 KB a block; dB/B -0.214)
-  WXE      ceiling  13.94 (stall 14.97 - claim 1.03; dB/B -0.671)   realistic   3.37 (stall  7.99 - claim 4.62; reads -324 KB, wb -11 KB a block; dB/B -0.373)
-  WXEH     ceiling  13.73 (stall 14.97 - claim 1.24; dB/B -0.788)   realistic   2.59 (stall  7.99 - claim 5.40; reads -383 KB, wb -9 KB a block; dB/B -0.436)
+  WX       ceiling  11.91 (stall 12.43 - claim 0.52; dB/B -0.358)   realistic   5.09 (stall  7.38 - claim 2.29; reads -179 KB, wb +5 KB a block; dB/B -0.194)
+  WXE      ceiling  14.00 (stall 14.97 - claim 0.97; dB/B -0.651)   realistic   3.30 (stall  7.99 - claim 4.69; reads -324 KB, wb +7 KB a block; dB/B -0.353)
+  WXEH     ceiling  13.79 (stall 14.97 - claim 1.18; dB/B -0.768)   realistic   2.52 (stall  7.99 - claim 5.47; reads -383 KB, wb +9 KB a block; dB/B -0.416)
   WT       ceiling   9.29 (stall 10.00 - claim 0.71; dB/B -0.470)   realistic   4.23 (stall  7.44 - claim 3.21; reads -246 KB, wb +27 KB a block; dB/B -0.244)
-  WXT      ceiling  13.94 (stall 14.80 - claim 0.86; dB/B -0.536)   realistic   4.67 (stall  8.21 - claim 3.54; reads -272 KB, wb +14 KB a block; dB/B -0.287)
-  WXEHTM   ceiling  16.96 (stall 18.81 - claim 1.85; dB/B -1.129)   realistic   1.25 (stall  9.17 - claim 7.92; reads -567 KB, wb +20 KB a block; dB/B -0.608)
-  X        ceiling   4.65 (stall  4.80 - claim 0.15; dB/B -0.067)   realistic   0.44 (stall  0.77 - claim 0.33; reads -26 KB, wb -13 KB a block; dB/B -0.043)
+  WXT      ceiling  13.99 (stall 14.80 - claim 0.81; dB/B -0.516)   realistic   4.60 (stall  8.21 - claim 3.61; reads -272 KB, wb +32 KB a block; dB/B -0.267)
+  WXEHTM   ceiling  17.02 (stall 18.81 - claim 1.79; dB/B -1.109)   realistic   1.18 (stall  9.17 - claim 8.00; reads -567 KB, wb +38 KB a block; dB/B -0.588)
+  X        ceiling   4.70 (stall  4.80 - claim 0.10; dB/B -0.047)   realistic   0.37 (stall  0.77 - claim 0.40; reads -26 KB, wb +5 KB a block; dB/B -0.023)
   E        ceiling   2.08 (stall  2.54 - claim 0.46; dB/B -0.293)   realistic  -1.79 (stall  0.61 - claim 2.40; reads -145 KB, wb +2 KB a block; dB/B -0.159)
   H        ceiling  -0.21 (stall  0.00 - claim 0.21; dB/B -0.117)   realistic  -0.78 (stall  0.00 - claim 0.78; reads -59 KB, wb +2 KB a block; dB/B -0.063)
   M        ceiling   1.15 (stall  1.47 - claim 0.32; dB/B -0.183)   realistic  -0.85 (stall  0.35 - claim 1.21; reads -91 KB, wb +2 KB a block; dB/B -0.099)
@@ -17,23 +17,23 @@ ThinQ chunk-at-take rule (byte already filled one): covers 0.721 of touched line
 
 [pr3940] per block dead lines: W 4180, X 3626 (re-zero 4343), E 4146, H 1675
   W        ceiling   7.23 (stall  7.63 - claim 0.40; dB/B -0.297)   realistic   4.81 (stall  6.61 - claim 1.80; reads -146 KB, wb +0 KB a block; dB/B -0.163)
-  WX       ceiling  11.88 (stall 12.43 - claim 0.55; dB/B -0.364)   realistic   5.25 (stall  7.38 - claim 2.13; reads -172 KB, wb -13 KB a block; dB/B -0.206)
-  WXE      ceiling  13.96 (stall 14.97 - claim 1.01; dB/B -0.657)   realistic   3.46 (stall  7.99 - claim 4.53; reads -317 KB, wb -11 KB a block; dB/B -0.365)
-  WXEH     ceiling  13.75 (stall 14.97 - claim 1.22; dB/B -0.773)   realistic   2.68 (stall  7.99 - claim 5.31; reads -376 KB, wb -9 KB a block; dB/B -0.428)
+  WX       ceiling  11.93 (stall 12.43 - claim 0.50; dB/B -0.344)   realistic   5.17 (stall  7.38 - claim 2.20; reads -172 KB, wb +5 KB a block; dB/B -0.186)
+  WXE      ceiling  14.02 (stall 14.97 - claim 0.95; dB/B -0.637)   realistic   3.38 (stall  7.99 - claim 4.61; reads -317 KB, wb +7 KB a block; dB/B -0.345)
+  WXEH     ceiling  13.81 (stall 14.97 - claim 1.16; dB/B -0.753)   realistic   2.60 (stall  7.99 - claim 5.38; reads -376 KB, wb +9 KB a block; dB/B -0.408)
   WT       ceiling   9.31 (stall 10.00 - claim 0.69; dB/B -0.455)   realistic   4.32 (stall  7.44 - claim 3.12; reads -239 KB, wb +27 KB a block; dB/B -0.236)
-  WXT      ceiling  13.96 (stall 14.80 - claim 0.84; dB/B -0.522)   realistic   4.76 (stall  8.21 - claim 3.45; reads -265 KB, wb +14 KB a block; dB/B -0.279)
-  WXEHT    ceiling  15.83 (stall 17.34 - claim 1.51; dB/B -0.931)   realistic   2.19 (stall  8.82 - claim 6.63; reads -469 KB, wb +18 KB a block; dB/B -0.501)
-  X        ceiling   4.65 (stall  4.80 - claim 0.15; dB/B -0.067)   realistic   0.44 (stall  0.77 - claim 0.33; reads -26 KB, wb -13 KB a block; dB/B -0.043)
+  WXT      ceiling  14.01 (stall 14.80 - claim 0.79; dB/B -0.502)   realistic   4.69 (stall  8.21 - claim 3.52; reads -265 KB, wb +32 KB a block; dB/B -0.259)
+  WXEHT    ceiling  15.89 (stall 17.34 - claim 1.45; dB/B -0.911)   realistic   2.12 (stall  8.82 - claim 6.70; reads -469 KB, wb +36 KB a block; dB/B -0.481)
+  X        ceiling   4.70 (stall  4.80 - claim 0.10; dB/B -0.047)   realistic   0.37 (stall  0.77 - claim 0.40; reads -26 KB, wb +5 KB a block; dB/B -0.023)
   E        ceiling   2.08 (stall  2.54 - claim 0.46; dB/B -0.293)   realistic  -1.79 (stall  0.61 - claim 2.40; reads -145 KB, wb +2 KB a block; dB/B -0.159)
   H        ceiling  -0.21 (stall  0.00 - claim 0.21; dB/B -0.117)   realistic  -0.78 (stall  0.00 - claim 0.78; reads -59 KB, wb +2 KB a block; dB/B -0.063)
   T        ceiling   2.08 (stall  2.37 - claim 0.29; dB/B -0.158)   realistic  -0.49 (stall  0.83 - claim 1.32; reads -93 KB, wb +27 KB a block; dB/B -0.073)
 
-composition with OM1: ClaimDead-WX scaled by 0.507: ceiling 6.01, realistic 2.62; the other alone 12.73 / 8.27
+composition with OM1: ClaimDead-WX scaled by 0.507: ceiling 6.04, realistic 2.58; the other alone 12.73 / 8.27
 
-composition with #3936 O4 (word tape under the tail): ClaimDead-WX scaled by 0.503: ceiling 5.97, realistic 2.60
+composition with #3936 O4 (word tape under the tail): ClaimDead-WX scaled by 0.503: ceiling 6.00, realistic 2.56
 
-composition with W2 repair V1 (Syms + bitmaps under the tail): ClaimDead-WX scaled by 0.522: ceiling 6.19, realistic 2.69; the other alone 3.61 / 1.25
-E2 with every claim (ceil): 4.121 -> 2.992 B/B, wall floor 102.0 -> 74.0 ms (10 GB/s = 83.9 ms); fault coupling 5.0 ms x1 (UNKNOWN transfer, not credited)
-E2 with every claim (real): 4.121 -> 3.513 B/B, wall floor 102.0 -> 86.9 ms (10 GB/s = 83.9 ms); fault coupling 2.7 ms x1 (UNKNOWN transfer, not credited)
+composition with W2 repair V1 (Syms + bitmaps under the tail): ClaimDead-WX scaled by 0.522: ceiling 6.22, realistic 2.66; the other alone 3.61 / 1.25
+E2 with every claim (ceil): 4.121 -> 3.012 B/B, wall floor 102.0 -> 74.5 ms (10 GB/s = 83.9 ms); fault coupling 5.0 ms x1 (UNKNOWN transfer, not credited)
+E2 with every claim (real): 4.121 -> 3.533 B/B, wall floor 102.0 -> 87.4 ms (10 GB/s = 83.9 ms); fault coupling 2.6 ms x1 (UNKNOWN transfer, not credited)
 
 held-out W: 9497 tail lines a block (x1 4382); per-line stall 7.47 ns carried; net ms per x1-equivalent volume: ceiling 15.63, realistic 10.24
