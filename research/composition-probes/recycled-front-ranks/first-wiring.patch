@@ -1,0 +1,289 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 0967936b37..d9680733fb 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -108,6 +108,10 @@ program-ranks = ["retained-ranks"]
+ # 2026-12-23-front-writes-the-first-pass.md. Turning both off (the other defaults kept) builds the
+ # 0.5.35 route
+ front-ranks = ["program-ranks"]
++# Off by default: the same front for the workers that decode into recycled buffers of their own
++# (`decode_owned`: the in-memory pool and the streaming workers), whose construction ends in the
++# tiled settle. Investigation decoder-composition--recycled-front-ranks
++front-ranks-owned = ["front-ranks"]
+ # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
+ # shows which construction, elimination, settle and magic-scan kernels each public decode API
+ # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing
+diff --git a/examples/owned_call.rs b/examples/owned_call.rs
+new file mode 100644
+index 0000000000..0a6c8d4904
+--- /dev/null
++++ b/examples/owned_call.rs
+@@ -0,0 +1,81 @@
++//! Research (decoder-composition--recycled-front-ranks): whole calls of the readers whose workers
++//! decode into recycled buffers. `owned_call FILE WORKERS CALLS ROUTE` prints each call's
++//! milliseconds, the process's peak RSS in KiB and a hash of the output. Every byte is read inside
++//! the timer. ROUTE: `lent` (`BzReader::parallel_in_memory`), `stream` (`BzReader::parallel`),
++//! `one` (`BzReader::new`), `fresh` (`decode_parallel`, which this feature must not move).
++use std::io::{BufRead, Cursor, Read};
++use std::time::Instant;
++
++struct Fold(u64, u64);
++
++impl Fold {
++    fn eat(&mut self, b: &[u8]) {
++        let mut h = [self.0, 1, 2, 3];
++        let mut words = b.chunks_exact(32);
++        for w in &mut words {
++            for (x, w) in h.iter_mut().zip(w.chunks_exact(8)) {
++                *x = x.rotate_left(5) ^ u64::from_le_bytes(w.try_into().unwrap());
++            }
++        }
++        let tail = words.remainder().iter().fold(b.len() as u64, |t, &x| {
++            (t ^ u64::from(x)).wrapping_mul(0x100_0000_01b3)
++        });
++        self.0 = h.iter().fold(tail, |t, &x| {
++            (t.rotate_left(23) ^ x).wrapping_mul(0x9E37_79B9_7F4A_7C15)
++        });
++        self.1 += b.len() as u64;
++    }
++    fn drain(&mut self, mut r: impl BufRead) {
++        loop {
++            let b = r.fill_buf().unwrap();
++            if b.is_empty() {
++                return;
++            }
++            self.eat(b);
++            let n = b.len();
++            r.consume(n);
++        }
++    }
++}
++
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data: std::sync::Arc<[u8]> = std::fs::read(&a[1]).unwrap().into();
++    let (w, calls): (usize, usize) = (a[2].parse().unwrap(), a[3].parse().unwrap());
++    let cell = mibz2::parallel::Machine::of(w, 2, 20 << 20);
++    let mut ms = Vec::new();
++    let mut last = (0, 0);
++    for _ in 0..calls {
++        let mut f = Fold(0, 0);
++        let owned = data.to_vec();
++        let t = Instant::now();
++        mibz2::parallel::with_machine(cell.clone(), || match a[4].as_str() {
++            "lent" => f.drain(mibz2::BzReader::parallel_in_memory(owned, w)),
++            "stream" => f.drain(mibz2::BzReader::parallel(Cursor::new(owned), w)),
++            "one" => {
++                let mut r = mibz2::BzReader::new(Cursor::new(owned));
++                let mut buf = vec![0; 256 << 10];
++                loop {
++                    match r.read(&mut buf).unwrap() {
++                        0 => break,
++                        n => f.eat(&buf[..n]),
++                    }
++                }
++            }
++            "fresh" => f.eat(
++                &mibz2::parallel::with_general_from(2, || mibz2::decode_parallel(&owned, w))
++                    .unwrap(),
++            ),
++            r => panic!("route {r}"),
++        });
++        ms.push(format!("{:.3}", t.elapsed().as_secs_f64() * 1e3));
++        last = (f.0, f.1);
++    }
++    let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
++    let peak = status
++        .lines()
++        .find_map(|l| l.strip_prefix("VmHWM:"))
++        .and_then(|l| l.split_whitespace().next())
++        .unwrap_or("0");
++    println!("{} {peak} {:016x}-{}", ms.join(" "), last.0, last.1);
++}
+diff --git a/src/bwt.rs b/src/bwt.rs
+index 584ca90467..d972b6a1b2 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -156,6 +156,29 @@ pub trait InverseBwt: Default + Send {
+         RunsInvertResult::NotHandled
+     }
+ 
++    /// `front-ranks-owned`: `invert_and_unrle_runs` for a block of `n` rows whose retained ranks
++    /// the front queued in `buf` itself (`runs::ranks::try_front`). The block's decoded bytes are
++    /// left in `buf` and their CRC returned, or `None`: `buf`'s contents are then unspecified, and
++    /// the caller takes the shipped path from the symbols.
++    #[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++    fn settle_ranks(
++        &mut self,
++        r: &crate::runs::Runs,
++        n: usize,
++        buf: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: crate::Kernels,
++    ) -> Option<u32> {
++        let _ = (r, n, buf, rle_runs, k);
++        None
++    }
++
++    /// Whether `settle_ranks` is worth a front for: false sends every block the shipped way
++    #[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++    fn settles_ranks(&self) -> bool {
++        false
++    }
++
+     /// Research (`split-flatq`): whether this kernel supports the co-designed `SplitMtf + FlatQ16`
+     /// handoff directly from `Runs::split`.
+     #[cfg(feature = "split-flatq")]
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f..6ccc4443e8 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -766,6 +766,57 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>
+     }))
+ }
+ 
++/// `front-ranks-owned`: `decode_owned`'s run route with no run records and no first pass. The
++/// front queues Open's retained ranks in the worker's own scratch buffer (`ll`), the block is
++/// built and settled there, and only then is `take` called: the buffer it gives becomes the
++/// worker's next scratch, and the scratch, which holds the block, is the block's. So a block
++/// still has one buffer, and one that any step declines has handed nothing over: `None`, and the
++/// shipped path decodes it from its symbols, its errors included.
++#[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++fn decode_ranks<I: bwt::InverseBwt>(
++    b: &mut block::CompactSymbols,
++    k: Kernels,
++    s: &mut Scratch<I>,
++    take: &mut Option<impl FnOnce(usize, block::SymBuf) -> Vec<u8>>,
++) -> Option<Result<Vec<u8>, ErrorKind>> {
++    // (a smaller block has a buffer of its own rather than the pool's: `POOLED_FROM`)
++    const LEAST: usize = 64 << 10;
++    if !s.inverse.settles_ranks() || b.max_len < LEAST || !runs::takes_runs_compact(b) {
++        return None;
++    }
++    // (the capacity `take` gives a block of this many rows)
++    let room = b.max_len + b.max_len / 16 + 64;
++    if s.ll.capacity() < room {
++        s.ll.reserve_exact(room - s.ll.len());
++    }
++    let n = runs::ranks::try_front(b, &mut s.runs, &mut s.ll, k).filter(|&n| n >= LEAST)?;
++    #[cfg(feature = "trace")]
++    trace::mark_sized(
++        trace::Kind::InvertStart,
++        trace::NONE,
++        n as u64,
++        trace::UNREAD,
++    );
++    let settled = s
++        .inverse
++        .settle_ranks(&s.runs, n, &mut s.ll, &mut s.rle_runs, k);
++    #[cfg(feature = "trace")]
++    trace::mark(trace::Kind::InvertEnd, trace::NONE);
++    let computed = settled?;
++    let spare = take.take()?(n, std::mem::take(&mut b.syms));
++    let out = std::mem::replace(&mut s.ll, spare);
++    #[cfg(any(test, feature = "trace"))]
++    s.record_owned(trace::OutputRoute::Cells, n, b.max_len, k, Some(&out), false);
++    Some(if computed == b.crc {
++        Ok(out)
++    } else {
++        Err(ErrorKind::BlockCrc {
++            stored: b.crc,
++            computed,
++        })
++    })
++}
++
+ /// `decode_block` into a buffer of the block's own, for the parallel workers: the block's
+ /// bytes are the whole of the buffer returned, the bytes and the errors exactly
+ /// `decode_block`'s. `take(n, syms)` gives that buffer once the block's `n` rows are known,
+@@ -801,6 +852,14 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+         }
+         take.expect("not taken: the fold handed nothing over")
+     };
++    #[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++    let take = {
++        let mut take = Some(take);
++        if let Some(res) = decode_ranks(b, k, s, &mut take) {
++            return res;
++        }
++        take.expect("not taken: the ranks' path handed nothing over")
++    };
+     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+     #[cfg(all(
+         feature = "split-flatq",
+diff --git a/src/open.rs b/src/open.rs
+index 0c4c870f70..51cc9c5792 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -1606,6 +1606,37 @@ impl Kernel {
+         }
+     }
+ 
++    /// `front-ranks-owned`: `try_run_with_settle` where the front queued the ranks in `out`.
++    /// `None` where the construction or the settle declines.
++    #[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++    fn try_ranks_with_settle(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++    ) -> Option<u32> {
++        let (stats, mark, bits) = self.construct_ranks(r, out, k.avx2)?;
++        #[cfg(feature = "trace")]
++        crate::trace::mark(crate::trace::Kind::OpenBuildEnd, crate::trace::NONE);
++        match self.tour.try_walk_settle(
++            &mut self.edges[..stats.retained],
++            self.predecessor.is_none() && self.extra.is_empty(),
++            mark,
++            bits,
++            &self.inline16,
++            &self.lens,
++            &self.spelling,
++            r.n,
++            out,
++            rle_runs,
++            k,
++        ) {
++            out_tail_tour::SettleOutcome::Finished(crc) => Some(crc),
++            _ => None,
++        }
++    }
++
+     /// Research (`split-flatq`): construct directly from `Runs::split` via zero-branch AVX2
+     /// `FlatQ16` inside `out`, run unchanged `induced_out_scratch_flat` on the larger dead tail,
+     /// wire via contiguous AVX2 `FlatQ16`, and run unchanged `out_tail_tour::try_walk_settle`.
+@@ -2847,6 +2878,33 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+         self.fallback.invert_checkpointed(l, c, checkpoints, p, out);
+     }
+ 
++    #[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++    fn settles_ranks(&self) -> bool {
++        !FORCED
++    }
++
++    #[cfg(all(feature = "front-ranks-owned", target_arch = "x86_64"))]
++    fn settle_ranks(
++        &mut self,
++        r: &Runs,
++        n: usize,
++        buf: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++    ) -> Option<u32> {
++        debug_assert_eq!(r.ranks.n, n);
++        let crc = self.open.try_ranks_with_settle(&r.ranks, buf, rle_runs, k)?;
++        #[cfg(any(test, feature = "trace"))]
++        {
++            self.took = true;
++        }
++        #[cfg(test)]
++        {
++            self.opened += 1;
++        }
++        Some(crc)
++    }
++
+     #[cfg(feature = "split-flatq")]
+     fn supports_split_flatq(&self) -> bool {
+         cfg!(feature = "out-scratch-flat")

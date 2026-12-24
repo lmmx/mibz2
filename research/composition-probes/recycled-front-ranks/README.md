@@ -1,7 +1,8 @@
 # Old STOPs whose price has changed, and the first pass on the recycled-buffer readers
 
 Investigation `decoder-composition--recycled-front-ranks`, 24 December 2026. **Both candidates STOP.** Each is faster on this
-VM, by 4 to 7% (A, in-memory pool, 4 workers) and 4 to 9% (B, sequential reader), and neither met the bar frozen for it.
+VM, by 4 to 7% (A, 4 workers) and 4 to 9% (B, sequential reader), and neither met the bar frozen for it. **A was meant to time the
+in-memory pool and timed the streaming decoder:** see the correction at the end. This record holds no timing of the pool.
 The code is `candidate.patch`; nothing in `src` changes. Sections below are in the order they were written.
 
 **Merged production** is master `db20935f`: 0.5.35's kernels plus #3628 (one decode above 1 GiB) and #3910.
@@ -153,3 +154,25 @@ run. That run needs its own rule, written with these numbers in view, and a corp
 
 `candidate.patch` applies to the merge of master `db20935f` and #3940 at `c92ce3b1`, with features `front-ranks-owned` (A) and `reader-owned`
 (B; alone it is `lend`). `pair.py` and `quiet.sh` are the timing.
+
+## Correction, 24 December 2026: A was timed on the streaming decoder
+
+Found by #3998 (`calling-thread-scratch-zeroing`), and confirmed here in the source. No figure and no verdict above changes; what they describe does.
+
+A's driver, `owned_call` with route `lent`, calls `BzReader::parallel_in_memory` under a simulated machine, `Machine::of(4, 2, 20 << 20)`: four
+cores with both siblings, unpinned. On fewer than eight shared cores `pool_workers` gives a pool only to two or three threads, so at
+four it returns `None` and the call is `BzReader::parallel`. #3998 counted the threads: the scanner's and the reader's are among them.
+
+- **A's STOP is a verdict on the streaming decoder at four workers.** Wherever A's sections say in-memory or pool for a timing, read streaming.
+  `lent` in `results/a-primary.txt` is that route. The frozen rule named the pool, so on the pool A is unmeasured by its own rule, not stopped.
+- A's 4 to 7% is better than the 0 to 4% predicted for streaming. The prediction for the pool, 5 to 7.5%, was not tested.
+- **The pool's own figures are in #3994 and #3998.** #3994 has 0.925 and 0.918 on the pooled reader. #3998 replicated it on new chunks at 0.917 [0.907, 0.928], and
+  has this patch at 0.933 [0.920, 0.947] on the real pool and 0.947 [0.937, 0.957] as it was timed here.
+- Not affected: candidate B, whose reader has no such dispatch, and the damaged-file check, which asked for the pool explicitly
+  (`parallel_in_memory_as` with two workers).
+
+#3998 also timed the zeroing that the B section calls much of the difference between x1 and h01. It is about 1 of the 4 points. Callgrind's
+counts are bytes, and warm bytes are cheap.
+
+#3994 owns the continuation, its i9 run included. What this record said would reopen A is superseded by it. `first-wiring.patch` is the code of A's first,
+unrepaired timing.
