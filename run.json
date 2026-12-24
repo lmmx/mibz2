@@ -5,11 +5,11 @@
   "custodian": "e5c7e2720d442b01",
   "custody_deadline": "2026-12-24T09:42:10Z",
   "mode": "swarm",
-  "reason": "owner asked for departure without waiting for CI. Peer 1: #3978 merged (fa7fb0c8), hold released. Peer 2: #3990 at 03678efc handed off by continuation decoder-composition--carried-rank-vector--integrate, hold released. Both running swarm.py depart; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm (Huffman-MTF boundary) complete, no refill. Both departed on the owner's instruction, idle with no wakeups, raw depart output work preserved, holds released. Peer 1: #3978 merged (fa7fb0c8). Peer 2: #3990 at 03678efc unmerged, handed off by continuation decoder-composition--carried-rank-vector--integrate. Not archived, by owner wording (depart not retire); native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:42:10Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T09:11:55Z"
+  "updated_at": "2026-12-24T09:20:38Z"
 }
