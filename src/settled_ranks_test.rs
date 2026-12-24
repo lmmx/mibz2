@@ -46,7 +46,7 @@ fn records(rng: &mut Rng, len: usize, long_runs: bool) -> Vec<u8> {
         )
         .unwrap();
         if long_runs && rng.below(3) == 0 {
-            v.extend(std::iter::repeat_n(b' ', 4 + rng.below(300)));
+            v.extend(std::iter::repeat(b' ').take(4 + rng.below(300)));
         }
     }
     v.truncate(len);
@@ -128,7 +128,7 @@ fn short_records(rng: &mut Rng, n: usize, spaces: usize) -> Vec<u8> {
     for _ in 0..n {
         let id = 1_000_000 + rng.below(9_000_000);
         write!(v, "{{\"numeric-id\":{id},\"type\":\"item\"}},").unwrap();
-        v.extend(std::iter::repeat_n(b' ', spaces));
+        v.extend(std::iter::repeat(b' ').take(spaces));
     }
     v
 }
