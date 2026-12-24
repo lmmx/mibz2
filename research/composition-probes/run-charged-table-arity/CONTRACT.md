@@ -51,3 +51,10 @@ Arm `T2:1800:100:65:900`: three consecutive code lengths (two compares), a packe
 priced at 18 root lookups, a one-symbol lookup at 1.00, a compared step at 0.65, a code outside
 the three lengths at 9.00. Development medians (nine rounds): `jar` 0.795, `font` 0.969, `photo`
 0.992, `elf` 1.003, Wikidata even blocks 0.982. Held-out files are timed once a build, eleven rounds.
+
+## Addendum 3, 24 December, after the first whole-decode screen (16 rounds, default build)
+
+The process timings are too noisy to judge a 1% guard: intervals are 3 to 9% either side, and `js` at one
+thread reads 1.086 [1.015, 1.163] where its scan reads 1.003. That reading stands in the record.
+Before reading more: 60 further rounds a file (30 for Wikidata, `text-x8`, `pak`), one and four
+threads, both builds, every file, one attempt. The guards are judged on this larger run alone.

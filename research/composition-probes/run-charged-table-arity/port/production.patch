@@ -1,0 +1,466 @@
+diff --git a/src/block.rs b/src/block.rs
+index e7ae1d7ccc..269bfd2ee5 100644
+--- a/src/block.rs
++++ b/src/block.rs
+@@ -5,7 +5,7 @@
+ //! the same way, in the same terms, so a stream libbzip2 refuses is refused here too.
+ 
+ use super::bits::{Bits, Reg};
+-use super::huff::{Huff, Patches, SymSink, CHUNK_LEN, GROUP, MAX_ALPHA};
++use super::huff::{Huff, Patches, RunShape, SymSink, CHUNK_LEN, GROUP, MAX_ALPHA};
+ use super::ErrorKind;
+ use std::cell::RefCell;
+ 
+@@ -625,6 +625,10 @@ fn read_block_header(
+ 
+     let build_pairs = n_sel >= PAIR_GATE_SEL;
+     let build_triples = n_sel >= TRIPLE_GATE_SEL;
++    let shape = build_pairs.then_some(RunShape {
++        selectors: n_sel.min(MAX_SELECTORS),
++        runs: n_runs,
++    });
+     let mut lens = [0u8; MAX_ALPHA];
+     for g in 0..n_groups {
+         if let Err(k) = read_lengths(&mut r, data, &mut lens[..alpha]) {
+@@ -632,7 +636,7 @@ fn read_block_header(
+             return Err(k);
+         }
+         if (used_groups >> g) & 1 != 0 {
+-            scratch.tables[g].build_into(&lens[..alpha], build_pairs, build_triples);
++            scratch.tables[g].build_into(&lens[..alpha], build_pairs, build_triples, shape);
+         }
+     }
+ 
+@@ -1087,13 +1091,75 @@ mod tests {
+                 lengths(&mut rng)
+             };
+             for pairs in [true, false] {
+-                a.build_into(&lens, pairs, false);
++                a.build_into(&lens, pairs, false, None);
+                 b.build_into_reference(&lens, pairs);
+                 assert!(a.identical(&b), "case {case} pairs {pairs}: {lens:?}");
+             }
+         }
+     }
+ 
++    /// Whatever table a block's shape chooses, `decode_run` gives the symbols, the error and
++    /// the end bit of the packed table: over real, incomplete and oversubscribed codes, and
++    /// input that ends mid-run. Counts each kind of table, so none goes untested.
++    fn chosen_tables_decode_alike(seed: u64, cases: usize) -> [usize; 3] {
++        let mut rng = Rng(seed);
++        let mut kinds = [0usize; 3];
++        for case in 0..cases {
++            let lens = match case % 4 {
++                // near-uniform codes, as compressed and random bytes have
++                0 => (0..MAX_ALPHA).map(|_| 7 + rng.below(3) as u8).collect(),
++                1 => lengths_of(&mut rng, MAX_ALPHA),
++                _ => lengths(&mut rng),
++            };
++            let shape = RunShape {
++                selectors: 18_000,
++                runs: 1 + rng.below(18_000) as usize,
++            };
++            let (mut a, mut b) = (Huff::default(), Huff::default());
++            a.build_into(&lens, true, true, None);
++            b.build_into(&lens, true, true, Some(shape));
++            kinds[b.kind()] += 1;
++            let data: Vec<u8> = (0..rng.below(700)).map(|_| rng.next() as u8).collect();
++            let (bit, groups) = (rng.below(8), 1 + rng.below(30) as usize);
++            let run = |h: &Huff| {
++                let (_, mut r) = Bits::at(&data, bit).parts();
++                let mut chunk = [0u8; CHUNK_LEN];
++                let (mut patches, mut ck) = (Patches::default(), 0);
++                let mut syms: Vec<u16> = Vec::new();
++                let target = groups * GROUP;
++                let res = h.decode_run(
++                    &mut r,
++                    &data,
++                    &mut chunk,
++                    &mut patches,
++                    &mut ck,
++                    &mut syms,
++                    target,
++                );
++                if res.is_ok() {
++                    patches.flush(&chunk[..ck], &mut syms);
++                } else {
++                    // (what a failed run had flushed is dropped with it)
++                    syms.clear();
++                }
++                (res, r.bit_pos(), syms)
++            };
++            assert_eq!(run(&a), run(&b), "case {case}: {lens:?} {}", shape.runs);
++        }
++        kinds
++    }
++
++    #[test]
++    fn chosen_tables_decode_as_packed() {
++        let kinds = chosen_tables_decode_alike(0x0dd0_7ab1_e5ee_d001, 6000);
++        assert!(kinds.iter().all(|&n| n > 100), "{kinds:?}");
++    }
++
++    #[test]
++    fn miri_chosen_tables_decode_as_packed() {
++        chosen_tables_decode_alike(0x51de_ca5e, 12);
++    }
++
+     #[test]
+     fn table_decodes_as_libbzip2() {
+         let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+@@ -1105,7 +1171,7 @@ mod tests {
+             };
+             let mut h = Huff::default();
+             let (pairs, triples) = (case % 4 != 0, case % 3 != 0);
+-            h.build_into(&lens, pairs, triples);
++            h.build_into(&lens, pairs, triples, None);
+             let k_max = if !pairs {
+                 1
+             } else if triples {
+@@ -1639,8 +1705,8 @@ mod tests {
+             let build_triples = case % 5 != 0;
+             let lens: Vec<Vec<u8>> = (0..n_groups).map(|_| lengths_of(&mut rng, alpha)).collect();
+             for (g, l) in lens.iter().enumerate() {
+-                sc_a.tables[g].build_into(l, build_pairs, build_triples);
+-                sc_b.tables[g].build_into(l, build_pairs, build_triples);
++                sc_a.tables[g].build_into(l, build_pairs, build_triples, None);
++                sc_b.tables[g].build_into(l, build_pairs, build_triples, None);
+             }
+             let n_sel = 1 + rng.below(80) as usize;
+             let mut selectors = Vec::with_capacity(n_sel);
+diff --git a/src/huff.rs b/src/huff.rs
+index 0b8ba8b4c1..a7aebe17e5 100644
+--- a/src/huff.rs
++++ b/src/huff.rs
+@@ -54,6 +54,36 @@ const _: () = assert!(56 - LUT_BITS as usize >= LUT_BITS as usize * (PRE_STEPS +
+ const _: () = assert!(PRE_STEPS == 3 && SINGLE_STEPS == 5);
+ const _: () = assert!(56 >= LUT_BITS as usize * SINGLE_STEPS);
+ 
++// The table choice's prices, in hundredths of one dependent root lookup, fitted on development
++// files (research/composition-probes/run-charged-table-arity/CONTRACT.md).
++/// The variable tail that ends a selector run on a multi-symbol table
++const TAIL_PRICE: u64 = 1800;
++/// One lookup, on either kind of table
++const LOOKUP_PRICE: u64 = 100;
++/// One symbol whose length comes from comparisons
++const COMPARED_PRICE: u64 = 65;
++/// One symbol outside the compared lengths: its whole batch is decoded again
++const MISS_PRICE: u64 = 900;
++/// Consecutive code lengths two comparisons tell apart
++const COMPARED_LENS: usize = 3;
++
++/// A block's selectors and the coalesced runs they form: how long a table is used at a time
++#[derive(Clone, Copy)]
++pub(crate) struct RunShape {
++    pub(crate) selectors: usize,
++    pub(crate) runs: usize,
++}
++
++/// How a one-symbol table finds a code's length without waiting for the root lookup: the
++/// lengths `len..=len + 2` are consecutive ranges of the left-aligned bit buffer, so a code's
++/// length is `len` plus the number of `ends` the buffer is above.
++#[derive(Clone, Copy)]
++struct Compared {
++    len: u64,
++    /// the last buffer value of a code of at most `len`, and of at most `len + 1`, bits
++    ends: [u64; COMPARED_LENS - 1],
++}
++
+ /// Fixed L1d-hot byte chunk (`1 KiB`) for [`Huff::decode_run`]: `ck` persists across
+ /// coalesced runs and flushes to `syms` (widened to `u16`) only once `ck > CHUNK_STOP` or on
+ /// `EOB`, keeping `ck & CHUNK_MASK` wrap-free and `idx + 4 <= CHUNK_LEN` (zero per-step bounds
+@@ -98,7 +128,7 @@ impl Patches {
+ 
+     /// Append the staged `chunk` to `syms`, restoring each `256` as the sink represents it
+     #[inline(never)]
+-    fn flush<S: SymSink>(&mut self, chunk: &[u8], syms: &mut S) {
++    pub(crate) fn flush<S: SymSink>(&mut self, chunk: &[u8], syms: &mut S) {
+         syms.append_chunk(chunk, &self.pos[..self.len]);
+         self.len = 0;
+     }
+@@ -143,6 +173,8 @@ pub(crate) struct Huff {
+     /// whether an entry may hold more than one symbol (pairs built and `2 * min_len <= 10`);
+     /// if not, every fast entry holds exactly one
+     multi: bool,
++    /// the compared lengths, on a one-symbol table where they are worth using
++    compared: Option<Compared>,
+     alpha: i32,
+     eob: u16,
+ }
+@@ -158,6 +190,7 @@ impl Default for Huff {
+             sym_len: [0; 256],
+             min_len: 1,
+             multi: false,
++            compared: None,
+             alpha: 0,
+             eob: 0,
+         }
+@@ -174,7 +207,7 @@ impl Huff {
+     #[cfg(test)]
+     pub(crate) fn new(lens: &[u8]) -> Huff {
+         let mut h = Huff::default();
+-        h.build_into(lens, true, true);
++        h.build_into(lens, true, true, None);
+         h
+     }
+ 
+@@ -371,7 +404,15 @@ impl Huff {
+ 
+     /// Build the table for `lens`: `K=2` pairs if `build_pairs`, then `K=3` triples too if
+     /// `build_triples` (which needs `build_pairs`: triples are built from pair entries).
+-    pub(crate) fn build_into(&mut self, lens: &[u8], build_pairs: bool, build_triples: bool) {
++    /// Given the block's `shape`, a table that would decode slower with pairs than without
++    /// is built of single symbols instead ([`Huff::choose`]); every choice decodes the same.
++    pub(crate) fn build_into(
++        &mut self,
++        lens: &[u8],
++        build_pairs: bool,
++        build_triples: bool,
++        shape: Option<RunShape>,
++    ) {
+         let alpha = lens.len();
+         let eob = (alpha - 1) as u16;
+         let n = alpha.min(256);
+@@ -419,13 +460,97 @@ impl Huff {
+         self.alpha = alpha as i32;
+         self.eob = eob;
+ 
+-        self.multi = build_pairs && 2 * min_l <= LUT_BITS as usize;
++        let packable = build_pairs && 2 * min_l <= LUT_BITS as usize;
++        let (multi, window) = match shape {
++            Some(shape) => Self::choose(&counts, min_l, packable, shape),
++            None => (packable, None),
++        };
++        // (without a shape, pairs are passed on as asked: `fill_lut` finds none to build)
++        let build_pairs = build_pairs && (multi || shape.is_none());
++        self.multi = multi;
++        self.compared = window.map(|len| self.compared_from(min_l, len));
+         self.fill_lut(min_l as u32, max_l, build_pairs);
+         if build_pairs && build_triples {
+             self.fill_triples(min_l as u32);
+         }
+     }
+ 
++    /// Whether to pack several symbols an entry, and if not, the first of the three lengths to
++    /// find by comparison (`None`: by lookup). Prices one 50-symbol group each way from what
++    /// the header has shown: a code of `l` bits is taken to come up once in `2^l`, which gives
++    /// the symbols a packed lookup returns and the share of codes outside the three lengths.
++    /// Only speed depends on it.
++    fn choose(
++        counts: &[i32; MAX_CODE_LEN],
++        min_l: usize,
++        packable: bool,
++        shape: RunShape,
++    ) -> (bool, Option<usize>) {
++        const ROOT: usize = LUT_BITS as usize;
++        let group = GROUP as u64;
++        // `cum[l]`: the root's entries under codes of at most `l` bits (over `LUT_LEN` if the
++        // lengths are oversubscribed)
++        let mut cum = [0u64; ROOT + 1];
++        for l in 1..=ROOT {
++            cum[l] = cum[l - 1] + ((counts[l] as u64) << (ROOT - l));
++        }
++        let (mut inside, mut len) = (0, 0);
++        for m in min_l.max(1)..=ROOT + 1 - COMPARED_LENS {
++            let mass = cum[m + COMPARED_LENS - 1] - cum[m - 1];
++            if mass > inside {
++                (inside, len) = (mass, m);
++            }
++        }
++        let outside = (LUT_LEN as u64).saturating_sub(inside);
++        let compared = group * COMPARED_PRICE + ((group * MISS_PRICE * outside) >> LUT_BITS);
++        let single = group * LOOKUP_PRICE;
++        if packable {
++            // entries whose 2nd, and 3rd, code fits too, by the bits there are for them
++            let mut pairs = [0u64; ROOT + 1];
++            for k in 2..=ROOT {
++                for a in 1..k {
++                    pairs[k] += (cum[a] - cum[a - 1]) * cum[k - a];
++                }
++            }
++            let triples: u64 = (1..ROOT)
++                .map(|a| (cum[a] - cum[a - 1]) * pairs[ROOT - a])
++                .sum();
++            let one = 1u64 << (2 * LUT_BITS);
++            let syms = one + pairs[ROOT] + (triples >> LUT_BITS);
++            let packed = single * one / syms
++                + TAIL_PRICE * shape.runs as u64 / shape.selectors.max(1) as u64;
++            if packed <= compared.min(single) {
++                return (true, None);
++            }
++        }
++        (false, (compared < single).then_some(len))
++    }
++
++    /// The comparisons for lengths `len..=len + 2`, from the same code ranges as `fill_lut`
++    fn compared_from(&self, min_l: usize, len: usize) -> Compared {
++        let mut ends = [0u64; COMPARED_LENS - 1];
++        let (mut a, mut end) = (0i64, 0u64);
++        for zn in min_l..=len + 1 {
++            let hi = i64::from(self.limit[zn]).min((1 << zn) - 1);
++            if hi >= a {
++                end = ((hi + 1) as u64) << (LUT_BITS as usize - zn);
++            }
++            a = 2 * a.max(hi + 1);
++            if zn >= len {
++                // (a range ending with the root's last entry has nothing above it)
++                ends[zn - len] = if end >= LUT_LEN as u64 {
++                    u64::MAX
++                } else {
++                    (end << (64 - LUT_BITS)).wrapping_sub(1)
++                };
++            }
++        }
++        Compared {
++            len: len as u64,
++            ends,
++        }
++    }
++
+     /// Upgrade pair entries in place to `K=3` where a third whole code fits in the root's
+     /// 10 bits. For a first symbol of length `zn`, the rest of an entry's bits (`u`, the
+     /// next `10 - zn`) are the root index `u << zn`, whose (pair or already upgraded) entry
+@@ -682,6 +807,16 @@ impl Huff {
+         }
+     }
+ 
++    /// 0: several symbols an entry, 1: one, 2: one, with compared lengths
++    #[cfg(test)]
++    pub(crate) fn kind(&self) -> usize {
++        match (self.multi, self.compared) {
++            (true, _) => 0,
++            (false, None) => 1,
++            (false, Some(_)) => 2,
++        }
++    }
++
+     /// Every field equal, bit for bit (the `SubLut` whole, stale entries included)
+     #[cfg(test)]
+     pub(crate) fn identical(&self, o: &Huff) -> bool {
+@@ -729,7 +864,10 @@ impl Huff {
+     /// step (each earlier step takes at most 10 bits, or refills itself on the slow path),
+     /// and a refill never changes the live bits. A table whose entries are all single
+     /// symbols (no pairs, as on near-uniform byte distributions) gains nothing from the
+-    /// short pipelined batch and takes `SINGLE_STEPS` lookups a refill instead.
++    /// short pipelined batch and takes `SINGLE_STEPS` lookups a refill instead. Where most of
++    /// its codes are of three consecutive lengths, a batch finds each length by comparison
++    /// ([`Compared`]) and does not wait for the lookup, which gives the symbol and checks the
++    /// length; a batch with any entry not one symbol of the length found is decoded again.
+     #[allow(clippy::too_many_arguments)]
+     #[inline(always)]
+     pub(crate) fn decode_run<S: SymSink>(
+@@ -788,11 +926,9 @@ impl Huff {
+             }};
+         }
+ 
+-        // One lookup of a batch at `bk`, the refill under its load if `$refill`; `$wide`: the
+-        // entry may hold up to 3 symbols (one 32-bit store), else exactly one (a byte store,
+-        // which never splits a cache line).
++        // One lookup of a multi-symbol batch at `bk`, the refill under its load if `$refill`
+         macro_rules! step {
+-            ($batch:ident, $bk:ident, $refill:expr, $wide:expr) => {{
++            ($batch:ident, $bk:ident, $refill:expr) => {{
+                 let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                 if $refill {
+                     r.refill(data);
+@@ -801,11 +937,7 @@ impl Huff {
+                 if c != 0 {
+                     r.skip_short_shl_low4(e);
+                     let idx = $bk & 15;
+-                    if $wide {
+-                        $batch[idx..idx + 4].copy_from_slice(&(e >> SYM1).to_le_bytes());
+-                    } else {
+-                        $batch[idx] = (e >> SYM1) as u8;
+-                    }
++                    $batch[idx..idx + 4].copy_from_slice(&(e >> SYM1).to_le_bytes());
+                     $bk += c;
+                 } else {
+                     cold();
+@@ -840,21 +972,74 @@ impl Huff {
+         if self.multi {
+             // `PRE_STEPS` lookups, then the last with the refill under it
+             batches!(BATCH_SYMS, |batch, bk| {
+-                step!(batch, bk, false, true);
+-                step!(batch, bk, false, true);
+-                step!(batch, bk, false, true);
+-                step!(batch, bk, true, true);
++                step!(batch, bk, false);
++                step!(batch, bk, false);
++                step!(batch, bk, false);
++                step!(batch, bk, true);
+             });
+         } else {
+-            // `SINGLE_STEPS` lookups, then the refill
+-            batches!(SINGLE_STEPS, |batch, bk| {
+-                step!(batch, bk, false, false);
+-                step!(batch, bk, false, false);
+-                step!(batch, bk, false, false);
+-                step!(batch, bk, false, false);
+-                step!(batch, bk, false, false);
+-                r.refill(data);
+-            });
++            // One lookup giving one symbol, the batch's `$i`th
++            macro_rules! single {
++                ($batch:ident, $i:literal) => {{
++                    let e = self.lut[r.peek_live(LUT_BITS) as usize];
++                    if (e >> CNT_SH) != 0 {
++                        r.skip_short_shl_low4(e);
++                        $batch[$i] = (e >> SYM1) as u8;
++                    } else {
++                        cold();
++                        slow!(e, ck + $i, $batch[$i]);
++                    }
++                }};
++            }
++            macro_rules! singles {
++                ($batch:ident) => {{
++                    single!($batch, 0);
++                    single!($batch, 1);
++                    single!($batch, 2);
++                    single!($batch, 3);
++                    single!($batch, 4);
++                }};
++            }
++            // `SINGLE_STEPS` symbols, then the refill
++            if let Some(Compared { len, ends }) = self.compared {
++                batches!(SINGLE_STEPS, |batch, bk| {
++                    // (at most `len + 2 <= 10` bits a step: the 56 live last the batch)
++                    let mut buf = r.buf;
++                    let mut taken = 0u32;
++                    let mut wrong = 0u32;
++                    macro_rules! compared {
++                        ($i:literal) => {{
++                            let e = self.lut[(buf >> (64 - LUT_BITS)) as usize];
++                            let n = len + u64::from(buf > ends[0]) + u64::from(buf > ends[1]);
++                            buf <<= n & 63;
++                            taken += n as u32;
++                            // the entry must be one symbol (`CNT_SH`) of `n` bits
++                            wrong |= (e & (3 << CNT_SH | 63)) ^ (1 << CNT_SH | n as u32);
++                            batch[$i] = (e >> SYM1) as u8;
++                        }};
++                    }
++                    compared!(0);
++                    compared!(1);
++                    compared!(2);
++                    compared!(3);
++                    compared!(4);
++                    if wrong == 0 {
++                        r.buf = buf;
++                        r.live -= taken;
++                    } else {
++                        cold();
++                        singles!(batch);
++                    }
++                    bk += SINGLE_STEPS;
++                    r.refill(data);
++                });
++            } else {
++                batches!(SINGLE_STEPS, |batch, bk| {
++                    singles!(batch);
++                    bk += SINGLE_STEPS;
++                    r.refill(data);
++                });
++            }
+         }
+ 
+         // the run's last few symbols: whole entries while 3 or more remain, then
