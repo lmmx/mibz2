@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "e5c7e2720d442b01",
   "custody_deadline": "2026-12-24T09:42:10Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm (Huffman-MTF boundary), owner bound 2, no refill; one-off scheduled tasks (create_session absent), owner-authorised equivalent custody. Peer 1 scheduled 07:45Z, peer 2 follows its isolation check with the identical brief; native archives=0; verified terminal retirements=0; outstanding custody=0",
   "requested": 2,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-24T07:42:10Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-24T07:42:10Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-24T07:42:32Z"
 }
