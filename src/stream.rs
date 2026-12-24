@@ -305,23 +305,6 @@ impl<S: Source> Scanner<S> {
 /// does not hold, damage, the input's end) is `next_compact`'s, so errors stay production's.
 #[cfg(feature = "stream-pool")]
 impl<S: Source> Scanner<S> {
-    /// The blocks before the next: its index
-    #[cfg(feature = "stream-pool")]
-    pub(crate) fn index(&self) -> u64 {
-        self.blocks
-    }
-
-    /// The next bit
-    #[cfg(feature = "stream-pool")]
-    pub(crate) fn at(&self) -> u64 {
-        self.bit
-    }
-
-    #[cfg(feature = "stream-pool")]
-    pub(crate) fn source(&mut self) -> &mut S {
-        &mut self.src
-    }
-
     /// The next block's first bit and its stream's level, with any stream end and header
     /// before it read and checked. `None` where a block does not start here: `next_compact`
     /// then gives the end or the error.

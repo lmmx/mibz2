@@ -7,7 +7,8 @@
 //! the file), `mem` (the file read whole, then the in-memory pool on the same threads). A pool's
 //! arm may end in `-wN` (N decoding threads in place of THREADS, the caller among them) and
 //! `-cN` (at most N of them past a block's symbols while blocks walk, src/pooled/gate.rs), the
-//! latter as `-cNt` (they share N sets of buffers), `-cNs` (held from the first block) or `-cNts`.
+//! latter as `-cNt` (they share N sets of buffers), `-cNs` (held from the first block), `-cNf`
+//! (one thread at a time reads symbols) or any of the three together, as `-cNtsf`.
 
 use mibz2::pooled::stream_pool::{Hold, StreamPool};
 use std::io::{BufRead, Read};
@@ -86,11 +87,11 @@ fn main() {
             ("w", n) => workers = n.parse().expect("the threads"),
             ("c", n) => {
                 let n: String = n.into();
-                let digits = n.trim_end_matches(['t', 's', 'h']);
+                let digits = n.trim_end_matches(['t', 's', 'f']);
                 let mut h = Hold::at(digits.parse().expect("the cap"));
                 h.share = n.contains('t');
                 h.from_start = n.contains('s');
-                h.hand_over = n.contains('h').then_some(threads);
+                h.fronts = n.contains('f').then_some(1);
                 hold = Some(h);
             }
             _ => panic!("arm option {p}"),

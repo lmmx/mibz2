@@ -81,6 +81,9 @@ pub(super) struct Decoder {
     /// Research: the pool's hold on back halves
     #[cfg(feature = "stream-pool")]
     pub(super) gate: Option<Arc<super::gate::Gate>>,
+    /// The next block's place among those the gate orders (no two at once have the same)
+    #[cfg(feature = "stream-pool")]
+    pub(super) order: u64,
 }
 
 /// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
@@ -150,6 +153,14 @@ pub(super) fn decode_candidate(
     take_buf: impl FnOnce(usize) -> Vec<u8>,
 ) -> Option<Done> {
     let res = catch_unwind(AssertUnwindSafe(|| {
+        #[cfg(feature = "stream-pool")]
+        let gate = dec.gate.clone();
+        #[cfg(feature = "stream-pool")]
+        let mut front = gate.as_deref().and_then(|g| g.front(dec.order));
+        #[cfg(feature = "stream-pool")]
+        if let Some(s) = front.as_mut().and_then(|f| f.syms.take()) {
+            dec.syms = s;
+        }
         let mut br = Bits::at(item_window(data, bit), bit);
         let item = block::read_item_compact_with_scratch(
             &mut br,
@@ -157,6 +168,8 @@ pub(super) fn decode_candidate(
             mem::take(&mut dec.syms),
             &mut dec.scan,
         );
+        #[cfg(feature = "stream-pool")]
+        drop(front);
         if br.overran() {
             if let Ok((CompactItem::Block(b), _)) = item {
                 dec.syms = b.syms;
@@ -181,15 +194,28 @@ pub(super) fn decode_candidate(
         };
         let crc = b.crc;
         #[cfg(feature = "stream-pool")]
-        let mut permit = dec.gate.as_deref().map(super::gate::Gate::enter);
-        let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+        let mut permit = gate.as_deref().map(|g| g.back(dec.order));
+        #[cfg(feature = "stream-pool")]
+        let scratch = permit
+            .as_mut()
+            .and_then(|p| p.scratch.as_mut())
+            .unwrap_or(&mut dec.scratch);
+        #[cfg(not(feature = "stream-pool"))]
+        let scratch = &mut dec.scratch;
+        let bytes = decode_owned(&mut b, k, scratch, |n, s| {
+            #[cfg(feature = "stream-pool")]
+            let s = match &gate {
+                Some(g) => g.keep(s).unwrap_or_default(),
+                None => s,
+            };
             dec.syms = s;
             take_buf(n)
         });
         #[cfg(feature = "stream-pool")]
+        let walked = !crate::bwt::InverseBwt::took_cells(&scratch.inverse);
+        #[cfg(feature = "stream-pool")]
         if let (Some(p), Ok(v)) = (&mut permit, &bytes) {
-            use crate::bwt::InverseBwt;
-            p.decoded(v.len(), !dec.scratch.inverse.took_cells());
+            p.decoded(v.len(), walked);
         }
         #[cfg(feature = "stream-pool")]
         drop(permit);
@@ -490,6 +516,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
         dec.gate.clone_from(&self.gate);
         let data = self.data.as_ref();
         while let Some(i) = self.claim_work_blocking() {
+            #[cfg(feature = "stream-pool")]
+            {
+                dec.order = i as u64;
+            }
             let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
                 self.take_buf(n)
             });
@@ -862,6 +892,10 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 }
                 NextStep::Waiting(need_i) => {
                     if let Some(j) = pool.try_claim_work() {
+                        #[cfg(feature = "stream-pool")]
+                        {
+                            self.decoder.order = j as u64;
+                        }
                         let res = decode_candidate(
                             pool.data.as_ref(),
                             pool.cands[j],
