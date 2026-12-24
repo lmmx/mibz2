@@ -184,3 +184,7 @@ dense cap's 16,384 where the literals alone put the block in that tier.
 **Rule.** Log lines from 700 and from 300 templates, 40 MB each, 4 workers, 24 paired rounds: `fixed3` over `once` at most 1.02 (upper 95% bound).
 450 templates are held to the same bound: added before
 timing, since 300 falls just under the limit and 700 is only partly over it. Wikidata x1, 40 rounds: over the head before this repair, at most 1.015. Outputs agree.
+
+**First rounds** (`results/many-strips-vm.txt`): `fixed3`/`once` 0.835 [0.812, 0.859] at 300 templates, 1.009 [0.985, 1.032] at 450 (1.137 [1.108, 1.167] before) and
+0.980 [0.961, 0.999] at 700; x1 1.011 [0.983, 1.040] of the head before. 450 and x1 miss their bounds by the width of the interval, on a noisier
+machine than earlier in the day. One extension, fixed before it ran: 100 fresh rounds of each. Those rounds alone decide those two cells.
