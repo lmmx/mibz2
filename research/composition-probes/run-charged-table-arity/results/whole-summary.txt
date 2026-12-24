@@ -1,0 +1,76 @@
+## build default, 30 rounds
+### pak, 1 thread (26 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 30 | 0.360 | 0.378 | 0.362 | 0.379 | 26 MB | 0.963 [0.906, 1.023] | 0.964 [0.907, 1.024] | 0.03 | yes |
+### pak, 4 threads (26 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 30 | 0.117 | 0.136 | 0.397 | 0.449 | 57 MB | 0.975 [0.931, 1.020] | 0.960 [0.919, 1.002] | 0.07 | yes |
+### text-x8, 1 thread (64 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 30 | 0.242 | 0.255 | 0.244 | 0.256 | 23 MB | 0.954 [0.899, 1.012] | 0.954 [0.898, 1.013] | 0.03 | yes |
+### text-x8, 4 threads (64 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 30 | 0.092 | 0.110 | 0.326 | 0.371 | 60 MB | 1.016 [0.981, 1.051] | 1.017 [0.991, 1.045] | 0.11 | yes |
+### wikidata, 1 thread (210 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 30 | 0.337 | 0.360 | 0.339 | 0.360 | 16 MB | 1.024 [0.971, 1.081] | 1.023 [0.969, 1.080] | 0.03 | yes |
+### wikidata, 4 threads (210 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 30 | 0.105 | 0.125 | 0.378 | 0.422 | 33 MB | 1.006 [0.969, 1.044] | 1.014 [0.982, 1.046] | 0.07 | yes |
+## build default, 60 rounds
+### icu, 1 thread (11 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.121 | 0.128 | 0.124 | 0.128 | 24 MB | 0.988 [0.955, 1.022] | 0.986 [0.953, 1.019] | 0.03 | yes |
+### icu, 4 threads (11 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.047 | 0.055 | 0.139 | 0.155 | 44 MB | 0.998 [0.980, 1.018] | 0.989 [0.973, 1.006] | 0.08 | yes |
+### js, 1 thread (9 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.041 | 0.045 | 0.043 | 0.047 | 22 MB | 0.954 [0.913, 0.996] | 0.951 [0.912, 0.992] | 0.10 | yes |
+### js, 4 threads (9 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.021 | 0.025 | 0.061 | 0.069 | 33 MB | 1.007 [0.982, 1.032] | 1.010 [0.989, 1.031] | 0.09 | yes |
+### json, 1 thread (5 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.012 | 0.013 | 0.014 | 0.015 | 9 MB | 0.997 [0.965, 1.030] | 0.994 [0.964, 1.025] | 0.03 | yes |
+### json, 4 threads (5 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.008 | 0.009 | 0.020 | 0.023 | 17 MB | 1.007 [0.976, 1.039] | 0.999 [0.981, 1.016] | 0.00 | yes |
+### mri, 1 thread (1 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.015 | 0.016 | 0.017 | 0.019 | 14 MB | 1.001 [0.964, 1.040] | 0.995 [0.959, 1.032] | 0.07 | yes |
+### mri, 4 threads (1 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.018 | 0.020 | 0.020 | 0.022 | 14 MB | 0.982 [0.947, 1.019] | 0.986 [0.954, 1.020] | 0.01 | yes |
+### random, 1 thread (9 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.135 | 0.144 | 0.137 | 0.145 | 23 MB | 0.957 [0.918, 0.998] | 0.958 [0.919, 0.998] | 0.04 | yes |
+### random, 4 threads (9 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.051 | 0.060 | 0.151 | 0.178 | 45 MB | 1.004 [0.975, 1.034] | 0.994 [0.969, 1.019] | 0.08 | yes |
+### rlib, 1 thread (12 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.115 | 0.119 | 0.116 | 0.122 | 23 MB | 0.991 [0.956, 1.027] | 0.993 [0.959, 1.028] | 0.04 | yes |
+### rlib, 4 threads (12 MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new | 60 | 0.049 | 0.056 | 0.145 | 0.164 | 43 MB | 0.983 [0.960, 1.006] | 0.992 [0.972, 1.012] | 0.09 | yes |
+## build -jcc, 30 rounds
+### pak, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 30 | 0.361 | 0.373 | 0.362 | 0.373 | 26 MB | - | - | 0.02 | NO [] |
+### pak, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 30 | 0.117 | 0.133 | 0.391 | 0.461 | 57 MB | - | - | 0.07 | NO [] |
+### text-x8, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 30 | 0.239 | 0.254 | 0.241 | 0.253 | 23 MB | - | - | 0.03 | NO [] |
+### text-x8, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 30 | 0.091 | 0.106 | 0.324 | 0.368 | 60 MB | - | - | 0.08 | NO [] |
+### wikidata, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 30 | 0.336 | 0.343 | 0.338 | 0.345 | 16 MB | - | - | 0.02 | NO [] |
+### wikidata, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 30 | 0.114 | 0.124 | 0.370 | 0.420 | 33 MB | - | - | 0.08 | NO [] |
+## build -jcc, 60 rounds
+### icu, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.121 | 0.132 | 0.124 | 0.134 | 24 MB | - | - | 0.03 | NO [] |
+### icu, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.050 | 0.058 | 0.144 | 0.165 | 44 MB | - | - | 0.10 | NO [] |
+### js, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.041 | 0.047 | 0.044 | 0.049 | 21 MB | - | - | 0.10 | NO [] |
+### js, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.022 | 0.026 | 0.062 | 0.072 | 33 MB | - | - | 0.13 | NO [] |
+### json, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.012 | 0.015 | 0.014 | 0.018 | 9 MB | - | - | 0.01 | NO [] |
+### json, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.008 | 0.010 | 0.020 | 0.025 | 17 MB | - | - | 0.18 | NO [] |
+### mri, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.015 | 0.018 | 0.017 | 0.020 | 14 MB | - | - | 0.08 | NO [] |
+### mri, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.018 | 0.022 | 0.020 | 0.024 | 14 MB | - | - | 0.10 | NO [] |
+### random, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.137 | 0.150 | 0.139 | 0.150 | 23 MB | - | - | 0.05 | NO [] |
+### random, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.051 | 0.064 | 0.152 | 0.187 | 45 MB | - | - | 0.10 | NO [] |
+### rlib, 1 thread (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.115 | 0.127 | 0.118 | 0.126 | 23 MB | - | - | 0.06 | NO [] |
+### rlib, 4 threads (NaN MB out; ratios: arm / mibz2@/home/user/bin/ab-base, paired by round)
+| mibz2@/home/user/bin/ab-new-jcc | 60 | 0.051 | 0.058 | 0.149 | 0.169 | 44 MB | - | - | 0.15 | NO [] |

@@ -1,0 +1,28 @@
+== target
+wikidata.bz2   old   31.52 ms  port/old 0.9955 (min 0.988 max 1.021) 7/11 | symbols packed 1.000 single 0.000 compared 0.000 | 687 damaged inputs alike
+icu.bz2        old   19.77 ms  port/old 0.9841 (min 0.884 max 1.025) 9/11 | symbols packed 0.663 single 0.325 compared 0.012 | 208 damaged inputs alike
+rlib.bz2       old   17.26 ms  port/old 0.9725 (min 0.912 max 0.998) 11/11 | symbols packed 0.598 single 0.402 compared 0.000 | 220 damaged inputs alike
+pak.bz2        old   80.93 ms  port/old 0.7979 (min 0.739 max 0.833) 11/11 | symbols packed 0.045 single 0.069 compared 0.886 | 507 damaged inputs alike
+mri.bz2        old    1.80 ms  port/old 0.8836 (min 0.852 max 0.902) 11/11 | symbols packed 0.448 single 0.279 compared 0.273 | 19 damaged inputs alike
+js.bz2         old    5.72 ms  port/old 0.9978 (min 0.978 max 1.010) 6/11 | symbols packed 1.000 single 0.000 compared 0.000 | 186 damaged inputs alike
+json.bz2       old    1.27 ms  port/old 0.9958 (min 0.895 max 1.236) 6/11 | symbols packed 1.000 single 0.000 compared 0.000 | 80 damaged inputs alike
+random.bz2     old   31.00 ms  port/old 0.7776 (min 0.690 max 1.045) 10/11 | symbols packed 0.000 single 0.007 compared 0.993 | 196 damaged inputs alike
+text-x8.bz2    old   44.58 ms  port/old 0.9922 (min 0.963 max 1.076) 8/11 | symbols packed 1.000 single 0.000 compared 0.000 | 738 damaged inputs alike
+elf.bz2        old   44.47 ms  port/old 1.0009 (min 0.989 max 1.271) 5/11 | symbols packed 0.795 single 0.195 compared 0.009 | 480 damaged inputs alike
+font.bz2       old   36.42 ms  port/old 0.9646 (min 0.890 max 1.116) 8/11 | symbols packed 0.501 single 0.499 compared 0.000 | 320 damaged inputs alike
+jar.bz2        old   25.81 ms  port/old 0.8235 (min 0.761 max 0.876) 11/11 | symbols packed 0.010 single 0.182 compared 0.808 | 155 damaged inputs alike
+photo.bz2      old   47.23 ms  port/old 0.9862 (min 0.796 max 1.017) 8/11 | symbols packed 0.783 single 0.217 compared 0.000 | 353 damaged inputs alike
+== target-jcc
+wikidata.bz2   old   32.13 ms  port/old 0.9857 (min 0.842 max 1.027) 10/11 | symbols packed 1.000 single 0.000 compared 0.000 | 687 damaged inputs alike
+icu.bz2        old   19.96 ms  port/old 0.9722 (min 0.902 max 1.077) 9/11 | symbols packed 0.663 single 0.325 compared 0.012 | 208 damaged inputs alike
+rlib.bz2       old   13.80 ms  port/old 0.9767 (min 0.962 max 1.032) 10/11 | symbols packed 0.598 single 0.402 compared 0.000 | 220 damaged inputs alike
+pak.bz2        old  110.31 ms  port/old 0.9230 (min 0.816 max 0.997) 11/11 | symbols packed 0.045 single 0.069 compared 0.886 | 507 damaged inputs alike
+mri.bz2        old    2.26 ms  port/old 0.9497 (min 0.873 max 1.002) 10/11 | symbols packed 0.448 single 0.279 compared 0.273 | 19 damaged inputs alike
+js.bz2         old    7.93 ms  port/old 1.0001 (min 0.911 max 1.188) 5/11 | symbols packed 1.000 single 0.000 compared 0.000 | 186 damaged inputs alike
+json.bz2       old    1.57 ms  port/old 0.9986 (min 0.735 max 1.029) 7/11 | symbols packed 1.000 single 0.000 compared 0.000 | 80 damaged inputs alike
+random.bz2     old   41.20 ms  port/old 0.9396 (min 0.891 max 1.000) 11/11 | symbols packed 0.000 single 0.007 compared 0.993 | 196 damaged inputs alike
+text-x8.bz2    old   63.38 ms  port/old 0.9777 (min 0.944 max 1.009) 9/11 | symbols packed 1.000 single 0.000 compared 0.000 | 738 damaged inputs alike
+elf.bz2        old   44.97 ms  port/old 0.9884 (min 0.986 max 1.290) 10/11 | symbols packed 0.795 single 0.195 compared 0.009 | 480 damaged inputs alike
+font.bz2       old   37.00 ms  port/old 0.9632 (min 0.858 max 1.005) 10/11 | symbols packed 0.501 single 0.499 compared 0.000 | 320 damaged inputs alike
+jar.bz2        old   25.42 ms  port/old 0.7982 (min 0.763 max 0.809) 11/11 | symbols packed 0.010 single 0.182 compared 0.808 | 155 damaged inputs alike
+photo.bz2      old   38.79 ms  port/old 0.9807 (min 0.973 max 0.997) 11/11 | symbols packed 0.783 single 0.217 compared 0.000 | 353 damaged inputs alike

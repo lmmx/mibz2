@@ -1,0 +1,6 @@
+== target
+00000000000176b0 <probe::new::block::decode_runs_bmi2::<probe::new::block::SymBuf>>: shlx 78 shrx 14 vzeroupper 0
+000000000001c060 <probe::base::block::decode_runs_bmi2::<probe::base::block::SymBuf>>: shlx 48 shrx 12 vzeroupper 0
+== target-jcc
+0000000000017a20 <probe::new::block::decode_runs_bmi2::<probe::new::block::SymBuf>>: shlx 78 shrx 14 vzeroupper 0
+000000000001c6a0 <probe::base::block::decode_runs_bmi2::<probe::base::block::SymBuf>>: shlx 48 shrx 12 vzeroupper 0
