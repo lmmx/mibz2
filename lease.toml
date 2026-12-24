@@ -1,0 +1,14 @@
+id = "explore--selector-boundary-price"
+holder = "claude-code"
+instance = "6b68968d86ceb75b"
+session = "bc752cfb94ff"
+claimed_at = "2026-12-24T07:51:17+00:00"
+expires = "2026-12-24T15:51:17+00:00"
+owned_paths = ["research/explorations/selector-boundary-price/"]
+mechanisms = ["selector-grouped-reencode-control", "selector-boundary-bridge-step"]
+programmes = ["explore"]
+question = "What does a coalesced selector-run boundary really cost, measured causally by re-encoding each block with the same symbols and code lengths but its selector groups sorted by table, split into table-switch and run-end parts, and does a branch-free two-table bridge step (no rewind) recover a share worth a production port?"
+draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
+checkpoint = "claude/project-thread-8opbpn"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
