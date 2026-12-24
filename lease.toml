@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3923-stream-pool-predict"
+holder = "claude-code"
+instance = "e6afde874d1b1b31"
+session = "1c23efd43639"
+claimed_at = "2026-12-24T16:21:48+00:00"
+expires = "2026-12-24T19:21:48+00:00"
+owned_paths = ["research/composition-probes/review-3923-stream-pool-predict/"]
+mechanisms = ["review-3923-predict-registration"]
+programmes = ["decoder-composition"]
+question = "Does bench-stream-pool-predict-i9 at 919fae35 (#3923) earn an i9 run, and is it fit to queue: predictor cost and misses, dispatch exactness, scorer against the frozen rule?"
+checkpoint = "claude/project-thread-ca9zp3"
+base = "949a97918d6c11f68548c8fe8b02be0c0da538fc"
+released = false
