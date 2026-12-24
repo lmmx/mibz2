@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-par-fused-lowt-i9/20261224T032220Z-06f2cce2d376",
+ "bundle": "par-fused-lowt-i9/run-20261224T032225Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5e3238baf72f241b11bbfeda209dbaaae8bbbc80",
+ "head": "",
+ "outcome": "VERDICT=PROMOTE_LOWT_SCOPED(strict=1c_1t,2c_2t,3c_3t,4c_4t;spare=all_2t,all_3t,all_4t,all_6t) hard_ok=True builds=default,jcc32",
+ "repo": "lmmx/mibz2",
+ "run": "par-fused-lowt-i9/run-20261224T032225Z",
+ "schema": 1,
+ "sha256": "1d2ba2eda9b5bbc5d04f613fa0625e209a10cf885f00fb68345c462d292f5a4c",
+ "size": 131201
+}
