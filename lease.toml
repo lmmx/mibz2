@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Exact two-strand (S_lit / S_nl) and terminating-L-rank band algebra of Psi_m: prove non-literal band monotonicity and exact descent decomposition explaining closure decay across Psi_m^k and LF_m; test whether S_lit chains contract in band space or via the non-literal induced map Psi_{S_nl} (with constructor cost strictly priced from upstream FlatQ/bands before any consumer); measure on all 233 Open Wikidata blocks and harder distinct Wikidata blocks."
 checkpoint = "research/two-strand-closure-algebra"
 base = "610c183906316c6a91ebaf161859529d5e492fcb"
-released = false
+released = true
