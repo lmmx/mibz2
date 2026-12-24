@@ -5,6 +5,9 @@ mod oracle;
 mod phrase;
 #[cfg(test)]
 mod tests;
+mod visits;
+#[cfg(test)]
+mod zipper;
 
 use eliminate::{measure, Counts};
 use mibz2::{
@@ -79,7 +82,7 @@ fn audit(data: &[u8], corpus: &str, split: &str, arms: &[Parse], quick: bool) {
         let raw = finish(&bytes, b.crc, k).unwrap();
         assert_eq!(&stock[begin..begin + raw.len()], raw);
         begin += raw.len();
-        if part == split {
+        if part == split || (is_open && split == "visits") {
             for &parse in arms {
                 let other;
                 let u = if parse.arm == "id" {
@@ -89,6 +92,14 @@ fn audit(data: &[u8], corpus: &str, split: &str, arms: &[Parse], quick: bool) {
                     &other
                 };
                 let c = if parse.arm == "id" { c0 } else { measure(u) };
+                if split == "visits" {
+                    print!("{index}\t{part}\t{}\t{}", parse.arm, u.skip);
+                    for v in visits::census(u, c, &bytes, raw.len()) {
+                        print!("\t{v}");
+                    }
+                    println!();
+                    continue;
+                }
                 original.check(u, parse);
                 let coded = u.walk(n);
                 assert_eq!(coded, bytes);
@@ -169,7 +180,11 @@ fn main() {
         .filter(|p| args[1].split(',').any(|arm| arm == p.arm))
         .collect();
     assert_eq!(arms.len(), args[1].split(',').count());
-    println!("corpus\tblock\tsplit\troute\tarm\tn\tout_bytes\tp\tsyms\tinput_records\tinput_runs\tletters\tfragments\tholes\tsupply\taligned\tjoins_d\tjoins_k\tmerges\tinternal\tdict\tlargest\tmulti\ttokens\tprimary\tskip\talphabet\truns\trecords\tm\tstrips\tinit_nodes\tfinal_nodes\tsteps\tself_close\tbot_wins\ttop_wins\tequal\tputs\tput_bytes\tbands\tlong_bands\tlong_spells\tlong_bytes\tclosed_bytes\twidest");
+    if args[2] == "visits" {
+        println!("block\tsplit\tarm\tskip\tm\tsealed_long\tcut_long\tpromotions\tdemotions\tpost_long\tpost_long_bytes\tedits\ttail");
+    } else {
+        println!("corpus\tblock\tsplit\troute\tarm\tn\tout_bytes\tp\tsyms\tinput_records\tinput_runs\tletters\tfragments\tholes\tsupply\taligned\tjoins_d\tjoins_k\tmerges\tinternal\tdict\tlargest\tmulti\ttokens\tprimary\tskip\talphabet\truns\trecords\tm\tstrips\tinit_nodes\tfinal_nodes\tsteps\tself_close\tbot_wins\ttop_wins\tequal\tputs\tput_bytes\tbands\tlong_bands\tlong_spells\tlong_bytes\tclosed_bytes\twidest");
+    }
     for pair in args[3..].chunks_exact(2) {
         audit(
             &std::fs::read(&pair[1]).unwrap(),

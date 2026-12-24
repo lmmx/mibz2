@@ -62,7 +62,19 @@ def crosscheck(rows):
     print(f"{len(checked)} routes, {len(gaps)} Open, LONG vs historical hooks "
           f"+{sum(gaps)} on {sum(x!=0 for x in gaps)} blocks",file=sys.stderr)
     if len(gaps)==233:
-        assert sum(gaps)==1708051-1707792
+        assert sum(gaps)==1708133-1707792
+        # RLE1 edits change the spelling class of a visit. These are different
+        # observables. Match the post-edit count to the real Program instead.
+        edits=read(HERE/"edits.tsv")
+        totals=read(COST.parent/"explorations/long-visit-residual/results/totals.tsv")
+        ref=next(r for r in totals if r["stream"]=="real")
+        ctrl=[r for r in edits if r["arm"]=="id"]
+        assert len(ctrl)==233
+        assert sum(int(r["sealed_long"]) for r in ctrl)==1708133
+        assert sum(int(r["post_long"]) for r in ctrl)==int(ref["long_visits"])==1708051
+        assert sum(int(r["m"]) for r in ctrl)==int(ref["codes"])
+        assert sum(int(r["edits"]) for r in ctrl)==12026
+        print("Sealed 1708133, after edits 1708051 matches Program",file=sys.stderr)
     return checked
 
 
@@ -108,6 +120,11 @@ def main(parts):
             assert len(batch)==sum(r["arm"]=="id" for r in batch)*len(arms.split(","))
             rows.extend(batch)
             assert path.read_bytes()==(HERE/path.name).read_bytes(), path
+        if "hold" in parts and "train" in parts:
+            path=OUT/"edits.tsv"
+            with path.open("wb") as f:
+                run(binary,(HERE/"LOCK").read_text().strip(),"visits",*CORPORA[0],stdout=f)
+            assert path.read_bytes()==(HERE/path.name).read_bytes()
         crosscheck(rows)
 
 

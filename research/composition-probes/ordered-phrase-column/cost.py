@@ -157,6 +157,17 @@ def price(base, arm, events=None):
     )
 
 
+def post_edit(rows):
+    edits={(r["block"],r["arm"]):r for r in read(HERE/"edits.tsv")}
+    def edit(r):
+        if not r["route"].startswith("open_"):
+            return r
+        e=edits[r["block"],r["arm"]]
+        assert (e["m"],e["sealed_long"],e["skip"])==(r["m"],r["long_spells"],r["skip"])
+        return {**r, "long_spells":e["post_long"]}
+    return [edit(r) for r in rows]
+
+
 def table(rows, label):
     sums = totals(rows)
     base = sums["id"]
@@ -187,5 +198,5 @@ if __name__=="__main__":
         seen = crosscheck(train+hold+guard)
         assert len(seen)==452
         assert not totals(guard)
-        table(hold,"hold")
-        table([r for r in train if r["arm"] in lock]+hold,"all")
+        table(post_edit(hold),"hold")
+        table(post_edit([r for r in train if r["arm"] in lock]+hold),"all")
