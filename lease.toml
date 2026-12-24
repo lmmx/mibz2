@@ -1,0 +1,13 @@
+id = "decoder-composition--decode-parallel-low-thread-pool"
+holder = "claude-code"
+instance = "c3308ace0ae24e94"
+session = "40ef09120482"
+claimed_at = "2026-12-24T06:36:28+00:00"
+expires = "2026-12-25T06:36:28+00:00"
+owned_paths = ["research/composition-probes/decode-parallel-low-thread-pool/", "research/composition-probes/decode-parallel-low-thread/"]
+mechanisms = ["decode-parallel-low-thread-pool"]
+programmes = ["decoder-composition"]
+question = "At the low-thread placements where the in-memory reader takes the whole-block pool, does decode_parallel gain by filling its own fresh contiguous Vec from that pool (or from its direct route at the same width), with the same errors, bounded memory and the high-thread route unchanged?"
+checkpoint = "claude/decode-parallel-low-thread-pool"
+base = "db4638be15ee5cee4122905204b29fad7bcfbc4f"
+released = false
