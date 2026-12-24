@@ -62,6 +62,18 @@ Keeping three spare chunks rather than one made no difference I could resolve (s
 4 threads, three runs each: Wikidata 63 to 68 MiB against 69 to 74, random 61 to 65 against
 72 to 76, text 66 to 69 against 62 to 68.
 
+**On #4028.** That PR gives two and three threads a faster decoder, so the comparison was repeated
+with it in both builds (same VM, `ab`, paired rounds, 95% t intervals on the logarithms of the wall
+ratios). Two threads leaned slow in the first 16 rounds (x4 1.035 [0.983, 1.091]), so it was run
+again for 60; both are kept.
+
+| threads | rounds | Wikidata x1 | Wikidata x4 |
+|---|---|---|---|
+| 2 | 16 | 1.020 [0.978, 1.063] | 1.035 [0.983, 1.091] |
+| 2 | 60 | 0.990 [0.964, 1.017] | 0.988 [0.963, 1.013] |
+| 3 | 16 | 0.996 [0.960, 1.034] | 0.979 [0.957, 1.002] |
+| 4 | 16 | 0.974 [0.953, 0.995] | 0.992 [0.971, 1.014] |
+
 The harness is `vm/`: `instrument.py` adds the scanner's thread clock and the discarding workers
 to a copy of each tree, `main.rs` reads a file to its end, `paired.py` pairs the runs.
 
