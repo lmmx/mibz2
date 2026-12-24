@@ -1,0 +1,23 @@
+id = "contiguous-large-output-i9-queue"
+title = "Run the single decode of large outputs on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-contiguous-large-output-i9 record (PR #3628; rule in research/composition-probes/contiguous-large-output/README.md at the pin)? It compares decode_parallel with v0.5.35 on Wikidata x8 and x4, text, pattern and runs, at 10 and 20 unpinned threads.
+"""
+why = """
+v0.5.35 decodes an output past 1 GiB twice. The merge of #3628 needs this run's PASS, and contiguous-large-output is a build claim that cannot hold the queue.
+"""
+stop_test = """
+One attempt at the exact reviewed pin. It is repeated only for a named, fixed cause. The registered rule and predictions are applied unchanged. The result merges and ships nothing by itself.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the bundle's SHA-256 is checked, the scorer is rerun offline, the result is recorded by its registered rule with its misses, and the row is retired.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3628"]

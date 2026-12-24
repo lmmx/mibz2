@@ -1,0 +1,29 @@
+# 19 December 2026, VM 4 vCPU (AMD EPYC, 15 GB, no swap), candidate 4b2d4cbc's src at affaaef (same route for estimate/refuse/stream); one process per decode via a scratch example calling decode_direct_within (reserve, limit as examples/large_output.rs arms); wall/rss/minflt from getrusage of the child. Exploratory, not production evidence.
+/home/user/corp/x8.bz2 refuse ms=1574.5 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=true  rc=0 wall=2771 rss_kb=1781596 minflt=718024 sys=1.49 user=5.31
+/home/user/corp/x8.bz2 estimate ms=799.9 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=false  rc=0 wall=2072 rss_kb=1758748 minflt=439119 sys=0.74 user=3.70
+/home/user/corp/x8.bz2 grow ms=1146.7 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=false  rc=0 wall=2401 rss_kb=1998908 minflt=499207 sys=0.77 user=3.92
+/home/user/corp/x8.bz2 stream ms=1004.5 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=true  rc=0 wall=2116 rss_kb=1774284 minflt=448801 sys=0.91 user=3.67
+/home/user/corp/x8.bz2 refuse ms=1606.5 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=true  rc=0 wall=2709 rss_kb=1775032 minflt=718812 sys=1.36 user=5.49
+/home/user/corp/x8.bz2 estimate ms=794.6 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=false  rc=0 wall=1997 rss_kb=1757688 minflt=438878 sys=0.73 user=3.61
+/home/user/corp/x8.bz2 grow ms=1108.2 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=false  rc=0 wall=2307 rss_kb=1999896 minflt=499467 sys=0.85 user=3.71
+/home/user/corp/x8.bz2 stream ms=993.8 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=true  rc=0 wall=2280 rss_kb=1771568 minflt=448575 sys=0.93 user=3.79
+/home/user/corp/x8.bz2 refuse ms=1561.0 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=true  rc=0 wall=2730 rss_kb=1787148 minflt=719531 sys=1.38 user=5.44
+/home/user/corp/x8.bz2 estimate ms=803.6 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=false  rc=0 wall=2086 rss_kb=1757564 minflt=438804 sys=0.75 user=3.72
+/home/user/corp/x8.bz2 grow ms=1125.4 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=false  rc=0 wall=2302 rss_kb=1999044 minflt=499246 sys=0.83 user=3.73
+/home/user/corp/x8.bz2 stream ms=1004.0 bytes=1677601568 sum=8b7d9a0630c621bd fell_back=true  rc=0 wall=2123 rss_kb=1769500 minflt=447773 sys=0.86 user=3.75
+/home/user/corp/x4.bz2 refuse ms=426.9 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=1065 rss_kb=890776 minflt=222178 sys=0.33 user=1.99
+/home/user/corp/x4.bz2 estimate ms=410.4 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=1064 rss_kb=891540 minflt=222344 sys=0.35 user=1.94
+/home/user/corp/x4.bz2 grow ms=403.5 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=1047 rss_kb=890300 minflt=221999 sys=0.34 user=1.89
+/home/user/corp/x4.bz2 stream ms=494.3 bytes=838800784 sum=8a3901449b42ab84 fell_back=true  rc=0 wall=1110 rss_kb=908336 minflt=231344 sys=0.50 user=1.83
+/home/user/corp/x4.bz2 refuse ms=396.5 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=966 rss_kb=890632 minflt=222111 sys=0.37 user=1.77
+/home/user/corp/x4.bz2 estimate ms=389.5 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=1031 rss_kb=890040 minflt=221981 sys=0.41 user=1.77
+/home/user/corp/x4.bz2 grow ms=394.3 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=998 rss_kb=890388 minflt=222047 sys=0.44 user=1.72
+/home/user/corp/x4.bz2 stream ms=501.7 bytes=838800784 sum=8a3901449b42ab84 fell_back=true  rc=0 wall=1148 rss_kb=898908 minflt=231639 sys=0.47 user=1.91
+/home/user/corp/x4.bz2 refuse ms=398.2 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=995 rss_kb=891020 minflt=222213 sys=0.39 user=1.78
+/home/user/corp/x4.bz2 estimate ms=413.3 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=1019 rss_kb=892676 minflt=222622 sys=0.44 user=1.80
+/home/user/corp/x4.bz2 grow ms=413.1 bytes=838800784 sum=8a3901449b42ab84 fell_back=false  rc=0 wall=1060 rss_kb=892316 minflt=222524 sys=0.37 user=1.91
+/home/user/corp/x4.bz2 stream ms=499.9 bytes=838800784 sum=8a3901449b42ab84 fell_back=true  rc=0 wall=1126 rss_kb=910652 minflt=231378 sys=0.58 user=1.78
+# address-space limit (ulimit -v, kB), pre-retry (affaaef):
+# 2000000: every arm aborts (refuse/grow/stream: production's 1517431424-byte reservation; estimate: estimate unreservable, production aborts)
+# 2300000..3500000: estimate and grow complete byte-exact; refuse and stream abort on production's 3034862848-byte (32x input) reservation
+# with the retry (4b2d4cbc), grow arm: 2100000 completes byte-exact (sum 8b7d9a0630c621bd) at rss_kb=1792940 (pre-retry this arm was measured at 2000000, where it refused whole after decoding 1 GiB, and 2300000, where it completed at rss_kb=2000412 by growing straight to the estimate); at 2000000 and 1900000 it still refuses and production aborts, the process's own address space leaving no room for the 1.68 GB output

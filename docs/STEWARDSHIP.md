@@ -65,12 +65,15 @@ measured the decoder 7–19% slower.
 **Docs-only and measurement-only changes** merge when the CI their diff can reach is green and
 nothing measured changed that wasn't meant to.
 
-**Queue-only PRs, content CI has already passed, and jobs the diff can't reach** merge
-without waiting for that CI (Louis, 17 and 18 November 2026; CLAUDE.md, "When not to wait for
-CI"). A job isn't waited for when its inputs on the head are identical to those on the merge
-base, or on an earlier commit of the PR where it passed; every other job must be green on the
-head. The head-sha checks before and
-after still run, and the merge's LOG names what made the wait unnecessary.
+**Heavy checks run when asked for** (Louis, 23 December 2026): a push runs the light checks, and
+the `ready` label requests the rest for that exact head. `coord.py checks` then decides, job by job
+(frontier/OPERATIONS.md, "The merge gates"). A job the diff can't reach is omitted because the
+classifier says so, not on an author's argument, and a pass at an earlier head is not carried
+forward.
+
+**The standing exceptions are unchanged:** a queue-only PR, a macOS job that never got a runner, and
+a blog-only PR's `look` and preview are not waited for. The gate applies them, lists each as
+*excepted*, never as validated, and never excepts a failure. Name them in the squash message.
 
 **A red check** is handled by `docs/team/CI-INCIDENTS.md`. It classifies the failure from its
 log, re-runs only the failed job, paced to the outage, and records which checks did not run. It

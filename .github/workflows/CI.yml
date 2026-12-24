@@ -11,7 +11,9 @@ on:
     # Python release tags only: a crate's tag (mibz2-vX.Y.Z) does not publish wheels
     tags:
       - "py-*"
+  # Asked for with a `ready` label, for that exact head (frontier/OPERATIONS.md, "The merge gates")
   pull_request:
+    types: [labeled]
   # Deploy Release starts a release's run on its py-* tag (a tag its token pushes starts
   # no workflow). Not workflow_run: crates.io's Trusted Publishing does not accept it
   workflow_dispatch:
@@ -24,13 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       full: ${{ steps.scope.outputs.full }}
-    # This job only runs if the commit message meets the condition
+    # A push builds only for a release or cibuildwheel commit; a pull request, when it is asked for
     if: >
       (
-        (
-          (github.event_name == 'push')
-          || (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'lmmx')
-        )
+        github.event_name == 'push'
         &&
         (
           (startsWith(github.event.head_commit.message, 'chore(release)') && !contains(github.event.head_commit.message, '🦀')) ||
@@ -38,7 +37,7 @@ jobs:
         )
       )
       || (github.event_name == 'workflow_dispatch')
-      || (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'lmmx')
+      || (github.event_name == 'pull_request' && github.event.label.name == 'ready')
     steps:
       - name: Confirm commit message matched
         run: echo "Commit message matched the condition."
@@ -63,7 +62,7 @@ jobs:
   # number. Earlier omissions (`ledger.py --missing`) never fail an unrelated PR; duplicate
   # rows on the merge result fail `--check`. Claim ledger-ci-check.
   ledger:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.label.name == 'ready'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
