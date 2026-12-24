@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Record only: land the unit-price-drift result, not adopted, from closed #3928."
 checkpoint = "research/unit-price-drift-record"
 base = "10abc9b6024bd846b1c45326c0abba6b8b6815f6"
-released = false
+released = true
