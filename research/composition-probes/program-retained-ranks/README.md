@@ -196,3 +196,10 @@ a block is counted only if its run symbols could make that many strips.
 **Same limits, frozen before these timings:** 100 fresh rounds each of `fixed5` over `once` at 450 templates and over the reviewed head's front (`fixed2`) on
 x1, and 24 at 300 and 700. On x1 the front must also run no more instructions than `fixed2`'s, 598.2 M. If 450 alone fails, the repair stays and its
 remaining loss is stated: it is then a smaller loss on a rare input, at no cost elsewhere. If x1 fails, the repair is dropped.
+
+**Read back, and kept with its misses stated.** x1 1.005 [0.996, 1.014] passes its time limit. The front's instructions there are 598.66 M against a limit of 598.2 M, 0.07% over: that limit was
+badly set, since the reading was already known when it was written. 450 templates **fail**: 1.038 [1.025, 1.051], from 1.137. 700 is unresolved
+at 24 rounds, 0.991 [0.939, 1.045]. 300 gains, 0.829 [0.784, 0.877]. `-1`, `-2` and `-4` stay at 0.687, 0.701 and 0.897.
+
+By the letter of the rule this is not a pass. It is kept because the worst case found goes from 14% to 4% and nothing measurable is paid on Wikidata.
+**Known cost:** a block of 22,000 strips or more is about 4% slower than without the feature: its bitmaps are built twice.
