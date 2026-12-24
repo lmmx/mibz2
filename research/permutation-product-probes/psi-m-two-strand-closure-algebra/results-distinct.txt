@@ -1,0 +1,42 @@
+(distinct filter: open_shaped=229, non_open_skipped=208, multicycle_skipped=0)
+============================================================
+CORPUS: distinct-wikidata-open-shaped (blocks=229, skipped_multicycle=0)
+  n_total=206086484  m_total=45215124  m/n=0.2194  n/m=4.558  mean_m/blk=197446.0
+
+1. CLOSURE DECAY & EQUAL-WORD MONOTONICITY:
+  Psi_m   desc=   343828 ( 0.760%) [forced= 20208 unforced=   323620] | D1= 25175294 (1.80 r/p, 109935.8/blk) | D2=  1007405 (44.88 r/p,  4399.1/blk) | D2w=  1008188 ( 4402.6/blk) | eq_w= 44544455 viol=0
+  Psi_m^2 desc=  1642989 ( 3.634%) [forced= 16393 unforced=  1626596] | D1= 29647427 (1.53 r/p, 129464.7/blk) | D2= 25414670 (1.78 r/p, 110981.1/blk) | D2w= 25415083 (110982.9/blk) | eq_w= 42216325 viol=0
+  Psi_m^4 desc= 11922257 (26.368%) [forced= 12369 unforced= 11909888] | D1= 33115263 (1.37 r/p, 144608.1/blk) | D2= 31773117 (1.42 r/p, 138747.2/blk) | D2w= 31785937 (138803.2/blk) | eq_w= 23638123 viol=0
+  Psi_m^8 desc= 16467950 (36.421%) [forced= 12010 unforced= 16455940] | D1= 36135829 (1.25 r/p, 157798.4/blk) | D2= 35585880 (1.27 r/p, 155396.9/blk) | D2w= 35793096 (156301.7/blk) | eq_w= 11894027 viol=0
+  LF_m    desc= 12549977 (27.756%) [forced= 10080 unforced= 12539897] | D1= 25175294 (1.80 r/p, 109935.8/blk) | D2= 29595780 (1.53 r/p, 129239.2/blk) | D2w=        0 (    0.0/blk) | eq_w=        0 viol=0
+
+  UNFORCED DESCENT BREAKDOWN (by strand / F-bucket crossing at first divergence):
+    t=1: unforced=   323620 | cross_F=        0 (  0.0%)  mixed=   119607 ( 37.0%)  both_nl=   204013 ( 63.0%) | div_step=[323620]
+    t=2: unforced=  1626596 | cross_F=   392625 ( 24.1%)  mixed=   340193 ( 20.9%)  both_nl=   893778 ( 54.9%) | div_step=[322057,1304539]
+    t=4: unforced= 11909888 | cross_F=  8533652 ( 71.7%)  mixed=   776658 (  6.5%)  both_nl=  2599578 ( 21.8%) | div_step=[333778,1184849,3009363,7381898]
+    t=8: unforced= 16455940 | cross_F= 11286263 ( 68.6%)  mixed=  1121308 (  6.8%)  both_nl=  4048369 ( 24.6%) | div_step=[328606,1171728,2992809,6299125,3062851,1210446,778030,612345]
+  t=1 same-F [00] (both nl): same_word=10122199 (desc=0) | diff_w_same_L=20711 (desc=9186, 44.35%) | diff_L=388462 (desc=194827, 50.15%)
+  t=1 same-F [11] (both lit): pairs=34422256  D2-contig=34203661 (99.365%)  D1-contig=12969665 (37.678%)
+
+2. NON-LITERAL QUOTIENT Psi_{S_nl} (exact_ok=229/229):
+  m_nl=10651976 (23.56% of m, 5.17% of n)  mean_m_nl/blk=46515.2  mean_edges_nl=181.7 KiB/blk
+  256 KiB L2 fit: edges=0/229  FlatQ(2B)=3/229  edges_nl=227/229
+  distinct words: Open=1178/blk (25.1 KiB/blk)  Psi_Snl=7745/blk (190.1 KiB/blk)  ratio=6.6x words, 7.6x bytes
+  lit chains: total_nonzero=5625273  unique_chains=1437531 (25.6% unique!)  mean_len=3.24  max_len=318
+  chain_len hist: 0=5026703(47.2%) 1=1910997(17.9%) 2=592959(5.6%) 3=757865(7.1%) 4=927414(8.7%) 5-8=679951(6.4%) 9-16=246980(2.3%) 17-32=73105(0.7%) >32=436002(4.1%)
+  Psi_Snl structure: desc=10.20%  D1=22508.2/blk (2.07 r/p)  D2=14277.4/blk (3.26 r/p)
+  S_bnl (non-lit exits in FlatQ): 10651927 (23.56% of m, 46515.0/blk)  maximal BNL runs=257140 (1122.9/blk, 41.42 rows/run)
+  L2 hit rate (256 KiB 4-way, single-lane tour): edges=52.90%  nl_only=93.68%  flatq+nl=71.12%
+
+3. BAND-SPACE LITERAL COMPOSITION (D2_word bands):
+  D2_word bands: total=4402.6/blk (lit=1570.0 [35.7% bands, 76.4% rows], nl=2832.5 [23.6% rows])
+  lit target mix: ->lit=28937954 (83.7% of lit rows)  ->nl=5625243 (16.3% of lit rows)
+  fan-out of lit bands: mean_hit_target_bands=13.46  mean_D1_subruns=60.06  mean_(D1∩target)_pieces=60.33  (rows/piece=1.59)
+  zero-split (hits 1 target band): bands=97194 (27.0% lit bands)  rows=842004 (1.86% of m) [->lit=1.54% m, ->nl=0.33% m]
+  zero-split + D1-contiguous:      bands=52957 (14.7% lit bands)  rows=171919 (0.38% of m)
+  D1-contiguous lit bands (w>=2):  bands=26905  rows=159804 (0.35% of m)
+  (D1∩target) pieces: total=21691744 (to_lit=18481854, to_nl=3209890) | len>=2: pieces=5045266 rows=17916719 (39.63% of m, 3.55 rows/piece)
+  BOTH-D1 (lit->lit, stays D2-wireable!): all pieces=16773013 rows=22973367 (50.81% m, 1.37 r/p) | len>=2 pieces=2448339 rows=8648693 (19.13% m, 3.53 r/p)
+  target-band hit hist: 1=97194 2=39305 3=26707 4=20241 5-8=50870 9-16=49472 >16=75747
+  lit-band span hist:   1=27793 2=14844 3=10076 4=9347 5-8=28216 9-16=46366 >16=222894
+
