@@ -76,9 +76,11 @@ impl Suite {
             first: &first,
         };
         trace::<true>(g, &mut self.chart, &mut self.out).unwrap();
-        let c = verify::dense(g, &self.out);
-        assert_eq!(c.repairs, self.out.repairs);
-        assert_eq!(c.actions, self.chart.cuts.len());
+        let c = verify::dense(g, &self.out, &self.chart);
+        if limit >= cells::WIDTH as usize {
+            assert!(c.promoted <= 2);
+        }
+        assert!((1..=2 * strips + 1).contains(&c.actions));
         assert!(self.out.bytes_used() <= n);
         assert!(self.chart.allocated() >= 8 * n.div_ceil(16));
         assert!(self.out.allocated() >= n);

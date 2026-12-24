@@ -1,6 +1,6 @@
 //! Untimed independent inverse over individual rows. No cell lookups.
 #![forbid(unsafe_code)]
-use super::cells::{Input, Product, TERMINAL, WIDTH};
+use super::cells::{Chart, Input, Product, TERMINAL, WIDTH};
 
 #[derive(Default, Debug)]
 pub struct Census {
@@ -14,9 +14,12 @@ pub struct Census {
     pub nonempty: usize,
     pub ones: usize,
     pub longest: usize,
+    pub promoted: usize,
+    pub escaped: usize,
+    pub gaps_read: usize,
 }
 
-pub fn dense(g: Input<'_>, out: &Product) -> Census {
+pub fn dense(g: Input<'_>, out: &Product, chart: &Chart) -> Census {
     let n = g.n as usize;
     let mut next = vec![0u32; n];
     let mut letter = vec![TERMINAL; n];
@@ -59,8 +62,24 @@ pub fn dense(g: Input<'_>, out: &Product) -> Census {
         actions: run,
         ..Census::default()
     };
-    for cell in group.chunks(WIDTH as usize) {
+    let mut promotions = vec![false; n.div_ceil(WIDTH as usize)];
+    let mut until = n;
+    for i in (0..n).rev() {
+        if i + 1 < n && group[i] != group[i + 1] {
+            until = i + 1;
+        }
+        let op = chart.step::<false>(i as u32, &mut 0);
+        assert_eq!(op.end(), until as u32);
+        assert_eq!(op.dst(i as u32), next[i]);
+        assert_eq!(op.symbol(), letter[i]);
+    }
+    for (j, cell) in group.chunks(WIDTH as usize).enumerate() {
         let d = cell.last().unwrap() - cell[0];
+        if d > 1 {
+            let second = cell.iter().position(|&v| v > cell[0]).unwrap();
+            promotions[j] = d > 2 || letter[j * WIDTH as usize + second] != TERMINAL;
+            c.promoted += usize::from(promotions[j]);
+        }
         c.cuts += d;
         c.multi += usize::from(d > 1);
     }
@@ -93,6 +112,14 @@ pub fn dense(g: Input<'_>, out: &Product) -> Census {
             if k == band_start {
                 // Exact repair count from independently numbered boundaries.
                 let d = group[x] - group[x / WIDTH as usize * WIDTH as usize];
+                let cell = x / WIDTH as usize;
+                let last = n.min((cell + 1) * WIDTH as usize) - 1;
+                if promotions[cell] {
+                    c.escaped += 1;
+                } else if d != 0 && group[x] < group[last] {
+                    assert_eq!(letter[x], TERMINAL);
+                    c.gaps_read += 1;
+                }
                 c.repairs += d;
                 c.repaired += usize::from(d != 0);
             }
@@ -122,5 +149,15 @@ pub fn dense(g: Input<'_>, out: &Product) -> Census {
     assert_eq!((band, k), (out.paths.len(), m as usize));
     assert_eq!(seen.iter().filter(|&&x| x).count(), k + c.area);
     assert!(landed.iter().all(|&x| x));
+    #[cfg(not(inline_cells))]
+    {
+        assert_eq!(c.repairs, out.repairs);
+        assert_eq!(c.actions, chart.cuts.len());
+    }
+    #[cfg(inline_cells)]
+    {
+        assert_eq!(c.gaps_read + c.escaped, out.repairs);
+        assert_eq!(c.promoted, chart.spill.len());
+    }
     c
 }

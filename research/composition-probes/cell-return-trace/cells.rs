@@ -154,16 +154,25 @@ impl Action {
         (self.0 >> 40) as u32 & 511
     }
     #[inline(always)]
+    #[cfg(not(inline_cells))]
     pub fn next(self) -> usize {
         (self.0 >> 49) as usize
     }
 }
 
+#[cfg(inline_cells)]
+#[path = "inline.rs"]
+mod inline;
+#[cfg(inline_cells)]
+pub use inline::Chart;
+
+#[cfg(not(inline_cells))]
 #[derive(Default)]
 pub struct Chart {
     pub cells: Vec<Action>,
     pub cuts: Vec<Action>,
 }
+#[cfg(not(inline_cells))]
 impl Chart {
     pub fn allocated(&self) -> usize {
         (self.cells.capacity() + self.cuts.capacity()) * std::mem::size_of::<Action>()

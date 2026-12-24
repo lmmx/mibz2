@@ -35,13 +35,24 @@ def check(file):
     assert "%ymm" in bm
     print(next(x for x in bm.splitlines() if "%ymm" in x))
     take("::cells::trace::<false>")
-    chart = take("::cells::Chart>::compile")
+    pair = any(n.endswith("::cells::inline::Chart>::compile") for n in fns)
+    if pair:
+        take("::cells::inline::Chart>::compile")
+        chart = take("::cells::inline::Chart>::compile::{closure#0}")
+    else:
+        chart = take("::cells::Chart>::compile")
     assert "vpbroadcastq" in chart and "%ymm" in chart
     print(next(x for x in chart.splitlines() if "vpbroadcastq" in x))
     walk = take("::cells::trace::<false>::{closure#0}")
     assert "$0x14," in walk and "$0xfffff," in walk
     assert "$0x31," in walk
     rows = walk.splitlines()
+    if pair:
+        j = next(i for i, x in enumerate(rows) if "$0x3b," in x)
+        snippet = "\n".join(rows[j - 11 : j + 7])
+        assert "cmov" in snippet and "0x8(" in snippet
+        print(snippet)
+        return
     j = next(i for i, x in enumerate(rows) if re.search(r"\bmov\s+\(.*?,8\)", x))
     print("\n".join(rows[j : j + 13]))
     print(next(x for x in rows if "$0x31," in x))

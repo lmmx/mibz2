@@ -93,13 +93,12 @@ pub(super) fn pair(
                 let cursors = k.induced_out_scratch_flat(ns, n, thin, stats, tail);
                 cells::trace::<true>(g, chart, product).expect("admitted shape");
                 compare(k, product, stats);
-                let check = verify::dense(g, product);
-                assert_eq!(check.repairs, product.repairs);
-                assert_eq!(check.actions, chart.cuts.len());
+                let check = verify::dense(g, product, chart);
+                assert!(check.promoted <= 2);
                 let b = product.paths.len();
                 let u = product.bytes_used() - b;
                 println!(
-                    "{index} {n} {} {ns} {b} {u} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    "{index} {n} {} {ns} {b} {u} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
                     stats.retained,
                     check.gaps,
                     check.actions,
@@ -116,7 +115,10 @@ pub(super) fn pair(
                     stats.steps,
                     usize::from(k.rle_meta.valid),
                     usize::from(stats.spirals),
-                    tail.len()
+                    tail.len(),
+                    check.promoted,
+                    check.escaped,
+                    check.gaps_read
                 );
                 cursors
             }

@@ -37,7 +37,12 @@ def observations(file):
     ref = archived()
     data = []
     for j, (line, original) in enumerate(zip(file.read_text().splitlines(), ref, strict=True)):
-        r = dict(zip(FIELDS, map(int, line.split()), strict=True))
+        extra = ["promoted", "escaped", "gaps_read"]
+        fields = FIELDS + (extra if len(line.split()) > len(FIELDS) else [])
+        r = dict(zip(fields, map(int, line.split()), strict=True))
+        if "promoted" in r:
+            assert r["promoted"] <= 2 and r["escaped"] <= 16 * r["promoted"]
+            assert r["gaps_read"] <= r["B"]
         assert r["index"] == j and all(r[k] == v for k, v in original.items())
         assert r["metadata"] == 1
         assert r["actions"] <= 2 * r["H"] + 1 <= 32767
@@ -45,12 +50,16 @@ def observations(file):
         assert r["repaired"] <= r["repairs"] <= 15 * r["repaired"]
         assert 0 < r["gaps"] <= r["B"] <= r["m"]
         assert r["U"] + r["B"] <= r["n"]
+        if data:
+            assert data[0].keys() == r.keys()
         data.append(r)
     print(
         "index n m H B U gaps actions A nonempty unit_work longest cuts multi repaired repairs chart output steps metadata spiral tail"
+        + (" promoted escaped gaps_read" if "escaped" in data[0] else "")
     )
     print(
         "split U+B gaps actions cells cuts multi repaired repairs extra_pct longest max_chart max_output max_total steps spirals"
+        + (" promoted escaped gaps_read" if "escaped" in data[0] else "")
     )
     for name, s in groups():
         sub = data[s]
@@ -72,6 +81,7 @@ def observations(file):
             max(r["chart"] + r["output"] for r in sub),
             column("steps"),
             column("spiral"),
+            *(column(k) for k in extra if k in data[0]),
         )
 
 
