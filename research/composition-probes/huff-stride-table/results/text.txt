@@ -1,0 +1,20 @@
+# build: target
+text.dump: 52 blocks, 18443704 symbols exact; stride on 304 of 312 books, each entry checked
+## text.dump (52 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	32.784	1.0000	1.000	1.000	0/15
+S1	33.656	1.0402	0.973	1.135	1/15
+S2	34.701	1.0541	0.980	1.291	1/15
+D1	36.013	0.9438	0.898	1.113	12/15
+Ab	0.845	0.0259	0.023	0.037	15/15
+Sb	1.387	0.0429	0.035	0.054	15/15
+# build: target-jcc
+text.dump: 52 blocks, 18443704 symbols exact; stride on 304 of 312 books, each entry checked
+## text.dump (52 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	32.204	1.0000	1.000	1.000	0/15
+S1	33.348	1.0400	1.028	1.059	0/15
+S2	33.399	1.0383	1.018	1.076	0/15
+D1	29.180	0.9124	0.888	0.966	15/15
+Ab	0.821	0.0255	0.025	0.027	15/15
+Sb	1.316	0.0413	0.039	0.043	15/15
