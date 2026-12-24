@@ -189,6 +189,16 @@ pub(super) fn measure(p: &Program, s: &[u8], old: &[u32], bits: u32, root: u32, 
                     };
                 } else {
                     edits += 1;
+                    if std::env::var_os("QUOTA_POSITIONS").is_some() {
+                        // Every source of a merged word was an identity code.
+                        // A replacement slot can therefore only be an edit.
+                        for (j, &w) in slice.iter().enumerate() {
+                            if w >= 256 {
+                                assert!(w as usize >= dict);
+                                eprintln!("at {j} {len}");
+                            }
+                        }
+                    }
                     let data = slice
                         .iter()
                         .flat_map(|&c| bytes(p, c).iter().copied())

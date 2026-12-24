@@ -1,7 +1,7 @@
 //! Independent semantic interpreter for *all* graph positions. It reads
 //! only original arrows. The paid implementation cannot read any of them.
 #![forbid(unsafe_code)]
-use super::grammar::{charge, decode, direct, Bill, Profile, Types, CAP, DEPTH, N};
+use super::grammar::{charge, direct, Bill, Profile, Types, CAP, DEPTH, N};
 pub const SPECS: &str = include_str!("tables.txt");
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Rule {
@@ -201,7 +201,7 @@ pub fn report(
     stream: &[u16],
     bands: usize,
 ) {
-    let b = Book::load(decode(SPECS.lines().next().unwrap()));
+    let b = Book::load(super::grammar::decode(SPECS.lines().next().unwrap()));
     let answer = b.reference(old, bits, dict, pins, mark, stream);
     let mut row = vec![
         index,

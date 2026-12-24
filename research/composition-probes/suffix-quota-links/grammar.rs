@@ -120,7 +120,7 @@ pub fn charge(t: &Types, stream: &[u16]) -> Bill {
     }
     r.p.rotate_left(1);
     r.p[DEPTH - 1] = 0;
-    for pair in r.p.chunks_exact(2) {
+    for pair in r.p.as_chunks::<2>().0 {
         r.cut += pair[0] - pair[1];
     }
     r

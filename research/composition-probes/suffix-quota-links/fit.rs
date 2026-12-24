@@ -204,7 +204,9 @@ fn main() {
     let mut bytes = vec![];
     std::io::stdin().read_to_end(&mut bytes).unwrap();
     let stream = bytes
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|p| u16::from_le_bytes([p[0], p[1]]))
         .collect::<Vec<_>>();
     assert_eq!(stream.len(), 13_042_101 + 96 * 117);

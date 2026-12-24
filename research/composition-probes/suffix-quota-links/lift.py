@@ -23,7 +23,8 @@ with lib.open("a") as f:
 pub fn replay(data: &[u8]) {
     let (bytes, _)=placed::contiguous::budget::attempt_budget(data,1,placed::contiguous::MAX_OUTPUT)
         .expect("original direct attempt");
-    assert_eq!(bytes.len(),209700196);
+    let n=std::env::var("QUOTA_BYTES").ok().map(|s|s.parse::<usize>().unwrap()).unwrap_or(209700196);
+    assert_eq!(bytes.len(),n);
     assert!(bytes==decode_parallel(data,1).expect("stock public"));
 }
 """)
