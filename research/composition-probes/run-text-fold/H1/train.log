@@ -1,0 +1,4 @@
+B 16 doubling false 117 Open blocks, exact census, every byte and CRC, capacity 765536 bytes
+B 16 doubling true 117 Open blocks, exact census, every byte and CRC, capacity 2714064 bytes
+B 32 doubling false 117 Open blocks, exact census, every byte and CRC, capacity 521204 bytes
+B 32 doubling true 117 Open blocks, exact census, every byte and CRC, capacity 1855924 bytes
