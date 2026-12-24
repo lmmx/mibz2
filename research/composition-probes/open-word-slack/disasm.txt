@@ -1,0 +1,74 @@
+sha256 d02fd4ea16b241136efebcf41969426d008c9ccdeef068328236e7af591a8a44
+0000000000059aa0 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2>: 6a1b308c0b81737461bf2e988a999630fe3aa442b7b07674542076ffa79e6e1d
+   59ca3:       c4 a1 7c 10 04 19       vmovups (%rcx,%r11,1),%ymm0
+   59ca9:       c4 a1 7c 10 0c 11       vmovups (%rcx,%r10,1),%ymm1
+   59caf:       c4 a1 7c 11 04 01       vmovups %ymm0,(%rcx,%r8,1)
+   59cb9:       c5 fc 11 0c 11          vmovups %ymm1,(%rcx,%rdx,1)
+   59ea5:       e8 c6 2a 00 00          call   5c970 <mibz2::open::endpoint::out_scratch_flat::put_cold_bm8>
+0000000000059f70 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::checked::<0, false>>: 8ce821303df30d45c669d38e356a65a86d12914c32118c9afa5215f88cc8332a
+   5a200:       c4 81 7c 10 04 13       vmovups (%r11,%r10,1),%ymm0
+   5a206:       c5 fc 11 44 24 50       vmovups %ymm0,0x50(%rsp)
+   5a226:       c4 c1 7c 10 01          vmovups (%r9),%ymm0
+   5a22b:       c4 c1 7c 11 04 03       vmovups %ymm0,(%r11,%rax,1)
+   5a249:       c5 fc 10 44 24 50       vmovups 0x50(%rsp),%ymm0
+   5a24f:       c4 81 7c 11 04 23       vmovups %ymm0,(%r11,%r12,1)
+   5a6a6:       e8 75 21 00 00          call   5c820 <mibz2::open::endpoint::out_scratch_flat::ends::cold::<0, false>>
+000000000005a9e0 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::checked::<16, false>>: f300c3bed27c13ef430f25e91313b6c032f738af7cee61351794a617c66939a5
+   5ac5b:       c4 81 7c 10 04 13       vmovups (%r11,%r10,1),%ymm0
+   5ac61:       c5 fc 11 44 24 30       vmovups %ymm0,0x30(%rsp)
+   5ac81:       c4 c1 7c 10 01          vmovups (%r9),%ymm0
+   5ac86:       c4 c1 7c 11 04 03       vmovups %ymm0,(%r11,%rax,1)
+   5aca3:       c5 fc 10 44 24 30       vmovups 0x30(%rsp),%ymm0
+   5aca9:       c4 c1 7c 11 04 3b       vmovups %ymm0,(%r11,%rdi,1)
+   5ae51:       e8 4a 16 00 00          call   5c4a0 <mibz2::open::endpoint::out_scratch_flat::ends::cold::<16, false>>
+000000000005b3f0 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::checked::<16, true>>: f0067e8603dbe31f9ab098478b98ab3f3c6abbaa29ab4bc43295ad967c59c9c2
+   5b6a0:       c4 a1 7c 10 04 1e       vmovups (%rsi,%r11,1),%ymm0
+   5b6a6:       c5 fc 11 44 24 40       vmovups %ymm0,0x40(%rsp)
+   5b6c6:       c4 c1 7c 10 02          vmovups (%r10),%ymm0
+   5b6cb:       c5 fc 11 04 06          vmovups %ymm0,(%rsi,%rax,1)
+   5b6e7:       c5 fc 10 44 24 40       vmovups 0x40(%rsp),%ymm0
+   5b6ed:       c4 a1 7c 11 04 06       vmovups %ymm0,(%rsi,%r8,1)
+   5b8b0:       e8 2b 07 00 00          call   5bfe0 <mibz2::open::endpoint::out_scratch_flat::ends::cold::<16, true>>
+000000000005bfe0 <mibz2::open::endpoint::out_scratch_flat::ends::cold::<16, true>>: 7fad57c287792621ed27f164fac2ec94a38136e2c21cc068575c28678a655a05
+   5c1be:       ff 15 b4 3f 04 00       call   *0x43fb4(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c1f7:       ff 15 7b 3f 04 00       call   *0x43f7b(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c280:       ff 15 f2 3e 04 00       call   *0x43ef2(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c323:       ff 15 4f 3e 04 00       call   *0x43e4f(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+000000000005c4a0 <mibz2::open::endpoint::out_scratch_flat::ends::cold::<16, false>>: 807c9ab527e93d117458f6f805c0f2913f74173c11052577b4d20905054a9121
+   5c5c9:       ff 15 a9 3b 04 00       call   *0x43ba9(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c5fd:       ff 15 75 3b 04 00       call   *0x43b75(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c682:       ff 15 f0 3a 04 00       call   *0x43af0(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c6df:       ff 15 93 3a 04 00       call   *0x43a93(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+000000000005c820 <mibz2::open::endpoint::out_scratch_flat::ends::cold::<0, false>>: 41f3e0cce863d7f2ba258cc3d08a5012bc1960664ba51c9b993344b8cebd8991
+   5c8b7:       ff 15 bb 38 04 00       call   *0x438bb(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+   5c8e1:       ff 15 91 38 04 00       call   *0x43891(%rip)        # a0178 <memmove@GLIBC_2.2.5>
+000000000005c970 <mibz2::open::endpoint::out_scratch_flat::put_cold_bm8>: 231b09d6334dfd41d0256eeda2c9c602f78aea05ca4379ee1e9c2e901cb6a986
+   5ca9e:       c5 fc 10 02             vmovups (%rdx),%ymm0
+   5caa2:       c5 fc 11 01             vmovups %ymm0,(%rcx)
+   5cb33:       c4 81 7c 10 44 0b a0    vmovups -0x60(%r11,%r9,1),%ymm0
+   5cb3a:       c4 81 7c 11 44 0f a0    vmovups %ymm0,-0x60(%r15,%r9,1)
+   5cb41:       c4 81 7c 10 44 0b c0    vmovups -0x40(%r11,%r9,1),%ymm0
+   5cb48:       c4 81 7c 11 44 0f c0    vmovups %ymm0,-0x40(%r15,%r9,1)
+   5cb4f:       c4 81 7c 10 44 0b e0    vmovups -0x20(%r11,%r9,1),%ymm0
+   5cb56:       c4 81 7c 11 44 0f e0    vmovups %ymm0,-0x20(%r15,%r9,1)
+   5cb5d:       c4 81 7c 10 04 0b       vmovups (%r11,%r9,1),%ymm0
+   5cb63:       c4 81 7c 11 04 0f       vmovups %ymm0,(%r15,%r9,1)
+   5cb90:       c4 a1 7c 10 04 0a       vmovups (%rdx,%r9,1),%ymm0
+   5cb96:       c4 a1 7c 11 04 09       vmovups %ymm0,(%rcx,%r9,1)
+   5cba8:       c5 fc 10 44 1a e0       vmovups -0x20(%rdx,%rbx,1),%ymm0
+   5cbae:       c5 fc 11 44 19 e0       vmovups %ymm0,-0x20(%rcx,%rbx,1)
+   5cbd3:       c4 81 7c 10 44 23 a0    vmovups -0x60(%r11,%r12,1),%ymm0
+   5cbda:       c4 a1 7c 11 44 25 a0    vmovups %ymm0,-0x60(%rbp,%r12,1)
+   5cbe1:       c4 81 7c 10 44 23 c0    vmovups -0x40(%r11,%r12,1),%ymm0
+   5cbe8:       c4 a1 7c 11 44 25 c0    vmovups %ymm0,-0x40(%rbp,%r12,1)
+   5cbef:       c4 81 7c 10 44 23 e0    vmovups -0x20(%r11,%r12,1),%ymm0
+   5cbf6:       c4 a1 7c 11 44 25 e0    vmovups %ymm0,-0x20(%rbp,%r12,1)
+   5cbfd:       c4 81 7c 10 04 23       vmovups (%r11,%r12,1),%ymm0
+   5cc03:       c4 a1 7c 11 44 25 00    vmovups %ymm0,0x0(%rbp,%r12,1)
+   5cc30:       c4 a1 7c 10 04 22       vmovups (%rdx,%r12,1),%ymm0
+   5cc36:       c4 a1 7c 11 04 21       vmovups %ymm0,(%rcx,%r12,1)
+   5cc48:       c4 a1 7c 10 44 3a e0    vmovups -0x20(%rdx,%r15,1),%ymm0
+   5cc4f:       c4 a1 7c 11 44 39 e0    vmovups %ymm0,-0x20(%rcx,%r15,1)
+   5cc66:       c5 fc 10 02             vmovups (%rdx),%ymm0
+   5cc6a:       c5 fc 11 01             vmovups %ymm0,(%rcx)
+   5cc95:       e8 26 00 00 00          call   5ccc0 <mibz2::open::endpoint::out_scratch_flat::put_cold>
