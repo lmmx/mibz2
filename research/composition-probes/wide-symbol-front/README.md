@@ -3,6 +3,13 @@
 Base `8cc3954e` (0.5.35's code). A 4-vCPU VM with a 2 MiB L2; **nothing here is an i9 result.**
 Every rule, written before its data, and the first arm's failure are in [PREDICTIONS.md](PREDICTIONS.md).
 
+> **Correction, 24 December, after the review could not reproduce the Rust gain.** The input called
+> "Rust source" was a tar of this repository's `src`, `examples`, `tests` and `benches`. It holds six
+> `.gz` and some `.bz2` test fixtures, so two of its ten blocks use all 256 byte values, and those two give
+> the gain. **On the `.rs` files alone there is no resolved gain: 0.960 [0.935, 1.038] at one thread and
+> 0.996 [0.957, 1.135] at four.** The rows below are relabelled "source tree tar". "Mixed binaries" was
+> also a poor name: it starts with this checkout's git index. [inputs.tsv](inputs.tsv) says what every input is.
+
 ## The answer
 
 The task was the cost of blocks that miss the Open route. Their inversion belongs to another
@@ -18,7 +25,7 @@ because of a lost fast path:
 The vector front now takes these blocks. It asks the side list only when it meets a 255, on the
 slow path that symbol already took. Blocks without a symbol 256 run a separate compilation that never asks.
 
-The second change is for text and code, where RLE1 leaves about 21,000 runs a block (58,000 in the
+The second change is meant for text and code (no gain on them is resolved through the public API), where RLE1 leaves about 21,000 runs a block (58,000 in the
 libraries), nearly all of 32 bytes or fewer. The direct route's finish made a library call for each
 piece; it now writes such a piece at a fixed 32 bytes. The run search takes every run in a 62-byte
 window from one bitmap instead of reloading after each.
@@ -32,8 +39,8 @@ window from one bitmap instead of reloading after each.
 |---|--:|--:|
 | executables (`/usr/bin`) | **0.677 [0.662, 0.687]** | **0.698 [0.682, 0.735]** |
 | shared libraries | **0.756 [0.743, 0.768]** | **0.796 [0.760, 0.823]** |
-| mixed binaries | | **0.698 [0.687, 0.723]** |
-| Rust source | **0.839 [0.820, 0.852]** | **0.795 [0.735, 0.850]** |
+| git index, then ELF files | | **0.698 [0.687, 0.723]** |
+| source tree tar, with `.gz` and `.bz2` files | **0.839 [0.820, 0.852]** | **0.795 [0.735, 0.850]** |
 | Markdown | | 0.952 [0.934, 0.995] |
 | Python source | | 0.970 [0.934, 1.011] |
 | `text` | 0.993 [0.970, 1.021] | 0.985 [0.937, 1.077] |
@@ -51,9 +58,11 @@ instructions on Wikidata do not change: 643,980,454 to 643,980,397 on 40 distinc
 made here and are not the bench's `runs` and `pattern`.
 
 On the direct route alone, one worker, output buffer already in memory (an earlier run; medians and
-intervals kept, rows not): `text` 0.941 [0.916, 0.954], Rust 0.815 [0.755, 0.835], libraries
+intervals kept, rows not): `text` 0.941 [0.916, 0.954], the source tree tar 0.815 [0.755, 0.835], libraries
 0.719 [0.709, 0.764], executables 0.671 [0.646, 0.688], Wikidata 0.988 [0.964, 1.022]. `text` gains
 there and not above, because its public single-thread call takes another route and four threads are noisier.
+Repeated in 15 rounds with rows kept (`rows-direct.tsv`): `text` 0.940 [0.909, 0.998], the tar 0.846 [0.804, 0.863],
+and the `.rs` files alone 0.936 [0.880, 1.038], not resolved.
 
 ### Fresh calls only
 
@@ -66,7 +75,10 @@ process, but the check is cheap: the same design with **one call a process** (`r
 |---|--:|--:|
 | executables | 0.660 [0.622, 0.733] | 0.735 [0.710, 0.786] |
 | shared libraries | 0.784 [0.730, 0.792] | 0.800 [0.761, 0.847] |
-| Rust source | 0.830 [0.759, 0.885] | 0.850 [0.824, 0.908] |
+| source tree tar | 0.830 [0.759, 0.885] | 0.850 [0.824, 0.908] |
+| source tree tar, second run | | 0.799 [0.770, 0.855] |
+| **`.rs` files only, concatenated** | 0.960 [0.935, 1.038] | 0.996 [0.957, 1.135] |
+| `.rs` files only, as a tar | | 0.989 [0.956, 1.064] |
 | `text` | 1.014 [0.972, 1.080] | 0.992 [0.962, 1.042] |
 
 ## What stopped on the way
@@ -86,7 +98,6 @@ threads had an upper bound of 0.879 against 0.85, and `text` ran 1.0026 of the i
 ## Files
 
 `paired.py` with `timer.rs` (public API) and `timer_direct.rs` (the direct route) do the timing.
-Inputs, compressed with `bzip2 -9` and not committed: 14,000,000 bytes each of `/usr/bin` executables,
-shared libraries and a mix; 10.6 MB of Rust and 12 MB of Markdown from this repository; 12 MB of Python
-library source; `text` and Wikidata x1 from the bench data; the distinct blocks from the start of a
-Wikidata dump. The binaries are the VM's own, so another machine's will differ.
+Inputs are described in `inputs.tsv`, compressed with `bzip2 -9` and not committed. The binaries are the VM's own, so another machine's will differ, and each
+set is mostly one file: 71% of the executables' bytes are pandoc, 76% of the libraries' are libLLVM. The reviewer's
+own executables read 0.686 at four threads.
