@@ -171,3 +171,15 @@ blocks bounded under 500,000 rows. If the limits hold, the recipe gains recompre
 
 **Read back: passes** (`results/small-blocks-vm.txt`, all outputs agree). Over the base: `-1` 0.684 [0.678, 0.689], `-2` 0.686 [0.674, 0.699], `-3` 0.878
 [0.866, 0.890], `-4` 0.910 [0.898, 0.922]. Over the unrepaired front, x1 1.005 [0.996, 1.014]. The files that lost now gain the most.
+
+## Blocks of very many strips (24 December 2026; frozen before the repair is timed)
+
+Review 6497387368: the constructor always declines a block over 21,844 strips (its 16-bit node limit), but the front finds that out only at the end,
+so the block is read twice. On made-up log lines it counted 17 to 20% more instructions than without the feature. No natural file it tried has one.
+
+**Repair.** A run has more than 16 rows exactly when four run symbols follow its literal and either a fifth does or one of the four is `RUNB`. The
+front counts that from its two bitmaps, before the runs are read, and declines a block that is certain to be refused: over 21,844 strips, or over the
+dense cap's 16,384 where the literals alone put the block in that tier.
+
+**Rule.** Log lines from 700 and from 300 templates, 40 MB each, 4 workers, 24 paired rounds: `fixed3` over `once` at most 1.02 (upper 95% bound).
+Wikidata x1, 40 rounds: over the head before this repair, at most 1.015. Outputs agree.
