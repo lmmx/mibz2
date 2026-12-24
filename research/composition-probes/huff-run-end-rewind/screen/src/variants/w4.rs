@@ -208,7 +208,7 @@ fn kernel_m<S: SymSink, const A: usize>(
             let lo = ((g(0) + g(1)) + (g(2) + g(3))) + ((g(4) + g(5)) + (g(6) + g(7)));
             let hi = ((g(8) + g(9)) + (g(10) + g(11))) + ((g(12) + g(13)) + (g(14) + g(15)));
             let nh = over.min(8);
-            let hi = (hi >> 1 >> (63 - 8 * nh.max(1))) * (nh != 0) as u64;
+            let hi = (hi >> (64 - 8 * nh.max(1))) * (nh != 0) as u64;
             let nl = over - nh;
             let lo = (lo >> 8) >> (56 - 8 * nl);
             // (lanes sum below 256: at most 15 surplus codes of at most 10 bits)
