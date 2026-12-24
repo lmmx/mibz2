@@ -74,6 +74,15 @@ Peak RSS up to 1.17 from 8 threads.
 
 **What this does not claim.** Nothing from 8 threads up while the reader has its serial scanner. #3923's pool has none, so there the same saving could reach
 every thread count; that is the composition's question, to be measured with both on, never by multiplying the two results.
+A first look on the VM (x1, `examples/stream_pool.rs` of #3923 at 51ec555a merged with this source, 14 rounds, same output CRC), ratios of wall:
+
+| threads | this change, in the pool | pool alone / reader | both / reader |
+|--:|--:|--:|--:|
+| 2 | 1.001 [0.928, 1.080] | 0.552 [0.517, 0.589] | 0.552 [0.521, 0.585] |
+| 3 | 0.976 [0.926, 1.029] | 0.532 [0.504, 0.562] | 0.519 [0.498, 0.542] |
+| 4 | 0.956 [0.915, 0.998] | 0.894 [0.859, 0.929] | 0.854 [0.826, 0.883] |
+
+At 2 and 3 threads most of the pool's figure is the Open kernel, which #3402 also brings.
 
 **After.** ACCEPT: once #3940 has merged, `settled-ranks` joins the defaults. OWNER OR REPAIR: diagnose the named cell; no re-run to chase a
 pass. NO GAIN: record it and leave the feature off.
