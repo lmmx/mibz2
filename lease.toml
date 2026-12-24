@@ -11,4 +11,4 @@ question = "Does letting the four-lookup Huffman batch run past the end of a sel
 draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@db20935fbd58a85f7134feb48366f389027abe8d"]
 checkpoint = "claude/project-thread-j1dqm6"
 base = "db20935fbd58a85f7134feb48366f389027abe8d"
-released = false
+released = true
