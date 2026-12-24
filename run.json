@@ -5,11 +5,11 @@
   "custodian": "df0c87851acfa067",
   "custody_deadline": "2026-12-24T09:46:44Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; preference: retained-rank/strip producer deleting redundant Pass 1 on routes #3940 does not cover; 2 created, both starts refused for an unnamed limit (incident 2026-12-24T074700Z-ea5ce4.md), pending with prompts kept; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "07:54Z check: both peers still pending (start refused for an unnamed limit, incident 2026-12-24T074700Z-ea5ce4.md). Peer 1's one start request delivered 07:53Z, not running 40 s later; peer 2's request withheld. pref swarm, owner bound 2, no refill; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 0,
   "started_at": "2026-12-24T07:46:44Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:47:30Z"
+  "updated_at": "2026-12-24T07:54:25Z"
 }
