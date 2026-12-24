@@ -1,1 +1,2 @@
 {"block": "dev-b25", "L3": 61, "useful": 204729, "executed": 263808, "steps": 21984, "syms": 180031, "chase_alone": 1214017, "chase_ns_per_useful": 1.2148889877858722, "rows": []}
+{"rate": 0.975, "drain_only": false, "spill": 0, "batches": 21434, "fused": 1495894, "huff_alone": 716695, "saving_per_batch": 20.28636745357843, "saving_share_of_chase": 0.35816467149965775, "saving_share_of_huff": 0.6066988049309678, "lut_l1": 0.6602710646636185, "chase_l3": 0.585642483478159}
