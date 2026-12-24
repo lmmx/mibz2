@@ -62,3 +62,16 @@ or two 8-row stores and a loop past 16 rows. The second was a little shorter eac
 (`prototype.patch`). The walk's step has had one spelling. The deciding run is `pair.py` with 16 rounds: shipped, a copy
 of the shipped binary, and the candidate, in random order within a round, on the twelve windows, at 1 worker (pinned) and
 4. The held-out windows have not been fetched.
+
+## Correction after the deciding run, before the run it asks for (24 December)
+
+The deciding run passed the rule (0.890 at one worker, 0.912 at four), but its comparison was confounded. `pair.py` decodes the
+twelve windows twice in one process, and the arms do not get the same share of the previous calls' freed output back from
+glibc: 12,000 minor faults against 20,000 at one worker, 15,000 to 18,000 against 25,000 at four, in the candidate's favour. On `text` the difference
+goes the other way. With glibc's mmap threshold fixed, so that every output is fresh, the production version gives 0.996
+[0.948, 1.046] at one worker and 0.959 [0.946, 0.973] at four.
+
+The question is fresh whole-output decoding, so the comparison that decides is a fresh one: the twelve windows as one
+stream of 97.2 MB, one call in each process, the default allocator, `dpair.py`, 24 rounds, one and four workers. The
+thresholds stay as frozen: both intervals below 0.97 to put the production patch forward; otherwise a small gain is
+recorded and the patch is not put forward. It is run once.
