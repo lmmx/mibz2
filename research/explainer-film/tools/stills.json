@@ -1,15 +1,15 @@
 [
   { "name": "poster", "at": "Opening@7.3s" },
   { "name": "card", "at": "Opening@7.3s", "card": true },
-  { "name": "arrange", "at": "Arrange@16s", "crop": "60,30,1800,880" },
-  { "name": "unpack", "at": "Unpack@9s", "crop": "60,30,1800,880" },
-  { "name": "walk", "at": "Walk@24s", "crop": "60,30,1800,880" },
-  { "name": "ribbons", "at": "Ribbons@12.5s", "crop": "60,30,1800,880" },
-  { "name": "join", "at": "Joins@20.5s", "crop": "60,30,1800,880" },
-  { "name": "six", "at": "Joins@62s", "crop": "60,30,1800,880" },
-  { "name": "tour", "at": "Tour@8s", "crop": "60,30,1800,880" },
-  { "name": "settle", "at": "Settle@9s", "crop": "60,30,1800,880" },
-  { "name": "work", "at": "Work@19s", "crop": "60,30,1800,880" },
-  { "name": "lanes", "at": "Lanes@20s", "crop": "60,30,1800,880" },
-  { "name": "guide", "at": "Guide@19s", "crop": "60,60,1800,930" }
+  { "name": "arrange", "at": "Arrange@16s", "crop": "60,0,1800,910" },
+  { "name": "unpack", "at": "Unpack@9s", "crop": "60,0,1800,870" },
+  { "name": "walk", "at": "Walk@26s", "crop": "60,0,1800,910" },
+  { "name": "ribbons", "at": "Ribbons@12.5s", "crop": "60,0,1800,910" },
+  { "name": "join", "at": "Joins@20.5s", "crop": "60,0,1800,910" },
+  { "name": "six", "at": "Joins@62s", "crop": "60,0,1800,910" },
+  { "name": "tour", "at": "Tour@8s", "crop": "60,0,1800,910" },
+  { "name": "settle", "at": "Settle@11.2s", "crop": "60,0,1800,910" },
+  { "name": "work", "at": "Work@20.5s", "crop": "60,0,1800,910" },
+  { "name": "lanes", "at": "Lanes@24s", "crop": "60,0,1800,910" },
+  { "name": "guide", "at": "Guide@14s", "crop": "60,60,1800,930" }
 ]

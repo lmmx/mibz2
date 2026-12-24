@@ -1,13 +1,13 @@
 ---
 image: assets/film/card.png
-description: "A silent seven-minute film of how mibz2 0.5.36 undoes bzip2's sort, with chapters, still pictures and a text account that says everything it shows."
+description: "A silent seven-minute film of how mibz2 0.5.36 undoes bzip2's sort, with chapters, still pictures and an account in words."
 ---
 
 # The decoder as a film
 
-bzip2 sorts a text before it packs it, and a decoder has to undo that sort. The ordinary way is a walk that visits every row of the sorted block, and each step has to wait for the one before it. mibz2 first joins whole groups of those steps, all at once, and then makes a much shorter walk that writes a word at every step.
+bzip2 sorts a text before it packs it, and a decoder has to undo that sort. The ordinary way is a walk that visits every row of the sorted block, and each step has to wait for the one before it. mibz2 first joins those steps in whole groups, one group after another, and then makes a much shorter walk that writes a whole word at every hop.
 
-The film shows both walks on one small text, with every state exact, and then what the method does to a real block of 899,931 rows. It ends with the three ways a program can call the decoder, and why their speeds differ. It is silent, and it depicts version 0.5.36. Everything it shows is also told on this page.
+The film shows both walks on one small text, with every state exact, and then what the method does to a real block of 899,931 rows. It ends with the three ways a program can call the decoder, and why their speeds differ. It is silent, and it depicts version 0.5.36. This page tells the same story in words.
 
 <figure class="bf-fig film">
 <video id="film" controls playsinline preload="none" width="1920" height="1080" poster="../../assets/film/poster.webp">
@@ -32,33 +32,33 @@ The film shows both walks on one small text, with every state exact, and then wh
 
 ## Two ways through a text {#two-ways}
 
-The film opens on the text it will use throughout, `a banana, a banana, a banana!!!!!!`. An ordinary decoder walks through it in 33 steps. mibz2 makes the same journey in six hops, and the rest of the film is about where those six come from.
+The film opens on the text it will use throughout, `a banana, a banana, a banana!!!!!!`. An ordinary decoder walks through it in 33 steps. mibz2's method joins steps first, and then crosses the same text in six hops. The rest of the film is about where those six come from.
 
 ## How bzip2 arranges a text {#arranging}
 
-![Thirty-three sorted rotations of the text, with the last column marked and the text's own row, number 14, outlined.](../assets/film/arrange.webp)
+![The 33 sorted rotations of the block as a square of small letters. The last six rows are lit and framed at both ends: they begin with n and end in a. A grey 14 stands beside the text's own row. In the text above, an a is marked just before an n.](../assets/film/arrange.webp)
 
-bzip2 first shortens long repeats: the last two of six exclamation marks become a count. Then it writes out every rotation of the block and sorts them. Rows that begin alike now stand together, and because the letter at the end of a row is the one that comes just before its beginning in the text, neighbouring rows tend to end alike too. The six rows that begin with `n` all end in `a`. Only that last column is kept, with the number of the text's own row, and its runs pack into very few bits.
+bzip2 first shortens long repeats: the last two of six exclamation marks become a count. Then it sorts every rotation of the block. It writes none of them out, since all it has to sort is the places where they start. Rows that begin alike now stand together, and because the letter at the end of a row is the one that comes just before its beginning in the text, neighbouring rows often end alike too. The six rows that begin with `n` all end in `a`. Only that last column is stored, with the number of the text's own row. Its runs of equal letters pack into 66 bits, and the whole file, with headers and tables, is 52 bytes.
 
-A decoder reads those bits back one code at a time. A code names a place in a list of letters; the letter is written, and moves to the front of the list. Two further codes are the digits of a count, and repeat the front letter. A real block has up to six tables of codes and may change table after every 50. What comes out is the last column again, not yet the text. ([Huffman decoding](../stages/huffman.md), [move-to-front and runs](../stages/mtf-and-runs.md))
+A decoder reads those bits back one code at a time. Most codes name a place in a list of letters; the letter is written, and moves to the front of the list. Two further codes are the digits of a count, each worth twice the one before, and repeat the front letter. A real block has two to six tables of codes and may change table after every 50. What comes out is the last column again, not yet the text. ([Huffman decoding](../stages/huffman.md), [move-to-front and runs](../stages/mtf-and-runs.md))
 
 ## The ordinary way back {#ordinary}
 
-![Two rows of cells joined by 33 curved lines: each letter of the sorted column above is joined to the same letter in the last column below. A black path follows some of them.](../assets/film/walk.webp)
+![Two rows of cells joined by 33 curved lines: each letter of the sorted column above is joined to the same letter in the last column below. A black path starts at row 14 and has taken three of the lines.](../assets/film/walk.webp)
 
-Sort the letters of the last column and you have the first letter of every row. Equal letters keep their order, so each letter above can be joined to the same letter below. The walk starts at the text's own row, goes down the line to a letter and writes it, goes straight up, and follows the next line. After 33 steps every row has been visited once and the text stands there in reading order.
+Sort the letters of the last column and you have the first letter of every row. Equal letters keep their order: put the last letter of three rows that end in `b` in front of them, and the letters that decide between the three are still the same. So each letter above can be joined to the same letter below. The walk starts at the text's own row, goes down the line to a letter and writes it, goes straight up, and follows the next line. After 33 steps every row has been visited once and the text stands there in reading order.
 
-In memory this diagram is one table, with the next row's number and the row's own letter packed into each entry. The address of each load is inside the answer to the one before, so the steps cannot overlap. lbzip2 makes good use of the time: it expands repeats and updates the checksum inside the walk, and it decodes a block on every thread. mibz2 has [a second answer](couriers.md) for blocks that its shorter walk does not suit, 32 walks through the same table at once.
+In memory this diagram is one table, with the next row's number in 24 bits and the row's own letter in 8. For the real block it takes 3.6 MB. The address of each load is inside the answer to the one before, so the steps cannot overlap, and a wait is about 60 cycles, by a probe of random reads over 4 MiB on an Intel Core i9-10900K. bzip2 makes good use of the wait: it expands repeats and updates the checksum inside the walk. lbzip2 does the same with a block on every thread. mibz2 has [a second answer](couriers.md) for blocks that its shorter walk does not suit, which visits every row too, but in 32 places at once.
 
 ## Rows that travel together {#ribbons}
 
-![The same diagram with groups of parallel lines drawn as broad ribbons, one for each long run, and six single gold lines for the rows that are kept.](../assets/film/ribbons.webp)
+![The same diagram with groups of parallel lines drawn as broad ribbons, one for each long run, and six gold posts for the rows that are kept.](../assets/film/ribbons.webp)
 
-Six equal letters side by side land side by side, in the same order, because equal letters keep their order. One shift moves them all. So every long run of the last column is one ribbon rather than many lines. mibz2 calls a run long from 17 rows on; in the small example it is three. The rows of short runs, and the text's own row, are kept as they are. In the real block 6.7% of the runs are long, and they hold 90% of the rows. ([Pass 1](../stages/pass-1.md))
+Six equal letters side by side land side by side, in the same order, because equal letters keep their order. One shift moves them all. So every long run of the last column is one ribbon rather than many lines. mibz2 calls a run long from 17 rows on; in the small example it is three. The rows of short runs, and the text's own row, are kept as they are. In the real block 6.7% of the 51,184 runs are long, and they hold 90% of the rows. ([Pass 1](../stages/pass-1.md))
 
 ## First return {#first-return}
 
-![A join: a red frame around the last three rows, a wide ribbon that lands beside them, and stacks of letters under the ribbons that have been joined already.](../assets/film/join.webp)
+![A join: a red frame around the last three rows, where a ribbon of three lands and a ribbon of six begins. Under both, the letters that they carry so far.](../assets/film/join.webp)
 
 Read the text from one kept row until the next. What you read is that row's **return word**. Six kept rows, six words, and together they are the whole text. The question is how to find them without making the walk that they are meant to replace.
 
@@ -66,43 +66,51 @@ mibz2 looks at the last rows of the diagram. One ribbon lands on them and anothe
 
 ![Six columns with gold plates, numbered 0, 1, 2, 12, 13 and 14, each carrying its return word as a stack of letters.](../assets/film/six.webp)
 
-A join costs the same for one row as for thousands, which is why long runs are joined and short ones kept, and why the method pays on blocks with long runs. Each join leaves every kept row's return unchanged. That is [proved in Lean](../stages/induction.md) for the mathematical model, as `step_eval_wordAt`, and the film shows what it says: open a word again and its letters fall back into the text, each in its own place, with no kept row between them.
+What a join costs does not depend on how many rows it takes, which is why long runs are joined and short ones kept, and why the method pays on blocks with long runs. Each join leaves every kept row's return unchanged. That is [proved in Lean](../stages/induction.md) for the mathematical model, as `step_represents`, and the film shows what it says: open a word again and its letters fall back into the text, each in its own place, with no kept row between them.
 
 In a text that repeats exactly, one ribbon can land just where it began. Nothing leads into it, so it is dropped, and the word that is left is written as often as the text repeats.
 
-The decoder stores no stacks of letters. A join copies both words to the end of a tape, and a word is then only a start and a length. On the real block, 11,215 joins do for 899,931 rows. This map is not free, though. Where it would not pay, as in prose, whose runs are short, mibz2 does not build it and walks the ordinary table instead.
+The decoder stores no stacks of letters. Joining two words copies both to the end of a tape, once for all the rows of the join, and a word is then only a start, a length and one letter more. On the real block, 11,215 joins turn 899,931 steps into 89,874 hops, about three joins for each long run.
+
+This map is not free, though, and mibz2 counts a block's runs before it builds one. Up to 10 runs for every 100 rows it goes ahead, and up to 21 if few enough rows would be kept; the real block has 6.3. Prose has about 14, but they are so short that two rows in five would be kept. Such a block is walked row by row, in 32 places at once, and so is one with fewer than 1.6 runs for every 100 rows, as a safeguard.
 
 ## Six hops {#six-hops}
 
-![Six columns with a path that visits them in turn, and the text above, written word by word.](../assets/film/tour.webp)
+![Six columns, each with the word that arrives there as a stack of letters. A black path goes from column to column, and above it the text is written word by word.](../assets/film/tour.webp)
 
-Match the letters by which the words arrive with the kept rows, and the picture of the ordinary walk is back, with six columns instead of 33 and a word on every line. ([Wiring](../stages/wiring.md)) Six hops write the text. On the real block there are 89,874 hops. They still depend on one another, so mibz2 divides the tour into 96 parts, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. ([The tour's chase](../stages/chase.md))
+Match the letters by which the words arrive with the kept rows, and the picture of the ordinary walk is back, with six columns instead of 33 and a word on every line. ([Wiring](../stages/wiring.md)) Six hops write the text. On the real block there are 89,874 hops. They still depend on one another, so mibz2 starts at 96 kept rows, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. In the end the 96 parts are put in the text's order. ([The tour's chase](../stages/chase.md) describes an earlier version of this, with eight walkers.)
 
-![A line of bytes above a line of letters: the count byte at the end of the block turns into two more exclamation marks.](../assets/film/settle.webp)
+![The finished text as a line of 34 letters. A red frame holds its last six, all exclamation marks, numbered 1 to 6: the last two stand where the count was.](../assets/film/settle.webp)
 
-Writing a short word copies 16 bytes whatever its length, and the next word covers the spare ones. ([Spelling](../stages/spelling.md)) The last word of the example is a count, and the letters that it repeats are the end of the word before, so repeats have to be expanded across the seams between words. Then the checksum of the finished text is compared with the stored one. ([Settle](../stages/settle.md)) Both decoders have produced the same bytes: one by 33 steps that wait for each other, the other by fourteen joins and six hops.
+A short word takes a copy of 16 bytes whatever its length, and the next word covers the spare ones. ([Spelling](../stages/spelling.md)) The last word of the example is a count, two more of the letter before it, and that letter is the end of the word before, so repeats have to be expanded across the seams between words. Then the checksum of the finished text is compared with the stored one. ([Settle](../stages/settle.md)) Both decoders have produced the same bytes: one by 33 steps that wait for each other, the other by fourteen joins and then six waits.
 
 ## Where the work goes {#work}
 
-![Bars that show, for the real block, the rows that are kept, the hops and the bytes by kind of word, and one thread's time by stage.](../assets/film/work.webp)
+![One thread's time as a bar in parts: unpack 21%, build the map 29%, follow it and write 26%, expand and check 20%, and a little for the rest.](../assets/film/work.webp)
 
-In the real block one row in ten is kept, and the table that has to be walked is ten times smaller. Five hops in six still write a single letter, but one in thirteen writes a long word, and those write 86% of the text. One word of 320 letters is stored once and written 161 times.
+In the real block one row in ten is kept, and the table that has to be walked shrinks from 3.6 MB to 0.36. Five hops in six still write a single letter, but one in thirteen writes a word of 17 letters or more, and those write 86% of the text. One word of 320 letters is stored once and written 161 times.
 
-A tenth of the steps is not a tenth of the time. On one thread, building the map takes 29% of the cycles and following it 26%; the rest goes on unpacking the codes, expanding repeats and checking the sum, which touch every byte whatever the walk was like. These shares are those of version 0.5.33 on an Intel Core i9-10900K, the last that were measured. ([The stages and their cost](../stages/index.md))
+A tenth of the steps is not a tenth of the time. In version 0.5.33, the last with published shares, building the map took 29% of one thread's cycles, and following it and writing the words 26%. The rest goes on unpacking the codes, expanding repeats and checking the sum, and is the same whatever the walk was like. ([The stages and their cost](../stages/index.md))
 
 ## Three ways to call it {#three-ways}
 
-![Two curves of speed against threads: the stream's goes flat from eight threads on, below the ceiling of its one reader; the in-memory reader's climbs on.](../assets/film/lanes.webp)
+![Ten lanes, one for each thread, filled with blocks and without a gap. Beside them two curves of speed against threads: the stream's goes flat from eight threads on, just below what one thread can read; the in-memory reader's climbs on to ten.](../assets/film/lanes.webp)
 
-The same decoder can be called in three ways, and each leaves something else waiting.
+The same decoder can be called in three ways, and each leaves something else waiting. The speeds here are for Wikidata JSON on a ten-core i9-10900K. It packs about 18 to 1, and prose is several times slower.
 
-- **`BzReader::parallel`** takes any stream. Nothing in the format says where the next block starts, so one thread reads all the codes in order and hands blocks to workers. From about eight threads the workers wait for it, and the curve goes flat. Version 0.5.36 did not change this reader.
-- **`BzReader::parallel_in_memory`** takes the whole compressed file in memory. Every thread can look for a block of its own, nobody reads for the others, and the curve climbs on.
-- **`decode_parallel`** returns one contiguous result. All of it is new memory, which the system hands out page by page as it is first touched, where a reader sends the same few buffers round again. Past 1 GiB, version 0.5.35 had to start again on the streaming route, and 0.5.36 does not.
+- **`BzReader::parallel`** takes any stream. A block does not say how long it is: its end is known only when its codes have been read. So this reader reads all the codes in order, on one thread, and hands the blocks to workers. (lbzip2 lets every thread search the stream for the marks that begin the blocks.) With four threads there are too few workers; from about eight they wait for the one that reads, and the curve goes flat at 5.7 GB/s, just below the 5.8 that one thread can read. Up to three threads it uses an older method, without the map. Version 0.5.36 changed nothing in this reader.
+- **`BzReader::parallel_in_memory`** takes the whole compressed file in memory. Every block begins with the same 48-bit mark, so the threads first search the file for those marks together, and then each reads and decodes blocks of its own. The curve goes on to 7.8 GB/s, with all ten cores busy. With one to three threads version 0.5.35 still read memory like a stream, and 0.5.36 is 1.7 to 1.9 times as fast there.
+- **`decode_parallel`** returns one contiguous result. All of it is new memory, which the system hands out page by page as it is first touched: 204,786 pages for four copies of the file, where a reader sends the same few buffers round again. Past 1 GiB of result, version 0.5.35 had to start again as a stream and gave 3.0 GB/s for eight copies of the file; 0.5.36 does not, and gives 6.3. One and four copies, at 5.4 and 6.1 GB/s, are as before. These four speeds time the call alone, so they do not belong beside the two curves.
 
-![A table of the five ways to call mibz2, with what each needs, how much memory it takes, when its first bytes come, and what limits it.](../assets/film/guide.webp)
+| you have | the call | in Python | memory | first bytes | limited by |
+|---|---|---|---|---|---|
+| a pipe, a socket or a file | `BzReader::parallel` | `mibz2.open` | a few blocks per thread | after 4 MiB of input, or at its end | one thread, in order |
+| a whole `.bz2`, read or mapped to memory | `BzReader::parallel_in_memory` | | a few blocks per thread | after a search for block marks | your cores |
+| the whole `.bz2`, and room for the result | `decode_parallel` | `mibz2.decompress` | the whole result | when all is done | cores and new memory |
+| one thread | `BzReader::new`, or `decode` | | | | |
+| data you push in | `StreamDecoder`, whose `next_block` lends you each block | | | | |
 
-[Which API should I use?](../getting-started/which-api.md) has the same guide in full, with code.
+Only on x86-64 Linux, as a rule with eight or more cores, do the second and third call search for the marks; elsewhere they read in order, like the first. [Which API should I use?](../getting-started/which-api.md) compares the calls at more length. Its speeds time the whole program, so they are lower than the film's. The [quickstart](../getting-started/quickstart.md) has code.
 
 ## The words the film uses {#words}
 
@@ -110,17 +118,21 @@ The film has its own plain words for things that these pages and the source call
 
 | in the film | on these pages | in the source |
 |---|---|---|
-| kept row | retained row | `m` rows, `s < m` |
-| long run, ribbon | thick strip | `strips` |
-| join | elimination step | `elimination` |
-| return word | first-return word | tape descriptor, code |
-| neighbouring rows with one word | band | `bands` |
-| hop | step of the tour | `links[row]` |
+| step | step of the walk | `tt[i]` |
+| kept row | retained row | `retained`, `m` of them |
+| long run, ribbon | thick strip | `Strip` |
+| join | elimination step | the elimination in `endpoint.rs` |
+| return word | return word | a code of two bytes |
+| neighbouring rows with one word | band | `Band` |
+| map | compressed permutation | `OpenCells` |
+| hop | hop | `links` |
 | copying the words | spelling | `spell` |
 
 ## Where the figures come from {#evidence}
 
-Every number, letter and line in the film is computed from recorded traces, and nothing was drawn by hand. The small text follows the shipped rule exactly, but mibz2 would not build this map for so small a block; the real block is one that it does build it for. The [evidence ledger](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/EVIDENCE.md) says what was measured, on which version and by which clock, and lists every place where a picture is simpler than the program. The [table of figures](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/FIGURES.md) gives the source of every number on screen, and a test reads the pictures and compares. The [film's source](https://github.com/lmmx/mibz2/tree/master/research/explainer-film) is a Rust crate that nothing in mibz2 depends on.
+The letters, rows, words, counts and speeds in the film come from recorded runs. The pictures of waiting, of copying and of threads at work are schematic or simulated, with the measured proportions where there are any. The small text is worked by the shipped method with one number changed: a run counts as long from 3 rows instead of 17. mibz2 itself would not build this map for it, because its runs are too short: it has 33 for every 100 rows, and the map ends at 21. The real block is one that it does build it for.
+
+The [evidence ledger](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/EVIDENCE.md) says what was measured, on which version and by which clock, and lists every place where a picture is simpler than the program. The [table of figures](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/FIGURES.md) gives the source of every number on screen, and a test reads the pictures and compares. The [film's source](https://github.com/lmmx/mibz2/tree/master/research/explainer-film) is a Rust crate that nothing in mibz2 depends on.
 
 ## Transcript {#transcript}
 

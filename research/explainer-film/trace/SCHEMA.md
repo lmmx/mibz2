@@ -10,8 +10,9 @@ Everything a frame shows about data is read from the four files in `fixtures/`. 
 | `block.json` | block 1 of the repository's Wikidata corpus, limit 16 as shipped | `make_fixtures.py --corpus` | `check_fixtures.py --corpus` |
 | `bench.json` | benchmark figures, recomputed from raw runs on the `evidence` branch | `make_bench.py` | `make_bench.py --check` |
 
-The two small texts are **illustrative**: libbzip2 compressed them and every state follows the shipped rule,
-but mibz2 itself never builds this map for so small a block. The block is **genuine**: the shipped kernel takes it.
+The two small texts are **illustrative**: libbzip2 compressed them and every state follows the shipped rule, but with
+a long run from 3 rows on instead of 17. mibz2 itself would not build this map for them: the first has too many runs for
+its rows, and in the second every row would be kept. The block is **genuine**: the shipped kernel takes it.
 
 ## Conventions
 
@@ -62,6 +63,22 @@ Counts, samples, and the whole first exchange, so that the film can replay all 1
 | `strips`, `strip_from`, `exchange` | each long run as (row, width, letter), the first row it comes from, and the exchange before the first join |
 | `words[]` | four words that are used often: every place they are written to, and how many neighbouring kept rows share them (`bands`, each stored as one word) |
 | `parts` | the tour in the shipped decoder's 96 parts: hops of each, and the order in which they are written |
+
+## `bench.json`
+
+Speeds are in GB/s of decoded bytes, 10⁹ to the GB. `bundles` names the raw results on the `evidence` branch that each part
+comes from; `make_bench.py` checks their hashes and works the figures out again.
+
+| field | meaning |
+|---|---|
+| `machine`, `copy_bytes`, `copy_compressed` | the processor; one copy of the corpus, decoded and compressed |
+| `readers` | 0.5.36's stream and in-memory readers on `copies` copies, at `threads` 1, 2, 4, 8, 10, 12, 16 and 20. Up to `pinned` threads each has a core of its own; beyond, the system places them. `stream_workers` is how many workers the stream's reader starts |
+| `scanner` | what one thread can read of this file's codes (`ceiling`), and the time of reading and of working, whose ratio the lanes use |
+| `whole` | `decode_parallel` at `threads` threads on each of `sizes`: `before` is 0.5.35, `after` 0.5.36. `limit_bytes` is where 0.5.35 started again |
+| `changed` | new time over old: the stream at ten threads, the in-memory reader at 1 to 4, each on `copies` copies |
+| `touch`, `load` | new pages of the result and of a reader's buffers; one dependent load from memory |
+| `process` | whole-program times of mibz2 and lbzip2 by thread count. The film does not show them |
+| `costs` | the shares of one thread's cycles by stage, with the version they belong to |
 
 ## What the checks compare
 

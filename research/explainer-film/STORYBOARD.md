@@ -48,8 +48,8 @@ retained. *Long run*: thick strip. "First-return induction" is said once, as the
 
 The text line is there for the viewer. Return says so: the decoder does not have it yet.
 
-**Two blocks, never mixed.** The corner always says which: "Miniature: 33 rows. A long run is 3 or more", or "A real
-block: 899,931 rows. A long run is 17 or more". No speed, share or saving is quoted from the miniature.
+**Two blocks, never mixed.** Whenever a block's data are on screen, the corner says which: "Miniature: 33 rows", or "A real
+block: 899,931 rows", and where it matters what counts as long in it. No speed, share or saving is quoted from the miniature.
 
 ## Fixed places
 
@@ -59,34 +59,36 @@ block: 899,931 rows. A long run is 17 or more". No speed, share or saving is quo
 | text line | 156 | 52 px a letter from x = 102 |
 | upper rail | 350 | cells 46 high, row numbers above |
 | lower rail | 866 | towers stand on it |
-| captions | 964 | 934 and 994 for two lines |
-| source of a figure | 1046 | machine, version, corpus |
+| captions | 964 | 928 and 988 for two lines |
+| source of a figure | 1050 | machine, version, corpus |
 
 Margins are 92 px. `Rails::plain`, `docked` and `spread` in `src/kit/rails.rs` are the three layouts of the columns.
 
 ## Scenes
 
-Each scene starts on exactly the last picture of the one before. The shared ones are methods of `Stage`.
+Each scene starts on exactly the last picture of the one before. The shared ones are methods of `Stage`. These lengths are
+final: the narration in `SCRIPT.md` is timed to them, frame by frame.
 
-| time | scene | chapter | ends on |
+| starts | scene | chapter | ends on |
 |---|---|---|---|
-| 0:00 | Opening, 9 s | First return | `typed`: 34 letters at the top |
-| 0:09 | Arrange, 26 s | How bzip2 arranges a text | `packed`: 66 bits at the top |
-| 0:35 | Unpack, 28 s | | `column` |
-| 1:03 | Walk, 33 s | The ordinary way back | `walked` |
-| 1:36 | Wait, 21 s | | `walked` |
-| 1:57 | Ribbons, 25 s | Rows that travel together | `ribbons` |
-| 2:22 | Return, 13 s | First return | `ready` |
-| 2:35 | Joins, 64 s | | `six` |
-| 3:39 | Expand, 21 s | | `six` |
-| 4:00 | Loop, 10 s | | `six` |
-| 4:10 | Tape, 26 s | | `six` |
-| 4:36 | Tour, 22 s | Six hops | `line_kept`: the text line alone |
-| 4:58 | Settle, 24 s | | `both`: the text between its two walks |
-| 5:22 | Work, 30 s | Where the work goes | `one_block`: a small square |
-| 5:52 | Lanes, 38 s | Three ways to call it | `calls`: three names |
-| 6:30 | Guide, 22 s | | an empty page |
-| 6:52 | Close, 6 s | | `both` |
+| 0:00.0 | Opening, 9 s | Two ways through a text | `typed`: 34 letters at the top |
+| 0:09.0 | Arrange, 27 s | How bzip2 arranges a text | `packed`: 66 bits at the top |
+| 0:36.0 | Unpack, 29 s | | `column` |
+| 1:05.0 | Walk, 35.5 s | The ordinary way back | `walked` |
+| 1:40.5 | Wait, 21 s | | `walked` |
+| 2:01.5 | Ribbons, 26 s | Rows that travel together | `ribbons` |
+| 2:27.5 | Return, 17 s | First return | `ready` |
+| 2:44.5 | Joins, 65.5 s | | `six` |
+| 3:50.0 | Expand, 20 s | | `six` |
+| 4:10.0 | Loop, 10 s | | `six` |
+| 4:20.0 | Tape, 26.4 s | | `six` |
+| 4:46.4 | Tour, 22 s | Six hops | `line_kept`: the text line alone |
+| 5:08.4 | Settle, 24 s | | `both`: the text between its two walks |
+| 5:32.4 | Work, 30 s | Where the work goes | `one_block`: a small square |
+| 6:02.4 | Lanes, 44.2 s | Three ways to call it | `calls`: three names |
+| 6:46.6 | Guide, 16 s | | an empty page |
+| 7:02.6 | Close, 7 s | | `both` |
+| 7:09.6 | | | 12,888 frames |
 
 ### Opening
 The first frame is a title card: the film's name, a line under it, and the 34 letters of
@@ -124,8 +126,8 @@ after. Back to the finished column.
    and the next number.
 2. The real block's table, 3.6 MB, as one bar with the walk's genuine first landings. Under it, a time line: each load is a
    hatched bar that starts where the last one ended.
-3. lbzip2: the same chain with run expansion and checksum work inside the wait, and such a chain on every thread, each with a
-   block of its own.
+3. bzip2: the same chain with run expansion and checksum work inside the wait. The parallel lbzip2: such a chain on every
+   thread, each with a block of its own.
 4. Back to the miniature, where every row is visited once.
 
 ### Ribbons
@@ -155,12 +157,12 @@ leave. The stops close on the text line in the same frames.
 | 12 to 14 | the last three | 4 |
 | | the six columns spread out, and nothing moves | 6 |
 
-Three counters: joins, stops left, letters (always 33).
+Three counters: joins, steps left, bytes (always 33).
 
 ### Expand
 The tower of row 14 lies down along the text. The stops inside it open again in the reverse order of the joins. The
 original walk is retraced above it: rows 14, 5, 26, 23, 32, 20, 29, 17, 11, 2. The other words follow into their places.
-The source line cites the Lean theorem `step_eval_wordAt`.
+The method gets its name, and the source line cites the Lean model.
 
 ### Loop
 The page moves aside to another small text, `bananabananabanana`: one kept row, nine joins, the last one a ribbon of two
@@ -197,12 +199,12 @@ The three names stay across the top, the present one in full ink.
    gaps open, hatched, and in the same second the curve beside them goes flat under its ceiling.
 3. In memory: the reader's lane goes, every lane is full, the second curve climbs on.
 4. New memory against buffers that go round.
-5. ×1, ×4, ×8 as lengths, with the 1 GiB mark. Then `decode_parallel` over ×8 in 0.5.35, which starts again at the mark, and in
-   0.5.36, which does not.
+5. ×1, ×4, ×8 as lengths, with the mark at 1 GiB of result. Then `decode_parallel` over ×8 in 0.5.35, which starts again at the
+   mark, and in 0.5.36, which does not.
 
 ### Guide
 The three names move into a table that builds row by row: what you have, the call, the memory, when the first bytes come, what
-limits it. Then one thread, and pushing data in.
+limits it. Then one thread, pushing data in, the names in Python, and on which machines the second and third call search.
 
 ### Close
 The text line once more with both its walks, the sentence to remember, the version shown.
@@ -212,4 +214,4 @@ The text line once more with both its walks, the sentence to remember, the versi
 - The old walk cannot be run in several places at once. (mibz2's own fallback does it. The contrast is fewer steps that wait.)
 - The words are found by walking. The kept rows are a smaller BWT. Most words are long. Building the map is free.
 - Lean verifies the shipped decoder. (It proves the step, the map and the tour of the model.)
-- 0.5.36 made streaming faster. ×4 is a thread count. A stage share belongs to v0.5.36.
+- 0.5.36 made streaming faster. ×4 is a thread count. A stage share belongs to 0.5.36 (they are 0.5.33's).
