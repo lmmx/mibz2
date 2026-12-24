@@ -86,7 +86,7 @@ tighter than PERFORMANCE-POLICY (which accepts 10% memory growth and any gain be
 
 `prototype.patch` is the repaired form on 371555799c7d, off unless `MIBZ2_SMALL` is set. With it on, the 65 `parallel` library
 tests pass (release build). It has no tests of its own, no many-tiny-blocks memory measurement and no independent review, so it is not a
-production candidate. `paired.py` is the timing script; only its summaries were kept, not the raw rows.
+production candidate. `paired.py` is the timing script (tidied after the runs, same method); only its summaries were kept, not the raw rows.
 
 Reopen with a fresh registration timed on the i9 at 4 pinned threads, where the ceiling is 12.1%, using this repaired form
 unchanged; or if the 4-thread window gets smaller than 12 places. Another run of this VM screen would not count.
