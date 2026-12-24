@@ -11,4 +11,4 @@ question = "On decode_parallel's fresh direct output, naive MADV_HUGEPAGE lets s
 draws_on = ["whole-output-provisioning@8dbd126ed60ef64df0eec61d1a281dbf95364339", "research/explorations/output-page-install@8dbd126ed60ef64df0eec61d1a281dbf95364339"]
 checkpoint = "claude/project-thread-5bex1s"
 base = "8dbd126ed60ef64df0eec61d1a281dbf95364339"
-released = false
+released = true
