@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod quotient;
 use mibz2::{
     bits::Bits,
     block::{read_item, Item, BLOCK_MAGIC},
@@ -167,7 +168,12 @@ fn main() {
         .unwrap();
     let mut id = 0;
     let mut selected = 0;
-    println!("id,open,n,out,period,records,r,m,p,u,b,j,bytes,self");
+    let quotient = args.get(3).is_some();
+    if quotient {
+        println!("id,open,n,r,q,groups,pure,area,intersections,unit,width2,thick,solo,long,longest,r_unit,r_wide,area_long,cycle_runs,covered");
+    } else {
+        println!("id,open,n,out,period,records,r,m,p,u,b,j,bytes,self");
+    }
     loop {
         let mut br = Bits::at(&data, bit);
         let item = read_item(&mut br, 9, Vec::new());
@@ -218,13 +224,22 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            let (period, out) = control(&ll, mark, block.crc, k);
-            let [p, u, b, j, bytes, s] = count(&r);
-            println!(
-                "{id},{},{n},{out},{period},{rec},{},{m},{p},{u},{b},{j},{bytes},{s}",
-                u8::from(open),
-                r.len()
-            )
+            if quotient {
+                println!(
+                    "{id},{},{n},{},{}",
+                    u8::from(open),
+                    r.len(),
+                    quotient::census(&r)
+                );
+            } else {
+                let (period, out) = control(&ll, mark, block.crc, k);
+                let [p, u, b, j, bytes, s] = count(&r);
+                println!(
+                    "{id},{},{n},{out},{period},{rec},{},{m},{p},{u},{b},{j},{bytes},{s}",
+                    u8::from(open),
+                    r.len()
+                )
+            }
         }
         id += 1;
         if (!primary && selected == 100) || (mode == "train" && selected == 117) {
