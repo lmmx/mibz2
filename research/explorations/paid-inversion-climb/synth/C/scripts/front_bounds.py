@@ -128,6 +128,11 @@ for nm, (pi, pc, pm) in partners.items():
     print("    IPC          " + "  ".join(f"{x:5.2f}" for x in IPCS))
     print("    ms (sf 0.25) " + "  ".join(f"{fused(pi, pc, pm, x):5.1f}" for x in IPCS))
     print("    ms (sf 0)    " + "  ".join(f"{fused(pi, pc, pm, x, sf=0.0):5.1f}" for x in IPCS))
+for fr_ms in (FR_LO, FR, FR_HI):
+    tot = ((1 - SF) * H["insns"] + FR_INSNS + ovh_uops) / LIT
+    room = (H["cycles"] * (1 - SF) + fr_ms * GHZ * 1e6 - ((1 - SF) * H["miss"] + fr_miss) * MISS_CYC) / LIT
+    print(f"  front-ranks {fr_ms:4.1f} ms: break-even IPC {tot/room:.2f}, bar-clearing IPC "
+          f"{tot/(room - BAR*GHZ*1e6/LIT):.2f}")
 # ceiling: the 4-wide issue floor with every other cost at its floor (L1d and predictor charges 0),
 # the literal step also placed in the boundary path (sf 0)
 ceil_lo = fused(FR_INSNS, FR_LO * GHZ * 1e6, fr_miss, 4.0, sf=0.0)
