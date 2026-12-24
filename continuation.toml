@@ -9,6 +9,3 @@ key = "permutation-constructor-golf--radix-inline-wire--integrate"
 next = "PR #3963: ready requested at fa9bbc413dcf074905aac7e27640758ddd648cbf. Verify the investigation hold or reacquire radix-prefix-u32-during-wire, resolve any CI failures, run coord.py head-sha and checks on this head, squash STOP evidence with explicit message and verify merged head. No hardware queue."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "fc28342d92f1"
-waiter_until = 1798096615
