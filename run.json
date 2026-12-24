@@ -5,11 +5,11 @@
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "08:16Z sweep: peer 1 running (per-block link census, free-oracle screen stage); peer 2 pending (start refused for a limit). native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "08:22Z sweep: unchanged; peer 1 running (link census), peer 2 pending (start refused for a limit). native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:16:28Z"
+  "updated_at": "2026-12-24T08:22:39Z"
 }
