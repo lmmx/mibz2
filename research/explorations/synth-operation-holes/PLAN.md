@@ -53,3 +53,45 @@ The shipped span is 47.9 of 268 ms on the i9 at x1, so 3% of the route needs a r
 - STOP: above 0.832 on Wikidata after one rescue.
 - Exact: the same first-return map and words on every block, checked in the same run.
 - A VM ratio decides only whether an i9 kernel run is worth asking for.
+
+## Part 2, frozen before any links -> output candidate is priced: copies in place of visits
+
+**Hole.** `Links -> Output` (chase, spelling, RLE1, CRC). Both routes, as before. `10t_direct` is primary,
+because the target is fresh `decode_parallel`.
+
+**Floors, charged to every body that writes the output:**
+- first touch of fresh pages, on `10t_direct`, at the cost map's own page price;
+- CRC at 0.0481 ns/B;
+- byte stores at `word_copy_chunk32_byte`.
+
+`10t_par_fused` recycles its buffers and pays no first touch. These floors are charged so that no candidate is
+credited with deleting them.
+
+**Census first** (`links/copy_parse_bound.py`, `census/src/bin/adjacent.rs`). Copies are 42.5 bytes a phrase
+under LZ77 against 7.89 bytes a visit. Copies the bands can see are 16.7 bytes: they come from an adjacent row,
+and last only while the rows stay adjacent. On Open's own tour, copies from an already written adjacent strand
+leave 68.6% of visits chased and 62.4% spelled.
+
+**Candidates:**
+- A: adjacent-row copies, source already written.
+- B: adjacent-row copies, either side, as a ceiling.
+- C: an LZ77 parse given free, as an oracle.
+
+**Prices.** Savings come from the cost map's stage weights at the new chased and spelled counts. Added work
+is priced at atlas primitives:
+- a position store per chased visit;
+- three chase hops a copy: neighbour position, source log, resume;
+- one log read and adjacency test per absorbed visit;
+- the copied bytes.
+
+The census ignores lanes and nesting, so A and B are optimistic.
+
+**Rule.** A candidate goes to a constructor screen only if its optimistic net saving on `10t_direct`
+exceeds the 3% bar after floors. The screen is frozen here before it is built:
+- a safe-Rust kernel spells the captured tours of all 233 blocks, and a held-out distinct-block set, exactly;
+- paired and rotated on the VM against the shipped emit, fresh output;
+- CONTINUE at at most 0.90 of the shipped chase + spell on both sets;
+- STOP above 0.97 after one rescue;
+- instructions and simulated mispredictions are reported beside time.
+
+If no candidate passes on paper, record the budgets and stop.
