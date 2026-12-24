@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate PR #3985 (STOP record for band-structured link encodings); no new research."
 checkpoint = "research/wired-link-encoding"
 base = "cbc10b2ab5911e3b7f83e79ce813be79905df046"
-released = false
+released = true
