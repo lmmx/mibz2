@@ -1,0 +1,84 @@
+
+## Open span replaced by (A): Pass 1 thin path + Q + wiring
+| Pass 1 thin path (decode, class, cursor, 32 B iota store, m) | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| wiring rows | 26,567,581 | 0.2212 | 5.88 | wiring pf s3 (provisional) |
+| wiring bands | 827,858 | 3.76 | 3.11 | wiring pf s3 (provisional; measured marginal 3.5-4.0) |
+| Q scratch zero-fill (7.81 MB) | 7,810,000 | 0.045 | 0.35 | pass1_out_zero_byte i9p:5181 (R3 price.txt) |
+| push_slow queue-chunk mispredicts (0.056/strip) | 42,281 | 3.65 | 0.15 | branch_miss i9p:5146 (R3 M5) |
+| **total** | | | **21.87** | |
+
+## (A1) inverse-G wiring with a counting Pass 1a
+| 1a thin pass without the queue store (19 of 22 uops) | 14,386,587 | 0.7427 | 10.69 | DERIVED share of pass1_thin_run |
+| 1b thin path skeleton (decode, class, per-byte band state, store, m) | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| 1b extra uops per segment (code OR, 2nd vector, remaining test, masked tail): +6..+10 -> +8 | 14,442,119 | 0.3127 | 4.52 | DERIVED 0.0391 ns/uop |
+| 1b band transitions (one per band per bucket stream) | 827,858 | 3.76 | 3.11 | as wiring band price (cancels) |
+| 1b record re-read (2 B x records, L2/L3 resident) | 32,641,868 | 0.006 | 0.20 | seq_read_l1l2_byte i9p:4874 |
+| **total** | | | **30.88** | |
+
+## (A2) inverse-G wiring, strip ranks from MTF (CONDITIONAL), single thin pass
+| MTF-side strip rank snapshot: 12 B store + 3 uops per strip (CONDITIONAL: split-flatq SplitMtf exists, #3800) | 755,021 | 0.3213 | 0.24 | i9p:4989 + DERIVED |
+| 1b thin path skeleton | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| 1b extra uops per segment (+8; range +6..+10) | 14,442,119 | 0.3127 | 4.52 | DERIVED |
+| 1b band transitions | 827,858 | 3.76 | 3.11 | as wiring band price (cancels) |
+| 1b record re-fetch after construction | 32,641,868 | 0.006 | 0.20 | i9p:4874 |
+| **total** | | | **20.44** | |
+
+(A) Open replaced 21.87; A1 30.88 -> saving -9.02; A2 19.31..21.57 -> saving +0.30..+2.56
+(A) CEILING (1b at the Pass 1 thin-path price, transitions at the wiring band price, MTF snapshot and re-read free): 6.38 ms = wiring rows 5.88 + zero-fill 0.35 + push_slow 0.15; bar 8.05 -> 0.79 bar
+    with i9p wire_row/wire_band (0.214/8.65) the band term cancels again: ceiling 6.19 ms
+(A) with P8 bands (row order) the (c, isucc) order needs head[isucc] scatter + loads: 2 x bands x 1.33 = 2.20 ms (CONDITIONAL MLP allowance; radix alternative 2-3 x bands x 4.1 = 6.79-10.18); Open seal order: 0
+
+## (B2) Q-free chase, 12 B records
+| thin piece placement (per-byte cursor, one record per thin run: Pass 1 skeleton) | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| non-literal entries (band x terminal thin run): I->row step + store | 1,569,777 | 7.4 | 11.62 | merge-step DERIVED .. interval_isect i9p:5089 |
+| table compaction into row order (12 B records) | 14,573,543 | 0.204 | 2.97 | word_copy_chunk32_byte i9p:4989 |
+| pointers (directory fill + window lookup per entry) | 14,573,543 | 2.132 | 31.07 | DERIVED (R3 M4 directory model) |
+| directory cells n/16 x 2 B | 26,212,208 | 0.017 | 0.45 | i9p:4989 |
+| balancing: image-end pointer per entry (8 uops) | 14,573,543 | 0.3127 | 4.56 | DERIVED |
+| balancing splits (0.91% of entries, one mispredict each) | 131,423 | 3.65 | 0.48 | i9p:5146 |
+| chase (Open chase stage per visit) | 26,567,581 | 1.433 | 38.07 | chase pf s3 |
+| chase extra L2 misses vs Open links (LRU 256 KiB 4-way model; CONDITIONAL) | 10,507,478 | 3.12 | 32.78 | i9p:4968 - i9p:4961 |
+| window compare/select per visit (5 uops) | 26,567,581 | 0.1955 | 5.19 | DERIVED |
+| **total** | | | **139.56** | |
+
+## (B2) Q-free chase, 12 B records
+| thin piece placement (per-byte cursor, one record per thin run: Pass 1 skeleton) | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| non-literal entries (band x terminal thin run): I->row step + store | 1,569,777 | 1.266 | 1.99 | merge-step DERIVED .. interval_isect i9p:5089 |
+| table compaction into row order (12 B records) | 14,573,543 | 0.204 | 2.97 | word_copy_chunk32_byte i9p:4989 |
+| pointers (directory fill + window lookup per entry) | 14,573,543 | 0.7036 | 10.25 | DERIVED (R3 M4 directory model) |
+| directory cells n/16 x 2 B | 26,212,208 | 0.017 | 0.45 | i9p:4989 |
+| balancing: image-end pointer per entry (8 uops) | 14,573,543 | 0.3127 | 4.56 | DERIVED |
+| balancing splits (0.91% of entries, one mispredict each) | 131,423 | 3.65 | 0.48 | i9p:5146 |
+| chase (Open chase stage per visit) | 26,567,581 | 1.433 | 38.07 | chase pf s3 |
+| chase extra L2 misses vs Open links (LRU 256 KiB 4-way model; CONDITIONAL) | 10,507,478 | 3.12 | 32.78 | i9p:4968 - i9p:4961 |
+| window compare/select per visit (5 uops) | 26,567,581 | 0.1955 | 5.19 | DERIVED |
+| **total** | | | **109.12** | |
+
+## (B2) Q-free chase, 8 B records
+| thin piece placement (per-byte cursor, one record per thin run: Pass 1 skeleton) | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| non-literal entries (band x terminal thin run): I->row step + store | 1,569,777 | 1.266 | 1.99 | merge-step DERIVED .. interval_isect i9p:5089 |
+| table compaction into row order (8 B records) | 14,573,543 | 0.136 | 1.98 | word_copy_chunk32_byte i9p:4989 |
+| pointers (directory fill + window lookup per entry) | 14,573,543 | 0.7036 | 10.25 | DERIVED (R3 M4 directory model) |
+| directory cells n/16 x 2 B | 26,212,208 | 0.017 | 0.45 | i9p:4989 |
+| balancing: image-end pointer per entry (8 uops) | 14,573,543 | 0.3127 | 4.56 | DERIVED |
+| balancing splits (0.91% of entries, one mispredict each) | 131,423 | 3.65 | 0.48 | i9p:5146 |
+| chase (Open chase stage per visit) | 26,567,581 | 1.433 | 38.07 | chase pf s3 |
+| chase extra L2 misses vs Open links (LRU 256 KiB 4-way model; CONDITIONAL) | 3,002,137 | 3.12 | 9.37 | i9p:4968 - i9p:4961 |
+| window compare/select per visit (5 uops) | 26,567,581 | 0.1955 | 5.19 | DERIVED |
+| **total** | | | **84.71** | |
+
+## (B2) Q-free chase, 32 B records
+| thin piece placement (per-byte cursor, one record per thin run: Pass 1 skeleton) | 14,386,587 | 0.86 | 12.37 | pass1_thin_run i9p:5167 |
+| non-literal entries (band x terminal thin run): I->row step + store | 1,569,777 | 1.266 | 1.99 | merge-step DERIVED .. interval_isect i9p:5089 |
+| table compaction into row order (32 B records) | 14,573,543 | 0.544 | 7.93 | word_copy_chunk32_byte i9p:4989 |
+| pointers (directory fill + window lookup per entry) | 14,573,543 | 0.7036 | 10.25 | DERIVED (R3 M4 directory model) |
+| directory cells n/16 x 2 B | 26,212,208 | 0.017 | 0.45 | i9p:4989 |
+| balancing: image-end pointer per entry (8 uops) | 14,573,543 | 0.3127 | 4.56 | DERIVED |
+| balancing splits (0.91% of entries, one mispredict each) | 131,423 | 3.65 | 0.48 | i9p:5146 |
+| chase (Open chase stage per visit) | 26,567,581 | 1.433 | 38.07 | chase pf s3 |
+| chase extra L2 misses vs Open links (LRU 256 KiB 4-way model; CONDITIONAL) | 8,599,926 | 3.12 | 26.83 | i9p:4968 - i9p:4961 |
+| window compare/select per visit (3 uops) | 26,567,581 | 0.1173 | 3.12 | DERIVED |
+| **total** | | | **106.04** | |
+
+(B) Open replaced (Pass 1 thin + Q + wiring + chase) 59.94; B2@12 109.12..139.56 -> -79.62..-49.18; B2@8 84.71 -> -24.77; B2@32 inlined 106.04 -> -46.11 (L3 overflow at 10T not charged)
+(B) CEILING (chase no worse than Open, entries/compaction/balancing free, pointers at a 5-uop floor): 6.65 ms (0.83 bar); with the best-layout (8 B) chase L2 penalty 9.37 ms: -2.72 ms

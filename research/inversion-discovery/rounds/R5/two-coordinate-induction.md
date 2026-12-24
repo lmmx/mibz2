@@ -1,6 +1,6 @@
 # R5 two-coordinate-induction (inventor): induction on the non-self-map pair (G, Q), and rules harvested from Open's paid elimination
 
-Status: IN PROGRESS (item 1 counted; items 2-3 running). Build-free; Python 3 + numpy on captures; <= 8 blocks per script.
+Status: IN PROGRESS (items 1-3 counted; pricing and verdict being written). Build-free; Python 3 + numpy on captures; <= 8 blocks per script.
 Blocks (all fresh, not in S12/spread/P8 sets): fit 22, 77, 165, 202; held-out 240, 297, 351, 411 (m/n 0.094-0.246).
 
 ## Question
@@ -98,6 +98,42 @@ Pooled over the 8 blocks (counts / m; rules = non-self steps = opens):
 - Mixed stopping sets (CH4/CH64) lower the residual piece count at equal W (0.344 m vs 0.549 m at W = m) but
   never the step count (0.556-0.562 m to reach W = m; 0.88-0.90 m to reach W = m/2). Zorich batching:
   1.84-1.93 steps per batch.
+
+### C3. Every stopping set of Phi (item 2b; `tiles.py`, `agg_tiles.py`; oracle census, exact)
+
+C = cells_D + cells_I = 988,126 = **1.1005 m**. tiles = sum over induced pieces of their excursion length
+(interval-map applications to build Phi_S by following itineraries). Raw `out/tiles8.jsonl`, summary
+`out/tiles8.summary.txt`. The census reproduces the Rauzy residuals exactly (S = D<m/2 = DI at W = m/2:
+0.3014 m pieces in both; S = CH2 = CH4 at W = m: 0.3438 m vs 0.3439 m).
+
+| stopping set S (A = rows in D-phase, B = rows in I-phase) | abs(S)/m | P_S/m | width | tiles/m | tiles+abs(S) | C+P_S | bound |
+|---|---:|---:|---:|---:|---:|---:|---|
+| D (Open's tour; Phi_S = Q o G) | 1.000 | 0.549 | 1.82 | 1.098 | 2.098 | 1.649 | ok |
+| I (G o Q) | 1.000 | 0.552 | 1.81 | 1.103 | 2.103 | 1.652 | ok |
+| D<m/2 u I<m/2 (incl. 0.278 m empty trivial returns) | 1.000 | 0.344 | 2.91 | 0.954 | 1.954 | 1.444 | ok |
+| D<m/2 / D<m/4 | 0.500 / 0.250 | 0.301 / 0.155 | 1.66 / 1.62 | 1.244 / 1.346 | 1.744 / 1.596 | 1.402 / 1.255 | ok |
+| I<m/2 | 0.500 | 0.314 | 1.59 | 1.283 | 1.783 | 1.415 | ok |
+| non-literal rows (word > 1 B), D | 0.189 | 0.084 | 2.26 | 1.360 | **1.549** | 1.184 | ok |
+| long rows (> 16 B), D | 0.068 | 0.043 | 1.58 | 1.576 | 1.643 | 1.143 | ok |
+| non-literal rows, I | 0.189 | 0.099 | 1.92 | 1.424 | 1.613 | 1.199 | ok |
+| run heads / G-piece starts, D | 0.550 / 0.023 | 0.549 / 0.023 | 1.00 / 1.00 | 1.992 / 2.000 | 2.542 / 2.023 | 1.649 / 1.123 | ok |
+| random 1/2, 1/4, 1/16, D | 0.50/0.25/0.06 | 0.454/0.243/0.062 | 1.10/1.03/1.00 | 1.88/1.97/2.00 | 2.38/2.22/2.06 | 1.55/1.34/1.16 | ok |
+
+Mean induced-piece width never exceeds 2.26 rows for any S with abs(S) < m: excursions through Q are narrow,
+so every tour shortening is paid by >= 1.24 m tiles (abs(S) = m/2) and >= 1.36 m tiles (abs(S) = 0.19 m),
+i.e. more interval applications than Open has visits.
+
+### C4. Composed maps available on top of Open's paid elimination (item 3; `byproducts.py`)
+
+Most favourable granularity (maximal bands, 20,789 = 0.0232 m; 71% of rows lie in bands of width >= 64).
+Raw `out/byproducts8.jsonl`, summary `out/byproducts8.summary.txt`.
+
+| quantity | rows | / m |
+|---|---:|---:|
+| rows in Q-rigid bands (Q o G one translation on the band; link = x + delta_B) | 33,572 | 0.0374 |
+| rows in composed bands (Q-rigid AND landing in ONE band: a Psi^2 strip map) | 30,152 | **0.0336** |
+| rows in successor-deterministic bands (all rows enter one band, any order) | 87,456 | 0.0974 |
+| rows on composed chains of >= 2 / >= 4 / >= 8 steps | 3,339 / 59 / 0 | 0.0037 / 0.0001 / 0 |
 
 ## Charged budget
 

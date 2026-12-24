@@ -1,0 +1,1 @@
+(s = 0.0) [246, 269, 291, 344, 2, 59, 93, 157] policy (6, 1, 2.0, 0.0, 1): net 6.83 = credit 18.28 - excision 5.84 - selection 5.01 - continuation 0.00 - gate 0.60 ms x233; accepted 1895, continued 0

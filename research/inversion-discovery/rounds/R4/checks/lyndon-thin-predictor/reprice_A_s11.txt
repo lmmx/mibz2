@@ -1,0 +1,22 @@
+id m net_ms_x1(blk scale)
+221 105488 6.88
+319 115251 7.06
+30 95642 2.90
+126 103736 4.66
+246 109595 12.71
+269 181469 -1.96
+291 109679 5.02
+344 102803 4.08
+pooled 8 blocks, m 923663: net 4.66 = credit 16.48 - ex 6.15 - sel 5.05 - gate 0.62; acc 1414 gated 32580 cot 32565 par 22943
+x1 counts: gated 937108, lookups 936676, DP reads 659916, bands 833359, thin 3532131
+L=2.85 R=2.85: net 4.66  (inventor)
+L=2.85 R=1.15: net 5.79  (DP read = MLP L2 gather (free topo order))
+L=4.05 R=1.15: net 4.66  (lookup = MLP L3 gather (450 KB table on i9), read MLP L2)
+L=1.15 R=1.15: net 7.38  (both MLP L2 (UNREALISED for 450 KB table))
+L=1.432 R=2.27: net 6.37  (links[D(head)] seq read 0.282 + MLP L2 gather 1.15 on u16 D->run; dependent L2 DP read)
+L=1.432 R=1.15: net 7.11  (same, DP read independent (topo order free))
+L=4.332 R=2.27: net 3.66  (links seq read + MLP L3 gather (u32 table); dependent DP read)
+L=0.564 R=2.85: net 6.80  (merge-join lookup (dst-sorted images FREE))
+L=0.564 R=1.15: net 7.93  (merge-join + MLP read)
+L=0.0 R=0.0: net 9.21  (lookups and reads FREE)
+two-stage UB (DP read only for accepted, R=2.85): net <= 6.43

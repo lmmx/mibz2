@@ -1,0 +1,36 @@
+checker blocks: [1, 65, 114, 176, 218, 333, 377, 429, 26, 77, 143, 200, 252, 289, 365, 397]
+  held-out: [218, 333, 377, 429, 252, 289, 365, 397]  fit: [1, 65, 114, 176, 26, 77, 143, 200]
+  overlap with inventor's blocks: []
+all exactness flags true on all checker blocks: True
+fn-chain cycles on valid blocks: 0  max span: 200  span>256 searches: 0  max level: 7172
+
+quantity            checker16 total   x1 via steps   x1 via bands   x1 via strips | inventor16 x1 (steps anchor)
+walk_searches           184,847      2,509,084      2,607,690      2,379,962 |    2,367,494   pooled-32 (open_steps)    2,443,378
+jumps                   112,259      1,523,786      1,583,670      1,445,369 |    1,422,948   pooled-32 (open_steps)    1,476,991
+lane_exits               17,927        243,338        252,901        230,816 |      255,342   pooled-32 (bands)      254,056
+walk_splits               7,860        106,690        110,883        101,200 |      108,782   pooled-32 (bands)      109,889
+split_overlaps           19,131        259,681        269,887        246,318 |      269,740   pooled-32 (bands)      269,817
+lane_starts              17,940        243,515        253,085        230,983 |      255,483   pooled-32 (bands)      254,220
+span_gt16                43,570        591,412        614,655        560,977 |      502,623   pooled-32 (open_steps)      550,209
+fn_strips                45,426        616,605        640,838        584,874 |      585,688   pooled-32 (n_strips)      585,250
+chain_sum               134,385      1,824,121      1,895,808      1,730,248 |    1,778,811   pooled-32 (n_strips)    1,752,672
+cutlist_entries          45,234        613,999        638,129        582,402 |      578,648   pooled-32 (n_strips)      580,669
+pieces                  464,529      6,305,443      6,553,245      5,980,954 |    5,987,013   pooled-32 (open_steps)    6,157,674
+rblock_overlaps          47,412        643,563        668,855        610,444 |      666,900   pooled-32 (bands)      667,929
+split_root_bands          6,897         93,619         97,298         88,801 |       97,052   pooled-32 (bands)       97,182
+bands_literal            33,859        459,597        477,659        435,945 |      475,464   pooled-32 (bands)      476,620
+
+scalar exits x1 (pooled 32, bands anchor): 363,945 = 0.440 per band
+walk searches / Open steps: checker16 0.9401, inventor16 0.8870
+literal bands / bands: checker16 0.5770 (x1 exact 0.5544)
+
+per-block spread, checker16:
+  walk searches / Open steps           min 0.696  median 0.944  max 1.153
+  scalar exits / band                  min 0.382  median 0.441  max 0.476
+  largest subtree share of searches    min 0.056  median 0.124  max 0.217
+  16-lane greedy efficiency            min 0.283  median 0.465  max 0.940
+  8-lane greedy efficiency             min 0.552  median 0.833  max 0.990
+  working set KiB (model)              min 162.655  median 181.643  max 256.246
+
+drain tail (events the longest lane runs beyond the mean), checker16: K16 15,040 = 0.081 of searches; K8 7,314 = 0.040
+blocks with modelled working set > 256 KiB: [377]

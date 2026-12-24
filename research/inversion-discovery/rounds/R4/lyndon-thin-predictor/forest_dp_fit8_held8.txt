@@ -1,3 +1,11 @@
+block 22: groups 12052, co-travelling 12048, with parent 7740, DP prefix > l: 0, mean k(DP) 21.0 vs mean l 144.1, rem(DP)/rem on candidates 0.227
+block 75: groups 12767, co-travelling 12762, with parent 7348, DP prefix > l: 0, mean k(DP) 27.6 vs mean l 124.8, rem(DP)/rem on candidates 0.258
+block 160: groups 18535, co-travelling 18532, with parent 12224, DP prefix > l: 0, mean k(DP) 18.0 vs mean l 42.4, rem(DP)/rem on candidates 0.418
+block 186: groups 11815, co-travelling 11812, with parent 6762, DP prefix > l: 0, mean k(DP) 28.0 vs mean l 82.3, rem(DP)/rem on candidates 0.311
+block 9: groups 13386, co-travelling 13379, with parent 8921, DP prefix > l: 0, mean k(DP) 23.1 vs mean l 101.8, rem(DP)/rem on candidates 0.333
+block 63: groups 10971, co-travelling 10968, with parent 5653, DP prefix > l: 0, mean k(DP) 26.6 vs mean l 83.6, rem(DP)/rem on candidates 0.283
+block 143: groups 12286, co-travelling 12284, with parent 7738, DP prefix > l: 0, mean k(DP) 23.6 vs mean l 82.5, rem(DP)/rem on candidates 0.252
+block 202: groups 10437, co-travelling 10435, with parent 5924, DP prefix > l: 0, mean k(DP) 30.2 vs mean l 74.2, rem(DP)/rem on candidates 0.332
 block 240: groups 11726, co-travelling 11723, with parent 7423, DP prefix > l: 0, mean k(DP) 26.3 vs mean l 58.9, rem(DP)/rem on candidates 0.394
 block 280: groups 20361, co-travelling 20359, with parent 12143, DP prefix > l: 0, mean k(DP) 14.3 vs mean l 69.9, rem(DP)/rem on candidates 0.265
 block 333: groups 13437, co-travelling 13432, with parent 8911, DP prefix > l: 0, mean k(DP) 22.7 vs mean l 93.2, rem(DP)/rem on candidates 0.345

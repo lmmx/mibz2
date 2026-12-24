@@ -1,0 +1,4 @@
+block 221: groups 13890, co-travelling 13888, with parent 9019, DP prefix > l: 0, mean k(DP) 21.4 vs mean l 63.5, rem(DP)/rem on candidates 0.367
+block 319: groups 15158, co-travelling 15158, with parent 10481, DP prefix > l: 0, mean k(DP) 24.7 vs mean l 111.7, rem(DP)/rem on candidates 0.234
+block 30: groups 13698, co-travelling 13694, with parent 9039, DP prefix > l: 0, mean k(DP) 22.5 vs mean l 90.6, rem(DP)/rem on candidates 0.316
+block 126: groups 13603, co-travelling 13601, with parent 8837, DP prefix > l: 0, mean k(DP) 21.5 vs mean l 75.6, rem(DP)/rem on candidates 0.325

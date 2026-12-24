@@ -129,6 +129,8 @@ struct Fsim {
     prb: bool,
     prb2: bool,
     prb_mode: u8,
+    prb_lit: bool,
+    pr_lits: u64,
     n_rows: u32,
     cbuf: Vec<u8>,
     cyb: Vec<u32>,
@@ -1815,6 +1817,8 @@ impl Fsim {
         self.build_mv32();
         self.prb_build_ns += tb0.elapsed().as_nanos() as u64;
         let mode = self.prb_mode;
+        let lit = self.prb_lit;
+        let mut lits = 0u64;
         let mv = &self.mv32;
         let pieces = &self.pieces;
         let nbmax = m as usize + 1;
@@ -1878,6 +1882,34 @@ impl Fsim {
                 while pieces[gi].end <= x {
                     gi += 1;
                 }
+                if lit {
+                    let r0 = &mv[gi];
+                    if r0.bl > 0xff {
+                        // literal band: the first piece lands in R, so the band is one overlap of the
+                        // R-block with that piece (original-piece margin); no cache, no reuse search
+                        lits += 1;
+                        own += 1;
+                        let h = (ce - x).min(r0.mend - x);
+                        if mode < 1 {
+                            if tape.len() < tlen + 64 {
+                                let nl = (tape.len() * 2).max(tlen + 64);
+                                tape.resize(nl, 0);
+                            }
+                            tape[tlen] = r0.bl as u8;
+                        }
+                        if mode < 2 {
+                            bdst.push(cd + (x - cs));
+                            bh.push(h);
+                            bis.push(x.wrapping_add(r0.add));
+                            btp.push(tlen as u32);
+                            bln.push(1);
+                            nb += 1;
+                        }
+                        tlen += 1;
+                        x += h;
+                        continue;
+                    }
+                }
                 let mut g = x.wrapping_sub(x0);
                 let len = clen;
                 let j = if len == 0 || cpm[0] < g { 0 } else { cpm[..len].partition_point(|&v| v >= g) };
@@ -1937,6 +1969,7 @@ impl Fsim {
         self.stats.bands += nb as u64;
         self.pr_fresh += fresh;
         self.pr_full += full;
+        self.pr_lits += lits;
     }
 }
 
@@ -2027,6 +2060,7 @@ fn cand(name: &str) -> Box<dyn Cand> {
         "prb" => Box::new(Fsim { lanes: 1, pr: true, prb: true, bal: true, ..Fsim::default() }),
         "prk4" => Box::new(Fsim { lanes: 4, pr: true, prk: true, bal: true, ..Fsim::default() }),
         "prb2" => Box::new(Fsim { lanes: 1, pr: true, prb2: true, bal: true, ..Fsim::default() }),
+        "prb3" => Box::new(Fsim { lanes: 1, pr: true, prb2: true, prb_lit: true, bal: true, ..Fsim::default() }),
         "prk8" => Box::new(Fsim { lanes: 8, pr: true, prk: true, bal: true, ..Fsim::default() }),
         "bal8" => Box::new(Fsim { lanes: 8, ms: true, bal: true, ..Fsim::default() }),
         other => panic!("unknown candidate {other}"),
@@ -2096,7 +2130,8 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
     let (mv, ms, bal, pr) = (kind == "mv", kind == "ms" || kind == "bal", kind == "bal" || kind == "prbal" || kind == "prb", kind == "pr" || kind == "prbal" || kind == "prb");
     let prb = kind == "prb";
     let prk = kind == "prk";
-    let prb2 = kind == "prb2";
+    let prb_lit = kind == "prb3";
+    let prb2 = kind == "prb2" || prb_lit;
     let prb_mode: u8 = std::env::var("PRB_MODE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     let (bal, pr) = (bal || prk || prb2, pr || prk || prb2);
     use mibz2::ideal::construction as ic;
@@ -2106,7 +2141,7 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
     let floor_k: usize = std::env::var("FLOOR_K").ok().map_or(0, |v| v.parse().unwrap());
     let simd_floor = std::env::var("FLOOR_SIMD").is_ok();
     let pr_lin = std::env::var("PR_LIN").is_ok();
-    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prb2, prb_mode, prk, pr_lin, floor_k, simd_floor, ..Fsim::default() };
+    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prb2, prb_mode, prb_lit, prk, pr_lin, floor_k, simd_floor, ..Fsim::default() };
     let (mut a, mut b) = (Vec::new(), Vec::new());
     println!("round,blocks,open_c0_ns,open_e0_ns,fsim_a_ns,fsim_b_ns,fsim_c_ns,fsim_d_ns,steps,bands,long_bands,scans,m,abc_over_c0,b_ns_per_step");
     for round in 0..rounds {
@@ -2131,7 +2166,8 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
         let s = f.stats;
         eprintln!("A sub-stages ns: pass1 {} pass2 {} sort+pieces {} idx {} | recs {} | per rec pass1 {:.2} pass2 {:.2}", s.sub[0], s.sub[1], s.sub[2], s.sub[3], s.recs, s.sub[0] as f64 / s.recs as f64, s.sub[1] as f64 / s.recs as f64);
         if f.pr {
-            eprintln!("prefix reuse: own lookups {} (incl. terminal), reused entries {}, fresh bands {}, fully reused bands {}, bands {}; own/(steps+bands of P8 = 12,072,613) = {:.4}; mv32 build ns {}", s.steps, s.scans, f.pr_fresh, f.pr_full, s.bands, s.steps as f64 / 12_072_613.0, f.prb_build_ns);
+            eprintln!("prefix reuse: own lookups {} (incl. terminal), reused entries {}, fresh bands {}, fully reused bands {}, bands {}; own/(steps+bands of P8 = 12,072,613) = {:.4}; mv32 build ns {}; literal fast-path bands {}", s.steps, s.scans, f.pr_fresh, f.pr_full, s.bands, s.steps as f64 / 12_072_613.0, f.prb_build_ns, f.pr_lits);
+            f.pr_lits = 0;
             f.prb_build_ns = 0;
             f.pr_fresh = 0;
             f.pr_full = 0;

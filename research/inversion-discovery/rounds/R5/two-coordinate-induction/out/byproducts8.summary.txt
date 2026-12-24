@@ -1,0 +1,18 @@
+blocks [22, 77, 165, 202, 240, 297, 351, 411]  m = 897,851
+  bands                        20,789  0.0232 m
+  rows_lit                    728,026  0.8109 m
+  bands_w_ge2                  17,969  0.0200 m
+  rows_in_w_ge2               895,031  0.9969 m
+  qrigid_bands_w_ge2            4,318  0.0048 m
+  qrigid_rows_w_ge2            30,752  0.0343 m
+  qrigid_rows_all              33,572  0.0374 m
+  composed_bands_w_ge2          4,035  0.0045 m
+  composed_rows_w_ge2          27,332  0.0304 m
+  composed_rows_all            30,152  0.0336 m
+  det_bands                    10,466  0.0117 m
+  det_rows                     87,456  0.0974 m
+  det_rows_w_ge2               84,636  0.0943 m
+  chain_rows_ge2                3,339  0.0037 m
+  chain_rows_ge4                   59  0.0001 m
+  chain_rows_ge8                    0  0.0000 m
+  rows in maximal bands of width >= q: {'1': 1.0, '2': 0.9969, '4': 0.9905, '8': 0.9762, '16': 0.9338, '32': 0.8225, '64': 0.7136, '256': 0.4075}

@@ -8,8 +8,10 @@ Checks, q = 1..n-1:
   A  heads force: x_q a run head => cB(q) = 1;  x_q a run tail => cA(q) = 1      (Lemma X at offset 1)
   N  nesting: for every earlier s < q-1 with T[s..] sharing >= 1 symbol with T[q-1..] and row below x_{q-1},
      the pair (x_{s+1}, x_q) crosses whenever cB(q) = 1 (so cB lower-bounds any below-phrase covering q); same above
-  S  sum_q min(cB(q), cA(q)) == number of q in 1..n-1 with x_q a run head  (empirical law under test)
+  FV first-visit law, pointwise: min(cB(q), cA(q)) == 1  iff  no t in 1..q-1 has x_t in x_q's run
+     and in sum: sum_q min(cB, cA) == r - [x_0 is a width-1 run]
   W  #width-1 rows among x_1..x_{n-1} <= sum_q min(cB, cA)
+  (reported: S vs H = #heads among x_1..x_{n-1}, which differs from S by the primary-row boundary term)
 """
 import itertools
 import sys
@@ -65,11 +67,19 @@ def check(T):
                 return "N-below", T, q, s
             if isa[s] > y and ca == 1 and runid[isa[s + 1]] == runid[isa[q]]:
                 return "N-above", T, q, s
+        # first-visit law, pointwise: min(cb, ca) == 1 iff q is the first time >= 1 at which x_q's run is visited
+        fv = all(runid[isa[t]] != runid[isa[q]] for t in range(1, q))
+        if (min(cb, ca) == 1) != fv:
+            return "FV-pointwise", T, q
         S += min(cb, ca)
         H += head[isa[q]]
         W += head[isa[q]] and tail[isa[q]]
     if W > S:
         return "W", T
+    r = runid[n - 1] + 1
+    single0 = (head[isa[0]] and tail[isa[0]])
+    if S != r - single0:
+        return "FV-sum", T, S, r, single0
     return (S, H)
 
 
@@ -94,7 +104,7 @@ def main(N, sig):
                 diffs[S - H] = diffs.get(S - H, 0) + 1
                 if len(diffs) < 4 and diffs[S - H] == 1:
                     print("S != H example", "".join(map(str, T)), S, H)
-    print(f"sigma {sig} n <= {N}: {tested} primitive strings; laws A, N, W hold; S == H on {eq}; S - H histogram {dict(sorted(diffs.items()))}")
+    print(f"sigma {sig} n <= {N}: {tested} primitive strings; laws A, N, W, FV (pointwise + sum r - [x_0 singleton]) hold; S == H on {eq}; S - H histogram {dict(sorted(diffs.items()))}")
 
 
 if __name__ == "__main__":

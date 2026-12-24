@@ -10,6 +10,7 @@ blocks (16): [12, 41, 87, 141, 229, 274, 323, 384, 7, 65, 112, 186, 252, 297, 35
  store segments = entries + straddles            1,006,406  per thin: 1.00386  x1 ~     14,442,079
  segments blind-16-safe (>=16 left in band)        782,794  per thin: 0.78081  x1 ~     11,233,213
  segments band-final (= bands)                      59,980  per bands: 1.00000  x1 ~        827,858
+ segments blind-8-safe (w<=8, >=8 left)            845,761  per thin: 0.84362  x1 ~     12,136,799
  bands                                              59,980  per bands: 1.00000  x1 ~        827,858
  band transitions inside a bucket                   58,597  per bands: 0.97694  x1 ~        808,770
    D-contiguous transitions                         16,664  per bands: 0.27783  x1 ~        230,000
@@ -57,11 +58,14 @@ blocks (16): [12, 41, 87, 141, 229, 274, 323, 384, 7, 65, 112, 186, 252, 297, 35
    297 102,539    410    602    803    666      669   1.468
    351  88,635    355    579    773    641      643   1.634
    409 143,666    575    807   1076    880      879   1.404
- pooled B2/links bytes: 1.637 (12 B) / 2.183 (16 B)
  233 Open blocks: links per block mean 456 KB, p50 408, p90 676, max 926; B2@12 est mean 747 KB, max 1517; B2@16 mean 996
  10 threads: links mean 4.35 MiB (max-block x10 8.83); B2@12 7.12 MiB (14.47); B2@16 9.50 MiB; L3 20 MiB, L2 256 KiB per core
+ pooled B2/links bytes: 1.092 (8 B packed) / 1.637 (12 B) / 2.183 (16 B) / 4.366 (32 B window-inlined)
+ 10 threads B2@32 inlined: 18.99 MiB (mean blocks), 38.57 MiB (max block); B2@8 4.75 MiB
 == chase LRU (tour order, table accesses only)
  open   touches/visit 1.000  L1 miss/visit 0.6791  L2 miss/visit 0.2896
+ B2_8   touches/visit 2.000  L1 miss/visit 0.8715  L2 miss/visit 0.4026
  B2_12  touches/visit 2.000  L1 miss/visit 1.1312  L2 miss/visit 0.6851
  B2_16  touches/visit 2.000  L1 miss/visit 1.2138  L2 miss/visit 0.8240
- B1_12  touches/visit 1.382  L1 miss/visit 0.7968  L2 miss/visit 0.4866
+ B2_32inl touches/visit 1.000  L1 miss/visit 0.7442  L2 miss/visit 0.6133
+ B1_12  touches/visit 2.573  L1 miss/visit 1.3165  L2 miss/visit 0.7883

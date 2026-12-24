@@ -1,0 +1,43 @@
+# Recount-based reproduction of the inventor's V2 (pooled 32 blocks)
+  setup strips bucketed by byte 755,021 x 4.1                                              3.10
+  setup component records 1,299,633 x 0.52 [A5]                                            0.68
+  setup overlay merge 1,843,064 x 2.9 [A2]                                                 5.34
+  setup fn-chain precomposition 585,250 x (3.91 + 1.02) (+ visited-mark guard ~0)          2.89
+  walk  walk search events 2,443,378 x 2.85 [C1]                                           6.96
+  walk  16-ary levels 2,993,587 x 0.67 [A3, V2 only]                                       2.01
+  walk  span > 16 mispredicts 550,209 x 3.65 [A4, V2 only]                                 2.01
+  walk  chain-string pushes 1,476,991 x 0.72                                               1.06
+  walk  lane-stack byte stores 2,443,378 x 0.52                                            1.27
+  walk  lane exit mispredicts 254,056 x 3.65 [A4]                                          0.93
+  walk  walk split mispredicts 109,889 x 3.65 [A4]                                         0.40
+  walk  refill pops 254,220 x 0.67                                                         0.17
+  walk  split pushes 159,929 x 0.67                                                        0.11
+  bands band records + inline16 + LONG hash/probe/copy (R2's rows)                         1.45
+  setup 12.00 + walk 14.92 + bands 1.45 = V2 28.37  (inventor 27.82 on its 16-block projection)
+
+# Corrections (each labelled; ms x1 pf)
+  K1 drain: DFS-per-subtree lanes, 16 lanes, occupancy-weighted (x1.18; 1.08 at 8 lanes, 1.28 at 7.9 ns tail)       +0.56  +1.25  +1.95
+  K2 LONG mispredicts (R2-check C2: entry + hash-loop exit + dedup outcome 256,320; high + split loop exits)        +0.94  +0.94  +1.34
+  K3 scalar exits at P10.2's measured band-start control 15-20 ns (VM) instead of A4 3.65 + pops                    +3.85  +4.76  +5.67
+  K4 AVX2 per-lane stores by extraction (P9.3: +11 ms stores/records for P8; P10.2: 5 ns/band VM)                   +1.30  +1.95  +2.60
+  K5 V1 instead of V2 (A3 has no measured SIMD form; balancing 3-8 ms P9.3 est. replaces levels + span misp.)       -1.01  +1.49  +3.99
+
+  corrected FT body: low 34.00  central 38.76  high 43.92  ms x1 pf
+   low    : margin vs 39.79 =  +5.79 ms (+0.72 bar beyond the first); saving vs stale Open 47.84 = 13.84 ms = 1.72 bars; vs Open floors 25.01: -8.99
+   central: margin vs 39.79 =  +1.03 ms (+0.13 bar beyond the first); saving vs stale Open 47.84 =  9.08 ms = 1.13 bars; vs Open floors 25.01: -13.75
+   high   : margin vs 39.79 =  -4.13 ms (-0.51 bar beyond the first); saving vs stale Open 47.84 =  3.92 ms = 0.49 bars; vs Open floors 25.01: -18.91
+  A2 fails (overlay at interval_isect 7.4, i9p:5089): +8.29 -> central 47.05 (over budget)
+  scalar events at P9 floor2 7.9 ns instead of C1 2.85 (no drain factor): central 49.84
+  break-even C1 price at the corrected central (drain included): 3.21 ns/event (P9.3 measured 2.82-2.88)
+
+# VM-shaped reject check (principal P9.3/P10 method; VM ms x1; Open's replaced share ~55 ms VM, 48-70)
+  pieces_table       9.00 -   9.00
+  balancing          3.50 -   8.20
+  precomposition     3.00 -   4.00
+  step0_overlay      5.00 -   8.00
+  walk_events        7.52 -   8.91
+  stores             2.20 -   3.50
+  scalar_exits       5.46 -   8.73
+  bands_words        4.10 -   4.10
+  long_misp          0.90 -   1.30
+  FT VM-shaped 40.7 - 55.7 ms (central 48.2) vs Open ~55: ratio 0.74 - 1.01; in C0 units (Open replaced = 0.549 C0): 0.406 - 0.556 (inventor's kill line 0.457)

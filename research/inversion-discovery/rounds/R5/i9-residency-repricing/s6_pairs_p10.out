@@ -1,0 +1,45 @@
+blocks 233  lookups 12,900,471  (P8 count 12,072,613)
+
+## C_eff = 224 KiB
+P8 K-T SoA W1                    L2-miss share 0.0000  surcharge   0.00 ms x1 (11,613,622 lane-steps)
+P8 K-T SoA W2 id-order pairs     L2-miss share 0.0056  surcharge   0.20 ms x1 (11,613,622 lane-steps)
+P8 K-T SoA W2 worst pairing      L2-miss share 0.0096  surcharge   0.35 ms x1 (11,613,622 lane-steps)
+P10 K-T SoA W2 id-order pairs    L2-miss share 0.0056  surcharge   0.09 ms x1 (4,961,365 lane-steps)
+prb Mv32 W1                      L2-miss share 0.0096  surcharge   0.15 ms x1 (4,961,365 lane-steps)
+P8 walk16 Mv32-like 32 B W1      L2-miss share 0.0096  surcharge   0.35 ms x1 (11,613,622 lane-steps)
+  W2 id-order pairs over C_eff: 10 of 116
+forest DP (run index 4r + DP 8 x thin): L2-miss share 0.398 per access (weights r)
+C-thin run table 8r:                    L2-miss share 0.559
+V5-D group-order link reads 4m:         L2-miss share 0.497 (weights m)
+
+## C_eff = 256 KiB
+P8 K-T SoA W1                    L2-miss share 0.0000  surcharge   0.00 ms x1 (11,613,622 lane-steps)
+P8 K-T SoA W2 id-order pairs     L2-miss share 0.0006  surcharge   0.02 ms x1 (11,613,622 lane-steps)
+P8 K-T SoA W2 worst pairing      L2-miss share 0.0022  surcharge   0.08 ms x1 (11,613,622 lane-steps)
+P10 K-T SoA W2 id-order pairs    L2-miss share 0.0006  surcharge   0.01 ms x1 (4,961,365 lane-steps)
+prb Mv32 W1                      L2-miss share 0.0021  surcharge   0.03 ms x1 (4,961,365 lane-steps)
+P8 walk16 Mv32-like 32 B W1      L2-miss share 0.0021  surcharge   0.08 ms x1 (11,613,622 lane-steps)
+  W2 id-order pairs over C_eff: 2 of 116
+forest DP (run index 4r + DP 8 x thin): L2-miss share 0.313 per access (weights r)
+C-thin run table 8r:                    L2-miss share 0.496
+V5-D group-order link reads 4m:         L2-miss share 0.425 (weights m)
+
+sizes KiB med/p90/max: forest 321.1 570.0 1031.3 | runtab 437.8 | links 398.4 | rowtab 3515.6 3515.6
+per-row table 4n > 2 MiB L3 share on 233 blocks
+
+## P10-SIMD (K-T lanes + per-lane path caches), ms x1 pf, budget 39.79, Open 47.84
+F: lookups  6.70 + per-band control  4.68 (5.65 ns) + cache writes 0.50 + table/bal  8.14 + records 1.45 + misc 0.59 = 22.06; margin +17.73; saving +3.20 bars
+M: lookups  8.76 + per-band control  6.67 (8.06 ns) + cache writes 1.24 + table/bal 11.16 + records 1.45 + misc 0.59 = 29.88; margin  +9.91; saving +2.23 bars
+R: lookups 11.62 + per-band control  8.67 (10.47 ns) + cache writes 2.48 + table/bal 14.41 + records 4.90 + misc 0.59 = 42.67; margin  -2.88; saving +0.64 bars
+  realised band control 15 ns VM x i9 1T/VM Open 0.734: 11.01 ns -> M total 32.32, margin  +7.47
+  realised band control 15 ns VM x i9 1T/VM Open 0.734: 11.01 ns -> R total 43.12, margin  -3.33
+  realised band control 20 ns VM x i9 1T/VM Open 0.734: 14.68 ns -> M total 35.36, margin  +4.43
+  realised band control 20 ns VM x i9 1T/VM Open 0.734: 14.68 ns -> R total 46.15, margin  -6.36
+  realised band control 15 ns VM x i9 pf/VM Open 0.854: 12.81 ns -> M total 33.81, margin  +5.98
+  realised band control 15 ns VM x i9 pf/VM Open 0.854: 12.81 ns -> R total 44.61, margin  -4.82
+  realised band control 20 ns VM x i9 pf/VM Open 0.854: 17.08 ns -> M total 37.34, margin  +2.45
+  realised band control 20 ns VM x i9 pf/VM Open 0.854: 17.08 ns -> R total 48.14, margin  -8.35
+  realised band control 15 ns VM x unscaled: 15.00 ns -> M total 35.62, margin  +4.17
+  realised band control 15 ns VM x unscaled: 15.00 ns -> R total 46.42, margin  -6.63
+  realised band control 20 ns VM x unscaled: 20.00 ns -> M total 39.76, margin  +0.03
+  realised band control 20 ns VM x unscaled: 20.00 ns -> R total 50.56, margin -10.77

@@ -44,7 +44,9 @@ def census(b, s, rmq, name, inA, inB):
     ell = (nxtpos - pos) % (2 * m)
     ell[ell == 0] = 2 * m
     wlen = (cyc_time[nxtpos] - cyc_time[pos]) % n
-    wlen[wlen == 0] = n
+    if k == 1:
+        wlen[:] = n                                         # a single S-point returns after the whole text
+    # wlen == 0 otherwise only for a trivial return (I-phase -> own D-phase, Q step, empty word)
     phase = pos % 2
     row = cyc_row[pos]
     key = np.where(phase == 0, row, m + qrank[row])        # line key (A by D, then B by I)
@@ -68,7 +70,7 @@ def census(b, s, rmq, name, inA, inB):
     return dict(S=name, size=int(k), size_m=round(k / m, 4), A=int(inA.sum()), B=int(inB.sum()), P_S=P_S,
                 tiles=tiles, mean_piece_w=round(k / P_S, 3), mean_ell=round(float(ell.mean()), 3),
                 words_bytes_flat=int(wlen[o][starts].sum()), visits_per_S=round(m / k, 3),
-                trivial_returns=int(((wlen == 0) | ((ell == 1) & (phase == 1))).sum()),
+                trivial_returns=int((wlen == 0).sum()),
                 piece_w_le2=round(float((piece_w <= 2).mean()), 4))
 
 

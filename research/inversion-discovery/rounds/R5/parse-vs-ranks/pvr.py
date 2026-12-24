@@ -165,7 +165,7 @@ def dodge_parse(Lp, Ls, nHo, nTo, n):
     return ph
 
 
-def evaluate(name, ph, n, fH, fT, Bf, Lp, Ls, Sp, Ss, isa, runid, head, tail):
+def evaluate(name, ph, n, fH, fT, Bf, Lp, Ls, Sp, Ss, isa, runid, head, tail, fvpos=None):
     """counts for a parse given as (start, length, kind) with kind 0 step, 1 below, 2 above."""
     P = np.array(ph, np.int64)
     st, ln, kd = P[:, 0], P[:, 1], P[:, 2]
@@ -201,6 +201,8 @@ def evaluate(name, ph, n, fH, fT, Bf, Lp, Ls, Sp, Ss, isa, runid, head, tail):
     xh = head[gt] & below
     xt = tail[gt] & ~below
     lawX = bool(np.all(cross[xh]) and np.all(cross[xt]))
+    lawFV = bool(np.all(cross[fvpos[tp]])) if fvpos is not None else None  # first visit of a run => crossing
+    fv_in_copies = int(fvpos[tp].sum()) if fvpos is not None else None
     ncross = int(cross.sum())
     lens = cln
     held = np.zeros(n + 1, bool)
@@ -235,7 +237,7 @@ def evaluate(name, ph, n, fH, fT, Bf, Lp, Ls, Sp, Ss, isa, runid, head, tail):
     return dict(name=name, copies=int(cp.sum()), stepped=stepped, copied=int(cln.sum()), forced=forced,
                 selects_lb=forced + stepped, B_paid=bpaid, side_only_paid=forced - bpaid,
                 below=int((ckd == 1).sum()), above=int((ckd == 2).sum()), cross_actual=ncross + stepped,
-                lawX=lawX, walk_union=walk, walk_2sided=walk2, len_le4=int((lens <= 4).sum()), len_ge64=int((lens >= 64).sum()),
+                lawX=lawX, lawFV=lawFV, fv_in_copies=fv_in_copies, walk_union=walk, walk_2sided=walk2, len_le4=int((lens <= 4).sum()), len_ge64=int((lens >= 64).sum()),
                 bytes_ge64=int(lens[lens >= 64].sum()))
 
 
@@ -284,7 +286,14 @@ def analyse(bid):
     PTr = np.concatenate(([0], np.cumsum(np.append(Tf[1:], Tf[0]))))
     r1 = np.where(kd0 == 1, PHr[tpos_end] - PHr[pst], PTr[tpos_end] - PTr[pst])[iscp]
     res["r1_lower_HT"] = int(r1.sum())
-    ev = lambda nm, ph: evaluate(nm, ph, n, fH, fT, Bf, Lp, Ls, Sp, Ss, isa, runid, head, tail)
+    # first visit (time >= 1) of every maximal L run
+    tt = np.arange(1, n)
+    first_t = np.full(r, n, np.int64)
+    np.minimum.at(first_t, runid[isa[tt]], tt)
+    fvpos = np.zeros(n + 1, bool)
+    fvpos[first_t[first_t < n]] = True
+    res["first_visits"] = int(fvpos.sum())
+    ev = lambda nm, ph: evaluate(nm, ph, n, fH, fT, Bf, Lp, Ls, Sp, Ss, isa, runid, head, tail, fvpos)
     parses["lz77_r1"] = ev("lz77_r1", ph0)
     # P1: same boundaries, best available side
     ab = Lp[pst] >= pln
@@ -325,6 +334,9 @@ def analyse(bid):
     cB[0] = cA[0] = 0
     cB[n] = cA[n] = 0
     assert np.all(cB[1:n][Hf[1:] & okb] == 1) and np.all(cA[1:n][Tf[1:] & oka] == 1)  # flags force c = 1
+    cmin_mask = np.minimum(np.where(np.r_[False, okb, False], cB, 1), np.where(np.r_[False, oka, False], cA, 1))
+    cmin_mask[0] = cmin_mask[n] = 0
+    res["fv_pointwise"] = bool(np.array_equal(cmin_mask.astype(bool), fvpos))
     res["c_min_sum"] = int(np.minimum(np.where(np.r_[False, okb, False], cB, 1), np.where(np.r_[False, oka, False], cA, 1))[1:n].sum())
     # P3/P4: exact DP
     fHl, fTl = fH.tolist(), fT.tolist()

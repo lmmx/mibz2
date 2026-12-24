@@ -29,6 +29,22 @@ corrected margin vs the hole's bar, and the direction of the VM-to-i9 bias.
 - i9 gather evidence: chase_k8_gather (vpgatherdd) 0.951 ns/row vs chase_k4 0.450 ns/row on the same small set
   (prices.md s5, physical i9): an 8-lane gather chase costs 2.1x a scalar 4-lane chase per row on the i9.
 
+## Findings so far (checkpoint 2)
+- s1 (all 233, arithmetic): Open elimination live set (16 B arena nodes + tape) median 272 KiB, > 256 KiB on 144
+  blocks; Open links 398 KiB median (> 256 KiB on 232); P8 SoA table 95 KiB median (max 147); Mv32 190 KiB (max 293;
+  + streams > 256 KiB on 183 blocks); tower tables 125 KiB (max 228); per-run table 8 B x r 438 KiB median; lazy-claim
+  scratch 879 KiB, emission live set 1.76 MB.
+- s2 (within-Open calibration): VM->i9 1T stage ratio: chase 0.772 vs arena 0.350, elimination 0.451, seal 0.431,
+  pass1 0.493. The chase is the only stage with an L3-class random table on the i9, and its 15.1% L3 tier
+  (calibrate_i9.py:901-904: 0.151 x 4.05 of 1.246 ns) explains the 1.8x anomaly exactly. Open's construction
+  shows no residency penalty: its i9-geometry L2 misses are hidden.
+- s3 (P10 cachegrind calibration): line model Open elim+seal 75.1K (67% write streams) vs measured 65.6K; prb
+  61.1K + 15.5K capacity excess = 76.6K, 69% random table reads (4.4K/block).
+- s4 (tour tier census, 8 blocks, 12-lane model): removed-visit classes are cheaper than average on the i9:
+  twins 0.936x, long repeats (V5-D proxy) 0.900x, literal thin-run 0.940x, rest 1.071x.
+- GDS: primitive-catalogue.json arm chase_k8_gather (0.951 ns/row, evidence c7772c12): "slower than scalar K=4 on
+  GDS-mitigated CPUs". The i9 gather path is mitigated; the VM is not.
+
 ## Mechanism or bound (exact)
 (pending)
 

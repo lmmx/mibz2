@@ -33,15 +33,20 @@ internal_literal_cross_component	7119
 internal_same_component	59
 internal_same_node	0
 literal	15346
+literal_bands_per_segment_max	8
 literal_records_after_merge	8227
+literal_segments	15346
 long	3662
 long_chunks32_beyond_first	9426
 long_word_bytes	366669
 m	926919
 maximal	20078
 mb2_rows	509567
+mixed_segments	0
 n	7199809
+nl_bands_per_segment_hist_1_2_3_4_8_16plus	[4626, 963, 328, 386, 98, 54]
 nl_wl_hist_2_16_32_64_128_256_more	[8696, 968, 1194, 666, 494, 340]
+nonliteral_segments	6455
 p10_any_bayes_err_h0	5661
 p10_any_bayes_err_h1	5307
 p10_any_bayes_err_h12	1899
@@ -62,6 +67,7 @@ p10_own_nl_bayes_err_h1	7205
 p10_own_nl_hist_0_1_2_4_8_16_32_more	[3830, 0, 4502, 1674, 775, 545, 487, 545]
 p10_own_nl_same_as_prev	3578
 p10_own_nonliteral	151729
+p10_reuse_nl_hist_0_1to8_9to32_33to64_65plus	[3452, 5257, 1847, 878, 924]
 p10_reused	256867
 p10_terminal_groupsteps	5661
 p10_zero_work_bands	3830

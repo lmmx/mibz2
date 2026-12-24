@@ -334,8 +334,10 @@ From /home/user/mibz2/research/inversion-discovery/rounds/R4/lyndon-thin-predict
    python3 X.py dump $S/npz $S/X_held.json 240 280 333 411 252 297 369 421
    python3 X.py combine $S/X_fit.json $S/X_held.json
    ```
-   forest_dp_mergejoin.txt comes from an inline call of forest_dp.ub with lookup 0.564; the command is in the
-   file header.
+   Then the merge-join variant:
+   ```
+   python3 forest_mj.py $S/forest_dp_fit.json $S/forest_dp_held.json > forest_dp_mergejoin.txt
+   ```
 6. Realised forest policies, with s in {0, 11}:
    ```
    S_ELIM=s python3 forest_seq.py search $S/npz $S/pol_fseq_s{s}.json 22 75 160 186 9 63 143 202

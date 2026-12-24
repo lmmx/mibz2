@@ -365,3 +365,44 @@ R3 W3-4 predicated-emission screen is the test for that.
 
 The lane stays idle until a ranker produces a checked margin. That is also what the user's rule asks: "only the top
 one or two genuinely viable mechanisms".
+
+**P10.4 Literal-band fast path (native, VM): exact, but literal bands were never the cost.**
+`prb3` is `prb2` plus one branch at each band start: if the first balanced piece lands in R, emit the literal band
+directly. Its height is min(R-block end, original piece end) - x, and its I-start is x + add. There is no cache and no
+reuse search. The fast path fires on exactly 458,991 bands, Open's literal count, and `lane check CORPUS prb3` gives
+233/233 + CRC.
+
+| quantity | prb3 | prb2 |
+|---|---:|---:|
+| B/C0, steady rounds | 0.542-0.556 | 0.556-0.568 |
+| own lookups | 5,006,510 | 4,961,365 |
+| non-literal fresh bands | 103,622 | - |
+
+The fast path saves only about 0.015 C0, roughly 1.5 ms x1 on the VM. Own lookups rise by 45K because the cache is
+bypassed.
+
+Decomposition, about 185 us/blk:
+
+| part | us/blk |
+|---|---:|
+| Mv32 build | ~30 |
+| literal path (1,970 bands/blk) | ~12 |
+| non-literal own lookups (4.55M x1 = 19.5K/blk, ~6 ns serial each) | ~117 |
+| non-literal band control (1,584 bands/blk, ~15 ns) | ~24 |
+
+So the forward family's simulation is bound by serial dependent walk steps on non-literal paths. Literal bands and
+emission are already cheap.
+
+The family's remaining levers:
+- (a) Precompose forward-nesting chains. word-dag FT: 2.37M searches against 4.55M non-literal own lookups, worth
+  at most ~55 us/blk before the chain build.
+- (b) The fixed costs: pieces ~39, balancing 15-35 (estimated) and Mv32 ~30 us/blk, about 0.25-0.3 C0. Optimised to
+  ~5 ns per piece, they are about 20-30 us/blk.
+
+Both together give about 0.44 C0 against Open's replaced 0.549, roughly 0.8x, i.e. ~1 bar at most. That matches the
+R4 rankers' and simd-realisation's "~1 bar at best". Without both, the VM all-in is >= ~1.1-1.3x Open's replaced
+share.
+
+Verdict: the forward-simulation family is capped at about 1 bar (scoped: scalar, VM-calibrated). It is not admitted
+for further lane work unless a ranker wants that bar. Replay: `lane stage CORPUS 3 1 prb3` and `lane check CORPUS
+prb3`.

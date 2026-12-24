@@ -6,8 +6,8 @@ import numpy as np
 
 X1 = dict(thin=14_386_587, bands=827_858, m=26_567_581, r=15_141_602, records=16_320_934, blocks=233)
 D = '/home/user/mibz2/research/inversion-discovery/rounds/R5/qfree-consumer/'
-A = [json.loads(l) for f in sorted(glob.glob(D + 'qfa_*.jsonl')) for l in open(f)]
-Bq = {o['block']: o for o in (json.loads(l) for f in sorted(glob.glob(D + 'qfb_*.jsonl')) for l in open(f))}
+A = [json.loads(l) for f in sorted(glob.glob(D + 'qfa_8*.jsonl')) for l in open(f)]
+Bq = {o['block']: o for o in (json.loads(l) for f in sorted(glob.glob(D + 'qfb_8*.jsonl')) for l in open(f))}
 S = lambda k, xs=A: sum(o[k] for o in xs)
 print(f'blocks ({len(A)}):', [o['block'] for o in A])
 print('== exactness (A)')
@@ -26,6 +26,7 @@ row('thin entries straddling', S('entries_straddling'), 'thin')
 row('store segments = entries + straddles', seg, 'thin')
 row('segments blind-16-safe (>=16 left in band)', S('seg_blind16_safe'), 'thin')
 row('segments band-final (= bands)', S('seg_band_final'), 'bands')
+row('segments blind-8-safe (w<=8, >=8 left)', S('seg_blind8_safe'), 'thin')
 row('bands', bands, 'bands')
 row('band transitions inside a bucket', S('transitions'), 'bands')
 row('  D-contiguous transitions', S('transitions_contig'), 'bands')
@@ -83,8 +84,8 @@ print('== table bytes per block (KB = 1000 B)')
 print(' block      m  links  B2@12  B2@16  B1@12  P8tab@12   B2/links')
 for o in Bl:
     print(f' {o["block"]:5d} {o["m"]:7,} {o["links_bytes_open"] / 1e3:6.0f} {o["B2_bytes_12"] / 1e3:6.0f} {o["B2_bytes_16"] / 1e3:6.0f} {o["B1_bytes_12"] / 1e3:6.0f} {o["P8_table_bytes_12"] / 1e3:8.0f}   {o["B2_bytes_12"] / o["links_bytes_open"]:.3f}')
-rat12 = SB('B2_bytes_12') / SB('links_bytes_open'); rat16 = SB('B2_bytes_16') / SB('links_bytes_open')
-print(f' pooled B2/links bytes: {rat12:.3f} (12 B) / {rat16:.3f} (16 B)')
+rat8 = SB('B2_bytes_8') / SB('links_bytes_open'); rat12 = SB('B2_bytes_12') / SB('links_bytes_open'); rat16 = SB('B2_bytes_16') / SB('links_bytes_open')
+
 # all 233 blocks: links bytes from block-costs m; B2 scaled by pooled ratio
 ms = []
 with open('/home/user/mibz2/research/cost-map/results/block-costs.tsv') as f:
@@ -96,7 +97,10 @@ lk = 4 * ms
 print(f' 233 Open blocks: links per block mean {lk.mean() / 1e3:.0f} KB, p50 {np.median(lk) / 1e3:.0f}, p90 {np.percentile(lk, 90) / 1e3:.0f}, max {lk.max() / 1e3:.0f};'
       f' B2@12 est mean {rat12 * lk.mean() / 1e3:.0f} KB, max {rat12 * lk.max() / 1e3:.0f}; B2@16 mean {rat16 * lk.mean() / 1e3:.0f}')
 print(f' 10 threads: links mean {10 * lk.mean() / 2**20:.2f} MiB (max-block x10 {10 * lk.max() / 2**20:.2f}); B2@12 {10 * rat12 * lk.mean() / 2**20:.2f} MiB ({10 * rat12 * lk.max() / 2**20:.2f}); B2@16 {10 * rat16 * lk.mean() / 2**20:.2f} MiB; L3 20 MiB, L2 256 KiB per core')
+rat32 = SB('B2_bytes_32') / SB('links_bytes_open')
+print(f' pooled B2/links bytes: {rat8:.3f} (8 B packed) / {rat12:.3f} (12 B) / {rat16:.3f} (16 B) / {rat32:.3f} (32 B window-inlined)')
+print(f' 10 threads B2@32 inlined: {10 * rat32 * lk.mean() / 2**20:.2f} MiB (mean blocks), {10 * rat32 * lk.max() / 2**20:.2f} MiB (max block); B2@8 {10 * rat8 * lk.mean() / 2**20:.2f} MiB')
 print('== chase LRU (tour order, table accesses only)')
-for key in ('open', 'B2_12', 'B2_16', 'B1_12'):
+for key in ('open', 'B2_8', 'B2_12', 'B2_16', 'B2_32inl', 'B1_12'):
     l2 = sum(o['lru'][key]['l2'] for o in Bl); l1 = sum(o['lru'][key]['l1'] for o in Bl); t = sum(o['lru'][key]['touches'] for o in Bl)
     print(f' {key:6s} touches/visit {t / mm:.3f}  L1 miss/visit {l1 / mm:.4f}  L2 miss/visit {l2 / mm:.4f}')

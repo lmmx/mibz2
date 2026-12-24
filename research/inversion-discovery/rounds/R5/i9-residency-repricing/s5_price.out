@@ -1,0 +1,44 @@
+## M1 P8-SIMD (Strips->Bands, budget 39.79 pf)
+fixed parts (pieces table + balance + per-band + word stores): 15.62 .. 22.00
+  walk A one MLP L2 hop/lookup (P8 allowance): 1.33-1.33 ns -> walk 16.1-16.1, total 31.7-38.1, margin +8.1 .. +1.7
+  walk B VM-realised AVX2 2.82-2.88 (P9.3; no GDS on VM): 2.82-2.88 ns -> walk 34.0-34.8, total 49.7-56.8, margin -9.9 .. -17.0
+  walk C i9 GDS gathers, 6-7 elem/lookup, 2 in flight: 2.85-3.61 ns -> walk 34.4-43.6, total 50.1-65.6, margin -10.3 .. -25.8
+  walk D i9 GDS gathers, 6-7 elem/lookup, serial: 5.71-7.22 ns -> walk 68.9-87.2, total 84.5-109.2, margin -44.7 .. -69.4
+  walk E scalar, P9 floor2 16.6-20.6 VM cycles at 4.881 GHz: 3.40-4.22 ns -> walk 41.1-51.0, total 56.7-73.0, margin -16.9 .. -33.2
+  required all-in walk price for a gather-free kernel: 1.47 .. 2.00 ns/lookup (7.2-9.8 cycles at 4.881 GHz)
+## M2 P10 prefix reuse (prb scalar; SIMD estimate)
+random table L2-miss reads x1 1,030,811; i9 surcharge MLP 3.2 .. dependent 17.9 ms
+paired projection 63.1-67.0; + surcharge -> 66.4 .. 84.9; margin -26.6 .. -45.1
+SIMD est. on i9 (GDS lookups 2.85-7.22 ns): 43.5 .. 66.7; margin -3.8 .. -27.0
+## M3 R2 tower (Strips->Bands)
+residency risk (61 blocks, 29.3% of events, ~15% L3 if output streams are not bounded): +0.83 ms
+  candidate Tier B (A1-A4): 33.86-33.86 (+risk 34.69-34.69); margin +5.10 .. +5.10
+  check central (C1 fused+C2+C3+C4): 37.84-39.34 (+risk 38.67-40.17); margin +1.12 .. -0.38
+  check IPC 3.0: 35.80-37.30 (+risk 36.63-38.13); margin +3.16 .. +1.66
+  check IPC 2.4: 39.10-40.60 (+risk 39.93-41.43); margin -0.14 .. -1.64
+  check IPC 2.0: 42.30-43.80 (+risk 43.13-44.63); margin -3.34 .. -4.84
+  events at the P9.3 VM AVX2 price 2.85 instead of 1.33: +9.18 -> 43.04 / 47.77
+## M4 R1 lazy claims (Links->Output, budget 90.61 pf)
+skipped 6,960,706, claims 196,600, walked 19,606,875; twin-tier correction -0.64 ms
+  hot scratch: margin 5.41 -> 4.77; break-even c_t 0.243 ns (1.19 cycles)
+  DRAM scratch (candidate, 0.0307 wall price): margin 2.54 -> 1.90; break-even c_t 0.097 ns (0.47 cycles)
+  DRAM scratch wall check x4: scratch write 52.0 + read 25.4 + output 52.0 = 129.4 ms x4 vs Open wall 107.15 and target 83.88 -> bandwidth-bound at 6.48 GB/s-equivalent
+  as CPU at the 10T column (seq_memcpy_dram_byte 0.3069): 64.4 ms vs the 6.44 charged
+  code-scratch variant (no spell saving): gross 1.95 ms, margin -6.10
+## M6 V5-D (direct; A1 free)
+saved-visit tier correction direct -0.71 (pf -0.64); group-order pre-pass surcharge +1.86
+  all-located direct: +1.81 -> leader-order +1.10, group-order -0.77
+  UB direct: +2.14 -> leader-order +1.43, group-order -0.44
+  all-located pf: -0.46 -> leader-order -1.10, group-order -2.96
+  UB pf: -0.03 -> leader-order -0.67, group-order -2.53
+## M5 Lyndon C-thin (oracle ceiling, R4 interim curve)
+  PC 4.45: oracle-selection ceiling 8.67 ms vs bar 8.05
+  PC 5.40: oracle-selection ceiling 7.13 ms vs bar 8.05
+  PC 7.90: oracle-selection ceiling 4.17 ms vs bar 8.05
+## M7 skip-wiring (ThinQ+Bands->Output)
+pre-pass rows mid 2.40 (vs 0.44); J_side valid reads at L3 stream 2.83 (vs 0.43); tier -0.77..-0.97
+  best net +4.91 -> 0.55 .. -0.42; margin vs bar -7.50 .. -8.47
+## M8 oracle-price-list allowance (Runs->Output)
+  A_max pf 133.70: 8.83 ns/run = 1.98 L3-MLP accesses, 0.42 dependent L3 hops, 0.190 4-lane DRAM line chases per run
+  A_10 pf 72.01: 4.76 ns/run = 1.07 L3-MLP accesses, 0.22 dependent L3 hops, 0.102 4-lane DRAM line chases per run
+  Open chase L3 tier on the i9: 17.9 ms; copy consumer L3 sources: 2.9 ms

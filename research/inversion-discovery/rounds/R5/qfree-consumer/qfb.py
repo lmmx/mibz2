@@ -202,6 +202,7 @@ def run(i, sim=True):
     out['B2_bal_entries'] = bal_b2['pieces']; out['B2_bal_rounds'] = bal_b2['rounds']
     # ---- sizes
     out['links_bytes_open'] = int(4 * m)
+    out['B2_bytes_8'] = int(8 * bal_b2['pieces'])
     out['B2_bytes_12'] = int(12 * bal_b2['pieces']); out['B2_bytes_16'] = int(16 * bal_b2['pieces'])
     out['B1_bytes_12'] = int(12 * bal_thin['pieces'] + 16 * out['bands_nonlit'])
     out['B1_bytes_16'] = int(16 * bal_thin['pieces'] + 16 * out['bands_nonlit'])
@@ -219,11 +220,14 @@ def run(i, sim=True):
         assert np.all(eidx[succD] - bptr[eidx] <= 3) and np.all(eidx[succD] >= bptr[eidx])
         out['B2_window_steps_hist'] = np.bincount(eidx[succD] - bptr[eidx], minlength=4).astype(int).tolist()
         res = {}
-        for rs in (12, 16):
+        for rs in (8, 12, 16):
             base = bptr[eidx[tourD]]                              # visit t loads window of its entry
             wa = (base * rs) >> 6; wb = ((base + 3) * rs + rs - 1) >> 6
             seq = np.stack((wa, wb), 1).ravel().tolist()
             res[f'B2_{rs}'] = seq
+        # 32 B records with the 3 following starts inlined (P10 Mv32 style): one line per visit, at entry(x_t)
+        res['B2_32inl'] = ((eidx[tourD] * 32) >> 6).tolist()
+        out['B2_bytes_32'] = int(32 * bal_b2['pieces'])
         # B1: literal visit -> window at thin piece ptr (pieces in F order, thin-balanced); non-literal: band rec,
         # terminal window, x' window
         bt = np.sort(bal_thin['dom'])
@@ -233,14 +237,15 @@ def run(i, sim=True):
         for rs in (12,):
             seq = []
             tgt = pidx[succD]
+            win = lambda k: (int(k * rs) >> 6, int((k + 3) * rs + rs - 1) >> 6)   # same 4-record window as B2
             for t in range(m):
                 d = tourD[t]
                 if litR[d]:
-                    seq.append(int(tgt[d] * rs) >> 6)
+                    seq.extend(win(tgt[d]))
                 else:
                     seq.append(OFF_B + ((int(bid[d]) * 16) >> 6))
-                    seq.append(int(pidy[d] * rs) >> 6)
-                    seq.append(int(tgt[d] * rs) >> 6)
+                    seq.extend(win(pidy[d]))
+                    seq.extend(win(tgt[d]))
             res[f'B1_{rs}'] = seq
         out['lru'] = {}
         for name, seq in [('open', lines_open)] + list(res.items()):

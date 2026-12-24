@@ -1,0 +1,96 @@
+blocks [221, 319, 30, 126, 246, 269, 291, 344]; thin groups (w 2-16) 122800
+
+[lf1.43] oracle groups 1548
+  w>=3 (Pass 1)                                          selected  67638  precision  2.10%  recall  91.6%  value-recall  98.9%
+  w>=6 (Pass 1)                                          selected  32580  precision  2.54%  recall  53.4%  value-recall  75.6%
+  w>=9 (Pass 1)                                          selected  20292  precision  2.75%  recall  36.1%  value-recall  58.7%
+  w>=3 & both L-neighbours thin (Pass 1)                 selected  54901  precision  1.95%  recall  69.3%  value-recall  75.0%
+  w>=3 & same-byte predecessor <= 4 runs back (Pass 1)   selected  24330  precision  1.39%  recall  21.8%  value-recall  23.0%
+  step1: G1 inside one run (l>=2)                        selected  91240  precision  1.70%  recall 100.0%  value-recall 100.0%
+  step1: G1 in thin run                                  selected  67606  precision  2.02%  recall  88.2%  value-recall  85.4%
+  step1: G1 tunnel (= whole run)                         selected  49637  precision  2.16%  recall  69.1%  value-recall  72.2%
+  step1: G1 in thick run                                 selected  23634  precision  0.77%  recall  11.8%  value-recall  14.6%
+  w>=3 & step1 thin                                      selected  39437  precision  3.15%  recall  80.2%  value-recall  84.3%
+  w>=3 & steps 1,2 thin                                  selected  31520  precision  3.52%  recall  71.8%  value-recall  75.0%
+  w>=3 & steps 1,2,3 thin                                selected  26725  precision  3.65%  recall  63.0%  value-recall  67.5%
+  w>=6 & steps 1,2 thin                                  selected  14451  precision  4.02%  recall  37.5%  value-recall  53.5%
+  w>=3 & kret(8)>=4 (8 steps walked)                     selected  31585  precision  3.73%  recall  76.1%  value-recall  82.0%
+  w>=3 & kret(16)>=8 (16 steps)                          selected  25841  precision  3.79%  recall  63.3%  value-recall  79.9%
+  w>=3 & kret(32)>=12 (32 steps)                         selected  22908  precision  3.88%  recall  57.4%  value-recall  79.6%
+  w>=6 & kret(32)>=16 (32 steps)                         selected   7902  precision  4.23%  recall  21.6%  value-recall  51.4%
+
+[lf2.85] oracle groups 1161
+  w>=3 (Pass 1)                                          selected  67638  precision  1.72%  recall  99.9%  value-recall 100.0%
+  w>=6 (Pass 1)                                          selected  32580  precision  2.14%  recall  60.0%  value-recall  81.5%
+  w>=9 (Pass 1)                                          selected  20292  precision  2.38%  recall  41.5%  value-recall  65.0%
+  w>=3 & both L-neighbours thin (Pass 1)                 selected  54901  precision  1.59%  recall  75.3%  value-recall  75.7%
+  w>=3 & same-byte predecessor <= 4 runs back (Pass 1)   selected  24330  precision  1.04%  recall  21.7%  value-recall  19.8%
+  step1: G1 inside one run (l>=2)                        selected  91240  precision  1.27%  recall 100.0%  value-recall 100.0%
+  step1: G1 in thin run                                  selected  67606  precision  1.56%  recall  90.6%  value-recall  89.6%
+  step1: G1 tunnel (= whole run)                         selected  49637  precision  1.76%  recall  75.4%  value-recall  78.8%
+  step1: G1 in thick run                                 selected  23634  precision  0.46%  recall   9.4%  value-recall  10.4%
+  w>=3 & step1 thin                                      selected  39437  precision  2.67%  recall  90.5%  value-recall  89.6%
+  w>=3 & steps 1,2 thin                                  selected  31520  precision  3.05%  recall  82.9%  value-recall  81.1%
+  w>=3 & steps 1,2,3 thin                                selected  26725  precision  3.28%  recall  75.5%  value-recall  75.1%
+  w>=6 & steps 1,2 thin                                  selected  14451  precision  3.67%  recall  45.7%  value-recall  63.8%
+  w>=3 & kret(8)>=4 (8 steps walked)                     selected  31585  precision  3.31%  recall  89.9%  value-recall  87.6%
+  w>=3 & kret(16)>=8 (16 steps)                          selected  25841  precision  3.50%  recall  78.0%  value-recall  86.6%
+  w>=3 & kret(32)>=12 (32 steps)                         selected  22908  precision  3.64%  recall  71.8%  value-recall  87.5%
+  w>=6 & kret(32)>=16 (32 steps)                         selected   7902  precision  4.51%  recall  30.7%  value-recall  62.4%
+
+[lf2.85p] oracle groups 1393
+  w>=3 (Pass 1)                                          selected  67638  precision  2.05%  recall  99.6%  value-recall 100.0%
+  w>=6 (Pass 1)                                          selected  32580  precision  2.44%  recall  57.1%  value-recall  79.5%
+  w>=9 (Pass 1)                                          selected  20292  precision  2.59%  recall  37.7%  value-recall  62.1%
+  w>=3 & both L-neighbours thin (Pass 1)                 selected  54901  precision  1.90%  recall  75.0%  value-recall  75.8%
+  w>=3 & same-byte predecessor <= 4 runs back (Pass 1)   selected  24330  precision  1.21%  recall  21.2%  value-recall  19.2%
+  step1: G1 inside one run (l>=2)                        selected  91240  precision  1.53%  recall 100.0%  value-recall 100.0%
+  step1: G1 in thin run                                  selected  67606  precision  1.86%  recall  90.3%  value-recall  90.1%
+  step1: G1 tunnel (= whole run)                         selected  49637  precision  2.05%  recall  73.2%  value-recall  79.0%
+  step1: G1 in thick run                                 selected  23634  precision  0.57%  recall   9.7%  value-recall   9.9%
+  w>=3 & step1 thin                                      selected  39437  precision  3.18%  recall  89.9%  value-recall  90.1%
+  w>=3 & steps 1,2 thin                                  selected  31520  precision  3.64%  recall  82.3%  value-recall  82.2%
+  w>=3 & steps 1,2,3 thin                                selected  26725  precision  3.90%  recall  74.7%  value-recall  76.5%
+  w>=6 & steps 1,2 thin                                  selected  14451  precision  4.13%  recall  42.9%  value-recall  62.9%
+  w>=3 & kret(8)>=4 (8 steps walked)                     selected  31585  precision  3.93%  recall  89.1%  value-recall  88.5%
+  w>=3 & kret(16)>=8 (16 steps)                          selected  25841  precision  4.07%  recall  75.5%  value-recall  87.2%
+  w>=3 & kret(32)>=12 (32 steps)                         selected  22908  precision  4.18%  recall  68.7%  value-recall  87.9%
+  w>=6 & kret(32)>=16 (32 steps)                         selected   7902  precision  4.64%  recall  26.3%  value-recall  61.4%
+
+[lf7.9p] oracle groups 828
+  w>=3 (Pass 1)                                          selected  67638  precision  1.22%  recall 100.0%  value-recall 100.0%
+  w>=6 (Pass 1)                                          selected  32580  precision  1.94%  recall  76.3%  value-recall  95.8%
+  w>=9 (Pass 1)                                          selected  20292  precision  2.19%  recall  53.6%  value-recall  78.7%
+  w>=3 & both L-neighbours thin (Pass 1)                 selected  54901  precision  1.16%  recall  76.8%  value-recall  78.0%
+  w>=3 & same-byte predecessor <= 4 runs back (Pass 1)   selected  24330  precision  0.72%  recall  21.0%  value-recall  18.9%
+  step1: G1 inside one run (l>=2)                        selected  91240  precision  0.91%  recall 100.0%  value-recall 100.0%
+  step1: G1 in thin run                                  selected  67606  precision  1.16%  recall  94.6%  value-recall  93.8%
+  step1: G1 tunnel (= whole run)                         selected  49637  precision  1.31%  recall  78.7%  value-recall  84.4%
+  step1: G1 in thick run                                 selected  23634  precision  0.19%  recall   5.4%  value-recall   6.2%
+  w>=3 & step1 thin                                      selected  39437  precision  1.99%  recall  94.6%  value-recall  93.8%
+  w>=3 & steps 1,2 thin                                  selected  31520  precision  2.32%  recall  88.4%  value-recall  86.6%
+  w>=3 & steps 1,2,3 thin                                selected  26725  precision  2.54%  recall  82.0%  value-recall  80.6%
+  w>=6 & steps 1,2 thin                                  selected  14451  precision  3.71%  recall  64.7%  value-recall  82.4%
+  w>=3 & kret(8)>=4 (8 steps walked)                     selected  31585  precision  2.50%  recall  95.4%  value-recall  94.8%
+  w>=3 & kret(16)>=8 (16 steps)                          selected  25841  precision  2.75%  recall  85.9%  value-recall  94.8%
+  w>=3 & kret(32)>=12 (32 steps)                         selected  22908  precision  2.88%  recall  79.7%  value-recall  95.6%
+  w>=6 & kret(32)>=16 (32 steps)                         selected   7902  precision  4.94%  recall  47.1%  value-recall  84.0%
+
+[bs5.7] oracle groups 1341
+  w>=3 (Pass 1)                                          selected  67638  precision  1.98%  recall 100.0%  value-recall 100.0%
+  w>=6 (Pass 1)                                          selected  32580  precision  2.64%  recall  64.1%  value-recall  87.3%
+  w>=9 (Pass 1)                                          selected  20292  precision  2.85%  recall  43.2%  value-recall  67.9%
+  w>=3 & both L-neighbours thin (Pass 1)                 selected  54901  precision  1.85%  recall  75.6%  value-recall  77.4%
+  w>=3 & same-byte predecessor <= 4 runs back (Pass 1)   selected  24330  precision  1.73%  recall  31.3%  value-recall  39.1%
+  step1: G1 inside one run (l>=2)                        selected  91240  precision  1.47%  recall 100.0%  value-recall 100.0%
+  step1: G1 in thin run                                  selected  67606  precision  1.35%  recall  68.1%  value-recall  55.4%
+  step1: G1 tunnel (= whole run)                         selected  49637  precision  1.37%  recall  50.9%  value-recall  41.6%
+  step1: G1 in thick run                                 selected  23634  precision  1.81%  recall  31.9%  value-recall  44.6%
+  w>=3 & step1 thin                                      selected  39437  precision  2.32%  recall  68.1%  value-recall  55.4%
+  w>=3 & steps 1,2 thin                                  selected  31520  precision  2.34%  recall  55.1%  value-recall  41.7%
+  w>=3 & steps 1,2,3 thin                                selected  26725  precision  2.25%  recall  44.8%  value-recall  33.4%
+  w>=6 & steps 1,2 thin                                  selected  14451  precision  2.66%  recall  28.6%  value-recall  31.7%
+  w>=3 & kret(8)>=4 (8 steps walked)                     selected  31585  precision  2.36%  recall  55.6%  value-recall  43.6%
+  w>=3 & kret(16)>=8 (16 steps)                          selected  25841  precision  2.34%  recall  45.0%  value-recall  37.6%
+  w>=3 & kret(32)>=12 (32 steps)                         selected  22908  precision  2.31%  recall  39.5%  value-recall  37.1%
+  w>=6 & kret(32)>=16 (32 steps)                         selected   7902  precision  1.73%  recall  10.2%  value-recall  20.2%

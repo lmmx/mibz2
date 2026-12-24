@@ -1,0 +1,34 @@
+[0] haircut bars: pf 9.63 ms (+1.58), direct 12.66 ms (+2.08)
+[1] candidate K   34.09: A_max 146.76 ( 9.69 ns/run, 25.20 ns/phrase); haircut 145.18 ( 9.59 ns/run); A_10  85.07 (5.62 ns/run)
+[1] checker K     47.15: A_max 133.70 ( 8.83 ns/run, 22.96 ns/phrase); haircut 132.12 ( 8.73 ns/run); A_10  72.01 (4.76 ns/run)
+[1] K lo          38.00: A_max 142.85 ( 9.43 ns/run, 24.53 ns/phrase); haircut 141.27 ( 9.33 ns/run); A_10  81.16 (5.36 ns/run)
+[1] K hi          54.10: A_max 126.75 ( 8.37 ns/run, 21.76 ns/phrase); haircut 125.17 ( 8.27 ns/run); A_10  65.06 (4.30 ns/run)
+    run-decoding touch psum_avx2 1T: 0.296 ns x r = 4.48 ms of A
+    run-decoding touch pass1_thin_run: 0.86 ns x r = 13.02 ms of A
+    run-decoding touch pass1 stage pf per MTF record: 2.046 ns x mtf = 33.39 ms of A
+[2] tau 2: K  18.48M steps 104.85M | checker floors-only @1.33/1.33  182.2 | full non-walk (disc L2-MLP 1.33)  119.8 ms -> walk break-even  0.58 ns/step (haircut  0.57); body @1.33 walk  259.2
+[2] tau 2: K  18.48M steps 104.85M | checker floors-only @1.33/1.33  182.2 | full non-walk (disc stream 2.90)  148.8 ms -> walk break-even  0.31 ns/step (haircut  0.29); body @1.33 walk  288.2
+[2] tau 3: K  20.78M steps  69.90M | checker floors-only @1.33/1.33  138.7 | full non-walk (disc L2-MLP 1.33)  105.9 ms -> walk break-even  1.07 ns/step (haircut  1.05); body @1.33 walk  198.8
+[2] tau 3: K  20.78M steps  69.90M | checker floors-only @1.33/1.33  138.7 | full non-walk (disc stream 2.90)  138.5 ms -> walk break-even  0.61 ns/step (haircut  0.58); body @1.33 walk  231.4
+[2] tau 4: K  22.81M steps  52.42M | checker floors-only @1.33/1.33  118.2 | full non-walk (disc L2-MLP 1.33)  100.6 ms -> walk break-even  1.53 ns/step (haircut  1.50); body @1.33 walk  170.3
+[2] tau 4: K  22.81M steps  52.42M | checker floors-only @1.33/1.33  118.2 | full non-walk (disc stream 2.90)  136.4 ms -> walk break-even  0.85 ns/step (haircut  0.82); body @1.33 walk  206.1
+[3] greedy4 s=11 (1066 grp): net 10.97 ms x1; bar 8.05: room  2.91 ms =  1.08 ns per thin group (105,469 / 8 blk),  0.82 ns per thin run w>=2 (x1 3.53M)
+[3] greedy4 s=11 (1066 grp): net 10.97 ms x1; haircut 9.63: room  1.33 ms =  0.49 ns per thin group (105,469 / 8 blk),  0.38 ns per thin run w>=2 (x1 3.53M)
+[3] greedy4 s=0 (1596 grp): net 12.01 ms x1; bar 8.05: room  3.96 ms =  1.47 ns per thin group (105,469 / 8 blk),  1.12 ns per thin run w>=2 (x1 3.53M)
+[3] greedy4 s=0 (1596 grp): net 12.01 ms x1; haircut 9.63: room  2.38 ms =  0.88 ns per thin group (105,469 / 8 blk),  0.67 ns per thin run w>=2 (x1 3.53M)
+    checker's stated budget: 0.43 ms/8 blk / 105k = 4.08 ns (= whole net, zero margin)
+[4] literal-streaks opt: net  +4.91 vs bar 8.05 (-3.14) vs haircut 9.63 (-4.72); max construction for haircut bar 5.64 ms = 0.94 ns/removed row
+[4] literal-streaks pes: net -12.59 vs bar 8.05 (-20.64) vs haircut 9.63 (-22.22); max construction for haircut bar 4.67 ms = 0.78 ns/removed row
+[4] literal-streaks CA4: net +11.27 vs bar 8.05 (+3.22) vs haircut 9.63 (+1.64); max construction for haircut bar 5.64 ms = 0.94 ns/removed row
+[4] literal-streaks CA4 pes: net +10.30 vs bar 8.05 (+2.25) vs haircut 9.63 (+0.67); max construction for haircut bar 4.67 ms = 0.78 ns/removed row
+[5] V5-D pf NET  6.83: vs bar -1.22, vs haircut -2.80 (A1 parse FREE)
+[5] V5-D direct NET 11.21: vs bar +0.63, vs haircut -1.45 (A1 parse FREE)
+[5] V5-D direct UB est 12.30: vs bar +1.72, vs haircut -0.36 (A1 parse FREE)
+[6] lazy L=8 favourable: margin  7.70 -> c_t <= 0.393 ns; haircut margin  6.12 -> c_t <= 0.312 ns/walked step
+[6] lazy L=8 honest hot: margin  5.41 -> c_t <= 0.276 ns; haircut margin  3.83 -> c_t <= 0.195 ns/walked step
+[6] lazy L=8 honest DRAM: margin  2.54 -> c_t <= 0.130 ns; haircut margin  0.96 -> c_t <= 0.049 ns/walked step
+    skipped-long share 0.000 of U: value change vs assumed 10%  -6.58 ms
+    skipped-long share 0.050 of U: value change vs assumed 10%  -3.29 ms
+    skipped-long share 0.093 of U: value change vs assumed 10%  -0.46 ms
+    skipped-long share 0.100 of U: value change vs assumed 10%  +0.00 ms
+    skipped-long share 0.150 of U: value change vs assumed 10%  +3.29 ms

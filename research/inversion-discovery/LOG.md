@@ -17,3 +17,4 @@
   stages on the VM; the dependent-step floor alone is above them. STOP for the body, scope and reopen in
   principal/notes.md P9. Lesson for later waves: per-word-byte dependent lookups cost >= ~8 ns on this VM;
   elimination's sharing (2.67M node steps vs 12.07M word bytes) is why Open's construction is competitive.
+- 2026-12-24 ~18:25Z: wave 2 complete (5 inventors, 5 checks, 2 rankers; checkpoint 7e5fc649). P10.2 recorded (prb emission decomposition: band control and step latency dominate, not emission). Lane: tower not admitted (P10.3). Wave 6 launched (wf_7ffaa000-285): completeness-audit, mtf-window, identifier-io-bound, a-ind-census, hybrid-regions; ranker computes the structure x floors frontier.

@@ -404,6 +404,24 @@ def run(i):
     own_all = np.concatenate(([WLd[0]], own))
     out.update(p10_own_lookups=int(own_all.sum()), p10_reused=int(reuse.sum()), p10_full_reuse=int(full.sum()),
                p8_lookups=int(WLd.sum()), p10_own_nonliteral=int(own_all[nl].sum()))
+    rnl = reuse[nl[1:]]
+    out["p10_reuse_nl_hist_0_1to8_9to32_33to64_65plus"] = np.histogram(rnl, bins=[0, 1, 9, 33, 65, 10**9])[0].tolist()
+    # segments = (R-component) x (F-piece of the band's first row): tasks of a forward lane walk
+    psi = b.psi()
+    thick = ~R
+    fh = np.ones(n, bool); fh[1:] = (L[1:] != L[:-1]) | (thick[1:] & ~thick[:-1])
+    fid = np.full(n, -1, np.int64); fid[thick] = np.cumsum(thick & fh)[thick] - 1
+    lab = fid[psi]; F = L[psi]
+    newp = np.ones(n, bool); newp[1:] = (lab[1:] != lab[:-1]) | (F[1:] != F[:-1])
+    pidx = np.cumsum(newp) - 1
+    seg = cf.astype(np.int64) * (int(pidx.max()) + 1) + pidx[xf]
+    lit = WLd == 1
+    useg_l, cnt_l = np.unique(seg[lit], return_counts=True)
+    useg_n, cnt_n = np.unique(seg[nl], return_counts=True)
+    out.update(literal_segments=int(len(useg_l)), literal_bands_per_segment_max=int(cnt_l.max()),
+               nonliteral_segments=int(len(useg_n)),
+               nl_bands_per_segment_hist_1_2_3_4_8_16plus=np.histogram(cnt_n, bins=[1, 2, 3, 4, 8, 16, 10**9])[0].tolist(),
+               mixed_segments=int(len(np.intersect1d(useg_l, useg_n))))
     out.update(lane_stats(work_p8, "p8"))
     out.update(lane_stats(own_all[nl], "p10"))
     cat = np.minimum(own_all[nl], 65)

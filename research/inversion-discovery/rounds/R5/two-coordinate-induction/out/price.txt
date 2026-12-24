@@ -1,0 +1,54 @@
+== A. Two-phase Rauzy induction (alternating G and Q), ThinQ+Bands -> Output, x1 ms pf ==
+LB = steps x 4.50 + rules x 0.204 + opens x 1.33 + long leaves x 9.43 + repeats x 0.52 + residual chase W x 1.433 + settle;
+     short/empty leaves charged 0 (favourable). REAL uses 11.00 ns per step (Open's own elimination stage).
+  DI   W=m    steps 0.5489 m: steps   65.6 | LB body  152.7 vs 99.6 -> margin   -53.1 | REAL  247.4 | +Open constr  233.9 vs Runs->Output 180.85
+  DI   W=m/4  steps 1.0368 m: steps  124.0 | LB body  198.7 vs 99.6 -> margin   -99.1 | REAL  377.8 | +Open constr  280.0 vs Runs->Output 180.85
+  DI   W=1    steps 1.2419 m: steps  148.5 | LB body  221.4 vs 99.6 -> margin  -121.8 | REAL  435.9 | +Open constr  302.7 vs Runs->Output 180.85
+  ID   W=m    steps 0.5517 m: steps   66.0 | LB body  156.8 vs 99.6 -> margin   -57.2 | REAL  252.1 | +Open constr  238.0 vs Runs->Output 180.85
+  ID   W=m/4  steps 1.0408 m: steps  124.4 | LB body  203.1 vs 99.6 -> margin  -103.5 | REAL  382.8 | +Open constr  284.3 vs Runs->Output 180.85
+  ID   W=1    steps 1.2468 m: steps  149.1 | LB body  226.0 vs 99.6 -> margin  -126.4 | REAL  441.3 | +Open constr  307.2 vs Runs->Output 180.85
+  CH4  W=m    steps 0.5624 m: steps   67.2 | LB body  154.3 vs 99.6 -> margin   -54.7 | REAL  251.4 | +Open constr  235.5 vs Runs->Output 180.85
+  CH4  W=m/4  steps 1.0702 m: steps  128.0 | LB body  204.4 vs 99.6 -> margin  -104.8 | REAL  389.2 | +Open constr  285.6 vs Runs->Output 180.85
+  CH4  W=1    steps 1.2753 m: steps  152.5 | LB body  227.1 vs 99.6 -> margin  -127.5 | REAL  447.3 | +Open constr  308.4 vs Runs->Output 180.85
+  CH64 W=m    steps 0.5555 m: steps   66.4 | LB body  153.3 vs 99.6 -> margin   -53.7 | REAL  249.3 | +Open constr  234.6 vs Runs->Output 180.85
+  CH64 W=m/4  steps 1.0636 m: steps  127.2 | LB body  204.5 vs 99.6 -> margin  -104.9 | REAL  388.1 | +Open constr  285.7 vs Runs->Output 180.85
+  CH64 W=1    steps 1.2631 m: steps  151.0 | LB body  226.1 vs 99.6 -> margin  -126.5 | REAL  444.2 | +Open constr  307.4 vs Runs->Output 180.85
+  best LB body 152.7 ms (DI at W=m): every checkpoint fails ThinQ+Bands->Output 99.60.
+  Composition alone (DI to W = m, = Open's links as an IET): 0.5489 m steps = 65.6 ms at 4.50 ns vs Open's wiring 8.99 ms (x7.3).
+  Marginal law below W = m: (steps(m/4) - steps(m)) / (0.75 m) = 0.651 steps per removed visit (DI); at LB step+open+rule
+  3.93 ns per removed visit vs <= 3.38 saved (Open's marginal visit): every further visit removed loses money.
+
+== B. Any stopping set S built by following itineraries (tiles), ThinQ+Bands -> Output, x1 ms pf ==
+body = tiles x TILE + P_S x PIECE + |S| x (chase 1.433 + one word copy 0.52) + flat word bytes x 0.017 + settle 14.50
+  D (Open tour, Q o G)           |S| 1.000 m tiles 1.098 m P_S 0.549 m: LB  193.0  REAL  405.9  (budget 99.6; margin LB  -93.4)
+  I (G o Q)                      |S| 1.000 m tiles 1.103 m P_S 0.551 m: LB  194.2  REAL  408.1  (budget 99.6; margin LB  -94.6)
+  D<m/2 u I<m/2 (CH2)            |S| 1.000 m tiles 0.954 m P_S 0.344 m: LB  155.2  REAL  299.3  (budget 99.6; margin LB  -55.6)
+  D<m/2 (DI residual m/2)        |S| 0.500 m tiles 1.244 m P_S 0.301 m: LB  133.5  REAL  276.2  (budget 99.6; margin LB  -33.9)
+  D<m/4                          |S| 0.250 m tiles 1.346 m P_S 0.155 m: LB  101.4  REAL  202.9  (budget 99.6; margin LB   -1.8)
+  I<m/2 (ID residual m/2)        |S| 0.500 m tiles 1.283 m P_S 0.314 m: LB  137.6  REAL  285.7  (budget 99.6; margin LB  -38.0)
+  non-literal rows, D            |S| 0.189 m tiles 1.360 m P_S 0.084 m: LB   87.3  REAL  167.7  (budget 99.6; margin LB  +12.3)
+  long rows (>16 B), D           |S| 0.068 m tiles 1.576 m P_S 0.043 m: LB   82.7  REAL  159.1  (budget 99.6; margin LB  +16.9)
+  run heads, D                   |S| 0.550 m tiles 1.992 m P_S 0.549 m: LB  203.3  REAL  451.9  (budget 99.6; margin LB -103.7)
+  G-piece starts, D              |S| 0.023 m tiles 2.000 m P_S 0.023 m: LB   93.5  REAL  180.7  (budget 99.6; margin LB   +6.1)
+  random 1/2, D                  |S| 0.500 m tiles 1.883 m P_S 0.454 m: LB  181.6  REAL  396.8  (budget 99.6; margin LB  -82.0)
+  random 1/4, D                  |S| 0.250 m tiles 1.974 m P_S 0.243 m: LB  139.0  REAL  293.1  (budget 99.6; margin LB  -39.4)
+  random 1/16, D                 |S| 0.062 m tiles 1.999 m P_S 0.062 m: LB  101.7  REAL  201.0  (budget 99.6; margin LB   -2.1)
+  non-literal D u literal I      |S| 1.000 m tiles 1.088 m P_S 0.522 m: LB  188.1  REAL  392.4  (budget 99.6; margin LB  -88.5)
+  non-literal I                  |S| 0.189 m tiles 1.424 m P_S 0.099 m: LB   92.5  REAL  179.9  (budget 99.6; margin LB   +7.1)
+  best LB with |S| < m: 82.7 ms (long rows (>16 B), D) > 99.6.
+  Rigorous floor for |S| < m from B3 (tiles >= C - |S| + P_S, P_S >= 1): body >= TILE x (C - |S|) + 1.953 x |S| + settle;
+    at TILE = 1.33: min over |S| in [0, m] = 53.4 ms (P_S, words and long leaves uncharged)
+    at TILE = 2.84: min over |S| in [0, m] = 74.0 ms (P_S, words and long leaves uncharged)
+  i.e. the pure bound needs the measured P_S / widths to close at TILE_LB; at the realised TILE it closes alone only
+  together with Open's visit content: see the verdict for the scoped statement.
+
+== C. Composed maps harvested on top of Open's paid elimination (item 3) ==
+  composed (Psi^2 strip-map) rows 0.0336 m -> saving ceiling with FREE composition and FREE words = 3.02 ms < bar 8.05
+  even all successor-deterministic rows (0.0974 m, not translations) = 8.75 ms ceiling (needs per-row composition anyway)
+
+== D. Depth coordinates: doubled tour through D -> I_2 (Psi^2 has 0.1121 m pieces there) ==
+  saving ceiling: m/2 visits x (chase 1.433 + spell 1.73) = 42.0 ms (links2 must still be wired on all m rows)
+  costs >= I_2 order 16.2 (0.4777 m key runs x pass1_thin_run 0.86, i9p:5167, + m x 0.2 merge) .. 108.9 (radix_pass_8b 4.1, i9p:5118)
+        + G' bands of the shifted retained set LF(R) (0.1026 m pieces x seal floor 5.92) 16.1 + its elimination (uncharged)
+        + two-step band records (0.1121 m x 5.92) 17.6 + second wiring 8.99
+  = >= 59.0 ms vs ceiling 42.0: net <= -17.0 ms, below the 8.05 bar before G' elimination and the 2-step dictionary.
