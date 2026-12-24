@@ -85,8 +85,9 @@ Recomputed from the bundle (MEASURED, insitu-10):
     not timed."
   - L255 and L256 are scoped "huge pages and reused buffers are not ruled out".
   - VM (map/harness.md F6): 16 KiB folios gave 58k faults and about 380 ms, against 211k faults and about 440 ms at W=4.
-- On the i9 every mTHP size is `never`. The 4 KiB page is the machine contract (#3906), and the library cannot change
-  it, so this lever is a platform or owner decision.
+- On the i9 every mTHP size is `never` and 2 MiB inherits `madvise` (contended-first-touch/readback/machine.txt:9-13).
+  The 4 KiB page is the machine contract (#3906), and the library cannot change it, so this lever is a platform or
+  owner decision.
 - PRICED range: 27.9 to 47.9 ms x1 for 16 to 64 KiB folios.
   - Inputs: the output faults' kernel 55.5 and store page walks 4.0.
   - The zeroing share of a fault is UNKNOWN, taken as 0.15 to 0.40. There is no kernel profile (kptr_restrict 1).
