@@ -1,0 +1,92 @@
+# Reading compressed input where it arrived
+
+Claim: `scanner-adaptive-seam-composed`. Base: master at 37155579.
+
+## The cost
+
+`BzReader::parallel` reads its source in 4 MiB chunks on one thread and scans them on another.
+The scanner copied every chunk onto the end of one window, and moved the window's tail down as
+it went. On the i9 at ten threads the scanner sets the time of the whole call: 147.4 ms of
+149.2 ms on Wikidata x4 (`docs/journal/2026-12-19-cost-planner.md`). An earlier i9 trace put
+the window's upkeep at 10.4 ms (`frontier/deltas/2026-11-28-scanner-adaptive-seam-window-verdict.md`).
+Together they bound the gain at about 7% of the call. That trace is from November; the upkeep
+has not been traced again on the i9.
+
+The same idea was refused in November, when eight workers were slower than the scanner and
+nothing it saved could show. It did gain at nine workers, where the scanner was the limit. That
+verdict stands for the decoder of the time.
+
+## The change
+
+- A chunk is read where the writer put it. At a chunk's end, only the bytes on either side of
+  the boundary are copied, into a buffer kept for that.
+- The scanner asks for a quarter more than its recent largest block (64 KiB to 1 MiB), not
+  always 2 MiB, so less is copied at a boundary. A block that runs past what it was given is
+  read again with at least 1 MiB.
+- Up to three spent chunks are kept for the writer, not one.
+
+It is smaller than the November prototype (`d6552b29`): one decaying peak in place of a 16-entry
+history, and no new trace marks. There is no unsafe code. The short first chunk is a sibling
+investigation's, `decoder-composition--input-arrival-window`.
+
+## Exploratory timings
+
+4-vCPU VM (Xeon, 2.1 GHz), paired rounds in alternating order, medians of ratios to master with
+bootstrap 95% intervals. These chose the design and decide nothing.
+
+In the first table the workers discard their blocks, so the scanner sets the time, as it does
+on the i9.
+
+| input | wall | scanner CPU |
+|---|---|---|
+| Wikidata x1 | 0.954 [0.917, 0.977] | 0.942 [0.912, 0.976] |
+| 3,532 distinct Wikidata blocks, first read after the design was fixed | 0.913 [0.891, 0.964] | 0.922 [0.891, 0.952] |
+| Wikidata x4 (earlier build, 512 KiB first lookahead, one spare chunk) | 0.940 [0.888, 0.996] | 0.951 [0.885, 0.993] |
+
+With real workers at 4 threads the workers set the time, and the wall does not move:
+
+| input | wall | scanner CPU |
+|---|---|---|
+| Wikidata x4 (same earlier build) | 0.995 [0.979, 1.038] | 0.961 [0.951, 0.965] |
+| text | 0.971 [0.960, 1.030] | 0.946 [0.925, 0.984] |
+| random | 1.008 [0.916, 1.077] | 0.954 [0.939, 0.968] |
+| records | 1.014 [0.951, 1.050] | 0.948 [0.918, 0.955] |
+| runs | 1.024 [0.963, 1.035] | 1.004 [0.938, 1.101] |
+| pattern | 0.982 [0.961, 1.010] | 1.071 [1.035, 1.127] |
+| onebyte | 0.986 [0.939, 1.034] | 1.051 [0.820, 1.167] |
+
+The `pattern` scan is slower beyond noise, by 0.05 ms of a 30 ms call.
+
+Keeping three spare chunks rather than one made no difference I could resolve (scanner CPU
+1.006 [0.989, 1.029] on x1). The sibling investigation measured a small gain from it. Peak RSS at
+4 threads, three runs each: Wikidata 63 to 68 MiB against 69 to 74, random 61 to 65 against
+72 to 76, text 66 to 69 against 62 to 68.
+
+The harness is `vm/`: `instrument.py` adds the scanner's thread clock and the discarding workers
+to a copy of each tree, `main.rs` reads a file to its end, `paired.py` pairs the runs.
+
+## Checks
+
+- The full test suite and clippy pass. Two tests are new: the window's views against the input
+  over random chunk and view sizes, and whole decodes and errors across chunk boundaries.
+- The 3,532 distinct blocks decode to their registered SHA-256 (2.67 GB); six generated corpora
+  decode as `bzip2` decodes them.
+- 150 damaged files, cut, bit-flipped or padded, mostly within 300 kB of a chunk boundary, give
+  the same bytes and then the same error as the base (`damaged.py`).
+
+## i9 registration (frozen before any i9 data)
+
+`bench-scanner-input-window-i9`: `BzReader::parallel` over a file, this change against the base,
+16 paired rounds of Wikidata x4 and x1, text and random at 4, 8, 10 and 20 threads, one CPU a
+core where there are cores enough. `score.py` holds the rule; `registered.sha256` pins it and
+the runner.
+
+**ADMIT** needs a Wikidata cell faster beyond noise at 8 or more threads, no Wikidata cell slower
+beyond noise, no `text` cell slower beyond noise by more than 1.5%, no `random` cell more than 5%
+slower, and no cell's peak RSS up by more than 10%.
+
+**Predictions.** Wikidata x4 at 10 threads 0.94 to 0.98, x1 less sure because its fixed costs are
+a larger share; level at 4 threads, where the workers set the time; peak RSS 0.88 to 1.0.
+
+If the whole-block pool of #3923 becomes the default where it wins, this change no longer runs
+there. It then matters only for the placements left on the scanner.
