@@ -1,6 +1,6 @@
 claim: decoder-composition--program-retained-ranks
 by: decoder-composition--program-retained-ranks
-outcome: continued
+outcome: partial
 evidence: research/composition-probes/program-retained-ranks/README.md (Composition), results/compose-vm-1.txt, results/guards-instructions.txt, results/b5-checks.txt
 
 # front-ranks composed with #3628 and #3925, and put forward as a default
