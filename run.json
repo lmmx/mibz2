@@ -5,11 +5,11 @@
   "custodian": "a1f9cd068d13134c",
   "custody_deadline": "2026-12-24T09:48:03Z",
   "mode": "swarm",
-  "reason": "08:01Z: one restart request sent to each peer (once only). Peer 1 connected and starting with the retained preference prompt; peer 2 still pending, disconnected (start apparently refused again); no further restart for peer 2, archive at deadline if never started; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "08:07Z: peer 1 running on the preference (refreshing current bot/equal vs top-win prices); peer 2 still pending after its single restart request, no further restart; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:03Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:01:34Z"
+  "updated_at": "2026-12-24T08:07:40Z"
 }
