@@ -1,0 +1,4 @@
+fit   117 blocks pf    : MODEL margin -0.95  SIM margin -0.47  NET margin -1.64 ms x1
+fit   117 blocks direct: MODEL margin +1.04  SIM margin +1.55  NET margin -0.06 ms x1
+held  116 blocks pf    : MODEL margin -0.00  SIM margin +0.55  NET margin -0.82 ms x1
+held  116 blocks direct: MODEL margin +2.54  SIM margin +3.13  NET margin +1.30 ms x1

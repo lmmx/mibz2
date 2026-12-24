@@ -1,0 +1,80 @@
+blocks [22, 77, 165, 202, 240, 297, 351, 411]  m = 897,851  n = 7,199,934  r = 522,623  thin runs = 494,079
+  p_G         20,789  0.0232 m
+  p_Ginv      20,789  0.0232 m
+  p_Q        490,625  0.5464 m
+  p_Qinv     490,625  0.5464 m
+  cells_D    495,301  0.5517 m
+  cells_I    492,825  0.5489 m
+  P_QG       492,825  0.5489 m
+  P_GQ       495,123  0.5515 m
+  P_Phi      511,414  0.5696 m
+  factor bound P(QG) <= p_G + p_Q - 1 on all blocks: True
+  repairs (cells_D - P_GQ): 178  (cells_I - P_QG): 0
+
+Psi^0: labelled pieces / m (rows = domain coordinate, columns = image coordinate; I = I_1, D = I_0)
+               D       I      I2      I3      I4      I8
+       D       -  0.5464  0.5921  0.6053  0.6144  0.6353
+       I  0.5464       -  0.4777  0.5273  0.5445  0.5811
+      I2  0.5921  0.4777       -  0.4486  0.4987  0.5503
+      I3  0.6053  0.5273  0.4486       -  0.4260  0.5199
+      I4  0.6144  0.5445  0.4987  0.4260       -  0.4893
+      I8  0.6353  0.5811  0.5503  0.5199  0.4893       -
+  cheapest pair: I3->I4 k=0 0.4260 m
+
+Psi^1: labelled pieces / m (rows = domain coordinate, columns = image coordinate; I = I_1, D = I_0)
+               D       I      I2      I3      I4      I8
+       D  0.5489  0.0232  0.4839  0.5321  0.5480  0.5835
+       I  0.6307  0.5515  0.1026  0.5140  0.5545  0.5889
+      I2  0.6423  0.5959  0.5238  0.1866  0.5054  0.5679
+      I3  0.6499  0.6087  0.5670  0.5110  0.4207  0.5568
+      I4  0.6566  0.6176  0.5817  0.5486  0.5257  0.5499
+      I8  0.6698  0.6377  0.6100  0.5870  0.5741  0.5438
+  cheapest pair: D->I k=1 0.0232 m;  cheapest self-coordinate: I3->I3 k=1 0.5110 m
+
+Psi^2: labelled pieces / m (rows = domain coordinate, columns = image coordinate; I = I_1, D = I_0)
+               D       I      I2      I3      I4      I8
+       D  0.6316  0.5534  0.1121  0.5168  0.5568  0.5903
+       I  0.6664  0.6322  0.5739  0.2430  0.5524  0.6056
+      I2  0.6732  0.6436  0.6135  0.5608  0.4768  0.5983
+      I3  0.6788  0.6511  0.6253  0.5950  0.5749  0.5965
+      I4  0.6835  0.6577  0.6338  0.6074  0.5922  0.5939
+      I8  0.6925  0.6709  0.6521  0.6316  0.6207  0.6052
+  cheapest pair: D->I2 k=2 0.1121 m;  cheapest self-coordinate: I4->I4 k=2 0.5922 m
+
+Psi^3: labelled pieces / m (rows = domain coordinate, columns = image coordinate; I = I_1, D = I_0)
+               D       I      I2      I3      I4      I8
+       D  0.6670  0.6332  0.5754  0.2476  0.5544  0.6068
+       I  0.6902  0.6673  0.6437  0.6000  0.5182  0.6306
+      I2  0.6952  0.6740  0.6540  0.6315  0.6131  0.6305
+      I3  0.6990  0.6795  0.6611  0.6419  0.6280  0.6307
+      I4  0.7015  0.6841  0.6674  0.6496  0.6374  0.6302
+      I8  0.7088  0.6931  0.6792  0.6654  0.6557  0.6455
+  cheapest pair: D->I3 k=3 0.2476 m;  cheapest self-coordinate: I4->I4 k=3 0.6374 m
+
+Psi^4: labelled pieces / m (rows = domain coordinate, columns = image coordinate; I = I_1, D = I_0)
+               D       I      I2      I3      I4      I8
+       D  0.6906  0.6679  0.6445  0.6012  0.5199  0.6315
+       I  0.7082  0.6908  0.6751  0.6576  0.6435  0.6578
+      I2  0.7117  0.6957  0.6814  0.6666  0.6566  0.6588
+      I3  0.7137  0.6996  0.6867  0.6731  0.6648  0.6598
+      I4  0.7156  0.7020  0.6906  0.6783  0.6707  0.6611
+      I8  0.7217  0.7092  0.6991  0.6891  0.6830  0.6755
+  cheapest pair: D->I4 k=4 0.5199 m;  cheapest self-coordinate: I4->I4 k=4 0.6707 m
+
+Psi^8: labelled pieces / m (rows = domain coordinate, columns = image coordinate; I = I_1, D = I_0)
+               D       I      I2      I3      I4      I8
+       D  0.7426  0.7337  0.7275  0.7214  0.7178  0.7134
+       I  0.7505  0.7426  0.7377  0.7340  0.7316  0.7281
+      I2  0.7516  0.7439  0.7391  0.7356  0.7334  0.7300
+      I3  0.7527  0.7451  0.7404  0.7369  0.7348  0.7316
+      I4  0.7538  0.7463  0.7418  0.7384  0.7363  0.7332
+      I8  0.7578  0.7506  0.7463  0.7431  0.7412  0.7384
+  cheapest pair: D->I8 k=8 0.7134 m;  cheapest self-coordinate: I4->I4 k=8 0.7363 m
+
+summary (k, cheapest any pair, cheapest self pair):
+  k=0: I3->I4 k=0     0.4260 m   self: -              nan m
+  k=1: D->I k=1       0.0232 m   self: I3->I3 k=1     0.5110 m
+  k=2: D->I2 k=2      0.1121 m   self: I4->I4 k=2     0.5922 m
+  k=3: D->I3 k=3      0.2476 m   self: I4->I4 k=3     0.6374 m
+  k=4: D->I4 k=4      0.5199 m   self: I4->I4 k=4     0.6707 m
+  k=8: D->I8 k=8      0.7134 m   self: I4->I4 k=8     0.7363 m

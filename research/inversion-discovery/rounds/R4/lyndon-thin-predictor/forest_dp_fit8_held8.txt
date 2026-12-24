@@ -1,0 +1,21 @@
+block 240: groups 11726, co-travelling 11723, with parent 7423, DP prefix > l: 0, mean k(DP) 26.3 vs mean l 58.9, rem(DP)/rem on candidates 0.394
+block 280: groups 20361, co-travelling 20359, with parent 12143, DP prefix > l: 0, mean k(DP) 14.3 vs mean l 69.9, rem(DP)/rem on candidates 0.265
+block 333: groups 13437, co-travelling 13432, with parent 8911, DP prefix > l: 0, mean k(DP) 22.7 vs mean l 93.2, rem(DP)/rem on candidates 0.345
+block 411: groups 15981, co-travelling 15977, with parent 10942, DP prefix > l: 0, mean k(DP) 23.5 vs mean l 79.8, rem(DP)/rem on candidates 0.286
+block 252: groups 12382, co-travelling 12380, with parent 8040, DP prefix > l: 0, mean k(DP) 22.3 vs mean l 80.1, rem(DP)/rem on candidates 0.317
+block 297: groups 13829, co-travelling 13829, with parent 9390, DP prefix > l: 0, mean k(DP) 32.0 vs mean l 118.2, rem(DP)/rem on candidates 0.381
+block 369: groups 12583, co-travelling 12580, with parent 8290, DP prefix > l: 0, mean k(DP) 22.7 vs mean l 77.6, rem(DP)/rem on candidates 0.440
+block 421: groups 12773, co-travelling 12770, with parent 8409, DP prefix > l: 0, mean k(DP) 27.4 vs mean l 97.0, rem(DP)/rem on candidates 0.249
+s=0.0: DP-prefix oracle (no walk, continuations forfeited) fit 13.10, held 14.20 ms x233; accepted 6517, mean u length 29.6 B, long-u copy surcharge 0.21 ms x233 (inside the oracle)
+s=11.0: DP-prefix oracle (no walk, continuations forfeited) fit 10.31, held 11.31 ms x233; accepted 3521, mean u length 35.0 B, long-u copy surcharge 0.14 ms x233 (inside the oracle)
+s	lookup	DP read	widths (fit)	UB fit	UB held	UB pooled (bar 8.05)
+0.0	2.85	2.85	6..16	5.66	6.37	6.03	(P9.3 realised x2)
+0.0	2.85	2.27	6..16	6.04	6.75	6.40	(realised lookup + L2 dependent hop)
+0.0	2.85	3.91	7..16	5.09	5.86	5.48	(realised lookup + L2 dependent hop 10T)
+0.0	2.85	7.9	8..16	3.08	3.82	3.46	(realised lookup + P9 scalar dependent step)
+0.0	1.15	2.27	5..16	7.61	8.44	8.03	(MLP hop + L2 dependent hop (UNREALISED lookup))
+11.0	2.85	2.85	8..16	4.20	5.00	4.61	(P9.3 realised x2)
+11.0	2.85	2.27	7..16	4.51	5.32	4.92	(realised lookup + L2 dependent hop)
+11.0	2.85	3.91	8..16	3.68	4.48	4.09	(realised lookup + L2 dependent hop 10T)
+11.0	2.85	7.9	9..16	1.85	2.74	2.31	(realised lookup + P9 scalar dependent step)
+11.0	1.15	2.27	6..16	5.89	6.64	6.27	(MLP hop + L2 dependent hop (UNREALISED lookup))

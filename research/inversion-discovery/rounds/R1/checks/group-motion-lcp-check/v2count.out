@@ -1,0 +1,7 @@
+1 phrases 2184 groups 1632 served1 1373 | candidate 2184 1632 1373
+47 phrases 1868 groups 1549 served1 1333 | candidate 1868 1549 1333
+120 phrases 2293 groups 1696 served1 1405 | candidate 2293 1696 1405
+218 phrases 2501 groups 2040 served1 1765 | candidate 2501 2040 1765
+291 phrases 2246 groups 1775 served1 1494 | candidate 2246 1775 1494
+399 phrases 2607 groups 2158 served1 1885 | candidate 2607 2158 1885
+{'ph': 13699, 'g': 10850, 'g1': 9255, 'cph': 13699, 'cg': 10850, 'cg1': 9255} served-1 share 0.853 sharing factor 1.263

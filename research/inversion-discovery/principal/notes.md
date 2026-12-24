@@ -345,3 +345,23 @@ This corrects P10's attribution. The record emission is NOT the floor. The per-b
 the serial step latency are. A SIMD form removes the latency (2.84 ns/lookup measured) but keeps a scalar refill per band.
 Estimates: without reuse about 34 + 8 + 7 + 4 = 53 ms; with reuse about 14 + 20 + 7 + 4 = 45 ms. Open's replaced stages
 are about 55 ms on the same VM. Both stay near break-even, about 1 bar at best: per-band control is the crux.
+
+**P10.3 Native-lane decision after wave 2 (R2 rankers) and R4 construction-lower-bound.**
+RANKING-1 nominated streaming-induction (offline fusion of the arena into Pass 1) and cut-orbit-bands (the tower) for
+the lane; RANKING-2 nominated none.
+
+The fusion is a constant-factor change inside the shipped Open stages: it is outside this campaign, and it is left
+to the typed-hole campaign (W4 implicit-link census).
+
+The tower is not admitted. The decision uses measured and proved prices, not hope:
+- R4 construction-lower-bound (model M, all interval-composition constructions of the sealed bands, any order) puts
+  the tower at 2.26x Open's compositions: 6.04M compressed events against Open's 2.67M steps.
+- The pf saving therefore needs a tower event at <= 0.44 of Open's step price, all-in, plus ~5 ns per band.
+- The comparable measured VM prices are P10.2's 6 ns per serial own lookup and 15-20 ns per band start (control, not
+  stores). The interleaved lanes measured slower in P10 (prk).
+- At the updated V6 budget (35.28) the R2 check's central (38.59) already fails.
+Reopen the tower only with a branch-free event core measured at <= ~2 ns/event VM all-in. The R5 band-record-floor /
+R3 W3-4 predicated-emission screen is the test for that.
+
+The lane stays idle until a ranker produces a checked margin. That is also what the user's rule asks: "only the top
+one or two genuinely viable mechanisms".

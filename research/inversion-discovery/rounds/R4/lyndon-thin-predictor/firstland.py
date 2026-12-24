@@ -119,7 +119,7 @@ def plan(T, extra, two_stage):
         gain_w = -MERGE * sum(T['cells'][k][2] for k in ks)
         cw1, cw2 = set(), set()
         for g, kk in g1.items():
-            keep = [k for k in kk if T['cells'][k][0] + LOOK * T['cells'][k][3] > extra * T['cells'][k][1]]
+            keep = [k for k in kk if extra == 0 or T['cells'][k][0] + LOOK * T['cells'][k][3] > extra * T['cells'][k][1]]
             gg = sum(T['cells'][k][0] + LOOK * T['cells'][k][3] - extra * T['cells'][k][1] for k in keep) - \
                 LOOK * sum(T['cells'][k][1] for k in kk)
             if gg > 0 or not two_stage:
@@ -138,7 +138,8 @@ def combine(ff, hf):
     scH, scF = M_X1 / H['m'] / 1e6, M_X1 / F['m'] / 1e6
     scP = M_X1 / (H['m'] + F['m']) / 1e6
     print(f'fit {F["ids"]} -> held {H["ids"]}  (ms x233; bar 8.05)')
-    for label, extra, two in (('perfect discrimination right after the first landing lookup', 0.0, True),
+    for label, extra, two in (('perfect discrimination right after the first landing lookup, (w, t1)-chosen lookups', 0.0, True),
+                              ('perfect discrimination right after the first landing lookup, w-gate only', 0.0, False),
                               ('first-landing cells, single stage; false passes pay one more band step', 2 * LOOK, False),
                               ('first-landing cells, two stage; false passes pay one more band step', 2 * LOOK, True)):
         P = plan(F, extra, two)

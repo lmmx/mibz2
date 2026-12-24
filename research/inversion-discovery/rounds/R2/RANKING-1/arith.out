@@ -1,0 +1,53 @@
+== cut-orbit-bands (Strips->Bands; replaced 47.84 pf, budget 39.79, bar 8.05)
+  candidate Tier B                   cost  33.86  saving  13.98  margin vs pf  +5.93
+  check C1+C2+C3 lo                  cost  32.81  saving  15.03  margin vs pf  +6.98
+  check C1+C2+C3 hi                  cost  34.31  saving  13.53  margin vs pf  +5.48
+  check central C4 mid               cost  38.59  saving   9.25  margin vs pf  +1.20
+  check C4 lo                        cost  37.84  saving  10.00  margin vs pf  +1.95
+  check C4 hi                        cost  39.34  saving   8.50  margin vs pf  +0.45
+  check elim_step_l2 per event lo    cost  41.24  saving   6.60  margin vs pf  -1.45
+  check elim_step_l2 hi              cost  42.74  saving   5.10  margin vs pf  -2.95
+  P9.3 risk: 6.04M compressed events at 2.85 instead of 1.33 ns: +9.18 ms -> Tier B 43.04
+  P9.3 risk on root/search events only: 10.76 ms for 3.77M events
+  Pass-1 emission credit (SI proxy 0.67 ns/strip): 2.59 ms -> central 36.00, saving 11.84
+  Pass-1 emission credit (R3 M3 derived): 2.37 ms -> central 36.22, saving 11.62
+  per-band charge in Tier B: records 0.52 + band-end miss 3.65 = 4.17 ns/band (+ LONG, inline16)
+  P10 realised per-band handling 25-40 ns VM x 827,858 = 20.7-33.1 ms-equivalent (reject-side only)
+== streaming-induction offline-fused arena (replaced arena 8.823 + strips_raw 0.054)
+  store floor, implicit links (check) 3.4 stores ~1.7 cyc node creation  0.26 -> saving  8.61
+  candidate store floor 7.48 stores 3.74 cyc           node creation  0.58 -> saving  8.30
+  M3-like 12 uops + 28 B (R3 derived 0.73 ms)          node creation  0.73 -> saving  8.15
+  ~15 cyc/strip (assumed central)                      node creation  2.32 -> saving  6.56
+  plausible 33 cyc (candidate CONDITIONAL)             node creation  5.10 -> saving  3.77
+  bar break-even: node creation <= 0.827 ms = 1.095 ns/strip = 5.35 cyc
+== literal-visit price sensitivity (VM band 0.466-0.667 reject-only; stale split 1.121; le16 0.48/0.52)
+  D2 slopes: opt 19.52 ms/ns, meas 19.57 ms/ns (~ number of literal visits affected, M)
+  literal visit 0.466: D2 opt saving   6.16  D2 meas saving   1.12
+  literal visit 0.563: D2 opt saving   8.05  D2 meas saving   3.02
+  literal visit 0.667: D2 opt saving  10.08  D2 meas saving   5.06
+  literal visit 1.121: D2 opt saving  18.94  D2 meas saving  13.94
+  literal visit 0.466: D0 opt  0.63  D0 meas -0.65
+  literal visit 0.667: D0 opt  3.69  D0 meas  2.81
+  D0 clears 8.05 only at >= 0.953 (opt) / 0.972 (meas) ns per literal visit
+  literal-streaks spell share 0.466: gross 11.36; net at cited 10.36 +1.00; at CA4 ~4.0 +7.36; construction allowed  3.31
+  literal-streaks spell share 0.667: gross 12.56; net at cited 10.36 +2.20; at CA4 ~4.0 +8.56; construction allowed  4.51
+  literal-streaks spell share 1.121: gross 15.27; net at cited 10.36 +4.91; at CA4 ~4.0 +11.27; construction allowed  7.22
+== orbit-ruling-sets lazy claims (HONEST-hot L=8: body 85.20 vs replaced 98.66; margin 5.41; c_t b/e 0.276)
+  saving at c_t=0 13.46; implied walked steps W = 19.60 M
+  c_t 0.100 ns: saving   11.50
+  c_t 0.200 ns: saving    9.54
+  c_t 0.300 ns: saving    7.58
+  c_t 0.500 ns: saving    3.66
+  c_t 0.687 ns: saving   -0.01
+  c_t 3.200 ns: saving  -49.26
+== lex-phrase-starts route I at the 10 GB/s cap (R4 feasibility-envelope F2: A_10 85.07 optimistic)
+  route I + pass1 front floor = 75.10; + arena law strips = 96.03; room for R=H+Tails band construction beyond seal: 9.97
+  lower-bound form 60.47 + front = 72.17 -> room 12.90
+== composition ceiling of every non-oracle R1/R2 survivor (optimistic, additive, stale split)
+  cut-orbit-bands Tier B            13.98
+  Pass-1 credit on tower             2.59
+  literal-streaks CA4 stale         11.27
+  lazy claims c_t=0 hot             13.46
+  identifier D2 opt stale           18.94
+  settle-algebra atlas corrected     7.08
+  sum 67.32 vs 69.74 needed -> short by 2.42

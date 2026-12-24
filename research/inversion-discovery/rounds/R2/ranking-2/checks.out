@@ -34,6 +34,17 @@
 == F. lyndon C-thin removed-visit credit (class mix measured by cthin_class.py: lit .801 inl .166 long .033)
   low: credit 2.43 ns/removed visit (vs 3.38 average)
   high: credit 2.96 ns/removed visit (vs 3.38 average)
-== G. Sum of R1/R2 levers that survive any check (upper ends; tower and arena fusion are exclusive)
-  upper ends: {'tower': 15.030000000000001, 'settle': 7.44, 'identifier_D2': 6.89, 'literal_streaks': 4.91, 'lyndon_cthin_oracle': 9.75, 'orbit_lazy': 13.5, 'group_motion_pf': 7.59} sum 65.11 vs 69.74
-  skeptical centrals: {'tower': 4.74, 'settle': 3.43, 'identifier_D2': 2.18, 'literal_streaks': 1.08} sum 11.43
+== G. Composition of R1/R2 levers (ms x1 pf)
+  candidate-level upper ends (oracle allowances free, no overlap haircut): 74.45 vs 69.74
+  skeptical centrals: {'tower': 4.74, 'identifier_D2_meas': 2.18, 'lyndon_cthin': 2.0, 'group_motion_pf': 2.0, 'settle': 1.28, 'literal_streaks': 1.08} sum 13.28 (+ arena fusion 3.77 only without the tower)
+== H. literal-visit price lambda that flips each literal-sensitive verdict to the bar
+  identifier-core D2: lambda >= 0.563 (opt) / ~0.82 (meas)  [checks/identifier-core.md]
+  lyndon C-thin (oracle selection, no predictor): lambda >= 0.819
+  literal-streaks: lambda >= 1.646 (stale split 1.121 -> never)
+  evidence: word_copy_le16 0.48/0.52 (i9p:4975, H); VM band 0.466-0.667 (reject-only); model split 1.121 (stale)
+== I. ThinQ+Bands->Output residual after the floors that any decoder in that hole pays
+  cap 37.91 - D1 13.85 - identifier 13.19 = 10.87 ms for wiring/bands + 15,100,174 other visits
+  cap 37.91 - D1 13.85 - identifier 15.25 = 8.81 ms for wiring/bands + 15,100,174 other visits
+== J. arrival-law Pass-1 tables (streaming-induction spin-off, CONDITIONAL proxy rand_hop_mlp_open_l1 0.67 i9p:4954)
+  per-byte cursor writes 0.51 ms; tower setup radix 3.10 -> 0.51 (-2.59); P8 F-piece table 5.9 -> 0.51 (-5.39)
+  tower check central with arrival law 36.00: vs stale budget 39.79 +3.79; vs V6 budget 35.28 -0.72

@@ -1,0 +1,7 @@
+>= 64 B, 233 blocks: kept phrases 177,388 (non-leaders 140,746, leaders 36,642)
+  pf    : MODEL  +7.59 ms (margin -0.46) | SIM value  11.91 - cost  3.81 =  +8.10 (margin +0.05) | ADDED (a) 0.25 (b) 0.51 (c) 0.51 (d) 0.00 = 1.27 | NET  +6.83 ms, margin over bar 8.05: -1.22
+          A1 residual: -33.3 ns per used group (36,642), -6.88 ns per kept phrase; break-even overhead per pre-pass link step (3,481,155 steps): -0.351 ns; per piece-step (1,452,628): -0.840 ns
+          ledger SIM: reads saved 2,654,887 x h = 3.80; spells 4,813,112 x sm = 5.40; long 286,164 x lg = 2.70; phrases 1.16; split events 0.19; piece-step bit tests 0.97; bytes 0.93; band bitmap 0.55
+  direct: MODEL +12.39 ms (margin +1.81) | SIM value  16.74 - cost  3.81 = +12.94 (margin +2.36) | ADDED (a) 0.25 (b) 0.51 (c) 0.51 (d) 0.46 = 1.72 | NET +11.21 ms, margin over bar 10.58: +0.63
+          A1 residual: +17.2 ns per used group (36,642), +3.56 ns per kept phrase; break-even overhead per pre-pass link step (3,481,155 steps): +0.181 ns; per piece-step (1,452,628): +0.435 ns
+          ledger SIM: reads saved 2,654,887 x h = 4.26; spells 4,813,112 x sm = 9.78; long 286,164 x lg = 2.70; phrases 1.16; split events 0.19; piece-step bit tests 0.97; bytes 0.93; band bitmap 0.55

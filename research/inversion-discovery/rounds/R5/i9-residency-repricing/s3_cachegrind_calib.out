@@ -1,0 +1,16 @@
+o_arena          24,824
+o_tape_w         27,601
+o_tape_r         27,601
+o_bands          10,911
+o_inline          3,263
+o_long            8,467
+p_tab            37,547
+p_words           9,891
+p_rec            13,639
+bands            43,645
+lookups         633,023
+model Open elim+seal lines: 75,067 (tape reads hot) .. 102,669 (tape reads cold); cachegrind 65,603
+model prb lines: 61,077 (table 37,547 + words 9,891 + records 13,639); cachegrind 76,619
+prb random-read share (table lines / model): 0.615; excess over model: 15,542
+Open stream share (tape w + bands + inline + long) / model_lo: 0.669
+per band: prb L2 misses 1.76, Open 1.50; per lookup prb 0.121

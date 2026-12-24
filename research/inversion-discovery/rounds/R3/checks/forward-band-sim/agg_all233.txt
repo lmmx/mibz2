@@ -1,0 +1,24 @@
+blocks 233 [1, 2, 3, 5, 7, 9, 11, 12, 13, 15, 17, 19, 20, 22, 24, 26, 27, 29, 30, 32, 34, 35, 38, 40, 41, 43, 45, 47, 49, 51, 52, 53, 54, 56, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 137, 139, 141, 143, 145, 147, 148, 150, 153, 155, 157, 158, 159, 160, 162, 164, 165, 166, 168, 170, 171, 173, 176, 178, 180, 182, 184, 186, 188, 190, 192, 194, 196, 198, 200, 202, 204, 206, 208, 210, 212, 214, 216, 218, 221, 223, 225, 227, 229, 231, 233, 235, 237, 239, 240, 242, 244, 246, 248, 249, 251, 252, 254, 255, 257, 259, 261, 263, 266, 268, 269, 270, 272, 274, 275, 277, 278, 279, 280, 282, 285, 287, 289, 291, 293, 295, 297, 299, 301, 303, 305, 307, 309, 311, 313, 315, 317, 319, 321, 323, 325, 327, 329, 332, 333, 335, 337, 339, 341, 342, 344, 346, 348, 350, 351, 353, 355, 357, 359, 361, 363, 365, 367, 369, 371, 373, 375, 376, 377, 379, 380, 381, 383, 384, 385, 386, 387, 388, 389, 391, 393, 395, 397, 399, 401, 403, 405, 407, 409, 411, 413, 415, 417, 419, 421, 423, 425, 427, 429]
+all exact (bands == Open replay, replay == block-costs, table == LF, tour == T, CRC, alt primaries): True; alt primaries 699; window overflows 10; rigid cycles 0
+m 26567581  bands 827858  V0 steps 11244755 (0.4233 m)  Open steps 2668970
+kernel events: root 544612  root-remainders 108050  below-root continuations 2376423  below-root remainders 175196  ALL 3204281
+  candidate-style 'events below roots' = continuations + chain-into-R leaves 90955 = 2467378: 0.2194 of V0 steps (cand 0.2270), 0.9245 of Open steps (cand 0.9496)
+  all kernel events / Open steps = 1.2006 (cand 1.26x); all / bands = 3.871
+  remainders below / V0 steps 0.01558 (cand 0.174M/11.24M = 0.01547); root-level remainders / bands 0.1305
+  x1 root (domain gaps)      : by V0 steps 0.545M  by Open steps 0.545M  by m 0.545M  by bands 0.545M
+  x1 root remainders         : by V0 steps 0.108M  by Open steps 0.108M  by m 0.108M  by bands 0.108M
+  x1 continuations           : by V0 steps 2.376M  by Open steps 2.376M  by m 2.376M  by bands 2.376M
+  x1 remainders below        : by V0 steps 0.175M  by Open steps 0.175M  by m 0.175M  by bands 0.175M
+  x1 candidate-style below   : by V0 steps 2.467M  by Open steps 2.467M  by m 2.467M  by bands 2.467M
+  x1 ALL kernel events       : by V0 steps 3.204M  by Open steps 3.204M  by m 3.204M  by bands 3.204M
+bands lit 458991 inline 262001 long 106866; leaves with empty stack (root ends) 544612
+splits (pushes) 283246  of which root-level 108050
+strips 755021 pieces 1272957 (1.6860/strip) rigid 579899 (0.7681) depth-1 rigid 262799 (0.4532) memo walks (F order) 393781 (0.6791/rigid)
+idx6: pieces with > 4 entries 119899 (0.0942); entries beyond 4 in them 1956665
+emission order: D sorted on all blocks True; adjacent I descents 191523 of 827625 pairs
+  window scan rigid_test n= 755021 0:32.11% 1:36.51% 2:22.66% 3:6.36% 4:2.09% 5:0.23% 6:0.03% 7:0.00% 8:0.00%
+  window scan root       n= 544612 0:30.66% 1:46.19% 2:15.39% 3:6.60% 4:0.98% 5:0.18% 6:0.00% 7:0.00%
+  window scan bcont      n=2376423 0:72.22% 1:16.92% 2:7.99% 3:2.26% 4:0.54% 5:0.06% 6:0.01% 7:0.00%
+  window scan brem       n= 175196 0:1.49% 1:54.62% 2:30.72% 3:10.55% 4:2.36% 5:0.24% 6:0.02%
+  window scan rrem       n= 108050 0:1.56% 1:52.81% 2:33.02% 3:9.93% 4:2.35% 5:0.29% 6:0.03% 7:0.00% 8:0.00%
+max stack 11  max word depth 8693  chain max 45  chain copies > 16 B 2014 of 3204281

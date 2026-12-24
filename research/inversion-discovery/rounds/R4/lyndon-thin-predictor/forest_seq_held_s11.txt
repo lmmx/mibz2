@@ -1,0 +1,2 @@
+(s = 11.0) [240, 280, 333, 411, 252, 297, 369, 421] policy (8, 1, 16.0, 0.0, 8): net 4.92 = credit 14.56 - excision 4.53 - selection 3.79 - continuation 0.70 - gate 0.62 ms x233; accepted 880, continued 3085
+(s = 11.0) [240, 280, 333, 411, 252, 297, 369, 421] policy (8, 1, 16.0, 0.0, 8): net 4.92 = credit 14.56 - excision 4.53 - selection 3.79 - continuation 0.70 - gate 0.62 ms x233; accepted 880, continued 3085

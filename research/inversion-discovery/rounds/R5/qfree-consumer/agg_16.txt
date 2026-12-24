@@ -1,0 +1,67 @@
+blocks (16): [12, 41, 87, 141, 229, 274, 323, 384, 7, 65, 112, 186, 252, 297, 351, 409]
+== exactness (A)
+ bands == Open on all: True
+ 1b law (links[G^-1(I(x))] = D(x)) on all rows: True ; G^-1 one translation per band: True
+== counts (A), pooled; x1 = ratio x x1 unit
+ thin entries (thin runs + split primary)        1,002,539  per thin: 1.00000  x1 ~     14,386,587
+ thin runs                                       1,002,539
+ straddles (band start inside a thin entry)          3,867  per thin: 0.00386  x1 ~         55,492
+ thin entries straddling                             3,523  per thin: 0.00351  x1 ~         50,556
+ store segments = entries + straddles            1,006,406  per thin: 1.00386  x1 ~     14,442,079
+ segments blind-16-safe (>=16 left in band)        782,794  per thin: 0.78081  x1 ~     11,233,213
+ segments band-final (= bands)                      59,980  per bands: 1.00000  x1 ~        827,858
+ bands                                              59,980  per bands: 1.00000  x1 ~        827,858
+ band transitions inside a bucket                   58,597  per bands: 0.97694  x1 ~        808,770
+   D-contiguous transitions                         16,664  per bands: 0.27783  x1 ~        230,000
+   D-contiguous literal-literal                     15,550  per bands: 0.25925  x1 ~        214,625
+ band runs (maximal D-contiguous segments)          43,316  per bands: 0.72217  x1 ~        597,858
+ rows per segment 1.849; rows per band 31.02; rows per band run 42.96
+ thin segments per band run: 1: 0.343  2: 0.138  3-4: 0.118  5-8: 0.113  9-16: 0.100  >16: 0.188  (mean 23.23)
+ band-run rows p10/p50/p90/p99 (median over blocks): [1.0, 13.0, 87.5, 473.5]
+ bytes with >=1 band run (per block, mean): 86.4 ; max band runs of one byte in a block (mean/max): 207.3 / 335
+ top bytes by band runs (pooled 16 blocks): byte:runs/bands 48:3161/4327 34:2955/3121 49:1998/2896 101:1892/2855 52:1880/2790 51:1859/2648 50:1825/2641 58:1747/1948 54:1482/2267 56:1435/2129 53:1433/2258 55:1397/2119
+ band runs per byte, pooled distribution over active (block,byte): n=1383 mean 31.3 p50 8 p90 96 p99 198 max 335
+ LRU link-write line misses (pooled): L2 256K/4w open 121020 vs 1b 122060 (links lines 116308); L1 32K/8w open 132980 vs 1b 136297
+   with aux streams (Open: band recs + Q reads; 1b: records + band recs): L2 open 197169 vs 1b 176274; L1 open 207889 vs 1b 193244
+   link line touches open 172401 vs 1b 1059472
+== counts (B), pooled
+ f_k == lf[pos_k] and literal law asserted in qfb.py on all; nonlit bands in one thick first piece: True ; literal bands spanning >1 thin image: 27399
+ r pieces 1,056,706 (runs 1,056,706); thin 1,002,539 thick 54,167
+ balanced (all images, P9.3 rule) 1,106,819 = 1.0474 r, rounds mean 5.6 max 6
+ balanced (thin images only)      1,063,255 = 1.0062 r, rounds mean 2.0
+ thin images: interior F starts 0: 0.9180  1: 0.0646  2-3: 0.0135  >=4: 0.0040
+ thick images: interior F starts 0: 0.6829  1-3: 0.2216  >=4: 0.0955  mean 2.18
+ visits m 1,860,828: literal 1,505,578 (0.8091), non-literal 355,250 (0.1909)
+ thick pieces by #non-literal bands: 0: 0.8627 1: 0.1006 2: 0.0170 3-15: 0.0140 >=16: 0.0057
+ non-literal visits whose first piece holds 1 band: 0.1460, 2-3: 0.0842, 4-15: 0.1082, >=16 bands: 0.6615
+ B1 band terminal intervals: interior starts 0: 0.5058 1-3: 0.3036 >=4: 0.1906
+ B2 entries 1,006,406 (literal 897,015, non-literal 109,391); minimal translation+word pieces 1,006,406; balanced 1,015,570 (1.0091)
+ B2 entries == (A) store segments per block: True
+ B2 entries per thin run 1.00386 -> x1 ~ 14,442,079; balanced x1 ~ 14,573,584; per m 0.5458
+ B2 window steps after balancing (0,1,2,3): [0.8743, 0.0951, 0.0259, 0.0047]
+== table bytes per block (KB = 1000 B)
+ block      m  links  B2@12  B2@16  B1@12  P8tab@12   B2/links
+    12  97,944    392    610    813    675      679   1.557
+    41 231,600    926   1564   2085   1627     1653   1.688
+    87 103,476    414    751   1001    819      831   1.813
+   141  97,928    392    623    831    683      685   1.591
+   229  90,110    360    567    755    628      636   1.572
+   274 153,616    614   1206   1608   1260     1271   1.963
+   323 116,722    467    632    843    689      689   1.354
+   384 135,921    544   1019   1358   1089     1097   1.874
+     7  98,382    394    592    789    657      656   1.504
+    65 105,710    423    717    956    778      789   1.696
+   112 102,304    409    628    837    693      695   1.534
+   186  99,508    398    705    940    761      765   1.772
+   252  92,767    371    585    780    641      646   1.577
+   297 102,539    410    602    803    666      669   1.468
+   351  88,635    355    579    773    641      643   1.634
+   409 143,666    575    807   1076    880      879   1.404
+ pooled B2/links bytes: 1.637 (12 B) / 2.183 (16 B)
+ 233 Open blocks: links per block mean 456 KB, p50 408, p90 676, max 926; B2@12 est mean 747 KB, max 1517; B2@16 mean 996
+ 10 threads: links mean 4.35 MiB (max-block x10 8.83); B2@12 7.12 MiB (14.47); B2@16 9.50 MiB; L3 20 MiB, L2 256 KiB per core
+== chase LRU (tour order, table accesses only)
+ open   touches/visit 1.000  L1 miss/visit 0.6791  L2 miss/visit 0.2896
+ B2_12  touches/visit 2.000  L1 miss/visit 1.1312  L2 miss/visit 0.6851
+ B2_16  touches/visit 2.000  L1 miss/visit 1.2138  L2 miss/visit 0.8240
+ B1_12  touches/visit 1.382  L1 miss/visit 0.7968  L2 miss/visit 0.4866

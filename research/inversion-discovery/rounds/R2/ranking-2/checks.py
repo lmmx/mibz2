@@ -41,8 +41,24 @@ for s in (0.48,0.67,1.121):
 print("== F. lyndon C-thin removed-visit credit (class mix measured by cthin_class.py: lit .801 inl .166 long .033)")
 for nm,(sl,si) in (("low",(0.48,0.52)),("high",(0.67,2.75))):
     c=1.433+0.22+0.801*sl+0.166*si+0.033*9.43; print(f"  {nm}: credit {c:.2f} ns/removed visit (vs 3.38 average)")
-print("== G. Sum of R1/R2 levers that survive any check (upper ends; tower and arena fusion are exclusive)")
-up=dict(tower=47.84-32.81, settle=7.44, identifier_D2=6.89, literal_streaks=4.91, lyndon_cthin_oracle=9.75, orbit_lazy=13.5, group_motion_pf=7.59-0)
-print("  upper ends:",up,"sum",round(sum(up.values()),2),"vs 69.74")
-cen=dict(tower=rep_v6-chk_mid, settle=3.43, identifier_D2=2.18, literal_streaks=1.08)
-print("  skeptical centrals:",{k:round(v,2) for k,v in cen.items()},"sum",round(sum(cen.values()),2))
+print("== G. Composition of R1/R2 levers (ms x1 pf)")
+up=dict(tower_stale=47.84-32.81, settle_atlas=7.44, identifier_D2_opt=6.89, literal_streaks_stale=4.91,
+        lyndon_cthin_oracle_3p38=12.02, orbit_lazy_free_ct=13.5, group_motion_A1_pf=7.59, cut_orbit_copy_floor=6.1,
+        periodicity_Q2=0.975)
+print("  candidate-level upper ends (oracle allowances free, no overlap haircut):",round(sum(up.values()),2),"vs 69.74")
+cen=dict(tower=rep_v6-chk_mid, identifier_D2_meas=2.18, lyndon_cthin=2.0, group_motion_pf=2.0, settle=1.28, literal_streaks=1.08)
+print("  skeptical centrals:",{k:round(v,2) for k,v in cen.items()},"sum",round(sum(cen.values()),2),"(+ arena fusion 3.77 only without the tower)")
+print("== H. literal-visit price lambda that flips each literal-sensitive verdict to the bar")
+print("  identifier-core D2: lambda >= 0.563 (opt) / ~0.82 (meas)  [checks/identifier-core.md]")
+# C-thin: break-even credit 2.70 ns (greedy4 s=5.5, 8 blocks, cthin_recredit.out); class mix at VV 2.70 (cthin_class.out)
+lit,inl,lng=0.819,0.152,0.029; hw=1.433+0.22
+lam=(2.70-(lit*hw+inl*(hw+0.52)+lng*(hw+9.43)))/(lit+lng)
+print(f"  lyndon C-thin (oracle selection, no predictor): lambda >= {lam:.3f}")
+print(f"  literal-streaks: lambda >= {(8.05+10.36)/5.980130-1.433:.3f} (stale split 1.121 -> never)")
+print("  evidence: word_copy_le16 0.48/0.52 (i9p:4975, H); VM band 0.466-0.667 (reject-only); model split 1.121 (stale)")
+print("== I. ThinQ+Bands->Output residual after the floors that any decoder in that hole pays")
+for p in (1.15,1.33):
+    print(f"  cap 37.91 - D1 13.85 - identifier {ms(I_id,p):.2f} = {37.91-13.85-ms(I_id,p):.2f} ms for wiring/bands + {m-I_id:,} other visits")
+print("== J. arrival-law Pass-1 tables (streaming-induction spin-off, CONDITIONAL proxy rand_hop_mlp_open_l1 0.67 i9p:4954)")
+arr=ms(strips,0.67); print(f"  per-byte cursor writes {arr:.2f} ms; tower setup radix 3.10 -> {arr:.2f} (-{3.10-arr:.2f}); P8 F-piece table 5.9 -> {arr:.2f} (-{5.9-arr:.2f})")
+b=chk_mid-(3.10-arr); print(f"  tower check central with arrival law {b:.2f}: vs stale budget {bud_stale:.2f} {bud_stale-b:+.2f}; vs V6 budget {bud_v6:.2f} {bud_v6-b:+.2f}")

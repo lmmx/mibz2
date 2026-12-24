@@ -1,6 +1,14 @@
 # R5 qfree-consumer: a consumer that needs no thin queue (Q-free wiring or a Q-free chase)
 
-Status: SKELETON (checkpoint 0, started 2026-12-24). Inventor: R5 participant "qfree-consumer".
+Status: WORKING (checkpoint 1). Inventor: R5 participant "qfree-consumer".
+
+Checkpoint 1 notes: (A) derived; qfa.py written; block 12: bands 3,678 = Open (short 1,000 / long 501 = Open),
+1b law links[G^-1(I(x))] = code|D(x) == Open links on every row; straddles 204 of 50,081 thin entries; band runs
+2,568 (transitions 3,591, D-contiguous 1,110, 1,051 literal-literal); link-write L2 (256 KiB 4-way) misses Open
+wiring order 6,313 vs 1b order 6,362 (6,122 link lines): no locality penalty. Working ceiling for (A): even with
+1b's per-entry work at Pass 1's thin-path floor and per-band transitions at wiring's band price, saving <=
+wiring rows 5.88 + zero-fill 0.35 + push_slow 0.15 = 6.38 ms < 8.05 bar. (B) ceiling: wiring 8.99 + 0.5 - pointer
+merge (>= ~5.8 ms) < 8.05. Counting (B) next.
 
 ## Question
 The R3 pass1-without-arena check: Pass 1 shrinks only if the consumer needs no per-retained-row queue

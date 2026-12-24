@@ -1,0 +1,14 @@
+stage             VM x1 ms   i9 1T  1T/VM   i9 pf  pf/VM  i9 random table
+huffman_scan         64.68   31.73  0.491   34.84  0.539  
+mtf_rle2             73.74   27.48  0.373   32.27  0.438  
+pass1                60.17   29.67  0.493   33.41  0.555  records seq, 256 queue streams
+elim_construct       22.29    7.80  0.350    8.82  0.396  arena 121 KiB (L2)
+elimination          57.58   25.96  0.451   29.35  0.510  arena+tape 272 KiB med (L2/L3 edge)
+elim_seal            19.84    8.56  0.431    9.67  0.487  nodes+inline+long ~170 KiB (L2)
+wiring               21.84    6.73  0.308    8.99  0.412  bands seq, Q seq, links writes/band (L3 stream)
+chase_or_walk        43.03   33.24  0.772   38.07  0.885  links 398 KiB med (L3-class, 15% miss@256K)
+spelling             79.22   37.67  0.476       -      -  codes seq + inline/long ~50 KiB (L1/L2)
+rle1                173.60   47.68  0.275       -      -  
+crc                  20.76   10.09  0.486       -      -  
+replaced Strips->Bands (arena+elim+seal): VM 99.71 i9 1T 42.32 pf 47.84 ratio pf/VM 0.48
+chase+spelling: VM 122.25 i9 1T 70.91

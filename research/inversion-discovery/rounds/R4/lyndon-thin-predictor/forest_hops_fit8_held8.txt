@@ -1,0 +1,25 @@
+block 22: candidates 4433, mean hops 12.93 (mean kret 53.9), hops quantiles 50/90/99 [5.0, 23.0, 146.0]
+block 75: candidates 4613, mean hops 9.65 (mean kret 67.1), hops quantiles 50/90/99 [3.0, 17.0, 113.0]
+block 160: candidates 8666, mean hops 6.32 (mean kret 26.8), hops quantiles 50/90/99 [4.0, 14.0, 29.0]
+block 186: candidates 4184, mean hops 7.79 (mean kret 39.6), hops quantiles 50/90/99 [4.0, 16.0, 48.0]
+block 9: candidates 5676, mean hops 7.19 (mean kret 32.7), hops quantiles 50/90/99 [4.0, 13.0, 48.5]
+block 63: candidates 3266, mean hops 6.88 (mean kret 29.8), hops quantiles 50/90/99 [4.0, 16.0, 27.0]
+block 143: candidates 4510, mean hops 9.81 (mean kret 48.0), hops quantiles 50/90/99 [5.0, 21.0, 74.0]
+block 202: candidates 3684, mean hops 7.04 (mean kret 32.1), hops quantiles 50/90/99 [5.0, 15.0, 35.0]
+block 240: candidates 4135, mean hops 5.35 (mean kret 27.9), hops quantiles 50/90/99 [4.0, 11.0, 20.0]
+block 280: candidates 7049, mean hops 7.88 (mean kret 29.7), hops quantiles 50/90/99 [6.0, 15.0, 33.0]
+block 333: candidates 5509, mean hops 8.27 (mean kret 36.6), hops quantiles 50/90/99 [4.0, 13.0, 102.92000000000007]
+block 411: candidates 7556, mean hops 7.80 (mean kret 39.8), hops quantiles 50/90/99 [5.0, 17.0, 43.0]
+block 252: candidates 4731, mean hops 8.49 (mean kret 38.1), hops quantiles 50/90/99 [4.0, 15.0, 124.0]
+block 297: candidates 6712, mean hops 7.79 (mean kret 36.1), hops quantiles 50/90/99 [4.0, 19.0, 54.89000000000033]
+block 369: candidates 4918, mean hops 6.66 (mean kret 38.7), hops quantiles 50/90/99 [4.0, 15.0, 41.0]
+block 421: candidates 5872, mean hops 8.16 (mean kret 45.4), hops quantiles 50/90/99 [5.0, 15.0, 74.28999999999996]
+s=0.0: hop-charged oracle (continuations at 5.7 ns/hop, perfect choice) fit 19.19, held 20.25 ms x233; accepted 3334, mean hops 8.31 vs mean kret 41.4, continuation cost 2.28 ms x233 (inside the oracle)
+s=11.0: hop-charged oracle (continuations at 5.7 ns/hop, perfect choice) fit 17.68, held 18.53 ms x233; accepted 2518, mean hops 9.51 vs mean kret 49.8, continuation cost 2.00 ms x233 (inside the oracle)
+s	lookup	DP read	widths (fit)	UB fit	UB held	UB pooled (bar 8.05)
+0.0	2.85	2.85	4..16	8.47	9.25	8.87	(P9.3 realised x2; continuation hops at 5.7 inside the oracle)
+0.0	2.85	2.27	4..16	9.04	9.85	9.45	(realised lookup + L2 dependent hop; continuation hops at 5.7 inside the oracle)
+0.0	1.15	2.27	3..16	12.08	12.70	12.40	(MLP hop + L2 dependent hop (UNREALISED lookup); continuation hops at 5.7 inside the oracle)
+11.0	2.85	2.85	4..16	7.48	7.98	7.74	(P9.3 realised x2; continuation hops at 5.7 inside the oracle)
+11.0	2.85	2.27	4..16	8.02	8.74	8.39	(realised lookup + L2 dependent hop; continuation hops at 5.7 inside the oracle)
+11.0	1.15	2.27	3..16	10.72	11.31	11.02	(MLP hop + L2 dependent hop (UNREALISED lookup); continuation hops at 5.7 inside the oracle)

@@ -1,0 +1,57 @@
+K-T16/K-T8 uops per 8 lane-steps: {'index_extract': 10, 'record_loads': 12, 'transpose': 8, 'field_unpack': 7, 'compute': 23, 'byte_log': 5, 'loop': 3} = 68 (8.50/lane-step); issue 2.12 cyc = 0.436 ns/lane-step at 4.88 GHz
+latency chain ~30 cyc/group-step: 16 lanes 1.88 cyc, 8 lanes 3.75 cyc/lane-step
+K-G (walk16 port, 6 vpgatherdd/8 lane-steps, GDS): 1.08 (2-group latency bound, needs <=7.5-cyc gather throughput) .. 5.71 ns/lane-step (catalogue)
+lane-step price tiers: F 1.33, M 1.77, R 1.99 ns
+P8-SIMD tier F:
+  piece table                                     5.88  0.755M frags x 7.79 (P8 convention, i9f strip floor)
+  balancing K=3                                   2.26  82,454 new x (2 radix 2.9 + 13 binary 1.024 + 0.52) + new records x 7.79
+  component-start pieces                          0.00  578,685 R-blocks x merge 2.9 (F: inside table merge)
+  lane-steps                                     15.69  11,613,622 x 1.33 ns x (1+0.016) drain+dup [K-T8 G1 W2 X=256]
+  seeds (piece of seed row)                       0.13  34,047 seeds x (16-ary 4 x 0.67 +1)
+  left margin + published-start checks            0.28  2 uops/group-step + 3 uops/band
+  byte log de-interleave                          0.31  0.5 uop/byte
+  band records/words                              1.45  R2 rows: records+inline16 0.57 + LONG 0.88
+  refill logic                                    0.83  1.0 ns/band (~20 uops)
+  refill mispredicts                              3.02  1.0/band x branch_miss 3.65
+  TOTAL                                          29.85  vs 39.79: margin +9.94 ms; saving vs 47.84 +17.99 ms = 2.24 bars
+P8-SIMD tier M:
+  piece table                                     6.82  mean of F and R
+  balancing K=3                                   3.50  P9.3 3-8 est.
+  component-start pieces                          0.84  578,685 R-blocks x merge 2.9 (F: inside table merge)
+  lane-steps                                     21.57  11,613,622 x 1.77 ns x (1+0.052) drain+dup [K-T16 G2 W2 X=128]
+  seeds (piece of seed row)                       0.37  99,404 seeds x (16-ary 4 x 0.67 +1)
+  left margin + published-start checks            0.28  2 uops/group-step + 3 uops/band
+  byte log de-interleave                          0.31  0.5 uop/byte
+  band records/words                              1.45  R2 rows
+  refill logic                                    1.24  1.5 ns/band (~29 uops)
+  refill mispredicts                              3.78  1.25/band x branch_miss 3.65
+  TOTAL                                          40.15  vs 39.79: margin -0.36 ms; saving vs 47.84 +7.69 ms = 0.96 bars
+P8-SIMD tier R:
+  piece table                                     7.73  bucket 755k x radix_pass_8b 4.1 + target merge 1.36M x radix_pass_4b 2.9 + 16-B records x 0.52
+  balancing K=3                                   5.00  P9.3 3-8 est. midpoint
+  component-start pieces                          1.68  578,685 R-blocks x merge 2.9 (F: inside table merge)
+  lane-steps                                     27.15  11,613,622 x 1.99 ns x (1+0.177) drain+dup [K-T8 G1 W1 X=64]
+  seeds (piece of seed row)                       4.18  272,319 seeds x (binary 14 x 1.024 +1)
+  left margin + published-start checks            0.28  2 uops/group-step + 3 uops/band
+  byte log de-interleave                          0.31  0.5 uop/byte
+  band records/words                              4.90  seal floor 5.92/band (P8 convention)
+  refill logic                                    1.66  2.0 ns/band (~39 uops)
+  refill mispredicts                              4.53  1.5/band x branch_miss 3.65
+  TOTAL                                          57.41  vs 39.79: margin -17.62 ms; saving vs 47.84 -9.57 ms = -1.19 bars
+P8 break-even lane-step price with tier-F fixed costs: 2.17 ns
+P8 break-even lane-step price with tier-R fixed costs: 0.70 ns
+R2 tower (setup 12.21 + bands 1.45 from R2 Tier B):
+  F R2 Tier B (A1-A4; events+pushes+search = 2.05 ns/event)  2.05 ns/event ->  33.86 ms; margin +5.93; saving 1.74 bars
+  M scalar, 45 compiled instr/event at IPC 3            3.08 ns/event ->  40.07 ms; margin -0.28; saving 0.96 bars
+  R scalar, P9-calibrated 55 instr at IPC 2.75          4.10 ns/event ->  46.27 ms; margin -6.48; saving 0.20 bars
+  SIMD lockstep K-R2 static (62 uops/event)             3.18 ns/event ->  36.93 ms; margin +2.86; saving 1.36 bars
+  SIMD lockstep K-R2 x1.6 (P9.3 realised/static)        5.09 ns/event ->  48.45 ms; margin -8.66; saving -0.08 bars
+  walk allowance inside budget 26.13 ms = 4.33 ns/event all-in
+R1 lazy claim: walked steps 19,606,875; added 7 uops/step exposed = 0.359 ns (6-10 uops: 0.31-0.51)
+  F hidden       c_t 0.000 hot : margin +5.41 ms vs 90.61; saving 1.67 bars
+  F hidden       c_t 0.000 DRAM: margin +2.54 ms vs 90.61; saving 1.32 bars
+  M 50% hidden   c_t 0.179 hot : margin +1.89 ms vs 90.61; saving 1.24 bars
+  M 50% hidden   c_t 0.179 DRAM: margin -0.98 ms vs 90.61; saving 0.88 bars
+  R exposed      c_t 0.359 hot : margin -1.63 ms vs 90.61; saving 0.80 bars
+  R exposed      c_t 0.359 DRAM: margin -4.50 ms vs 90.61; saving 0.44 bars
+  hiding needed: hot 23%, DRAM 64% of the added uops

@@ -1,6 +1,7 @@
 # R5 two-coordinate-induction (inventor): induction on the non-self-map pair (G, Q), and rules harvested from Open's paid elimination
 
-Status: SKELETON (started 2026-12-24). Build-free; Python 3 + numpy on captures; <= 8 blocks per script.
+Status: IN PROGRESS (item 1 counted; items 2-3 running). Build-free; Python 3 + numpy on captures; <= 8 blocks per script.
+Blocks (all fresh, not in S12/spread/P8 sets): fit 22, 77, 165, 202; held-out 240, 297, 351, 411 (m/n 0.094-0.246).
 
 ## Question
 
@@ -24,7 +25,27 @@ return words cover many visits; (3) what Open's elimination knows at the end and
 
 ## Mechanism or bound (exact)
 
-(pending)
+### B1. G is cheap because it is trivial on literal rows; the routing lives in Q (derived, exact)
+For a literal row x (return word of 1 byte, i.e. x in R and psi(x) in R, equivalently x in R n LF(R)),
+Psi_R(x) = psi(x) and LF(Psi_R x) = x, so **G(x) = I(psi x) = #{z in LF(R) : z < x}**: the rank of x in the set
+LF(R), a function of that set alone, carrying no dynamics. G is monotone along D on literal rows, hence few
+pieces; Q o G(x) = D(psi x), so on literal rows **Q = D o psi o rank_{LF(R)}^-1**: one BWT step on retained rows,
+whose pieces are the runs of L_R (~ thin runs). 81.6% of visits are literal (census-tour 2.1), so the whole
+permutation content of the tour sits in Q. Generalisation: for x whose next k returns are all literal,
+LF^k(Psi^k x) = x, so in coordinates (D -> I_k) Psi^k is again "rank of x in LF^k(R)": this is exactly why the
+cheapest pair for Psi^k is D -> I_k and why its pieces grow with k (all-literal k-step itineraries thin out;
+0.023 -> 0.112 -> 0.248 -> 0.520 m for k = 1..4). The conversion back to an iterable coordinate
+(D o I_k^-1, k = 1 is Q) has >= 0.546 m pieces and grows with depth (I2 -> D 0.592 m, I8 -> D 0.635 m).
+
+### B2. Factorisation bound (rigorous, any intermediate order)
+For maps f: A -> B, g: B -> C between finite totally ordered sets (bijections), a break of g o f at (a, a+1) is
+a break of f at a or, if f(a+1) = f(a)+1, a break of g at f(a); the second set injects into the breaks of g.
+Hence **pieces(g o f) <= pieces(f) + pieces(g) - 1**, also with output labels (a concatenation of equal words is
+equal). For ANY intermediate ordered space Y and any factorisation of the tour map psi_DD = q o g through Y,
+pieces(g) + pieces(q) >= P(Q o G) + 1 = 0.549 m + 1 (more generally, any chain f_1..f_s of maps between ordered
+spaces composing to psi_DD has sum pieces(f_i) >= P_DD + s - 1). The few pieces of G are paid back with
+interest by Q: the two-coordinate object (G, Q) has p_G + p_Q = 0.570 m pieces, MORE than the self-map Q o G
+(0.549 m); the cells of the common refinement equal P(Q o G) exactly (cells_I, 0 repairs on 8 blocks).
 
 ## Exactness
 
@@ -32,7 +53,51 @@ return words cover many visits; (3) what Open's elimination knows at the end and
 
 ## Counts
 
-(pending; raw outputs in rounds/R5/two-coordinate-induction/)
+### C1. Pieces of G, Q and every alternating composition (item 1; `pieces.py`, `agg_pieces.py`)
+
+8 blocks, m = 897,851, n = 7,199,934, r = 522,623, thin runs 494,079. Labelled pieces (translation AND equal
+k-step output), MathBridges.transPieces convention. Raw: `out/pieces8.jsonl`, summary `out/pieces8.summary.txt`.
+
+| object (letters) | = Psi^k in coordinates | pieces | / m |
+|---|---|---:|---:|
+| G | Psi, D -> I | 20,789 | 0.0232 |
+| Q | identity, I -> D | 490,625 | 0.5464 |
+| Q o G (links) | Psi, D -> D | 492,825 | 0.5489 |
+| G o Q | Psi, I -> I | 495,123 | 0.5515 |
+| Q o G o Q | Psi, I -> D | - | 0.6307 |
+| G o Q o G | Psi^2, D -> I | - | 0.5534 |
+| (Q o G)^2 / (G o Q)^2 | Psi^2, D -> D / I -> I | - | 0.6316 / 0.6322 |
+| (Q o G)^4 / (G o Q)^4 / G(QG)^3 | Psi^4, D->D / I->I / D->I | - | 0.6906 / 0.6908 / 0.6679 |
+| two-phase IET Phi (G on D-space, Q on I-space) | 2m points | 511,414 | 0.5696 |
+| common refinement cells_I (G-images x Q-pieces) | = P(Q o G) exactly (0 repairs) | 492,825 | 0.5489 |
+| common refinement cells_D (G-pieces x Q-images) | P(G o Q) + 178 repairs | 495,301 | 0.5517 |
+
+Depth coordinates I_j (order of R by LF^j; I_0 = D, I_1 = I) give the cheapest pair for each power, always
+D -> I_k: **Psi 0.0232 m, Psi^2 0.1121 m, Psi^3 0.2476 m, Psi^4 0.5199 m, Psi^8 0.7134 m**. Cheapest
+SELF-coordinate (domain order = image order, the only iterable form) over {D, I, I2, I3, I4, I8}: k=1 0.511 m
+(I3->I3), k=2 0.592 m, k=3 0.637 m, k=4 0.671 m, k=8 0.736 m. Depth conversions (identity I_j -> I_j') >= 0.426 m.
+Full 6x6 matrices per k in `out/pieces8.summary.txt`.
+
+### C2. Right-end Rauzy induction of the two-phase IET Phi (item 2a; `twophase.py`, R1 `sadic.Induction` reused)
+
+Exact: residual tour + SLP self-copy expansion reproduce T byte-for-byte after the mark rotation at every
+verified checkpoint (W = m, m/4, 1; 8 blocks x 4 orders = 96 expansions, all `ok`). P0 = P_Phi = 0.5696 m.
+Pooled over the 8 blocks (counts / m; rules = non-self steps = opens):
+
+| line order | W = 3m/2 steps (pieces) | W = m steps (pieces) | W = m/2 | W = m/4 | W = m/16 | W = 1 |
+|---|---:|---:|---:|---:|---:|---:|
+| DI [D, I] (eats Q first) | 0.261 (0.558) | **0.5489 (0.5489)** | 0.856 (0.301) | 1.037 (0.155) | 1.187 (0.041) | 1.242 |
+| ID [I, D] (eats G first) | 0.262 (0.561) | **0.5517 (0.5517)** | 0.861 (0.314) | 1.041 (0.171) | 1.190 (0.046) | 1.247 |
+| CH4 interleaved | 0.202 (0.498) | 0.562 (0.344) | 0.897 (0.206) | 1.070 (0.155) | 1.221 (0.041) | 1.275 |
+| CH64 interleaved | 0.202 (0.499) | 0.556 (0.345) | 0.882 (0.207) | 1.064 (0.130) | 1.214 (0.031) | 1.263 |
+
+- DI reaches the self-map Q o G (= Open's links as an IET) in **exactly P(Q o G) = cells_I = 0.5489 m steps**
+  (block 22: 47,481 = 47,481; every step removes one refinement cell: 95% botWins of width ~1.8); ID reaches
+  G o Q in exactly cells_D. From there the induction IS R1's pir/pii (R1 12-block spread: 0.280 m steps from
+  W = m to m/2; here 0.307 m). So alternating G and Q = (composition at one Rauzy step per cell) + pir.
+- Mixed stopping sets (CH4/CH64) lower the residual piece count at equal W (0.344 m vs 0.549 m at W = m) but
+  never the step count (0.556-0.562 m to reach W = m; 0.88-0.90 m to reach W = m/2). Zorich batching:
+  1.84-1.93 steps per batch.
 
 ## Charged budget
 

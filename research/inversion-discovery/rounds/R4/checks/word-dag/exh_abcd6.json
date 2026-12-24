@@ -1,0 +1,1 @@
+{"cases": 92844, "single_cycle": 16068, "with_strips": 59716, "periodic_g_gt1": 1680, "multi_cycle": 76776, "fn_cycle": 31336, "fn_cycle_single": 0, "ft_eq_bt": 92844, "ft_eq_brute": 92844, "ft_eq_open": 92844, "decode_ok": 92844, "closure_short": 76776, "closure_nondividing": 32832, "p_in_thick": 45736, "fail": [], "secs": 5.0, "alphabet": "abcd", "N": 6, "limits": [0, 1, 2]}

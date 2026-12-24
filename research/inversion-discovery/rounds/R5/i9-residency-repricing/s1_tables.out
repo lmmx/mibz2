@@ -1,0 +1,45 @@
+# s1 per-block table sizes (233 Open blocks)
+o_records       min    103.8  med    119.4  p90    202.8  max    361.8  mean    136.8 KiB
+o_queue         min    127.2  med    199.2  p90    329.9  max    452.3  mean    222.7 KiB
+o_arena         min     22.3  med    124.9  p90    144.3  max    200.6  mean    120.9 KiB
+o_tape          min     43.8  med    141.7  p90    166.2  max    306.1  mean    138.2 KiB
+o_elim_live     min     91.7  med    271.8  p90    304.1  max    487.0  mean    259.1 KiB
+o_bands         min     16.8  med     55.3  p90     67.8  max    106.1  mean     55.5 KiB
+o_inline        min      8.7  med     20.5  p90     28.2  max     47.0  mean     21.6 KiB
+o_long          min      3.8  med     29.8  p90     34.5  max     58.2  mean     28.7 KiB
+o_links         min    254.3  med    398.4  p90    659.8  max    904.7  mean    445.4 KiB
+o_codes         min    127.2  med    199.2  p90    329.9  max    452.3  mean    222.7 KiB
+o_chase_live    min    381.5  med    597.5  p90    989.6  max   1357.0  mean    668.1 KiB
+o_out           min    877.8  med    878.9  p90    878.9  max    878.9  mean    878.9 KiB
+p8_soa          min     16.4  med     95.1  p90    108.9  max    146.5  mean     90.9 KiB
+p8_mv32         min     32.9  med    190.1  p90    217.8  max    292.9  mean    181.8 KiB
+p8_words        min     18.4  med     52.1  p90     57.9  max     78.4  mean     50.6 KiB
+tow_tab         min     29.9  med    125.2  p90    142.8  max    228.3  mean    121.3 KiB
+tow_stream      min     51.4  med    117.1  p90    134.1  max    191.1  mean    116.0 KiB
+run_tab8        min    374.5  med    437.8  p90    777.2  max   1406.0  mean    507.7 KiB
+scratch         min    878.7  med    878.9  p90    878.9  max    878.9  mean    878.9 KiB
+lazy_walk_live  min   1133.2  med   1277.3  p90   1538.7  max   1783.6  mean   1324.3 KiB
+lazy_emit_live  min   1756.7  med   1757.8  p90   1757.8  max   1757.8  mean   1757.8 KiB
+bitmap          min      7.9  med     12.4  p90     20.6  max     28.3  mean     13.9 KiB
+
+# residency: blocks above a threshold and the share of the phase work (weight) they carry
+o_arena         (weight bands  ): >32K 232 blk 0.999 | >192K   1 blk 0.008 | >256K   0 blk 0.000 | >2M   0 blk 0.000
+o_tape          (weight bands  ): >32K 233 blk 1.000 | >192K   4 blk 0.018 | >256K   1 blk 0.006 | >2M   0 blk 0.000
+o_elim_live     (weight bands  ): >32K 233 blk 1.000 | >192K 208 blk 0.924 | >256K 144 blk 0.659 | >2M   0 blk 0.000
+o_links         (weight m      ): >32K 233 blk 1.000 | >192K 233 blk 1.000 | >256K 232 blk 0.998 | >2M   0 blk 0.000
+o_chase_live    (weight m      ): >32K 233 blk 1.000 | >192K 233 blk 1.000 | >256K 233 blk 1.000 | >2M   0 blk 0.000
+p8_soa          (weight lookups): >32K 232 blk 0.997 | >192K   0 blk 0.000 | >256K   0 blk 0.000 | >2M   0 blk 0.000
+p8_mv32         (weight lookups): >32K 233 blk 1.000 | >192K 108 blk 0.496 | >256K   8 blk 0.041 | >2M   0 blk 0.000
+tow_tab         (weight bands  ): >32K 232 blk 0.999 | >192K   3 blk 0.019 | >256K   0 blk 0.000 | >2M   0 blk 0.000
+run_tab8        (weight r      ): >32K 233 blk 1.000 | >192K 233 blk 1.000 | >256K 233 blk 1.000 | >2M   0 blk 0.000
+scratch         (weight n      ): >32K 233 blk 1.000 | >192K 233 blk 1.000 | >256K 233 blk 1.000 | >2M   0 blk 0.000
+lazy_walk_live  (weight n      ): >32K 233 blk 1.000 | >192K 233 blk 1.000 | >256K 233 blk 1.000 | >2M   0 blk 0.000
+lazy_emit_live  (weight n      ): >32K 233 blk 1.000 | >192K 233 blk 1.000 | >256K 233 blk 1.000 | >2M   0 blk 0.000
+
+p8_soa_plus     min     64.7  med    201.7  p90    230.5  max    312.4  mean    197.0 KiB  | >256K: 10 blk, 0.050 of lookups
+p8_mv32_plus    min     81.1  med    297.3  p90    334.5  max    458.8  mean    287.9 KiB  | >256K: 183 blk, 0.822 of lookups
+tow_plus        min     81.4  med    241.7  p90    277.6  max    390.9  mean    237.3 KiB  | >256K: 61 blk, 0.319 of bands
+o_elim_plus     min    120.9  med    377.8  p90    422.7  max    642.9  mean    364.9 KiB  | >256K: 218 blk, 0.963 of bands
+
+# totals x1 {'m': 26567581, 'n': 209697662, 'r': 15141602, 'lookups': 12072613, 'bands': 827858} pieces_bal x1 1355699
+# means per block: m 114024 n 899990 r 64985 lookups 51814 bands 3553

@@ -1,5 +1,6 @@
 fit [22, 75, 160, 186, 9, 63, 143, 202] -> held [240, 280, 333, 411, 252, 297, 369, 421]  (ms x233; bar 8.05)
-perfect discrimination right after the first landing lookup: widths [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; UB fit 8.57, held 8.42, pooled 8.49 (held in-sample 9.61)
+perfect discrimination right after the first landing lookup, (w, t1)-chosen lookups: widths [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; UB fit 8.57, held 8.74, pooled 8.66 (held in-sample 9.61)
+perfect discrimination right after the first landing lookup, w-gate only: widths [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; UB fit 8.49, held 9.56, pooled 9.04 (held in-sample 9.56)
 first-landing cells, single stage; false passes pay one more band step: widths [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; UB fit 4.98, held 4.15, pooled 4.56 (held in-sample 5.86)
 first-landing cells, two stage; false passes pay one more band step: widths [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; UB fit 5.49, held 4.04, pooled 4.75 (held in-sample 6.30)
 held oracle 14.58, fit oracle 13.35

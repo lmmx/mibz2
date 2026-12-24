@@ -1,0 +1,11 @@
+R4 lyndon-thin-predictor, step 11b (ANALYSIS ONLY): forest DP (DP prefix only) with the landing run found by a
+D-order merge-join (2 x 0.282 ns per gated co-travelling run, map/prices.md s5 cmp32_avx2) instead of a gather;
+dst-sorted band images assumed FREE (CONDITIONAL; sorting 816,102 bands x1 at 2 radix passes x 2.85 ns would cost
+4.65 ms x1).  Reads forest_dp.py dumps.
+s	lookup	DP read	widths	UB fit	UB held	UB pooled
+0.0	0.564	2.85	5..16	7.80	8.62	8.22
+0.0	0.564	2.27	5..16	8.22	9.06	8.65
+0.0	0.564	7.9	7..16	4.64	5.43	5.04
+11.0	0.564	2.85	6..16	6.04	6.80	6.43
+11.0	0.564	2.27	6..16	6.42	7.17	6.80
+11.0	0.564	7.9	8..16	3.27	4.07	3.68

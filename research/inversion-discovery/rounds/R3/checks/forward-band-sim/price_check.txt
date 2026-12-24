@@ -1,0 +1,54 @@
+Exact x1 counts: events 3,204,281 (candidate 3,372,000), pushes 283,246 (candidate 246,220 split mispredicts), roots 544,612 (candidate 516,780), pieces 1,272,957 (candidate 1,299,633)
+
+== A. Candidate's Tier B structure with exact counts only (no new charges)
+       strips bucketed by byte (F order)                                                   755,021 x  4.100 =  3.096 ms  [radix_pass_8b i9p:5111-5118]
+  cnt  F-piece records (exact pieces 1,272,957, not 1,299,633)                           1,272,957 x  0.520 =  0.662 ms  [word_copy_le16 i9p:4975]
+  cnt  idx6 fill, one 4-entry store per piece [A5]                                       1,272,957 x  0.520 =  0.662 ms  [word_copy_le16 i9p:4975]
+       idx6 entries n/64 x 2 B                                                           6,553,052 x  0.006 =  0.039 ms  [seq_read_l1l2_byte i9p:4874]
+       rigid test lookup(pos) per strip (candidate's MLP price kept)                       755,021 x  2.000 =  1.510 ms  [rand_hop_mlp_open_l1 i9p:4954]
+       rigid-chain precomposition (candidate: one dependent L2 hop + string per rigid piece)      579,899 x  4.930 =  2.859 ms  [rand_hop_l2_128k i9p:4912]
+  cnt  kernel events, exact (root 544,612 + root rem 108,050 + cont 2,376,423 + rem 175,196)    3,204,281 x  6.190 = 19.834 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  cnt  chain-string pushes, one blind 16-B copy per event                                3,204,281 x  0.520 =  1.666 ms  [word_copy_le16 i9p:4975]
+  cnt  mispredicts: every band end + every split outcome (exact pushes 283,246) [A4']    1,111,104 x  3.650 =  4.056 ms  [branch_miss i9p:5146]
+  cnt  lane drain +3.8% (candidate's ftlanes model, K=8, roots in row order)               121,763 x  6.190 =  0.754 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+       band records (D order) + inline16 words [A5]                                      1,089,859 x  0.520 =  0.567 ms  [word_copy_le16 i9p:4975]
+       LONG: hash bytes                                                                 10,244,526 x  0.062 =  0.639 ms  [crc_pclmul s5 1T [A6]]
+       LONG: probe                                                                         106,866 x  0.670 =  0.072 ms  [rand_hop_mlp_open_l1 i9p:4954]
+       LONG: compare + copy bytes                                                       10,244,526 x  0.017 =  0.174 ms  [word_copy_chunk32_byte i9p:4989]
+  TOTAL 36.59 ms; budget 39.79: margin +3.20 ms (+0.40 bar)
+
+== B. Corrected Tier B, Strips->Bands (exact counts + memo re-priced + idx6 + seal-order interface)
+       strips bucketed by byte (F order)                                                   755,021 x  4.100 =  3.096 ms  [radix_pass_8b i9p:5111-5118]
+  cnt  F-piece records (exact pieces 1,272,957, not 1,299,633)                           1,272,957 x  0.520 =  0.662 ms  [word_copy_le16 i9p:4975]
+  cnt  idx6 fill, one 4-entry store per piece [A5]                                       1,272,957 x  0.520 =  0.662 ms  [word_copy_le16 i9p:4975]
+       idx6 entries n/64 x 2 B                                                           6,553,052 x  0.006 =  0.039 ms  [seq_read_l1l2_byte i9p:4874]
+       rigid test lookup(pos) per strip (candidate's MLP price kept)                       755,021 x  2.000 =  1.510 ms  [rand_hop_mlp_open_l1 i9p:4954]
+  fix  memo: first hop of each walk (independent across walks, MLP L2)                     393,781 x  1.330 =  0.524 ms  [rand_hop_mlp_open_l2 i9p:4961]
+  fix  memo: dependent hops inside walks of length >= 2                                    186,118 x  3.910 =  0.728 ms  [rand_hop_l2_128k i9p:4912]
+  fix  memo: state read of already-resolved rigid pieces (skips, MLP L1)                   186,118 x  0.670 =  0.125 ms  [rand_hop_mlp_open_l1 i9p:4954]
+       memo: chain string build                                                            579,899 x  1.020 =  0.591 ms  [word_copy_le64_avx2 i9p:4996-5004]
+  NEW  memo: mispredicts, walk/skip test (minority = skips) + exit of walks >= 2 [NEW]      270,336 x  3.650 =  0.987 ms  [branch_miss i9p:5146]
+  NEW  idx6 fill: loop for pieces with > 4 entries, one mispredict each [NEW]              119,899 x  3.650 =  0.438 ms  [branch_miss i9p:5146]
+  NEW  idx6 fill: entries beyond 4 (2 B each) [NEW]                                      3,913,330 x  0.017 =  0.067 ms  [word_copy_chunk32_byte i9p:4989]
+  cnt  kernel events, exact (root 544,612 + root rem 108,050 + cont 2,376,423 + rem 175,196)    3,204,281 x  6.190 = 19.834 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  cnt  chain-string pushes, one blind 16-B copy per event                                3,204,281 x  0.520 =  1.666 ms  [word_copy_le16 i9p:4975]
+  cnt  mispredicts: every band end + every split outcome (exact pushes 283,246) [A4']    1,111,104 x  3.650 =  4.056 ms  [branch_miss i9p:5146]
+  cnt  lane drain +3.8% (candidate's ftlanes model, K=8, roots in row order)               121,763 x  6.190 =  0.754 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+       band records (D order) + inline16 words [A5]                                      1,089,859 x  0.520 =  0.567 ms  [word_copy_le16 i9p:4975]
+       LONG: hash bytes                                                                 10,244,526 x  0.062 =  0.639 ms  [crc_pclmul s5 1T [A6]]
+       LONG: probe                                                                         106,866 x  0.670 =  0.072 ms  [rand_hop_mlp_open_l1 i9p:4954]
+       LONG: compare + copy bytes                                                       10,244,526 x  0.017 =  0.174 ms  [word_copy_chunk32_byte i9p:4989]
+  NEW  roots: domain gaps (a, h, D) compacted from the strip list, branch-free, one small op per strip [NEW]      755,021 x  0.520 =  0.393 ms  [word_copy_le16 i9p:4975]
+  NEW  LONG at Open's measured seal increment (18.5 - 9.3 = 9.2 ns/long band, i9p:5061-5068) minus itemised 0.885 ms [NEW]      106,866 x  0.918 =  0.098 ms  [see line]
+  NEW  seal order for the shipped wiring: set bit at I-start in an m-bit map (L1) [NEW]      827,858 x  0.670 =  0.555 ms  [rand_hop_mlp_open_l1 i9p:4954]
+  NEW  seal order: prefix popcount over m/64 words [NEW]                                   415,118 x  0.296 =  0.123 ms  [psum_avx2 s5 1T]
+  NEW  seal order: rank read + scatter of the 8-B Band record to its rank [NEW]            827,858 x  1.190 =  0.985 ms  [see line]
+  TOTAL 39.34 ms; budget 39.79: margin +0.45 ms (+0.06 bar)
+  variant B-seq: rigid test at a sequential small-op price (lookups are monotone in pos: word_copy_le16 0.52): -1.12 ms -> 38.23 ms, margin +1.56
+  break-even event price (bar, pf): 6.32 ns (6.66 with B-seq); Open parity 47.84: 8.74 ns; fixed part 18.75 ms
+
+== C. Fused-wiring variant (ThinQ+Strips->Links pf 48.78): B without reorder + Open wiring 8.99 (prices.md s3) + chunk-directory seek per band 2 x 0.67 = 1.11 ms -> 47.78 ms, margin +1.00 ms
+
+== D. Native-lane decision rule (prices.md s6 paired-ratio rule)
+  reject unless B_FT(all-in) <= 0.832 x Open replaced share in the same interleaved rounds; at P10's 236 us/blk -> 196 us/blk; at P9's 205-300 -> 171-250 us/blk
+  lower-bound projection of scalar FT on the VM: 13,752 events/blk x 7.9 ns (P9 floor2: bookkeeping-free dependent step, best lane count) + 3,553 bands/blk x 1 mispredict (~8.5 ns VM) + 39 us pieces table (P9) = 178 us/blk before idx6, records, splits, chain copies, band records and the reorder
