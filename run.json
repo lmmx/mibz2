@@ -5,11 +5,11 @@
   "custodian": "96fcf9714687cc24",
   "custody_deadline": "2026-12-24T03:10:37Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill. 01:36Z: #3955 reviewed FIT at 55ea25bf (review 6489501694); pre-commit red there from a rustup clippy install conflict, author preparing a workflow fix, so a delta re-review and the heavy checks remain. #3933 reviewed fit at 1c811e4f, only rust running; lease parked. Peer 1 ready to archive, kept for the delta re-review. native archives=0; verified terminal retirements=0; outstanding custody=2; custody deadline 03:10:37Z",
+  "reason": "pref swarm, owner bound 2, no refill. 01:43Z: #3955 at 28807285, ready since 01:37:44Z, heavy checks running; two-file delta since the FIT verdict at 55ea25bf awaits re-review. #3933 reviewed fit at 1c811e4f, only rust running; lease parked. native archives=0; verified terminal retirements=0; outstanding custody=2; custody deadline 03:10:37Z",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T01:10:37Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T01:36:43Z"
+  "updated_at": "2026-12-24T01:42:54Z"
 }
