@@ -1,0 +1,19 @@
+differentials 1952 errors 1915 accepted 37
+10T bypass [('pattern', 6), ('random', 3), ('records', 3), ('runs', 1), ('text', 8), ('wikidata', 198)]
+route programs prefixed untouched_m total_m cuts visits cuts_pct hits edits
+wikidata 233 233 0 26567581 7190470 19377111 27.064828 12026 11465
+text 0 0 0 0 0 0 0 0 0
+runs 0 0 0 0 0 0 0 0 0
+pattern 0 0 0 0 0 0 0 0 0
+records 0 0 0 0 0 0 0 0 0
+random 0 0 0 0 0 0 0 0 0
+onebyte 0 0 0 0 0 0 0 0 0
+x4 932 932 0 106270324 28761880 77508444 27.064828 48104 45860
+distinct 2936 2935 208973 594318616 141625043 452693573 23.829818 234248 227161
+10T bypass [('pattern', 6), ('random', 3), ('records', 3), ('runs', 1), ('text', 8), ('wikidata', 198)]
+held stable extra_ns/m residual_ns/m residual_core_ms fixed117_ms pair_ms min_effective_ns/visit min_pct
+scalar-default 0.317581 0.182459 19.389950 -12.014339 -23.172094 2.958144 81.314306
+scalar-jcc32 0.335536 0.164505 17.481959 -13.922331 -25.080085 3.025034 83.152998
+free reads ceiling ns/queried-row 0.941299 0.385011 0.187365
+default direct 1.074211 0.947266 1.222545 passed False reduction from trial % to reach 0.97 9.701167
+jcc32 direct 1.062992 0.915007 1.222504 passed False reduction from trial % to reach 0.97 8.748137

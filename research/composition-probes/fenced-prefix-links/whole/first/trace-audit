@@ -1,0 +1,11 @@
+exact wikidata 4 11854933 209700196 4 4
+exact distinct 4 268259591 2671200000 4 4
+complete blocks 37 keep 2 level 9
+exact active 1 41656 900013 1 1
+mutations active 202 201 1
+exact absorbed 1 42036 870013 1 1
+mutations absorbed 54 52 2
+exact collision 1 42091 870013 1 1
+mutations collision 54 52 2
+exact zero 1 42834 870013 1 1
+mutations zero 54 52 2
