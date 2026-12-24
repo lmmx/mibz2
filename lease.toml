@@ -11,4 +11,4 @@ question = "Can whole-record histograms and recoding just the source-tile overha
 draws_on = ["research/composition-probes/tiled-lf16@371555799c7d587f57388020af37941104d6e313", "f59ba1cd8f469e4831de0a7a4b8edf6bff66d4d1:research/composition-probes/fallback-page-links"]
 checkpoint = "research/lf16-boundary-carry"
 base = "371555799c7d587f57388020af37941104d6e313"
-released = false
+released = true
