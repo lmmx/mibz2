@@ -406,6 +406,21 @@ def aa_flags(bands, ref_y, ret):
     return flagged, fp, covered
 
 
+def footprint(frm, to, succ, gaps_stock, gaps_fold):
+    """64-B lines first touched in the build phase (the per-worker scratch is a block old: prices.md, memory traffic).
+    Narrow node = 16 B (map/code.md 5.6), 4 a line. Stock: strip slots 1..ns written in id order by the creation loop
+    (sequential), gap nodes appended in id order (sequential). 1a-bf: the u16 tile table (n/16 entries, 32 a line)
+    filled in L order (sequential), surviving strips' slots first touched by the image pass in image order (scattered),
+    fewer gap nodes (sequential). Probe reads hit table lines the fill just wrote (counted as warm)."""
+    ns = len(frm)
+    chains, _ = chains_of(succ)
+    tails = sorted(ch[-1] for ch in chains)
+    return dict(stock_seq=(ns + 1 + 3) // 4 + (gaps_stock + 3) // 4,
+                fold_seq=len({f >> 9 for f in frm}) + (gaps_fold + 3) // 4,
+                fold_scattered=len({(t + 1) >> 2 for t in tails}),
+                probe_lines=len({t_ >> 9 for t_ in to}), table_span=(max(frm) >> 9) + 1 if ns else 0)
+
+
 def costs():
     lines = COSTS.read_text().splitlines()
     hdr = lines[0].split("\t")
@@ -448,6 +463,8 @@ def part_a(log):
             r[arm + "_nonlit"] = sorted((b_[0], b_[1], b_[2], b_[3], b_[4]) for b_ in bands if b_[3])
             r[arm + "_lit_rows"] = sum(b_[1] - b_[0] for b_ in bands if not b_[3])
         r["nonlit_identical"] = r.pop("stock_nonlit") == r.pop("fold_nonlit")
+        r["lines"] = footprint(frm, to, tl, r["stock"]["dgaps"] + r["stock"]["igaps"],
+                               r["fold"]["dgaps"] + r["fold"]["igaps"])
         r["lit_rows_identical"] = r.pop("stock_lit_rows") == r.pop("fold_lit_rows")
         if b[0] == "x1":
             p = C[b[1]]
@@ -471,6 +488,8 @@ def part_a(log):
         t = tot.setdefault(r["tag"][:2] if r["tag"].startswith("x1") else "dev", Counter())
         for k in ("ns", "links", "tile_hits", "tile_false", "tile_missed", "tile_collisions", "narrow", "n", "m"):
             t[k] += r[k]
+        for k, v in r["lines"].items():
+            t["lines_" + k] += v
         t["nonlit_identical"] += int(r["nonlit_identical"])
         t["lit_rows_identical"] += int(r["lit_rows_identical"])
         t["prod_ok"] += int(r.get("prod_mismatch") == [])

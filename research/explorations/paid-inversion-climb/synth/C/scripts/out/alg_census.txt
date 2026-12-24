@@ -3,3 +3,74 @@
 {"tag": "x1", "idx": 106, "m": 103485, "one_cycle": true, "pieces_unlab": 50010, "pieces_lab": 57576, "nonliteral_visits": 20255, "ident_visits": 39097, "pos_bits": 17}
 {"tag": "x1", "idx": 160, "m": 145151, "one_cycle": true, "pieces_unlab": 69907, "pieces_lab": 80371, "nonliteral_visits": 20940, "ident_visits": 61756, "pos_bits": 18}
 {"tag": "x1", "idx": 216, "m": 92290, "one_cycle": true, "pieces_unlab": 54253, "pieces_lab": 61750, "nonliteral_visits": 17218, "ident_visits": 46599, "pos_bits": 17}
+{"tag": "x1", "idx": 270, "m": 199189, "one_cycle": true, "pieces_unlab": 179354, "pieces_lab": 195329, "nonliteral_visits": 13707, "ident_visits": 160919, "pos_bits": 18}
+{"tag": "x1", "idx": 325, "m": 115129, "one_cycle": true, "pieces_unlab": 51183, "pieces_lab": 58600, "nonliteral_visits": 23508, "ident_visits": 43439, "pos_bits": 17}
+{"tag": "x1", "idx": 379, "m": 191138, "one_cycle": true, "pieces_unlab": 100631, "pieces_lab": 117658, "nonliteral_visits": 45313, "ident_visits": 63369, "pos_bits": 18}
+{"tag": "dev", "idx": 25, "m": 204729, "one_cycle": true, "pieces_unlab": 116772, "pieces_lab": 136154, "nonliteral_visits": 42376, "ident_visits": 87061, "pos_bits": 18}
+{"tag": "dev", "idx": 75, "m": 231807, "one_cycle": true, "pieces_unlab": 127494, "pieces_lab": 150856, "nonliteral_visits": 59649, "ident_visits": 75401, "pos_bits": 18}
+{"tag": "dev", "idx": 175, "m": 194873, "one_cycle": true, "pieces_unlab": 108535, "pieces_lab": 127131, "nonliteral_visits": 40074, "ident_visits": 82937, "pos_bits": 18}
+{"tag": "dev", "idx": 225, "m": 209678, "one_cycle": true, "pieces_unlab": 120172, "pieces_lab": 142005, "nonliteral_visits": 48317, "ident_visits": 78440, "pos_bits": 18}
+{"tag": "dev", "idx": 275, "m": 227945, "one_cycle": true, "pieces_unlab": 124610, "pieces_lab": 148539, "nonliteral_visits": 55088, "ident_visits": 77237, "pos_bits": 18}
+{"tag": "dev", "idx": 325, "m": 228783, "one_cycle": true, "pieces_unlab": 127292, "pieces_lab": 151271, "nonliteral_visits": 56016, "ident_visits": 78012, "pos_bits": 18}
+{"tag": "dev", "idx": 375, "m": 148615, "one_cycle": true, "pieces_unlab": 90513, "pieces_lab": 105380, "nonliteral_visits": 29612, "ident_visits": 60078, "pos_bits": 18}
+{"tag": "dev", "idx": 126, "m": 231906, "one_cycle": true, "pieces_unlab": 128944, "pieces_lab": 152900, "nonliteral_visits": 57323, "ident_visits": 76074, "pos_bits": 18}
+{
+ "x1": {
+  "n": 7199885,
+  "m": 1122942,
+  "strips": 21957,
+  "distinct_words": 18795,
+  "pieces_unlab": 663102,
+  "pieces_unlab_singletons": 526252,
+  "pieces_unlab_rows_in_len_ge4": 410250,
+  "pieces_lab": 754591,
+  "pieces_lab_singletons": 648918,
+  "pieces_lab_rows_in_len_ge4": 337669,
+  "level2_pieces": 754583,
+  "nonliteral_visits": 194834,
+  "pos_bits": 140,
+  "radix_passes_11b": 16,
+  "literal_visits": 928108,
+  "ident_visits": 532502,
+  "ident_streaks": 13545,
+  "ident_hex_bytes": 476598,
+  "streak_visits_ge2": 901067,
+  "streaks_ge2": 75949,
+  "one_cycle_all": true,
+  "type_mispredict_mean": {
+   "H1": 0.17047307671359427,
+   "H4": 0.1644272852986381,
+   "H8": 0.15497859930085628,
+   "H12": 0.12737800620070738
+  }
+ },
+ "dev": {
+  "n": 7199802,
+  "m": 1678336,
+  "strips": 24469,
+  "distinct_words": 30262,
+  "pieces_unlab": 944332,
+  "pieces_unlab_singletons": 679364,
+  "pieces_unlab_rows_in_len_ge4": 602378,
+  "pieces_lab": 1114236,
+  "pieces_lab_singletons": 879431,
+  "pieces_lab_rows_in_len_ge4": 423452,
+  "level2_pieces": 1114228,
+  "nonliteral_visits": 388455,
+  "pos_bits": 144,
+  "radix_passes_11b": 16,
+  "literal_visits": 1289881,
+  "ident_visits": 615240,
+  "ident_streaks": 15871,
+  "ident_hex_bytes": 555590,
+  "streak_visits_ge2": 1222306,
+  "streaks_ge2": 141213,
+  "one_cycle_all": true,
+  "type_mispredict_mean": {
+   "H1": 0.23145176730368627,
+   "H4": 0.22482513872281448,
+   "H8": 0.21217470733414348,
+   "H12": 0.1831316305325525
+  }
+ }
+}

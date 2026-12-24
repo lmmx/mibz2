@@ -94,12 +94,17 @@ The table gives ceilings (floors, optimistic) and realistic savings in ms x1, x1
 - **Costs.** One extra dependent lookup per non-literal hop: 4.61M x 0.67 (L1, the floor) = 3.09.
 - **Type branch.** The decision is "is psi(x) a strip row?". Its Bayes-optimal mispredict rate given the previous H visit types along the tour is 17.0% (H=1), 15.5% (H=8) and 12.7% (H=12) on x1, and 23.1%, 21.2% and 18.3% held-out. That is a lower bound for any predictor that only sees that history. At H=8 it costs 15.03 ms x1.
 - **Branch-free alternative.** Doing the exit lookup on every hop costs 14.71 ms instead.
-- **Ceiling 5.06** (branch free of charge), **realistic -9.65** x1. Held-out: 8.02 and -17.15. **STOP.**
+- **Ceiling 5.06** (branch free of charge), **realistic -9.65** x1. Held-out: 8.02 and -17.15.
+- **Measured wiring.** It is 20.42 ms x1, of which 7.63 is backend stall (9.22 ns a band) from the cold Links tail (vocab/prices.md, 2026-12-24). That does not lift the ceiling: `ExitLinks` still writes one link per thin row into the same tail, so the stall stays.
+- The structural pre-filter (vocab/prices.md, calibration) stops this body even before bookkeeping: its net with free bookkeeping is 5.06.
+- **STOP.**
 
 **A3b nibble-radix factorisation (sigma_hi o sigma_lo, LSD radix by nibbles).**
 
 - Each factor is a 16-way stable partition, streaming to apply to all rows. Walking the cycle, though, needs both factors per hop: two 16-ary rank ops (rank_wavefront_op 5.2) instead of one link load.
-- Cost 2 x 5.2 x 26.57M = 276.3 against the pass1 + wire + chase it replaces (34.53 + 13.31 + 29.2 = 77.0): **-199.3** (held-out -366.6). **STOP.**
+- Cost 2 x 5.2 x 26.57M = 276.3 against the pass1 + wire + chase it replaces (34.53 + 13.31 + 29.2 = 77.0): **-199.3** (held-out -366.6).
+- With the measured wiring of 20.42 the replaced cost is 84.2 and the saving -192.2.
+- **STOP.**
 
 ### A4. S-adic / IET renormalisation: a selective second level on Psi_S
 
@@ -201,7 +206,12 @@ Benefit per piece = l x 2.6 - 4.5 (elim_step_l2_v6) - puts x 5.55/13.8 - put byt
   - Held-out: m/n 0.233; pieces 0.664 m.
 - **Cost items** (best bodies): A4 bookkeeping 7.14 (identify 2.66, select 2.68, dedupe 1.80); A3a type branch 15.03 or branch-free lookups 14.71; A5 sort passes 154.1; A3b rank ops 276.3; A6 accesses 13.51 plus puts 5.62 plus LONG heads 4.36.
 - **Ceiling 7.16 ms x1** (max over bodies). **Realistic 0** (A1 and A2; every other body is negative).
-- **Uncertainty.** The stage split is stale on chase (42.6 against 29.2 corrected) and on arena and seal; A4 is unaffected because it is priced per row and per piece. The capture sample over-represents identifiers (47.4% against 42.59% of m). Scaling the held-out bands is UNKNOWN (A3a scales the x1 bands by m). The dedupe probe price (1 ns) and the selection price (0.15 ns) are argued floors.
+- **Uncertainty.**
+  - The stage split is stale on chase (42.6 against 29.2 corrected) and on arena and seal; A4 is unaffected because it is priced per row and per piece.
+  - The capture sample over-represents identifiers (47.4% against 42.59% of m).
+  - Scaling the held-out bands is UNKNOWN (A3a scales the x1 bands by m).
+  - The dedupe probe price (1 ns) and the selection price (0.15 ns) are argued floors.
+  - The calibration (vocab/prices.md, rule 8) says a single pricer underprices copy and skip bookkeeping by about 2.4x, so these ceilings lean high. With the recommended 1.3x margin, A4's bookkeeping is 9.28 and its ceiling 5.0. The structural pre-filter (free bookkeeping first) stops A3a (5.06) and A6 at one level (7.58) outright.
 - **Plausibility 0.03** that any body in this cell clears the bar after a measurement. That would need a removed visit worth at least 3.0 ns, against 1.93 measured.
 - **Prior records:**
   - theory-structure C1 and C6;
@@ -222,17 +232,24 @@ Benefit per piece = l x 2.6 - 4.5 (elim_step_l2_v6) - puts x 5.55/13.8 - put byt
 
 For the algebra families the conclusion holds. At corrected prices no alternative inversion algebra clears the bar, and none deletes Syms, Runs, Strips, Arena, Bands or Tour. Each family keeps the m level-1 dereferences, or moves them into a constructor.
 
-This cell adds three refinements:
+This cell adds four refinements:
 
 1. **IET renormalisation binds on whole-set bookkeeping.** C6 bound it by 14.44M pieces x 4.5. Selecting only profitable pieces leaves a gross of 14.3 ms x1. Identifying pieces, selecting them and deduplicating merged words over the whole set then take 7.1 of it.
 2. **Factorisations bind on the type branch.** A body that splits literal from non-literal hops pays a type branch whose Bayes floor (15.5% a hop at H=8) costs more than the band wiring it can delete.
 3. **Identifier streaks are incompressible at the ascent level.** Their 42-47% of m is uniform hex, so contraction removes at most 47% a level, and the conservation law moves the hops instead of removing them.
 
-The remaining gap is where the map put it: the front (format-fixed per symbol), construction compute (INV1/induction, INV1/bands) and output memory behaviour (per-byte floors).
+4. **These bodies do not move the measured-traffic bound.** The bound is E2 (vocab/prices.md: 4.121 B per output byte, capping any body that leaves B/B unchanged at 8.23 GB/s). By NestedRef.lean:238 none of these bodies changes per-byte output traffic. Only A4's post-wiring cut shrinks an intermediate, the tape:
+   - 8.30M visits x 2 B = 0.079 B/B each way, at most 0.16 B/B if the tape round-trips through DRAM;
+   - its residency is UNKNOWN here;
+   - that is under a quarter of the >= 0.73 B/B a 10 GB/s composition must remove.
+
+   Its value belongs to the scratch-residency feed. It is kept here as a traffic quantity, not converted into CPU ms.
+
+The remaining gap is where the map put it: the front (format-fixed per symbol), construction compute (INV1/induction, INV1/bands) and output memory behaviour (per-byte floors, and the induced scratch traffic of E2).
 
 ## 5. Witnesses
 
-1. `python3 research/explorations/paid-inversion-climb/synth/C/scripts/alg_census.py`. Inputs: the 16 captures (`PIC_CAPTURES` default /home/user/scratch/pic/captures, MANIFEST.json); derived arrays as built by captures/derive.py. Writes `scripts/out/alg_census.json` and `scripts/out/alg_level2_<tag>-b<idx>.npy` (per labelled piece: l, distinct merged words, amortised inline puts, amortised cold puts, amortised put bytes, LONG crossings, merged bands). Key outputs:
+1. `python3 research/explorations/paid-inversion-climb/synth/C/scripts/alg_census.py`. Inputs: the 16 captures (`PIC_CAPTURES` default /home/user/scratch/pic/captures, MANIFEST.json); derived arrays as built by captures/derive.py. Writes `scripts/out/alg_census.json` and, outside the repository (3-11 MB a block), `$ALG_SCRATCH/alg_level2_<tag>-b<idx>.npy` (default `/home/user/scratch/pic/alg-feed-w`; per labelled piece: l, distinct merged words, amortised inline puts, amortised cold puts, amortised put bytes, LONG crossings, merged bands). Key outputs:
    - `one_cycle_all = true` (x1 and dev);
    - x1 pieces_lab 754,591 (singletons 648,918), pieces_unlab 663,102, m 1,122,942;
    - nonliteral_visits 194,834;

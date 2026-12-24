@@ -1,0 +1,6 @@
+{"P": 300, "R": 30, "n": 9001, "ns": 214, "m": 2, "dom_kids": 104, "kid_depth_max": 25, "wst_bytes": 2221, "wst_per_strip": 10.4, "wst_max": 64, "fw_bytes": 625, "locates": 422, "jump_word_bytes": 8999, "exact": true}
+{"P": 300, "R": 300, "n": 90001, "ns": 220, "m": 3, "dom_kids": 114, "kid_depth_max": 28, "wst_bytes": 2120, "wst_per_strip": 9.6, "wst_max": 71, "fw_bytes": 575, "locates": 6302, "jump_word_bytes": 89998, "exact": true}
+{"P": 1000, "R": 100, "n": 100001, "ns": 766, "m": 3, "dom_kids": 316, "kid_depth_max": 28, "wst_bytes": 7058, "wst_per_strip": 9.2, "wst_max": 92, "fw_bytes": 2416, "locates": 4500, "jump_word_bytes": 99998, "exact": true}
+{"P": 100, "R": 2000, "n": 200001, "ns": 64, "m": 4, "dom_kids": 44, "kid_depth_max": 18, "wst_bytes": 454, "wst_per_strip": 7.1, "wst_max": 38, "fw_bytes": 142, "locates": 20001, "jump_word_bytes": 199997, "exact": true}
+{"P": 2000, "R": 100, "n": 200001, "ns": 1885, "m": 4, "dom_kids": 212, "kid_depth_max": 212, "wst_bytes": 218564, "wst_per_strip": 115.9, "wst_max": 2000, "fw_bytes": 17727, "locates": 101, "jump_word_bytes": 199997, "exact": true}
+{"P": 20, "R": 10000, "n": 200001, "ns": 15, "m": 1, "dom_kids": 15, "kid_depth_max": 14, "wst_bytes": 154, "wst_per_strip": 10.3, "wst_max": 20, "fw_bytes": 26, "locates": 10001, "jump_word_bytes": 200000, "exact": true}
