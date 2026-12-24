@@ -169,3 +169,30 @@ on held. Check `id,d+` on held and the five guard inputs, count
 visits identically. Require exact equality with the reference.
 Same two builds, 12 paired rounds, transfer, sensitivity and
 gates. One further materially different rescue at most.
+## Outcome B and last rescue C, before target selection
+
+B at f94188462. Held m −17.31%, transferred 6.9870 / 6.7820
+ns per maximal run. Even the most generous zero-gain ceiling with
+all Open Pass1 gone is 4.0629. STOP the direct two-range zipper.
+
+C changes which part has to be discovered at all. For one byte b
+write L = X Y Z with Y the F slice of b. Suppress non-b rows in Y.
+Retain every b, including b in Y. Move Y into **all** b slots of L
+in stable order. A supplied a other than b spells ab, a supplied b
+spells b. Keep non-b bytes outside Y as singles with a before or
+after tag, ordering the two stop variants around ab. Thus only b
+quotas need a join, on one source stream, and the whole inner
+sequence of b slots is a single quota. This differs from both the
+post-wiring F-bucket removal and the multiple cursors of B.
+
+For each byte the potential saved thin mass is bounded by its thin
+rows in X and Z plus one for the mark. Choose **one fixed byte**
+maximizing that sum over training Open blocks (least byte wins
+ties), by a single histogram of the split input. Lock the choice
+before reporting any transformed counts. No fitting per corpus or
+blocks. Expect under 10% held m reduction and under 0.2 ns per input
+run spare after Pass1. Check the same held split and guard inputs,
+small arbitrary marked columns, raw and post-edit LONG. On the
+same direct profile stop if a free translation misses 3%, or test
+the cheapest specialized constructor under a further timing freeze.
+No further rescue or selector in this investigation.

@@ -158,6 +158,170 @@ theorem phrase_sort {m : ℕ} (hg : Monotone g)
   change i = e i
   exact le_antisymm (inc.id_le i) (by simpa using inv.id_le (e i))
 
+theorem Path.internal (p : Path L g x u z)
+    (j : ℕ) (pos : 0 < j) (hj : j < u.length) : ¬Kept L g ((step L)^[j] x) := by
+  induction p generalizing j with
+  | stop =>
+    simp only [List.length_singleton] at hj
+    omega
+  | more _ h _ ih =>
+    simp only [List.length_cons] at hj
+    cases j with
+    | zero => omega
+    | succ j =>
+      rw [Function.iterate_succ_apply]
+      rcases Nat.eq_zero_or_pos j with rfl | pos'
+      · exact h
+      · exact ih j pos' (by omega)
+
+/-- Two walks starting at retained rows cannot meet before either
+passes its first return. The inclusive endpoint case also proves
+injectivity of the first-return map. -/
+private theorem meet_le (p : Path L g y v t) (kx : Kept L g x)
+    {i j : ℕ} (hi : 0 < i) (hj : j ≤ v.length) (ij : i ≤ j)
+    (eq : (step L)^[i] x = (step L)^[j] y) : i = j ∧ x = y := by
+  have inj : Function.Injective (step L) := (lf L).symm.injective
+  have h : x = (step L)^[j-i] y := by
+    apply inj.iterate i
+    rw [← Function.iterate_add_apply, Nat.add_sub_of_le ij]
+    exact eq
+  have same : i = j := by
+    by_contra ne
+    exact (p.internal (j-i) (by omega) (by omega)) (h ▸ kx)
+  subst j
+  simpa using h
+
+theorem Path.origin_unique (p : Path L g x u z) (q : Path L g y v z)
+    (kx : Kept L g x) (ky : Kept L g y) : x = y := by
+  have eq := p.arrival.trans q.arrival.symm
+  have hu : 0 < u.length := by obtain ⟨_,_,rfl⟩ := p.nonempty; simp
+  have hv : 0 < v.length := by obtain ⟨_,_,rfl⟩ := q.nonempty; simp
+  rcases le_total u.length v.length with le | le
+  · exact (meet_le q kx hu le_rfl le eq).2
+  · exact (meet_le p ky hv le_rfl le eq.symm).2.symm
+
+section Covered
+
+variable {m : ℕ} {k : Fin m → Fin n} {w : Fin m → List α} {last : Fin m → Fin n}
+
+/-- Find the unique *starting* position of a mark even for a column
+with many cycles. Each backward step from a suppressed row strictly
+decreases the tier. This also bounds the initial skip. -/
+theorem anchor_exists (cover : ∀ x, Kept L g x → ∃ i, k i = x)
+    (paths : ∀ i, Path L g (k i) (w i) (last i)) (mark : Fin n) :
+    ∃ i d, d < (w i).length ∧ d ≤ g (first L mark) ∧ (step L)^[d] (k i) = mark := by
+  suffices ∀ a : ℕ, ∀ x, g (first L x) ≤ a →
+      ∃ i d, d < (w i).length ∧ d ≤ g (first L x) ∧ (step L)^[d] (k i) = x from
+    this _ mark le_rfl
+  intro a
+  induction a with
+  | zero =>
+    intro x h
+    obtain ⟨i,e⟩ := cover x (le_trans h (Nat.zero_le _))
+    refine ⟨i,0,?_,Nat.zero_le _,e⟩
+    obtain ⟨_,_,eq⟩ := (paths i).nonempty
+    simp [eq]
+  | succ a ih =>
+    intro x h
+    by_cases kx : Kept L g x
+    · obtain ⟨i,e⟩ := cover x kx
+      refine ⟨i,0,?_,Nat.zero_le _,e⟩
+      obtain ⟨_,_,eq⟩ := (paths i).nonempty
+      simp [eq]
+    · have prev : step L (lf L x) = x := by simp [step]
+      have lt : g (first L (lf L x)) < g (first L x) := by
+        rw [first, prev]
+        exact lt_of_not_ge kx
+      obtain ⟨i,d,hd,lo,eq⟩ := ih (lf L x) (by omega)
+      have arr : (step L)^[d+1] (k i) = x := by
+        rw [Function.iterate_succ_apply', eq, prev]
+      refine ⟨i,d+1,?_,by omega,arr⟩
+      by_contra bad
+      have he : d+1 = (w i).length := by omega
+      rw [he,(paths i).arrival] at arr
+      exact kx (arr ▸ (paths i).end_kept)
+
+theorem mass (hk : Function.Injective k) (ret : ∀ i, Kept L g (k i))
+    (cover : ∀ x, Kept L g x → ∃ i, k i = x)
+    (paths : ∀ i, Path L g (k i) (w i) (last i)) :
+    ∑ i, (w i).length = n := by
+  let pos : (Σ i, Fin (w i).length) → Fin n :=
+    fun a => (step L)^[a.2.val] (k a.1)
+  have surj : Function.Surjective pos := by
+    intro x
+    obtain ⟨i,d,hd,_,eq⟩ := anchor_exists cover paths x
+    exact ⟨⟨i,d,hd⟩,eq⟩
+  have order : ∀ (i j : Fin m) (a : Fin (w i).length) (b : Fin (w j).length),
+      a.val ≤ b.val → pos ⟨i,a⟩ = pos ⟨j,b⟩ →
+      (⟨i,a⟩ : Σ i, Fin (w i).length) = ⟨j,b⟩ := by
+    intro i j a b le eq
+    have eq' : (step L)^[a.val] (k i) = (step L)^[b.val] (k j) := eq
+    have ha : a.val = b.val ∧ k i = k j := by
+      rcases Nat.eq_zero_or_pos a.val with zero | h
+      · rw [zero,Function.iterate_zero_apply] at eq'
+        have hb : b.val = 0 := by
+          by_contra bad
+          exact ((paths j).internal b.val (by omega) b.isLt) (eq' ▸ ret i)
+        rw [hb,Function.iterate_zero_apply] at eq'
+        exact ⟨zero.trans hb.symm,eq'⟩
+      · exact meet_le (paths j) (ret i) h b.isLt.le le eq'
+    have := hk ha.2
+    subst j
+    exact congrArg (fun a => Sigma.mk i a) (Fin.ext ha.1)
+  have inj : Function.Injective pos := by
+    rintro ⟨i,a⟩ ⟨j,b⟩ eq
+    rcases le_total a.val b.val with le | le
+    · exact order i j a b le eq
+    · exact (order j i b a le eq.symm).symm
+  simpa only [Fintype.card_sigma, Fintype.card_fin] using
+    Fintype.card_congr (Equiv.ofBijective pos ⟨inj,surj⟩)
+
+end Covered
+
+/-- Existence, stable-order inversion, full mass and arbitrary mark,
+for every column, without a single-cycle hypothesis. -/
+theorem ordered_column (L : Fin n → α) (g : α → ℕ) (hg : Monotone g)
+    (bound : ℕ) (hb : ∀ a, g a ≤ bound) :
+    ∃ (m : ℕ) (k : Fin m → Fin n) (U : Fin m → List α),
+      StrictMono k ∧ (∀ x, Kept L g x ↔ ∃ i, k i = x) ∧
+      (∀ i, Path L g (k i) (U (step U i)) (k (step U i))) ∧
+      (∑ i, (U i).length) = n ∧
+      (∀ p, ∃ i d, d < (U (step U i)).length ∧ d ≤ g (first L p) ∧
+        (step L)^[d] (k i) = p) := by
+  classical
+  let K := Finset.univ.filter (Kept L g)
+  let k := K.orderEmbOfFin rfl
+  have all : ∀ x, Kept L g x ↔ ∃ i, k i = x := by
+    intro x
+    change Kept L g x ↔ x ∈ Set.range k
+    rw [Finset.range_orderEmbOfFin K rfl]
+    simp [K]
+  have ret : ∀ i, Kept L g (k i) := fun i => (all _).mpr ⟨i,rfl⟩
+  have cover : ∀ x, Kept L g x → ∃ i, k i = x := fun x => (all x).mp
+  choose w z h using fun i => path_exists g L bound hb (k i)
+  have paths : ∀ i, Path L g (k i) (w i) (z i) := fun i => (h i).1
+  choose dst eq using fun i => cover (z i) (paths i).end_kept
+  have inj : Function.Injective dst := by
+    intro i j hij
+    have hij' : z j = z i := by rw [← eq,← eq,hij]
+    exact k.injective ((paths i).origin_unique (hij' ▸ paths j) (ret i) (ret j))
+  let τ := Equiv.ofBijective dst (Finite.injective_iff_bijective.mp inj)
+  let U := fun i => w (τ.symm i)
+  have ph : ∀ i, Path L g (k i) (U (τ i)) (k (τ i)) := by
+    intro i
+    have e : k (τ i) = z i := eq i
+    simpa only [U,Equiv.symm_apply_apply,e] using paths i
+  have st : (step U) = τ := congrArg Equiv.toFun (phrase_sort hg k k.strictMono U τ ph)
+  refine ⟨K.card,k,U,k.strictMono,all,?_,?_,?_⟩
+  · rw [st]
+    exact ph
+  · rw [show (∑ i, (U i).length) = ∑ i, (w i).length from
+      τ.symm.sum_comp (fun i => (w i).length)]
+    exact mass k.injective ret cover paths
+  · intro p
+    rw [st]
+    exact anchor_exists cover ph p
+
 /-!
 ## Fragment balance
 
