@@ -1,0 +1,2 @@
+prev strict skip/m 0.1578 DPfree skip/m 0.1657 {'gross': 7.25, 'compare': -1.28, 'copies': -2.07, 'register_pull': -4.79, 'reverse': 0.0, 'table': -4.27, 'store': -1.03} net -6.19 net(no register,no reverse) -1.40 F gross ceiling(DP free) 13.92
+sym strict skip/m 0.3127 DPfree skip/m 0.3384 {'gross': 14.36, 'compare': -2.54, 'copies': -3.61, 'register_pull': -3.91, 'reverse': -3.24, 'table': -4.27, 'store': -2.06} net -5.26 net(no register,no reverse) 1.88 F gross ceiling(DP free) 28.43

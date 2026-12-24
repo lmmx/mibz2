@@ -29,3 +29,6 @@
   - the projected body is above the R5 kill line, so the forward band family is STOP at the bar and no body is
     built.
   Waves 6 and 7 are still running.
+- 2026-12-24 ~20:25Z: R6 and R7 arrivals recorded. Launched R8 (wf_7af1ec60-de5), a narrow round of 2 inventors
+  and 2 checks, not a mapping wave. Its changed premise is the measured gather-free select price, applied to R5 seed
+  W6-1 (intra-block chains, the copy route's one open escape) and to the W6-3 residency closure.

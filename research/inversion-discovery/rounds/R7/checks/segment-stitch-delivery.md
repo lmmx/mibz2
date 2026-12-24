@@ -15,4 +15,12 @@ correctly budgeted against A_10 = 72.0 ms (4.76 ns/run)?
 4. Recompute costs with P9/P10 realisation; compare to A_10 and to the S_B window.
 
 ## Progress
-(pending)
+- 2026-12-24: read candidate, scripts, Lean; independent counts on fresh blocks 130, 165 (fit), 244, 270, 350 (held-out)
+  (`chk_counts.py` -> `chk_counts.jsonl`): z equals census-text on all 5; Lemma S true on all records; END-TO-END
+  functional D-stitch simulation (8/12 interleaved lanes, K = 96/256 index anchors, acceptance test, prefix-sum stitch,
+  sequential consumer from (record, offset) sources) rebuilds T byte-exact on all 5 x 4 configurations.
+- z_seg(K=96) recounted by a fully independent bytes.find greedy (`chk_zseg_naive.py`) on 130 and 270: equal to the
+  sub-SA count exactly (73,416; 117,034). Pooled z_seg96/z = 2.86 on my 5 (inventor 3.52 on its 8): STOP stands.
+- Copies whose FULL length has a source inside the own segment (any source, not ct's one SRC): 0.19-0.34 (K=96),
+  about 2x the candidate's 0.158 (which used one nearest-in-rank source). Conclusion unchanged (minority).
+- Next: crafted multi-cycle / periodic exactness test; repricing with realisation; S_B window audit.

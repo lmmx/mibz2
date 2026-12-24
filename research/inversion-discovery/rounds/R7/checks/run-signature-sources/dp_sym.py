@@ -46,7 +46,7 @@ def run(bid):
                     s = max(c); sk += s; cp += 1; i += s + 1
                 else:
                     i += 1
-            out[f"{variant}_greedy_{'strict' if strict else 'free'}"] = round(sk / m, 4)
+            out[f"{variant}_greedy_{'strict' if strict else 'free'}"] = round(sk / m, 4); out[f"{variant}_copies_{'strict' if strict else 'free'}"] = cp
         # DP optimum, free
         f = np.zeros(m + 2, np.int64)
         for i in range(m - 1, -1, -1):
