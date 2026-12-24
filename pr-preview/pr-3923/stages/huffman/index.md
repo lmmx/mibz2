@@ -82,14 +82,14 @@ Across the 233 Open Wikidata blocks, `huff_syms` alone explains nearly all block
 
 ### Inside the stage
 
-The 19 December critical-path screen disassembled `Huff::decode_run` and isolated two distinct regimes inside the stage: the pipelined four-lookup batch running at the hardware latency floor of the serial shift-lookup chain, and a previously unpriced fixed overhead paid at every coalesced selector-run boundary.
+The 19 December critical-path screen disassembled `Huff::decode_run` and isolated two distinct regimes inside the stage: the pipelined four-lookup batch running at the hardware latency floor of the serial shift-lookup chain, and a fixed overhead paid at every coalesced selector-run boundary. That screen fitted the overhead by regression. Re-encoding each block with its groups sorted by table, so that only the boundaries go, has since [measured it directly at about 30 ns](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md>).
 
-From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols).
+From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols); the boundary price is from the 24 December regrouping control on the same corpora.
 
 | Sub-stage / component | Count or share | Measured cost / mechanism |
 | --- | --- | --- |
 | 4-lookup pipelined batch (`decode_run` hot loop) | 93.2% of 12.0M root lookups (2.08 syms/lookup); 84.1% of instructions | 7 cycles/lookup (29 cycles/batch of 4); \~1.05–1.15 ns/symbol on VM |
-| Selector-run boundaries (entry, 12-sym guard, two scalar tail loops) | Mean 132 symbols per coalesced run; 22–30% of Wikidata Huffman time | 43–59 ns per coalesced run beyond symbol time (per-block fit R² = 0.995) |
+| Selector-run boundaries (entry, 12-sym guard, two scalar tail loops) | Mean 132 symbols per coalesced run; 14–19% of Wikidata Huffman time | About 30 ns per coalesced run on a VM (27.5–30.3 ns by block minima), mostly the loop exit waiting for the lookup chain. Replaces the fitted 43–59 ns. |
 | Slow table entries &amp; run tails | 6.8% of root lookups; 15.9% of instructions | Cold `decode_entry_slow` / `decode_slow` path |
 
 ## Permutation atlas role
@@ -98,7 +98,7 @@ From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata 
 
 ## Levers tried
 
-The three kept levers established the register-resident bit buffer, compact one-byte symbol handover, and the 10-bit \\(K \\le 3\\) multi-symbol lookup table. Nine subsequent variants tested on the 19 December critical-path screen—six removing off-chain stack traffic and three unifying selector-run boundaries into one loop—all failed to beat the verbatim loop because the register file is already saturated and the 7-cycle serial lookup chain pins throughput.
+The three kept levers established the register-resident bit buffer, compact one-byte symbol handover, and the 10-bit \\(K \\le 3\\) multi-symbol lookup table. Nine subsequent variants tested on the 19 December critical-path screen—six removing off-chain stack traffic and three unifying selector-run boundaries into one loop—all failed to beat the verbatim loop because the register file is already saturated and the 7-cycle serial lookup chain pins throughput. The 24 December round then attacked the run boundary and the chain with new mechanisms, and none made a Wikidata decode measurably faster.
 
 | Lever | Status | Change | Measured outcome | Record |
 | --- | --- | --- | --- | --- |
@@ -109,6 +109,11 @@ The three kept levers established the register-resident bit buffer, compact one-
 | Off-chain spill &amp; tail cleanups (V1–V6) | **Killed** | Outlined slow step, `shrx` index, hoisted refill limit, one-loop tail (cut batch `rsp` refs 3→1). | 0.986x–1.006x across default &amp; JCC-32B; loop is pinned by the 7-cycle serial bit-buffer chain. | [Huffman hot-loop journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md>) |
 | Cross-run unified batch pipeline (V7–V9) | **Killed** | Merged selector-run boundaries into one loop with `c <= left` checks. | 1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns. | [Huffman hot-loop journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md>) |
 | Crossover roots and shared symbols | **Stopped** | H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table. | On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper. | [Handoff screen](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs>) |
+| Overrun a run's end, then rewind or bridge it | **Stopped** | Whole batches past the run's end with an exact rewind (\#3971); branch-free saturating steps over the end (\#3976). | Rewind 0.996x / 1.006x, bridge 1.055x / 1.053x (default / JCC-32B). With the run's batch count supplied free the rewind reaches only 0.973x. | [Reconciled ceilings](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md>) |
+| Exactly two symbols a lookup | **Stopped** | Each 50-symbol group takes 25 lookups: no count, tail or run-end branch. | 1.033x / 1.037x: 2.98 pairs a group miss the 10-bit root, at about 23 ns each. | [PR \#3983](<https://github.com/lmmx/mibz2/pull/3983>) |
+| Finding positions off the root-table chain | **Stopped** | Four-codeword jumps by byte shuffle (\#3974), a one-byte stride table (\#3977), a byte-stepped boundary automaton (\#3986). | 1.91x, 1.064x and 1.110x (default build). Free lookup positions would save 46–47% of Huffman time; the automaton gains only on runs far longer than Wikidata's. | [Reconciled ceilings](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md>) |
+| Selectors several to a byte shuffle | **Stopped** | One `pshufb` of the group list opens up to four runs. | Reader 0.50x, whole scan 0.988x / 0.983x against a 0.98 bar; decode level. | [PR \#3984](<https://github.com/lmmx/mibz2/pull/3984>) |
+| 11-bit root for tables with many long codes | **Candidate** | A table with at least 4% of its Kraft mass past 10 bits, and at least 256 selectors, gets an 11-bit root. | VM scan 0.89–0.98x on executables and libraries, level on Wikidata and text. Not adopted: safety review and i9 run outstanding. | [PR \#3988](<https://github.com/lmmx/mibz2/pull/3988>) |
 
 ## External primitive catalogue
 
@@ -116,7 +121,7 @@ The three kept levers established the register-resident bit buffer, compact one-
 
 ## Open questions
 
-1. **Paying down the selector-run boundary without spilling registers.** Coalesced run boundaries account for roughly a quarter of Wikidata Huffman time, yet every in-loop check (`V7`–`V9`) added live values that spilled the table or batch pointer. Can a run-aware table switch live outside the register-bound batch loop—for instance by batching only full 50-symbol groups before a compact boundary handler?
+1. **Knowing a run's lookup count before decoding it.** Selector-run boundaries take 14–19% of Wikidata Huffman time on a VM, mostly because the loop's exit waits for the lookup chain to deliver the symbol count. Supplying each run's batch count and end state would recover 11–15%, but an oracle that is given the count and still pays for its rewind recovers under 3%. Can the count come from anywhere cheaper than the chain? The [reconciled ceilings](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md>) give the budget by route. No i9 figure exists yet.
 2. **Parallel bitstream scanning without speculative waste (`10t_par_fused`, Rank 1 in [\#3759](<https://github.com/lmmx/mibz2/pull/3759>)).** In shipped `10t_stream`, the single scanner takes `147.4 ms` wall (`5.62 GB/s`), and even at its core-projector floor (`92.5 ms`, `0.93 ns/sym`, `52.2 ms` 10T headroom) a single scanner cannot reach the `83.88 ms` (`10 GB/s`) wall target. Composing `10t_direct`'s parallel `magic_scan` + `huffman_scan` with `10t_stream`'s L1-hot `spell_settle` and recycled buffers is the `#3759` cost planner's \#1 lever (**5.62 → 7.62–7.93 GB/s** with zero new per-stage kernels), removing the single-scanner bottleneck so downstream worker gains can reach 10T wall.
 3. **Formalising bzip2's canonical Huffman front end in Lean.** Defining `decodeCanonical` and proving exact agreement with the packed \\(K \\le 3\\) lookup table would close the upstream gap before [`WordIET.ofColumn`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn>).
 
