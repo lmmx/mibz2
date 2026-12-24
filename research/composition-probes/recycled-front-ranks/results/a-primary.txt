@@ -1,0 +1,26 @@
+# first wiring
+lent default x1.bz2 workers=4 rounds=24 hash=ec32d2800d6d0b32-209700196
+  prod       median   104.66 ms  1.0000 [1.0000, 1.0000]  peak 110.3 MiB (1.000)
+  base       median   104.60 ms  0.9928 [0.9704, 1.0158]  peak 103.2 MiB (0.936)
+  cand       median   102.95 ms  0.9605 [0.9397, 0.9818]  peak 110.8 MiB (1.005)
+lent default h01.bz2 workers=4 rounds=24 hash=c6da41149cbf3b4b-129600000
+  prod       median    98.03 ms  1.0000 [1.0000, 1.0000]  peak 100.9 MiB (1.000)
+  base       median    98.32 ms  1.0044 [0.9864, 1.0228]  peak 99.2 MiB (0.983)
+  cand       median    94.22 ms  0.9553 [0.9354, 0.9755]  peak 101.8 MiB (1.009)
+# repaired
+lent default h01.bz2 workers=4 rounds=24 hash=c6da41149cbf3b4b-129600000
+  prod       median   100.11 ms  1.0000 [1.0000, 1.0000]  peak 98.5 MiB (1.000)
+  base       median    98.71 ms  0.9994 [0.9669, 1.0330]  peak 100.1 MiB (1.017)
+  cand2      median    93.66 ms  0.9547 [0.9372, 0.9724]  peak 100.3 MiB (1.018)
+lent jcc32 h01.bz2 workers=4 rounds=24 hash=c6da41149cbf3b4b-129600000
+  prod       median   103.43 ms  1.0000 [1.0000, 1.0000]  peak 100.0 MiB (1.000)
+  base       median   102.72 ms  0.9949 [0.9705, 1.0199]  peak 95.4 MiB (0.953)
+  cand2      median    96.31 ms  0.9324 [0.9160, 0.9491]  peak 101.4 MiB (1.014)
+lent default x1.bz2 workers=4 rounds=24 hash=ec32d2800d6d0b32-209700196
+  prod       median   119.05 ms  1.0000 [1.0000, 1.0000]  peak 100.5 MiB (1.000)
+  base       median   120.88 ms  1.0014 [0.9830, 1.0201]  peak 98.6 MiB (0.981)
+  cand2      median   114.97 ms  0.9591 [0.9389, 0.9798]  peak 99.1 MiB (0.986)
+lent jcc32 x1.bz2 workers=4 rounds=24 hash=ec32d2800d6d0b32-209700196
+  prod       median   128.99 ms  1.0000 [1.0000, 1.0000]  peak 92.9 MiB (1.000)
+  base       median   128.92 ms  1.0075 [0.9921, 1.0232]  peak 97.0 MiB (1.044)
+  cand2      median   123.10 ms  0.9571 [0.9395, 0.9750]  peak 94.2 MiB (1.013)

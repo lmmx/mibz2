@@ -1,0 +1,16 @@
+one default h01.bz2 workers=1 rounds=16 hash=93af6677a46ea4af-129600000
+  prod       median   306.37 ms  1.0000 [1.0000, 1.0000]  peak 45.2 MiB (1.000)
+  lend       median   296.42 ms  0.9639 [0.9001, 1.0322]  peak 43.1 MiB (0.953)
+  candb      median   293.98 ms  0.9591 [0.8832, 1.0415]  peak 43.1 MiB (0.953)
+one jcc32 h01.bz2 workers=1 rounds=16 hash=93af6677a46ea4af-129600000
+  prod       median   300.48 ms  1.0000 [1.0000, 1.0000]  peak 45.2 MiB (1.000)
+  lend       median   296.07 ms  0.9974 [0.9569, 1.0397]  peak 43.1 MiB (0.954)
+  candb      median   288.21 ms  0.9434 [0.9076, 0.9806]  peak 43.0 MiB (0.952)
+one default x1.bz2 workers=1 rounds=16 hash=5fef3bc40187ac9a-209700196
+  prod       median   327.75 ms  1.0000 [1.0000, 1.0000]  peak 44.6 MiB (1.000)
+  lend       median   320.07 ms  0.9671 [0.8980, 1.0416]  peak 43.3 MiB (0.972)
+  candb      median   302.45 ms  0.9120 [0.8126, 1.0236]  peak 43.9 MiB (0.985)
+one jcc32 x1.bz2 workers=1 rounds=16 hash=5fef3bc40187ac9a-209700196
+  prod       median   364.06 ms  1.0000 [1.0000, 1.0000]  peak 44.6 MiB (1.000)
+  lend       median   361.58 ms  0.9996 [0.9356, 1.0680]  peak 43.4 MiB (0.972)
+  candb      median   318.71 ms  0.8898 [0.8190, 0.9667]  peak 43.9 MiB (0.985)

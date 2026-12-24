@@ -1,0 +1,28 @@
+gate: spread 1.136
+gate: spread 1.344
+gate: spread 1.260
+gate: spread 1.388
+gate: spread 1.085
+one default x1.bz2 workers=1 rounds=40 hash=5fef3bc40187ac9a-209700196
+  prod       median   414.21 ms  1.0000 [1.0000, 1.0000]  peak 44.6 MiB (1.000)
+  candb      median   366.51 ms  0.9161 [0.8964, 0.9363]  peak 43.9 MiB (0.986)
+gate: spread 1.134
+gate: spread 1.198
+gate: spread 1.585
+gate: spread 1.161
+gate: spread 1.403
+gate: spread 1.381
+gate: spread 1.015
+one default h01.bz2 workers=1 rounds=40 hash=93af6677a46ea4af-129600000
+  prod       median   325.16 ms  1.0000 [1.0000, 1.0000]  peak 45.2 MiB (1.000)
+  candb      median   306.48 ms  0.9576 [0.9245, 0.9918]  peak 43.1 MiB (0.953)
+gate: spread 1.027
+one jcc32 x1.bz2 workers=1 rounds=40 hash=5fef3bc40187ac9a-209700196
+  prod       median   336.43 ms  1.0000 [1.0000, 1.0000]  peak 44.6 MiB (1.000)
+  candb      median   306.24 ms  0.9131 [0.8775, 0.9501]  peak 43.9 MiB (0.985)
+gate: spread 1.221
+gate: spread 1.257
+gate: spread 1.039
+one jcc32 h01.bz2 workers=1 rounds=40 hash=93af6677a46ea4af-129600000
+  prod       median   291.48 ms  1.0000 [1.0000, 1.0000]  peak 45.2 MiB (1.000)
+  candb      median   272.83 ms  0.9534 [0.9348, 0.9724]  peak 43.1 MiB (0.953)
