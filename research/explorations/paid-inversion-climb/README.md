@@ -103,3 +103,19 @@ blocks, `direct` route) the whole call is **352.7 ms**; the materiality bar is *
 - `handoffs/`: exact reviewable handoffs for qualifying prototypes.
 
 **Rule 8 status (2026-12-24T18:15Z):** the blind calibration passed at the checked stage (synth/CAL/VERDICT.md). Native implementation and serial timing are open for candidates the climb shortlists; a single unchecked price never admits a body.
+
+## Pending owner decisions and i9 handoffs (recorded during the rounds; nothing requested)
+
+- **Reuse lane (owner/API decision).** The composition cell (synth/C/w-feed-w-composition.md) finds that on
+  10t_direct at ten workers the fresh-output path is about 120 model ms x1 (37% of the call) and untouched by any
+  inversion body; contended first touch alone is 70.2 ms x1 in situ (218,452 faults x 5,308 cycles, kernel 59.2).
+  Its route STOP reopens through decoding into reused output memory, which changes the "fresh" objective. That is
+  Louis's decision, not the campaign's. The STOP is under independent verification (synth/workflow/
+  pic-route-stop-verify.js, run wf_73d21b25-0e8).
+- **i9 measurements (barred during the rounds; recipes only):** (1) EvictOutput x #3940 2x2 with the IMC and
+  cycles groups of the contended-first-touch harness, which measures E1, Pass-1 interference on its recovered term,
+  the DRAM-rate coupling of the fault cost and a direct-route stack factor c in one run; (2) the output-residency
+  oracle (Finish spells each block into a 64 KiB per-worker ring keeping the CRC fold, discarding output:
+  non-exact, measurement only) with its kill condition: if mtf, pass1, induction, wiring and chase fall by less
+  than about 207 M cycles x4 plus the flush cost, no output-residency body can clear the bar
+  (synth/C/b-seed-sys-output-l3-evict--1--check.md s7).
