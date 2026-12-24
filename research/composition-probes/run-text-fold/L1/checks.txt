@@ -1,0 +1,8 @@
+T=2 join=false 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 21496 bytes, final counts [3, 40, 3, 2283, 3, 2283, 305]
+T=2 join=true 12000 wide/capped checks, 126 accepted
+accepted 2397 exact, fallback 38995; capacity 21592 bytes, final counts [3, 40, 3, 2283, 3, 2283, 305]
+T=8 join=false 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 16128 bytes, final counts [9, 42, 2, 4098, 9, 4644, 0]
+T=16 join=true 12000 wide/capped checks, 1212 accepted
+accepted 29518 exact, fallback 10788; capacity 16544 bytes, final counts [15, 4, 1, 52, 3, 87, 10]
