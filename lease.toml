@@ -1,0 +1,13 @@
+id = "decoder-composition--chase-prefetch-under-spelling"
+holder = "claude-code"
+instance = "31ccfe234cc592f6"
+session = "8d7a59508a11"
+claimed_at = "2026-12-24T07:46:52+00:00"
+expires = "2026-12-24T15:46:52+00:00"
+owned_paths = ["research/composition-probes/chase-prefetch-under-spelling/", "research/composition-probes/chase-prefetch-under-spelling"]
+mechanisms = ["chase-prefetch-under-spelling"]
+programmes = ["decoder-composition"]
+question = "Can one worker hide the chase's cache waits by stepping many lanes of block k+1 with software prefetch between groups of codes of block k's spelling, holding lane state in memory? Kernel test on real Open blocks at natural and L3-forced link placement, against the shipped 12-lane chase then spelling; the cost map bounds the prize at about 4% of a fresh decode_parallel call."
+checkpoint = "claude/project-thread-f79m76"
+base = "89bf5174b7d688baa31b74cc22eb6cfae4620adb"
+released = false
