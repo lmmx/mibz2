@@ -11,4 +11,4 @@ question = "Generalizing bipartite1Elim (19.8% cut) to an alphabet-DAG order pi 
 draws_on = ["frontier/atlas/products/2026-12-22-closure-decay.md@b137aeb4e602f7e5d408836a40babaec6f2441d2", "frontier/atlas/constructors/2026-12-22-pull-form-literal-pair.md@b137aeb4e602f7e5d408836a40babaec6f2441d2"]
 checkpoint = "research/alphabet-dag-literal-contraction"
 base = "b137aeb4e602f7e5d408836a40babaec6f2441d2"
-released = false
+released = true
