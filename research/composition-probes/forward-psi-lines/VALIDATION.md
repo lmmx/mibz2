@@ -16,7 +16,11 @@ A plain library test on the **unmodified** strip timing tree gave [328 passes, t
 
 [tracing.py](tracing.py) builds a separate disposable test copy. It observes the actual successful route, includes the forward vectors in buffer observations, bounds their capacity, rejects a forged capacity, and retains previous table needs across route changes. It verifies a first forward hit does not allocate an ordinary table. The same histories run through scalar and detected kernels. The 600,000 to 800,000 case requires the exact 800,000-byte reservation on the forward route. The old greater-than-900,000 growth witness remains on the cooperative path. The 99,992 to 100,000 SIMD ordinary table growth assertion remains unchanged. The test observer is a diagnostic. A port must also update any reporting and modelling consumers and pass the ordinary production checks without such an overlay.
 
-## Mutation tests
+The observer copy passed [all five focused checks and all 330 active library tests](results/ledger.txt), with seven ignored by default. The ignored Wikidata ×4 route witness then passed separately with the actual corpus. It exercises an existing public planner and the deferred-tour bypass. It is separate from the raw timing-tree failure record.
+
+## Public callers and mutation tests
+
+The original strip overlay, **without any test observer changes**, passed [30 integration tests](results/public.txt). These exercise decode (14), in-place reuse (7), lazy workers (1), public reads (7) and a panicking input source (1). They include crafted permutations with valid CRCs, truncated, corrupted and randomised streams, sticky error handling, prepopulated buffers, arbitrary chunking and early termination. The release build produces an unused-method warning on the capacity accessor, which only instrumented variants need.
 
 The existing [fuzzer](results/fuzz.txt) found zero unexpected failures in 18,014 classic, 481 read-API and 249 pipeline cases. A single classic case was decoded by libbzip2 and refused as Randomised, the library's documented exclusion. Counts are the work completed within each 90-second window. These tests provide broad coverage of the decoder and do not imply that every generated case exercised this path.
 
