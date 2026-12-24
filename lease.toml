@@ -1,0 +1,13 @@
+id = "decoder-composition--open-one-side"
+holder = "codex"
+instance = "8637616e33717320"
+session = "64a4465cc930"
+claimed_at = "2026-12-24T09:09:24+00:00"
+expires = "2026-12-24T17:09:24+00:00"
+owned_paths = ["research/composition-probes/open-one-side/"]
+mechanisms = ["open-bm8-selective-unilateral-private-reservation"]
+programmes = ["decoder-composition"]
+question = "Can cold-only one-sided reservation clear a charged donor-store ceiling on unseen blocks, with no tape growth or descriptor bit loss, before implementing any kernel?"
+checkpoint = "research/open-one-side"
+base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
+released = false
