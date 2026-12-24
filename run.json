@@ -5,11 +5,11 @@
   "custodian": "94cfbc19fb1bf8b3",
   "custody_deadline": "2026-12-24T09:48:06Z",
   "mode": "swarm",
-  "reason": "pref swarm 2, return-word RLE1 and CRC reuse, bounded join. Two peers launched, first independent checkout verified. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm 2, return-word RLE1 and CRC reuse, bounded join. #3979 exact handoff and release checked, first checkout preserved. native archives=0; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:48:06Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:59:26Z"
+  "updated_at": "2026-12-24T08:10:21Z"
 }
