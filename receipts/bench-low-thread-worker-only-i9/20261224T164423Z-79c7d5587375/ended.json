@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-low-thread-worker-only-i9/20261224T164423Z-79c7d5587375",
+ "ended_at": "2026-12-24T16:55:13Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-low-thread-worker-only-i9-20261224T165305Z.log",
+ "outcome": "passed",
+ "pin": "79c7d5587375e935f5a33a41297c9b1825e9d239",
+ "recipe": "bench-low-thread-worker-only-i9",
+ "schema": 1,
+ "started_at": "2026-12-24T16:44:23Z"
+}
