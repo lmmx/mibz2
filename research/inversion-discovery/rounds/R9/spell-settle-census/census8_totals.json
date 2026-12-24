@@ -133,6 +133,7 @@
  "stores_shipped": 1016348,
  "stores_floor_32B": 225000,
  "long_ceil32_units": 214028,
+ "long_max_len": 2364,
  "lit_varpack16_stores": 89873,
  "lit_nonlit_transitions": 139697,
  "class_changes": 164945,

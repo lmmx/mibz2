@@ -1,0 +1,90 @@
+floors: chase 0.9326, spell short 0.4200, long extra 6.385, byte 0.0448 ns; stage pf: chase 1.4331, spell/visit 1.1224, long 9.431
+tau (ns per chased visit): low 0.068 (row-log store only, 4 B x 0.017), central 0.103 (+ page-scan cmp32_avx2/8), high 0.410 (in-loop tracking ~10 uops = 2 cyc, ESTIMATE)
+
+## CER ledger (x1 ms; scale by m; lanes mode = Open's 96-anchor/12-lane split, symmetric roles)
+| mode | theta | copies | skipped | long | regs | saved F | saved S | copies | target | mark | spell | reg | rev | track | wire | cost | V floors | V stage | bars | acq ns/>=64B phrase |
+| text | 2 | 687,494 | 6.68M | 0.601M | 1,017,636 | 12.22 | 21.74 | 4.24 | 3.42 | 3.06 | 2.51 | 5.48 | 0.00 | 2.05 | 0.94 | 21.71 | -9.49 | 0.03 | 0.00 | 30.0 |
+| text | 4 | 349,215 | 6.03M | 0.465M | 505,009 | 10.80 | 19.30 | 2.62 | 1.74 | 1.55 | 1.27 | 2.72 | 0.00 | 2.12 | 0.94 | 12.96 | -2.16 | 6.34 | 0.79 | 17.8 |
+| text | 8 | 140,712 | 5.07M | 0.330M | 207,259 | 8.83 | 15.87 | 1.55 | 0.70 | 0.63 | 0.51 | 1.12 | 0.00 | 2.22 | 0.94 | 7.66 | 1.17 | 8.21 | 1.02 | 10.5 |
+| text | 16 | 80,929 | 4.52M | 0.269M | 116,586 | 7.76 | 13.98 | 1.08 | 0.40 | 0.36 | 0.30 | 0.63 | 0.00 | 2.28 | 0.94 | 5.98 | 1.78 | 8.00 | 0.99 | 8.4 |
+| text | 32 | 52,165 | 3.99M | 0.237M | 74,191 | 6.86 | 12.35 | 0.83 | 0.26 | 0.23 | 0.19 | 0.40 | 0.00 | 2.33 | 0.94 | 5.18 | 1.68 | 7.17 | 0.89 | 7.5 |
+| text | 64 | 14,330 | 2.24M | 0.133M | 18,295 | 3.87 | 6.97 | 0.31 | 0.07 | 0.06 | 0.05 | 0.10 | 0.00 | 2.51 | 0.94 | 4.05 | -0.18 | 2.92 | 0.36 | 6.4 |
+| lanes | 2 | 698,352 | 6.67M | 0.608M | 1,027,898 | 12.26 | 21.78 | 4.29 | 3.48 | 3.11 | 2.55 | 5.54 | 0.93 | 2.05 | 0.94 | 22.89 | -10.63 | -1.10 | -0.14 | 31.9 |
+| lanes | 4 | 357,974 | 6.00M | 0.470M | 514,545 | 10.79 | 19.27 | 2.67 | 1.78 | 1.59 | 1.31 | 2.77 | 0.40 | 2.12 | 0.94 | 13.59 | -2.79 | 5.68 | 0.71 | 18.7 |
+| lanes | 8 | 146,439 | 5.03M | 0.332M | 214,281 | 8.79 | 15.78 | 1.58 | 0.73 | 0.65 | 0.53 | 1.15 | 0.21 | 2.22 | 0.94 | 8.02 | 0.77 | 7.76 | 0.96 | 11.1 |
+| lanes | 16 | 84,505 | 4.45M | 0.269M | 122,080 | 7.66 | 13.79 | 1.10 | 0.42 | 0.38 | 0.31 | 0.66 | 0.11 | 2.28 | 0.94 | 6.19 | 1.47 | 7.60 | 0.94 | 8.7 |
+| lanes | 32 | 52,968 | 3.84M | 0.231M | 75,876 | 6.62 | 11.91 | 0.82 | 0.26 | 0.24 | 0.19 | 0.41 | 0.06 | 2.35 | 0.94 | 5.26 | 1.35 | 6.65 | 0.83 | 7.6 |
+| lanes | 64 | 14,693 | 2.10M | 0.129M | 20,005 | 3.65 | 6.57 | 0.31 | 0.07 | 0.07 | 0.05 | 0.11 | 0.02 | 2.53 | 0.94 | 4.09 | -0.43 | 2.48 | 0.31 | 6.5 |
+
+## sensitivity (lanes mode): tau and realised control (P10.2 10/15/20 ns per data-dependent event)
+| theta | tau | control | V floors | V stage | bars | T2 - V (floors) |
+| 4 | low 0.068 | sheet | -2.07 | 6.41 | 0.80 | 94.58 |
+| 4 | low 0.068 | real 10 | -8.51 | -0.04 | -0.00 | 101.02 |
+| 4 | low 0.068 | real 15 | -14.67 | -6.19 | -0.77 | 107.18 |
+| 4 | low 0.068 | real 20 | -20.82 | -12.34 | -1.53 | 113.33 |
+| 4 | central 0.103 | sheet | -2.79 | 5.68 | 0.71 | 95.30 |
+| 4 | central 0.103 | real 10 | -9.24 | -0.76 | -0.09 | 101.75 |
+| 4 | central 0.103 | real 15 | -15.39 | -6.91 | -0.86 | 107.90 |
+| 4 | central 0.103 | real 20 | -21.54 | -13.07 | -1.62 | 114.05 |
+| 4 | high 0.410 | sheet | -9.10 | -0.62 | -0.08 | 101.61 |
+| 4 | high 0.410 | real 10 | -15.54 | -7.06 | -0.88 | 108.05 |
+| 4 | high 0.410 | real 15 | -21.69 | -13.22 | -1.64 | 114.20 |
+| 4 | high 0.410 | real 20 | -27.85 | -19.37 | -2.41 | 120.36 |
+| 8 | low 0.068 | sheet | 1.53 | 8.52 | 1.06 | 90.98 |
+| 8 | low 0.068 | real 10 | -1.12 | 5.87 | 0.73 | 93.63 |
+| 8 | low 0.068 | real 15 | -3.66 | 3.33 | 0.41 | 96.17 |
+| 8 | low 0.068 | real 20 | -6.19 | 0.80 | 0.10 | 98.70 |
+| 8 | central 0.103 | sheet | 0.77 | 7.76 | 0.96 | 91.74 |
+| 8 | central 0.103 | real 10 | -1.88 | 5.11 | 0.63 | 94.39 |
+| 8 | central 0.103 | real 15 | -4.42 | 2.57 | 0.32 | 96.93 |
+| 8 | central 0.103 | real 20 | -6.95 | 0.04 | 0.00 | 99.46 |
+| 8 | high 0.410 | sheet | -5.83 | 1.16 | 0.14 | 98.34 |
+| 8 | high 0.410 | real 10 | -8.48 | -1.49 | -0.19 | 100.99 |
+| 8 | high 0.410 | real 15 | -11.02 | -4.03 | -0.50 | 103.53 |
+| 8 | high 0.410 | real 20 | -13.55 | -6.56 | -0.81 | 106.06 |
+| 16 | low 0.068 | sheet | 2.25 | 8.38 | 1.04 | 90.26 |
+| 16 | low 0.068 | real 10 | 0.73 | 6.86 | 0.85 | 91.78 |
+| 16 | low 0.068 | real 15 | -0.73 | 5.40 | 0.67 | 93.24 |
+| 16 | low 0.068 | real 20 | -2.18 | 3.95 | 0.49 | 94.69 |
+| 16 | central 0.103 | sheet | 1.47 | 7.60 | 0.94 | 91.04 |
+| 16 | central 0.103 | real 10 | -0.05 | 6.08 | 0.76 | 92.56 |
+| 16 | central 0.103 | real 15 | -1.51 | 4.62 | 0.57 | 94.02 |
+| 16 | central 0.103 | real 20 | -2.96 | 3.17 | 0.39 | 95.47 |
+| 16 | high 0.410 | sheet | -5.31 | 0.82 | 0.10 | 97.82 |
+| 16 | high 0.410 | real 10 | -6.83 | -0.70 | -0.09 | 99.34 |
+| 16 | high 0.410 | real 15 | -8.29 | -2.15 | -0.27 | 100.80 |
+| 16 | high 0.410 | real 20 | -9.74 | -3.61 | -0.45 | 102.25 |
+| 32 | low 0.068 | sheet | 2.16 | 7.45 | 0.93 | 90.35 |
+| 32 | low 0.068 | real 10 | 1.20 | 6.50 | 0.81 | 91.31 |
+| 32 | low 0.068 | real 15 | 0.29 | 5.59 | 0.69 | 92.22 |
+| 32 | low 0.068 | real 20 | -0.61 | 4.68 | 0.58 | 93.12 |
+| 32 | central 0.103 | sheet | 1.35 | 6.65 | 0.83 | 91.16 |
+| 32 | central 0.103 | real 10 | 0.40 | 5.70 | 0.71 | 92.11 |
+| 32 | central 0.103 | real 15 | -0.51 | 4.79 | 0.59 | 93.02 |
+| 32 | central 0.103 | real 20 | -1.42 | 3.88 | 0.48 | 93.93 |
+| 32 | high 0.410 | sheet | -5.61 | -0.32 | -0.04 | 98.12 |
+| 32 | high 0.410 | real 10 | -6.56 | -1.27 | -0.16 | 99.07 |
+| 32 | high 0.410 | real 15 | -7.47 | -2.18 | -0.27 | 99.98 |
+| 32 | high 0.410 | real 20 | -8.38 | -3.09 | -0.38 | 100.89 |
+
+## break-even tracking price tau* (ns per chased visit), lanes mode
+| theta | control | tau* for V floors = 0 | tau* for V stage = bar 8.05 |
+| 4 | sheet | -0.033 | -0.012 |
+| 4 | real 15 | -0.645 | -0.625 |
+| 8 | sheet | 0.139 | 0.090 |
+| 8 | real 15 | -0.102 | -0.151 |
+| 16 | sheet | 0.170 | 0.083 |
+| 16 | real 15 | 0.035 | -0.052 |
+| 32 | sheet | 0.163 | 0.042 |
+| 32 | real 15 | 0.081 | -0.040 |
+
+## free-acquisition ceiling of CER (everything except copies free), lanes mode
+  theta 4: saved F 10.79 - copies 2.67 = 8.12 ms at floors (frontier T3 lever 11.75); stage 16.59
+  theta 8: saved F 8.79 - copies 1.58 = 7.21 ms at floors (frontier T3 lever 11.75); stage 14.20
+  theta 16: saved F 7.66 - copies 1.10 = 6.56 ms at floors (frontier T3 lever 11.75); stage 12.69
+  theta 32: saved F 6.62 - copies 0.82 = 5.80 ms at floors (frontier T3 lever 11.75); stage 11.10
+
+scale via the >= 64 B set (x1 10,509,763 in-set visits / 367,180 here = 28.62 vs m-scale 25.91): theta 8 V floors 0.95, V stage 8.67
+
+LZ77 >= 64 B readiness under Open's split (8 blocks, 21,084 phrases): source executed before the target's decision 0.672 (penalty 0.328); in finished segments 0.257 (penalty 0.743); kill line 0.15
+frontier lever with only ready phrases (chase-time acquisition that needs the source's chase): <= 7.89 ms (exec) / 3.02 ms (finished) at (S, Len) free

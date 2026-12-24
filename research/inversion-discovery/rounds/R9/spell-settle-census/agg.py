@@ -24,6 +24,8 @@ def tot(rs):
                     d[kk] = d.get(kk, 0) + vv
             elif isinstance(v, float):
                 pass
+            elif k == "long_max_len":
+                t[k] = max(t.get(k, 0), v)
             else:
                 t[k] = t.get(k, 0) + v
     return t

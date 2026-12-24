@@ -491,3 +491,44 @@ Full record and replay: `principal/p11-consumer/README.md`.
   - Reopen: a consumer at <= 19.7 cycles per record (-13-20%), or a fused settle below 13 ms.
   - A_10 = 60.6-77.2 ms.
 - These are modelled CPU prices from a VM measurement, not whole-call throughput.
+
+## P12 (2026-12-24 ~21:40Z): closure map after R1-R8, P11.1 and P11.2 (resume from here)
+Units: x1 ms pf at i9 prices, unless marked VM. The 10 GB/s cap for Runs->Output is 119.16, so Open (188.90) needs
+a 69.74 saving. The bar is 8.05.
+
+| route / frame | state | decisive evidence |
+|---|---|---|
+| Strips->Bands, any constructor | **cannot reach 10 GB/s** (replaced 47.84 / 43.33 at V6 < 69.74) | hole budget; R4 construction-lower-bound (model M: >= d_2 = 1.83M compositions; d_SS ~0.91M with free tags) |
+| forward band family (P8/P10/FT/tower/K-T SIMD) | **STOP at the bar** (0.19-0.77 bar) | P9, P10.2-P10.4 VM; P11.1 measured gather-free K-T16 floor 1.99-2.08 ns/lookup, exact; projected body > kill line |
+| Links->Output (any link-array decoder) | **closed at 10 GB/s** by probe count x price (17.80 > 15.27 room) | R8 link-decoder-residency + check; the residency law is false |
+| Tour->Output | no 10 GB/s cap exists in the frame | OPL frame ladder |
+| F1: Open's event shape near i9 floors | **open only as constant factors.** The uniform realised/floor ratio needed is 1.141 (Open's counts), 1.170 (T1 attained counts) or 1.289 (T2, with the unattained d_SS bound) | R6 RANKING frontier; spell_settle binds alone up to T2 (7.45 cycles/visit needed vs 11.1 today) |
+| F2: copy parse from runs | **closed at measured realisation** in every enumerated class | R5 parse-vs-ranks (B2 >= r-1 selects, Lean); R7 RANKING N1 (source side); R8 intra-block-chains (realisable select 2.76 > 2.5); P11.2 consumer K measured 42.0-47.3 (> 38.6 kill line); R7 cycle-certificate contract (orbit-local facts or class H >= r-1 events) |
+| F2 residual: row-sparse decoders (rows only at ~z phrase starts) | **open, formally.** They need 6.0M non-walk resume acquisitions at <= ~10 ns, and none is known | R10 resume-acquisition-bound (running) |
+| F2-lite: only phrases >= 64 B copied inside Open's frame | open; budget <= 20.2 ns/phrase at floors for 582K phrases | R9 f2-lite-in-frame (running) |
+| F3 grammars (RLSLP, CDAWG, induction, recompression) | STOP, or contained in F2 | R4 envelope as corrected by R6 completeness-audit |
+| F4 per-byte traversal, order-free output, late permutation, distribution passes | STOP | R4 envelope, R6 completeness-audit (F4' >= 440 ms) |
+| hybrids (regions routed to different decoders) | STOP, menu-scoped | R6 hybrid-regions |
+| exactness certificate without a walk | IMPOSSIBILITY at 1-3 ms in classes A/E/S/V/H; contract C is free | R7 cycle-certificate |
+
+Live sub-bar levers, none admitted (skeptical centrals; R7 RANKING N3):
+- forward family 3.87;
+- qfree A2 2.10 (Open-internal, typed-hole handoff);
+- C-thin forest DP 3.40;
+- identifier-core D2 2.18.
+Together they come to about 9.65 ms after the overlap haircut, 13.8% of the 10 GB/s need.
+
+Measured facts this campaign added (VM, exact on 233/233):
+- the P9.3 gather floor: 2.70-2.85 ns/lookup;
+- the P11.1 gather-free K-T16 floor: 1.99-2.08 ns/lookup;
+- the P10.2 serial walk: ~6 ns/step, plus 15-20 ns per band start of control;
+- the P11.2 LZ77 consumer: 22.6-24.5 cycles/record.
+Every interval-walk or select price used in a ledger should be at or above the K-T16 floor.
+
+What would change the map (each item is a genuinely changed premise):
+- a non-walk resume rule (R10);
+- a long-phrase acquisition <= 20.2 ns/phrase that needs no per-row registration (R9 W7-1);
+- an attained composition order near d_SS at <= +4.9 ns/step (R9 W7-2);
+- a spelling count reduction toward 7.45 cycles/visit (R9 W7-3);
+- an LZ consumer <= 19.7 cycles/record (P11.2 reopen);
+- the K-T16 forward family with band control <= ~6 ns and a K16 schedule factor <= 1.15 (P11.1 reopen).

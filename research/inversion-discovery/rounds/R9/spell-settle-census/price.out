@@ -42,7 +42,7 @@ L3 one-copy long words: already one dictionary copy per distinct word (2,197 ent
 RLE1 candidates (8 blocks): quartet starts 493 (0.068 per kB), inside one word 374, spanning a seam 119; frames 493; seams with equal bytes across 33,958 (0.0441/visit; literal|literal 29,225); visits with an interior quartet 374 (0.00049/visit)
 L4 settle algebra (word-level CRC terms on the deduplicated LONG dictionary): STOP at every price row (R2 check,
    break-even 0.1019 ns/B > 0.095); CRC bytes N fixed. No lever.
-L5 RLE1 by exception (8-block quartets 0.068/kB): seams lit|lit 19,213,501 x OP/16 + other 7,354,079 x OP + exceptions 17,028 x (miss + 64 B rescan) + seal flags over distinct dictionary bytes 6.79M x chunk = 1.90 ms; settle becomes crc10t 12.75 + 1.90 = 14.65 ms (a lever only against a fused settle above 0.0699 ns/B: atlas row saves 5.27, pf model -0.15) [LABEL: Track P already removes RLE1 from the per-byte path via interval_rle::edited_length]
+L5 RLE1 by exception (8-block quartets 0.068/kB): seams lit|lit 19,213,501 x OP/16 + other 7,354,079 x OP + equal-byte seams 1,172,883 x OP + exceptions 17,028 x (miss + 64 B rescan) + seal flags over distinct dictionary bytes 6.79M x chunk = 2.13 ms; settle becomes crc10t 12.75 + 2.13 = 14.88 ms (a lever only against a fused settle above 0.0709 ns/B: atlas row saves 5.04, pf model -0.37) [LABEL: Track P already removes RLE1 from the per-byte path via interval_rle::edited_length]
 best central: L1 +2.03 + L2 +0.67 = +2.69 ms (0.495 cyc/visit); ceiling L1 + L2 + L3 = 18.26 ms (3.354 cyc/visit)
 
 == 4. decision: spell_settle per visit (cyc) vs the frontier budgets; gap in x1 ms (+ = over budget) ==
@@ -65,11 +65,11 @@ with L5 applied where it lowers the settle (settle_eff = min(basis, crc10t + L5)
 | H rows | floor | 0.0448 | 6.62 | -4.53 | -0.79 |
 | H rows | crc10t | 0.0608 | 7.23 | -1.18 | +2.56 |
 | H rows | pfmodel | 0.0692 | 7.55 | +0.58 | +4.31 |
-| H rows | atlas | 0.0699 | 7.58 | +0.73 | +4.46 |
+| H rows | atlas | 0.0709 | 7.62 | +0.95 | +4.68 |
 | PMU cycles | floor | 0.0448 | 7.08 | -2.01 | +1.73 |
 | PMU cycles | crc10t | 0.0608 | 7.69 | +1.34 | +5.08 |
 | PMU cycles | pfmodel | 0.0692 | 8.02 | +3.10 | +6.83 |
-| PMU cycles | atlas | 0.0699 | 8.04 | +3.25 | +6.98 |
+| PMU cycles | atlas | 0.0709 | 8.09 | +3.47 | +7.21 |
 
 settle price that meets each budget (ns/B), with spelling at H rows / PMU cycles, without / with central levers:
   T2 uniform: H 0.0536 / 0.0664; PMU 0.0415 / 0.0544   (floor 0.0448, crc10t 0.0608, pf model 0.0692, atlas 0.095)

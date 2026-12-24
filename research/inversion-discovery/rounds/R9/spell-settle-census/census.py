@@ -496,6 +496,7 @@ def process(i):
     # structural-bound inputs: 32 B units of long words, variable-length literal packs (one 16 B store per
     # <= 16 consecutive literals of a streak), class changes in tour order
     rec["long_ceil32_units"] = int(((ll + 31) // 32).sum())
+    rec["long_max_len"] = int(ll.max()) if len(ll) else 0
     rec["lit_varpack16_stores"] = int(((l + 15) // 16).sum())
     rec["lit_nonlit_transitions"] = int((lit[1:] != lit[:-1]).sum())
     rec["class_changes"] = int((clsv[1:] != clsv[:-1]).sum())

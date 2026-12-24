@@ -169,9 +169,10 @@ P("   break-even 0.1019 ns/B > 0.095); CRC bytes N fixed. No lever.")
 lit_lit = LIT - LIT_STREAKS_X1
 other = m - 1 - lit_lit
 exc = (t["rle1_quartets_spanning_seam"] + t["visits_with_interior_quartet"]) / c8m * m
-l5_cost = ms(lit_lit, OP / 16) + ms(other, OP) + ms(exc, MISS + 64 * SETTLE["atlas"]) + ms(6_788_630, CHUNK)
+eqseam = t["seams_equal_byte"] / c8m * m           # follow-up run-length check at equal-byte seams
+l5_cost = ms(lit_lit, OP / 16) + ms(other, OP) + ms(eqseam, OP) + ms(exc, MISS + 64 * SETTLE["atlas"]) + ms(6_788_630, CHUNK)
 P(f"L5 RLE1 by exception (8-block quartets {t['rle1_quartets'] / t['n'] * 1e3:.3f}/kB): seams lit|lit {lit_lit:,} x OP/16 + other "
-  f"{other:,} x OP + exceptions {exc:,.0f} x (miss + 64 B rescan) + seal flags over distinct dictionary bytes 6.79M x chunk "
+  f"{other:,} x OP + equal-byte seams {eqseam:,.0f} x OP + exceptions {exc:,.0f} x (miss + 64 B rescan) + seal flags over distinct dictionary bytes 6.79M x chunk "
   f"= {l5_cost:.2f} ms; settle becomes crc10t {ms(N, SETTLE['crc10t']):.2f} + {l5_cost:.2f} = {ms(N, SETTLE['crc10t']) + l5_cost:.2f} ms "
   f"(a lever only against a fused settle above {(ms(N, SETTLE['crc10t']) + l5_cost) * 1e6 / N:.4f} ns/B: atlas row saves "
   f"{ms(N, SETTLE['atlas']) - ms(N, SETTLE['crc10t']) - l5_cost:.2f}, pf model {ms(N, SETTLE['pfmodel']) - ms(N, SETTLE['crc10t']) - l5_cost:+.2f}) "
