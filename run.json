@@ -5,11 +5,11 @@
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "08:28Z sweep: peer 1 idle between turns, verdict STOP (exact 3 B wired links +0.37-0.61 ns/hop cancel ~0.21 ns footprint gain); record PR #3985 awaiting queued CI, hold live, background gate loop pending; not archived. peer 2 pending (start refused for a limit). native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "08:34Z sweep: peer 1 idle awaiting its own gate loop; PR #3985 open at a23b5a0c, unmerged; hold live; not archived. peer 2 pending (start refused for a limit). native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:28:44Z"
+  "updated_at": "2026-12-24T08:34:44Z"
 }
