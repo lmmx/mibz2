@@ -44,7 +44,11 @@ def plan(name: str) -> dict:
     both, three = ["shipped", "pool"], ["shipped", "pool", "reader"]
     cells = {}
     if name == "jcc32":
-        return {(p, c): (both, 3 if c == "wikidata" else 6) for p in ADMITTED for c in ("wikidata", "text")}
+        return {
+            (p, c): (both, 3 if c == "wikidata" else 6)
+            for p in ADMITTED
+            for c in ("wikidata", "text")
+        }
     if name != "guards":
         for p in ADMITTED:
             for c in ["wikidata", "distinct-331", *(["wikidata-x4"] if int(p[1:]) > 3 else [])]:
@@ -115,7 +119,9 @@ def main() -> None:
                 for exe in ("base", "pool"):
                     x = [*cmd, bins / f"{exe}-bin", "errors", p[1:], *few]
                     said = subprocess.run(x, env=env, capture_output=True, text=True, check=True)
-                    f.write(json.dumps(json.loads(said.stdout) | {"placement": p, "build": exe}) + "\n")
+                    f.write(
+                        json.dumps(json.loads(said.stdout) | {"placement": p, "build": exe}) + "\n"
+                    )
         return
     begin, end = (int(x) for x in sys.argv[5].split(":"))
     settle, cells = float(sys.argv[6]), plan(name)

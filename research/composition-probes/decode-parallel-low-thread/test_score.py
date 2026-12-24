@@ -17,7 +17,10 @@ def rows(change=lambda p, c, a: 1.0, rss=lambda p, c, a: 1.0) -> list[dict]:
     rng, out = random.Random(1), []
     for (p, name), (arms, laps) in score.planned("judge").items():
         c = name.removesuffix(", aligned build")
-        late, names = c.endswith("damaged"), [x.stem for x in run.files(c, Path("c"))] or ["s00", "s01"]
+        late, names = (
+            c.endswith("damaged"),
+            [x.stem for x in run.files(c, Path("c"))] or ["s00", "s01"],
+        )
         for r in range(24 if p in run.GUARDS else 12):
             for a in arms:
                 gain = 0.6 if a != "shipped" and p in run.ADMITTED else 1.0
