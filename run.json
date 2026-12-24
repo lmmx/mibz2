@@ -5,11 +5,11 @@
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "pref swarm 2: owner preference for producer-side wired-link encodings that cut resident bytes in the dependent chase (combined wiring/chase time; see peer brief). requested 2, started 1, start refused for a limit 1. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "07:55Z sweep: peer 1 running (wired-row layout investigation); peer 2 still pending after start refused for a limit. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:48:55Z"
+  "updated_at": "2026-12-24T07:55:30Z"
 }
