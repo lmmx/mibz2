@@ -187,77 +187,81 @@ def bm8_bcm():
 
 def main():
     hot = bm8_hot()
-    print("BM8 hot step (callgrind, lines 2060-2245):")
+    bcm = bm8_bcm()
+    print("1. BM8, the shipped step (callgrind, corrected parse; lines 2060-2245 hot, 2640-2760 cold join):")
     for b, h in hot.items():
-        print(f"   {b}: Ir {h['ir']:.2f}/step, cond. branches {h['bc']:.2f}/step, fused uops ~ {h['uops']:.2f}/step;"
-              f" cold join path (identical in PES-W) {h['cold']:.2f} Ir/step; out_scratch_flat.rs counts with no"
-              f" line ('unidentified', location unknown) {h['unid']:.2f} Ir/step")
+        print(f"   {b}: hot Ir {h['ir']:.2f}, Bc {h['bc']:.2f}, fused uops ~ {h['uops']:.2f} a step; cold join "
+              f"{h['cold']:.2f} Ir a step (identical in PES-W); out_scratch_flat.rs counts without a line "
+              f"('unidentified', location unknown) {h['unid']:.2f} Ir a step; hot + cold Bcm {bcm[b]:.3f} a step")
     bm8_uops = max(h["uops"] for h in hot.values())          # the most favourable to PES-W
     floor = sum(u for _i, u in PESW_FLOOR)
     plain = floor + sum(u for _i, u in SPILLS)
-    print(f"\nPES-W D=2 step: FLOOR listing {floor} fused uops (no spills); PLAIN {plain} (with spills)")
+    tight = sum(u for _i, u in PESW_TIGHT)
+    nohd = tight - 4        # TIGHT without the cached heads and C2: ww(W_tA) is loaded after the stores, at an
+    #                         address known a step ahead (same loads and selects, the 4 C2 uops go)
+    print(f"\n2. PES-W D=2 step, listed in fused-domain uops (no spills unless stated):")
+    print(f"   FLOOR listing {floor}; PLAIN (FLOOR + spills) {plain}; TIGHT {tight}; TIGHT-noHD {nohd}")
+    for item, u in PESW_TIGHT:
+        print(f"   {u:3d}  {item}")
+    print("   FLOOR items (less flag reuse):")
     for item, u in PESW_FLOOR:
         print(f"   {u:3d}  {item}")
     for item, u in SPILLS:
         print(f"   {u:3d}  {item}")
-    d_floor, d_plain = floor - bm8_uops, plain - bm8_uops
-    print(f"\nadded uops a step over BM8 (BM8 taken at its largest block value {bm8_uops:.2f}, the most favourable to PES-W): "
-          f"floor +{d_floor:.1f}, plain +{d_plain:.1f} (inventor: +25 floor / +35 realistic instructions)")
+    win_only = 3 + 4 + 12          # C1 select+test, C2 selects, the two refills
+    print(f"   cross-check: L192 arm L (branchless type/equality/empty step, no window) measured Ir 128.0 vs 87.7 "
+          f"= +40.3 a step; TIGHT minus its window-only items ({win_only}) adds +{tight - bm8_uops - win_only:.1f}")
 
     rm_ceil = REMOVED["b51"] * MISS_NS * STEPS_X1 / 1e6
     rm_mean = sum(REMOVED.values()) / 3 * MISS_NS * STEPS_X1 / 1e6
     c1 = 0.0006 * (MISS_NS + 2 * 3.91) * STEPS_X1 / 1e6     # C1 reload: mispredict + 2 dependent L2 hops
     back = 0.00044 * (MISS_NS + 2 * 3.91) * STEPS_X1 / 1e6
-    print(f"\nremoved mispredicts: ceiling pool 0.833/step = {rm_ceil:.2f} ms x1, mean 0.803/step = {rm_mean:.2f}")
-    print(f"rare exits: C1 reloads (0.0006/step at D=2) {c1:.3f} ms, back exits (0.00044) {back:.3f} ms")
-    print("\nprices of one added fused uop a step: IPC 6 (inventor floor) %.4f, IPC 4 (this core's floor) %.4f, "
-          "IPC 3.6 %.4f, IPC 3.17 %.4f ms x1" % tuple(ms_per_uop_step(i) for i in (6, 4, 3.6, 3.17)))
 
     def net(removed, added, ipc):
         return removed - added * ms_per_uop_step(ipc) - c1 - back
 
-    print("\nreproduction of the inventor's arithmetic (their counts, their prices):")
-    print(f"   ceiling: 8.11 - 25 x IPC6 - 0.05 - 0.004 = {rm_ceil - 25 * ms_per_uop_step(6) - 0.0452 - 0.0043:.2f}"
-          f"  (inventor 5.78)")
-    print(f"   realistic: 7.82 - 35 x IPC3.6 - 0.05 = {rm_mean - 35 * ms_per_uop_step(3.6) - 0.0452 - 0.0043:.2f}"
-          f"  (inventor 2.47)")
-    print("their counts at this core's floor (IPC 4): ceiling %.2f; at IPC 3.17 with +35: %.2f"
-          % (net(rm_ceil, 25, 4), net(rm_mean, 35, 3.17)))
-    print("\ncharged on this core with the listed body:")
-    print(f"   CEILING (floor listing, IPC 4, ceiling pool): {net(rm_ceil, d_floor, 4):+.2f} ms x1")
-    print(f"   realistic (floor listing): IPC 3.6 {net(rm_mean, d_floor, 3.6):+.2f}, IPC 3.17 {net(rm_mean, d_floor, 3.17):+.2f}")
-    print(f"   realistic (plain listing): IPC 3.6 {net(rm_mean, d_plain, 3.6):+.2f}, IPC 3.17 {net(rm_mean, d_plain, 3.17):+.2f}")
-    be = rm_ceil / ms_per_uop_step(4)
-    print(f"   break-even added uops at the IPC-4 floor and the ceiling pool: {be:.1f} a step "
-          f"(the floor listing adds {d_floor:.1f})")
-    tight = sum(u for _i, u in PESW_TIGHT)
-    d_tight = tight - bm8_uops
-    print(f"\nTIGHT listing {tight} fused uops (no spills): added +{d_tight:.1f}; CEILING (IPC 4, ceiling pool) "
-          f"{net(rm_ceil, d_tight, 4):+.2f} ms x1; realistic (mean pool) IPC 3.6 {net(rm_mean, d_tight, 3.6):+.2f}, "
-          f"IPC 3.17 {net(rm_mean, d_tight, 3.17):+.2f}")
-    # cross-check against the one measured branchless step (L192 arm L, journal 2026-12-18 round 3:130)
-    win_only = 3 + 4 + 12          # C1 select+test, C2 selects, the two refills; everything else a window-less
-    print("cross-check: L192 arm L (branchless type/equality/empty step, no window) measured Ir 128.0 vs 87.7 "  # step needs
-          f"= +40.3 a step; the TIGHT listing without its window-only items (C1, C2, refill: {win_only}) adds "
-          f"+{d_tight - win_only:.1f}")
-    # modern-predictor screen (ind_pesw_predictors.py, x1 pooled): the removable pool may be smaller than callgrind's
+    print(f"\n3. Removed pool: ceiling 0.833 a step = {rm_ceil:.2f} ms x1, mean 0.803 = {rm_mean:.2f}; rare exits: "
+          f"C1 reloads {c1:.3f}, back exits {back:.3f} ms x1")
+    print("   one added fused uop a step costs: IPC 6 (inventor) %.4f, IPC 4 (this core's floor) %.4f, IPC 3.6 %.4f, "
+          "IPC 3.17 %.4f ms x1" % tuple(ms_per_uop_step(k) for k in (6, 4, 3.6, 3.17)))
+    print(f"   inventor's arithmetic reproduced: ceiling 8.11 - 25 at IPC 6 = "
+          f"{rm_ceil - 25 * ms_per_uop_step(6) - 0.0452 - 0.0043:.2f} (5.78 claimed); realistic 7.82 - 35 at IPC 3.6 = "
+          f"{rm_mean - 35 * ms_per_uop_step(3.6) - 0.0452 - 0.0043:.2f} (2.47 claimed)")
+    print(f"   their counts at this core's floor: ceiling {net(rm_ceil, 25, 4):.2f}; realistic at IPC 3.17 "
+          f"{net(rm_mean, 35, 3.17):.2f}")
+    print(f"   break-even added uops (IPC 4, ceiling pool): {rm_ceil / ms_per_uop_step(4):.1f} a step")
+
+    print("\n4. PRICED (vocab prices: 3.65 ns a mispredict; added uops at this core's issue floor or realistic IPC):")
+    print("   listing        added  CEILING(IPC4,0.833)  realistic(IPC3.6,0.803)  realistic(IPC3.17,0.803)")
+    for name, u in (("TIGHT-noHD", nohd), ("TIGHT", tight), ("FLOOR", floor), ("PLAIN", plain)):
+        d = u - bm8_uops
+        print(f"   {name:12s} {d:+6.1f}  {net(rm_ceil, d, 4):+19.2f}  {net(rm_mean, d, 3.6):+23.2f}  "
+              f"{net(rm_mean, d, 3.17):+24.2f}")
+
+    print("\n5. Sensitivities (UNKNOWN class):")
     for name, r in (("gshare-16 model", 0.562), ("TAGE model", 0.574)):
         pool = r * MISS_NS * STEPS_X1 / 1e6
-        print(f"   with the {name} pool {r:.3f}/step = {pool:.2f} ms: CEILING (TIGHT, IPC 4) "
-              f"{net(pool, d_tight, 4):+.2f}; realistic (FLOOR, IPC 3.6) {net(pool, d_floor, 3.6):+.2f}")
-    # non-additive bound: shipped step time minus PES-W's issue-floor time (no latency, no stall, IPC 4)
-    cold_uops = min(h["cold"] - h["coldbc"] for h in hot.values())        # cold Ir minus its branches
+        print(f"   removable pool under the {name} (ind_pesw_predictors.py, x1 pooled) {r:.3f} a step = {pool:.2f} ms:"
+              f" CEILING (TIGHT-noHD) {net(pool, nohd - bm8_uops, 4):+.2f}; realistic (TIGHT, IPC 3.6) "
+              f"{net(pool, tight - bm8_uops, 3.6):+.2f}")
+    td = 0.28 * 97.617 / 1.2112 / GHZ          # induction topdown: 28% of slots bad speculation (live.md:411)
+    pool_td_c = REMOVED["b51"] * td * STEPS_X1 / 1e6
+    pool_td_m = sum(REMOVED.values()) / 3 * td * STEPS_X1 / 1e6
+    print(f"   mispredict price from the induction topdown (28% of 97.617 cycles at 1.2112 misses a step, 0.5.33): "
+          f"{td:.2f} ns; pool {pool_td_c:.2f} / {pool_td_m:.2f} ms; CEILING (TIGHT-noHD) "
+          f"{net(pool_td_c, nohd - bm8_uops, 4):+.2f}; realistic (TIGHT, IPC 3.6) {net(pool_td_m, tight - bm8_uops, 3.6):+.2f}")
+    print(f"   every elimination mispredict (hot + cold, {max(bcm.values()):.3f} a step) removed at zero cost: "
+          f"{max(bcm.values()) * MISS_NS * STEPS_X1 / 1e6:.2f} ms at 3.65 ns, "
+          f"{max(bcm.values()) * td * STEPS_X1 / 1e6:.2f} ms at {td:.2f} ns (bar 10.58)")
+    cold_uops = min(h["cold"] - h["coldbc"] for h in hot.values())
     unid = min(h["unid"] for h in hot.values())
-    for lab_c, extra in (("cold path only", 0.0), ("cold path + every unidentified count", unid)):
-        t_floor = (tight + cold_uops + extra) / 4 / GHZ
-        for lab, t_bm8 in (("kernel-bench / lower corrected (vocab/prices.md:124)", 6.8),
-                           ("upper corrected", 9.2)):
-            print(f"   non-additive bound ({lab_c}), BM8 at {t_bm8} ns a step ({lab}): PES-W issue floor "
-                  f"{t_floor:.2f} ns a step -> at most {(t_bm8 - t_floor) * STEPS_X1 / 1e6:+.2f} ms x1")
-    bcm = bm8_bcm()
-    worst = max(bcm.values())
-    print("   whole elimination kernel Bcm a step (hot + cold): " + ", ".join(f"{b} {v:.3f}" for b, v in bcm.items()) +
-          f"; every one removed at zero cost: {worst * MISS_NS * STEPS_X1 / 1e6:.2f} ms x1 < bar 10.58")
+    print("   non-additive bound: BM8's in-situ step time minus PES-W's issue time (no latency, no stall):")
+    for lab, u, ipc in (("TIGHT-noHD at IPC 4 (floor)", nohd, 4), ("TIGHT-noHD + 6 spill uops at IPC 3.4", nohd + 6, 3.4),
+                        ("PLAIN at IPC 3.4", plain, 3.4)):
+        for lab_c, extra in (("", 0.0), (" + unidentified", unid)):
+            t = (u + cold_uops + extra) / ipc / GHZ + 0.05 * MISS_NS   # residual guard/cold mispredicts ~0.05 a step
+            row = "  ".join(f"BM8 {tb} ns: {(tb - t) * STEPS_X1 / 1e6:+6.2f}" for tb in (6.8, 7.8, 9.2))
+            print(f"      {lab + lab_c:44s} PES-W {t:.2f} ns a step;  {row} ms x1")
 
 
 if __name__ == "__main__":

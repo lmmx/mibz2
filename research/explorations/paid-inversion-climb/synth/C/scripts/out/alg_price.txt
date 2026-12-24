@@ -1,0 +1,22 @@
+== x1 (scale 23.659, m_scaled 26567581); bar 10.58
+  F1_lyndon    ceiling      0.00  realistic      0.00
+  F2_leaders   ceiling      4.60  realistic      0.00
+  F3a_exitmap  ceiling      5.06  realistic     -9.65
+  F3b_nibble   ceiling   -199.26  realistic   -199.26
+  F4_sadic     ceiling      7.38  realistic    -14.64
+  F5_batch     ceiling   -150.90  realistic   -150.90
+  F3a detail {'nonliteral': 4609559.6, 'replaced_ms': 8.147, 'extra_lookup_ms': 3.088, 'branch_H8_ms': 15.029, 'branch_H12_ms': 12.352, 'branchfree_alt_ms': 14.712, 'ceiling': 5.059, 'realistic': -9.653}
+  F4 detail {'pieces': 17852609.461, 'rows_per_piece': 1.488, 'pieces_singleton_frac': 0.86, 'rows_in_selected_ceiling': 9972253.205, 'selected_pieces_ceiling': 2136896.192, 'gross_ceiling_ms': 15.092, 'ident_floor_ms': 2.657, 'free_band_free_select_ms': 12.435, 'select_all_pieces_ms': 2.678, 'dedupe_probe_ms': 2.914, 'ceiling': 7.383, 'ceiling_by_band_price': {'0.0': 7.382875555995675, '0.72': 6.163818994686343, '3.65': 2.6524164538692916, '8.65': -0.6939582271728133}, 'realistic': -14.642, 'long_cross_in_selected': 70.977, 'nested_ceiling': 2.946, 'nested_realistic': -5.685, 'all_pieces_flat_ceiling': -57.767, 'length_hist': {'1': 648910, '2': 41395, '3': 17855, '4': 12978, '>=5': 33445}}
+  F5 detail {'replaced_ms': 35.04, 'ruling_set_sort_ms': 185.95, 'wyllie_ms': 636.03, 'ceiling': -150.9, 'realistic': -150.9}
+  ident {'ident_share_of_m': 0.4742, 'hex_share_of_ident_bytes': 0.895, 'ascent_frac': 0.468, 'removed_one_level': 5896462.2193, 'ceiling_L2_access': 3.5699, 'ceiling_chase_access': 4.9261, 'all_streaks_one_visit_gross': 29.2952}
+== dev (scale 29.125, m_scaled 48882335); bar 10.58
+  F1_lyndon    ceiling      0.00  realistic      0.00
+  F2_leaders   ceiling      4.60  realistic      0.00
+  F3a_exitmap  ceiling      8.02  realistic    -17.15
+  F3b_nibble   ceiling   -366.62  realistic   -366.62
+  F4_sadic     ceiling      9.70  realistic    -35.26
+  F5_batch     ceiling   -277.65  realistic   -277.65
+  F3a detail {'nonliteral': 11313936.868, 'bands': 1523195.97, 'replaced_ms': 15.597, 'extra_lookup_ms': 7.58, 'branch_H8_ms': 37.856, 'branch_H12_ms': 32.674, 'branchfree_alt_ms': 25.171, 'ceiling': 8.016, 'realistic': -17.154}
+  F4 detail {'pieces': 32452421.127, 'rows_per_piece': 1.506, 'pieces_singleton_frac': 0.789, 'rows_in_selected_ceiling': 20804182.043, 'selected_pieces_ceiling': 5956305.516, 'gross_ceiling_ms': 25.992, 'ident_floor_ms': 4.888, 'free_band_free_select_ms': 21.104, 'select_all_pieces_ms': 4.868, 'dedupe_probe_ms': 8.102, 'ceiling': 9.702, 'ceiling_by_band_price': {'0.0': 9.701869282627582, '0.72': 6.750164932666602, '3.65': -0.795639565690041, '8.65': -5.857525589690818}, 'realistic': -35.258, 'long_cross_in_selected': 203.878, 'nested_ceiling': 2.276, 'nested_realistic': -10.461, 'all_pieces_flat_ceiling': -98.23, 'length_hist': {'1': 879423, '2': 120306, '3': 44947, '4': 26219, '>=5': 43333}}
+  F5 detail {'replaced_ms': 64.48, 'ruling_set_sort_ms': 342.13, 'wyllie_ms': 1170.24, 'ceiling': -277.65, 'realistic': -277.65}
+  ident {'ident_share_of_m': 0.3666, 'hex_share_of_ident_bytes': 0.903, 'ascent_frac': 0.4688, 'removed_one_level': 8400719.3595, 'ceiling_L2_access': 3.9829, 'ceiling_chase_access': 5.9151, 'all_streaks_one_visit_gross': 41.6522}

@@ -29,7 +29,7 @@ Inputs: the 16 captures (../../captures, pin 10ffe9de12b6) and the exhaustive sm
 research/explorations/bulk-operation-synthesis/blocks.py (every binary column n <= 8, ternary n <= 6,
 limit 1 and 2, several primaries), plus seeded random, periodic and multi-cycle blocks.
 
-    python3 ind_pesw_check.py            # everything, about 2-4 minutes
+    python3 ind_pesw_check.py            # everything, about 1 minute
     python3 ind_pesw_check.py captures   # captures only
     python3 ind_pesw_check.py small      # small suites only
     python3 ind_pesw_check.py cex        # the smallest and the first capture counterexample to the spec rule

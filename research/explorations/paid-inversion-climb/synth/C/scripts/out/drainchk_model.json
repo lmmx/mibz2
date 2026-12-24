@@ -1,0 +1,190 @@
+{
+ "A": {
+  "scenario": "A",
+  "blk": [
+   "x1",
+   325
+  ],
+  "L3": 61,
+  "bpr": 18,
+  "free_k": 4,
+  "useful": 115129,
+  "chase_alone": 617319,
+  "chase_ns_per_useful": 1.0985405788604634,
+  "batches": 8256,
+  "fused": 870823,
+  "huff_alone": 335776,
+  "saving_cycles": 82272,
+  "saving_share_of_chase": 0.13327307275492897,
+  "saving_per_batch": 9.965116279069768,
+  "saving_share_of_huff": 0.24502048985037644,
+  "seconds": 8.3
+ },
+ "B": {
+  "scenario": "B",
+  "blk": [
+   "x1",
+   325
+  ],
+  "L3": 61,
+  "bpr": 14,
+  "free_k": 4,
+  "useful": 115129,
+  "chase_alone": 617319,
+  "chase_ns_per_useful": 1.0985405788604634,
+  "batches": 8256,
+  "fused": 887560,
+  "huff_alone": 352806,
+  "saving_cycles": 82565,
+  "saving_share_of_chase": 0.13374770580526438,
+  "saving_per_batch": 10.000605620155039,
+  "saving_share_of_huff": 0.23402379778121687,
+  "seconds": 6.8
+ },
+ "C": {
+  "scenario": "C",
+  "blk": [
+   "x1",
+   325
+  ],
+  "L3": 61,
+  "bpr": 18,
+  "free_k": 3,
+  "useful": 115129,
+  "chase_alone": 617319,
+  "chase_ns_per_useful": 1.0985405788604634,
+  "batches": 8256,
+  "fused": 870924,
+  "huff_alone": 335776,
+  "saving_cycles": 82171,
+  "saving_share_of_chase": 0.1331094620447451,
+  "saving_per_batch": 9.952882751937985,
+  "saving_share_of_huff": 0.2447196940817688,
+  "seconds": 8.3
+ },
+ "D": {
+  "scenario": "D",
+  "blk": [
+   "x1",
+   325
+  ],
+  "L3": 61,
+  "bpr": 18,
+  "free_k": 0,
+  "useful": 115129,
+  "chase_alone": 617319,
+  "chase_ns_per_useful": 1.0985405788604634,
+  "batches": 8256,
+  "fused": 872235,
+  "huff_alone": 335776,
+  "saving_cycles": 80860,
+  "saving_share_of_chase": 0.13098576262839795,
+  "saving_per_batch": 9.794089147286822,
+  "saving_share_of_huff": 0.24081530544172305,
+  "seconds": 6.6
+ },
+ "E": {
+  "scenario": "E",
+  "blk": [
+   "x1",
+   325
+  ],
+  "L3": 90,
+  "bpr": 18,
+  "free_k": 4,
+  "useful": 115129,
+  "chase_alone": 853193,
+  "chase_ns_per_useful": 1.5182865456914423,
+  "batches": 8256,
+  "fused": 1080009,
+  "huff_alone": 335776,
+  "saving_cycles": 108960,
+  "saving_share_of_chase": 0.1277085020622532,
+  "saving_per_batch": 13.19767441860465,
+  "saving_share_of_huff": 0.32450204898503765,
+  "seconds": 10.1
+ },
+ "F": {
+  "scenario": "F",
+  "blk": [
+   "x1",
+   325
+  ],
+  "L3": 104,
+  "bpr": 18,
+  "free_k": 4,
+  "useful": 115129,
+  "chase_alone": 967478,
+  "chase_ns_per_useful": 1.721660668397965,
+  "batches": 8256,
+  "fused": 1192076,
+  "huff_alone": 335776,
+  "saving_cycles": 111178,
+  "saving_share_of_chase": 0.11491527455921478,
+  "saving_per_batch": 13.466327519379846,
+  "saving_share_of_huff": 0.3311076431906986,
+  "seconds": 9.1
+ },
+ "G": {
+  "scenario": "G",
+  "blk": [
+   "dev",
+   25
+  ],
+  "L3": 61,
+  "bpr": 18,
+  "free_k": 4,
+  "useful": 204729,
+  "chase_alone": 1214017,
+  "chase_ns_per_useful": 1.2148889877858722,
+  "batches": 13696,
+  "fused": 1549710,
+  "huff_alone": 557352,
+  "saving_cycles": 221659,
+  "saving_share_of_chase": 0.18258311045067738,
+  "saving_per_batch": 16.18421436915888,
+  "saving_share_of_huff": 0.39770019664413153,
+  "seconds": 18.0
+ },
+ "pool": {
+  "x1-b1": {
+   "useful": 89874,
+   "chase_alone": 449485,
+   "compact_alone": 430356,
+   "batches": 11136,
+   "fused": 818025,
+   "huff_alone": 453340,
+   "saving_cycles": 84800,
+   "saving_share_of_chase": 0.18866035574045853,
+   "compact_share_of_chase": 0.04255759369055697,
+   "nsym": 89730,
+   "seconds": 13.0
+  },
+  "x1-b51": {
+   "useful": 186686,
+   "chase_alone": 1098401,
+   "compact_alone": 1076629,
+   "batches": 16384,
+   "fused": 1532426,
+   "huff_alone": 666600,
+   "saving_cycles": 232575,
+   "saving_share_of_chase": 0.21173961057937857,
+   "compact_share_of_chase": 0.019821540584904783,
+   "nsym": 164876,
+   "seconds": 19.8
+  },
+  "x1-b106": {
+   "useful": 103485,
+   "chase_alone": 466352,
+   "compact_alone": 459702,
+   "batches": 3328,
+   "fused": 593765,
+   "huff_alone": 135186,
+   "saving_cycles": 7773,
+   "saving_share_of_chase": 0.016667667341407347,
+   "compact_share_of_chase": 0.014259615054722613,
+   "nsym": 96415,
+   "seconds": 7.7
+  }
+ }
+}

@@ -1,0 +1,2 @@
+{"blocks": 4476, "m0": 0, "ok": 2708, "mismatch": 0, "cyc_strip": 1582, "cyc_kid": 186, "cyc_walk": 0, "cyc_kid_without_strip": 186, "multi_cycle": 3769, "multi_cycle_ok": 2001, "multi_cycle_detected": 1768}
+{"kid_cycle_without_strip_cycle": ["bin_n4_p0_l1", [1, 1, 0, 0], 0, 1]}

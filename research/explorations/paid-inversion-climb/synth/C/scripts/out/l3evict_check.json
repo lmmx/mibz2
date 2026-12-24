@@ -640,5 +640,62 @@
   "realistic": -1.86,
   "low": -36.57,
   "bar": 10.58
+ },
+ "l194_capacity_traffic_price": {
+  "added_B_per_B": [
+   0.58,
+   0.85
+  ],
+  "cost_ms_x1": [
+   1.56,
+   5.2
+  ],
+  "price_ms_x1_per_B_per_B": [
+   1.83,
+   8.96
+  ],
+  "price_geomean": 4.05,
+  "credit_ms_x1": {
+   "all induced is output-caused capacity traffic (sim f=1.0, removed 0.828)": {
+    "removed_B_per_B": 2.243,
+    "low": 4.1,
+    "central": 9.1,
+    "high": 20.1
+   },
+   "half of it is (sim f=0.5, removed 0.463)": {
+    "removed_B_per_B": 1.254,
+    "low": 2.3,
+    "central": 5.1,
+    "high": 11.2
+   }
+  }
+ },
+ "insitu_10_vs_8": {
+  "medians_x4": {
+   "insitu-10": {
+    "cu": 5287.1,
+    "ck": 1159.6,
+    "ut": 1063.1,
+    "st": 248.3,
+    "call": 135.9,
+    "sw": 104
+   },
+   "insitu-8": {
+    "cu": 5153.8,
+    "ck": 1047.3,
+    "ut": 998.3,
+    "st": 252.3,
+    "call": 189.7,
+    "sw": 2736
+   }
+  },
+  "user_cycles_10_minus_8_M_x4": 133.3,
+  "user_cycles_10_minus_8_ms_x1_at_4p9GHz": 6.8,
+  "user_time_10_minus_8_ms_x1": 16.2,
+  "route_excess_cycles_M_x4": 495.5,
+  "induced_read_KB_block": {
+   "insitu-10": 1282.2,
+   "insitu-8": 1698.0
+  }
  }
 }

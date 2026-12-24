@@ -1,0 +1,216 @@
+{
+ "blocks": {
+  "1": {
+   "records": 56386,
+   "records_injective": [
+    63443,
+    0,
+    0
+   ],
+   "rle_swar_inline": [
+    16400,
+    0,
+    0
+   ],
+   "rle_scan_long": [
+    81842,
+    5425,
+    347
+   ],
+   "rle_edited_length": [
+    38081,
+    8189,
+    1136
+   ],
+   "seal_meta_lines": [
+    28687,
+    7285,
+    388
+   ],
+   "seal_loop_lines": [
+    144649,
+    30836,
+    2129
+   ],
+   "arena_ret_start": [
+    36808,
+    11480,
+    152
+   ],
+   "wire_aa_lines": [
+    41444,
+    14354,
+    673
+   ]
+  },
+  "51": {
+   "records": 117560,
+   "records_injective": [
+    132289,
+    0,
+    0
+   ],
+   "rle_swar_inline": [
+    43500,
+    0,
+    0
+   ],
+   "rle_scan_long": [
+    62367,
+    4157,
+    330
+   ],
+   "rle_edited_length": [
+    55283,
+    11832,
+    1471
+   ],
+   "seal_meta_lines": [
+    43614,
+    12166,
+    701
+   ],
+   "seal_loop_lines": [
+    198162,
+    43705,
+    3242
+   ],
+   "arena_ret_start": [
+    38142,
+    11865,
+    149
+   ],
+   "wire_aa_lines": [
+    56851,
+    19755,
+    774
+   ]
+  },
+  "379": {
+   "records": 109201,
+   "records_injective": [
+    122851,
+    0,
+    0
+   ],
+   "rle_swar_inline": [
+    62900,
+    0,
+    0
+   ],
+   "rle_scan_long": [
+    70930,
+    4764,
+    394
+   ],
+   "rle_edited_length": [
+    47434,
+    10053,
+    1382
+   ],
+   "seal_meta_lines": [
+    61718,
+    17223,
+    858
+   ],
+   "seal_loop_lines": [
+    280003,
+    61754,
+    4301
+   ],
+   "arena_ret_start": [
+    57674,
+    17980,
+    148
+   ],
+   "wire_aa_lines": [
+    80223,
+    27842,
+    888
+   ]
+  }
+ },
+ "x1": {
+  "records_injective_Ir": 18363507.70632216,
+  "seal_meta_Ir": 26809570.26456816,
+  "interior_tests_Ir": 19196622.08424881,
+  "edited_length_Ir": 7998029.218936151,
+  "arena_ret_start_Ir": 7533705.216922031,
+  "wire_aa_lines_Ir": 10140713.50520635,
+  "seal_meta_share_of_seal_Ir": 0.49123760217246265
+ },
+ "bound": {
+  "records_injective_ms": [
+   0.9405607307069329,
+   1.2540809742759105
+  ],
+  "seal_meta_ms_SCREEN": [
+   3.782077303391403,
+   5.288664024988733
+  ],
+  "seal_meta_ms_bottom_up_ipc3": 1.8308796192425156,
+  "interior_tests_ms_ipc3": 1.3109760352556723,
+  "arena_ret_start_ms_ipc2_4": [
+   0.3858689416575512,
+   0.7717378833151024
+  ],
+  "edited_length_ms": 3.628,
+  "aa_wiring_premium_cap_ms": 5.5,
+  "rle1_all_in_if_free_ms_upper": 15.188401908303836,
+  "rle1_exact_floor_ms": 0.6322028739275625,
+  "rle1_unowned_ceiling_ms": 8.284461151061171,
+  "crc_ceiling_ms": [
+   5.665789437703749,
+   9.40106336570375
+  ],
+  "mtf_exhaustive_cases": 123039,
+  "captures_records_injective": "16/16",
+  "interior_tests_share_of_seal_Ir": 0.351743892550947,
+  "interior_tests_ms_SCREEN": [
+   2.7081041572148097,
+   3.7868747472034956
+  ]
+ },
+ "agg": {
+  "records_injective": [
+   318583,
+   0,
+   0
+  ],
+  "rle_swar_inline": [
+   122800,
+   0,
+   0
+  ],
+  "rle_scan_long": [
+   215139,
+   14346,
+   1071
+  ],
+  "rle_edited_length": [
+   140798,
+   30074,
+   3989
+  ],
+  "seal_meta_lines": [
+   134019,
+   36674,
+   1947
+  ],
+  "seal_loop_lines": [
+   622814,
+   136295,
+   9672
+  ],
+  "arena_ret_start": [
+   132624,
+   41325,
+   449
+  ],
+  "wire_aa_lines": [
+   178518,
+   61951,
+   2335
+  ]
+ }
+}

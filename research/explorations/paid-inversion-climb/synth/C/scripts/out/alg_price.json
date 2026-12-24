@@ -1,0 +1,160 @@
+{
+ "x1": {
+  "scale": 23.658907583828906,
+  "m_scaled": 26567581.0,
+  "F1_lyndon": {
+   "one_cycle_all_blocks": true,
+   "ceiling": 0.0,
+   "realistic": 0.0
+  },
+  "F2_leaders": {
+   "hops": 26567581.0,
+   "ceiling": 4.6,
+   "realistic": 0.0,
+   "note": "recorded L271 lane drain bound"
+  },
+  "F3a_exitmap": {
+   "nonliteral": 4609559.600187721,
+   "bands": 827858,
+   "replaced_ms": 8.147417454440172,
+   "extra_lookup_ms": 3.088404932125773,
+   "branch_H8_ms": 15.028533689200954,
+   "branch_H12_ms": 12.352058065348652,
+   "branchfree_alt_ms": 14.711874337874226,
+   "ceiling": 5.059012522314399,
+   "realistic": -9.652861815559826
+  },
+  "F3b_nibble": {
+   "replaced_ms": 77.04599999999999,
+   "cost_ms": 276.30284240000003,
+   "ceiling": -199.25684240000004,
+   "realistic": -199.25684240000004
+  },
+  "F4_sadic": {
+   "pieces": 17852609.46132837,
+   "rows_per_piece": 1.4881517341366026,
+   "pieces_singleton_frac": 0.8599584141174662,
+   "rows_in_selected_ceiling": 9972253.205491468,
+   "selected_pieces_ceiling": 2136896.1918790108,
+   "gross_ceiling_ms": 15.091665694652301,
+   "ident_floor_ms": 2.6567581,
+   "free_band_free_select_ms": 12.434907594652302,
+   "select_all_pieces_ms": 2.677891419199255,
+   "dedupe_probe_ms": 2.913523492225778,
+   "ceiling": 7.382875555995675,
+   "ceiling_by_band_price": {
+    "0.0": 7.382875555995675,
+    "0.72": 6.163818994686343,
+    "3.65": 2.6524164538692916,
+    "8.65": -0.6939582271728133
+   },
+   "realistic": -14.642428890598287,
+   "long_cross_in_selected": 70.97672275148672,
+   "nested_ceiling": 2.9461344572611785,
+   "nested_realistic": -5.6854623339999995,
+   "all_pieces_flat_ceiling": -57.76689319054628,
+   "length_hist": {
+    "1": 648910,
+    "2": 41395,
+    "3": 17855,
+    "4": 12978,
+    ">=5": 33445
+   }
+  },
+  "F5_batch": {
+   "replaced_ms": 35.04486782,
+   "ruling_set_sort_ms": 185.9487279,
+   "wyllie_ms": 636.02788914,
+   "ceiling": -150.90386008,
+   "realistic": -150.90386008
+  },
+  "ident": {
+   "ident_share_of_m": 0.4742025857078994,
+   "hex_share_of_ident_bytes": 0.8950163567460779,
+   "ascent_frac": 0.4680320449500659,
+   "removed_one_level": 5896462.219302511,
+   "ceiling_L2_access": 3.569906003583451,
+   "ceiling_chase_access": 4.926092314023029,
+   "all_streaks_one_visit_gross": 29.295202307312902
+  }
+ },
+ "dev": {
+  "scale": 29.12547622837406,
+  "m_scaled": 48882335.2712244,
+  "F1_lyndon": {
+   "one_cycle_all_blocks": true,
+   "ceiling": 0.0,
+   "realistic": 0.0
+  },
+  "F2_leaders": {
+   "hops": 48882335.2712244,
+   "ceiling": 4.6,
+   "realistic": 0.0,
+   "note": "recorded L271 lane drain bound"
+  },
+  "F3a_exitmap": {
+   "nonliteral": 11313936.868293045,
+   "bands": 1523195.9700420331,
+   "replaced_ms": 15.596827630678296,
+   "extra_lookup_ms": 7.58033770175634,
+   "branch_H8_ms": 37.856322406932534,
+   "branch_H12_ms": 32.67444143297252,
+   "branchfree_alt_ms": 25.17082692996401,
+   "ceiling": 8.016489928921958,
+   "realistic": -17.154337001042055
+  },
+  "F3b_nibble": {
+   "replaced_ms": 141.7588000694062,
+   "cost_ms": 508.37628682073375,
+   "ceiling": -366.61748675132753,
+   "realistic": -366.61748675132753
+  },
+  "F4_sadic": {
+   "pieces": 32452421.12698877,
+   "rows_per_piece": 1.506269811923592,
+   "pieces_singleton_frac": 0.7892666491956762,
+   "rows_in_selected_ceiling": 20804182.042546447,
+   "selected_pieces_ceiling": 5956305.516083636,
+   "gross_ceiling_ms": 25.99184541624779,
+   "ident_floor_ms": 4.88823352712244,
+   "free_band_free_select_ms": 21.10361188912535,
+   "select_all_pieces_ms": 4.867863169048315,
+   "dedupe_probe_ms": 8.101717220541898,
+   "ceiling": 9.701869282627582,
+   "ceiling_by_band_price": {
+    "0.0": 9.701869282627582,
+    "0.72": 6.750164932666602,
+    "3.65": -0.795639565690041,
+    "8.65": -5.857525589690818
+   },
+   "realistic": -35.25784041342915,
+   "long_cross_in_selected": 203.8783335986184,
+   "nested_ceiling": 2.2758367520279705,
+   "nested_realistic": -10.46081974804202,
+   "all_pieces_flat_ceiling": -98.22984662975647,
+   "length_hist": {
+    "1": 879423,
+    "2": 120306,
+    "3": 44947,
+    "4": 26219,
+    ">=5": 43333
+   }
+  },
+  "F5_batch": {
+   "replaced_ms": 64.47990045887065,
+   "ruling_set_sort_ms": 342.13156479942523,
+   "wyllie_ms": 1170.2431063931122,
+   "ceiling": -277.6516643405546,
+   "realistic": -277.6516643405546
+  },
+  "ident": {
+   "ident_share_of_m": 0.36657737187309336,
+   "hex_share_of_ident_bytes": 0.9030459658019635,
+   "ascent_frac": 0.46881217086015214,
+   "removed_one_level": 8400719.359502386,
+   "ceiling_L2_access": 3.9829261165120795,
+   "ceiling_chase_access": 5.915091569197627,
+   "all_streaks_one_visit_gross": 41.652181441797055
+  }
+ }
+}

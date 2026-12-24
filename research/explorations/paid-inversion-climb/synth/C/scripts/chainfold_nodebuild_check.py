@@ -509,3 +509,505 @@ def poly_hash_fwd(wd):
 
 def rows_equal(a, b):
     return all(len(x) == len(y) and bool((x == y).all()) for x, y in zip(a, b))
+
+
+# ----------------------------------------------------------------------------- RLE1 metadata
+def ret_start_ref(L, thin):
+    """ret_start[a] = thin rank of the first row of F-bucket a (a = 0..256)."""
+    cnt = np.bincount(np.asarray(L, dtype=np.int64), minlength=256)
+    first = np.concatenate([[0], np.cumsum(cnt)])            # 257 bucket starts
+    trank = np.concatenate([[0], np.cumsum(np.asarray(thin, np.int64))])
+    return trank[first], first[:256]
+
+
+def ret_start_domain_pass(st, n, first):
+    """The shipped loop (out_scratch_flat.rs:559-604) over ORIGINAL gaps, every strip visited: the fold's
+    domain pass must run it in original coordinates, so it is identical by construction; replayed here."""
+    rs = [0] * 257
+    x = cum = fb = 0
+    for f, _t, w, _c in st.tolist():
+        if x < f:
+            while fb < 256 and first[fb] <= x:
+                rs[fb] = cum
+                fb += 1
+            while fb < 256 and first[fb] < f:
+                rs[fb] = cum + (first[fb] - x)
+                fb += 1
+            cum += f - x
+        x = f + w
+    if x < n:
+        while fb < 256 and first[fb] <= x:
+            rs[fb] = cum
+            fb += 1
+        while fb < 256 and first[fb] < n:
+            rs[fb] = cum + (first[fb] - x)
+            fb += 1
+        cum += n - x
+    while fb <= 256:
+        rs[fb] = cum
+        fb += 1
+    return rs
+
+
+def aa_bands(bands, queues, rs):
+    """wire_fwd_edges_aa (open.rs:2141-2171): per letter a, bands whose [y_first, y_last] meets
+    [ret_start[a], ret_start[a+1]); y = the letter's ThinQ entries (thin a-rows' retained ranks, L order).
+    Returns per letter: list of (y_first, y_last, ys)."""
+    out = {}
+    k0 = 0
+    pos = {a: 0 for a in range(256)}
+    for kend, _dst, _wd, a in bands:
+        span = kend - k0
+        q = queues[a]
+        ys = q[pos[a]:pos[a] + span]
+        pos[a] += span
+        k0 = kend
+        lo1, hi1 = rs[a], rs[a + 1]
+        if lo1 < hi1 and ys[-1] >= lo1 and ys[0] < hi1:
+            out.setdefault(a, []).append((ys[0], ys[-1], ys))
+    return out
+
+
+def aa_hit_sequence(aa, rs):
+    """The rows the aa intersection can ever emit for letter a: every y of every recorded band that lies in
+    [lo1, hi1), in band order (a superset of every [lo3, hi3) query, interval_rle.rs:498-516)."""
+    seq = {}
+    for a, lst in aa.items():
+        lo1, hi1 = rs[a], rs[a + 1]
+        seq[a] = [y for (_f, _l, ys) in lst for y in ys if lo1 <= y < hi1]
+    return seq
+
+
+# ----------------------------------------------------------------------------- predictor proxies (ratios only)
+class Pred:
+    """gshare (2^14 2-bit counters, 14-bit global history, site-hashed) and per-site bimodal 2-bit."""
+
+    def __init__(self):
+        self.g = [2] * (1 << 14)
+        self.b = {}
+        self.h = 0
+        self.site = {}
+
+    def br(self, site, t):
+        t = bool(t)
+        idx = (hash(site) * 0x9E37 ^ self.h) & 0x3FFF
+        rec = self.site.setdefault(site, [0, 0, 0])
+        rec[0] += 1
+        c = self.g[idx]
+        if (c >= 2) != t:
+            rec[1] += 1
+        self.g[idx] = min(3, c + 1) if t else max(0, c - 1)
+        cb = self.b.get(site, 2)
+        if (cb >= 2) != t:
+            rec[2] += 1
+        self.b[site] = min(3, cb + 1) if t else max(0, cb - 1)
+        self.h = ((self.h << 1) | int(t)) & 0x3FFF
+
+    def miss(self, sites=None):
+        g = b = 0
+        for s, (_n, mg, mb) in self.site.items():
+            if sites is None or s in sites:
+                g += mg
+                b += mb
+        return g, b
+
+
+def screen_build(st, n, succ_hit, first):
+    """Branch streams of concrete code shapes of the two passes. Returns {shape: (gshare, bimodal, branches)}.
+    stock:   domain gap test (+ ret_start fb loops at gaps) ; image gap test
+    bf_v1:   1a-bf with ret_start branch-free (fb loop evaluated every strip), skip = select,
+             gap emission branch (live && carry > 0), head walk loop (live && succ != NONE)
+    bf_v2:   1a-bf keeping the stock gap test for ret_start (original gaps), plus emission + walk branches
+    branchy: 1a with skip branches (absorbed / has-successor) and survivor-only gap and walk tests
+    """
+    ns = len(st)
+    frm, to, w = st[:, 0].tolist(), st[:, 1].tolist(), st[:, 2].tolist()
+    img = image_order(st)
+    absorbed = [False] * ns
+    for y in range(ns):
+        if succ_hit[y] != NONE:
+            absorbed[succ_hit[y]] = True
+    out = {}
+
+    def fb_loop(P, tag, x, f, fb):
+        while fb < 256 and first[fb] <= x:
+            P.br(tag + "fb1", True)
+            fb += 1
+        P.br(tag + "fb1", False)
+        while fb < 256 and first[fb] < f:
+            P.br(tag + "fb2", True)
+            fb += 1
+        P.br(tag + "fb2", False)
+        return fb
+
+    # stock
+    P = Pred()
+    x = fb = 0
+    for i in range(ns):
+        g = x < frm[i]
+        P.br("D_gap", g)
+        if g:
+            fb = fb_loop(P, "D_", x, frm[i], fb)
+        x = frm[i] + w[i]
+    x = 0
+    for i in img:
+        P.br("I_gap", x < to[i])
+        x = to[i] + w[i]
+    out["stock"] = P
+
+    for shape in ("bf_v1", "bf_v2", "branchy"):
+        P = Pred()
+        x = carry = 0
+        for y in img:
+            carry += to[y] - x
+            x = to[y] + w[y]
+            hit = succ_hit[y] != NONE
+            if shape == "branchy":
+                P.br("I_skip", hit)
+                if hit:
+                    continue
+                P.br("I_gap", carry > 0)
+            else:
+                P.br("I_emit", (not hit) and carry > 0)
+                if hit:
+                    continue
+            carry = 0
+        x = carry = fb = 0
+        for i in range(ns):
+            if shape == "bf_v1":
+                fb = fb_loop(P, "D_", x, frm[i], fb)
+            elif shape in ("bf_v2", "branchy"):
+                g = x < frm[i]
+                P.br("D_orig", g)
+                if g:
+                    fb = fb_loop(P, "D_", x, frm[i], fb)
+            carry += frm[i] - x
+            x = frm[i] + w[i]
+            live = not absorbed[i]
+            if shape == "branchy":
+                P.br("D_skip", not live)
+                if not live:
+                    continue
+                P.br("D_gap", carry > 0)
+                t = i
+                while True:
+                    nxt = succ_hit[t]
+                    P.br("D_walk", nxt != NONE)
+                    if nxt == NONE:
+                        break
+                    t = nxt
+            else:
+                P.br("D_emit", live and carry > 0)
+                t = i
+                first_test = True
+                while True:
+                    nxt = succ_hit[t] if live else NONE
+                    P.br("D_walk" if first_test else "D_hop", nxt != NONE)
+                    first_test = False
+                    if nxt == NONE:
+                        break
+                    t = nxt
+            if live:
+                carry = 0
+        out[shape] = P
+    return out
+
+
+# ----------------------------------------------------------------------------- one capture block
+def costs():
+    lines = COSTS.read_text().splitlines()
+    hdr = lines[0].split("\t")
+    return {int(r.split("\t")[0]): dict(zip(hdr, r.split("\t"))) for r in lines[1:]}
+
+
+def run_capture(b, C, tdir):
+    B = load(b)
+    L = np.asarray(B.L)
+    n, p = B.n, B.p
+    st, lf = strips_of(L, p, 16)
+    st_cap = np.asarray(B.strips, dtype=np.int64)
+    strips_ok = st.shape == st_cap.shape and bool((st == st_cap).all())
+    thin = np.ones(n, bool)
+    for f, _t, w, _c in st.tolist():
+        thin[f:f + w] = False
+    thin_ok = bool((thin == np.asarray(B.thin)).all())
+    m = int(thin.sum())
+    thin_cnt = np.bincount(L[thin], minlength=256)
+    rs_ref, first = ret_start_ref(L, thin)
+    rs_ship = ret_start_domain_pass(st, n, first.tolist())
+    rs_ok = rs_ship == rs_ref.tolist()
+    ref = reference_rows(L, thin, lf)
+    # ground truth links vs the tile directory (stale table from previous blocks)
+    succ_true = exact_links(st)
+    frm, to, w = st[:, 0].tolist(), st[:, 1].tolist(), st[:, 2].tolist()
+    ns = len(st)
+    tdir.fill(frm)
+    probe_hits = [NONE] * ns
+    stale_val = cur_val = 0
+    filled = {f >> 4 for f in frm}
+    for y in range(ns):
+        hit, c = tdir.probe(to[y], w[y], frm, w, ns)
+        if hit:
+            probe_hits[y] = c
+        if (to[y] >> 4) in filled:
+            cur_val += 1
+        elif c < ns:
+            stale_val += 1                       # validation load of a stale entry: strips_raw[3c]
+    tile_ok = probe_hits == succ_true
+    missed = sum(1 for y in range(ns) if succ_true[y] != NONE and probe_hits[y] == NONE)
+    res = dict(tag=f"{b[0]}-b{b[1]}", n=n, m=m, ns=ns, strips_ok=strips_ok, thin_ok=thin_ok, ret_start_ok=rs_ok,
+               tile_ok=tile_ok, tile_missed=missed, links=sum(1 for s in succ_true if s != NONE),
+               probe_current_tile=cur_val, probe_stale_valid_c=stale_val,
+               lines_fill=len({f >> 9 for f in frm}), lines_probe=len({t >> 9 for t in to}),
+               lines_table=((n >> 4) * 2 + 63) // 64)
+    arms = {}
+    for arm in ("stock", "fold"):
+        if arm == "stock":
+            A, info = build_stock(st, n)
+        else:
+            A, info, _s = build_fold(st, n, tdir)
+        el = eliminate(A, info["interior"])
+        bands, sc = seal(A, m, thin_cnt)
+        rows = band_rows(bands)
+        exact = rows_equal(rows, ref)
+        queues = {a: [] for a in range(256)}
+        trank = np.cumsum(thin) - 1
+        for r in np.flatnonzero(thin).tolist():
+            queues[int(L[r])].append(int(trank[r]))
+        aa = aa_bands(bands, queues, rs_ref.tolist())
+        arms[arm] = dict(info=info, elim=el, seal=sc, exact=exact, aa=aa, bands=bands)
+    s, f = arms["stock"], arms["fold"]
+    res["stock"] = {**s["info"], **s["elim"], **s["seal"], "exact": s["exact"],
+                    "aa_bands": sum(len(v) for v in s["aa"].values())}
+    res["fold"] = {**f["info"], **f["elim"], **f["seal"], "exact": f["exact"],
+                   "aa_bands": sum(len(v) for v in f["aa"].values())}
+    seq_s, seq_f = aa_hit_sequence(s["aa"], rs_ref.tolist()), aa_hit_sequence(f["aa"], rs_ref.tolist())
+    res["aa_hitseq_equal"] = all(seq_s.get(a, []) == seq_f.get(a, []) for a in range(256))
+    # s0 == s1 in either arm must imply no thin a-row in [lo1, hi1) (so j2_bounds cannot matter)
+    viol = 0
+    for a in range(256):
+        lo1, hi1 = int(rs_ref[a]), int(rs_ref[a + 1])
+        inside = any(lo1 <= y < hi1 for y in queues[a])
+        for arm in (s, f):
+            if a not in arm["aa"] and inside:
+                viol += 1
+    res["aa_s0s1_violations"] = viol
+    res["aa_letters_only_fold"] = sum(1 for a in f["aa"] if a not in s["aa"])
+    res["rows_identical"] = rows_equal(band_rows(s["bands"]), band_rows(f["bands"]))
+    # removed band classes
+    res["removed_lit"] = s["seal"]["lit"] - f["seal"]["lit"]
+    res["removed_short"] = s["seal"]["short"] - f["seal"]["short"]
+    res["removed_long"] = s["seal"]["long"] - f["seal"]["long"]
+    if b[0] == "x1":
+        c = C[b[1]]
+        sv = res["stock"]
+        pairs = (("init_nodes", "init_nodes"), ("final_nodes", "final"), ("steps", "steps"), ("self_close", "sc"),
+                 ("bot_wins", "lt"), ("top_wins", "gt"), ("equal", "eq"), ("puts", "puts"),
+                 ("put_bytes", "put_bytes"), ("bands", "bands"), ("bands_short", "short"), ("bands_long", "long"))
+        res["prod_mismatch"] = [k for k, v in pairs if int(c[k]) != sv[v]]
+        res["prod_match"] = not res["prod_mismatch"]
+    # branch screens
+    scr = screen_build(st, n, succ_true, first.tolist())
+    res["screen"] = {k: dict(zip(("gshare", "bimodal"), P.miss())) | {"branches": sum(v[0] for v in P.site.values()),
+                     "sites": {s_: v for s_, v in P.site.items()}} for k, P in scr.items()}
+    # chain stats
+    pred = [False] * ns
+    for y in range(ns):
+        if succ_true[y] != NONE:
+            pred[succ_true[y]] = True
+    lens = []
+    for h in range(ns):
+        if pred[h]:
+            continue
+        k, t = 1, h
+        while succ_true[t] != NONE:
+            t = succ_true[t]
+            k += 1
+        lens.append(k)
+    res["chains"] = len(lens)
+    res["chain_len_hist"] = np.bincount(np.array(lens)).tolist()
+    return res
+
+
+def cmd_captures():
+    C = costs()
+    tdir = TileDir(1 << 20, seed=7)                   # one worker's table, reused across all 16 blocks
+    rows = []
+    for b in blocks():
+        r = run_capture(b, C, tdir)
+        rows.append(r)
+        s, f = r["stock"], r["fold"]
+        print(f"{r['tag']} ns={r['ns']} links={r['links']} tile_ok={r['tile_ok']} miss={r['tile_missed']}"
+              f" strips_ok={r['strips_ok']} thin_ok={r['thin_ok']} rs_ok={r['ret_start_ok']}"
+              f" prod={r.get('prod_match')} exact={s['exact']}/{f['exact']} rows_id={r['rows_identical']}"
+              f" guard={f['guard']} init {s['init_nodes']}->{f['init_nodes']} steps {s['steps']}->{f['steps']}"
+              f" eq {s['eq']}->{f['eq']} puts {s['puts']}->{f['puts']} bands {s['bands']}->{f['bands']}"
+              f" lit {s['lit']}->{f['lit']} widest {s['widest']}->{f['widest']} aa {s['aa_bands']}->{f['aa_bands']}"
+              f" aa_eq={r['aa_hitseq_equal']} viol={r['aa_s0s1_violations']}", flush=True)
+    tot = {}
+    for r in rows:
+        t = tot.setdefault("x1" if r["tag"].startswith("x1") else "dev", {})
+        for k in ("n", "m", "ns", "links", "tile_missed", "lines_fill", "lines_probe", "lines_table",
+                  "probe_current_tile", "probe_stale_valid_c", "chains", "removed_lit", "removed_short",
+                  "removed_long", "aa_letters_only_fold", "aa_s0s1_violations"):
+            t[k] = t.get(k, 0) + r[k]
+        for k in ("strips_ok", "thin_ok", "ret_start_ok", "tile_ok", "aa_hitseq_equal", "rows_identical"):
+            t[k] = t.get(k, 0) + int(r[k])
+        if "prod_match" in r:
+            t["prod_match"] = t.get("prod_match", 0) + int(r["prod_match"])
+        for arm in ("stock", "fold"):
+            for k, v in r[arm].items():
+                if isinstance(v, bool):
+                    v = int(v)
+                if k == "widest":
+                    t[f"{arm}_widest"] = max(t.get(f"{arm}_widest", 0), v)
+                else:
+                    t[f"{arm}_{k}"] = t.get(f"{arm}_{k}", 0) + v
+        for shape, d in r["screen"].items():
+            for k in ("gshare", "bimodal", "branches"):
+                t[f"scr_{shape}_{k}"] = t.get(f"scr_{shape}_{k}", 0) + d[k]
+            for s_, v in d["sites"].items():
+                for j, nm in enumerate(("n", "g", "b")):
+                    t[f"site_{shape}_{s_}_{nm}"] = t.get(f"site_{shape}_{s_}_{nm}", 0) + v[j]
+        h = t.setdefault("chain_len_hist", [])
+        for i, v in enumerate(r["chain_len_hist"]):
+            while len(h) <= i:
+                h.append(0)
+            h[i] += v
+    for name, t in tot.items():
+        print("TOTAL", name, " ".join(f"{k}={v}" for k, v in t.items() if k != "chain_len_hist"))
+        print("TOTAL", name, "chain_len_hist", t["chain_len_hist"])
+    (HERE / "out").mkdir(exist_ok=True)
+    for r in rows:
+        r.pop("screen_detail", None)
+    (HERE / "out/cnb_check.captures.json").write_text(json.dumps(dict(blocks=rows, totals=tot), indent=1))
+
+
+# ----------------------------------------------------------------------------- exhaustive / periodic suite
+def check_block(L, p, limit, tdir, shift=None):
+    """Stock vs fold (with the given tile directory) vs first-return reference on one block."""
+    L = np.asarray(L, dtype=np.int64)
+    n = len(L)
+    st, lf = strips_of(L, p, limit)
+    thin = np.ones(n, bool)
+    for f, _t, w, _c in st.tolist():
+        thin[f:f + w] = False
+    m = int(thin.sum())
+    if m == 0:
+        return None
+    thin_cnt = np.bincount(L[thin], minlength=256)
+    ref = reference_rows(L, thin, lf)
+    out = {}
+    for arm in ("stock", "fold"):
+        try:
+            if arm == "stock":
+                A, info = build_stock(st, n)
+            else:
+                A, info, _ = build_fold(st, n, tdir)
+            el = eliminate(A, info["interior"])
+            bands, sc = seal(A, m, thin_cnt)
+            out[arm] = (rows_equal(band_rows(bands), ref), info, el, sc)
+        except Exception as e:  # noqa: BLE001 - parity of failures is part of the check
+            out[arm] = (f"error:{type(e).__name__}", None, None, None)
+    links = sum(1 for s_ in exact_links(st) if s_ != NONE)
+    return dict(stock=out["stock"][0], fold=out["fold"][0], links=links,
+                guard=bool(out["fold"][1] and out["fold"][1]["guard"]),
+                absorbed=(out["fold"][1] or {}).get("absorbed", 0), ns=len(st),
+                fold_steps=(out["fold"][2] or {}).get("steps"), stock_steps=(out["stock"][2] or {}).get("steps"))
+
+
+def bwt_rotations(text):
+    n = len(text)
+    rot = sorted(range(n), key=lambda i: (text[i:] + text[:i], i))
+    L = [text[(i - 1) % n] for i in rot]
+    return L, rot.index(0)
+
+
+def cmd_small():
+    t0 = __import__("time").time()
+    stats = dict(cases=0, fails=0, with_links=0, guard=0, absorbed=0, err_parity_ok=0, fold_errors=0,
+                 stock_errors=0, collisions_shift=0)
+    fails = []
+    rng = random.Random(4011)
+
+    def tally(r, tag):
+        if r is None:
+            return
+        stats["cases"] += 1
+        ok_s, ok_f = r["stock"], r["fold"]
+        if isinstance(ok_s, str) or isinstance(ok_f, str):
+            if isinstance(ok_s, str):
+                stats["stock_errors"] += 1
+            if isinstance(ok_f, str):
+                stats["fold_errors"] += 1
+            if ok_s == ok_f:
+                stats["err_parity_ok"] += 1
+            else:
+                stats["fails"] += 1
+                fails.append((tag, ok_s, ok_f))
+            return
+        if not (ok_s and ok_f):
+            stats["fails"] += 1
+            fails.append((tag, ok_s, ok_f))
+        stats["with_links"] += int(r["links"] > 0)
+        stats["guard"] += int(r["guard"])
+        stats["absorbed"] += r["absorbed"]
+
+    # 1. exhaustive: every L over {0,1} for n <= 10 and {0,1,2} for n <= 6, every p, LIMIT 0..3;
+    #    tile shift = floor(log2(LIMIT+1)) (one start a tile except at the p cut) and shift + 2 (collisions)
+    for sigma, nmax in ((2, 10), (3, 6)):
+        for n in range(1, nmax + 1):
+            for Lt in product(range(sigma), repeat=n):
+                for p in range(n):
+                    for limit in (0, 1, 2, 3):
+                        base = (limit + 1).bit_length() - 1
+                        for sh in (base, base + 2):
+                            tdir = TileDir(64, shift=sh, seed=rng.randrange(1 << 30))
+                            r = check_block(Lt, p, limit, tdir)
+                            tally(r, ("ex", sigma, Lt, p, limit, sh))
+                            if r is not None and sh != base:
+                                stats["collisions_shift"] += 1
+    print("exhaustive done", stats, f"{__import__('time').time() - t0:.1f}s", flush=True)
+    # 2. periodic and multi-cycle blocks at LIMIT 16 and small limits: u^k from rotations, and raw L with
+    #    repeated long runs (any L is a valid decoder input; LF may have many cycles)
+    tdir16 = TileDir(1 << 16, shift=4, seed=99)
+    for _ in range(400):
+        ul = rng.randrange(1, 7)
+        u = [rng.randrange(3) for _ in range(ul)]
+        k = rng.randrange(2, 9)
+        runs = []
+        for c in u * k:
+            runs += [c] * rng.choice((1, 2, 17, 18, 20, 33))
+        L, p = bwt_rotations(runs)
+        for limit in (16, 3, 1):
+            tdir = tdir16 if limit == 16 else TileDir(1 << 16, shift=(limit + 1).bit_length() - 1, seed=rng.randrange(99))
+            tally(check_block(L, p, limit, tdir), ("periodic", tuple(u), k, limit))
+            pp = rng.randrange(len(L))
+            tally(check_block(L, pp, limit, tdir), ("periodic-p", tuple(u), k, limit, pp))
+    for _ in range(300):
+        n = rng.randrange(40, 400)
+        L = []
+        while len(L) < n:
+            L += [rng.randrange(4)] * rng.choice((1, 3, 17, 19, 25, 40))
+        L = L[:n]
+        p = rng.randrange(n)
+        for limit in (16, 2):
+            tdir = tdir16 if limit == 16 else TileDir(1 << 16, shift=1, seed=rng.randrange(99))
+            tally(check_block(L, p, limit, tdir), ("rawL", n, limit))
+    # 3. constant and two-symbol constant blocks (the whole block one strip around p; I_y = D_y)
+    for n in range(2, 80):
+        for c in (0, 1):
+            for p in (0, n // 2, n - 1):
+                tally(check_block([c] * n, p, 16, tdir16), ("const", n, p))
+                tally(check_block([c] * (n // 2) + [1 - c] * (n - n // 2), p, 16, tdir16), ("two", n, p))
+    stats["seconds"] = round(__import__("time").time() - t0, 1)
+    print("SMALL", " ".join(f"{k}={v}" for k, v in stats.items()))
+    for f in fails[:10]:
+        print("FAIL", f)
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out/cnb_check.small.json").write_text(json.dumps(dict(stats=stats, fails=[str(f) for f in fails[:50]]),
+                                                              indent=1))
+
+
+if __name__ == "__main__":
+    {"captures": cmd_captures, "small": cmd_small}[sys.argv[1] if len(sys.argv) > 1 else "captures"]()

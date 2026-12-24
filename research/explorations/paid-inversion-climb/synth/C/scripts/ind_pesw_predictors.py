@@ -13,7 +13,7 @@ aw > bw (when not lt), the back test of the taken kind. Three predictors run on 
 Only the four branches PES-W removes are reported (callgrind on the same blocks: 0.762 b1, 0.833 b51,
 0.815 b379 a step; ind_cgbranch.py).
 
-    python3 ind_pesw_predictors.py      # x1 blocks 1, 51, 379 and all 16 captures pooled, ~2 min
+    python3 ind_pesw_predictors.py      # all 16 captures, x1 and held-out pooled, about 30 s
 """
 import sys
 from pathlib import Path

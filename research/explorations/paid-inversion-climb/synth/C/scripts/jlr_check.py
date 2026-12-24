@@ -174,7 +174,7 @@ def join_bm8(v, L, limit, stop, wx, wy, mem, br, pfx=""):
 
 
 # ---------------------------------------------------------------- the elimination, shipped BM8 and V4
-def eliminate(A, rows, v, limit, stop0, mode, rec=True):
+def eliminate(A, rows, v, limit, stop0, mode, rec=True, trace=None):
     """A = (prev0, prev1, nxt0, nxt1, width, word) lists (copied here). mode 'bm8' or 'v4'.
     Returns dict with final state, joins (creation order) and branch streams."""
     prev = [list(A[0]), list(A[1])]
@@ -205,6 +205,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
             br.append(("self", x == y))
         if x == y:
             px, py = prev[0][x], prev[1][x]
+            if trace is not None:
+                trace.append(("K", "self", x, px, py))
             nxt[0][px] = 0
             nxt[1][py] = 0
             x, y = px, py
@@ -227,6 +229,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
                     mem = []
                     sb = stop
                     wd, stop, failed, inl = join_bm8(v, L, limit, stop, wx, wy, mem, br if rec else [])
+                    if trace is not None:
+                        trace.append(("J", mem))
                     if not failed:
                         joins.append((wx, wy, wd, sb, inl, mem))
                     elif first_fail_step is None:
@@ -262,6 +266,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
                 h = ((s << 19) | stop) & M32
                 nstop = stop + s
             wd = h if sel else (wx | wy)
+            if trace is not None:
+                trace.append(("G", len(log)))
             log_stores += 1
             if sel:
                 log.append((wx, wy, h, stop))
@@ -277,6 +283,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
             px = prev[0][x]
             nxt[0][px] = 0
             ny = nxt[0][y]
+            if trace is not None:
+                trace.append(("K", "lt", x, px, y, ny))
             prev[0][x] = y
             nxt[0][x] = ny
             nxt[0][y] = x
@@ -295,6 +303,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
             py = prev[1][y]
             nxt[1][py] = 0
             nx = nxt[1][x]
+            if trace is not None:
+                trace.append(("K", "gt", y, py, x, nx))
             prev[1][y] = x
             nxt[1][y] = nx
             nxt[1][x] = y
@@ -319,6 +329,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
             prev[0][ny0] = x
             py1 = prev[1][y]
             nxt[1][py1] = 0
+            if trace is not None:
+                trace.append(("K", "eq", x, px, y, py0, ny0, py1))
             width[x] = aw
             word[x] = wd
             if rec:
@@ -352,6 +364,8 @@ def eliminate(A, rows, v, limit, stop0, mode, rec=True):
             if rec:
                 rbr.append(("r_loop", True))
             w2, st, f, inl = join_bm8(v, L, limit, st, lx, ly, mem, rbr if rec else [], pfx="r_")
+            if trace is not None:
+                trace.append(("R", mem))
             if f or w2 != h:
                 replay_ok = False
             joins.append((lx, ly, w2, sb, inl, mem))

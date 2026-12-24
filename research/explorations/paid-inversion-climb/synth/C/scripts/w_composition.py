@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Witness for synth/C/w-feed-w-composition.md (climb instance w, feed item: whole-call composition at ten workers).
 
-Build-free: Python 3 (+ numpy) only; reads one immutable evidence bundle with `git show` (no fetch, no ref change).
+Build-free: Python 3 only. Reads one immutable evidence bundle with `git show` (no fetch, no ref change).
 
 Inputs
   * origin/evidence:contended-first-touch/run-20261223T164557Z.tar.gz (sha256 6239a09c...50fed8): the fresh public
-    `decode_parallel` x4 call at ten threads on the i9-10900K (v0.5.35 sources de62367f, commit 4ec4a8a9), its rusage,
-    core PMU (priv/stall/rfo/llc/tlb groups) and uncore IMC, plus the W = 1/4/10 fresh-page micro cells;
-  * synth/tools.py: T.STAGE_MS (the planner's 0.5.35 direct stage table, x1 ms), T.TOTAL_MS, T.BAR_MS;
-  * research/cost-map/results/i9-prices.json: the 0.5.33 stage counters (10t_direct, 10t_stream, 1t), for IPC and
-    route factors only;
-  * constants below, each with its file:line, for the corrected stage prices and for the pool bodies.
+    `decode_parallel` x4 call at ten threads on the i9-10900K (v0.5.35 sources de62367f, commit 4ec4a8a9), with its
+    rusage, core PMU groups (priv, stall, rfo, llc, tlb) and uncore IMC, plus the W = 1/4/10 fresh-page micro cells;
+  * synth/tools.py: T.STAGE_MS (the planner's 0.5.35 direct stage table, x1 ms), T.TOTAL_MS, T.BAR_MS, T.FLOORS;
+  * research/cost-map/results/i9-prices.json: the 0.5.33 stage counters (1t, 10t_stream, 10t_direct);
+  * constants below, each with the file:line it comes from (corrected stage prices, pool bodies, family bounds).
 
 Outputs: scripts/out/w_composition.json and scripts/out/w_composition.txt (also printed).
+
+Units. "real x1" = measured CPU ms of the 0.5.35 call / 4. "model x1" = the planner's units (352.677 for the call),
+in which every priced body of the pool is stated; 1 model ms is 0.38534 ms wall (anchored, single stage).
+Evidence classes: MEASURED (bundle, counters), PRICED (counts x prices; written below), UNKNOWN (flagged).
 
 Usage (repository root):  python3 -I research/explorations/paid-inversion-climb/synth/C/scripts/w_composition.py
 """
@@ -36,11 +39,12 @@ import tools as T  # noqa: E402
 BLOB = "origin/evidence:contended-first-touch/run-20261223T164557Z.tar.gz"
 SHA = "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8"
 MEMBER = "run-20261223T164557Z/counts.jsonl"
-OUT_BYTES = 838_800_784        # Wikidata x4 output (bundle rows, "len")
-PAGES_X4 = OUT_BYTES / 4096    # 204,785 output pages
-CEIL_GBS = 33.9                # highest whole-machine IMC rate in the bundle (readback/extras.txt)
-WALL_NOW = 135.9               # ms, measured in-situ median (map/prices.md:24; this bundle's time phase agrees)
+OUT_BYTES = 838_800_784        # Wikidata x4 output ("len" in the bundle rows)
+CEIL_GBS = 33.9                # highest whole-machine IMC rate seen (readback/extras.txt:24)
+WALL_NOW = 135.9               # ms, in-situ median (map/prices.md:24; this bundle's time phase agrees)
 TARGET = 83.88                 # ms, 10 GB/s on Wikidata x4 (map/prices.md:30)
+ANCHOR = 0.38534               # ms wall per model ms x1, single stage (135.9 / 352.677)
+VISITS = 26_567_581            # m, x1 (task statement; captures)
 OUT = os.path.join(HERE, "out")
 
 
@@ -48,6 +52,8 @@ def med(xs):
     return statistics.median(xs)
 
 
+# --------------------------------------------------------------------------------------------------------------
+# Bundle
 def bundle_rows():
     raw = subprocess.run(["git", "-C", REPO, "show", BLOB], capture_output=True, check=True).stdout
     got = hashlib.sha256(raw).hexdigest()
@@ -62,7 +68,7 @@ def bundle_rows():
         r = json.loads(line)
         for k in ("result", "counts", "cellspec"):
             if isinstance(r.get(k), str):
-                r[k] = ast.literal_eval(r[k])  # tolerate python-literal dicts (rows are JSON objects today)
+                r[k] = ast.literal_eval(r[k])
         rows.append(r)
     return rows
 
@@ -72,33 +78,33 @@ def cell(rows, name, phase, group=None):
 
 
 def measured_call(rows):
-    """Medians of the in-situ ten-thread call: time phase (7 reps), count phase (3 reps a group), imc (3 reps)."""
     t = [r["result"] for r in cell(rows, "insitu-10", "time")]
     priv = cell(rows, "insitu-10", "count", "priv")
     stall = cell(rows, "insitu-10", "count", "stall")
     rfo = cell(rows, "insitu-10", "count", "rfo")
     imc = cell(rows, "insitu-10", "imc", "imc")
     ghz = med([r["counts"]["cycles"] / (r["counts"]["task-clock"] * 1e6) for r in priv])
-    cyc = med([r["counts"]["cycles"] for r in priv])
-    cyc_u = med([r["counts"]["cycles:u"] for r in priv])
+    to_x1 = lambda c: c / ghz / 1e6 / 4  # cycles of the x4 call -> x1 ms at the call's clock
     cyc_k = med([r["counts"]["cycles:k"] for r in priv])
     flt = med([r["counts"]["minor-faults"] for r in priv])
     ins = med([r["counts"]["instructions"] for r in rfo])
-    to_x1 = lambda c: c / ghz / 1e6 / 4  # cycles of the x4 call -> x1 ms at the call's clock
+    cyc = med([r["counts"]["cycles"] for r in priv])
     reads = med([r["counts"]["uncore_imc/data_reads/"] for r in imc]) * 2 ** 20
     writes = med([r["counts"]["uncore_imc/data_writes/"] for r in imc]) * 2 ** 20
     win_ms = med([r["result"]["call_us"] / 1e3 for r in imc])
     return {
         "reps_time": len(t), "reps_count": len(priv),
-        "call_ms_time_phase": med([x["call_us"] / 1e3 for x in t]),
+        "call_ms": med([x["call_us"] / 1e3 for x in t]),
         "call_ms_range": [min(x["call_us"] / 1e3 for x in t), max(x["call_us"] / 1e3 for x in t)],
         "rusage_user_ms_x1": med([x["ut_us"] / 1e3 for x in t]) / 4,
         "rusage_sys_ms_x1": med([x["st_us"] / 1e3 for x in t]) / 4,
         "minflt": med([x["minflt"] for x in t]),
         "ghz": ghz,
         "task_clock_ms_x1": med([r["counts"]["task-clock"] for r in priv]) / 4,
-        "cpu_ms_x1": to_x1(cyc), "user_ms_x1": to_x1(cyc_u), "kernel_ms_x1": to_x1(cyc_k),
-        "kernel_cycles_per_fault": cyc_k / flt,
+        "cpu_ms_x1": to_x1(cyc),
+        "user_ms_x1": to_x1(med([r["counts"]["cycles:u"] for r in priv])),
+        "kernel_ms_x1": to_x1(cyc_k),
+        "faults": flt, "kernel_cycles_per_fault": cyc_k / flt,
         "instructions_x1": ins / 4, "ipc": ins / cyc,
         "stall_mem_any_ms_x1": to_x1(med([r["counts"]["stall_mem"] for r in stall])),
         "store_buffer_full_ms_x1": to_x1(med([r["counts"]["rs_sb"] for r in stall])),
@@ -108,7 +114,7 @@ def measured_call(rows):
 
 
 def fault_cells(rows):
-    """Kernel cycles a fault against the whole-machine IMC rate, fresh-page cells (W, mapping, pace)."""
+    """Kernel cycles a fault against the whole-machine IMC rate, fresh-page micro cells."""
     out = []
     names = sorted({r["cell"] for r in rows if r.get("cell", "").startswith("micro-") and "-fresh-" in r["cell"]})
     for name in names:
@@ -120,267 +126,368 @@ def fault_cells(rows):
         ghz = med([r["counts"]["cycles"] / (r["counts"]["task-clock"] * 1e6) for r in priv])
         byts = med([(r["counts"]["uncore_imc/data_reads/"] + r["counts"]["uncore_imc/data_writes/"]) * 2 ** 20
                     for r in imc])
-        win = med([r["result"].get("call_us", r["result"].get("wall_us", 0)) / 1e3 for r in imc])
-        spec = priv[0]["cellspec"]
-        out.append({"cell": name, "W": spec.get("workers", spec.get("w")), "kappa": kc, "ghz": ghz,
-                    "GBs": byts / (win * 1e6) if win else None})
+        win = med([r["result"]["wall_us"] / 1e3 for r in imc])
+        out.append({"cell": name, "W": priv[0]["cellspec"]["w"], "kappa": kc, "ghz": ghz, "GBs": byts / (win * 1e6)})
     return out
 
 
 def stage_counters():
     d = json.load(open(os.path.join(REPO, "research/cost-map/results/i9-prices.json")))["stage_counters_i9"]["default"]
     rows = {}
-    for st, x in d["10t_direct"]["stages"].items():
-        s = d["10t_stream"]["stages"].get(st, {})
-        o = d["1t"]["stages"].get(st, {})
-        rows[st] = {
-            "ipc": x.get("ipc"), "ms_x1": x["ms_x4"]["median"] / 4,
-            "cyc_direct": x.get("cyc_per_unit", {}).get("median"),
-            "direct_over_stream": (x["cycles_x4_med"] / s["cycles_x4_med"]) if s.get("cycles_x4_med") else None,
-            "direct_over_1t": (x["cycles_x4_med"] / o["cycles_x4_med"]) if o.get("cycles_x4_med") else None,
-            "insns_x1": x.get("insns_x4_med", 0) / 4,
-        }
+    for route in ("1t", "10t_stream", "10t_direct"):
+        for st, x in d[route]["stages"].items():
+            rows.setdefault(st, {})[route] = {"cycles_x4": x.get("cycles_x4_med") or 0.0,
+                                              "insns_x4": x.get("insns_x4_med") or 0.0,
+                                              "ms_x4": x["ms_x4"]["median"], "ipc": x.get("ipc")}
     return rows
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# Corrected stage prices (x1 ms, real CPU), vocab/prices.md "Corrections from the climb's first cells".
+# --------------------------------------------------------------------------------------------------------------
+# Corrected stage prices (model x1 ms), vocab/prices.md "Corrections from the climb's first cells".
 CORR = {
-    "scan+huffman": (37.9, 39.2),   # synth/INV1/huffman.md:27 (magic scan DRAM-bound 3.60, cached 2.31)
+    "scan+huffman": (37.9, 39.2),   # synth/INV1/huffman.md:27
     "eliminate": (18.2, 24.6),      # synth/INV1/induction.md:18-24
-    "chase": (29.2, 29.2),          # map/prices.md:117-119 (twelve-lane chase, about 1.10 ns a hop on direct)
+    "chase": (29.2, 29.2),          # map/prices.md:117-119
 }
-P6_PAR_FUSED_X1 = 13.9              # map/prices.md:119 (P6 saved about 55.7 ms CPU x4 on par_fused); direct UNKNOWN
+P6_PAR_FUSED = 13.9                 # map/prices.md:119 (P6 saved ~55.7 ms CPU x4 on par_fused); direct UNKNOWN
+VISIT_WORK = 14.65                  # L257, map/stops-c.md:593 (all visit work 14.5-14.8 ms x1)
+SPELL_PARTS = {                     # spell+check 127.829 (task statement; T.FLOORS; L257)
+    "first touch": 41.34, "CRC": 12.752, "RLE1": 3.628, "stores": 3.56, "visit work": VISIT_WORK,
+}
 
 # The 0.5.35 member arms on par_fused (map/prices.md:107-113): registered and measured whole-call ratios.
 ARMS = {"r7b": (0.9721, 0.9559), "p6": (0.9771, 0.949), "v6b": (0.9844, 0.9783), "r7a": (0.9841, 0.9779)}
-STACK = (0.9177, 0.9135)
+STACK_0535 = (0.9177, 0.9135)
+# #3940 on direct: planner 0.9500 against measured 0.960 [0.952, 0.967] (map/prices.md:441; map/live.md:20).
+P3940_PRED, P3940_MEAS = 0.9500, (0.960, 0.952, 0.967)
 
-# Pool bodies (x1 ms, realistic, charged ceiling), with the file:line each number comes from.
-POOL = [
-    # id, family, realistic, ceiling, overlap factor kept under the stack, source
-    ("P3940", "front", 13.2, 23.8, 1.0,
-     "map/live.md:20 (x4 0.960 [0.952, 0.967] -> 5.44 ms wall / 0.4126); INV1/front-joint.md:18 (CPU 0.934 = 23.8)"),
-    ("FJ1", "front", 1.7, 23.4, 1.0, "INV1/front-joint.md:160-162 (on #3940 only)"),
-    ("MTF-LS", "front", 2.5, 3.81, 0.7, "INV1/mtf--2--check.md:4 (kept 0.7 under FJ1's fused stream; UNKNOWN)"),
-    ("MAGIC-S", "front", 0.7, 3.60, 1.0, "INV1/huffman--2--check.md:16-23 (inventor 1.5, checker -0.1; family 3.60)"),
-    ("FOLD", "construction", 5.74, 11.68, 1.0,
-     "C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf 5.74); INV1/bands.md:162 (C2 ceiling 11.68 at atlas step price)"),
-    ("PES-W", "construction", 2.5, 5.8, 0.72, "INV1/induction.md:4 (kept 0.72: the fold removes 27.7% of steps)"),
-    ("AAI", "construction", 5.4, 7.6, 0.82,
-     "W00/seed-seed-words.md:200 (3.2 at the 0.65 wire price .. 7.6 real; kept 0.82: fold removes 18.2% of bands)"),
-    ("ROPE-V4", "construction", 0.81, 8.07, 0.6, "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294 (kept 0.6: fold puts)"),
-    ("E1", "output-memory", 10.67, 25.15, None,
-     "C/b-seed-sys-output-l3-evict.md:215-216 (recovered term shrinks with Pass 1 and steps removed: see below)"),
-]
-# E1's recovered term is the direct-minus-stream route excess, 25.96 ms x1 = mtf 7.37 + pass1 15.85 + induction 23.96
-# + wiring 33.83 + chase 22.83 ms x4 (C/b-seed-sys-output-l3-evict.md, "Recovered construction time").  Under the
-# stack #3940 deletes Pass 1 (its 3.96 x1 of excess goes with it) and the fold removes 27.7% of induction steps.
+# Route excess that E1 recovers (C/b-seed-sys-output-l3-evict.md "Recovered construction time"), ms x4.
 E1_EXCESS_X4 = {"mtf": 7.37, "pass1": 15.85, "induction": 23.96, "wiring": 33.83, "chase": 22.83}
+E1_COST = (0.81, 3.94)              # floor / realistic flush cost, ms x1 (same file, charged-cost table)
+E1_REMOVED = 0.835                  # QLRU-A central share of the excess that eviction removes
+FOLD_STEP_SHARE = 740_600 / 2_670_000   # synth/INV1/bands.md: the fold removes 740.6k of 2.67M steps
+FOLD_BAND_SHARE = 0.182             # synth/INV1/bands.md: removed bands are 18.2% (all literal)
 
-# Families: realistic incumbents and charged ceilings come from POOL; the rest are bounds from the record.
-VISIT_ORACLE = (26_567_581 * 2.17e-6, 26_567_581 * 2.6e-6)   # vocab/prices.md:97-100: 57.7 / 69.1 ms x1
-SCHED_CEIL = 2.5      # map/stops-c.md:733 (any whole-block reordering <= 0.7% x4)
-CRC_CEIL = 4.9        # map/stops-c.md:640 (CRC with a free ring <= 1.4% of the call)
-COMPOSE = {"stack_vs_registered": None, "model_alpha": 1 - 0.1641, "stack_vs_individual": None}
+# Bodies: id, family, realistic, charged ceiling (model ms x1), kept-under-stack rule, exactness, source.
+BODIES = [
+    ("#3940", "front", (1 - P3940_PRED) * T.TOTAL_MS, 23.8 * T.TOTAL_MS / 329.38, "1",
+     "exact (held PR, its tests)", "map/live.md:20; INV1/front-joint.md:18 (CPU 0.934 = 23.8 real x1)"),
+    ("FJ1", "front", 1.7, 23.4, "1", "exact (same operations, one stream)", "INV1/front-joint.md:157-162"),
+    ("MTF-slot", "front", 2.5, 8.53, "fj1", "lane swap PROVED", "INV1/mtf.md:128; mtf--2--check.md:4"),
+    ("Huffman", "front", 0.0, 2.7, "1", "no body", "INV1/huffman.md:145"),
+    ("magic", "front", 0.7, 3.60, "1", "exact (scan only)", "INV1/huffman--2--check.md:16-23"),
+    ("fold", "construction", 5.74, 12.64, "1", "exact", "C/b-seed-words-chainfold-nodebuild.md:13"),
+    ("misp", "construction", 2.5, 8.69, "fold_steps", "PES-W exact", "INV1/induction.md:4,165"),
+    ("aa-int", "construction", 3.2, 7.6, "fold_bands", "UNKNOWN", "W00/seed-seed-words.md Pick 3"),
+    ("rope-V4", "construction", 0.81, 8.07, "0.6", "exact", "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294"),
+    ("E1", "output-memory", None, None, "e1", "value-neutral", "C/b-seed-sys-output-l3-evict.md:215-216"),
+    ("sched", "scheduling", 0.0, 2.5, "1", "no body", "map/stops-c.md:733"),
+    ("crc", "crc", 0.0, 4.9, "1", "no body (STOP)", "map/stops-c.md:640"),
+    ("visits", "visits", 0.0, VISITS * (2.6 - 0.557) * 1e-6, "1", "no positive exact body",
+     "vocab/prices.md:97-100; L245/L257 (spelling share hidden at >=4 workers)"),
+]
+VISIT_SENS = {"not hidden (2.6 ns a visit)": VISITS * 2.6e-6, "phrase-copy free oracle (#4010)": 96.2}
+
+
+def kept(rule, fams):
+    """Interference factor of a body when the families in `fams` are also stacked."""
+    if rule == "1":
+        return 1.0
+    if rule == "0.6":   # rope joins partly removed by the fold (UNKNOWN share)
+        return 0.6
+    if rule == "fj1":    # under FJ1's fused 4-wide stream a slot is worth 0.25 / 0.334 of a cycle
+        return 0.75
+    if rule == "fold_steps":
+        return 1 - FOLD_STEP_SHARE
+    if rule == "fold_bands":
+        return 1 - FOLD_BAND_SHARE
+    raise ValueError(rule)
+
+
+def e1_value(fams):
+    """E1 under the stack: the recovered route excess shrinks where Pass 1 is gone (#3940) or steps/bands fold."""
+    ex = {k: v / 4 for k, v in E1_EXCESS_X4.items()}
+    if "front" in fams:
+        ex["pass1"] = 0.0
+    if "construction" in fams:
+        ex["induction"] *= 1 - FOLD_STEP_SHARE
+        ex["wiring"] *= 1 - FOLD_BAND_SHARE
+    attributed = ex["mtf"] + ex["pass1"] + ex["induction"] + ex["chase"]   # wiring excluded centrally (b file)
+    return attributed * E1_REMOVED - E1_COST[1], sum(ex.values()) - E1_COST[0]
+
+
+def family_values(fams, visit_cap=None):
+    real, ceil, rows = {}, {}, []
+    for bid, f, r, c, rule, exact, src in BODIES:
+        if f not in fams:
+            continue
+        if bid == "E1":
+            rr, cc = e1_value(fams)
+            k = None
+        else:
+            k = kept(rule, fams)
+            rr, cc = r * k, c * k
+            if bid == "visits" and visit_cap is not None:
+                cc = visit_cap
+        real[f] = real.get(f, 0.0) + rr
+        ceil[f] = ceil.get(f, 0.0) + cc
+        rows.append({"id": bid, "family": f, "realistic": round(rr, 3), "ceiling": round(cc, 3),
+                     "kept": None if k is None else round(k, 3), "exactness": exact, "source": src})
+    return real, ceil, rows
+
+
+def kappa_curve(F, M):
+    """Piecewise-linear kernel cycles a fault against IMC rate through the W = 10 shared cells and the call."""
+    pts = sorted([(f["GBs"], f["kappa"]) for f in F if f["cell"].startswith("micro-w10-shared-fresh")]
+                 + [(M["imc_GBs"], M["kernel_cycles_per_fault"])])
+
+    def k(g):
+        seg = 0 if g <= pts[1][0] else 1
+        (g0, k0), (g1, k1) = pts[seg], pts[seg + 1]
+        return k0 + (k1 - k0) * (g - g0) / (g1 - g0)
+    return pts, k
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     rows = bundle_rows()
     M = measured_call(rows)
-    lines = []
-    say = lines.append
+    L = []
+    say = L.append
+    res = {"bundle": BLOB, "sha256": SHA}
 
-    # ---- 1. measured whole call -------------------------------------------------------------------------------
-    say("== 1. Measured fresh decode_parallel x4, ten threads (bundle %s)" % SHA[:12])
-    say("  call %.1f ms median of %d reps [%.1f, %.1f]; clock %.3f GHz" % (
-        M["call_ms_time_phase"], M["reps_time"], *M["call_ms_range"], M["ghz"]))
-    say("  CPU %.1f ms x1 (task-clock %.1f): user %.1f, kernel %.1f; rusage user %.1f sys %.1f" % (
-        M["cpu_ms_x1"], M["task_clock_ms_x1"], M["user_ms_x1"], M["kernel_ms_x1"],
-        M["rusage_user_ms_x1"], M["rusage_sys_ms_x1"]))
-    say("  instructions %.0f M x1, IPC %.2f; minflt %d, kernel cycles a fault %.0f" % (
-        M["instructions_x1"] / 1e6, M["ipc"], M["minflt"], M["kernel_cycles_per_fault"]))
-    say("  STALLS_MEM_ANY %.1f ms x1 (%.1f%%), store-buffer-full %.1f ms x1 (%.1f%%)" % (
-        M["stall_mem_any_ms_x1"], 100 * M["stall_mem_any_ms_x1"] / M["cpu_ms_x1"],
-        M["store_buffer_full_ms_x1"], 100 * M["store_buffer_full_ms_x1"] / M["cpu_ms_x1"]))
-    say("  IMC %.3f B/B (read %.3f, write %.3f) at %.2f GB/s = %.1f%% of %.1f" % (
+    # ---- 1. measured whole call -----------------------------------------------------------------------------
+    cpu = M["cpu_ms_x1"]
+    serial = WALL_NOW - cpu * 4 / 10
+    conv = WALL_NOW / (cpu * 4 / 10) * 0.4          # ms wall per real ms x1 at the measured efficiency
+    say("== 1. Measured fresh decode_parallel x4 at ten threads (bundle %s, v0.5.35 sources)" % SHA[:12])
+    say("  call %.1f ms median of %d [%.1f, %.1f]; clock %.3f GHz" % (M["call_ms"], M["reps_time"],
+                                                                    *M["call_ms_range"], M["ghz"]))
+    say("  CPU %.1f ms x1 (task-clock %.1f): user %.1f, kernel %.1f (rusage user %.1f, sys %.1f)" % (
+        cpu, M["task_clock_ms_x1"], M["user_ms_x1"], M["kernel_ms_x1"], M["rusage_user_ms_x1"],
+        M["rusage_sys_ms_x1"]))
+    say("  instructions %.0f M x1, IPC %.2f; %d faults at %.0f kernel cycles each" % (
+        M["instructions_x1"] / 1e6, M["ipc"], M["faults"], M["kernel_cycles_per_fault"]))
+    say("  cycles stalled on memory %.1f ms x1 (%.1f%%); store buffer full %.1f ms x1 (%.1f%%)" % (
+        M["stall_mem_any_ms_x1"], 100 * M["stall_mem_any_ms_x1"] / cpu, M["store_buffer_full_ms_x1"],
+        100 * M["store_buffer_full_ms_x1"] / cpu))
+    say("  DRAM %.3f B/B (read %.3f, write %.3f) at %.2f GB/s = %.1f%% of %.1f" % (
         M["imc_B_per_B"], M["imc_read_B_per_B"], M["imc_write_B_per_B"], M["imc_GBs"],
         100 * M["imc_GBs"] / CEIL_GBS, CEIL_GBS))
+    say("  serial + idle S = %.2f ms (stops-c.md:737 records 4.2 of 136.5); %.4f ms wall per real ms x1" % (
+        serial, conv))
+    res.update(measured=M, serial_idle_ms=serial, conv_wall_per_real_ms=conv)
 
-    cpu = M["cpu_ms_x1"]
-    serial = WALL_NOW - cpu * 4 / 10           # wall not explained by ten-way CPU: serial + idle
-    conv = WALL_NOW / (cpu * 4 / 10) * 0.4     # ms wall per ms x1 at the measured efficiency
-    say("  serial + idle S = 135.9 - CPU_x4/10 = %.2f ms (record: 4.2 of 136.5, stops-c.md:737)" % serial)
-    say("  measured conversion: %.4f ms wall per ms x1 (model 0.41627; anchored 0.38534 per model ms)" % conv)
-
-    # ---- 2. ledger --------------------------------------------------------------------------------------------
+    # ---- 2. ledger -----------------------------------------------------------------------------------------
     st = dict(T.STAGE_MS)
-    model_total = T.TOTAL_MS
-    other = model_total - sum(st.values())
-    lo = sum(st.values()) + other
-    hi = lo
+    model = T.TOTAL_MS
+    lo = hi = model
     for k, (a, b) in CORR.items():
         lo += a - st[k]
         hi += b - st[k]
     say("")
-    say("== 2. Ledger: model %.3f, measured %.1f -> model overstatement %.1f ms x1 (%.1f%%)" % (
-        model_total, cpu, model_total - cpu, 100 * (model_total - cpu) / model_total))
-    say("  corrections (%s) move the table to %.1f .. %.1f" % (", ".join(CORR), lo, hi))
-    say("  measured - corrected = %+.1f .. %+.1f ms x1 (no hidden pool at this level)" % (cpu - hi, cpu - lo))
-    say("  if P6's par_fused saving (%.1f) also holds on direct: residual %+.1f .. %+.1f ms x1" % (
-        P6_PAR_FUSED_X1, cpu - hi + P6_PAR_FUSED_X1, cpu - lo + P6_PAR_FUSED_X1))
-    ft_model_kernel = PAGES_X4 / 4 * 3049 / 4.881e9 * 1e3
-    ft_model = PAGES_X4 / 4 * (3049 + 892) / 4.881e9 * 1e3
-    say("  kernel: measured %.1f ms x1 against the model's first-touch kernel share %.1f (%.1f total) -> %+.1f" % (
-        M["kernel_ms_x1"], ft_model_kernel, ft_model, M["kernel_ms_x1"] - ft_model_kernel))
+    say("== 2. Ledger. Model %.3f vs measured %.1f ms x1: the model is %.1f higher (%.1f%%)" % (
+        model, cpu, model - cpu, 100 * (model - cpu) / model))
+    say("  corrections (%s) bring the table to %.1f .. %.1f; the measured call is %+.1f .. %+.1f above it" % (
+        ", ".join(CORR), lo, hi, cpu - hi, cpu - lo))
+    say("  if P6's par_fused spelling saving (%.1f) also holds on direct: %+.1f .. %+.1f above it" % (
+        P6_PAR_FUSED, cpu - hi + P6_PAR_FUSED, cpu - lo + P6_PAR_FUSED))
+    rem = st["spell+check"] - sum(SPELL_PARTS.values())
+    say("  spell+check %.3f = %s + byte-proportional memory remainder %.2f" % (
+        st["spell+check"], " + ".join("%s %.2f" % kv for kv in SPELL_PARTS.items()), rem))
+    model_ft_kernel = OUT_BYTES / 4096 / 4 * 3049 / 4.881e9 * 1e3
+    say("  PMU of the same call: kernel %.1f (model's first-touch kernel share %.1f, so %+.1f), store buffer "
+        "full %.1f, memory-stalled %.1f ms x1" % (M["kernel_ms_x1"], model_ft_kernel,
+                                                  M["kernel_ms_x1"] - model_ft_kernel,
+                                                  M["store_buffer_full_ms_x1"], M["stall_mem_any_ms_x1"]))
+    SC = stage_counters()
+    g = 4.9e9
 
-    # ---- 3. requirement -------------------------------------------------------------------------------------------
+    def cyc_x1(route, names):
+        return sum(SC[n][route]["cycles_x4"] for n in names if n in SC) / 4 / g * 1e3
+    fin_direct = cyc_x1("10t_direct", ["spelling", "rle1", "crc"])
+    fin_stream = cyc_x1("10t_stream", ["spell_settle", "rle1", "crc"])
+    plan = ["huffman_scan", "mtf_rle2", "pass1", "induction", "wiring", "chase_or_walk"]
+    plan_direct, plan_stream = cyc_x1("10t_direct", plan), cyc_x1("10t_stream", plan)
+    tot = {r: cyc_x1(r, list(SC)) for r in ("1t", "10t_stream", "10t_direct")}
+    say("  0.5.33 counters (cycles at 4.9 GHz, x1): Finish path direct %.1f vs stream (reused buffers) %.1f -> "
+        "fresh-output excess %.1f; Plan stages %.1f vs %.1f -> route excess %.1f" % (
+            fin_direct, fin_stream, fin_direct - fin_stream, plan_direct, plan_stream, plan_direct - plan_stream))
+    say("  totals: direct %.1f, stream %.1f, one thread %.1f (direct/1t cycles %.3f, instructions %.3f)" % (
+        tot["10t_direct"], tot["10t_stream"], tot["1t"], tot["10t_direct"] / tot["1t"],
+        sum(SC[n]["10t_direct"]["insns_x4"] for n in SC) / sum(SC[n]["1t"]["insns_x4"] for n in SC)))
+    ins033 = sum(SC[n]["10t_direct"]["insns_x4"] for n in SC) / 4
+    say("  instructions: 0.5.33 stage sum %.0f M x1, measured 0.5.35 call %.0f M x1 (%+.1f%%)" % (
+        ins033 / 1e6, M["instructions_x1"] / 1e6, 100 * (M["instructions_x1"] / ins033 - 1)))
+    res["ledger"] = {"model": model, "corrected": [lo, hi], "measured_minus_corrected": [cpu - hi, cpu - lo],
+                     "if_p6_transfers": [cpu - hi + P6_PAR_FUSED, cpu - lo + P6_PAR_FUSED],
+                     "spell_remainder": rem, "kernel_minus_model_ft_kernel": M["kernel_ms_x1"] - model_ft_kernel,
+                     "finish_fresh_excess_033": fin_direct - fin_stream,
+                     "plan_route_excess_033": plan_direct - plan_stream, "totals_033": tot}
+
+    # ---- 3. requirement --------------------------------------------------------------------------------------
     d_wall = WALL_NOW - TARGET
-    r_prop = d_wall / conv                                   # S scales with the call
-    r_fixed = (WALL_NOW - serial - (TARGET - serial)) * 10 / 4  # S fixed: CPU_x4/10 must fall by d_wall
-    r_fixed = (cpu * 4 / 10 - (TARGET - serial)) * 10 / 4
-    say("")
-    say("== 3. 10 GB/s (%.2f ms) needs %.1f ms wall off: %.1f ms x1 of real CPU (S proportional) .. %.1f (S fixed)" % (
-        TARGET, d_wall, r_prop, r_fixed))
-    say("  that is %.1f%% .. %.1f%% of the measured call; model units %.1f (x %.4f)" % (
-        100 * r_prop / cpu, 100 * r_fixed / cpu, r_prop * model_total / cpu, model_total / cpu))
+    need_real = (d_wall / conv, (cpu * 4 / 10 - (TARGET - serial)) * 10 / 4)
+    need_model = d_wall / ANCHOR
     reg = sum(1 - a for a, _ in ARMS.values())
     ind = sum(1 - b for _, b in ARMS.values())
-    stk_reg, stk_meas = 1 - STACK[0], 1 - STACK[1]
-    COMPOSE["stack_vs_registered"] = stk_meas / stk_reg
-    COMPOSE["stack_vs_individual"] = stk_meas / ind
-    say("  composition (0.5.35 arms on par_fused): registered sum %.2f%%, individually measured sum %.2f%%, stack %.2f%%"
-        % (100 * reg, 100 * ind, 100 * stk_meas))
-    say("    c = stack/registered %.3f, model 1-alpha %.3f, stack/individual %.3f" % (
-        COMPOSE["stack_vs_registered"], COMPOSE["model_alpha"], COMPOSE["stack_vs_individual"]))
-    need = {k: (r_prop / c, r_fixed / c) for k, c in COMPOSE.items()}
-    for k, (a, b) in need.items():
-        say("    priced savings needed under %-20s %.1f .. %.1f ms x1" % (k, a, b))
-    traffic_cap = TARGET * 1e6 * CEIL_GBS / OUT_BYTES / 1e3 * 1e3 / 1e3
-    traffic_cap = CEIL_GBS * TARGET / 1e3 * 1e9 / OUT_BYTES
-    say("  DRAM: %.3f B/B now -> min wall %.1f ms at %.1f GB/s; 10 GB/s affords %.2f B/B (%.2f at 85%%)" % (
-        M["imc_B_per_B"], M["imc_B_per_B"] * OUT_BYTES / (CEIL_GBS * 1e6), CEIL_GBS, traffic_cap,
-        0.85 * traffic_cap))
+    stk = 1 - STACK_0535[1]
+    r3940 = (1 - P3940_MEAS[0]) / (1 - P3940_PRED)
+    C = {"optimistic (0.5.35 stack / registered)": stk / (1 - STACK_0535[0]),
+         "planner (1 - alpha 0.164)": 1 - 0.1641,
+         "direct (#3940 realisation x planner)": r3940 * (1 - 0.1641)}
+    say("")
+    say("== 3. Requirement. 10 GB/s = %.2f ms: %.1f ms wall off" % (TARGET, d_wall))
+    say("  real CPU: %.1f (S proportional) .. %.1f (S fixed) ms x1 = %.1f%% .. %.1f%% of the call; CPU budget "
+        "%.1f .. %.1f" % (*need_real, 100 * need_real[0] / cpu, 100 * need_real[1] / cpu,
+                          cpu - need_real[1], cpu - need_real[0]))
+    say("  model units: %.1f ms x1 at the single-stage anchor %.5f" % (need_model, ANCHOR))
+    say("  0.5.35 arms on par_fused: registered %.2f%%, individually measured %.2f%%, stacked %.2f%% -> the stack "
+        "is %.3f of registered and %.3f of the measured arms" % (100 * reg, 100 * ind, 100 * stk,
+                                                                 stk / (1 - STACK_0535[0]), stk / ind))
+    say("  #3940 on direct: planner %.4f, measured %.3f [%.3f, %.3f] -> realisation %.2f [%.2f, %.2f]" % (
+        P3940_PRED, *P3940_MEAS, r3940, (1 - P3940_MEAS[2]) / (1 - P3940_PRED),
+        (1 - P3940_MEAS[1]) / (1 - P3940_PRED)))
+    for k, c in C.items():
+        say("    c = %.3f %-40s priced savings needed %.1f model ms x1" % (c, k, need_model / c))
+    cap = CEIL_GBS * TARGET * 1e6 / OUT_BYTES
+    say("  DRAM: %.3f B/B now -> wall >= %.1f ms at %.1f GB/s; 10 GB/s allows %.2f B/B (%.2f at 85%%)" % (
+        M["imc_B_per_B"], M["imc_B_per_B"] * OUT_BYTES / (CEIL_GBS * 1e6), CEIL_GBS, cap, 0.85 * cap))
+    res["requirement"] = {"wall_ms": d_wall, "real_x1": list(need_real), "model_x1": need_model,
+                          "c": C, "r3940": r3940, "traffic_cap_B_per_B": cap,
+                          "needed_model_x1": {k: need_model / c for k, c in C.items()}}
 
-    # ---- 4. fault cost against DRAM load ----------------------------------------------------------------------------
+    # ---- 4. DRAM-rate coupling of the fault path ----------------------------------------------------------------
     F = fault_cells(rows)
+    pts, kap = kappa_curve(F, M)
     say("")
-    say("== 4. Kernel cycles a fault against whole-machine IMC rate (fresh cells)")
+    say("== 4. Kernel cycles a fault against the whole-machine DRAM rate")
     for f in F:
-        say("  %-34s kappa %6.0f at %5.2f GB/s, %.2f GHz" % (f["cell"], f["kappa"], f["GBs"] or -1, f["ghz"]))
-    say("  %-34s kappa %6.0f at %5.2f GB/s" % ("insitu-10 (the call)", M["kernel_cycles_per_fault"], M["imc_GBs"]))
-    w10 = {f["cell"]: f for f in F if f["cell"].startswith("micro-w10-shared")}
-    paced = w10.get("micro-w10-shared-fresh-p4500")
-    burst = w10.get("micro-w10-shared-fresh-p0")
-    slopes = []
-    if paced and burst:
-        s_lo = (M["kernel_cycles_per_fault"] - paced["kappa"]) / (M["imc_GBs"] - paced["GBs"])
-        s_hi = (burst["kappa"] - M["kernel_cycles_per_fault"]) / (burst["GBs"] - M["imc_GBs"])
-        slopes = [s_lo, s_hi]
-        per_gbs = [s * M["minflt"] / (M["ghz"] * 1e9) / 4 * 1e3 for s in slopes]
-        dgbs_per_wall_ms = M["imc_B_per_B"] * OUT_BYTES / 1e6 / WALL_NOW ** 2    # GB/s per ms of wall cut
-        loss = [p * dgbs_per_wall_ms * conv for p in per_gbs]   # kernel ms x1 per ms x1 saved, traffic fixed
-        say("  slope below the call %.1f, above %.1f kernel cycles a fault per GB/s -> %.2f .. %.2f ms x1 per GB/s"
-            % (s_lo, s_hi, *per_gbs))
-        say("  at fixed traffic each ms x1 saved raises the fault cost by %.3f .. %.3f ms x1 (%.1f%% .. %.1f%%)" % (
-            loss[0], loss[1], 100 * loss[0], 100 * loss[1]))
-    else:
-        per_gbs, loss = [None, None], [None, None]
+        say("  %-32s %6.0f cycles at %5.2f GB/s (%.2f GHz)" % (f["cell"], f["kappa"], f["GBs"], f["ghz"]))
+    say("  %-32s %6.0f cycles at %5.2f GB/s" % ("insitu-10 (the call)", M["kernel_cycles_per_fault"], M["imc_GBs"]))
+    s_lo = (pts[1][1] - pts[0][1]) / (pts[1][0] - pts[0][0])
+    s_hi = (pts[2][1] - pts[1][1]) / (pts[2][0] - pts[1][0])
+    ms_per_cycle = M["faults"] / (M["ghz"] * 1e9) / 4 * 1e3       # ms x1 per kernel cycle a fault
+    dgbs = M["imc_B_per_B"] * OUT_BYTES / 1e6 / WALL_NOW ** 2      # GB/s per ms of wall, traffic fixed
+    tax = [s * ms_per_cycle * dgbs * conv for s in (s_lo, s_hi)]
+    say("  slope %.1f below the call, %.1f above (cycles a fault per GB/s): at fixed traffic each real ms x1 "
+        "saved adds %.3f .. %.3f ms x1 of fault time" % (s_lo, s_hi, *tax))
 
-    # ---- 5. pool under the stack ------------------------------------------------------------------------------------
+    def kernel_at(bpb, wall):
+        rate = bpb * OUT_BYTES / (wall * 1e6)
+        return rate, kap(rate), (kap(rate) - M["kernel_cycles_per_fault"]) * ms_per_cycle
+    probes = {}
+    for lbl, bpb, wall in (("now, E1 realistic traffic 2.707", 2.707, WALL_NOW),
+                           ("now, E1 optimistic traffic 1.787", 1.787, WALL_NOW),
+                           ("target, shipped traffic", M["imc_B_per_B"], TARGET),
+                           ("target, E1 realistic traffic", 2.707, TARGET),
+                           ("target, E1 optimistic traffic", 1.787, TARGET)):
+        rate, k, dk = kernel_at(bpb, wall)
+        probes[lbl] = [rate, k, dk]
+        say("  %-34s %5.2f GB/s -> %5.0f cycles a fault -> kernel %+5.1f ms x1 against now%s" % (
+            lbl, rate, k, dk, " (above the ceiling: impossible)" if rate > CEIL_GBS else ""))
+    res["coupling"] = {"points": pts, "slopes": [s_lo, s_hi], "tax_per_real_ms": tax, "probes": probes}
+
+    # ---- 5. best exact stack ------------------------------------------------------------------------------------
+    allf = {"front", "construction", "output-memory", "visits", "scheduling", "crc"}
+    real, ceil, table = family_values(allf)
     say("")
-    say("== 5. Best exact stack (on #3940's head), interference applied")
-    e1_kept = 1 - (E1_EXCESS_X4["pass1"] / 4 + 0.277 * E1_EXCESS_X4["induction"] / 4) / (sum(E1_EXCESS_X4.values()) / 4)
-    fam = {}
-    table = []
-    for pid, f, r, c, k, src in POOL:
-        kk = e1_kept if k is None else k
-        rr, cc = r * kk, c * kk
-        fam.setdefault(f, [0.0, 0.0])
-        fam[f][0] += rr
-        fam[f][1] += cc
-        table.append({"id": pid, "family": f, "realistic": r, "ceiling": c, "kept": round(kk, 3),
-                      "realistic_kept": round(rr, 2), "ceiling_kept": round(cc, 2), "source": src})
-        say("  %-8s %-13s realistic %5.2f ceiling %5.2f kept %.2f -> %5.2f / %5.2f" % (pid, f, r, c, kk, rr, cc))
-    fam["visits"] = [0.0, 0.0]
-    fam["scheduling"] = [0.0, SCHED_CEIL]
-    fam["crc"] = [0.0, CRC_CEIL]
-    real_sum = sum(v[0] for v in fam.values())
-    ceil_sum = sum(v[1] for v in fam.values())
-    say("  families (realistic / charged ceiling): " + "; ".join(
-        "%s %.1f / %.1f" % (k, v[0], v[1]) for k, v in fam.items()))
-    stack = {}
-    for k, c in COMPOSE.items():
-        for tag, s in (("realistic", real_sum), ("ceiling", ceil_sum)):
-            w = WALL_NOW - c * s * conv
-            stack[(k, tag)] = (c * s, w, OUT_BYTES / w / 1e6)
-            say("  %-20s %-9s sum %.1f -> composed %.1f ms x1 -> wall %.1f ms -> %.2f GB/s" % (
-                k, tag, s, c * s, w, OUT_BYTES / w / 1e6))
+    say("== 5. Best exact stack on #3940's head (model ms x1; interference applied; visits have no body)")
+    for t in table:
+        say("  %-9s %-14s realistic %6.2f  ceiling %6.2f  kept %-5s  %s" % (
+            t["id"], t["family"], t["realistic"], t["ceiling"], "-" if t["kept"] is None else "%.2f" % t["kept"],
+            t["source"]))
+    sr, sc = sum(real.values()), sum(ceil.values())
+    sc_nv = sc - ceil["visits"]
+    say("  families realistic / ceiling: " + "; ".join("%s %.1f / %.1f" % (f, real[f], ceil[f]) for f in real))
+    say("  sum: realistic %.1f; ceiling %.1f without visits, %.1f with the visit oracle" % (sr, sc_nv, sc))
+    proj = {}
+    for k, c in C.items():
+        for lbl, s in (("realistic", sr), ("ceiling w/o visits", sc_nv), ("ceiling + visit oracle", sc)):
+            w = max(WALL_NOW - ANCHOR * c * s, 0)
+            proj["%s|%s" % (k, lbl)] = {"sum": s, "wall": w, "GBs": OUT_BYTES / w / 1e6}
+            say("  c %.3f %-24s %6.1f -> wall %6.1f ms -> %5.2f GB/s" % (c, lbl, s, w, OUT_BYTES / w / 1e6))
+    w_r = WALL_NOW - ANCHOR * C["planner (1 - alpha 0.164)"] * sr
+    coup_r = kernel_at(2.707, w_r)
+    coup_r0 = kernel_at(M["imc_B_per_B"], w_r)
+    say("  coupling at the planner's realistic stack (wall %.1f): with E1's traffic %.2f GB/s -> kernel %+.1f; "
+        "without E1 %.2f GB/s -> %+.1f ms x1 (UNKNOWN transfer from the micro; not credited)" % (
+            w_r, coup_r[0], coup_r[2], coup_r0[0], coup_r0[2]))
+    res["stack"] = {"rows": table, "real": real, "ceil": ceil, "sum_real": sr, "sum_ceil": sc,
+                    "sum_ceil_no_visits": sc_nv, "proj": proj, "coupling_realistic": [coup_r, coup_r0]}
 
     # ---- 6. minimum set ---------------------------------------------------------------------------------------------
     say("")
-    say("== 6. Minimum set: which families must exceed today's incumbents, and by how much")
-    upgrade = {k: v[1] - v[0] for k, v in fam.items()}
-    upgrade["visits"] = VISIT_ORACLE[1]       # no body: the free oracle is the most a visit body could be worth
-    names = list(upgrade)
-    minsets = {}
-    for ck, c in COMPOSE.items():
-        for rk, R in (("S proportional", r_prop), ("S fixed", r_fixed)):
-            gap = R / c - real_sum
-            best = None
-            for n in range(0, len(names) + 1):
-                for sub in itertools.combinations(names, n):
-                    if sum(upgrade[x] for x in sub) >= gap:
-                        best = sub
-                        break
-                if best is not None:
+    say("== 6. Minimum set: family subsets whose charged ceilings reach the requirement (the traffic cut is "
+        "mandatory, E2)")
+    fams = sorted(allf)
+    mins = {}
+    for vlabel, vcap in [("visits, spelling share hidden %.1f" % ceil["visits"], None)] + \
+            [("visits, %s %.1f" % kv, kv[1]) for kv in VISIT_SENS.items()]:
+        for k, c in C.items():
+            need = need_model / c
+            found = []
+            for n in range(1, len(fams) + 1):
+                for sub in itertools.combinations(fams, n):
+                    if "output-memory" not in sub:
+                        continue
+                    _, cc, _ = family_values(set(sub), vcap)
+                    if sum(cc.values()) >= need:
+                        found.append(sub)
+                if found:
                     break
-            nonvisit = sum(v for x, v in upgrade.items() if x != "visits")
-            visits_needed = gap - nonvisit
-            minsets[(ck, rk)] = {"gap": gap, "min_set": best, "visits_needed_with_all_else_at_ceiling": visits_needed,
-                                 "feasible": best is not None}
-            say("  %-20s %-15s gap %.1f; smallest set %s; visit body needed with all else at ceiling: %.1f "
-                "(oracle %.1f .. %.1f)%s" % (ck, rk, gap, best, visits_needed, *VISIT_ORACLE,
-                                             "" if best is not None else "  INFEASIBLE"))
-    say("  every family except visits upgraded to its ceiling adds %.1f; the visit oracle adds at most %.1f" % (
-        sum(v for x, v in upgrade.items() if x != "visits"), VISIT_ORACLE[1]))
+            rr_all, cc_all, _ = family_values(allf, vcap)
+            v_need = need - (sum(cc_all.values()) - cc_all["visits"])
+            v_need_r = need - (sum(rr_all.values()) - rr_all["visits"])
+            mins["%s|%s" % (vlabel, k)] = {"need": need, "minimal_sets": found, "union": sum(cc_all.values()),
+                                           "visit_needed_others_at_ceiling": v_need,
+                                           "visit_needed_others_realistic": v_need_r,
+                                           "visit_cap": cc_all["visits"]}
+            say("  %-46s c %.3f need %6.1f union %6.1f | smallest: %s | visit body needed %.1f (others at ceiling)"
+                ", %.1f (others realistic)" % (vlabel, c, need, sum(cc_all.values()),
+                                              "; ".join("+".join(s) for s in found) or "NONE", v_need, v_need_r))
+    res["min_set"] = mins
 
-    # ---- 7. stages: critical versus memory --------------------------------------------------------------------------
+    # ---- 7. held-out regime -----------------------------------------------------------------------------------------
     say("")
-    say("== 7. Stage classes at ten workers (0.5.33 counters: IPC, direct/stream and direct/1T cycle ratios)")
-    SC = stage_counters()
-    for k in ("magic_scan", "huffman_scan", "mtf_rle2", "pass1", "induction", "wiring", "chase_or_walk", "spelling",
-              "rle1", "crc", "other_overhead"):
-        x = SC.get(k)
-        if not x:
-            continue
-        say("  %-15s %6.1f ms x1  IPC %4.2f  direct/stream %s  direct/1T %s" % (
-            k, x["ms_x1"], x["ipc"] or 0,
-            "%.2f" % x["direct_over_stream"] if x["direct_over_stream"] else "  - ",
-            "%.2f" % x["direct_over_1t"] if x["direct_over_1t"] else "  - "))
-    ins033 = sum(x["insns_x1"] for x in SC.values())
-    say("  instructions: 0.5.33 stage sum %.0f M x1 against the measured 0.5.35 call %.0f M x1 (%.1f%%)" % (
-        ins033 / 1e6, M["instructions_x1"] / 1e6, 100 * (M["instructions_x1"] / ins033 - 1)))
-
-    res = {
-        "bundle": BLOB, "sha256": SHA, "measured": M, "serial_idle_ms": serial, "conv_ms_wall_per_ms_x1": conv,
-        "ledger": {"model": model_total, "corrected": [lo, hi], "residual": [cpu - hi, cpu - lo],
-                   "residual_if_p6": [cpu - hi + P6_PAR_FUSED_X1, cpu - lo + P6_PAR_FUSED_X1],
-                   "kernel_vs_model_ft_kernel": M["kernel_ms_x1"] - ft_model_kernel},
-        "requirement_ms_x1": [r_prop, r_fixed], "compose": COMPOSE,
-        "need": {k: list(v) for k, v in need.items()}, "traffic_cap_B_per_B": traffic_cap,
-        "fault_cells": F, "fault_slopes": slopes, "fault_ms_per_GBs": per_gbs, "fault_loss_per_ms_saved": loss,
-        "pool": table, "families": fam, "e1_kept": e1_kept,
-        "stack": {"%s|%s" % k: v for k, v in stack.items()},
-        "min_set": {"%s|%s" % k: v for k, v in minsets.items()},
-        "stage_counters": SC,
+    say("== 7. Held-out regime (m/n 0.2247 against 0.1267; 4.45 B a visit): model CPU per 838.8 MB of output")
+    vis = 0.2247 / (VISITS / 209_697_662)
+    parts = {  # model ms x1 on Wikidata, scale per output byte in the held-out regime (lo, hi)
+        "front (scan+Huffman, MTF, Pass 1)": (sum(CORR["scan+huffman"]) / 2 + st["mtf"] + st["pass1"], 1.41, 1.44),
+        "construction (arena, eliminate, seal, wire)": (st["arena"] + sum(CORR["eliminate"]) / 2 + st["seal"]
+                                                         + st["wire"], 1.41, vis),
+        "chase + visit work": (29.2 + VISIT_WORK, vis, vis),
+        "fresh output, CRC, RLE1, stores, byte memory, other": (st["spell+check"] - VISIT_WORK
+                                                                 + (T.TOTAL_MS - sum(st.values())), 1.0, 1.0),
     }
+    lo_h = sum(v * a for v, a, b in parts.values())
+    hi_h = sum(v * b for v, a, b in parts.values())
+    base = sum(v for v, a, b in parts.values())
+    for kname, (v, a, b) in parts.items():
+        say("  %-52s %6.1f x %.2f .. %.2f" % (kname, v, a, b))
+    say("  Wikidata %.1f -> held-out %.1f .. %.1f per 838.8 MB (x %.2f .. %.2f); with the per-byte budget fixed "
+        "the cut needed is %.1f .. %.1f%% (Wikidata %.1f%%)" % (
+            base, lo_h, hi_h, lo_h / base, hi_h / base, 100 * (1 - (base - need_model) / lo_h),
+            100 * (1 - (base - need_model) / hi_h), 100 * need_model / base))
+    res["held_out"] = {"base": base, "range": [lo_h, hi_h], "visit_scale": vis}
+
+    # ---- 8. stage classes ---------------------------------------------------------------------------------------------
+    say("")
+    say("== 8. Stage classes at ten workers (0.5.33 10t_direct counters; direct/stream cycle ratio)")
+    for n in ("magic_scan", "huffman_scan", "mtf_rle2", "pass1", "induction", "wiring", "chase_or_walk",
+              "spelling", "rle1", "crc", "other_overhead"):
+        x = SC[n]["10t_direct"]
+        s = SC[n]["10t_stream"]["cycles_x4"]
+        ratio = x["cycles_x4"] / s if s > 1e7 else None
+        say("  %-15s %6.1f ms x1  IPC %4.2f  direct/stream %s" % (n, x["ms_x4"] / 4, x["ipc"] or 0,
+                                                               "%.2f" % ratio if ratio else "  - "))
+    res["stage_counters"] = SC
+
     with open(os.path.join(OUT, "w_composition.json"), "w") as f:
-        json.dump(res, f, indent=1, default=list)
+        json.dump(res, f, indent=1, default=str)
     with open(os.path.join(OUT, "w_composition.txt"), "w") as f:
-        f.write("\n".join(lines) + "\n")
-    print("\n".join(lines))
+        f.write("\n".join(L) + "\n")
+    print("\n".join(L))
 
 
 if __name__ == "__main__":

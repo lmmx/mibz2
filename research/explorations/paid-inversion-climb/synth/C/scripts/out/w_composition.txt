@@ -1,81 +1,105 @@
-== 1. Measured fresh decode_parallel x4, ten threads (bundle 6239a09c0577)
-  call 135.9 ms median of 7 reps [134.9, 141.3]; clock 4.898 GHz
-  CPU 329.4 ms x1 (task-clock 329.4): user 269.9, kernel 59.2; rusage user 265.8 sys 62.1
-  instructions 2904 M x1, IPC 1.80; minflt 218127, kernel cycles a fault 5308
-  STALLS_MEM_ANY 79.0 ms x1 (24.0%), store-buffer-full 27.4 ms x1 (8.3%)
-  IMC 4.116 B/B (read 1.803, write 2.313) at 25.39 GB/s = 74.9% of 33.9
-  serial + idle S = 135.9 - CPU_x4/10 = 4.15 ms (record: 4.2 of 136.5, stops-c.md:737)
-  measured conversion: 0.4126 ms wall per ms x1 (model 0.41627; anchored 0.38534 per model ms)
+== 1. Measured fresh decode_parallel x4 at ten threads (bundle 6239a09c0577, v0.5.35 sources)
+  call 135.9 ms median of 7 [134.9, 141.3]; clock 4.898 GHz
+  CPU 329.4 ms x1 (task-clock 329.4): user 269.9, kernel 59.2 (rusage user 265.8, sys 62.1)
+  instructions 2904 M x1, IPC 1.80; 218452 faults at 5308 kernel cycles each
+  cycles stalled on memory 79.0 ms x1 (24.0%); store buffer full 27.4 ms x1 (8.3%)
+  DRAM 4.116 B/B (read 1.803, write 2.313) at 25.39 GB/s = 74.9% of 33.9
+  serial + idle S = 4.15 ms (stops-c.md:737 records 4.2 of 136.5); 0.4126 ms wall per real ms x1
 
-== 2. Ledger: model 352.677, measured 329.4 -> model overstatement 23.3 ms x1 (6.6%)
-  corrections (scan+huffman, eliminate, chase) move the table to 321.1 .. 328.8
-  measured - corrected = +0.6 .. +8.3 ms x1 (no hidden pool at this level)
-  if P6's par_fused saving (13.9) also holds on direct: residual +14.5 .. +22.2 ms x1
-  kernel: measured 59.2 ms x1 against the model's first-touch kernel share 32.0 (41.3 total) -> +27.2
+== 2. Ledger. Model 352.677 vs measured 329.4 ms x1: the model is 23.3 higher (6.6%)
+  corrections (scan+huffman, eliminate, chase) bring the table to 321.1 .. 328.8; the measured call is +0.6 .. +8.3 above it
+  if P6's par_fused spelling saving (13.9) also holds on direct: +14.5 .. +22.2 above it
+  spell+check 127.829 = first touch 41.34 + CRC 12.75 + RLE1 3.63 + stores 3.56 + visit work 14.65 + byte-proportional memory remainder 51.90
+  PMU of the same call: kernel 59.2 (model's first-touch kernel share 32.0, so +27.2), store buffer full 27.4, memory-stalled 79.0 ms x1
+  0.5.33 counters (cycles at 4.9 GHz, x1): Finish path direct 127.5 vs stream (reused buffers) 58.2 -> fresh-output excess 69.3; Plan stages 218.8 vs 194.0 -> route excess 24.8
+  totals: direct 369.8, stream 259.5, one thread 306.6 (direct/1t cycles 1.206, instructions 1.017)
+  instructions: 0.5.33 stage sum 3114 M x1, measured 0.5.35 call 2904 M x1 (-6.8%)
 
-== 3. 10 GB/s (83.88 ms) needs 52.0 ms wall off: 126.1 ms x1 of real CPU (S proportional) .. 130.1 (S fixed)
-  that is 38.3% .. 39.5% of the measured call; model units 135.0 (x 1.0708)
-  composition (0.5.35 arms on par_fused): registered sum 8.23%, individually measured sum 13.89%, stack 8.65%
-    c = stack/registered 1.051, model 1-alpha 0.836, stack/individual 0.623
-    priced savings needed under stack_vs_registered  120.0 .. 123.7 ms x1
-    priced savings needed under model_alpha          150.8 .. 155.6 ms x1
-    priced savings needed under stack_vs_individual  202.4 .. 208.8 ms x1
-  DRAM: 4.116 B/B now -> min wall 101.8 ms at 33.9 GB/s; 10 GB/s affords 3.39 B/B (2.88 at 85%)
+== 3. Requirement. 10 GB/s = 83.88 ms: 52.0 ms wall off
+  real CPU: 126.1 (S proportional) .. 130.1 (S fixed) ms x1 = 38.3% .. 39.5% of the call; CPU budget 199.3 .. 203.3
+  model units: 135.0 ms x1 at the single-stage anchor 0.38534
+  0.5.35 arms on par_fused: registered 8.23%, individually measured 13.89%, stacked 8.65% -> the stack is 1.051 of registered and 0.623 of the measured arms
+  #3940 on direct: planner 0.9500, measured 0.960 [0.952, 0.967] -> realisation 0.80 [0.66, 0.96]
+    c = 1.051 optimistic (0.5.35 stack / registered)   priced savings needed 128.4 model ms x1
+    c = 0.836 planner (1 - alpha 0.164)                priced savings needed 161.5 model ms x1
+    c = 0.669 direct (#3940 realisation x planner)     priced savings needed 201.9 model ms x1
+  DRAM: 4.116 B/B now -> wall >= 101.8 ms at 33.9 GB/s; 10 GB/s allows 3.39 B/B (2.88 at 85%)
 
-== 4. Kernel cycles a fault against whole-machine IMC rate (fresh cells)
-  micro-w1-separate-fresh-p0         kappa   3491 at  5.79 GB/s, 5.30 GHz
-  micro-w1-separate-fresh-p4500      kappa   3590 at  0.96 GB/s, 5.30 GHz
-  micro-w1-shared-fresh-p0           kappa   3515 at  5.87 GB/s, 5.27 GHz
-  micro-w1-shared-fresh-p4500        kappa   3725 at  0.96 GB/s, 5.29 GHz
-  micro-w10-separate-fresh-p0        kappa   6216 at 32.41 GB/s, 4.91 GHz
-  micro-w10-separate-fresh-p4500     kappa   3920 at  9.52 GB/s, 4.90 GHz
-  micro-w10-shared-fresh-p0          kappa   6374 at 32.15 GB/s, 4.91 GHz
-  micro-w10-shared-fresh-p4500       kappa   4270 at  9.42 GB/s, 4.90 GHz
-  micro-w4-separate-fresh-p0         kappa   3773 at 20.19 GB/s, 4.92 GHz
-  micro-w4-separate-fresh-p4500      kappa   3634 at  3.80 GB/s, 4.98 GHz
-  micro-w4-shared-fresh-p0           kappa   4252 at 19.04 GB/s, 4.92 GHz
-  micro-w4-shared-fresh-p4500        kappa   3848 at  3.74 GB/s, 4.98 GHz
-  insitu-10 (the call)               kappa   5308 at 25.39 GB/s
-  slope below the call 65.0, above 157.7 kernel cycles a fault per GB/s -> 0.72 .. 1.76 ms x1 per GB/s
-  at fixed traffic each ms x1 saved raises the fault cost by 0.056 .. 0.135 ms x1 (5.6% .. 13.5%)
+== 4. Kernel cycles a fault against the whole-machine DRAM rate
+  micro-w1-separate-fresh-p0         3491 cycles at  5.79 GB/s (5.30 GHz)
+  micro-w1-separate-fresh-p4500      3590 cycles at  0.96 GB/s (5.30 GHz)
+  micro-w1-shared-fresh-p0           3515 cycles at  5.87 GB/s (5.27 GHz)
+  micro-w1-shared-fresh-p4500        3725 cycles at  0.96 GB/s (5.29 GHz)
+  micro-w10-separate-fresh-p0        6216 cycles at 32.41 GB/s (4.91 GHz)
+  micro-w10-separate-fresh-p4500     3920 cycles at  9.52 GB/s (4.90 GHz)
+  micro-w10-shared-fresh-p0          6374 cycles at 32.15 GB/s (4.91 GHz)
+  micro-w10-shared-fresh-p4500       4270 cycles at  9.42 GB/s (4.90 GHz)
+  micro-w4-separate-fresh-p0         3773 cycles at 20.19 GB/s (4.92 GHz)
+  micro-w4-separate-fresh-p4500      3634 cycles at  3.80 GB/s (4.98 GHz)
+  micro-w4-shared-fresh-p0           4252 cycles at 19.04 GB/s (4.92 GHz)
+  micro-w4-shared-fresh-p4500        3848 cycles at  3.74 GB/s (4.98 GHz)
+  insitu-10 (the call)               5308 cycles at 25.39 GB/s
+  slope 65.0 below the call, 157.7 above (cycles a fault per GB/s): at fixed traffic each real ms x1 saved adds 0.056 .. 0.136 ms x1 of fault time
+  now, E1 realistic traffic 2.707    16.71 GB/s ->  4744 cycles a fault -> kernel  -6.3 ms x1 against now
+  now, E1 optimistic traffic 1.787   11.03 GB/s ->  4375 cycles a fault -> kernel -10.4 ms x1 against now
+  target, shipped traffic            41.16 GB/s ->  7794 cycles a fault -> kernel +27.7 ms x1 against now (above the ceiling: impossible)
+  target, E1 realistic traffic       27.07 GB/s ->  5573 cycles a fault -> kernel  +2.9 ms x1 against now
+  target, E1 optimistic traffic      17.87 GB/s ->  4819 cycles a fault -> kernel  -5.5 ms x1 against now
 
-== 5. Best exact stack (on #3940's head), interference applied
-  P3940    front         realistic 13.20 ceiling 23.80 kept 1.00 -> 13.20 / 23.80
-  FJ1      front         realistic  1.70 ceiling 23.40 kept 1.00 ->  1.70 / 23.40
-  MTF-LS   front         realistic  2.50 ceiling  3.81 kept 0.70 ->  1.75 /  2.67
-  MAGIC-S  front         realistic  0.70 ceiling  3.60 kept 1.00 ->  0.70 /  3.60
-  FOLD     construction  realistic  5.74 ceiling 11.68 kept 1.00 ->  5.74 / 11.68
-  PES-W    construction  realistic  2.50 ceiling  5.80 kept 0.72 ->  1.80 /  4.18
-  AAI      construction  realistic  5.40 ceiling  7.60 kept 0.82 ->  4.43 /  6.23
-  ROPE-V4  construction  realistic  0.81 ceiling  8.07 kept 0.60 ->  0.49 /  4.84
-  E1       output-memory realistic 10.67 ceiling 25.15 kept 0.78 ->  8.36 / 19.70
-  families (realistic / charged ceiling): front 17.3 / 53.5; construction 12.5 / 26.9; output-memory 8.4 / 19.7; visits 0.0 / 0.0; scheduling 0.0 / 2.5; crc 0.0 / 4.9
-  stack_vs_registered  realistic sum 38.2 -> composed 40.1 ms x1 -> wall 119.3 ms -> 7.03 GB/s
-  stack_vs_registered  ceiling   sum 107.5 -> composed 113.0 ms x1 -> wall 89.3 ms -> 9.40 GB/s
-  model_alpha          realistic sum 38.2 -> composed 31.9 ms x1 -> wall 122.7 ms -> 6.83 GB/s
-  model_alpha          ceiling   sum 107.5 -> composed 89.9 ms x1 -> wall 98.8 ms -> 8.49 GB/s
-  stack_vs_individual  realistic sum 38.2 -> composed 23.8 ms x1 -> wall 126.1 ms -> 6.65 GB/s
-  stack_vs_individual  ceiling   sum 107.5 -> composed 66.9 ms x1 -> wall 108.3 ms -> 7.75 GB/s
+== 5. Best exact stack on #3940's head (model ms x1; interference applied; visits have no body)
+  #3940     front          realistic  17.63  ceiling  25.48  kept 1.00   map/live.md:20; INV1/front-joint.md:18 (CPU 0.934 = 23.8 real x1)
+  FJ1       front          realistic   1.70  ceiling  23.40  kept 1.00   INV1/front-joint.md:157-162
+  MTF-slot  front          realistic   1.88  ceiling   6.40  kept 0.75   INV1/mtf.md:128; mtf--2--check.md:4
+  Huffman   front          realistic   0.00  ceiling   2.70  kept 1.00   INV1/huffman.md:145
+  magic     front          realistic   0.70  ceiling   3.60  kept 1.00   INV1/huffman--2--check.md:16-23
+  fold      construction   realistic   5.74  ceiling  12.64  kept 1.00   C/b-seed-words-chainfold-nodebuild.md:13
+  misp      construction   realistic   1.81  ceiling   6.28  kept 0.72   INV1/induction.md:4,165
+  aa-int    construction   realistic   2.62  ceiling   6.22  kept 0.82   W00/seed-seed-words.md Pick 3
+  rope-V4   construction   realistic   0.49  ceiling   4.84  kept 0.60   C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294
+  E1        output-memory  realistic   5.98  ceiling  17.99  kept -      C/b-seed-sys-output-l3-evict.md:215-216
+  sched     scheduling     realistic   0.00  ceiling   2.50  kept 1.00   map/stops-c.md:733
+  crc       crc            realistic   0.00  ceiling   4.90  kept 1.00   map/stops-c.md:640
+  visits    visits         realistic   0.00  ceiling  54.28  kept 1.00   vocab/prices.md:97-100; L245/L257 (spelling share hidden at >=4 workers)
+  families realistic / ceiling: front 21.9 / 61.6; construction 10.7 / 30.0; output-memory 6.0 / 18.0; scheduling 0.0 / 2.5; crc 0.0 / 4.9; visits 0.0 / 54.3
+  sum: realistic 38.5; ceiling 116.9 without visits, 171.2 with the visit oracle
+  c 1.051 realistic                  38.5 -> wall  120.3 ms ->  6.97 GB/s
+  c 1.051 ceiling w/o visits        116.9 -> wall   88.5 ms ->  9.47 GB/s
+  c 1.051 ceiling + visit oracle    171.2 -> wall   66.6 ms -> 12.60 GB/s
+  c 0.836 realistic                  38.5 -> wall  123.5 ms ->  6.79 GB/s
+  c 0.836 ceiling w/o visits        116.9 -> wall   98.2 ms ->  8.54 GB/s
+  c 0.836 ceiling + visit oracle    171.2 -> wall   80.7 ms -> 10.39 GB/s
+  c 0.669 realistic                  38.5 -> wall  126.0 ms ->  6.66 GB/s
+  c 0.669 ceiling w/o visits        116.9 -> wall  105.8 ms ->  7.93 GB/s
+  c 0.669 ceiling + visit oracle    171.2 -> wall   91.8 ms ->  9.14 GB/s
+  coupling at the planner's realistic stack (wall 123.5): with E1's traffic 18.39 GB/s -> kernel -5.1; without E1 27.96 GB/s -> +4.5 ms x1 (UNKNOWN transfer from the micro; not credited)
 
-== 6. Minimum set: which families must exceed today's incumbents, and by how much
-  stack_vs_registered  S proportional  gap 81.8; smallest set ('front', 'visits'); visit body needed with all else at ceiling: 12.5 (oracle 57.7 .. 69.1)
-  stack_vs_registered  S fixed         gap 85.6; smallest set ('front', 'visits'); visit body needed with all else at ceiling: 16.2 (oracle 57.7 .. 69.1)
-  model_alpha          S proportional  gap 112.7; smallest set ('front', 'construction', 'visits'); visit body needed with all else at ceiling: 43.3 (oracle 57.7 .. 69.1)
-  model_alpha          S fixed         gap 117.4; smallest set ('front', 'construction', 'visits'); visit body needed with all else at ceiling: 48.1 (oracle 57.7 .. 69.1)
-  stack_vs_individual  S proportional  gap 164.3; smallest set None; visit body needed with all else at ceiling: 94.9 (oracle 57.7 .. 69.1)  INFEASIBLE
-  stack_vs_individual  S fixed         gap 170.7; smallest set None; visit body needed with all else at ceiling: 101.3 (oracle 57.7 .. 69.1)  INFEASIBLE
-  every family except visits upgraded to its ceiling adds 69.3; the visit oracle adds at most 69.1
+== 6. Minimum set: family subsets whose charged ceilings reach the requirement (the traffic cut is mandatory, E2)
+  visits, spelling share hidden 54.3             c 1.051 need  128.4 union  171.2 | smallest: front+output-memory+visits | visit body needed 11.5 (others at ceiling), 89.9 (others realistic)
+  visits, spelling share hidden 54.3             c 0.836 need  161.5 union  171.2 | smallest: construction+front+output-memory+visits | visit body needed 44.6 (others at ceiling), 123.0 (others realistic)
+  visits, spelling share hidden 54.3             c 0.669 need  201.9 union  171.2 | smallest: NONE | visit body needed 84.9 (others at ceiling), 163.3 (others realistic)
+  visits, not hidden (2.6 ns a visit) 69.1       c 1.051 need  128.4 union  186.0 | smallest: front+output-memory+visits | visit body needed 11.5 (others at ceiling), 89.9 (others realistic)
+  visits, not hidden (2.6 ns a visit) 69.1       c 0.836 need  161.5 union  186.0 | smallest: construction+front+output-memory+visits | visit body needed 44.6 (others at ceiling), 123.0 (others realistic)
+  visits, not hidden (2.6 ns a visit) 69.1       c 0.669 need  201.9 union  186.0 | smallest: NONE | visit body needed 84.9 (others at ceiling), 163.3 (others realistic)
+  visits, phrase-copy free oracle (#4010) 96.2   c 1.051 need  128.4 union  213.1 | smallest: construction+output-memory+visits; front+output-memory+visits | visit body needed 11.5 (others at ceiling), 89.9 (others realistic)
+  visits, phrase-copy free oracle (#4010) 96.2   c 0.836 need  161.5 union  213.1 | smallest: front+output-memory+visits | visit body needed 44.6 (others at ceiling), 123.0 (others realistic)
+  visits, phrase-copy free oracle (#4010) 96.2   c 0.669 need  201.9 union  213.1 | smallest: construction+front+output-memory+visits | visit body needed 84.9 (others at ceiling), 163.3 (others realistic)
 
-== 7. Stage classes at ten workers (0.5.33 counters: IPC, direct/stream and direct/1T cycle ratios)
-  magic_scan         6.0 ms x1  IPC 2.75  direct/stream   -   direct/1T   - 
-  huffman_scan      35.6 ms x1  IPC 1.93  direct/stream 0.99  direct/1T 1.04
-  mtf_rle2          32.5 ms x1  IPC 2.68  direct/stream 1.06  direct/1T 1.10
-  pass1             34.5 ms x1  IPC 2.54  direct/stream 1.12  direct/1T 1.06
-  induction         53.3 ms x1  IPC 2.47  direct/stream 1.13  direct/1T 1.16
-  wiring            20.5 ms x1  IPC 1.02  direct/stream 1.70  direct/1T 1.81
-  chase_or_walk     42.6 ms x1  IPC 1.12  direct/stream 1.15  direct/1T 1.10
-  spelling         111.4 ms x1  IPC 1.06  direct/stream   -   direct/1T 2.72
-  rle1               3.6 ms x1  IPC 1.08  direct/stream 25.40  direct/1T 0.07
-  crc               12.8 ms x1  IPC 1.98  direct/stream 512.90  direct/1T 1.17
-  other_overhead    17.8 ms x1  IPC 1.62  direct/stream 2.43  direct/1T 1.66
-  instructions: 0.5.33 stage sum 3114 M x1 against the measured 0.5.35 call 2904 M x1 (-6.8%)
+== 7. Held-out regime (m/n 0.2247 against 0.1267; 4.45 B a visit): model CPU per 838.8 MB of output
+  front (scan+Huffman, MTF, Pass 1)                     105.6 x 1.41 .. 1.44
+  construction (arena, eliminate, seal, wire)            55.3 x 1.41 .. 1.77
+  chase + visit work                                     43.9 x 1.77 .. 1.77
+  fresh output, CRC, RLE1, stores, byte memory, other   120.2 x 1.00 .. 1.00
+  Wikidata 324.9 -> held-out 424.8 .. 448.1 per 838.8 MB (x 1.31 .. 1.38); with the per-byte budget fixed the cut needed is 55.3 .. 57.6% (Wikidata 41.5%)
+
+== 8. Stage classes at ten workers (0.5.33 10t_direct counters; direct/stream cycle ratio)
+  magic_scan         6.0 ms x1  IPC 2.75  direct/stream   - 
+  huffman_scan      35.6 ms x1  IPC 1.93  direct/stream 0.99
+  mtf_rle2          32.5 ms x1  IPC 2.68  direct/stream 1.06
+  pass1             34.5 ms x1  IPC 2.54  direct/stream 1.12
+  induction         53.3 ms x1  IPC 2.47  direct/stream 1.13
+  wiring            20.5 ms x1  IPC 1.02  direct/stream 1.70
+  chase_or_walk     42.6 ms x1  IPC 1.12  direct/stream 1.15
+  spelling         111.4 ms x1  IPC 1.06  direct/stream   - 
+  rle1               3.6 ms x1  IPC 1.08  direct/stream   - 
+  crc               12.8 ms x1  IPC 1.98  direct/stream   - 
+  other_overhead    17.8 ms x1  IPC 1.62  direct/stream 2.43

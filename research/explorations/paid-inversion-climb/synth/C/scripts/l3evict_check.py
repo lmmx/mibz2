@@ -314,6 +314,50 @@ say("7. checker cost", json.dumps(out["checker_cost_ms_x1"]), "recovered", json.
 for it in out["checker_cost_items_ms_x1"]:
     say("   ", json.dumps(it))
 
+# ---------------------------------------------------------------- 8. an independent price for added L3-capacity traffic
+# research/explorations/worker-resident-decode/i9/READBACK.md (L194; i9, ten workers, Wikidata x4, pin 4e8c3977):
+# res:2 (two reused per-worker arenas) against res:0 (arena off) differ only in footprint: IMC 2.42-2.61 against
+# 1.76-1.84 B/B, LLC misses 37-40 against 27-28 a KB, instructions a byte equal within 0.02, and res:0 is 0.6-2%
+# faster. lent/none CPU a call is 1,039 ms at ten workers. Transfer assumption (UNKNOWN): the wall share equals the
+# CPU share at fixed workers, and capacity traffic on the lent route costs what it costs on the direct route.
+d_bb = (2.42 - 1.84, 2.61 - 1.76)
+cost_x1 = (0.006 * 1039 / 4, 0.02 * 1039 / 4)
+price = (cost_x1[0] / d_bb[1], cost_x1[1] / d_bb[0])          # ms x1 per B/B of added traffic, low / high
+gm = (price[0] * price[1]) ** 0.5
+induced_bb = out["imc"]["induced"]["insitu-10"]["induced_B_per_B"]
+removed_bb = {"all induced is output-caused capacity traffic (sim f=1.0, removed 0.828)": 0.828 * induced_bb,
+              "half of it is (sim f=0.5, removed 0.463)": 0.463 * induced_bb}
+l194 = dict(added_B_per_B=[round(x, 2) for x in d_bb], cost_ms_x1=[round(x, 2) for x in cost_x1],
+            price_ms_x1_per_B_per_B=[round(x, 2) for x in price], price_geomean=round(gm, 2),
+            credit_ms_x1={k: dict(removed_B_per_B=round(v, 3), low=round(v * price[0], 1), central=round(v * gm, 1),
+                                  high=round(v * price[1], 1)) for k, v in removed_bb.items()})
+out["l194_capacity_traffic_price"] = l194
+say("8. L194 price of capacity traffic", json.dumps(l194))
+
+# ---------------------------------------------------------------- 9. the in-situ 10- against 8-thread contrast
+agg = {}
+for d in R:
+    c = d.get("cell")
+    if c in ("insitu-10", "insitu-8"):
+        a = agg.setdefault(c, dict(cu=[], ck=[], ut=[], st=[], call=[], sw=[]))
+        if d.get("phase") == "count" and d.get("counts") and "cycles:u" in d["counts"]:
+            a["cu"].append(d["counts"]["cycles:u"] / 1e6)
+            a["ck"].append(d["counts"]["cycles:k"] / 1e6)
+        if d.get("phase") == "time":
+            a["ut"].append(d["result"]["ut_us"] / 1e3)
+            a["st"].append(d["result"]["st_us"] / 1e3)
+            a["call"].append(d["result"]["call_us"] / 1e3)
+            a["sw"].append(d["result"]["switches"])
+med = {c: {k: round(statistics.median(v), 1) for k, v in a.items()} for c, a in agg.items()}
+contrast = dict(medians_x4=med,
+                user_cycles_10_minus_8_M_x4=round(med["insitu-10"]["cu"] - med["insitu-8"]["cu"], 1),
+                user_cycles_10_minus_8_ms_x1_at_4p9GHz=round((med["insitu-10"]["cu"] - med["insitu-8"]["cu"]) / 4.9 / 4, 2),
+                user_time_10_minus_8_ms_x1=round((med["insitu-10"]["ut"] - med["insitu-8"]["ut"]) / 4, 2),
+                route_excess_cycles_M_x4=out["route_excess_decomposition"]["extra_cycles_M"],
+                induced_read_KB_block={c: out["imc"]["induced"][c]["read_KB_block"] for c in ("insitu-10", "insitu-8")})
+out["insitu_10_vs_8"] = contrast
+say("9. in-situ 10 vs 8 threads", json.dumps(contrast))
+
 os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
 with open(os.path.join(HERE, "out", "l3evict_check.json"), "w") as f:
     json.dump(out, f, indent=1)
