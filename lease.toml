@@ -11,4 +11,4 @@ question = "Can exact adjacent full-link readout move a literal prefix into the 
 draws_on = ["research/composition-probes/fenced-prefix-links@0b845988af982f1660138a36dc9152d2a9376f30", "research/cost-map@0b845988af982f1660138a36dc9152d2a9376f30", "permutation-product-discovery--alphabet-dag-literal-contraction@8b6f0f9aeb7fc4b282ee00655ce3014fa0140e79", "decoder-composition--wired-link-encoding@b6eaf4ee391146a77f19c02646c42066f6a96c7e", "research/lean-bwt/LeanBwt/Cost.lean@0b845988af982f1660138a36dc9152d2a9376f30"]
 checkpoint = "research/implicit-first-link"
 base = "0b845988af982f1660138a36dc9152d2a9376f30"
-released = false
+released = true
