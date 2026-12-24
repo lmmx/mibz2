@@ -5,11 +5,13 @@ zone = "striated"
 needs = ["shell", "rust"]
 priority = 1
 status = "idea"
-owned_paths = ["src/open.rs", "src/open/out_tail_tour/program.rs", "src/open/dense.rs", "src/open/b5.rs", "src/placed/contiguous.rs", "src/parallel.rs", "research/composition-probes/open-build-once/"]
+owned_paths = ["src/open.rs", "src/open/out_tail_tour/program.rs", "src/open/out_tail_tour.rs", "src/open/dense.rs", "src/open/b5.rs", "src/placed/contiguous.rs", "src/parallel.rs", "research/composition-probes/open-build-once/"]
 mechanisms = ["open-build-once"]
 needs_louis = ""
 question = """
 On fresh decode_parallel, does walking the construction a declined capture leaves (research/composition-probes/shared-cache-residual/build-once.patch) and admitting blocks to 0.30 n retained rows instead of 0.27 n (cap-030.patch) shorten the call on distinct Wikidata blocks on the i9, with x4 and the guard corpora unchanged?
+
+Scope at #3935 (1660596dd9142a2858cdec425bf8b9adf2cd647d). The route-preserving arm pairs reuse of an intact construction after capture refusal (eabed7b131) with declining excessive RLE1 growth before page deferral (c797168f3e). Only the second arm adds the 0.30 n cap (925fb4e7c5). Does the cap's gain survive the separate CI runs check on the scale-4 fixture? It alone admits that block. Isolate the two arms on that input before attributing the reported time and memory changes. Keep the early decline with any cap change. The i9 recipe uses a different runs file.
 """
 why = """
 32 of about 2,680 full blocks in 3,532 distinct Wikidata blocks are refused by the November cap and cost 2 to 3 times Open's price on the fallback walk; the benchmark corpus has none, so the cost map cannot show it. On one VM core the refused blocks fall to about half, and blocks whose capture is declined to 0.79, by building Open once instead of up to three times. No new unsafe.
@@ -23,7 +25,11 @@ Each arm is merged behind its i9 record or stopped by the rule above, with the r
 """
 premises = [
     "research/composition-probes/shared-cache-residual/README.md",
+    "frontier/deltas/2026-12-23-open-admission-reconciliation.md",
+    "research/composition-probes/capture-refusal-reuses-construction/i9/PREDICTIONS.md",
+    "src/open/out_tail_tour.rs",
+    "src/open/out_tail_tour/program.rs",
     "src/open.rs",
     "src/placed/contiguous.rs",
 ]
-links = []
+links = ["frontier/claims/one-construction-i9-queue.toml"]
