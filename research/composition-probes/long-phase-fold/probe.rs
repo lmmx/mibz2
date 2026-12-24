@@ -192,7 +192,11 @@ impl Program {
             let edits = kernel.open.rle_meta.revert.len();
             let stop = plan.widths.len() - edits;
             let mut stat = BTreeMap::<&str, usize>::new();
-            for key in "n out rows edits edited_long pages tiles seeds tails long long_bytes len17_63 len64_127 len128_191 len192_255 len256_up repeat repeat_bytes entry0 entry1 entry2 entry3 entry4 state_keys gap0 gap1_15 gap16_63 gap64_up gap_bytes eligible hits hit_bytes hit_groups hit_short_gaps state_hits misses built_groups relaxed_hits relaxed_groups seed_excluded peak_marks".split_whitespace(){
+            let mut tags = [u32::MAX; 4096];
+            for key in "probes max_probes cap_hits adjacent marks_in_tile max_groups n out rows edits edited_long pages tiles
+                 seeds tails long long_bytes len17_63 len64_127 len128_191 len192_255 len256_up repeat repeat_bytes entry0 entry1 entry2 entry3 entry4
+                state_keys gap0 gap1_15 gap16_63 gap64_up gap_bytes eligible hits hit_bytes hit_groups
+                hit_short_gaps state_hits misses built_groups relaxed_hits relaxed_groups seed_excluded peak_marks".split_whitespace(){
                 stat.insert(key,0);
             }
             macro_rules! add {
@@ -306,6 +310,28 @@ impl Program {
                             continue;
                         }
                         add!("eligible");
+                        // Post-verdict shadow accounting only. Never change a hit.
+                        let tag = (code as u32 * 64) + (offset % 64) as u32;
+                        let home = (tag.wrapping_mul(0x9e37_79b9) >> 20) as usize;
+                        let mut probe = 0;
+                        loop {
+                            let slot = (home + probe) % tags.len();
+                            probe += 1;
+                            assert!(probe <= tags.len());
+                            if tags[slot] == tag || tags[slot] == u32::MAX {
+                                assert_eq!(tags[slot] == tag, summaries.contains_key(&key));
+                                tags[slot] = tag;
+                                break;
+                            }
+                        }
+                        if probe > 32 {
+                            add!("cap_hits");
+                        }
+                        add!("probes", probe);
+                        for (k, v) in [("max_probes", probe), ("max_groups", groups)] {
+                            let peak = stat.get_mut(k).unwrap();
+                            *peak = (*peak).max(v);
+                        }
                         if !keys.insert((key, entry)) {
                             add!("state_hits");
                         }
@@ -316,6 +342,9 @@ impl Program {
                             add!("hit_groups", groups);
                             let at = offset + skip;
                             if let Some(&(prev, g, _)) = jumps.last() {
+                                if at == prev + 64 * g {
+                                    add!("adjacent");
+                                }
                                 if at - prev - 64 * g < 128 {
                                     add!("hit_short_gaps");
                                 }
@@ -344,6 +373,9 @@ impl Program {
                             powers.push(power(powers.len()));
                         }
                         state = finish_tile(state, piece, &jumps, &powers);
+                        if !jumps.is_empty() {
+                            add!("marks_in_tile");
+                        }
                         let peak = stat.get_mut("peak_marks").unwrap();
                         *peak = (*peak).max(jumps.len());
                         tile = end;
