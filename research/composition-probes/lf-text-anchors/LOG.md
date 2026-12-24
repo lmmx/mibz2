@@ -497,3 +497,26 @@ direct routing as D. No physical qualification from an oracle. Budget
 40 CPU minutes across that comparison, 20 further for correctness.
 These observations test an information contract, not a search for
 optimal storage.
+
+## K toy, training and CI readback
+
+All marks and targeted independent seam tests pass, including isolated
+sparse marks on dense tiny columns and multiple edits per boundary.
+Training 6,448 cyclic quartets and 6,448 physical edits. Only 0.19288%
+of the 3,290,596 sampled tokens were flagged. Reverse final placement
+and actual CRC match on every block. Plans peak at 34,544 live
+allocation bytes (capacity, not including the actual B index, tags,
+per-call control or destination). Standalone join 0.617 ns/B, write
+1.081, CRC 0.156 under concurrent diagnostic load. Preserve the
+precommitted D and K split. No tuning from the later runs.
+
+Free CI route diagnostic, [run 51564541264](https://github.com/lmmx/mibz2/actions/runs/51564541264)
+at 8c133ddaedcaf320187289be100beef21e547a26. Both legs passed. These
+are whole ×1 harness walls with their own hash and verify passes. On
+two physical cores and four CPUs, general/older Wikidata 1.1886
+[1.1192,1.2624] on Xeon 6973P-C, 1.1811 [1.1446,1.2186] on EPYC 7763.
+Identical hashes. Keep these separate from ×4 fresh API wall and the
+i9 planner. CI records are the corresponding whole.jsonl lines taken
+from both digest-checked artifacts and excerpts from the job logs.
+The signed artifact redirect failed in the shell. The GitHub connector
+recovered both ZIPs, SHA-256 in data/ci-artifacts.jsonl.

@@ -295,7 +295,15 @@ fn main() {
     #[cfg(schedule)]
     pruned::schedule::bench()
 }
-#[cfg(not(any(overlap, pruned)))]
+#[cfg(landing)]
+mod check_landing;
+#[cfg(landing)]
+mod landing;
+#[cfg(landing)]
+fn main() {
+    check_landing::bench()
+}
+#[cfg(not(any(overlap, pruned, landing)))]
 fn main() {
     println!("id\tn\tm\tt\tlabelled\tseeds\tloops\tqueries\tused\tbase_ns\tlayer_ns\tquery_ns\temit_ns\tsettle_ns\tcrc_ns\tbytes\tr");
     corpus::blocks(|b| {
