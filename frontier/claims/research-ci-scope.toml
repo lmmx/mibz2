@@ -1,0 +1,23 @@
+id = "research-ci-scope"
+title = "Classify research-only changes in CI, without skipping a check that reads them"
+kind = "ops"
+priority = 1
+zone = "striated"
+needs = ["shell", "repo-write"]
+owned_paths = [".github/ci_scope.py"]
+question = """
+Owner direction, 23 December 2026: a change confined to research artifacts and associated notes must not start unrelated Rust, fuzz, packaging or macOS jobs. .github/ci_scope.py had no scope for research/, so one research note selected the full suite. Can it have one without any skipped job missing a change it reads? Research files read by the decoder build, its tests or a live recipe's validator, directly or through the code they run, keep the full suite, as do mixed, unknown, manifest, workflow and source changes, manual runs and release tags.
+"""
+why = """
+On 23 December over 100 workflow runs were queued, mostly from research pull requests, and an i9 signal waited behind them. The implementation is PR #3933. Its first independent review (6479024077, instance 032b9e232227ccc9, at b18c2fa7) found a live validator that imports a planner from another research directory; the repaired head follows such references and awaits a fresh exact-head review.
+"""
+stop_test = """
+Refuse it if any change that a skipped job reads can select neither the full suite nor that job, or if an unreadable queue, plan or inputs file skips anything. Do not weaken AB recipe validation, frontier, attribution, site or formal-proof checks.
+"""
+done_when = """
+PR #3933, or a repaired successor, is on master after an independent exact-head review of the gate change, with regression cases for pure research, live recipe inputs, mixed changes and release refs.
+"""
+premises = [".github/ci_scope.py", "bench/ab_recipe_ci.py", "frontier/deltas/2026-12-23-i9-path-and-deferred-ci.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3933"]
+status = "done"
+pr = 3933

@@ -19,6 +19,7 @@ name: Miri
 # (its block decode).
 on:
   pull_request:
+    types: [labeled] # `ready` asks for it (frontier/OPERATIONS.md, "The merge gates")
     paths:
       - "src/bwt.rs"
       - "src/cells.rs"
@@ -76,11 +77,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 jobs:
   miri:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready'
     runs-on: ubuntu-latest
     # Miri is nightly's: rust-toolchain.toml's pin would otherwise win over the default the
     # action sets, so every step here names nightly

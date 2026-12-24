@@ -1,0 +1,23 @@
+id = "front-ranks-i9-queue"
+title = "Run the front that queues the retained ranks itself on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-front-ranks-i9 record (PR #3940; rule and predictions in research/composition-probes/program-retained-ranks/i9/README.md at the pin)? It compares decode_parallel into a fresh output, 10 unrestricted threads, with and without the feature front-ranks.
+"""
+why = """
+On a VM the front takes about 0.90 to 0.93 of the call's time on Wikidata. Only the i9 can say what that is worth at ten threads.
+"""
+stop_test = """
+One attempt at the exact reviewed pin. It is repeated only for a named, fixed cause. The registered rule and predictions are applied unchanged. The result merges and ships nothing by itself.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the bundle's SHA-256 is checked, the scorer is rerun offline, the result is recorded by its registered rule with its misses, and the row is retired.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3940"]

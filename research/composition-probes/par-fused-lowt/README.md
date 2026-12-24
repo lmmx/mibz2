@@ -54,3 +54,44 @@ Under `docs/team/PERFORMANCE-POLICY.md` §1, §2 rules 1–4, and §2d (frozen b
 
 - **Command:** `just bench-par-fused-lowt-i9` / `just submit bench-par-fused-lowt-i9` (`expect=25m`).
 - **Validator:** `just validate-bench-par-fused-lowt-i9`.
+
+## 6. Transfer to 0.5.35, and the fresh run (written 23 December 2026, before any new data)
+
+The run of 20 December (pin `6d1c8efa`) has the same `src/` as v0.5.34. v0.5.35 then changed the
+kernels, so its ratios are not the shipped decoder's. The two arms were affected differently:
+
+- **Stream decoder, 1-3 threads:** the default plan's workers are not lazy there, so they do not run
+  the Open kernel that 0.5.35 improved. `par_fused` always does. On a 4-vCPU VM (Wikidata x1, nine
+  paired rounds), 0.5.35 over the pin is 1.001, 1.001 and 1.062 for the stream decoder and 0.848,
+  0.911 and 0.873 for `par_fused`, at 1, 2 and 3 pinned threads.
+- **Stream decoder, 4 threads:** it runs Open and gained. The i9 release history (0.5.35 over 0.5.34,
+  streaming reader pinned to four cores) gives 0.906 [0.884, 0.928]. On the VM both arms gained
+  alike, 0.910 and 0.900, and their ratio held (0.851 before, 0.842 after).
+
+Dividing the old ratio by the stream decoder's own gain bounds the new one from above, as if
+`par_fused` had gained nothing:
+
+| placement | old Wikidata ratio | bound on 0.5.35 | disposition |
+|---|---|---|---|
+| `1c_1t` to `3c_3t`, `all_2t`, `all_3t` | 0.47 to 0.69 | unchanged baseline | admitted |
+| `4c_4t` | 0.86 (x4 0.877) | 0.95 (x4 0.97) | admitted |
+| `all_4t` | 0.90 (x4 0.953) | 0.99 (x4 1.05) | needs the fresh run |
+| `all_6t` | 0.92 (x4 0.986) | above 1 on x4 for any gain over 1.4% | needs the fresh run |
+
+`5c_5t` is not measured; it lies between admitted `4c_4t` and shipped `6c_6t`. `all_5t` and `all_7t`
+wait with `all_4t` and `all_6t`.
+
+The recipe above never ran `random`, `records` or `onebyte`. On the VM, strict `par_fused` against the
+stream decoder, both 0.5.35, showed no loss beyond noise on any of the six guardrail corpora at 1 to 4
+threads (point ratios 0.82 to 0.99). Rows and summary: `vm/transfer-0535.jsonl`,
+`vm/transfer-0535.txt`. The VM is exploratory evidence, not the i9's.
+
+**The fresh run** repeats this recipe unchanged (arms, placements, corpora, rounds, builds, scorer and
+rule of sections 3 and 4) at the merged head of #3910. The harness forces every route
+(`parallel_in_memory_as`), so the promoted dispatch does not change what either arm measures. It is a
+repeat because the kernels changed, not because the first run failed. How its result is used, fixed now:
+
+- **`all_4t` and `all_6t` spare both pass:** raise `PAR_FUSED_SPARE_TO_THREADS` to 7.
+- **Only `all_4t` passes:** raise it to 4.
+- **`all_4t` fails:** it stays at 3, whatever `all_6t` does.
+- **An admitted placement fails:** remove that placement from the dispatch before the next release.
