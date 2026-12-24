@@ -1,0 +1,5 @@
+layout	corpus	api	n	ratio	base_MiB	candidate_MiB	median	lo	hi	wins	margin_vs_B_MiB
+default	wikidata	read	5	X/B	24.30859	24.40625	1.00515	1.00289	1.00772	0	1.0891
+jcc	wikidata	read	5	X/B	24.33594	24.44922	1.00514	1.00353	1.00611	0	1.0918
+default	wikidata	decode	5	X/B	215.45703	215.56641	1.00056	1.00027	1.00074	0	10.6518
+jcc	wikidata	decode	5	X/B	215.45312	215.55078	1.00045	1.00038	1.00085	0	10.6750

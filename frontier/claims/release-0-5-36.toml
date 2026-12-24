@@ -18,12 +18,10 @@ Release mibz2 0.5.36 by docs/RELEASING.md, from a new candidate that holds both 
 
 Candidate 8cc3954e253cae5d514de5836eddbbcaa769ce29 is #3628's merge commit, the first on master with both changes. It supersedes 06f2cce2 (#3910 alone), whose preflight was a VALID FAIL at Wikidata 8 threads (frontier/deltas/2026-12-24-release-0536-preflight-fail.md, attribution in 2026-12-24-release-0536-8t-attribution.md): not waived and not measured again. #3899 is parked and not in this release.
 
-The holder's steps (state in frontier/deltas/2026-12-24-release-0536-candidate-8cc3954e.md):
-1. Every check on the candidate finishes without failure: do not push to master in a way that cancels its runs.
-2. Read the paired Benchmark of v0.5.35 (de62367f) against it, run 51537713388.
-3. Run the section 5c sweep registered in docs/journal/2026-12-24-recalibration-0536-combined-registration.md, one attempt.
-4. Arm bench/release-chain.toml in a PR of its own once steps 1 and 2 have passed. The chain signals the section 3.5 preflight after a sweep that adopts nothing, one attempt, and publishes only on a pass.
-5. If this candidate also fails the preflight, stop and investigate the mechanism (code placement, the changed routes, the machine), then report. Do not build candidate after candidate until one passes. research/release-0536-attribution/ is the prepared experiment to adapt.
+Published on 24 December 2026 as v0.5.36 at 89156737 (frontier/deltas/2026-12-24-release-0-5-36-published.md). What is left:
+1. Read back the four History runs queued in #4016 (RELEASING section 5) and check the live History page.
+2. The release-reader review (RELEASING section 6a).
+3. Close this claim.
 
 The release notes disclose #3910's text CPU cost at 4 pinned threads and at 3 unpinned threads (+57% CPU for 11% less wall, frontier/deltas/2026-12-24-release-0536-sweep-and-lowt-readback.md).
 """

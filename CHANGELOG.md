@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.36](https://github.com/lmmx/mibz2/compare/v0.5.35...v0.5.36) - 2026-12-24
+
+### Performance
+
+- `decode_parallel` decodes large outputs once instead of twice. On an i9-10900K a 1.68 GB Wikidata output takes 0.64 of 0.5.35's time at 10 threads and 0.63 at 20. Smaller repetitive data gains too: `pattern` 0.60 and 0.57, `runs` 0.53 and 0.54. Outputs of 839 MB that already fitted are unchanged.
+- `BzReader::parallel_in_memory` now decodes on the whole-block pool at low thread counts: 1 to 5 threads when the process has exactly that many CPUs, one a core, and 2 or 3 threads on 8 or more unpinned cores. On an i9-10900K, one Wikidata copy takes 0.59, 0.55, 0.52 and 0.85 of the previous route's time at 1, 2, 3 and 4 pinned threads, and 0.41 and 0.46 at 2 and 3 unpinned (both routes on 0.5.35's kernels; 5 pinned threads is interpolated). **Trade-off:** some *text* reads finish sooner but use more CPU: 13% less time for 37% more CPU at 4 pinned threads, 10% less for 18% more at 2 unpinned, and 11% less for 57% more at 3 unpinned. **Not measured:** the pinned case also covers every other machine or container with 1 to 5 single-thread CPUs, and only this i9 and a virtual machine have been timed. To keep the previous route, use `BzReader::parallel` over a `std::io::Cursor`.
 ## [0.5.35](https://github.com/lmmx/mibz2/compare/v0.5.34...v0.5.35) - 2026-12-22
 
 ### Performance

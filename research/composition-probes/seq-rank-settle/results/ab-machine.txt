@@ -1,0 +1,35 @@
+GNU objdump (GNU Binutils for Debian) 2.44
+layout default RUSTFLAGS []
+lib-mibz2 11835527281324007204 5118175072790163817 0 12268512956041392388 ['atlas-elim-bm8', 'atlas-magic-avx2', 'atlas-settle-v6', 'chase-wide-const-bits', 'default', 'elim-v6b', 'out-scratch-flat', 'par-fused', 'retained-ranks', 'spell-inline-long', 'wire-branchless', 'worker-kernel-stack']
+example-ab 11835527281324007204 1964940943490104954 0 9989860987197480832 ['atlas-elim-bm8', 'atlas-magic-avx2', 'atlas-settle-v6', 'chase-wide-const-bits', 'default', 'elim-v6b', 'out-scratch-flat', 'par-fused', 'retained-ranks', 'spell-inline-long', 'wire-branchless', 'worker-kernel-stack']
+base 6b8eaba25ff00d6e95ad23ba3b63eba0a71998862537a0e340bb7f99ef031ba4
+  chase 00000000001650d0 263 2bd31542bb2afafeb3aa8d7d9b3d6b0843d370a2f0e707e978038d6f6ce36edc ymm=0 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  crc 00000000001305a0 230 039e744285500cadfe986b8092713ef7f597b32f8a6a805d42b53ca8984a9078 ymm=0 clmul=8 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  fused 000000000012fe60 244 dc9a435001f1f07c1af8c700af07419e14524e33d9d5a0c992857aeb25516f26 ymm=16 clmul=28 vpmovmskb=4 vpshufb=8 bzhi=0 tzcnt=0
+  records 0000000000147a90 789 6cd4a4f32fa13093a4defc3e3aade17514bba90982901e9c9efec2a52ea7e67d ymm=249 clmul=0 vpmovmskb=4 vpshufb=4 bzhi=3 tzcnt=3
+  spell 000000000012ec80 153 4d4c0b1d3f2bb424d3783c617510990e9a70d7a42cffc986cb07f7697e9da3a3 ymm=8 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+lazy 0bb6ee7d0c8de65a5a82b46697cb61040b77713a7b2ec61f1fb78883c00d79a4
+  chase 0000000000166090 263 2bd31542bb2afafeb3aa8d7d9b3d6b0843d370a2f0e707e978038d6f6ce36edc ymm=0 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  crc 0000000000130f60 230 039e744285500cadfe986b8092713ef7f597b32f8a6a805d42b53ca8984a9078 ymm=0 clmul=8 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  fused 0000000000130820 244 dc9a435001f1f07c1af8c700af07419e14524e33d9d5a0c992857aeb25516f26 ymm=16 clmul=28 vpmovmskb=4 vpshufb=8 bzhi=0 tzcnt=0
+  queue 00000000001e8b70 2655 b91a1aa1f142a348b42139e6d6028328fbece9b739b227341a584c787047702f ymm=782 clmul=0 vpmovmskb=4 vpshufb=14 bzhi=3 tzcnt=3
+  records 0000000000148680 789 6cd4a4f32fa13093a4defc3e3aade17514bba90982901e9c9efec2a52ea7e67d ymm=249 clmul=0 vpmovmskb=4 vpshufb=4 bzhi=3 tzcnt=3
+  settle 000000000017dd00 159 2b71bb899d03c5d3e4857747f5593e68ba1e80620e1b2d565e74c194f912d4f2 ymm=0 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  spell 000000000012f640 153 4d4c0b1d3f2bb424d3783c617510990e9a70d7a42cffc986cb07f7697e9da3a3 ymm=8 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+layout jcc RUSTFLAGS ['-C', 'llvm-args=-x86-branches-within-32B-boundaries']
+lib-mibz2 11835527281324007204 5118175072790163817 0 12268512956041392388 ['atlas-elim-bm8', 'atlas-magic-avx2', 'atlas-settle-v6', 'chase-wide-const-bits', 'default', 'elim-v6b', 'out-scratch-flat', 'par-fused', 'retained-ranks', 'spell-inline-long', 'wire-branchless', 'worker-kernel-stack']
+example-ab 11835527281324007204 1964940943490104954 0 9989860987197480832 ['atlas-elim-bm8', 'atlas-magic-avx2', 'atlas-settle-v6', 'chase-wide-const-bits', 'default', 'elim-v6b', 'out-scratch-flat', 'par-fused', 'retained-ranks', 'spell-inline-long', 'wire-branchless', 'worker-kernel-stack']
+base c1547ec3d4729140e637537a0f3f92478657ef582bc46e1a309653aa17ce2c80
+  chase 000000000016ce80 264 532250c58051953086d7d0c1582dd950a152d19ea1585432cdb272e76ae74bf9 ymm=0 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  crc 0000000000136a40 246 8652d25a644789b1ecd8c1ee7038f32718e7c378b33e7900b74da867cd40ef28 ymm=0 clmul=8 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  fused 00000000001362e0 246 72b1a995af5118976472c0d10b915d60497faa37eeab55634524b2375b92d7ac ymm=16 clmul=28 vpmovmskb=4 vpshufb=8 bzhi=0 tzcnt=0
+  records 000000000014ea40 813 63da80bb9ac41ac0d29280566947ddc72fd2ef223782936c958157c204857c62 ymm=249 clmul=0 vpmovmskb=4 vpshufb=4 bzhi=3 tzcnt=3
+  spell 0000000000135080 152 ad1591d43e44ff80e48e10ef6d7e880ef917764efd545bd59291f62b9b52fe55 ymm=8 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+lazy 50d1d9c79e16a4719e2f13a60121af550dec50ee00ae60270ccf5040c10343d2
+  chase 000000000016dca0 264 532250c58051953086d7d0c1582dd950a152d19ea1585432cdb272e76ae74bf9 ymm=0 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  crc 0000000000137240 246 8652d25a644789b1ecd8c1ee7038f32718e7c378b33e7900b74da867cd40ef28 ymm=0 clmul=8 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  fused 0000000000136ae0 246 72b1a995af5118976472c0d10b915d60497faa37eeab55634524b2375b92d7ac ymm=16 clmul=28 vpmovmskb=4 vpshufb=8 bzhi=0 tzcnt=0
+  queue 00000000001f43c0 2703 98ee93faec0867335002e9d99da68509e8ccd3d7a6e902c567aa7890cf485705 ymm=782 clmul=0 vpmovmskb=4 vpshufb=14 bzhi=3 tzcnt=3
+  records 000000000014f4c0 813 63da80bb9ac41ac0d29280566947ddc72fd2ef223782936c958157c204857c62 ymm=249 clmul=0 vpmovmskb=4 vpshufb=4 bzhi=3 tzcnt=3
+  settle 0000000000186900 181 b435ec8e0825d02c15f28581188019e76700689218c8ebf57f01f323cdf0ae83 ymm=0 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0
+  spell 0000000000135880 152 ad1591d43e44ff80e48e10ef6d7e880ef917764efd545bd59291f62b9b52fe55 ymm=8 clmul=0 vpmovmskb=0 vpshufb=0 bzhi=0 tzcnt=0

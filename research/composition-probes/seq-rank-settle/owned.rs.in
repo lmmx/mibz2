@@ -1,0 +1,37 @@
+// Substituted into Seq::fill after the scanner returns a complete compact block.
+// self.at == self.out.len(), so these initialized bytes have all been consumed.
+self.at = 0;
+let scratch = &mut self.scratch;
+let k = self.kernels;
+let computed = if crate::open::sym_open_compact(&symbols)
+    && crate::runs::takes_runs_compact(&symbols)
+{
+    crate::runs::ranks::try_front(&symbols, &mut scratch.runs, &mut self.out, k)
+        .and_then(|n| {
+            scratch.inverse.rank_finish(
+                &scratch.runs,
+                n,
+                &mut self.out,
+                &mut scratch.rle_runs,
+                k,
+                true,
+            )
+        })
+        .flatten()
+} else {
+    None
+};
+let result = match computed {
+    Some(crc) if crc == symbols.crc => Ok(crc),
+    Some(crc) => {
+        self.out.clear();
+        Err(ErrorKind::BlockCrc {
+            stored: symbols.crc,
+            computed: crc,
+        })
+    }
+    None => {
+        self.out.clear();
+        decode_routed_block_compact(&symbols, k, scratch, &mut self.out)
+    }
+};
