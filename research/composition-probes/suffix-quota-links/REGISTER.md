@@ -128,3 +128,52 @@ C had D = 3,560,059 and Q = 6,956,829. Train only. No new
 table after testing. The reserved slots are above the original
 identity alphabet. Unassigned letters use original codes only
 after all gathers are done.
+
+## Decision split and lock before the spelling comparison
+
+Constructor `b3afd8356` passed exact preflight on both binaries.
+On held blocks D = 3,670,133 of m = 13,525,480. Ratios 2.100231 /
+2.124920. Before any other cost this needs **1.707288 / 1.742219**
+ns saved in the writer per cut. The planner residual passes. The
+PMU-scaled 3.00 cycles miss. This triggers the registered contrast.
+
+Use the actual stock Program after RLE1 dictionary edits, ordered
+96 segments, live pages, arena traversal and exact output length.
+Time four ready tapes in matched scratch space through stock
+`spell_program_page` without CRC on the same warm destination.
+No grant for changing CRC or page installation. Verify stock,
+Q and M byte equality and production finish CRC beforehand.
+S has its own filtered length. This is a conditional emitter
+experiment, not a full candidate.
+
+* B is the original production tape.
+* Q contracts each segment at the **exact** pre-edit cuts, keeps
+  its surviving page prefixes, and uses the actual static quota
+  dictionary plus the original shifted nonliterals. At a compound
+  with an internal edit, allot an edited word in the extra code
+  space only if legal. Any inability to reproduce the byte stream
+  prevents advancement.
+* M densely renames only the used codes of Q with the most frequent
+  first, offline, for free. This measures whether dictionary
+  locality could rescue the spelling result. It is not a legal
+  free constructor or a production fallback.
+* S retains only non-LONG commands of B with their actual widths.
+  This is the same short-command control as the i9 experiment
+  with the additional retention of segment boundaries.
+
+Preflight all cases without timing. Then 1 warm group and 12 balanced
+rotations of B,Q,M,S per block, each arm three consecutive emits per
+bracket. CPU 2, same two builds. Report ratios of sums of per-block
+medians, paired bootstrap, cells and all raw observations.
+No fresh caller cost or VM clock frequency is inferred from this.
+
+For arm X in Q,M let f = D/m and g = (B−X)/S as times. Test
+`g × (number of S commands) × (3.00/4.881) / D` ns per removed
+command in the writer. Also show ± the observed short price range.
+Sensitivity grants the **entire warm remainder** of direct spelling
+(all except the output page charge) proportional to `1−X/B`.
+Keep total output and unchanged work fixed in each case. Require
+Q to meet both held thresholds with the short control before
+integrating. If M alone passes, the next proposal must first pay for
+obtaining and consuming its compact numbering. Do not use M, the
+warm remainder or a layout choice to overturn a Q STOP.
