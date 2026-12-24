@@ -1,0 +1,4 @@
+blocks 233 bytes 209697662 visits 26567581 (7.89 bytes a visit)
+source written: chased 18229503 (0.6862) spelled 16564478 (0.6235) copies 1665025 bytes copied 72149513 (0.3441) copies within 64 KiB 0.4441
+either side (ceiling): chased 13674354 (0.5147) spelled 10881903 (0.4096) copies 2792451 bytes copied 114002115 (0.5436) copies within 64 KiB 0.4290
+twelve shipped lanes: chased 18447273 (0.6944) spelled 16797788 (0.6323) copies 1649485 bytes copied 70711691 (0.3372) copies within 64 KiB 0.4409

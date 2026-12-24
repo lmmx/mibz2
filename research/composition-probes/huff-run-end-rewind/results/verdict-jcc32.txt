@@ -1,0 +1,30 @@
+/tmp/hlc/wikidata.dump: 215 blocks, 15373157 symbols; exact: A,W1,W4,W4a,W4o
+## /tmp/hlc/wikidata.dump (215 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	24.579	1.0000	1.000	1.000
+W1	24.932	1.0149	0.882	1.066
+W4	24.941	1.0123	0.873	1.182
+W4a	24.853	1.0064	0.869	1.137
+W4o	24.037	0.9729	0.916	1.073
+/tmp/hlc/text.dump: 52 blocks, 18443704 symbols; exact: A,W4a,W4o
+/tmp/hlc/runs.dump: 2 blocks, 247973 symbols; exact: A,W4a,W4o
+## /tmp/hlc/text.dump (52 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	28.306	1.0000	1.000	1.000
+W4a	28.268	1.0111	0.917	1.122
+W4o	27.015	0.9592	0.843	1.034
+## /tmp/hlc/runs.dump (2 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	0.432	1.0000	1.000	1.000
+W4a	0.434	1.0014	0.938	1.065
+W4o	0.422	0.9701	0.900	1.082
+/tmp/hlc/records.dump: 43 blocks, 38399687 symbols; exact: A,W4a
+/tmp/hlc/random.dump: 36 blocks, 31998051 symbols; exact: A,W4a
+## /tmp/hlc/records.dump (43 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	117.808	1.0000	1.000	1.000
+W4a	118.684	1.0144	0.991	1.172
+## /tmp/hlc/random.dump (36 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	80.371	1.0000	1.000	1.000
+W4a	80.891	1.0100	0.992	1.020

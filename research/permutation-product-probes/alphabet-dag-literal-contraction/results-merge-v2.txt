@@ -1,0 +1,24 @@
+
+=== Interval-merge constructor: wikidata-held-116 (116 blocks, m=13525480) ===
+  EXACT OK 116/116 | bip_q cut=16.01% | dag_k3_lit cut=35.87% | dag_k3_all cut=45.18%
+  M0_base_u32     :  16.08 ms | 1.189 ns/m | +0.000 ns/m (1.00x) | i9_inc≈0.000 vs i9_ceil=0.000 (ratio=0.00x)
+  M1_base_u64     :  17.63 ms | 1.303 ns/m | +0.114 ns/m (1.10x) | i9_inc≈0.028 vs i9_ceil=0.000 (ratio=0.00x)
+  M2_bip_merge_q  :  47.64 ms | 3.522 ns/m | +2.333 ns/m (2.96x) | i9_inc≈0.577 vs i9_ceil=0.309 (ratio=1.87x)
+  M3_dag_k3_merge :  92.73 ms | 6.856 ns/m | +5.667 ns/m (5.77x) | i9_inc≈1.401 vs i9_ceil=0.692 (ratio=2.02x)
+  M4_dag_k3_all_nl: 111.63 ms | 8.254 ns/m | +7.065 ns/m (6.94x) | i9_inc≈1.747 vs i9_ceil=0.872 (ratio=2.00x)
+
+=== Interval-merge constructor: distinct-c00-100 (100 blocks, m=21804097) ===
+  EXACT OK 100/100 | bip_q cut=14.90% | dag_k3_lit cut=32.02% | dag_k3_all cut=44.50%
+  M0_base_u32     :  22.84 ms | 1.047 ns/m | +0.000 ns/m (1.00x) | i9_inc≈0.000 vs i9_ceil=0.000 (ratio=0.00x)
+  M1_base_u64     :  24.93 ms | 1.143 ns/m | +0.096 ns/m (1.09x) | i9_inc≈0.027 vs i9_ceil=0.000 (ratio=0.00x)
+  M2_bip_merge_q  :  66.28 ms | 3.040 ns/m | +1.993 ns/m (2.90x) | i9_inc≈0.559 vs i9_ceil=0.288 (ratio=1.95x)
+  M3_dag_k3_merge : 126.35 ms | 5.795 ns/m | +4.747 ns/m (5.53x) | i9_inc≈1.333 vs i9_ceil=0.618 (ratio=2.16x)
+  M4_dag_k3_all_nl: 157.58 ms | 7.227 ns/m | +6.180 ns/m (6.90x) | i9_inc≈1.734 vs i9_ceil=0.859 (ratio=2.02x)
+
+=== Interval-merge constructor: distinct-c07-100 (100 blocks, m=20709531) ===
+  EXACT OK 100/100 | bip_q cut=15.19% | dag_k3_lit cut=33.34% | dag_k3_all cut=45.25%
+  M0_base_u32     :  20.99 ms | 1.013 ns/m | +0.000 ns/m (1.00x) | i9_inc≈0.000 vs i9_ceil=0.000 (ratio=0.00x)
+  M1_base_u64     :  23.67 ms | 1.143 ns/m | +0.130 ns/m (1.13x) | i9_inc≈0.038 vs i9_ceil=0.000 (ratio=0.00x)
+  M2_bip_merge_q  :  64.07 ms | 3.094 ns/m | +2.080 ns/m (3.05x) | i9_inc≈0.604 vs i9_ceil=0.293 (ratio=2.06x)
+  M3_dag_k3_merge : 127.65 ms | 6.164 ns/m | +5.151 ns/m (6.08x) | i9_inc≈1.494 vs i9_ceil=0.643 (ratio=2.32x)
+  M4_dag_k3_all_nl: 158.83 ms | 7.669 ns/m | +6.656 ns/m (7.57x) | i9_inc≈1.931 vs i9_ceil=0.873 (ratio=2.21x)

@@ -1,0 +1,735 @@
+diff --git a/src/bwt.rs b/src/bwt.rs
+index 584ca90467..eb6d85558f 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -284,6 +284,40 @@ impl InverseBwt for Segmented {
+     }
+ }
+ 
++impl Segmented {
++    /// The block's front and inversion in one, its table written by the front
++    /// (`runs::front_table`), if at least `need` of its symbols are literals: its bytes, before
++    /// RLE1, into `out`. Some(n) with `out` untouched for a primary index past the n rows.
++    pub(crate) fn front_and_invert(
++        &mut self,
++        b: &crate::block::CompactSymbols,
++        r: &mut crate::runs::Runs,
++        need: usize,
++        out: &mut Vec<u8>,
++        k: crate::Kernels,
++    ) -> Option<usize> {
++        // (the walk segments the block: a literal is a row or more)
++        let need = need.max(MIN_SEGMENTED);
++        let n = crate::runs::front_table(b, r, &mut self.tt, need, k)?;
++        if (b.orig_ptr as usize) < n {
++            // SAFETY: `front_table` returned Some, so the counts sum to the table's length and
++            // each entry's rank is the count of its byte before it, below its byte's count
++            unsafe {
++                walk_back_ranks(
++                    &mut self.tt,
++                    r.counts(),
++                    b.orig_ptr,
++                    out,
++                    &mut self.seg,
++                    FLAGGED_SEGMENTS,
++                    k,
++                )
++            };
++        }
++        Some(n)
++    }
++}
++
+ /// The cooperative inverse BWT: a block's table built and walked by K cores that share it
+ /// (`coop::build_fused`, then `coop::walk_room`, its threads kept for the kernel's life:
+ /// the coop journal, docs/journal/2026-10-28-cooperative-inversion.md). N workers on this
+@@ -1072,7 +1106,13 @@ pub fn walk_back_room(tt: &mut TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mu
+     if tt.len() < MIN_SEGMENTED {
+         return walk_back(tt, orig_ptr, out);
+     }
+-    room_segments::<FLAGGED_LANES, PREFETCH, true>(tt, orig_ptr, s, FLAGGED_SEGMENTS);
++    room_segments::<FLAGGED_LANES, PREFETCH, true, false>(
++        tt,
++        orig_ptr,
++        s,
++        FLAGGED_SEGMENTS,
++        &[0; 256],
++    );
+     s.assemble_reversed(out);
+ }
+ 
+@@ -1087,7 +1127,13 @@ pub(crate) fn walk_back_room_with_kernels(
+     if tt.len() < MIN_SEGMENTED {
+         return walk_back(tt, orig_ptr, out);
+     }
+-    room_segments::<FLAGGED_LANES, PREFETCH, true>(tt, orig_ptr, s, FLAGGED_SEGMENTS);
++    room_segments::<FLAGGED_LANES, PREFETCH, true, false>(
++        tt,
++        orig_ptr,
++        s,
++        FLAGGED_SEGMENTS,
++        &[0; 256],
++    );
+     s.assemble_reversed_with(out, k);
+ }
+ 
+@@ -1105,7 +1151,13 @@ pub(crate) fn walk_back_room_parts(
+         walk_back(tt, orig_ptr, out);
+         return false;
+     }
+-    room_segments::<FLAGGED_LANES, PREFETCH, true>(tt, orig_ptr, s, FLAGGED_SEGMENTS);
++    room_segments::<FLAGGED_LANES, PREFETCH, true, false>(
++        tt,
++        orig_ptr,
++        s,
++        FLAGGED_SEGMENTS,
++        &[0; 256],
++    );
+     true
+ }
+ 
+@@ -1123,10 +1175,37 @@ pub(crate) fn walk_back_room_with<const L: usize>(
+     if tt.0.is_empty() {
+         return;
+     }
+-    room_segments::<L, PREFETCH, true>(tt, orig_ptr, s, segments);
++    room_segments::<L, PREFETCH, true, false>(tt, orig_ptr, s, segments, &[0; 256]);
+     s.assemble_reversed(out);
+ }
+ 
++/// `walk_back_room_with_kernels` on a table of ranks (`runs::front_table`'s): each entry its byte
++/// and its rank among the byte's rows, the bucket's base, from `counts`, added at each step
++///
++/// # Safety
++///
++/// `counts` sums to `tt.len()`, and in every entry `c | rank << 8`, `rank < counts[c]`. So the row
++/// an entry leads to, the sum of the counts below c plus its rank, is below `tt.len()`: what
++/// the walk's unchecked reads need, as they do of a `TVector`'s own links.
++pub(crate) unsafe fn walk_back_ranks(
++    tt: &mut TVector,
++    counts: &[u32; 256],
++    orig_ptr: u32,
++    out: &mut Vec<u8>,
++    s: &mut SegScratch,
++    segments: usize,
++    k: crate::Kernels,
++) {
++    let mut base = [0u32; 256];
++    let mut sum = 0;
++    for (b, &c) in base.iter_mut().zip(counts) {
++        *b = sum;
++        sum += c;
++    }
++    room_segments::<FLAGGED_LANES, PREFETCH, true, true>(tt, orig_ptr, s, segments, &base);
++    s.assemble_reversed_with(out, k);
++}
++
+ /// The walk, segmented where the block is long enough: exactly `walk`'s output
+ pub fn walk_fast(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut SegScratch) {
+     if tt.len() < MIN_SEGMENTED {
+@@ -1496,7 +1575,13 @@ pub fn walk_segments_room_parts(
+         walk(tt, orig_ptr, out);
+         return false;
+     }
+-    room_segments::<FLAGGED_LANES, PREFETCH, false>(tt, orig_ptr, s, FLAGGED_SEGMENTS);
++    room_segments::<FLAGGED_LANES, PREFETCH, false, false>(
++        tt,
++        orig_ptr,
++        s,
++        FLAGGED_SEGMENTS,
++        &[0; 256],
++    );
+     true
+ }
+ 
+@@ -1531,7 +1616,7 @@ pub fn walk_segments_room_with_prefetch<const L: usize, const PF: u8>(
+     if tt.0.is_empty() {
+         return;
+     }
+-    room_segments::<L, PF, false>(tt, orig_ptr, s, segments);
++    room_segments::<L, PF, false, false>(tt, orig_ptr, s, segments, &[0; 256]);
+     s.assemble(out);
+ }
+ 
+@@ -1540,11 +1625,12 @@ pub fn walk_segments_room_with_prefetch<const L: usize, const PF: u8>(
+ /// for `SegScratch::assemble`. Never inlined, so the decoder and the stage table's split
+ /// timing (`walk_segments_room_parts`) run the same machine code for the walk
+ #[inline(never)]
+-fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
++fn room_segments<const L: usize, const PF: u8, const BACK: bool, const RANKS: bool>(
+     tt: &mut TVector,
+     orig_ptr: u32,
+     s: &mut SegScratch,
+     segments: usize,
++    base: &[u32; 256],
+ ) {
+     // a pass marks its lanes in a u64
+     const { assert!(L <= 64) };
+@@ -1582,6 +1668,14 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
+     let starts = &s.starts;
+     let seg_of = move |row: u32| starts.binary_search(&row).unwrap_or(usize::MAX);
+     let t = tt.0.as_ptr();
++    // the row an entry (its mark off) leads to
++    let link = move |q: u32| {
++        if RANKS {
++            (q >> 8) + base[(q & 255) as usize]
++        } else {
++            q >> 8
++        }
++    };
+     let bufs = &mut s.bufs;
+     let next = &mut s.next;
+ 
+@@ -1592,7 +1686,7 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
+         let q = unsafe { *t.add(starts[seg] as usize) } & LINK;
+         unsafe { *base = q as u8 };
+         Lane {
+-            row: q >> 8,
++            row: link(q),
+             seg,
+             p: unsafe { base.add(1) },
+             end: unsafe { base.add(b.capacity()) },
+@@ -1699,9 +1793,10 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
+                                     marked |= 1 << k;
+                                 } else {
+                                     *tp.add(k * TILE + j) = q as u8;
+-                                    *r = q >> 8;
++                                    let to = link(q);
++                                    *r = to;
+                                     if PF != PF_OFF {
+-                                        prefetch::<PF>(t, q >> 8);
++                                        prefetch::<PF>(t, to);
+                                     }
+                                 }
+                             }
+@@ -1839,7 +1934,7 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
+                 live.swap_remove(i);
+                 continue;
+             }
+-            l.row = q >> 8;
++            l.row = link(q);
+             if PF != PF_OFF {
+                 prefetch::<PF>(t, l.row);
+             }
+@@ -2808,7 +2903,9 @@ pub(crate) mod tests {
+                 let mut tt_lf = TVector::new();
+                 assert!(build_lf(ll, &counts, &mut tt_lf));
+                 let mut s = SegScratch::default();
+-                room_segments::<FLAGGED_LANES, PREFETCH, true>(&mut tt_lf, orig_ptr, &mut s, 32);
++                room_segments::<FLAGGED_LANES, PREFETCH, true, false>(
++                    &mut tt_lf, orig_ptr, &mut s, 32, &[0; 256],
++                );
+                 let (mut a_scalar, mut a_detect) = (Vec::new(), Vec::new());
+                 s.assemble_reversed_with(&mut a_scalar, crate::Kernels::scalar());
+                 assert_eq!(a_scalar, want, "assemble_reversed scalar len={}", ll.len());
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..2506649b05 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2266,6 +2266,9 @@ pub struct OpenCellsOf<const FORCED: bool> {
+     /// (test only) blocks refused by `within_cap` or the open kernel's first pass
+     #[cfg(test)]
+     pub(crate) capped: usize,
++    /// (test only) blocks inverted straight from their symbols (`fallback_from_symbols`)
++    #[cfg(test)]
++    pub(crate) fronts: usize,
+ }
+ 
+ impl<const FORCED: bool> OpenCellsOf<FORCED> {
+@@ -2291,6 +2294,29 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
+         }
+     }
+ 
++    /// The block straight from its symbols (`Segmented::front_and_invert`), if its literals
++    /// alone show that `cap` refuses it: each is a record and the rows are at most `max_len`, so
++    /// `literals / max_len >= 0.21` gives `r/n >= 0.21`. None, before any work, for a block of
++    /// fewer symbols than that, as every full Wikidata block is.
++    pub(crate) fn fallback_from_symbols(
++        &mut self,
++        b: &crate::block::CompactSymbols,
++        r: &mut Runs,
++        out: &mut Vec<u8>,
++        k: Kernels,
++    ) -> Option<usize> {
++        let need = (b.max_len * OPEN_BAND.0).div_ceil(OPEN_BAND.1);
++        if FORCED || b.syms.bytes.len() < need {
++            return None;
++        }
++        let n = self.fallback.front_and_invert(b, r, need, out, k);
++        #[cfg(test)]
++        {
++            self.fronts += usize::from(n.is_some());
++        }
++        n
++    }
++
+     /// (test only) whether the open kernel takes the block outright, by its record count
+     /// alone (`cap` with no cap)
+     #[cfg(test)]
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index ded88cff74..e8f7ba4b87 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -141,7 +141,19 @@ impl Decoder {
+         }
+         let ptr = b.orig_ptr;
+         buf.settled_crc = None;
+-        let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
++        let takes_runs = s.inverse.reads_runs() && runs::takes_runs_compact(&b);
++        let inverted = if takes_runs {
++            s.inverse
++                .fallback_from_symbols(&b, &mut s.runs, &mut buf.pre, k)
++        } else {
++            None
++        };
++        let len = if let Some(n) = inverted {
++            if ptr as usize >= n || buf.pre.len() != n {
++                return None;
++            }
++            rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++        } else if takes_runs {
+             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
+@@ -685,6 +697,68 @@ mod pooled_contiguous_tests {
+         }
+     }
+ 
++    /// Words of a made-up language, each drawn on its own: many short runs in the last column
++    fn prose(len: usize) -> Vec<u8> {
++        let letters = noise(40_000);
++        let picks = noise(2 * len);
++        let mut out = Vec::with_capacity(len + 16);
++        for p in picks.chunks_exact(2) {
++            let w = usize::from(u16::from_le_bytes([p[0], p[1]])) % 5_000;
++            let word = &letters[8 * w..8 * w + 8];
++            let n = 2 + usize::from(word[7] % 6);
++            out.extend(word[..n].iter().map(|&b| b'a' + b % 26));
++            out.push(b' ');
++            if out.len() >= len {
++                break;
++            }
++        }
++        out.truncate(len);
++        out
++    }
++
++    /// The blocks whose table the front writes: dense and long enough, and no others
++    #[test]
++    fn dense_blocks_are_inverted_from_their_symbols() {
++        let k = Kernels::detect();
++        let dense = prose(700_000);
++        let mut planned = Vec::new();
++        let plain = &text(700_000)[..700_000];
++        for (raw, level) in [(&dense[..], "-9"), (plain, "-9"), (&dense[..60_000], "-1")] {
++            let enc = bzip2(raw, level);
++            let bit = candidates(&enc, 1).unwrap()[0];
++            let mut d = Decoder::default();
++            let mut buf = Buffer::default();
++            let max = u32::from(enc[3] - b'0');
++            let plan = d.plan(&enc, bit, max, &mut buf, k).unwrap();
++            assert_eq!(plan.len, raw.len());
++            planned.push(d.scratch.inverse.fronts);
++            direct(&enc, raw, 1, 0);
++            assert_eq!(decode_whole(&enc, 1, 1).unwrap().0, raw);
++            // a primary index of just the rows' number (24 bits, a bit after the CRC) is refused
++            // without a panic, whichever path the block takes
++            let mut bad = enc.clone();
++            let head = u32::from_be_bytes(bad[14..18].try_into().unwrap());
++            let rows = buf.pre.len() as u32;
++            let head = head & !(0xff_ffff << 7) | rows << 7;
++            bad[14..18].copy_from_slice(&head.to_be_bytes());
++            assert!(d.plan(&bad, bit, max, &mut buf, k).is_none());
++            // a flipped stored CRC (bytes 10 to 13) is still refused, and so is a primary index
++            // past the rows (the 24 bits after the CRC and the randomised bit)
++            for (at, bits) in [(12, 0x7f), (14, 0x7f)] {
++                let mut bad = enc.clone();
++                bad[at] = if at == 12 {
++                    bad[at] ^ bits
++                } else {
++                    bad[at] | bits
++                };
++                assert!(try_decode_into(&bad, &mut vec![0; raw.len()], 1).is_none());
++            }
++        }
++        let fast = usize::from(k.avx2 && cfg!(target_arch = "x86_64"));
++        // the first is dense; the second has too few literals; the third is too short
++        assert_eq!(planned, [fast, 0, 0]);
++    }
++
+     #[test]
+     fn multiple_streams_and_routes() {
+         let a = text(46_000);
+diff --git a/src/runs.rs b/src/runs.rs
+index 61e66e0f9d..85f98bca05 100644
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -203,6 +203,11 @@ impl Runs {
+         self.injective
+     }
+ 
++    /// Each byte's rows in the last block
++    pub(crate) fn counts(&self) -> &[u32; 256] {
++        &self.counts
++    }
++
+     #[inline]
+     fn records_slice(&self) -> &[u16] {
+         #[cfg(feature = "ideal-mtf")]
+@@ -943,6 +948,41 @@ pub(crate) fn front_compact(
+     }
+ }
+ 
++/// Entries past a run's start or end that its stores may reach (`front_avx2_u8`, `TABLE`)
++#[cfg(target_arch = "x86_64")]
++const TABLE_SLACK: usize = 16;
++
++/// The front with its rows written straight into the backward table, for a block whose table is
++/// walked whatever its records say: the entry of row i is `L[i] | rank << 8`, the rank being the
++/// count of L[i] in the rows before i. No records and no `fill`: the bucket base each entry of
++/// `fill`'s table includes, unknown until the last row, is added at each step of the walk
++/// instead (`bwt::walk_back_ranks`), from `r.counts`.
++///
++/// Some(n): `tt` holds the n <= `max_len` rows' entries and `r.counts` their counts, which sum to
++/// n; `r` holds no records. None, with `r` scratch and `tt` empty: fewer than `need` literals, no
++/// AVX2, or a block only `front_compact` handles (every refusal of a bad block is one), which
++/// the caller runs instead.
++pub(crate) fn front_table(
++    b: &crate::block::CompactSymbols,
++    r: &mut Runs,
++    tt: &mut TVector,
++    need: usize,
++    k: Kernels,
++) -> Option<usize> {
++    tt.0.clear();
++    #[cfg(all(
++        target_arch = "x86_64",
++        not(any(feature = "ideal-mtf", feature = "scan-oracle"))
++    ))]
++    if front_fast(k) && b.syms.pos256.is_empty() {
++        // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
++        // detected, and with no side entries every symbol is its byte.
++        return unsafe { front_avx2_u8::<true>(b, &b.syms.bytes, r, &mut tt.0, need) };
++    }
++    let _ = (b, r, tt, need, k);
++    None
++}
++
+ #[inline]
+ fn seq_is_injective(seq_to_unseq: &[u8; 256], eob: u16) -> bool {
+     let in_use = usize::from(eob).saturating_sub(1);
+@@ -973,7 +1013,7 @@ fn front_compact_with_syms(
+     if front_fast(k) && pos256.is_empty() {
+         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
+         // detected, and `pos256.is_empty()` guarantees every symbol in `bytes` is `< 256`.
+-        if let Some(n) = unsafe { front_avx2_u8(b, bytes, r) } {
++        if let Some(n) = unsafe { front_avx2_u8::<false>(b, bytes, r, &mut Vec::new(), 0) } {
+             r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+             return Ok(n);
+         }
+@@ -1104,6 +1144,10 @@ pub(crate) fn front_scalar_compact_with_syms(
+ /// comparisons). Pass 2 runs the identical 2-cycle 128-bit `(f0, f1)` `STEPS` loop reading
+ /// single-byte symbols (`movzbl`).
+ ///
++/// **`TABLE`:** the rows go to `tt` as the block's backward table (`front_table`) instead of to
++/// `f.runs` as records, if at least `need` symbols are literals; else `None`. With `TABLE`
++/// false, `tt` and `need` are unread.
++///
+ /// # Safety
+ ///
+ /// AVX2, BMI1, BMI2, LZCNT and POPCNT must be available. All pointer arithmetic obeys the
+@@ -1116,12 +1160,20 @@ pub(crate) fn front_scalar_compact_with_syms(
+ ///   reads `t < m & 63`; Pass 2 reads only set bits of `lit`, all `< end = m`.
+ /// - `f.runs` reserves `m + slack + 2` slots, `cnt: [u32; 256]` cannot overflow for
+ ///   `m < 2^24` and `max_len < 2^31`, and `tail` holds 224 initialized bytes at 64B alignment.
++/// - With `TABLE`, `tt` is empty and reserves `max_len + 64 * CAP + TABLE_SLACK` entries. A run
++///   of more than CAP rows is written only if it ends within `max_len`. Any other adds at most
++///   CAP rows, and `pos <= max_len` is checked after the last literal of each word of `lit`,
++///   which holds at most 64, so it starts at most at `max_len + 63 * CAP` and ends at most at
++///   `max_len + 64 * CAP`. A run's stores end at most `TABLE_SLACK` entries past its start or 7
++///   past its end, whichever is later.
+ #[cfg(target_arch = "x86_64")]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+-unsafe fn front_avx2_u8(
++unsafe fn front_avx2_u8<const TABLE: bool>(
+     b: &crate::block::CompactSymbols,
+     syms: &[u8],
+     f: &mut Runs,
++    tt: &mut Vec<u32>,
++    need: usize,
+ ) -> Option<usize> {
+     use std::arch::x86_64::*;
+     use std::mem::MaybeUninit;
+@@ -1133,6 +1185,10 @@ unsafe fn front_avx2_u8(
+     if b.max_len >= 1 << 31 || m >= 1 << 24 {
+         return None;
+     }
++    // (a rank has 24 bits in its entry, and the room walk takes at most 2^23 rows)
++    if TABLE && b.max_len > 1 << 23 {
++        return None;
++    }
+ 
+     // ---- Pass 1: 64-symbol `u8` bitmaps (2x32B loads, 0 vpack, 0 vpermq, 0 vptest) ----
+     let words = m / 64 + 3;
+@@ -1184,6 +1240,12 @@ unsafe fn front_avx2_u8(
+     f.lit.set_len(wi + 2);
+     f.one.set_len(wi + 2);
+     let end = m;
++    if TABLE {
++        let lits: usize = f.lit.iter().map(|w| w.count_ones() as usize).sum();
++        if lits < need {
++            return None;
++        }
++    }
+ 
+     // ---- Pass 2: 2-cycle 128-bit `(f0, f1)` `STEPS` and stack `[u32; 256]` counts ----
+     let s2u = &b.seq_to_unseq;
+@@ -1206,10 +1268,42 @@ unsafe fn front_avx2_u8(
+     f.runs.clear();
+     // A record for each literal and one for the block's first run, plus `slack` for runs > 127
+     // rows: a block within `max_len` needs at most `max_len / 127` extra records.
+-    f.runs.reserve(m + slack + 2);
++    if !TABLE {
++        f.runs.reserve(m + slack + 2);
++    }
+     let out0 = f.runs.as_mut_ptr();
+     let mut out = out0;
+     let mut cnt = [0u32; 256];
++    // (`TABLE`) the table, and the rows written
++    let mut pos = 0usize;
++    if TABLE {
++        tt.reserve(b.max_len + 64 * CAP as usize + TABLE_SLACK);
++    }
++    let table = tt.as_mut_ptr();
++    let lanes = _mm256_setr_epi32(0, 256, 512, 768, 1024, 1280, 1536, 1792);
++    let step = _mm256_set1_epi32(2048);
++    // The next `total >= 1` rows, all of byte `c`: each entry its byte and its rank among them
++    macro_rules! rows {
++        ($c:expr, $total:expr) => {{
++            let (c, total) = ($c as usize, $total as usize);
++            let rank = cnt[c];
++            cnt[c] = rank + total as u32;
++            let mut v = _mm256_add_epi32(_mm256_set1_epi32((c as u32 | rank << 8) as i32), lanes);
++            debug_assert!(pos + TABLE_SLACK.max(total + 7) <= tt.capacity());
++            // SAFETY: `pos + TABLE_SLACK` is within the reservation (the function's bounds)
++            _mm256_storeu_si256(table.add(pos) as *mut __m256i, v);
++            v = _mm256_add_epi32(v, step);
++            _mm256_storeu_si256(table.add(pos + 8) as *mut __m256i, v);
++            let mut w = 16;
++            while w < total {
++                v = _mm256_add_epi32(v, step);
++                // SAFETY: `w < total`, so the store ends at most 7 past the run's end
++                _mm256_storeu_si256(table.add(pos + w) as *mut __m256i, v);
++                w += 8;
++            }
++            pos += total;
++        }};
++    }
+     let mut big = 0u64;
+     let litp = f.lit.as_ptr();
+     let onep = f.one.as_ptr();
+@@ -1239,7 +1333,12 @@ unsafe fn front_avx2_u8(
+     macro_rules! emit {
+         ($c:expr, $total:expr, $span:expr) => {{
+             let (c, total): (u64, u64) = ($c, $total);
+-            if total > CAP as u64 {
++            if TABLE {
++                if total > CAP as u64 && ($span > 22 || pos as u64 + total > b.max_len as u64) {
++                    return None;
++                }
++                rows!(c, total);
++            } else if total > CAP as u64 {
+                 if $span > 22 {
+                     return None;
+                 }
+@@ -1292,7 +1391,14 @@ unsafe fn front_avx2_u8(
+     // SAFETY: `f.one` holds `m / 64 + 3 >= 1` words; `wi <= last < f.one.len()` below.
+     let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+     if open_len > 0 {
+-        long!(*s2u.as_ptr() as u64, open_len);
++        if TABLE {
++            if open_len > b.max_len as u64 {
++                return None;
++            }
++            rows!(*s2u.as_ptr(), open_len);
++        } else {
++            long!(*s2u.as_ptr() as u64, open_len);
++        }
+     }
+     if let Some(mut tz) = first {
+         let mut after = *onep.add(wi) >> 1;
+@@ -1332,6 +1438,9 @@ unsafe fn front_avx2_u8(
+                     return None;
+                 }
+                 emit!(c, count!(q, q2), q2 - q);
++                if TABLE && pos > b.max_len {
++                    return None;
++                }
+                 match next {
+                     Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
+                     None => break,
+@@ -1343,6 +1452,13 @@ unsafe fn front_avx2_u8(
+     if n > b.max_len as u64 {
+         return None;
+     }
++    if TABLE {
++        // SAFETY: the runs tile `0..pos` in order, each entry written by its own run's stores
++        // after any slack of an earlier run's; `pos <= max_len` was checked after the last word
++        tt.set_len(pos);
++        f.counts = cnt;
++        return Some(pos);
++    }
+     // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
+     f.runs.set_len(out.offset_from(out0) as usize);
+     f.counts = cnt;
+diff --git a/src/runs/tests.rs b/src/runs/tests.rs
+index 72749bc3ae..5b326ac01c 100644
+--- a/src/runs/tests.rs
++++ b/src/runs/tests.rs
+@@ -146,6 +146,8 @@ fn synthetic(rng: &mut Rng, syms_max: u64) -> Symbols {
+ /// What the checks have seen
+ #[derive(Default, Debug)]
+ struct Seen {
++    /// tables written by the front itself
++    fronts: usize,
+     ok: usize,
+     too_long: usize,
+     run_too_long: usize,
+@@ -198,6 +200,82 @@ fn check_walks(p: &[u32], tt: &bwt::TVector, orig: u32, seg: &mut bwt::SegScratc
+     }
+ }
+ 
++/// The table the front writes itself, against the compact scalar front's records (themselves
++/// checked against the column): refused where the block doesn't decode or has fewer than `need`
++/// literals, and otherwise the column's LF table with each entry's bucket base taken off; and
++/// its walk, against `bwt::walk`. Whether it was written: the kernel may leave a block that
++/// decodes to `front_compact`, exactly where `front_avx2_u8` leaves it to the scalar front.
++fn check_front_table(b: &Symbols, what: &str) -> bool {
++    let c = crate::block::CompactSymbols {
++        crc: b.crc,
++        orig_ptr: b.orig_ptr,
++        seq_to_unseq: b.seq_to_unseq,
++        syms: crate::block::SymBuf::from_u16_slice(&b.syms, b.eob),
++        eob: b.eob,
++        max_len: b.max_len,
++    };
++    let mut r = Runs::default();
++    let want = front_compact(&c, &mut r, Kernels::scalar()).ok();
++    let mut ll = Vec::new();
++    for &x in r.records() {
++        ll.resize(ll.len() + usize::from(x & 0xff), (x >> 8) as u8);
++    }
++    let counts = *r.counts();
++    let mut tt = bwt::TVector(vec![7; 5]);
++    assert!(front_table(&c, &mut r, &mut tt, 0, Kernels::scalar()).is_none());
++    let k = Kernels::detect();
++    let got = front_table(&c, &mut r, &mut tt, 0, k);
++    let Some(n) = got else {
++        assert!(tt.0.is_empty(), "{what}: a refused table's entries");
++        #[cfg(target_arch = "x86_64")]
++        if front_fast(k) && c.syms.pos256.is_empty() && b.max_len <= 1 << 23 {
++            // SAFETY: the kernels' features and the symbols, as `front_table` checks them
++            let records =
++                unsafe { front_avx2_u8::<false>(&c, &c.syms.bytes, &mut r, &mut Vec::new(), 0) };
++            assert!(records.is_none(), "{what}: only the table refused");
++        }
++        return false;
++    };
++    assert!(want == Some(n), "{what}: a table of {n} rows, not {want:?}");
++    assert!(n == ll.len() && *r.counts() == counts, "{what}: the rows");
++    let lf = lf_of(&ll);
++    let mut base = [0u32; 256];
++    for i in 1..256 {
++        base[i] = base[i - 1] + counts[i - 1];
++    }
++    let table = tt.0.clone();
++    assert!(table.len() == n, "{what}: the table's length");
++    for (i, (&e, &l)) in table.iter().zip(&lf).enumerate() {
++        assert!(
++            e + (base[(e & 255) as usize] << 8) == l,
++            "{what}: row {i}'s entry"
++        );
++    }
++    if n > 0 && n < 1 << 16 {
++        let mut t = bwt::TVector::new();
++        bwt::build(&ll, &counts, &mut t);
++        let orig = b.orig_ptr % n as u32;
++        let (mut plain, mut out) = (Vec::new(), vec![9u8; 3]);
++        bwt::walk(&t, orig, &mut plain);
++        let mut seg = bwt::SegScratch::default();
++        for segments in [1, 8, 64] {
++            // SAFETY: just checked: each entry with its base is the LF table's, below n
++            unsafe {
++                bwt::walk_back_ranks(&mut tt, r.counts(), orig, &mut out, &mut seg, segments, k)
++            };
++            assert!(
++                out == plain,
++                "{what}: the walk by ranks, {segments} segments"
++            );
++            assert!(tt.0 == table, "{what}: the table after the walk");
++        }
++    }
++    let literals = c.syms.bytes.iter().filter(|&&s| s > 1).count();
++    assert!(front_table(&c, &mut r, &mut tt, literals + 1, k).is_none());
++    assert!(front_table(&c, &mut r, &mut tt, literals, k) == Some(n));
++    true
++}
++
+ /// One block's symbols through both fronts and, where it decodes, both fills and the
+ /// backward walks, everything compared with the column's path
+ fn check_block(b: &Symbols, r: &mut Runs, seen: &mut Seen, what: &str) {
+@@ -231,6 +309,7 @@ fn check_block(b: &Symbols, r: &mut Runs, seen: &mut Seen, what: &str) {
+         }
+         seen.tables += 1;
+     }
++    seen.fronts += usize::from(check_front_table(b, what));
+     if let Ok(n) = want {
+         // the fill by shares, from the records the last front left (every front's are the
+         // same, above): one block in four
+@@ -336,6 +415,46 @@ fn miri_runs_synthetic_blocks() {
+         // every shape was reached: blocks, both errors, cut runs, deep literals
+         assert!(seen.ok > 1000 && seen.too_long > 100 && seen.run_too_long > 100);
+         assert!(seen.cut > 1000 && seen.deep > 1000, "{seen:?}");
++        #[cfg(target_arch = "x86_64")]
++        assert!(
++            !front_fast(Kernels::detect()) || seen.fronts > 1000,
++            "{seen:?}"
++        );
++    }
++}
++
++/// The front's own table at its bound: runs of just under and just over the record's cap, packed
++/// as close as their symbols allow, in blocks one row too long, exactly full, with a row to
++/// spare, and far too long, so that the rows run past `max_len` before a word's check
++#[test]
++fn miri_runs_front_table_bounds() {
++    let mut seq_to_unseq = [0u8; 256];
++    for (i, b) in seq_to_unseq.iter_mut().enumerate() {
++        *b = i as u8 ^ 0x55;
++    }
++    let fast = cfg!(target_arch = "x86_64") && Kernels::detect().avx2;
++    let runs = [0, 1, 7, 8, 15, 16, 125, 126, 127, 300];
++    // (Miri: a run at the cap, the most rows a word can hold unchecked)
++    for &run in if cfg!(miri) { &runs[7..8] } else { &runs[..] } {
++        let mut syms = Vec::new();
++        for i in 0..70 {
++            syms.push(2 + i % 40);
++            run_syms(run, &mut syms);
++        }
++        syms.push(41);
++        let n = 70 * (run as usize + 1) + 1;
++        for (max_len, fits) in [(n, true), (n + 1, true), (n - 1, false), (10, false)] {
++            let b = Symbols {
++                crc: 0,
++                orig_ptr: 5,
++                seq_to_unseq,
++                syms: syms.iter().copied().chain([200]).collect(),
++                eob: 200,
++                max_len,
++            };
++            let wrote = check_front_table(&b, &format!("runs of {run}, bound {max_len} of {n}"));
++            assert_eq!(wrote, fits && fast);
++        }
+     }
+ }
+ 

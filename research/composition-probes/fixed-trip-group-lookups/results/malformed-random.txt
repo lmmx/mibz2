@@ -1,0 +1,1 @@
+/tmp/hlc/random.dump: 1500 malformed cases agree: {"Err(SelectorOverrun)": 379, "Err(Truncated)": 375, "Ok(())": 746}
