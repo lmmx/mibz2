@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "8637616e33717320",
   "custody_deadline": "2026-12-24T09:49:19Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference for removing Open induction return-word construction work. native archives=0; verified terminal retirements=0; outstanding custody=1. First own-clone preflight in progress.",
   "requested": 2,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-24T07:49:19Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-24T07:49:19Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-24T07:49:54Z"
 }
