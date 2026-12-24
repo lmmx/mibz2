@@ -1,0 +1,64 @@
+{
+ "label": "ready",
+ "max_age_days": 7,
+ "light": {
+  "frontier.yml": {"check": "always"},
+  "no-ai-attribution.yml": {"no-ai-attribution": "always"},
+  "pre-commit.yml": {"pre-commit (all files)": "always"}
+ },
+ "requested": {
+  "CI.yml": {
+   "check-commit": "always",
+   "ledger": "always",
+   "linux (ubuntu-22.04, x86_64, auto)": "full",
+   "linux (ubuntu-22.04, aarch64, 2_28)": "full",
+   "windows (windows-latest, x64)": "full",
+   "macos (macos-15, x86_64)": "full",
+   "macos (macos-15, aarch64)": "full",
+   "sdist": "full"
+  },
+  "ab-recipe-validation.yml": {
+   "plan": "always",
+   "ab-recipe-validation": "always"
+  },
+  "test.yml": {
+   "changelog-policy": "always",
+   "scope": "always",
+   "rust": "full",
+   "moonshot": "full",
+   "fuzz-smoke": "full",
+   "submit": "submit",
+   "get-python-versions": "full",
+   "python (*)": "full",
+   "typing": "full"
+  }
+ },
+ "requested_by_path": {
+  "aarch64.yml": {
+   "tests (ubuntu-24.04-arm)": "always",
+   "tests (macos-15)": "always",
+   "miri": "always"
+  },
+  "bench.yml": {"bench": "always"},
+  "cells-gap.yml": {"untimed": "always"},
+  "fingerprint.yml": {"fingerprint": "always"},
+  "general-dispatch.yml": {
+   "compare (ubuntu-latest)": "always",
+   "compare (ubuntu-22.04)": "always"
+  },
+  "miri.yml": {"miri": "always"},
+  "occupancy.yml": {"occupancy": "always"},
+  "pmu.yml": {
+   "probe (1)": "always",
+   "probe (2)": "always",
+   "probe (3)": "always"
+  },
+  "site.yml": {
+   "pages": "always",
+   "build": "always",
+   "look": "always",
+   "lean-docs": ["research/lean-bwt/**", "docs/scripts/build_lean_docs.py"]
+  },
+  "walk-stats.yml": {"walk-stats": "always"}
+ }
+}
