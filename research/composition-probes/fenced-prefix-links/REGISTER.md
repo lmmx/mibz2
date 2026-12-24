@@ -158,3 +158,25 @@ builds for physical review. Distinct and guard VM results are
 diagnostics. The repository's physical guardrails, uncertainty,
 memory and exact-head rules remain binding regardless of this
 screen. No launch or acceptance on VM results.
+## Dispatch clarification, before any whole-call data
+
+The VM has a four-CPU quota. `parallel::whole_output_workers` also
+requires eight physical cores for the public direct route. The
+public VM call therefore cannot exercise the new program. Keep its
+planned cells as negative controls. In **addition**, at the same
+worker counts and repetitions, compare the entire direct call via
+`attempt_budget` and fall back on refusal through the unchanged
+public dispatch, including the returned error. This changes the
+hardware eligibility test in the lab only. Nothing in either
+algorithm or in input/resource admission is relaxed. The ratio gate
+above must pass on the explicit direct route, and a material public
+regression is an objection. A public VM win without the direct route
+is never evidence. The direct comparison includes every block and
+fresh output, including growth beyond the initial reservation.
+Hardware runs, if justified, still need the real public dispatch.
+
+Padding for a statically bounded safe 12-lane chase is charged to
+live memory and wall. The graph remains m packed slots, but the
+allocation can now grow to the next power of two. Report it and
+the dictionary/AA buffers. Diagnostic exports count charges without
+timing. All original eligibility gates applying to input remain.
