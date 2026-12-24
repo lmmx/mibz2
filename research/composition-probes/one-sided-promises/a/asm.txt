@@ -1,0 +1,46 @@
+default c38a5bf9fec5c283ae8fd4e5ebe1919200759828e93ae60ca1c71dc74c1beffa
+<mibz2::open::Kernel>::induced_out_scratch_flat lines 1883 callers 4
+50d5d:	e8 1e 8e 06 00       	call   b9b80 <<mibz2::open::Kernel>::induced_out_scratch_flat>
+<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2 lines 358 callers 1
+b04c4:	e8 47 54 01 00       	call   c5910 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2>
+<mibz2::open::Kernel>::promised::<true, false> lines 917 callers 2
+5110f:	e8 ac b3 05 00       	call   ac4c0 <<mibz2::open::Kernel>::promised::<true, false>>
+mibz2::open::endpoint::out_scratch_flat::owner::order::acquire::<true, mibz2::open::endpoint::out_scratch_flat::flat_atom> lines 513 callers 2
+ab63e:	e8 cd d0 03 00       	call   e8710 <mibz2::open::endpoint::out_scratch_flat::owner::order::acquire::<true, mibz2::open::endpoint::out_scratch_flat::flat_atom>>
+mibz2::open::endpoint::out_scratch_flat::owner::order::run::<true, false, <mibz2::open::Kernel>::promised<true, false>::{closure#0}> lines 408 callers 1
+ac6d3:	e8 d8 b9 03 00       	call   e80b0 <mibz2::open::endpoint::out_scratch_flat::owner::order::run::<true, false, <mibz2::open::Kernel>::promised<true, false>::{closure#0}>>
+bm8 vector_moves 4
+c5b00:	c4 a1 7c 10 04 19    	vmovups (%rcx,%r11,1),%ymm0
+c5b06:	c4 a1 7c 10 0c 11    	vmovups (%rcx,%r10,1),%ymm1
+c5b0f:	c5 fc 11 04 31       	vmovups %ymm0,(%rcx,%rsi,1)
+c5b18:	c5 fc 11 0c 11       	vmovups %ymm1,(%rcx,%rdx,1)
+paid vector_moves 6
+e834b:	c4 c1 7c 10 04 03    	vmovups (%r11,%rax,1),%ymm0
+e8351:	c5 fc 11 44 24 70    	vmovups %ymm0,0x70(%rsp)
+e8372:	c4 c1 7c 10 02       	vmovups (%r10),%ymm0
+e837c:	c4 c1 7c 11 04 03    	vmovups %ymm0,(%r11,%rax,1)
+e8398:	c5 fc 10 44 24 70    	vmovups 0x70(%rsp),%ymm0
+e839e:	c4 81 7c 11 04 03    	vmovups %ymm0,(%r11,%r8,1)
+jcc32 e7a08c43bcc95155de9ba9b8f4d4f1fef6007eb8c3dddc82e1535f9312265ad3
+<mibz2::open::Kernel>::induced_out_scratch_flat lines 1927 callers 4
+510cd:	e8 ae bb 06 00       	call   bcc80 <<mibz2::open::Kernel>::induced_out_scratch_flat>
+<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2 lines 361 callers 1
+b317f:	e8 9c 5f 01 00       	call   c9120 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2>
+<mibz2::open::Kernel>::promised::<true, false> lines 941 callers 2
+5147f:	e8 9c db 05 00       	call   af020 <<mibz2::open::Kernel>::promised::<true, false>>
+mibz2::open::endpoint::out_scratch_flat::owner::order::acquire::<true, mibz2::open::endpoint::out_scratch_flat::flat_atom> lines 536 callers 2
+ae152:	e8 e9 f2 03 00       	call   ed440 <mibz2::open::endpoint::out_scratch_flat::owner::order::acquire::<true, mibz2::open::endpoint::out_scratch_flat::flat_atom>>
+mibz2::open::endpoint::out_scratch_flat::owner::order::run::<true, false, <mibz2::open::Kernel>::promised<true, false>::{closure#0}> lines 453 callers 1
+af237:	e8 44 db 03 00       	call   ecd80 <mibz2::open::endpoint::out_scratch_flat::owner::order::run::<true, false, <mibz2::open::Kernel>::promised<true, false>::{closure#0}>>
+bm8 vector_moves 4
+c9322:	c4 a1 7c 10 04 19    	vmovups (%rcx,%r11,1),%ymm0
+c9328:	c4 a1 7c 10 0c 11    	vmovups (%rcx,%r10,1),%ymm1
+c9331:	c5 fc 11 04 31       	vmovups %ymm0,(%rcx,%rsi,1)
+c933a:	c5 fc 11 0c 11       	vmovups %ymm1,(%rcx,%rdx,1)
+paid vector_moves 6
+ed02a:	c4 c1 7c 10 04 03    	vmovups (%r11,%rax,1),%ymm0
+ed030:	c5 fc 11 44 24 70    	vmovups %ymm0,0x70(%rsp)
+ed058:	c4 c1 7c 10 02       	vmovups (%r10),%ymm0
+ed062:	c4 c1 7c 11 04 03    	vmovups %ymm0,(%r11,%rax,1)
+ed07e:	c5 fc 10 44 24 70    	vmovups 0x70(%rsp),%ymm0
+ed084:	c4 81 7c 11 04 03    	vmovups %ymm0,(%r11,%r8,1)
