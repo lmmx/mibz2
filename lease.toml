@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can repeated unedited pairs of LONG Program codes with identical bridges of up to two short codes reuse one earlier contiguous result and one combined CRC action for material fresh Wikidata x4 savings after all costs?"
 checkpoint = "research/long-pair-replay"
 base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
-released = false
+released = true
