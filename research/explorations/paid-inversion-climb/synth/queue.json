@@ -1,0 +1,212 @@
+[
+ {
+  "id": "cell-identifiers",
+  "kind": "cell",
+  "priority": 0.91,
+  "cell": "identifiers"
+ },
+ {
+  "id": "cell-composition",
+  "kind": "cell",
+  "priority": 0.9,
+  "cell": "composition"
+ },
+ {
+  "id": "cell-distinct",
+  "kind": "cell",
+  "priority": 0.89,
+  "cell": "distinct"
+ },
+ {
+  "id": "cell-algebra",
+  "kind": "cell",
+  "priority": 0.88,
+  "cell": "algebra"
+ },
+ {
+  "id": "cell-format",
+  "kind": "cell",
+  "priority": 0.87,
+  "cell": "format"
+ },
+ {
+  "id": "seed-dyn-rope-elim-fused-sealwire",
+  "kind": "seed",
+  "title": "Rope word joins in elimination, fused seal+wire materialisation",
+  "sig": "Arena+ThinQ->Links",
+  "brief": "Arena+ThinQ->Links (budget 46.16; replaces eliminate+seal+wire 56.744). Elimination joins write 8 B rope nodes (left,right) instead of tape copies (x1: 1,647,746 puts, 32.9 MB tape, ~2.7x over the ~12 MB final dictionary); one seal pass in retained-rank order materialises only final band words and writes links[dst..dst+w] = code<<bits|q[k..k+w] in the same band loop. lb 25.60 / est 45.66 (margin 0.5). Exactness Elimination.lean:935, unchecked. Precedent: L16 8 B SLP rules lost 1.110x. Kill first: Python replay of dsl.elim_from_arena with ropes; prune if expansion visits exceed puts. p 0.03.",
+  "prior": "grammar-slp",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.515
+ },
+ {
+  "id": "seed-dyn-rope-elim-materialize-strips",
+  "kind": "seed",
+  "title": "Rope elimination with final-word materialisation at seal (from strips)",
+  "sig": "Strips->Bands",
+  "brief": "Strips->Bands (budget 42.67; replaces arena+eliminate+seal 53.251), D1 rope-elim-materialize: existing arena 9.819 + elim_rope (rope-node joins, no tape copies; lb 12.01 / est 20.3) + seal_materialize (InducedRope->Bands, final band words only; lb 7.90 / est 17.19). lb 29.73 / est 47.31: misses by 4.6 without the wire fusion. Shares the library step elim_rope with the Arena+ThinQ->Links rope pick; decisive counts are rope-node reachability and expansion visits (Python elimination replay, build-free). Precedents: L16 SLP 1.110x, #4010 nested composition 1.97x. p 0.02.",
+  "prior": "grammar-slp",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.51
+ },
+ {
+  "id": "seed-dyn-class-string-matching-prune",
+  "kind": "seed",
+  "title": "Class-string stable matching for bands (recorded prune F4)",
+  "sig": "Strips->Bands",
+  "brief": "Strips->Bands D2 class-string-matching, recorded PRUNE (seed F4). F1 (PROVED equal-word monotonicity: AlphabetDagElim.lean:182, LiteralMonotone.lean:40) makes links a stable matching per word class (j-th X-occurrence to j-th Y-occurrence), but a per-row ClassStr needs one stable counting-sort scatter over m rows with D <= 2^11 classes: m x radix_pass_4b 2.9 ns = 77.05 ms, above every construction budget. Reopen only with a class matcher at band granularity (b << m) that removes that scatter; otherwise record the STOP. p 0.005.",
+  "prior": "order-monotone",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.5025
+ },
+ {
+  "id": "seed-dyn-census-floor-order",
+  "kind": "seed",
+  "title": "Rauzy elimination order at the proved step floor (census-floor order)",
+  "sig": "Strips->Bands",
+  "brief": "Strips->Bands D3 census-floor-order (seed: effectively pruned). Rauzy order at the proved floor of 1,831,217 steps (L4) vs 2,668,970 shipped: steps x 4.5 ns = 8.24 + puts 9.15 + 3.13 + existing arena and seal gives lb 41.10 (margin 1.6 under 42.67); est ~50.3 assumes the census rescue's best case of <= 5 ns a step for scheduling, while measured scheduling was 6-8 probes at 15-20 ns each. Elimination schedules belong to the live card elim-order-expensive-steps (respect it; price jointly with the exact-chain fold). p 0.005.",
+  "prior": "iet-dynamics",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.5025
+ },
+ {
+  "id": "seed-dyn-rope-elim-materialize-arena",
+  "kind": "seed",
+  "title": "Rope elimination with final-word materialisation at seal (from arena)",
+  "sig": "Arena->Bands",
+  "brief": "Arena->Bands (budget 32.85; replaces eliminate+seal 43.432), D1 rope-elim-materialize: elim_rope (joins write 8 B rope nodes, not tape copies; lb 12.01 / est 20.3, incl. rope writes 1,647,746 x 1 ns UNKNOWN) + seal_materialize (final band words only; lb 7.90 / est 17.19). lb 19.91 / est 37.49 (over budget by 4.64). Same mechanism as the Strips->Bands rope pick without the arena. Kill first: Python elimination replay counting reachable rope nodes and expansion visits against puts (the L16 failure cause), then a Callgrind join-share screen (stop below 30%). p 0.02.",
+  "prior": "grammar-slp",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.51
+ },
+ {
+  "id": "seed-dyn-links-tour-chase-prunes",
+  "kind": "seed",
+  "title": "Links->Tour chase bodies: split-target chase and tour-space anchors (recorded prune)",
+  "sig": "Links->Tour",
+  "brief": "Links->Tour (budget 32.06): recorded PRUNE, both decompositions. split-target-chase (chase targets only, then gather codes): lb = m x 0.5 ns L2 hop + m x 0.76 ns gather floor = 33.48 > 32.06; 18-bit targets still need 2.25 B/row, beyond L2. tour-space-anchors: lb = 42.644 - 4.58 lane-drain ceiling = 38.06. With the corrected chase (~29.2, map/prices.md e) the budget is ~18.6, under the hop floor m x 0.98 ns = 26.04: no chase body exists while m is unchanged. Record the STOP; reopen only with a body that cuts m. p 0.005.",
+  "prior": "perm-cycles",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.5025
+ },
+ {
+  "id": "seed-dyn-bands-tour-chase-prunes",
+  "kind": "seed",
+  "title": "Bands+ThinQ->Tour: class-matched chase and branch-free wire then chase (recorded prune)",
+  "sig": "Bands+ThinQ->Tour",
+  "brief": "Bands+ThinQ->Tour (budget 45.38): recorded PRUNE, both decompositions. class-matched-chase (chase psi_thin o E without links; each hop a band-directory rank in L1, 0.67 ns, then a queue load in L2, 1.33 ns): lb = m x 2.00 = 53.14 > 45.38. branchfree-wire-then-chase: lb = m x 0.214 + chase 42.644 = 48.33 > 45.38 (est 49.8); at corrected chase prices the budget falls by ~13.4. Record the STOP; reopen only with a body that removes the per-hop rank plus load. p 0.005.",
+  "prior": "succinct-rank",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
+  "priority": 0.5025
+ },
+ {
+  "id": "seed-words-chainfold-nodebuild",
+  "kind": "seed",
+  "title": "Exact-chain strip fold fused into node build",
+  "sig": "Strips+ThinQ->Links",
+  "brief": "Strips+ThinQ->Links (budget 55.98; replaces arena+eliminate+seal+wire 66.563). A strip y whose LF-image is exactly strip x (to_y==from_x, w_y==w_x) is a unary run-graph node (CDAWG-edge analogue; lf_const_run_translate BWT.lean:140): drop x before node build, y carries the word. Found by one compare per element in node build's existing two-order walk. x1: 36.09% of strips are exact images; nodes -37.1%, steps -20.4%, puts -22.0%. lb 49.5 / est 58.5 (misses ~2.5). Record: precollapse M1 neutral (+85.3 VM ms discovery). Kill 1 (build-free): removed node emissions on 16 captures (~37%). p 0.05.",
+  "prior": "automata-context",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
+  "priority": 0.525
+ },
+ {
+  "id": "seed-words-chainfold-merge-pass",
+  "kind": "seed",
+  "title": "Exact-chain strip fold as a separate branch-free merge pass",
+  "sig": "Strips+ThinQ->Links",
+  "brief": "Strips+ThinQ->Links (budget 55.98): exact-chain fold with discovery as its own branch-free merge pass over the sorted strips and image_order (lb 0.8 / est 1.5) plus StripCompact stream compaction with gap merge (lb 0.3 / est 0.8); node build untouched (the conservative implementation). Totals lb 50.2 / est 59.9. Downstream savings as the node-build fold (36.09% of strips exact x1; nodes -37.1%, steps -20.4%); the wire share (-19.0 VM ms x4) has an UNKNOWN mechanism. Record precollapse M1: dead strips still branch in node_build. p 0.03.",
+  "prior": "simd-streaming",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
+  "priority": 0.515
+ },
+ {
+  "id": "seed-words-chainfold-pairedgap",
+  "kind": "seed",
+  "title": "Exact-chain strip fold plus P0 paired-gap layout",
+  "sig": "Strips+ThinQ->Links",
+  "brief": "Strips+ThinQ->Links (budget 55.98): node-build exact-chain fold plus P0 paired-gap (#3449/#3629: B-predecessor v load hoisted into wx >= wy; zero discovery). P0 alone -28.7 VM ms x4 = -3.09 x1 i9, unshipped and VM-only (caveated); 0.63x overlap with the node cut gives ~-1.9 (arena -1.70, eliminate -0.89, seal +0.64). Totals lb 46.0 / est 56.5: the only decomposition whose est is near budget. Next: the fold's removed node emissions on the captures, then the P0 overlap with the node cut. p 0.04.",
+  "prior": "fusion-representation",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
+  "priority": 0.52
+ },
+ {
+  "id": "seed-words-rankcut-level-composition",
+  "kind": "seed",
+  "title": "Branch-free level-batched nested composition with rank cuts",
+  "sig": "Strips->Bands",
+  "brief": "Strips->Bands (budget 42.67): level-synchronous composition on the container forest (83.2% of strip images lie in one strip x1). A strip's pieces = its container's pieces cut to the image by two rank queries on a piece-start bitvector (~112 KB, L2) + bulk translated copy, stream-compacted, no per-piece branches; words as suffix references, only distinct LONG words (24-157 KiB/block) flattened at seal; exact-chain fold pre-pass. lb 15.2 / est ~48, unc 1.0. #4010 v1/v2 died on control flow (1.52x instr, 2.57x misp). Kill: simulate the level schedule; STOP if work > ~3x compositions. p 0.03.",
+  "prior": "succinct-rank",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
+  "priority": 0.515
+ },
+ {
+  "id": "seed-words-chainfold-strips-bands",
+  "kind": "seed",
+  "title": "Exact-chain strip fold for band construction (no wire share)",
+  "sig": "Strips->Bands",
+  "brief": "Strips->Bands (budget 42.67; replaces arena+eliminate+seal 53.251): the node-build exact-chain fold without the wire share (ExactChainMatch, ChainResolve, then arena, eliminate and seal on FoldedStrips). lb 40.9 / est 47.2. Shows the fold clears the bar only with the UNKNOWN wire share or with P0. PROVED by exhaustive check: possible(FoldedStrips->Bands) and (->Induced) True; lossy control False. Decisive: whether eliminate_narrow_bm8_avx2 keeps the record's per-step saving, and the removed node emissions. p 0.02.",
+  "prior": "automata-context",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
+  "priority": 0.51
+ },
+ {
+  "id": "seed-words-aa-interval-fused-sealwire",
+  "kind": "seed",
+  "title": "O(1) interval aa-band predicate enabling a branch-free fused seal+wire",
+  "sig": "Induced+ThinQ->Links",
+  "brief": "Induced+ThinQ->Links (budget 13.5; replaces seal+wire 24.078 priced, ~31.3 real). A band's successor ranks are a consecutive slice of byte a's queue (code.md 5.9), so the RLE1 aa-band predicate is an O(1) interval test per band against ret_start[a]..ret_start[a+1]; this frees a branch-free AVX2 band store fused with seal's per-band push. lb 10.1 / est 20.9; real saving ~7.6 < bar unless seal's 9.3 ns/band falls toward 3. Other lenses: dynamics lb 13.39 / est 17.9, systems lb 16.0 (pruned). Reads ret_start: price on master and #3940 3e28f5db. Keep for composition. p 0.02.",
+  "prior": "order-monotone",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
+  "priority": 0.51
+ },
+ {
+  "id": "seed-sys-output-l3-evict",
+  "kind": "seed",
+  "title": "Evict finished output lines from L3 after the CRC pass (CLFLUSHOPT)",
+  "sig": "RawRuns->Output",
+  "brief": "RawRuns->Output (budget 335.11): after Finish's 32 KiB CRC tile pass, one CLFLUSHOPT per 64 B output line (3,276,526 lines x1; no CLWB/CLDEMOTE on Comet Lake) keeps the destination's L3 footprint at 1-2 tiles a worker. EvictOutput est 9.8 (3 ns/line, UNKNOWN) / lb 0.8; recovered memory est 8.6 / lb 27.2 (L194: 4.5-5.6 IMC B/B with the whole-output destination vs 1.1-1.3). est 346.9 fails, lb 319.3. Decisive: IMC B/B readback on the current direct x4 call; if 4.5-5.6 holds, 10 GB/s exceeds the 33.9 GB/s ceiling (3.39 B/B) for any CPU-only body. New to record. p 0.05.",
+  "prior": "memory-locality",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
+  "priority": 0.525
+ },
+ {
+  "id": "seed-sys-chase-huff-coschedule",
+  "kind": "seed",
+  "title": "Co-schedule next block's Huffman decode inside the chase's idle issue slots",
+  "sig": "RawRuns->Tour",
+  "brief": "RawRuns->Tour (budget 207.28): while block i's 12-lane chase runs, decode block i+1's Huffman symbols in 10-15-symbol chunks between lane rounds. The chase leaves ~22.5 issue slots per hop idle (IPC 1.12; 597 M x1); Huffman needs 336 M instr (56%), L1-resident, no extra fill buffers. FusedChaseHuff est 70.9 (chase x1.20 for spills + 55% unhidden) vs 78.4 separate; lb 48.4. Total est 210.3 fails, lb 187.8. Held: scanner-window-composition (kernel unchanged), low-thread-open-unification (parallel.rs). Chase price is stale (dyn F6). Kill: offline chase+scanner microbench on one block. p 0.04.",
+  "prior": "speculation-repair",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
+  "priority": 0.52
+ },
+ {
+  "id": "seed-sys-wire-run-contract",
+  "kind": "seed",
+  "title": "Literal contraction fused into wiring at run granularity (CLinks, LitMap)",
+  "sig": "Induced+ThinQ->Output",
+  "brief": "Induced+ThinQ->Output (budget 183.97): alphabet-DAG literal contraction fused into wiring per run, 4 B links at original row index. Seal emits LitMap (0.5); wiring flags pulled targets by L1 LitMap gather; per run of pulled targets (4,028 runs/block, 10.49 rows) one affine band lookup; writes CLinks. Exact on 13,428 small cases (K=1,3,inf); cycle safety AlphabetDagElim.lean:79. Cuts 31.45% (K=1) / 42.80% (K=3) of visits (dev). K3 est 193.5 / lb 156.8; K1 193.7 / 167.5. Decisive: realised ns per removed visit (L138 1.074x; 60% haircut). Bands+ThinQ->Output variant ~4-5 ms more. p 0.03.",
+  "prior": "graph-contraction",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
+  "priority": 0.515
+ },
+ {
+  "id": "seed-sys-chase-mtf-coschedule",
+  "kind": "seed",
+  "title": "Co-schedule next block's inverse MTF inside the chase's idle issue slots",
+  "sig": "Syms->Tour",
+  "brief": "Syms->Tour (budget 165.70): co-schedule block i+1's inverse MTF in the idle issue slots of block i's chase (same placement as the Huffman co-schedule, lighter on holds). MTF IPC 2.68, 26.24 instr/run, 428 M x1 = 72% of the chase's free slots. est: chase x1.2 + 70% of MTF unhidden = 74.0 vs 75.2 separate; total est 175.1 fails, lb 155.6 (x1.05, 30% unhidden). Code-adjacent to the program-retained-ranks hold (#3940): must not produce run records; price on master and 3e28f5db. Chase price is stale (dyn F6). p 0.02.",
+  "prior": "speculation-repair",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
+  "priority": 0.51
+ },
+ {
+  "id": "seed-sys-copy-phrase-spell",
+  "kind": "seed",
+  "title": "LZ77 phrase-copy spelling from recent output (PhraseTable constructor open)",
+  "sig": "Links->Output",
+  "brief": "Links->Output (budget 159.89): copy-phrase-spell, LZ77 phrase copies from recent output, priced from the systems side; PhraseTable constructor OPEN. 4.93 M phrases x1, 42.5 B a phrase; dispatch ~6 ns (29.6 ms), byte copies 10.5 ms, floors 54.99, phrase-head chasing 7.9. est 163.0 with a 60 ms constructor; lb 91.3 (constructor >= one pass over links, 8 ms); boundary mispredicts up to 18 ms. STOP record: L283, #4029 37.7x, twins 3.21x. Charge the constructor's identifying work on the whole set (#4010 twins: 71.7 ms vs 17.6 allowed). p 0.02.",
+  "prior": "words-repetitions",
+  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
+  "priority": 0.51
+ }
+]

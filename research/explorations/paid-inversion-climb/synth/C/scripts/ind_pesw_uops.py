@@ -63,6 +63,40 @@ PESW_FLOOR = [
     ("window flag tests (2) ", 1),
     ("loop branch (test left + jnz; failed exits from the cold path)", 1),
 ]
+# TIGHT listing: the same body with the most flag and value reuse I can find (the side difference dA = aw - bw
+# sets the flags the tail and window selects use; one min(wx, wy) gives `both`; t = m + n is shared by end and
+# the joined word). Still no spills.
+PESW_TIGHT = [
+    ("cmp aw,bw; w = min (mov, cmova); gt, eq (seta, sete)", 5),
+    ("range guard (lea, cmp+jae); left -= w macro-fused with the loop jnz", 3),
+    ("x == y exit (cmp+je)", 1),
+    ("P, base, pP selects (mov+cmov each)", 6),
+    ("side base A_s = A + 4*gt (movzx, lea)", 2),
+    ("back exit pP == base (cmp+je)", 1),
+    ("C1 at D = 2: W_s1 select (mov, cmov), base == W_s1 (cmp+je)", 3),
+    ("base16 (shlx) + two u16 anchor loads", 3),
+    ("Qa = eq ? prev(base,s) : base (test, mov, cmov)", 3),
+    ("P16, pP16, Qa16, nq16 (shlx each)", 4),
+    ("next(pP,s)=0, next(Qa,s)=P, prev(nq,s)=P", 3),
+    ("link(P,s) = Qa | nq<<16 (shlx, or, store)", 3),
+    ("ww(P) = w | word<<32 (shlx, or, store)", 3),
+    ("eq unlink at eq ? W1A : DUMMY (mov, test, cmov, shlx, store)", 5),
+    ("m, n, pa, pb (shrx, shrx, bzhi, bzhi)", 4),
+    ("two 32 B loads", 2),
+    ("t = m+n, end = stop+t (lea, lea)", 2),
+    ("both = min(wx,wy) != 0 (mov, cmp, cmova, test) and guard (m|n) > 32 | end > limit (mov, or, cmp, "
+     "setcc x2, or+jnz)", 10),
+    ("p2 = both ? stop+m : stop (lea, cmov)", 2),
+    ("two 32 B stores", 2),
+    ("word = both ? (t<<19 | stop) : (wx | wy) (shlx, or, mov, or, cmov)", 5),
+    ("stop = both ? end : stop (cmov)", 1),
+    ("C2: cached head := ww(P) where W_tA == P (cmp, cmove; both sides)", 4),
+    ("dB = bw - aw, dA = aw - bw (mov, sub x2; the second sets the flags of cmp aw,bw)", 4),
+    ("side 0 tails: x' (cmovbe), aw' (mov, cmova), wx' (rorx, cmovbe)", 5),
+    ("side 1 tails: y' (cmovae), bw' (mov, cmovb), wy' (rorx, cmovae)", 5),
+    ("side 0 window: shlx W0B, ww(W0B) u64 load, prev(W0B,0) u16 load, 3 cmov", 6),
+    ("side 1 window: the same", 6),
+]
 SPILLS = [
     ("spill traffic, D = 2: about 7 values over 15 GPRs; loop-carried ones updated every step pay a load "
      "and a store, read-only ones a micro-fused load (estimate)", 10),
@@ -83,6 +117,16 @@ def bm8_hot():
 
 def ms_per_uop_step(ipc):
     return (1.0 / ipc) / GHZ * STEPS_X1 / 1e6     # ns a step -> ms x1
+
+
+def bm8_bcm():
+    out = {}
+    for b, c in BLOCKS.items():
+        acc = parse(b)
+        st = c["steps"]
+        out[b] = sum(v[2] for (f, l), v in acc.items()
+                     if f == "out_scratch_flat.rs" and (2060 <= l <= 2245 or 2640 <= l <= 2760)) / st
+    return out
 
 
 def main():
@@ -129,11 +173,32 @@ def main():
     be = rm_ceil / ms_per_uop_step(4)
     print(f"   break-even added uops at the IPC-4 floor and the ceiling pool: {be:.1f} a step "
           f"(the floor listing adds {d_floor:.1f})")
-    # the whole elimination mispredict pool at zero added cost (class-2 bound)
-    for b in ("b1", "b51", "b379"):
-        pass
-    print(f"   every elimination mispredict removed at zero cost (0.892/step, b51 incl. guard and cold path): "
-          f"{0.892 * MISS_NS * STEPS_X1 / 1e6:.2f} ms x1 < bar 10.58")
+    tight = sum(u for _i, u in PESW_TIGHT)
+    d_tight = tight - bm8_uops
+    print(f"\nTIGHT listing {tight} fused uops (no spills): added +{d_tight:.1f}; CEILING (IPC 4, ceiling pool) "
+          f"{net(rm_ceil, d_tight, 4):+.2f} ms x1; realistic (mean pool) IPC 3.6 {net(rm_mean, d_tight, 3.6):+.2f}, "
+          f"IPC 3.17 {net(rm_mean, d_tight, 3.17):+.2f}")
+    # cross-check against the one measured branchless step (L192 arm L, journal 2026-12-18 round 3:130)
+    win_only = 3 + 4 + 12          # C1 select+test, C2 selects, the two refills; everything else a window-less
+    print("cross-check: L192 arm L (branchless type/equality/empty step, no window) measured Ir 128.0 vs 87.7 "  # step needs
+          f"= +40.3 a step; the TIGHT listing without its window-only items (C1, C2, refill: {win_only}) adds "
+          f"+{d_tight - win_only:.1f}")
+    # modern-predictor screen (ind_pesw_predictors.py, x1 pooled): the removable pool may be smaller than callgrind's
+    for name, r in (("gshare-16 model", 0.562), ("TAGE model", 0.574)):
+        pool = r * MISS_NS * STEPS_X1 / 1e6
+        print(f"   with the {name} pool {r:.3f}/step = {pool:.2f} ms: CEILING (TIGHT, IPC 4) "
+              f"{net(pool, d_tight, 4):+.2f}; realistic (FLOOR, IPC 3.6) {net(pool, d_floor, 3.6):+.2f}")
+    # non-additive bound: shipped step time minus PES-W's issue-floor time (no latency, no stall, IPC 4)
+    cold_uops = min(h["cold"] for h in hot.values()) - 1.11   # cold Ir minus its branches (largest Bc)
+    t_floor = (tight + cold_uops) / 4 / GHZ
+    for lab, t_bm8 in (("kernel-bench / lower corrected (vocab/prices.md:124)", 6.8),
+                       ("upper corrected", 9.2)):
+        print(f"   non-additive bound, BM8 at {t_bm8} ns a step ({lab}): PES-W issue floor {t_floor:.2f} ns a step "
+              f"-> at most {(t_bm8 - t_floor) * STEPS_X1 / 1e6:+.2f} ms x1")
+    bcm = bm8_bcm()
+    worst = max(bcm.values())
+    print("   whole elimination kernel Bcm a step (hot + cold): " + ", ".join(f"{b} {v:.3f}" for b, v in bcm.items()) +
+          f"; every one removed at zero cost: {worst * MISS_NS * STEPS_X1 / 1e6:.2f} ms x1 < bar 10.58")
 
 
 if __name__ == "__main__":

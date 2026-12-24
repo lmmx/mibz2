@@ -12,3 +12,13 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | seed-triage | R01 | seed-dyn-links-tour-chase-prunes | pruned | corrected Links->Tour budget about 18.6 is under the hop floor m x 0.98 ns = 26.04: no chase body while m is unchanged | synth/W00/ |
 | seed-triage | R01 | seed-dyn-bands-tour-chase-prunes | pruned | lb 53.14 and 48.33 above budget 45.38 | synth/W00/ |
 | seed-triage | R01 | seed-words-aa-interval-fused-sealwire | sub-bar | realised saving about 7.6 < bar 10.58; kept for composition | synth/W00/ |
+| climb | R01 | c1 | cell-mtf | pruned | ceiling 8.53 est 3.7 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/mtf.md |
+| climb | R01 | c2 | cell-front-joint | pruned | ceiling 11.05 est 3 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/front-joint.md |
+| climb | R01 | c3 | cell-huffman | pruned | ceiling 2.7 est 1.5 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/huffman.md |
+| climb | R01 | c4 | cell-huffman | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/huffman.md |
+| climb | R01 | c5 | cell-induction | pruned | ceiling 8.69 est 3.5 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/induction.md |
+| climb | R01 | c6 | cell-mtf | sub-bar | ceiling 3.81 est 1.5 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/mtf.md |
+| climb | R01 | c7 | cell-huffman | pruned | ceiling 2.57 est -0.15 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/huffman.md |
+| climb | R01 | c8 | cell-front-joint | pruned | ceiling 11.1 est 0.7 p 0.01 | research/explorations/paid-inversion-climb/synth/INV1/front-joint.md |
+| climb | R01 | c9 | cell-bands | sub-bar | ceiling 10.4 est 2.6 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/bands.md |
+| climb | R01 | c10 | cell-bands | pruned | ceiling 2.96 est -1.39 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/bands.md |

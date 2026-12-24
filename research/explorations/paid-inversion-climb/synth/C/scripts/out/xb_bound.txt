@@ -38,20 +38,28 @@ dev-b126 | 0.8679 / 0.8682 / 0.7609 | 0.6221 / 0.5530 | 0.6045 / 0.5810 / 0.8190
 POOL dev | 0.8351 / 0.8354 / 0.6431 | 0.6354 / 0.5768 | 0.5751 / 0.4561 / 0.8264 | 0.00000 | 0.00033
      dev pooled joins 59636 cold 4068 (0.0682); distinct LONG words 2196 bytes 156820; inline 6020 bytes 33761
 
-# bound (x1 ms; positive = saving)
-join copy work, free identification, 100% reuse (G_copy)                             7.44     7.18
-  less identification floor: one L2-MLP probe a join                                -2.19    -2.19
-  -> XB-SLP charged ceiling at 100% reuse                                            5.25     4.99
-  -> at rho 0.9116 with miss inserts                                                 4.00     3.76
-  -> realistic: probes at L3 MLP (persistent table +564-896 KiB a worker)           -1.14    -1.38
-seal dictionary copies (LONG 0.24 + inline slots), free                              0.43     0.43
-Huffman table builds, free, 100% reuse (phantom on x4 only)                          3.06     3.06
-  credited on x1 order / held out (0 exact repeats)                                  0.00     0.00
-per-block constant resets (<= 8 KiB a block)                                         0.03     0.03
-tiny blocks' table builds (198 x 2 tables), free                                     0.87     0.87
-content-keyed total, x1 order, free identification                                   8.77
-content-keyed total, x1 order, identification at the L2-MLP floor                    6.58
-  + phantom table reuse (not credited; x4 only)                                     11.83
-non-stage residue of the call (tiny blocks + overhead), whole                        6.98
-identification floor 2.19  realistic 7.33  miss inserts 0.59
+# bound (x1 ms; positive = saving)                                              x1  held-out
+join copy work, free identification, 100% reuse (G_copy)                              7.44    7.18
+  identification floor: one L2-MLP probe a join (all joins)                          -2.19   -2.31
+  -> XB-SLP charged ceiling at 100% reuse                                             5.25    4.87
+  -> at rho 0.9116 (L13, consecutive) with mispredicted miss inserts                  4.00    3.61
+  -> realistic: probes at L3 MLP (persistent table +564-896 KiB a worker)            -1.14   -1.81
+seal dictionary copies (LONG 0.24 + inline slots), free                               0.43    0.43
+Huffman table builds, free, 100% reuse                                                3.06    3.06
+  credited on x1 order / held out (0 of 1,398 / 0 of 1,962 repeat)                    0.00    0.00
+  phantom on x4 only (3/4 of the builds; never credited)                              2.29    0.00
+per-block constant resets (<= 8 KiB a block)                                          0.03    0.03
+tiny blocks' table builds (198 x 2 tables), free, 100% reuse                          0.87    0.87
+CONTENT-KEYED TOTAL, free identification, 100% reuse                                  8.77    8.51
+CONTENT-KEYED TOTAL, identification at the L2-MLP floor                               6.58    6.20
+  + the x4 phantom (what an x4 timing would wrongly show)                            11.06    8.51
+non-stage residue of the call (tiny blocks + overhead), whole                         6.98    6.98
+identification realistic (L3 MLP) x1 7.33; miss inserts x1 0.59; held-out joins scaled 1,736,898
+
+# placement family (Plan -> Finish hand-off), x1
+dictionary per block ~45.5 KiB (256 literal + 1124 inline slots of 16 B, 22.3 KiB LONG bytes, widths): 169,598 lines x1; tape page heads 115,382
+  every hand-off line a fully exposed L2   miss:   1.11 ms x1
+  every hand-off line a fully exposed L3   miss:   9.55 ms x1
+  every hand-off line a fully exposed DRAM miss:  25.03 ms x1
+  ceiling of any placement (DRAM-resident baseline -> planner-L2): 23.92; (L3 baseline -> L2): 8.43; the chase (links 445 KiB + tape 248 KiB) evicts the dictionary from the planner's L2 before any Finish, so the reachable target is L3, not L2
 bar 10.58
