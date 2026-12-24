@@ -141,3 +141,95 @@ cmp "$T/held.txt" "$R/held.txt"
 python3 "$P/resources.py" "$R" > "$T/all-resources.txt"
 cmp "$T/all-resources.txt" "$R/all-resources.txt"
 ```
+
+## Check the archived totals and physical context
+
+The first command reproduces all decisions, block identities, deliveries, resource reports and the alternate A/A denominator from the committed files. The other commands need the later receipt's exact bundle and do not change a gate verdict.
+
+```sh
+P=$PWD/research/composition-probes/forward-psi-lines
+T=$(mktemp -d)
+python3 "$P/audit.py" > "$T/audit.txt"
+cmp "$T/audit.txt" "$P/results/audit.txt"
+python3 "$P/scaling.py" > "$T/scaling.txt"
+cmp "$T/scaling.txt" "$P/results/scaling.txt"
+git fetch --no-tags origin evidence:refs/remotes/origin/evidence
+git show 2357e854053777250a4b8a0106eedd9f6586329c:stream-pool-gate-i9/run-20261224T143615Z.tar.gz > "$T/later.tar.gz"
+python3 "$P/context.py" "$T/later.tar.gz" > "$T/context.txt"
+cmp "$T/context.txt" "$P/results/context.txt"
+```
+
+## Additional correctness checks
+
+These are independent of the timing decision. Use the freshly built base, strip and strip-check from **Complete the structural and paid comparisons**. Keep V outside the checkout.
+
+```sh
+python3 "$P/reuse.py" "$V" > "$V/reuse.txt"
+cmp "$P/results/reuse.txt" "$V/reuse.txt"
+(
+    cd "$V/copy-strip"
+    CARGO_PROFILE_TEST_DEBUG=0 taskset -c 0-3 cargo test --locked -j 1 --target-dir "$V/public-target" \
+        --test decode --test read_api --test reader_panic --test in_place --test lazy_workers --no-fail-fast
+    taskset -c 0-3 cargo build --locked -j 1 --profile fuzz --example fuzz --target-dir "$V/build"
+    for mode in classic read-api pipeline; do
+        taskset -c 0-3 "$V/build/fuzz/examples/fuzz" 90 3923513 "$V/fuzz-fail-$mode" "$mode"
+    done
+)
+```
+
+Each mutation campaign is time bounded. Expect the number of cases to depend on competing tests. The [log](results/fuzz.txt) includes the library's existing randomised-block refusal. The next command documents two specific accounting failures on the unmodified test expectations. Run it separately. A successful reference test for that expectation belongs to the original release.
+
+```sh
+(cd "$V/copy-strip" && taskset -c 0-3 cargo test --locked --lib --target-dir "$V/test-target")
+```
+
+Rebuild the accounting tests in fresh copies only. The full test uses the default features and crate test profile. The ignored Wikidata program witness is an existing route check that additionally requires the four-stream guard.
+
+```sh
+cat "$V/data/wikidata.bz2" "$V/data/wikidata.bz2" "$V/data/wikidata.bz2" "$V/data/wikidata.bz2" > "$V/data/wikidata-x4.bz2"
+python3 "$P/tracing.py" "$V"
+(
+    cd "$V/test-strip-ledger"
+    taskset -c 0-3 cargo test --locked --lib --target-dir "$V/test-target" trace::tests
+    taskset -c 0-3 cargo test --locked --lib --target-dir "$V/test-target"
+    MIBZ2_X4_CORPUS="$V/data/wikidata-x4.bz2" taskset -c 0-3 cargo test --locked --lib --target-dir "$V/test-target" \
+        parallel::plan_tests::wikidata_x4_programs_accepted -- --exact --ignored
+)
+python3 "$P/reuse.py" "$V" retained
+(
+    cd "$V/test-refusal"
+    CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_TEST_OPT_LEVEL=1 taskset -c 0-3 cargo test --target-dir "$V/refusal-target" \
+        -j 1 --locked --lib trace::tests::forward_retained_after_refusal -- --exact --nocapture
+)
+```
+
+## Validate the proposed physical check locally
+
+Run from a checkout with the merged drivers and the exact input tree in [PRESSURE.md](PRESSURE.md). The validator rebuilds the measured source and checks a small generated corpus. The last step exercises the differential paths against the already verified V/data from above without adding measurements to the study. Only a subsequent authorised run on the workstation can supply physical observations.
+
+```sh
+python3 "$P/i9/check_panel.py"
+python3 "$P/i9/cells.py" validate
+PYTHONPATH="$P/i9" python3 - "$V" <<'PY'
+from pathlib import Path
+import sys, runpy, cells, source
+p = Path(sys.argv[1])
+source.bind()
+cells.verify(p, tuple(cells.ROUTES), False)
+sys.argv = ["unclocked.py", str(p)]
+runpy.run_path(str(cells.P / "unclocked.py"))
+PY
+```
+
+To test only the input builder, provide `corpora/wikidata.bz2` or the usual Wikidata windows and build the stock windows example first. The raw Wikipedia mirror, if present, is `corpora/enwiki-20261201/e00` through `e11`. This mirror is mandatory during offline execution. Every file must match the dated manifest.
+
+```sh
+T=$(mktemp -d)
+cargo build --locked --release --example windows
+PYTHONPATH="$P/i9" python3 -c 'from pathlib import Path; import cells, sys; cells.corpora(Path(sys.argv[1]))' "$T"
+lbzip2 -dc -n2 "$T/data/wiki.bz2" > "$T/data/wiki.out"
+for input in text wiki pattern phase wikidata; do
+    cmp "$V/data/$input.out" "$T/data/$input.out"
+    cmp "$V/data/$input.bz2" "$T/data/$input.bz2"
+done
+```
