@@ -1,0 +1,12 @@
+['train'] C 198.533 E model 25.941 {'lines': 1221886, 'outside': 742654, 'm': 9774659, 'n': 105298817, 'capacity': 11209812}
+['test'] C 218.992 E model 25.966 {'lines': 1213652, 'outside': 738516, 'm': 9708781, 'n': 104398845, 'capacity': 8077728}
+['c00'] C 222.162 E model 38.017 {'lines': 1943290, 'outside': 1578746, 'm': 15545982, 'n': 80096753, 'capacity': 7944960}
+['c07'] C 239.582 E model 42.628 {'lines': 2146176, 'outside': 1736576, 'm': 17169078, 'n': 89994844, 'capacity': 11739884}
+['train', 'test'] C 411.358 E model 51.907 {'lines': 2435538, 'outside': 1481170, 'm': 19483440, 'n': 209697662, 'capacity': 11209812}
+room x1 1.628461797 fraction replacing L2 visits 0.02678905181291631
+4.00x all L2                 C=  102.84 E=   51.91 wall=  126.24 save=   20.57 shifted138=  117.43
+4.00x compulsory             C=  102.84 E=   56.53 wall=  127.85 save=   18.96 shifted138=  119.04
+4.00x all L3                 C=  102.84 E=  112.70 wall=  147.51 save=   -0.70 shifted138=  138.70
+2.12x all L2                 C=  193.84 E=   51.91 wall=  160.08 save=  -13.28 shifted138=  151.28
+2.12x compulsory             C=  193.84 E=   56.53 wall=  162.01 save=  -15.20 shifted138=  153.20
+2.12x all L3                 C=  193.84 E=  112.70 wall=  185.39 save=  -38.58 shifted138=  176.58
