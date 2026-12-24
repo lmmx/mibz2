@@ -6,7 +6,7 @@ before any i9 data: the last section lists them.
 
 | role | commit |
 |---|---|
-| candidate | `CANDIDATE`: #3992 on the 0.5.36 release. Its `src/` is the code the B5 review passed at 27a820d6 |
+| candidate | `16a5d1330c34583d3d3e4d5000c0f6230b28e68e`: #3992 on the 0.5.36 release. Its `src/` is the code the B5 review passed at 27a820d6 |
 | baseline | `8915673701f3867c67e6155d46f53c3b4095dbf7`: v0.5.36 |
 
 The two differ only in `src/placed/contiguous.rs`, `src/rle.rs`, `src/runs.rs` and `src/runs/tests.rs`.
