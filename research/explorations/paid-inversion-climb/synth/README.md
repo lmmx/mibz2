@@ -67,6 +67,21 @@ Three quantities are kept apart in `state.json`: `effort` (search spent on a nod
    pushed to the dev branch `claude/kind-davinci-g6kqat` (no PR; every CI push trigger is master-only),
    then verified by a fresh fetch.
 
+## Asynchronous climb (from 2026-12-24, owner instruction; supersedes the wave loop)
+
+`workflow/pic-climb.js` runs Invent -> Check -> Rank with no global barrier. Five lanes take tasks as they
+free up: two lanes prefer refining the best checked survivor under a prior not yet applied to it, three
+prefer exploration (the fourteen map cells first, then seed picks and principal feed drops). Every
+candidate gets its own independent adversarial checker. A candidate is pruned when refuted, stopped or a
+duplicate; kept for composition but not refined when its charged ceiling is below the bar; a survivor when
+its ceiling clears the bar; shortlisted when its realistic saving clears the bar, its numbers were
+reproduced and its semantics checked or proved. Inventors and checkers commit their own files locally as
+soon as a candidate is complete; every four tasks a checkpoint appends `pool.jsonl`, rewrites `queue.json`
+and `RANK.md`, adds ledger rows, commits and pushes the dev branch, and verifies it by a fresh fetch. A feed
+watcher ingests the seed files (`W00/`) and anything dropped in `FEED/` while the climb runs. Native
+implementation and timing of shortlisted bodies stay held until `CAL/` passes, and then use the single
+kernel replay harness (`../map/harness-kit`, staged at `/home/user/scratch/pic/kernel/ref`).
+
 ## Files
 
 - `state.json`: the frontier, library, incumbents and pruned set (resume input).

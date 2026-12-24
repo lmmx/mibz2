@@ -91,3 +91,28 @@ about 14.5-14.8 ms x1: an open pricing conflict, UNKNOWN until resolved).
   replays shipped code in tiers R = Runs->Output, L = Links->Output, T = Tour->Output with fresh mmap output;
   VM upper bounds needed to clear the bar: R 0.961, L 0.938, T 0.917 (0.913/0.862/0.816 with the 0.45x
   compute-transfer prior; MLP bodies 0.972/0.955/0.940).
+
+## Corrections from the completed map (2026-12-24, map/theory-*.md, map/literature.md, map/stops-*.md)
+
+- **A removed visit saves 2.17 ns realistic, 2.6 optimistic** (chase 1.10 corrected or 1.605 stale, plus
+  visit work 0.557, wire_row 0.214, record ~0.22); the one direct measurement (dead-ends.tsv:249) gives
+  1.93 ns per removed code. The m thesis's 4.02 ns overstates every m cut by 1.55-1.85x. Removing every
+  visit is worth at most 60-70 ms x1.
+- **Currency law** (map/theory-structure.md): discovering an exact structure costs at least one dependent
+  access per level (1.33 ns at L2 with MLP, 4.45 at L3), plus wire_band 8.65 ns per new band (42% bad
+  speculation), plus detection. Psi_S has 14,438,638 labelled pieces on x1 (0.954 r, 1.84 rows a piece):
+  any operation on Psi_S pieces pays about once per 1.84 rows.
+- **Spelling at ten threads sits at the measured DRAM write price**: 209.7 MB x 0.6196 ns/B = 129.9 ms x1
+  against spell+check 127.8. Visit-structure changes do not remove byte-proportional time.
+- **First touch on the critical path is 12.5 ms wall (8.7% of the fresh call) at ten workers** (L260);
+  helpers move fault work rather than remove it; NT stores, per-block MADV_POPULATE_WRITE (slower) and
+  MADV_HUGEPAGE (compaction, 1.95x) are STOPs (stops-b.md section 9, stops-c.md section 9).
+- **Identifier streaks**: literal streaks of 33-64 visits (GUID-like Q-id$UUID 29.39%, 40-hex SHA-1 9.07%,
+  other 4.13%) hold 42.59% of m on x1 (36.57% held out); 68.27% of them in L runs of length 1. Every exact
+  copy source that lets the walk resume is a neighbour strand: 99.97% within +-16 ranks.
+- **Held-out regime differs**: m/n 0.2247 against 0.1267 on x1, 4.45 against 7.89 bytes a visit, LONG
+  61.49% against 81.29% of bytes, median 207K against 102K visits a block. Price both.
+- **Construction IPC**: eliminate runs 136.1 Ir at 10.83 ns and 5.294 GHz (IPC 2.37); a 4-wide core caps an
+  interleaving saving at 40.7% of 32.666 ms = 13.3 ms (two-block AMAC induction, literature.md), ~1.7 expected.
+- **Literature**: no external mechanism has a credible paid ceiling above the bar; libsais 2.12.3 inverts at
+  1.090x Open's kernel. Run-length methods need n/r in the hundreds; Wikidata has n/r = 12.8-13.9.
