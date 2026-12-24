@@ -1,8 +1,16 @@
 # The i9 comparison for blocks that use all 256 byte values (#3992)
 
-**State, 24 December 2026: designed, not registered, not queued, no i9 data.** The rule below is
-fixed now. The two commits cannot be: the run comes after 0.5.36's release work, so the candidate
-is #3992 brought onto that release.
+**Registered 24 December 2026, before any i9 data. Not queued.** The rule below was fixed in #4006;
+this adds the two commits, now that 0.5.36 is released, and changes nothing else.
+
+| role | commit |
+|---|---|
+| candidate | `aa62c9fd3147eebb93ee33692ecd689c028f7b67`: #3992 on the 0.5.36 release. Its `src/` is the code the B5 review passed at 27a820d6 |
+| baseline | `8915673701f3867c67e6155d46f53c3b4095dbf7`: v0.5.36 |
+
+The two differ only in `src/placed/contiguous.rs`, `src/rle.rs`, `src/runs.rs` and `src/runs/tests.rs`.
+The plan is `bench/cooperative/bench-wide-symbol-front-i9.json`. It runs only at a pin where
+`just validate-bench-wide-symbol-front-i9` passes, which checks both statements above.
 
 ## Question
 
@@ -26,7 +34,7 @@ decode a process: do binaries still gain, and does nothing guarded lose?
 
 `inputs.py` makes the binaries from the toolchain that `rust-toolchain.toml` pins and the source
 from git, and refuses any bytes but the registered ones. #3992's own inputs were one VM's
-`/usr/bin`, which nobody else can make again. `plan.draft.json` is the plan with both commits open.
+`/usr/bin`, which nobody else can make again.
 
 ## Rule (`score.py`, tested by `test_score.py`)
 
@@ -69,9 +77,7 @@ claim (#3992 at 8f5dbc7f). The reviewer's VM (Xeon at 2.1 GHz), one decode a pro
 These same files through `paired.py`, 25 rounds at 4 threads: `wide-exe` 0.686 [0.665, 0.705],
 `wide-source` 0.989 [0.953, 1.036].
 
-## To register, once 0.5.36 is released
+## Before it runs
 
-1. #3992's author brings it onto the release. `src/` must differ from the reviewed head only by what master brought.
-2. Fill both roles in the plan and move it to `bench/cooperative/bench-wide-symbol-front-i9.json`; add its `validate-` recipe under `.just/`.
-3. A review of this registration by an agent that wrote neither it nor #3992.
-4. Queue it behind the release's own i9 work.
+1. A review of this registration by an agent that wrote neither it nor #3992.
+2. A queue row behind the 0.5.36 History runs, #3940 and #3923 (owner's priority, 24 December 2026).

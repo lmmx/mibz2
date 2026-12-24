@@ -4,10 +4,10 @@
   "investigation": "wide-symbol-front-i9",
   "investigation_budget_seconds": 4800,
   "roles": {
-    "candidate": "TO BE FILLED: #3992 on the 0.5.36 release",
-    "baseline": "TO BE FILLED: its merge base with master"
+    "candidate": "aa62c9fd3147eebb93ee33692ecd689c028f7b67",
+    "baseline": "8915673701f3867c67e6155d46f53c3b4095dbf7"
   },
-  "note": "DRAFT, not registered: the rule is research/composition-probes/wide-symbol-front-i9/README.md. Moves to bench/cooperative/bench-wide-symbol-front-i9.json with both roles filled in, once 0.5.36 is released.",
+  "note": "Registered before any i9 data, 24 December 2026: research/composition-probes/wide-symbol-front-i9/README.md (owner decision of 24 December 2026, docs/journal/decisions.md; claim wide-symbol-front-i9, #3992). decode_parallel at #3992 on the 0.5.36 release (the pin's ab, mibz2-whole) against that release's own ab (built by child.sh), one decode a process, at 4, 10 and 20 threads unpinned. Executables and libraries must gain; Rust source, Wikidata x4, Wikidata x1, text and runs are guards. Judged on api_s by that directory's score.py. Dispatch only at a pin where validate-bench-wide-symbol-front-i9 passes.",
   "batches": 4,
   "rounds_per_batch": 4,
   "warmups": 1,
