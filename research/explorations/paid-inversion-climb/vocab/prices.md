@@ -174,3 +174,32 @@ repetition.
   CRC, RLE1, stores, byte memory) is about 120.2 model ms x1, 37% of the call, untouched by inversion bodies.
 - Added capacity traffic costs 1.8-9.0 ms x1 per B/B in situ (geometric mean 4.05; from L194 res:2/res:0 and the
   8-against-10-thread cell; synth/C/b-seed-sys-output-l3-evict--1--check.md s4.4).
+
+## Corrections from the route-STOP verification (2026-12-24T19:00Z; synth/C/w-route-stop--verify-*.md)
+
+These supersede earlier lines of this file and of map/prices.md:441 where they differ.
+
+- **#3940's realisation was misread (it points the other way).** The scorer's 0.960 is a whole-process wall ratio
+  (read + call + verify + exit, base 256.6 ms). The call itself (`api_s`, base 137.7 ms) is 0.9307 default /
+  0.9232 jcc32 (front-ranks bundle b9f4af46): -9.42 / -10.44 ms wall = 24.4-27.1 model ms x1, i.e. **1.16-1.29x
+  the checked screen's 21.0**, not 0.67x. Withdraw the "realisation factor 0.67x" of the calibration block; a
+  checked single-body estimate on this route has so far realised at or above its price. Always read `api_s`, never
+  the process wall, when converting a measured ratio.
+- **Composition factor c.** 1.051 is a default-build-only paired geomean carrying two cold first runs
+  (worker-kernel-stack bundle ad3175ca); paired medians give 0.87-0.89, jcc32 0.830. Stacks of 4-9 planner-priced
+  bodies at ten workers: 22 cells, median 0.712 (quartiles 0.586-0.877). Use c ~0.88 robust, 0.7-0.8 central.
+  Super-additive pairs exist: #3437 C x E joint/sum 1.247 (i9), V6b+P6 1.22 / 1.44. No multi-body stack has been
+  measured on 10t_direct.
+- **Held-out call.** Measured fresh first call at 0.5.35 on wikidata-distinct-1200 (output-reuse bundle
+  4cc6dcbb): x1.652-1.672 the x4 call a byte (3.65-3.68 GB/s), user CPU x1.78-1.82 a byte, not x1.31-1.38.
+- **First touch.** Of the 70.2 ms x1 in situ, the output pages are about 55.0 (the rest: 13,666 scratch faults
+  2.95, an unnamed residual 12.25); the excess over the 41.34 priced is about +13.7.
+- **Visit free oracle** at the corrected chase price: 42.9 ms x1 (38.1 net of E1's chase share), not 54.3.
+- **Route STOP (10 GB/s on 10t_direct, fresh output, ten workers): stands under all three lenses.** Reopen paths:
+  (a) a visit body >= 75-97 ms x1 net (above the oracle); (b) a measured direct stack c >= 1.05-1.15 with every
+  family at its ceiling and a traffic cut >= 0.73 B/B; (c) reused output memory; (d) owner levers on first touch:
+  fresh-output page size (16-64 KiB folios PRICED 27.9-47.9 ms x1; 2 MiB owned 17.9-34.9) or first-touch helpers
+  on the idle SMT siblings (PRICED 42.0-53.5 after 10-30% interference). (c) and (d) are Louis's decisions.
+- **Consequence for ranking.** Traffic-neutral bodies still move the call from 6.1 toward the 8.2 GB/s E2 cap,
+  so the 10.58 ms x1 bar stays the materiality test; a body that also cuts B/B earns the fault-coupling credit
+  (65-158 cycles a fault per GB/s) and lifts E2, so price its traffic in B/B alongside its CPU.

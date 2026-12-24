@@ -25,3 +25,10 @@ Pricing errors carried into the vocabulary (vocab/prices.md, calibration section
 - The review's structural test is a cheap pre-filter: price each side of a copy/skip body (where work is saved,
   where work is added) with free bookkeeping first; the twin-copy body nets at most 7.62 on the chase side and
   loses in emit, so it fails before any bookkeeping is priced.
+
+## Correction (2026-12-24T19:00Z)
+
+The rule-8 verdict above (C1 rejected, C2 kept, C3 rejected; PASS at the checked stage) is unaffected. The
+"realisation factor 0.67x" quoted beside it is withdrawn: it divided a whole-process wall ratio, not the call.
+On the call, #3940 realised 1.16-1.29x the checked estimate (synth/C/w-route-stop--verify-accounting.md and
+-factor-heldout.md; vocab/prices.md, "Corrections from the route-STOP verification").

@@ -110,8 +110,14 @@ blocks, `direct` route) the whole call is **352.7 ms**; the materiality bar is *
   10t_direct at ten workers the fresh-output path is about 120 model ms x1 (37% of the call) and untouched by any
   inversion body; contended first touch alone is 70.2 ms x1 in situ (218,452 faults x 5,308 cycles, kernel 59.2).
   Its route STOP reopens through decoding into reused output memory, which changes the "fresh" objective. That is
-  Louis's decision, not the campaign's. The STOP is under independent verification (synth/workflow/
-  pic-route-stop-verify.js, run wf_73d21b25-0e8).
+  Louis's decision, not the campaign's. Verified 2026-12-24T19:00Z by three independent lenses (accounting,
+  mechanism space, composition factor and held-out): the STOP **stands**, with corrections recorded in
+  vocab/prices.md (synth/C/w-route-stop--verify-*.md).
+- **First-touch owner levers (owner decision, added by the verification).** Within fresh-output semantics the
+  fresh output's page size (16-64 KiB folios PRICED 27.9-47.9 ms x1; 2 MiB owned 17.9-34.9; the i9 runs mTHP
+  never under the 4 KiB contract #3906) and first-touch helpers on the ten idle SMT siblings (PRICED 42.0-53.5
+  ms x1, a thread-budget and CPU-gate decision). Neither reopens 10 GB/s alone; with every family at its ceiling
+  they lower the needed stack factor to c >= 0.72-0.96 (synth/C/w-route-stop--verify-mechanisms.md).
 - **i9 measurements (barred during the rounds; recipes only):** (1) EvictOutput x #3940 2x2 with the IMC and
   cycles groups of the contended-first-touch harness, which measures E1, Pass-1 interference on its recovered term,
   the DRAM-rate coupling of the fault cost and a direct-route stack factor c in one run; (2) the output-residency
