@@ -15,3 +15,8 @@ repair charges them two places between them. Memory passed (1.03 to 1.05, though
 
 All eight intervals are below 1, so the cost is real on that machine. The patch is kept, off by default. The step that could
 change the verdict is a fresh registration of the repaired form on the i9 at 4 pinned threads, not another VM run.
+
+**Handoff.** Complete but unmerged: branch `claude/project-thread-v1ozob`, content at 50e706507fb1c19ad7af88e5d1aa626866a7e575; the tip adds only
+this note. No PR exists, since CI was reserved for the 0.5.36 History signals. Left to do, once CI is free: open the PR from
+the tip, run its light checks, ask for `ready`, squash-merge at the exact head. It carries both deltas, both probe folders and two
+dead-end rows, with no `src/` change. Nothing is left to measure for either STOP.
