@@ -1,6 +1,6 @@
 x1 counts: d2 1,831,217 (R2 atoms 1,843,064); Open steps 2,668,970 = 1.4575 d2; duplicates 837,753 (31.4% of steps)
 refined LB (private junctions, 8-block ratio 1.0210) ~ 1,869,644 -> Open/LB 1.4275
-forward-trie simulation steps (8-block ratio 0.4608 of P8) ~ 5,182,095; + bands -> 6,009,953 = 2.25x Open steps; tower floors+bands 10,077,264 = 3.78x; P8 steps+bands 12,072,613 = 4.52x
+forward strip-trie (prefix-sharing simulation): 8 fresh blocks 128,534 = 0.3455 P8 steps; x1 (P10 native) 4,186,735 = 1.569x Open steps = 2.286x d2; own lookups 4,961,365 = 1.859x; tower floors 9,249,406 = 3.47x; P8 steps 11,244,755 = 4.21x
 
 Open, stage prices (s3)
   strips x elim_construct 11.69                                     8.826
@@ -76,17 +76,31 @@ P9 realisation x15 on the hop (19.95 ns/event)
   LONG bytes copy 0.017 + hash 0.0624; probes x 0.67 [A-words, A6]    0.885
   TOTAL                                                            41.999
 
-Simulation subclass, forward trie (full prefix sharing), P9 x5 step
-  strip images to F order x 4.1                                     3.096
-  (T_psi + bands) steps x 6.65                                     39.966
-  band records x 0.52                                               0.430
-  TOTAL                                                            43.492
+B* with band emission at the realised seal floor 5.92/band (P10: per-band work is not a record copy)
+  strip images to F order x radix_pass_8b 4.1 [A-radix]             3.096
+  gap atoms x 0.52 [A5]                                             0.545
+  d2 compositions x elim_step_l2_v6 4.50                            8.240
+  word refs 12 B x 0.017                                            0.374
+  bands x elim_seal floor 5.92                                      4.901
+  LONG bytes copy+hash, probes [A-words, A6]                        0.885
+  TOTAL                                                            18.041
 
-Simulation subclass, forward trie, at the v6 step 4.50 (optimistic)
+d2 compositions at the P9.3 SIMD realisation (3.5-6x hop -> 4.66-7.98 ns), composition term only
+  d2 x 4.66 (lo)                                                    8.524
+  d2 x (7.98 - 4.66) (hi - lo)                                      6.089
+  TOTAL                                                            14.613
+
+Simulation subclass, forward strip-trie (P10 x1 own lookups), P9.3 SIMD lo 4.66/event
   strip images to F order x 4.1                                     3.096
-  (T_psi + bands) steps x 4.50                                     27.045
+  own lookups x 4.66                                               23.095
   band records x 0.52                                               0.430
-  TOTAL                                                            30.571
+  TOTAL                                                            26.621
+
+Simulation subclass, forward strip-trie, at the v6 step 4.50 (optimistic)
+  strip images to F order x 4.1                                     3.096
+  own lookups x 4.50                                               22.326
+  band records x 0.52                                               0.430
+  TOTAL                                                            25.852
 
 == decision numbers (x1 ms, pf) ==
   order/structure lever at stage prices:   9.22 ms = 1.14 bars
@@ -94,5 +108,6 @@ Simulation subclass, forward trie, at the v6 step 4.50 (optimistic)
   order/structure lever at bstar prices:   3.94 ms = 0.49 bars
   best possible construction in M (B*, CONDITIONAL): 13.71 ms; vs Strips->Bands budget 39.79: margin 26.08; vs replaced 47.84: ceiling of ANY construction saving 34.13 ms (4.24 bars), of which order/structure <= 9.22 at stage prices; 10 GB/s needs 69.74 -> unreachable from this hole
   share of Open's own per-unit price gap (Open stage 47.85 -> Open at B* 17.65): 30.21 ms
-  simulation subclass at P9 x5: 43.49 ms vs budget 39.79: STOP; at v6 4.50: 30.57
+  B* with realised seal floor per band: 18.04 ms; composition term at P9.3 SIMD realisation 8.52-14.61 ms (vs v6 8.24, floor 9.76)
+  simulation subclass (forward strip-trie, P10 count) at SIMD lo: 26.62 ms; at v6 4.50: 25.85; its composition term 22.33 vs Open steps at v6 12.01
   VM reject check (P9): d2/block 7,859 x 7.9 ns = 62.1 us/block vs Open replaced share 205-300 us/block -> the bound does not reject a d2-event construction at the floor-step price

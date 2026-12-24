@@ -127,6 +127,13 @@ struct Fsim {
     ms: bool,
     pr: bool,
     prb: bool,
+    prb2: bool,
+    prb_mode: u8,
+    n_rows: u32,
+    cbuf: Vec<u8>,
+    cyb: Vec<u32>,
+    cpb: Vec<u32>,
+    cpmb: Vec<u32>,
     prk: bool,
     mv32: Vec<Mv32>,
     prb_build_ns: u64,
@@ -456,13 +463,16 @@ impl Fsim {
 
     fn run(&mut self, n: usize, p: usize, out: &mut Vec<u8>) {
         let (m, dp) = self.build(n, p);
+        self.n_rows = n as u32;
         self.mends.clear();
         if self.bal {
             let tb = Instant::now();
             self.bal_rounds += self.balance();
             self.bal_ns += tb.elapsed().as_nanos() as u64;
         }
-        if self.prk {
+        if self.prb2 {
+            self.simulate_prb2(m);
+        } else if self.prk {
             self.simulate_prk();
         } else if self.prb {
             self.simulate_prb();
@@ -487,6 +497,7 @@ impl Fsim {
         self.recs.clear();
         self.recs.extend_from_slice(recs);
         let (m, dp) = self.build(n, p);
+        self.n_rows = n as u32;
         self.mends.clear();
         if self.bal {
             let tb = Instant::now();
@@ -494,7 +505,9 @@ impl Fsim {
             self.bal_ns += tb.elapsed().as_nanos() as u64;
         }
         let t1 = Instant::now();
-        if self.prk {
+        if self.prb2 {
+            self.simulate_prb2(m);
+        } else if self.prk {
             self.simulate_prk();
         } else if self.prb {
             self.simulate_prb();
@@ -508,9 +521,13 @@ impl Fsim {
             self.simulate();
         }
         let t2 = Instant::now();
-        self.wire(m);
+        if self.prb_mode == 0 {
+            self.wire(m);
+        }
         let t3 = Instant::now();
-        self.chase(m, dp, n, out);
+        if self.prb_mode == 0 {
+            self.chase(m, dp, n, out);
+        }
         let t4 = Instant::now();
         self.stats.a_ns += (t1 - t0).as_nanos() as u64;
         self.stats.b_ns += (t2 - t1).as_nanos() as u64;
@@ -1784,6 +1801,145 @@ impl Fsim {
     }
 }
 
+
+impl Fsim {
+    /// `prb` with branch-light emission: fixed-buffer path cache, 32-byte chunk word copies into a
+    /// tape with slack, band records written by index into pre-sized arrays. PRB_MODE (profiling
+    /// only, inexact): 1 = no tape copy, 2 = no tape copy and no band records.
+    fn simulate_prb2(&mut self, m: u32) {
+        if self.mends.len() != self.pieces.len() {
+            self.mends.clear();
+            self.mends.extend(self.pieces.iter().map(|p| p.end));
+        }
+        let tb0 = Instant::now();
+        self.build_mv32();
+        self.prb_build_ns += tb0.elapsed().as_nanos() as u64;
+        let mode = self.prb_mode;
+        let mv = &self.mv32;
+        let pieces = &self.pieces;
+        let nbmax = m as usize + 1;
+        for v in [&mut self.bdst, &mut self.bh, &mut self.bisucc, &mut self.btape, &mut self.blen] {
+            v.clear();
+            v.reserve(nbmax);
+        }
+        let cap = (self.n_rows as usize) + 64;
+        if self.cbuf.len() < cap {
+            self.cbuf.resize(cap, 0);
+            self.cyb.resize(cap, 0);
+            self.cpb.resize(cap, 0);
+            self.cpmb.resize(cap, 0);
+        }
+        if self.tape.len() < 1 << 16 {
+            self.tape.resize(1 << 16, 0);
+        }
+        let (cy, cp, cpm, cb) = (&mut self.cyb, &mut self.cpb, &mut self.cpmb, &mut self.cbuf);
+        let tape = &mut self.tape;
+        let (bdst, bh, bis, btp, bln) = (&mut self.bdst, &mut self.bh, &mut self.bisucc, &mut self.btape, &mut self.blen);
+        let (mut own, mut reused, mut fresh, mut full) = (0u64, 0u64, 0u64, 0u64);
+        let (mut clen, mut tlen, mut nb) = (0usize, 0usize, 0usize);
+        let mut c_is = 0u32;
+        let mut c_term = false;
+        let mut x0 = 0u32;
+        let mut gi = 0usize;
+        let step = |t: usize, y: u32| -> (u32, usize) {
+            let r = &mv[t];
+            let y2 = y.wrapping_add(r.add);
+            let t2 = r.target as usize + usize::from(r.e[0] <= y2) + usize::from(r.e[1] <= y2) + usize::from(r.e[2] <= y2);
+            (y2, t2)
+        };
+        macro_rules! emit {
+            ($x:expr, $h:expr, $cs:expr, $cd:expr, $g:expr) => {{
+                if mode < 1 {
+                    if tape.len() < tlen + clen + 64 {
+                        let nl = (tape.len() * 2).max(tlen + clen + 64);
+                        tape.resize(nl, 0);
+                    }
+                    let mut k = 0;
+                    while k < clen {
+                        tape[tlen + k..tlen + k + 32].copy_from_slice(&cb[k..k + 32]);
+                        k += 32;
+                    }
+                }
+                if mode < 2 {
+                    bdst.push($cd + ($x - $cs));
+                    bh.push($h);
+                    bis.push(c_is.wrapping_add($g));
+                    btp.push(tlen as u32);
+                    bln.push(clen as u32);
+                    nb += 1;
+                }
+                tlen += clen;
+            }};
+        }
+        for ci in 0..self.comps.len() {
+            let (cs, ce, cd) = self.comps[ci];
+            let mut x = cs;
+            while x < ce {
+                while pieces[gi].end <= x {
+                    gi += 1;
+                }
+                let mut g = x.wrapping_sub(x0);
+                let len = clen;
+                let j = if len == 0 || cpm[0] < g { 0 } else { cpm[..len].partition_point(|&v| v >= g) };
+                let (mut y, mut t);
+                if j == 0 {
+                    fresh += 1;
+                    x0 = x;
+                    g = 0;
+                    clen = 0;
+                    c_term = false;
+                    y = x;
+                    t = gi;
+                } else if j == len && c_term {
+                    full += 1;
+                    reused += len as u64;
+                    let h = (ce - x - 1).min(cpm[len - 1] - g) + 1;
+                    emit!(x, h, cs, cd, g);
+                    x += h;
+                    continue;
+                } else {
+                    reused += j as u64;
+                    clen = j;
+                    c_term = false;
+                    let yr = cy[j - 1].wrapping_add(g);
+                    let mut tr = cp[j - 1] as usize;
+                    while pieces[tr].end <= yr {
+                        tr += 1;
+                    }
+                    (y, t) = step(tr, yr);
+                }
+                let mut pm = if clen == 0 { u32::MAX } else { cpm[clen - 1] };
+                loop {
+                    own += 1;
+                    let r = &mv[t];
+                    pm = pm.min((r.mend - y - 1).wrapping_add(g));
+                    cy[clen] = y.wrapping_sub(g);
+                    cp[clen] = t as u32;
+                    cpm[clen] = pm;
+                    cb[clen] = r.bl as u8;
+                    clen += 1;
+                    if r.bl > 0xff {
+                        c_is = y.wrapping_add(r.add).wrapping_sub(g);
+                        c_term = true;
+                        break;
+                    }
+                    (y, t) = step(t, y);
+                }
+                let h = (ce - x - 1).min(pm - g) + 1;
+                emit!(x, h, cs, cd, g);
+                x += h;
+            }
+        }
+        let _ = tlen; // the tape keeps its grown length (slack); bands address it by offset
+        self.stats.steps += own;
+        self.stats.scans += reused;
+        self.stats.long_bands += self.blen.iter().filter(|&&l| l > 16).count() as u64;
+        self.stats.bands += nb as u64;
+        self.pr_fresh += fresh;
+        self.pr_full += full;
+    }
+}
+
 impl Cand for Fsim {
     fn name(&self) -> &'static str {
         "fsim"
@@ -1870,6 +2026,7 @@ fn cand(name: &str) -> Box<dyn Cand> {
         "prbal" => Box::new(Fsim { lanes: 1, pr: true, bal: true, ..Fsim::default() }),
         "prb" => Box::new(Fsim { lanes: 1, pr: true, prb: true, bal: true, ..Fsim::default() }),
         "prk4" => Box::new(Fsim { lanes: 4, pr: true, prk: true, bal: true, ..Fsim::default() }),
+        "prb2" => Box::new(Fsim { lanes: 1, pr: true, prb2: true, bal: true, ..Fsim::default() }),
         "prk8" => Box::new(Fsim { lanes: 8, pr: true, prk: true, bal: true, ..Fsim::default() }),
         "bal8" => Box::new(Fsim { lanes: 8, ms: true, bal: true, ..Fsim::default() }),
         other => panic!("unknown candidate {other}"),
@@ -1939,7 +2096,9 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
     let (mv, ms, bal, pr) = (kind == "mv", kind == "ms" || kind == "bal", kind == "bal" || kind == "prbal" || kind == "prb", kind == "pr" || kind == "prbal" || kind == "prb");
     let prb = kind == "prb";
     let prk = kind == "prk";
-    let (bal, pr) = (bal || prk, pr || prk);
+    let prb2 = kind == "prb2";
+    let prb_mode: u8 = std::env::var("PRB_MODE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    let (bal, pr) = (bal || prk || prb2, pr || prk || prb2);
     use mibz2::ideal::construction as ic;
     let k = Kernels::detect();
     let blocks = load(path, costs, k);
@@ -1947,7 +2106,7 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
     let floor_k: usize = std::env::var("FLOOR_K").ok().map_or(0, |v| v.parse().unwrap());
     let simd_floor = std::env::var("FLOOR_SIMD").is_ok();
     let pr_lin = std::env::var("PR_LIN").is_ok();
-    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prk, pr_lin, floor_k, simd_floor, ..Fsim::default() };
+    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prb2, prb_mode, prk, pr_lin, floor_k, simd_floor, ..Fsim::default() };
     let (mut a, mut b) = (Vec::new(), Vec::new());
     println!("round,blocks,open_c0_ns,open_e0_ns,fsim_a_ns,fsim_b_ns,fsim_c_ns,fsim_d_ns,steps,bands,long_bands,scans,m,abc_over_c0,b_ns_per_step");
     for round in 0..rounds {
@@ -1964,7 +2123,7 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
                     black_box(&a);
                 }
             }
-            if round == 0 {
+            if round == 0 && f.prb_mode == 0 {
                 assert!(a == b, "block {} differs from Open", blk.id);
             }
         }

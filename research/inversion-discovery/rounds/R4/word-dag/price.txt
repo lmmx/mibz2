@@ -1,88 +1,83 @@
-# A. Content-level suffix DAG (the task premise), three realisations
+# A. Content-level suffix DAG (the task premise)
 
-## A1 add-on to R2's backward tower: create each content node once by a (parent content, byte) probe per piece
-  content-table probe per tower piece (table ~6.0M nodes x1, ~26K/block)    9,767,342 x  1.330 ns =   12.99 ms   [rand_hop_mlp_open_l2 i9p:4961]
-  TOTAL                                                                                   12.99 ms
-  R2 Tier B 33.86 (A1-A4) - LONG dedup no longer needed 0.88 + probes 12.99 = 45.97 ms
-  same with R2's 6.04M events at the realised 2.85 ns (P9.3): 55.15 ms
+## A1 R2 backward tower + create each content node once by a (parent content, byte) probe per piece
+  content-table probe per tower piece (~6.0M nodes x1)                  9,767,342 x  1.330 ns =   12.99 ms   [rand_hop_mlp_open_l2 i9p:4961]
+  TOTAL                                                                                           12.99 ms
+  R2 Tier B 33.86 - LONG dedup 0.88 (no longer needed) + probes 12.99 = 45.97 ms
+  with R2's 6,040,140 events at the realised 2.85 ns instead of 1.33 (P9.3): 55.15 ms
 
-## A2 backward search over SA intervals: >= 2 rank queries per content node (holes, bands, bytes excluded)
-  rank queries (2 per content node)                            11,988,627 x  5.200 ns =   62.34 ms   [rank_wavefront_op i9p:5096]
-  TOTAL                                                                                   62.34 ms
+## A2 backward search over SA intervals: >= 2 rank queries per content node (lower bound)
+  rank queries (2 per content node)                                    11,988,627 x  5.200 ns =   62.34 ms   [rank_wavefront_op i9p:5096]
+  TOTAL                                                                                           62.34 ms
 
-## A3 birth interning of band words (word DAG + hash interning, DE:164)
-  intern per band                                                 827,858 x 75.000 ns =   62.09 ms   [hash_intern_word i9p:5104]
-  TOTAL                                                                                   62.09 ms
+## A3 birth interning of band words (DE:164, already STOP)
+  intern per band                                                         827,858 x 75.000 ns =   62.09 ms   [hash_intern_word i9p:5104]
+  TOTAL                                                                                           62.09 ms
 
-# B. Forward tower FT (same-past prefix sharing; the row-space DAG), x1 pf
+# B. Forward same-past tower FT (row-space prefix DAG), x1 pf
 
-## B setup (shared by variants)
-  strip images bucketed by byte (F order)                         755,021 x  4.100 ns =    3.10 ms   [radix_pass_8b i9p:5111-5118]
-  component + root records (D-starts, I-starts) [A5]            1,817,569 x  0.520 ns =    0.95 ms   [word_copy_le16 i9p:4975]
-  overlay merge components x F-segments (R-block overlaps, fn flags, cut lists) [A2]    1,814,713 x  2.900 ns =    5.26 ms   [radix_pass_4b i9p:5111-5118]
-  forward chain precomposition into F-segment records (memo hop)      585,688 x  3.910 ns =    2.29 ms   [rand_hop_l2_128k i9p:4912]
-    chain string (<= 44 B; 99.9% <= 32 B)                         585,688 x  1.020 ns =    0.60 ms   [word_copy_le64_avx2 i9p:4996-5004]
-  TOTAL                                                                                   12.19 ms
+## B setup (R2's setup rows; the overlay is the same operation, exact R2 count)
+  strips bucketed by byte (F order of images)                             755,021 x  4.100 ns =    3.10 ms   [radix_pass_8b i9p:5111-5118]
+  component records, row order, D-starts [A5]                           1,299,633 x  0.520 ns =    0.68 ms   [word_copy_le16 i9p:4975]
+  overlay merge F-segments x components (+ literal bands, fn flags, cut lists) [A2]    1,843,064 x  2.900 ns =    5.34 ms   [radix_pass_4b i9p:5111-5118]
+  forward chain precomposition: memo hop per fn strip                     585,688 x  3.910 ns =    2.29 ms   [rand_hop_l2_128k i9p:4912]
+    chain string (max 44 B; 99.86% <= 32 B)                               585,688 x  1.020 ns =    0.60 ms   [word_copy_le64_avx2 i9p:4996-5004]
+  TOTAL                                                                                           12.00 ms
 
-## B bands (as R2)
-  band records (D order) [A5]                                     827,858 x  0.520 ns =    0.43 ms   [word_copy_le16 i9p:4975]
-  inline16 words copied from the stack                            262,001 x  0.520 ns =    0.14 ms   [word_copy_le16 i9p:4975]
-  LONG: hash bytes [A6]                                        10,244,526 x  0.062 ns =    0.64 ms   [crc_pclmul s5 (1T catalogue) [A6]]
-  LONG: 1024-entry probe                                          106,866 x  0.670 ns =    0.07 ms   [rand_hop_mlp_open_l1 i9p:4954]
-  LONG: compare + copy bytes                                   10,244,526 x  0.017 ns =    0.17 ms   [word_copy_chunk32_byte i9p:4989]
-  TOTAL                                                                                    1.45 ms
+## B walk V2 (R2-style cut lists, 16-ary SIMD search)
+  walk search events (non-fn strips, step > 0) [C1 realised SIMD]       2,367,494 x  2.850 ns =    6.75 ms   [P9.3 realised interval-walk event: exact AVX2 2x8 lanes, L1/L2 tables (VM)]
+  16-ary SIMD search steps on L1 cut lists [A3]                         2,870,116 x  0.670 ns =    1.92 ms   [rand_hop_mlp_open_l1 i9p:4954]
+  span > 16: one mispredict [A4]                                          502,623 x  3.650 ns =    1.83 ms   [branch_miss i9p:5146]
+  chain-string pushes at precomposed jumps                              1,418,937 x  0.720 ns =    1.02 ms   [word_copy_le32_avx2 i9p:4996-5004]
+  lane word-stack byte store per walk search (not charged by R2)        2,367,494 x  0.520 ns =    1.23 ms   [word_copy_le16 i9p:4975]
+  lane exit into a root: one mispredict [A4]                              255,342 x  3.650 ns =    0.93 ms   [branch_miss i9p:5146]
+  walk split (piece crosses an F-segment end): one mispredict [A4]        108,782 x  3.650 ns =    0.40 ms   [branch_miss i9p:5146]
+  lane refill pop (step-0 children + pushed siblings)                     255,483 x  0.670 ns =    0.17 ms   [rand_hop_mlp_open_l1 i9p:4954]
+  split: push per extra overlap                                           160,958 x  0.670 ns =    0.11 ms   [rand_hop_mlp_open_l1 i9p:4954]
+  TOTAL                                                                                           14.37 ms
 
-## B wiring delta: D-order bands read Q_a[I..I+w) per band [A7, outside the hole, labelled]
-  one Q_a gather per band                                         827,858 x  1.330 ns =    1.10 ms   [rand_hop_mlp_open_l2 i9p:4961]
-  TOTAL                                                                                    1.10 ms
+## B walk V1 (P9.3 balanced pieces, fixed 4-window; balancing 3-8 ms added to setup)
+  walk search events [C1 realised SIMD]                                 2,367,494 x  2.850 ns =    6.75 ms   [P9.3 realised interval-walk event: exact AVX2 2x8 lanes, L1/L2 tables (VM)]
+  chain-string pushes at precomposed jumps                              1,418,937 x  0.720 ns =    1.02 ms   [word_copy_le32_avx2 i9p:4996-5004]
+  lane word-stack byte store per walk search (not charged by R2)        2,367,494 x  0.520 ns =    1.23 ms   [word_copy_le16 i9p:4975]
+  lane exit into a root: one mispredict [A4]                              255,342 x  3.650 ns =    0.93 ms   [branch_miss i9p:5146]
+  walk split (piece crosses an F-segment end): one mispredict [A4]        108,782 x  3.650 ns =    0.40 ms   [branch_miss i9p:5146]
+  lane refill pop (step-0 children + pushed siblings)                     255,483 x  0.670 ns =    0.17 ms   [rand_hop_mlp_open_l1 i9p:4954]
+  split: push per extra overlap                                           160,958 x  0.670 ns =    0.11 ms   [rand_hop_mlp_open_l1 i9p:4954]
+  TOTAL                                                                                           10.61 ms
 
-## B walk V2 (R2-style cut lists, 16-ary SIMD search; no balancing)
-  FT search events (pieces in non-fn strips + R-block starts) [realised, CONDITIONAL]    2,916,802 x  2.850 ns =    8.31 ms   [P9.3 realised interval-walk event, exact AVX2 2x8 lanes, L1/L2 tables (VM)]
-  16-ary SIMD search steps on L1 cut lists [A3]                 2,862,026 x  0.670 ns =    1.92 ms   [rand_hop_mlp_open_l1 i9p:4954]
-  chain-string pushes at precomposed jumps                      1,418,937 x  0.720 ns =    1.02 ms   [word_copy_le32_avx2 i9p:4996-5004]
-  word-stack byte store per search event (conservative)         2,916,802 x  0.520 ns =    1.52 ms   [word_copy_le16 i9p:4975]
-  split: mispredict per multi-overlap piece [A4]                  183,312 x  3.650 ns =    0.67 ms   [branch_miss i9p:5146]
-  split: stack push per extra child                               266,300 x  0.670 ns =    0.18 ms   [rand_hop_mlp_open_l1 i9p:4954]
-  band end: one mispredict (scalar refill path) [A4]              827,858 x  3.650 ns =    3.02 ms   [branch_miss i9p:5146]
-  TOTAL                                                                                   16.64 ms
+## B bands (R2's rows)
+  band records [A5]                                                       827,858 x  0.520 ns =    0.43 ms   [word_copy_le16 i9p:4975]
+  inline16 words copied from the lane stack                               262,001 x  0.520 ns =    0.14 ms   [word_copy_le16 i9p:4975]
+  LONG: hash bytes [A6]                                                10,244,526 x  0.062 ns =    0.64 ms   [crc_pclmul s5, 1T only]
+  LONG: 1024-entry probe                                                  106,866 x  0.670 ns =    0.07 ms   [rand_hop_mlp_open_l1 i9p:4954]
+  LONG: compare + copy bytes                                           10,244,526 x  0.017 ns =    0.17 ms   [word_copy_chunk32_byte i9p:4989]
+  TOTAL                                                                                            1.45 ms
 
-## B walk V1 (balanced move structure, fixed 4-window as P9.3; balancing 3-8 ms added below)
-  FT search events [realised, CONDITIONAL]                      2,916,802 x  2.850 ns =    8.31 ms   [P9.3 realised interval-walk event, exact AVX2 2x8 lanes, L1/L2 tables (VM)]
-  chain-string pushes at precomposed jumps                      1,418,937 x  0.720 ns =    1.02 ms   [word_copy_le32_avx2 i9p:4996-5004]
-  word-stack byte store per search event (conservative)         2,916,802 x  0.520 ns =    1.52 ms   [word_copy_le16 i9p:4975]
-  split: mispredict per multi-overlap piece [A4]                  183,312 x  3.650 ns =    0.67 ms   [branch_miss i9p:5146]
-  split: stack push per extra child                               266,300 x  0.670 ns =    0.18 ms   [rand_hop_mlp_open_l1 i9p:4954]
-  band end: one mispredict (scalar refill path) [A4]              827,858 x  3.650 ns =    3.02 ms   [branch_miss i9p:5146]
-  TOTAL                                                                                   14.72 ms
+## B totals and sensitivities (x1 ms pf)
+  V2 catalogue + C1:                          27.82  margin vs 39.79: 11.97 = 1.49 bars
+  V1 balanced (balancing 3-8 ms, P9.3 est.):   27.06-32.06
+  V2, scalar events at 7.9 ns (P9):            39.78  -> no bar left: scalar STOP
+  V2, P10 per-band handling on the 364,123 scalar exits (25-40 ns, VM):  35.32-40.78
+  V2, overlay at interval_isect 7.4 (A2 fails):  36.11
+  V2, P10 exits + A2 fails:                    43.61-49.07  -> over budget
+  break-even walk-event price vs 39.79: 7.91 ns; vs Open floors 25.01: 1.66 ns
+  vs Open stale 47.84: saves 20.02 (catalogue), 7.06-12.52 (P10 exits); vs Open floors 25.01: -2.81
+  R2 backward tower Tier B with its 6,040,140 events at 2.85 ns: 43.04 (over budget)
 
-## B walk S (scalar realisation, reject check)
-  FT search events at the scalar floor2 price                   2,916,802 x  7.900 ns =   23.04 ms   [P9 floor2 scalar dependent step, low end (VM)]
-  16-ary search steps                                           2,862,026 x  0.670 ns =    1.92 ms   [rand_hop_mlp_open_l1 i9p:4954]
-  chain-string pushes at precomposed jumps                      1,418,937 x  0.720 ns =    1.02 ms   [word_copy_le32_avx2 i9p:4996-5004]
-  word-stack byte store per search event (conservative)         2,916,802 x  0.520 ns =    1.52 ms   [word_copy_le16 i9p:4975]
-  split: mispredict per multi-overlap piece [A4]                  183,312 x  3.650 ns =    0.67 ms   [branch_miss i9p:5146]
-  split: stack push per extra child                               266,300 x  0.670 ns =    0.18 ms   [rand_hop_mlp_open_l1 i9p:4954]
-  band end: one mispredict (scalar refill path) [A4]              827,858 x  3.650 ns =    3.02 ms   [branch_miss i9p:5146]
-  TOTAL                                                                                   31.37 ms
+## Tier A (P8/R2 convention: one MLP L2 hop per event, table at the strip floor, finish at the seal floor)
+  FT walk searches                              2,367,494 ->  13.93 ms
+  FT searches + jumps (no precomposition)       4,335,740 ->  16.55 ms
+  R2 backward tower pieces                      9,767,342 ->  23.77 ms
+  P8 exact steps                               11,244,755 ->  25.74 ms
 
-## B totals (x1 ms pf)
-  V2 cut lists           30.28   margin vs 39.79:   9.51 (1.18 bars); +D-order wiring delta  31.38
-  V1 balanced (3-8 ms)   31.36-36.36   margin   3.43 to   8.43
-  S scalar               45.01   margin  -5.22  -> REJECT (over budget)
-  break-even FT event price (V2) vs budget 39.79: 6.11 ns/event; vs Open's floors 25.01: 1.04 ns
-  vs Open stale replaced 47.84: V2 saves 17.56 ms; vs Open floors 25.01: -5.27
+## Dependent walk events x1 (ratio to Open's 2,668,970 elimination steps)
+  P8 lookups (exact)                               12,072,613  4.523x
+  P8 steps (exact)                                 11,244,755  4.213x
+  R2 backward tower compressed events (exact)       6,040,140  2.263x
+  R3 rigid-chain super-steps                        5,055,000  1.894x
+  P10 own lookups (exact)                           4,961,365  1.859x
+  FT searches + jumps                               4,335,740  1.624x
+  FT walk searches (precomposed chains)             2,367,494  0.887x
 
-## Tier A (P8/R2 convention, like-for-like only; NOT a realisable price per P9)
-  FT precomposed searches               2,916,802 events ->  14.66 ms
-  FT events without precomposition      4,335,740 events ->  16.55 ms
-  R2 backward tower pieces              9,767,342 events ->  23.77 ms
-  P8 exact steps                       11,244,755 events ->  25.74 ms
-
-## Event counts x1 at the realised 2.85 ns (walk floor only)
-  P8 lookups (exact, P9)                                 12,072,613   34.41 ms   (4.52 x Open steps)
-  P8 steps (exact)                                       11,244,755   32.05 ms   (4.21 x Open steps)
-  P8 + same chain precomposition (unshared searches)      5,709,778   16.27 ms   (2.14 x Open steps)
-  R2 backward compressed events (exact)                   6,040,140   17.21 ms   (2.26 x Open steps)
-  FT events (searches + jumps)                            4,335,740   12.36 ms   (1.62 x Open steps)
-  FT precomposed searches                                 2,916,802    8.31 ms   (1.09 x Open steps)
-  Open elimination steps (exact; not SIMD)                2,668,970    7.61 ms   (1.00 x Open steps)
+  scalar exits per band: FT 0.440 (lane exits 255,342 + walk splits 108,782); literal bands from the overlay 458,991 (0.554)

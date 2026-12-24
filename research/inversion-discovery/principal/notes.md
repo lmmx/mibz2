@@ -324,3 +324,24 @@ The window table is 186 KB/block; the naive balancer's sorts show 187,584 L2 mis
 Prefix reuse has no hidden L2 advantage on the i9: about the same number of L2 misses as Open's replaced
 construction. The VM-relative STOP transfers. Raw output: scratch cachegrind file (not kept); replay with
 `valgrind --tool=cachegrind --cache-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,4,64 ./target/release/lane check CORPUS prb 12`.
+
+**P10.2 Decomposing `prb` (VM, measured): emission is cheap, so band control and step latency dominate.**
+`prb2` is `prb` with a fixed-buffer path cache, 32-byte chunk word copies into a tape with slack, and pushed records.
+It is exact: `lane check CORPUS prb2` gives 233/233 + CRC. Steady rounds, paired with Open C0:
+
+| run | B/C0 |
+|---|---:|
+| prb2 exact | 0.557-0.558 |
+| prb, same session | 0.576-0.583 |
+| `PRB_MODE=1` (no tape copy, inexact, timing only) | 0.538-0.545 |
+| `PRB_MODE=2` (no tape copy and no band records) | 0.516-0.518 |
+
+So the word copies plus the five band-record stores cost about 0.04 C0, about 17 us/blk or 4 ms x1 on the VM, roughly
+5 ns per band. The Mv32 build is 6.2-7.7 ms x1. The simulation loop itself is about 0.45 C0, about 45 ms x1 VM. That is
+4.96M own lookups at about 6 ns, latency-bound (one dependent 32-byte load plus three compares), and 828K band starts at
+about 15-20 ns: reuse search, restart scan, and mispredicts at the fresh/reuse/terminal exits.
+
+This corrects P10's attribution. The record emission is NOT the floor. The per-band CONTROL (data-dependent exits) and
+the serial step latency are. A SIMD form removes the latency (2.84 ns/lookup measured) but keeps a scalar refill per band.
+Estimates: without reuse about 34 + 8 + 7 + 4 = 53 ms; with reuse about 14 + 20 + 7 + 4 = 45 ms. Open's replaced stages
+are about 55 ms on the same VM. Both stay near break-even, about 1 bar at best: per-band control is the crux.

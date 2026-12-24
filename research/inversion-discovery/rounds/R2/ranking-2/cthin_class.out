@@ -4,3 +4,6 @@
 387 removed so far 102053
 removed 102053 visits (0.1691 m) in 701 groups; literal 0.801 inline 0.166 long 0.033
 chain steps per removed visit 0.661; copies (w-1) per removed visit 0.0302
+== class mix at VV 2.70, s=5.5, 8 blocks
+removed 204925 visits (0.1972 m) in 970 groups; literal 0.819 inline 0.152 long 0.029
+chain steps per removed visit 0.487; copies (w-1) per removed visit 0.0249

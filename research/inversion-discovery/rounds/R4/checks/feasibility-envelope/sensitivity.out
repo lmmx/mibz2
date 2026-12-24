@@ -1,0 +1,110 @@
+## F1 floor sums
+plausible: LB_F1 = 104.50 ms; rho = 1.1406; share of headroom needed 0.826; per stage pass1 17.39, arena 5.88, elimination 14.22, seal 4.90, wiring 5.72, chase 24.78, spell_settle 31.46
+   keep ONE stage at pf (rest at these floors): pass1 120.50 (BLOCKS, margin -1.34); arena 107.44 (ok, margin +11.72); elimination 119.64 (BLOCKS, margin -0.48); seal 109.26 (ok, margin +9.90); wiring 107.76 (ok, margin +11.40); chase 117.79 (ok, margin +1.37); spell_settle 133.48 (BLOCKS, margin -14.32)
+   keep ONE stage at the i9f 10T price instead: pass1 117.67 (ok); arena 107.33 (ok); elimination 119.27 (BLOCKS); seal 109.15 (ok); wiring 110.80 (ok); chase 116.66 (ok); spell_settle 131.11 (BLOCKS)
+   sub-hole ThinQ+Strips->Output (pass1 kept): cap 85.76, body 87.11 -> EXCLUDED (-1.35)
+   sub-hole ThinQ+Bands->Output (pass1..seal kept): cap 37.91, body 62.11 -> EXCLUDED (-24.20)
+   sub-hole Links->Output (pass1..wire kept): cap 28.92, body 56.40 -> EXCLUDED (-27.48)
+   sub-hole Runs->Tour (spell kept): cap 58.58, body 72.88 -> EXCLUDED (-14.30)
+   sub-hole Runs->Links (chase+spell kept): cap 20.51, body 48.10 -> EXCLUDED (-27.59)
+   F1 on direct: 145.84 vs 90.72 -> EXCLUDED
+hard     : LB_F1 = 77.74 ms; rho = 1.5340; share of headroom needed 0.627; per stage pass1 13.27, arena 4.64, elimination 7.11, seal 3.39, wiring 3.81, chase 24.78, spell_settle 20.57
+   keep ONE stage at pf (rest at these floors): pass1 97.85 (ok, margin +21.31); arena 81.92 (ok, margin +37.24); elimination 99.99 (ok, margin +19.17); seal 84.01 (ok, margin +35.15); wiring 82.91 (ok, margin +36.25); chase 91.03 (ok, margin +28.13); spell_settle 117.60 (ok, margin +1.56)
+   keep ONE stage at the i9f 10T price instead: pass1 95.02 (ok); arena 81.81 (ok); elimination 99.62 (ok); seal 83.90 (ok); wiring 85.95 (ok); chase 89.90 (ok); spell_settle 115.24 (ok)
+   sub-hole ThinQ+Strips->Output (pass1 kept): cap 85.76, body 64.46 -> FEASIBLE (+21.30)
+   sub-hole ThinQ+Bands->Output (pass1..seal kept): cap 37.91, body 49.32 -> EXCLUDED (-11.41)
+   sub-hole Links->Output (pass1..wire kept): cap 28.92, body 45.51 -> EXCLUDED (-16.59)
+   sub-hole Runs->Tour (spell kept): cap 58.58, body 57.00 -> FEASIBLE (+1.58)
+   sub-hole Runs->Links (chase+spell kept): cap 20.51, body 32.23 -> EXCLUDED (-11.72)
+   F1 on direct: 119.08 vs 90.72 -> EXCLUDED
+
+## F2 hybrid in Open's frame (pass1..wire kept) + copy consumer
+pass1 pf 2.046 (stale): construction 90.23; A_10 cited K -5.16; floor-priced K 29.71: -0.78
+pass1 i9f 10T price 1.8725: construction 87.39; A_10 cited K -2.32; floor-priced K 29.71: +2.05
+pass1 R3 bottom-up 21.86: construction 78.69; A_10 cited K +6.38; floor-priced K 29.71: +10.75
+flip thresholds: pass1 <= 28.24 ms (cited K) / <= 32.61 ms (floor K)
+
+## F3 on direct (z <= g argument)
+cited K_di (rle1 3.628 + crc 12.752 separate passes); 3.155/rule: consumer 77.15; g cap 4.30M vs z 5.82M -> EXCLUDED (at g = z: 95.53 vs 90.72)
+cited K_di (rle1 3.628 + crc 12.752 separate passes); 1.33/rule (no mispredict): consumer 77.15; g cap 10.20M vs z 5.82M -> NOT excluded (at g = z: 84.90 vs 90.72)
+D1-direct floor (CRC 0.0481/B, RLE1 fused); 3.155/rule: consumer 71.05; g cap 6.23M vs z 5.82M -> NOT excluded (at g = z: 89.43 vs 90.72)
+D1-direct floor (CRC 0.0481/B, RLE1 fused); 1.33/rule (no mispredict): consumer 71.05; g cap 14.79M vs z 5.82M -> NOT excluded (at g = z: 78.80 vs 90.72)
+CRC at its 10T price 0.0608/B, RLE1 fused; 3.155/rule: consumer 73.72; g cap 5.39M vs z 5.82M -> EXCLUDED (at g = z: 92.09 vs 90.72)
+CRC at its 10T price 0.0608/B, RLE1 fused; 1.33/rule (no mispredict): consumer 73.72; g cap 12.79M vs z 5.82M -> NOT excluded (at g = z: 81.46 vs 90.72)
+F2 on direct, A_10 at the D1-direct floor consumer: 19.67 ms = 1.299 ns/run
+
+## F3 general and BWT-derived RLSLP
+3.155/rule, cited K: g cap 26.96M = 1.78 r = 0.1286 n; BWT RLSLP at r*log2(n/r) = 0.274 n -> EXCLUDED
+3.155/rule, floor K: g cap 28.35M = 1.87 r = 0.1352 n; BWT RLSLP at r*log2(n/r) = 0.274 n -> EXCLUDED
+1.33/rule, cited K: g cap 63.96M = 4.22 r = 0.3050 n; BWT RLSLP at r*log2(n/r) = 0.274 n -> NOT excluded
+1.33/rule, floor K: g cap 67.25M = 4.44 r = 0.3207 n; BWT RLSLP at r*log2(n/r) = 0.274 n -> NOT excluded
+
+## F3 induction-derived (steps >= r-1 proved; rules = steps in SG's construction)
+elim plausible floor 26 cyc; rules = r-1 at 3.155: 158.14 -> EXCLUDED (-38.98)
+elim plausible floor 26 cyc; rules = r-1 at 1.33: 130.51 -> EXCLUDED (-11.35)
+elim plausible floor 26 cyc; rules = (r-1)/1.56 at 1.33: 123.28 -> EXCLUDED (-4.12)
+elim plausible floor 26 cyc; rules = z at 1.33: 118.11 -> NOT excluded (+1.05)
+elim hard floor 13 cyc (no mispredicts); rules = r-1 at 3.155: 117.81 -> NOT excluded (+1.35)
+elim hard floor 13 cyc (no mispredicts); rules = r-1 at 1.33: 90.18 -> NOT excluded (+28.98)
+elim hard floor 13 cyc (no mispredicts); rules = (r-1)/1.56 at 1.33: 82.95 -> NOT excluded (+36.21)
+elim hard floor 13 cyc (no mispredicts); rules = z at 1.33: 77.79 -> NOT excluded (+41.37)
+l3_v4d 18.0 (arena > L2); rules = r-1 at 3.155: 350.03 -> EXCLUDED (-230.87)
+l3_v4d 18.0 (arena > L2); rules = r-1 at 1.33: 322.40 -> EXCLUDED (-203.24)
+l3_v4d 18.0 (arena > L2); rules = (r-1)/1.56 at 1.33: 315.17 -> EXCLUDED (-196.01)
+l3_v4d 18.0 (arena > L2); rules = z at 1.33: 310.01 -> EXCLUDED (-190.85)
+
+## F2 stepping without bookkeeping, S_B (VLB: V 50.00M at L=128, G_B ~ 0.7 x 6.54M, rank op 5.2)
+wiring plausible 0.2151; L=128; G_B=0.7xG_A; cited K + front 0.86: nav 81.19 total 127.65 -> EXCLUDED (-8.49)
+wiring plausible 0.2151; L=128; G_B=0.7xG_A; floor K + hard front: nav 81.19 total 122.60 -> EXCLUDED (-3.44)
+wiring plausible 0.2151; L=128; G_B=0.65xG_A; cited K + front 0.86: nav 79.49 total 125.95 -> EXCLUDED (-6.79)
+wiring plausible 0.2151; L=128; G_B=0.65xG_A; floor K + hard front: nav 79.49 total 120.90 -> EXCLUDED (-1.74)
+wiring plausible 0.2151; L=128; G_B=0.75xG_A; cited K + front 0.86: nav 82.89 total 129.35 -> EXCLUDED (-10.19)
+wiring plausible 0.2151; L=128; G_B=0.75xG_A; floor K + hard front: nav 82.89 total 124.30 -> EXCLUDED (-5.14)
+wiring plausible 0.2151; L=255; G_B=0.7xG_A; cited K + front 0.86: nav 82.32 total 128.79 -> EXCLUDED (-9.63)
+wiring plausible 0.2151; L=255; G_B=0.7xG_A; floor K + hard front: nav 82.32 total 123.74 -> EXCLUDED (-4.58)
+wiring plausible 0.2151; L=255; G_B=0.65xG_A; cited K + front 0.86: nav 81.38 total 127.85 -> EXCLUDED (-8.69)
+wiring plausible 0.2151; L=255; G_B=0.65xG_A; floor K + hard front: nav 81.38 total 122.80 -> EXCLUDED (-3.64)
+wiring plausible 0.2151; L=255; G_B=0.75xG_A; cited K + front 0.86: nav 83.27 total 129.73 -> EXCLUDED (-10.57)
+wiring plausible 0.2151; L=255; G_B=0.75xG_A; floor K + hard front: nav 83.27 total 124.68 -> EXCLUDED (-5.52)
+wiring hard 0.7 cyc; L=128; G_B=0.7xG_A; cited K + front 0.86: nav 77.60 total 124.07 -> EXCLUDED (-4.91)
+wiring hard 0.7 cyc; L=128; G_B=0.7xG_A; floor K + hard front: nav 77.60 total 119.02 -> NOT excluded (+0.14)
+wiring hard 0.7 cyc; L=128; G_B=0.65xG_A; cited K + front 0.86: nav 75.90 total 122.37 -> EXCLUDED (-3.21)
+wiring hard 0.7 cyc; L=128; G_B=0.65xG_A; floor K + hard front: nav 75.90 total 117.32 -> NOT excluded (+1.84)
+wiring hard 0.7 cyc; L=128; G_B=0.75xG_A; cited K + front 0.86: nav 79.30 total 125.77 -> EXCLUDED (-6.61)
+wiring hard 0.7 cyc; L=128; G_B=0.75xG_A; floor K + hard front: nav 79.30 total 120.72 -> EXCLUDED (-1.56)
+wiring hard 0.7 cyc; L=255; G_B=0.7xG_A; cited K + front 0.86: nav 78.00 total 124.47 -> EXCLUDED (-5.31)
+wiring hard 0.7 cyc; L=255; G_B=0.7xG_A; floor K + hard front: nav 78.00 total 119.42 -> EXCLUDED (-0.26)
+wiring hard 0.7 cyc; L=255; G_B=0.65xG_A; cited K + front 0.86: nav 77.06 total 123.52 -> EXCLUDED (-4.36)
+wiring hard 0.7 cyc; L=255; G_B=0.65xG_A; floor K + hard front: nav 77.06 total 118.48 -> NOT excluded (+0.68)
+wiring hard 0.7 cyc; L=255; G_B=0.75xG_A; cited K + front 0.86: nav 78.94 total 125.41 -> EXCLUDED (-6.25)
+wiring hard 0.7 cyc; L=255; G_B=0.75xG_A; floor K + hard front: nav 78.94 total 120.36 -> EXCLUDED (-1.20)
+
+## P9.3 realisation (2.85 ns per interval-walk event) vs the envelope's 3.48 / 6.65 / 19.95
+P9.3 SIMD 2.85: 29.85M events = 1.971/run, 5.13/phrase (pessimistic consumer 1.139/run)
+envelope 17-cyc 3.48: 24.43M events = 1.613/run, 4.19/phrase (pessimistic consumer 0.932/run)
+5x 6.65: 12.79M events = 0.845/run, 2.20/phrase (pessimistic consumer 0.488/run)
+15x 19.95: 4.26M events = 0.282/run, 0.73/phrase (pessimistic consumer 0.163/run)
+cut-orbit Tier B from candidate Tier B 33.86: at P9.3 43.04, at 3.48 46.86, at 5x 65.99 (Open stage 47.84, floors 25.00)
+cut-orbit Tier B from R2 check central 38.6: at P9.3 47.78, at 3.48 51.60, at 5x 70.73 (Open stage 47.84, floors 25.00)
+P8-SIMD (P9.3 full estimate 50-65 ms VM vs Open 48-70 VM): lever <= ~1 bar, not 13
+F4 at P9.3 realised walk: n x 2.85 + D1 = 611.5 ms
+
+## P6 identifier floor at 10T price
+1T 1.15 (envelope): identifier floor 13.19 ms; left 71.88 ms; envelope 2.77M structured: 26.0 ns/structured phrase
+1T 1.15 (envelope): identifier floor 13.19 ms; left 71.88 ms; ratio est. 2.62M (z - 11.47M/3.57): 27.5 ns/structured phrase
+10T 1.33: identifier floor 15.25 ms; left 69.82 ms; envelope 2.77M structured: 25.2 ns/structured phrase
+10T 1.33: identifier floor 15.25 ms; left 69.82 ms; ratio est. 2.62M (z - 11.47M/3.57): 26.7 ns/structured phrase
+
+## F1 under a mixed basis (mispredict-free where i9f's basis string names mispredicts as the gap: elimination 13,
+## wiring 0.7, spell 3.78; pass1 keeps plausible 5.2 for its thick runs, arena 38, seal 28.9 register chain)
+LB_F1 mixed = 84.60; rho 1.4094; keep one at pf: pass1 100.60 (ok); arena 87.54 (ok); elimination 106.85 (ok); seal 89.36 (ok); wiring 89.77 (ok); chase 97.89 (ok); spell_settle 124.46 (BLOCKS)
+   sub-hole ThinQ+Strips->Output (pass1 kept): cap 85.76, body 67.21 -> FEASIBLE (+18.55)
+   sub-hole ThinQ+Bands->Output (pass1..seal kept): cap 37.91, body 49.32 -> EXCLUDED (-11.41)
+   sub-hole Links->Output (pass1..wire kept): cap 28.92, body 45.51 -> EXCLUDED (-16.59)
+   sub-hole Runs->Tour (spell kept): cap 58.58, body 63.86 -> EXCLUDED (-5.28)
+   sub-hole Runs->Links (chase+spell kept): cap 20.51, body 39.09 -> EXCLUDED (-18.58)
+
+## Fused-overlap variant: the 10T chase floor is memory-level (6 LFB lanes); in a fused chase+spell walk it can
+## overlap port-bound spell_settle, so the per-visit floor is max(chase, spell_settle) instead of the sum
+plausible: LB_F1 fused 79.72 (additive 104.50); ThinQ+Bands->Output body 37.34 vs 37.91; Links->Output body 31.62 vs 28.92; F1 direct 121.06 vs 90.72
+hard: LB_F1 fused 57.16 (additive 77.74); ThinQ+Bands->Output body 28.74 vs 37.91; Links->Output body 24.93 vs 28.92; F1 direct 98.50 vs 90.72

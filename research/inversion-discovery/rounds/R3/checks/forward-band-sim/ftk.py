@@ -62,12 +62,12 @@ class Table:
     pass
 
 
-def build(n, pieces):
+def build(n, pieces, alph=256):
     """strip list, counters, F-piece table, idx6, rigid test, records, roots.  Returns Table with stats."""
     T = Table()
     T.n = n
-    cntR = [0] * 256
-    cntT = [0] * 256
+    cntR = [0] * alph
+    cntT = [0] * alph
     strips = []                      # (pos, c, w, tb, thb) in row order
     roots = []                       # (a, h, D) domain gaps in row order
     D = 0
@@ -90,28 +90,29 @@ def build(n, pieces):
     if n > x:
         roots.append((x, n - x, x - thick_before))
     m = D
-    C = [0] * 257
-    base = [0] * 257
-    for c in range(256):
+    C = [0] * (alph + 1)
+    base = [0] * (alph + 1)
+    for c in range(alph):
         C[c + 1] = C[c] + cntR[c] + cntT[c]
         base[c + 1] = base[c] + cntR[c]
-    assert C[256] == n and base[256] == m
+    assert C[alph] == n and base[alph] == m
     # bucket strips by byte (stable: row order inside a byte)
-    byb = [[] for _ in range(256)]
+    byb = [[] for _ in range(alph)]
     for k, (s, c, w, tb, thb) in enumerate(strips):
         byb[c].append(k)
     pstart, ptype, pbyte, pdelta, pI, pfrag = [], [], [], [], [], []
     piece_of_strip = [0] * len(strips)
-    for c in range(256):
+    for c in range(alph):
         prev = C[c]
         rb = 0                       # R rows of byte c placed so far in F order
         for k in byb[c]:
             s, _, w, tb, thb = strips[k]
             fimg = C[c] + tb + thb
-            assert rb == tb and fimg >= prev
+            assert fimg >= prev
             if fimg > prev:          # R-block [prev, fimg)
                 pstart.append(prev); ptype.append(0); pbyte.append(c); pdelta.append(0); pI.append(base[c] + rb); pfrag.append(-1)
                 rb += fimg - prev
+            assert rb == tb
             piece_of_strip[k] = len(pstart)
             pstart.append(fimg); ptype.append(1); pbyte.append(c); pdelta.append(s - fimg); pI.append(-1); pfrag.append(k)
             prev = fimg + w
@@ -176,8 +177,12 @@ def build(n, pieces):
             zadd[i] = pdelta[i]; leaf[i] = 0; chain[i] = bytes([pbyte[i]]); state[i] = 2
     walks = pushes = cycles = depth1 = 0
     maxchain = 1
+    walk_len = [0] * 6                # walk lengths 1, 2, 3, 4, 5-8, 9+
+    skips_rigid = 0                   # rigid pieces already resolved when visited (F order)
     for i in range(P):
         if state[i] != 0:
+            if ptype[i] == 1 and rigid[i]:
+                skips_rigid += 1
             continue
         walks += 1
         path = []
@@ -187,6 +192,8 @@ def build(n, pieces):
             path.append(j)
             j = target[j]
         pushes += len(path)
+        lp = len(path)
+        walk_len[0 if lp == 1 else 1 if lp == 2 else 2 if lp == 3 else 3 if lp == 4 else 4 if lp <= 8 else 5] += 1
         if state[j] == 1 or state[j] == 3:        # rigid cycle (only on R-free cycles): unreachable from R
             cycles += 1
             for u in path:
@@ -210,6 +217,7 @@ def build(n, pieces):
     T.stats = dict(strips=len(strips), pieces=P, rblocks=P - len(strips), roots=len(roots),
                    rigid=sum(1 for i in range(P) if ptype[i] == 1 and rigid[i]),
                    rigid_depth1=depth1, memo_walks=walks, memo_pushes=pushes, rigid_cycles=cycles,
+                   memo_walk_len_1_2_3_4_5to8_9plus=walk_len, memo_skips_rigid=skips_rigid,
                    chain_max=maxchain, chain_bytes=sum(len(chain[i]) for i in range(P) if state[i] == 2),
                    idx6_entries=nb, fill_hist_0_1_2_3_4_5_8_9plus=[sum(1 for f in fill if f == v) for v in range(5)]
                    + [sum(1 for f in fill if 5 <= f <= 8), sum(1 for f in fill if f >= 9)],
@@ -274,20 +282,20 @@ def kernel(T):
 
 
 # ============================================================ REFERENCE: Open replay ===========================
-def open_replay(n, pieces):
+def open_replay(n, pieces, alph=256):
     """Open's arena + right-end elimination + seal (mirror of map/open-structure/verify.py run()).
     Returns bands as (dst, width, k, word incl. bucket byte), sorted by dst, and counters."""
     m = sum(w for (s, c, w, k) in pieces if k)
-    thin = [0] * 256
+    thin = [0] * alph
     for (s, c, w, k) in pieces:
         if k:
             thin[c] += w
-    thin_base = [0] * 256
+    thin_base = [0] * alph
     acc = 0
-    for c in range(256):
+    for c in range(alph):
         thin_base[c] = acc; acc += thin[c]
     strips = []
-    seen = [0] * 256
+    seen = [0] * alph
     for s, c, w, k in pieces:
         if k:
             seen[c] += w
@@ -380,7 +388,7 @@ def open_replay(n, pieces):
     bands = []
     it = iter(final_top)
     nid = next(it, None); in_node = 0; k = 0
-    for a in range(256):
+    for a in range(alph):
         end = k + thin[a]
         while k < end:
             wdt = min(end - k, width[nid] - in_node)

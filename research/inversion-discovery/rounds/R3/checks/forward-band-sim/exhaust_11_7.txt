@@ -1,0 +1,10 @@
+E2 {'cases': 122886, 'bad': 0, 'over': 18, 'rigid_cycle_cases': 32824, 'self_close_cases': 38474, 'events': 578942}
+E3 {'cases': 63972, 'bad': 0, 'over': 0, 'rigid_cycle_cases': 9562, 'self_close_cases': 10564, 'events': 222656}
+R {'cases': 4000, 'bad': 0, 'over': 876, 'rigid_cycle_cases': 1783, 'self_close_cases': 2173, 'events': 249506}
+P {'cases': 14614, 'bad': 0, 'over': 6, 'rigid_cycle_cases': 4856, 'self_close_cases': 13610, 'events': 38754}
+M {'cases': 41, 'bad': 0, 'over': 0, 'rigid_cycle_cases': 41, 'self_close_cases': 41, 'events': 41}
+secs 12.9
+
+real	0m12.951s
+user	0m12.857s
+sys	0m0.012s

@@ -20,13 +20,16 @@ short_b, long_b = 262_001, 106_866
 long_bytes = 10_244_526
 p8 = 11_244_755           # P8 dependent steps = sum over bands of strips crossed (R2, principal P9)
 floors = 9_249_406        # backward tower floors (R2)
-# 8-block ratios from this round (fresh8.jsonl, private8.jsonl)
-fresh = [json.loads(l) for l in open(HERE + "fresh8.jsonl")]
+# 8-block ratios from this round (private8.jsonl, simtrie8.jsonl); simulation trie x1 from principal P10 (native)
 priv = [json.loads(l) for l in open(HERE + "private8.jsonl")]
-tpsi_ratio = sum(r["T_psi_steps"] for r in fresh) / sum(r["P8_steps"] for r in fresh)
+sim8 = [json.loads(l) for l in open(HERE + "simtrie8.jsonl")]
+fresh = {json.loads(l)["id"]: json.loads(l) for l in open(HERE + "fresh8.jsonl")}
 priv_ratio = sum(r["LB_private"] for r in priv) / sum(r["d2"] for r in priv)
-tpsi = round(tpsi_ratio * p8)
 lb_priv = round(priv_ratio * d2)
+trie8 = sum(r["trie_strip_nodes"] for r in sim8)
+p8_8 = sum(fresh[r["id"]]["P8_steps"] for r in sim8)
+tpsi = 4_186_735          # P10 own non-terminal steps x1 (= strip-trie nodes; trie == row-order LCP on 8 blocks here)
+p10_lookups = 4_961_365   # P10 own lookups incl. terminal
 
 # ---- prices (ns, 10T / pf) ----
 P = dict(
@@ -65,9 +68,9 @@ out = {}
 print(f"x1 counts: d2 {d2:,} (R2 atoms {d2_r2:,}); Open steps {steps:,} = {steps/d2:.4f} d2; duplicates {steps-d2:,}"
       f" ({(steps-d2)/steps:.1%} of steps)")
 print(f"refined LB (private junctions, 8-block ratio {priv_ratio:.4f}) ~ {lb_priv:,} -> Open/LB {steps/lb_priv:.4f}")
-print(f"forward-trie simulation steps (8-block ratio {tpsi_ratio:.4f} of P8) ~ {tpsi:,}; + bands -> {tpsi+bands:,}"
-      f" = {(tpsi+bands)/steps:.2f}x Open steps; tower floors+bands {floors+bands:,} = {(floors+bands)/steps:.2f}x;"
-      f" P8 steps+bands {p8+bands:,} = {(p8+bands)/steps:.2f}x")
+print(f"forward strip-trie (prefix-sharing simulation): 8 fresh blocks {trie8:,} = {trie8/p8_8:.4f} P8 steps; x1 (P10"
+      f" native) {tpsi:,} = {tpsi/steps:.3f}x Open steps = {tpsi/d2:.3f}x d2; own lookups {p10_lookups:,} ="
+      f" {p10_lookups/steps:.3f}x; tower floors {floors:,} = {floors/steps:.2f}x; P8 steps {p8:,} = {p8/steps:.2f}x")
 
 # Like-for-like tiers: same unit prices for Open and for a bound-achieving construction (only the event count moves)
 openS = tier("Open, stage prices (s3)", [("strips x elim_construct 11.69", ms(strips, P["construct_stage"])),
@@ -103,13 +106,23 @@ oS = bstar(steps, "Open's counts at the same B* primitives", P["step_v6"], "elim
 bH = bstar(d2, "Rejected: d2 compositions at ONE MLP HOP (allowance, not realised: P9)", P["hop_l2"], "hop 1.33")
 bP9a = bstar(d2, "P9 realisation x5 on the hop (6.65 ns/event)", 5 * P["hop_l2"], "hop x5 = 6.65")
 bP9b = bstar(d2, "P9 realisation x15 on the hop (19.95 ns/event)", 15 * P["hop_l2"], "hop x15 = 19.95")
-simF = tier("Simulation subclass, forward trie (full prefix sharing), P9 x5 step", [
+bSeal = tier("B* with band emission at the realised seal floor 5.92/band (P10: per-band work is not a record copy)", [
+    ("strip images to F order x radix_pass_8b 4.1 [A-radix]", ms(strips, P["radix8"])),
+    ("gap atoms x 0.52 [A5]", ms(gaps, P["rec16"])),
+    ("d2 compositions x elim_step_l2_v6 4.50", ms(d2, P["step_v6"])),
+    ("word refs 12 B x 0.017", ms(d2 * 12, P["byte"])),
+    ("bands x elim_seal floor 5.92", ms(bands, P["seal_floor"])),
+    ("LONG bytes copy+hash, probes [A-words, A6]", ms(long_bytes, P["byte"] + P["hashB"]) + ms(long_b, P["l1hop"]))])
+simd_lo, simd_hi = 3.5 * P["hop_l2"], 6.0 * P["hop_l2"]
+bSimd = tier("d2 compositions at the P9.3 SIMD realisation (3.5-6x hop -> 4.66-7.98 ns), composition term only", [
+    ("d2 x 4.66 (lo)", ms(d2, simd_lo)), ("d2 x (7.98 - 4.66) (hi - lo)", ms(d2, simd_hi - simd_lo))])
+simF = tier("Simulation subclass, forward strip-trie (P10 x1 own lookups), P9.3 SIMD lo 4.66/event", [
     ("strip images to F order x 4.1", ms(strips, P["radix8"])),
-    ("(T_psi + bands) steps x 6.65", ms(tpsi + bands, 5 * P["hop_l2"])),
+    ("own lookups x 4.66", ms(p10_lookups, simd_lo)),
     ("band records x 0.52", ms(bands, P["rec16"]))])
-simV6 = tier("Simulation subclass, forward trie, at the v6 step 4.50 (optimistic)", [
+simV6 = tier("Simulation subclass, forward strip-trie, at the v6 step 4.50 (optimistic)", [
     ("strip images to F order x 4.1", ms(strips, P["radix8"])),
-    ("(T_psi + bands) steps x 4.50", ms(tpsi + bands, P["step_v6"])),
+    ("own lookups x 4.50", ms(p10_lookups, P["step_v6"])),
     ("band records x 0.52", ms(bands, P["rec16"]))])
 
 print("\n== decision numbers (x1 ms, pf) ==")
@@ -121,10 +134,13 @@ print(f"  best possible construction in M (B*, CONDITIONAL): {bS:.2f} ms; vs Str
       f"({(REPLACED-bS)/BAR:.2f} bars), of which order/structure <= {lev['stage']:.2f} at stage prices; "
       f"10 GB/s needs {NEED_10G} -> unreachable from this hole")
 print(f"  share of Open's own per-unit price gap (Open stage {openS:.2f} -> Open at B* {oS:.2f}): {openS-oS:.2f} ms")
-print(f"  simulation subclass at P9 x5: {simF:.2f} ms vs budget {BUDGET}: {'STOP' if simF > BUDGET else 'open'};"
-      f" at v6 4.50: {simV6:.2f}")
+print(f"  B* with realised seal floor per band: {bSeal:.2f} ms; composition term at P9.3 SIMD realisation"
+      f" {ms(d2, simd_lo):.2f}-{ms(d2, simd_hi):.2f} ms (vs v6 {ms(d2, P['step_v6']):.2f}, floor {ms(d2, P['step_floor']):.2f})")
+print(f"  simulation subclass (forward strip-trie, P10 count) at SIMD lo: {simF:.2f} ms; at v6 4.50: {simV6:.2f};"
+      f" its composition term {ms(p10_lookups, P['step_v6']):.2f} vs Open steps at v6 {ms(steps, P['step_v6']):.2f}")
 print(f"  VM reject check (P9): d2/block {d2/233:,.0f} x 7.9 ns = {d2/233*7.9/1000:.1f} us/block vs Open replaced share"
       f" 205-300 us/block -> the bound does not reject a d2-event construction at the floor-step price")
 json.dump(dict(d2=d2, steps=steps, lb_priv=lb_priv, tpsi=tpsi, openS=openS, lbS=lbS, openF=openF, lbF=lbF,
-               bstar=bS, open_bstar=oS, hop=bH, p9x5=bP9a, p9x15=bP9b, sim_p9=simF, sim_v6=simV6, lever=lev),
+               bstar=bS, bstar_seal=bSeal, open_bstar=oS, hop=bH, p9x5=bP9a, p9x15=bP9b, sim_simd=simF, sim_v6=simV6,
+               lever=lev),
           open(HERE + "price.json", "w"), indent=1)

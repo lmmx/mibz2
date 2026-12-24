@@ -245,6 +245,12 @@ def a1_parse(b, R, L0, explicit_check=True):
 
 # ---------------------------------------------------------------- D-space mechanism (decoder side + A1)
 def run_mechanism(b, o, used, isa, check=True):
+    """D-space pre-pass + COPY main pass. Per pop of a piece at level lam:
+       locate pending members (tail extension, A1 level f_i), read head link; multi-member: read tail link,
+       band test on (d_h, d_t] (bitmap) -> on failure split by the bitmap and re-pop the sub-pieces at the same
+       level; band-free -> one word length for all members: if lam + |W| >= l every member's y_last is here
+       (read the remaining members' links), else link-difference test -> move, or split by bisection on member
+       links and move each sub-piece (same band, same next level)."""
     n, m = b.n, o["m"]
     D = o["D"]
     lc = o["link_code"].tolist()
@@ -253,14 +259,16 @@ def run_mechanism(b, o, used, isa, check=True):
     words = o["word_of_code"]
     bs = o["band_start"]
     bscum = np.concatenate(([0], np.cumsum(bs[:m]))).tolist()  # bscum[d] = #band starts < d
+    Rrow = o["R"]
 
     def band_free(dh, dt):  # no band start in (dh, dt]
         return bscum[dt + 1] - bscum[dh + 1] == 0
 
-    C = dict(pre_reads=0, head_reads=0, tail_reads=0, probe_reads=0, ylast_reads=0, steps_single=0,
-             piece_steps=0, cert_fail=0, fail_band=0, fail_diff=0, split_events=0, pair_splits=0,
-             pair_splits_spurious=0, pair_splits_real=0, lost_rigid_visits=0, d_rigid_beyond_row=0,
-             track_mismatch=0, entries=0, dict_bytes=0, located=0)
+    C = dict(pre_reads=0, head_reads=0, tail_reads=0, split_reads=0, ylast_reads=0, steps_single=0,
+             piece_steps=0, split_band=0, split_diff=0, pair_splits=0, pair_splits_spurious=0,
+             pair_splits_real=0, spurious_lost_visits=0, d_rigid_beyond_row=0, track_mismatch=0, entries=0,
+             dict_bytes=0, located=0, leader_reads=0, nl_head_steps=0, piece_ends=0, piece_ends_multi=0,
+             groups=0, max_entries=0, a1_items=0)
     copy_at = {}
     dicts = []
     for g in used:
@@ -273,140 +281,137 @@ def run_mechanism(b, o, used, isa, check=True):
         SP = [None] + [mm["sp"] for mm in mem[1:]]
         d0 = int(D[isa[S[0] + F[0]]])  # A1: leader start D-rank
         dic = bytearray()
+        leader_lvl = [-1]
         gi = len(dicts)
-        pieces = {}  # pid -> dict(level, mem=[...], d={j: D-rank})
+        pieces = {}
         heap = []
-        pid = 0
-        pieces[pid] = dict(level=F[0], mem=[0], d={0: d0})
-        heapq.heappush(heap, (F[0], pid))
-        pid += 1
+        pid = [0]
+
+        def push(level, mm_, dd, known=None):
+            pieces[pid[0]] = dict(level=level, mem=mm_, d=dd, known=known or {})
+            heapq.heappush(heap, (level, pid[0]))
+            pid[0] += 1
+
+        push(F[0], [0], {0: d0})
         nxt_loc = 1
         yfirst = {0: d0}
         last = {}
         while heap:
             lam, q = heapq.heappop(heap)
             pc = pieces.pop(q)
-            # locations at this level (member nxt_loc-1 must be this piece's tail)
-            while nxt_loc < K and F[nxt_loc] == lam and pc["mem"][-1] == nxt_loc - 1:
+            mems, dd, known = pc["mem"], pc["d"], pc["known"]
+            while nxt_loc < K and F[nxt_loc] == lam and mems[-1] == nxt_loc - 1:
                 j = nxt_loc
-                dj = pc["d"][j - 1] + (X[j] - X[j - 1])
-                pc["mem"].append(j)
-                pc["d"][j] = dj
-                yfirst[j] = dj
+                dd[j] = dd[j - 1] + (X[j] - X[j - 1])
+                mems.append(j)
+                yfirst[j] = dd[j]
                 C["located"] += 1
                 nxt_loc += 1
             if check:
-                for j in pc["mem"]:
-                    if pc["d"][j] != int(D[isa[S[j] + lam]]):
+                for j in mems:
+                    if dd[j] != int(D[isa[S[j] + lam]]):
                         C["track_mismatch"] += 1
-            jh, jt = pc["mem"][0], pc["mem"][-1]
-            dh, dt = pc["d"][jh], pc["d"][jt]
-            ch, nh = lc[dh], lnx[dh]
-            C["pre_reads"] += 1; C["head_reads"] += 1
-            if jh == 0:
-                dic += words[ch]  # leader spelled into the dictionary
-            lam2 = lam + wlen[ch]
-            if lam2 >= l:  # last visit inside the phrase for every member of the piece
-                for j in pc["mem"]:
-                    dj = pc["d"][j]
-                    if j != jh:
-                        C["pre_reads"] += 1; C["ylast_reads"] += 1
-                    last[j] = (lc[dj], lnx[dj], l - lam)
-                continue
-            if len(pc["mem"]) == 1:
-                C["steps_single"] += 1
-                pieces[pid] = dict(level=lam2, mem=[jh], d={jh: nh})
-                heapq.heappush(heap, (lam2, pid)); pid += 1
-                continue
-            C["pre_reads"] += 1; C["tail_reads"] += 1; C["piece_steps"] += 1
-            nt = lnx[dt]
-            okb = band_free(dh, dt)
-            okd = (nt - nh) == (dt - dh)
-            if okb and okd:
-                pieces[pid] = dict(level=lam2, mem=list(pc["mem"]), d={j: nh + (pc["d"][j] - dh) for j in pc["mem"]})
-                heapq.heappush(heap, (lam2, pid)); pid += 1
-                continue
-            C["cert_fail"] += 1
-            C["fail_band"] += (not okb)
-            C["fail_diff"] += (okb and not okd)
-            C["split_events"] += 1
-            # bisection on member links: known links for head and tail
-            known = {jh: nh, jt: nt}
-            mems = pc["mem"]
 
-            def link_of(j):
+            def rd(j, kind):
                 if j not in known:
-                    known[j] = lnx[pc["d"][j]]
-                    C["pre_reads"] += 1; C["probe_reads"] += 1
+                    known[j] = (lc[dd[j]], lnx[dd[j]])
+                    C["pre_reads"] += 1
+                    C[kind] += 1
                 return known[j]
 
+            jh, jt = mems[0], mems[-1]
+            dh, dt = dd[jh], dd[jt]
+            first_pop = not pc.get("repop")
+            ch, nh = rd(jh, "head_reads" if first_pop else "split_reads")
+            if jh == 0 and leader_lvl[0] != lam:
+                dic += words[ch]
+                leader_lvl[0] = lam
+                C["leader_reads"] += 1
+            elif jh != 0 and first_pop:
+                C["nl_head_steps"] += 1  # a non-leader head: its word length must be looked up to advance the level
+            if len(mems) == 1:
+                lam2 = lam + wlen[ch]
+                if lam2 >= l:
+                    last[jh] = (ch, nh, l - lam)
+                    C["piece_ends"] += 1
+                else:
+                    C["steps_single"] += 1
+                    push(lam2, [jh], {jh: nh})
+                continue
+            if first_pop:
+                C["piece_steps"] += 1
+            ct, nt = rd(jt, "tail_reads" if first_pop else "split_reads")
+            if not band_free(dh, dt):
+                C["split_band"] += 1
+                # split members by band starts (bitmap only), re-pop sub-pieces at the same level
+                subs = [[mems[0]]]
+                for ja, jb in zip(mems[:-1], mems[1:]):
+                    if band_free(dd[ja], dd[jb]):
+                        subs[-1].append(jb)
+                    else:
+                        subs.append([jb])
+                        self_pair(C, SP, S, Rrow, isa, ja, jb, lam, lam + wlen[ch])
+                for sm in subs:
+                    pieces[pid[0]] = dict(level=lam, mem=sm, d={j: dd[j] for j in sm},
+                                          known={j: known[j] for j in sm if j in known}, repop=True)
+                    heapq.heappush(heap, (lam, pid[0]))
+                    pid[0] += 1
+                continue
+            lam2 = lam + wlen[ch]
+            if lam2 >= l:
+                for j in mems:
+                    last[j] = rd(j, "ylast_reads") + (l - lam,)
+                C["piece_ends"] += 1
+                C["piece_ends_multi"] += 1
+                continue
+            if nt - nh == dt - dh:
+                push(lam2, list(mems), {j: nh + (dd[j] - dh) for j in mems})
+                continue
+            C["split_diff"] += 1
             subs = []
 
-            def solve(i0, i1):  # members mems[i0..i1] inclusive, links of both ends known
+            def solve(i0, i1):
                 ja, jb = mems[i0], mems[i1]
-                da, db = pc["d"][ja], pc["d"][jb]
-                if i0 == i1 or (band_free(da, db) and link_of(jb) - link_of(ja) == db - da):
-                    subs.append((i0, i1))
+                if i0 == i1 or rd(jb, "split_reads")[1] - rd(ja, "split_reads")[1] == dd[jb] - dd[ja]:
+                    subs.append([i0, i1])
                     return
                 if i1 == i0 + 1:
-                    subs.append((i0, i0)); subs.append((i1, i1))
+                    subs.append([i0, i0]); subs.append([i1, i1])
                     return
                 mid = (i0 + i1) // 2
-                link_of(mems[mid])
                 solve(i0, mid)
-                # right part starts at mid+1: its link is needed
-                link_of(mems[mid + 1])
                 solve(mid + 1, i1)
 
             solve(0, len(mems) - 1)
-            # merge adjacent sub-pieces that are certifiable together (bisection can over-split)
             subs.sort()
-            merged = [list(subs[0])]
+            merged = [subs[0]]
             for (u0, u1) in subs[1:]:
-                a0 = merged[-1][0]
-                ja, jb = mems[a0], mems[u1]
-                da, db = pc["d"][ja], pc["d"][jb]
-                if band_free(da, db) and link_of(jb) - link_of(ja) == db - da:
+                ja, jb = mems[merged[-1][0]], mems[u1]
+                if rd(jb, "split_reads")[1] - rd(ja, "split_reads")[1] == dd[jb] - dd[ja]:
                     merged[-1][1] = u1
                 else:
                     merged.append([u0, u1])
             for (u0, u1) in merged:
                 sm = mems[u0:u1 + 1]
-                jh2 = sm[0]
-                dh2 = pc["d"][jh2]
-                nh2 = link_of(jh2)
-                lam3 = lam + wlen[lc[dh2]]
-                pieces[pid] = dict(level=lam3, mem=sm, d={j: nh2 + (pc["d"][j] - dh2) for j in sm})
-                heapq.heappush(heap, (lam3, pid)); pid += 1
-            # classify pair splits between consecutive members of different sub-pieces
+                nh2 = rd(sm[0], "split_reads")[1]
+                push(lam2, sm, {j: nh2 + (dd[j] - dd[sm[0]]) for j in sm})
             for (u0, u1), (v0, v1) in zip(merged[:-1], merged[1:]):
-                ja, jb = mems[u1], mems[v0]
-                C["pair_splits"] += 1
-                # oracle: row-rigid through the next level of the upper member?
-                sp_pair = min(SP[j] for j in range(ja + 1, jb + 1))
-                if lam2 < sp_pair:
-                    C["pair_splits_spurious"] += 1
-                    # lost chase saving: visits of member jb at levels (lam, sp_pair) now read on its own link
-                    C["lost_rigid_visits"] += int(np.count_nonzero(o["R"][isa[S[jb] + lam + 1:S[jb] + sp_pair]]))
-                else:
-                    C["pair_splits_real"] += 1
-        # D-rigid beyond row rigidity is visible as piece-steps certified at levels >= sp (not counted here)
+                self_pair(C, SP, S, Rrow, isa, mems[u1], mems[v0], lam, lam2)
         for j in range(K):
-            if j not in last:
-                raise RuntimeError("member without y_last")
             code_l, next_l, offl = last[j]
             e = (gi, F[j] - F[0], l - F[j], code_l, next_l, offl)
             assert yfirst[j] not in copy_at
             copy_at[yfirst[j]] = e
             C["entries"] += 1
         C["dict_bytes"] += len(dic)
+        C["groups"] += 1
+        C["a1_items"] += 3 + 2 * (K - 1)
         dicts.append(bytes(dic))
-    # main pass
+    C["max_entries"] = C["entries"]
     out = bytearray()
     d = o["root"]
     main_reads = 0
     copies = 0
-    skipped_spells = 0
     while True:
         main_reads += 1
         e = copy_at.get(d)
@@ -426,6 +431,17 @@ def run_mechanism(b, o, used, isa, check=True):
     C["out_ok"] = bytes(out) == b.T.tobytes()
     C["out_len"] = len(out)
     return C
+
+
+def self_pair(C, SP, S, Rrow, isa, ja, jb, lam, lam2):
+    """classify a pair split between consecutive members ja < jb (jb = ja + 1) found at level lam."""
+    C["pair_splits"] += 1
+    sp_pair = SP[jb]
+    if lam2 < sp_pair:  # still row-rigid at the next level: the split is caused by a band boundary only
+        C["pair_splits_spurious"] += 1
+        C["spurious_lost_visits"] += int(np.count_nonzero(Rrow[isa[S[jb] + lam + 1:S[jb] + sp_pair]]))
+    else:
+        C["pair_splits_real"] += 1
 
 
 def main():

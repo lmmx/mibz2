@@ -1,6 +1,6 @@
 # R1 check / group-motion-lcp — independent adversarial check
 
-Status: RUNNING (checkpoint 1, design review) 2026-12-24. Build-free. Checker scripts/outputs:
+Status: RUNNING (checkpoint 2, D-space simulation on 13 blocks) 2026-12-24. Build-free. Checker scripts/outputs:
 `rounds/R1/checks/group-motion-lcp-check/`. Candidate: `rounds/R1/group-motion-lcp.md` (FINAL, CONDITIONAL
 for V5-D direct under A1: +12.39 ms all-located / +12.72 UB vs bar 10.58 -> margin +1.81 / +2.14 ms).
 
@@ -37,3 +37,19 @@ decisive counts on >= 3 captured blocks; recompute cost and saving against the r
   skipped visits. Solvable cheaply (anchor at COPY rows), but not in the candidate.
 - D5 (pricing risk): piece-step priced at h + 0.67 (plain chase hop + L1 bit test). The analogous per-step
   bookkeeping in the twin screen (#283) measured 3.213x the plain chase on the VM.
+
+## Checkpoint 2: executable D-space mechanism (v5d.py) on 13 real blocks
+- `openmirror.py` builds R, arena, elimination, seal, links = Q o tau from (L, p) only (adapted from
+  map/open-structure/verify.py); its tour reproduces T on blocks 1, 47, 218 (t_mirror.py).
+- `v5d.py` = own A1 parse (own LPF/greedy/groups/selection; sp by explicit isa differences, NOT brk) + the V5-D
+  pre-pass in D-space (head/tail link reads, band bitmap + link-difference certification, bisection splits,
+  location by offset at A1 level f_i, leader dictionary, y_last reads) + COPY main chase.
+- Block 1 and S12 (47 120 194 85 5 41 359 367 305 321 399 387): parse counts == greedy4 on all 13 keys,
+  0 mismatches; output == T on 13/13; tracked D-ranks == oracle at every step (0 mismatches).
+- S12 counts (sim vs candidate model): piece-steps 88,714 vs 88,626 (+0.1%); pair splits 5,071 vs 5,061, of
+  which only 2 are spurious band-boundary splits (D2 refuted as a material effect); split events 2,775
+  (band 288, diff 2,487) vs 5,061 charged mispredicts; split reads 4,892 vs 10,122 charged; total link reads
+  saved 138,230 vs model 126,858 (model conservative by 9%); spells saved 263,268 vs model 265,234 (model
+  over-counts 1 partial y_last spell per leader: 1,966 = leaders).
+- First-draft bug of mine (recorded as a design obligation): the final step must also apply the band test;
+  a newly located member can have a different word length from the head at the phrase end.

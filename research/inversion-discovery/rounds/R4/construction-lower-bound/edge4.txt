@@ -1,4 +1,0 @@
-270 r2E 1703 d2 1703 distinct junctions 1703 steps 3557 steps==d2+dup True replay diff {} ratio 2.0887 B0 161 LBpriv 1784 final ok True bands ok True delta argmax 2 self_close 0 init 1426 final 1025 Tpsi 9712 TLF 22759 P8 31202
-153 r2E 4100 d2 4100 distinct junctions 4100 steps 5459 steps==d2+dup True replay diff {} ratio 1.3315 B0 62 LBpriv 4131 final ok True bands ok True delta argmax 2 self_close 0 init 3893 final 2174 Tpsi 8694 TLF 11679 P8 16576
-54 r2E 10547 d2 10547 distinct junctions 10547 steps 16005 steps==d2+dup True replay diff {} ratio 1.5175 B0 339 LBpriv 10717 final ok True bands ok True delta argmax 2 self_close 0 init 9938 final 4277 Tpsi 32687 TLF 46986 P8 57506
-216 r2E 6950 d2 6950 distinct junctions 6950 steps 9774 steps==d2+dup True replay diff {} ratio 1.4063 B0 209 LBpriv 7055 final ok True bands ok True delta argmax 2 self_close 0 init 6916 final 2704 Tpsi 17517 TLF 34046 P8 38237

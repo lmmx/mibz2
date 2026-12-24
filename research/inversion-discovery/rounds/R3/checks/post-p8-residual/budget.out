@@ -1,0 +1,25 @@
+| own strip lookups (S=256 lanes) | 5.77-6.68 |
+| band finish (terminal lookup+record), minus terminal-reused | 4.59-4.59 |
+| reused entries (byte copy .. 7 B) | 0.12-0.85 |
+| cache writes per own step (row, piece, prefix-min, byte = 13 B) | 0.96-1.03 |
+| per-band exits: 1-2 mispredicts (P10 callgrind) | 3.02-6.04 |
+| lane fix-ups: 255 cuts/block, merge check + mispredict | 0.51-0.51 |
+| F-piece table (strip floor) | 5.88-5.88 |
+corrected body at the allowance: 20.85-25.58 ms (central 23.22)
+P8 at the same allowance: 25.74-26.90; saving vs P8 0.15..6.05 ms (bar 8.05)
+vs Open replaced Strips->Bands 47.84 (bar budget 39.79): saving 22.26-26.99 at the allowance
++ balancing for a branchless window (P10 est. 15-35 us/blk VM): 3.5-8.2 ms -> 24.34-33.74
+chains on top: lookups saved 2.89M = 3.85-4.15 ms; table 0.91M entries x 3-7.79 ns = 2.72-7.06 ms
+B_P8 342 b  8.5 s 6.46 cw 0.4: B_reuse 175-185 us/blk (candidate reject line 174)
+B_P8 342 b  8.5 s 6.46 cw 0.8: B_reuse 183-192 us/blk (candidate reject line 174)
+B_P8 342 b   15 s 5.98 cw 0.4: B_reuse 190-199 us/blk (candidate reject line 174)
+B_P8 342 b   15 s 5.98 cw 0.8: B_reuse 197-206 us/blk (candidate reject line 174)
+B_P8 342 b   20 s 5.61 cw 0.4: B_reuse 201-210 us/blk (candidate reject line 174)
+B_P8 342 b   20 s 5.61 cw 0.8: B_reuse 208-217 us/blk (candidate reject line 174)
+B_P8 383 b  8.5 s 7.31 cw 0.4: B_reuse 191-200 us/blk (candidate reject line 174)
+B_P8 383 b  8.5 s 7.31 cw 0.8: B_reuse 198-207 us/blk (candidate reject line 174)
+B_P8 383 b   15 s 6.83 cw 0.4: B_reuse 205-214 us/blk (candidate reject line 174)
+B_P8 383 b   15 s 6.83 cw 0.8: B_reuse 212-222 us/blk (candidate reject line 174)
+B_P8 383 b   20 s 6.46 cw 0.4: B_reuse 216-225 us/blk (candidate reject line 174)
+B_P8 383 b   20 s 6.46 cw 0.8: B_reuse 224-233 us/blk (candidate reject line 174)
+candidate's own screen: per original step [3.42, 3.88] ns -> [165, 187] us/blk

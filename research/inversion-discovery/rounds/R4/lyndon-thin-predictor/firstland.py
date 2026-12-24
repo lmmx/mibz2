@@ -73,120 +73,85 @@ def dump(d, out, ids):
         cv = z['contrib']['bs5.7']
         o = cv > 0
         gated = ~z['pin']
-        base = MERGE + LOOK * (z['kret'] >= 1)
+        cot = z['kret'] >= 1
         res['m'] += int(z['m'])
         res['nthin'] += len(c)
-        for k, v, f, bc in zip(c[gated].tolist(), cv[gated].tolist(), (~o)[gated].tolist(), base[gated].tolist()):
+        for k, v, oo, cc in zip(c[gated].tolist(), cv[gated].tolist(), o[gated].tolist(), cot[gated].tolist()):
             a = res['cells'].setdefault(str(k), [0.0, 0.0, 0.0, 0.0])
-            a[0] += v          # oracle value
-            a[1] += f          # non-oracle groups
-            a[2] += bc         # first-step cost of every gated group in the cell
-            a[3] += 1
+            a[0] += v                      # oracle value (contrib prices the first band step at 2 lookups)
+            a[1] += (not oo) and cc        # non-oracle co-travelling groups (pay the D->run lookup)
+            a[2] += 1                      # gated groups (pay the merge)
+            a[3] += oo                     # oracle groups (first I->band lookup replaced by the merge: +2.85)
     json.dump(res, open(out, 'w'))
     print('dumped', ids)
 
 
+def W(k):
+    return int(k) // 40
+
+
+def S1(k):
+    return int(k) // 8          # (w*5 + t1 class)
+
+
+def ub(T, wset, c1, c2, extra):
+    """wset: widths merged; c1: stage-1 cells (w, t1 class) whose co-travelling groups get the D->run lookup;
+    c2: stage-2 cells accepted (non-oracle passes pay `extra` ns more); oracle groups outside c2 forfeit."""
+    v = 0.0
+    for k, (val, flk, n, no) in T['cells'].items():
+        if W(k) in wset:
+            v -= MERGE * n
+        if S1(k) in c1:
+            v -= LOOK * flk
+            if k in c2:
+                v += val + LOOK * no - extra * flk
+    return v - GATE_NS * T['nthin']
+
+
+def plan(T, extra, two_stage):
+    """greedy per-width / per-stage-1-cell choice on table T (fit)"""
+    wset, c1, c2 = set(), set(), set()
+    for wv in range(2, 17):
+        ks = [k for k in T['cells'] if W(k) == wv]
+        g1 = {}
+        for k in ks:
+            g1.setdefault(S1(k), []).append(k)
+        gain_w = -MERGE * sum(T['cells'][k][2] for k in ks)
+        cw1, cw2 = set(), set()
+        for g, kk in g1.items():
+            keep = [k for k in kk if T['cells'][k][0] + LOOK * T['cells'][k][3] > extra * T['cells'][k][1]]
+            gg = sum(T['cells'][k][0] + LOOK * T['cells'][k][3] - extra * T['cells'][k][1] for k in keep) - \
+                LOOK * sum(T['cells'][k][1] for k in kk)
+            if gg > 0 or not two_stage:
+                cw1.add(g)
+                cw2 |= set(keep)
+                gain_w += gg
+        if gain_w > 0:
+            wset.add(wv)
+            c1 |= cw1
+            c2 |= cw2
+    return wset, c1, c2
+
+
 def combine(ff, hf):
     F, H = json.load(open(ff)), json.load(open(hf))
-    scH = M_X1 / H['m'] / 1e6
-    scF = M_X1 / F['m'] / 1e6
-    # per free-gate width: all gated groups of a chosen width pay the first step; inside, cells kept iff
-    # value > 5.7 x false groups; a width is used iff its kept cells pay for all of its first steps
-    def ub(T, chosen_w, chosen_c):
-        v = 0.0
-        for k, (val, fal, bc, n) in T['cells'].items():
-            wv = int(k) // 40
-            if wv in chosen_w:
-                v -= bc
-                if k in chosen_c:
-                    v += val - 2 * LOOK * fal
-        return v - GATE_NS * T['nthin']
-    cw, cc = set(), set()
-    for wv in range(2, 17):
-        ks = [k for k in F['cells'] if int(k) // 40 == wv]
-        kept = [k for k in ks if F['cells'][k][0] > 2 * LOOK * F['cells'][k][1]]
-        gain = sum(F['cells'][k][0] - 2 * LOOK * F['cells'][k][1] for k in kept) - sum(F['cells'][k][2] for k in ks)
-        if gain > 0:
-            cw.add(wv)
-            cc |= set(kept)
-    print(f'fit {F["ids"]} -> held {H["ids"]}: chosen widths {sorted(cw)}, cells {len(cc)}')
-    print(f'UB (band-space first-step information, perfect discrimination after ONE more band step): '
-          f'fit {ub(F, cw, cc) * scF:.2f}, held {ub(H, cw, cc) * scH:.2f} ms x233 (bar 8.05); held oracle '
-          f'{sum(c[0] for c in H["cells"].values()) * scH:.2f}')
+    scH, scF = M_X1 / H['m'] / 1e6, M_X1 / F['m'] / 1e6
+    scP = M_X1 / (H['m'] + F['m']) / 1e6
+    print(f'fit {F["ids"]} -> held {H["ids"]}  (ms x233; bar 8.05)')
+    for label, extra, two in (('perfect discrimination right after the first landing lookup', 0.0, True),
+                              ('first-landing cells, single stage; false passes pay one more band step', 2 * LOOK, False),
+                              ('first-landing cells, two stage; false passes pay one more band step', 2 * LOOK, True)):
+        P = plan(F, extra, two)
+        uf, uh = ub(F, *P, extra), ub(H, *P, extra)
+        Ph = plan(H, extra, two)
+        print(f'{label}: widths {sorted(P[0])}; UB fit {uf * scF:.2f}, held {uh * scH:.2f}, pooled '
+              f'{(uf + uh) * scP:.2f} (held in-sample {ub(H, *Ph, extra) * scH:.2f})')
+    print(f'held oracle {sum(c[0] for c in H["cells"].values()) * scH:.2f}, fit oracle '
+          f'{sum(c[0] for c in F["cells"].values()) * scF:.2f}')
 
 
-if __name__ == '__main__' and sys.argv[1] != 'combine2':
+if __name__ == '__main__':
     if sys.argv[1] == 'dump':
         dump(sys.argv[2], sys.argv[3], [int(x) for x in sys.argv[4:]])
     else:
         combine(sys.argv[2], sys.argv[3])
-
-
-def combine2(ff, hf):
-    """two-stage refinement: stage-1 cells (w, t1 class) from the merge alone decide whether the D->run lookup is
-    done; stage-2 cells (w, t1, landing width, tunnel) decide whether to walk on (false passes pay 5.7)."""
-    F, H = json.load(open(ff)), json.load(open(hf))
-    scH, scF = M_X1 / H['m'] / 1e6, M_X1 / F['m'] / 1e6
-
-    def s1(k):
-        return int(k) // 8          # (w*5 + tc)
-
-    def plan(T):
-        st1 = {}
-        for k, (val, fal, bc, n) in T['cells'].items():
-            st1.setdefault(s1(k), []).append(k)
-        chosen1, chosen2 = set(), set()
-        for g, ks in st1.items():
-            kept = [k for k in ks if T['cells'][k][0] > 2 * LOOK * T['cells'][k][1]]
-            gain = sum(T['cells'][k][0] - 2 * LOOK * T['cells'][k][1] for k in kept) - \
-                sum(T['cells'][k][2] - MERGE * T['cells'][k][3] for k in ks)     # D->run lookups of the stage-1 cell
-            if gain > 0:
-                chosen1.add(g)
-                chosen2 |= set(kept)
-        return chosen1, chosen2
-
-    def ub(T, c1, c2):
-        v = 0.0
-        wm = {g // 5 for g in c1}            # widths whose runs are merged against the bands
-        for k, (val, fal, bc, n) in T['cells'].items():
-            if int(k) // 40 in wm:
-                v -= MERGE * n                # every gated thin run of a used width is merged against the bands
-            if s1(k) in c1:
-                v -= bc - MERGE * n           # its D->run lookup (co-travelling groups)
-                if k in c2:
-                    v += val - 2 * LOOK * fal
-        return v - GATE_NS * T['nthin']
-    c1, c2 = plan(F)
-    h1, h2 = plan(H)
-    print(f'two-stage (merge info, then first-landing info; perfect discrimination after one more band step): '
-          f'fit {ub(F, c1, c2) * scF:.2f}, held {ub(H, c1, c2) * scH:.2f} (in-sample held {ub(H, h1, h2) * scH:.2f}) '
-          f'ms x233; stage-1 cells {len(c1)}, stage-2 cells {len(c2)}')
-    # and the most favourable version: perfect discrimination right after the D->run lookup (no further step)
-    def ub0(T, c1):
-        v = 0.0
-        wm = {g // 5 for g in c1}
-        for k, (val, fal, bc, n) in T['cells'].items():
-            if int(k) // 40 in wm:
-                v -= MERGE * n
-            if s1(k) in c1:
-                v += val - (bc - MERGE * n)
-        return v - GATE_NS * T['nthin']
-    best1 = set()
-    st1 = {}
-    for k, cvals in F['cells'].items():
-        a = st1.setdefault(s1(k), [0.0, 0.0])
-        a[0] += cvals[0]
-        a[1] += cvals[2] - MERGE * cvals[3]
-    best1 = set()
-    for wv in range(2, 17):
-        gs = [g for g in st1 if g // 5 == wv]
-        kept = [g for g in gs if st1[g][0] > st1[g][1]]
-        mcost = MERGE * sum(c[3] for k, c in F['cells'].items() if int(k) // 40 == wv)
-        if sum(st1[g][0] - st1[g][1] for g in kept) - mcost > 0:
-            best1 |= set(kept)
-    print(f'perfect discrimination right after the first landing lookup (no further step): fit {ub0(F, best1) * scF:.2f}, '
-          f'held {ub0(H, best1) * scH:.2f} ms x233')
-
-
-if __name__ == '__main__' and sys.argv[1] == 'combine2':
-    combine2(sys.argv[2], sys.argv[3])
