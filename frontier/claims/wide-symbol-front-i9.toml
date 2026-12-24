@@ -1,0 +1,28 @@
+id = "wide-symbol-front-i9"
+title = "Register and run the i9 comparison that decides #3992, after 0.5.36"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "blocked"
+owned_paths = ["research/composition-probes/wide-symbol-front-i9/"]
+mechanisms = ["wide-symbol-front-i9"]
+needs_louis = ""
+question = """
+On the i9, with one decode a process, do executables, libraries and Rust source still decode faster with #3992, with no loss on Wikidata x4, Wikidata x1 or text? The design and rule are in research/composition-probes/wide-symbol-front-i9/README.md.
+"""
+why = """
+#3992 changes decode_parallel's default route, and its independent B5 review found no safety objection. Louis accepted binaries and source code as its targets on 24 December 2026 (docs/journal/decisions.md), on condition that this comparison passes. Its gains so far are from cloud VMs, and a second VM did not reproduce the one on Rust source.
+"""
+stop_test = """
+Blocked until 0.5.36 is released: it must not take i9 time from the release. Then fill both commits in the plan, have the registration reviewed by an agent that wrote neither it nor #3992, and run it once by score.py's frozen rule. PRIMARY LOSS allows one repeat; FAIL stops the merge.
+"""
+done_when = """
+The bundle is read back by the frozen rule, and #3992 is merged under the ordinary gates or closed with the reason.
+"""
+premises = [
+    "docs/journal/decisions.md",
+    "docs/team/PERFORMANCE-POLICY.md",
+    "research/composition-probes/wide-symbol-front-i9/README.md",
+]
+links = ["https://github.com/lmmx/mibz2/pull/3992"]

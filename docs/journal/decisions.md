@@ -964,3 +964,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** (1) #3628 merges once its gates pass at its reviewed head. (2) Candidate `06f2cce2` is retired with its verdict; it is neither waived nor measured again. (3) The holder of `release-0-5-36` pins a master commit holding both #3910 and #3628, and runs the section 5c sweep and the section 3.5 preflight against v0.5.35 on it. (4) A further failure starts an investigation of the mechanism, not another candidate built to pass. (5) Publication follows only a pass of every ordinary gate.
 - **Applies:** `release-0-5-36`, `contiguous-large-output`, #3628. This replaces the statements in #3628 and its records that the change goes to the release after 0.5.36.
+
+## 2026-12-24: #3992 may be promoted on binaries and source code, after an i9 comparison
+
+- **Source:** Louis, in direct session on 24 December 2026 (RULES D), answering the independent reviewer's question: may #3992 become a default although PERFORMANCE-POLICY §2 rule 1 asks for a gain on Wikidata or `text`, and it shows none?
+- **Observed:** 2026-12-24, 09:28 UTC.
+- **Owner's words, verbatim:**
+
+> Accept binaries and source code as secondary performance targets for #3992. No Wikidata or text speedup is required, but retain their non-regression guards. Finish independent B5 review and CI, then run a registered end-to-end i9 comparison after 0.5.36's release work. If the measured gain survives and the guards pass, promote it by default. Keep Wikidata ×4 as the primary objective; no general waiver of acceptance safeguards.
+
+- **Decision:** (1) For #3992 alone, a gain on binaries and source code stands in for rule 1's primary gain. (2) #3992 changes the default route, so its merge is the promotion and waits for the i9 comparison. (3) That comparison is registered and queued behind 0.5.36's i9 work. (4) No Wikidata or `text` cell may lose beyond noise: rule 2's allowances need a Wikidata gain, which #3992 does not claim. (5) The rule is unchanged for every other change.
+- **Applies:** #3992, `wide-symbol-front`, `wide-symbol-front-i9` (`research/composition-probes/wide-symbol-front-i9/README.md`).
