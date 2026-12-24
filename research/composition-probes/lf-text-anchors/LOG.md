@@ -395,3 +395,17 @@ any already built power ≤ j. Retaining earlier tables is free in this
 oracle. All prices fixed above. Choose on training, replay the winning
 sequence unchanged, no reselection. The independently checked peeling
 histogram is just for pricing and would read n cells in a decoder.
+
+## CI route control
+
+At b137aeb4e upstream, #3911 stops an explicit linear system for offsets
+and #4005 stops prefix-closed links. No change to the base src, Cargo
+files, AB harness or general-dispatch workflow. Compare the available
+fresh whole-output controls on the free CI runners using the existing
+general-dispatch.yml, six rounds per runner, at this investigation's
+pushed head. Look at the matched general and older whole call and hashes,
+plus shipped route. This diagnoses the significance of route choice on
+a small runner. No selection or performance transfer from that number.
+Use the shipped workflow unchanged. It has no standalone arm, and the
+similarly named exploratory-check is a queue validator, only after
+admission. Do not trigger workstation machinery for these VM screens.
