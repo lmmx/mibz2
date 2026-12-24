@@ -1,0 +1,15 @@
+wiki: blocks 233, shipped BM8 32.39 ms, detection 16.00 ms (0.494)
+  sig        steps -0.033 puts -0.055 V6b kernel 0.974
+  dfdesc     steps -0.028 puts -0.035 V6b kernel 1.019
+  sig        charged 1.455  kernel-only 0.960
+  dfdesc     charged 1.489  kernel-only 0.995
+  prepass    charged 1.576  kernel-only 0.826
+  two-fronts charged 1.125  kernel-only 1.125
+held: blocks 15, shipped BM8 2.40 ms, detection 1.29 ms (0.538)
+  sig        steps -0.032 puts -0.066 V6b kernel 0.963
+  dfdesc     steps -0.016 puts -0.044 V6b kernel 1.011
+  sig        charged 1.493  kernel-only 0.955
+  dfdesc     charged 1.535  kernel-only 0.997
+  prepass    charged 1.577  kernel-only 0.912
+  two-fronts charged 1.181  kernel-only 1.181
+ADVANCE: none -> STOP

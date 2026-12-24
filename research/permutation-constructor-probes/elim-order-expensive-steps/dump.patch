@@ -1,0 +1,19 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 082295749d..dde0207ea8 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -629,6 +629,14 @@ impl Kernel {
+             }
+             widest
+         };
++        if let Ok(path) = std::env::var("EOX_DUMP") {
++            use std::io::Write;
++            let words = L::STRIDE * e.nodes as usize;
++            let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++            let hdr = [L::STRIDE as u32, e.nodes, n, stats.retained as u32, (widest > CERTIFIED_WIDTH) as u32];
++            for h in hdr { f.write_all(&h.to_le_bytes()).unwrap(); }
++            for w in &e.a[..words] { f.write_all(&w.to_le_bytes()).unwrap(); }
++        }
+         let (mut remaining, mut steps) = (n, 0);
+         let spirals = widest > CERTIFIED_WIDTH;
+         stats.spirals = spirals;

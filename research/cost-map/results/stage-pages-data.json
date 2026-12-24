@@ -831,6 +831,14 @@
           "outcome": "At most 0.261 ms for both old length tests. Biased addresses, length arithmetic and seal reads bring the paid forecast to 98.652 ms against 98.614 ms.",
           "record_label": "Handoff screen",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
+        },
+        {
+          "lever": "Exact elimination schedules (block orders, relabelings, two fronts, (1,1) pre-contraction)",
+          "status": "Stopped",
+          "change": "Permute or reflect the ~3,100 interval-compatible blocks of E between common cuts, relabel node ids, run two confluent fronts, or contract the 67% of blocks that are one piece on each side before the loop. Every arm keeps the first-return words and row order exactly.",
+          "outcome": "Exact on 233 Wikidata and 15 held-out blocks. Best kernel-only effect is the (1,1) groups first: steps -3.3%, puts -5.5%, modelled mispredicts -15%, BM8 0.954-0.960, held-out 0.955. Finding the common cuts alone costs 0.49x the kernel, so every charged total is 1.13x-1.58x. Two interleaved fronts are 1.21x against 0.977x run in sequence, so the step is bound by mispredicted kind and empty-word branches, not by its link chain. STOP.",
+          "record_label": "Elimination schedules",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/research/permutation-constructor-probes/elim-order-expensive-steps/README.md"
         }
       ]
     },
@@ -1219,7 +1227,7 @@
         {
           "name": "Program::record",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 92,
+          "line": 99,
           "role": "Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling."
         },
         {
@@ -1415,7 +1423,7 @@
         {
           "name": "Program::spell",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 182,
+          "line": 189,
           "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output."
         },
         {
