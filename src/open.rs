@@ -738,7 +738,7 @@ impl Kernel {
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
-    /// Research (`front-ranks`): a Program's construction where the front has queued the ranks in
+    /// `front-ranks`: a Program's construction where the front has queued the ranks in
     /// `out` and listed the strips. `None` where any step declines.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     fn construct_ranks(

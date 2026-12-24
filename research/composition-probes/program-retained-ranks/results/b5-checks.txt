@@ -1,0 +1,19 @@
+Hand mutants of src/runs/ranks.rs against its unit tests (dev build). The first pass left one alive; its test was added and it was run again beside an unmutated control.
+
+no chunk limit: KILLED
+link to the wrong tail: KILLED
+no bound at the end: KILLED
+chunk one longer: KILLED
+split ranks not advanced: KILLED
+primary past the end: KILLED
+fast path off by one: KILLED
+strip row before it: KILLED
+limit 15: KILLED
+cut not taken back: KILLED
+no row bound on strips: SURVIVED
+mark ignores strips: KILLED
+
+no row bound on strips: KILLED
+none (control): SURVIVED
+
+AddressSanitizer (nightly), decode_parallel's direct route, 4 workers, examples/fresh_mutants: 1,200 damaged copies for each of seeds 11 and 12 of a 3-block Wikidata stream and of runs at scale 3. No report; every line (error, block, bit) equals the base build's. No damaged copy decoded.

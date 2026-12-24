@@ -124,3 +124,22 @@ an upper bound below 0.97 on the distinct corpus. No VM result changes a default
 
 **Predictions.** `ranks`/`once` 0.90 to 0.93 on x1 and `h07`, 0.91 to 0.94 on the distinct corpus. `stack`/`ranks` 0.985 to 0.997.
 `progw`/`once` 0.965 to 0.985, so `stack`/`once` is well short of the product of `ranks`/`once` and `progw`/`once`.
+
+**Rounds, fixed after a first look.** The rule did not say how many. The first runs (`results/compose-vm-1.txt`) left two cells too
+wide to judge: `stack` against `ranks`, and the distinct corpus at 12 rounds. One extension, fixed before it ran: 40 fresh rounds of
+`stack` against `ranks` on each input and layout, and 40 of `once`, `ranks` and `stack` on the distinct corpus. Those rounds alone decide.
+
+**Read back, by that rule** (`results/compose-vm-1.txt`; every output hash agrees):
+
+| comparison | x1 | held-out `h07` | 1,832 distinct blocks |
+|---|---|---|---|
+| `ranks` / `once`, default | 0.919 [0.894, 0.945] | 0.917 [0.889, 0.946] | **0.941 [0.922, 0.961]** |
+| `ranks` / `once`, JCC-32B | 0.915 [0.895, 0.936] | 0.915 [0.873, 0.960] | not run |
+| `stack` / `ranks`, default | 1.004 [0.990, 1.018] | 0.998 [0.983, 1.013] | |
+| `stack` / `ranks`, JCC-32B | 0.998 [0.986, 1.009] | 0.991 [0.975, 1.006] | |
+
+- **M3 is left out.** It removes 0.4% of the call's instructions and 2.7% of its mispredicted branches, and no whole call shows it. It
+  stays with #3925, unharmed: this says it is too small to see here, not that it is slow.
+- **`prog` and `progw` are not resolved** on x1 (0.981 [0.958, 1.006], 0.991 [0.964, 1.018]). The shared contract is counted once, inside `front-ranks`.
+- **The candidate is `front-ranks` alone**, on #3628. Its acceptance run is registered in `adopt/`.
+- The predictions for `ranks` held. `stack`/`ranks` was to be 0.985 to 0.997; three of four points lie outside it.

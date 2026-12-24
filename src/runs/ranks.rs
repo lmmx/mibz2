@@ -1,4 +1,4 @@
-//! Research (`front-ranks`): the MTF/RLE2 front writes Open's first pass itself.
+//! The MTF/RLE2 front that writes Open's first pass itself (`front-ranks`).
 //!
 //! The shipped decoder writes a record for each run, and Open's first pass reads it back to
 //! queue the run's retained ranks under its byte, or to list it as a strip. The front knows the
@@ -426,7 +426,7 @@ unsafe fn front(
     Some(sr.runs - strip_runs + strip_records)
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::block::{CompactSymbols, SymBuf};
@@ -531,6 +531,7 @@ mod tests {
             && std::is_x86_feature_detected!("popcnt")
     }
 
+    #[cfg(not(miri))]
     #[test]
     fn front_ranks_is_the_first_pass_at_every_primary_row() {
         if !on() {
@@ -559,6 +560,41 @@ mod tests {
         }
     }
 
+    /// The loop's raw reads and writes under Miri (`miri.yml` has a step built with the CPU
+    /// features the front needs; without them there is nothing to run): symbol counts on both
+    /// sides of 32 and 64, a list step from each depth, strips on both sides of the primary row, a
+    /// chunk filled to its last rank and a run split across two, and one crossing of 2^16
+    /// retained rows
+    #[test]
+    fn miri_front_ranks_stays_inside_its_buffers() {
+        if !on() {
+            if cfg!(target_feature = "avx2") {
+                panic!("built for the front, yet it is off");
+            }
+            return;
+        }
+        let two = |k: u32, w: u32| (0..k).map(move |i| ((i % 2) as u8, w));
+        for tail in [0, 1, 7, 8, 30, 31, 32, 33, 61, 62, 63, 64, 65, 69] {
+            check(&two(tail + 1, 3).collect::<Vec<_>>(), tail);
+        }
+        // a byte first seen at each depth of the list: both registers and the rows past them
+        let deep: Vec<(u8, u32)> = (0..=253).map(|c| (c, 1 + u32::from(c % 16))).collect();
+        check(&deep, 1000);
+        for p in [0, 5, 39, 40] {
+            check(&[(9, 40), (7, 2), (9, 17)], p);
+        }
+        // 63 runs of 16 fill a chunk of 1008; 15 leaves the next run to be split
+        for first in [16, 15] {
+            let mut runs = vec![(0, first), (1, 1)];
+            runs.extend(two(130, 16));
+            check(&runs, 3);
+        }
+        let mut epoch: Vec<(u8, u32)> = two(4095, 16).collect();
+        epoch.extend([(5, 14), (6, 9), (5, 16)]);
+        check(&epoch, 65_530);
+    }
+
+    #[cfg(not(miri))]
     #[test]
     fn front_ranks_is_the_first_pass_across_chunks_and_epochs() {
         if !on() {
@@ -609,6 +645,7 @@ mod tests {
 
     /// Symbols no encoder writes: whenever this front finishes, so does the shipped one, with the
     /// same rows and records
+    #[cfg(not(miri))]
     #[test]
     fn front_ranks_agrees_on_arbitrary_symbols() {
         if !on() {
@@ -648,7 +685,7 @@ mod tests {
     }
 
     #[test]
-    fn front_ranks_declines_what_it_cannot_finish() {
+    fn miri_front_ranks_declines_what_it_cannot_finish() {
         if !on() {
             return;
         }
@@ -662,6 +699,11 @@ mod tests {
         assert!(run(&symbols(&runs, 0, 213), N9).is_none());
         assert!(run(&symbols(&runs, 0, 199), N9).is_none());
         assert!(run(&symbols(&runs, 214, 900), N9).is_none());
+        // strips of 2^32 rows and a little: the total wraps to a length that fits, so each strip
+        // has to be held to the bound as it comes
+        let mut wraps: Vec<(u8, u32)> = (0..2048).map(|i| (3 + (i % 2) as u8, 1 << 21)).collect();
+        wraps.push((9, 100));
+        assert!(run(&symbols(&wraps, 5, N9), N9).is_none());
         // no chunk left: two bytes' queues in a buffer of one chunk
         assert!(run(&symbols(&runs, 0, 2 * open::STRIDE - 16), 0).is_none());
         assert!(run(&symbols(&runs, 0, 4 * open::STRIDE - 16), 0).is_some());

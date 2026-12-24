@@ -129,15 +129,14 @@ fn shipped_routes_and_their_sstar_kernels() {
         s.iter().find(|(n, _)| *n == name).unwrap().1
     };
     // What each route runs (true) or does not (false), on Wikidata x1 at this cell.
-    // decode_parallel keeps 0.5.34's direct route: every Open block is captured as a Program
-    // for the deferred interval tour (placed::contiguous). Program capture needs the run-length
-    // metadata that retained-ranks replaces, so R is skipped there (RankSkipProgram), and
-    // Program::emit checks its CRC per tile with crc::update_with, not settle-v6, so S does
-    // not run either; B builds the blocks' inverse BWT and M finds the block boundaries. The
+    // decode_parallel captures every Open block as a Program for the deferred interval tour
+    // (placed::contiguous). R builds them (`program-ranks`), from ranks the MTF front queued
+    // (`front-ranks`); without those features R is skipped there (RankSkipProgram). Program::emit
+    // checks its CRC per tile with crc::update_with, not settle-v6, so S does not run; B builds
+    // the blocks' inverse BWT and M finds the block boundaries. The
     // streaming reader finds blocks with its sequential scanner (stream::Scanner): it has no
     // magic scan for M to replace. A routing change must update this table.
     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
-    // (`program-ranks` and `front-ranks`, research: R builds the Programs too)
     let ranks = cfg!(feature = "program-ranks");
     let expect: [Row; 4] = [
         ("factorial engine", &factorial, [true, true, true, true]),
