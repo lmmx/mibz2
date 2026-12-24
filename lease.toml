@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On distinct Wikidata sampled across the whole dump, what do blocks refused by or barely inside Open admission cost on fresh decode_parallel, and can a cheaper fallback inversion or construction remove that cost without widening the retained-row cap?"
 checkpoint = "claude/project-thread-00mibe"
 base = "db20935fbd58a85f7134feb48366f389027abe8d"
-released = false
+released = true
