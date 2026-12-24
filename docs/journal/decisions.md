@@ -942,3 +942,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** #3899 proceeds to acceptance: independent B5 review at its new head, then `bench-decode-into-r5-i9`. Neither merge nor release follows from a pass; the API design and version recommendation return to the owner.
 - **Applies:** `whole-output-provisioning` arm (c), `decode-into-r5-i9-queue`, #3899.
+
+## 2026-12-24: `decode_parallel_into` (#3899) is parked, and is not part of 0.5.36
+
+- **Source:** Louis, in direct session on 24 December 2026 (RULES A4, D), answering `whole-output-provisioning`'s `needs_louis`: may `decode_parallel_into` and `OutputBuffer` be merged on all supported systems and shipped as 0.5.36?
+- **Observed:** 2026-12-24, about 06:35 UTC.
+- **Owner's words, verbatim (the part that decides this):**
+
+> #3899 is parked, not approved for integration and not part of 0.5.36. Record that as the owner decision through the normal claim procedure.
+
+- **Decision:** #3899 does not merge, and 0.5.36 ships without it. The 23 December direction to take it to production acceptance has run its course: its i9 confirmation is read back (#3946), and the merge and release it reserved to the owner are not approved. The measurements and reviews stand as recorded. No reason or reopening date was given; only a new owner decision reopens it.
+- **Applies:** `whole-output-provisioning` (now `blocked`, with its question to the owner cleared), #3899. `release-0-5-36` already excludes it, so its scope does not change.
