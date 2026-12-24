@@ -13,7 +13,7 @@ rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/
 "$root/target/affine-tests"
 rustc --cfg residue --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib residuecheck.rs -o "$root/target/residue-tests"
 "$root/target/residue-tests"
-for x in fold forests ports ray factor feedback grid halo mask; do
+for x in fold forests ports ray factor feedback grid halo mask overlap; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done

@@ -48,6 +48,9 @@ impl Product {
         set(&self.last, &mut a);
         let mut pos = vec![0usize; n];
         for m in [8usize, 16, 32, 64] {
+            if cfg!(pruning) && m != 16 {
+                continue;
+            }
             let mut recs = Vec::new();
             let (mut raw, mut seeds, mut single) = (0, 0, 0);
             let mut start = 0;
@@ -70,6 +73,11 @@ impl Product {
                 pos[i] = recs.len();
             }
             recs.push((start, n));
+            #[cfg(pruning)]
+            {
+                prune(&a, &recs, id, self.origin as usize, reference);
+                continue;
+            }
             let r = recs.len();
             let mut class = vec![0u8; r];
             let mut called = vec![false; r];
@@ -142,5 +150,68 @@ impl Product {
                     .join(",")
             )
         }
+    }
+}
+
+#[cfg(pruning)]
+fn prune(a: &[Action], records: &[(usize, usize)], id: usize, p: usize, ref_count: usize) {
+    let mut degree = vec![0u32; a.len()];
+    let mut life = vec![u32::MAX; a.len()];
+    degree[p] += 1;
+    for z in a {
+        degree[z.to as usize] += 1
+    }
+    let mut queue = Vec::new();
+    for (i, &d) in degree.iter().enumerate() {
+        if d == 0 {
+            queue.push(i);
+            life[i] = 1
+        }
+    }
+    let mut last = 0;
+    let mut i = 0;
+    while i < queue.len() {
+        let u = queue[i];
+        i += 1;
+        let v = a[u].to as usize;
+        degree[v] -= 1;
+        last = life[u];
+        if degree[v] == 0 {
+            queue.push(v);
+            life[v] = last + 1
+        }
+    }
+    let (mut x, mut taken, mut steps) = (p, 0, 0);
+    let mut seen = vec![false; a.len()];
+    while taken < a.len() {
+        assert_eq!(life[x], u32::MAX);
+        seen[x] = true;
+        steps += 1;
+        taken += a[x].step as usize;
+        x = a[x].to as usize
+    }
+    assert_eq!(steps, ref_count);
+    let mut used = 0;
+    let mut keep = Vec::new();
+    for &(l, h) in records {
+        used += usize::from(seen[l..h].contains(&true));
+        keep.push(*life[l..h].iter().max().unwrap())
+    }
+    for r in [1, 2, 4, 8, 16, 32, u32::MAX - 1] {
+        let mut prev = false;
+        let (mut alive, mut ranges) = (0, 0);
+        for &w in &life {
+            let now = w > r;
+            alive += usize::from(now);
+            ranges += usize::from(now && !prev);
+            prev = now;
+        }
+        let pieces = keep.iter().filter(|&&t| t > r).count();
+        assert!(pieces >= used);
+        println!(
+            "{id},{},{r},{alive},{ranges},{},{pieces},{used},{last}",
+            a.len(),
+            records.len()
+        )
     }
 }

@@ -4,13 +4,13 @@ use super::Run;
 use std::collections::VecDeque;
 const NIL: u32 = u32::MAX;
 #[derive(Default, Clone, Copy)]
-struct Work {
-    nodes: usize,
+pub(super) struct Work {
+    pub(super) nodes: usize,
     samples: usize,
     sample_letters: usize,
-    contacts: usize,
+    pub(super) contacts: usize,
     children: usize,
-    letters: usize,
+    pub(super) letters: usize,
     puts: usize,
     longputs: usize,
     area: usize,
@@ -21,11 +21,11 @@ struct Band {
     t: u32,
     w: u32,
 }
-fn levels(r: &[Run], rev: bool) -> [[Work; 9]; 6] {
+pub(super) fn levels(r: &[Run], rev: bool, low: usize) -> [[Work; 9]; 6] {
     let mut counts = [[Work::default(); 9]; 6];
     let mut a: Vec<_> = r
         .iter()
-        .filter(|x| x.w >= 8)
+        .filter(|x| x.w >= low)
         .map(|x| {
             let (s, t) = if rev { (x.t, x.s) } else { (x.s, x.t) };
             Band {
@@ -45,7 +45,7 @@ fn levels(r: &[Run], rev: bool) -> [[Work; 9]; 6] {
             let s = z.s as usize;
             let w = z.w as usize;
             for (e, t) in counts.iter_mut().enumerate() {
-                let b = 8 << e;
+                let b = low << e;
                 if b > w {
                     break;
                 }
@@ -73,14 +73,14 @@ fn levels(r: &[Run], rev: bool) -> [[Work; 9]; 6] {
                 let hi = (q.s + q.w).min(z.t + z.w);
                 let len = hi - lo;
                 for (e, t) in counts.iter_mut().enumerate() {
-                    let b = 8u32 << e;
+                    let b = (low as u32) << e;
                     if b > z.w.min(q.w) {
                         break;
                     }
                     t[d].contacts += 1;
                     t[d].children += usize::from(len >= b)
                 }
-                if len >= 8 {
+                if len >= low as u32 {
                     next.push(Band {
                         s: z.s + lo - z.t,
                         t: q.t + lo - q.s,
@@ -171,7 +171,7 @@ pub fn stats(r: &[Run], id: usize, open: bool, p: usize) {
     }
     let n: usize = r.iter().map(|a| a.w).sum();
     for rev in [true, false] {
-        let bylevel = levels(r, rev);
+        let bylevel = levels(r, rev, 8);
         let mut f = vec![0u32; n];
         let mut gap = vec![NIL; n];
         for a in r {
