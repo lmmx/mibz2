@@ -5,11 +5,11 @@
   "custodian": "1022fdce7bea964d",
   "custody_deadline": "2026-12-24T09:39:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, both started, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). Separate cloud sessions and branches; self-selected holds decoder-composition--heavy-tail-huff-tables and decoder-composition--run-charged-table-arity; owner-authorised equivalent custody checks; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2, both started, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). 08:26Z: peer 1 idle but not terminal, PR #3988 open at d06e8538 with full CI requested, hold decoder-composition--heavy-tail-huff-tables live; peer 2 working, hold decoder-composition--run-charged-table-arity live; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:39:58Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:07:40Z"
+  "updated_at": "2026-12-24T08:26:42Z"
 }
