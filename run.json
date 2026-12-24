@@ -5,11 +5,11 @@
   "custodian": "96fcf9714687cc24",
   "custody_deadline": "2026-12-24T03:10:37Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill. 01:58Z: #3933 merged as 41f36445 at exact head 1c811e4f, research-ci-scope released; peer 2 archived (hold released, unpushed_work false). #3955 reviewed FIT at 28807285, rust, miri and build still running, author merges. Peer 1 ready to archive, kept until #3955 merges in case its head moves. native archives=1; verified terminal retirements=0; outstanding custody=1; custody deadline 03:10:37Z",
+  "reason": "pref swarm, owner bound 2, no refill. 02:38Z: #3955 passed every check at 28807285 but was not merged: its author found that ready.yml's pending ready status there blocks workstation admission, and pushed 28cfe900 at 02:36:58Z. Full checks restarted; the verdict at 28807285 does not cover the new head, and peer 1 has been told. #3933 merged as 41f36445; peer 2 archived. native archives=1; verified terminal retirements=0; outstanding custody=1; custody deadline 03:10:37Z",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T01:10:37Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-24T01:58:07Z"
+  "updated_at": "2026-12-24T02:38:06Z"
 }
