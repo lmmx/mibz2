@@ -1,0 +1,12 @@
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let (rounds, t): (usize, usize) = (a[1].parse().unwrap(), a[2].parse().unwrap());
+    let data: Vec<Vec<u8>> = a[3..].iter().map(|f| std::fs::read(f).unwrap()).collect();
+    let mut wall = f64::MAX;
+    for _ in 0..rounds {
+        let s = std::time::Instant::now();
+        for d in &data { std::hint::black_box(mibz2::placed::contiguous::decode_direct_within(d, t, 1 << 30, 1 << 30).unwrap()); }
+        wall = wall.min(s.elapsed().as_secs_f64() * 1e3);
+    }
+    println!("{wall}");
+}
