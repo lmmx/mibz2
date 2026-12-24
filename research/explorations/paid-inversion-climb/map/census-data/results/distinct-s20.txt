@@ -1,0 +1,231 @@
+## distinct: corpora/wikidata-distinct.bz2 (stride 20; production counts asserted on 0 blocks; 0 skipped as not one cycle; 23.4 s)
+blocks 142 n 127794137 m 28718829 (4.450 bytes a visit, m/n 0.2247) strips 486594 primary-in-thick 7
+
+### L runs (maximal) by length: runs, rows (share of runs, share of n)
+len         1	runs   11840453	 70.83%	rows    11840453	  9.27%
+len         2	runs    2200457	 13.16%	rows     4400914	  3.44%
+len         3	runs     692735	  4.14%	rows     2078205	  1.63%
+len         4	runs     446876	  2.67%	rows     1787504	  1.40%
+len         5	runs     243544	  1.46%	rows     1217720	  0.95%
+len         6	runs     188285	  1.13%	rows     1129710	  0.88%
+len         7	runs     125066	  0.75%	rows      875462	  0.69%
+len         8	runs     109585	  0.66%	rows      876680	  0.69%
+len         9	runs      74432	  0.45%	rows      669888	  0.52%
+len        10	runs      72904	  0.44%	rows      729040	  0.57%
+len        11	runs      48892	  0.29%	rows      537812	  0.42%
+len        12	runs      50559	  0.30%	rows      606708	  0.47%
+len        13	runs      36919	  0.22%	rows      479947	  0.38%
+len        14	runs      37676	  0.23%	rows      527464	  0.41%
+len        15	runs      30493	  0.18%	rows      457395	  0.36%
+len        16	runs      31495	  0.19%	rows      503920	  0.39%
+len     17-32	runs     232633	  1.39%	rows     5350245	  4.19%
+len     33-64	runs     119953	  0.72%	rows     5370222	  4.20%
+len    65-128	runs      49890	  0.30%	rows     4398240	  3.44%
+len   129-256	runs      21536	  0.13%	rows     3827940	  3.00%
+len   257-512	runs      21121	  0.13%	rows     8202970	  6.42%
+len  513-1024	runs      17866	  0.11%	rows    12455488	  9.75%
+len 1025-4096	runs      21198	  0.13%	rows    38973154	 30.50%
+len     >4096	runs       2390	  0.01%	rows    20497056	 16.04%
+total runs 16716958; thin runs (<= 16) 16230371; thick runs 486587
+
+### m(LIMIT) and strips(LIMIT) from the run histogram (rows in runs <= LIMIT; runs > LIMIT; primary split ignored)
+LIMIT  1: m 11840453 (0.0927 of n), strips 4876505
+LIMIT  2: m 16241367 (0.1271 of n), strips 2676048
+LIMIT  4: m 20107076 (0.1573 of n), strips 1536437
+LIMIT  8: m 24206648 (0.1894 of n), strips 869957
+LIMIT 12: m 26750096 (0.2093 of n), strips 623170
+LIMIT 16: m 28718822 (0.2247 of n), strips 486587
+LIMIT 32: m 34069067 (0.2666 of n), strips 253954
+LIMIT 64: m 39439289 (0.3086 of n), strips 134001
+
+### visits by the thin-run length of their row (0 = primary inside a thick run): visits, literal share
+runlen  0	visits          7	  0.00%	literal          5	 71.43% of them
+runlen  1	visits   11840453	 41.23%	literal   10710597	 90.46% of them
+runlen  2	visits    4400914	 15.32%	literal    3608315	 81.99% of them
+runlen  3	visits    2078205	  7.24%	literal    1547897	 74.48% of them
+runlen  4	visits    1787504	  6.22%	literal    1280457	 71.63% of them
+runlen  5	visits    1217720	  4.24%	literal     810724	 66.58% of them
+runlen  6	visits    1129710	  3.93%	literal     731863	 64.78% of them
+runlen  7	visits     875462	  3.05%	literal     534894	 61.10% of them
+runlen  8	visits     876680	  3.05%	literal     530720	 60.54% of them
+runlen  9	visits     669888	  2.33%	literal     354418	 52.91% of them
+runlen 10	visits     729040	  2.54%	literal     401645	 55.09% of them
+runlen 11	visits     537812	  1.87%	literal     261570	 48.64% of them
+runlen 12	visits     606708	  2.11%	literal     318042	 52.42% of them
+runlen 13	visits     479947	  1.67%	literal     225316	 46.95% of them
+runlen 14	visits     527464	  1.84%	literal     259959	 49.28% of them
+runlen 15	visits     457395	  1.59%	literal     201767	 44.11% of them
+runlen 16	visits     503920	  1.75%	literal     221471	 43.95% of them
+
+### return word length per visit: visits, bytes
+len         1	visits   21999660	 76.60%	bytes    21999660	 17.21%
+len         2	visits    1463145	  5.09%	bytes     2926290	  2.29%
+len         3	visits     934591	  3.25%	bytes     2803773	  2.19%
+len         4	visits     484100	  1.69%	bytes     1936400	  1.52%
+len         5	visits     660912	  2.30%	bytes     3304560	  2.59%
+len         6	visits     441628	  1.54%	bytes     2649768	  2.07%
+len         7	visits     139535	  0.49%	bytes      976745	  0.76%
+len         8	visits     279605	  0.97%	bytes     2236840	  1.75%
+len         9	visits      64734	  0.23%	bytes      582606	  0.46%
+len        10	visits      36027	  0.13%	bytes      360270	  0.28%
+len        11	visits     232509	  0.81%	bytes     2557599	  2.00%
+len        12	visits      77019	  0.27%	bytes      924228	  0.72%
+len        13	visits     114672	  0.40%	bytes     1490736	  1.17%
+len        14	visits     109157	  0.38%	bytes     1528198	  1.20%
+len        15	visits     125962	  0.44%	bytes     1889430	  1.48%
+len        16	visits      65407	  0.23%	bytes     1046512	  0.82%
+len     17-32	visits     589658	  2.05%	bytes    14177069	 11.09%
+len     33-64	visits     679303	  2.37%	bytes    31931881	 24.99%
+len    65-128	visits     123851	  0.43%	bytes    10966016	  8.58%
+len   129-256	visits      78880	  0.27%	bytes    13727104	 10.74%
+len   257-512	visits      14797	  0.05%	bytes     5207876	  4.08%
+len  513-1024	visits       3487	  0.01%	bytes     2338306	  1.83%
+len 1025-4096	visits        190	  0.00%	bytes      232270	  0.18%
+len     >4096	visits          0	  0.00%	bytes           0	  0.00%
+literal visits 21999660 (76.60%), non-literal 6719169 (23.40%), long (> 16 B) 1490166 (5.19%) carrying 61.49% of bytes; non-literal bytes 82.79% (15.75 B a non-literal visit)
+
+### literal streaks (consecutive literal visits in text order)
+streak         1	streaks   1261262	 34.93%	visits    1261262	  5.73% of literal
+streak         2	streaks    369702	 10.24%	visits     739404	  3.36% of literal
+streak       3-4	streaks   1058065	 29.31%	visits    3759077	 17.09% of literal
+streak       5-8	streaks    428246	 11.86%	visits    2697437	 12.26% of literal
+streak      9-16	streaks    170866	  4.73%	visits    1870629	  8.50% of literal
+streak     17-32	streaks     51706	  1.43%	visits    1140841	  5.19% of literal
+streak     33-64	streaks    270187	  7.48%	visits   10501187	 47.73% of literal
+streak    65-128	streaks       322	  0.01%	visits      26087	  0.12% of literal
+streak   129-256	streaks        23	  0.00%	visits       3736	  0.02% of literal
+streaks 3610379, mean 6.093 literal visits a streak; pairable (sum floor(s/2)) 9924975 = 34.56% of m
+literal visits by byte class: digit 0-9 54.41% hex a-f 18.37% other lowercase 10.97% uppercase 7.43% punct/space 8.78% >= 0x80 (UTF-8) 0.00% other control 0.04%
+top literal bytes: '0' 6.45% '1' 6.14% '4' 6.03% '3' 5.50% '2' 5.37% '9' 5.14% '5' 5.08% '8' 4.98% '6' 4.94% '7' 4.79% 'e' 3.95% 'a' 3.88% '-' 3.43% 'c' 2.87% 'd' 2.80% 'b' 2.58%
+literal streaks of 17-32 visits by content: lowercase hex [0-9a-f] (not all digits) 10274 streaks / 245745 visits; digits only 1879 streaks / 34826 visits; GUID-like [0-9A-F$-] with '-' 1480 streaks / 38641 visits; other alphanumeric 1776 streaks / 42077 visits; other (punctuation) 36289 streaks / 779366 visits;
+literal streaks of 33-64 visits by content: lowercase hex [0-9a-f] (not all digits) 102609 streaks / 4088648 visits; digits only 0 streaks / 0 visits; GUID-like [0-9A-F$-] with '-' 116864 streaks / 4455727 visits; other alphanumeric 34 streaks / 1550 visits; other (punctuation) 50676 streaks / 1955110 visits;
+literal streaks of >= 65 visits by content: lowercase hex [0-9a-f] (not all digits) 0 streaks / 0 visits; digits only 0 streaks / 0 visits; GUID-like [0-9A-F$-] with '-' 0 streaks / 0 visits; other alphanumeric 3 streaks / 222 visits; other (punctuation) 342 streaks / 29601 visits;
+streaks of 33-64 visits by exact length (top): 38:105827 40:100986 37:22418 39:18148 41:9975 36:4938 42:1970 33:1277
+visits in streaks >= 33 whose row is in a run of length 1: 7161599 of 10530858 (68.01%)
+all-literal 8-code windows aligned at streak starts: 1593851 windows = 12750808 visits (44.40% of m, 57.96% of literal), entered by 583828 streaks
+all-literal 16-code windows aligned at streak starts: 604804 windows = 9676864 visits (33.70% of m, 43.99% of literal), entered by 330899 streaks
+all-literal 32-code windows aligned at streak starts: 272444 windows = 8718208 visits (30.36% of m, 39.63% of literal), entered by 271960 streaks
+10 bytes before streaks >= 33, by visits: "[{\"hash\":\"":17.96% "\",\"hash\":\"":16.99% ",{\"hash\":\"":3.62% ":[{\"hash\":":0.84% "{\"value\":\"":0.65% "t\",\"id\":\"Q":0.44% "\"id\":\"Q31$":0.35% ",\"value\":\"":0.31% "5\",\"hash\":":0.27% "\",\"value\":":0.26%
+
+### words
+distinct words a block, summed: all 177849 non-literal 164479 long 47378; non-literal visits 6719169 (40.85 visits a distinct non-literal word); long visits 1490166 (31.45 a distinct long word)
+production dictionary entries (non-literal bands) 438258 = 2.665x the distinct non-literal words
+non-literal distinct words by visits per word (words, visits)
+visited           1	words     24465	 14.87%	visits      24465	  0.36%
+visited           2	words     12711	  7.73%	visits      25422	  0.38%
+visited         3-4	words     14580	  8.86%	visits      50335	  0.75%
+visited         5-8	words     16389	  9.96%	visits     103664	  1.54%
+visited        9-16	words     22970	 13.97%	visits     285587	  4.25%
+visited       17-32	words     42254	 25.69%	visits     930064	 13.84%
+visited       33-64	words     15164	  9.22%	visits     678990	 10.11%
+visited      65-128	words      7240	  4.40%	visits     642980	  9.57%
+visited     129-256	words      3582	  2.18%	visits     643125	  9.57%
+visited     257-512	words      2644	  1.61%	visits     965773	 14.37%
+visited    513-1024	words      1809	  1.10%	visits    1284211	 19.11%
+visited   1025-2048	words       526	  0.32%	visits     727681	 10.83%
+visited   2049-4096	words       145	  0.09%	visits     356872	  5.31%
+coverage by each block's top K non-literal words: K, share of non-literal visits (by visit rank), share of non-literal bytes (by byte rank)
+K        1	visits   4.89%	bytes   5.53%
+K        2	visits   8.75%	bytes  10.44%
+K        4	visits  14.12%	bytes  16.73%
+K        8	visits  21.95%	bytes  24.87%
+K       16	visits  33.17%	bytes  34.97%
+K       32	visits  46.93%	bytes  47.11%
+K       64	visits  59.73%	bytes  61.70%
+K      128	visits  70.58%	bytes  76.45%
+K      256	visits  81.04%	bytes  88.38%
+K      512	visits  92.23%	bytes  96.43%
+K     1024	visits  99.51%	bytes  99.80%
+K     2048	visits 100.00%	bytes 100.00%
+K     4096	visits 100.00%	bytes 100.00%
+K     8192	visits 100.00%	bytes 100.00%
+K    16384	visits 100.00%	bytes 100.00%
+K    32768	visits 100.00%	bytes 100.00%
+K    65536	visits 100.00%	bytes 100.00%
+K   131072	visits 100.00%	bytes 100.00%
+K   262144	visits 100.00%	bytes 100.00%
+K   524288	visits 100.00%	bytes 100.00%
+K  1048576	visits 100.00%	bytes 100.00%
+K  2097152	visits 100.00%	bytes 100.00%
+words a block needs for 50/90/99% of its non-literal visits, median over blocks: 37 / 429 / 830
+across blocks: 41362 distinct non-literal words; 8571 (20.72%) occur in >= 2 blocks, carrying 93.33% of non-literal visits
+most visited non-literal words (summed over the blocks where each is a top-48 word): "\\u"=319878 "\"P"=260063 "\\u0"=185619 ",\"id\":\"Q"=150378 "e\":\""=145851 "e\":"=136226 "\","=126624 "\":\""=114683 "},"=111558 "\":["=93630 "\",\"datavalue\":{\"value\":{\"entity-type\":\"item\",\"numeric-id\":"=92490 "\"},\"type\":\"wikibase-entityid\"},\"datatype\":\"wikibase-item"=90460 "\"},"=82558 "\\u043"=81491 "{\"snaktype\":\"value\",\"property\":"=81207 "}],"=77060 "\",\"valu"=75538 "\",\"type\":\"string\"},\"datatype\":\"external-id"=75482 "\"valu"=74961 "\"},\"type\":\"statement\""=71363 "\"]}]"=61841 "wiki\",\"titl"=56640 "\"hash"=55704 "\\/"=54931
+
+### production bands (non-literal) and literal pieces
+bands 438258 (3086.32 a block), mean width 15.332 visits; long-word bands 96729 covering 1490166 visits
+band width         1	bands     73633	 16.80%	visits      73633	  1.10% of non-literal
+band width         2	bands     36945	  8.43%	visits      73890	  1.10% of non-literal
+band width       3-4	bands     42861	  9.78%	visits     148346	  2.21% of non-literal
+band width       5-8	bands     54304	 12.39%	visits     346151	  5.15% of non-literal
+band width      9-16	bands     76771	 17.52%	visits     946588	 14.09% of non-literal
+band width     17-32	bands    111430	 25.43%	visits    2466049	 36.70% of non-literal
+band width     33-64	bands     30929	  7.06%	visits    1344568	 20.01% of non-literal
+band width    65-128	bands      8672	  1.98%	visits     741972	 11.04% of non-literal
+band width   129-256	bands      2114	  0.48%	visits     360781	  5.37% of non-literal
+band width   257-512	bands       557	  0.13%	visits     193842	  2.88% of non-literal
+band width  513-1024	bands        42	  0.01%	visits      23349	  0.35% of non-literal
+non-literal visits in bands of width >= 2: 6645536 (98.90% of non-literal, 23.14% of m)
+literal pieces 342660 , mean width 64.203
+literal piece width         1	pieces     25955	  7.57%	visits      25955	  0.12% of literal
+literal piece width         2	pieces     15781	  4.61%	visits      31562	  0.14% of literal
+literal piece width       3-4	pieces     21409	  6.25%	visits      74472	  0.34% of literal
+literal piece width       5-8	pieces     31113	  9.08%	visits     199590	  0.91% of literal
+literal piece width      9-16	pieces     48160	 14.05%	visits     594770	  2.70% of literal
+literal piece width     17-32	pieces     58791	 17.16%	visits    1392847	  6.33% of literal
+literal piece width     33-64	pieces     56204	 16.40%	visits    2595801	 11.80% of literal
+literal piece width    65-128	pieces     42429	 12.38%	visits    3861682	 17.55% of literal
+literal piece width   129-256	pieces     26697	  7.79%	visits    4769309	 21.68% of literal
+literal piece width   257-512	pieces     11715	  3.42%	visits    4036831	 18.35% of literal
+literal piece width  513-1024	pieces      3057	  0.89%	visits    2057724	  9.35% of literal
+literal piece width 1025-2048	pieces      1153	  0.34%	visits    1727966	  7.85% of literal
+literal piece width 2049-4096	pieces       159	  0.05%	visits     468568	  2.13% of literal
+literal piece width 4097-8192	pieces        37	  0.01%	visits     162583	  0.74% of literal
+literal visits in pieces of width >= 2: 21973705 (99.88% of literal)
+
+### rank space: itinerary classes of the forward links (ranks that share link translation and word for k steps)
+k  1: classes   16209904 = 0.5644 m, mean width 1.772
+k  2: classes   19104465 = 0.6652 m, mean width 1.503
+k  4: classes   21331431 = 0.7428 m, mean width 1.346
+k  8: classes   23275005 = 0.8104 m, mean width 1.234
+k 16: classes   24847898 = 0.8652 m, mean width 1.156
+k 32: classes   26127993 = 0.9098 m, mean width 1.099
+k 64: classes   27473875 = 0.9567 m, mean width 1.045
+backward (psi) pieces in rank space 16209904 = 0.5644 m
+
+### word windows in text order (window j..j+k, resume visit j+k exists): repeats an earlier window; greedy non-overlapping cover
+k 2:                   words only: repeated starts 95.66% ; greedy cover 97.18% of visits, 94.92% of bytes
+k 2:  words + resume displacement: repeated starts 29.67% ; greedy cover 31.64% of visits, 40.21% of bytes
+k 2:     words + every rank delta: repeated starts 29.58% ; greedy cover 31.47% of visits, 39.94% of bytes
+k 4:                   words only: repeated starts 53.50% ; greedy cover 69.34% of visits, 79.47% of bytes
+k 4:  words + resume displacement: repeated starts 23.86% ; greedy cover 27.13% of visits, 31.24% of bytes
+k 4:     words + every rank delta: repeated starts 23.80% ; greedy cover 26.93% of visits, 31.07% of bytes
+k 8:                   words only: repeated starts 25.75% ; greedy cover 34.18% of visits, 41.72% of bytes
+k 8:  words + resume displacement: repeated starts 18.04% ; greedy cover 22.15% of visits, 24.34% of bytes
+k 8:     words + every rank delta: repeated starts 18.01% ; greedy cover 21.99% of visits, 24.16% of bytes
+k 4 words-only repeats, text distance to the latest earlier occurrence (bytes): 2:0.00% 3-4:0.00% 5-8:0.19% 9-16:2.31% 17-32:1.41% 33-64:3.26% 65-128:2.29% 129-256:2.73% 257-512:3.20% 513-1024:7.20% 1025-2048:8.18% 2049-4096:5.85% 4097-8192:4.95% 8193-16384:5.73% 16385-32768:6.87% 32769-65536:10.32% 65537-131072:11.12% 131073-262144:11.75% 262145-524288:9.45% 524289-1048576:3.19%
+k 4 words + resume displacement repeats, |rank offset| to the latest earlier source: 1:58.57% 2:18.13% 3-4:14.44% 5-8:7.38% 9-16:1.43% 17-32:0.04% 33-64:0.01% 65-128:0.00% 129-256:0.00% 257-512:0.00% 513-1024:0.00%
+visit classes (visits, share of m; k 4 state-carrying greedy cover inside the class): literal, run of 1 10710597 (37.29%; covered 0.60%, words-only 48.26%); literal, run of 2-16 11289063 (39.31%; covered 47.03%, words-only 81.86%); short word 2-16 B 5229003 (18.21%; covered 37.74%, words-only 82.20%); long word > 16 B 1490166 (5.19%; covered 29.80%, words-only 80.86%);
+
+### chase locality: |rank delta| between consecutive visits (4-byte links)
+delta           1	literal        236   0.00%	non-literal         43   0.00%
+delta           2	literal        316   0.00%	non-literal         67   0.00%
+delta         3-4	literal        731   0.00%	non-literal        199   0.00%
+delta         5-8	literal       1875   0.01%	non-literal        548   0.01%
+delta        9-16	literal       4277   0.02%	non-literal       1471   0.02%
+delta       17-32	literal       7999   0.04%	non-literal       4738   0.07%
+delta       33-64	literal      13527   0.06%	non-literal      13919   0.21%
+delta      65-128	literal      28419   0.13%	non-literal      30903   0.46%
+delta     129-256	literal      59523   0.27%	non-literal      56790   0.85%
+delta     257-512	literal     108922   0.50%	non-literal      95432   1.42%
+delta    513-1024	literal     224232   1.02%	non-literal     159946   2.38%
+delta   1025-2048	literal     454183   2.06%	non-literal     172594   2.57%
+delta   2049-4096	literal     841917   3.83%	non-literal     192135   2.86%
+delta   4097-8192	literal    1516846   6.89%	non-literal     381269   5.67%
+delta  8193-16384	literal    2669784  12.14%	non-literal     614122   9.14%
+delta 16385-32768	literal    3787495  17.22%	non-literal     898361  13.37%
+delta 32769-65536	literal    5647554  25.67%	non-literal    1119182  16.66%
+delta 65537-131072	literal    4773779  21.70%	non-literal    1168040  17.38%
+delta 131073-262144	literal    1858008   8.45%	non-literal    1809305  26.93%
+same 64-byte line 0.01% of steps; same 4 KiB page 1.47%
+LRU stack distance of link lines (single strand, text order): 0:0.01% 1:0.03% 2-3:0.26% 4-7:2.56% 8-15:2.20% 16-31:1.99% 32-63:2.63% 64-127:3.45% 128-255:5.65% 256-511:6.25% 512-1023:6.53% 1024-2047:8.25% 2048-4095:12.58% 4096-8191:22.52% 8192-16383:18.84% first-touch:6.25% | reuse within 512 lines (32 KiB) 25.03%, within 4096 lines (256 KiB) 52.39%
+LRU stack distance of link lines (96 segments, 12 lanes): 0:0.01% 1:0.01% 2-3:0.02% 4-7:0.06% 8-15:0.12% 16-31:0.26% 32-63:1.18% 64-127:3.47% 128-255:2.55% 256-511:3.71% 512-1023:6.00% 1024-2047:10.69% 2048-4095:16.63% 4096-8191:25.96% 8192-16383:23.10% first-touch:6.25% | reuse within 512 lines (32 KiB) 11.38%, within 4096 lines (256 KiB) 44.69%

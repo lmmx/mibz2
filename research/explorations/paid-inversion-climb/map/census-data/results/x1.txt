@@ -1,4 +1,4 @@
-## x1: corpora/wikidata.bz2 (stride 1; production counts asserted on 233 blocks; 0 skipped as not one cycle; 24.0 s)
+## x1: corpora/wikidata.bz2 (stride 1; production counts asserted on 233 blocks; 0 skipped as not one cycle; 26.8 s)
 blocks 233 n 209697662 m 26567581 (7.893 bytes a visit, m/n 0.1267) strips 755021 primary-in-thick 7
 
 ### L runs (maximal) by length: runs, rows (share of runs, share of n)
@@ -98,6 +98,15 @@ streak   257-512	streaks         9	  0.00%	visits       2684	  0.01% of literal
 streaks 2459412, mean 8.812 literal visits a streak; pairable (sum floor(s/2)) 10127972 = 38.12% of m
 literal visits by byte class: digit 0-9 54.95% hex a-f 13.87% other lowercase 8.84% uppercase 12.94% punct/space 9.36% >= 0x80 (UTF-8) 0.00% other control 0.02%
 top literal bytes: '4' 6.38% '0' 5.86% '1' 5.81% '2' 5.49% '3' 5.48% '8' 5.29% '9' 5.28% '5' 5.22% '6' 5.08% '7' 5.07% '-' 4.52% 'e' 3.11% 'a' 2.88% 'A' 2.16% 'c' 2.09% 'd' 2.07%
+literal streaks of 17-32 visits by content: lowercase hex [0-9a-f] (not all digits) 47285 streaks / 1113463 visits; digits only 2688 streaks / 50997 visits; GUID-like [0-9A-F$-] with '-' 3633 streaks / 96595 visits; other alphanumeric 508 streaks / 10497 visits; other (punctuation) 44328 streaks / 946654 visits;
+literal streaks of 33-64 visits by content: lowercase hex [0-9a-f] (not all digits) 61561 streaks / 2410258 visits; digits only 0 streaks / 0 visits; GUID-like [0-9A-F$-] with '-' 198643 streaks / 7808131 visits; other alphanumeric 3 streaks / 107 visits; other (punctuation) 27148 streaks / 1096069 visits;
+literal streaks of >= 65 visits by content: lowercase hex [0-9a-f] (not all digits) 2 streaks / 256 visits; digits only 0 streaks / 0 visits; GUID-like [0-9A-F$-] with '-' 0 streaks / 0 visits; other alphanumeric 1 streaks / 71 visits; other (punctuation) 489 streaks / 43555 visits;
+streaks of 33-64 visits by exact length (top): 40:75709 38:75560 41:60270 39:31257 42:16285 37:12421 36:4629 33:3233
+visits in streaks >= 33 whose row is in a run of length 1: 7754087 of 11358447 (68.27%)
+all-literal 8-code windows aligned at streak starts: 1905336 windows = 15242688 visits (57.37% of m, 70.33% of literal), entered by 728367 streaks
+all-literal 16-code windows aligned at streak starts: 695133 windows = 11122128 visits (41.86% of m, 51.32% of literal), entered by 401240 streaks
+all-literal 32-code windows aligned at streak starts: 291990 windows = 9343680 visits (35.17% of m, 43.11% of literal), entered by 291251 streaks
+10 bytes before streaks >= 33, by visits: "[{\"hash\":\"":12.85% "\",\"hash\":\"":6.36% "id\":\"Q1406":2.76% "d\":\"Q13973":1.78% "d\":\"Q14062":1.77% "d\":\"Q14126":1.67% "d\":\"Q14125":1.50% "id\":\"Q7711":1.46% "id\":\"Q7658":1.43% "d\":\"Q14066":1.41%
 
 ### words
 distinct words a block, summed: all 206078 non-literal 186981 long 64278; non-literal visits 4894668 (26.18 visits a distinct non-literal word); long visits 1708133 (26.57 a distinct long word)
@@ -197,6 +206,8 @@ k 8:                   words only: repeated starts 31.89% ; greedy cover 39.31% 
 k 8:  words + resume displacement: repeated starts 26.10% ; greedy cover 29.20% of visits, 21.65% of bytes
 k 8:     words + every rank delta: repeated starts 26.06% ; greedy cover 28.97% of visits, 21.43% of bytes
 k 4 words-only repeats, text distance to the latest earlier occurrence (bytes): 2:0.00% 3-4:0.00% 5-8:0.06% 9-16:2.33% 17-32:0.68% 33-64:1.07% 65-128:2.66% 129-256:3.26% 257-512:2.18% 513-1024:12.63% 1025-2048:16.22% 2049-4096:4.44% 4097-8192:4.14% 8193-16384:4.79% 16385-32768:7.41% 32769-65536:8.63% 65537-131072:10.07% 131073-262144:9.44% 262145-524288:7.44% 524289-1048576:2.53%
+k 4 words + resume displacement repeats, |rank offset| to the latest earlier source: 1:53.24% 2:15.70% 3-4:16.68% 5-8:11.85% 9-16:2.51% 17-32:0.02% 33-64:0.01% 65-128:0.00% 129-256:0.00% 257-512:0.00% 513-1024:0.00%
+visit classes (visits, share of m; k 4 state-carrying greedy cover inside the class): literal, run of 1 10101094 (38.02%; covered 0.58%, words-only 45.50%); literal, run of 2-16 11571819 (43.56%; covered 56.97%, words-only 82.10%); short word 2-16 B 3186535 (11.99%; covered 51.63%, words-only 82.53%); long word > 16 B 1708133 (6.43%; covered 35.66%, words-only 84.76%);
 
 ### chase locality: |rank delta| between consecutive visits (4-byte links)
 delta           1	literal        212   0.00%	non-literal        168   0.00%

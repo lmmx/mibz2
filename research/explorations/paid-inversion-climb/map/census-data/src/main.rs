@@ -188,6 +188,12 @@ struct Agg {
     cover_vis: [[u64; 3]; 3],
     cover_bytes: [[u64; 3]; 3],
     rep4_dist_bytes: [u64; PB],
+    // k = 4, words + resume displacement: |rank offset| to the latest earlier source; greedy cover
+    // by visit class (0 literal in a run of 1, 1 literal in a longer run, 2 short word, 3 long word)
+    rep4s_off: [u64; PB],
+    cover4s_class: [u64; 4],
+    cover4w_class: [u64; 4],
+    vis_class: [u64; 4],
     // chase locality
     step_lit: [u64; PB],
     step_non: [u64; PB],
@@ -253,6 +259,10 @@ impl Agg {
             addarr!(self.cover_bytes[i], o.cover_bytes[i]);
         }
         addarr!(self.rep4_dist_bytes, o.rep4_dist_bytes);
+        addarr!(self.rep4s_off, o.rep4s_off);
+        addarr!(self.cover4s_class, o.cover4s_class);
+        addarr!(self.cover4w_class, o.cover4w_class);
+        addarr!(self.vis_class, o.vis_class);
         addarr!(self.step_lit, o.step_lit);
         addarr!(self.step_non, o.step_non);
         self.same_line += o.same_line;
@@ -268,6 +278,16 @@ impl Agg {
 struct Global {
     words: HashMap<u64, (u64, u32, u32), IdB>,
     show: HashMap<Vec<u8>, u64, FxB>,
+    /// literal streaks of >= 17 visits: [length class 17-32, 33-64, >= 65][content class] = (streaks, visits)
+    sclass: [[(u64, u64); 5]; 3],
+    /// streaks of 33-64 visits by exact length
+    slen: Vec<u64>,
+    /// visits of streaks >= 33 whose row is in a run of length 1, and all of them
+    s33_rl1: (u64, u64),
+    /// all-literal windows inside literal streaks, aligned at the streak start: [8, 16, 32] -> (windows, streaks with >= 1)
+    lwin: [(u64, u64); 3],
+    /// the 10 bytes before each streak of >= 33 visits
+    sctx: HashMap<Vec<u8>, u64, FxB>,
     need50: Vec<u32>,
     need90: Vec<u32>,
     need99: Vec<u32>,
@@ -446,6 +466,18 @@ fn block(l: &[u8], p: u32, stored: u32, k: Kernels, a: &mut Agg, g: &mut Global)
     }
     assert_eq!(total, n, "words tile the text");
     let lit = |j: usize| h[j] == 1;
+    let vclass = |j: usize| -> usize {
+        if h[j] == 1 {
+            usize::from(runlen[row_at[vt[j] as usize] as usize] != 1)
+        } else if h[j] as usize <= LIMIT {
+            2
+        } else {
+            3
+        }
+    };
+    for j in 0..m {
+        a.vis_class[vclass(j)] += 1;
+    }
     let nlit = (0..m).filter(|&j| lit(j)).count() as u64;
     a.blocks += 1;
     a.n += n as u64;
@@ -486,6 +518,39 @@ fn block(l: &[u8], p: u32, stored: u32, k: Kernels, a: &mut Agg, g: &mut Global)
                 a.lit_streaks[p2(len)] += 1;
                 a.lit_streak_vis[p2(len)] += len;
                 a.lit_pairable += len / 2;
+                for (wi, wl) in [8u64, 16, 32].iter().enumerate() {
+                    g.lwin[wi].0 += len / wl;
+                    g.lwin[wi].1 += u64::from(len >= *wl);
+                }
+                if len >= 17 && s > 0 {
+                    let t0 = vt[s] as usize;
+                    debug_assert_eq!(vt[j - 1] as usize, t0 + len as usize - 1);
+                    let bytes = &text[t0..t0 + len as usize];
+                    let lc = if len <= 32 { 0 } else if len <= 64 { 1 } else { 2 };
+                    let cc = if bytes.iter().all(|&b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) && !bytes.iter().all(|b| b.is_ascii_digit()) {
+                        0
+                    } else if bytes.iter().all(|b| b.is_ascii_digit()) {
+                        1
+                    } else if bytes.contains(&b'-') && bytes.iter().all(|&b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || b == b'-' || b == b'$') {
+                        2
+                    } else if bytes.iter().all(|b| b.is_ascii_alphanumeric()) {
+                        3
+                    } else {
+                        4
+                    };
+                    g.sclass[lc][cc].0 += 1;
+                    g.sclass[lc][cc].1 += len;
+                    if lc >= 1 {
+                        if len <= 64 {
+                            g.slen[len as usize] += 1;
+                        }
+                        g.s33_rl1.1 += len;
+                        g.s33_rl1.0 += (s..j).filter(|&q| runlen[row_at[vt[q] as usize] as usize] == 1).count() as u64;
+                        if t0 >= 10 {
+                            *g.sctx.entry(text[t0 - 10..t0].to_vec()).or_insert(0) += len;
+                        }
+                    }
+                }
             } else {
                 j += 1;
             }
@@ -708,6 +773,9 @@ fn block(l: &[u8], p: u32, stored: u32, k: Kernels, a: &mut Agg, g: &mut Global)
                             let d = u64::from(vt[j] - vt[e.1 as usize]);
                             a.rep4_dist_bytes[p2(d)] += 1;
                         }
+                        if kk == 4 && mode == 1 {
+                            a.rep4s_off[p2(u64::from(vr[j].abs_diff(vr[e.1 as usize])))] += 1;
+                        }
                         e.1 = j as u32;
                     }
                     None => {
@@ -723,6 +791,16 @@ fn block(l: &[u8], p: u32, stored: u32, k: Kernels, a: &mut Agg, g: &mut Global)
             let mut j = 0;
             while j < nwin {
                 if rep[j] {
+                    if kk == 4 && mode == 1 {
+                        for t in 0..kk {
+                            a.cover4s_class[vclass(j + t)] += 1;
+                        }
+                    }
+                    if kk == 4 && mode == 0 {
+                        for t in 0..kk {
+                            a.cover4w_class[vclass(j + t)] += 1;
+                        }
+                    }
                     a.cover_vis[ki][mode] += kk as u64;
                     a.cover_bytes[ki][mode] += (0..kk).map(|t| u64::from(h[j + t])).sum::<u64>();
                     j += kk;
@@ -892,6 +970,35 @@ fn report(a: &Agg, g: &Global, label: &str) -> String {
         }
         writeln!(w, "{line}").unwrap();
     }
+    {
+        let names = ["lowercase hex [0-9a-f] (not all digits)", "digits only", "GUID-like [0-9A-F$-] with '-'", "other alphanumeric", "other (punctuation)"];
+        for (lc, lname) in ["17-32", "33-64", ">= 65"].iter().enumerate() {
+            let mut line = format!("literal streaks of {lname} visits by content:");
+            for (cc, nm) in names.iter().enumerate() {
+                write!(line, " {nm} {} streaks / {} visits;", g.sclass[lc][cc].0, g.sclass[lc][cc].1).unwrap();
+            }
+            writeln!(w, "{line}").unwrap();
+        }
+        let mut line = String::from("streaks of 33-64 visits by exact length (top):");
+        let mut v: Vec<(usize, u64)> = (33..=64).map(|q| (q, g.slen[q])).collect();
+        v.sort_by(|x, y| y.1.cmp(&x.1));
+        for (q, c) in v.iter().take(8) {
+            write!(line, " {q}:{c}").unwrap();
+        }
+        writeln!(w, "{line}").unwrap();
+        writeln!(w, "visits in streaks >= 33 whose row is in a run of length 1: {} of {} ({})", g.s33_rl1.0, g.s33_rl1.1, pct(g.s33_rl1.0, g.s33_rl1.1)).unwrap();
+        for (wi, wl) in [8u64, 16, 32].iter().enumerate() {
+            writeln!(w, "all-literal {wl}-code windows aligned at streak starts: {} windows = {} visits ({} of m, {} of literal), entered by {} streaks", g.lwin[wi].0, g.lwin[wi].0 * wl, pct(g.lwin[wi].0 * wl, a.m), pct(g.lwin[wi].0 * wl, a.word_vis[0]), g.lwin[wi].1).unwrap();
+        }
+        let mut v: Vec<(&Vec<u8>, &u64)> = g.sctx.iter().collect();
+        v.sort_by(|x, y| y.1.cmp(x.1));
+        let tot: u64 = g.sctx.values().sum();
+        let mut line = String::from("10 bytes before streaks >= 33, by visits:");
+        for (c, n) in v.iter().take(10) {
+            write!(line, " {:?}:{}", String::from_utf8_lossy(c), pct(**n, tot)).unwrap();
+        }
+        writeln!(w, "{line}").unwrap();
+    }
     writeln!(w, "\n### words").unwrap();
     writeln!(w, "distinct words a block, summed: all {} non-literal {} long {}; non-literal visits {} ({:.2} visits a distinct non-literal word); long visits {} ({:.2} a distinct long word)", a.distinct_all, a.distinct_nonlit, a.distinct_long, a.vis_nonlit, a.vis_nonlit as f64 / a.distinct_nonlit.max(1) as f64, a.vis_long, a.vis_long as f64 / a.distinct_long.max(1) as f64).unwrap();
     writeln!(w, "production dictionary entries (non-literal bands) {} = {:.3}x the distinct non-literal words", a.bands, a.bands as f64 / a.distinct_nonlit.max(1) as f64).unwrap();
@@ -958,6 +1065,22 @@ fn report(a: &Agg, g: &Global, label: &str) -> String {
         }
     }
     writeln!(w, "{line}").unwrap();
+    {
+        let tot: u64 = a.rep4s_off.iter().sum();
+        let mut line = String::from("k 4 words + resume displacement repeats, |rank offset| to the latest earlier source:");
+        for b in 0..PB {
+            if a.rep4s_off[b] > 0 {
+                write!(line, " {}:{}", p2_label(b), pct(a.rep4s_off[b], tot)).unwrap();
+            }
+        }
+        writeln!(w, "{line}").unwrap();
+        let names = ["literal, run of 1", "literal, run of 2-16", "short word 2-16 B", "long word > 16 B"];
+        let mut line = String::from("visit classes (visits, share of m; k 4 state-carrying greedy cover inside the class):");
+        for c in 0..4 {
+            write!(line, " {} {} ({}; covered {}, words-only {});", names[c], a.vis_class[c], pct(a.vis_class[c], a.m), pct(a.cover4s_class[c], a.vis_class[c]), pct(a.cover4w_class[c], a.vis_class[c])).unwrap();
+        }
+        writeln!(w, "{line}").unwrap();
+    }
     writeln!(w, "\n### chase locality: |rank delta| between consecutive visits (4-byte links)").unwrap();
     let sl: u64 = a.step_lit.iter().sum();
     let sn: u64 = a.step_non.iter().sum();
@@ -1010,7 +1133,7 @@ fn main() {
     let mut sc = Scanner::new(SliceSource(&data));
     let (mut syms, mut l, mut counts, mut idx) = (Vec::new(), Vec::new(), [0u32; 256], 0usize);
     let mut a = Agg::new();
-    let mut g = Global::default();
+    let mut g = Global { slen: vec![0; 65], ..Default::default() };
     let mut rows = String::from("block\tn\tm\tstrips\tbands\tlit_pieces\tlit_frac\tbytes_per_visit\tdistinct_words\tdistinct_nonlit\tlong_visits\tclasses1_over_m\tclasses4_over_m\trep4_words\trep4_state_end\trep4_state_all\tlane_reuse_32k\tlane_reuse_256k\tlane_first_touch\tback_pieces_over_m\n");
     let (mut skipped, mut checked) = (0u64, 0u64);
     let t0 = std::time::Instant::now();
