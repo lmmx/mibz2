@@ -1,0 +1,13 @@
+id = "decoder-composition--wired-link-encoding"
+holder = "claude-code"
+instance = "3a82212b0d164346"
+session = "89fc5b54aa9f"
+claimed_at = "2026-12-24T08:04:38+00:00"
+expires = "2026-12-24T16:04:38+00:00"
+owned_paths = ["research/composition-probes/wired-link-encoding/"]
+mechanisms = ["band-structured-link-encoding"]
+programmes = ["decoder-composition"]
+question = "Can a producer-side encoding of the same retained rows (exploiting exact band/bucket structure: code constant over contiguous source bands, monotone targets) put fewer bytes per row in the dependent chase without an extra dependent load or costly conversion, lowering combined wiring + chase time? Free-oracle and bit-floor screens first; census on real Open blocks; no src change."
+checkpoint = "research/wired-link-encoding"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
