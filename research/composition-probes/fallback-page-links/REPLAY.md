@@ -79,3 +79,15 @@ for i in 1 2 3 4; do cat "$S/data/wikidata.bz2"; done > "$S/data/wikidata-x4.bz2
 ## Workstation boundary
 
 The local smoke recipe is `python3 "$D/i9/pressure.py" validate`. No machine signal follows from it. To make a future eligible pin, the holder of `fallback-laps-i9-queue` must first check the source and phase against [PRESSURE.md](PRESSURE.md). Under that separate ownership add `i9/laps.just` as `.just/fallback-laps-i9.just` and import it in the root Justfile. The exploratory check requires a real pin and a separate queue-only PR on fresh master. Apply [the lane procedure](../../../frontier/OPERATIONS.md#the-exploratory-lane). Only an independently reviewed production comparison can earn adoption evidence.
+
+## Supplementary semantic checks
+
+The fuzz profile turns on overflow and debug checks. The same seed supplies the starting sequence. It is a time-bounded campaign, so counts can differ. These commands use the separate trace-ledger source, without enabling the trace feature.
+
+```sh
+cd "$S/test-guarded-ledger"
+taskset -c 0-3 cargo build --locked --profile fuzz --example fuzz --target-dir "$S/build"
+for mode in classic read-api pipeline; do
+    taskset -c 0-3 "$S/build/fuzz/examples/fuzz" 42 3923513 "$S/fuzz-fail-$mode" "$mode"
+done
+```
