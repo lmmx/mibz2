@@ -39,6 +39,11 @@ fn main() {
         }
     }
     let eof = t0.elapsed();
+    if std::env::var_os("PROBE_FORGET").is_some() {
+        std::mem::forget(r);
+        println!("wall {:.3} bytes {n} sum {sum:016x}", eof.as_secs_f64() * 1e3);
+        return;
+    }
     drop(r);
     let wall = t0.elapsed();
     let ms = |d: std::time::Duration| d.as_secs_f64() * 1e3;
