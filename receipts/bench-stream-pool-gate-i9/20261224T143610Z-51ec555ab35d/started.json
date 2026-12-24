@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-stream-pool-gate-i9/20261224T143610Z-51ec555ab35d",
+ "branch": "research/stream-source-pool",
+ "eta": "2026-12-24T15:26:10Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3000,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-pool-gate-i9-20261224T143558Z.log",
+ "overdue_at": "2026-12-24T16:16:10Z",
+ "overrun_factor": 2,
+ "pin": "51ec555ab35d71d2bc43a6a87ed1ec205a912a2b",
+ "recipe": "bench-stream-pool-gate-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-24T14:36:10Z"
+}
