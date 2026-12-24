@@ -1,0 +1,49 @@
+text blocks rows records tiles 56 48967240 20151144 1528
+  base median C E CE Cwall Ewall Tcpu Twall ms 89.82 224.821 314.641 89.81 225.048 630 631.107 capacities 7199912 0 3334626 1799962 median RSS KiB 80336
+  dynamic median C E CE Cwall Ewall Tcpu Twall ms 147.719 204.815 352.534 145.717 205.003 810 824.459 capacities 0 2162688 1836922 1799962 median RSS KiB 76552
+   vs base c 1.5522 [1.1242, 2.1431]
+   vs base e 0.8622 [0.6869, 1.0822]
+   vs base ce 1.0578 [0.8280, 1.3514]
+  cuts median C E CE Cwall Ewall Tcpu Twall ms 165.317 237.564 406.583 175.355 249.496 890 977.32 capacities 0 2162688 1836922 1799962 median RSS KiB 76552
+   vs base c 1.6232 [1.1673, 2.2571]
+   vs base e 0.9214 [0.6987, 1.2152]
+   vs base ce 1.1208 [0.8525, 1.4737]
+   vs dynamic c 1.0457 [0.8499, 1.2868]
+   vs dynamic e 1.0687 [0.7457, 1.5316]
+   vs dynamic ce 1.0596 [0.7930, 1.4158]
+  Cmax(0%,5% serial) C deltaCE cut 77.0767 45.5767 165.3169 88.2402 0.3723
+  joint 1.12084
+  pressure sensitivity 1.7598 ms, 33 required
+  matched faster builder False
+wiki blocks rows records tiles 107 95688265 28236806 2996
+  base median C E CE Cwall Ewall Tcpu Twall ms 133.784 407.716 541.499 134.223 434.755 1060 1142.357 capacities 7180208 0 6895520 1795036 median RSS KiB 141280
+  dynamic median C E CE Cwall Ewall Tcpu Twall ms 214.135 324.0 543.715 219.694 324.049 1140 1162.337 capacities 376 2162688 1831996 1795036 median RSS KiB 133908
+   vs base c 1.5159 [1.2480, 1.8413]
+   vs base e 0.8055 [0.5393, 1.2030]
+   vs base ce 0.9812 [0.7087, 1.3584]
+  cuts median C E CE Cwall Ewall Tcpu Twall ms 217.267 364.889 593.261 220.383 402.225 1160 1240.236 capacities 376 2162688 1831996 1795036 median RSS KiB 134036
+   vs base c 1.5363 [1.2361, 1.9094]
+   vs base e 0.8336 [0.6887, 1.0088]
+   vs base ce 1.0055 [0.8242, 1.2266]
+   vs dynamic c 1.0134 [0.7833, 1.3112]
+   vs dynamic e 1.0348 [0.7078, 1.5129]
+   vs dynamic ce 1.0247 [0.7443, 1.4109]
+  Cmax(0%,5% serial) C deltaCE cut 176.6098 123.6098 217.2673 40.6575 0.3861
+  joint 1.00548
+  matched faster builder False
+pattern blocks rows records tiles 112 100400000 812097 3124
+  base median C E CE Cwall Ewall Tcpu Twall ms 57.113 473.614 526.958 57.27 474.024 690 712.848 capacities 3599956 0 4250850 899981 median RSS KiB 108768
+  dynamic median C E CE Cwall Ewall Tcpu Twall ms 44.422 361.433 403.265 44.379 379.521 570 590.522 capacities 0 2162688 920557 899981 median RSS KiB 104060
+   vs base c 0.7651 [0.6210, 0.9427]
+   vs base e 0.7417 [0.4594, 1.1974]
+   vs base ce 0.7425 [0.4741, 1.1628]
+  cuts median C E CE Cwall Ewall Tcpu Twall ms 66.133 408.999 480.409 71.411 409.671 640 660.501 capacities 0 2162688 920557 899981 median RSS KiB 104072
+   vs base c 1.0826 [0.8325, 1.4079]
+   vs base e 0.8469 [0.5578, 1.2858]
+   vs base ce 0.8698 [0.5856, 1.2918]
+   vs dynamic c 1.4150 [1.2266, 1.6324]
+   vs dynamic e 1.1419 [1.0085, 1.2930]
+   vs dynamic ce 1.1714 [1.0351, 1.3255]
+  Cmax(0%,5% serial) C deltaCE cut 121.7275 87.2275 66.1328 -55.5946 0.3877
+  joint 0.86978
+joint screen False [False, True, True, False, True, True, False]
