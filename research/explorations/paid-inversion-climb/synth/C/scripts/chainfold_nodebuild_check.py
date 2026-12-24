@@ -31,6 +31,7 @@ Subcommands:
              tables) + periodic / multi-cycle blocks; per-row exactness of the body; writes out/cnb_check.small.json
 """
 import json
+import math
 import random
 import sys
 import zlib
@@ -900,6 +901,9 @@ def run_capture(b, C, tdir):
                 viol += 1
     res["aa_s0s1_violations"] = viol
     res["aa_letters_only_fold"] = sum(1 for a in f["aa"] if a not in s["aa"])
+    # J(a,2) + J(a,3) binary-search steps the straddling letters add in edited_length (4 searches over [lo1, hi1))
+    res["aa_straddle_search_steps"] = 4 * sum(math.log2(int(rs_ref[a + 1] - rs_ref[a])) + 1
+                                              for a in f["aa"] if a not in s["aa"] and rs_ref[a + 1] > rs_ref[a])
     res["rows_identical"] = rows_equal(band_rows(s["bands"]), band_rows(f["bands"]))
     res.update(band_partition_check(s["bands"], f["bands"]))
     # removed band classes
@@ -958,7 +962,8 @@ def cmd_captures():
         t = tot.setdefault("x1" if r["tag"].startswith("x1") else "dev", {})
         for k in ("n", "m", "ns", "links", "tile_missed", "lines_fill", "lines_probe", "lines_table", "lines_union",
                   "probe_current_tile", "probe_stale_valid_c", "chains", "removed_lit", "removed_short",
-                  "removed_long", "aa_letters_only_fold", "aa_s0s1_violations", "lit_merges"):
+                  "removed_long", "aa_letters_only_fold", "aa_s0s1_violations", "lit_merges",
+                  "aa_straddle_search_steps"):
             t[k] = t.get(k, 0) + r[k]
         for k in ("strips_ok", "thin_ok", "ret_start_ok", "tile_ok", "aa_hitseq_equal", "rows_identical",
                   "nonlit_identical", "lit_union_ok"):

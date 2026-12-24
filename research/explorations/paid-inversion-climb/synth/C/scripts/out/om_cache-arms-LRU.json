@@ -163,6 +163,32 @@
     ]
    },
    "arm": "affine_4_0_24-late"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.15,
+   "accesses": 5316508,
+   "induced_read_KB_block": 1221.6,
+   "induced_write_KB_block": 1233.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     919.5,
+     936.4
+    ],
+    "tape": [
+     302.1,
+     296.7
+    ],
+    "output": [
+     0.0,
+     889.6
+    ]
+   },
+   "arm": "shipped"
   }
  ]
 }

@@ -1,0 +1,389 @@
+{
+ "measured_induced_read_KB_block": 1282.2,
+ "pool_ms_x1": 25.96,
+ "attribution": {
+  "ceiling": 1.0,
+  "central": 0.6741140215716487,
+  "low": 0.5
+ },
+ "policies": {
+  "LRU": {
+   "kappa_cal": 1.1905,
+   "shipped_KB_block": [
+    1282.2,
+    1292.9
+   ],
+   "arms": {
+    "affine_4": {
+     "KB_block": [
+      833.2,
+      729.4
+     ],
+     "removed": 0.3932,
+     "kappa_points": [
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3
+     ],
+     "nearest_point": 0.009
+    },
+    "affine_4_0_24": {
+     "KB_block": [
+      757.6,
+      728.9
+     ],
+     "removed": 0.4228,
+     "kappa_points": [
+      1.15,
+      1.2
+     ],
+     "nearest_point": 0.009
+    },
+    "affine_4_0_24-late": {
+     "KB_block": [
+      666.4,
+      657.1
+     ],
+     "removed": 0.4861,
+     "kappa_points": [
+      1.15,
+      1.2
+     ],
+     "nearest_point": 0.009
+    },
+    "shipped-late": {
+     "KB_block": [
+      1204.4,
+      1215.2
+     ],
+     "removed": 0.0604,
+     "kappa_points": [
+      1.15,
+      1.2
+     ],
+     "nearest_point": 0.009
+    }
+   }
+  },
+  "QLRU": {
+   "kappa_cal": 1.2159,
+   "shipped_KB_block": [
+    1282.2,
+    1290.5
+   ],
+   "arms": {
+    "affine_4": {
+     "KB_block": [
+      817.3,
+      711.4
+     ],
+     "removed": 0.4058,
+     "kappa_points": [
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3
+     ],
+     "nearest_point": 0.016
+    },
+    "affine_4_0_24": {
+     "KB_block": [
+      748.1,
+      714.1
+     ],
+     "removed": 0.4317,
+     "kappa_points": [
+      1.2,
+      1.25
+     ],
+     "nearest_point": 0.016
+    },
+    "shipped-late": {
+     "KB_block": [
+      1201.1,
+      1212.5
+     ],
+     "removed": 0.0618,
+     "kappa_points": [
+      1.2,
+      1.25
+     ],
+     "nearest_point": 0.016
+    }
+   }
+  },
+  "QLRU-A": {
+   "kappa_cal": 1.2485,
+   "shipped_KB_block": [
+    1282.2,
+    1280.2
+   ],
+   "arms": {
+    "affine_4": {
+     "KB_block": [
+      798.6,
+      697.0
+     ],
+     "removed": 0.4163,
+     "kappa_points": [
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3
+     ],
+     "nearest_point": 0.049
+    },
+    "affine_4_0_24": {
+     "KB_block": [
+      740.5,
+      703.4
+     ],
+     "removed": 0.4365,
+     "kappa_points": [
+      1.25,
+      1.3
+     ],
+     "nearest_point": 0.001
+    },
+    "shipped-late": {
+     "KB_block": [
+      1195.2,
+      1200.3
+     ],
+     "removed": 0.0652,
+     "kappa_points": [
+      1.25,
+      1.3
+     ],
+     "nearest_point": 0.001
+    }
+   }
+  },
+  "SRRIP": {
+   "kappa_cal": 1.4774,
+   "shipped_KB_block": [
+    1282.2,
+    1270.9
+   ],
+   "arms": {
+    "affine_4": {
+     "KB_block": [
+      704.8,
+      559.4
+     ],
+     "removed": 0.5049,
+     "kappa_points": [
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3
+     ],
+     "nearest_point": 0.177
+    }
+   }
+  }
+ },
+ "arms": {
+  "affine_4": {
+   "removed_by_policy": {
+    "LRU": 0.3932,
+    "QLRU": 0.4058,
+    "QLRU-A": 0.4163,
+    "SRRIP": 0.5049
+   },
+   "central_policy": "QLRU-A",
+   "recovered_ms_x1": {
+    "ceiling": 13.11,
+    "central": 7.29,
+    "low": 5.1
+   },
+   "costs_ms_x1": {
+    "hand-off (extra cross-worker finishes 157 x1)": [
+     0.047,
+     0.315,
+     0.944
+    ],
+    "extra Buffers (13), first touch": [
+     0.245,
+     0.245,
+     0.245
+    ],
+    "take() rule": [
+     0.0,
+     0.009,
+     0.023
+    ]
+   },
+   "cost_total_ms_x1": [
+    0.292,
+    0.569,
+    1.212
+   ],
+   "saving_ms_x1": {
+    "ceiling": 12.82,
+    "realistic": 6.72,
+    "low": 3.89
+   },
+   "clears_bar_ceiling": true,
+   "dram_B_per_B": {
+    "LRU": 3.056,
+    "QLRU": 3.022,
+    "QLRU-A": 2.993,
+    "SRRIP": 2.753
+   },
+   "dram_wall_bound_ms": {
+    "LRU": 75.6,
+    "QLRU": 74.8,
+    "QLRU-A": 74.1,
+    "SRRIP": 68.1
+   }
+  },
+  "affine_4_0_24": {
+   "removed_by_policy": {
+    "LRU": 0.4228,
+    "QLRU": 0.4317,
+    "QLRU-A": 0.4365
+   },
+   "central_policy": "QLRU-A",
+   "recovered_ms_x1": {
+    "ceiling": 11.33,
+    "central": 7.64,
+    "low": 5.49
+   },
+   "costs_ms_x1": {
+    "hand-off (extra cross-worker finishes 153 x1)": [
+     0.046,
+     0.305,
+     0.916
+    ],
+    "extra Buffers (1), first touch": [
+     0.019,
+     0.019,
+     0.019
+    ],
+    "take() rule": [
+     0.0,
+     0.009,
+     0.023
+    ]
+   },
+   "cost_total_ms_x1": [
+    0.065,
+    0.334,
+    0.959
+   ],
+   "saving_ms_x1": {
+    "ceiling": 11.27,
+    "realistic": 7.31,
+    "low": 4.53
+   },
+   "clears_bar_ceiling": true,
+   "dram_B_per_B": {
+    "LRU": 2.976,
+    "QLRU": 2.952,
+    "QLRU-A": 2.939
+   },
+   "dram_wall_bound_ms": {
+    "LRU": 73.6,
+    "QLRU": 73.0,
+    "QLRU-A": 72.7
+   }
+  },
+  "affine_4_0_24-late": {
+   "removed_by_policy": {
+    "LRU": 0.4861
+   },
+   "central_policy": "LRU",
+   "recovered_ms_x1": {
+    "ceiling": 12.62,
+    "central": 8.51,
+    "low": 6.31
+   },
+   "costs_ms_x1": {
+    "hand-off (extra cross-worker finishes 153 x1)": [
+     0.046,
+     0.305,
+     0.916
+    ],
+    "extra Buffers (1), first touch": [
+     0.019,
+     0.019,
+     0.019
+    ],
+    "take() rule": [
+     0.0,
+     0.009,
+     0.023
+    ],
+    "late bind: free-list pop at chase start": [
+     0.014,
+     0.035,
+     0.093
+    ]
+   },
+   "cost_total_ms_x1": [
+    0.079,
+    0.369,
+    1.052
+   ],
+   "saving_ms_x1": {
+    "ceiling": 12.54,
+    "realistic": 8.14,
+    "low": 5.26
+   },
+   "clears_bar_ceiling": true,
+   "dram_B_per_B": {
+    "LRU": 2.804
+   },
+   "dram_wall_bound_ms": {
+    "LRU": 69.4
+   }
+  },
+  "shipped-late": {
+   "removed_by_policy": {
+    "LRU": 0.0604,
+    "QLRU": 0.0618,
+    "QLRU-A": 0.0652
+   },
+   "central_policy": "QLRU-A",
+   "recovered_ms_x1": {
+    "ceiling": 1.69,
+    "central": 1.14,
+    "low": 0.78
+   },
+   "costs_ms_x1": {
+    "late bind: free-list pop at chase start": [
+     0.014,
+     0.035,
+     0.093
+    ]
+   },
+   "cost_total_ms_x1": [
+    0.014,
+    0.035,
+    0.093
+   ],
+   "saving_ms_x1": {
+    "ceiling": 1.68,
+    "realistic": 1.11,
+    "low": 0.69
+   },
+   "clears_bar_ceiling": false,
+   "dram_B_per_B": {
+    "LRU": 3.957,
+    "QLRU": 3.954,
+    "QLRU-A": 3.944
+   },
+   "dram_wall_bound_ms": {
+    "LRU": 97.9,
+    "QLRU": 97.8,
+    "QLRU-A": 97.6
+   }
+  }
+ }
+}

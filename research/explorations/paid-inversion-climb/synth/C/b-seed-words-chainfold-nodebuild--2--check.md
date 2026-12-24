@@ -162,8 +162,8 @@ of 1,047,953), steps 545,245, puts 362,561; removed bands 187,969 by the capture
    - Invariant I with never-written absorbed slots: node() zeroes the links of every node so that "every link half
      names a node, whatever `a` held before" (out_scratch_flat.rs:1598-1620). Restoring that, or re-proving B5
      for unchanged unsafe elimination, costs 0.10 / 0, or a proof.
-   - Cold puts rise (4,982 -> 5,153 x1, 4,068 -> 5,543... see out/cfpg_check.txt: 4,543 dev), +0.05 / +0.11.
-     Not added.
+   - Cold puts (> 32 B) rise from 4,982 to 5,153 on x1 and from 4,068 to 4,543 on dev, about +0.05 x1 and +0.11
+     dev at 13.8 - 5.55 ns. Not added.
    - The census chain count lowers the chain-word cost slightly: 0.63, not 0.67.
 7. **Arena saving: possibly overstated, kept.** Each removed node is credited a full gap emission, 4.12 ns. But the
    domain pass still runs the ret_start loops and the gap carry for every original gap and every absorbed strip.
@@ -208,8 +208,8 @@ of 1,047,953), steps 545,245, puts 362,561; removed bands 187,969 by the capture
 
 Dev (held-out regime, captures scaled by bytes):
 
-- **1c on 1a-bf: 2.61 / 7.65.** The fold alone is 1.99 / 5.63. The build mispredicts are 1.57 / 1.52 a strip-set,
-  since gshare does no better on dev.
+- **1c on 1a-bf: 2.61 / 7.65.** The fold alone is 1.99 / 5.63. The build mispredicts cost 1.57 / 1.52 ms, since
+  gshare does no better on dev.
 - **1c on 1b: 3.93 / 9.11.**
 - P0 on dev uses x1 ratios (no record). Even with no shrink and P0 at its full stage ratio on dev counts, about
   3.0, the best held-out ceiling is 7.09 + 3.03 = 10.12, below the bar.

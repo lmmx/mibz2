@@ -33,8 +33,6 @@ X1_STEPS, X1_PUTS = 2_668_970, 1_647_746
 X1_OUT_BYTES = 209_697_662        # x1 output bytes (B/B denominator; prices.md "209.7 MB of fresh output")
 WORKERS, N_MAX = 10, 900_000
 SEARCH_NS, SEARCH_NS_F = 15.0, 5.0   # one cmp2/cmp3_single_hop binary-search step (estimate)
-# straddling aa-band letters (fold has aa bands where stock had none): J(a,2)+J(a,3) search steps per 8 captures
-STRADDLE_STEPS = {"x1": 420, "dev": 99}   # scratchpad straddle.py output, reproduced by chainfold_nodebuild_check
 
 
 def census():
@@ -168,7 +166,8 @@ def regime(name):
     costs.append(("NEW table first touch in a fresh call (10 workers x 28 pages; floor 0 if pooled)", ft, 0.0))
     costs.append(("NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot", ab * 0.3e-6,
                   0.0))
-    st_steps = STRADDLE_STEPS[name] * (233 / 8 if name == "x1" else 209_697_662 / T[name]["n"])
+    # straddling aa-band letters (fold has aa bands where stock had none): J(a,2)+J(a,3) steps on the 8 captures
+    st_steps = T[name]["aa_straddle_search_steps"] * (233 / 8 if name == "x1" else 209_697_662 / T[name]["n"])
     costs.append(("NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) "
                   "(no hit; exact), %d search steps a regime x 15 ns (floor 5)" % st_steps,
                   st_steps * SEARCH_NS * 1e-6, st_steps * SEARCH_NS_F * 1e-6))

@@ -130,9 +130,9 @@
     0.0
    ],
    [
-    "NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 12232 search steps a regime x 15 ns (floor 5)",
-    0.1834875,
-    0.061162499999999995
+    "NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 12242 search steps a regime x 15 ns (floor 5)",
+    0.183631164812172,
+    0.061210388270723996
    ]
   ],
   "gross": [
@@ -140,19 +140,19 @@
    11.851479369033887
   ],
   "cost": [
-   5.81266766031809,
-   3.2307682885795765
+   5.812811325130262,
+   3.2308161768503005
   ],
-  "net_R": 1.7426993395957453,
-  "ceiling": 8.62071108045431,
-  "net_R_10t": -6.039570060330875,
-  "net_R_gshare": 1.0745095310147699,
+  "net_R": 1.7425556747835733,
+  "ceiling": 8.620663192183587,
+  "net_R_10t": -6.039713725143048,
+  "net_R_gshare": 1.0743658662025979,
   "free_fold_R": 7.5553669999138355,
   "free_fold_C": 11.851479369033887,
-  "ceiling_stale_elim": 10.26851760132191,
-  "ceiling_inv_seal_wire_stale": 10.825393553941844,
-  "no_table_R": 3.054648799018059,
-  "no_table_C": 9.394949111962367
+  "ceiling_stale_elim": 10.268469713051186,
+  "ceiling_inv_seal_wire_stale": 10.825345665671119,
+  "no_table_R": 3.054505134205887,
+  "no_table_C": 9.394901223691644
  },
  "dev": {
   "name": "dev",
@@ -285,9 +285,9 @@
     0.0
    ],
    [
-    "NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 2883 search steps a regime x 15 ns (floor 5)",
-    0.043251332199135475,
-    0.014417110733045158
+    "NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 2886 search steps a regime x 15 ns (floor 5)",
+    0.043299144009536335,
+    0.014433048003178777
    ]
   ],
   "gross": [
@@ -295,18 +295,18 @@
    8.881288997534341
   ],
   "cost": [
-   5.126969474581784,
-   2.807643261204429
+   5.127017286392186,
+   2.8076591984745627
   ],
-  "net_R": 0.5495052736906958,
-  "ceiling": 6.073645736329912,
-  "net_R_10t": -7.798301623444174,
-  "net_R_gshare": 0.07558426214546188,
+  "net_R": 0.5494574618802943,
+  "ceiling": 6.073629799059779,
+  "net_R_10t": -7.798349435254576,
+  "net_R_gshare": 0.0755364503350604,
   "free_fold_R": 5.67647474827248,
   "free_fold_C": 8.881288997534341,
-  "ceiling_stale_elim": 7.086012213573641,
-  "ceiling_inv_seal_wire_stale": 7.515721533014842,
-  "no_table_R": 1.9801081342723181,
-  "no_table_C": 6.924162720466312
+  "ceiling_stale_elim": 7.085996276303508,
+  "ceiling_inv_seal_wire_stale": 7.515705595744709,
+  "no_table_R": 1.9800603224619167,
+  "no_table_C": 6.924146783196179
  }
 }
