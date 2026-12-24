@@ -5,11 +5,11 @@
   "custodian": "033fc01dfbd4d47e",
   "custody_deadline": "2026-12-24T09:41:19Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, both started and isolated, no refill; preference: the serial bit-offset dependency in the Huffman decoder. Both stopped on frozen or measured evidence; records #3974 (symbol-counted jumps) and #3986 (boundary automaton) await queued CI, holds kept by their peers until merge; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2, both peers finished and departed, no refill. Peer 1: #3974 merged as c62ca639, hold symbol-counted-jumps released. Peer 2: #3986 open at 8eb06bf1, NOT merged, hold huff-boundary-quotient-automaton released, continuation decoder-composition--huff-boundary-quotient-automaton--integrate carries the next action. Both: raw git status clean, depart reported work preserved, heads and holds verified on origin, idle with no pending wakeups; not archived, on the owner's 09:04Z word (depart, not retire). Incident 2026-12-24T092700Z-c03fcc. native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:41:19Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:26:40Z"
+  "updated_at": "2026-12-24T09:26:28Z"
 }
