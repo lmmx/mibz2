@@ -39,31 +39,35 @@ POOL dev | 0.8351 / 0.8354 / 0.6431 | 0.6354 / 0.5768 | 0.5751 / 0.4561 / 0.8264
      dev pooled joins 59636 cold 4068 (0.0682); distinct LONG words 2196 bytes 156820; inline 6020 bytes 33761
 
 # bound (x1 ms; positive = saving)                                              x1  held-out
-join copy work, free identification, 100% reuse (G_copy)                              7.44    7.18
-  identification floor: one L2-MLP probe a join (all joins)                          -2.19   -2.31
-  -> XB-SLP charged ceiling at 100% reuse                                             5.25    4.87
-  -> at rho 0.9116 (L13, consecutive) with mispredicted miss inserts                  4.00    3.61
-  -> realistic: probes at L3 MLP (persistent table +564-896 KiB a worker)            -1.14   -1.81
-seal dictionary copies (LONG 0.24 + inline slots), free                               0.43    0.43
-Huffman table builds, free, 100% reuse                                                3.06    3.06
-  credited on x1 order / held out (0 of 1,398 / 0 of 1,962 repeat)                    0.00    0.00
-  phantom on x4 only (3/4 of the builds; never credited)                              2.29    0.00
-per-block constant resets (<= 8 KiB a block)                                          0.03    0.03
-tiny blocks' table builds (198 x 2 tables), free, 100% reuse                          0.87    0.87
-CONTENT-KEYED TOTAL, free identification, 100% reuse                                  8.77    8.51
-CONTENT-KEYED TOTAL, identification at the L2-MLP floor                               6.58    6.20
-  + the x4 phantom (what an x4 timing would wrongly show)                            11.06    8.51
-non-stage residue of the call (tiny blocks + overhead), whole                         6.98    6.98
-identification realistic (L3 MLP) x1 7.33; miss inserts x1 0.59; held-out joins scaled 1,736,898
+J  join copy work, free identification, 100% reuse (G_copy)                                 7.44    7.18
+   identification floor: one L2-MLP probe a join, on ALL joins                             -2.19   -2.31
+   structural id stored per join (4 B, one store)                                          -0.34   -0.36
+   persistent table first touch, 10 workers x 896 KiB a fresh call (564 KiB: see below)    -0.42   -0.42
+   -> XB-SLP charged ceiling at 100% reuse                                                  4.49    4.09
+   -> at rho 0.9116 (L13, consecutive blocks) with mispredicted miss inserts                3.24    2.84
+   -> realistic: probes at L3 MLP (the +564-896 KiB table is not L2-resident)              -1.90   -2.58
+D  seal dictionary copies (LONG 0.24 + inline slots), free identification                   0.43    0.43
+   less one L2-MLP probe a non-literal band word (identification)                          -0.49   -0.49
+   -> XDict charged ceiling                                                                -0.06   -0.06
+T  Open Huffman table builds, free, 100% reuse                                              3.06    3.06
+   credited on x1 order / held out (0 of 1,398 / 0 of 1,962 repeat)                         0.00    0.00
+   phantom on x4 only (3/4 of the builds; never credited)                                   2.29    0.00
+t  tiny-block tables equal to an earlier one (190 of 398), free, Open price                 0.42    0.42
+R  per-block constant resets (<= 8 KiB a block)                                             0.03    0.03
+CONTENT-KEYED TOTAL, free identification, 100% reuse (J+D+R+t)                              8.32    8.06
+CONTENT-KEYED TOTAL, charged at floors, each body applied only if positive                  4.94    4.54
+CONTENT-KEYED TOTAL, realistic (XB-SLP not applied: negative)                               0.45    0.45
+   + the x4 phantom (what an x4 timing would wrongly show)                                 10.61    8.06
+non-stage residue of the call (tiny blocks + overhead), whole; tiny contents repeat 0 of 198    6.98    6.98
+identification realistic (L3 MLP) x1 7.33; miss inserts x1 0.59; table first touch x1 0.26-0.42; held-out joins scaled 1,736,898
 
 # placement family (Plan -> Finish hand-off), x1
-dictionary per block ~45.5 KiB (256 literal + 1124 inline slots of 16 B, 22.3 KiB LONG bytes, widths): 169,598 lines x1; tape page heads 115,382
-  every hand-off line a fully exposed L2   miss:   1.11 ms x1
-  every hand-off line a fully exposed L3   miss:   9.55 ms x1
-  every hand-off line a fully exposed DRAM miss:  25.03 ms x1
-  ceiling of any placement (DRAM-resident baseline -> planner-L2): 23.92; (L3 baseline -> L2): 8.43; the chase (links 445 KiB + tape 248 KiB) evicts the dictionary from the planner's L2 before any Finish, so the reachable target is L3, not L2
-  with MLP 10 on dictionary loads and a 33 ns tape-head lead: all-DRAM 7.82, all-L3 0.63; placement ceiling (DRAM -> L3) 7.19 at a cross-worker share of 1
-  cross-worker share 0.311 (0.311 = 290/932, VM, 4 workers): no-MLP   4.82, MLP  2.24 ms x1
-  cross-worker share 0.500 (0.311 = 290/932, VM, 4 workers): no-MLP   7.74, MLP  3.60 ms x1
-  cross-worker share 1.000 (0.311 = 290/932, VM, 4 workers): no-MLP  15.48, MLP  7.19 ms x1
+hand-off bytes x1: tape 2m 53.1 MB + dictionary 10.85 MB (~45.5 KiB a block) = 64.0 MB
+  absolute ceiling (every hand-off byte DRAM-resident today at the 10-thread stream price, L1/L2 after): 19.04
+  E1-checker L3 model, QLRU-A, lag 1, W 1000 KB: tape refetch  409.2 KB/block, live tapes 14.6 -> at most 28.94 ms x1
+  E1-checker L3 model, QLRU-A, lag 0, W 1000 KB: tape refetch   10.6 KB/block, live tapes 4.6 -> at most  0.75 ms x1
+  E1-checker L3 model, QLRU-A, lag 0, W 1200 KB: tape refetch   21.7 KB/block, live tapes 4.3 -> at most  1.53 ms x1
+  E1-checker L3 model, QLRU-A, lag 0, W 1400 KB: tape refetch   44.6 KB/block, live tapes 4.0 -> at most  3.15 ms x1
+  E1-checker L3 model, QLRU-A, lag 0, W 1600 KB: tape refetch   97.9 KB/block, live tapes 3.8 -> at most  6.92 ms x1
+  the shipped pool holds 4.5-4.9 live programs at ten workers (epoch-edge-scratch-ownership VM replay, cited by l3evict_check_sim.py), i.e. the lag-0 end; lag 1 (about 14.6 live) is the inventor's E1 setting
 bar 10.58

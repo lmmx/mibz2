@@ -12,6 +12,9 @@ ten workers and the shipped window (4 a worker = 40), under job-take policies:
               to Finish), or the window is full (then a ready Finish, else wait).
   split:E     workers 0..E-1 only finish (they plan only when the window is empty of ready Finishes and
               no Plan is pending?  no: they wait), workers E..9 only plan (L189's fixed split, for contrast)
+  affine:E[:R] E finisher identities take a ready Finish, else a fallback Plan; the other workers plan, and
+              finish only when the window is full, or when at least R Finishes are ready in a row from front
+              (the candidate's schedule: L189's split without its idle)
   lazy        Plans take precedence; a Finish only when the window is full (a batch-phase contrast)
 
 Job durations are x1 CPU us per block on the 10t_direct route: each stage's per-block shape is the VM
@@ -93,7 +96,9 @@ class Pool:
         self.nbuf = 0
         self.mode = ["P"] * WORKERS
         kind, _, arg = policy.partition(":")
-        self.kind, self.arg = kind, int(arg) if arg else 0
+        a = [int(x) for x in arg.split(":")] if arg else [0]
+        self.kind, self.arg = kind, a[0]
+        self.help = a[1] if len(a) > 1 else 0      # affine: planners help when >= help Finishes are ready
 
     def ready_run(self):
         k, i = 0, self.front
@@ -149,6 +154,18 @@ class Pool:
         if k == "split":
             if w < self.arg:
                 return self.take_finish() if fr else None
+            if self.can_plan():
+                return self.take_plan()
+            return self.take_finish() if fr else None
+        if k == "affine":
+            # E finisher identities (workers 0..E-1): a ready Finish, else a fallback Plan (cold scratch);
+            # planners (E..9): a Plan, else (window full) a ready Finish, else wait
+            if w < self.arg:
+                if fr:
+                    return self.take_finish()
+                return self.take_plan() if self.can_plan() else None
+            if fr and self.help and self.ready_run() >= self.help:
+                return self.take_finish()
             if self.can_plan():
                 return self.take_plan()
             return self.take_finish() if fr else None
@@ -282,7 +299,7 @@ def stats(J, makespan, busy, nbuf, seq):
 
 
 def main():
-    pols = "shipped,sticky:1,sticky:2,sticky:3,sticky:4,sticky:6,split:4,lazy"
+    pols = "shipped,sticky:3,split:4,affine:4,affine:4:4,affine:4:6,affine:4:8,affine:5:4,affine:5:6,affine:3:6,lazy"
     if "--policies" in sys.argv:
         pols = sys.argv[sys.argv.index("--policies") + 1]
     B, scale = blocks()

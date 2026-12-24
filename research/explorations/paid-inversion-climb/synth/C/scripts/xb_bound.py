@@ -20,6 +20,7 @@ What it measures (Python + numpy on the captures only; nothing compiled):
 4. The bound: every coordinate-free (content-keyed) unit of work of the shipped route priced at its measured
    or recorded price, free and charged identification, x1 order and held out.
 """
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -168,84 +169,92 @@ def main():
               f"distinct LONG words {a['lng']} bytes {a['lngb']}; inline {a['inl']} bytes {a['inlb']}")
 
     # ---- the bound (x1 CPU ms over the 233 Open blocks, 10t_direct, 0.5.35) ----
-    X1 = dict(joins=1_647_746, steps=2_668_970, bands=827_858, bands_short=262_001, bands_long=106_866,
-              tables=1_398, blocks=233, pages=115_382)
+    X1 = dict(joins=1_647_746, steps=2_668_970, m=26_567_581, bands=827_858, bands_short=262_001,
+              bands_long=106_866, tables=1_398, blocks=233)
     P = dict(rand_hop_mlp_open_l2=1.33, rand_hop_mlp_open_l3=4.45, branch_miss=3.65,
              word_copy_le32_avx2=0.72, word_copy_chunk32_byte=0.017, store_cycle=0.205,
-             rand_hop_l2_128k=3.91, rand_hop_l3_4m=33.5, rand_hop_dram_64m=87.83)
+             seq_read_dram_byte_10t=0.3035, seq_read_l1l2_byte=0.006,
+             first_touch_page_us=0.75)   # 0.58-0.60 us kernel + 890-915 user cycles a 4 KiB page (PMU readback)
     dev = pooled["dev"]
-    HO_JOINS = dev["joins"] * 233 / 8          # held-out joins scaled from the 8 dev captures
-    G_COPY = (7.44, 7.18)        # BM8 copy-only join work, x1 / held out (b-seed-dyn-rope-elim-fused-sealwire.md §3)
-    SEAL_COPY = 0.24             # seal's tape-to-spelling LONG copies (same file §3): bytes x 0.017 + bands x 0.72
+    HO_JOINS = dev["joins"] * 233 / 8          # held-out regime (distinct-dev captures), joins scaled to 233 blocks
+    G_COPY = (7.44, 7.18)        # BM8 copy-only join work, x1 / held out (b-seed-dyn-rope-elim-fused-sealwire.md)
+    SEAL_COPY = 0.24             # seal's LONG copies into `spelling` (same file): bytes x 0.017 + bands x 0.72
     SEAL_INLINE = X1["bands_short"] * P["word_copy_le32_avx2"] * 1e-6     # inline slot copies, generous
-    TABLES = 3.06                # 1,398 Huffman table builds (INV1/huffman.md:108)
-    PHANTOM = TABLES * 3 / 4     # x4: copies 2-4 of every table vector hit a cache that spans 431 blocks
+    SEAL_IDENT = (X1["bands_short"] + X1["bands_long"]) * P["rand_hop_mlp_open_l2"] * 1e-6  # one probe a word
+    TABLES = 3.06                # 1,398 Open Huffman table builds (INV1/huffman.md)
+    PHANTOM = TABLES * 3 / 4     # x4 only: copies 2-4 of every vector hit a call-wide cache (never credited)
     RESET = X1["blocks"] * 8192 * P["word_copy_chunk32_byte"] * 1e-6   # per-block constant resets (<= 8 KiB)
     OTHER = 352.677 - 345.693    # whole call minus the nine stage prices: tiny blocks + call overhead
-    TINY_TABLES = 198 * 2 * TABLES / X1["tables"]   # 198 tiny x1 blocks x 2 tables at the per-table build price
+    TINY_REP = 190               # xb_tables.py: tiny-block tables equal to an earlier table of the call (of 398)
+    TINY_TABLES = TINY_REP * TABLES / X1["tables"]   # at the Open per-table build price (generous)
     rho = 0.9116                 # L13 consecutive-block structural repeat rate (the most favourable recorded)
+    WORKERS = 10
     out = {}
     for col, joins, g in (("x1", X1["joins"], G_COPY[0]), ("held-out", HO_JOINS, G_COPY[1])):
         idf = joins * P["rand_hop_mlp_open_l2"] * 1e-6
         idr = joins * P["rand_hop_mlp_open_l3"] * 1e-6
+        ids = joins * P["store_cycle"] * 1e-6                      # a 4 B structural id stored per join
+        ft = [WORKERS * kib / 4 * P["first_touch_page_us"] / 4 * 1e-3 for kib in (564, 896)]  # x4 call / 4
         miss = (1 - rho) * joins * (P["branch_miss"] + 2 * P["store_cycle"]) * 1e-6
-        out[col] = dict(G=g, idf=idf, idr=idr, miss=miss,
-                        xb100=g - idf, xbrho=rho * g - idf - miss, xbreal=rho * g - idr - miss,
+        book = ids + ft[1]
+        xb100 = g - idf - book
+        xbrho = rho * g - idf - book - miss
+        xbreal = rho * g - idr - book - miss
+        seal_net = SEAL_COPY + SEAL_INLINE - SEAL_IDENT
+        out[col] = dict(G=g, idf=idf, idr=idr, ids=ids, ft=ft, miss=miss, xb100=xb100, xbrho=xbrho, xbreal=xbreal,
+                        seal_net=seal_net,
                         free=g + SEAL_COPY + SEAL_INLINE + RESET + TINY_TABLES,
-                        charged=g - idf + SEAL_COPY + SEAL_INLINE + RESET + TINY_TABLES)
+                        charged=max(0.0, xb100) + max(0.0, seal_net) + RESET + TINY_TABLES,
+                        real=max(0.0, xbreal) + max(0.0, seal_net) + RESET + TINY_TABLES)
     a, h = out["x1"], out["held-out"]
     print("\n# bound (x1 ms; positive = saving)                                              x1  held-out")
     rows = [
-        ("join copy work, free identification, 100% reuse (G_copy)", a["G"], h["G"]),
-        ("  identification floor: one L2-MLP probe a join (all joins)", -a["idf"], -h["idf"]),
-        ("  -> XB-SLP charged ceiling at 100% reuse", a["xb100"], h["xb100"]),
-        ("  -> at rho 0.9116 (L13, consecutive) with mispredicted miss inserts", a["xbrho"], h["xbrho"]),
-        ("  -> realistic: probes at L3 MLP (persistent table +564-896 KiB a worker)", a["xbreal"], h["xbreal"]),
-        ("seal dictionary copies (LONG 0.24 + inline slots), free", SEAL_COPY + SEAL_INLINE, SEAL_COPY + SEAL_INLINE),
-        ("Huffman table builds, free, 100% reuse", TABLES, TABLES),
-        ("  credited on x1 order / held out (0 of 1,398 / 0 of 1,962 repeat)", 0.0, 0.0),
-        ("  phantom on x4 only (3/4 of the builds; never credited)", PHANTOM, 0.0),
-        ("per-block constant resets (<= 8 KiB a block)", RESET, RESET),
-        ("tiny blocks' table builds (198 x 2 tables), free, 100% reuse", TINY_TABLES, TINY_TABLES),
-        ("CONTENT-KEYED TOTAL, free identification, 100% reuse", a["free"], h["free"]),
-        ("CONTENT-KEYED TOTAL, identification at the L2-MLP floor", a["charged"], h["charged"]),
-        ("  + the x4 phantom (what an x4 timing would wrongly show)", a["free"] + PHANTOM, h["free"]),
-        ("non-stage residue of the call (tiny blocks + overhead), whole", OTHER, OTHER),
+        ("J  join copy work, free identification, 100% reuse (G_copy)", a["G"], h["G"]),
+        ("   identification floor: one L2-MLP probe a join, on ALL joins", -a["idf"], -h["idf"]),
+        ("   structural id stored per join (4 B, one store)", -a["ids"], -h["ids"]),
+        ("   persistent table first touch, 10 workers x 896 KiB a fresh call (564 KiB: see below)", -a["ft"][1], -h["ft"][1]),
+        ("   -> XB-SLP charged ceiling at 100% reuse", a["xb100"], h["xb100"]),
+        ("   -> at rho 0.9116 (L13, consecutive blocks) with mispredicted miss inserts", a["xbrho"], h["xbrho"]),
+        ("   -> realistic: probes at L3 MLP (the +564-896 KiB table is not L2-resident)", a["xbreal"], h["xbreal"]),
+        ("D  seal dictionary copies (LONG 0.24 + inline slots), free identification", SEAL_COPY + SEAL_INLINE,
+         SEAL_COPY + SEAL_INLINE),
+        ("   less one L2-MLP probe a non-literal band word (identification)", -SEAL_IDENT, -SEAL_IDENT),
+        ("   -> XDict charged ceiling", a["seal_net"], h["seal_net"]),
+        ("T  Open Huffman table builds, free, 100% reuse", TABLES, TABLES),
+        ("   credited on x1 order / held out (0 of 1,398 / 0 of 1,962 repeat)", 0.0, 0.0),
+        ("   phantom on x4 only (3/4 of the builds; never credited)", PHANTOM, 0.0),
+        ("t  tiny-block tables equal to an earlier one (190 of 398), free, Open price", TINY_TABLES, TINY_TABLES),
+        ("R  per-block constant resets (<= 8 KiB a block)", RESET, RESET),
+        ("CONTENT-KEYED TOTAL, free identification, 100% reuse (J+D+R+t)", a["free"], h["free"]),
+        ("CONTENT-KEYED TOTAL, charged at floors, each body applied only if positive", a["charged"], h["charged"]),
+        ("CONTENT-KEYED TOTAL, realistic (XB-SLP not applied: negative)", a["real"], h["real"]),
+        ("   + the x4 phantom (what an x4 timing would wrongly show)", a["free"] + PHANTOM, h["free"]),
+        ("non-stage residue of the call (tiny blocks + overhead), whole; tiny contents repeat 0 of 198",
+         OTHER, OTHER),
     ]
     for name, u, v in rows:
-        print(f"{name:82s} {u:7.2f} {v:7.2f}")
-    print(f"identification realistic (L3 MLP) x1 {a['idr']:.2f}; miss inserts x1 {a['miss']:.2f}; "
-          f"held-out joins scaled {HO_JOINS:,.0f}")
+        print(f"{name:88s} {u:7.2f} {v:7.2f}")
+    print(f"identification realistic (L3 MLP) x1 {a['idr']:.2f}; miss inserts x1 {a['miss']:.2f}; table first touch "
+          f"x1 {a['ft'][0]:.2f}-{a['ft'][1]:.2f}; held-out joins scaled {HO_JOINS:,.0f}")
 
-    # ---- the placement family: what the Finish reads that the Plan wrote (x1 lines) ----
+    # ---- the placement family: Plan -> Finish hand-off residency (values unchanged; idle bound is a record) ----
     x1 = pooled["x1"]
-    dict_bytes_blk = (256 * 16 + X1["bands_short"] / 233 * 16 + X1["bands"] / 233 * 0 +
-                      x1["lngb"] / 8 + (256 + X1["bands_short"] / 233 + x1["lng"] / 8))
-    dict_lines = dict_bytes_blk / 64 * 233
-    pages = X1["pages"]
+    dict_blk = 256 * 16 + X1["bands_short"] / 233 * 16 + x1["lngb"] / 8 + (256 + X1["bands_short"] / 233 + x1["lng"] / 8)
+    hand = 2 * X1["m"] + dict_blk * 233                    # tape codes (2 B a code) + dictionary, x1 bytes
+    absolute = hand * (P["seq_read_dram_byte_10t"] - P["seq_read_l1l2_byte"]) * 1e-6
     print("\n# placement family (Plan -> Finish hand-off), x1")
-    print(f"dictionary per block ~{dict_bytes_blk / 1024:.1f} KiB (256 literal + {X1['bands_short'] / 233:.0f} "
-          f"inline slots of 16 B, {x1['lngb'] / 8 / 1024:.1f} KiB LONG bytes, widths): {dict_lines:,.0f} lines x1; "
-          f"tape page heads {pages:,}")
-    for name, lat in (("L2", P["rand_hop_l2_128k"]), ("L3", P["rand_hop_l3_4m"]), ("DRAM", P["rand_hop_dram_64m"])):
-        print(f"  every hand-off line a fully exposed {name:4s} miss: {(dict_lines + pages) * lat * 1e-6:6.2f} ms x1")
-    best = (dict_lines + pages) * (P["rand_hop_dram_64m"] - P["rand_hop_l2_128k"]) * 1e-6
-    l3 = (dict_lines + pages) * (P["rand_hop_l3_4m"] - P["rand_hop_l2_128k"]) * 1e-6
-    print(f"  ceiling of any placement (DRAM-resident baseline -> planner-L2): {best:.2f}; "
-          f"(L3 baseline -> L2): {l3:.2f}; the chase (links 445 KiB + tape 248 KiB) evicts the dictionary "
-          f"from the planner's L2 before any Finish, so the reachable target is L3, not L2")
-    # MLP-aware: the speller's widths/slots loads depend only on the code (sequential tape), not on the
-    # output offset chain d += widths[c], so ~22 codes in a 224-entry ROB overlap their dictionary misses
-    # (12 fill buffers: MLP ~10); a tape page head is issued ~22 codes (~33 ns) before use.
-    MLP, LEAD = 10, 33.0
-    dram_mlp = dict_lines * P["rand_hop_dram_64m"] / MLP * 1e-6 + pages * max(0.0, P["rand_hop_dram_64m"] - LEAD) * 1e-6
-    l3_mlp = dict_lines * P["rand_hop_l3_4m"] / MLP * 1e-6 + pages * max(0.0, P["rand_hop_l3_4m"] - LEAD) * 1e-6
-    noml = (dict_lines + pages) * (P["rand_hop_dram_64m"] - P["rand_hop_l3_4m"]) * 1e-6
-    print(f"  with MLP {MLP} on dictionary loads and a {LEAD:.0f} ns tape-head lead: all-DRAM {dram_mlp:.2f}, "
-          f"all-L3 {l3_mlp:.2f}; placement ceiling (DRAM -> L3) {dram_mlp - l3_mlp:.2f} at a cross-worker share of 1")
-    for share in (0.311, 0.5, 1.0):
-        print(f"  cross-worker share {share:.3f} (0.311 = 290/932, VM, 4 workers): no-MLP {share * noml:6.2f}, "
-              f"MLP {share * (dram_mlp - l3_mlp):5.2f} ms x1")
+    print(f"hand-off bytes x1: tape 2m {2 * X1['m'] / 1e6:.1f} MB + dictionary {dict_blk * 233 / 1e6:.2f} MB "
+          f"(~{dict_blk / 1024:.1f} KiB a block) = {hand / 1e6:.1f} MB")
+    print(f"  absolute ceiling (every hand-off byte DRAM-resident today at the 10-thread stream price, L1/L2 after): "
+          f"{absolute:.2f}")
+    sim = json.loads((HERE / "out" / "l3evict_check_sim.json").read_text())
+    for r in sim["runs"]:
+        if r["policy"] == "QLRU-A" and not r["evict"] and r["workers"] == 10 and r["out"] == "fresh":
+            t = r["by_kind_KB_block"]["tape"][0]
+            print(f"  E1-checker L3 model, QLRU-A, lag {r['lag']}, W {r['W_KB']:.0f} KB: tape refetch {t:6.1f} KB/block, "
+                  f"live tapes {r['live_tapes_mean']:.1f} -> at most {t * 1e3 * 233 * P['seq_read_dram_byte_10t'] * 1e-6:5.2f} ms x1")
+    print("  the shipped pool holds 4.5-4.9 live programs at ten workers (epoch-edge-scratch-ownership VM replay, cited by "
+          "l3evict_check_sim.py), i.e. the lag-0 end; lag 1 (about 14.6 live) is the inventor's E1 setting")
     print("bar 10.58")
 
 

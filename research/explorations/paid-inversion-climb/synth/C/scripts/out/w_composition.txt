@@ -46,50 +46,86 @@
   target, E1 realistic traffic       27.07 GB/s ->  5573 cycles a fault -> kernel  +2.9 ms x1 against now
   target, E1 optimistic traffic      17.87 GB/s ->  4819 cycles a fault -> kernel  -5.5 ms x1 against now
 
-== 5. Best exact stack on #3940's head (model ms x1; interference applied; visits have no body)
-  #3940     front          realistic  17.63  ceiling  25.48  kept 1.00   map/live.md:20; INV1/front-joint.md:18 (CPU 0.934 = 23.8 real x1)
-  FJ1       front          realistic   1.70  ceiling  23.40  kept 1.00   INV1/front-joint.md:157-162
-  MTF-slot  front          realistic   1.88  ceiling   6.40  kept 0.75   INV1/mtf.md:128; mtf--2--check.md:4
+== 5a. Best exact stack on #3940's head 3e28f5db (model ms x1; interference applied; visits have no body)
+  #3940     front          realistic  17.63  ceiling  25.48  kept 1.00   map/live.md:20; map/prices.md:441; INV1/front-joint.md:18
+  FJ1       front          realistic   1.70  ceiling  23.40  kept 1.00   INV1/front-joint.md:157-166
+  MTF-slot  front          realistic   1.88  ceiling   6.40  kept 0.75   INV1/mtf.md:128; INV1/mtf--2--check.md:4
   Huffman   front          realistic   0.00  ceiling   2.70  kept 1.00   INV1/huffman.md:145
-  magic     front          realistic   0.70  ceiling   3.60  kept 1.00   INV1/huffman--2--check.md:16-23
-  fold      construction   realistic   5.74  ceiling  12.64  kept 1.00   C/b-seed-words-chainfold-nodebuild.md:13
+  magic     front          realistic   0.00  ceiling   3.60  kept 1.00   INV1/huffman--2--check.md:16-23
+  fold+PPL  construction   realistic   6.28  ceiling  14.36  kept 1.00   C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf); INV1/bands.md:162-164 (PPL increment)
+  P0        construction   realistic   1.57  ceiling   3.04  kept 1.00   C/b-seed-words-chainfold-nodebuild.md:255-270
   misp      construction   realistic   1.81  ceiling   6.28  kept 0.72   INV1/induction.md:4,165
-  aa-int    construction   realistic   2.62  ceiling   6.22  kept 0.82   W00/seed-seed-words.md Pick 3
+  aa-int    construction   realistic   2.62  ceiling   6.22  kept 0.82   W00/seed-seed-words.md Pick 3 (3.2 at the 0.65 wire price, 7.6 at the old one)
   rope-V4   construction   realistic   0.49  ceiling   4.84  kept 0.60   C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294
   E1        output-memory  realistic   5.98  ceiling  17.99  kept -      C/b-seed-sys-output-l3-evict.md:215-216
   sched     scheduling     realistic   0.00  ceiling   2.50  kept 1.00   map/stops-c.md:733
   crc       crc            realistic   0.00  ceiling   4.90  kept 1.00   map/stops-c.md:640
-  visits    visits         realistic   0.00  ceiling  54.28  kept 1.00   vocab/prices.md:97-100; L245/L257 (spelling share hidden at >=4 workers)
-  families realistic / ceiling: front 21.9 / 61.6; construction 10.7 / 30.0; output-memory 6.0 / 18.0; scheduling 0.0 / 2.5; crc 0.0 / 4.9; visits 0.0 / 54.3
-  sum: realistic 38.5; ceiling 116.9 without visits, 171.2 with the visit oracle
-  c 1.051 realistic                  38.5 -> wall  120.3 ms ->  6.97 GB/s
-  c 1.051 ceiling w/o visits        116.9 -> wall   88.5 ms ->  9.47 GB/s
-  c 1.051 ceiling + visit oracle    171.2 -> wall   66.6 ms -> 12.60 GB/s
-  c 0.836 realistic                  38.5 -> wall  123.5 ms ->  6.79 GB/s
-  c 0.836 ceiling w/o visits        116.9 -> wall   98.2 ms ->  8.54 GB/s
-  c 0.836 ceiling + visit oracle    171.2 -> wall   80.7 ms -> 10.39 GB/s
-  c 0.669 realistic                  38.5 -> wall  126.0 ms ->  6.66 GB/s
-  c 0.669 ceiling w/o visits        116.9 -> wall  105.8 ms ->  7.93 GB/s
-  c 0.669 ceiling + visit oracle    171.2 -> wall   91.8 ms ->  9.14 GB/s
-  coupling at the planner's realistic stack (wall 123.5): with E1's traffic 18.39 GB/s -> kernel -5.1; without E1 27.96 GB/s -> +4.5 ms x1 (UNKNOWN transfer from the micro; not credited)
+  visits    visits         realistic   0.00  ceiling  54.28  kept 1.00   vocab/prices.md:97-100; L245 and L257 (the spelling share is hidden at >=4 workers)
+  families realistic / ceiling: front 21.2 / 61.6; construction 12.8 / 34.7; output-memory 6.0 / 18.0; scheduling 0.0 / 2.5; crc 0.0 / 4.9; visits 0.0 / 54.3
+  sum: realistic 39.9; ceiling 121.7 without visits, 176.0 with the visit oracle
+  c 1.051 realistic                  39.9 -> wall  119.7 ms ->  7.01 GB/s
+  c 1.051 ceiling w/o visits        121.7 -> wall   86.6 ms ->  9.68 GB/s
+  c 1.051 ceiling + visit oracle    176.0 -> wall   64.6 ms -> 12.98 GB/s
+  c 0.836 realistic                  39.9 -> wall  123.0 ms ->  6.82 GB/s
+  c 0.836 ceiling w/o visits        121.7 -> wall   96.7 ms ->  8.67 GB/s
+  c 0.836 ceiling + visit oracle    176.0 -> wall   79.2 ms -> 10.59 GB/s
+  c 0.669 realistic                  39.9 -> wall  125.6 ms ->  6.68 GB/s
+  c 0.669 ceiling w/o visits        121.7 -> wall  104.5 ms ->  8.02 GB/s
+  c 0.669 ceiling + visit oracle    176.0 -> wall   90.6 ms ->  9.26 GB/s
+  composition factor c at which the stack reaches 10 GB/s: realistic 3.16 .. 3.38; ceilings without visits 1.04 .. 1.11; with the visit oracle 0.72 .. 0.77
 
-== 6. Minimum set: family subsets whose charged ceilings reach the requirement (the traffic cut is mandatory, E2)
-  visits, spelling share hidden 54.3             c 1.051 need  128.4 union  171.2 | smallest: front+output-memory+visits | visit body needed 11.5 (others at ceiling), 89.9 (others realistic)
-  visits, spelling share hidden 54.3             c 0.836 need  161.5 union  171.2 | smallest: construction+front+output-memory+visits | visit body needed 44.6 (others at ceiling), 123.0 (others realistic)
-  visits, spelling share hidden 54.3             c 0.669 need  201.9 union  171.2 | smallest: NONE | visit body needed 84.9 (others at ceiling), 163.3 (others realistic)
-  visits, not hidden (2.6 ns a visit) 69.1       c 1.051 need  128.4 union  186.0 | smallest: front+output-memory+visits | visit body needed 11.5 (others at ceiling), 89.9 (others realistic)
-  visits, not hidden (2.6 ns a visit) 69.1       c 0.836 need  161.5 union  186.0 | smallest: construction+front+output-memory+visits | visit body needed 44.6 (others at ceiling), 123.0 (others realistic)
-  visits, not hidden (2.6 ns a visit) 69.1       c 0.669 need  201.9 union  186.0 | smallest: NONE | visit body needed 84.9 (others at ceiling), 163.3 (others realistic)
-  visits, phrase-copy free oracle (#4010) 96.2   c 1.051 need  128.4 union  213.1 | smallest: construction+output-memory+visits; front+output-memory+visits | visit body needed 11.5 (others at ceiling), 89.9 (others realistic)
-  visits, phrase-copy free oracle (#4010) 96.2   c 0.836 need  161.5 union  213.1 | smallest: front+output-memory+visits | visit body needed 44.6 (others at ceiling), 123.0 (others realistic)
-  visits, phrase-copy free oracle (#4010) 96.2   c 0.669 need  201.9 union  213.1 | smallest: construction+front+output-memory+visits | visit body needed 84.9 (others at ceiling), 163.3 (others realistic)
+== 5b. Best exact stack on master (model ms x1; interference applied; visits have no body)
+  FJ1       front          realistic   0.20  ceiling  14.50  kept 1.00   INV1/front-joint.md:157-166
+  MTF-slot  front          realistic   1.88  ceiling   6.40  kept 0.75   INV1/mtf.md:128; INV1/mtf--2--check.md:4
+  Huffman   front          realistic   0.00  ceiling   2.70  kept 1.00   INV1/huffman.md:145
+  magic     front          realistic   0.00  ceiling   3.60  kept 1.00   INV1/huffman--2--check.md:16-23
+  fold+PPL  construction   realistic   6.28  ceiling  14.36  kept 1.00   C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf); INV1/bands.md:162-164 (PPL increment)
+  P0        construction   realistic   1.57  ceiling   3.04  kept 1.00   C/b-seed-words-chainfold-nodebuild.md:255-270
+  misp      construction   realistic   1.81  ceiling   6.28  kept 0.72   INV1/induction.md:4,165
+  aa-int    construction   realistic   2.62  ceiling   6.22  kept 0.82   W00/seed-seed-words.md Pick 3 (3.2 at the 0.65 wire price, 7.6 at the old one)
+  rope-V4   construction   realistic   0.49  ceiling   4.84  kept 0.60   C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294
+  E1        output-memory  realistic   9.29  ceiling  21.95  kept -      C/b-seed-sys-output-l3-evict.md:215-216
+  sched     scheduling     realistic   0.00  ceiling   2.50  kept 1.00   map/stops-c.md:733
+  crc       crc            realistic   0.00  ceiling   4.90  kept 1.00   map/stops-c.md:640
+  visits    visits         realistic   0.00  ceiling  54.28  kept 1.00   vocab/prices.md:97-100; L245 and L257 (the spelling share is hidden at >=4 workers)
+  families realistic / ceiling: front 2.1 / 27.2; construction 12.8 / 34.7; output-memory 9.3 / 21.9; scheduling 0.0 / 2.5; crc 0.0 / 4.9; visits 0.0 / 54.3
+  sum: realistic 24.1; ceiling 91.3 without visits, 145.6 with the visit oracle
+  c 1.051 realistic                  24.1 -> wall  126.1 ms ->  6.65 GB/s
+  c 1.051 ceiling w/o visits         91.3 -> wall   98.9 ms ->  8.48 GB/s
+  c 1.051 ceiling + visit oracle    145.6 -> wall   76.9 ms -> 10.90 GB/s
+  c 0.836 realistic                  24.1 -> wall  128.1 ms ->  6.55 GB/s
+  c 0.836 ceiling w/o visits         91.3 -> wall  106.5 ms ->  7.88 GB/s
+  c 0.836 ceiling + visit oracle    145.6 -> wall   89.0 ms ->  9.42 GB/s
+  c 0.669 realistic                  24.1 -> wall  129.7 ms ->  6.47 GB/s
+  c 0.669 ceiling w/o visits         91.3 -> wall  112.4 ms ->  7.46 GB/s
+  c 0.669 ceiling + visit oracle    145.6 -> wall   98.4 ms ->  8.53 GB/s
+  composition factor c at which the stack reaches 10 GB/s: realistic 5.23 .. 5.60; ceilings without visits 1.38 .. 1.48; with the visit oracle 0.87 .. 0.93
+  coupling at the realistic #3940 stack (planner c, wall 123.0): with E1's traffic 18.46 GB/s -> kernel -5.0; without E1 28.06 GB/s -> +4.7 ms x1 (UNKNOWN transfer from the micro; not credited)
 
-== 7. Held-out regime (m/n 0.2247 against 0.1267; 4.45 B a visit): model CPU per 838.8 MB of output
+== 6. Minimum set on #3940's head: smallest family sets whose charged ceilings reach the requirement (the traffic cut is mandatory, E2)
+  visits hidden-share oracle      real (0.4126 a real ms)     c 1.051 need  120.0 union  176.0 | front+output-memory+visits | visit body needed  -1.8 (others at ceiling),  80.0 (others realistic)
+  visits hidden-share oracle      real (0.4126 a real ms)     c 0.836 need  150.8 union  176.0 | construction+front+output-memory+visits | visit body needed  29.1 (others at ceiling), 110.9 (others realistic)
+  visits hidden-share oracle      real (0.4126 a real ms)     c 0.669 need  188.5 union  176.0 | NONE | visit body needed  66.8 (others at ceiling), 148.6 (others realistic)
+  visits hidden-share oracle      anchor (0.38534 a model ms) c 1.051 need  128.4 union  176.0 | front+output-memory+visits | visit body needed   6.7 (others at ceiling),  88.5 (others realistic)
+  visits hidden-share oracle      anchor (0.38534 a model ms) c 0.836 need  161.5 union  176.0 | construction+front+output-memory+visits | visit body needed  39.8 (others at ceiling), 121.6 (others realistic)
+  visits hidden-share oracle      anchor (0.38534 a model ms) c 0.669 need  201.9 union  176.0 | NONE | visit body needed  80.2 (others at ceiling), 161.9 (others realistic)
+  visits phrase-copy free oracle  real (0.4126 a real ms)     c 1.051 need  120.0 union  217.9 | output-memory+visits | visit body needed  -1.8 (others at ceiling),  80.0 (others realistic)
+  visits phrase-copy free oracle  real (0.4126 a real ms)     c 0.836 need  150.8 union  217.9 | construction+output-memory+visits; front+output-memory+visits | visit body needed  29.1 (others at ceiling), 110.9 (others realistic)
+  visits phrase-copy free oracle  real (0.4126 a real ms)     c 0.669 need  188.5 union  217.9 | construction+front+output-memory+visits | visit body needed  66.8 (others at ceiling), 148.6 (others realistic)
+  visits phrase-copy free oracle  anchor (0.38534 a model ms) c 1.051 need  128.4 union  217.9 | construction+output-memory+visits; front+output-memory+visits | visit body needed   6.7 (others at ceiling),  88.5 (others realistic)
+  visits phrase-copy free oracle  anchor (0.38534 a model ms) c 0.836 need  161.5 union  217.9 | front+output-memory+visits | visit body needed  39.8 (others at ceiling), 121.6 (others realistic)
+  visits phrase-copy free oracle  anchor (0.38534 a model ms) c 0.669 need  201.9 union  217.9 | construction+front+output-memory+visits | visit body needed  80.2 (others at ceiling), 161.9 (others realistic)
+
+== 7. Held-out regime (m/n 0.2247 against 0.1267; 4.45 B a visit), per 838.8 MB of output
   front (scan+Huffman, MTF, Pass 1)                     105.6 x 1.41 .. 1.44
   construction (arena, eliminate, seal, wire)            55.3 x 1.41 .. 1.77
   chase + visit work                                     43.9 x 1.77 .. 1.77
   fresh output, CRC, RLE1, stores, byte memory, other   120.2 x 1.00 .. 1.00
-  Wikidata 324.9 -> held-out 424.8 .. 448.1 per 838.8 MB (x 1.31 .. 1.38); with the per-byte budget fixed the cut needed is 55.3 .. 57.6% (Wikidata 41.5%)
+  Wikidata 324.9 -> held-out 424.8 .. 448.1 model ms (x 1.31 .. 1.38): projected wall 177.7 .. 187.4 ms (4.72 .. 4.48 GB/s); 10 GB/s needs 243.4 .. 268.7 model ms x1 before composition
+  held-out stack: realistic 50.4, ceiling 153.2 without visits, 249.4 with the visit oracle
+    c 1.051: need 231.6 .. 255.6 against the union of ceilings 249.4 -> reachable only at every ceiling
+    c 0.836: need 291.2 .. 321.4 against the union of ceilings 249.4 -> UNREACHABLE
+    c 0.669: need 364.0 .. 401.8 against the union of ceilings 249.4 -> UNREACHABLE
 
 == 8. Stage classes at ten workers (0.5.33 10t_direct counters; direct/stream cycle ratio)
   magic_scan         6.0 ms x1  IPC 2.75  direct/stream   - 

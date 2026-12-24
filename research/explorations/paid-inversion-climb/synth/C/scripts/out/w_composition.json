@@ -126,206 +126,441 @@
   }
  },
  "stack": {
-  "rows": [
-   {
-    "id": "#3940",
-    "family": "front",
-    "realistic": 17.634,
-    "ceiling": 25.483,
-    "kept": 1.0,
-    "exactness": "exact (held PR, its tests)",
-    "source": "map/live.md:20; INV1/front-joint.md:18 (CPU 0.934 = 23.8 real x1)"
+  "3940": {
+   "rows": [
+    {
+     "id": "#3940",
+     "family": "front",
+     "realistic": 17.634,
+     "ceiling": 25.483,
+     "kept": 1.0,
+     "exactness": "exact (held PR, its tests)",
+     "source": "map/live.md:20; map/prices.md:441; INV1/front-joint.md:18"
+    },
+    {
+     "id": "FJ1",
+     "family": "front",
+     "realistic": 1.7,
+     "ceiling": 23.4,
+     "kept": 1.0,
+     "exactness": "exact (same operations, one stream)",
+     "source": "INV1/front-joint.md:157-166"
+    },
+    {
+     "id": "MTF-slot",
+     "family": "front",
+     "realistic": 1.875,
+     "ceiling": 6.397,
+     "kept": 0.75,
+     "exactness": "lane swap PROVED",
+     "source": "INV1/mtf.md:128; INV1/mtf--2--check.md:4"
+    },
+    {
+     "id": "Huffman",
+     "family": "front",
+     "realistic": 0.0,
+     "ceiling": 2.7,
+     "kept": 1.0,
+     "exactness": "no body",
+     "source": "INV1/huffman.md:145"
+    },
+    {
+     "id": "magic",
+     "family": "front",
+     "realistic": 0.0,
+     "ceiling": 3.6,
+     "kept": 1.0,
+     "exactness": "exact; checker -0.1, so not stacked",
+     "source": "INV1/huffman--2--check.md:16-23"
+    },
+    {
+     "id": "fold+PPL",
+     "family": "construction",
+     "realistic": 6.28,
+     "ceiling": 14.36,
+     "kept": 1.0,
+     "exactness": "exact",
+     "source": "C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf); INV1/bands.md:162-164 (PPL increment)"
+    },
+    {
+     "id": "P0",
+     "family": "construction",
+     "realistic": 1.57,
+     "ceiling": 3.04,
+     "kept": 1.0,
+     "exactness": "exact layout; VM only, no i9 verdict",
+     "source": "C/b-seed-words-chainfold-nodebuild.md:255-270"
+    },
+    {
+     "id": "misp",
+     "family": "construction",
+     "realistic": 1.807,
+     "ceiling": 6.28,
+     "kept": 0.723,
+     "exactness": "PES-W exact",
+     "source": "INV1/induction.md:4,165"
+    },
+    {
+     "id": "aa-int",
+     "family": "construction",
+     "realistic": 2.618,
+     "ceiling": 6.217,
+     "kept": 0.818,
+     "exactness": "UNKNOWN",
+     "source": "W00/seed-seed-words.md Pick 3 (3.2 at the 0.65 wire price, 7.6 at the old one)"
+    },
+    {
+     "id": "rope-V4",
+     "family": "construction",
+     "realistic": 0.486,
+     "ceiling": 4.842,
+     "kept": 0.6,
+     "exactness": "exact",
+     "source": "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294"
+    },
+    {
+     "id": "E1",
+     "family": "output-memory",
+     "realistic": 5.979,
+     "ceiling": 17.987,
+     "kept": null,
+     "exactness": "value-neutral (b file)",
+     "source": "C/b-seed-sys-output-l3-evict.md:215-216"
+    },
+    {
+     "id": "sched",
+     "family": "scheduling",
+     "realistic": 0.0,
+     "ceiling": 2.5,
+     "kept": 1.0,
+     "exactness": "no body",
+     "source": "map/stops-c.md:733"
+    },
+    {
+     "id": "crc",
+     "family": "crc",
+     "realistic": 0.0,
+     "ceiling": 4.9,
+     "kept": 1.0,
+     "exactness": "no body (STOP)",
+     "source": "map/stops-c.md:640"
+    },
+    {
+     "id": "visits",
+     "family": "visits",
+     "realistic": 0.0,
+     "ceiling": 54.278,
+     "kept": 1.0,
+     "exactness": "no positive exact body",
+     "source": "vocab/prices.md:97-100; L245 and L257 (the spelling share is hidden at >=4 workers)"
+    }
+   ],
+   "real": {
+    "front": 21.208850000000016,
+    "construction": 12.760154307116107,
+    "output-memory": 5.978550940074907,
+    "scheduling": 0.0,
+    "crc": 0.0,
+    "visits": 0.0
    },
-   {
-    "id": "FJ1",
-    "family": "front",
-    "realistic": 1.7,
-    "ceiling": 23.4,
-    "kept": 1.0,
-    "exactness": "exact (same operations, one stream)",
-    "source": "INV1/front-joint.md:157-162"
+   "ceil": {
+    "front": 61.580870575019745,
+    "construction": 34.73838277153558,
+    "output-memory": 17.98673911985019,
+    "scheduling": 2.5,
+    "crc": 4.9,
+    "visits": 54.277567983
    },
-   {
-    "id": "MTF-slot",
-    "family": "front",
-    "realistic": 1.875,
-    "ceiling": 6.397,
-    "kept": 0.75,
-    "exactness": "lane swap PROVED",
-    "source": "INV1/mtf.md:128; mtf--2--check.md:4"
-   },
-   {
-    "id": "Huffman",
-    "family": "front",
-    "realistic": 0.0,
-    "ceiling": 2.7,
-    "kept": 1.0,
-    "exactness": "no body",
-    "source": "INV1/huffman.md:145"
-   },
-   {
-    "id": "magic",
-    "family": "front",
-    "realistic": 0.7,
-    "ceiling": 3.6,
-    "kept": 1.0,
-    "exactness": "exact (scan only)",
-    "source": "INV1/huffman--2--check.md:16-23"
-   },
-   {
-    "id": "fold",
-    "family": "construction",
-    "realistic": 5.74,
-    "ceiling": 12.64,
-    "kept": 1.0,
-    "exactness": "exact",
-    "source": "C/b-seed-words-chainfold-nodebuild.md:13"
-   },
-   {
-    "id": "misp",
-    "family": "construction",
-    "realistic": 1.807,
-    "ceiling": 6.28,
-    "kept": 0.723,
-    "exactness": "PES-W exact",
-    "source": "INV1/induction.md:4,165"
-   },
-   {
-    "id": "aa-int",
-    "family": "construction",
-    "realistic": 2.618,
-    "ceiling": 6.217,
-    "kept": 0.818,
-    "exactness": "UNKNOWN",
-    "source": "W00/seed-seed-words.md Pick 3"
-   },
-   {
-    "id": "rope-V4",
-    "family": "construction",
-    "realistic": 0.486,
-    "ceiling": 4.842,
-    "kept": 0.6,
-    "exactness": "exact",
-    "source": "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294"
-   },
-   {
-    "id": "E1",
-    "family": "output-memory",
-    "realistic": 5.979,
-    "ceiling": 17.987,
-    "kept": null,
-    "exactness": "value-neutral",
-    "source": "C/b-seed-sys-output-l3-evict.md:215-216"
-   },
-   {
-    "id": "sched",
-    "family": "scheduling",
-    "realistic": 0.0,
-    "ceiling": 2.5,
-    "kept": 1.0,
-    "exactness": "no body",
-    "source": "map/stops-c.md:733"
-   },
-   {
-    "id": "crc",
-    "family": "crc",
-    "realistic": 0.0,
-    "ceiling": 4.9,
-    "kept": 1.0,
-    "exactness": "no body (STOP)",
-    "source": "map/stops-c.md:640"
-   },
-   {
-    "id": "visits",
-    "family": "visits",
-    "realistic": 0.0,
-    "ceiling": 54.278,
-    "kept": 1.0,
-    "exactness": "no positive exact body",
-    "source": "vocab/prices.md:97-100; L245/L257 (spelling share hidden at >=4 workers)"
+   "sum_real": 39.94755524719103,
+   "sum_ceil": 175.9835604494055,
+   "sum_ceil_no_visits": 121.7059924664055,
+   "proj": {
+    "optimistic (0.5.35 stack / registered)|realistic": {
+     "sum": 39.94755524719103,
+     "wall": 119.72104111519565,
+     "GBs": 7.006293765795984
+    },
+    "optimistic (0.5.35 stack / registered)|ceiling w/o visits": {
+     "sum": 121.7059924664055,
+     "wall": 86.60846673935717,
+     "GBs": 9.684974409307108
+    },
+    "optimistic (0.5.35 stack / registered)|ceiling + visit oracle": {
+     "sum": 175.9835604494055,
+     "wall": 64.62578130766535,
+     "GBs": 12.979352311528785
+    },
+    "planner (1 - alpha 0.164)|realistic": {
+     "sum": 39.94755524719103,
+     "wall": 123.03266451412954,
+     "GBs": 6.817708023414132
+    },
+    "planner (1 - alpha 0.164)|ceiling w/o visits": {
+     "sum": 121.7059924664055,
+     "wall": 96.69780537217778,
+     "GBs": 8.67445523475492
+    },
+    "planner (1 - alpha 0.164)|ceiling + visit oracle": {
+     "sum": 175.9835604494055,
+     "wall": 79.21469101705057,
+     "GBs": 10.5889548167202
+    },
+    "direct (#3940 realisation x planner)|realistic": {
+     "sum": 39.94755524719103,
+     "wall": 125.60613161130362,
+     "GBs": 6.6780241795498
+    },
+    "direct (#3940 realisation x planner)|ceiling w/o visits": {
+     "sum": 121.7059924664055,
+     "wall": 104.53824429774222,
+     "GBs": 8.023865233578599
+    },
+    "direct (#3940 realisation x planner)|ceiling + visit oracle": {
+     "sum": 175.9835604494055,
+     "wall": 90.55175281364046,
+     "GBs": 9.26321973828921
+    }
    }
-  ],
-  "real": {
-   "front": 21.908850000000015,
-   "construction": 10.650154307116107,
-   "output-memory": 5.978550940074907,
-   "scheduling": 0.0,
-   "crc": 0.0,
-   "visits": 0.0
   },
-  "ceil": {
-   "front": 61.580870575019745,
-   "construction": 29.97838277153558,
-   "output-memory": 17.98673911985019,
-   "scheduling": 2.5,
-   "crc": 4.9,
-   "visits": 54.277567983
-  },
-  "sum_real": 38.53755524719103,
-  "sum_ceil": 171.2235604494055,
-  "sum_ceil_no_visits": 116.94599246640551,
-  "proj": {
-   "optimistic (0.5.35 stack / registered)|realistic": {
-    "sum": 38.53755524719103,
-    "wall": 120.29209813949699,
-    "GBs": 6.973033116666424
+  "master": {
+   "rows": [
+    {
+     "id": "FJ1",
+     "family": "front",
+     "realistic": 0.2,
+     "ceiling": 14.5,
+     "kept": 1.0,
+     "exactness": "exact (same operations, one stream)",
+     "source": "INV1/front-joint.md:157-166"
+    },
+    {
+     "id": "MTF-slot",
+     "family": "front",
+     "realistic": 1.875,
+     "ceiling": 6.397,
+     "kept": 0.75,
+     "exactness": "lane swap PROVED",
+     "source": "INV1/mtf.md:128; INV1/mtf--2--check.md:4"
+    },
+    {
+     "id": "Huffman",
+     "family": "front",
+     "realistic": 0.0,
+     "ceiling": 2.7,
+     "kept": 1.0,
+     "exactness": "no body",
+     "source": "INV1/huffman.md:145"
+    },
+    {
+     "id": "magic",
+     "family": "front",
+     "realistic": 0.0,
+     "ceiling": 3.6,
+     "kept": 1.0,
+     "exactness": "exact; checker -0.1, so not stacked",
+     "source": "INV1/huffman--2--check.md:16-23"
+    },
+    {
+     "id": "fold+PPL",
+     "family": "construction",
+     "realistic": 6.28,
+     "ceiling": 14.36,
+     "kept": 1.0,
+     "exactness": "exact",
+     "source": "C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf); INV1/bands.md:162-164 (PPL increment)"
+    },
+    {
+     "id": "P0",
+     "family": "construction",
+     "realistic": 1.57,
+     "ceiling": 3.04,
+     "kept": 1.0,
+     "exactness": "exact layout; VM only, no i9 verdict",
+     "source": "C/b-seed-words-chainfold-nodebuild.md:255-270"
+    },
+    {
+     "id": "misp",
+     "family": "construction",
+     "realistic": 1.807,
+     "ceiling": 6.28,
+     "kept": 0.723,
+     "exactness": "PES-W exact",
+     "source": "INV1/induction.md:4,165"
+    },
+    {
+     "id": "aa-int",
+     "family": "construction",
+     "realistic": 2.618,
+     "ceiling": 6.217,
+     "kept": 0.818,
+     "exactness": "UNKNOWN",
+     "source": "W00/seed-seed-words.md Pick 3 (3.2 at the 0.65 wire price, 7.6 at the old one)"
+    },
+    {
+     "id": "rope-V4",
+     "family": "construction",
+     "realistic": 0.486,
+     "ceiling": 4.842,
+     "kept": 0.6,
+     "exactness": "exact",
+     "source": "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294"
+    },
+    {
+     "id": "E1",
+     "family": "output-memory",
+     "realistic": 9.287,
+     "ceiling": 21.949,
+     "kept": null,
+     "exactness": "value-neutral (b file)",
+     "source": "C/b-seed-sys-output-l3-evict.md:215-216"
+    },
+    {
+     "id": "sched",
+     "family": "scheduling",
+     "realistic": 0.0,
+     "ceiling": 2.5,
+     "kept": 1.0,
+     "exactness": "no body",
+     "source": "map/stops-c.md:733"
+    },
+    {
+     "id": "crc",
+     "family": "crc",
+     "realistic": 0.0,
+     "ceiling": 4.9,
+     "kept": 1.0,
+     "exactness": "no body (STOP)",
+     "source": "map/stops-c.md:640"
+    },
+    {
+     "id": "visits",
+     "family": "visits",
+     "realistic": 0.0,
+     "ceiling": 54.278,
+     "kept": 1.0,
+     "exactness": "no positive exact body",
+     "source": "vocab/prices.md:97-100; L245 and L257 (the spelling share is hidden at >=4 workers)"
+    }
+   ],
+   "real": {
+    "front": 2.075,
+    "construction": 12.760154307116107,
+    "output-memory": 9.287238440074905,
+    "scheduling": 0.0,
+    "crc": 0.0,
+    "visits": 0.0
    },
-   "optimistic (0.5.35 stack / registered)|ceiling w/o visits": {
-    "sum": 116.94599246640551,
-    "wall": 88.5362904526014,
-    "GBs": 9.474089999840897
+   "ceil": {
+    "front": 27.1975,
+    "construction": 34.73838277153558,
+    "output-memory": 21.94923911985019,
+    "scheduling": 2.5,
+    "crc": 4.9,
+    "visits": 54.277567983
    },
-   "optimistic (0.5.35 stack / registered)|ceiling + visit oracle": {
-    "sum": 171.2235604494055,
-    "wall": 66.55360502090957,
-    "GBs": 12.60338615370976
-   },
-   "planner (1 - alpha 0.164)|realistic": {
-    "sum": 38.53755524719103,
-    "wall": 123.48683355958954,
-    "GBs": 6.792633350625434
-   },
-   "planner (1 - alpha 0.164)|ceiling w/o visits": {
-    "sum": 116.94599246640551,
-    "wall": 98.23102853273778,
-    "GBs": 8.539061399733285
-   },
-   "planner (1 - alpha 0.164)|ceiling + visit oracle": {
-    "sum": 171.2235604494055,
-    "wall": 80.74791417761057,
-    "GBs": 10.38789413377292
-   },
-   "direct (#3940 realisation x planner)|realistic": {
-    "sum": 38.53755524719103,
-    "wall": 125.96946684767163,
-    "GBs": 6.658762674722744
-   },
-   "direct (#3940 realisation x planner)|ceiling w/o visits": {
-    "sum": 116.94599246640551,
-    "wall": 105.76482282619023,
-    "GBs": 7.930810656946425
-   },
-   "direct (#3940 realisation x planner)|ceiling + visit oracle": {
-    "sum": 171.2235604494055,
-    "wall": 91.77833134208845,
-    "GBs": 9.139420729643795
+   "sum_real": 24.12239274719101,
+   "sum_ceil": 145.56268987438577,
+   "sum_ceil_no_visits": 91.28512189138577,
+   "proj": {
+    "optimistic (0.5.35 stack / registered)|realistic": {
+     "sum": 24.12239274719101,
+     "wall": 126.1303107650787,
+     "GBs": 6.6502712861961495
+    },
+    "optimistic (0.5.35 stack / registered)|ceiling w/o visits": {
+     "sum": 91.28512189138577,
+     "wall": 98.92907087214218,
+     "GBs": 8.478809884751492
+    },
+    "optimistic (0.5.35 stack / registered)|ceiling + visit oracle": {
+     "sum": 145.56268987438577,
+     "wall": 76.94638544045034,
+     "GBs": 10.9011070396433
+    },
+    "planner (1 - alpha 0.164)|realistic": {
+     "sum": 24.12239274719101,
+     "wall": 128.13003965375677,
+     "GBs": 6.546480327850319
+    },
+    "planner (1 - alpha 0.164)|ceiling w/o visits": {
+     "sum": 91.28512189138577,
+     "wall": 106.49654136587914,
+     "GBs": 7.876319486453734
+    },
+    "planner (1 - alpha 0.164)|ceiling + visit oracle": {
+     "sum": 145.56268987438577,
+     "wall": 89.01342701075193,
+     "GBs": 9.423306260286791
+    },
+    "direct (#3940 realisation x planner)|realistic": {
+     "sum": 24.12239274719101,
+     "wall": 129.6840317230054,
+     "GBs": 6.468034443836621
+    },
+    "direct (#3940 realisation x planner)|ceiling w/o visits": {
+     "sum": 91.28512189138577,
+     "wall": 112.3772330927033,
+     "GBs": 7.464152310175215
+    },
+    "direct (#3940 realisation x planner)|ceiling + visit oracle": {
+     "sum": 145.56268987438577,
+     "wall": 98.39074160860153,
+     "GBs": 8.525200341885322
+    }
    }
   },
   "coupling_realistic": [
    [
-    18.387658480143052,
-    4853.041624646119,
-    -5.077156507456007
+    18.455535619382054,
+    4857.452466542208,
+    -5.027972544987189
    ],
    [
-    27.958696099968865,
-    5712.65809681484,
-    4.508166499069492
+    28.06190425505658,
+    5728.930660575095,
+    4.689616930554143
    ]
   ]
  },
  "min_set": {
-  "visits, spelling share hidden 54.3|optimistic (0.5.35 stack / registered)": {
+  "visits hidden-share oracle|real (0.4126 a real ms)|optimistic (0.5.35 stack / registered)": {
+   "need": 119.95261252079746,
+   "minimal_sets": [
+    [
+     "front",
+     "output-memory",
+     "visits"
+    ]
+   ],
+   "union": 175.9835604494055,
+   "visit_cap": 54.277567983,
+   "visit_needed_others_at_ceiling": -1.7533799456080459,
+   "visit_needed_others_realistic": 80.00505727360643
+  },
+  "visits hidden-share oracle|real (0.4126 a real ms)|planner (1 - alpha 0.164)": {
+   "need": 150.82441801800604,
+   "minimal_sets": [
+    [
+     "construction",
+     "front",
+     "output-memory",
+     "visits"
+    ]
+   ],
+   "union": 175.9835604494055,
+   "visit_cap": 54.277567983,
+   "visit_needed_others_at_ceiling": 29.118425551600538,
+   "visit_needed_others_realistic": 110.87686277081501
+  },
+  "visits hidden-share oracle|real (0.4126 a real ms)|direct (#3940 realisation x planner)": {
+   "need": 188.53052252250754,
+   "minimal_sets": [],
+   "union": 175.9835604494055,
+   "visit_cap": 54.277567983,
+   "visit_needed_others_at_ceiling": 66.82453005610203,
+   "visit_needed_others_realistic": 148.5829672753165
+  },
+  "visits hidden-share oracle|anchor (0.38534 a model ms)|optimistic (0.5.35 stack / registered)": {
    "need": 128.44286451031465,
    "minimal_sets": [
     [
@@ -334,12 +569,12 @@
      "visits"
     ]
    ],
-   "union": 171.2235604494055,
-   "visit_needed_others_at_ceiling": 11.496872043909136,
-   "visit_needed_others_realistic": 89.90530926312363,
-   "visit_cap": 54.277567983
+   "union": 175.9835604494055,
+   "visit_cap": 54.277567983,
+   "visit_needed_others_at_ceiling": 6.736872043909145,
+   "visit_needed_others_realistic": 88.49530926312362
   },
-  "visits, spelling share hidden 54.3|planner (1 - alpha 0.164)": {
+  "visits hidden-share oracle|anchor (0.38534 a model ms)|planner (1 - alpha 0.164)": {
    "need": 161.49977796419418,
    "minimal_sets": [
     [
@@ -349,35 +584,53 @@
      "visits"
     ]
    ],
-   "union": 171.2235604494055,
-   "visit_needed_others_at_ceiling": 44.55378549778867,
-   "visit_needed_others_realistic": 122.96222271700316,
-   "visit_cap": 54.277567983
+   "union": 175.9835604494055,
+   "visit_cap": 54.277567983,
+   "visit_needed_others_at_ceiling": 39.793785497788676,
+   "visit_needed_others_realistic": 121.55222271700315
   },
-  "visits, spelling share hidden 54.3|direct (#3940 realisation x planner)": {
+  "visits hidden-share oracle|anchor (0.38534 a model ms)|direct (#3940 realisation x planner)": {
    "need": 201.87472245524273,
    "minimal_sets": [],
-   "union": 171.2235604494055,
-   "visit_needed_others_at_ceiling": 84.92872998883722,
-   "visit_needed_others_realistic": 163.3371672080517,
-   "visit_cap": 54.277567983
+   "union": 175.9835604494055,
+   "visit_cap": 54.277567983,
+   "visit_needed_others_at_ceiling": 80.16872998883723,
+   "visit_needed_others_realistic": 161.92716720805169
   },
-  "visits, not hidden (2.6 ns a visit) 69.1|optimistic (0.5.35 stack / registered)": {
-   "need": 128.44286451031465,
+  "visits phrase-copy free oracle|real (0.4126 a real ms)|optimistic (0.5.35 stack / registered)": {
+   "need": 119.95261252079746,
    "minimal_sets": [
+    [
+     "output-memory",
+     "visits"
+    ]
+   ],
+   "union": 217.9059924664055,
+   "visit_cap": 96.2,
+   "visit_needed_others_at_ceiling": -1.7533799456080459,
+   "visit_needed_others_realistic": 80.00505727360643
+  },
+  "visits phrase-copy free oracle|real (0.4126 a real ms)|planner (1 - alpha 0.164)": {
+   "need": 150.82441801800604,
+   "minimal_sets": [
+    [
+     "construction",
+     "output-memory",
+     "visits"
+    ],
     [
      "front",
      "output-memory",
      "visits"
     ]
    ],
-   "union": 186.0217030664055,
-   "visit_needed_others_at_ceiling": 11.49687204390915,
-   "visit_needed_others_realistic": 89.90530926312363,
-   "visit_cap": 69.07571060000001
+   "union": 217.9059924664055,
+   "visit_cap": 96.2,
+   "visit_needed_others_at_ceiling": 29.118425551600538,
+   "visit_needed_others_realistic": 110.87686277081501
   },
-  "visits, not hidden (2.6 ns a visit) 69.1|planner (1 - alpha 0.164)": {
-   "need": 161.49977796419418,
+  "visits phrase-copy free oracle|real (0.4126 a real ms)|direct (#3940 realisation x planner)": {
+   "need": 188.53052252250754,
    "minimal_sets": [
     [
      "construction",
@@ -386,20 +639,12 @@
      "visits"
     ]
    ],
-   "union": 186.0217030664055,
-   "visit_needed_others_at_ceiling": 44.55378549778868,
-   "visit_needed_others_realistic": 122.96222271700316,
-   "visit_cap": 69.07571060000001
+   "union": 217.9059924664055,
+   "visit_cap": 96.2,
+   "visit_needed_others_at_ceiling": 66.82453005610203,
+   "visit_needed_others_realistic": 148.5829672753165
   },
-  "visits, not hidden (2.6 ns a visit) 69.1|direct (#3940 realisation x planner)": {
-   "need": 201.87472245524273,
-   "minimal_sets": [],
-   "union": 186.0217030664055,
-   "visit_needed_others_at_ceiling": 84.92872998883723,
-   "visit_needed_others_realistic": 163.3371672080517,
-   "visit_cap": 69.07571060000001
-  },
-  "visits, phrase-copy free oracle (#4010) 96.2|optimistic (0.5.35 stack / registered)": {
+  "visits phrase-copy free oracle|anchor (0.38534 a model ms)|optimistic (0.5.35 stack / registered)": {
    "need": 128.44286451031465,
    "minimal_sets": [
     [
@@ -413,12 +658,12 @@
      "visits"
     ]
    ],
-   "union": 213.14599246640552,
-   "visit_needed_others_at_ceiling": 11.496872043909136,
-   "visit_needed_others_realistic": 89.90530926312363,
-   "visit_cap": 96.2
+   "union": 217.9059924664055,
+   "visit_cap": 96.2,
+   "visit_needed_others_at_ceiling": 6.736872043909145,
+   "visit_needed_others_realistic": 88.49530926312362
   },
-  "visits, phrase-copy free oracle (#4010) 96.2|planner (1 - alpha 0.164)": {
+  "visits phrase-copy free oracle|anchor (0.38534 a model ms)|planner (1 - alpha 0.164)": {
    "need": 161.49977796419418,
    "minimal_sets": [
     [
@@ -427,12 +672,12 @@
      "visits"
     ]
    ],
-   "union": 213.14599246640552,
-   "visit_needed_others_at_ceiling": 44.55378549778867,
-   "visit_needed_others_realistic": 122.96222271700316,
-   "visit_cap": 96.2
+   "union": 217.9059924664055,
+   "visit_cap": 96.2,
+   "visit_needed_others_at_ceiling": 39.793785497788676,
+   "visit_needed_others_realistic": 121.55222271700315
   },
-  "visits, phrase-copy free oracle (#4010) 96.2|direct (#3940 realisation x planner)": {
+  "visits phrase-copy free oracle|anchor (0.38534 a model ms)|direct (#3940 realisation x planner)": {
    "need": 201.87472245524273,
    "minimal_sets": [
     [
@@ -442,10 +687,10 @@
      "visits"
     ]
    ],
-   "union": 213.14599246640552,
-   "visit_needed_others_at_ceiling": 84.92872998883722,
-   "visit_needed_others_realistic": 163.3371672080517,
-   "visit_cap": 96.2
+   "union": 217.9059924664055,
+   "visit_cap": 96.2,
+   "visit_needed_others_at_ceiling": 80.16872998883723,
+   "visit_needed_others_realistic": 161.92716720805169
   }
  },
  "held_out": {
@@ -454,7 +699,17 @@
    424.82776432531324,
    448.09989210266434
   ],
-  "visit_scale": 1.773554944704977
+  "walls": [
+   177.68108666704646,
+   187.41448288021792
+  ],
+  "needs": [
+   243.42421411492828,
+   268.6834558577306
+  ],
+  "stack_real": 50.43186753838954,
+  "stack_ceil": 249.44657737880507,
+  "stack_ceil_no_visits": 153.18232829599486
  },
  "stage_counters": {
   "huffman_scan": {

@@ -224,6 +224,58 @@
    "compact_share_of_chase": 0.005824185184983806,
    "nsym": 199450,
    "seconds": 18.0
+  },
+  "x1-b325": {
+   "useful": 115129,
+   "chase_alone": 617266,
+   "compact_alone": 605223,
+   "batches": 8256,
+   "fused": 870823,
+   "huff_alone": 335776,
+   "saving_cycles": 82219,
+   "saving_share_of_chase": 0.13319865341684137,
+   "compact_share_of_chase": 0.019510227357411553,
+   "nsym": 97143,
+   "seconds": 11.9
+  },
+  "x1-b379": {
+   "useful": 191138,
+   "chase_alone": 1075933,
+   "compact_alone": 1062544,
+   "batches": 10240,
+   "fused": 1358353,
+   "huff_alone": 416630,
+   "saving_cycles": 134210,
+   "saving_share_of_chase": 0.12473825043009183,
+   "compact_share_of_chase": 0.012444083414115934,
+   "nsym": 172529,
+   "seconds": 17.9
+  },
+  "dev-b25": {
+   "useful": 204729,
+   "chase_alone": 1213904,
+   "compact_alone": 1200021,
+   "batches": 13696,
+   "fused": 1549710,
+   "huff_alone": 557352,
+   "saving_cycles": 221546,
+   "saving_share_of_chase": 0.18250701867692998,
+   "compact_share_of_chase": 0.011436653969341891,
+   "nsym": 180031,
+   "seconds": 20.9
+  },
+  "dev-b75": {
+   "useful": 231807,
+   "chase_alone": 1482748,
+   "compact_alone": 1463632,
+   "batches": 22464,
+   "fused": 2059504,
+   "huff_alone": 913015,
+   "saving_cycles": 336259,
+   "saving_share_of_chase": 0.22678094996587417,
+   "compact_share_of_chase": 0.01289227839120336,
+   "nsym": 203244,
+   "seconds": 32.3
   }
  }
 }

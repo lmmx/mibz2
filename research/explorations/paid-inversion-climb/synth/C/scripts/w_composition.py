@@ -168,46 +168,49 @@ E1_REMOVED = 0.835                  # QLRU-A central share of the excess that ev
 FOLD_STEP_SHARE = 740_600 / 2_670_000   # synth/INV1/bands.md: the fold removes 740.6k of 2.67M steps
 FOLD_BAND_SHARE = 0.182             # synth/INV1/bands.md: removed bands are 18.2% (all literal)
 
-# Bodies: id, family, realistic, charged ceiling (model ms x1), kept-under-stack rule, exactness, source.
+# Bodies: id, family, realistic, charged ceiling (model ms x1), kept-under-stack rule, held-out scale or (r, c),
+# exactness, source.  Realistic values are each body's own central estimate; ceilings are charged at floor prices.
+FRONT_HO = 1.425                    # INV1/front-joint.md:166 (savings and costs scale 1.41-1.44x a byte held out)
+CONS_HO = 1.59                      # construction per byte held out: between 1.41 and the visit ratio 1.77 (UNKNOWN)
+VIS_HO = 0.2247 / (VISITS / 209_697_662)
 BODIES = [
-    ("#3940", "front", (1 - P3940_PRED) * T.TOTAL_MS, 23.8 * T.TOTAL_MS / 329.38, "1",
-     "exact (held PR, its tests)", "map/live.md:20; INV1/front-joint.md:18 (CPU 0.934 = 23.8 real x1)"),
-    ("FJ1", "front", 1.7, 23.4, "1", "exact (same operations, one stream)", "INV1/front-joint.md:157-162"),
-    ("MTF-slot", "front", 2.5, 8.53, "fj1", "lane swap PROVED", "INV1/mtf.md:128; mtf--2--check.md:4"),
-    ("Huffman", "front", 0.0, 2.7, "1", "no body", "INV1/huffman.md:145"),
-    ("magic", "front", 0.7, 3.60, "1", "exact (scan only)", "INV1/huffman--2--check.md:16-23"),
-    ("fold", "construction", 5.74, 12.64, "1", "exact", "C/b-seed-words-chainfold-nodebuild.md:13"),
-    ("misp", "construction", 2.5, 8.69, "fold_steps", "PES-W exact", "INV1/induction.md:4,165"),
-    ("aa-int", "construction", 3.2, 7.6, "fold_bands", "UNKNOWN", "W00/seed-seed-words.md Pick 3"),
-    ("rope-V4", "construction", 0.81, 8.07, "0.6", "exact", "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294"),
-    ("E1", "output-memory", None, None, "e1", "value-neutral", "C/b-seed-sys-output-l3-evict.md:215-216"),
-    ("sched", "scheduling", 0.0, 2.5, "1", "no body", "map/stops-c.md:733"),
-    ("crc", "crc", 0.0, 4.9, "1", "no body (STOP)", "map/stops-c.md:640"),
-    ("visits", "visits", 0.0, VISITS * (2.6 - 0.557) * 1e-6, "1", "no positive exact body",
-     "vocab/prices.md:97-100; L245/L257 (spelling share hidden at >=4 workers)"),
+    ("#3940", "front", (1 - P3940_PRED) * T.TOTAL_MS, 23.8 * T.TOTAL_MS / 329.38, "1", FRONT_HO,
+     "exact (held PR, its tests)", "map/live.md:20; map/prices.md:441; INV1/front-joint.md:18"),
+    ("FJ1", "front", 1.7, 23.4, "1", FRONT_HO, "exact (same operations, one stream)", "INV1/front-joint.md:157-166"),
+    ("MTF-slot", "front", 2.5, 8.53, "fj1", FRONT_HO, "lane swap PROVED", "INV1/mtf.md:128; INV1/mtf--2--check.md:4"),
+    ("Huffman", "front", 0.0, 2.7, "1", FRONT_HO, "no body", "INV1/huffman.md:145"),
+    ("magic", "front", 0.0, 3.60, "1", FRONT_HO, "exact; checker -0.1, so not stacked",
+     "INV1/huffman--2--check.md:16-23"),
+    ("fold+PPL", "construction", 5.74 + 0.54, 12.64 + 1.72, "1", (4.37, 10.33), "exact",
+     "C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf); INV1/bands.md:162-164 (PPL increment)"),
+    ("P0", "construction", 1.57, 3.04, "1", CONS_HO, "exact layout; VM only, no i9 verdict",
+     "C/b-seed-words-chainfold-nodebuild.md:255-270"),
+    ("misp", "construction", 2.5, 8.69, "fold_steps", CONS_HO, "PES-W exact", "INV1/induction.md:4,165"),
+    ("aa-int", "construction", 3.2, 7.6, "fold_bands", CONS_HO, "UNKNOWN",
+     "W00/seed-seed-words.md Pick 3 (3.2 at the 0.65 wire price, 7.6 at the old one)"),
+    ("rope-V4", "construction", 0.81, 8.07, "0.6", (0.55, 8.35), "exact",
+     "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294"),
+    ("E1", "output-memory", None, None, "e1", 1.0, "value-neutral (b file)", "C/b-seed-sys-output-l3-evict.md:215-216"),
+    ("sched", "scheduling", 0.0, 2.5, "1", 1.0, "no body", "map/stops-c.md:733"),
+    ("crc", "crc", 0.0, 4.9, "1", 1.0, "no body (STOP)", "map/stops-c.md:640"),
+    ("visits", "visits", 0.0, VISITS * (2.6 - 0.557) * 1e-6, "1", VIS_HO, "no positive exact body",
+     "vocab/prices.md:97-100; L245 and L257 (the spelling share is hidden at >=4 workers)"),
 ]
 VISIT_SENS = {"not hidden (2.6 ns a visit)": VISITS * 2.6e-6, "phrase-copy free oracle (#4010)": 96.2}
+FJ1_MASTER = (0.2, 14.5)            # INV1/front-joint.md:158,165 (master MTF front: 0.2 at IPC 2.9, 14.5 at 4.0)
 
 
-def kept(rule, fams):
-    """Interference factor of a body when the families in `fams` are also stacked."""
-    if rule == "1":
-        return 1.0
-    if rule == "0.6":   # rope joins partly removed by the fold (UNKNOWN share)
-        return 0.6
-    if rule == "fj1":    # under FJ1's fused 4-wide stream a slot is worth 0.25 / 0.334 of a cycle
-        return 0.75
-    if rule == "fold_steps":
-        return 1 - FOLD_STEP_SHARE
-    if rule == "fold_bands":
-        return 1 - FOLD_BAND_SHARE
-    raise ValueError(rule)
+def kept(rule):
+    """Interference factor of a body inside the full stack."""
+    return {"1": 1.0, "0.6": 0.6,            # rope joins partly removed by the fold (UNKNOWN share)
+            "fj1": 0.75,                     # under FJ1's 4-wide fused stream a slot is worth 0.25 / 0.334 cycle
+            "fold_steps": 1 - FOLD_STEP_SHARE, "fold_bands": 1 - FOLD_BAND_SHARE}[rule]
 
 
-def e1_value(fams):
+def e1_value(fams, head="3940"):
     """E1 under the stack: the recovered route excess shrinks where Pass 1 is gone (#3940) or steps/bands fold."""
     ex = {k: v / 4 for k, v in E1_EXCESS_X4.items()}
-    if "front" in fams:
+    if "front" in fams and head == "3940":
         ex["pass1"] = 0.0
     if "construction" in fams:
         ex["induction"] *= 1 - FOLD_STEP_SHARE
@@ -216,19 +219,28 @@ def e1_value(fams):
     return attributed * E1_REMOVED - E1_COST[1], sum(ex.values()) - E1_COST[0]
 
 
-def family_values(fams, visit_cap=None):
+def family_values(fams, visit_cap=None, head="3940", held=False):
     real, ceil, rows = {}, {}, []
-    for bid, f, r, c, rule, exact, src in BODIES:
+    for bid, f, r, c, rule, ho, exact, src in BODIES:
         if f not in fams:
             continue
+        if head == "master" and bid == "#3940":
+            continue
+        if head == "master" and bid == "FJ1":
+            r, c = FJ1_MASTER
         if bid == "E1":
-            rr, cc = e1_value(fams)
+            rr, cc = e1_value(fams, head)
             k = None
         else:
-            k = kept(rule, fams)
+            k = kept(rule)
+            if held:
+                if isinstance(ho, tuple):
+                    r, c = ho
+                else:
+                    r, c = r * ho, c * ho
             rr, cc = r * k, c * k
             if bid == "visits" and visit_cap is not None:
-                cc = visit_cap
+                cc = visit_cap * (VIS_HO if held else 1.0)
         real[f] = real.get(f, 0.0) + rr
         ceil[f] = ceil.get(f, 0.0) + cc
         rows.append({"id": bid, "family": f, "realistic": round(rr, 3), "ceiling": round(cc, 3),
@@ -390,73 +402,84 @@ def main():
 
     # ---- 5. best exact stack ------------------------------------------------------------------------------------
     allf = {"front", "construction", "output-memory", "visits", "scheduling", "crc"}
-    real, ceil, table = family_values(allf)
-    say("")
-    say("== 5. Best exact stack on #3940's head (model ms x1; interference applied; visits have no body)")
-    for t in table:
-        say("  %-9s %-14s realistic %6.2f  ceiling %6.2f  kept %-5s  %s" % (
-            t["id"], t["family"], t["realistic"], t["ceiling"], "-" if t["kept"] is None else "%.2f" % t["kept"],
-            t["source"]))
-    sr, sc = sum(real.values()), sum(ceil.values())
-    sc_nv = sc - ceil["visits"]
-    say("  families realistic / ceiling: " + "; ".join("%s %.1f / %.1f" % (f, real[f], ceil[f]) for f in real))
-    say("  sum: realistic %.1f; ceiling %.1f without visits, %.1f with the visit oracle" % (sr, sc_nv, sc))
-    proj = {}
-    for k, c in C.items():
-        for lbl, s in (("realistic", sr), ("ceiling w/o visits", sc_nv), ("ceiling + visit oracle", sc)):
-            w = max(WALL_NOW - ANCHOR * c * s, 0)
-            proj["%s|%s" % (k, lbl)] = {"sum": s, "wall": w, "GBs": OUT_BYTES / w / 1e6}
-            say("  c %.3f %-24s %6.1f -> wall %6.1f ms -> %5.2f GB/s" % (c, lbl, s, w, OUT_BYTES / w / 1e6))
+    NEED = {"real (0.4126 a real ms)": need_real[0], "anchor (0.38534 a model ms)": need_model}
+    stacks = {}
+    for head in ("3940", "master"):
+        real, ceil, table = family_values(allf, head=head)
+        sr, sc = sum(real.values()), sum(ceil.values())
+        sc_nv = sc - ceil["visits"]
+        stacks[head] = {"rows": table, "real": real, "ceil": ceil, "sum_real": sr, "sum_ceil": sc,
+                        "sum_ceil_no_visits": sc_nv}
+        say("")
+        say("== 5%s. Best exact stack on %s (model ms x1; interference applied; visits have no body)" % (
+            "a" if head == "3940" else "b", "#3940's head 3e28f5db" if head == "3940" else "master"))
+        for t in table:
+            say("  %-9s %-14s realistic %6.2f  ceiling %6.2f  kept %-5s  %s" % (
+                t["id"], t["family"], t["realistic"], t["ceiling"],
+                "-" if t["kept"] is None else "%.2f" % t["kept"], t["source"]))
+        say("  families realistic / ceiling: " + "; ".join("%s %.1f / %.1f" % (f, real[f], ceil[f]) for f in real))
+        say("  sum: realistic %.1f; ceiling %.1f without visits, %.1f with the visit oracle" % (sr, sc_nv, sc))
+        proj = {}
+        for k, c in C.items():
+            for lbl, sm in (("realistic", sr), ("ceiling w/o visits", sc_nv), ("ceiling + visit oracle", sc)):
+                w = WALL_NOW - ANCHOR * c * sm
+                proj["%s|%s" % (k, lbl)] = {"sum": sm, "wall": w, "GBs": OUT_BYTES / w / 1e6}
+                say("  c %.3f %-24s %6.1f -> wall %6.1f ms -> %5.2f GB/s" % (c, lbl, sm, w, OUT_BYTES / w / 1e6))
+        stacks[head]["proj"] = proj
+        say("  composition factor c at which the stack reaches 10 GB/s: realistic %.2f .. %.2f; ceilings without "
+            "visits %.2f .. %.2f; with the visit oracle %.2f .. %.2f" % tuple(
+                x for sm in (sr, sc_nv, sc) for x in (NEED["real (0.4126 a real ms)"] / sm, need_model / sm)))
+    sr = stacks["3940"]["sum_real"]
     w_r = WALL_NOW - ANCHOR * C["planner (1 - alpha 0.164)"] * sr
-    coup_r = kernel_at(2.707, w_r)
-    coup_r0 = kernel_at(M["imc_B_per_B"], w_r)
-    say("  coupling at the planner's realistic stack (wall %.1f): with E1's traffic %.2f GB/s -> kernel %+.1f; "
-        "without E1 %.2f GB/s -> %+.1f ms x1 (UNKNOWN transfer from the micro; not credited)" % (
+    coup_r, coup_r0 = kernel_at(2.707, w_r), kernel_at(M["imc_B_per_B"], w_r)
+    say("  coupling at the realistic #3940 stack (planner c, wall %.1f): with E1's traffic %.2f GB/s -> kernel "
+        "%+.1f; without E1 %.2f GB/s -> %+.1f ms x1 (UNKNOWN transfer from the micro; not credited)" % (
             w_r, coup_r[0], coup_r[2], coup_r0[0], coup_r0[2]))
-    res["stack"] = {"rows": table, "real": real, "ceil": ceil, "sum_real": sr, "sum_ceil": sc,
-                    "sum_ceil_no_visits": sc_nv, "proj": proj, "coupling_realistic": [coup_r, coup_r0]}
+    stacks["coupling_realistic"] = [coup_r, coup_r0]
+    res["stack"] = stacks
 
     # ---- 6. minimum set ---------------------------------------------------------------------------------------------
     say("")
-    say("== 6. Minimum set: family subsets whose charged ceilings reach the requirement (the traffic cut is "
-        "mandatory, E2)")
+    say("== 6. Minimum set on #3940's head: smallest family sets whose charged ceilings reach the requirement "
+        "(the traffic cut is mandatory, E2)")
     fams = sorted(allf)
     mins = {}
-    for vlabel, vcap in [("visits, spelling share hidden %.1f" % ceil["visits"], None)] + \
-            [("visits, %s %.1f" % kv, kv[1]) for kv in VISIT_SENS.items()]:
-        for k, c in C.items():
-            need = need_model / c
-            found = []
-            for n in range(1, len(fams) + 1):
-                for sub in itertools.combinations(fams, n):
-                    if "output-memory" not in sub:
-                        continue
-                    _, cc, _ = family_values(set(sub), vcap)
-                    if sum(cc.values()) >= need:
-                        found.append(sub)
-                if found:
-                    break
-            rr_all, cc_all, _ = family_values(allf, vcap)
-            v_need = need - (sum(cc_all.values()) - cc_all["visits"])
-            v_need_r = need - (sum(rr_all.values()) - rr_all["visits"])
-            mins["%s|%s" % (vlabel, k)] = {"need": need, "minimal_sets": found, "union": sum(cc_all.values()),
-                                           "visit_needed_others_at_ceiling": v_need,
-                                           "visit_needed_others_realistic": v_need_r,
-                                           "visit_cap": cc_all["visits"]}
-            say("  %-46s c %.3f need %6.1f union %6.1f | smallest: %s | visit body needed %.1f (others at ceiling)"
-                ", %.1f (others realistic)" % (vlabel, c, need, sum(cc_all.values()),
-                                              "; ".join("+".join(s) for s in found) or "NONE", v_need, v_need_r))
+    for vlabel, vcap in (("visits hidden-share oracle", None),
+                         ("visits phrase-copy free oracle", VISIT_SENS["phrase-copy free oracle (#4010)"])):
+        for nk, nv in NEED.items():
+            for k, c in C.items():
+                need = nv / c
+                found = []
+                for n in range(1, len(fams) + 1):
+                    for sub in itertools.combinations(fams, n):
+                        if "output-memory" not in sub:
+                            continue
+                        _, cc, _ = family_values(set(sub), vcap)
+                        if sum(cc.values()) >= need:
+                            found.append(sub)
+                    if found:
+                        break
+                rr_all, cc_all, _ = family_values(allf, vcap)
+                v_need = need - (sum(cc_all.values()) - cc_all["visits"])
+                v_need_r = need - (sum(rr_all.values()) - rr_all["visits"])
+                key = "%s|%s|%s" % (vlabel, nk, k)
+                mins[key] = {"need": need, "minimal_sets": found, "union": sum(cc_all.values()),
+                             "visit_cap": cc_all["visits"], "visit_needed_others_at_ceiling": v_need,
+                             "visit_needed_others_realistic": v_need_r}
+                say("  %-31s %-27s c %.3f need %6.1f union %6.1f | %s | visit body needed %5.1f (others at "
+                    "ceiling), %5.1f (others realistic)" % (
+                        vlabel, nk, c, need, sum(cc_all.values()),
+                        "; ".join("+".join(x) for x in found) or "NONE", v_need, v_need_r))
     res["min_set"] = mins
 
     # ---- 7. held-out regime -----------------------------------------------------------------------------------------
     say("")
-    say("== 7. Held-out regime (m/n 0.2247 against 0.1267; 4.45 B a visit): model CPU per 838.8 MB of output")
-    vis = 0.2247 / (VISITS / 209_697_662)
+    say("== 7. Held-out regime (m/n 0.2247 against 0.1267; 4.45 B a visit), per 838.8 MB of output")
     parts = {  # model ms x1 on Wikidata, scale per output byte in the held-out regime (lo, hi)
         "front (scan+Huffman, MTF, Pass 1)": (sum(CORR["scan+huffman"]) / 2 + st["mtf"] + st["pass1"], 1.41, 1.44),
         "construction (arena, eliminate, seal, wire)": (st["arena"] + sum(CORR["eliminate"]) / 2 + st["seal"]
-                                                         + st["wire"], 1.41, vis),
-        "chase + visit work": (29.2 + VISIT_WORK, vis, vis),
+                                                         + st["wire"], 1.41, VIS_HO),
+        "chase + visit work": (29.2 + VISIT_WORK, VIS_HO, VIS_HO),
         "fresh output, CRC, RLE1, stores, byte memory, other": (st["spell+check"] - VISIT_WORK
                                                                  + (T.TOTAL_MS - sum(st.values())), 1.0, 1.0),
     }
@@ -465,11 +488,22 @@ def main():
     base = sum(v for v, a, b in parts.values())
     for kname, (v, a, b) in parts.items():
         say("  %-52s %6.1f x %.2f .. %.2f" % (kname, v, a, b))
-    say("  Wikidata %.1f -> held-out %.1f .. %.1f per 838.8 MB (x %.2f .. %.2f); with the per-byte budget fixed "
-        "the cut needed is %.1f .. %.1f%% (Wikidata %.1f%%)" % (
-            base, lo_h, hi_h, lo_h / base, hi_h / base, 100 * (1 - (base - need_model) / lo_h),
-            100 * (1 - (base - need_model) / hi_h), 100 * need_model / base))
-    res["held_out"] = {"base": base, "range": [lo_h, hi_h], "visit_scale": vis}
+    walls = [WALL_NOW * x / base for x in (lo_h, hi_h)]
+    needs = [(w - TARGET) / ANCHOR for w in walls]
+    say("  Wikidata %.1f -> held-out %.1f .. %.1f model ms (x %.2f .. %.2f): projected wall %.1f .. %.1f ms "
+        "(%.2f .. %.2f GB/s); 10 GB/s needs %.1f .. %.1f model ms x1 before composition" % (
+            base, lo_h, hi_h, lo_h / base, hi_h / base, *walls, OUT_BYTES / walls[0] / 1e6,
+            OUT_BYTES / walls[1] / 1e6, *needs))
+    rh, ch, _ = family_values(allf, held=True)
+    say("  held-out stack: realistic %.1f, ceiling %.1f without visits, %.1f with the visit oracle" % (
+        sum(rh.values()), sum(ch.values()) - ch["visits"], sum(ch.values())))
+    for k, c in C.items():
+        say("    c %.3f: need %.1f .. %.1f against the union of ceilings %.1f -> %s" % (
+            c, needs[0] / c, needs[1] / c, sum(ch.values()),
+            "reachable only at every ceiling" if sum(ch.values()) >= needs[0] / c else "UNREACHABLE"))
+    res["held_out"] = {"base": base, "range": [lo_h, hi_h], "walls": walls, "needs": needs,
+                       "stack_real": sum(rh.values()), "stack_ceil": sum(ch.values()),
+                       "stack_ceil_no_visits": sum(ch.values()) - ch["visits"]}
 
     # ---- 8. stage classes ---------------------------------------------------------------------------------------------
     say("")
