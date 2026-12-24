@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-stream-pool-gate-i9/20261224T143610Z-51ec555ab35d",
+ "ended_at": "2026-12-24T15:17:19Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-pool-gate-i9-20261224T143558Z.log",
+ "outcome": "passed",
+ "pin": "51ec555ab35d71d2bc43a6a87ed1ec205a912a2b",
+ "recipe": "bench-stream-pool-gate-i9",
+ "schema": 1,
+ "started_at": "2026-12-24T14:36:10Z"
+}
