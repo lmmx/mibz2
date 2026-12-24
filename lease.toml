@@ -1,0 +1,14 @@
+id = "decoder-composition--long-phase-fold"
+holder = "codex"
+instance = "c1b2e421ed430eec"
+session = "e98ad6decfec"
+claimed_at = "2026-12-24T09:19:23+00:00"
+expires = "2026-12-24T11:19:23+00:00"
+owned_paths = ["research/composition-probes/long-phase-fold/"]
+mechanisms = ["tile-phase-interior-fold"]
+programmes = ["decoder-composition"]
+question = "Can repeated unedited LONG visits at the same offset modulo a 64-byte CRC group reuse four unreduced PCLMUL lane summaries while spelling, eliminating interior loads and avoiding scalar short-gap joins for 1% whole-call room on fresh Wikidata x4?"
+draws_on = ["research/composition-probes/code-keyed-rle1-crc-census/@b48edda38aa1e0ad51d221862831153ac2708dcf"]
+checkpoint = "research/long-phase-fold"
+base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
+released = false
