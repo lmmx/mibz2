@@ -1,0 +1,65 @@
+27089 cases in 42 s (seed 3923513, mode classic), 0 failures
+       96  both decode, same bytes
+     4025  both fail (BadBlockMagic)
+     3344  both fail (BadCodeLength)
+      773  both fail (BadGroups)
+     2574  both fail (BadHuffmanCode)
+     1688  both fail (BadOrigPtr)
+     2326  both fail (BadSelector)
+       55  both fail (BadSelectors)
+     2923  both fail (BlockCrc)
+      259  both fail (BlockTooLong)
+       79  both fail (Empty)
+       54  both fail (NoSymbols)
+     3729  both fail (NotBz2)
+      341  both fail (Randomised)
+       42  both fail (RunTooLong)
+       67  both fail (RunUnfinished)
+      585  both fail (SelectorOverrun)
+      496  both fail (StreamCrc)
+       35  both fail (TrailingData)
+     3596  both fail (Truncated)
+        2  libbzip2 decodes, this refuses (Randomised)
+577 read-api cases in 42 s (seed 3923513, forward_lanes=false), 0 failures
+patterns: read_to_end=166, prepop=134, partial+drain=130, fill_buf+drain=147; read_to_string_cases=288, short_reader_cases=192
+      160  both decode, same bytes
+       47  both fail (BadBlockMagic)
+       50  both fail (BadCodeLength)
+       13  both fail (BadGroups)
+       25  both fail (BadHuffmanCode)
+       22  both fail (BadOrigPtr)
+       18  both fail (BadSelector)
+        1  both fail (BadSelectors)
+       66  both fail (BlockCrc)
+        9  both fail (BlockTooLong)
+        1  both fail (Empty)
+       41  both fail (NotBz2)
+        3  both fail (Randomised)
+        1  both fail (RunTooLong)
+        6  both fail (RunUnfinished)
+       19  both fail (SelectorOverrun)
+       11  both fail (StreamCrc)
+        1  both fail (TrailingData)
+       83  both fail (Truncated)
+403 cases in 42 s (seed 3923513, mode pipeline), 0 failures
+       64  pipeline: both decode, same bytes
+       30  pipeline: both fail (BadBlockMagic), as the plain decoder
+       47  pipeline: both fail (BadCodeLength), as the plain decoder
+        6  pipeline: both fail (BadGroups), as the plain decoder
+       28  pipeline: both fail (BadHuffmanCode), as the plain decoder
+       11  pipeline: both fail (BadOrigPtr), as the plain decoder
+       10  pipeline: both fail (BadSelector), as the plain decoder
+       71  pipeline: both fail (BlockCrc), as the plain decoder
+        8  pipeline: both fail (BlockTooLong), as the plain decoder
+        3  pipeline: both fail (Randomised), as the plain decoder
+        1  pipeline: both fail (RunTooLong), as the plain decoder
+        1  pipeline: both fail (RunUnfinished), as the plain decoder
+       20  pipeline: both fail (SelectorOverrun), as the plain decoder
+       13  pipeline: both fail (StreamCrc), as the plain decoder
+       90  pipeline: both fail (Truncated), as the plain decoder
+pipeline cases: candidate, cases, cases reaching the pipeline (a job taken overlapped) of those countable, cases with an overlapped job's error, overlapped jobs in all
+       80  mibz2 default 3x3 StreamDecoder::new w1048576 r65536: 25 of 80 reached, 2 with an overlapped error, 40 overlapped jobs
+       81  mibz2 default 3x3 StreamDecoder::new w997 r509: 24 of 81 reached, 0 with an overlapped error, 37 overlapped jobs
+       81  mibz2 default 3x3 BzReader::parallel r4093: not countable (the decoder is not in reach; the constructor is the counted one's)
+       81  mibz2 default 3x3 decode_parallel: not countable (the decoder is not in reach; the constructor is the counted one's)
+       80  mibz2 pipelined 1x3 park+small s4 w100003 r65536: 44 of 80 reached, 0 with an overlapped error, 126 overlapped jobs
