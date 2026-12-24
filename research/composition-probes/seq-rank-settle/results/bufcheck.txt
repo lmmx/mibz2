@@ -1,0 +1,10 @@
+reuse=false bytes=0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1773215553, computed: 1236344641 }, block: Some(0), bit: Some(32) } }
+reuse=false bytes=199000 Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1236352833, computed: 1236344641 }, block: Some(1), bit: Some(94454) } }
+reuse=true bytes=199000 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1773215553, computed: 1236344641 }, block: Some(1), bit: Some(94568) } }
+reuse=true bytes=398000 Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1236352833, computed: 1236344641 }, block: Some(2), bit: Some(188990) } }
+reuse=false bytes=0 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1944278279, computed: 1407407367 }, block: Some(0), bit: Some(32) } }
+reuse=false bytes=899000 Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1407415559, computed: 1407407367 }, block: Some(1), bit: Some(332774) } }
+reuse=true bytes=899000 Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1944278279, computed: 1407407367 }, block: Some(1), bit: Some(332888) } }
+reuse=true bytes=1798000 Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1407415559, computed: 1407407367 }, block: Some(2), bit: Some(665630) } }
+default 8 sticky CRC checks matched B P U
+jcc 8 sticky CRC checks matched B P U

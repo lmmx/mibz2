@@ -1,0 +1,23 @@
+#[test]
+fn rank_storage() {
+    use std::mem::size_of;
+    let before = size_of::<crate::runs::ranks::Ranks>();
+    let after = size_of::<crate::runs::PendingRanks>();
+    assert!(before > after + 3000);
+    eprintln!("rank field {before} -> {after} bytes, Runs {} bytes", size_of::<crate::runs::Runs>());
+    if let Some(dir) = std::env::var_os("SEQ_VERIFY_DIR") {
+        for name in ["wikidata","text","records","random","onebyte","pattern","runs"] {
+            let data = std::fs::read(std::path::Path::new(&dir).join(format!("{name}.bz2"))).unwrap();
+            let mut reader = BzReader::new(data.as_slice());
+            let Inner::Seq(s) = &reader.inner else { unreachable!() };
+            assert!(!s.scratch.runs.ranks.acquired());
+            let mut buf = [0;65536];
+            while reader.read(&mut buf).unwrap() != 0 {}
+            let Inner::Seq(s) = &reader.inner else { unreachable!() };
+            let acquired = s.scratch.runs.ranks.acquired();
+            eprintln!("{name} acquired {acquired}");
+            // Previous diagnostic's prediction, no role in the decoder.
+            assert_eq!(acquired, matches!(name, "wikidata"|"text"));
+        }
+    }
+}
