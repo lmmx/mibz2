@@ -1,15 +1,5 @@
 [
  {
-  "id": "seed-dyn-rope-elim-fused-sealwire",
-  "kind": "seed",
-  "title": "Rope word joins in elimination, fused seal+wire materialisation",
-  "sig": "Arena+ThinQ->Links",
-  "brief": "Arena+ThinQ->Links (budget 46.16; replaces eliminate+seal+wire 56.744). Elimination joins write 8 B rope nodes (left,right) instead of tape copies (x1: 1,647,746 puts, 32.9 MB tape, ~2.7x over the ~12 MB final dictionary); one seal pass in retained-rank order materialises only final band words and writes links[dst..dst+w] = code<<bits|q[k..k+w] in the same band loop. lb 25.60 / est 45.66 (margin 0.5). Exactness Elimination.lean:935, unchecked. Precedent: L16 8 B SLP rules lost 1.110x. Kill first: Python replay of dsl.elim_from_arena with ropes; prune if expansion visits exceed puts. p 0.03.",
-  "prior": "grammar-slp",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-dynamics.md",
-  "priority": 0.515
- },
- {
   "id": "seed-dyn-rope-elim-materialize-strips",
   "kind": "seed",
   "title": "Rope elimination with final-word materialisation at seal (from strips)",
@@ -70,26 +60,6 @@
   "priority": 0.5025
  },
  {
-  "id": "seed-words-chainfold-merge-pass",
-  "kind": "seed",
-  "title": "Exact-chain strip fold as a separate branch-free merge pass",
-  "sig": "Strips+ThinQ->Links",
-  "brief": "Strips+ThinQ->Links (budget 55.98): exact-chain fold with discovery as its own branch-free merge pass over the sorted strips and image_order (lb 0.8 / est 1.5) plus StripCompact stream compaction with gap merge (lb 0.3 / est 0.8); node build untouched (the conservative implementation). Totals lb 50.2 / est 59.9. Downstream savings as the node-build fold (36.09% of strips exact x1; nodes -37.1%, steps -20.4%); the wire share (-19.0 VM ms x4) has an UNKNOWN mechanism. Record precollapse M1: dead strips still branch in node_build. p 0.03.",
-  "prior": "simd-streaming",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
-  "priority": 0.515
- },
- {
-  "id": "seed-words-chainfold-pairedgap",
-  "kind": "seed",
-  "title": "Exact-chain strip fold plus P0 paired-gap layout",
-  "sig": "Strips+ThinQ->Links",
-  "brief": "Strips+ThinQ->Links (budget 55.98): node-build exact-chain fold plus P0 paired-gap (#3449/#3629: B-predecessor v load hoisted into wx >= wy; zero discovery). P0 alone -28.7 VM ms x4 = -3.09 x1 i9, unshipped and VM-only (caveated); 0.63x overlap with the node cut gives ~-1.9 (arena -1.70, eliminate -0.89, seal +0.64). Totals lb 46.0 / est 56.5: the only decomposition whose est is near budget. Next: the fold's removed node emissions on the captures, then the P0 overlap with the node cut. p 0.04.",
-  "prior": "fusion-representation",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
-  "priority": 0.52
- },
- {
   "id": "seed-words-rankcut-level-composition",
   "kind": "seed",
   "title": "Branch-free level-batched nested composition with rank cuts",
@@ -118,16 +88,6 @@
   "prior": "order-monotone",
   "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
   "priority": 0.51
- },
- {
-  "id": "seed-sys-chase-huff-coschedule",
-  "kind": "seed",
-  "title": "Co-schedule next block's Huffman decode inside the chase's idle issue slots",
-  "sig": "RawRuns->Tour",
-  "brief": "RawRuns->Tour (budget 207.28): while block i's 12-lane chase runs, decode block i+1's Huffman symbols in 10-15-symbol chunks between lane rounds. The chase leaves ~22.5 issue slots per hop idle (IPC 1.12; 597 M x1); Huffman needs 336 M instr (56%), L1-resident, no extra fill buffers. FusedChaseHuff est 70.9 (chase x1.20 for spills + 55% unhidden) vs 78.4 separate; lb 48.4. Total est 210.3 fails, lb 187.8. Held: scanner-window-composition (kernel unchanged), low-thread-open-unification (parallel.rs). Chase price is stale (dyn F6). Kill: offline chase+scanner microbench on one block. p 0.04.",
-  "prior": "speculation-repair",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
-  "priority": 0.52
  },
  {
   "id": "seed-sys-wire-run-contract",

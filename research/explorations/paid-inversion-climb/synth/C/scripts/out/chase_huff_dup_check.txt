@@ -1,0 +1,9 @@
+outdir /tmp/claude-0/s/467982003294/scratchpad/chdup_full | cosched_counts.py 0.3 s, drainchk_price.py 0.0 s, cosched_bound.py 65.7 s
+regenerated JSON equals committed: {'cosched_counts.json': True, 'drainchk_price.json': True, 'cosched_bound.json': True}
+[counts] exec/m x1 1.286 dev 1.238; drain share of quanta x1 0.3050 dev 0.2691; pairing perfect 29.20 adjacent-Open 28.63 random 27.15; Open followed by tiny 0.811
+[slots] corrected chase 5.37 cycles a useful hop; idle issue slots 4 x 5.36 - 8.14 = 13.30 a useful hop = 353M x1 (seed's stale figure 597M)
+[C1] saving a batch spill 0/24/48: 19.94/16.68/12.51 cycles; at the 28-uop floor 15.99 -> 9.17 ms x1 gross, ceiling 7.82 after floors 1.35; spill-free (infeasible: 15 GPRs held by the chase) 10.09
+[C1] fused/sequential needed for the bar <= 0.780; model best feasible (spill 24) 0.823, spill-free 0.789
+[C2] drain-filler cap 0.3050 x 29.2 = 8.905 ms x1 (checker 8.905; after floors 8.115; critical path 6.876); body ceiling 3.217, realistic -0.746 (best 0.973, worst -5.567); held out cap 15.135 vs bar 17.7
+DUPLICATE CHECK PASS
+exit=0

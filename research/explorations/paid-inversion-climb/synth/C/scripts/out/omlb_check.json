@@ -626,7 +626,20 @@
     }
    }
   },
-  "v2_own_stream_QLRU-A": {
+  "v2_p3940_FA_LRU": {
+   "kappa": 1.1609,
+   "shipped": [
+    997.6,
+    1004.6
+   ],
+   "late": [
+    932.1,
+    938.7
+   ],
+   "removed": 0.0656,
+   "pool_scale": 0.7797
+  },
+  "v2_own_stream_QLRU-A_first_probe_extrapolated": {
    "kappa_cal": 1.1615,
    "shipped": [
     1282.2,
@@ -733,18 +746,346 @@
     }
    }
   },
-  "v2_p3940_FA_LRU": {
-   "kappa": 1.1609,
+  "v2_own_stream_QLRU-A": {
+   "kappa_cal": 1.1566,
    "shipped": [
-    997.6,
-    1004.6
+    1282.2,
+    1184.8
    ],
    "late": [
-    932.1,
-    938.7
+    1226.9,
+    1136.2
    ],
-   "removed": 0.0656,
-   "pool_scale": 0.7797
+   "removed": 0.0421,
+   "removed_R": 0.0431,
+   "points": {
+    "shipped": {
+     "1.15": {
+      "induced_R": 1274.1,
+      "induced_W": 1177.6,
+      "by_kind": {
+       "scratch": [
+        890.4,
+        858.2
+       ],
+       "tape": [
+        266.5,
+        223.2
+       ],
+       "output": [
+        0.0,
+        889.6
+       ],
+       "dict": [
+        117.2,
+        96.2
+       ]
+      }
+     },
+     "1.2": {
+      "induced_R": 1335.7,
+      "induced_W": 1232.0,
+      "by_kind": {
+       "scratch": [
+        945.8,
+        909.7
+       ],
+       "tape": [
+        271.7,
+        226.1
+       ],
+       "output": [
+        0.0,
+        889.8
+       ],
+       "dict": [
+        118.2,
+        96.2
+       ]
+      }
+     }
+    },
+    "late": {
+     "1.15": {
+      "induced_R": 1218.8,
+      "induced_W": 1129.1,
+      "by_kind": {
+       "scratch": [
+        881.5,
+        849.4
+       ],
+       "tape": [
+        218.9,
+        183.7
+       ],
+       "output": [
+        0.0,
+        889.6
+       ],
+       "dict": [
+        118.4,
+        96.0
+       ]
+      }
+     },
+     "1.2": {
+      "induced_R": 1280.4,
+      "induced_W": 1183.4,
+      "by_kind": {
+       "scratch": [
+        936.7,
+        900.5
+       ],
+       "tape": [
+        224.2,
+        186.8
+       ],
+       "output": [
+        0.0,
+        889.8
+       ],
+       "dict": [
+        119.5,
+        96.1
+       ]
+      }
+     }
+    }
+   }
   }
+ },
+ "D": {
+  "shipped": {
+   "summary": {
+    "induced_R": 1282.7,
+    "induced_W": 1286.2,
+    "by_kind": {
+     "scratch": [
+      947.9,
+      967.2
+     ],
+     "tape": [
+      236.0,
+      223.1
+     ],
+     "output": [
+      0.0,
+      889.9
+     ],
+     "dict": [
+      98.7,
+      95.8
+     ]
+    }
+   },
+   "fills_KB_block_by_job": {
+    "scratch": {
+     "plan": 947.9,
+     "finish": 0.0
+    },
+    "tape": {
+     "plan": 210.6,
+     "finish": 25.4
+    },
+    "dict": {
+     "plan": 91.1,
+     "finish": 7.6
+    }
+   },
+   "writes_finding_line_in_other_L2": {
+    "tape": 19,
+    "dict": 0
+   },
+   "real_lines_x1": {
+    "tape": 38,
+    "dict": 0
+   }
+  },
+  "late": {
+   "summary": {
+    "induced_R": 1217.8,
+    "induced_W": 1222.0,
+    "by_kind": {
+     "scratch": [
+      923.6,
+      942.7
+     ],
+     "tape": [
+      195.3,
+      183.6
+     ],
+     "output": [
+      0.0,
+      889.9
+     ],
+     "dict": [
+      98.9,
+      95.7
+     ]
+    }
+   },
+   "fills_KB_block_by_job": {
+    "scratch": {
+     "plan": 923.6,
+     "finish": 0.0
+    },
+    "tape": {
+     "plan": 170.5,
+     "finish": 24.8
+    },
+    "dict": {
+     "plan": 91.4,
+     "finish": 7.4
+    }
+   },
+   "writes_finding_line_in_other_L2": {
+    "tape": 2169,
+    "dict": 0
+   },
+   "real_lines_x1": {
+    "tape": 4338,
+    "dict": 0
+   }
+  },
+  "extra_snooped_real_lines_x1": 4300,
+  "price_ns_per_line": [
+   0,
+   1,
+   4
+  ],
+  "cost_ms_x1": [
+   0.0,
+   0.004,
+   0.017
+  ]
+ },
+ "E": {
+  "costs_ms_x1_floor_real_high": [
+   0.026,
+   0.069,
+   0.189
+  ],
+  "lock_ms_x1": [
+   0.026,
+   0.065,
+   0.172
+  ],
+  "snoop_ms_x1": [
+   0.0,
+   0.004,
+   0.017
+  ],
+  "rows": {
+   "inventor model, best footprint-consistent (QLRU-A)": {
+    "removed": 0.0643,
+    "pool_scale": 1.0,
+    "removed_B_per_B": 0.174,
+    "inventor_price_pool_all": 1.64,
+    "ceiling_pool_cpi": 1.2,
+    "central_cpi_nowire": 0.71,
+    "capacity_price_low_geo_high": [
+     0.12,
+     0.64,
+     1.54
+    ]
+   },
+   "inventor model, SRRIP (footprint outside the hot set)": {
+    "removed": 0.0738,
+    "pool_scale": 1.0,
+    "removed_B_per_B": 0.2,
+    "inventor_price_pool_all": 1.89,
+    "ceiling_pool_cpi": 1.39,
+    "central_cpi_nowire": 0.82,
+    "capacity_price_low_geo_high": [
+     0.17,
+     0.74,
+     1.77
+    ]
+   },
+   "inventor stream in own FA-LRU": {
+    "removed": 0.0456,
+    "pool_scale": 1.0,
+    "removed_B_per_B": 0.124,
+    "inventor_price_pool_all": 1.16,
+    "ceiling_pool_cpi": 0.85,
+    "central_cpi_nowire": 0.48,
+    "capacity_price_low_geo_high": [
+     0.03,
+     0.43,
+     1.09
+    ]
+   },
+   "own stream (dictionary by swap), FA-LRU": {
+    "removed": 0.0511,
+    "pool_scale": 1.0,
+    "removed_B_per_B": 0.138,
+    "inventor_price_pool_all": 1.3,
+    "ceiling_pool_cpi": 0.95,
+    "central_cpi_nowire": 0.55,
+    "capacity_price_low_geo_high": [
+     0.06,
+     0.49,
+     1.22
+    ]
+   },
+   "own stream, inventor QLRU-A class": {
+    "removed": 0.0421,
+    "pool_scale": 1.0,
+    "removed_B_per_B": 0.114,
+    "inventor_price_pool_all": 1.07,
+    "ceiling_pool_cpi": 0.78,
+    "central_cpi_nowire": 0.44,
+    "capacity_price_low_geo_high": [
+     0.02,
+     0.39,
+     1.0
+    ]
+   },
+   "#3940 head, inventor model QLRU (pool x 0.824)": {
+    "removed": 0.0759,
+    "pool_scale": 0.8238,
+    "removed_B_per_B": 0.169,
+    "inventor_price_pool_all": 1.6,
+    "ceiling_pool_cpi": 1.17,
+    "central_cpi_nowire": 0.69,
+    "capacity_price_low_geo_high": [
+     0.12,
+     0.62,
+     1.5
+    ]
+   },
+   "#3940 head, own stream FA-LRU (pool x 0.780)": {
+    "removed": 0.0656,
+    "pool_scale": 0.7797,
+    "removed_B_per_B": 0.139,
+    "inventor_price_pool_all": 1.3,
+    "ceiling_pool_cpi": 0.95,
+    "central_cpi_nowire": 0.55,
+    "capacity_price_low_geo_high": [
+     0.06,
+     0.49,
+     1.22
+    ]
+   },
+   "held-out shape, inventor model QLRU (pool x 2.157, model-scaled, UNKNOWN)": {
+    "removed": 0.0461,
+    "pool_scale": 2.1571,
+    "removed_B_per_B": 0.269,
+    "inventor_price_pool_all": 2.56,
+    "ceiling_pool_cpi": 1.88,
+    "central_cpi_nowire": 1.13,
+    "capacity_price_low_geo_high": [
+     0.3,
+     1.02,
+     2.4
+    ]
+   }
+  },
+  "checker_ceiling_ms_x1": 1.54,
+  "checker_realistic_ms_x1": 0.44,
+  "checker_realistic_cpi_route_ms_x1": 0.49,
+  "checker_low_ms_x1": 0.02,
+  "bar": 10.58,
+  "clears_bar": false
  }
 }

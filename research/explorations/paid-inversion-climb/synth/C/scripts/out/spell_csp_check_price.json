@@ -1,0 +1,1085 @@
+{
+ "pmu_sha256": "e96f17ea9d0e1050a435b5e6fc8001ce7e5c57beb6e1dd489873e5efca47291b",
+ "streams": {
+  "x1/short": {
+   "codes": 24859530,
+   "visits": 0,
+   "out_bytes": 39235792,
+   "cycles": 73997130.0,
+   "instructions": 287103509.6,
+   "misp_all": 97863.6,
+   "misp_cond": 97797.2,
+   "br_all": 51392758.0,
+   "recovery_cyc": 609359.2,
+   "baclears": 1102.2,
+   "idq_not_deliv": 1271950.8,
+   "ml_l1_miss": 1304365.6,
+   "ml_l2_miss": 157126.2,
+   "ml_l3_hit": 133573.0,
+   "stall_mem": 9096788.8,
+   "stall_l1d": 6941173.2,
+   "rs_sb": 30331.8,
+   "uops_ret": 239176249.8,
+   "ld_sf_block": 11.4,
+   "split_st": 5820672.0,
+   "cycles:u": 73057832.8,
+   "cycles:k": 136605.6,
+   "minor-faults": 0.0,
+   "task-clock": 13.812000000000001
+  },
+  "x1/real": {
+   "codes": 26567581,
+   "visits": 1708051,
+   "out_bytes": 209691304,
+   "cycles": 153954302.8,
+   "instructions": 391340039.0,
+   "misp_all": 1970973.6,
+   "misp_cond": 1970878.2,
+   "br_all": 67357894.4,
+   "recovery_cyc": 11896233.8,
+   "baclears": 4574.4,
+   "idq_not_deliv": 11904465.2,
+   "ml_l1_miss": 2333481.8,
+   "ml_l2_miss": 292251.8,
+   "ml_l3_hit": 262800.8,
+   "stall_mem": 23947161.8,
+   "stall_l1d": 13093300.0,
+   "rs_sb": 1135754.2,
+   "uops_ret": 328798990.4,
+   "ld_sf_block": 155.2,
+   "split_st": 9171106.6,
+   "cycles:u": 153627962.8,
+   "cycles:k": 276105.8,
+   "minor-faults": 0.0,
+   "task-clock": 29.046
+  },
+  "x1/long": {
+   "codes": 1708051,
+   "visits": 1708051,
+   "out_bytes": 170455512,
+   "cycles": 47666480.099999994,
+   "instructions": 104242663.6,
+   "misp_all": 372373.6,
+   "misp_cond": 372332.2,
+   "br_all": 15965847.2,
+   "recovery_cyc": 2274782.2,
+   "baclears": 1185.8,
+   "idq_not_deliv": 2807243.0,
+   "ml_l1_miss": 858939.2,
+   "ml_l2_miss": 82696.6,
+   "ml_l3_hit": 75099.6,
+   "stall_mem": 9650949.6,
+   "stall_l1d": 4872860.0,
+   "rs_sb": 3317690.8,
+   "uops_ret": 89617422.2,
+   "ld_sf_block": 7.8,
+   "split_st": 3344938.8,
+   "cycles:u": 47547440.4,
+   "cycles:k": 110759.6,
+   "minor-faults": 0.0,
+   "task-clock": 9.028
+  },
+  "x1/fix64": {
+   "codes": 26567581,
+   "visits": 1708051,
+   "out_bytes": 148551056,
+   "cycles": 142207385.3,
+   "instructions": 385490779.0,
+   "misp_all": 1619694.0,
+   "misp_cond": 1619580.2,
+   "br_all": 66900964.4,
+   "recovery_cyc": 9752939.6,
+   "baclears": 2926.6,
+   "idq_not_deliv": 8048776.2,
+   "ml_l1_miss": 1473320.8,
+   "ml_l2_miss": 166991.8,
+   "ml_l3_hit": 151828.2,
+   "stall_mem": 19936472.4,
+   "stall_l1d": 10890723.6,
+   "rs_sb": 429996.2,
+   "uops_ret": 324058549.2,
+   "ld_sf_block": 76.0,
+   "split_st": 7424036.0,
+   "cycles:u": 141906227.6,
+   "cycles:k": 257902.4,
+   "minor-faults": 0.0,
+   "task-clock": 26.868000000000002
+  },
+  "x1/sorted64": {
+   "codes": 26567581,
+   "visits": 1708051,
+   "out_bytes": 148551056,
+   "cycles": 107202739.4,
+   "instructions": 385540408.0,
+   "misp_all": 210965.2,
+   "misp_cond": 210863.6,
+   "br_all": 66989781.0,
+   "recovery_cyc": 1323624.6,
+   "baclears": 1444.6,
+   "idq_not_deliv": 2413392.4,
+   "ml_l1_miss": 1859283.6,
+   "ml_l2_miss": 188793.6,
+   "ml_l3_hit": 170724.8,
+   "stall_mem": 14070587.6,
+   "stall_l1d": 9989561.6,
+   "rs_sb": 419183.8,
+   "uops_ret": 324104183.2,
+   "ld_sf_block": 17.8,
+   "split_st": 7427524.2,
+   "cycles:u": 106955007.6,
+   "cycles:k": 203915.8,
+   "minor-faults": 0.0,
+   "task-clock": 20.234
+  },
+  "x1/hot": {
+   "codes": 26567581,
+   "visits": 1708051,
+   "out_bytes": 209691304,
+   "cycles": 151249509.5,
+   "instructions": 391335260.0,
+   "misp_all": 1968253.6,
+   "misp_cond": 1968138.8,
+   "br_all": 67356847.0,
+   "recovery_cyc": 11830684.4,
+   "baclears": 4134.8,
+   "idq_not_deliv": 11770799.0,
+   "ml_l1_miss": 1075304.8,
+   "ml_l2_miss": 159742.4,
+   "ml_l3_hit": 143242.2,
+   "stall_mem": 21057219.2,
+   "stall_l1d": 9280976.6,
+   "rs_sb": 1381072.6,
+   "uops_ret": 328804023.8,
+   "ld_sf_block": 171.4,
+   "split_st": 9171107.0,
+   "cycles:u": 150884761.8,
+   "cycles:k": 277497.4,
+   "minor-faults": 0.0,
+   "task-clock": 28.54
+  },
+  "x1/per": {
+   "codes": 26567581,
+   "visits": 1708051,
+   "out_bytes": 209691304,
+   "cycles": 139355086.89999998,
+   "instructions": 391326017.8,
+   "misp_all": 1372797.8,
+   "misp_cond": 1372696.8,
+   "br_all": 67357282.4,
+   "recovery_cyc": 8162816.6,
+   "baclears": 9921.8,
+   "idq_not_deliv": 10973001.0,
+   "ml_l1_miss": 2035614.6,
+   "ml_l2_miss": 210378.4,
+   "ml_l3_hit": 193983.4,
+   "stall_mem": 27520418.6,
+   "stall_l1d": 17470827.2,
+   "rs_sb": 992065.0,
+   "uops_ret": 328785248.2,
+   "ld_sf_block": 401.4,
+   "split_st": 9158205.0,
+   "cycles:u": 138996429.0,
+   "cycles:k": 255852.8,
+   "minor-faults": 0.0,
+   "task-clock": 26.308
+  },
+  "c00/short": {
+   "codes": 29675691,
+   "visits": 0,
+   "out_bytes": 54713081,
+   "cycles": 89644600.9,
+   "instructions": 342701486.0,
+   "misp_all": 116533.0,
+   "misp_cond": 116444.0,
+   "br_all": 61347367.0,
+   "recovery_cyc": 727763.4,
+   "baclears": 1084.4,
+   "idq_not_deliv": 1473562.2,
+   "ml_l1_miss": 1574735.4,
+   "ml_l2_miss": 149535.2,
+   "ml_l3_hit": 134936.6,
+   "stall_mem": 10807700.2,
+   "stall_l1d": 8049149.8,
+   "rs_sb": 70353.2,
+   "uops_ret": 285493807.8,
+   "ld_sf_block": 11.6,
+   "split_st": 6958406.2,
+   "cycles:u": 89439462.6,
+   "cycles:k": 160835.8,
+   "minor-faults": 0.0,
+   "task-clock": 16.913999999999998
+  },
+  "c00/real": {
+   "codes": 31147029,
+   "visits": 1471338,
+   "out_bytes": 134998812,
+   "cycles": 156865241.3,
+   "instructions": 428356222.2,
+   "misp_all": 1761483.8,
+   "misp_cond": 1761358.0,
+   "br_all": 74704583.0,
+   "recovery_cyc": 10571309.6,
+   "baclears": 1936.4,
+   "idq_not_deliv": 9394400.8,
+   "ml_l1_miss": 2052816.2,
+   "ml_l2_miss": 228402.4,
+   "ml_l3_hit": 212744.8,
+   "stall_mem": 29909991.4,
+   "stall_l1d": 20198580.0,
+   "rs_sb": 392762.8,
+   "uops_ret": 359288819.4,
+   "ld_sf_block": 78.2,
+   "split_st": 8774551.0,
+   "cycles:u": 156503706.0,
+   "cycles:k": 281389.2,
+   "minor-faults": 0.0,
+   "task-clock": 29.582
+  },
+  "c00/long": {
+   "codes": 1471338,
+   "visits": 1471338,
+   "out_bytes": 80285731,
+   "cycles": 30602244.6,
+   "instructions": 85638373.6,
+   "misp_all": 209204.0,
+   "misp_cond": 209161.0,
+   "br_all": 13355308.0,
+   "recovery_cyc": 1260226.4,
+   "baclears": 524.0,
+   "idq_not_deliv": 1427784.6,
+   "ml_l1_miss": 380503.0,
+   "ml_l2_miss": 41957.8,
+   "ml_l3_hit": 37579.4,
+   "stall_mem": 5061885.0,
+   "stall_l1d": 2904527.2,
+   "rs_sb": 806194.8,
+   "uops_ret": 73768324.6,
+   "ld_sf_block": 4.2,
+   "split_st": 1823389.0,
+   "cycles:u": 30544331.4,
+   "cycles:k": 62522.6,
+   "minor-faults": 0.0,
+   "task-clock": 5.8
+  },
+  "c00/fix64": {
+   "codes": 31147029,
+   "visits": 1471338,
+   "out_bytes": 148878713,
+   "cycles": 152544878.39999998,
+   "instructions": 427459030.8,
+   "misp_all": 1574607.8,
+   "misp_cond": 1574460.0,
+   "br_all": 74705562.6,
+   "recovery_cyc": 9472262.4,
+   "baclears": 1938.0,
+   "idq_not_deliv": 7836692.8,
+   "ml_l1_miss": 2157275.2,
+   "ml_l2_miss": 250678.2,
+   "ml_l3_hit": 234291.0,
+   "stall_mem": 21532801.0,
+   "stall_l1d": 12494324.4,
+   "rs_sb": 427415.2,
+   "uops_ret": 358624570.4,
+   "ld_sf_block": 65.0,
+   "split_st": 8332684.2,
+   "cycles:u": 152336932.4,
+   "cycles:k": 271032.6,
+   "minor-faults": 0.0,
+   "task-clock": 28.812
+  },
+  "c00/sorted64": {
+   "codes": 31147029,
+   "visits": 1471338,
+   "out_bytes": 148878713,
+   "cycles": 119941351.7,
+   "instructions": 427520818.0,
+   "misp_all": 237431.0,
+   "misp_cond": 237331.8,
+   "br_all": 74803631.0,
+   "recovery_cyc": 1541056.4,
+   "baclears": 1324.6,
+   "idq_not_deliv": 2697307.4,
+   "ml_l1_miss": 2545689.4,
+   "ml_l2_miss": 281125.2,
+   "ml_l3_hit": 263527.8,
+   "stall_mem": 16423531.2,
+   "stall_l1d": 11726882.6,
+   "rs_sb": 503492.0,
+   "uops_ret": 358670467.4,
+   "ld_sf_block": 21.8,
+   "split_st": 8334490.0,
+   "cycles:u": 119813559.0,
+   "cycles:k": 215528.0,
+   "minor-faults": 0.0,
+   "task-clock": 22.668
+  },
+  "c00/hot": {
+   "codes": 31147029,
+   "visits": 1471338,
+   "out_bytes": 134998812,
+   "cycles": 155473960.60000002,
+   "instructions": 428354713.6,
+   "misp_all": 1760456.2,
+   "misp_cond": 1760316.2,
+   "br_all": 74704574.8,
+   "recovery_cyc": 10548118.8,
+   "baclears": 1817.0,
+   "idq_not_deliv": 9351212.4,
+   "ml_l1_miss": 1615553.2,
+   "ml_l2_miss": 184419.0,
+   "ml_l3_hit": 170088.6,
+   "stall_mem": 20786552.8,
+   "stall_l1d": 10804634.6,
+   "rs_sb": 476752.8,
+   "uops_ret": 359289473.2,
+   "ld_sf_block": 84.8,
+   "split_st": 8774550.4,
+   "cycles:u": 155206053.8,
+   "cycles:k": 270347.6,
+   "minor-faults": 0.0,
+   "task-clock": 29.336000000000002
+  },
+  "c00/per": {
+   "codes": 31147029,
+   "visits": 1471338,
+   "out_bytes": 134998812,
+   "cycles": 132257003.19999999,
+   "instructions": 428323462.6,
+   "misp_all": 749649.6,
+   "misp_cond": 749561.0,
+   "br_all": 74699855.8,
+   "recovery_cyc": 4491918.2,
+   "baclears": 6159.0,
+   "idq_not_deliv": 5595565.6,
+   "ml_l1_miss": 2514174.8,
+   "ml_l2_miss": 257945.6,
+   "ml_l3_hit": 241806.6,
+   "stall_mem": 18403660.2,
+   "stall_l1d": 11713398.8,
+   "rs_sb": 410581.0,
+   "uops_ret": 359250426.0,
+   "ld_sf_block": 278.8,
+   "split_st": 8779777.4,
+   "cycles:u": 132028253.0,
+   "cycles:k": 232524.2,
+   "minor-faults": 0.0,
+   "task-clock": 24.962
+  },
+  "c07/short": {
+   "codes": 29522619,
+   "visits": 0,
+   "out_bytes": 51764629,
+   "cycles": 88855427.4,
+   "instructions": 340935663.6,
+   "misp_all": 115918.4,
+   "misp_cond": 115841.2,
+   "br_all": 61030957.2,
+   "recovery_cyc": 722219.4,
+   "baclears": 719.8,
+   "idq_not_deliv": 1449663.6,
+   "ml_l1_miss": 1496533.0,
+   "ml_l2_miss": 137788.8,
+   "ml_l3_hit": 123376.2,
+   "stall_mem": 16975509.8,
+   "stall_l1d": 13868579.6,
+   "rs_sb": 62162.8,
+   "uops_ret": 284022165.8,
+   "ld_sf_block": 14.2,
+   "split_st": 6919929.8,
+   "cycles:u": 88674357.0,
+   "cycles:k": 157587.4,
+   "minor-faults": 0.0,
+   "task-clock": 16.766
+  },
+  "c07/real": {
+   "codes": 31124328,
+   "visits": 1601709,
+   "out_bytes": 134999768,
+   "cycles": 162954511.8,
+   "instructions": 433832959.4,
+   "misp_all": 1942723.0,
+   "misp_cond": 1942592.2,
+   "br_all": 75530369.0,
+   "recovery_cyc": 11658915.2,
+   "baclears": 2158.0,
+   "idq_not_deliv": 10225823.4,
+   "ml_l1_miss": 2064537.4,
+   "ml_l2_miss": 219681.2,
+   "ml_l3_hit": 204309.2,
+   "stall_mem": 23110385.6,
+   "stall_l1d": 12883615.0,
+   "rs_sb": 422995.2,
+   "uops_ret": 364064636.8,
+   "ld_sf_block": 81.2,
+   "split_st": 8835127.0,
+   "cycles:u": 162616944.8,
+   "cycles:k": 290402.4,
+   "minor-faults": 0.0,
+   "task-clock": 30.75
+  },
+  "c07/long": {
+   "codes": 1601709,
+   "visits": 1601709,
+   "out_bytes": 83235139,
+   "cycles": 33037033.1,
+   "instructions": 92872158.2,
+   "misp_all": 244176.8,
+   "misp_cond": 244149.6,
+   "br_all": 14496230.2,
+   "recovery_cyc": 1466766.4,
+   "baclears": 515.2,
+   "idq_not_deliv": 1685282.2,
+   "ml_l1_miss": 444877.4,
+   "ml_l2_miss": 43109.4,
+   "ml_l3_hit": 38745.2,
+   "stall_mem": 4777236.6,
+   "stall_l1d": 2622440.6,
+   "rs_sb": 564600.0,
+   "uops_ret": 80006987.8,
+   "ld_sf_block": 5.2,
+   "split_st": 1916275.6,
+   "cycles:u": 32962326.6,
+   "cycles:k": 77391.8,
+   "minor-faults": 0.0,
+   "task-clock": 6.236
+  },
+  "c07/fix64": {
+   "codes": 31124328,
+   "visits": 1601709,
+   "out_bytes": 154274005,
+   "cycles": 158259941.4,
+   "instructions": 433200900.6,
+   "misp_all": 1735570.6,
+   "misp_cond": 1735456.0,
+   "br_all": 75571725.0,
+   "recovery_cyc": 10444029.8,
+   "baclears": 2152.0,
+   "idq_not_deliv": 8558078.0,
+   "ml_l1_miss": 2189796.4,
+   "ml_l2_miss": 241636.6,
+   "ml_l3_hit": 225871.8,
+   "stall_mem": 22420118.6,
+   "stall_l1d": 12929595.0,
+   "rs_sb": 477597.2,
+   "uops_ret": 363625607.8,
+   "ld_sf_block": 74.6,
+   "split_st": 8421195.6,
+   "cycles:u": 157974867.4,
+   "cycles:k": 276632.6,
+   "minor-faults": 0.0,
+   "task-clock": 29.887999999999998
+  },
+  "c07/sorted64": {
+   "codes": 31124328,
+   "visits": 1601709,
+   "out_bytes": 154274005,
+   "cycles": 121953704.19999999,
+   "instructions": 433264965.0,
+   "misp_all": 245355.8,
+   "misp_cond": 245242.0,
+   "br_all": 75676943.6,
+   "recovery_cyc": 1583358.2,
+   "baclears": 1237.8,
+   "idq_not_deliv": 2807143.4,
+   "ml_l1_miss": 2646979.0,
+   "ml_l2_miss": 282307.4,
+   "ml_l3_hit": 263689.8,
+   "stall_mem": 16777373.6,
+   "stall_l1d": 11989413.4,
+   "rs_sb": 531601.0,
+   "uops_ret": 363674720.8,
+   "ld_sf_block": 20.6,
+   "split_st": 8420306.6,
+   "cycles:u": 121693409.2,
+   "cycles:k": 221587.0,
+   "minor-faults": 0.0,
+   "task-clock": 23.009999999999998
+  },
+  "c07/hot": {
+   "codes": 31124328,
+   "visits": 1601709,
+   "out_bytes": 134999768,
+   "cycles": 161533324.3,
+   "instructions": 433831402.4,
+   "misp_all": 1942276.4,
+   "misp_cond": 1942139.6,
+   "br_all": 75530072.2,
+   "recovery_cyc": 11634219.6,
+   "baclears": 2085.2,
+   "idq_not_deliv": 10175887.4,
+   "ml_l1_miss": 1558475.2,
+   "ml_l2_miss": 173793.6,
+   "ml_l3_hit": 160273.6,
+   "stall_mem": 21488293.4,
+   "stall_l1d": 10952566.6,
+   "rs_sb": 426600.8,
+   "uops_ret": 364079417.4,
+   "ld_sf_block": 93.0,
+   "split_st": 8835127.2,
+   "cycles:u": 161183960.8,
+   "cycles:k": 278239.4,
+   "minor-faults": 0.0,
+   "task-clock": 30.48
+  },
+  "c07/per": {
+   "codes": 31124328,
+   "visits": 1601709,
+   "out_bytes": 134999768,
+   "cycles": 134335004.2,
+   "instructions": 433793975.6,
+   "misp_all": 789488.0,
+   "misp_cond": 789371.6,
+   "br_all": 75526020.2,
+   "recovery_cyc": 4744848.6,
+   "baclears": 8514.4,
+   "idq_not_deliv": 5817401.0,
+   "ml_l1_miss": 3097192.0,
+   "ml_l2_miss": 338829.4,
+   "ml_l3_hit": 309174.0,
+   "stall_mem": 19827407.0,
+   "stall_l1d": 12916317.0,
+   "rs_sb": 379604.4,
+   "uops_ret": 364017981.2,
+   "ld_sf_block": 269.6,
+   "split_st": 8834576.0,
+   "cycles:u": 133954161.8,
+   "cycles:k": 234807.2,
+   "minor-faults": 0.0,
+   "task-clock": 25.318
+  }
+ },
+ "regimes": {
+  "x1": {
+   "totals": {
+    "m": 26567581,
+    "n": 209697662,
+    "long": 1707792,
+    "pages": 115382,
+    "blocks": 233,
+    "codes_dict": 428487,
+    "short": 24859789,
+    "frac_b": 0.38053247152970143,
+    "b_iters_per_long": 0.9814728067477524,
+    "batches_per_page": 0.26825695752249423
+   },
+   "inventor": {
+    "floor": {
+     "saving_ms": 16.04517114088331,
+     "breakeven": 2.597812068678794,
+     "items": [
+      [
+       "pass 1: one 16 B slot store and true advance per code (all codes)",
+       8.675,
+       "PRICED"
+      ],
+      [
+       "page LONG mask (sign of pre-scaled class codes) and word transitions",
+       0.366,
+       "PRICED"
+      ],
+      [
+       "mask walk per LONG",
+       0.7,
+       "PRICED"
+      ],
+      [
+       "pass 2 fill per LONG: position recovery, loads, exact copy",
+       3.902,
+       "PRICED"
+      ],
+      [
+       "pass 2 class/trip mispredicts",
+       1.302,
+       "UNKNOWN rate"
+      ],
+      [
+       "LONG byte volume residual",
+       0.21,
+       "PRICED"
+      ],
+      [
+       "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+       0.157,
+       "PRICED"
+      ],
+      [
+       "chase: pi lookup, one L1 load a visit",
+       0.0,
+       "UNKNOWN slack"
+      ],
+      [
+       "capture: pi, adv, src and slot tables",
+       0.154,
+       "PRICED"
+      ],
+      [
+       "L1 pressure of the added tables (pessimistic only)",
+       0.0,
+       "UNKNOWN"
+      ],
+      [
+       "guard tail on the shipped path (share of the gross saving)",
+       0.042,
+       "PRICED"
+      ]
+     ]
+    },
+    "realistic": {
+     "saving_ms": 10.932591040837675,
+     "breakeven": 2.0632106812373943,
+     "items": [
+      [
+       "pass 1: one 16 B slot store and true advance per code (all codes)",
+       10.878,
+       "PRICED"
+      ],
+      [
+       "page LONG mask (sign of pre-scaled class codes) and word transitions",
+       0.419,
+       "PRICED"
+      ],
+      [
+       "mask walk per LONG",
+       0.8,
+       "PRICED"
+      ],
+      [
+       "pass 2 fill per LONG: position recovery, loads, exact copy",
+       5.202,
+       "PRICED"
+      ],
+      [
+       "pass 2 class/trip mispredicts",
+       1.996,
+       "UNKNOWN rate"
+      ],
+      [
+       "LONG byte volume residual",
+       0.42,
+       "PRICED"
+      ],
+      [
+       "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+       0.157,
+       "PRICED"
+      ],
+      [
+       "chase: pi lookup, one L1 load a visit",
+       0.544,
+       "UNKNOWN slack"
+      ],
+      [
+       "capture: pi, adv, src and slot tables",
+       0.176,
+       "PRICED"
+      ],
+      [
+       "L1 pressure of the added tables (pessimistic only)",
+       0.0,
+       "UNKNOWN"
+      ],
+      [
+       "guard tail on the shipped path (share of the gross saving)",
+       0.029,
+       "PRICED"
+      ]
+     ]
+    },
+    "pessimistic": {
+     "saving_ms": 3.1322879648702804,
+     "breakeven": 0.44372577094668814,
+     "items": [
+      [
+       "pass 1: one 16 B slot store and true advance per code (all codes)",
+       13.055,
+       "PRICED"
+      ],
+      [
+       "page LONG mask (sign of pre-scaled class codes) and word transitions",
+       0.489,
+       "PRICED"
+      ],
+      [
+       "mask walk per LONG",
+       0.933,
+       "PRICED"
+      ],
+      [
+       "pass 2 fill per LONG: position recovery, loads, exact copy",
+       6.003,
+       "PRICED"
+      ],
+      [
+       "pass 2 class/trip mispredicts",
+       3.471,
+       "UNKNOWN rate"
+      ],
+      [
+       "LONG byte volume residual",
+       0.42,
+       "PRICED"
+      ],
+      [
+       "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+       0.586,
+       "PRICED"
+      ],
+      [
+       "chase: pi lookup, one L1 load a visit",
+       1.361,
+       "UNKNOWN slack"
+      ],
+      [
+       "capture: pi, adv, src and slot tables",
+       0.205,
+       "PRICED"
+      ],
+      [
+       "L1 pressure of the added tables (pessimistic only)",
+       0.544,
+       "UNKNOWN"
+      ],
+      [
+       "guard tail on the shipped path (share of the gross saving)",
+       0.012,
+       "PRICED"
+      ]
+     ]
+    }
+   },
+   "model_a": {
+    "bookkeeping_ms": 5.398238855393846,
+    "pre_tax": 9.31311938421952,
+    "after_tax": {
+     "low": 8.791584698703227,
+     "mid": 8.419059923334446,
+     "high": 8.046535147965665
+    },
+    "no_margin": {
+     "low": 10.320365942550765,
+     "mid": 9.883062300917258,
+     "high": 9.44575865928375
+    },
+    "ceiling": {
+     "low": 15.146641556993842,
+     "mid": 14.50483471135851,
+     "high": 13.86302786572318
+    },
+    "breakeven_margin": 1.5592641972854155,
+    "breakeven_nomargin": 1.8567937750047123
+   },
+   "model_b": {
+    "x1": {
+     "p1": 2.0340493193479405,
+     "p1_prop": 1.9723183390677947,
+     "p1_const": 2.0957802996280863,
+     "p2": 30.043315466817134,
+     "u2": 56.794491707290014,
+     "ship_ms": 31.541549436590866,
+     "pre_tax_nomargin": 9.238489416619991,
+     "pre_tax_margin": 7.682191293433873,
+     "after_tax": {
+      "low": 7.251988581001576,
+      "mid": 6.944700929264221,
+      "high": 6.637413277526866
+     },
+     "after_tax_nomargin": {
+      "low": 8.72113400928927,
+      "mid": 8.351594432624472,
+      "high": 7.982054855959673
+     },
+     "breakeven": 1.2952465592150002,
+     "items": {
+      "pass 1 (all codes)": 11.07145463015187,
+      "pass 2 (LONG fill, mask, walk, recovery, mispredicts, memory stall)": 10.511725836448795,
+      "chase pi load": 0.5443061053062898,
+      "capture tables": 0.17557344806392133,
+      "bookkeeping margin (x1.3 on checkpoints, guards, mask, walk, recovery, chase, tables)": 1.5562981231861166
+     }
+    }
+   },
+   "split": {
+    "long_ms": 5.151239220878009,
+    "short_ms": 4.817892711619868
+   }
+  },
+  "dev": {
+   "totals": {
+    "m": 48882335,
+    "n": 209697662,
+    "long": 2165275,
+    "pages": 202131,
+    "blocks": 233,
+    "codes_dict": 788472,
+    "short": 46717060,
+    "frac_b": 0.1593510808593067,
+    "b_iters_per_long": 0.34213535291031627,
+    "batches_per_page": 0.2621037463976945
+   },
+   "inventor": {
+    "floor": {
+     "saving_ms": 24.60281515568147,
+     "breakeven": 2.993956450344102,
+     "items": [
+      [
+       "pass 1: one 16 B slot store and true advance per code (all codes)",
+       15.961,
+       "PRICED"
+      ],
+      [
+       "page LONG mask (sign of pre-scaled class codes) and word transitions",
+       0.642,
+       "PRICED"
+      ],
+      [
+       "mask walk per LONG",
+       0.887,
+       "PRICED"
+      ],
+      [
+       "pass 2 fill per LONG: position recovery, loads, exact copy",
+       4.669,
+       "PRICED"
+      ],
+      [
+       "pass 2 class/trip mispredicts",
+       1.624,
+       "UNKNOWN rate"
+      ],
+      [
+       "LONG byte volume residual",
+       0.266,
+       "PRICED"
+      ],
+      [
+       "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+       0.265,
+       "PRICED"
+      ],
+      [
+       "chase: pi lookup, one L1 load a visit",
+       0.0,
+       "UNKNOWN slack"
+      ],
+      [
+       "capture: pi, adv, src and slot tables",
+       0.283,
+       "PRICED"
+      ],
+      [
+       "L1 pressure of the added tables (pessimistic only)",
+       0.0,
+       "UNKNOWN"
+      ],
+      [
+       "guard tail on the shipped path (share of the gross saving)",
+       0.064,
+       "PRICED"
+      ]
+     ]
+    },
+    "realistic": {
+     "saving_ms": 16.622235342767993,
+     "breakeven": 2.601762019513046,
+     "items": [
+      [
+       "pass 1: one 16 B slot store and true advance per code (all codes)",
+       20.014,
+       "PRICED"
+      ],
+      [
+       "page LONG mask (sign of pre-scaled class codes) and word transitions",
+       0.734,
+       "PRICED"
+      ],
+      [
+       "mask walk per LONG",
+       1.014,
+       "PRICED"
+      ],
+      [
+       "pass 2 fill per LONG: position recovery, loads, exact copy",
+       6.225,
+       "PRICED"
+      ],
+      [
+       "pass 2 class/trip mispredicts",
+       2.49,
+       "UNKNOWN rate"
+      ],
+      [
+       "LONG byte volume residual",
+       0.532,
+       "PRICED"
+      ],
+      [
+       "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+       0.265,
+       "PRICED"
+      ],
+      [
+       "chase: pi lookup, one L1 load a visit",
+       1.001,
+       "UNKNOWN slack"
+      ],
+      [
+       "capture: pi, adv, src and slot tables",
+       0.323,
+       "PRICED"
+      ],
+      [
+       "L1 pressure of the added tables (pessimistic only)",
+       0.0,
+       "UNKNOWN"
+      ],
+      [
+       "guard tail on the shipped path (share of the gross saving)",
+       0.043,
+       "PRICED"
+      ]
+     ]
+    },
+    "pessimistic": {
+     "saving_ms": 4.375867057338243,
+     "breakeven": 1.5134394299206113,
+     "items": [
+      [
+       "pass 1: one 16 B slot store and true advance per code (all codes)",
+       24.02,
+       "PRICED"
+      ],
+      [
+       "page LONG mask (sign of pre-scaled class codes) and word transitions",
+       0.856,
+       "PRICED"
+      ],
+      [
+       "mask walk per LONG",
+       1.183,
+       "PRICED"
+      ],
+      [
+       "pass 2 fill per LONG: position recovery, loads, exact copy",
+       7.183,
+       "PRICED"
+      ],
+      [
+       "pass 2 class/trip mispredicts",
+       4.33,
+       "UNKNOWN rate"
+      ],
+      [
+       "LONG byte volume residual",
+       0.532,
+       "PRICED"
+      ],
+      [
+       "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+       1.01,
+       "PRICED"
+      ],
+      [
+       "chase: pi lookup, one L1 load a visit",
+       2.504,
+       "UNKNOWN slack"
+      ],
+      [
+       "capture: pi, adv, src and slot tables",
+       0.377,
+       "PRICED"
+      ],
+      [
+       "L1 pressure of the added tables (pessimistic only)",
+       1.001,
+       "UNKNOWN"
+      ],
+      [
+       "guard tail on the shipped path (share of the gross saving)",
+       0.016,
+       "PRICED"
+      ]
+     ]
+    }
+   },
+   "model_a": {
+    "bookkeeping_ms": 8.012075375334796,
+    "pre_tax": 14.218612730167553,
+    "after_tax": {
+     "low": 13.42237041727817,
+     "mid": 12.853625908071468,
+     "high": 12.284881398864766
+    },
+    "no_margin": {
+     "low": 15.691390163572985,
+     "mid": 15.026500749862267,
+     "high": 14.361611336151546
+    },
+    "ceiling": {
+     "low": 23.225057506963307,
+     "mid": 22.24094490073605,
+     "high": 21.25683229450879
+    },
+    "breakeven_margin": 2.2495677176612845,
+    "breakeven_nomargin": 2.489574296154369
+   },
+   "model_b": {
+    "c00": {
+     "p1": 2.0631701834910396,
+     "p1_prop": 2.0017398455725806,
+     "p1_const": 2.124600521409499,
+     "p2": 25.130822267694366,
+     "u2": 55.88447947165672,
+     "ship_ms": 49.9208022366963,
+     "pre_tax_nomargin": 16.785605605452208,
+     "pre_tax_margin": 14.690862792198121,
+     "after_tax": {
+      "low": 13.868174475835026,
+      "mid": 13.280539964147103,
+      "high": 12.692905452459177
+     },
+     "after_tax_nomargin": {
+      "low": 15.845611691546884,
+      "mid": 15.174187467328796,
+      "high": 14.502763243110707
+     },
+     "breakeven": 2.3614604229530625,
+     "items": {
+      "pass 1 (all codes)": 20.66227741680403,
+      "pass 2 (LONG fill, mask, walk, recovery, mispredicts, memory stall)": 11.14835918575741,
+      "chase pi load": 1.0014819709076008,
+      "capture tables": 0.3230780577750461,
+      "bookkeeping margin (x1.3 on checkpoints, guards, mask, walk, recovery, chase, tables)": 2.094742813254089
+     }
+    },
+    "c07": {
+     "p1": 2.09138713459774,
+     "p1_prop": 1.9943983881662242,
+     "p1_const": 2.1883758810292564,
+     "p2": 24.769351965521768,
+     "u2": 55.88447947165672,
+     "ship_ms": 51.85828474844742,
+     "pre_tax_nomargin": 18.600853360362606,
+     "pre_tax_margin": 16.532781937784932,
+     "after_tax": {
+      "low": 15.606946149268975,
+      "mid": 14.94563487175758,
+      "high": 14.284323594246182
+     },
+     "after_tax_nomargin": {
+      "low": 17.5592055721823,
+      "mid": 16.8151714377678,
+      "high": 16.071137303353293
+     },
+     "breakeven": 2.573596725490279,
+     "items": {
+      "pass 1 (all codes)": 20.94486509487745,
+      "pass 2 (LONG fill, mask, walk, recovery, mispredicts, memory stall)": 10.988006264524717,
+      "chase pi load": 1.0014819709076008,
+      "capture tables": 0.3230780577750461,
+      "bookkeeping margin (x1.3 on checkpoints, guards, mask, walk, recovery, chase, tables)": 2.0680714225776735
+     }
+    }
+   }
+  }
+ }
+}

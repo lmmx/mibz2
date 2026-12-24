@@ -73,45 +73,46 @@ def production():
 
 # ----------------------------------------------------------------------------- exact ThinQ layout on a capture
 def thinq_layout(B):
-    """Pass 1's chunk assignment, replayed: thin runs in L order, per byte a chunk chain of 1,008 ranks;
-    the fast path stores 32 B at 2f (f + 16 <= C), the slow path exactly. Returns per chunk the touched byte
-    extent [0, e) inside its 2,048 B stride, in chunk-id order."""
+    """Pass 1's ThinQ chunk assignment, replayed from the shipped `QueuesOf::push` with HAS_GUARD
+    (outq.rs:173-200, 243-330): thin runs in L order; byte a's fill starts at C (no chunk yet); the fast path
+    (w <= 16, fill + w <= C, no epoch crossing) stores 32 B at 2 * fill; otherwise push_slow writes rank by
+    rank, taking a new chunk (id = chunks++) when fill == C. Returns each chunk's touched byte extent [0, e)
+    inside its 2,048 B stride, in chunk-id order (the chunk's place in the work area is id * 2,048)."""
     L = np.asarray(B.L)
     thin = np.asarray(B.thin)
     n = len(L)
-    # maximal runs of (byte, thin) in L order
     key = L.astype(np.int32) * 2 + thin.astype(np.int32)
     cut = np.flatnonzero(np.diff(key)) + 1
     starts = np.concatenate(([0], cut))
     ends = np.concatenate((cut, [n]))
-    fill = {}
-    chunk_of = {}
+    fill = [C] * 256
+    tail = [-1] * 256
     extent = []
-    for s, e in zip(starts, ends):
-        if not thin[s]:
+    rank = 0
+    for s_, e_ in zip(starts, ends):
+        if not thin[s_]:
             continue
-        a = int(L[s])
-        w = int(e - s)
-        # thin runs are at most 16 rows; a longer stretch of thin rows of one byte is several runs only at p
-        while w > 0:
-            take = min(w, 16)
-            f = fill.get(a)
-            if f is None or f == C:
-                chunk_of[a] = len(extent)
-                extent.append(0)
-                f = 0
-            cid = chunk_of[a]
-            if f + 16 <= C:                       # fast path: one 32 B iota store at 2f
-                extent[cid] = max(extent[cid], 2 * f + 32)
-                t = min(take, C - f)
-            else:                                 # slow path: exact, up to the chunk end
-                t = min(take, C - f)
-                extent[cid] = max(extent[cid], 2 * (f + t))
-            fill[a] = f + t
-            w -= t
-            take -= t
-            if take:                              # rest of this run spills into a new chunk
-                w += 0
+        a = int(L[s_])
+        w = int(e_ - s_)
+        lo = rank & 0xFFFF
+        if w <= 16 and fill[a] + w <= C and lo + w < 65536:
+            cid = tail[a]
+            extent[cid] = max(extent[cid], 2 * fill[a] + 32)
+            fill[a] += w
+        else:
+            left = w
+            while left:
+                if fill[a] == C:
+                    tail[a] = len(extent)
+                    extent.append(0)
+                    fill[a] = 0
+                take = min(left, C - fill[a], 4)
+                cid = tail[a]
+                extent[cid] = max(extent[cid], 2 * (fill[a] + take))
+                fill[a] += take
+                left -= take
+        rank += w
+    assert rank == int(thin.sum())
     return extent
 
 

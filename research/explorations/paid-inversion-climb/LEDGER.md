@@ -53,3 +53,10 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb | R01 | c17 | cell-wiring | pruned | ceiling 6.34 est 2.15 p 0.02 | research/explorations/paid-inversion-climb/synth/INV1/wiring.md |
 | climb | R01 | c18 | cell-format | pruned | ceiling 9.4 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/format.md |
 | climb | R01 | c19 | seed-words-chainfold-nodebuild | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-nodebuild.md |
+| climb | R01 | c20 | seed-sys-output-l3-evict | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-sys-output-l3-evict.md |
+| climb | R01 | c21 | seed-words-chainfold-pairedgap | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-pairedgap.md |
+| climb | R01 | c22 | cell-identifiers | pruned | ceiling 9.39 est 0.1 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/identifiers.md |
+| climb | R01 | c23 | cell-identifiers | pruned | ceiling 0.58 est -5.8 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/identifiers.md |
+| climb | R01 | c24 | cell-identifiers | pruned | ceiling 1.95 est 1.11 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/identifiers.md |
+| climb | R01 | c25 | cell-spelling | sub-bar | ceiling 3 est 1.2 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/spelling.md |
+| climb | R01 | c26 | seed-dyn-rope-elim-fused-sealwire | pruned | ceiling 9.11 est -3.24 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-dyn-rope-elim-fused-sealwire.md |

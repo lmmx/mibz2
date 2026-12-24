@@ -235,6 +235,9 @@ def tape_lines(g):
     return nl(512 * g["num_pages"]) if g["open"] else 1
 
 
+STREAM_JOB = [None]   # job type of each access of the last stream_v2 (0 Plan, 1 Finish)
+
+
 def stream_v2(jobs, seq, buf_of, kappa):
     """Own stream. One L3-visible access per line per (job, stage use). Addresses:
     scratch (1<<40 | w<<28 | part<<22 | j); tape (2<<40 | b<<24 | j); input/output new lines;
@@ -242,7 +245,7 @@ def stream_v2(jobs, seq, buf_of, kappa):
     during the seal (last fifth of induction); at capture (chase start) the decoder's set and the Buffer's
     Program set are swapped (program.rs:86-88; the swap time is the same in both arms, only the Buffer
     differs); Finish i reads its Buffer's set in its first 30% (hot random slot reads; first touches)."""
-    T, A, K, W, C = [], [], [], [], []      # time, address, kind, write, core
+    T, A, K, W, C, JT = [], [], [], [], [], []      # time, address, kind, write, core, job type
     nin = nout = 0
     nsets = 0
     dec_set = {}
@@ -287,6 +290,7 @@ def stream_v2(jobs, seq, buf_of, kappa):
             K.append(np.full(ni, INP, np.int8))
             W.append(np.zeros(ni, bool))
             C.append(np.full(ni, w, np.int8))
+            JT.append(np.zeros(ni, np.int8))
             nin += ni
             for p, (name, nlines, ws, rs) in enumerate(scratch_parts(g, kappa)):
                 base = (SCR << 40) + (w << 28) + (p << 22)
@@ -299,6 +303,7 @@ def stream_v2(jobs, seq, buf_of, kappa):
                     K.append(np.full(nlines, SCR, np.int8))
                     W.append(np.full(nlines, wr, bool))
                     C.append(np.full(nlines, w, np.int8))
+                    JT.append(np.zeros(nlines, np.int8))
             if g["open"]:
                 nd = dict_lines(g)
                 a0, a1 = bounds[3]
@@ -308,6 +313,7 @@ def stream_v2(jobs, seq, buf_of, kappa):
                 K.append(np.full(nd, DICT, np.int8))
                 W.append(np.ones(nd, bool))
                 C.append(np.full(nd, w, np.int8))
+                JT.append(np.zeros(nd, np.int8))
             nt = tape_lines(g)
             a0, a1 = bounds[5] if g["open"] else (t0 + 0.99 * P, t1)
             T.append(np.linspace(a0, a1, nt, endpoint=False))
@@ -315,6 +321,7 @@ def stream_v2(jobs, seq, buf_of, kappa):
             K.append(np.full(nt, TAPE, np.int8))
             W.append(np.ones(nt, bool))
             C.append(np.full(nt, w, np.int8))
+            JT.append(np.zeros(nt, np.int8))
         else:
             F = t1 - t0
             nt, no = tape_lines(g), nl(g["out_bytes"])
@@ -323,11 +330,13 @@ def stream_v2(jobs, seq, buf_of, kappa):
             K.append(np.full(nt, TAPE, np.int8))
             W.append(np.zeros(nt, bool))
             C.append(np.full(nt, w, np.int8))
+            JT.append(np.ones(nt, np.int8))
             T.append(np.linspace(t0, t1, no, endpoint=False) + 1e-7)
             A.append((OUTK << 40) + nout + np.arange(no, dtype=np.int64))
             K.append(np.full(no, OUTK, np.int8))
             W.append(np.ones(no, bool))
             C.append(np.full(no, w, np.int8))
+            JT.append(np.ones(no, np.int8))
             nout += no
             if g["open"]:
                 nd = dict_lines(g)
@@ -336,13 +345,14 @@ def stream_v2(jobs, seq, buf_of, kappa):
                 K.append(np.full(nd, DICT, np.int8))
                 W.append(np.zeros(nd, bool))
                 C.append(np.full(nd, w, np.int8))
+                JT.append(np.ones(nd, np.int8))
     t = np.concatenate(T)
     o = np.argsort(t, kind="stable")
     a = np.concatenate(A)[o]
     k = np.concatenate(K)[o]
     wr = np.concatenate(W)[o]
     c = np.concatenate(C)[o]
-    job = None
+    STREAM_JOB[0] = np.concatenate(JT)[o]
     return a, k, wr, c
 
 
@@ -360,12 +370,15 @@ def stream_v1(jobs, seq, buf_of, kappa):
     return a, k, w, np.zeros(a.size, np.int8)
 
 
-def fa_lru(a, k, wr, core=None, l2=False):
+def fa_lru(a, k, wr, core=None, l2=False, job=None):
     """fully associative LRU of L3_LINES; zero fill for output lines and the call's first touch of any other
     line. Returns fills / write-backs by kind and, with l2, per-core LRU L2s (inclusive: an L3 eviction
     back-invalidates) and the count of writes that find the line in another core's L2, by kind."""
     al, kl, wl = a.tolist(), k.tolist(), wr.tolist()
     cl = core.tolist() if core is not None else None
+    jl = job.tolist() if job is not None else [0] * len(al)
+    FJ.clear()
+    FJ.extend([[0, 0] for _ in range(6)])
     d = OrderedDict()
     seen = set()
     fill = [0] * 6
@@ -398,6 +411,7 @@ def fa_lru(a, k, wr, core=None, l2=False):
                 seen.add(ad)
             elif kd != OUTK:
                 fill[kd] += 1
+                FJ[kd][jl[x]] += 1
         if l2:
             cc = cl[x]
             if kd in (TAPE, DICT):
@@ -426,6 +440,9 @@ def fa_lru(a, k, wr, core=None, l2=False):
                         if not hh:
                             del holders[ev]
     return fill, wb, snoop, snoop_any
+
+
+FJ = []   # fills by kind and job type (Plan, Finish) of the last fa_lru
 
 
 def per_block(v, nopen):
@@ -611,7 +628,7 @@ def main():
         res["A"] = A
         save(res, "A")
 
-    if "B" in secs or "C" in secs or "D" in secs:
+    if "B" in secs or "C" in secs or "D" in secs or "Q" in secs:
         blocks = load_blocks()
         jobs, seq = replay(blocks)
         nopen = sum(1 for g in seq if g["open"])
@@ -712,10 +729,7 @@ def main():
             Wt = sum(by.get(x, [0, 0])[1] for x in ("scratch", "tape", "dict"))
             return dict(induced_R=round(R, 1), induced_W=round(Wt, 1), by_kind=by)
         t = time.time()
-        k0 = 1.45
-        r0 = run_q(k0, "shipped")["induced_R"]
-        k1 = round(k0 + (0.1 if r0 < MEAS_R else -0.1), 2)
-        Cres["v2_own_stream_QLRU-A"] = calibrate(run_q, [k0, k1])
+        Cres["v2_own_stream_QLRU-A"] = calibrate(run_q, [1.15, 1.2])
         say(f"[C] own stream, inventor's QLRU-A class: {dict((k, v) for k, v in Cres['v2_own_stream_QLRU-A'].items() if k != 'points')} ({time.time() - t:.0f} s)")
         # #3940: the run records leave the scratch (kappa x (S - runs)/S): own stream, FA-LRU
         def run_v2_3940(kp, arm):
@@ -736,16 +750,48 @@ def main():
         res["C"] = Cres
         save(res, "C")
 
+    if "Q" in secs and "C" not in secs:
+        import l3evict_sim as E
+        def run_q(kp, arm):
+            buf = bs if arm == "shipped" else bl
+            a, k, wr, c = stream_v2(jobs, seq, buf, kp)
+            first = np.zeros(a.size, bool)
+            _, fi = np.unique(a, return_index=True)
+            first[fi] = True
+            z = (k == OUTK) | first
+            cache = E.Cache("QLRU-A", 1)
+            E.Cache.kinds = KN
+            acc = cache.access
+            for ad, kd, w, zz in zip(a.tolist(), k.tolist(), wr.tolist(), z.tolist()):
+                acc(ad, KN[kd], w, zz)
+            by = {x: [round(v[0] * UNIT / 1e3 / nopen, 1), round(v[1] * UNIT / 1e3 / nopen, 1)] for x, v in cache.by.items()}
+            R = sum(by.get(x, [0, 0])[0] for x in ("scratch", "tape", "dict"))
+            Wt = sum(by.get(x, [0, 0])[1] for x in ("scratch", "tape", "dict"))
+            return dict(induced_R=round(R, 1), induced_W=round(Wt, 1), by_kind=by)
+        t = time.time()
+        q = calibrate(run_q, [1.15, 1.2])
+        say(f"[Q] own stream, inventor's QLRU-A class (bracketing points): "
+            f"{dict((k, v) for k, v in q.items() if k != 'points')} ({time.time() - t:.0f} s)")
+        cur = json.load(open(JSON_OUT))
+        res["C"] = cur["C"]
+        res["C"]["v2_own_stream_QLRU-A_first_probe_extrapolated"] = res["C"].pop("v2_own_stream_QLRU-A", None)
+        res["C"]["v2_own_stream_QLRU-A"] = q
+        save(res, "C")
+
     if "D" in secs:
         kc2 = res["C"]["v2_own_stream_FA_LRU"]["kappa_cal"]
         Dres = {}
         for arm, buf in (("shipped", bs), ("late", bl)):
             t = time.time()
             a, k, wr, c = stream_v2(jobs, seq, buf, kc2)
-            f, wb, sn, sna = fa_lru(a, k, wr, core=c, l2=True)
+            f, wb, sn, sna = fa_lru(a, k, wr, core=c, l2=True, job=STREAM_JOB[0])
             s = summarise(f, wb, nopen)
-            Dres[arm] = dict(summary=s, writes_finding_line_in_other_L2={KN[x]: sn[x] for x in (TAPE, DICT)},
+            fj = {KN[x]: dict(plan=per_block(FJ[x][0], nopen), finish=per_block(FJ[x][1], nopen))
+                  for x in (SCR, TAPE, DICT)}
+            Dres[arm] = dict(summary=s, fills_KB_block_by_job=fj,
+                             writes_finding_line_in_other_L2={KN[x]: sn[x] for x in (TAPE, DICT)},
                              real_lines_x1={KN[x]: round(sn[x] * 8 / COPIES) for x in (TAPE, DICT)})
+            say(f"[D] {arm}: fills KB/block by job {fj}")
             say(f"[D] {arm}: writes that find the line in another core's L2 (scaled lines x4) "
                 f"tape {sn[TAPE]} dict {sn[DICT]}; real lines x1 {Dres[arm]['real_lines_x1']} ({time.time() - t:.0f} s)")
         extra = Dres["late"]["real_lines_x1"]["tape"] - Dres["shipped"]["real_lines_x1"]["tape"]
@@ -767,22 +813,48 @@ def main():
         snoopc = D.get("cost_ms_x1", [0, 0, 0])
         costs = [round(lock[i] + snoopc[i], 3) for i in range(3)]
         rows = {}
-        for name, rem in (("inventor model (QLRU-A, best footprint-consistent)", inv_best),
-                          ("inventor stream in own FA-LRU", v1),
-                          ("own stream (dictionary by swap), FA-LRU", own),
-                          ("own stream, inventor QLRU-A class", ownq)):
+        models = [("inventor model, best footprint-consistent (QLRU-A)", inv_best, 1.0),
+                  ("inventor model, SRRIP (footprint outside the hot set)", inv.get("SRRIP", {}).get("removed"), 1.0),
+                  ("inventor stream in own FA-LRU", v1, 1.0),
+                  ("own stream (dictionary by swap), FA-LRU", own, 1.0),
+                  ("own stream, inventor QLRU-A class", ownq, 1.0)]
+        p39 = A.get("p3940_QLRU", {})
+        if p39:
+            models.append(("#3940 head, inventor model QLRU (pool x 0.824)", p39["removed"], 2119.6 / 2572.8))
+        c39 = C.get("v2_p3940_FA_LRU")
+        if c39:
+            models.append(("#3940 head, own stream FA-LRU (pool x %.3f)" % c39["pool_scale"], c39["removed"],
+                           c39["pool_scale"]))
+        models.append(("held-out shape, inventor model QLRU (pool x 2.157, model-scaled, UNKNOWN)", 0.0461,
+                       5549.9 / 2572.8))
+        for name, rem, scale in models:
             if rem is None:
                 continue
-            bb = rem * INDUCED_BB
-            rows[name] = dict(removed=rem, removed_B_per_B=round(bb, 3),
-                              ceiling_pool_all=round(POOL * rem - costs[0], 2),
-                              ceiling_pool_cpi=round(POOL_CPI * rem - costs[0], 2),
-                              realistic_cpi_nowire=round(POOL_CPI_NOWIRE * rem - costs[1], 2),
-                              capacity_price=[round(bb * p - c, 2) for p, c in zip(CAP_PRICE, (costs[0], costs[1], costs[2]))])
+            bb = rem * INDUCED_BB * scale
+            rows[name] = dict(removed=rem, pool_scale=round(scale, 4), removed_B_per_B=round(bb, 3),
+                              inventor_price_pool_all=round(POOL * scale * rem - costs[0], 2),
+                              ceiling_pool_cpi=round(POOL_CPI * scale * rem - costs[0], 2),
+                              central_cpi_nowire=round(POOL_CPI_NOWIRE * scale * rem - costs[1], 2),
+                              capacity_price_low_geo_high=[round(bb * CAP_PRICE[0] - costs[2], 2),
+                                                           round(bb * CAP_PRICE[1] - costs[1], 2),
+                                                           round(bb * CAP_PRICE[2] - costs[0], 2)])
+        x1 = [r for n, r in rows.items() if not n.startswith(("#3940", "held-out"))]
+        fc = [rows["inventor model, best footprint-consistent (QLRU-A)"]] + \
+            [r for n, r in rows.items() if n.startswith(("inventor stream", "own stream"))]
+        ownrows = [r for n, r in rows.items() if n.startswith("own stream")]
+        ceiling = max(max(r["capacity_price_low_geo_high"][2], r["ceiling_pool_cpi"]) for r in fc)
+        realistic = float(np.mean([r["capacity_price_low_geo_high"][1] for r in ownrows]))
+        realistic_cpi = float(np.mean([r["central_cpi_nowire"] for r in ownrows]))
+        low = min(r["capacity_price_low_geo_high"][0] for r in ownrows)
         res["E"] = dict(costs_ms_x1_floor_real_high=costs, lock_ms_x1=[round(x, 3) for x in lock],
-                        snoop_ms_x1=snoopc, rows=rows)
+                        snoop_ms_x1=snoopc, rows=rows,
+                        checker_ceiling_ms_x1=round(ceiling, 2), checker_realistic_ms_x1=round(realistic, 2),
+                        checker_realistic_cpi_route_ms_x1=round(realistic_cpi, 2), checker_low_ms_x1=round(low, 2),
+                        bar=BAR, clears_bar=ceiling >= BAR)
         for k_, v in rows.items():
             say(f"[E] {k_}: {v}")
+        say(f"[E] checker: ceiling {ceiling:.2f}, realistic {realistic:.2f} (CPI route {realistic_cpi:.2f}), "
+            f"low {low:.2f} ms x1; costs floor/real/high {costs}; bar {BAR}")
         save(res, "E")
 
     if "F" in secs:

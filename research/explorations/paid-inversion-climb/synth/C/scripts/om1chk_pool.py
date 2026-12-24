@@ -511,7 +511,8 @@ def main():
     # ------------------------------------------------------------------ 4. heavy-tailed block times (W 24 vs 40)
     rng = random.Random(7)
     res["heavy_tail"] = {}
-    for label, every, mult in (("1 in 50 Plans x10", 50, 10.0), ("1 in 20 Plans x6", 20, 6.0), ("1 in 200 x30", 200, 30.0)):
+    for label, every, mult in (("1 in 50 Plans x10", 50, 10.0), ("1 in 20 Plans x6", 20, 6.0), ("1 in 200 x30", 200, 30.0),
+                              ("1 in 20 Plans x3", 20, 3.0), ("1 in 10 Plans x2", 10, 2.0)):
         Bh = [dict(g) for g in B]
         for k, g in enumerate(Bh):
             if g["open"] and rng.random() < 1.0 / every:

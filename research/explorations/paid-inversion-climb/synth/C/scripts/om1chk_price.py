@@ -48,7 +48,7 @@ rem = arm["removed_by_policy"]
 fc = {p: rem[p] for p in ("LRU", "QLRU", "QLRU-A")}            # footprint-consistent policies
 a = pool["policies"]["affine:4:0:24"]
 s = pool["policies"]["shipped"]
-extra_cross = (932 - 290 - a["own_finish_open"]) / 4            # x1 blocks
+extra_cross = (642 - a["own_finish_open"]) / 4       # x1 blocks: measured own finishes 642 (= 932 - 290), model OM1
 items = {
     "hand-off": [extra_cross * u * 1e-3 for u in (0.3, 2.0, 6.0)],
     "extra Buffer first touch": [(a["late_bind_buffers"] - s["late_bind_buffers"]) * 285e3 / 4096 * 5308 / 4.9e9
@@ -58,7 +58,7 @@ items = {
 }
 cost = [sum(v[i] for v in items.values()) for i in range(3)]
 POOL = 25.96
-inv = dict(ceiling=POOL * max(fc.values()) - cost[0], realistic=17.5 * rem["QLRU-A"] - cost[1],
+inv = dict(ceiling=POOL * max(fc.values()) - cost[0], realistic=POOL * 0.674 * rem["QLRU-A"] - cost[1],
            low=POOL * 0.5 * min(fc.values()) - cost[2], srrip_ceiling=POOL * rem["SRRIP"] - cost[0])
 res["inventor_recomputed"] = dict(removed=rem, extra_cross_x1=extra_cross,
                                   cost_items={k: [round(x, 3) for x in v] for k, v in items.items()},
@@ -112,7 +112,7 @@ for d in R:
         e["cu"].append(d["counts"]["cycles:u"])
         e["ck"].append(d["counts"]["cycles:k"])
         e["flt"].append(d["counts"]["minor-faults"])
-    if d.get("phase") == "time":
+    if d.get("phase") == "time" and "call_us" in d["result"]:
         e["call"].append(d["result"]["call_us"] / 1e3)
         e["ut"].append(d["result"]["ut_us"] / 1e3)
         e["st"].append(d["result"]["st_us"] / 1e3)
@@ -171,7 +171,18 @@ d_bb = (2.42 - 1.84, 2.61 - 1.76)
 c194 = (0.006 * 1039 / 4, 0.02 * 1039 / 4)
 pl, ph = c194[0] / d_bb[1], c194[1] / d_bb[0]
 pg_ = (pl * ph) ** 0.5
-rm_bb = {k: induced_bb * v for k, v in dict(model=real, alt_low=min(v["removed"] for v in sweep.values())).items()}
+alt_low = min([v["removed"] for v in sweep.values()] + ([x for x in ident.values() if x is not None] if ident else []))
+rm_bb = {k: induced_bb * v for k, v in dict(model=real, alt_low=alt_low).items()}
+# per-line prices: cycles a removed line implied by each price (x1: 233 blocks; one B/B = OUT_X4/4 bytes)
+lines_per_BB = OUT_X4 / 4 / 64
+cyc_line = lambda ms_per_BB: ms_per_BB * 1e-3 * 4.9e9 / lines_per_BB
+read_lines_removed = 1282.2e3 / 64 * 233 * real          # induced read lines a call x1 removed (model, QLRU-A)
+per_line = dict(L194_cycles_a_line=[round(cyc_line(x), 1) for x in (pl, pg_, ph)],
+                inventor_implied_cycles_a_line=dict(
+                    ceiling=round(cyc_line((inv["ceiling"] + cost[0]) / (induced_bb * best)), 1),
+                    realistic=round(cyc_line((inv["realistic"] + cost[1]) / (induced_bb * real)), 1)),
+                distillate_3666_cycles_a_spilled_line=3.0,
+                saving_at_3_cycles_a_read_line_ms_x1=round(read_lines_removed * 3.0 / 4.9e9 * 1e3 - cost[1], 2))
 # first-touch DRAM-rate coupling (w-feed-w-composition.md C.3: 4,270 cycles a fault at 9.42 GB/s, 5,308 at 25.39;
 # slope 65.0 below the operating point), at the shipped wall: shown, NOT credited (the record's own convention)
 faults_x1 = c10["faults"] / 4
@@ -199,6 +210,11 @@ p39 = {pol: dict(pool_cpi_ms_x1=round(v["pool_ms_x1"] * cb / POOL, 2),
                  realistic_no_wiring=round(v["pool_ms_x1"] * cbw / POOL * v["arms"]["affine_4_0_24-late"]["removed"]
                                            - cost[1], 2))
        for pol, v in op["p3940"].items() if "affine_4_0_24-late" in v["arms"]}
+# #3940 also removes Pass 1's route excess (w-feed-w-composition.md:275): its whole CPI part leaves the base
+cb39 = cb - base["pass1"]["cpi_part_ms_x1"]
+p39_nopass1 = {pol: dict(base_ms_x1=round(cb39 * v["pool_ms_x1"] / (POOL - base["pass1"]["route_excess_ms_x1"]) * 1.0, 2),
+                         ceiling=round(cb39 * v["arms"]["affine_4_0_24-late"]["removed"] - cost[0], 2))
+               for pol, v in op["p3940"].items() if "affine_4_0_24-late" in v["arms"]}
 ho = {pol: {a_: dict(recovered_attr1_cpi_ms_x1=round(x["recovered_attr1_ms_x1"] * cb / POOL, 2), removed=x["removed"])
             for a_, x in v["arms"].items()} for pol, v in op["heldout"].items()}
 ho_best = max(x["recovered_attr1_cpi_ms_x1"] for v in ho.values() for x in v.values())
@@ -209,7 +225,8 @@ res["checker"] = dict(cost_floor_real_high=[round(x, 3) for x in cost], handoff_
                       removed_B_per_B={k: round(v, 3) for k, v in rm_bb.items()},
                       induced_B_per_B_insitu10=round(induced_bb, 3),
                       savings_master={k: round(v, 2) for k, v in sav.items()},
-                      p3940=p39, heldout=ho, heldout_best_attr1_cpi_ms_x1=ho_best,
+                      p3940=p39, p3940_cpi_base_without_pass1=dict(cpi_base_ms_x1=round(cb39, 2), by_policy=p39_nopass1),
+                      per_line=per_line, heldout=ho, heldout_best_attr1_cpi_ms_x1=ho_best,
                       first_touch_coupling_band=band, bar=BAR,
                       wall_at_0_385={k: round(v * 0.385, 2) for k, v in sav.items()})
 say("4. checker:", json.dumps(res["checker"], indent=1))

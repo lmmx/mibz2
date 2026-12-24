@@ -1,6 +1,6 @@
-# Climb ranking (checkpoint 3)
+# Climb ranking (checkpoint 4)
 
-Tasks done 17 of 120; search effort: inventors 17, checkers 11, feed polls 9 (search effort is never charged to the decoder).
+Tasks done 21 of 120; search effort: inventors 21, checkers 11, feed polls 10 (search effort is never charged to the decoder).
 Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured prices; none is a measured wall time. Native implementation and timing stay held until the blind calibration in ../synth/CAL passes.
 
 ## Shortlist (realistic saving >= bar, reproduced, semantics checked or proved)
@@ -15,8 +15,9 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 
 - c9 Pre-paired literals on the exact-chain fold, one shared two-order walk: ceiling 10.4, est 2.6 (research/explorations/paid-inversion-climb/synth/INV1/bands.md)
 - c6 One-YMM recency head: vperm2i128 + 2 vpshufb + vpor on lane-regrouped STEPS rows, one-regi...: ceiling 3.81, est 1.5 (research/explorations/paid-inversion-climb/synth/INV1/mtf.md)
+- c25 S2: the shipped single-pass loop over the ClassTape representation (pre-scaled signed code...: ceiling 3, est 1.2 (research/explorations/paid-inversion-climb/synth/INV1/spelling.md)
 
-## Pruned (17)
+## Pruned (23)
 
 - c1 STOP for Syms -> Runs: AVX2 slot floor caps any exact MTF/RLE2 body at 8.53 ms x...: inventor STOP: Every exact body for Syms -> Runs on the AVX2 i9 has a charged ceiling of at most 8.53 ms x1, below the 10.58 bar, even with free bitmaps, a trimmed walk and mispredicts granted. The bi... (research/explorations/paid-inversion-climb/synth/INV1/mtf.md)
 - c2 STOP: two-loop joint-front levers on #3940 (LUT shape, handoff, MTF list, carrie...: inventor STOP: Every two-loop lever's free-oracle ceiling is below the 10.58 bar: the largest is MTF moves free at 10.35, and that oracle is unattainable by rigidity. The one oracle over the bar, ever... (research/explorations/paid-inversion-climb/synth/INV1/front-joint.md)
@@ -36,22 +37,24 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 - the test ... (research/explorations/paid-inversion-climb/synth/INV1/wiring.md)
 - c18 STOP (duplicate): climb instance w already covers the cell-format question; its ...: inventor STOP: The principal redirect gives this cell to instance w, which completed it as a STOP; both its sub-bar pieces are checked STOPs. The independent re-verification confirms the STOP. w's wit... (research/explorations/paid-inversion-climb/synth/INV1/format.md)
 - c19 STOP (duplicate): climb instance b already covers the seed pick seed-words-chain...: inventor STOP: The principal's redirect (f10c0d257a) assigns this seed pick to climb instance b, and that file tells an instance-a inventor to return exactly this STOP. Instance b's record is complete... (research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-nodebuild.md)
+- c20 STOP (duplicate): climb instance b already covers the seed pick seed-sys-output-...: inventor STOP: The redirect file names this exact outcome: one STOP candidate with key seed-sys-output-l3-evict-covered-by-b and the redirect path as witness. b's record is complete and checked. The b... (research/explorations/paid-inversion-climb/synth/C/seed-sys-output-l3-evict.md)
+- c21 STOP (duplicate): climb instance b already covers the seed pick seed-words-chain...: inventor STOP: The principal's redirect (f10c0d257a) wrote this file as a stub that tells an instance-a inventor to return exactly this STOP. I checked the claim rather than trusting it. Instance b pr... (research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-pairedgap.md)
+- c22 STOP for the identifier sector: no exact single body makes identifier visits che...: inventor STOP: Every direction's ceiling, with every cost at its floor, is below 10.58 on x1. The maximum is 9.39, and only as an unreachable relaxation (perfect pairing with free selection, which Lea... (research/explorations/paid-inversion-climb/synth/INV1/identifiers.md)
+- c23 The (L,F) pair decision moved into Pass 1 via a ThinBits bit-field read per thin...: inventor STOP: The ceiling with classification at the 4-wide floor is 0.58 ms x1 (5.11 even with free classification), far below 10.58. The realistic saving is -5.8 ms x1 (-7.9 held-out). Moving the d... (research/explorations/paid-inversion-climb/synth/INV1/identifiers.md)
+- c24 RankCert16: window-certified 16-entry MTF head (one XMM shuffle, no far check, i...: inventor STOP: The standalone ceiling is 1.95 ms x1 (2.27 held-out) and the realistic saving 1.11 (1.27 held-out), well below 10.58. Even on top of c1's generous floor body the total is 9.17 (10.25 wi... (research/explorations/paid-inversion-climb/synth/INV1/identifiers.md)
+- c26 STOP (duplicate): climb instance b already covers the seed pick seed-dyn-rope-el...: inventor STOP: The principal redirect (f10c0d257a) gives this seed pick to climb instance b. b built, priced and checked it: b2 is a STOP (best rope body V3, ceiling 5.49, est -3.24 x1) and b12 is a c... (research/explorations/paid-inversion-climb/synth/C/seed-dyn-rope-elim-fused-sealwire.md)
 
 ## Queue
 
-- seed-dyn-rope-elim-fused-sealwire (seed, priority 0.52)
 - seed-dyn-rope-elim-materialize-strips (seed, priority 0.51)
 - seed-dyn-class-string-matching-prune (seed, priority 0.50)
 - seed-dyn-census-floor-order (seed, priority 0.50)
 - seed-dyn-rope-elim-materialize-arena (seed, priority 0.51)
 - seed-dyn-links-tour-chase-prunes (seed, priority 0.50)
 - seed-dyn-bands-tour-chase-prunes (seed, priority 0.50)
-- seed-words-chainfold-merge-pass (seed, priority 0.52)
-- seed-words-chainfold-pairedgap (seed, priority 0.52)
 - seed-words-rankcut-level-composition (seed, priority 0.52)
 - seed-words-chainfold-strips-bands (seed, priority 0.51)
 - seed-words-aa-interval-fused-sealwire (seed, priority 0.51)
-- seed-sys-chase-huff-coschedule (seed, priority 0.52)
 - seed-sys-wire-run-contract (seed, priority 0.52)
 - seed-sys-chase-mtf-coschedule (seed, priority 0.51)
 - seed-sys-copy-phrase-spell (seed, priority 0.51)

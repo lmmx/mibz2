@@ -1,0 +1,42 @@
+PMU bundle sha256 e96f17ea9d0e1050a435b5e6fc8001ce7e5c57beb6e1dd489873e5efca47291b (matches bundle.sha256)
+  c00  long  cycles    30.60M  per unit 20.799  slots  50.14  stall_mem 3.440  misp 0.142  (unit = LONG, n 1,471,338)
+  c00  real  cycles   156.87M  per unit  5.036  slots  11.54  stall_mem 0.960  misp 0.057  (unit = code, n 31,147,029)
+  c00  short cycles    89.64M  per unit  3.021  slots   9.62  stall_mem 0.364  misp 0.004  (unit = code, n 29,675,691)
+  c07  long  cycles    33.04M  per unit 20.626  slots  49.95  stall_mem 2.983  misp 0.152  (unit = LONG, n 1,601,709)
+  c07  real  cycles   162.95M  per unit  5.236  slots  11.70  stall_mem 0.743  misp 0.062  (unit = code, n 31,124,328)
+  c07  short cycles    88.86M  per unit  3.010  slots   9.62  stall_mem 0.575  misp 0.004  (unit = code, n 29,522,619)
+  x1   long  cycles    47.67M  per unit 27.907  slots  52.47  stall_mem 5.650  misp 0.218  (unit = LONG, n 1,708,051)
+  x1   real  cycles   153.95M  per unit  5.795  slots  12.38  stall_mem 0.901  misp 0.074  (unit = code, n 26,567,581)
+  x1   short cycles    74.00M  per unit  2.977  slots   9.62  stall_mem 0.366  misp 0.004  (unit = code, n 24,859,530)
+
+== x1: inventor floor 16.05 / realistic 10.93 / pessimistic 3.13 ms x1 (reproduced by importing spell_csp_price.py)
+  Model A: bookkeeping at inventor rates 5.40 ms; x1.3 margin -> pre-tax 9.31; after tax low/mid/high 8.79 / 8.42 / 8.05  (no margin: 10.32 / 9.88 / 9.45)
+  ceiling (inventor floor case, tax low/mid): 15.15 / 14.50
+  Model A break-even pass 1 (mid tax): 1.559 cyc/code with margin, 1.857 without (inventor, no tax: 2.063; floor 1.594)
+  Model B [x1]: shipped 31.54 ms (real stream x 1.000); pass 1 1.972-2.096 (central 2.034) cyc/code at short-stream slot rate 3.232 (3.685 non-stall); pass 2 30.04 cyc/LONG (56.8 uops at 3.114/cycle + stall 5.65 + misp 0.248 x 24.8)
+        11.071 ms  pass 1 (all codes)
+        10.512 ms  pass 2 (LONG fill, mask, walk, recovery, mispredicts, memory stall)
+         0.544 ms  chase pi load
+         0.176 ms  capture tables
+         1.556 ms  bookkeeping margin (x1.3 on checkpoints, guards, mask, walk, recovery, chase, tables)
+    saving pre-tax 9.24 (no margin) / 7.68 (margin); after tax low/mid/high 7.25 / 6.94 / 6.64 (no margin 8.72 / 8.35 / 7.98); break-even pass 1 1.295 cyc/code
+    split (no margin, pre-tax): LONG part 5.15 ms (L257 control-flow ceiling 6.3-7.1), short part 4.82 ms, whole-set chase+tables 0.72 ms
+
+== dev: inventor floor 24.60 / realistic 16.62 / pessimistic 4.38 ms x1 (reproduced by importing spell_csp_price.py)
+  Model A: bookkeeping at inventor rates 8.01 ms; x1.3 margin -> pre-tax 14.22; after tax low/mid/high 13.42 / 12.85 / 12.28  (no margin: 15.69 / 15.03 / 14.36)
+  ceiling (inventor floor case, tax low/mid): 23.23 / 22.24
+  Model A break-even pass 1 (mid tax): 2.250 cyc/code with margin, 2.490 without (inventor, no tax: 2.602; floor 1.594)
+  Model B [c00]: shipped 49.92 ms (real stream x 1.553); pass 1 2.002-2.125 (central 2.063) cyc/code at short-stream slot rate 3.185 (3.621 non-stall); pass 2 25.13 cyc/LONG (55.9 uops at 3.610/cycle + stall 3.44 + misp 0.254 x 24.4)
+        20.662 ms  pass 1 (all codes)
+        11.148 ms  pass 2 (LONG fill, mask, walk, recovery, mispredicts, memory stall)
+         1.001 ms  chase pi load
+         0.323 ms  capture tables
+         2.095 ms  bookkeeping margin (x1.3 on checkpoints, guards, mask, walk, recovery, chase, tables)
+    saving pre-tax 16.79 (no margin) / 14.69 (margin); after tax low/mid/high 13.87 / 13.28 / 12.69 (no margin 15.85 / 15.17 / 14.50); break-even pass 1 2.361 cyc/code
+  Model B [c07]: shipped 51.86 ms (real stream x 1.553); pass 1 1.994-2.188 (central 2.091) cyc/code at short-stream slot rate 3.196 (3.951 non-stall); pass 2 24.77 cyc/LONG (55.9 uops at 3.587/cycle + stall 2.98 + misp 0.254 x 24.4)
+        20.945 ms  pass 1 (all codes)
+        10.988 ms  pass 2 (LONG fill, mask, walk, recovery, mispredicts, memory stall)
+         1.001 ms  chase pi load
+         0.323 ms  capture tables
+         2.068 ms  bookkeeping margin (x1.3 on checkpoints, guards, mask, walk, recovery, chase, tables)
+    saving pre-tax 18.60 (no margin) / 16.53 (margin); after tax low/mid/high 15.61 / 14.95 / 14.28 (no margin 17.56 / 16.82 / 16.07); break-even pass 1 2.574 cyc/code

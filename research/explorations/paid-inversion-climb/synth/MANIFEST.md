@@ -56,6 +56,6 @@ rerun the witness commands named there (scripts under synth/C/scripts/).
 
 ## Running at generation
 
-- a: inv:cell-identifiers, chk:cell-spelling:1, chk:cell-spelling:2, inv:feed-feed-scratch-residency, chk:cell-output-memory:1, chk:cell-output-memory:2, feed:9, ckpt:3
+- a: inv:cell-identifiers, chk:cell-spelling:1, chk:cell-spelling:2, inv:feed-feed-scratch-residency, chk:cell-output-memory:1, chk:cell-output-memory:2, feed:9, inv:seed-words-chainfold-pairedgap
 - b: inv:seed-sys-wire-run-contract, inv:seed-sys-copy-phrase-spell
 - w: (none)

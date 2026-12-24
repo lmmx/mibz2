@@ -1365,6 +1365,40 @@
     "idle_share": 0.5726,
     "waits": 165
    }
+  },
+  "1 in 20 Plans x3": {
+   "shipped": {
+    "makespan_ms": 155.48,
+    "idle_share": 0.0417,
+    "waits": 120
+   },
+   "affine_4_W40": {
+    "makespan_ms": 152.39,
+    "idle_share": 0.0223,
+    "waits": 55
+   },
+   "OM1": {
+    "makespan_ms": 168.37,
+    "idle_share": 0.115,
+    "waits": 326
+   }
+  },
+  "1 in 10 Plans x2": {
+   "shipped": {
+    "makespan_ms": 148.17,
+    "idle_share": 0.005,
+    "waits": 32
+   },
+   "affine_4_W40": {
+    "makespan_ms": 147.86,
+    "idle_share": 0.0029,
+    "waits": 19
+   },
+   "OM1": {
+    "makespan_ms": 151.01,
+    "idle_share": 0.0237,
+    "waits": 122
+   }
   }
  }
 }

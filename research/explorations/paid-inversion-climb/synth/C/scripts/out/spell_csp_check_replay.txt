@@ -1,0 +1,25 @@
+{"tag": "x1", "idx": 1, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 895, "exact_bytes": 3477, "guard_fail_at": 896454, "n": 899931}
+{"tag": "x1", "idx": 51, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 589, "exact_bytes": 2300, "guard_fail_at": 897679, "n": 899979}
+{"tag": "x1", "idx": 106, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 664, "exact_bytes": 2373, "guard_fail_at": 897627, "n": 900000}
+{"tag": "x1", "idx": 160, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 341, "exact_bytes": 1366, "guard_fail_at": 898634, "n": 900000}
+{"tag": "x1", "idx": 216, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 737, "exact_bytes": 2897, "guard_fail_at": 897103, "n": 900000}
+{"tag": "x1", "idx": 270, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 129, "exact_bytes": 513, "guard_fail_at": 899487, "n": 900000}
+{"tag": "x1", "idx": 325, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 555, "exact_bytes": 2146, "guard_fail_at": 897854, "n": 900000}
+{"tag": "x1", "idx": 379, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 1607, "exact_bytes": 6441, "guard_fail_at": 893534, "n": 899975}
+{"tag": "dev", "idx": 25, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 545, "exact_bytes": 2145, "guard_fail_at": 897820, "n": 899965}
+{"tag": "dev", "idx": 75, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 446, "exact_bytes": 1765, "guard_fail_at": 898230, "n": 899995}
+{"tag": "dev", "idx": 175, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 1027, "exact_bytes": 4018, "guard_fail_at": 895972, "n": 899990}
+{"tag": "dev", "idx": 225, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 681, "exact_bytes": 2695, "guard_fail_at": 897305, "n": 900000}
+{"tag": "dev", "idx": 275, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 281, "exact_bytes": 1056, "guard_fail_at": 898851, "n": 899907}
+{"tag": "dev", "idx": 325, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 434, "exact_bytes": 1729, "guard_fail_at": 898250, "n": 899979}
+{"tag": "dev", "idx": 375, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 1066, "exact_bytes": 4250, "guard_fail_at": 895727, "n": 899977}
+{"tag": "dev", "idx": 126, "full": "exact", "naive": "FAIL: mask bit with no checkpoint (stale tape or guard tail)", "max_adv": 551, "exact_bytes": 2195, "guard_fail_at": 897794, "n": 899989}
+captures: 16 blocks, full variant exact: True; naive variant exact on 0
+bounded exhaustive: 926084 cases, 0 failures (full); naive failures 453440
+random adversarial: 20000 programs, 0 failures (full), naive failures 19140, guard failures exercised 19908
+== x1: ckpt 0.2495/code, LONG 0.0577/code, B share 0.381, 64 B steps 0.844/LONG, pieces 3.082/LONG, batches 0.267/page, partial pages 0.160, exact-path bytes 0.00299 of n (2689 B a block), max_adv [895, 589, 664, 341, 737, 129, 555, 1607]
+== dev: ckpt 0.2495/code, LONG 0.0441/code, B share 0.159, 64 B steps 0.343/LONG, pieces 3.024/LONG, batches 0.261/page, partial pages 0.110, exact-path bytes 0.00276 of n (2482 B a block), max_adv [545, 446, 1027, 681, 281, 434, 1066, 551]
+
+real	1m44.481s
+user	1m44.136s
+sys	0m0.244s
