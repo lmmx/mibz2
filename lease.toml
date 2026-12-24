@@ -1,0 +1,14 @@
+id = "decoder-composition--huff-run-end-rewind"
+holder = "claude-code"
+instance = "e5c559c2221e1806"
+session = "aea12434c56c"
+claimed_at = "2026-12-24T07:35:18+00:00"
+expires = "2026-12-24T13:35:18+00:00"
+owned_paths = ["research/composition-probes/huff-run-end-rewind/"]
+mechanisms = ["huff-run-overrun-nibble-rewind"]
+programmes = ["decoder-composition"]
+question = "Can Huff::decode_run decode whole batches past a coalesced selector run's end and rewind the bit position branchlessly by the summed code lengths of the surplus symbols, replacing the two data-dependent tail loops, and so cut the 43-59 ns per-run cost without raising the per-symbol cost?"
+draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@c7ba0e54e54dbb6f7f16c46a9b3472c40a536caa"]
+checkpoint = "claude/project-thread-ecf84f"
+base = "c7ba0e54e54dbb6f7f16c46a9b3472c40a536caa"
+released = false
