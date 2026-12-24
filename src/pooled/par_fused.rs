@@ -630,7 +630,7 @@ pub fn decode_into_with_stats(
     threads: usize,
     sink: impl FnMut(&[u8]),
 ) -> Result<Stats, Error> {
-    decode_into_inner(data, threads, Kernels::detect(), &[], sink)
+    decode_into_inner(data, threads, threads, Kernels::detect(), &[], sink)
 }
 
 /// [`decode_into_with_stats`] with explicit `Kernels` (e.g., `Kernels::scalar()`).
@@ -640,17 +640,36 @@ pub fn decode_into_with_kernels(
     k: Kernels,
     sink: impl FnMut(&[u8]),
 ) -> Result<Stats, Error> {
-    decode_into_inner(data, threads, k, &[], sink)
+    decode_into_inner(data, threads, threads, k, &[], sink)
 }
 
+/// `decode_parallel` on few threads (`parallel::low_thread_pool_cores`): the pool on `cores` cores,
+/// the calling thread's included, which copies each verified block in order to the end of one fresh
+/// `Vec`. That is reserved as `whole::assemble` reserves it: `4 x input` or 1 MiB first, then
+/// doubling, and the rest given back at the end.
+///
+/// What the pool's chain does not accept as it stands is `StreamDecoder`'s on `threads` threads, from
+/// the first byte not delivered, so the bytes and the errors are `decode_parallel`'s. An error drops
+/// the output.
+pub(crate) fn decode_whole(data: &[u8], threads: usize, cores: usize) -> Result<Vec<u8>, Error> {
+    let mut out = Vec::with_capacity(data.len().saturating_mul(4).max(1 << 20));
+    decode_into_inner(data, threads, cores, Kernels::detect(), &[], |b| {
+        out.extend_from_slice(b)
+    })?;
+    out.shrink_to_fit();
+    Ok(out)
+}
+
+/// The pool on `cores` cores, and `StreamDecoder` on `threads` threads where it falls back
 fn decode_into_inner(
     data: &[u8],
     threads: usize,
+    cores: usize,
     k: Kernels,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<Stats, Error> {
-    let cores = threads.max(1);
+    let cores = cores.max(1);
     let Some(pool) = Pool::new(data, cores, extra) else {
         stream_fallback(data, threads, k, 0, sink)?;
         return Ok(Stats {
@@ -715,6 +734,8 @@ fn decode_into_inner(
         Ok(stats)
     } else {
         stats.fallback = true;
+        // (its buffers are not held while the other decoder runs)
+        drop(pool);
         stream_fallback(data, threads, k, delivered, sink)?;
         Ok(stats)
     }
@@ -975,7 +996,7 @@ mod tests {
         let extra: Vec<u64> = (0..(enc.len() as u64) * 8).step_by(97).collect();
         for t in [1, 2, 4] {
             let mut out = Vec::new();
-            let stats = decode_into_inner(&enc, t, Kernels::detect(), &extra, |b| {
+            let stats = decode_into_inner(&enc, t, t, Kernels::detect(), &extra, |b| {
                 out.extend_from_slice(b)
             })
             .unwrap();
@@ -983,6 +1004,34 @@ mod tests {
             assert_eq!(out, want, "threads={t}");
             assert!(stats.small_blocks >= 1, "runt block took small path");
             assert!(stats.pool_hits >= 1, "large blocks reused pooled buffer");
+        }
+    }
+
+    /// The output of `decode_parallel`'s low-thread route: exact, its own, and no larger than it
+    /// is, over the first reservation (`4 x input`, or 1 MiB) and past it
+    #[test]
+    fn whole_output_is_exact_and_gives_back_its_reserve() {
+        let mut two = compress(&make_text(700_000), "-1");
+        two.extend(compress(&make_noise(300_000), "-3"));
+        let cases = [
+            (compress(&[], "-9"), vec![]),
+            (compress(b"x", "-9"), b"x".to_vec()),
+            (two, [make_text(700_000), make_noise(300_000)].concat()),
+            (
+                compress(&vec![b'Z'; 9_000_000], "-9"),
+                vec![b'Z'; 9_000_000],
+            ),
+        ];
+        for (enc, want) in &cases {
+            for (t, cores) in [(1, 1), (2, 3), (3, 3), (5, 5), (7, 8)] {
+                let out = decode_whole(enc, t, cores).unwrap();
+                assert_eq!(&out, want, "threads {t} cores {cores}");
+                assert!(
+                    out.capacity() <= want.len() + 64,
+                    "capacity {}",
+                    out.capacity()
+                );
+            }
         }
     }
 
@@ -1017,7 +1066,13 @@ mod tests {
             cases.push(bad);
         }
         for (idx, data) in cases.iter().enumerate() {
-            let want = crate::decode_parallel(data, 4);
+            // (`decode_parallel` itself may run the pool here: the stream decoder is the reference)
+            let shape = crate::whole::Shape::for_input(data.len());
+            let want = crate::decode_parallel_shaped(data, 4, shape);
+            for (t, cores) in [(1, 1), (2, 3), (3, 3), (4, 5), (5, 5), (7, 8)] {
+                let got = decode_whole(data, t, cores);
+                assert_eq!(got, want, "case {idx} threads {t} cores {cores}");
+            }
             for t in [1, 2, 4] {
                 let mut out = Vec::new();
                 let got = decode_into(data, t, |b| out.extend_from_slice(b)).map(|()| out);

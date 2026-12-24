@@ -1257,10 +1257,15 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
 /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
-/// helper thread first-touches it ahead of the copies (`whole`)
+/// helper thread first-touches it ahead of the copies (`whole`), or, on few threads
+/// (`parallel::low_thread_pool_cores`), by the thread that decodes beside the pool's workers
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
     if let Some((out, _)) = decode_parallel_direct(data, threads) {
         return Ok(out);
+    }
+    #[cfg(feature = "par-fused")]
+    if let Some(cores) = parallel::low_thread_pool_cores_here(threads, Kernels::detect()) {
+        return pooled::par_fused::decode_whole(data, threads, cores);
     }
     decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
 }

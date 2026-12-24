@@ -3746,6 +3746,61 @@ pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
     }
 }
 
+/// The most threads pinned one CPU a core at which `decode_parallel` takes the whole-block pool
+/// (`low_thread_pool_cores`). From 6 its present route is unchanged, not measured against the pool.
+#[cfg(feature = "par-fused")]
+pub const WHOLE_POOL_PINNED_TO: usize = 5;
+
+/// The most threads on a shared affinity of at least `DIRECT_FROM_CORES` physical cores at which
+/// `decode_parallel` takes the whole-block pool with one spare core (`low_thread_pool_cores`).
+/// Under test: `research/composition-probes/decode-parallel-low-thread`, whose rule removes every
+/// placement that does not pass.
+#[cfg(feature = "par-fused")]
+pub const WHOLE_POOL_SHARED_TO: usize = 7;
+
+/// The cores, the calling thread's included, on which `decode_parallel` at `threads` on machine
+/// `m` with kernels `k` runs the whole-block pool into its own fresh output
+/// (`pooled::par_fused::decode_whole`), or `None` where it keeps its other routes:
+/// - pinned one CPU a core (`pinned_one_a_core`), 1 to `WHOLE_POOL_PINNED_TO` threads: `threads`;
+/// - a shared affinity (`shared_cores`) of at least `DIRECT_FROM_CORES` physical cores, 2 to
+///   `WHOLE_POOL_SHARED_TO` threads: one more than `threads`, as the pool of
+///   `BzReader::parallel_in_memory` has (`pool_workers`), and no more than the cores.
+///
+/// `whole_output_workers` and this never both admit: that asks for as many threads as cores.
+#[cfg(feature = "par-fused")]
+#[doc(hidden)]
+pub fn low_thread_pool_cores(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some() || !general_kernels(k) || m.quota != Quota::Unlimited {
+        return None;
+    }
+    let t = m.target.as_ref()?;
+    let pinned_from = from_cores(PAR_FUSED_PINNED_FROM_CORES).max(1);
+    let shared_from = from_cores(DIRECT_FROM_CORES).max(2);
+    if pinned_one_a_core(threads, t) {
+        (pinned_from..=WHOLE_POOL_PINNED_TO)
+            .contains(&threads)
+            .then_some(threads)
+    } else {
+        (shared_cores(t)
+            && t.phys >= shared_from
+            && (2..=WHOLE_POOL_SHARED_TO).contains(&threads)
+            && threads < t.phys)
+            .then_some(threads + 1)
+    }
+}
+
+/// `low_thread_pool_cores` on this machine (`Machine::here`), cheap checks before reading affinity
+#[cfg(feature = "par-fused")]
+pub(crate) fn low_thread_pool_cores_here(threads: usize, k: Kernels) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some()
+        || !(1..=WHOLE_POOL_PINNED_TO.max(WHOLE_POOL_SHARED_TO)).contains(&threads)
+        || !general_kernels(k)
+    {
+        return None;
+    }
+    low_thread_pool_cores(threads, k, &Machine::here())
+}
+
 /// `pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity
 pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
     #[cfg(feature = "par-fused")]
@@ -5211,6 +5266,64 @@ mod plan_tests {
         });
     }
 
+    /// `decode_parallel`'s output, by the stream decoder it falls back to: where this machine takes
+    /// the pool (`low_thread_pool_cores`), it is checked first that that builds no stream decoder
+    pub(super) fn whole_on_stream(data: &[u8], threads: usize) -> Result<Vec<u8>, crate::Error> {
+        #[cfg(feature = "par-fused")]
+        if low_thread_pool_cores_here(threads, Kernels::detect()).is_some() {
+            let shape = crate::whole::Shape::for_input(data.len());
+            let old = crate::decode_parallel_shaped(data, threads, shape);
+            let built = || BUILT.with(|c| c.borrow().as_ref().map(|v| v.len()));
+            let n = built();
+            assert_eq!(crate::decode_parallel(data, threads), old, "{threads}");
+            assert_eq!(built(), n, "{threads}: the pool builds no stream decoder");
+            return old;
+        }
+        crate::decode_parallel(data, threads)
+    }
+
+    #[cfg(feature = "par-fused")]
+    #[test]
+    fn low_thread_pool_cores_admits_few_threads_only() {
+        let both = Kernels {
+            avx2: true,
+            clmul: true,
+            ..Kernels::scalar()
+        };
+        let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
+        let (ten, eight) = (Machine::of(10, 2, 20 << 20), Machine::of(8, 2, 16 << 20));
+        let (six, four) = (Machine::of(6, 2, 12 << 20), Machine::of(4, 1, 8 << 20));
+        for t in 0..=24 {
+            let pinned = (1..=5).contains(&t).then_some(t).filter(|_| on);
+            if t > 0 {
+                let m = Machine::of(t, 1, 20 << 20);
+                assert_eq!(low_thread_pool_cores(t, both, &m), pinned, "pinned {t}");
+            }
+            let shared = (2..=7).contains(&t).then_some(t + 1).filter(|_| on);
+            for m in [&ten, &eight] {
+                assert_eq!(low_thread_pool_cores(t, both, m), shared, "shared {t}");
+                // the direct route and this one never both admit
+                assert!(shared.is_none() || whole_output_workers(t, both, m).is_none());
+            }
+            assert_eq!(low_thread_pool_cores(t, both, &six), None, "six shared {t}");
+            if t != 4 {
+                assert_eq!(
+                    low_thread_pool_cores(t, both, &four),
+                    None,
+                    "not pinned {t}"
+                );
+            }
+            assert_eq!(low_thread_pool_cores(t, Kernels::scalar(), &ten), None);
+            with_general_from(usize::MAX, || {
+                assert_eq!(low_thread_pool_cores(t, both, &ten), None);
+                assert_eq!(low_thread_pool_cores(t, both, &four), None);
+            });
+        }
+        let mut quota = ten.clone();
+        quota.quota = Quota::Cpus(2.0);
+        assert_eq!(low_thread_pool_cores(2, both, &quota), None);
+    }
+
     #[test]
     fn par_fused_pool_workers_matches_promoted_scope_and_fallbacks() {
         let both = Kernels {
@@ -5446,9 +5559,23 @@ mod plan_tests {
             1,
             "a refusal leaves production's one decoder: {b:?}"
         );
-        // off the cell: the old route, one decoder
+        // on few threads the pool, or its fallback's one decoder
+        #[cfg(feature = "par-fused")]
+        for t in [2, 4, 7] {
+            let (out, b) = observe_builds(|| {
+                with_machine(i9.clone(), || crate::decode_parallel(&enc, t).unwrap())
+            });
+            assert_eq!(out, raw);
+            assert!(b.is_empty(), "{t}: the pool builds no decoder: {b:?}");
+            let (got, b) =
+                observe_builds(|| with_machine(i9.clone(), || crate::decode_parallel(&bad, t)));
+            let shape = crate::whole::Shape::for_input(bad.len());
+            assert_eq!(got, crate::decode_parallel_shaped(&bad, t, shape));
+            assert_eq!(b.len(), 1, "{t}: {b:?}");
+        }
+        // off both: the old route, one decoder
         let (out, b) = observe_builds(|| {
-            with_machine(i9.clone(), || crate::decode_parallel(&enc, 4).unwrap())
+            with_machine(i9.clone(), || crate::decode_parallel(&enc, 9).unwrap())
         });
         assert_eq!(out, raw);
         assert_eq!(b.len(), 1, "{b:?}");
@@ -5808,9 +5935,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
             assert_eq!((b[0].threads, b[0].window), nw, "{t}");
             let (out, b) = observe_builds(|| {
-                with_machine(i9.clone(), || {
-                    crate::decode_parallel(service_tests::Z, t).unwrap()
-                })
+                with_machine(i9.clone(), || whole_on_stream(service_tests::Z, t).unwrap())
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
             // (the pool's direct contiguous placement, #3486, builds no stream decoder where
@@ -6182,9 +6307,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{t}");
             let (out, b) = observe_builds(|| {
-                with_machine(i9.clone(), || {
-                    crate::decode_parallel(service_tests::Z, t).unwrap()
-                })
+                with_machine(i9.clone(), || whole_on_stream(service_tests::Z, t).unwrap())
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{t}");
@@ -6309,9 +6432,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
             let (out, b) = observe_builds(|| {
-                with_machine(m.clone(), || {
-                    crate::decode_parallel(service_tests::Z, 6).unwrap()
-                })
+                with_machine(m.clone(), || whole_on_stream(service_tests::Z, 6).unwrap())
             });
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
@@ -6414,9 +6535,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
             let (out, b) = observe_builds(|| {
-                with_machine(m.clone(), || {
-                    crate::decode_parallel(service_tests::Z, 4).unwrap()
-                })
+                with_machine(m.clone(), || whole_on_stream(service_tests::Z, 4).unwrap())
             });
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
@@ -6548,9 +6667,7 @@ mod plan_tests {
                 );
                 assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
                 let (out, b) = observe_builds(|| {
-                    with_machine(m.clone(), || {
-                        crate::decode_parallel(service_tests::Z, t).unwrap()
-                    })
+                    with_machine(m.clone(), || whole_on_stream(service_tests::Z, t).unwrap())
                 });
                 assert_eq!(out, service_tests::want(), "{what} decode_parallel at {t}");
                 // (a stream decoder is built unless the pool's direct placement is admitted)
@@ -7596,7 +7713,8 @@ mod plan_tests {
             let got = (b[0].service, b[0].pipelined, b[0].threads);
             assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
             assert_eq!(b[0].window, window as u64, "{t}: the window");
-            let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
+            let (out, b) =
+                observe_builds(|| plan_tests::whole_on_stream(service_tests::Z, t).unwrap());
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
             if b.is_empty() && whole_output_workers(t, k, &here).is_some() {
                 continue;
