@@ -2,12 +2,14 @@
 
 **Registered 24 December 2026, before any i9 data.** The first rule was fixed in #4006. An independent
 review of the registration (#3992, review 6496009320) then asked for four changes, made here, still
-before any i9 data: the last section lists them.
+before any i9 data: the last section lists them. The baseline was then v0.5.36. #4028 has since changed
+the streaming reader (`src/parallel.rs`) on master, so both commits moved onto it, again before any i9
+data, and nothing else in the registration changed.
 
 | role | commit |
 |---|---|
-| candidate | `16a5d1330c34583d3d3e4d5000c0f6230b28e68e`: #3992 on the 0.5.36 release. Its `src/` is the code the B5 review passed at 27a820d6 |
-| baseline | `8915673701f3867c67e6155d46f53c3b4095dbf7`: v0.5.36 |
+| candidate | `597289110c476373922a52e01ef48d04d9278808`: #3992 on that master. Its four files are the code the B5 review passed at 27a820d6 |
+| baseline | `fbc959009975b558292b758d7c287ce168fe9512`: master after #4028, the 0.5.37 candidate |
 
 The two differ only in `src/placed/contiguous.rs`, `src/rle.rs`, `src/runs.rs` and `src/runs/tests.rs`.
 The plan is `bench/cooperative/bench-wide-symbol-front-i9.json`. It runs only at a pin where
@@ -99,8 +101,8 @@ These same files through `paired.py`, 25 rounds at 4 threads: `wide-exe` 0.686 [
 ## Before it runs
 
 1. A review of this registration by an agent that wrote neither it nor #3992, and full CI, at the pin.
-2. A queue row on master with that pin and review, behind the 0.5.36 History runs, #3940 and #3923
-   (owner's priority, 24 December 2026). #3992's branch carries a row without them, only because
+2. A queue row on master with that pin and review, behind #3923 and #3940 (owner's priority,
+   24 December 2026) and any release run. #3992's branch carries a row without them, only because
    recipe validation runs for queued recipes; it comes out before #3992 merges.
 
 ## What the review changed
