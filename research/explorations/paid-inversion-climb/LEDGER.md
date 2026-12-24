@@ -28,3 +28,15 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb | R01 | c13 | cell-cross-block | pruned | ceiling 4.94 est 0.45 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/cross-block.md |
 | climb | R01 | c14 | cell-composition | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/composition.md |
 | climb | R01 | c15 | cell-distinct | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/distinct.md |
+| climb-b | R01 | b1 | seed-sys-output-l3-evict | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-sys-output-l3-evict.md |
+| climb-b | R01 | b2 | seed-dyn-rope-elim-fused-sealwire | pruned | ceiling 5.49 est -3.24 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-dyn-rope-elim-fused-sealwire.md |
+| climb-b | R01 | b3 | seed-words-chainfold-nodebuild | pruned | ceiling 13.05 est 5.65 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-words-chainfold-nodebuild.md |
+| climb-b | R01 | b4 | seed-sys-chase-huff-coschedule | pruned | ceiling 7.8 est 0.7 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-sys-chase-huff-coschedule.md |
+| climb-b | R01 | b5 | seed-sys-chase-huff-coschedule | pruned | ceiling -6.8 est -11.3 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-sys-chase-huff-coschedule.md |
+| climb-b | R01 | b6 | seed-words-rankcut-level-composition | pruned | ceiling 25.2 est -16.5 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-words-rankcut-level-composition.md |
+| climb-b | R01 | b7 | seed-words-rankcut-level-composition | pruned | ceiling 34.6 est -2.5 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-words-rankcut-level-composition.md |
+| climb-b | R01 | b8 | seed-sys-output-l3-evict | pruned | ceiling 17.24 est -1.86 p 0.06 | research/explorations/paid-inversion-climb/synth/C/b-seed-sys-output-l3-evict.md |
+| climb-b | R01 | b9 | seed-words-rankcut-level-composition | pruned | ceiling 27.26 est -1.38 p 0.03 | research/explorations/paid-inversion-climb/synth/C/b-seed-words-rankcut-level-composition.md |
+| climb-b | R01 | b10 | seed-sys-chase-huff-coschedule | pruned | ceiling 3 est -0.7 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-sys-chase-huff-coschedule.md |
+| climb-b | R01 | b11 | seed-words-chainfold-nodebuild | pruned | ceiling 10.64 est 4.18 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-words-chainfold-nodebuild.md |
+| climb-b | R01 | b12 | seed-dyn-rope-elim-fused-sealwire | pruned | ceiling 5.19 est -2.45 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-dyn-rope-elim-fused-sealwire.md |
