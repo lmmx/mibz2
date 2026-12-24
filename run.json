@@ -5,11 +5,11 @@
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "08:58Z sweep: peer 1 running (gate/fix work on PR #3985, open at a23b5a0c); peer 2 pending. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "09:04Z sweep: peer 1 review_ready, PR #3985 open at new head 8059004b with CI re-running, its loop polls the merge gate; hold live; not archived. peer 2 pending. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:58:44Z"
+  "updated_at": "2026-12-24T09:04:41Z"
 }
