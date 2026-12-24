@@ -1,0 +1,7 @@
+onebyte.bz2    list-only/ref 0.9990  full/list-only 0.9977  full/ref 0.9966
+pattern.bz2    list-only/ref 0.9603  full/list-only 1.0006  full/ref 0.9607
+random.bz2     list-only/ref 0.9896  full/list-only 0.9878  full/ref 0.9756
+records.bz2    list-only/ref 0.9918  full/list-only 0.9815  full/ref 0.9743
+runs.bz2       list-only/ref 0.9807  full/list-only 0.9994  full/ref 0.9776
+text.bz2       list-only/ref 0.9751  full/list-only 0.9825  full/ref 0.9574
+wikidata.bz2   list-only/ref 0.9838  full/list-only 0.9847  full/ref 0.9700

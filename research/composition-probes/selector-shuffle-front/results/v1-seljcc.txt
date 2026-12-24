@@ -1,0 +1,23 @@
+onebyte.bz2    paid even  ref    0.0003 ms  cand/ref 0.9904 [0.9849, 0.9965] 12/15  A/A 1.0054
+onebyte.bz2    selectors  ref    0.0000 ms  cand/ref 1.0169 [1.0071, 1.0198] 1/15  A/A 1.0008
+pattern.bz2    paid even  ref    0.0017 ms  cand/ref 0.9687 [0.8842, 0.9725] 13/15  A/A 0.9990
+pattern.bz2    paid odd   ref    0.0016 ms  cand/ref 0.9834 [0.9789, 1.0305] 10/15  A/A 1.0015
+pattern.bz2    selectors  ref    0.0001 ms  cand/ref 1.1162 [1.1126, 1.1215] 0/15  A/A 0.9942
+random.bz2     paid even  ref    2.8062 ms  cand/ref 0.9894 [0.9851, 0.9985] 12/15  A/A 0.9995
+random.bz2     paid odd   ref    2.2820 ms  cand/ref 0.9823 [0.9774, 0.9894] 15/15  A/A 0.9973
+random.bz2     selectors  ref    0.1035 ms  cand/ref 0.4669 [0.4503, 0.4717] 15/15  A/A 1.0044
+records.bz2    paid even  ref    3.8799 ms  cand/ref 0.9903 [0.9785, 0.9967] 13/15  A/A 1.0000
+records.bz2    paid odd   ref    2.3363 ms  cand/ref 0.9799 [0.9688, 0.9831] 15/15  A/A 1.0020
+records.bz2    selectors  ref    0.1975 ms  cand/ref 0.5543 [0.5358, 0.5586] 15/15  A/A 1.0003
+runs.bz2       paid even  ref    0.0390 ms  cand/ref 0.9749 [0.9631, 0.9819] 13/15  A/A 1.0035
+runs.bz2       selectors  ref    0.0007 ms  cand/ref 0.4798 [0.4789, 0.4809] 15/15  A/A 1.0002
+text.bz2       paid even  ref    2.1798 ms  cand/ref 0.9729 [0.9600, 0.9898] 14/15  A/A 0.9852
+text.bz2       paid odd   ref    1.9271 ms  cand/ref 0.9550 [0.9486, 0.9798] 14/15  A/A 1.0195
+text.bz2       selectors  ref    0.1650 ms  cand/ref 0.4672 [0.4561, 0.4729] 15/15  A/A 0.9970
+wikidata.bz2   paid even  ref   14.5379 ms  cand/ref 0.9685 [0.9630, 0.9723] 15/15  A/A 0.9995
+wikidata.bz2   paid odd   ref   23.2397 ms  cand/ref 0.9689 [0.9678, 0.9717] 15/15  A/A 1.0015
+wikidata.bz2   selectors  ref    1.1069 ms  cand/ref 0.5049 [0.4994, 0.5110] 15/15  A/A 0.9979
+
+real	0m2.949s
+user	0m2.944s
+sys	0m0.004s

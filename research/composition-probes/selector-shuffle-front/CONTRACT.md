@@ -41,3 +41,20 @@ one-thread i9 decode, so the whole decode should gain 0.2-0.3%.
 (port and qualify) if in both builds the held-out Wikidata paid stage is <= 0.985 and text <=
 1.000, records, random and runs <= 1.010. Otherwise STOP for this mechanism. At most three
 variants.
+
+## Addendum, before timing variant 2
+
+Variant 1 passes the screen's rule (held-out Wikidata paid stage 0.965 default, 0.969 JCC-32B) but
+inside the library the same source takes only 1.0% off `mibz2::scan` (0.9900 and 0.9894), so the
+library is the deciding harness from here: `mibz2::scan` on all Wikidata blocks, base and candidate
+linked into one binary, ABBA quads, default and JCC-32B.
+
+**Variant 2.** Variant 1 with the whole header (selectors, code lengths, table construction)
+compiled once more under `avx2,bmi2` and chosen by one run-time check a block. No source change to
+the constructor and no new table: its clone and fill loops go from 16- to 32-byte vectors. (The
+November dissection measured 20-27% off construction from such a build of a different constructor;
+construction was 7.7% of the scan.)
+
+**Prediction.** `scan` 0.970-0.980 on Wikidata. **Decision.** Port for adoption if Wikidata `scan`
+is <= 0.980 in both builds and no corpus is above 1.000; otherwise the investigation ends with
+variant 1 recorded and nothing shipped.

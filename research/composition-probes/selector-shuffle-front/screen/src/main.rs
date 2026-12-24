@@ -23,6 +23,12 @@ mod cand {
     mod block { include!(concat!(env!("OUT_DIR"), "/cand_block.rs")); }
     pub(crate) use block::*;
 }
+mod toggle {
+    use super::{bits, huff, ErrorKind};
+    mod block { include!(concat!(env!("OUT_DIR"), "/toggle_block.rs")); }
+    pub(crate) use block::*;
+}
+static GROUPS_FOR_AVX: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(6);
 use bits::{Bits, Reg};
 
 struct Block { at: u64, sel: u64, n_groups: usize, n_sel: usize, level: u32 }
@@ -217,6 +223,42 @@ fn bench(files: &[(String, Vec<u8>)], rounds: usize) {
     }
 }
 
+/// Where a paid gain comes from: ref, the candidate's run list with the scalar reader, and with
+/// the vector reader (the last two one binary code path apart)
+fn split(files: &[(String, Vec<u8>)], rounds: usize) {
+    use std::sync::atomic::Ordering::Relaxed;
+    for (name, data) in files {
+        let bs = blocks(data);
+        let (mut sa, mut sb) = (reference::ScanScratch::default(), toggle::ScanScratch::default());
+        let (mut buf_a, mut buf_b) = (reference::SymBuf::default(), toggle::SymBuf::default());
+        let reps = (3_000_000 / data.len()).clamp(1, 40);
+        let mut ms = vec![[0f64; 3]; rounds + 1];
+        for (round, m) in ms.iter_mut().enumerate() {
+            for k in 0..3 {
+                let arm = (round + k) % 3;
+                GROUPS_FOR_AVX.store(if arm == 2 { 6 } else { 9 }, Relaxed);
+                for _ in 0..reps {
+                    for b in &bs {
+                        let mut br = Bits::at(data, b.at);
+                        let t0 = Instant::now();
+                        if arm > 0 {
+                            let Ok((toggle::CompactItem::Block(c), _)) = toggle::read_item_compact_with_scratch(&mut br, b.level, buf_b, &mut sb) else { panic!() };
+                            m[arm] += t0.elapsed().as_secs_f64();
+                            buf_b = c.syms;
+                        } else {
+                            let Ok((reference::CompactItem::Block(c), _)) = reference::read_item_compact_with_scratch(&mut br, b.level, buf_a, &mut sa) else { panic!() };
+                            m[arm] += t0.elapsed().as_secs_f64();
+                            buf_a = c.syms;
+                        }
+                    }
+                }
+            }
+        }
+        let r = |i: usize, j: usize| med(&mut ms[1..].iter().map(|m| m[i] / m[j]).collect::<Vec<_>>());
+        println!("{name:14} list-only/ref {:.4}  full/list-only {:.4}  full/ref {:.4}", r(1, 0), r(2, 1), r(2, 0));
+    }
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let load = |d: &str| {
@@ -227,6 +269,7 @@ fn main() {
     match a[1].as_str() {
         "verify" => verify(&load(&a[2])),
         "bench" => bench(&load(&a[2]), a[3].parse().unwrap()),
+        "split" => split(&load(&a[2]), a[3].parse().unwrap()),
         "once" => {
             let data = std::fs::read(&a[3]).unwrap();
             let mut t = SelBufs::new();
