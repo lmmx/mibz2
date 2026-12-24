@@ -1,0 +1,17 @@
+# 4 vCPU Xeon 2.3 GHz VM, pooled reader, 4 threads, one binary a wiring, arms alternating; on / off, 95% t interval
+3994 consumer=0 x1.bz2           n=24 off   64.1 on   59.4 ms ratio 0.9140 [0.8661, 0.9645] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   63.2 on   60.3 ms ratio 0.9103 [0.8675, 0.9553] counts 
+3994 consumer=1 x1.bz2           n=24 off   67.0 on   61.6 ms ratio 0.9453 [0.8974, 0.9959] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   77.6 on   74.4 ms ratio 0.9752 [0.9275, 1.0252] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   74.4 on   69.5 ms ratio 0.8948 [0.8559, 0.9355] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   70.0 on   62.8 ms ratio 0.9019 [0.8501, 0.9569] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   65.7 on   64.4 ms ratio 0.9382 [0.8872, 0.9920] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   69.1 on   64.5 ms ratio 0.9676 [0.9225, 1.0150] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   65.4 on   59.9 ms ratio 0.9340 [0.8712, 1.0014] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   68.6 on   61.2 ms ratio 0.8913 [0.8300, 0.9571] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   68.5 on   55.8 ms ratio 0.8678 [0.8107, 0.9291] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   68.4 on   58.7 ms ratio 0.8741 [0.8240, 0.9272] counts 
+# the same #3989 wiring through its own dispatch, with_machine(Machine::of(4, 2, 20 MiB)): the streaming decoder
+3989 consumer=1 x1.bz2           n=24 off   92.5 on   85.8 ms ratio 0.9386 [0.9085, 0.9698] counts 
+3989 consumer=1 c03.blocks.bz2   n=24 off   79.2 on   72.9 ms ratio 0.9331 [0.9046, 0.9624] counts 
+3989 consumer=1 c04.blocks.bz2   n=24 off   68.6 on   66.0 ms ratio 0.9481 [0.9248, 0.9720] counts 
