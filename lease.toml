@@ -11,4 +11,4 @@ question = "Can the inverse orientation scatter whole Runs into exception-free o
 draws_on = ["ba94ff5ceda1b68a66bb2978af9674604569847d:src/c30.rs", "research/composition-probes/lf-stop-distance@10ffe9de12b672823eb9a4553def8b89d1656371", "4922afd2a377dd75f0f9e23cf0f1e92baa77802d:research/permutation-constructor-probes/lf16-boundary-carry"]
 checkpoint = "research/forward-psi-lines"
 base = "10ffe9de12b672823eb9a4553def8b89d1656371"
-released = false
+released = true
