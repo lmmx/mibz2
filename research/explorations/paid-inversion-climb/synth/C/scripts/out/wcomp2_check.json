@@ -238,13 +238,13 @@
  "F": {
   "rows": [
    [
-    "FJ1",
+    "FJ1 (repaired)",
     0.0,
     4.9,
     0.7,
     11.1,
     "PRICED (checked)",
-    "front-joint--1--check: stated body -8.4 and NOT exact (symbol 256, s3 and section D); repaired 0.7 / 11.1; dead on master (ceiling about 4.9)"
+    "front-joint--1--check: as stated -8.4 and NOT exact (symbol 256; section D); repaired 0.7 / 11.1 on #3940's head; on master ceiling about 4.9, realistic about 0"
    ],
    [
     "MTF lane swap",
@@ -253,16 +253,7 @@
     2.5,
     3.81,
     "PRICED (checked); PROVED exact",
-    "mtf--2--check: body ceiling 3.81 (8.53 is the family floor of c1, not a body); its slot price is already the 4-wide width price (0.25 x 32.537 / 10.556), so kept = 1.0, not 0.75"
-   ],
-   [
-    "Huffman",
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    "no body",
-    "c3 STOP: family bound 2.7 is not a body ceiling"
+    "mtf--2--check: body 2.5 [0.6, 3.8] / 3.81 (6.40 is c1's family floor x 0.75, not a body). Kept 1.0 under FJ1, not 0.75: the checked slot price 0.25 x 32.537 / 10.556 is already the 4-wide width price"
    ],
    [
     "magic (SparseStarts)",
@@ -271,16 +262,16 @@
     0.0,
     2.57,
     "PRICED (checked)",
-    "huffman--2--check: body ceiling 2.57, realistic -0.1 (the stage's 3.60 is the free oracle)"
+    "huffman--2--check: -0.1 / 2.57 (3.60 is the stage's free oracle)"
    ],
    [
-    "fold 1a-bf",
-    5.3149999999999995,
-    10.545620000000001,
-    4.415000000000001,
-    9.83362,
-    "PRICED (inventor b; check running)",
-    "b file s4.1/s4.5: master 5.74 component / 4.89 at M1's 0.76x; #3940 head re-placed in the held rank_nodes_from_edges at cost 3.3, emission 0.8x; ceiling at the shipped BM8 kernel (f 0.686)"
+    "fold 1a-bf + P0 (1c)",
+    4.18,
+    12.1,
+    2.8399999999999994,
+    10.145999999999999,
+    "PRICED (checked); CHECKED exact",
+    "b-seed-words-chainfold-nodebuild--2--check: 1c on 1a-bf 4.18 / 10.64, 1c on 1b 5.85 / 12.10 (ceiling taken from 1b); #3940 head: arena 0.8x, a separate probe pass (no image pass there), P0's build share gone"
    ],
    [
     "PPL increment",
@@ -289,25 +280,16 @@
     0.0,
     1.72,
     "PRICED (checked)",
-    "bands--1/2--check: PPL alone -1.39 (c10); with the fold it needs its own merged walk (1a-bf has a tile directory, no K1), and C2 checked 2.62 < 1a-bf alone: realistic increment <= 0; ceiling kept generous"
+    "bands--2--check: PPL alone -1.39 (c10); C2 (fold+PPL with K1) checked 2.6, below 1a-bf+P0; 1a-bf has no K1 walk to share, so the realistic increment is <= 0; the inventor's +1.72 ceiling kept"
    ],
    [
-    "P0 paired gap",
-    1.57,
-    2.52818,
-    0.0,
-    0.3909486166007905,
-    "UNKNOWN (VM only)",
-    "b file s4.3: 95% of P0's value is the stock three-pass build, which does not run on #3940's head; no i9 verdict on master; elimination share re-priced at f 0.686"
-   ],
-   [
-    "PES-W / misp",
+    "PES-W (repaired rule)",
     0.0,
     0.15914191616990825,
     0.0,
     0.15914191616990825,
     "PRICED (checked)",
-    "induction--1--check: realistic -1.5, ceiling +0.2; stated TailWindow rule NOT exact; 8.69 is the all-mispredicts-free oracle, not a body"
+    "induction--1--check: -1.5 / 0.2, stated TailWindow rule NOT exact (L=(1,0,0), p=0, LIMIT 1); 6.28 is the 8.69 all-mispredicts-free oracle x 0.723"
    ],
    [
     "aa-interval",
@@ -316,16 +298,16 @@
     2.6176000000000004,
     6.2168,
     "PRICED (single pricer, W00 p 0.02); exactness UNKNOWN",
-    "W00 Pick 3 as stated; binding cost of the only measured fused seal+wire (D5, 1.0175/1.0209 at ten workers, LLC +4%) unpriced"
+    "W00 Pick 3; its SealWireFused is the shipped atlas-fused-seal-wire path (open.rs:977-990, inert here because try_fused requires !rle_meta.enabled), measured at ten workers as D5: REGRESSED (G)"
    ],
    [
     "rope V4",
-    0.486,
-    4.842,
-    0.486,
-    4.842,
-    "PRICED (inventor b; check running)",
-    "b file s4 V4; overlaps PES-W's forwarding mispredicts only when PES-W is stacked (it is not)"
+    0.0,
+    3.1140000000000003,
+    0.0,
+    3.1140000000000003,
+    "PRICED (checked)",
+    "b-seed-dyn-rope-elim-fused-sealwire--2--check: -2.45 [-5.25, -0.43] / 5.19 (inventor 0.81 / 8.07); kept 0.6"
    ],
    [
     "E1 EvictOutput",
@@ -334,24 +316,71 @@
     0.0,
     6.37587133311671,
     "UNKNOWN (checker STOP)",
-    "b-seed-sys-output-l3-evict--1--check: realistic -1.86 alone, -5.02 / -6.40 in this stack; ceiling without the instruction part and without the wiring excess aa-interval claims"
+    "b-seed-sys-output-l3-evict--1--check: -1.86 alone, -5.02 / -6.40 in this stack (dropped); ceiling without the instruction part and without the wiring excess aa-interval holds"
    ],
    [
-    "sched / CRC",
+    "Huffman / sched / CRC",
     0.0,
     0.0,
     0.0,
     0.0,
     "no body",
-    "stops-c L259/L272 STOPs: 2.5 / 4.9 are family oracles"
+    "c3 STOP, stops-c L259 and L272: 2.7 / 2.5 / 4.9 are family oracles, not body ceilings"
    ]
   ],
   "tot": {
-   "rm": 12.488600000000002,
-   "cm": 46.959349896255596,
-   "rh": 10.718600000000002,
-   "ch": 47.01838186588741
+   "rm": 9.2976,
+   "cm": 44.2575498962556,
+   "rh": 8.657599999999999,
+   "ch": 45.211813249286614
   },
+  "walk": [
+   [
+    "#3940 is the baseline of its own head (held PR; measured 14.1, not 17.63)",
+    -17.633850000000002,
+    -25.483370575019737
+   ],
+   [
+    "FJ1 at its checked price",
+    -1.0,
+    -12.299999999999999
+   ],
+   [
+    "MTF lane swap: kept 1.0; body ceiling, not family floor",
+    0.625,
+    -2.587499999999999
+   ],
+   [
+    "Huffman, sched, CRC family oracles removed",
+    0.0,
+    -10.100000000000001
+   ],
+   [
+    "magic at its body ceiling",
+    0.0,
+    -1.0300000000000002
+   ],
+   [
+    "fold+PPL+P0 at checked prices, on #3940's constructor",
+    -5.010000000000001,
+    -5.534000000000002
+   ],
+   [
+    "PES-W at its checked price",
+    -1.806554307116105,
+    -6.120440855365673
+   ],
+   [
+    "rope V4 at its checked price",
+    -0.486,
+    -1.7279999999999993
+   ],
+   [
+    "E1 at checked inputs, wiring counted once",
+    -5.978550940074907,
+    -11.610867786733479
+   ]
+  ],
   "e1": {
    "alone": -1.886923054551648,
    "master": [
@@ -362,51 +391,70 @@
     -6.3989987184237735,
     6.37587133311671
    ]
+  },
+  "fold": {
+   "master": [
+    4.18,
+    12.1
+   ],
+   "3940": [
+    2.8399999999999994,
+    10.145999999999999
+   ]
   }
  },
  "G": {
-  "book": {
-   "fold 1a-bf": [
-    2.87,
-    3.3
-   ],
-   "aa-interval test": [
-    0.6544000000000001,
-    0.6544000000000001
-   ],
-   "rope V4 log+replay": [
-    2.868,
-    2.868
-   ]
+  "margins": {
+   "fold": 1.464,
+   "aa": 0.9161600000000001
   },
   "est": {
-   "master": 9.89453312,
-   "3940": 8.177837120000001
+   "master": 6.253365759999999,
+   "3940": 5.674805759999999
   },
-  "est_range": {
-   "master": [
-    6.107132160000002,
-    11.7892384
-   ],
-   "3940": [
-    4.057724160000003,
-    10.118358400000002
-   ]
+  "high": {
+   "master": 11.580614399999998,
+   "3940": 10.9764544
   },
+  "d5_est": {
+   "master": 2.11253928727875,
+   "3940": 1.5339792872787494
+  },
+  "aa_d5": -2.8791202574350105,
   "realised": {
-   "master": 6.6293371904,
-   "3940": 5.479150870400002
+   "master": 4.1897550591999995,
+   "3940": 3.8021198591999994
+  },
+  "projection": {
+   "1.051 (0.5.35 stack / registered)": [
+    133.36743476798173,
+    128.16574713621213,
+    117.97603130484869,
+    112.1535619565284
+   ],
+   "0.836 (planner 1 - alpha)": [
+    133.88575520699897,
+    128.63611268426234,
+    121.64439064483636,
+    115.90101697379838
+   ],
+   "0.669 (#3940 realisation x planner)": [
+    134.2886041655992,
+    129.00169014740987,
+    124.4955125158691,
+    118.8136135790387
+   ]
   },
   "held_out": {
    "paper": [
-    13.466867857648598,
-    51.08563245821401,
-    12.25103648532404,
-    53.903092853695654
+    10.427245364420783,
+    47.97910822058505,
+    9.923042089838644,
+    51.27042336575525
    ],
-   "charged": {
-    "master": 10.717832028538425,
-    "3940": 9.488762964472942
+   "est": {
+    "master": 6.5956698249654595,
+    "3940": 6.139870064743206
    }
   },
   "tax": [

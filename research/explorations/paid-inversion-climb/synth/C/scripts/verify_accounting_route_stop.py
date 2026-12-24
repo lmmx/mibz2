@@ -249,18 +249,24 @@ def main():
     api_rng = sorted([d["api_s"]["base"] * (1 - d["api_s"]["paired_median"]),
                       d["api_s"]["base"] * (1 - d["api_s"]["paired_geomean"]), api_save])
     cpu_save_x1 = (d["cpu"]["base"] - d["cpu"]["cand"]) / 4
-    pred_ratio = 0.9500                         # map/prices.md:387 (plan.py run K, call-level, alpha applied)
-    naive_ratio = 1 - (13.20 - 34.29 + 0) * -1 * 0.41627 / 146.81   # naive stage deltas before the +1.44 overlap
+    pred_ratio = 0.9500                         # map/prices.md:387 (plan.py run K: 139.47 of 146.81, -7.34 model wall)
+    model_call, run_k_wall = 146.81, 7.34       # map/prices.md:387 and :442 (decode_parallel model 146.81)
+    naive_cpu = 32.537 * 0.4058 - 34.534 * (1 - 0.00706)    # run K's stage deltas before the +1.44 overlap
+    naive_wall = -naive_cpu * model_call / MODEL_TOTAL
     r_claim = (1 - 0.960) / (1 - pred_ratio)
     r_call = [x / (d["api_s"]["base"] * (1 - pred_ratio)) for x in api_rng]
+    r_abs = [x / run_k_wall for x in api_rng]
     say("  call (api_s) saving %.2f ms (range %.2f .. %.2f) = %.1f%% of %.2f ms; CPU saving %.2f ms x1; "
         "wall per CPU ms %.3f (throughput conversion %.4f)" % (api_save, api_rng[0], api_rng[-1],
                                                                100 * api_save / d["api_s"]["base"], d["api_s"]["base"],
                                                                cpu_save_x1, api_save / cpu_save_x1, conv))
-    say("  realisation against the planner's call-level 0.9500: claim %.2f (process-wall 0.960 used as a call ratio); "
-        "corrected %.2f .. %.2f (central %.2f); against the naive pre-overlap stages (%.4f) %.2f" % (
-            r_claim, r_call[0], r_call[-1], api_save / (d["api_s"]["base"] * (1 - pred_ratio)), naive_ratio,
-            api_save / (d["api_s"]["base"] * (1 - naive_ratio))))
+    say("  realisation against the planner (run K 0.9500, -%.2f model wall): claim %.2f (process-wall 0.960 used as a "
+        "call ratio); corrected %.2f (against -%.2f) .. %.2f (against 5%% of the measured base), range %.2f .. %.2f" % (
+            run_k_wall, r_claim, api_save / run_k_wall, run_k_wall, api_save / (d["api_s"]["base"] * (1 - pred_ratio)),
+            min(r_abs), max(r_call)))
+    say("  against run K's naive stage deltas before overlap (%.2f ms x1, %.2f model wall): wall %.2f .. %.2f, CPU %.2f" % (
+        -naive_cpu, naive_wall, api_save / naive_wall, api_save / (d["api_s"]["base"] * naive_wall / model_call),
+        cpu_save_x1 / -naive_cpu))
     say("  CAL/VERDICT.md:21-22 credits 5.4 ms wall = 14.1 ms x1 (0.67x of 21.0): the call actually saved %.1f ms wall "
         "= %.1f model / %.1f real ms x1 (%.2f .. %.2f x of 21.0)" % (
             api_save, api_save / (M["wall"] / MODEL_TOTAL), api_save / conv,
@@ -383,6 +389,23 @@ def main():
             "(free oracle %.1f, %.1f net of E1's chase; claim's stale-chase oracle %.1f)" % (
                 c, nr - rr_hi, na - rr_lo, nr - cc_hi, na - cc_lo, vis_corr, vis_corr - (e1_lo[1] - e1_vis[1]),
                 vis_claim))
+    # T2: #3940 kept at its planner value inside the stack (par_fused evidence: single arms realised 1.39-2.23x
+    # their registered savings, the stack 1.05x, map/prices.md:441); ceiling at least its measured CPU saving
+    k_r, k_c = claim["#3940"][1], max(claim["#3940"][2], cpu_save_x1 * MODEL_TOTAL / M["cpu"])
+    say("  T2 (#3940 at its planner value %.2f inside the stack, ceiling %.2f-%.2f):" % (k_r, claim["#3940"][2], k_c))
+    t2 = (("realistic", k_r + rr_lo, k_r + rr_hi), ("ceiling w/o visits", claim["#3940"][2] + cc_lo, k_c + cc_hi),
+          ("ceiling + visits", claim["#3940"][2] + cv_lo, k_c + cv_hi))
+    for lbl, a, b in t2:
+        cn = (need["real S-prop"] / b, need["anchor"] / a)
+        w = [M["wall"] - conv * 1.051 * b, M["wall"] - anchor * 1.051 * a]
+        w836 = [M["wall"] - conv * 0.836 * b, M["wall"] - anchor * 0.836 * a]
+        say("    %-19s %.1f .. %.1f; c needed %.2f .. %.2f; c=1.051 wall %.1f .. %.1f ms (%.2f .. %.2f GB/s); c=0.836 "
+            "%.1f .. %.1f ms (%.2f .. %.2f GB/s)" % (lbl, a, b, *cn, *w, OUT_B / w[1] / 1e6, OUT_B / w[0] / 1e6, *w836,
+                                                    OUT_B / w836[1] / 1e6, OUT_B / w836[0] / 1e6))
+    for c in (1.051, 0.836):
+        nr, na = need["real S-prop"] / c, need["anchor"] / c
+        say("  T2 visit body needed at c %.3f: others realistic %.1f .. %.1f; others at ceiling %.1f .. %.1f" % (
+            c, nr - t2[0][2], na - t2[0][1], nr - t2[1][2], na - t2[1][1]))
 
     # ---- 6. enumeration --------------------------------------------------------------------------------------
     say("")
@@ -400,8 +423,10 @@ def main():
             tot += vcap
         return tot
 
-    def corr_union(sub, hi):
+    def corr_union(sub, hi, with3940=False):
         tot = sum((v[4] if hi else v[3]) for v in corr_rest.values() if v[0] in sub)
+        if with3940 and "front" in sub:
+            tot += k_c if hi else claim["#3940"][2]
         if "output-memory" in sub:
             tot += (e1_checked(set(sub), floor=0.81, drop_wiring=hi and "construction" in sub) if hi
                     else e1_checked(set(sub)))[1]
@@ -431,6 +456,18 @@ def main():
                     if mins:
                         break
                 say("  corrected %-4s c %.3f %-11s need %6.1f (after #3940) max union %6.1f -> %s" % (
+                    "high" if hi else "low", c, nk, needc, best, "; ".join("+".join(x) for x in mins) or "NONE"))
+    for c in (1.051, 0.836):
+        for nk in ("real S-prop", "anchor"):
+            needc = need[nk] / c
+            for hi in (False, True):
+                best = max(corr_union(s, hi, True) for s in with_om)
+                mins = []
+                for n in range(1, 7):
+                    mins = [s for s in with_om if len(s) == n and corr_union(s, hi, True) >= needc]
+                    if mins:
+                        break
+                say("  T2 corrected %-4s c %.3f %-11s need %6.1f max union %6.1f -> %s" % (
                     "high" if hi else "low", c, nk, needc, best, "; ".join("+".join(x) for x in mins) or "NONE"))
     print("\n".join(L))
 

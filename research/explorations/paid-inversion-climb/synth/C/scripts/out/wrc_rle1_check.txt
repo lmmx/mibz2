@@ -1,0 +1,17 @@
+x1-b1 decline_orig=None decline_contr=None hits=34/34 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b51 decline_orig=None decline_contr=None hits=56/56 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b106 decline_orig=None decline_contr=None hits=25/25 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b160 decline_orig=None decline_contr=None hits=6/6 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b216 decline_orig=None decline_contr=None hits=11/11 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b270 decline_orig=None decline_contr=None hits=20/20 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b325 decline_orig=None decline_contr=None hits=22/22 same_positions=True output_orig_ok=True output_contr_ok=True
+x1-b379 decline_orig=None decline_contr=None hits=20/20 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b25 decline_orig=None decline_contr=None hits=45/45 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b75 decline_orig=None decline_contr=None hits=52/52 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b175 decline_orig=None decline_contr=None hits=40/40 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b225 decline_orig=None decline_contr=None hits=58/58 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b275 decline_orig=None decline_contr=None hits=94/94 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b325 decline_orig=None decline_contr=None hits=45/45 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b375 decline_orig=None decline_contr=None hits=33/33 same_positions=True output_orig_ok=True output_contr_ok=True
+dev-b126 decline_orig=None decline_contr=None hits=65/65 same_positions=True output_orig_ok=True output_contr_ok=True
+TOTAL K=1 blocks=16 hits_orig=626 hits_contr=626 same=16 decl=0 all_ok=True

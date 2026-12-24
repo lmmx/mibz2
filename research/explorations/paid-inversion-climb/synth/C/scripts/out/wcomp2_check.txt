@@ -7,6 +7,7 @@
   projection c 0.836 (planner 1 - alpha)              wall 123.0 ms -> 6.82 GB/s (inventor: 119.7/123.0/125.6)
   projection c 0.669 (#3940 realisation x planner)    wall 125.6 ms -> 6.68 GB/s (inventor: 119.7/123.0/125.6)
   of the 121.7 ceiling: #3940 25.48 (held PR), no-body family bounds 10.1 (Huffman 2.7, sched 2.5, crc 4.9), free oracles in place of bodies: magic stage 3.60, misp 6.28, MTF family floor 6.40
+  counts: n 209697662, m 26567581, bands 827858 (T.N); E1 output lines n/64 = 3276525 (inventor 3,276,526); route excess x4 sum 103.84 -> x1 25.96 (inventor 25.96); fold step share 0.2774 of steps (740.6k/2.67M, the C2 fold+PPL count; 1a-bf alone 545,245/2,668,970 = 0.2043)
 
 == B. Direct minus stream route excess, 0.5.33 stage counters (E1's credit base), ms x1
   mtf_rle2       ms-median excess  1.84 (inventor x4 7.37 -> 1.84); cycles  1.73 = instructions 0.26 (+0.84%) + CPI-type  1.47; IPC stream/direct 2.806/2.679
@@ -34,58 +35,61 @@
 == E. Exact-chain fold identification on the captures (own code)
   x1   strips  21957 absorbed  7033 (32.03%) chains>=2  3119 longest 41 strips in closed cycles 0
   dev  strips  24469 absorbed  5760 (23.54%) chains>=2  2874 longest 41 strips in closed cycles 0
-  inventor (b file s2): x1 21,957 / 7,033 (32.03%%) / 3,119 (41); dev 24,469 / 5,760 / 2,874; cycles 0
+  inventor (b file s2): x1 21,957 / 7,033 (32.03%) / 3,119 (41); dev 24,469 / 5,760 / 2,874; cycles 0
 
 == F. Stack re-priced on checked inputs (model ms x1; realistic / ceiling; #3940's own saving excluded)
-  E1 on checked inputs: alone -1.89 realistic / 17.18 ceiling (checker -1.86 / 17.24); in the stack (fold, aa-interval's wiring claim removed): master -5.02 / 9.67, #3940 head -6.40 / 6.38
-  FJ1                    master  0.00 /  4.90   #3940 head  0.70 / 11.10   [PRICED (checked)]
+  E1 on checked inputs (CPI-type credit x attribution 0.5 x removal 0.835 - cost 9.85; ceiling at cost floor 1.89): alone -1.89 / 17.18 (checker -1.86 / 17.24); in this stack: master -5.02 / 9.67, #3940 head -6.40 / 6.38
+  FJ1 (repaired)         master  0.00 /  4.90   #3940 head  0.70 / 11.10   [PRICED (checked)]
   MTF lane swap          master  2.50 /  3.81   #3940 head  2.50 /  3.81   [PRICED (checked); PROVED exact]
-  Huffman                master  0.00 /  0.00   #3940 head  0.00 /  0.00   [no body]
   magic (SparseStarts)   master  0.00 /  2.57   #3940 head  0.00 /  2.57   [PRICED (checked)]
-  fold 1a-bf             master  5.31 / 10.55   #3940 head  4.42 /  9.83   [PRICED (inventor b; check running)]
+  fold 1a-bf + P0 (1c)   master  4.18 / 12.10   #3940 head  2.84 / 10.15   [PRICED (checked); CHECKED exact]
   PPL increment          master  0.00 /  1.72   #3940 head  0.00 /  1.72   [PRICED (checked)]
-  P0 paired gap          master  1.57 /  2.53   #3940 head  0.00 /  0.39   [UNKNOWN (VM only)]
-  PES-W / misp           master  0.00 /  0.16   #3940 head  0.00 /  0.16   [PRICED (checked)]
+  PES-W (repaired rule)  master  0.00 /  0.16   #3940 head  0.00 /  0.16   [PRICED (checked)]
   aa-interval            master  2.62 /  6.22   #3940 head  2.62 /  6.22   [PRICED (single pricer, W00 p 0.02); exactness UNKNOWN]
-  rope V4                master  0.49 /  4.84   #3940 head  0.49 /  4.84   [PRICED (inventor b; check running)]
+  rope V4                master  0.00 /  3.11   #3940 head  0.00 /  3.11   [PRICED (checked)]
   E1 EvictOutput         master  0.00 /  9.67   #3940 head  0.00 /  6.38   [UNKNOWN (checker STOP)]
-  sched / CRC            master  0.00 /  0.00   #3940 head  0.00 /  0.00   [no body]
-  SUM (before margins, tax, composition): master 12.49 / 46.96; #3940 head 10.72 / 47.02
-  stale-price ceiling variant (fold and P0 at 12.24 ns a step): +2.61
-    FJ1                    front-joint--1--check: stated body -8.4 and NOT exact (symbol 256, s3 and section D); repaired 0.7 / 11.1; dead on master (ceiling about 4.9)
-    MTF lane swap          mtf--2--check: body ceiling 3.81 (8.53 is the family floor of c1, not a body); its slot price is already the 4-wide width price (0.25 x 32.537 / 10.556), so kept = 1.0, not 0.75
-    Huffman                c3 STOP: family bound 2.7 is not a body ceiling
-    magic (SparseStarts)   huffman--2--check: body ceiling 2.57, realistic -0.1 (the stage's 3.60 is the free oracle)
-    fold 1a-bf             b file s4.1/s4.5: master 5.74 component / 4.89 at M1's 0.76x; #3940 head re-placed in the held rank_nodes_from_edges at cost 3.3, emission 0.8x; ceiling at the shipped BM8 kernel (f 0.686)
-    PPL increment          bands--1/2--check: PPL alone -1.39 (c10); with the fold it needs its own merged walk (1a-bf has a tile directory, no K1), and C2 checked 2.62 < 1a-bf alone: realistic increment <= 0; ceiling kept generous
-    P0 paired gap          b file s4.3: 95% of P0's value is the stock three-pass build, which does not run on #3940's head; no i9 verdict on master; elimination share re-priced at f 0.686
-    PES-W / misp           induction--1--check: realistic -1.5, ceiling +0.2; stated TailWindow rule NOT exact; 8.69 is the all-mispredicts-free oracle, not a body
-    aa-interval            W00 Pick 3 as stated; binding cost of the only measured fused seal+wire (D5, 1.0175/1.0209 at ten workers, LLC +4%) unpriced
-    rope V4                b file s4 V4; overlaps PES-W's forwarding mispredicts only when PES-W is stacked (it is not)
-    E1 EvictOutput         b-seed-sys-output-l3-evict--1--check: realistic -1.86 alone, -5.02 / -6.40 in this stack; ceiling without the instruction part and without the wiring excess aa-interval claims
-    sched / CRC            stops-c L259/L272 STOPs: 2.5 / 4.9 are family oracles
+  Huffman / sched / CRC  master  0.00 /  0.00   #3940 head  0.00 /  0.00   [no body]
+  SUM (before margins, tax, composition): master 9.30 / 44.26; #3940 head 8.66 / 45.21
+    FJ1 (repaired)         front-joint--1--check: as stated -8.4 and NOT exact (symbol 256; section D); repaired 0.7 / 11.1 on #3940's head; on master ceiling about 4.9, realistic about 0
+    MTF lane swap          mtf--2--check: body 2.5 [0.6, 3.8] / 3.81 (6.40 is c1's family floor x 0.75, not a body). Kept 1.0 under FJ1, not 0.75: the checked slot price 0.25 x 32.537 / 10.556 is already the 4-wide width price
+    magic (SparseStarts)   huffman--2--check: -0.1 / 2.57 (3.60 is the stage's free oracle)
+    fold 1a-bf + P0 (1c)   b-seed-words-chainfold-nodebuild--2--check: 1c on 1a-bf 4.18 / 10.64, 1c on 1b 5.85 / 12.10 (ceiling taken from 1b); #3940 head: arena 0.8x, a separate probe pass (no image pass there), P0's build share gone
+    PPL increment          bands--2--check: PPL alone -1.39 (c10); C2 (fold+PPL with K1) checked 2.6, below 1a-bf+P0; 1a-bf has no K1 walk to share, so the realistic increment is <= 0; the inventor's +1.72 ceiling kept
+    PES-W (repaired rule)  induction--1--check: -1.5 / 0.2, stated TailWindow rule NOT exact (L=(1,0,0), p=0, LIMIT 1); 6.28 is the 8.69 all-mispredicts-free oracle x 0.723
+    aa-interval            W00 Pick 3; its SealWireFused is the shipped atlas-fused-seal-wire path (open.rs:977-990, inert here because try_fused requires !rle_meta.enabled), measured at ten workers as D5: REGRESSED (G)
+    rope V4                b-seed-dyn-rope-elim-fused-sealwire--2--check: -2.45 [-5.25, -0.43] / 5.19 (inventor 0.81 / 8.07); kept 0.6
+    E1 EvictOutput         b-seed-sys-output-l3-evict--1--check: -1.86 alone, -5.02 / -6.40 in this stack (dropped); ceiling without the instruction part and without the wiring excess aa-interval holds
+    Huffman / sched / CRC  c3 STOP, stops-c L259 and L272: 2.7 / 2.5 / 4.9 are family oracles, not body ceilings
+  walk, #3940 head, from the inventor's 39.95 / 121.71:
+    #3940 is the baseline of its own head (held PR; measured 14.1, not 17.63)  -17.63 /  -25.48 ->  22.31 /  96.22
+    FJ1 at its checked price                                             -1.00 /  -12.30 ->  21.31 /  83.92
+    MTF lane swap: kept 1.0; body ceiling, not family floor              +0.62 /   -2.59 ->  21.94 /  81.34
+    Huffman, sched, CRC family oracles removed                           +0.00 /  -10.10 ->  21.94 /  71.24
+    magic at its body ceiling                                            +0.00 /   -1.03 ->  21.94 /  70.21
+    fold+PPL+P0 at checked prices, on #3940's constructor                -5.01 /   -5.53 ->  16.93 /  64.67
+    PES-W at its checked price                                           -1.81 /   -6.12 ->  15.12 /  58.55
+    rope V4 at its checked price                                         -0.49 /   -1.73 ->  14.64 /  56.82
+    E1 at checked inputs, wiring counted once                            -5.98 /  -11.61 ->   8.66 /  45.21
 
-== G. Charges the stack omits (vocab/prices.md calibration and reconciliation sections)
-  bookkeeping fold 1a-bf           master 2.87 / #3940 3.30 -> +1.3x margin 0.86 / 0.99; +2.4x (single pricer) 4.02 / 4.62
-  bookkeeping aa-interval test     master 0.65 / #3940 0.65 -> +1.3x margin 0.20 / 0.20; +2.4x (single pricer) 0.92 / 0.92
-  bookkeeping rope V4 log+replay   master 2.87 / #3940 2.87 -> +1.3x margin 0.86 / 0.86; +2.4x (single pricer) 4.02 / 4.02
-  realistic after the 1.3x margin (V4 drops out: 0.81 - 1.43 < 0): master 10.95, #3940 head 9.05; after 2.4x: 7.07, 4.70
-  fault-traffic coupling tax on a traffic-neutral stack (E1 is not in the realistic stack): 5.6-13.6%
-  ESTIMATE master 9.89 ms x1 (1.3x margins, tax 9.6%); range 6.11 .. 11.79; bar 10.58
-  ESTIMATE 3940   8.18 ms x1 (1.3x margins, tax 9.6%); range 4.06 .. 10.12; bar 10.58
-  calibrated realisation (one point, #3940: checked est 21.0 -> 14.1 realised, 0.67x): master 6.63, #3940 head 5.48
-  projection c 1.051 (0.5.35 stack / registered)      master 131.9 ms (6.36 GB/s); #3940 head 127.2 ms (6.60 GB/s)
-  projection c 0.836 (planner 1 - alpha)              master 132.7 ms (6.32 GB/s); #3940 head 127.8 ms (6.56 GB/s)
-  projection c 0.669 (#3940 realisation x planner)    master 133.4 ms (6.29 GB/s); #3940 head 128.4 ms (6.53 GB/s)
+== G. Charges the stack omits (vocab/prices.md:155-176), the D5 record, realisation, held-out
+  margins: fold bookkeeping 4.88 (checked) x0.3 = 1.46; AaIntervalTest 0.65 (single pricer) x1.4 = 0.92
+  fault-traffic coupling tax on a traffic-neutral stack (E1 out of the realistic stack): 5.6-13.6%, mid 9.6%
+  ESTIMATE master 6.25 ms x1 (sum 9.30, margins -2.38, mid tax); high end 11.58 (no margins, low tax, every piece at its checked maximum); bar 10.58
+  ESTIMATE 3940   5.67 ms x1 (sum 8.66, margins -2.38, mid tax); high end 10.98 (no margins, low tax, every piece at its checked maximum); bar 10.58
+  D5 atlas-fused-seal-wire default 1.0175 of a 101.27 ms call: +1.77 ms wall = +4.6 model ms x1 at the anchor, +6.2 as a share of the 352.677 call
+  D5 atlas-fused-seal-wire jcc32   1.0209 of a 101.54 ms call: +2.12 ms wall = +5.5 model ms x1 at the anchor, +7.4 as a share of the 352.677 call
+  aa-interval with D5 transferred (D5 point -4.6, plus the scalar aa collection it also removes, 1.72): -2.88; stack then: master 2.11, #3940 head 1.53
+  calibrated realisation (one point, #3940, 0.67x): master 4.19, #3940 head 3.80
+  projection c 1.051 (0.5.35 stack / registered)      estimate: master 133.4 ms (6.29 GB/s), #3940 head 128.2 (6.54); ceiling: master 118.0 (7.11), #3940 head 112.2 (7.48)
+  projection c 0.836 (planner 1 - alpha)              estimate: master 133.9 ms (6.27 GB/s), #3940 head 128.6 (6.52); ceiling: master 121.6 (6.90), #3940 head 115.9 (7.24)
+  projection c 0.669 (#3940 realisation x planner)    estimate: master 134.3 ms (6.25 GB/s), #3940 head 129.0 (6.50); ceiling: master 124.5 (6.74), #3940 head 118.8 (7.06)
     held-out FJ1                                              master  0.00 /  6.92   #3940  0.99 / 15.68
     held-out MTF lane swap                                    master  3.53 /  5.38   #3940  3.53 /  5.38
     held-out magic                                            master  0.00 /  2.57   #3940  0.00 /  2.57
-    held-out fold 1a-bf                                       master  3.75 /  7.57   #3940  3.11 /  7.06
+    held-out fold+P0 (check 2 dev: 1c 2.61, 1b ceiling 9.11)  master  2.61 /  9.11   #3940  1.12 /  6.93
     held-out PPL increment                                    master  0.00 /  1.25   #3940  0.00 /  1.25
-    held-out P0 (x1 as-is, no dev record)                     master  1.57 /  2.53   #3940  0.00 /  0.39
     held-out aa-interval                                      master  4.28 / 10.18   #3940  4.28 / 10.18
-    held-out rope V4                                          master  0.33 /  5.01   #3940  0.33 /  5.01
-    held-out E1 (no held-out measurement; x1 ceiling per byte) master  0.00 /  9.67   #3940  0.00 /  6.38
-  held-out (paper, per 838.8 MB): master 13.47 / 51.09, #3940 head 12.25 / 53.90; after 1.3x margins (V4 out) and the mid tax: 10.72 / 9.49. #3940's own held-out realisation was 0.22-0.33x of its prediction
-  without aa-interval (single pricer, D5-type footprint unpriced) held-out charged: master 7.13, #3940 5.91
+    held-out rope V4 (check: -3.58 / 4.83 held out)           master  0.00 /  2.90   #3940  0.00 /  2.90
+    held-out E1 (no held-out record; x1 ceiling per byte)     master  0.00 /  9.67   #3940  0.00 /  6.38
+  held-out: paper master 10.43 / 47.98, #3940 head 9.92 / 51.27; margins -3.13 and mid tax: master 6.60, #3940 head 6.14. #3940's own held-out realisation was 0.22-0.33x
   inventor's held-out 50.4 / 153.2 includes #3940 at 25.1 against about 4.6 measured

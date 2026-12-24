@@ -59,10 +59,17 @@ def block_links(B):
     return m, tour, succ, code, wlen, tour[0]
 
 
-def simulate(m, tour, succ, code, wl_by_row, root, deltas_of):
+def simulate(m, tour, succ, code, wlen, root, deltas_of, n_anch=N_ANCH, lanes=LANES):
     """deltas_of(x) -> iterable of delta to probe at row x. Returns stats and checks exactness."""
+    N_ANCH, LANES = n_anch, lanes
     code_l = code.tolist()
     succ_l = succ.tolist()
+    wl_row = np.empty(m, np.int64)
+    wl_row[tour] = wlen
+    wl_row = wl_row.tolist()
+    tpos = np.empty(m, np.int64)
+    tpos[tour] = np.arange(m)
+    tpos = tpos.tolist()
     at = [(root + i * m // N_ANCH) % m for i in range(N_ANCH)]
     anchor_id = {a: i for i, a in enumerate(at)}
     jump = {}            # row -> (k, resume, src_rows tuple)
@@ -75,7 +82,8 @@ def simulate(m, tour, succ, code, wl_by_row, root, deltas_of):
     seg_codes = defaultdict(list)    # segment -> emitted items: int code, or ('C', k, src_codes)
     runs = [dict() for _ in range(LANES)]   # lane -> {delta: [b0, k, src_rows list]}
     st = dict(visits=0, probes=0, pushes=0, push_dead=0, push_over=0, taken=0, skipped=0,
-              taken_k=0, run_k_hist=defaultdict(int))
+              taken_k=0, violations=0, src_before=0, src_before_k=0, copied_bytes=0,
+              copied_bytes_before=0, run_k_hist=defaultdict(int))
     complete = 0
     done = [False] * LANES
 
@@ -92,7 +100,7 @@ def simulate(m, tour, succ, code, wl_by_row, root, deltas_of):
             st["push_over"] += 1
             if jump[b0][0] >= k:
                 return
-        jump[b0] = (k, x + delta, tuple(src))
+        jump[b0] = (k, x + delta, tuple(src), delta)
 
     while complete < N_ANCH:
         for step in range(QUANTUM):
@@ -112,14 +120,24 @@ def simulate(m, tour, succ, code, wl_by_row, root, deltas_of):
                 consumed[x] = 1
                 st["visits"] += 1
                 if x in jump:
-                    k, resume, src = jump[x]
+                    k, resume, src, dj = jump[x]
                     seg_codes[part].append(("C", k, src))
                     st["taken"] += 1
                     st["skipped"] += k - 1
                     st["taken_k"] += k
+                    cb = sum(wl_row[r] for r in src)
+                    st["copied_bytes"] += cb
+                    # text order: does the source run start before the target in the block's output?
+                    # (tour positions are cyclic from the walk start; the output starts at the walk start)
+                    if tpos[src[0]] < tpos[x]:
+                        st["src_before"] += 1
+                        st["src_before_k"] += k
+                        st["copied_bytes_before"] += cb
                     # the interior rows of the target path are never loaded
                     for r in src[1:]:
-                        pass
+                        if consumed[r + dj]:
+                            st["violations"] += 1
+                        consumed[r + dj] = 1
                     for d in list(runs[lane]):
                         close(lane, d, x)
                     cur[lane] = resume
@@ -186,7 +204,7 @@ def simulate(m, tour, succ, code, wl_by_row, root, deltas_of):
         total += len(orig)
         if exp != orig:
             ok = False
-    st["exact"] = ok and total == m
+    st["exact"] = ok and total == m and st["violations"] == 0
     st["m"] = m
     st["run_k_hist"] = dict(st["run_k_hist"])
     return st
@@ -196,32 +214,47 @@ VARIANTS = {
     "P1": lambda x: (1,),
     "P2": lambda x: (1, -1),
     "PL": lambda x: [d for d in range(-15, 16) if d and ((x + d) >> 4) == (x >> 4)],
+    "PA": lambda x: [d for d in range(-16, 17) if d],
 }
+ORDERS = {"12lane": (N_ANCH, LANES), "text": (1, 1)}
+KEYS = ("visits", "probes", "pushes", "push_dead", "push_over", "taken", "skipped", "taken_k", "m",
+        "violations", "src_before", "src_before_k", "copied_bytes", "copied_bytes_before")
 
 
 def main():
-    pooled = {tag: {v: defaultdict(int) for v in VARIANTS} for tag in ("x1", "dev")}
+    only = sys.argv[1:]  # optional variant names / order names to restrict the run
+    pooled = {(tag, o, v): defaultdict(int) for tag in ("x1", "dev") for o in ORDERS for v in VARIANTS}
+    nbytes = {"x1": 0, "dev": 0}
     for b in blocks():
         B = load(b)
         m, tour, succ, code, wlen, root = block_links(B)
+        nbytes[b[0]] += int(B.n)
         line = [f"{b[0]}-b{b[1]} m={m}"]
-        for v, fn in VARIANTS.items():
-            st = simulate(m, tour, succ, code, wlen, int(root), fn)
-            for k in ("visits", "probes", "pushes", "push_dead", "push_over", "taken", "skipped", "taken_k", "m"):
-                pooled[b[0]][v][k] += st[k]
-            pooled[b[0]][v]["exact_blocks"] += int(st["exact"])
-            pooled[b[0]][v]["blocks"] += 1
-            line.append(f"{v}: skip {st['skipped'] / m:.4f} taken {st['taken']} pushes {st['pushes']} "
-                        f"dead {st['push_dead']} exact {st['exact']}")
+        for o, (na, ln) in ORDERS.items():
+            for v, fn in VARIANTS.items():
+                if only and (v not in only and o not in only):
+                    continue
+                st = simulate(m, tour, succ, code, wlen, int(root), fn, na, ln)
+                p = pooled[(b[0], o, v)]
+                for k in KEYS:
+                    p[k] += st[k]
+                p["exact_blocks"] += int(st["exact"])
+                p["blocks"] += 1
+                line.append(f"{o}/{v}: skip {st['skipped'] / m:.4f} taken {st['taken']} pushes {st['pushes']} "
+                            f"dead {st['push_dead']} exact {st['exact']}")
         print(" | ".join(line), flush=True)
-    for tag in ("x1", "dev"):
-        for v in VARIANTS:
-            p = pooled[tag][v]
-            m = p["m"]
-            print(f"POOLED {tag} {v}: m {m} visits {p['visits']} skipped {p['skipped']} ({p['skipped'] / m:.4f} of m) "
-                  f"taken {p['taken']} ({p['taken'] / m:.5f}/m, mean k {p['taken_k'] / max(1, p['taken']):.2f}) "
-                  f"pushes {p['pushes']} ({p['pushes'] / m:.5f}/m) dead {p['push_dead']} over {p['push_over']} "
-                  f"probes {p['probes']} ({p['probes'] / m:.2f}/m) exact {p['exact_blocks']}/{p['blocks']}")
+    for (tag, o, v), p in pooled.items():
+        if not p["blocks"]:
+            continue
+        m = p["m"]
+        t = max(1, p["taken"])
+        print(f"POOLED {tag} {o} {v}: m {m} visits {p['visits']} skipped {p['skipped']} ({p['skipped'] / m:.4f} of m) "
+              f"taken {p['taken']} ({p['taken'] / m:.5f}/m, mean k {p['taken_k'] / t:.2f}; copied visits "
+              f"{p['taken_k'] / m:.4f}/m; bytes {p['copied_bytes'] / nbytes[tag]:.4f} of n) "
+              f"src-before {p['src_before'] / t:.3f} (visits {p['src_before_k'] / m:.4f}/m, bytes "
+              f"{p['copied_bytes_before'] / nbytes[tag]:.4f}) pushes {p['pushes']} ({p['pushes'] / m:.5f}/m) "
+              f"dead {p['push_dead']} over {p['push_over']} probes {p['probes'] / m:.2f}/m "
+              f"viol {p['violations']} exact {p['exact_blocks']}/{p['blocks']}")
 
 
 if __name__ == "__main__":

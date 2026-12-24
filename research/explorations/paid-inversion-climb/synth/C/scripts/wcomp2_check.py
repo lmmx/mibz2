@@ -114,6 +114,11 @@ def section_a(res):
     say("  of the 121.7 ceiling: #3940 %.2f (held PR), no-body family bounds %.1f (Huffman 2.7, sched 2.5, crc 4.9),"
         " free oracles in place of bodies: magic stage 3.60, misp 6.28, MTF family floor 6.40" % (
             23.8 * TOTAL / 329.38, noBody))
+    say("  counts: n %d, m %d, bands %d (T.N); E1 output lines n/64 = %d (inventor 3,276,526); route excess "
+        "x4 sum %.2f -> x1 %.2f (inventor 25.96); fold step share %.4f of steps (740.6k/2.67M, the C2 fold+PPL count; "
+        "1a-bf alone 545,245/2,668,970 = %.4f)" % (T.N["n"], T.N["m"], T.N["bands"], T.N["n"] // 64,
+                                                   sum(E1_EXCESS_X4_INV.values()), sum(E1_EXCESS_X4_INV.values()) / 4,
+                                                   FOLD_STEPS, 545_245 / 2_668_970))
     res["A"] = out
 
 
@@ -331,18 +336,24 @@ def section_e(res):
         say("  %-4s strips %6d absorbed %5d (%.2f%%) chains>=2 %5d longest %d strips in closed cycles %d" % (
             t, a["strips"], a["absorbed"], 100 * a["absorbed"] / a["strips"], a["chains"], a["longest"],
             a["cycle_strips"]))
-    say("  inventor (b file s2): x1 21,957 / 7,033 (32.03%%) / 3,119 (41); dev 24,469 / 5,760 / 2,874; cycles 0")
+    say("  inventor (b file s2): x1 21,957 / 7,033 (32.03%) / 3,119 (41); dev 24,469 / 5,760 / 2,874; cycles 0")
     res["E"] = agg
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# F. The stack re-priced on checked inputs
+# F. The stack re-priced on checked inputs (the smaller of inventor and checker, rule of synth/CAL/VERDICT.md)
+P3940_ARENA = (2.35, 3.62)   # 1a-bf arena credit (realistic) and 1b arena ceiling, check 2 s4.3
+P0_INC = (0.42, 1.68)        # P0 on the fold, check 2 s4.2 (all realistic value is the stock three-pass build)
+P0_ELIM_CEIL = 0.98 - 0.15   # P0's elimination ceiling on BM8 minus its measured wire penalty (check 2 s4.2)
+PROBE_PASS = (0.45, 0.38)    # a separate probe pass on #3940's head (check 2: "at least 0.38-0.53")
+
+
 def section_f(res, brows, btot):
     say("")
     say("== F. Stack re-priced on checked inputs (model ms x1; realistic / ceiling; #3940's own saving excluded)")
-    # E1 on checked inputs (E1 checker s5): credit = CPI-type excess x attribution x removal, cost 1.89/9.85/39.95
     cpi = {k: v["cpi_part"] for k, v in brows.items()}
-    fold_step_share = 545_245 / 2_668_970         # 1a-bf alone (all-block census, b file s3)
+    fold_step_share = 545_245 / 2_668_970         # 1a-bf alone (M1 all-block census)
+
     def e1(head, with_aa):
         c = dict(cpi)
         if head == "3940":
@@ -350,56 +361,48 @@ def section_f(res, brows, btot):
         c["induction"] *= 1 - fold_step_share
         c["wiring"] *= 1 - FOLD_BANDS
         if with_aa:
-            c["wiring"] = 0.0                       # aa-interval claims the direct-only wiring kernel excess
+            c["wiring"] = 0.0                       # the wiring excess may be claimed once: aa-interval holds it
         base = sum(c.values())
         return base * 0.5 * 0.835 - 9.85, base - 1.89, base
-    e1r_m, e1c_m, e1b_m = e1("master", True)
-    e1r_h, e1c_h, e1b_h = e1("3940", True)
+    e1r_m, e1c_m, _ = e1("master", True)
+    e1r_h, e1c_h, _ = e1("3940", True)
     e1r_alone = sum(cpi.values()) * 0.5 * 0.835 - 9.85
-    say("  E1 on checked inputs: alone %.2f realistic / %.2f ceiling (checker -1.86 / 17.24); in the stack (fold, "
-        "aa-interval's wiring claim removed): master %.2f / %.2f, #3940 head %.2f / %.2f" % (
+    say("  E1 on checked inputs (CPI-type credit x attribution 0.5 x removal 0.835 - cost 9.85; ceiling at cost floor "
+        "1.89): alone %.2f / %.2f (checker -1.86 / 17.24); in this stack: master %.2f / %.2f, #3940 head %.2f / %.2f" % (
             e1r_alone, sum(cpi.values()) - 1.89, e1r_m, e1c_m, e1r_h, e1c_h))
-    # fold 1a-bf (b file s4.1, s4.5); kernel factor 0.686 on the stale eliminate ceiling (bands--2--check s4.1)
-    f = 0.686
-    fold_m_r = (5.74 + 4.89) / 2                        # component model / M1's measured 0.76x a removed step
-    fold_m_c = 12.64 - 6.67 + 6.67 * f
-    fold_h_r = ((1.88 + 4.32 + 1.24 + 0.70 - 3.3) + (1.88 + 3.47 + 1.24 + 0.70 - 3.3)) / 2
-    fold_h_c = 2.76 * 0.8 + 6.67 * f + 2.44 + 2.18 - (1.42 + 0.15)
-    p0_m_c = 3.04 - 1.63 + 1.63 * f
-    p0_h_c = (1.63 - 1.00) * (1.57 / 2.53)   # #3940 head: stock-build share (2.41 of 2.53) gone; elim - seal, post-fold
+    # fold 1a-bf + P0 (1c), check 2 (committed d486af060d): master 4.18 / 10.64 (1a-bf), 1b variant 5.85 / 12.10
+    fold_m = (4.18, 12.10)
+    fold_h = (4.18 - 0.2 * P3940_ARENA[0] - PROBE_PASS[0] - P0_INC[0],
+              12.10 - 0.2 * P3940_ARENA[1] - PROBE_PASS[1] - (P0_INC[1] - P0_ELIM_CEIL))
     rows = [
-        # id, realistic master, ceiling master, realistic #3940, ceiling #3940, class, source / correction
-        ("FJ1", 0.0, 4.9, 0.7, 11.1, "PRICED (checked)",
-         "front-joint--1--check: stated body -8.4 and NOT exact (symbol 256, s3 and section D); repaired 0.7 / 11.1; "
-         "dead on master (ceiling about 4.9)"),
+        ("FJ1 (repaired)", 0.0, 4.9, 0.7, 11.1, "PRICED (checked)",
+         "front-joint--1--check: as stated -8.4 and NOT exact (symbol 256; section D); repaired 0.7 / 11.1 on "
+         "#3940's head; on master ceiling about 4.9, realistic about 0"),
         ("MTF lane swap", 2.5, 3.81, 2.5, 3.81, "PRICED (checked); PROVED exact",
-         "mtf--2--check: body ceiling 3.81 (8.53 is the family floor of c1, not a body); its slot price is already "
-         "the 4-wide width price (0.25 x 32.537 / 10.556), so kept = 1.0, not 0.75"),
-        ("Huffman", 0.0, 0.0, 0.0, 0.0, "no body", "c3 STOP: family bound 2.7 is not a body ceiling"),
+         "mtf--2--check: body 2.5 [0.6, 3.8] / 3.81 (6.40 is c1's family floor x 0.75, not a body). Kept 1.0 under "
+         "FJ1, not 0.75: the checked slot price 0.25 x 32.537 / 10.556 is already the 4-wide width price"),
         ("magic (SparseStarts)", 0.0, 2.57, 0.0, 2.57, "PRICED (checked)",
-         "huffman--2--check: body ceiling 2.57, realistic -0.1 (the stage's 3.60 is the free oracle)"),
-        ("fold 1a-bf", fold_m_r, fold_m_c, fold_h_r, fold_h_c, "PRICED (inventor b; check running)",
-         "b file s4.1/s4.5: master 5.74 component / 4.89 at M1's 0.76x; #3940 head re-placed in the held "
-         "rank_nodes_from_edges at cost 3.3, emission 0.8x; ceiling at the shipped BM8 kernel (f 0.686)"),
+         "huffman--2--check: -0.1 / 2.57 (3.60 is the stage's free oracle)"),
+        ("fold 1a-bf + P0 (1c)", fold_m[0], fold_m[1], fold_h[0], fold_h[1], "PRICED (checked); CHECKED exact",
+         "b-seed-words-chainfold-nodebuild--2--check: 1c on 1a-bf 4.18 / 10.64, 1c on 1b 5.85 / 12.10 (ceiling taken "
+         "from 1b); #3940 head: arena 0.8x, a separate probe pass (no image pass there), P0's build share gone"),
         ("PPL increment", 0.0, 1.72, 0.0, 1.72, "PRICED (checked)",
-         "bands--1/2--check: PPL alone -1.39 (c10); with the fold it needs its own merged walk (1a-bf has a tile "
-         "directory, no K1), and C2 checked 2.62 < 1a-bf alone: realistic increment <= 0; ceiling kept generous"),
-        ("P0 paired gap", 1.57, p0_m_c, 0.0, p0_h_c, "UNKNOWN (VM only)",
-         "b file s4.3: 95% of P0's value is the stock three-pass build, which does not run on #3940's head; no i9 "
-         "verdict on master; elimination share re-priced at f 0.686"),
-        ("PES-W / misp", 0.0, 0.2 * (1 - fold_step_share), 0.0, 0.2 * (1 - fold_step_share), "PRICED (checked)",
-         "induction--1--check: realistic -1.5, ceiling +0.2; stated TailWindow rule NOT exact; 8.69 is the "
-         "all-mispredicts-free oracle, not a body"),
+         "bands--2--check: PPL alone -1.39 (c10); C2 (fold+PPL with K1) checked 2.6, below 1a-bf+P0; 1a-bf has no K1 "
+         "walk to share, so the realistic increment is <= 0; the inventor's +1.72 ceiling kept"),
+        ("PES-W (repaired rule)", 0.0, 0.2 * (1 - fold_step_share), 0.0, 0.2 * (1 - fold_step_share), "PRICED (checked)",
+         "induction--1--check: -1.5 / 0.2, stated TailWindow rule NOT exact (L=(1,0,0), p=0, LIMIT 1); 6.28 is "
+         "the 8.69 all-mispredicts-free oracle x 0.723"),
         ("aa-interval", 3.2 * (1 - FOLD_BANDS), 7.6 * (1 - FOLD_BANDS), 3.2 * (1 - FOLD_BANDS),
          7.6 * (1 - FOLD_BANDS), "PRICED (single pricer, W00 p 0.02); exactness UNKNOWN",
-         "W00 Pick 3 as stated; binding cost of the only measured fused seal+wire (D5, 1.0175/1.0209 at ten "
-         "workers, LLC +4%) unpriced"),
-        ("rope V4", 0.81 * 0.6, 8.07 * 0.6, 0.81 * 0.6, 8.07 * 0.6, "PRICED (inventor b; check running)",
-         "b file s4 V4; overlaps PES-W's forwarding mispredicts only when PES-W is stacked (it is not)"),
+         "W00 Pick 3; its SealWireFused is the shipped atlas-fused-seal-wire path (open.rs:977-990, inert here "
+         "because try_fused requires !rle_meta.enabled), measured at ten workers as D5: REGRESSED (G)"),
+        ("rope V4", 0.0, 5.19 * 0.6, 0.0, 5.19 * 0.6, "PRICED (checked)",
+         "b-seed-dyn-rope-elim-fused-sealwire--2--check: -2.45 [-5.25, -0.43] / 5.19 (inventor 0.81 / 8.07); kept 0.6"),
         ("E1 EvictOutput", 0.0, e1c_m, 0.0, e1c_h, "UNKNOWN (checker STOP)",
-         "b-seed-sys-output-l3-evict--1--check: realistic -1.86 alone, %.2f / %.2f in this stack; ceiling without "
-         "the instruction part and without the wiring excess aa-interval claims" % (e1r_m, e1r_h)),
-        ("sched / CRC", 0.0, 0.0, 0.0, 0.0, "no body", "stops-c L259/L272 STOPs: 2.5 / 4.9 are family oracles"),
+         "b-seed-sys-output-l3-evict--1--check: -1.86 alone, %.2f / %.2f in this stack (dropped); ceiling without the "
+         "instruction part and without the wiring excess aa-interval holds" % (e1r_m, e1r_h)),
+        ("Huffman / sched / CRC", 0.0, 0.0, 0.0, 0.0, "no body",
+         "c3 STOP, stops-c L259 and L272: 2.7 / 2.5 / 4.9 are family oracles, not body ceilings"),
     ]
     tot = {"rm": 0.0, "cm": 0.0, "rh": 0.0, "ch": 0.0}
     for r in rows:
@@ -410,93 +413,113 @@ def section_f(res, brows, btot):
         tot["ch"] += r[4]
     say("  SUM (before margins, tax, composition): master %.2f / %.2f; #3940 head %.2f / %.2f" % (
         tot["rm"], tot["cm"], tot["rh"], tot["ch"]))
-    say("  stale-price ceiling variant (fold and P0 at 12.24 ns a step): +%.2f" % ((6.67 - 6.67 * f) + (1.63 - 1.63 * f)))
     for r in rows:
         say("    %-22s %s" % (r[0], r[6]))
-    res["F"] = {"rows": [list(r) for r in rows], "tot": tot, "e1": {"alone": e1r_alone, "master": [e1r_m, e1c_m],
-                                                                    "3940": [e1r_h, e1c_h]}}
+    # walk from the inventor's numbers to mine (#3940 head)
+    inv = {r[0]: (r[1], r[2]) for r in res["A"]["3940"]["rows"]}
+    walk = [
+        ("#3940 is the baseline of its own head (held PR; measured 14.1, not 17.63)", -inv["#3940"][0], -inv["#3940"][1]),
+        ("FJ1 at its checked price", 0.7 - inv["FJ1"][0], 11.1 - inv["FJ1"][1]),
+        ("MTF lane swap: kept 1.0; body ceiling, not family floor", 2.5 - inv["MTF-slot"][0], 3.81 - inv["MTF-slot"][1]),
+        ("Huffman, sched, CRC family oracles removed", 0.0, -(inv["Huffman"][1] + inv["sched"][1] + inv["crc"][1])),
+        ("magic at its body ceiling", 0.0, 2.57 - inv["magic"][1]),
+        ("fold+PPL+P0 at checked prices, on #3940's constructor", fold_h[0] - inv["fold+PPL"][0] - inv["P0"][0],
+         fold_h[1] + 1.72 - inv["fold+PPL"][1] - inv["P0"][1]),
+        ("PES-W at its checked price", -inv["misp"][0], 0.2 * (1 - fold_step_share) - inv["misp"][1]),
+        ("rope V4 at its checked price", -inv["rope-V4"][0], 5.19 * 0.6 - inv["rope-V4"][1]),
+        ("E1 at checked inputs, wiring counted once", -inv["E1"][0], e1c_h - inv["E1"][1]),
+    ]
+    a, b = res["A"]["3940"]["sum_real"], res["A"]["3940"]["sum_ceil"]
+    say("  walk, #3940 head, from the inventor's %.2f / %.2f:" % (a, b))
+    for lbl, dr, dc in walk:
+        a += dr
+        b += dc
+        say("    %-66s %+7.2f / %+7.2f -> %6.2f / %6.2f" % (lbl, dr, dc, a, b))
+    res["F"] = {"rows": [list(r) for r in rows], "tot": tot, "walk": walk,
+                "e1": {"alone": e1r_alone, "master": [e1r_m, e1c_m], "3940": [e1r_h, e1c_h]},
+                "fold": {"master": fold_m, "3940": fold_h}}
     return rows, tot
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# G. Charges the stack omits, realisation, composition, held-out
+# G. Charges the stack omits, D5, realisation, composition, held-out
 def section_g(res, rows, tot):
     say("")
-    say("== G. Charges the stack omits (vocab/prices.md calibration and reconciliation sections)")
-    # bookkeeping margins: checked 1.3x, single pricer 2.4x (calibration, rule 8)
-    book = {"fold 1a-bf": (2.87, 3.3), "aa-interval test": (0.8 * (1 - FOLD_BANDS), 0.8 * (1 - FOLD_BANDS)),
-            "rope V4 log+replay": (4.78 * 0.6, 4.78 * 0.6)}
-    mar13 = {k: (0.3 * a, 0.3 * b) for k, (a, b) in book.items()}
-    mar24 = {k: (1.4 * a, 1.4 * b) for k, (a, b) in book.items()}
-    for k in book:
-        say("  bookkeeping %-20s master %.2f / #3940 %.2f -> +1.3x margin %.2f / %.2f; +2.4x (single pricer) %.2f / %.2f"
-            % (k, *book[k], *mar13[k], *mar24[k]))
-    rv4 = 0.81 * 0.6
-    # rope V4 dies under the 1.3x margin (0.81 - 1.43 < 0): drop it from the margin-charged stack
-    def charged(head, margins):
-        i = 0 if head == "master" else 1
-        base = tot["rm"] if head == "master" else tot["rh"]
-        m = sum(v[i] for k, v in margins.items() if k != "rope V4 log+replay")
-        return base - m - rv4    # V4 removed: its own estimate is negative once its log and replay carry the margin
-    cen = {h: charged(h, mar13) for h in ("master", "3940")}
-    low = {h: charged(h, mar24) for h in ("master", "3940")}
-    say("  realistic after the 1.3x margin (V4 drops out: 0.81 - 1.43 < 0): master %.2f, #3940 head %.2f; "
-        "after 2.4x: %.2f, %.2f" % (cen["master"], cen["3940"], low["master"], low["3940"]))
+    say("== G. Charges the stack omits (vocab/prices.md:155-176), the D5 record, realisation, held-out")
+    fold_book = 4.88                       # check 2 s4.3, realistic bookkeeping of 1a-bf (checked)
+    aa_book = 0.8 * (1 - FOLD_BANDS)       # AaIntervalTest, single pricer (W00)
+    m_fold = 0.3 * fold_book               # checked bookkeeping read with a 1.3x margin
+    m_aa = 1.4 * aa_book                   # single pricer: 2.4x
     tax = (0.056, 0.136)
     mid = sum(tax) / 2
-    say("  fault-traffic coupling tax on a traffic-neutral stack (E1 is not in the realistic stack): %.1f-%.1f%%" % (
-        100 * tax[0], 100 * tax[1]))
-    est = {h: cen[h] * (1 - mid) for h in cen}
-    est_rng = {h: (low[h] * (1 - tax[1]), (tot["rm"] if h == "master" else tot["rh"]) * (1 - tax[0])) for h in cen}
+    say("  margins: fold bookkeeping %.2f (checked) x0.3 = %.2f; AaIntervalTest %.2f (single pricer) x1.4 = %.2f" % (
+        fold_book, m_fold, aa_book, m_aa))
+    say("  fault-traffic coupling tax on a traffic-neutral stack (E1 out of the realistic stack): %.1f-%.1f%%, mid %.1f%%"
+        % (100 * tax[0], 100 * tax[1], 100 * mid))
+    est, pre, hi = {}, {}, {}
+    for h, base in (("master", tot["rm"]), ("3940", tot["rh"])):
+        pre[h] = base - m_fold - m_aa
+        est[h] = pre[h] * (1 - mid)
+    # high end: no margins, low tax, MTF 3.8, fold+P0 at its 1b variant (5.85; on #3940 minus the same transfer losses)
+    f = res["F"]["fold"]
+    loss3940 = 4.18 - f["3940"][0]
+    hi["master"] = (3.8 + 5.85 + 3.2 * (1 - FOLD_BANDS)) * (1 - tax[0])
+    hi["3940"] = (0.7 + 3.8 + 5.85 - loss3940 + 3.2 * (1 - FOLD_BANDS)) * (1 - tax[0])
     for h in ("master", "3940"):
-        say("  ESTIMATE %-6s %.2f ms x1 (1.3x margins, tax %.1f%%); range %.2f .. %.2f; bar %.2f" % (
-            h, est[h], 100 * mid, *est_rng[h], BAR))
-    say("  calibrated realisation (one point, #3940: checked est 21.0 -> 14.1 realised, 0.67x): master %.2f, #3940 "
-        "head %.2f" % (0.67 * est["master"], 0.67 * est["3940"]))
+        say("  ESTIMATE %-6s %.2f ms x1 (sum %.2f, margins -%.2f, mid tax); high end %.2f (no margins, low tax, every "
+            "piece at its checked maximum); bar %.2f" % (h, est[h], tot["rm" if h == "master" else "rh"],
+                                                         m_fold + m_aa, hi[h], BAR))
+    # D5: the only measured fused seal+wire at ten workers (frontier/deltas/2026-12-21-atlas-stack-i9-readback.md:10)
+    d5 = {"default": (1.0175, 101.27), "jcc32": (1.0209, 101.54)}
+    for k, (r, w) in d5.items():
+        say("  D5 atlas-fused-seal-wire %-7s %.4f of a %.2f ms call: +%.2f ms wall = +%.1f model ms x1 at the anchor, "
+            "+%.1f as a share of the 352.677 call" % (k, r, w, (r - 1) * w, (r - 1) * w / ANCHOR, (r - 1) * TOTAL))
+    d5_lo = (d5["default"][0] - 1) * d5["default"][1] / ANCHOR
+    aa_collect = 1.38 + 0.34                # scalar AA collection instructions + bad speculation (INV1/wiring.md s1)
+    aa_d5 = aa_collect - d5_lo
+    d5_est = {h: (pre[h] - (3.2 * (1 - FOLD_BANDS) - m_aa) + aa_d5) * (1 - mid) for h in pre}
+    say("  aa-interval with D5 transferred (D5 point -%.1f, plus the scalar aa collection it also removes, %.2f): %.2f;"
+        " stack then: master %.2f, #3940 head %.2f" % (d5_lo, aa_collect, aa_d5, d5_est["master"], d5_est["3940"]))
+    say("  calibrated realisation (one point, #3940, 0.67x): master %.2f, #3940 head %.2f" % (
+        0.67 * est["master"], 0.67 * est["3940"]))
     base3940 = WALL * 0.960
+    proj = {}
     for lbl, c in C_FACTORS.items():
         wm = WALL - ANCHOR * c * est["master"]
         wh = base3940 - ANCHOR * c * est["3940"]
-        say("  projection c %-38s master %.1f ms (%.2f GB/s); #3940 head %.1f ms (%.2f GB/s)" % (
-            lbl, wm, OUT_BYTES / wm / 1e6, wh, OUT_BYTES / wh / 1e6))
-    # held-out (per 838.8 MB of output). Front savings are per literal: dev has 1.413x literals a row (mtf--2--check).
-    # Fold: b's dev 1a-bf 4.06 / 9.08 (stale ceiling); dev removed steps (110,758 - 97,310) x 29.13, priced as on x1.
-    dev_steps = (110_758 - 97_310) * 29.13
-    ns_r = 4.32e6 / 545_245                      # b's realistic ns a removed step (component model)
-    dev_adj_r = dev_steps * ns_r * (1 - 0.76 / 0.95) / 2 * 1e-6     # half-way to M1's measured 0.76x
-    dev_adj_c = dev_steps * 12.239 * (1 - 0.686) * 1e-6            # stale -> shipped kernel on the ceiling
-    fold_d_m = (4.06 - dev_adj_r, 9.08 - dev_adj_c)
-    rr_ratio = res["F"]["rows"][4][3] / res["F"]["rows"][4][1]    # #3940 / master placement ratios (x1)
-    cc_ratio = res["F"]["rows"][4][4] / res["F"]["rows"][4][2]
-    fold_d_h = (fold_d_m[0] * rr_ratio, fold_d_m[1] * cc_ratio)
-    bands_ho = 41_440 / 27_235                   # bands a byte, dev against x1 (same n within 0.01%)
+        wcm = WALL - ANCHOR * c * tot["cm"]
+        wch = base3940 - ANCHOR * c * tot["ch"]
+        proj[lbl] = (wm, wh, wcm, wch)
+        say("  projection c %-38s estimate: master %.1f ms (%.2f GB/s), #3940 head %.1f (%.2f); ceiling: master %.1f "
+            "(%.2f), #3940 head %.1f (%.2f)" % (lbl, wm, OUT_BYTES / wm / 1e6, wh, OUT_BYTES / wh / 1e6, wcm,
+                                                 OUT_BYTES / wcm / 1e6, wch, OUT_BYTES / wch / 1e6))
+    # held-out (per 838.8 MB): front per literal (1.413x), fold+P0 from check 2's dev ledger, bands 1.522x
+    bands_ho = 41_440 / 27_235
+    strips_ho = 24_469 / 21_957
     e1c = res["F"]["e1"]
     ho = {   # (realistic master, ceiling master, realistic #3940, ceiling #3940)
         "FJ1": (0.0, 4.9 * 1.413, 0.7 * 1.413, 11.1 * 1.413),
         "MTF lane swap": (2.5 * 1.413, 3.81 * 1.413, 2.5 * 1.413, 3.81 * 1.413),
         "magic": (0.0, 2.57, 0.0, 2.57),
-        "fold 1a-bf": (fold_d_m[0], fold_d_m[1], fold_d_h[0], fold_d_h[1]),
+        "fold+P0 (check 2 dev: 1c 2.61, 1b ceiling 9.11)": (2.61, 9.11, 2.61 - loss3940 * strips_ho,
+                                                             9.11 - (12.10 - f["3940"][1]) * strips_ho),
         "PPL increment": (0.0, 1.25, 0.0, 1.25),
-        "P0 (x1 as-is, no dev record)": (1.57, 2.53, 0.0, 0.39),
         "aa-interval": (3.2 * bands_ho * 0.88, 7.6 * bands_ho * 0.88, 3.2 * bands_ho * 0.88, 7.6 * bands_ho * 0.88),
-        "rope V4": (0.55 * 0.6, 8.35 * 0.6, 0.55 * 0.6, 8.35 * 0.6),
-        "E1 (no held-out measurement; x1 ceiling per byte)": (0.0, e1c["master"][1], 0.0, e1c["3940"][1]),
+        "rope V4 (check: -3.58 / 4.83 held out)": (0.0, 4.83 * 0.6, 0.0, 4.83 * 0.6),
+        "E1 (no held-out record; x1 ceiling per byte)": (0.0, e1c["master"][1], 0.0, e1c["3940"][1]),
     }
     hs = [sum(v[i] for v in ho.values()) for i in range(4)]
-    dev_strips = 24_469 / 21_957
-    hm = {"master": hs[0] - 0.3 * 2.87 * dev_strips - 0.3 * 0.8 * bands_ho * 0.88 - 0.55 * 0.6,
-          "3940": hs[2] - 0.3 * 3.3 * dev_strips - 0.3 * 0.8 * bands_ho * 0.88 - 0.55 * 0.6}
+    m_ho = 0.3 * fold_book * strips_ho + 1.4 * 0.8 * bands_ho * 0.88
+    ho_est = {"master": (hs[0] - m_ho) * (1 - mid), "3940": (hs[2] - m_ho) * (1 - mid)}
     for k, v in ho.items():
         say("    held-out %-48s master %5.2f / %5.2f   #3940 %5.2f / %5.2f" % (k, *v))
-    say("  held-out (paper, per 838.8 MB): master %.2f / %.2f, #3940 head %.2f / %.2f; after 1.3x margins (V4 out) "
-        "and the mid tax: %.2f / %.2f. #3940's own held-out realisation was 0.22-0.33x of its prediction" % (
-            hs[0], hs[1], hs[2], hs[3], hm["master"] * (1 - mid), hm["3940"] * (1 - mid)))
-    say("  without aa-interval (single pricer, D5-type footprint unpriced) held-out charged: master %.2f, #3940 %.2f" % (
-        (hm["master"] - ho["aa-interval"][0] + 0.3 * 0.8 * bands_ho * 0.88) * (1 - mid),
-        (hm["3940"] - ho["aa-interval"][2] + 0.3 * 0.8 * bands_ho * 0.88) * (1 - mid)))
+    say("  held-out: paper master %.2f / %.2f, #3940 head %.2f / %.2f; margins -%.2f and mid tax: master %.2f, #3940 "
+        "head %.2f. #3940's own held-out realisation was 0.22-0.33x" % (hs[0], hs[1], hs[2], hs[3], m_ho,
+                                                                      ho_est["master"], ho_est["3940"]))
     say("  inventor's held-out 50.4 / 153.2 includes #3940 at 25.1 against about 4.6 measured")
-    res["G"] = {"book": book, "est": est, "est_range": est_rng, "realised": {h: 0.67 * est[h] for h in est},
-                "held_out": {"paper": hs, "charged": {h: hm[h] * (1 - mid) for h in hm}}, "tax": tax}
+    res["G"] = {"margins": {"fold": m_fold, "aa": m_aa}, "est": est, "high": hi, "d5_est": d5_est, "aa_d5": aa_d5,
+                "realised": {h: 0.67 * est[h] for h in est}, "projection": proj,
+                "held_out": {"paper": hs, "est": ho_est}, "tax": tax}
 
 
 def main():
