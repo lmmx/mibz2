@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Readback of bench-front-ranks-i9 at 7e5f5508 and why distinct gained less than x4"
 checkpoint = "research/program-retained-ranks"
 base = "ccd2ea31d56ac5bd2d584c6325c23d8346724087"
-released = false
+released = true
