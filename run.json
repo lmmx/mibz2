@@ -5,11 +5,11 @@
   "custodian": "57aa4aaeb29817d2",
   "custody_deadline": "2026-12-24T14:39:29Z",
   "mode": "swarm",
-  "reason": "13:30Z sweep: peer 1 idle, PR #4024 open with its CI runs cancelled for the 0.5.36 History priority, hold prefix-group-decoder live, waiting for the signal to re-request CI (not terminal). Peers 2 and 3 running, choosing mechanisms. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "13:51Z: peer 1 verified terminal retirement (owner rule 07:32Z): STOP on #4020 prefix-group decoder (exact, 12x Open); raw clean git status and in-tree swarm.py depart 'work preserved' rc 0 in its transcript; head edda8f27 on origin = PR #4024 head; hold prefix-group-decoder released; idle, thread resolved, PR subscription ended; launch task disabled. Archive not attempted (known project-thread refusal, incident 2026-12-24T083413Z-a7b291). Handoff: #4024 is a STOP record whose CI was cancelled for the 0.5.36 History priority; after those signals land it needs its checks rerun at edda8f27 and an exact-head merge by any taker (handoff comment 8034610884). Launcher note: my stdin depart request ran from repo root, so REPO resolved outside the repo (UNKNOWN); the documented form runs from frontier/tools. Peers 2 (hold sibling-span-tags) and 3 running. native archives=0; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T12:39:29Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-24T13:30:49Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-24T13:50:57Z"
 }
