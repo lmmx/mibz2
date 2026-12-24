@@ -5,6 +5,7 @@ mod direct;
 mod eliminate;
 mod oracle;
 mod phrase;
+mod singleton;
 #[cfg(test)]
 mod tests;
 mod visits;
@@ -84,6 +85,53 @@ fn audit(data: &[u8], corpus: &str, split: &str, arms: &[Parse], quick: bool) {
         let raw = finish(&bytes, b.crc, k).unwrap();
         assert_eq!(&stock[begin..begin + raw.len()], raw);
         begin += raw.len();
+        if split == "singleton" {
+            let (u, d) = singleton::transplant(records, p, singleton::TARGET);
+            singleton::check(&original, &u, singleton::TARGET);
+            let coded = u.walk(n);
+            assert_eq!(coded, bytes);
+            assert_eq!(finish(&coded, b.crc, k).unwrap(), raw);
+            let c = measure(&u);
+            assert!(c0.m <= c.m + d.exterior_thin + 1);
+            let edited = if is_open {
+                visits::census(&u, c, &bytes, raw.len())
+            } else {
+                [0; 9]
+            };
+            print!("{corpus}\t{index}\t{part}\t{route}\tC");
+            for v in [
+                n,
+                raw.len(),
+                p,
+                records.len(),
+                control.runs.len(),
+                d.exterior_thin,
+                d.unchanged_runs,
+                d.middle_runs,
+                d.quotas,
+                d.aligned,
+                d.joins,
+                d.deleted,
+                u.n,
+                u.p,
+                u.skip,
+                u.words.len(),
+                u.runs.len(),
+                c.records,
+                c.m,
+                c.strips,
+                c.steps,
+                c.bands,
+                c.long_spells,
+                edited[5],
+                edited[7],
+                edited[8],
+            ] {
+                print!("\t{v}");
+            }
+            println!();
+            checked += 1;
+        }
         if part == split || (is_open && split == "visits") {
             for &parse in arms {
                 let other;
@@ -182,7 +230,9 @@ fn main() {
         .filter(|p| args[1].split(',').any(|arm| arm == p.arm))
         .collect();
     assert_eq!(arms.len(), args[1].split(',').count());
-    if args[2] == "visits" {
+    if args[2] == "singleton" {
+        println!("corpus\tblock\tsplit\troute\tarm\tn\tout_bytes\tp\tinput_records\tinput_runs\texterior_thin\tunchanged_runs\tmiddle_runs\tquotas\taligned\tjoins\tdeleted\ttokens\tprimary\tskip\talphabet\truns\trecords\tm\tstrips\tsteps\tbands\tsealed_long\tlong_spells\tedits\ttail");
+    } else if args[2] == "visits" {
         println!("block\tsplit\tarm\tskip\tm\tsealed_long\tcut_long\tpromotions\tdemotions\tpost_long\tpost_long_bytes\tedits\ttail");
     } else {
         println!("corpus\tblock\tsplit\troute\tarm\tn\tout_bytes\tp\tsyms\tinput_records\tinput_runs\tletters\tfragments\tholes\tsupply\taligned\tjoins_d\tjoins_k\tmerges\tinternal\tdict\tlargest\tmulti\ttokens\tprimary\tskip\talphabet\truns\trecords\tm\tstrips\tinit_nodes\tfinal_nodes\tsteps\tself_close\tbot_wins\ttop_wins\tequal\tputs\tput_bytes\tbands\tlong_bands\tlong_spells\tlong_bytes\tclosed_bytes\twidest");

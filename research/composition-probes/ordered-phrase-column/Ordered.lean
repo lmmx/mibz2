@@ -361,3 +361,151 @@ theorem span_budget (Q P domain : Finset β) (q : Q ⊆ domain) (p : P ⊆ domai
 end Balance
 
 end Ordered
+
+namespace Ordered
+open LeanBwt
+
+/-!
+## Singleton transplantation
+
+Every surviving non-target exterior run keeps its width. Every run
+of the middle slice is partitioned among one or more target quotas.
+Splitting can only increase thin mass. Use a list of positive widths
+for each run, with their sum standing for its old width. These laws
+also hold for zero widths, simplifying interval endpoints.
+-/
+
+def thin (limit w : ℕ) : ℕ := if w ≤ limit then w else 0
+
+theorem thin_add (limit a b : ℕ) :
+    thin limit (a+b) ≤ thin limit a + thin limit b := by
+  unfold thin
+  split_ifs <;> omega
+
+theorem thin_split (limit : ℕ) (l : List ℕ) :
+    thin limit l.sum ≤ (l.map (thin limit)).sum := by
+  induction l with
+  | nil => simp [thin]
+  | cons a l ih =>
+    simp only [List.sum_cons, List.map_cons]
+    exact le_trans (thin_add limit a l.sum) (Nat.add_le_add_left ih (thin limit a))
+
+theorem thin_refine (limit : ℕ) (l : List (List ℕ)) :
+    (l.map (fun part => thin limit part.sum)).sum ≤
+    (l.map (fun part => (part.map (thin limit)).sum)).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons]
+    exact Nat.add_le_add (thin_split limit a) ih
+
+/-- Two exact factorizations of the same cut input bound the saving
+without knowing the locations of the splits inside the middle. -/
+theorem exterior_bound {limit old new outside target : ℕ}
+    (cut middle : List (List ℕ))
+    (mark : old ≤ (cut.map (fun p => thin limit p.sum)).sum + 1)
+    (source : (cut.map (fun p => (p.map (thin limit)).sum)).sum =
+      outside + target + (middle.map (fun p => thin limit p.sum)).sum)
+    (dest : outside + (middle.map (fun p => (p.map (thin limit)).sum)).sum ≤ new) :
+    old ≤ new + target + 1 := by
+  have hin := thin_refine limit cut
+  have hout := thin_refine limit middle
+  omega
+
+/-- The independent cost of sealing the surviving pieces. Encode
+a partition by the starts of its intervals, including zero when
+nonempty. A phrase alphabet can make this term grow even where both
+the final number of live pieces and the retained mass fall. -/
+theorem seal_balance {α ι β : Type*} [DecidableEq ι] [DecidableEq β]
+    (target : ℕ) (S : WordIET α ι) (wf : S.WellFormed)
+    (live atoms : Finset β)
+    (widths : live.card = (elimToWidth target S wf).1.top.length) :
+    let cost := (elimToWidth target S wf).2
+    (live ∪ atoms).card + (live ∩ atoms).card + cost.selfClose + cost.equal =
+      S.top.length + atoms.card := by
+  have cut := Finset.card_union_add_card_inter live atoms
+  have delta := (elimToWidth_spec target S wf).2.2.2.2.2.2.2.1
+  dsimp only
+  omega
+
+end Ordered
+
+namespace Ordered
+open LeanBwt
+variable {n m : ℕ} {α : Type*} [LinearOrder α]
+variable {L : Fin n → α} {g : α → ℕ}
+variable {x z : Fin n} {u : List α}
+
+/-- The pre-RLE1 output of an uncontracted walk. -/
+noncomputable def raw (L : Fin n → α) : ℕ → Fin n → List α
+  | 0, _ => []
+  | r+1, x => first L x :: raw L r (step L x)
+
+/-- Take a given number of steps on the *sorted phrase* permutation. -/
+noncomputable def tape (U : Fin m → List α) : ℕ → Fin m → List α
+  | 0, _ => []
+  | r+1, i => first U i ++ tape U r (step U i)
+
+theorem Path.append (p : Path L g x u z) (r : ℕ) :
+    u ++ raw L r z = raw L (u.length + r) x := by
+  induction p with
+  | stop =>
+    simp only [List.length_singleton, Nat.add_comm 1, raw,
+      List.cons_append,List.nil_append]
+  | more _ _ _ ih =>
+    rw [List.cons_append,List.length_cons,Nat.succ_add,raw,ih]
+
+private theorem raw_drop (L : Fin n → α) (x : Fin n) (d r : ℕ) :
+    (raw L (d+r) x).drop d = raw L r ((step L)^[d] x) := by
+  induction d generalizing x with
+  | zero => simp
+  | succ d ih =>
+    rw [Nat.succ_add,raw,List.drop_succ_cons,Function.iterate_succ_apply,ih]
+
+private theorem raw_take (L : Fin n → α) (x : Fin n) (r rest : ℕ) :
+    (raw L (r+rest) x).take r = raw L r x := by
+  induction r generalizing x with
+  | zero => simp [raw]
+  | succ r ih =>
+    rw [Nat.succ_add,raw,List.take_succ_cons,raw,ih]
+
+variable {k : Fin m → Fin n} {U : Fin m → List α}
+
+theorem tape_is_raw (paths : ∀ i, Path L g (k i) (first U i) (k (step U i)))
+    (r : ℕ) (i : Fin m) : ∃ l, r ≤ l ∧ tape U r i = raw L l (k i) := by
+  induction r generalizing i with
+  | zero => exact ⟨0,le_rfl,rfl⟩
+  | succ r ih =>
+    obtain ⟨l, le, e⟩ := ih (step U i)
+    have pos : 0 < (first U i).length := by
+      obtain ⟨_,_,h⟩ := (paths i).nonempty
+      simp [h]
+    refine ⟨(first U i).length+l,by omega,?_⟩
+    rw [tape,e,(paths i).append]
+
+/-- The transmitting algorithm stops as soon as it has r bytes.
+Here r+1 token visits are a sufficient fuel bound even if the
+marked component is shorter than the whole permutation. -/
+theorem marked_readout (paths : ∀ i, Path L g (k i) (first U i) (k (step U i)))
+    (i : Fin m) (p : Fin n) (d : ℕ) (small : d < (first U i).length)
+    (anchor : (step L)^[d] (k i) = p) (r : ℕ) :
+    ((tape U (r+1) i).drop d).take r = raw L r p := by
+  obtain ⟨l, le, e⟩ := tape_is_raw paths r (step U i)
+  obtain ⟨rest,eq⟩ : ∃ rest, (first U i).length + l = d + (r + rest) := by
+    exact ⟨(first U i).length + l - (d + r),by omega⟩
+  rw [tape,e,(paths i).append,eq,raw_drop,anchor,raw_take]
+
+/-- Uniform semantics. A single transformed column works for all
+marks and all requested byte counts, hence also for precisely n. -/
+theorem decoder_exists (L : Fin n → α) (g : α → ℕ) (hg : Monotone g)
+    (bound : ℕ) (hb : ∀ a, g a ≤ bound) :
+    ∃ (m : ℕ) (U : Fin m → List α), (∑ i, (U i).length) = n ∧
+      ∀ p, ∃ i d, d < (first U i).length ∧ d ≤ g (first L p) ∧
+        ∀ r, ((tape U (r+1) i).drop d).take r = raw L r p := by
+  obtain ⟨m,k,U,_,_,paths,mass,anchors⟩ := ordered_column L g hg bound hb
+  refine ⟨m,U,mass,?_⟩
+  intro p
+  obtain ⟨i,d,small,le,h⟩ := anchors p
+  exact ⟨i,d,small,le,marked_readout (U:=U) paths i p d small h⟩
+
+end Ordered

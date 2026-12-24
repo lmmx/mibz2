@@ -57,6 +57,12 @@ impl Original {
     pub fn check(&self, u: &Column, parse: Parse) {
         let n = self.l.len();
         let delete: Vec<_> = (0..n).map(|z| parse.delete(self.l[z], self.f[z])).collect();
+        self.check_edges(u, &delete);
+        self.check_cuts(u, &delete);
+    }
+
+    pub fn check_edges(&self, u: &Column, delete: &[bool]) {
+        let n = self.l.len();
         let keep: Vec<_> = (0..n).filter(|&z| !delete[z]).collect();
         assert_eq!(keep.len(), u.n);
         let mut yp = self.p;
@@ -89,6 +95,9 @@ impl Original {
             slot += r.width;
         }
         assert_eq!(slot, u.n);
+    }
+    fn check_cuts(&self, u: &Column, delete: &[bool]) {
+        let n = self.l.len();
         // Independent adjacent-row predicate for P boundaries.
         // If both prefixes are nonempty and end with the same byte,
         // LF sends the adjacent rows to consecutive ranks in one F slice.

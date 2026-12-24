@@ -83,6 +83,14 @@ fn exhaustive() {
                 columns += 1;
                 for p in 0..l.len() {
                     marks += 1;
+                    let r = records(&l);
+                    for b in [0, 48, 52, 79, 255] {
+                        let orig = Original::new(&r, p);
+                        let (u, d) = crate::singleton::transplant(&r, p, b);
+                        crate::singleton::check(&orig, &u, b);
+                        assert_eq!(u.walk(l.len()), orig.walk());
+                        assert!(l.len() <= measure(&u).m + d.exterior_thin + 1);
+                    }
                     for parse in ARMS {
                         audit_column(&l, p, parse);
                         checked += 1;
