@@ -90,7 +90,11 @@
     "table_probes": 3448,
     "table_hits": 1312,
     "chain_hops": 1312,
-    "tiles": 56246
+    "tiles": 56246,
+    "table_candidates": 2196,
+    "merge_branchy_br": 6894,
+    "merge_branchy_miss_g": 2192,
+    "merge_branchy_miss_b": 3617
    },
    "prod_check": true
   },
@@ -184,7 +188,11 @@
     "table_probes": 2611,
     "table_hits": 659,
     "chain_hops": 659,
-    "tiles": 56249
+    "tiles": 56249,
+    "table_candidates": 1319,
+    "merge_branchy_br": 5221,
+    "merge_branchy_miss_g": 2162,
+    "merge_branchy_miss_b": 2580
    },
    "prod_check": true
   },
@@ -278,7 +286,11 @@
     "table_probes": 3644,
     "table_hits": 1373,
     "chain_hops": 1373,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 2323,
+    "merge_branchy_br": 7286,
+    "merge_branchy_miss_g": 2354,
+    "merge_branchy_miss_b": 3832
    },
    "prod_check": true
   },
@@ -372,7 +384,11 @@
     "table_probes": 1520,
     "table_hits": 417,
     "chain_hops": 417,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 793,
+    "merge_branchy_br": 3039,
+    "merge_branchy_miss_g": 1325,
+    "merge_branchy_miss_b": 1512
    },
    "prod_check": true
   },
@@ -466,7 +482,11 @@
     "table_probes": 3155,
     "table_hits": 1233,
     "chain_hops": 1233,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 2007,
+    "merge_branchy_br": 6308,
+    "merge_branchy_miss_g": 2124,
+    "merge_branchy_miss_b": 3284
    },
    "prod_check": true
   },
@@ -560,7 +580,11 @@
     "table_probes": 568,
     "table_hits": 82,
     "chain_hops": 82,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 203,
+    "merge_branchy_br": 1135,
+    "merge_branchy_miss_g": 398,
+    "merge_branchy_miss_b": 369
    },
    "prod_check": true
   },
@@ -654,7 +678,11 @@
     "table_probes": 2819,
     "table_hits": 906,
     "chain_hops": 906,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 1650,
+    "merge_branchy_br": 5636,
+    "merge_branchy_miss_g": 2287,
+    "merge_branchy_miss_b": 2898
    },
    "prod_check": true
   },
@@ -748,7 +776,11 @@
     "table_probes": 4192,
     "table_hits": 1051,
     "chain_hops": 1051,
-    "tiles": 56249
+    "tiles": 56249,
+    "table_candidates": 2148,
+    "merge_branchy_br": 8383,
+    "merge_branchy_miss_g": 3042,
+    "merge_branchy_miss_b": 3924
    },
    "prod_check": true
   },
@@ -842,7 +874,11 @@
     "table_probes": 2579,
     "table_hits": 635,
     "chain_hops": 635,
-    "tiles": 56248
+    "tiles": 56248,
+    "table_candidates": 1250,
+    "merge_branchy_br": 5157,
+    "merge_branchy_miss_g": 1930,
+    "merge_branchy_miss_b": 2272
    }
   },
   {
@@ -935,7 +971,11 @@
     "table_probes": 3485,
     "table_hits": 671,
     "chain_hops": 671,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 1569,
+    "merge_branchy_br": 6969,
+    "merge_branchy_miss_g": 2698,
+    "merge_branchy_miss_b": 3043
    }
   },
   {
@@ -1028,7 +1068,11 @@
     "table_probes": 2394,
     "table_hits": 607,
     "chain_hops": 607,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 1211,
+    "merge_branchy_br": 4787,
+    "merge_branchy_miss_g": 1916,
+    "merge_branchy_miss_b": 2253
    }
   },
   {
@@ -1121,7 +1165,11 @@
     "table_probes": 3191,
     "table_hits": 797,
     "chain_hops": 797,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 1642,
+    "merge_branchy_br": 6381,
+    "merge_branchy_miss_g": 2302,
+    "merge_branchy_miss_b": 3024
    }
   },
   {
@@ -1214,7 +1262,11 @@
     "table_probes": 3079,
     "table_hits": 644,
     "chain_hops": 644,
-    "tiles": 56245
+    "tiles": 56245,
+    "table_candidates": 1459,
+    "merge_branchy_br": 6157,
+    "merge_branchy_miss_g": 2357,
+    "merge_branchy_miss_b": 2678
    }
   },
   {
@@ -1307,7 +1359,11 @@
     "table_probes": 3402,
     "table_hits": 737,
     "chain_hops": 737,
-    "tiles": 56249
+    "tiles": 56249,
+    "table_candidates": 1587,
+    "merge_branchy_br": 6803,
+    "merge_branchy_miss_g": 2542,
+    "merge_branchy_miss_b": 2950
    }
   },
   {
@@ -1400,7 +1456,11 @@
     "table_probes": 2768,
     "table_hits": 875,
     "chain_hops": 875,
-    "tiles": 56249
+    "tiles": 56249,
+    "table_candidates": 1697,
+    "merge_branchy_br": 5535,
+    "merge_branchy_miss_g": 1963,
+    "merge_branchy_miss_b": 2902
    }
   },
   {
@@ -1493,7 +1553,11 @@
     "table_probes": 3571,
     "table_hits": 794,
     "chain_hops": 794,
-    "tiles": 56250
+    "tiles": 56250,
+    "table_candidates": 1674,
+    "merge_branchy_br": 7141,
+    "merge_branchy_miss_g": 2651,
+    "merge_branchy_miss_b": 3114
    }
   }
  ],
@@ -1583,6 +1647,10 @@
    "work_table_hits": 7033,
    "work_chain_hops": 7033,
    "work_tiles": 449994,
+   "work_table_candidates": 12639,
+   "work_merge_branchy_br": 43902,
+   "work_merge_branchy_miss_g": 15884,
+   "work_merge_branchy_miss_b": 22016,
    "prod_check": 8
   },
   "dev": {
@@ -1669,7 +1737,11 @@
    "work_table_probes": 24469,
    "work_table_hits": 5760,
    "work_chain_hops": 5760,
-   "work_tiles": 449991
+   "work_tiles": 449991,
+   "work_table_candidates": 12089,
+   "work_merge_branchy_br": 48930,
+   "work_merge_branchy_miss_g": 18359,
+   "work_merge_branchy_miss_b": 22236
   }
  }
 }

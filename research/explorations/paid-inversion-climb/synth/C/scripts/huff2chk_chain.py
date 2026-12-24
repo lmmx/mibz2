@@ -21,6 +21,11 @@ Checker's own code (does not import the inventor's huff_headers.py / huff_model.
 
 x4scan runs only the full scan of corpora/wikidata-x4.bz2 and compares it with four shifted copies of the
 x1 chain (x4 is byte-identical to four concatenated copies of x1: checked here too).
+
+synth builds a mixed-level input with Python's bz2 module (three streams at levels 1, 5 and 9, each of
+several blocks, deterministic pseudo-text), checks chain == full scan and the combined CRCs, and counts the
+window seeds (W 64 KiB, D 256 KiB) that sit in a stream whose level is not 9: the seeds whose level the
+sparse scan cannot know without the stream header behind them.
 """
 import hashlib
 import json
@@ -269,6 +274,35 @@ def x4scan():
     print("x4scan", json.dumps(res))
 
 
+def synth():
+    import bz2
+    import random
+    rng = random.Random(4242)
+    words = [bytes(rng.choice(b"abcdefghijklmnopqrstuvwxyz") for _ in range(rng.randint(2, 9))) for _ in range(5000)]
+
+    def text(nbytes):
+        out = bytearray()
+        while len(out) < nbytes:
+            out += rng.choice(words) + b" "
+        return bytes(out[:nbytes])
+    parts = [(1, text(450_000)), (5, text(1_400_000)), (9, text(2_500_000))]
+    data = b"".join(bz2.compress(t, lv) for lv, t in parts)
+    fb, fe = full_scan(data)
+    blocks, eos, streams = chain(data, "synth")
+    starts = [b["start"] for b in blocks]
+    W, D = 64 << 10, 256 << 10
+    seeds = [b for b in blocks if (b["start"] // 8) % D < W]
+    res = dict(bytes=len(data), streams=[(s["level"], s["blocks"], s["combined_ok"]) for s in streams],
+               chain_equals_full_scan=starts == fb, eos_equal=eos == fe, blocks=len(blocks),
+               window_seeds=len(seeds), seeds_in_level_lt9_streams=sum(b["level"] < 9 for b in seeds),
+               seeds_at_stream_start=sum(b["start"] % 8 == 0 for b in seeds),
+               level9_decode_differs=sum(b["orig"] > 10 + 100_000 * b["level"] or b["n"] > 100_000 * b["level"]
+                                         for b in blocks),
+               decoded_equals_input=bz2.decompress(data) == b"".join(t for _, t in parts))
+    (OUT / "huff2chk_chain_synth.json").write_text(json.dumps(res))
+    print("synth", json.dumps(res))
+
+
 if __name__ == "__main__":
     for t in (sys.argv[1:] or ["x1", "dev"]):
-        x4scan() if t == "x4scan" else run(t)
+        {"x4scan": x4scan, "synth": synth}.get(t, lambda: run(t))()

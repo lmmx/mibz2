@@ -1,0 +1,199 @@
+{
+ "counts_x1": {
+  "lines": 3276526,
+  "tiles": [
+   6400,
+   6633
+  ],
+  "pages": 51196,
+  "tape_pages": 103780,
+  "blocks": 233
+ },
+ "calibration": {
+  "measured_induced_KB_block": [
+   1282.2,
+   1155.8
+  ],
+  "scratch_HWM_KB": 1564,
+  "live_set_KB": [
+   886,
+   941
+  ],
+  "policies": {
+   "BRRIP": {
+    "W_KB": null,
+    "note": "shipped induced read never reaches 1282.2 KB/block for W <= 2400.0 KB"
+   },
+   "DRRIP": {
+    "W_KB": null,
+    "note": "shipped induced read never reaches 1282.2 KB/block for W <= 2400.0 KB"
+   },
+   "LRU": {
+    "W_KB": 998,
+    "consistent_with_footprint": true,
+    "shipped_KB_block": [
+     1282,
+     1131
+    ],
+    "evict_KB_block": [
+     225,
+     204
+    ],
+    "removed_fraction": 0.822
+   },
+   "QLRU": {
+    "W_KB": 1000,
+    "consistent_with_footprint": true,
+    "shipped_KB_block": [
+     1282,
+     1130
+    ],
+    "evict_KB_block": [
+     164,
+     152
+    ],
+    "removed_fraction": 0.869
+   },
+   "QLRU-A": {
+    "W_KB": 1081,
+    "consistent_with_footprint": true,
+    "shipped_KB_block": [
+     1282,
+     1135
+    ],
+    "evict_KB_block": [
+     209,
+     190
+    ],
+    "removed_fraction": 0.835
+   },
+   "QLRU-T": {
+    "W_KB": 1082,
+    "consistent_with_footprint": true,
+    "shipped_KB_block": [
+     1282,
+     1135
+    ],
+    "evict_KB_block": [
+     209,
+     189
+    ],
+    "removed_fraction": 0.835
+   },
+   "QLRU-T15": {
+    "W_KB": null,
+    "note": "shipped induced read never reaches 1282.2 KB/block for W <= 2400.0 KB"
+   },
+   "SRRIP": {
+    "W_KB": 1456,
+    "consistent_with_footprint": true,
+    "shipped_KB_block": [
+     1282,
+     1075
+    ],
+    "evict_KB_block": [
+     399,
+     291
+    ],
+    "removed_fraction": 0.707
+   }
+  }
+ },
+ "traffic_after_evict_B_per_B": {
+  "shipped": 4.121,
+  "optimistic": 1.787,
+  "realistic": 2.707,
+  "min_wall_ms_at_ceiling": {
+   "shipped": 102.0,
+   "optimistic": 44.2,
+   "realistic": 67.0
+  }
+ },
+ "cost_items_ms_x1": [
+  {
+   "what": "CLFLUSHOPT per finished output line (0.2 / 1.0 / 3.0 ns)",
+   "floor": 0.655,
+   "realistic": 3.277,
+   "pessimistic": 9.83,
+   "cls": "UNKNOWN"
+  },
+  {
+   "what": "pacing test per spelled tape page (1 ns, predictable)",
+   "floor": 0.104,
+   "realistic": 0.104,
+   "pessimistic": 0.104,
+   "cls": "PRICED"
+  },
+  {
+   "what": "tile-end branch, one mispredict per tile (3.65 ns)",
+   "floor": 0.024,
+   "realistic": 0.024,
+   "pessimistic": 0.024,
+   "cls": "PRICED"
+  },
+  {
+   "what": "demand-zero fault orders outstanding flushes (0 / 10 / 50 ns a fault)",
+   "floor": 0.0,
+   "realistic": 0.512,
+   "pessimistic": 2.56,
+   "cls": "UNKNOWN"
+  },
+  {
+   "what": "Finish's lock waits for the block's last flushes (100 ns a block)",
+   "floor": 0.023,
+   "realistic": 0.023,
+   "pessimistic": 0.023,
+   "cls": "PRICED"
+  },
+  {
+   "what": "feature test once a call (cached)",
+   "floor": 0.0,
+   "realistic": 0.0,
+   "pessimistic": 0.0,
+   "cls": "PRICED"
+  }
+ ],
+ "cost_ms_x1": {
+  "floor": 0.81,
+  "realistic": 3.94,
+  "pessimistic": 12.54
+ },
+ "recovered_ms_x1": {
+  "route_excess_x1": 25.96,
+  "route_excess_without_wiring_x1": 17.5,
+  "ceiling": 25.96,
+  "realistic": 14.61,
+  "low": 9.18
+ },
+ "saving_ms_x1": {
+  "ceiling": 25.15,
+  "realistic": 10.67,
+  "low": -3.36,
+  "high": 21.75,
+  "fractions": {
+   "high_QLRU": 0.869,
+   "central_QLRU_A": 0.835,
+   "low_SRRIP": 0.707,
+   "attribution": {
+    "ceiling": 1.0,
+    "central": 0.674,
+    "low": 0.5
+   }
+  },
+  "bar": 10.58
+ },
+ "bound": {
+  "shipped_B_per_B": 4.121,
+  "shipped_GBs": 25.45,
+  "share_of_ceiling": 0.751,
+  "min_wall_ms": 102.0,
+  "max_GBs": 8.23,
+  "need_B_per_B_at_10GBs": 3.39,
+  "need_B_per_B_at_10GBs_85pct": 2.881,
+  "cut_needed_B_per_B": 0.731,
+  "cut_needed_85pct": 1.24,
+  "rate_needed_for_10GBs_at_shipped_traffic_GBs": 41.2,
+  "floor_B_per_B": 1.407,
+  "induced_B_per_B": 2.709
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "inventor": {
+  "full_scan_x1": 3.598,
+  "sparse25_x1": 0.8995,
+  "publication_x1": 0.1293,
+  "ceiling_x1": 2.569,
+  "compute_ns_per_byte": 0.1961,
+  "compute_full_x1": 2.325,
+  "compute_sparse25_x1": 0.581
+ },
+ "old_route_magic_scan": {
+  "cpu_ms_x4": 23.93,
+  "x1": 5.982,
+  "insns_per_input_byte": 6.79,
+  "cycles_per_input_byte": 2.468,
+  "main_thread_ms": 2.36,
+  "note": "IPC 2.75: compute-bound; the microbench scalar reference ran 3.51 GB/s on a 2.0 GHz Xeon (0.57 cycles/B), so it is not this kernel; I1b at 10T is DRAM-bound"
+ },
+ "family_bound_x1": {
+  "dram": 3.598,
+  "dram_plus_spawn_round": 4.048,
+  "stale_plus_spawn_round": 6.433,
+  "bar": 10.58,
+  "below_bar": true
+ },
+ "heldout_family": {
+  "scan_cpu_ms": 27.57,
+  "call_cpu_ms_model": 2133.0,
+  "share": 0.0129,
+  "x1_equivalent": 4.56,
+  "bar_share": 0.03
+ },
+ "specified_W64_D256_x4": {
+  "scan_full": 3.598,
+  "sparse_scan": 0.899,
+  "publication": 0.129,
+  "wake_cpu": 0.163,
+  "stall_median_wall_ms": 0.812,
+  "stall": 2.03,
+  "extra_buffer_first_touch": 0.522,
+  "ceiling": 2.569,
+  "realistic": -0.146,
+  "realistic_range": [
+   -4.418,
+   2.569
+  ]
+ },
+ "specified_W64_D256_heldout_cpu_ms": {
+  "scan_full": 27.572,
+  "sparse_scan": 6.893,
+  "publication": 0.333,
+  "wake_cpu": 0.17,
+  "stall_median_wall_ms": 0.163,
+  "stall": 1.63,
+  "extra_buffer_first_touch": 1.76,
+  "ceiling": 20.346,
+  "realistic": 16.786,
+  "realistic_range": [
+   1.676,
+   20.346
+  ],
+  "ceiling_share": 0.0095,
+  "ceiling_x1_equivalent": 3.36,
+  "realistic_share": 0.0079,
+  "realistic_x1_equivalent": 2.78
+ },
+ "refined_first_D256_x4": {
+  "scan_full": 3.598,
+  "sparse_scan": 0.367,
+  "publication": 0.129,
+  "wake_cpu": 0.094,
+  "stall_median_wall_ms": 0.393,
+  "stall": 0.983,
+  "extra_buffer_first_touch": 0.302,
+  "ceiling": 3.102,
+  "realistic": 1.723,
+  "realistic_range": [
+   0.098,
+   3.102
+  ],
+  "ceiling_with_fused_spawn_round": 3.552
+ },
+ "refined_first_D256_heldout_cpu_ms": {
+  "scan_full": 27.572,
+  "sparse_scan": 4.715,
+  "publication": 0.333,
+  "wake_cpu": 0.075,
+  "stall_median_wall_ms": -0.013,
+  "stall": 0.0,
+  "extra_buffer_first_touch": 0.88,
+  "ceiling": 22.524,
+  "realistic": 21.569,
+  "realistic_range": [
+   16.179,
+   22.524
+  ],
+  "ceiling_share": 0.0106,
+  "ceiling_x1_equivalent": 3.72,
+  "realistic_share": 0.0101,
+  "realistic_x1_equivalent": 3.57
+ }
+}

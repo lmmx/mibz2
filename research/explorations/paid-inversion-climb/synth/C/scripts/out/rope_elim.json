@@ -196,6 +196,62 @@
      "reachable_flat_leaves": 1028
     }
    },
+   "memo_seal": {
+    "root_literal": 1878,
+    "root_expand": 927,
+    "visit": 7334,
+    "max_depth": 21,
+    "recurse": 6407,
+    "atom": 5023,
+    "root_copy": 90,
+    "root_copy_bytes": 848,
+    "root_atom": 309,
+    "copy": 3238,
+    "copy_le32": 2933,
+    "copy_bytes": 44529,
+    "copy_le64": 187,
+    "copy_gt64": 118,
+    "branches": 25330,
+    "mispredicts": 6826,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1510,
+     "fwd_y": 848,
+     "inline": 641,
+     "aw_lt_bw": 2116,
+     "aw_gt_bw": 2418
+    },
+    "gshare18_h24": {
+     "fwd_x": 1727,
+     "fwd_y": 897,
+     "inline": 1142,
+     "aw_lt_bw": 2107,
+     "aw_gt_bw": 2501
+    },
+    "oracle_h12": {
+     "fwd_x": 1315,
+     "fwd_y": 681,
+     "inline": 339,
+     "aw_lt_bw": 1747,
+     "aw_gt_bw": 2007
+    },
+    "oracle_h20": {
+     "fwd_x": 873,
+     "fwd_y": 566,
+     "inline": 199,
+     "aw_lt_bw": 1164,
+     "aw_gt_bw": 1513
+    },
+    "executed": {
+     "fwd_x": 11215,
+     "fwd_y": 8384,
+     "inline": 7334,
+     "aw_lt_bw": 11215,
+     "aw_gt_bw": 8713
+    }
+   },
    "ub_any_rope_ns": 47499.334999999344,
    "ub_general_atlas_ns": 53698.455,
    "ub_positive_nodes": 6533,
@@ -397,6 +453,62 @@
      "rope_root_bands": 37,
      "reachable_rope_nodes": 79,
      "reachable_flat_leaves": 1833
+    }
+   },
+   "memo_seal": {
+    "root_literal": 1977,
+    "root_expand": 1742,
+    "visit": 6713,
+    "max_depth": 18,
+    "recurse": 4971,
+    "atom": 4792,
+    "root_atom": 476,
+    "copy": 3663,
+    "copy_le32": 3453,
+    "copy_bytes": 38780,
+    "copy_gt64": 82,
+    "root_copy": 150,
+    "root_copy_bytes": 765,
+    "copy_le64": 128,
+    "branches": 23952,
+    "mispredicts": 6474,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1080,
+     "fwd_y": 976,
+     "inline": 463,
+     "aw_lt_bw": 3138,
+     "aw_gt_bw": 2164
+    },
+    "gshare18_h24": {
+     "fwd_x": 1399,
+     "fwd_y": 1104,
+     "inline": 967,
+     "aw_lt_bw": 3225,
+     "aw_gt_bw": 2407
+    },
+    "oracle_h12": {
+     "fwd_x": 837,
+     "fwd_y": 845,
+     "inline": 189,
+     "aw_lt_bw": 2683,
+     "aw_gt_bw": 1770
+    },
+    "oracle_h20": {
+     "fwd_x": 489,
+     "fwd_y": 671,
+     "inline": 114,
+     "aw_lt_bw": 1932,
+     "aw_gt_bw": 1340
+    },
+    "executed": {
+     "fwd_x": 12079,
+     "fwd_y": 8440,
+     "inline": 6713,
+     "aw_lt_bw": 12079,
+     "aw_gt_bw": 8425
     }
    },
    "ub_any_rope_ns": 37325.36,
@@ -602,6 +714,62 @@
      "reachable_flat_leaves": 1305
     }
    },
+   "memo_seal": {
+    "root_literal": 2191,
+    "root_atom": 408,
+    "root_expand": 1169,
+    "visit": 7896,
+    "max_depth": 19,
+    "recurse": 6727,
+    "atom": 5346,
+    "root_copy": 136,
+    "root_copy_bytes": 986,
+    "copy": 3719,
+    "copy_le32": 3412,
+    "copy_bytes": 45556,
+    "copy_le64": 215,
+    "copy_gt64": 92,
+    "branches": 27543,
+    "mispredicts": 7516,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1615,
+     "fwd_y": 1078,
+     "inline": 679,
+     "aw_lt_bw": 2537,
+     "aw_gt_bw": 2760
+    },
+    "gshare18_h24": {
+     "fwd_x": 1911,
+     "fwd_y": 1158,
+     "inline": 1226,
+     "aw_lt_bw": 2579,
+     "aw_gt_bw": 2905
+    },
+    "oracle_h12": {
+     "fwd_x": 1463,
+     "fwd_y": 858,
+     "inline": 345,
+     "aw_lt_bw": 2124,
+     "aw_gt_bw": 2409
+    },
+    "oracle_h20": {
+     "fwd_x": 901,
+     "fwd_y": 689,
+     "inline": 210,
+     "aw_lt_bw": 1453,
+     "aw_gt_bw": 1797
+    },
+    "executed": {
+     "fwd_x": 12719,
+     "fwd_y": 9276,
+     "inline": 7896,
+     "aw_lt_bw": 12719,
+     "aw_gt_bw": 9770
+    }
+   },
    "ub_any_rope_ns": 51090.96999999919,
    "ub_general_atlas_ns": 57193.195,
    "ub_positive_nodes": 7195,
@@ -803,6 +971,62 @@
      "rope_root_bands": 55,
      "reachable_rope_nodes": 77,
      "reachable_flat_leaves": 663
+    }
+   },
+   "memo_seal": {
+    "root_literal": 1267,
+    "root_atom": 383,
+    "root_expand": 610,
+    "visit": 3276,
+    "max_depth": 15,
+    "atom": 2168,
+    "recurse": 2666,
+    "copy": 1718,
+    "copy_le32": 1541,
+    "copy_bytes": 25593,
+    "root_copy": 77,
+    "root_copy_bytes": 416,
+    "copy_le64": 120,
+    "copy_gt64": 57,
+    "branches": 11623,
+    "mispredicts": 2999,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 662,
+     "fwd_y": 531,
+     "inline": 377,
+     "aw_lt_bw": 1565,
+     "aw_gt_bw": 1340
+    },
+    "gshare18_h24": {
+     "fwd_x": 901,
+     "fwd_y": 608,
+     "inline": 748,
+     "aw_lt_bw": 1599,
+     "aw_gt_bw": 1474
+    },
+    "oracle_h12": {
+     "fwd_x": 443,
+     "fwd_y": 381,
+     "inline": 105,
+     "aw_lt_bw": 1218,
+     "aw_gt_bw": 1047
+    },
+    "oracle_h20": {
+     "fwd_x": 231,
+     "fwd_y": 256,
+     "inline": 54,
+     "aw_lt_bw": 753,
+     "aw_gt_bw": 715
+    },
+    "executed": {
+     "fwd_x": 6254,
+     "fwd_y": 4149,
+     "inline": 3276,
+     "aw_lt_bw": 6254,
+     "aw_gt_bw": 4453
     }
    },
    "ub_any_rope_ns": 20313.435000000296,
@@ -1008,6 +1232,62 @@
      "reachable_flat_leaves": 908
     }
    },
+   "memo_seal": {
+    "root_literal": 1594,
+    "root_atom": 259,
+    "root_expand": 799,
+    "visit": 6387,
+    "max_depth": 23,
+    "recurse": 5588,
+    "atom": 4563,
+    "copy": 2623,
+    "copy_le32": 2407,
+    "copy_bytes": 32909,
+    "copy_gt64": 84,
+    "copy_le64": 132,
+    "root_copy": 81,
+    "root_copy_bytes": 506,
+    "branches": 21865,
+    "mispredicts": 6047,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1423,
+     "fwd_y": 754,
+     "inline": 575,
+     "aw_lt_bw": 1776,
+     "aw_gt_bw": 2237
+    },
+    "gshare18_h24": {
+     "fwd_x": 1568,
+     "fwd_y": 824,
+     "inline": 1015,
+     "aw_lt_bw": 1849,
+     "aw_gt_bw": 2303
+    },
+    "oracle_h12": {
+     "fwd_x": 1321,
+     "fwd_y": 608,
+     "inline": 262,
+     "aw_lt_bw": 1468,
+     "aw_gt_bw": 1866
+    },
+    "oracle_h20": {
+     "fwd_x": 849,
+     "fwd_y": 469,
+     "inline": 152,
+     "aw_lt_bw": 991,
+     "aw_gt_bw": 1445
+    },
+    "executed": {
+     "fwd_x": 9774,
+     "fwd_y": 7340,
+     "inline": 6387,
+     "aw_lt_bw": 9774,
+     "aw_gt_bw": 7814
+    }
+   },
    "ub_any_rope_ns": 40369.499999999694,
    "ub_general_atlas_ns": 46280.340000000004,
    "ub_positive_nodes": 5631,
@@ -1209,6 +1489,62 @@
      "rope_root_bands": 0,
      "reachable_rope_nodes": 0,
      "reachable_flat_leaves": 543
+    }
+   },
+   "memo_seal": {
+    "root_literal": 366,
+    "root_atom": 112,
+    "root_expand": 494,
+    "visit": 2366,
+    "max_depth": 14,
+    "recurse": 1872,
+    "atom": 848,
+    "copy": 2012,
+    "copy_le32": 1784,
+    "copy_bytes": 29324,
+    "copy_le64": 102,
+    "root_copy": 100,
+    "root_copy_bytes": 918,
+    "copy_gt64": 126,
+    "branches": 9210,
+    "mispredicts": 1286,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 252,
+     "fwd_y": 195,
+     "inline": 186,
+     "aw_lt_bw": 552,
+     "aw_gt_bw": 366
+    },
+    "gshare18_h24": {
+     "fwd_x": 315,
+     "fwd_y": 206,
+     "inline": 306,
+     "aw_lt_bw": 586,
+     "aw_gt_bw": 436
+    },
+    "oracle_h12": {
+     "fwd_x": 138,
+     "fwd_y": 151,
+     "inline": 47,
+     "aw_lt_bw": 393,
+     "aw_gt_bw": 252
+    },
+    "oracle_h20": {
+     "fwd_x": 73,
+     "fwd_y": 112,
+     "inline": 21,
+     "aw_lt_bw": 232,
+     "aw_gt_bw": 153
+    },
+    "executed": {
+     "fwd_x": 3557,
+     "fwd_y": 2742,
+     "inline": 2366,
+     "aw_lt_bw": 3557,
+     "aw_gt_bw": 2349
     }
    },
    "ub_any_rope_ns": 20080.555000000117,
@@ -1414,6 +1750,62 @@
      "reachable_flat_leaves": 1186
     }
    },
+   "memo_seal": {
+    "root_literal": 1878,
+    "root_expand": 1075,
+    "visit": 6104,
+    "max_depth": 18,
+    "recurse": 5029,
+    "atom": 4286,
+    "copy": 2893,
+    "copy_le32": 2633,
+    "copy_bytes": 41891,
+    "root_atom": 406,
+    "root_copy": 133,
+    "root_copy_bytes": 1007,
+    "copy_le64": 130,
+    "copy_gt64": 130,
+    "branches": 21338,
+    "mispredicts": 6017,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1242,
+     "fwd_y": 892,
+     "inline": 535,
+     "aw_lt_bw": 2436,
+     "aw_gt_bw": 2468
+    },
+    "gshare18_h24": {
+     "fwd_x": 1564,
+     "fwd_y": 972,
+     "inline": 1064,
+     "aw_lt_bw": 2414,
+     "aw_gt_bw": 2614
+    },
+    "oracle_h12": {
+     "fwd_x": 1057,
+     "fwd_y": 717,
+     "inline": 240,
+     "aw_lt_bw": 1980,
+     "aw_gt_bw": 2070
+    },
+    "oracle_h20": {
+     "fwd_x": 635,
+     "fwd_y": 542,
+     "inline": 140,
+     "aw_lt_bw": 1317,
+     "aw_gt_bw": 1511
+    },
+    "executed": {
+     "fwd_x": 10408,
+     "fwd_y": 7380,
+     "inline": 6104,
+     "aw_lt_bw": 10408,
+     "aw_gt_bw": 7806
+    }
+   },
    "ub_any_rope_ns": 37392.63000000022,
    "ub_general_atlas_ns": 44248.340000000004,
    "ub_positive_nodes": 5298,
@@ -1615,6 +2007,62 @@
      "rope_root_bands": 32,
      "reachable_rope_nodes": 72,
      "reachable_flat_leaves": 2610
+    }
+   },
+   "memo_seal": {
+    "root_literal": 2788,
+    "root_expand": 2432,
+    "visit": 10600,
+    "max_depth": 26,
+    "atom": 7590,
+    "recurse": 8168,
+    "root_atom": 696,
+    "root_copy": 232,
+    "root_copy_bytes": 939,
+    "copy": 5442,
+    "copy_le32": 5293,
+    "copy_bytes": 41599,
+    "copy_le64": 102,
+    "copy_gt64": 47,
+    "branches": 37474,
+    "mispredicts": 9805,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1664,
+     "fwd_y": 1506,
+     "inline": 704,
+     "aw_lt_bw": 4624,
+     "aw_gt_bw": 3552
+    },
+    "gshare18_h24": {
+     "fwd_x": 2133,
+     "fwd_y": 1710,
+     "inline": 1366,
+     "aw_lt_bw": 4689,
+     "aw_gt_bw": 3846
+    },
+    "oracle_h12": {
+     "fwd_x": 1517,
+     "fwd_y": 1307,
+     "inline": 349,
+     "aw_lt_bw": 4156,
+     "aw_gt_bw": 3096
+    },
+    "oracle_h20": {
+     "fwd_x": 960,
+     "fwd_y": 1122,
+     "inline": 241,
+     "aw_lt_bw": 3056,
+     "aw_gt_bw": 2412
+    },
+    "executed": {
+     "fwd_x": 18482,
+     "fwd_y": 13130,
+     "inline": 10600,
+     "aw_lt_bw": 18482,
+     "aw_gt_bw": 13105
     }
    },
    "ub_any_rope_ns": 56773.239999999074,
@@ -1820,6 +2268,62 @@
      "reachable_flat_leaves": 1834
     }
    },
+   "memo_seal": {
+    "root_literal": 1914,
+    "root_expand": 1683,
+    "visit": 6776,
+    "max_depth": 18,
+    "recurse": 5093,
+    "atom": 4534,
+    "root_atom": 544,
+    "copy": 3925,
+    "copy_le32": 3713,
+    "copy_bytes": 41562,
+    "copy_gt64": 67,
+    "copy_le64": 145,
+    "root_copy": 232,
+    "root_copy_bytes": 973,
+    "branches": 24485,
+    "mispredicts": 6218,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1061,
+     "fwd_y": 953,
+     "inline": 567,
+     "aw_lt_bw": 3005,
+     "aw_gt_bw": 2060
+    },
+    "gshare18_h24": {
+     "fwd_x": 1407,
+     "fwd_y": 1096,
+     "inline": 1039,
+     "aw_lt_bw": 3043,
+     "aw_gt_bw": 2300
+    },
+    "oracle_h12": {
+     "fwd_x": 858,
+     "fwd_y": 778,
+     "inline": 281,
+     "aw_lt_bw": 2526,
+     "aw_gt_bw": 1666
+    },
+    "oracle_h20": {
+     "fwd_x": 454,
+     "fwd_y": 618,
+     "inline": 180,
+     "aw_lt_bw": 1729,
+     "aw_gt_bw": 1232
+    },
+    "executed": {
+     "fwd_x": 12229,
+     "fwd_y": 8532,
+     "inline": 6776,
+     "aw_lt_bw": 12229,
+     "aw_gt_bw": 8461
+    }
+   },
    "ub_any_rope_ns": 40219.93999999997,
    "ub_general_atlas_ns": 46395.55,
    "ub_positive_nodes": 6034,
@@ -2020,6 +2524,62 @@
      "rope_root_bands": 37,
      "reachable_rope_nodes": 56,
      "reachable_flat_leaves": 2702
+    }
+   },
+   "memo_seal": {
+    "root_literal": 2515,
+    "root_expand": 2536,
+    "visit": 8417,
+    "max_depth": 17,
+    "recurse": 5881,
+    "atom": 6320,
+    "copy": 4633,
+    "copy_le32": 4466,
+    "copy_bytes": 35987,
+    "root_atom": 760,
+    "root_copy": 298,
+    "root_copy_bytes": 1255,
+    "copy_le64": 115,
+    "copy_gt64": 52,
+    "branches": 30182,
+    "mispredicts": 7872,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1361,
+     "fwd_y": 1350,
+     "inline": 477,
+     "aw_lt_bw": 4249,
+     "aw_gt_bw": 2686
+    },
+    "gshare18_h24": {
+     "fwd_x": 1790,
+     "fwd_y": 1505,
+     "inline": 1086,
+     "aw_lt_bw": 4319,
+     "aw_gt_bw": 2970
+    },
+    "oracle_h12": {
+     "fwd_x": 1075,
+     "fwd_y": 1175,
+     "inline": 178,
+     "aw_lt_bw": 3691,
+     "aw_gt_bw": 2263
+    },
+    "oracle_h20": {
+     "fwd_x": 656,
+     "fwd_y": 906,
+     "inline": 116,
+     "aw_lt_bw": 2658,
+     "aw_gt_bw": 1687
+    },
+    "executed": {
+     "fwd_x": 16009,
+     "fwd_y": 11057,
+     "inline": 8417,
+     "aw_lt_bw": 16009,
+     "aw_gt_bw": 10809
     }
    },
    "ub_any_rope_ns": 44715.59999999982,
@@ -2224,6 +2784,62 @@
      "reachable_flat_leaves": 1588
     }
    },
+   "memo_seal": {
+    "root_literal": 1840,
+    "root_expand": 1459,
+    "visit": 5773,
+    "max_depth": 21,
+    "recurse": 4314,
+    "atom": 4132,
+    "root_copy": 216,
+    "root_copy_bytes": 1236,
+    "copy": 3100,
+    "copy_le32": 2910,
+    "copy_bytes": 33784,
+    "root_atom": 486,
+    "copy_le64": 129,
+    "copy_gt64": 61,
+    "branches": 20635,
+    "mispredicts": 5506,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1039,
+     "fwd_y": 839,
+     "inline": 450,
+     "aw_lt_bw": 2672,
+     "aw_gt_bw": 1912
+    },
+    "gshare18_h24": {
+     "fwd_x": 1358,
+     "fwd_y": 954,
+     "inline": 940,
+     "aw_lt_bw": 2729,
+     "aw_gt_bw": 2104
+    },
+    "oracle_h12": {
+     "fwd_x": 726,
+     "fwd_y": 679,
+     "inline": 169,
+     "aw_lt_bw": 2243,
+     "aw_gt_bw": 1531
+    },
+    "oracle_h20": {
+     "fwd_x": 423,
+     "fwd_y": 483,
+     "inline": 103,
+     "aw_lt_bw": 1530,
+     "aw_gt_bw": 1108
+    },
+    "executed": {
+     "fwd_x": 10665,
+     "fwd_y": 7350,
+     "inline": 5773,
+     "aw_lt_bw": 10665,
+     "aw_gt_bw": 7492
+    }
+   },
    "ub_any_rope_ns": 34281.69000000036,
    "ub_general_atlas_ns": 38897.13,
    "ub_positive_nodes": 5110,
@@ -2424,6 +3040,62 @@
      "rope_root_bands": 63,
      "reachable_rope_nodes": 89,
      "reachable_flat_leaves": 2220
+    }
+   },
+   "memo_seal": {
+    "root_literal": 2399,
+    "root_expand": 2046,
+    "visit": 7702,
+    "max_depth": 18,
+    "recurse": 5656,
+    "atom": 5650,
+    "root_copy": 271,
+    "root_copy_bytes": 1207,
+    "copy": 4098,
+    "copy_le32": 3860,
+    "copy_bytes": 40592,
+    "root_atom": 685,
+    "copy_gt64": 79,
+    "copy_le64": 159,
+    "branches": 27475,
+    "mispredicts": 7370,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1262,
+     "fwd_y": 1116,
+     "inline": 521,
+     "aw_lt_bw": 3848,
+     "aw_gt_bw": 2466
+    },
+    "gshare18_h24": {
+     "fwd_x": 1712,
+     "fwd_y": 1297,
+     "inline": 1104,
+     "aw_lt_bw": 3951,
+     "aw_gt_bw": 2756
+    },
+    "oracle_h12": {
+     "fwd_x": 1025,
+     "fwd_y": 957,
+     "inline": 226,
+     "aw_lt_bw": 3265,
+     "aw_gt_bw": 2077
+    },
+    "oracle_h20": {
+     "fwd_x": 579,
+     "fwd_y": 715,
+     "inline": 136,
+     "aw_lt_bw": 2315,
+     "aw_gt_bw": 1455
+    },
+    "executed": {
+     "fwd_x": 14370,
+     "fwd_y": 9853,
+     "inline": 7702,
+     "aw_lt_bw": 14370,
+     "aw_gt_bw": 9934
     }
    },
    "ub_any_rope_ns": 45091.164999999426,
@@ -2628,6 +3300,62 @@
      "reachable_flat_leaves": 2369
     }
    },
+   "memo_seal": {
+    "root_literal": 2337,
+    "root_expand": 2202,
+    "visit": 7355,
+    "max_depth": 17,
+    "recurse": 5153,
+    "atom": 5494,
+    "root_copy": 299,
+    "root_copy_bytes": 1406,
+    "root_atom": 708,
+    "copy": 4063,
+    "copy_le32": 3876,
+    "copy_bytes": 35817,
+    "copy_le64": 134,
+    "copy_gt64": 53,
+    "branches": 26427,
+    "mispredicts": 7003,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1192,
+     "fwd_y": 1135,
+     "inline": 470,
+     "aw_lt_bw": 3760,
+     "aw_gt_bw": 2324
+    },
+    "gshare18_h24": {
+     "fwd_x": 1653,
+     "fwd_y": 1275,
+     "inline": 1039,
+     "aw_lt_bw": 3901,
+     "aw_gt_bw": 2605
+    },
+    "oracle_h12": {
+     "fwd_x": 965,
+     "fwd_y": 972,
+     "inline": 193,
+     "aw_lt_bw": 3306,
+     "aw_gt_bw": 1921
+    },
+    "oracle_h20": {
+     "fwd_x": 549,
+     "fwd_y": 717,
+     "inline": 108,
+     "aw_lt_bw": 2276,
+     "aw_gt_bw": 1352
+    },
+    "executed": {
+     "fwd_x": 14127,
+     "fwd_y": 9618,
+     "inline": 7355,
+     "aw_lt_bw": 14127,
+     "aw_gt_bw": 9557
+    }
+   },
    "ub_any_rope_ns": 41387.874999999825,
    "ub_general_atlas_ns": 46638.585,
    "ub_positive_nodes": 6784,
@@ -2828,6 +3556,62 @@
      "rope_root_bands": 23,
      "reachable_rope_nodes": 26,
      "reachable_flat_leaves": 2562
+    }
+   },
+   "memo_seal": {
+    "root_literal": 2516,
+    "root_expand": 2386,
+    "visit": 8402,
+    "max_depth": 17,
+    "atom": 6290,
+    "recurse": 6016,
+    "copy": 4498,
+    "copy_le32": 4349,
+    "copy_bytes": 34573,
+    "root_atom": 728,
+    "root_copy": 299,
+    "root_copy_bytes": 1324,
+    "copy_le64": 113,
+    "copy_gt64": 36,
+    "branches": 30003,
+    "mispredicts": 7982,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1343,
+     "fwd_y": 1257,
+     "inline": 508,
+     "aw_lt_bw": 4103,
+     "aw_gt_bw": 2590
+    },
+    "gshare18_h24": {
+     "fwd_x": 1752,
+     "fwd_y": 1403,
+     "inline": 1160,
+     "aw_lt_bw": 4277,
+     "aw_gt_bw": 2860
+    },
+    "oracle_h12": {
+     "fwd_x": 1079,
+     "fwd_y": 1095,
+     "inline": 208,
+     "aw_lt_bw": 3602,
+     "aw_gt_bw": 2186
+    },
+    "oracle_h20": {
+     "fwd_x": 607,
+     "fwd_y": 838,
+     "inline": 136,
+     "aw_lt_bw": 2564,
+     "aw_gt_bw": 1558
+    },
+    "executed": {
+     "fwd_x": 15719,
+     "fwd_y": 10878,
+     "inline": 8402,
+     "aw_lt_bw": 15719,
+     "aw_gt_bw": 10806
     }
    },
    "ub_any_rope_ns": 45135.02499999938,
@@ -3032,6 +3816,62 @@
      "reachable_flat_leaves": 1502
     }
    },
+   "memo_seal": {
+    "root_literal": 2064,
+    "root_expand": 1325,
+    "visit": 6557,
+    "max_depth": 23,
+    "recurse": 5232,
+    "atom": 4490,
+    "copy": 3392,
+    "copy_le32": 3120,
+    "copy_bytes": 46973,
+    "root_atom": 505,
+    "root_copy": 192,
+    "root_copy_bytes": 952,
+    "copy_le64": 140,
+    "copy_gt64": 132,
+    "branches": 23255,
+    "mispredicts": 6638,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1247,
+     "fwd_y": 942,
+     "inline": 578,
+     "aw_lt_bw": 2842,
+     "aw_gt_bw": 2316
+    },
+    "gshare18_h24": {
+     "fwd_x": 1535,
+     "fwd_y": 1052,
+     "inline": 1100,
+     "aw_lt_bw": 2836,
+     "aw_gt_bw": 2519
+    },
+    "oracle_h12": {
+     "fwd_x": 978,
+     "fwd_y": 736,
+     "inline": 288,
+     "aw_lt_bw": 2334,
+     "aw_gt_bw": 1872
+    },
+    "oracle_h20": {
+     "fwd_x": 573,
+     "fwd_y": 568,
+     "inline": 160,
+     "aw_lt_bw": 1601,
+     "aw_gt_bw": 1352
+    },
+    "executed": {
+     "fwd_x": 11585,
+     "fwd_y": 8082,
+     "inline": 6557,
+     "aw_lt_bw": 11585,
+     "aw_gt_bw": 8449
+    }
+   },
    "ub_any_rope_ns": 43687.51499999972,
    "ub_general_atlas_ns": 51056.19,
    "ub_positive_nodes": 5616,
@@ -3232,6 +4072,62 @@
      "rope_root_bands": 20,
      "reachable_rope_nodes": 29,
      "reachable_flat_leaves": 2645
+    }
+   },
+   "memo_seal": {
+    "root_literal": 2500,
+    "root_expand": 2473,
+    "visit": 8654,
+    "max_depth": 19,
+    "recurse": 6181,
+    "atom": 6584,
+    "copy": 4543,
+    "copy_le32": 4395,
+    "copy_bytes": 33342,
+    "root_copy": 310,
+    "root_copy_bytes": 1340,
+    "root_atom": 712,
+    "copy_le64": 118,
+    "copy_gt64": 30,
+    "branches": 30815,
+    "mispredicts": 8154,
+    "expanded_all": 1
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 1395,
+     "fwd_y": 1328,
+     "inline": 477,
+     "aw_lt_bw": 4182,
+     "aw_gt_bw": 2534
+    },
+    "gshare18_h24": {
+     "fwd_x": 1806,
+     "fwd_y": 1497,
+     "inline": 1118,
+     "aw_lt_bw": 4369,
+     "aw_gt_bw": 2858
+    },
+    "oracle_h12": {
+     "fwd_x": 1163,
+     "fwd_y": 1132,
+     "inline": 171,
+     "aw_lt_bw": 3700,
+     "aw_gt_bw": 2176
+    },
+    "oracle_h20": {
+     "fwd_x": 660,
+     "fwd_y": 877,
+     "inline": 108,
+     "aw_lt_bw": 2606,
+     "aw_gt_bw": 1605
+    },
+    "executed": {
+     "fwd_x": 16054,
+     "fwd_y": 11160,
+     "inline": 8654,
+     "aw_lt_bw": 16054,
+     "aw_gt_bw": 11006
     }
    },
    "ub_any_rope_ns": 45717.43499999955,
@@ -3437,6 +4333,62 @@
      "reachable_rope_nodes": 821,
      "reachable_flat_leaves": 10076
     }
+   },
+   "memo_seal": {
+    "atom": 34616,
+    "branches": 178335,
+    "copy": 25308,
+    "copy_bytes": 300181,
+    "copy_gt64": 736,
+    "copy_le32": 23456,
+    "copy_le64": 1116,
+    "expanded_all": 1,
+    "max_depth": 26,
+    "mispredicts": 46970,
+    "recurse": 41428,
+    "root_atom": 3049,
+    "root_copy": 999,
+    "root_copy_bytes": 6385,
+    "root_expand": 9248,
+    "root_literal": 13939,
+    "visit": 50676
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 9448,
+     "fwd_y": 6780,
+     "inline": 4160,
+     "aw_lt_bw": 18744,
+     "aw_gt_bw": 17305
+    },
+    "gshare18_h24": {
+     "fwd_x": 11518,
+     "fwd_y": 7479,
+     "inline": 7834,
+     "aw_lt_bw": 19048,
+     "aw_gt_bw": 18486
+    },
+    "oracle_h12": {
+     "fwd_x": 8091,
+     "fwd_y": 5548,
+     "inline": 1876,
+     "aw_lt_bw": 15769,
+     "aw_gt_bw": 14517
+    },
+    "oracle_h20": {
+     "fwd_x": 5011,
+     "fwd_y": 4427,
+     "inline": 1131,
+     "aw_lt_bw": 10898,
+     "aw_gt_bw": 10886
+    },
+    "executed": {
+     "fwd_x": 84488,
+     "fwd_y": 60841,
+     "inline": 50676,
+     "aw_lt_bw": 84488,
+     "aw_gt_bw": 62435
+    }
    }
   },
   "dev": {
@@ -3633,6 +4585,62 @@
      "rope_root_bands": 359,
      "reachable_rope_nodes": 639,
      "reachable_flat_leaves": 17422
+    }
+   },
+   "memo_seal": {
+    "atom": 43494,
+    "branches": 213277,
+    "copy": 32252,
+    "copy_bytes": 302630,
+    "copy_gt64": 510,
+    "copy_le32": 30689,
+    "copy_le64": 1053,
+    "expanded_all": 1,
+    "max_depth": 23,
+    "mispredicts": 56743,
+    "recurse": 43526,
+    "root_atom": 5128,
+    "root_copy": 2117,
+    "root_copy_bytes": 9693,
+    "root_expand": 16110,
+    "root_literal": 18085,
+    "visit": 59636
+   },
+   "branch_sim": {
+    "gshare14": {
+     "fwd_x": 9900,
+     "fwd_y": 8920,
+     "inline": 4048,
+     "aw_lt_bw": 28661,
+     "aw_gt_bw": 18888
+    },
+    "gshare18_h24": {
+     "fwd_x": 13013,
+     "fwd_y": 10079,
+     "inline": 8586,
+     "aw_lt_bw": 29425,
+     "aw_gt_bw": 20972
+    },
+    "oracle_h12": {
+     "fwd_x": 7869,
+     "fwd_y": 7524,
+     "inline": 1714,
+     "aw_lt_bw": 24667,
+     "aw_gt_bw": 15692
+    },
+    "oracle_h20": {
+     "fwd_x": 4501,
+     "fwd_y": 5722,
+     "inline": 1047,
+     "aw_lt_bw": 17279,
+     "aw_gt_bw": 11349
+    },
+    "executed": {
+     "fwd_x": 110758,
+     "fwd_y": 76530,
+     "inline": 59636,
+     "aw_lt_bw": 110758,
+     "aw_gt_bw": 76514
     }
    }
   }

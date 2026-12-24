@@ -381,13 +381,30 @@ def run(b, C=None):
                          elim_br=Pe.n, elim_miss_g=Pe.miss_g, elim_miss_b=Pe.miss_b)
     # placement work items
     frm, to, w = st[:, 0], st[:, 1], st[:, 2]
+    # K1 as a branchy merged walk: the "which list advances" branch through the predictor proxies
+    Pm = Pred()
+    tos = np.sort(to).tolist()
+    fl = frm.tolist()
+    i = j = 0
+    while i < ns and j < ns:
+        dom_first = fl[i] <= tos[j]
+        Pm.br(201, dom_first)
+        if dom_first:
+            i += 1
+        else:
+            j += 1
+    # K1 as a direct tile table (tile = row >> 4; strips are >= 17 wide, so one domain start a tile)
+    tile_of = {int(f) >> 4: k for k, f in enumerate(fl)}
+    cand = sum(1 for t in to.tolist() if (int(t) >> 4) in tile_of)
     out["work"] = dict(
         merge_items=2 * ns,                                    # one merged walk: each strip by from and by to
         merge_order_switches=int(_switches(frm, to)),          # adjacent items of the merged order from different lists
         table_probes=ns,                                       # direct tile table: one store + one probe a strip
         table_hits=int((succ >= 0).sum()),
         chain_hops=absorbed,
-        tiles=(n + 15) // 16)
+        tiles=(n + 15) // 16,
+        table_candidates=cand,                                 # probes that find an occupied tile (validated)
+        merge_branchy_br=Pm.n, merge_branchy_miss_g=Pm.miss_g, merge_branchy_miss_b=Pm.miss_b)
     if C is not None and b[0] == "x1":
         c = C[b[1]]
         s = out["stock"]

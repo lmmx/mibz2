@@ -12,6 +12,122 @@
  "results": [
   {
    "policy": "LRU",
+   "W_KB": 600.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 600.0,
+    "evict": false,
+    "read_KB_block": 572.0,
+    "write_KB_block": 1347.1,
+    "induced_read_KB_block": 523.2,
+    "induced_write_KB_block": 455.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      259.2,
+      274.8
+     ],
+     "tape": [
+      264.0,
+      180.4
+     ],
+     "output": [
+      0.0,
+      891.9
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 600.0,
+    "evict": true,
+    "read_KB_block": 87.1,
+    "write_KB_block": 964.8,
+    "induced_read_KB_block": 38.3,
+    "induced_write_KB_block": 36.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      20.2,
+      21.0
+     ],
+     "tape": [
+      18.2,
+      15.7
+     ],
+     "output": [
+      0.0,
+      928.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
+   "W_KB": 800.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 800.0,
+    "evict": false,
+    "read_KB_block": 928.9,
+    "write_KB_block": 1687.9,
+    "induced_read_KB_block": 880.1,
+    "induced_write_KB_block": 792.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      515.5,
+      542.4
+     ],
+     "tape": [
+      364.6,
+      250.1
+     ],
+     "output": [
+      0.0,
+      895.4
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 800.0,
+    "evict": true,
+    "read_KB_block": 127.3,
+    "write_KB_block": 1006.9,
+    "induced_read_KB_block": 78.5,
+    "induced_write_KB_block": 73.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      41.1,
+      42.6
+     ],
+     "tape": [
+      37.4,
+      30.6
+     ],
+     "output": [
+      0.0,
+      933.7
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
    "W_KB": 1000.0,
    "shipped": {
     "policy": "LRU",
@@ -64,6 +180,1340 @@
      "output": [
       0.0,
       939.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
+   "W_KB": 1200.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 1200.0,
+    "evict": false,
+    "read_KB_block": 1662.9,
+    "write_KB_block": 2312.3,
+    "induced_read_KB_block": 1614.1,
+    "induced_write_KB_block": 1410.4,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1082.1,
+      1132.3
+     ],
+     "tape": [
+      532.0,
+      278.2
+     ],
+     "output": [
+      0.0,
+      901.9
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 1200.0,
+    "evict": true,
+    "read_KB_block": 437.5,
+    "write_KB_block": 1291.2,
+    "induced_read_KB_block": 388.7,
+    "induced_write_KB_block": 349.1,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      245.0,
+      251.8
+     ],
+     "tape": [
+      143.8,
+      97.3
+     ],
+     "output": [
+      0.0,
+      942.1
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
+   "W_KB": 1400.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 1400.0,
+    "evict": false,
+    "read_KB_block": 1918.1,
+    "write_KB_block": 2538.0,
+    "induced_read_KB_block": 1869.3,
+    "induced_write_KB_block": 1633.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1297.4,
+      1354.7
+     ],
+     "tape": [
+      571.9,
+      278.5
+     ],
+     "output": [
+      0.0,
+      904.8
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 1400.0,
+    "evict": true,
+    "read_KB_block": 733.5,
+    "write_KB_block": 1541.6,
+    "induced_read_KB_block": 684.7,
+    "induced_write_KB_block": 599.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      451.2,
+      464.0
+     ],
+     "tape": [
+      233.6,
+      135.2
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
+   "W_KB": 1600.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 1600.0,
+    "evict": false,
+    "read_KB_block": 2177.8,
+    "write_KB_block": 2792.0,
+    "induced_read_KB_block": 2129.0,
+    "induced_write_KB_block": 1884.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1541.1,
+      1605.5
+     ],
+     "tape": [
+      588.0,
+      279.4
+     ],
+     "output": [
+      0.0,
+      907.1
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 1600.0,
+    "evict": true,
+    "read_KB_block": 1331.8,
+    "write_KB_block": 2108.3,
+    "induced_read_KB_block": 1283.0,
+    "induced_write_KB_block": 1165.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      932.9,
+      956.5
+     ],
+     "tape": [
+      350.1,
+      209.5
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
+   "W_KB": 2000.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 2000.0,
+    "evict": false,
+    "read_KB_block": 2616.3,
+    "write_KB_block": 3228.6,
+    "induced_read_KB_block": 2567.5,
+    "induced_write_KB_block": 2320.1,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1971.1,
+      2041.0
+     ],
+     "tape": [
+      596.5,
+      279.1
+     ],
+     "output": [
+      0.0,
+      908.5
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 2000.0,
+    "evict": true,
+    "read_KB_block": 2417.7,
+    "write_KB_block": 3064.9,
+    "induced_read_KB_block": 2368.9,
+    "induced_write_KB_block": 2122.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1808.4,
+      1838.2
+     ],
+     "tape": [
+      560.5,
+      284.2
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "LRU",
+   "W_KB": 2400.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 2400.0,
+    "evict": false,
+    "read_KB_block": 3035.7,
+    "write_KB_block": 3647.4,
+    "induced_read_KB_block": 2986.9,
+    "induced_write_KB_block": 2737.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2390.5,
+      2458.9
+     ],
+     "tape": [
+      596.5,
+      278.8
+     ],
+     "output": [
+      0.0,
+      909.7
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 2400.0,
+    "evict": true,
+    "read_KB_block": 2997.6,
+    "write_KB_block": 3610.6,
+    "induced_read_KB_block": 2948.8,
+    "induced_write_KB_block": 2668.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2352.3,
+      2381.6
+     ],
+     "tape": [
+      596.5,
+      286.5
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 600.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 600.0,
+    "evict": false,
+    "read_KB_block": 195.8,
+    "write_KB_block": 991.4,
+    "induced_read_KB_block": 147.0,
+    "induced_write_KB_block": 87.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      19.0,
+      19.9
+     ],
+     "tape": [
+      128.0,
+      67.6
+     ],
+     "output": [
+      0.0,
+      903.9
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 600.0,
+    "evict": true,
+    "read_KB_block": 58.2,
+    "write_KB_block": 934.7,
+    "induced_read_KB_block": 9.4,
+    "induced_write_KB_block": 6.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2.7,
+      2.9
+     ],
+     "tape": [
+      6.7,
+      3.7
+     ],
+     "output": [
+      0.0,
+      928.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 800.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 800.0,
+    "evict": false,
+    "read_KB_block": 255.7,
+    "write_KB_block": 1043.8,
+    "induced_read_KB_block": 206.9,
+    "induced_write_KB_block": 131.0,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      39.9,
+      40.6
+     ],
+     "tape": [
+      167.0,
+      90.4
+     ],
+     "output": [
+      0.0,
+      912.8
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 800.0,
+    "evict": true,
+    "read_KB_block": 72.3,
+    "write_KB_block": 950.3,
+    "induced_read_KB_block": 23.5,
+    "induced_write_KB_block": 16.6,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      7.3,
+      7.9
+     ],
+     "tape": [
+      16.2,
+      8.7
+     ],
+     "output": [
+      0.0,
+      933.7
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 1000.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 1000.0,
+    "evict": false,
+    "read_KB_block": 459.8,
+    "write_KB_block": 1196.2,
+    "induced_read_KB_block": 411.0,
+    "induced_write_KB_block": 282.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      119.0,
+      124.9
+     ],
+     "tape": [
+      292.1,
+      158.1
+     ],
+     "output": [
+      0.0,
+      913.3
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 1000.0,
+    "evict": true,
+    "read_KB_block": 123.5,
+    "write_KB_block": 987.7,
+    "induced_read_KB_block": 74.7,
+    "induced_write_KB_block": 48.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      16.8,
+      17.4
+     ],
+     "tape": [
+      58.0,
+      31.3
+     ],
+     "output": [
+      0.0,
+      939.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 1200.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 1200.0,
+    "evict": false,
+    "read_KB_block": 762.4,
+    "write_KB_block": 1458.1,
+    "induced_read_KB_block": 713.6,
+    "induced_write_KB_block": 547.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      321.7,
+      341.6
+     ],
+     "tape": [
+      391.9,
+      206.2
+     ],
+     "output": [
+      0.0,
+      910.3
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 1200.0,
+    "evict": true,
+    "read_KB_block": 195.6,
+    "write_KB_block": 1036.8,
+    "induced_read_KB_block": 146.8,
+    "induced_write_KB_block": 94.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      35.0,
+      35.6
+     ],
+     "tape": [
+      111.8,
+      59.1
+     ],
+     "output": [
+      0.0,
+      942.1
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 1400.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 1400.0,
+    "evict": false,
+    "read_KB_block": 1210.5,
+    "write_KB_block": 1868.0,
+    "induced_read_KB_block": 1161.7,
+    "induced_write_KB_block": 963.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      681.7,
+      723.1
+     ],
+     "tape": [
+      480.0,
+      240.6
+     ],
+     "output": [
+      0.0,
+      904.3
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 1400.0,
+    "evict": true,
+    "read_KB_block": 352.8,
+    "write_KB_block": 1152.0,
+    "induced_read_KB_block": 304.0,
+    "induced_write_KB_block": 209.6,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      104.5,
+      107.0
+     ],
+     "tape": [
+      199.5,
+      102.5
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 1600.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 1600.0,
+    "evict": false,
+    "read_KB_block": 1641.6,
+    "write_KB_block": 2268.0,
+    "induced_read_KB_block": 1592.8,
+    "induced_write_KB_block": 1361.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1038.7,
+      1093.3
+     ],
+     "tape": [
+      554.1,
+      267.9
+     ],
+     "output": [
+      0.0,
+      906.8
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 1600.0,
+    "evict": true,
+    "read_KB_block": 694.4,
+    "write_KB_block": 1442.1,
+    "induced_read_KB_block": 645.6,
+    "induced_write_KB_block": 499.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      330.0,
+      341.6
+     ],
+     "tape": [
+      315.6,
+      158.1
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 2000.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 2000.0,
+    "evict": false,
+    "read_KB_block": 2326.1,
+    "write_KB_block": 2937.6,
+    "induced_read_KB_block": 2277.3,
+    "induced_write_KB_block": 2031.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1681.7,
+      1748.8
+     ],
+     "tape": [
+      595.6,
+      282.4
+     ],
+     "output": [
+      0.0,
+      906.4
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 2000.0,
+    "evict": true,
+    "read_KB_block": 1768.4,
+    "write_KB_block": 2420.9,
+    "induced_read_KB_block": 1719.6,
+    "induced_write_KB_block": 1478.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1206.4,
+      1232.5
+     ],
+     "tape": [
+      513.2,
+      246.0
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "SRRIP",
+   "W_KB": 2400.0,
+   "shipped": {
+    "policy": "SRRIP",
+    "W_KB": 2400.0,
+    "evict": false,
+    "read_KB_block": 3000.3,
+    "write_KB_block": 3612.0,
+    "induced_read_KB_block": 2951.5,
+    "induced_write_KB_block": 2702.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2355.1,
+      2423.6
+     ],
+     "tape": [
+      596.5,
+      278.9
+     ],
+     "output": [
+      0.0,
+      909.5
+     ]
+    }
+   },
+   "evict": {
+    "policy": "SRRIP",
+    "W_KB": 2400.0,
+    "evict": true,
+    "read_KB_block": 2796.9,
+    "write_KB_block": 3425.9,
+    "induced_read_KB_block": 2748.1,
+    "induced_write_KB_block": 2483.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2184.3,
+      2213.6
+     ],
+     "tape": [
+      563.8,
+      269.9
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 600.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 600.0,
+    "evict": false,
+    "read_KB_block": 84.9,
+    "write_KB_block": 931.7,
+    "induced_read_KB_block": 36.1,
+    "induced_write_KB_block": 18.0,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.6,
+      0.6
+     ],
+     "tape": [
+      35.5,
+      17.5
+     ],
+     "output": [
+      0.0,
+      913.7
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 600.0,
+    "evict": true,
+    "read_KB_block": 53.7,
+    "write_KB_block": 930.7,
+    "induced_read_KB_block": 4.9,
+    "induced_write_KB_block": 2.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.2,
+      0.2
+     ],
+     "tape": [
+      4.8,
+      2.5
+     ],
+     "output": [
+      0.0,
+      928.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 800.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 800.0,
+    "evict": false,
+    "read_KB_block": 102.9,
+    "write_KB_block": 952.7,
+    "induced_read_KB_block": 54.1,
+    "induced_write_KB_block": 26.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.5,
+      0.5
+     ],
+     "tape": [
+      53.6,
+      26.4
+     ],
+     "output": [
+      0.0,
+      925.9
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 800.0,
+    "evict": true,
+    "read_KB_block": 60.7,
+    "write_KB_block": 940.1,
+    "induced_read_KB_block": 11.9,
+    "induced_write_KB_block": 6.4,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.3,
+      0.3
+     ],
+     "tape": [
+      11.7,
+      6.1
+     ],
+     "output": [
+      0.0,
+      933.7
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 1000.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 1000.0,
+    "evict": false,
+    "read_KB_block": 132.0,
+    "write_KB_block": 978.9,
+    "induced_read_KB_block": 83.2,
+    "induced_write_KB_block": 43.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2.0,
+      2.0
+     ],
+     "tape": [
+      81.2,
+      41.7
+     ],
+     "output": [
+      0.0,
+      935.2
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 1000.0,
+    "evict": true,
+    "read_KB_block": 86.8,
+    "write_KB_block": 959.7,
+    "induced_read_KB_block": 38.0,
+    "induced_write_KB_block": 20.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.9,
+      0.9
+     ],
+     "tape": [
+      37.1,
+      19.8
+     ],
+     "output": [
+      0.0,
+      939.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 1200.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 1200.0,
+    "evict": false,
+    "read_KB_block": 178.9,
+    "write_KB_block": 1013.9,
+    "induced_read_KB_block": 130.1,
+    "induced_write_KB_block": 73.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      11.2,
+      10.9
+     ],
+     "tape": [
+      119.0,
+      62.5
+     ],
+     "output": [
+      0.0,
+      940.4
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 1200.0,
+    "evict": true,
+    "read_KB_block": 124.1,
+    "write_KB_block": 983.3,
+    "induced_read_KB_block": 75.3,
+    "induced_write_KB_block": 41.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2.7,
+      2.7
+     ],
+     "tape": [
+      72.7,
+      38.6
+     ],
+     "output": [
+      0.0,
+      942.1
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 1400.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 1400.0,
+    "evict": false,
+    "read_KB_block": 245.4,
+    "write_KB_block": 1058.9,
+    "induced_read_KB_block": 196.6,
+    "induced_write_KB_block": 118.3,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      31.1,
+      31.0
+     ],
+     "tape": [
+      165.5,
+      87.3
+     ],
+     "output": [
+      0.0,
+      940.6
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 1400.0,
+    "evict": true,
+    "read_KB_block": 199.1,
+    "write_KB_block": 1032.4,
+    "induced_read_KB_block": 150.3,
+    "induced_write_KB_block": 90.0,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      20.9,
+      20.8
+     ],
+     "tape": [
+      129.4,
+      69.1
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 1600.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 1600.0,
+    "evict": false,
+    "read_KB_block": 361.5,
+    "write_KB_block": 1138.7,
+    "induced_read_KB_block": 312.7,
+    "induced_write_KB_block": 198.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      70.4,
+      70.7
+     ],
+     "tape": [
+      242.3,
+      128.3
+     ],
+     "output": [
+      0.0,
+      939.8
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 1600.0,
+    "evict": true,
+    "read_KB_block": 332.1,
+    "write_KB_block": 1122.6,
+    "induced_read_KB_block": 283.3,
+    "induced_write_KB_block": 180.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      61.4,
+      61.7
+     ],
+     "tape": [
+      222.0,
+      118.5
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 2000.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 2000.0,
+    "evict": false,
+    "read_KB_block": 704.9,
+    "write_KB_block": 1400.2,
+    "induced_read_KB_block": 656.1,
+    "induced_write_KB_block": 457.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      245.9,
+      246.6
+     ],
+     "tape": [
+      410.3,
+      211.2
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 2000.0,
+    "evict": true,
+    "read_KB_block": 697.4,
+    "write_KB_block": 1394.9,
+    "induced_read_KB_block": 648.6,
+    "induced_write_KB_block": 452.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      240.3,
+      242.0
+     ],
+     "tape": [
+      408.4,
+      210.5
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "BRRIP",
+   "W_KB": 2400.0,
+   "shipped": {
+    "policy": "BRRIP",
+    "W_KB": 2400.0,
+    "evict": false,
+    "read_KB_block": 1095.5,
+    "write_KB_block": 1731.9,
+    "induced_read_KB_block": 1046.7,
+    "induced_write_KB_block": 789.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      527.0,
+      527.8
+     ],
+     "tape": [
+      519.7,
+      262.0
+     ],
+     "output": [
+      0.0,
+      942.0
+     ]
+    }
+   },
+   "evict": {
+    "policy": "BRRIP",
+    "W_KB": 2400.0,
+    "evict": true,
+    "read_KB_block": 1089.9,
+    "write_KB_block": 1726.6,
+    "induced_read_KB_block": 1041.1,
+    "induced_write_KB_block": 784.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      519.4,
+      520.9
+     ],
+     "tape": [
+      521.8,
+      263.2
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 600.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 600.0,
+    "evict": false,
+    "read_KB_block": 97.4,
+    "write_KB_block": 937.7,
+    "induced_read_KB_block": 48.6,
+    "induced_write_KB_block": 24.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1.9,
+      1.9
+     ],
+     "tape": [
+      46.7,
+      22.9
+     ],
+     "output": [
+      0.0,
+      912.9
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 600.0,
+    "evict": true,
+    "read_KB_block": 54.6,
+    "write_KB_block": 931.1,
+    "induced_read_KB_block": 5.8,
+    "induced_write_KB_block": 3.1,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.2,
+      0.2
+     ],
+     "tape": [
+      5.7,
+      2.9
+     ],
+     "output": [
+      0.0,
+      928.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 800.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 800.0,
+    "evict": false,
+    "read_KB_block": 114.8,
+    "write_KB_block": 959.0,
+    "induced_read_KB_block": 66.0,
+    "induced_write_KB_block": 33.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      2.6,
+      2.5
+     ],
+     "tape": [
+      63.5,
+      31.2
+     ],
+     "output": [
+      0.0,
+      925.2
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 800.0,
+    "evict": true,
+    "read_KB_block": 62.5,
+    "write_KB_block": 941.2,
+    "induced_read_KB_block": 13.7,
+    "induced_write_KB_block": 7.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      0.9,
+      0.9
+     ],
+     "tape": [
+      12.8,
+      6.7
+     ],
+     "output": [
+      0.0,
+      933.7
      ]
     }
    }
@@ -122,6 +1572,296 @@
      "output": [
       0.0,
       939.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 1200.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 1200.0,
+    "evict": false,
+    "read_KB_block": 196.3,
+    "write_KB_block": 1023.5,
+    "induced_read_KB_block": 147.5,
+    "induced_write_KB_block": 84.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      14.9,
+      15.0
+     ],
+     "tape": [
+      132.6,
+      69.9
+     ],
+     "output": [
+      0.0,
+      938.6
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 1200.0,
+    "evict": true,
+    "read_KB_block": 129.6,
+    "write_KB_block": 986.9,
+    "induced_read_KB_block": 80.8,
+    "induced_write_KB_block": 44.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      4.6,
+      4.6
+     ],
+     "tape": [
+      76.3,
+      40.3
+     ],
+     "output": [
+      0.0,
+      942.1
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 1400.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 1400.0,
+    "evict": false,
+    "read_KB_block": 277.4,
+    "write_KB_block": 1078.5,
+    "induced_read_KB_block": 228.6,
+    "induced_write_KB_block": 139.5,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      40.4,
+      40.7
+     ],
+     "tape": [
+      188.3,
+      98.8
+     ],
+     "output": [
+      0.0,
+      939.0
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 1400.0,
+    "evict": true,
+    "read_KB_block": 209.9,
+    "write_KB_block": 1038.8,
+    "induced_read_KB_block": 161.1,
+    "induced_write_KB_block": 96.4,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      23.6,
+      23.5
+     ],
+     "tape": [
+      137.6,
+      72.9
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 1600.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 1600.0,
+    "evict": false,
+    "read_KB_block": 386.7,
+    "write_KB_block": 1163.7,
+    "induced_read_KB_block": 337.9,
+    "induced_write_KB_block": 224.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      96.1,
+      97.0
+     ],
+     "tape": [
+      241.9,
+      127.1
+     ],
+     "output": [
+      0.0,
+      939.5
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 1600.0,
+    "evict": true,
+    "read_KB_block": 342.6,
+    "write_KB_block": 1134.2,
+    "induced_read_KB_block": 293.8,
+    "induced_write_KB_block": 191.8,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      75.2,
+      75.8
+     ],
+     "tape": [
+      218.6,
+      116.0
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 2000.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 2000.0,
+    "evict": false,
+    "read_KB_block": 730.2,
+    "write_KB_block": 1428.1,
+    "induced_read_KB_block": 681.4,
+    "induced_write_KB_block": 486.4,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      276.5,
+      278.6
+     ],
+     "tape": [
+      405.0,
+      207.9
+     ],
+     "output": [
+      0.0,
+      941.7
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 2000.0,
+    "evict": true,
+    "read_KB_block": 711.2,
+    "write_KB_block": 1413.1,
+    "induced_read_KB_block": 662.4,
+    "induced_write_KB_block": 470.7,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      261.7,
+      264.6
+     ],
+     "tape": [
+      400.8,
+      206.1
+     ],
+     "output": [
+      0.0,
+      942.4
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 2400.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 2400.0,
+    "evict": false,
+    "read_KB_block": 1114.0,
+    "write_KB_block": 1772.9,
+    "induced_read_KB_block": 1065.2,
+    "induced_write_KB_block": 832.4,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      586.1,
+      589.1
+     ],
+     "tape": [
+      479.2,
+      243.2
+     ],
+     "output": [
+      0.0,
+      940.5
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 2400.0,
+    "evict": true,
+    "read_KB_block": 1104.4,
+    "write_KB_block": 1766.5,
+    "induced_read_KB_block": 1055.6,
+    "induced_write_KB_block": 824.1,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      575.5,
+      580.2
+     ],
+     "tape": [
+      480.1,
+      243.9
+     ],
+     "output": [
+      0.0,
+      942.4
      ]
     }
    }

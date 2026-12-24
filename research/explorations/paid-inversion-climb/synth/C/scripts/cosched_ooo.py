@@ -276,16 +276,16 @@ def build(levels, live, huff_batches_per_step=0.0, spill_uops=0, drain_only=Fals
             P.add(SH, (s2,), 1, mp=slow)                   # je slow (taken rarely)
             if k == 3:
                 # refill under the 4th load
-                P.add(SH, (rsi,)); P.add(ALU, (rsi,)); P.add(SH, (rsi,))
-                inl = P.add(LD, (rsi,), 5)
-                bs = P.add(ALU, (inl,)); bs2 = P.add(ALU, (bs,))
+                P.add(SH, (rsi,)); P.add(SH, (rsi,))                  # two bounds checks (fused cmp+ja)
+                inl = P.add(LD, (rsi,), 5)                            # 8 B of input
+                bs = P.add(ALU, (inl,)); bs2 = P.add(ALU, (bs,))      # bswap r64 = 2 uops
                 sx = P.add(SH, (bs2, rbx))
                 orr = P.add(ALU, (sx, r15))
-                a = P.add(ALU, (rbx,)); a2 = P.add(ALU, (a,)); P.add(NOP, (a2,), 0)
-                b = P.add(SH, (a2,)); rsi = P.add(ALU, (rsi, b))
-                c = P.add(ALU, (a2,)); rbx = P.add(ALU, (c, rbx)); P.add(NOP, (rbx,), 0)
+                a = P.add(ALU, (rbx,))
+                b = P.add(SH, (a,)); rsi = P.add(ALU, (rsi, b))
+                c = P.add(ALU, (a,)); rbx = P.add(ALU, (c, rbx))
                 r14 = P.add(ALU, (r14,))
-                P.add(NOP, (ld,), 0); P.add(SH, (ld,)); P.add(SH, (ld,), 1)
+                P.add(SH, (ld,), 1)                                   # shr ecx, 0x1e ; je below
                 r15 = P.add(SH, (orr, ld))
             else:
                 r15 = P.add(SH, (r15, ld))

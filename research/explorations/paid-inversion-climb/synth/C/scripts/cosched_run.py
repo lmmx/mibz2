@@ -121,7 +121,7 @@ def calib():
         P, info = build(np.ones(LANES * Q, np.int8), np.ones(LANES * Q, np.int8), huff_batches_per_step=2000.0,
                         chase=False, two_chain=tc, step_limit=1, huff_slow_per_lookup=0.0)
         r = run(P, 70)
-        nb = info["batches"] * (2 if tc else 1)
+        nb = info["batches"]
         res[f"huff_{'two' if tc else 'one'}_chain"] = dict(cycles=r["cycles"], batches=nb,
                                                            cycles_per_batch=r["cycles"] / nb,
                                                            uops_per_batch=r["uops"] / nb)
@@ -141,11 +141,11 @@ def fused(l3, drain_only=False):
     useful = int(LIVE.sum())
     base_chase = run(build(LEVELS, LIVE)[0], l3)["cycles"]
     res = dict(L3=l3, chase_alone=base_chase, useful=useful, rows=[])
-    rates = (0.25, 0.5, 1.0, 1.36) if not drain_only else (1.0, 2.0, 3.0)
+    rates = (0.45, 0.9, 1.35) if not drain_only else (1.0, 2.0, 3.0)
     for rate in rates:
         for assoc in ("fa", "8way"):
             lv_ch, lut = fused_levels(rate, drain_only, sel, nsym, assoc=assoc)
-            for spill in ((0, 12, 24, 44) if not drain_only else (0, 12)):
+            for spill in ((0, 24) if not drain_only else (0, 12)):
                 P, info = build(lv_ch, LIVE, huff_batches_per_step=rate, spill_uops=spill, drain_only=drain_only,
                                 huff_lut_levels=lut)
                 nb = info["batches"]

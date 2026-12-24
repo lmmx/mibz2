@@ -15,6 +15,12 @@ dev-b325: steps 15719 puts 8402 (inline 7988 cold 414) put_bytes 99671 bands 592
 dev-b375: steps 11585 puts 6557 (inline 5838 cold 719) put_bytes 166470 bands 4086 long 482 word_bytes 52920 | pure visits 103313 | ops<=32 rope 719 visits 4747 leaves 3132 | exact True/True/True | 
 dev-b126: steps 16054 puts 8654 (inline 8265 cold 389) put_bytes 98110 bands 5995 long 640 word_bytes 41978 | pure visits 79749 | ops<=32 rope 389 visits 3981 leaves 3382 | exact True/True/True | 
 pooled x1: steps 84488 puts 50676 put_bytes 948218 bands 27235 band_word_bytes 344231 | any-rope UB 0.3108 ms (45074 nodes with positive gain) paths 330935 unreferenced joins 0
+  memo_seal: {'atom': 34616, 'branches': 178335, 'copy': 25308, 'copy_bytes': 300181, 'copy_gt64': 736, 'copy_le32': 23456, 'copy_le64': 1116, 'expanded_all': 1, 'max_depth': 26, 'mispredicts': 46970, 'recurse': 41428, 'root_atom': 3049, 'root_copy': 999, 'root_copy_bytes': 6385, 'root_expand': 9248, 'root_literal': 13939, 'visit': 50676}
+  branch_sim gshare14: {'fwd_x': 9448, 'fwd_y': 6780, 'inline': 4160, 'aw_lt_bw': 18744, 'aw_gt_bw': 17305} | forwarding per step 0.1921
+  branch_sim gshare18_h24: {'fwd_x': 11518, 'fwd_y': 7479, 'inline': 7834, 'aw_lt_bw': 19048, 'aw_gt_bw': 18486} | forwarding per step 0.2248
+  branch_sim oracle_h12: {'fwd_x': 8091, 'fwd_y': 5548, 'inline': 1876, 'aw_lt_bw': 15769, 'aw_gt_bw': 14517} | forwarding per step 0.1614
+  branch_sim oracle_h20: {'fwd_x': 5011, 'fwd_y': 4427, 'inline': 1131, 'aw_lt_bw': 10898, 'aw_gt_bw': 10886} | forwarding per step 0.1117
+  branch_sim executed: {'fwd_x': 84488, 'fwd_y': 60841, 'inline': 50676, 'aw_lt_bw': 84488, 'aw_gt_bw': 62435} | forwarding per step 1.7201
   pure      rope_nodes    50676 flat_bytes         0 visits(all bands)    672117 leaves    341182 visits(long)    602797 rope-root bands   10247 reach    50676
   len<=16   rope_nodes    11520 flat_bytes    206719 visits(all bands)     68039 leaves     39143 visits(long)     61479 rope-root bands    3578 reach    11520
   ops<=16   rope_nodes     8645 flat_bytes    265320 visits(all bands)     48573 leaves     29410 visits(long)     42013 rope-root bands    3059 reach     8645
@@ -25,6 +31,12 @@ pooled x1: steps 84488 puts 50676 put_bytes 948218 bands 27235 band_word_bytes 3
   len<=128  rope_nodes     1230 flat_bytes    662943 visits(all bands)     13987 leaves     12117 visits(long)      7427 rope-root bands     580 reach     1230
   ops<=128  rope_nodes      821 flat_bytes    724605 visits(all bands)     12497 leaves     11372 visits(long)      5937 rope-root bands     437 reach      821
 pooled dev: steps 110758 puts 59636 put_bytes 905840 bands 41440 band_word_bytes 360945 | any-rope UB 0.3402 ms (54220 nodes with positive gain) paths 337590 unreferenced joins 0
+  memo_seal: {'atom': 43494, 'branches': 213277, 'copy': 32252, 'copy_bytes': 302630, 'copy_gt64': 510, 'copy_le32': 30689, 'copy_le64': 1053, 'expanded_all': 1, 'max_depth': 23, 'mispredicts': 56743, 'recurse': 43526, 'root_atom': 5128, 'root_copy': 2117, 'root_copy_bytes': 9693, 'root_expand': 16110, 'root_literal': 18085, 'visit': 59636}
+  branch_sim gshare14: {'fwd_x': 9900, 'fwd_y': 8920, 'inline': 4048, 'aw_lt_bw': 28661, 'aw_gt_bw': 18888} | forwarding per step 0.1699
+  branch_sim gshare18_h24: {'fwd_x': 13013, 'fwd_y': 10079, 'inline': 8586, 'aw_lt_bw': 29425, 'aw_gt_bw': 20972} | forwarding per step 0.2085
+  branch_sim oracle_h12: {'fwd_x': 7869, 'fwd_y': 7524, 'inline': 1714, 'aw_lt_bw': 24667, 'aw_gt_bw': 15692} | forwarding per step 0.1390
+  branch_sim oracle_h20: {'fwd_x': 4501, 'fwd_y': 5722, 'inline': 1047, 'aw_lt_bw': 17279, 'aw_gt_bw': 11349} | forwarding per step 0.0923
+  branch_sim executed: {'fwd_x': 110758, 'fwd_y': 76530, 'inline': 59636, 'aw_lt_bw': 110758, 'aw_gt_bw': 76514} | forwarding per step 1.6910
   pure      rope_nodes    59636 flat_bytes         0 visits(all bands)    693407 leaves    355817 visits(long)    561108 rope-root bands   18227 reach    59636
   len<=16   rope_nodes    11641 flat_bytes    251486 visits(all bands)     69823 leaves     44025 visits(long)     56256 rope-root bands    4504 reach    11641
   ops<=16   rope_nodes     8582 flat_bytes    313959 visits(all bands)     52135 leaves     35181 visits(long)     38568 rope-root bands    3843 reach     8582

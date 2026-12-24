@@ -1,0 +1,1 @@
+{"bytes": 1353417, "streams": [[1, 5, true], [5, 3, true], [9, 3, true]], "chain_equals_full_scan": true, "eos_equal": true, "blocks": 11, "window_seeds": 2, "seeds_in_level_lt9_streams": 2, "seeds_at_stream_start": 1, "level9_decode_differs": 0, "decoded_equals_input": true}

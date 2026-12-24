@@ -1,0 +1,54 @@
+
+=== A. inventor's PRICED inputs reproduced (i9-prices.json stage_counters_i9.default.10t_direct)
+  huffman_scan   35.604 ms   335.9M insns   174.5M cycles  misses 1.190M  insn-IPC outside mispredicts 2.19
+  mtf_rle2       32.537 ms   428.4M insns   159.9M cycles  misses 1.086M  insn-IPC outside mispredicts 3.05
+  pass1          34.534 ms   430.6M insns   169.4M cycles  misses 1.358M  insn-IPC outside mispredicts 2.97
+  front-ranks (UNKNOWN, derived): 45.5 ms, 565M insns, 1.21M misses, insn-IPC outside mispredicts 2.81
+  batches 2.797M; batch chain 81.1M cycles = 46.5% of huffman_scan cycles (inventor's fusable share 1-sf = 75%); batch insns 201.4M = 60.0% of its insns
+
+=== B. real-table batch trace on the 16 captures (own LUT counts == huff_model.root_lut; replay of decode_run)
+  x1-b1     syms   89729 lits   51184 batches   9895 sym/lookup 2.113 batch-share 0.932 lits/batch 4.89+-2.08 trip(1-behind) 5.17+-2.41 mode 0.20 | succ in a later batch 0.193, later word 0.027 | exit misses/batch local8 0.92 local16 0.94 oracle2 0.65 | flushes 90 | fixed F=5: fused 0.951 flips 8; F=6: fused 0.994 flips 104
+  x1-b51    syms  164875 lits  112876 batches  19143 sym/lookup 1.981 batch-share 0.920 lits/batch 5.51+-1.81 trip(1-behind) 5.90+-2.30 mode 0.19 | succ in a later batch 0.170, later word 0.023 | exit misses/batch local8 0.98 local16 0.98 oracle2 0.67 | flushes 165 | fixed F=5: fused 0.842 flips 2; F=6: fused 0.996 flips 30
+  x1-b106   syms   96414 lits   53827 batches  10600 sym/lookup 2.119 batch-share 0.932 lits/batch 4.80+-2.02 trip(1-behind) 5.08+-2.35 mode 0.22 | succ in a later batch 0.197, later word 0.028 | exit misses/batch local8 0.93 local16 0.95 oracle2 0.65 | flushes 96 | fixed F=5: fused 0.971 flips 12; F=6: fused 0.994 flips 117
+  x1-b160   syms  114189 lits   71526 batches  12906 sym/lookup 2.092 batch-share 0.946 lits/batch 5.32+-2.08 trip(1-behind) 5.54+-2.33 mode 0.22 | succ in a later batch 0.180, later word 0.025 | exit misses/batch local8 0.87 local16 0.89 oracle2 0.63 | flushes 114 | fixed F=5: fused 0.891 flips 6; F=6: fused 0.997 flips 68
+  x1-b216   syms   92726 lits   57506 batches  10503 sym/lookup 2.094 batch-share 0.949 lits/batch 5.26+-2.24 trip(1-behind) 5.48+-2.49 mode 0.17 | succ in a later batch 0.183, later word 0.025 | exit misses/batch local8 0.88 local16 0.92 oracle2 0.64 | flushes 93 | fixed F=5: fused 0.900 flips 6; F=6: fused 0.996 flips 72
+  x1-b270   syms  199449 lits  179972 batches  23653 sym/lookup 1.905 batch-share 0.904 lits/batch 6.99+-1.30 trip(1-behind) 7.61+-2.56 mode 0.40 | succ in a later batch 0.131, later word 0.017 | exit misses/batch local8 0.88 local16 0.78 oracle2 0.57 | flushes 199 | fixed F=7: fused 0.913 flips 6; F=8: fused 0.997 flips 178
+  x1-b325   syms   97142 lits   54092 batches  10906 sym/lookup 2.101 batch-share 0.944 lits/batch 4.74+-2.03 trip(1-behind) 4.96+-2.29 mode 0.23 | succ in a later batch 0.201, later word 0.028 | exit misses/batch local8 0.88 local16 0.92 oracle2 0.64 | flushes 97 | fixed F=4: fused 0.798 flips 2; F=5: fused 0.990 flips 10
+  x1-b379   syms  172528 lits  105056 batches  19466 sym/lookup 2.050 batch-share 0.925 lits/batch 5.06+-1.90 trip(1-behind) 5.40+-2.33 mode 0.23 | succ in a later batch 0.185, later word 0.026 | exit misses/batch local8 0.99 local16 1.01 oracle2 0.69 | flushes 172 | fixed F=5: fused 0.920 flips 4; F=6: fused 0.997 flips 156
+  dev-b25   syms  180030 lits  119446 batches  20394 sym/lookup 2.003 batch-share 0.908 lits/batch 5.39+-1.62 trip(1-behind) 5.86+-2.37 mode 0.20 | succ in a later batch 0.171, later word 0.024 | exit misses/batch local8 1.05 local16 1.05 oracle2 0.71 | flushes 180 | fixed F=5: fused 0.848 flips 2; F=6: fused 0.997 flips 30
+  dev-b75   syms  203243 lits  131098 batches  23017 sym/lookup 2.044 batch-share 0.926 lits/batch 5.34+-1.67 trip(1-behind) 5.70+-2.23 mode 0.20 | succ in a later batch 0.176, later word 0.024 | exit misses/batch local8 1.01 local16 1.02 oracle2 0.71 | flushes 203 | fixed F=5: fused 0.873 flips 2; F=6: fused 0.997 flips 122
+  dev-b175  syms  168945 lits  111022 batches  19532 sym/lookup 1.992 batch-share 0.921 lits/batch 5.31+-1.61 trip(1-behind) 5.68+-2.17 mode 0.23 | succ in a later batch 0.176, later word 0.024 | exit misses/batch local8 1.02 local16 1.04 oracle2 0.70 | flushes 169 | fixed F=5: fused 0.874 flips 2; F=6: fused 0.996 flips 128
+  dev-b225  syms  187266 lits  123497 batches  21358 sym/lookup 1.994 batch-share 0.910 lits/batch 5.32+-1.62 trip(1-behind) 5.78+-2.36 mode 0.21 | succ in a later batch 0.173, later word 0.024 | exit misses/batch local8 1.06 local16 1.07 oracle2 0.72 | flushes 187 | fixed F=5: fused 0.859 flips 4; F=6: fused 0.996 flips 86
+  dev-b275  syms  199588 lits  127777 batches  22688 sym/lookup 2.013 batch-share 0.915 lits/batch 5.22+-1.57 trip(1-behind) 5.63+-2.20 mode 0.23 | succ in a later batch 0.178, later word 0.024 | exit misses/batch local8 1.03 local16 1.05 oracle2 0.70 | flushes 199 | fixed F=5: fused 0.883 flips 2; F=6: fused 0.997 flips 170
+  dev-b325  syms  199612 lits  130784 batches  22866 sym/lookup 2.003 batch-share 0.918 lits/batch 5.32+-1.62 trip(1-behind) 5.72+-2.23 mode 0.21 | succ in a later batch 0.175, later word 0.024 | exit misses/batch local8 1.02 local16 1.04 oracle2 0.71 | flushes 199 | fixed F=5: fused 0.869 flips 2; F=6: fused 0.997 flips 120
+  dev-b375  syms  140513 lits   93376 batches  16130 sym/lookup 1.971 batch-share 0.905 lits/batch 5.31+-1.69 trip(1-behind) 5.79+-2.42 mode 0.19 | succ in a later batch 0.173, later word 0.024 | exit misses/batch local8 1.04 local16 1.04 oracle2 0.71 | flushes 140 | fixed F=5: fused 0.856 flips 4; F=6: fused 0.995 flips 46
+  dev-b126  syms  204067 lits  132672 batches  23141 sym/lookup 2.023 batch-share 0.918 lits/batch 5.33+-1.65 trip(1-behind) 5.73+-2.25 mode 0.20 | succ in a later batch 0.174, later word 0.024 | exit misses/batch local8 1.02 local16 1.04 oracle2 0.71 | flushes 204 | fixed F=5: fused 0.868 flips 4; F=6: fused 0.997 flips 122
+  POOL x1: sym/lookup 2.033 batch-share 0.927 syms/batch 8.25 lits/batch 5.50 syms/lit 1.497; successor beyond the literal's own batch 0.171; variable-trip exit mispredicts a batch: local-8 0.92, local-16 0.92, in-sample oracle(2 prev) 0.64; fixed-F fused share floor(rate) 0.897, ceil(rate) 0.996 (guard flips 92 a block, batches carrying front work 0.924); symbol 256 present: False (max alpha 99)
+  POOL dev: sym/lookup 2.007 batch-share 0.915 syms/batch 8.16 lits/batch 5.32 syms/lit 1.530; successor beyond the literal's own batch 0.174; variable-trip exit mispredicts a batch: local-8 1.03, local-16 1.04, in-sample oracle(2 prev) 0.71; fixed-F fused share floor(rate) 0.867, ceil(rate) 0.996 (guard flips 103 a block, batches carrying front work 0.952); symbol 256 present: False (max alpha 102)
+
+=== C. exactness probes
+  symbol 256 probe: reference 256 runs; read from the staged chunk 255 runs, equal False; read from SymBuf.bytes 256 runs, equal False
+    first divergence (SymBuf read) at run 254: reference (255, 2) vs (0, 2); #3940's try_front declines this block (pos256 non-empty); FJ1's stated gates do not
+  x1 Open blocks: records over 16% of max_len 1 [270] (MAX_LITERALS upper bound); MIN_SHARE declines 0; sym_open_compact declines 0
+
+=== D. corrected charge (x1 ms; uops = fused-domain issue slots; 4 a cycle on the i9's Skylake core)
+  separate fusable time: batch chain 81.1M cycles (optimistic 86.1M); front-ranks non-miss 201.1M cycles at 3.17 uops/cycle
+  idle issue slots: batch 5.99 ms; front-ranks 8.47 ms (uops/insn 1.13); together the most any interleave can fill
+  slack decomposition at the 4-wide floor: batch 5.99 + front-ranks 8.47 (UNKNOWN; the shipped front at ~3.78 uops/cycle would leave 2.26) - extras 3.38 ms
+  CEILING (4 uops a cycle, every overhead at its floor, batch-only, extra 4.0 uops a literal): 11.1 ms [2.6, 16.4] (lo: front-ranks issue-bound, only the batch's slack; 4.9 if it idles like the shipped front at 3.78; hi: 48 ms, 1.10 uops/insn, 54% batch share, tails 0.9 ms)
+  inventor's ceiling issues 874M instructions at 4.0 a cycle; in uops that is 4.37 uops a cycle (> 4 is not issuable); it also fuses sf=0 (table builds, boundaries, mispredict recovery) and 75% of Huffman, not the 47% batch
+  decomposition: inventor (all of Huffman fused, sf 0, instructions as issue slots) 23.4; fused Huffman = the batch (81.1M cycles, 201.4M insns) 15.6; + issue slots are fused-domain uops (front 1.13 a insn, batch 74/72) 11.6; + the step's temporaries in the register count and a per-batch guard 11.1 ms
+  ceiling = bar when front-ranks issues 42.8 fused uops a literal (at 45.5 ms); inventor's hand count 37.3 insns = 42.1 uops at 1.13, VM-ratio count 39.5 insns = 44.6
+  ceiling = bar when front-ranks issues 46.1 fused uops a literal (at 48.0 ms); inventor's hand count 37.3 insns = 42.1 uops at 1.13, VM-ratio count 39.5 insns = 44.6
+  ceiling with front-ranks at its high mispredict count (1.84M): 8.8 ms
+  bar-clearing rate with every overhead at its floor: 3.96 uops a cycle
+  realistic low    : 3.3 uops/cycle sustained, extra 8.5 uops/lit, fused share 0.897, batches fed 1.000, L1d 2.0 ms, predictor +10%, gate waste 0.45 ms:  -5.2 ms
+  realistic central: 3.5 uops/cycle sustained, extra 6.0 uops/lit, fused share 0.980, batches fed 0.924, L1d 1.0 ms, predictor +5%, gate waste 0.45 ms:   0.7 ms
+  realistic high   : 3.7 uops/cycle sustained, extra 4.0 uops/lit, fused share 1.000, batches fed 1.000, L1d 0.5 ms, predictor +0%, gate waste 0.45 ms:   6.4 ms
+  as stated (SymLag one batch behind, variable trip): +0.92 exit mispredicts a batch x 2.80M = 9.4 ms -> realistic central -8.4 ms
+  floor extras: break-even 3.33 uops/cycle, bar-clearing 4.10 uops/cycle (the core issues at most 4)
+  central extras: break-even 3.44 uops/cycle, bar-clearing 4.24 uops/cycle (the core issues at most 4)
+  today: Huffman batch 2.55 uops/cycle; shipped MTF front about 3.78 (25 insns/31 uops hot path); front-ranks 3.17 (derived)
+  held-out (dev captures): lits/batch 5.32 (x1 5.50), exit mispredicts local-16 1.04/batch, fixed-F fused share 0.867/0.996; thresholds in uops/cycle are scale-free, so the held-out verdict equals x1's
+
+wrote out/fj1_check.json

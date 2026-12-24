@@ -1,0 +1,83 @@
+50 4.592613503113898
+70 5.996308488738719
+90 7.41075662951993
+110 8.828991826559772
+{
+ "huff_one_chain": {
+  "cycles": 64009,
+  "batches": 2000,
+  "cycles_per_batch": 32.0045,
+  "uops_per_batch": 76.0
+ },
+ "huff_two_chain": {
+  "cycles": 76022,
+  "batches": 4000,
+  "cycles_per_batch": 19.0055,
+  "uops_per_batch": 76.0
+ },
+ "two_over_one": 0.5938383664797138,
+ "chase_alone_L3_50": {
+  "cycles": 528743,
+  "useful": 115129,
+  "cyc_per_useful": 4.592613503113898,
+  "ns_per_useful_4881": 0.9409165136475923,
+  "stats": {
+   "lfb_full_cycles": 0,
+   "rob_full_cycles": 242696,
+   "rs_full_cycles": 2215,
+   "flushes": 1800,
+   "squashed": 50916,
+   "alloc_stall_redirect": 28743,
+   "cycles": 528743,
+   "uops": 937383
+  }
+ },
+ "chase_alone_L3_70": {
+  "cycles": 690349,
+  "useful": 115129,
+  "cyc_per_useful": 5.996308488738719,
+  "ns_per_useful_4881": 1.228499997692833,
+  "stats": {
+   "lfb_full_cycles": 0,
+   "rob_full_cycles": 395029,
+   "rs_full_cycles": 3425,
+   "flushes": 1800,
+   "squashed": 50456,
+   "alloc_stall_redirect": 28752,
+   "cycles": 690349,
+   "uops": 937383
+  }
+ },
+ "chase_alone_L3_90": {
+  "cycles": 853193,
+  "useful": 115129,
+  "cyc_per_useful": 7.41075662951993,
+  "ns_per_useful_4881": 1.5182865456914423,
+  "stats": {
+   "lfb_full_cycles": 0,
+   "rob_full_cycles": 547660,
+   "rs_full_cycles": 4493,
+   "flushes": 1800,
+   "squashed": 50219,
+   "alloc_stall_redirect": 28759,
+   "cycles": 853193,
+   "uops": 937383
+  }
+ },
+ "chase_alone_L3_110": {
+  "cycles": 1016473,
+  "useful": 115129,
+  "cyc_per_useful": 8.828991826559772,
+  "ns_per_useful_4881": 1.8088489708174087,
+  "stats": {
+   "lfb_full_cycles": 0,
+   "rob_full_cycles": 700470,
+   "rs_full_cycles": 5573,
+   "flushes": 1800,
+   "squashed": 50134,
+   "alloc_stall_redirect": 28759,
+   "cycles": 1016473,
+   "uops": 937383
+  }
+ }
+}

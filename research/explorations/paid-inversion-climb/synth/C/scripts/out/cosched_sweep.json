@@ -1,0 +1,110 @@
+[
+ {
+  "L3": 61,
+  "rate": 2.0,
+  "spill": 0,
+  "batches": 25536,
+  "chase_alone": 617319,
+  "fused": 1182345,
+  "huff_alone": 853164,
+  "saving_per_batch": 11.28359962406015,
+  "saving_share_of_chase": 0.4667570575342732,
+  "chase_ns_per_useful": 1.0985405788604634
+ },
+ {
+  "L3": 61,
+  "rate": 2.0,
+  "spill": 12,
+  "batches": 25536,
+  "chase_alone": 617319,
+  "fused": 1196136,
+  "huff_alone": 853164,
+  "saving_per_batch": 10.743538533834586,
+  "saving_share_of_chase": 0.4444169060080769,
+  "chase_ns_per_useful": 1.0985405788604634
+ },
+ {
+  "L3": 61,
+  "rate": 3.0,
+  "spill": 0,
+  "batches": 38304,
+  "chase_alone": 617319,
+  "fused": 1639597,
+  "huff_alone": 1278597,
+  "saving_per_batch": 6.691703216374269,
+  "saving_share_of_chase": 0.41521320419426583,
+  "chase_ns_per_useful": 1.0985405788604634
+ },
+ {
+  "L3": 61,
+  "rate": 0.9,
+  "spill": 12,
+  "batches": 11491,
+  "chase_alone": 617319,
+  "fused": 826452,
+  "huff_alone": 384821,
+  "saving_per_batch": 15.289182838743365,
+  "saving_share_of_chase": 0.2845984005028194,
+  "chase_ns_per_useful": 1.0985405788604634
+ },
+ {
+  "L3": 90,
+  "rate": 0.9,
+  "spill": 0,
+  "batches": 11491,
+  "chase_alone": 853193,
+  "fused": 1086731,
+  "huff_alone": 384821,
+  "saving_per_batch": 13.16534679314246,
+  "saving_share_of_chase": 0.17731392545414695,
+  "chase_ns_per_useful": 1.5182865456914423
+ },
+ {
+  "L3": 90,
+  "rate": 0.9,
+  "spill": 24,
+  "batches": 11491,
+  "chase_alone": 853193,
+  "fused": 1129329,
+  "huff_alone": 384821,
+  "saving_per_batch": 9.458271690888521,
+  "saving_share_of_chase": 0.12738618343094704,
+  "chase_ns_per_useful": 1.5182865456914423
+ },
+ {
+  "L3": 90,
+  "rate": 1.8,
+  "spill": 0,
+  "batches": 22982,
+  "chase_alone": 853193,
+  "fused": 1298462,
+  "huff_alone": 768066,
+  "saving_per_batch": 14.045644417370116,
+  "saving_share_of_chase": 0.37833995356267575,
+  "chase_ns_per_useful": 1.5182865456914423
+ },
+ {
+  "L3": 50,
+  "rate": 0.9,
+  "spill": 0,
+  "batches": 11491,
+  "chase_alone": 528743,
+  "fused": 717027,
+  "huff_alone": 384821,
+  "saving_per_batch": 17.103559307283962,
+  "saving_share_of_chase": 0.3717061029649565,
+  "chase_ns_per_useful": 0.9409165136475923
+ },
+ {
+  "L3": 50,
+  "rate": 0.9,
+  "spill": 24,
+  "batches": 11491,
+  "chase_alone": 528743,
+  "fused": 752828,
+  "huff_alone": 384821,
+  "saving_per_batch": 13.98799060134018,
+  "saving_share_of_chase": 0.3039964595275966,
+  "chase_ns_per_useful": 0.9409165136475923
+ }
+]

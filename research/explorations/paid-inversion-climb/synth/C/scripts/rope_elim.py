@@ -153,12 +153,19 @@ def eliminate(prev, nxt, width, word, n, R, census):
             aw, bw = width[x], width[y]
             wx, wy = word[x], word[y]
             continue
+        bs = c.get("_branches")
+        if bs is not None:
+            bs.append((1, wx == 0))
+            if wx != 0:
+                bs.append((2, wy == 0))
         if wx == 0:
             wd = wy; c["fwd_x_empty"] += 1
         elif wy == 0:
             wd = wx; c["fwd_y_empty"] += 1
         else:
             lx, ly = R.length(wx), R.length(wy)
+            if bs is not None:
+                bs.append((3, lx <= BM8_INLINE and ly <= BM8_INLINE))
             wd = R.join(wx, wy)
             R.cold[wd] = not (lx <= BM8_INLINE and ly <= BM8_INLINE)
             c["puts"] += 1
@@ -167,6 +174,10 @@ def eliminate(prev, nxt, width, word, n, R, census):
                 c["inline_puts"] += 1; c["inline_bytes"] += lx + ly
             else:
                 c["cold_puts"] += 1; c["cold_bytes"] += lx + ly
+        if bs is not None:
+            bs.append((4, aw < bw))
+            if aw >= bw:
+                bs.append((5, aw > bw))
         if aw < bw:
             c["bot_wins"] += 1
             px = prev[0][x]
@@ -256,6 +267,104 @@ def reach(R, roots, flat_pred):
     return len(seen), len(leaves)
 
 
+def memo_seal(R, bands, hist_bits=14):
+    """Strongest rope body: every join is a rope node; the seal materialises each band word once, in
+    seal order, and memoises every expanded node's location (a later reference copies it contiguously,
+    like a back-reference into the spelling). Returns event counts and a gshare simulation (global history
+    hist_bits, 2-bit counters) of the data-dependent child-type branches (atom? then memoised?)."""
+    memo = set()
+    ev = Counter()
+    tbl = [1] * (1 << hist_bits)
+    st = {"ghr": 0, "miss": 0, "br": 0}
+    mask = (1 << hist_bits) - 1
+
+    def predict(pc, taken):
+        i = (st["ghr"] ^ (pc * 0x9E3779B1)) & mask
+        if (tbl[i] >= 2) != taken:
+            st["miss"] += 1
+        st["br"] += 1
+        tbl[i] = min(3, tbl[i] + 1) if taken else max(0, tbl[i] - 1)
+        st["ghr"] = ((st["ghr"] << 1) | int(taken)) & mask
+
+    def bucket(L_):
+        return "le32" if L_ <= 32 else ("le64" if L_ <= 64 else "gt64")
+
+    def expand(u, depth):
+        ev["visit"] += 1
+        ev["max_depth"] = max(ev["max_depth"], depth)
+        for side, ch in ((0, R.L[u]), (1, R.R[u])):
+            is_atom = ch <= 256
+            predict(2 * side, is_atom)
+            if is_atom:
+                ev["atom"] += 1
+                continue
+            hit = ch in memo
+            predict(2 * side + 1, hit)
+            if hit:
+                ev["copy"] += 1; ev["copy_" + bucket(R.N[ch])] += 1; ev["copy_bytes"] += R.N[ch]
+                continue
+            ev["recurse"] += 1
+            expand(ch, depth + 1)
+        memo.add(u)
+
+    for _n, _w, h, _a in bands:
+        if h == 0:
+            ev["root_literal"] += 1
+            continue
+        if h <= 256:
+            ev["root_atom"] += 1
+            continue
+        hit = h in memo
+        predict(4, hit)
+        if hit:
+            ev["root_copy"] += 1; ev["root_copy_bytes"] += R.N[h]
+            continue
+        ev["root_expand"] += 1
+        expand(h, 1)
+    ev["branches"] = st["br"]
+    ev["mispredicts"] = st["miss"]
+    ev["expanded_all"] = int(len(memo) == len(R.N))
+    return dict(ev)
+
+
+def predict_stream(stream, hist_bits, table_bits):
+    """gshare (global history hist_bits, 2^table_bits 2-bit counters, index = pc hash xor history) on the
+    elimination's branch stream in program order; returns mispredicts per branch pc. Cachegrind/callgrind's
+    simulator is of this family (16,384 counters, address xor recent global outcomes)."""
+    tbl = bytearray([1]) * (1 << table_bits)
+    tmask = (1 << table_bits) - 1
+    hmask = (1 << hist_bits) - 1
+    ghr = 0
+    miss = Counter()
+    for pc, t in stream:
+        i = ((pc * 0x9E3779B1) ^ ghr) & tmask
+        if (tbl[i] >= 2) != t:
+            miss[pc] += 1
+        tbl[i] = min(3, tbl[i] + 1) if t else max(0, tbl[i] - 1)
+        ghr = ((ghr << 1) | int(t)) & hmask
+    return miss
+
+
+def oracle_stream(stream, k):
+    """Context-majority bound: for each (pc, last k outcomes) context, mispredicts if every occurrence were
+    predicted by that context's majority outcome (trained on the same data: optimistic for any predictor
+    that uses only k bits of global history)."""
+    cnt = {}
+    ghr = 0
+    hmask = (1 << k) - 1
+    for pc, t in stream:
+        key = (pc, ghr)
+        a = cnt.get(key)
+        if a is None:
+            a = cnt[key] = [0, 0]
+        a[int(t)] += 1
+        ghr = ((ghr << 1) | int(t)) & hmask
+    miss = Counter()
+    for (pc, _h), (f, t) in cnt.items():
+        miss[pc] += min(f, t)
+    return miss
+
+
 def costs():
     lines = COSTS.read_text().splitlines()
     hdr = lines[0].split("\t")
@@ -270,8 +379,10 @@ def run_block(b):
     keys = ("steps self_close bot_wins top_wins equal fwd_x_empty fwd_y_empty puts put_bytes "
             "inline_puts inline_bytes cold_puts cold_bytes").split()
     c = {k: 0 for k in keys}
+    c["_branches"] = []
     R = Ropes()
     eliminate(prev, nxt, width, word, B.n, R, c)
+    branch_stream = c.pop("_branches")
     # final pieces: side-0 list from the head (the seal's order)
     fin, i = [], nxt[0][0]
     while i:
@@ -375,6 +486,17 @@ def run_block(b):
         # any design (a flat consumer may expand rope operands once at its own creation): every join has
         # >= 1 consumer event, which pays >= one L1 MLP visit (0.67) + one extra copy op (0.205)
         ubg_atlas_terms.append(max(0.0, g - 0.205 - 0.875))
+    out["memo_seal"] = memo_seal(R, bands)
+    names = {1: "fwd_x", 2: "fwd_y", 3: "inline", 4: "aw_lt_bw", 5: "aw_gt_bw"}
+    pred = {}
+    for label, fn in (("gshare14", lambda st: predict_stream(st, 14, 14)),
+                      ("gshare18_h24", lambda st: predict_stream(st, 24, 18)),
+                      ("oracle_h12", lambda st: oracle_stream(st, 12)),
+                      ("oracle_h20", lambda st: oracle_stream(st, 20))):
+        mm = fn(branch_stream)
+        pred[label] = {names[pc]: mm.get(pc, 0) for pc in names}
+    pred["executed"] = {names[pc]: sum(1 for q, _t in branch_stream if q == pc) for pc in names}
+    out["branch_sim"] = pred
     out["ub_any_rope_ns"] = ub
     out["ub_general_atlas_ns"] = sum(ubg_atlas_terms)
     out["ub_positive_nodes"] = ub_nodes
@@ -418,6 +540,12 @@ def main():
                 agg[k] = sum(r[k] for r in rs)
         agg["rules"] = {name: {k: sum(r["rules"][name][k] for r in rs) for k in rs[0]["rules"][name]}
                         for name in rs[0]["rules"]}
+        keys_ms = sorted({k for r in rs for k in r["memo_seal"]})
+        agg["memo_seal"] = {k: (max if k == "max_depth" else sum)(r["memo_seal"].get(k, 0) for r in rs)
+                            for k in keys_ms}
+        agg["memo_seal"]["expanded_all"] = int(all(r["memo_seal"]["expanded_all"] for r in rs))
+        agg["branch_sim"] = {lab: {k: sum(r["branch_sim"][lab][k] for r in rs) for k in rs[0]["branch_sim"][lab]}
+                             for lab in rs[0]["branch_sim"]}
         pooled[tag] = agg
     (HERE / "out").mkdir(exist_ok=True)
     if not sel:
@@ -427,6 +555,10 @@ def main():
               f"bands {agg['bands']} band_word_bytes {agg['band_word_bytes']} | any-rope UB "
               f"{agg['ub_any_rope_ns'] / 1e6:.4f} ms ({agg['ub_positive_nodes']} nodes with positive gain) "
               f"paths {agg['paths_total']} unreferenced joins {agg['paths_zero_nodes']}")
+        print(f"  memo_seal: {agg['memo_seal']}")
+        for lab, mm in agg["branch_sim"].items():
+            print(f"  branch_sim {lab}: {mm} | forwarding per step "
+                  f"{(mm['fwd_x'] + mm['fwd_y']) / agg['steps']:.4f}")
         for name, rv in agg["rules"].items():
             print(f"  {name:9s} rope_nodes {rv['rope_nodes']:8d} flat_bytes {rv['flat_tape_bytes']:9d} "
                   f"visits(all bands) {rv['visits_all_bands']:9d} leaves {rv['leaves_all_bands']:9d} "
