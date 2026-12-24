@@ -87,6 +87,11 @@ the bound; keeping it was a mistake that CI caught.
 **What would reopen it:** an admission test that also bounds RLE1 expansion before Open is chosen. The prize is
 the refusals' share above: 1.6% over all 3,532 distinct blocks at one worker, 7.5% on the first chunk.
 
+**Read with** [shared-cache-residual](../shared-cache-residual/README.md), found independently: a cap of 0.30 n
+with build-once, so that a refused capture walks the construction already built. It passes that record's per-block
+conditions and is undecided until the i9 runs it. It is the live route to this prize; whether build-once is enough
+on `runs` was not tested here.
+
 ## The counting pass alone
 
 Same routes as master. Callgrind instructions, branch over base: c00 0.944, text 0.963, Rust source 0.989,
