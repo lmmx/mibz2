@@ -11,4 +11,4 @@ question = "Can translating the original BWT run stream to the stable last colum
 draws_on = ["research/cost-map@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/lean-bwt/LeanBwt/Cost.lean@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/permutation-constructor-probes/radix-inline-wire@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "45291878d40e2e08a8e134368a7ae63ebfee2c45:research/permutation-product-probes/alphabet-dag-literal-contraction"]
 checkpoint = "research/ordered-phrase-column"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
