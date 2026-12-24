@@ -74,7 +74,7 @@ impl Book {
         let h = &self.h;
         let min_len = h.min_len as usize;
         // (a 1-bit code could leave 11 bits to the second root read, which sees 10)
-        self.on = h.multi && min_len >= 2 && 3 * min_len <= LUT_BITS as usize && groups >= MIN_GROUPS;
+        self.on = h.multi && (2..=5).contains(&min_len) && groups >= MIN_GROUPS;
         if !self.on {
             return;
         }
@@ -107,10 +107,10 @@ impl Book {
         // levels of up to 1, 2 and 3 codes, each only for the windows the next one reads
         let (mut t1, mut t2, mut t3) = ([0u8; 2048], [0u8; 2048], [0u8; 2048]);
         let b = STRIDE_BITS as usize;
-        for w in min_len..=(b - 3 * min_len) {
+        for w in min_len..=b.saturating_sub(3 * min_len) {
             level(&mut t1[1 << w..2 << w], w, min_len, &by_len, stops, &[]);
         }
-        for w in min_len..=(b - 2 * min_len) {
+        for w in min_len..=b.saturating_sub(2 * min_len) {
             level(&mut t2[1 << w..2 << w], w, min_len, &by_len, stops, &t1);
         }
         for w in min_len..=(b - min_len) {

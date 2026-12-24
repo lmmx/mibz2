@@ -113,10 +113,11 @@ macro_rules! driver {
 }
 driver!(run_a, Huff, |t, r, d, c, p, ck, s, n| t.decode_run(r, d, c, p, ck, s, n));
 driver!(run_s1, Book, |t, r, d, c, p, ck, s, n| variants::s1::kernel(t, r, d, c, p, ck, s, n));
+driver!(run_s2, Book, |t, r, d, c, p, ck, s, n| variants::s2::kernel(t, r, d, c, p, ck, s, n));
 driver!(run_d1, Book, |t, r, d, c, p, ck, s, n| variants::d1::kernel(t, r, d, c, p, ck, s, n));
 driver!(run_d2, Book, |t, r, d, c, p, ck, s, n| variants::d2::kernel(t, r, d, c, p, ck, s, n));
 
-const ARMS: &[&str] = &["A", "S1", "Ab", "Sb", "D1", "D2"];
+const ARMS: &[&str] = &["A", "S1", "S2", "Ab", "Sb", "D1", "D2"];
 
 fn run(arm: &str, b: &Block, x: &mut Scratch) -> Out {
     x.syms.bytes.clear();
@@ -131,6 +132,10 @@ fn run(arm: &str, b: &Block, x: &mut Scratch) -> Out {
         "S1" => {
             build_s(b, &mut x.books);
             unsafe { run_s1(&x.books, &b.runs, b.r0, &b.data, c, p, s) }
+        }
+        "S2" => {
+            build_s(b, &mut x.books);
+            unsafe { run_s2(&x.books, &b.runs, b.r0, &b.data, c, p, s) }
         }
         "D1" => {
             build_s(b, &mut x.books);

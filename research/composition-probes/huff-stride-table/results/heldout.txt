@@ -1,0 +1,56 @@
+# build: target
+wikidata.dump: 215 blocks, 15373157 symbols exact; stride on 682 of 952 books, each entry checked
+## wikidata.dump (215 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	31.692	1.0000	1.000	1.000	0/15
+S1	34.188	1.0635	0.919	1.223	1/15
+S2	34.452	1.0665	1.004	1.226	0/15
+D1	30.875	0.9619	0.866	1.100	11/15
+Ab	2.592	0.0807	0.066	0.088	15/15
+Sb	3.651	0.1154	0.089	0.126	15/15
+records.dump: 43 blocks, 38399687 symbols exact; stride on 0 of 258 books, each entry checked
+## records.dump (43 blocks, 9 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	130.009	1.0000	1.000	1.000	0/9
+S1	125.975	0.9926	0.891	1.094	5/9
+S2	125.877	0.9933	0.869	1.256	6/9
+random.dump: 36 blocks, 31998051 symbols exact; stride on 10 of 216 books, each entry checked
+## random.dump (36 blocks, 9 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	97.365	1.0000	1.000	1.000	0/9
+S1	100.144	1.0369	0.991	1.094	2/9
+S2	98.426	1.0094	0.965	1.109	3/9
+runs.dump: 2 blocks, 247973 symbols exact; stride on 5 of 12 books, each entry checked
+## runs.dump (2 blocks, 9 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	0.527	1.0000	1.000	1.000	0/9
+S1	0.537	1.0218	0.994	1.053	1/9
+S2	0.545	1.0367	0.967	1.179	1/9
+# build: target-jcc
+wikidata.dump: 215 blocks, 15373157 symbols exact; stride on 682 of 952 books, each entry checked
+## wikidata.dump (215 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	27.230	1.0000	1.000	1.000	0/15
+S1	28.711	1.0398	0.862	1.297	4/15
+S2	28.539	1.0398	0.777	1.511	4/15
+D1	25.577	0.9434	0.697	1.069	12/15
+Ab	2.003	0.0734	0.066	0.113	15/15
+Sb	2.693	0.0986	0.091	0.131	15/15
+records.dump: 43 blocks, 38399687 symbols exact; stride on 0 of 258 books, each entry checked
+## records.dump (43 blocks, 9 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	123.712	1.0000	1.000	1.000	0/9
+S1	125.521	1.0031	0.907	1.134	4/9
+S2	129.637	1.0167	0.920	1.180	3/9
+random.dump: 36 blocks, 31998051 symbols exact; stride on 10 of 216 books, each entry checked
+## random.dump (36 blocks, 9 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	99.075	1.0000	1.000	1.000	0/9
+S1	99.799	1.0157	0.891	1.060	4/9
+S2	96.004	1.0002	0.832	1.040	4/9
+runs.dump: 2 blocks, 247973 symbols exact; stride on 5 of 12 books, each entry checked
+## runs.dump (2 blocks, 9 rounds)
+arm	median_ms	paired_vs_A	min	max	wins
+A	0.654	1.0000	1.000	1.000	0/9
+S1	0.685	1.0510	0.701	1.268	2/9
+S2	0.564	1.0223	0.713	1.089	4/9
