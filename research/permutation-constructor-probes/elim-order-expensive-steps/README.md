@@ -19,6 +19,7 @@ first-return words and row order, all selection and construction charged, on hel
 | `eox.py` | Python loader, reference right-end simulator, block decomposition (`blocks_of`, `assemble`) |
 | `screen/` | Rust screen. `extract.py` copies the shipped `eliminate_narrow` (V6b) and `eliminate_narrow_bm8_avx2` (BM8) loops verbatim from the pin into `src/kernel_copy.rs`; `sched.rs` holds counts, block decomposition, orders, relabelings and every mode; `fronts.rs` the two-front loop; `prepass.rs` the (1,1) pre-contraction |
 | `within_fit.py`, `summ.py`, `psumm.py` | Price fits and summaries of the screen's TSVs |
+| `frozen.py` | Attempt 7's frozen rule applied to the frozen run's TSVs (`results/frozen-verdict.txt`) |
 | `results/` | Raw per-block TSVs of every screen and Callgrind totals |
 
 Reproduce: build the corpus (`bench/wikidata.py build`, needs lbzip2); apply `dump.patch` to a
