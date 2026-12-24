@@ -1,8 +1,35 @@
+# Withdrawn before dispatch, 24 December 2026
+
+**Do not queue this comparison.** [Independent review 6496139119](https://github.com/lmmx/mibz2/pull/4012#pullrequestreview-6496139119)
+found that the old producer loses on short blocks. The registered grid
+does not cover them. The [separate reader check](../SMALL_RESULTS.md)
+examines that loss and the upstream change. The registration below was
+written after the initial VM data. It was an exploratory transfer question
+under PERFORMANCE-POLICY 2b and 2c. It never ran on the workstation.
+
+The frozen plan and its source files remain here for inspection. The
+proposed run card and live recipe were withdrawn. The original paths,
+including the validator target and JSON in `bench/cooperative`, apply
+only in [this historical checkout](https://github.com/lmmx/mibz2/tree/c8bd00716593b4423280679c370d9312f7e97811/research/composition-probes/seq-rank-settle/i9).
+Use that revision for any offline reproduction of the preflight.
+This directory cannot dispatch a run.
+
+Before another request, check #3940's physical outcome and the accepted
+source, with then-current stock as the baseline. Preregister a new VM
+comparison there with both level 1 and level 2, and carry those cases
+into any physical grid. Justify each guard causally, explain why cheaper
+evidence cannot answer the question, and set out what changes with each
+outcome if proposing more than 30 minutes (PERFORMANCE-POLICY 4a).
+The budget and instructions below do not carry over. Any new candidate
+needs its own ordinary review, exact-pin validation and queue authority.
+
+---
+
 # Does the sequential reader gain transfer to one physical core?
 
 Target-transfer registration for the i9-10900K, under
 [the ordinary cooperative rules](../../../../bench/cooperative/LIFECYCLE.md).
-[Machine-readable plan](../../../../bench/cooperative/bench-seq-rank-settle-i9.json).
+[Machine-readable plan, archived verbatim](frozen.json).
 No physical measurement, queue entry, release decision or adoption authority
 is implied by checking in this registration.
 
