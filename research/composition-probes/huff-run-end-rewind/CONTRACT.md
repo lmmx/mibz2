@@ -1,0 +1,39 @@
+# Frozen contract (written before any timing)
+
+**Question.** Can `Huff::decode_run` run its whole four-lookup batches *past* a coalesced
+selector run's end and then rewind the reader exactly, replacing the two data-dependent tail
+loops, and so cut the 43-59 ns a run priced by `docs/journal/2026-12-19-hot-loop-chain-huffman.md`
+without raising the per-symbol cost?
+
+**Mechanism.** The batch loop's only exit is "the run's symbols are staged". The last batch may
+stage up to 11 surplus symbols, read with the wrong table. A surplus symbol from a fast entry has
+a code of at most 10 bits, so the surplus lengths fit one `u64` as nibbles: mask to the surplus
+count, sum horizontally, subtract from the bit position, reload 8 bytes. No loop, no
+data-dependent branch. A slow entry (end, `256`, long or bad code) met at or past the run's end
+is not decoded: the batch stops there, so nothing outside the run can raise an error or end the
+block. No table is added or changed. Tables of single-symbol entries keep production's loop
+(50 divides by its 5 steps, so it has no tail).
+
+**Difference from V5-V9 of that screen.** Those kept every lookup inside the run (a tail loop, or
+a test a step or a batch). None overran.
+
+**Input.** Every `decode_runs` call of `mibz2::decode` at a3dff72abe (`src/huff.rs`, `bits.rs`
+and `block.rs` identical on master 14d53ecf) on Wikidata (431 blocks) and `ab gen` text, runs,
+records and random. Odd-numbered Wikidata blocks are held out: variants are chosen on the even
+ones, the verdict is read on the odd ones.
+
+**Exactness (void otherwise).** Symbols, `256` positions, result, and reader bit position plus
+the live bits both hold, equal to production's on every block, on every truncation tested and on
+corrupted inputs.
+
+**Predictions.** Per-run cost falls by 12 ns or more, per-symbol cost within 2%; Wikidata
+arm/A 0.90-0.96; text (runs about one group long) at least as large a gain; records and random
+unchanged. Callgrind branch mispredictions a run fall by at least 1.
+
+**Decision.** Fifteen interleaved rotated rounds, default and JCC-32B builds. KEEP (port to
+production) if in both builds held-out Wikidata <= 0.970, text <= 1.000, and runs, records and
+random <= 1.020. Otherwise STOP for this mechanism. At most four variants of the rewind.
+
+**Then, for a keeper.** The same kernel in `src/huff.rs`, its tests, and a whole-decode pair on
+this VM; Huffman is about 12% of i9 one-thread time, so the ceiling is about 3% of a Wikidata
+decode and the expected gain about 0.5-1%. The i9 decides production value.
