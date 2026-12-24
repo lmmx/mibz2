@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Can a single ordered union of two suffix cut sets replace mixed-winner Rauzy steps with no added names, charging dependence tests and scatter, preserving exact marked tours through CRC?"
 checkpoint = "research/suffix-cut-union"
 base = "95316690d987021a77f746ba2df6f3907a3f95d2"
-released = false
+released = true
