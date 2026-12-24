@@ -11,19 +11,16 @@
 //!    D1-subrun fragmentation, rows_eliminated / new_bands
 //! 6. Two-strand cache/footprint metrics (256 KiB 4-way L2) + S_bnl run counts
 //!
-//! Supports:
-//!   wikidata <corpus.bz2> [block-costs.tsv]
-//!   distinct <c00.bin> [c01.bin ...]   (filters Open-shaped blocks: n/m >= 4.0)
+//! Run the byte-exact replay with a closed corpus and the matching direct route log.
 
+mod bounds;
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
 use std::collections::HashSet;
-use std::path::Path;
 
 const PROD_LIMIT: u32 = 16;
 
 struct BlockRaw {
-    id: usize,
     l: Vec<u8>,
     counts: [u32; 256],
     n: usize,
@@ -43,41 +40,13 @@ struct OpenState {
     wlen: Vec<u32>,
     word_off: Vec<u32>,
     word_bytes: Vec<u8>,
-    q_of: Vec<u32>,     // rank of y in L_S^{-1}(L_S[y])
+    q_of: Vec<u32>, // rank of y in L_S^{-1}(L_S[y])
     flatq_off: [u32; 257],
-    flatq: Vec<u32>,    // rows y grouped by L_S[y], increasing
-    f_bucket_off: [u32; 257],
-}
-
-fn load_open_block_ids(cost_tsv: &Path) -> Vec<bool> {
-    let text = std::fs::read_to_string(cost_tsv).expect("read block-costs.tsv");
-    let mut is_open = vec![false; 431];
-    let mut count = 0usize;
-    for (li, line) in text.lines().enumerate() {
-        if li == 0 || line.trim().is_empty() {
-            continue;
-        }
-        let cols: Vec<&str> = line.split('\t').collect();
-        let id = cols[0].parse::<usize>().unwrap();
-        if cols[1] == "1" {
-            is_open[id] = true;
-            count += 1;
-        }
-    }
-    assert_eq!(count, 233, "expected 233 Open blocks");
-    is_open
+    flatq: Vec<u32>, // rows y grouped by L_S[y], increasing
 }
 
 fn fnv1a_word(bytes: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf29ce484222325;
-    for &b in bytes {
-        h ^= b as u64;
-        h = h.wrapping_mul(0x100000001b3);
-    }
-    h
-}
-
-fn fnv1a_update(mut h: u64, bytes: &[u8]) -> u64 {
     for &b in bytes {
         h ^= b as u64;
         h = h.wrapping_mul(0x100000001b3);
@@ -144,7 +113,6 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
     let mut full_row = Vec::with_capacity(m_est);
     let mut f_s = Vec::with_capacity(m_est);
     let mut l_s = Vec::with_capacity(m_est);
-    let mut f_bucket_cnt = [0u32; 256];
     let mut l_bucket_cnt = [0u32; 256];
     let mut cur_c = 0usize;
     for r in 0..n {
@@ -159,7 +127,6 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
             let lc = b.l[r];
             f_s.push(fc);
             l_s.push(lc);
-            f_bucket_cnt[fc as usize] += 1;
             l_bucket_cnt[lc as usize] += 1;
         }
     }
@@ -167,10 +134,8 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
     assert_eq!(m, m_est);
     let start_k = row_to_k[p] as usize;
 
-    let mut f_bucket_off = [0u32; 257];
     let mut flatq_off = [0u32; 257];
     for c in 0..256 {
-        f_bucket_off[c + 1] = f_bucket_off[c] + f_bucket_cnt[c];
         flatq_off[c + 1] = flatq_off[c] + l_bucket_cnt[c];
     }
     let mut q_of = vec![0u32; m];
@@ -215,7 +180,9 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
     word_off[m] = word_bytes.len() as u32;
 
     // Exact invariants
-    assert_eq!(word_bytes.len(), n, "sum(wlen) != n");
+    if word_bytes.len() != n {
+        return None;
+    } // S missed at least one whole orbit
     for k in 0..m {
         let wo = word_off[k] as usize;
         let we = word_off[k + 1] as usize;
@@ -235,9 +202,10 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
         if is_lit[k] {
             let a = f_s[k] as usize;
             let mut pos = fq_lit_pos[a] as usize;
-            while is_bnl[flatq[pos] as usize] {
+            while pos < fq_lit_end[a] as usize && is_bnl[flatq[pos] as usize] {
                 pos += 1;
             }
+            assert!(pos < fq_lit_end[a] as usize);
             assert_eq!(flatq[pos], psi_m[k], "FlatQ_lit bijection mismatch");
             fq_lit_pos[a] = (pos + 1) as u32;
         }
@@ -282,7 +250,6 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
         q_of,
         flatq_off,
         flatq,
-        f_bucket_off,
     })
 }
 
@@ -296,10 +263,11 @@ struct PowerStats {
     d2_pieces: u64,
     d2_word_pieces: u64,
     eq_word_pairs: u64,
+    boundary_hash_misses: u64,
     eq_word_violations: u64,
     // Breakdown of ALL descents:
-    d_same_f_both_lit: u64,     // at t=1 must be 0; at t>1 diverged at step >= 1
-    d_same_f_mixed: u64,        // at step 0: one lit, one nl
+    d_same_f_both_lit: u64, // at t=1 must be 0; at t>1 diverged at step >= 1
+    d_same_f_mixed: u64,    // at step 0: one lit, one nl
     d_same_f_both_nl_same_l: u64,
     d_same_f_both_nl_diff_l: u64,
     // First divergence step among unforced descents (t=1..8):
@@ -327,11 +295,7 @@ struct PowerStats {
 struct Band {
     dst: u32,
     span: u32,
-    l_byte: u8,
-    q_start: u32,
     is_lit: bool,
-    word_hash: u64,
-    word_len: u32,
 }
 
 #[derive(Default)]
@@ -341,9 +305,9 @@ struct BandCompStats {
     nl_bands: u64,
     nl_rows: u64,
     // For each literal band B hitting target D2_word bands B':
-    zero_split_bands: u64,      // hits exactly 1 target band B'
+    zero_split_bands: u64, // hits exactly 1 target band B'
     zero_split_rows: u64,
-    zero_split_d1_bands: u64,   // hits 1 target band AND is D1-contiguous!
+    zero_split_d1_bands: u64, // hits 1 target band AND is D1-contiguous!
     zero_split_d1_rows: u64,
     zero_split_to_lit_bands: u64,
     zero_split_to_lit_rows: u64,
@@ -375,7 +339,7 @@ struct BandCompStats {
     // source is lit and target is lit (no double-delete if we just count single-shot)
     // Check: if a lit band of length w is D1-contiguous inside target B',
     // does it STILL have a D2-contiguous target in B'??
-    // (YES iff B' itself is D1-contiguous on those rows!)
+    // BOTH-D1 is stricter than a D2 target. D1 is sufficient, not necessary.
     lit_to_lit_d1_both_pieces: u64,
     lit_to_lit_d1_both_rows: u64,
     lit_to_lit_d1_both_ge2_pieces: u64,
@@ -388,14 +352,14 @@ struct QuotientStats {
     m_total: u64,
     m_nl_total: u64,
     n_total: u64,
-    nl_blocks_fit_l2: u64,      // 4 * m_nl <= 256 KiB
-    edges_blocks_fit_l2: u64,   // 4 * m <= 256 KiB
-    flatq_blocks_fit_l2: u64,   // 2 * m <= 256 KiB
+    nl_blocks_fit_l2: u64,    // 4 * m_nl <= 256 KiB
+    edges_blocks_fit_l2: u64, // 4 * m <= 256 KiB
+    flatq_blocks_fit_l2: u64, // 2 * m <= 256 KiB
     open_dist_words: u64,
     open_word_bytes: u64,
     nl_dist_words: u64,
     nl_word_bytes: u64,
-    nl_chain_hist: [u64; 9],    // 0, 1, 2, 3, 4, 5..8, 9..16, 17..32, >32
+    nl_chain_hist: [u64; 9], // 0, 1, 2, 3, 4, 5..8, 9..16, 17..32, >32
     nl_chain_len_sum: u64,
     nl_chain_max: u64,
     nl_unique_chains: u64,
@@ -403,7 +367,6 @@ struct QuotientStats {
     nl_descents: u64,
     nl_d1_pieces: u64,
     nl_d2_pieces: u64,
-    nl_d2_word_pieces: u64,
     // BNL runs in FlatQ
     bnl_total: u64,
     bnl_runs: u64,
@@ -546,9 +509,12 @@ fn analyze_power(
         let q1 = st.q_of[p1];
         let same_d2 = l0 == l1 && q1 == q0 + 1;
         let same_d1 = p1 == p0 + 1;
-        let same_w = wlen_t[k] == wlen_t[k + 1]
-            && whash_t[k] == whash_t[k + 1]
-            && (if t <= 8 { words_eq_t(st, t, k, k + 1) } else { true });
+        // Concatenated words may agree across different internal cuts.
+        // Keep the historical segmented hash solely to audit false negatives.
+        let same_w = wlen_t[k] == wlen_t[k + 1] && words_eq_t(st, t, k, k + 1);
+        if same_w && whash_t[k] != whash_t[k + 1] {
+            out.boundary_hash_misses += 1;
+        }
         if !same_d1 {
             out.d1_pieces += 1;
         }
@@ -605,13 +571,19 @@ fn analyze_power(
             } else if !st.is_lit[k] && !st.is_lit[k + 1] {
                 if same_w {
                     out.pair_00_same_w += 1;
-                    if p1 < p0 { out.desc_00_same_w += 1; }
+                    if p1 < p0 {
+                        out.desc_00_same_w += 1;
+                    }
                 } else if l0 == l1 {
                     out.pair_00_diff_w_same_l += 1;
-                    if p1 < p0 { out.desc_00_diff_w_same_l += 1; }
+                    if p1 < p0 {
+                        out.desc_00_diff_w_same_l += 1;
+                    }
                 } else {
                     out.pair_00_diff_l += 1;
-                    if p1 < p0 { out.desc_00_diff_l += 1; }
+                    if p1 < p0 {
+                        out.desc_00_diff_l += 1;
+                    }
                 }
             }
         }
@@ -628,7 +600,6 @@ fn build_d2_word_bands(st: &OpenState) -> Vec<Band> {
         let q0 = st.q_of[p0];
         let lit = st.is_lit[k];
         let w0 = word_slice(st, k);
-        let h0 = fnv1a_word(w0);
         let wl0 = w0.len() as u32;
         let mut end = k + 1;
         while end < m {
@@ -651,11 +622,7 @@ fn build_d2_word_bands(st: &OpenState) -> Vec<Band> {
         bands.push(Band {
             dst: k as u32,
             span: (end - k) as u32,
-            l_byte: lb,
-            q_start: q0,
             is_lit: lit,
-            word_hash: h0,
-            word_len: wl0,
         });
         k = end;
     }
@@ -890,6 +857,8 @@ fn analyze_quotient(st: &OpenState, out: &mut QuotientStats, l2: &mut LruCache) 
     }
 
     let mut q_psi = vec![0u32; m_nl];
+    let mut quotient_bytes = Vec::with_capacity(n);
+    let mut starts = vec![0usize];
     let mut q_l_byte = vec![0u8; m_nl];
     let mut nl_words: HashSet<Vec<u8>> = HashSet::new();
     let mut nl_chains: HashSet<Vec<u8>> = HashSet::new();
@@ -922,6 +891,8 @@ fn analyze_quotient(st: &OpenState, out: &mut QuotientStats, l2: &mut LruCache) 
             nl_chains.insert(tmp_c.clone());
         }
         nl_words.insert(tmp_w.clone());
+        quotient_bytes.extend_from_slice(&tmp_w);
+        starts.push(quotient_bytes.len());
     }
     out.nl_dist_words += nl_words.len() as u64;
     out.nl_word_bytes += nl_words.iter().map(|w| w.len() as u64).sum::<u64>();
@@ -953,49 +924,31 @@ fn analyze_quotient(st: &OpenState, out: &mut QuotientStats, l2: &mut LruCache) 
         }
     }
 
-    // Verify exact tour output hash of Psi_{S_nl} vs Psi_m (single cycle check too!)
-    let mut ref_hash: u64 = 0xcbf29ce484222325;
-    let mut ref_len = 0usize;
+    // Materialized quotient words and jumps. Compare against the original
+    // tour byte for byte, including the extra primary row if it is literal.
+    let mut original = Vec::with_capacity(n);
     let mut cur = st.start_k;
-    let mut ref_hops = 0usize;
-    loop {
-        let ws = word_slice(st, cur);
-        ref_hash = fnv1a_update(ref_hash, ws);
-        ref_len += ws.len();
+    for i in 0..m {
+        if i != 0 {
+            assert_ne!(cur, st.start_k);
+        }
+        original.extend_from_slice(word_slice(st, cur));
         cur = st.psi_m[cur] as usize;
-        ref_hops += 1;
-        if cur == st.start_k {
-            break;
-        }
     }
-    assert_eq!(ref_hops, m);
-    assert_eq!(ref_len, n);
-
+    assert_eq!((cur, original.len()), (st.start_k, n));
     let q_start = k_to_nl[st.start_k] as usize;
-    let mut q_hash: u64 = 0xcbf29ce484222325;
-    let mut q_len = 0usize;
     let mut qc = q_start;
-    let mut q_hops = 0usize;
-    loop {
-        let mut orig = nl_nodes[qc] as usize;
-        loop {
-            let ws = word_slice(st, orig);
-            q_hash = fnv1a_update(q_hash, ws);
-            q_len += ws.len();
-            orig = st.psi_m[orig] as usize;
-            if k_to_nl[orig] != u32::MAX {
-                break;
-            }
+    let mut at = 0;
+    for i in 0..m_nl {
+        if i != 0 {
+            assert_ne!(qc, q_start);
         }
+        let word = &quotient_bytes[starts[qc]..starts[qc + 1]];
+        assert_eq!(word, &original[at..at + word.len()]);
+        at += word.len();
         qc = q_psi[qc] as usize;
-        q_hops += 1;
-        if qc == q_start {
-            break;
-        }
     }
-    assert_eq!(q_hops, m_nl);
-    assert_eq!(q_len, ref_len);
-    assert_eq!(q_hash, ref_hash);
+    assert_eq!((qc, at), (q_start, n));
     out.exact_ok += 1;
 
     // L2 cache simulations along the actual tour (single-lane LRU model, 256 KiB 4-way 64B lines)
@@ -1026,29 +979,6 @@ fn analyze_quotient(st: &OpenState, out: &mut QuotientStats, l2: &mut LruCache) 
         }
     }
     // 3. FlatQ (2 B/row -> 32 entries/line) for S_lit rows + edges_nl for S_nl rows
-    let mut f_seen = [0u32; 256];
-    let mut f_nl = [0u32; 256];
-    let mut q_idx_of_lit = vec![0u32; m];
-    let mut bnl_prefix = vec![0u32; m];
-    let mut cur_bnl_pref = [0u32; 256];
-    for a in 0..256 {
-        let s = st.flatq_off[a] as usize;
-        let e = st.flatq_off[a + 1] as usize;
-        let mut lit_rank = 0u32;
-        let mut bnl_cnt = 0u32;
-        for pos in s..e {
-            let y = st.flatq[pos] as usize;
-            if st.is_bnl[y] {
-                bnl_cnt += 1;
-            } else {
-                // Record exact offset inside FlatQ
-                let _ = (lit_rank, bnl_cnt);
-                lit_rank += 1;
-            }
-        }
-        cur_bnl_pref[a] = bnl_cnt;
-    }
-    let _ = (&mut f_seen, &mut f_nl, &mut q_idx_of_lit, &mut bnl_prefix, cur_bnl_pref);
     // Simulate FlatQ line access using exact pos = flatq_off[L_S[y]] + q_of[y]
     l2.reset();
     cur = st.start_k;
@@ -1097,7 +1027,7 @@ fn process_block(
             let mid = perm[k] as usize;
             np[k] = perm[mid];
             nw[k] = wlen_cur[k] + wlen_cur[mid];
-            // Mix hash for fast prefilter; exact words_eq_t verifies equality!
+            // Reproduce the archived prefilter as a diagnostic only.
             nh[k] = whash_cur[k].rotate_left(17) ^ whash_cur[mid].wrapping_mul(0x9e3779b97f4a7c15);
         }
         perm = np;
@@ -1150,8 +1080,14 @@ fn print_report(
     let n = qs.n_total as f64;
     println!("============================================================");
     println!("CORPUS: {label} (blocks={blocks}, skipped_multicycle={skipped_multicycle})");
-    println!("  n_total={}  m_total={}  m/n={:.4}  n/m={:.3}  mean_m/blk={:.1}",
-        qs.n_total, qs.m_total, m / n, n / m, m / bf);
+    println!(
+        "  n_total={}  m_total={}  m/n={:.4}  n/m={:.3}  mean_m/blk={:.1}",
+        qs.n_total,
+        qs.m_total,
+        m / n,
+        n / m,
+        m / bf
+    );
     println!();
     println!("1. CLOSURE DECAY & EQUAL-WORD MONOTONICITY:");
     let names = ["Psi_m  ", "Psi_m^2", "Psi_m^4", "Psi_m^8", "LF_m   "];
@@ -1193,15 +1129,23 @@ fn print_report(
     println!(
         "  t=1 same-F [11] (both lit): pairs={}  D2-contig={} ({:.3}%)  D1-contig={} ({:.3}%)",
         p0.lit_pairs_adj,
-        p0.lit_pairs_d2_contig, 100.0 * p0.lit_pairs_d2_contig as f64 / p0.lit_pairs_adj.max(1) as f64,
-        p0.lit_pairs_d1_contig, 100.0 * p0.lit_pairs_d1_contig as f64 / p0.lit_pairs_adj.max(1) as f64
+        p0.lit_pairs_d2_contig,
+        100.0 * p0.lit_pairs_d2_contig as f64 / p0.lit_pairs_adj.max(1) as f64,
+        p0.lit_pairs_d1_contig,
+        100.0 * p0.lit_pairs_d1_contig as f64 / p0.lit_pairs_adj.max(1) as f64
     );
     println!();
-    println!("2. NON-LITERAL QUOTIENT Psi_{{S_nl}} (exact_ok={}/{}):", qs.exact_ok, blocks);
+    println!(
+        "2. NON-LITERAL QUOTIENT Psi_{{S_nl}} (exact_ok={}/{}):",
+        qs.exact_ok, blocks
+    );
     println!(
         "  m_nl={} ({:.2}% of m, {:.2}% of n)  mean_m_nl/blk={:.1}  mean_edges_nl={:.1} KiB/blk",
-        qs.m_nl_total, 100.0 * qs.m_nl_total as f64 / m, 100.0 * qs.m_nl_total as f64 / n,
-        qs.m_nl_total as f64 / bf, 4.0 * qs.m_nl_total as f64 / bf / 1024.0
+        qs.m_nl_total,
+        100.0 * qs.m_nl_total as f64 / m,
+        100.0 * qs.m_nl_total as f64 / n,
+        qs.m_nl_total as f64 / bf,
+        4.0 * qs.m_nl_total as f64 / bf / 1024.0
     );
     println!(
         "  256 KiB L2 fit: edges={}/{}  FlatQ(2B)={}/{}  edges_nl={}/{}",
@@ -1224,14 +1168,21 @@ fn print_report(
     let ch_lbl = ["0", "1", "2", "3", "4", "5-8", "9-16", "17-32", ">32"];
     print!("  chain_len hist:");
     for (l, c) in ch_lbl.iter().zip(qs.nl_chain_hist.iter()) {
-        print!(" {}={}({:.1}%)", l, c, 100.0 * *c as f64 / qs.m_nl_total.max(1) as f64);
+        print!(
+            " {}={}({:.1}%)",
+            l,
+            c,
+            100.0 * *c as f64 / qs.m_nl_total.max(1) as f64
+        );
     }
     println!();
     println!(
         "  Psi_Snl structure: desc={:.2}%  D1={:.1}/blk ({:.2} r/p)  D2={:.1}/blk ({:.2} r/p)",
         100.0 * qs.nl_descents as f64 / qs.m_nl_total.max(1) as f64,
-        qs.nl_d1_pieces as f64 / bf, qs.m_nl_total as f64 / qs.nl_d1_pieces.max(1) as f64,
-        qs.nl_d2_pieces as f64 / bf, qs.m_nl_total as f64 / qs.nl_d2_pieces.max(1) as f64
+        qs.nl_d1_pieces as f64 / bf,
+        qs.m_nl_total as f64 / qs.nl_d1_pieces.max(1) as f64,
+        qs.nl_d2_pieces as f64 / bf,
+        qs.m_nl_total as f64 / qs.nl_d2_pieces.max(1) as f64
     );
     println!(
         "  S_bnl (non-lit exits in FlatQ): {} ({:.2}% of m, {:.1}/blk)  maximal BNL runs={} ({:.1}/blk, {:.2} rows/run)",
@@ -1256,8 +1207,10 @@ fn print_report(
     );
     println!(
         "  lit target mix: ->lit={} ({:.1}% of lit rows)  ->nl={} ({:.1}% of lit rows)",
-        bc.lit_rows_to_lit, 100.0 * bc.lit_rows_to_lit as f64 / bc.lit_rows.max(1) as f64,
-        bc.lit_rows_to_nl, 100.0 * bc.lit_rows_to_nl as f64 / bc.lit_rows.max(1) as f64
+        bc.lit_rows_to_lit,
+        100.0 * bc.lit_rows_to_lit as f64 / bc.lit_rows.max(1) as f64,
+        bc.lit_rows_to_nl,
+        100.0 * bc.lit_rows_to_nl as f64 / bc.lit_rows.max(1) as f64
     );
     println!(
         "  fan-out of lit bands: mean_hit_target_bands={:.2}  mean_D1_subruns={:.2}  mean_(D1∩target)_pieces={:.2}  (rows/piece={:.2})",
@@ -1275,12 +1228,16 @@ fn print_report(
     );
     println!(
         "  zero-split + D1-contiguous:      bands={} ({:.1}% lit bands)  rows={} ({:.2}% of m)",
-        bc.zero_split_d1_bands, 100.0 * bc.zero_split_d1_bands as f64 / bc.lit_bands.max(1) as f64,
-        bc.zero_split_d1_rows, 100.0 * bc.zero_split_d1_rows as f64 / m
+        bc.zero_split_d1_bands,
+        100.0 * bc.zero_split_d1_bands as f64 / bc.lit_bands.max(1) as f64,
+        bc.zero_split_d1_rows,
+        100.0 * bc.zero_split_d1_rows as f64 / m
     );
     println!(
         "  D1-contiguous lit bands (w>=2):  bands={}  rows={} ({:.2}% of m)",
-        bc.d1_lit_bands_ge2, bc.d1_lit_rows_ge2, 100.0 * bc.d1_lit_rows_ge2 as f64 / m
+        bc.d1_lit_bands_ge2,
+        bc.d1_lit_rows_ge2,
+        100.0 * bc.d1_lit_rows_ge2 as f64 / m
     );
     println!(
         "  (D1∩target) pieces: total={} (to_lit={}, to_nl={}) | len>=2: pieces={} rows={} ({:.2}% of m, {:.2} rows/piece)",
@@ -1308,126 +1265,9 @@ fn print_report(
     for (l, c) in hb.iter().zip(bc.lit_span_hist.iter()) {
         print!(" {}={}", l, c);
     }
-    println!("\n");
-}
-
-fn run_wikidata(corpus_path: &str, cost_tsv: &str) {
-    let is_open = load_open_block_ids(Path::new(cost_tsv));
-    let data = std::fs::read(corpus_path).expect("read corpus");
-    let kern = Kernels::detect();
-    let mut sc = Scanner::new(SliceSource(&data));
-    let (mut syms, mut ll, mut counts, mut idx) = (Vec::new(), Vec::new(), [0u32; 256], 0usize);
-    let mut p_stats: [PowerStats; 5] = Default::default();
-    let mut bc = BandCompStats::default();
-    let mut qs = QuotientStats::default();
-    let mut l2 = LruCache::new(256 * 1024, 4);
-    let mut blocks = 0usize;
-    let mut skipped = 0usize;
-
-    while let Event::Block { symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
-        mtf::mtf(&b, &mut ll, &mut counts, kern).unwrap();
-        if idx < is_open.len() && is_open[idx] {
-            let br = BlockRaw { id: idx, l: ll.clone(), counts, n: ll.len(), p: b.orig_ptr };
-            match build_open_state(&br) {
-                Some(st) => {
-                    process_block(&st, &mut p_stats, &mut bc, &mut qs, &mut l2);
-                    blocks += 1;
-                }
-                None => skipped += 1,
-            }
-        }
-        idx += 1;
-        syms = b.syms;
-    }
-    assert_eq!(blocks, 233);
-    assert_eq!(qs.n_total, 209_697_662);
-    assert_eq!(qs.m_total, 26_567_581);
-    print_report("wikidata-233-open", blocks, skipped, &p_stats, &bc, &qs);
-}
-
-fn run_distinct(paths: &[String], max_blocks: usize) {
-    let kern = Kernels::detect();
-    let mut p_stats: [PowerStats; 5] = Default::default();
-    let mut bc = BandCompStats::default();
-    let mut qs = QuotientStats::default();
-    let mut l2 = LruCache::new(256 * 1024, 4);
-    let mut blocks = 0usize;
-    let mut non_open = 0usize;
-    let mut skipped = 0usize;
-
-    for path in paths {
-        let data = std::fs::read(path).expect("read distinct chunk");
-        let mut sc = Scanner::new(SliceSource(&data));
-        let (mut syms, mut ll, mut counts, mut idx) = (Vec::new(), Vec::new(), [0u32; 256], 0usize);
-        while blocks < max_blocks {
-            match sc.next(std::mem::take(&mut syms)) {
-                Ok(Event::Block { symbols: b, .. }) => {
-                    mtf::mtf(&b, &mut ll, &mut counts, kern).unwrap();
-                    let n = ll.len();
-                    // Check Open-shaped: n / m >= 4.0
-                    let mut m_est = 0usize;
-                    let mut i = 0usize;
-                    let mut p_in_thin = false;
-                    let p = b.orig_ptr as usize;
-                    while i < n {
-                        let c = ll[i];
-                        let mut j = i + 1;
-                        while j < n && ll[j] == c {
-                            j += 1;
-                        }
-                        if (j - i) as u32 <= PROD_LIMIT {
-                            m_est += j - i;
-                            if i <= p && p < j {
-                                p_in_thin = true;
-                            }
-                        }
-                        i = j;
-                    }
-                    if !p_in_thin {
-                        m_est += 1;
-                    }
-                    if m_est > 0 && n >= 4 * m_est {
-                        let br = BlockRaw { id: idx, l: ll.clone(), counts, n, p: b.orig_ptr };
-                        match build_open_state(&br) {
-                            Some(st) => {
-                                process_block(&st, &mut p_stats, &mut bc, &mut qs, &mut l2);
-                                blocks += 1;
-                            }
-                            None => skipped += 1,
-                        }
-                    } else {
-                        non_open += 1;
-                    }
-                    idx += 1;
-                    syms = b.syms;
-                }
-                _ => break,
-            }
-        }
-        if blocks >= max_blocks {
-            break;
-        }
-    }
-    println!("(distinct filter: open_shaped={blocks}, non_open_skipped={non_open}, multicycle_skipped={skipped})");
-    print_report("distinct-wikidata-open-shaped", blocks, skipped, &p_stats, &bc, &qs);
+    println!();
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    match args.get(1).map(|s| s.as_str()) {
-        Some("wikidata") => {
-            let corpus = args.get(2).map(|s| s.as_str()).unwrap_or("/tmp/mibz2-96ab70-1/wikidata.bz2");
-            let tsv = args.get(3).map(|s| s.as_str()).unwrap_or("research/cost-map/results/block-costs.tsv");
-            run_wikidata(corpus, tsv);
-        }
-        Some("distinct") => {
-            let max_blocks: usize = std::env::var("MAX_BLOCKS").ok().and_then(|s| s.parse().ok()).unwrap_or(233);
-            run_distinct(&args[2..], max_blocks);
-        }
-        _ => {
-            eprintln!("usage: psi-m-two-strand-closure-algebra wikidata <bz2> [block-costs.tsv]");
-            eprintln!("       psi-m-two-strand-closure-algebra distinct <chunk1.bin> [...]");
-            std::process::exit(2);
-        }
-    }
+    bounds::run();
 }

@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "mibz2"
-version = "0.5.35"
+version = "0.5.36"
 
 [[package]]
 name = "psi-m-two-strand-closure-algebra"
