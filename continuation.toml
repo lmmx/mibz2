@@ -1,0 +1,11 @@
+action = "integrate"
+by = "claude-code"
+claim = "decoder-composition--carried-rank-vector"
+critical = false
+declared_at = 1798103403
+dep = "pr:3990@03678efca421a9428ef900bbd02efdfc1228d931"
+independent = false
+key = "decoder-composition--carried-rank-vector--integrate"
+next = "Squash-merge #3990 (records only, STOP, no i9 needed) under the ordinary gates: coord.py checks and head-sha at this exact head, explicit title and message, then head-sha --merged. Checks were requested with coord.py ready at this head and were pending at handoff. If master conflicts in frontier/dead-ends.tsv keep both rows, push and ask ready again."
+priority = 3
+state = "waiting"
