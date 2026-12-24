@@ -1,0 +1,25 @@
+default: 1024 edits and source fault match
+6c6d33b1ed8ee95be07f8fdd8704967b41fa202650250634aab073840c3d41d7  /tmp/sq/owned.stream
+jcc: 1024 edits and source fault match
+6c6d33b1ed8ee95be07f8fdd8704967b41fa202650250634aab073840c3d41d7  /tmp/sq/owned.stream
+/tmp/sq/mixed.bz2 exact
+/tmp/sq/mixed.bz2 exact
+/tmp/standard/wikidata.bz2 exact
+/tmp/standard/wikidata.bz2 exact
+/tmp/standard/text.bz2 exact
+/tmp/standard/text.bz2 exact
+/tmp/standard/runs.bz2 exact
+/tmp/standard/runs.bz2 exact
+/tmp/standard/records.bz2 exact
+/tmp/standard/records.bz2 exact
+/tmp/standard/random.bz2 exact
+/tmp/standard/random.bz2 exact
+/tmp/standard/onebyte.bz2 exact
+/tmp/standard/onebyte.bz2 exact
+/tmp/standard/pattern.bz2 exact
+/tmp/standard/pattern.bz2 exact
+/tmp/standard/distinct.bz2 exact
+/tmp/standard/distinct.bz2 exact
+test result: ok. 335 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 446.71s
+abc19f7977c3b3c5851a4b1edde8d68a72bd668addf54cc8f95749f6770327a3  /tmp/sq/owned-default/release/examples/seqprobe
+cae55fef91c37aca49d3b3c1e8c63cff7a86bab7a542a3fdef4c02ebb9d34bba  /tmp/sq/owned-jcc/release/examples/seqprobe

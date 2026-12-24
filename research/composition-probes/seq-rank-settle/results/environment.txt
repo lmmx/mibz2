@@ -1,0 +1,27 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+Linux 6.18.64 x86_64
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+Hypervisor vendor:                       KVM
+Unrestricted cargo test --lib --locked (quota 4, CPUs 0-4)
+
+---- parallel::plan_tests::the_policy_here stdout ----
+
+thread 'parallel::plan_tests::the_policy_here' (29979) panicked at src/parallel.rs:7626:13:
+5 cores of 4 CPUs
+
+
+failures:
+    parallel::plan_tests::the_policy_here
+
+test result: FAILED. 334 passed; 1 failed; 7 ignored; 0 measured; 0 filtered out; finished in 675.67s
+
+error: test failed, to rerun pass `--lib`
+taskset -c 0-3 cargo test --lib --locked
+test result: ok. 335 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 741.77s
+Timing CPU 3, one caller

@@ -1,0 +1,20 @@
+Updated writer 3e28f5db in the sequential lazy overlay on db20935f
+Linux x86_64, SEQ_VERIFY_DIR set to the pinned standard guard directory
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+taskset -c 0-3 cargo test --lib --locked -j2
+running 344 tests
+test open::b5::scratch_search ... ignored
+test open::mux::regions_live_before_their_last_read ... ignored, white-box: the poison hooks are in the stock construction, which the out-scratch-flat path does not run
+test open::spirals::spiral_columns_contract_exactly ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_arbitrary_columns ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_every_small_column ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ignored, needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)
+test run_fed::tests::census_real_blocks ... ignored
+test read::rank_storage ... ok
+test runs::ranks::tests::front_ranks_agrees_on_arbitrary_symbols ... ok
+test runs::ranks::tests::front_ranks_has_a_chunk_for_every_byte_of_a_small_block ... ok
+test runs::ranks::tests::front_ranks_is_the_first_pass_across_chunks_and_epochs ... ok
+test runs::ranks::tests::front_ranks_is_the_first_pass_at_every_primary_row ... ok
+test runs::ranks::tests::miri_front_ranks_declines_what_it_cannot_finish ... ok
+test runs::ranks::tests::miri_front_ranks_stays_inside_its_buffers ... ok
+test result: ok. 337 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1103.26s
