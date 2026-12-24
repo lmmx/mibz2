@@ -44,14 +44,17 @@ jobs:
         run: |
           mkdir -p bin corpora
           git fetch -q origin research/program-retained-ranks
-          build() { # NAME COMMIT FLAGS
-            git worktree add -q --detach "src-$1" "$2"
-            (cd "src-$1" && RUSTFLAGS="$3" cargo build -q --release --locked --example ab)
+          B=371555799c H=3e28f5dbf0f0127ffd45c5b5cc27a22079e0b9ad A="-C llvm-args=-align-all-functions=6"
+          git worktree add -q --detach src-base $B; git worktree add -q --detach src-base64 $B
+          git worktree add -q --detach src-head $H; git worktree add -q --detach src-head64 $H
+          # rust-toolchain.toml's components, once: builds side by side raced to install them
+          (cd src-base && cargo -V && cargo clippy -V && cargo fmt --version)
+          build() { # NAME FLAGS
+            (cd "src-$1" && RUSTFLAGS="$2" cargo build -q --release --locked --example ab)
             cp "src-$1/target/release/examples/ab" "bin/$1"
           }
-          B=371555799c H=3e28f5dbf0f0127ffd45c5b5cc27a22079e0b9ad A="-C llvm-args=-align-all-functions=6"
-          build base $B "" & build head $H "" & wait
-          build base64 $B "$A" & build head64 $H "$A" & wait
+          build base "" & p=$!; build head ""; wait $p
+          build base64 "$A" & p=$!; build head64 "$A"; wait $p
           for a in base head base64 head64; do
             nm -C --defined-only "bin/$a" | grep -E 'mibz2::mtf::mtf_avx2_compact' | sed "s/^/$a /"
           done

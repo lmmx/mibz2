@@ -20,3 +20,7 @@ rounds, the order rotated. `random` at 1 and 2 threads, `records` at 1. Scale 4,
   EPYC 9V45 was drawn.
 
 **Prediction.** Placement, with `base64/base` near 1.07 too: the loss without the feature.
+
+**Dispatch 1 (run 51590537464) measured nothing.** Builds side by side raced to install `rust-toolchain.toml`'s
+clippy and rustfmt, some failed, and a bare `wait` hid that, so arms were missing. All eight jobs stopped before timing anything, one of them on
+an EPYC 9V45. The harness is repaired and dispatched again. Arms, rule and prediction are unchanged.
