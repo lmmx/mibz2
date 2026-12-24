@@ -42,3 +42,41 @@ Otherwise STOP. A timing loss on Wikidata beyond noise is a STOP whatever the in
 `text` and `rust` are below 0.97 at the upper bound at one worker, with Wikidata as in A.
 
 Everything here is a 4-core VM with a 2 MiB L2. None of it is an i9 result.
+
+## First timing run, and the confirmation it needs (written after that run, before the next)
+
+Nine paired rounds (seven for distinct) at 1, 4 and 10 threads on the VM's 4 cores. Binaries:
+0.65 to 0.83 at 1 and 4 threads, but shared libraries at one thread read 0.777 [0.734, 1.273], so
+nine rounds do not satisfy the rule there. The A/A control itself moved as far as 0.92 and 1.13.
+Distinct Wikidata at 10 threads read 1.076 [1.013, 1.103], a loss beyond that interval. Ten
+threads on four cores is not a cell the rule names, but it is not ignored: the confirmation
+includes it.
+
+**Confirmation, frozen now:** 25 paired rounds, A/A beside the arm, at 1 and 4 threads on `elf`,
+`so`, Wikidata x1 (first 14 MB) and 150 distinct blocks from another chunk (`c01`), and at 10
+threads on both Wikidata inputs. The rule above decides on these cells. A Wikidata cell counts as
+a loss if its interval lies above 1 and so does its interval against the A/A arm.
+
+## Verdict on arm A as first built, and the rescue (written before the rescue is timed)
+
+**Arm A as built: STOP by its rule**, on two cells of the confirmation. Shared libraries at four
+threads read 0.826 [0.773, 0.879] against a bar of 0.85 at the upper bound, and `text` runs 1.0026
+of the base's instructions against 1.002 (Wikidata 1.0010 and 1.0012). The other binary cells pass:
+0.664 [0.653, 0.669], 0.739 [0.721, 0.785], 0.755 [0.736, 0.778]. The distinct cells were not run:
+a cut that starts inside `c01` has no stream header. They use the first 150 blocks of `c00` below.
+
+Both misses have a cause that can be removed:
+
+1. **Two compilations of the vector front**, one with the side list and one without. A block with
+   no symbol 256 then runs the shipped loop. Expected instructions on Wikidata and `text`: 1.0000.
+2. **Arm B.** Counted: 22,000 RLE1 runs a block in `text`, 21,000 in source, 58,000 in shared
+   libraries, nearly all of at most 32 bytes. Two library calls each is about 0.5 ms of a 6.6 ms
+   text block, over the 5% bar, so it is built: pieces of at most 32 bytes copied and filled at a
+   fixed width inside the block's own destination, and `find_runs` taking every run of a 62-byte
+   window from one bitmap instead of rescanning after each.
+
+**Rule for the composed arm (A split, with B).** Outputs exact. `elf` and `so` at most 0.85 at the
+upper bound at 1 and 4 threads. `text` and `rust` on the direct route (one worker) below 0.97 at the
+upper bound. Instructions on Wikidata x1 and distinct at most 1.002. No Wikidata cell a loss as
+defined above. 25 rounds. A miss is final for the composition; the parts that pass alone may
+still be proposed alone, and the miss is reported with them.
