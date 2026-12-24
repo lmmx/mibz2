@@ -1,0 +1,1 @@
+variant lz_decode2; records 5824154 literals 20533 copies<=16B 4795481 (fast path 4626708), dist<16 168788; source dist >256KiB 655644 (18211938 B), 32K-256K 2010781; calibrated core clock 3.405 GHz

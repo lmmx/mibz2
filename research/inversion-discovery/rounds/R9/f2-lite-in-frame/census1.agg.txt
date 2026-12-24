@@ -1,0 +1,24 @@
+ALL8: blocks [53, 101, 137, 165, 229, 263, 313, 375] n 7,199,777 m 1,025,228 r 607,447
+  phrases>=64 21,084 bytes 5,873,514 (0.816 n) groups 17,419; visits inside (groups) 367,180 = 0.358 m (long 49,989); per-phrase sum 364,771
+  end row isa[e]: run head 0.442, run tail 0.490, head or tail 0.601, retained 0.750; resume at a visit start 0.750
+  Open lane split: source fully executed before target decision 0.672 (visits 0.663); in finished segments 0.257 (visits 0.212); same segment & earlier 0.355
+  source distance <= 32 KiB 0.619, <= 256 KiB 0.909; median dist per block [8755, 51047, 11539, 13578, 21567, 14910, 14123, 9091]; median segment length (visits) [1582, 629, 675, 1509, 565, 728, 717, 1100]
+  length hist [64,128,256,512,1K,4K,inf): [10201, 4633, 3043, 3006, 152, 49] ([0.484, 0.22, 0.144, 0.143, 0.007, 0.002])
+  visits-inside hist [0,1,2,4,8,16,32,64,128,inf): [341, 667, 2650, 8829, 4271, 1393, 2112, 619, 202] ([0.016, 0.032, 0.126, 0.419, 0.203, 0.066, 0.1, 0.029, 0.01])
+  mean length 278.6 B, mean visits inside 17.30
+FIT: blocks [53, 101, 137, 165] n 3,599,865 m 589,177 r 367,460
+  phrases>=64 11,622 bytes 2,789,769 (0.775 n) groups 10,122; visits inside (groups) 184,755 = 0.314 m (long 26,682); per-phrase sum 183,917
+  end row isa[e]: run head 0.477, run tail 0.519, head or tail 0.636, retained 0.800; resume at a visit start 0.800
+  Open lane split: source fully executed before target decision 0.665 (visits 0.646); in finished segments 0.260 (visits 0.204); same segment & earlier 0.345
+  source distance <= 32 KiB 0.600, <= 256 KiB 0.895; median dist per block [8755, 51047, 11539, 13578]; median segment length (visits) [1582, 629, 675, 1509]
+  length hist [64,128,256,512,1K,4K,inf): [5497, 3104, 1971, 990, 41, 19] ([0.473, 0.267, 0.17, 0.085, 0.004, 0.002])
+  visits-inside hist [0,1,2,4,8,16,32,64,128,inf): [139, 272, 1366, 5073, 2845, 781, 706, 313, 127] ([0.012, 0.023, 0.118, 0.436, 0.245, 0.067, 0.061, 0.027, 0.011])
+  mean length 240.0 B, mean visits inside 15.82
+HELD: blocks [229, 263, 313, 375] n 3,599,912 m 436,051 r 239,987
+  phrases>=64 9,462 bytes 3,083,745 (0.857 n) groups 7,297; visits inside (groups) 182,425 = 0.418 m (long 23,307); per-phrase sum 180,854
+  end row isa[e]: run head 0.399, run tail 0.453, head or tail 0.559, retained 0.688; resume at a visit start 0.688
+  Open lane split: source fully executed before target decision 0.680 (visits 0.681); in finished segments 0.255 (visits 0.219); same segment & earlier 0.368
+  source distance <= 32 KiB 0.642, <= 256 KiB 0.925; median dist per block [21567, 14910, 14123, 9091]; median segment length (visits) [565, 728, 717, 1100]
+  length hist [64,128,256,512,1K,4K,inf): [4704, 1529, 1072, 2016, 111, 30] ([0.497, 0.162, 0.113, 0.213, 0.012, 0.003])
+  visits-inside hist [0,1,2,4,8,16,32,64,128,inf): [202, 395, 1284, 3756, 1426, 612, 1406, 306, 75] ([0.021, 0.042, 0.136, 0.397, 0.151, 0.065, 0.149, 0.032, 0.008])
+  mean length 325.9 B, mean visits inside 19.11

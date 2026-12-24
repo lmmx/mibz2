@@ -475,3 +475,19 @@ Full record and replay: `principal/p11-scatter/README.md`.
   - Verdict: forward band family **STOP at the bar** (rejected on a measured floor plus measured components; not
     built as a body).
   - Reopen: band control <= ~6 ns/band all-in, with a K16 schedule factor <= 1.15.
+
+## P11.2 (2026-12-24 ~21:20Z): realised F2 consumer K measured natively (VM, reject-only)
+Full record and replay: `principal/p11-consumer/README.md`.
+- **Input.** Greedy LZ77 records with most-recent sources: z = 5,824,154. They are an oracle input; only the
+  consumer is priced.
+- **Consumers.** Three standard safe-Rust wildcopy decoders, plus mibz2's rle/crc kernels. Exact on all 233 blocks
+  against Open and CRC.
+- **Measured.** 22.6-24.5 cycles per record at the best rounds; consumer / Open invert_runs = 0.229-0.256 when
+  interleaved.
+- **i9 transfer.** By cycles at 4.881 GHz, plus an L3 penalty for the 655,644 sources beyond 256 KiB: K =
+  42.0-47.3 ms. By the Open ratio (biased upward): 52.8-58.6 ms.
+- **Verdict.** K is above R7's 38.6 kill line even at the most favourable corner, so the last F2 window is closed at
+  measured realisation, scoped to standard consumers.
+  - Reopen: a consumer at <= 19.7 cycles per record (-13-20%), or a fused settle below 13 ms.
+  - A_10 = 60.6-77.2 ms.
+- These are modelled CPU prices from a VM measurement, not whole-call throughput.

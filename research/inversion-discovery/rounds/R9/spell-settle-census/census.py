@@ -264,6 +264,28 @@ def predictor_sim(lens_tour, is_long, hist_bits):
     return mis
 
 
+def long_only_sim(ll, hist_bits):
+    """B2/B3 mispredicts when LONG copies run in a separate loop (deferred: no B1 entry branch).
+    ll = LONG lengths in the order the deferred loop copies them."""
+    z = np.zeros(len(ll), bool)
+    mis = predictor_sim(ll, ~z, hist_bits)
+    # the B1 entry branch is always taken in a LONG-only loop: count it separately (should be ~0)
+    return mis
+
+
+def grid_branch_sim(blk, hist_bits=12):
+    """mispredicts of one data-dependent branch per G-code group: 'all literal?'"""
+    pr = Bimodal(14)
+    h = 0
+    hm = (1 << hist_bits) - 1
+    mis = 0
+    for x in blk.tolist():
+        if pr.step(0x4444, x, h):
+            mis += 1
+        h = ((h << 1) | int(x)) & hm
+    return mis
+
+
 def runs_of_true(v):
     d = np.diff(np.concatenate(([0], v.astype(np.int8), [0])))
     s = np.flatnonzero(d == 1)
@@ -437,6 +459,19 @@ def process(i):
     # predictor models
     rec["pred_bimodal"] = predictor_sim(lv, is_long, 0)
     rec["pred_gshare12"] = predictor_sim(lv, is_long, 12)
+    # deferred LONG copies (S2: tour order, separate loop) and per-page class-sorted (S3)
+    rec["pred_deferred_gshare12"] = long_only_sim(ll, 12)
+    rec["pred_deferred_bimodal"] = long_only_sim(ll, 0)
+    keyv = np.where(lv <= 64, 0, lv // 64)
+    order = []
+    lpos = np.flatnonzero(is_long)
+    lpage = lpos // 256
+    for pg in np.unique(lpage):
+        sel = lpos[lpage == pg]
+        order.extend(sel[np.argsort(keyv[sel], kind="stable")].tolist())
+    ll_sorted = lv[np.array(order)]
+    rec["pred_sorted_gshare12"] = long_only_sim(ll_sorted, 12)
+    rec["sorted_key_groups"] = int(1 + (np.diff(keyv[np.array(order)]) != 0).sum())
     # ---- literal streaks and packing ----
     lit = clsv == 0
     s, l = runs_of_true(lit)
@@ -449,6 +484,7 @@ def process(i):
         rec[f"grid{G}_blocks"] = int(nb)
         rec[f"grid{G}_all_literal"] = int(blk.sum())
         rec[f"grid{G}_transitions"] = int((blk[1:] != blk[:-1]).sum())
+        rec[f"grid{G}_branch_mis_gshare12"] = grid_branch_sim(blk, 12)
     # same-code runs (any class) in tour order
     rec["same_code_adjacent"] = int((cv[1:] == cv[:-1]).sum())
     # ---- stores of the shipped kernel and the store floor ----
@@ -457,6 +493,28 @@ def process(i):
     st_long = int(np.where(ll <= 64, 4, 2 * (ll // 64) + 2).sum())  # bl64 copy stores
     rec["stores_shipped"] = st_short + st_long
     rec["stores_floor_32B"] = int((n + 31) // 32)
+    # structural-bound inputs: 32 B units of long words, variable-length literal packs (one 16 B store per
+    # <= 16 consecutive literals of a streak), class changes in tour order
+    rec["long_ceil32_units"] = int(((ll + 31) // 32).sum())
+    rec["lit_varpack16_stores"] = int(((l + 15) // 16).sum())
+    rec["lit_nonlit_transitions"] = int((lit[1:] != lit[:-1]).sum())
+    rec["class_changes"] = int((clsv[1:] != clsv[:-1]).sum())
+    # RLE1 candidates in pre-RLE1 T: quartet starts j (T[j..j+3] equal); inside one word vs spanning a seam;
+    # seams with equal bytes across (necessary for a spanning quartet); words with an interior quartet
+    T = b.T
+    q = np.zeros(n, bool)
+    q[: n - 3] = (T[: n - 3] == T[1: n - 2]) & (T[1: n - 2] == T[2: n - 1]) & (T[2: n - 1] == T[3:])
+    qs = np.flatnonzero(q)
+    vidx = np.searchsorted(tt, qs, side="right") - 1          # visit containing j
+    inside = qs + 3 < tt[vidx] + tl[vidx]
+    rec["rle1_quartets"] = int(len(qs))
+    rec["rle1_quartets_inside_word"] = int(inside.sum())
+    rec["rle1_quartets_spanning_seam"] = int((~inside).sum())
+    seam_eq = T[tt[1:] - 1] == T[tt[1:]]
+    rec["seams_equal_byte"] = int(seam_eq.sum())
+    lit2 = lit[1:] & lit[:-1]
+    rec["seams_equal_byte_lit_lit"] = int((seam_eq & lit2).sum())
+    rec["visits_with_interior_quartet"] = int(len(np.unique(vidx[inside])))
     rec["secs"] = round(time.time() - t0, 1)
     return rec
 

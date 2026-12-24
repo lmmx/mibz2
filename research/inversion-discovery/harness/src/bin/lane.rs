@@ -2487,6 +2487,201 @@ fn hop() {
     }
 }
 
+/// P11.2: realised F2 consumer K. LZ77 records (len, dist; dist 0 = literal) decoded by a wildcopy loop:
+/// 32-B chunks when dist >= 32, 16-B when dist >= 16, forward bytes otherwise (overlap = LZ semantics).
+/// Chunks may run up to 31 bytes past the phrase end; those bytes are ahead of the write position and are
+/// rewritten before any later source reads them; the buffer carries 64 B of padding.
+fn lz_decode(rec: &[[u32; 2]], lit: &[u8], n: usize, out: &mut Vec<u8>) {
+    out.clear();
+    out.resize(n + 64, 0);
+    let (mut pos, mut li) = (0usize, 0usize);
+    for r in rec {
+        let (l, d) = (r[0] as usize, r[1] as usize);
+        if d == 0 {
+            out[pos] = lit[li];
+            li += 1;
+            pos += 1;
+            continue;
+        }
+        let s = pos - d;
+        if d >= 32 {
+            let mut k = 0;
+            while k < l {
+                let (a, b) = out.split_at_mut(pos + k);
+                b[..32].copy_from_slice(&a[s + k..s + k + 32]);
+                k += 32;
+            }
+        } else if d >= 16 {
+            let mut k = 0;
+            while k < l {
+                let (a, b) = out.split_at_mut(pos + k);
+                b[..16].copy_from_slice(&a[s + k..s + k + 16]);
+                k += 16;
+            }
+        } else {
+            for k in 0..l {
+                out[pos + k] = out[s + k];
+            }
+        }
+        pos += l;
+    }
+    assert!(pos == n && li == lit.len());
+    out.truncate(n);
+}
+
+/// P11.2 variant: predictable fast path for the dominant class (copy <= 16 B with dist >= 16: one 16-B wildcopy),
+/// then a 32-B wildcopy loop for dist >= 32, a 16-B loop for dist >= 16, and an LZ-overlap path (dist < 16:
+/// replicate the period with 8-B steps once 8 bytes exist, bytes below that).
+fn lz_decode2(rec: &[[u32; 2]], lit: &[u8], n: usize, out: &mut Vec<u8>, v3: bool) {
+    out.clear();
+    out.resize(n + 64, 0);
+    let (mut pos, mut li) = (0usize, 0usize);
+    for r in rec {
+        let (l, d) = (r[0] as usize, r[1] as usize);
+        if v3 && l <= 8 && d >= 8 {
+            let (a, b) = out.split_at_mut(pos);
+            b[..8].copy_from_slice(&a[pos - d..pos - d + 8]);
+            pos += l;
+            continue;
+        }
+        if !v3 && l <= 16 && d >= 16 {
+            let (a, b) = out.split_at_mut(pos);
+            b[..16].copy_from_slice(&a[pos - d..pos - d + 16]);
+            pos += l;
+            continue;
+        }
+        if d == 0 {
+            out[pos] = lit[li];
+            li += 1;
+            pos += 1;
+            continue;
+        }
+        let s = pos - d;
+        if d >= 32 {
+            let mut k = 0;
+            while k < l {
+                let (a, b) = out.split_at_mut(pos + k);
+                b[..32].copy_from_slice(&a[s + k..s + k + 32]);
+                k += 32;
+            }
+        } else if d >= 16 {
+            let mut k = 0;
+            while k < l {
+                let (a, b) = out.split_at_mut(pos + k);
+                b[..16].copy_from_slice(&a[s + k..s + k + 16]);
+                k += 16;
+            }
+        } else if d >= 8 {
+            let mut k = 0;
+            while k < l {
+                let (a, b) = out.split_at_mut(pos + k);
+                b[..8].copy_from_slice(&a[s + k..s + k + 8]);
+                k += 8;
+            }
+        } else {
+            for k in 0..l {
+                out[pos + k] = out[s + k];
+            }
+        }
+        pos += l;
+    }
+    assert!(pos == n && li == lit.len());
+    out.truncate(n);
+}
+
+fn calib_ghz() -> f64 {
+    // dependent chain: 4 x (imul 3 + rol 1) = 16 cycles per iteration
+    let mut x: u64 = black_box(0x1234_5678_9abc_def1);
+    let iters = 50_000_000u64;
+    let t = Instant::now();
+    for _ in 0..iters {
+        x = x.wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(7);
+        x = x.wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(7);
+        x = x.wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(7);
+        x = x.wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(7);
+    }
+    black_box(x);
+    (iters * 16) as f64 / t.elapsed().as_nanos() as f64
+}
+
+fn lzk(path: &str, costs: &str, dir: &str, rounds: usize) {
+    let k = Kernels::detect();
+    let blocks = load(path, costs, k);
+    let mut open = OpenCells::default();
+    let mut recs: Vec<(Vec<[u32; 2]>, Vec<u8>)> = Vec::new();
+    let (mut z, mut lits, mut bytes_far, mut far, mut mid, mut short, mut ovl, mut fast) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let v3 = env::var("LZ_V3").is_ok();
+    let v2 = env::var("LZ_V2").is_ok() || v3;
+    for blk in &blocks {
+        let raw = fs::read(format!("{dir}/{}.rec", blk.id)).unwrap();
+        let rec: Vec<[u32; 2]> = raw.chunks_exact(8).map(|c| [u32::from_le_bytes(c[0..4].try_into().unwrap()), u32::from_le_bytes(c[4..8].try_into().unwrap())]).collect();
+        let lit = fs::read(format!("{dir}/{}.lit", blk.id)).unwrap();
+        for r in &rec {
+            z += 1;
+            if r[1] == 0 {
+                lits += 1;
+            } else if r[1] > 256 * 1024 {
+                far += 1;
+                bytes_far += u64::from(r[0]);
+            } else if r[1] > 32 * 1024 {
+                mid += 1;
+            }
+            if r[1] != 0 && r[0] <= 16 {
+                short += 1;
+            }
+            if r[1] != 0 && r[1] < 16 {
+                ovl += 1;
+            }
+            if r[1] != 0 && r[0] <= 16 && r[1] >= 16 {
+                fast += 1;
+            }
+        }
+        recs.push((rec, lit));
+    }
+    let ghz = calib_ghz();
+    eprintln!("variant {}; records {z} literals {lits} copies<=16B {short} (fast path {fast}), dist<16 {ovl}; source dist >256KiB {far} ({bytes_far} B), 32K-256K {mid}; calibrated core clock {ghz:.3} GHz", if v3 { "lz_decode2 v3 (8-B fast path)" } else if v2 { "lz_decode2 (16-B fast path)" } else { "lz_decode" });
+    let (mut a, mut b, mut post) = (Vec::new(), Vec::new(), Vec::new());
+    println!("round,blocks,open_ns,lz_ns,settle_ns,lz_over_open,lz_ns_per_rec,lz_cyc_per_rec,settle_ns_per_byte");
+    for round in 0..rounds {
+        let (mut to, mut tl, mut ts, mut nb) = (0u64, 0u64, 0u64, 0u64);
+        for (i, blk) in blocks.iter().enumerate() {
+            let (rec, lit) = &recs[i];
+            let flip = (i + round) % 2 == 1;
+            for arm in 0..2 {
+                if (arm == 0) == flip {
+                    let t = Instant::now();
+                    if v2 {
+                        lz_decode2(rec, lit, blk.n, &mut b, v3);
+                    } else {
+                        lz_decode(rec, lit, blk.n, &mut b);
+                    }
+                    black_box(&b);
+                    tl += t.elapsed().as_nanos() as u64;
+                    let t = Instant::now();
+                    post.clear();
+                    rle::unrle(&b, &mut post, k).unwrap();
+                    let c = crc::crc32(&post, k);
+                    black_box(c);
+                    ts += t.elapsed().as_nanos() as u64;
+                    if round == 0 {
+                        assert_eq!(c, blk.crc, "block {} CRC", blk.id);
+                    }
+                    nb += post.len() as u64;
+                } else {
+                    let t = Instant::now();
+                    assert!(open.invert_runs(&blk.r, blk.n, blk.p, &mut a, k));
+                    black_box(&a);
+                    to += t.elapsed().as_nanos() as u64;
+                }
+            }
+            if round == 0 {
+                assert!(a == b, "block {} consumer differs from Open", blk.id);
+            }
+        }
+        println!("{round},{},{to},{tl},{ts},{:.4},{:.3},{:.2},{:.4}", blocks.len(), tl as f64 / to as f64, tl as f64 / z as f64, tl as f64 * ghz / z as f64, ts as f64 / nb as f64);
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     let costs = env::var("BLOCK_COSTS").unwrap_or_else(|_| "../../cost-map/results/block-costs.tsv".into());
@@ -2495,6 +2690,7 @@ fn main() {
         Some("check") => check(&args[2], &costs, name, args.get(4).map_or(usize::MAX, |s| s.parse().unwrap())),
         Some("time") => time(&args[2], &costs, name, args.get(4).map_or(11, |s| s.parse().unwrap())),
         Some("hop") => hop(),
+        Some("lz") => lzk(&args[2], &costs, &args[3], args.get(4).map_or(5, |s| s.parse().unwrap())),
         Some("stage") => stage(&args[2], &costs, args.get(3).map_or(5, |s| s.parse().unwrap()), args.get(4).map_or(1, |s| s.parse().unwrap()), args.get(5).map_or("idx", |s| s.as_str())),
         _ => eprintln!("usage: check CORPUS [CAND] [LIMIT] | time CORPUS [CAND] [ROUNDS] | stage CORPUS [ROUNDS]"),
     }
