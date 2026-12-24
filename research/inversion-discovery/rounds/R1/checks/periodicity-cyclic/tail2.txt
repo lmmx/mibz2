@@ -1,0 +1,3 @@
+1 W 256 pairs 0 copyable_B 0 visits_inside 0 m 89874
+380 W 256 pairs 0 copyable_B 0 visits_inside 0 m 168897
+429 W 256 pairs 0 copyable_B 0 visits_inside 0 m 108582

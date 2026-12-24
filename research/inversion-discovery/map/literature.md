@@ -3,7 +3,7 @@
 Status: COMPLETE (round 0, build-free). Citations web-checked 24 Dec 2026 unless marked unverified;
 repo pins at master 9792490c unless branch@sha. Marks: **[A]** applies, **[C]** applies only with the
 named changed premise, **[N]** does not apply; all judged against the s0 price line incl. construction.
-Census replay: `python3 map/literature/lexparse_{count,dir}.py` (outputs .out beside), ANALYSIS ONLY.
+Replay: `python3 map/literature/{lexparse_count,lexparse_dir,lexparse_check,plcp_check}.py`; ANALYSIS ONLY.
 
 ## 0. Parameters and the price line (derived; replay: arithmetic in section 0 of this file)
 
@@ -15,21 +15,22 @@ Census replay: `python3 map/literature/lexparse_{count,dir}.py` (outputs .out be
   = 0.862 ns/output byte = 11.9 ns/maximal run; after CRC 10.09 + stores 3.56 ms floors 0.797 ns/B.
 - Central obstruction ceiling (BRIEF s4, #283 note): phrase-end ranks without the chase < 85.7 ms
   = 368 us/block = 5.66 ns/run = 17.4 ns per LZ77 phrase = 0.41 ns/B.
-- Output floor is not the obstacle: n log2 sigma / 64 = 93K words/block; the permutation is.
-- Rule of thumb this implies: >= r log2 n unit steps (1.43 n) cannot fit unless < 0.54 ns each; every
-  r polylog n theorem is vacuous here (n/r = 13.85 < log2 n). Only O(r) or O(z) work with small
-  constants, or <= ~0.4 dependent steps per byte, can be in the race.
+- The task's ~0.75 ns/B sits between 0.797 (after floors) and 0.759 (after floors and a second 8.05 ms
+  bar). Output floor is not the obstacle: n log2 sigma / 64 = 93K words/block; the permutation is.
+- Rule of thumb: r log2 n unit steps (1.43 n) fit the whole call only at < 0.60 ns each; every r polylog n
+  theorem is vacuous here (n/r = 13.85 < log2 n). Open's chase already does 0.127 dependent visits per
+  byte (n/m = 7.89) at 1.25 ns/row (i9, BRIEF s3): a rival needs fewer or cheaper dependent steps.
 
 ## 1. New oracle census (6 blocks: fit 1, 69, 148; held-out 218, 311, 399)
 
 Cyclic lex-parse (NOP 2021 Def. 11: phrase at text i copies from the previous row's rotation,
 length lcp[isa[i]]): **v = 0.383 r = 0.207 m (Open retained rows) ~ 1.08 z; n/v = 39.2 B** (vs 7.89 B
 per Open visit). Lengths are skewed: median 3 B, q90 71-81 B, q99 ~890 B, max 4,819; explicit
-phrases = 88-89/block (F-bucket heads). Sources earlier in text: 49-50% of phrases, 54-65% of bytes
-(the rest point forward: bidirectional). Phrase-start rows that are L-run heads: 76-78%.
-Meaning: the row-adjacent copy structure the BWT guarantees (source row = x-1) is as compact as LZ77
-on Wikidata, far below NOP's worst case v <= 2r. What is missing is not the parse but its
-*coordinates*: lengths lcp[x] at phrase-start rows and source text positions sa[x-1].
+phrases = 88-89/block (F-bucket heads). Blocks 1/218/399: sources earlier in text for 48-50% of phrases,
+54-65% of bytes (rest forward: bidirectional); start rows that are L-run heads 76-78%. Check: block 218
+every phrase copies exactly from Phi(i) and none extends (lexparse_check.py: 0 mismatches).
+Meaning: the BWT's row-adjacent copies (source row x-1) are as compact as LZ77 here (v << 2r); what is
+missing is the parse's *coordinates*: lcp[x] at phrase-start rows and source text positions sa[x-1].
 
 ## 2. Entries
 
@@ -70,6 +71,10 @@ on Wikidata, far below NOP's worst case v <= 2r. What is missing is not the pars
   2026-10-27-move-structure-walk.md:1-10): one chain -59..-63% vs the plain chain, but a 32-lane walk
   +90..+108% vs the then build+room walk. Beat? no: >= 1 dependent move per byte. [C] only as a
   representation of Open's m-row return map: tested, #117 FAIL (1.27x warm).
+- [N] Baier, "On undetected redundancy in the Burrows-Wheeler transform", CPM 2018, LIPIcs 105:3
+  (arXiv:1804.01937); Alanko, Gagie, Navarro, Seelbach Benkner, "Tunneling on Wheeler graphs", DCC 2019
+  (arXiv:1811.02457): collapse tunnels (row blocks LF maps in parallel); still n steps to invert. Open's
+  strips/bands are the induced form (audit :1149: (1,1) chains = tunnel blocks of whole runs).
 
 ### 2.3 RLBWT -> LZ77 (all known routes are Theta(n) LF/Phi steps or polylog-vacuous)
 - [N] Policriti, Prezza, "From LZ77 to the run-length encoded Burrows-Wheeler transform, and back",
@@ -128,17 +133,15 @@ on Wikidata, far below NOP's worst case v <= 2r. What is missing is not the pars
   (arXiv:1710.10964): Thm 3.9 T has an attractor of size r; universal access O(gamma tau log_tau(n/gamma))
   words, O(log_tau(n/gamma) + l log sigma / w) per substring. Existence + index; positions are the
   acquisition problem (outside-review.md:169-177: "a run boundary's BWT row is known; its text ... not").
-- Context: Navarro, "Indexing highly repetitive string collections, Part I", ACM CSUR 54(2):29 (2021).
 
 ### 2.6 Grammars from BWT runs (RLSLP O(r log(n/r))) and Lyndon grammars
-- [N] GNP 2020 s6: the O(r log(n/r)) RLCFG is on the differential LCP array, built from the plain
-  array (audit :1124-1127). NOP 2021 Thm 2 with Thm 7: an RLSLP of size O(r log(n/r)) *exists* for T,
-  built from the text; no construction from the run list is known. Here: r log2(n/r) = 0.27 n rules
-  before constants, already > Open's m = 0.127 n visits; even free, expansion is not cheaper than the
-  chase. Tested neighbours: #177 grammar-cut emission (acquisition 10x the saving); #178 recompression
-  rounds 41x the Rauzy steps.
-- [N] Christiansen, Ettienne, Kociumaka, Navarro, Prezza, "Optimal-time dictionary-compressed
-  indexes", ACM TALG 17(1):8:1-8:39 (2021): locally consistent RLSLP O(gamma log(n/gamma)); from text.
+- [N] GNP preprint arXiv:1705.10382 s6.5: locally consistent parsing over the BWT-induced phrases gives
+  an RLCFG for T of size O(r log(n/r)), height O(log(n/r)); JACM 2020 s6 applies it to the DLCP (audit
+  :1124-1127); NOP Thm 2+7 restate it. Built from phrase text positions (a traversal), never from runs.
+  Here: r log2(n/r) = 0.27 n rules before constants > Open's m = 0.127 n visits: even free, expansion is
+  not cheaper than the chase. Tested neighbours: #177 grammar-cut emission (acquisition 10x the saving);
+  #178 recompression rounds 41x the Rauzy steps. Also from text: Christiansen, Ettienne, Kociumaka,
+  Navarro, Prezza, ACM TALG 17(1):8 (2021), RLSLP O(gamma log(n/gamma)). Survey: Navarro, CSUR 54(2):29.
 - [N] Lyndon SLP: Tsuruta, Koppl, Nakashima, Inenaga, Bannai, Takeda, arXiv:2004.05309 (from text,
   O(n)); Olbrich, ESA 2025 (arXiv:2504.19123): Lyndon SLP -> RLBWT in O(N), no bound in r (a^{n-1}b);
   Hohlweg, Reutenauer, TCS 307(1):173-178 (2003): Lyndon tree = Cartesian tree of suffix ranks (audit
@@ -163,8 +166,8 @@ on Wikidata, far below NOP's worst case v <= 2r. What is missing is not the pars
   measures for transformations on the space of interval exchange maps", Ann. of Math. 115(1):201-242
   (1982). Zorich, "Finite Gauss measure on the space of interval exchange transformations. Lyapunov
   exponents", Ann. Inst. Fourier 46(2):325-370 (1996), doi 10.5802/aif.1517: acceleration = merge
-  same-winner steps by division. Tested in Open's kernel: dead-ends.tsv:192 (Zorich arm 91.0 Ir/step
-  vs 136.1 verbatim; unchecked indexing 87.7 alone): no new asymptotics, constant only.
+  same-winner steps by division. Tested in Open's kernel: dead-ends.tsv:192 (Zorich arm 91.0 vs 136.1
+  Ir/step but 1.27x slower; the step is bound by its dependent link chain): constant-level only.
 - [C] Complexity of codings: p(t) <= (k-1)t + 1 for k-IETs, equality under i.d.o.c. (Cornfeld, Fomin,
   Sinai, Ergodic Theory, Springer 1982, as cited by later papers; attribution not settled). Here k = r
   and the bound is loose: level-t pieces |D_t|/n = 0.064 (t=1) .. 0.250 (t=32) (dead-ends.tsv:25), i.e.
@@ -219,10 +222,10 @@ on Wikidata, far below NOP's worst case v <= 2r. What is missing is not the pars
   Koppl, Piatkowski, CPM 2021, LIPIcs 191:7 (linear-time BBWT and eBWT); "Indexing the bijective BWT",
   CPM 2019, LIPIcs 128:17. Different transform; bzip2's input contract is the standard cyclic BWT.
 - [C] Karkkainen, Manzini, Puglisi, "Permuted longest-common-prefix array", CPM 2009, LNCS 5577:181-192:
-  PLCP[i] = PLCP[i-1] - 1 unless row ISA[i] is an L-run head (irreducible); irreducible values sum to
-  <= 2 n log n. Here: lex-parse lengths (s1) are PLCP values, fixed by <= r irreducible values plus the
-  decrement rule *in text order*; applying it needs text positions. Changed premise: compute the r
-  irreducible lcps in row space (the pair (x-1, x) under psi until F-buckets differ) without the walk.
+  PLCP[i] = PLCP[i-1] - 1 unless row ISA[i] is an L-run head (irreducible; sum <= 2 n log n). Cyclic
+  captures (plcp_check.py, blocks 1, 311): 0 violations, exactly r irreducible rows, whose lcps sum to
+  1.97-2.02 n (naive pair walks ~2n). Lex-parse lengths (s1) are PLCP values; the rule runs in text order.
+  Changed premise: row-space irreducible lcps (pair (x-1, x) under psi to the first F-bucket split), << 2n.
 
 ## 3. What is not in print (where an invention must live)
 1. Any o(n) RLBWT -> text / LZ77 / SA-sample / PLCP route with constants usable at n/r ~ 14.
@@ -241,7 +244,7 @@ on Wikidata, far below NOP's worst case v <= 2r. What is missing is not the pars
 3. Oracle census: the BWT-guaranteed lex-parse has v = 0.38 r = 0.21 m ~ 1.08 z phrases (39 B), source
    = row x-1, free in row space; missing are lcp at phrase-start rows and sa[x-1]. A constructor of them
    must cost <= 16 ns/phrase (85.7 ms); sharpest restatement of the open obstruction (+ a bidir schedule).
-4. KMP 2009: those lengths are PLCP values determined by <= r irreducible (run-head) lcps; Kempa Thm 5.2
-   computes PLCP from runs only polylog-vacuously; computing irreducible lcps in row space is unpublished.
+4. KMP 2009: those lengths are PLCP values fixed by the r irreducible (run-head) lcps (checked, 0
+   violations), summing to 2.0 n here; Kempa Thm 5.2 is polylog-vacuous; a row-space method is unpublished.
 5. Grammar/attractor/BMS size theorems give existence (O(r log(n/r)) = 0.27 n rules: no saving here);
-   IET theory applies (Open = Rauzy; Zorich tested, constant only); list ranking only cuts depth.
+   IET theory applies (Open = Rauzy; Zorich tested, lost 1.27x); list ranking only cuts depth.

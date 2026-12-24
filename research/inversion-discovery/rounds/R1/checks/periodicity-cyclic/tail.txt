@@ -1,0 +1,5 @@
+1 899931 rows with neighbour lcp>=513: 290674 max lcp 4821
+51 899979 rows with neighbour lcp>=513: 69264 max lcp 1708
+272 900000 rows with neighbour lcp>=513: 112107 max lcp 4296
+380 899971 rows with neighbour lcp>=513: 123754 max lcp 7426
+429 900000 rows with neighbour lcp>=513: 231699 max lcp 5058

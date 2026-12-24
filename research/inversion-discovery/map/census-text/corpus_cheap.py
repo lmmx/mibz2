@@ -68,6 +68,15 @@ def block_row(b, costs):
     row["irr_p50"] = int(np.percentile(irr, 50))
     row["irr_p90"] = int(np.percentile(irr, 90))
     row["irr_zero"] = int((irr == 0).sum())
+    ii = np.searchsorted(LB, irr, side="right") - 1
+    hc = np.bincount(ii, minlength=len(LN))[: len(LN)]
+    hs = np.bincount(ii, weights=irr, minlength=len(LN))[: len(LN)]
+    for k, nm in enumerate(LN):
+        row["irr_" + nm] = int(hc[k])
+        row["irrsum_" + nm] = int(hs[k])
+    wh = ln[1:]  # width of the run whose head carries the irreducible value
+    row["irr_thin_count"] = int((wh <= 16).sum())
+    row["irr_thin_sum"] = int(irr[wh <= 16].sum())
     # sanity: reducible law lcp[LF(k)] = lcp[k] + 1 for non-head k (capped at n)
     if b.id in (1, 41, 387):
         lf = b.lf()
@@ -86,6 +95,9 @@ def block_row(b, costs):
         row[nm + "_p90"] = float(np.percentile(lens, 90))
         row[nm + "_p99"] = float(np.percentile(lens, 99))
         row[nm + "_max"] = int(lens.max())
+        row[nm + "_count_eq1"] = int((lens == 1).sum())
+        row[nm + "_count_2_7"] = int(((lens >= 2) & (lens < 8)).sum())
+        row[nm + "_bytes_2_7"] = int(lens[(lens >= 2) & (lens < 8)].sum())
         for th in (8, 16, 64, 256):
             row[f"{nm}_bytes_ge{th}"] = int(lens[lens >= th].sum())
             row[f"{nm}_count_ge{th}"] = int((lens >= th).sum())

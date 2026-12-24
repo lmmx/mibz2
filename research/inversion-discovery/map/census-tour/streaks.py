@@ -7,6 +7,8 @@ from census import runs_of_true
 ids = [int(x) for x in sys.argv[1].split(",")]
 hexset = np.zeros(256, bool)
 for ch in b"0123456789abcdef": hexset[ch] = True
+idset = np.zeros(256, bool)
+for ch in b"0123456789abcdefABCDEF-$": idset[ch] = True
 tot = collections.Counter(); ctx = collections.Counter(); lens = collections.Counter()
 for i in ids:
     b = B.load(i); n = b.n
@@ -24,12 +26,16 @@ for i in ids:
         tpos = tt[js]  # literal visit at time t carries byte T[t]
         tot[f'{name}_visits'] += len(js)
         tot[f'{name}_hex'] += int(hexset[b.T[tpos]].sum())
+        tot[f'{name}_idchar'] += int(idset[b.T[tpos]].sum())
         # distinct L-runs containing these visits' rows
         tot[f'{name}_runs_touched'] += int(len(np.unique(runid[tr[js]])))
     sel = l >= 32
     for a, c in zip(s[sel], l[sel]):
         t0 = tt[a]
         ctx[bytes(b.T[max(0, t0 - 8):t0]).decode('latin1')] += 1
+        bb = b.T[t0:t0 + c]
+        tot['ge32_streaks'] += 1
+        tot['ge32_streaks_pure_id'] += int((~idset[bb]).sum() <= 4)
         lens[int(c)] += 1
     # P1 pieces vs thin runs: for R-adjacent pairs with equal word, are the targets in one thin run?
     rank_of = np.full(n, -1, np.int64); rank_of[R] = np.arange(m)
@@ -50,6 +56,7 @@ for i in ids:
     # retained rows per thin run: the number of R-adjacent pairs inside thin runs
     tot['pairs_inside_thin_runs'] += int((runid[R[1:]] == runid[R[:-1]]).sum())
 print(json.dumps(tot))
+print('ge32 idchar frac', tot['ge32_idchar'] / max(1, tot['ge32_visits']), 'pure-id streak frac', tot['ge32_streaks_pure_id'] / max(1, tot['ge32_streaks']))
 print('ge32 hex frac', tot['ge32_hex'] / max(1, tot['ge32_visits']), 'short hex frac', tot['short_hex'] / max(1, tot['short_visits']))
 print('top contexts before streaks >=32:', ctx.most_common(12))
 print('streak length mode:', sorted(lens.items(), key=lambda kv: -kv[1])[:12])

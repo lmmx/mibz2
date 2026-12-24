@@ -1,0 +1,5 @@
+{"m": 1429907, "n": 10799959, "runs": 818480, "thin_runs": 781073, "short_visits": 533029, "short_hex": 365135, "short_idchar": 378423, "short_runs_touched": 203323, "ge32_visits": 631585, "ge32_hex": 436144, "ge32_idchar": 619966, "ge32_runs_touched": 479346, "ge32_streaks": 15954, "ge32_streaks_pure_id": 15564, "pairs": 1429895, "eqw": 1408725, "eqw_cons": 650356, "eqw_cons_same_run": 646013, "eqw_cons_diff_run": 4343, "eqw_same_run_not_cons": 139, "pairs_inside_thin_runs": 648834}
+ge32 idchar frac 0.9816034263004979 pure-id streak frac 0.975554719819481
+ge32 hex frac 0.6905547155173096 short hex frac 0.6850190139748494
+top contexts before streaks >=32: [('"hash":"', 3136), (':"Q14126', 1470), (':"Q14064', 1193), ('":"Q1406', 538), ('":"Q7711', 341), ('":"Q1412', 338), ('":"Q7658', 287), ('":"Q3858', 287), ('":"Q7747', 195), ('"Q141263', 187), (':"Q76587', 183), (':"Q77113', 168)]
+streak length mode: [(40, 4083), (41, 4025), (38, 3489), (39, 1850), (42, 1040), (37, 565), (34, 202), (33, 172), (32, 143), (36, 125), (35, 105), (43, 20)]

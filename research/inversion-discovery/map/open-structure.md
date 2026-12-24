@@ -35,12 +35,12 @@ a 127, so thin/thick is decided on the MAXIMAL run width and cuts never create t
 **1.3 Open-complement auxiliary arena, width m+n.** Strips = thick fragments (pos, byte c, width w,
 tb = #R-rows of byte c before pos). Nodes: strip (word [c]); domain gap = maximal block of R-rows between
 consecutive strips in row order (word empty); image gap = maximal block of F-rows of LF(R) between strip
-images in F order (word empty). Zero-width gaps make no node, yet their positions matter
-(Pass1Induction.lean:251 `dropped_zero_gaps_not_sound`).
+images in F order (word empty). Zero-width gaps make no node, but the slot structure must keep them:
+dropping them loses the strip/gap interleaving (Pass1Induction.lean:251 `dropped_zero_gaps_not_sound`).
 - top (domain, side 0) = [image gaps, F order] ++ [domain gaps and strips, row order];
 - bot (image, side 1) = [domain gaps, row order] ++ [image gaps and strips, F order; strip at rank base_c+tb].
   (dsl.py:153-211 = RankGaps.arena RankGaps.lean:73; classic build out_scratch_flat.rs:550-631; shipped
-  retained-rank build out_scratch_flat/retained.rs:24; equal by RankGaps.arena_eq:80, 233/233 identical.)
+  retained-rank build out_scratch_flat/retained.rs:24; full vs retained coordinates: RankGaps.arena_eq:80.)
 - Represented permutation (NOT stated in Lean; checked numerically in §2): sigma on [0,m+n) with
   sigma(r) = m+LF(I^-1 r) (r<m); sigma(m+j) = m+LF(j) (j thick); sigma(m+j) = D(j) (j in R); label L[j] on
   m+j for thick j, empty elsewhere. First return to [0,m): sigma_m = D o LF_R o I^-1, return word = the thick
@@ -72,33 +72,40 @@ W = nodeword ++ [a] = T[sa[x], sa[Psi_R x]); the terminating byte a = L[Psi_R x]
   (start,end), lens = 255, deduplicated by a 1024-entry content hash with exact compare. Codes 0..255 are
   pre-filled literals (:132); INLINE 16, LONG 255 (src/open.rs:3015-3017).
 - bands = final_nodes + bucket splits: 827,858 = 816,102 + 11,756; literal 458,991, short 262,001, long
-  106,866; BRIEF's "distinct words 368,867" = short+long = codes issued. Truly distinct nonliteral words are
-  only 53% of codes issued (9,942 of 18,852 on the 12 blocks).
+  106,866; BRIEF's "distinct words 368,867" = short+long = non-literal bands, not distinct words: distinct
+  non-literal edge words W are only 53% of non-literal bands (9,942 of 18,852 on the 12 blocks).
 
 **1.6 Wiring: a link per retained row** (src/open.rs:1858-1932; outq.rs:1114). For a = 0..255, for the
 bands of bucket a in seal order: links[dst+i] = code<<bits | (next Q_a entry + epoch<<16), i < w;
-bits = ceil(log2 m) (17-18 here, src/open.rs:1625); bit 31 clear (TicketWire.packed_fields:180); wide/XOR
-layouts only when codes do not fit (lanes.rs:52). Hence **links = psi := D o Psi_R o D^-1 = Q o tau**, tau
-the band IET D->I (writes contiguous per band, reads contiguous per bucket).
+bits = ceil(log2 m) (src/open.rs:1625; 17 or 18 on 99.6% of Open blocks); bit 31 clear
+(TicketWire.packed_fields:180). Variants: `wide` (codes >= 2^(32-bits), src/open.rs:1626) keeps codes in a
+side array; XOR links when !lanes::fits (wide, m < 256, or codes >= 2^(31-bits); src/open.rs:1636,
+lanes.rs:48-53). Hence **links = psi := D o Psi_R o D^-1 = Q o tau**, tau the band IET D->I (writes
+contiguous per band, reads contiguous per bucket queue).
 
-**1.7 Chase: the tour of Psi_R** (out_tail_tour.rs:13-19, 929-1000, 1480-1590, 1958). root = mark;
-N = 96 anchors at D-ranks (root + i*m/96) mod m get a sentinel link; 8 lanes (12 under
-chase-wide-const-bits) walk 32-step quanta writing u16 codes to 256-code pages; a lane reaching an anchor
-takes the next unwalked one. Accepted only if all m rows were taken AND the 96 segments chain into one cycle
-from root (trace_cycle); output order = that chain. Otherwise NotApplied/RetryFromRuns -> generic path:
-this is how a periodic T = u^k (k cycles) is handled (charge it as fallback). Tour length = m on single-
-cycle blocks (Cost.lean:791).
+**1.7 Chase: the tour of Psi_R** (out_tail_tour.rs:12-17, chase_pages :967, lanes :1603-1718,
+trace_cycle :1958). root = mark; N = 96 anchors at D-ranks (root + i*m/96) mod m (:979) get a sentinel
+link (stop<<bits | a). Shipped: 12 scalar lanes when bits in {17,18}, else 8 (:1592, :14); each lane owns
+one segment, walks it in 32-step quanta writing u16 codes into 256-code pages (page budget max_pages),
+and on reaching a sentinel records follower[seg] = anchor id and takes the next unstarted segment
+(:1695-1712). Accepted only if taken == m AND the followers form one 96-cycle from root (trace_cycle);
+output order = that chain. Otherwise None -> NotApplied/RetryFromRuns (:24-35) -> generic walk: this is
+how a periodic T = u^k (k cycles) is handled (charge it as fallback). Tour length = m (Cost.lean:791).
 
-**1.8 Spelling.** code -> W: lens <= 16: one blind 16-byte store from inline16, advance lens; LONG: copy
-spelling[start..end) (long_spells 1,707,792 visits; LONG words carry ~81% of bytes). Track T (1T, stream):
-pages sit in out's tail, evacuated to edges as the cursor approaches (evac_codes). Track P (10t_direct):
-Program::record pages, interval_rle::edited_length (interval_rle.rs:387) gives the exact post-RLE1 length
-from pages + quartet flags, then spells into the caller's buffer. T = words along the tour from p.
+**1.8 Spelling.** code -> W: lens <= 16 (literals included): one blind 16-byte store from inline16,
+advance lens; LONG: copy spelling[start..end) (long_spells 1,707,792 visits). Byte shares on the 12
+blocks: LONG 82.8%, inline 7.9%, literal 9.3% of n (literal rows are 81% of m). Track T (stream): pages
+sit in out's tail; codes the cursor would overwrite are evacuated as packed u16 into the dead links array
+(evac_codes; out_tail_tour.rs:1135). Track P (direct): Program::capture (out_tail_tour/program.rs:50)
+keeps the paged tour, interval_rle::edited_length (interval_rle.rs:387) gives the exact post-RLE1 length,
+Program::finish (:130) spells and settles into the caller's slice in 32 KiB tiles (:13). T = the words
+along the tour from p.
 
 **1.9 Settle and malformed input.** RLE1: greedy parse of T; 4 equal bytes x then a count k in [0,255]
 -> x^(4+k); frames straddle words, pages, tiles and lanes (seams). out_bytes = n - rle1_runs + sum k.
-CRC-32 MSB-first, poly 0x04C11DB7, init/final all-ones, over post-RLE1 bytes; fused 64 B/iter quartet scan
-+ 4-lane PCLMUL (crc.rs:280) in ~8 KiB chunks (stream) or 32 KiB tiles (direct); stream CRC
+CRC-32 MSB-first, poly 0x04C11DB7, init/final all-ones, over post-RLE1 bytes; fused AVX2 quartet filter +
+4x128 PCLMUL fold per 64 B, bailing at the first quartet block (crc.rs:280), in 8 KiB local chunks
+(stream, SETTLE_TARGET out_tail_tour.rs:20) or 32 KiB tiles (direct); stream CRC
 C_i = rotl1(C_{i-1}) xor c_i. Errors: BadOrigPtr (orig_ptr > 10+max_len at header, block.rs:578;
 orig_ptr >= n after MTF, lib.rs:608), RunUnfinished (T ends inside a quartet, lib.rs:390), BlockCrc
 (lib.rs:760). The settle path retries from runs on short cycle, clamp, >2n expansion or terminal quartet
@@ -118,7 +125,7 @@ Measure = MathBridges.transPieces (MathBridges.lean:115): 1 + #{k : f(k+1) != f(
 | bands (nodes + bucket splits) | 43,325 | 3,610 | 28.8 |
 | links psi = D o Psi_R o D^-1 (plain R-rank, D -> D) | 640,408 | 53,367 | 1.95 |
 | I o Psi_R o I^-1 (I -> I) | 643,554 | 53,630 | 1.94 |
-| Q = Psi_{L_R} (I -> D queue permutation) = runs of L_R | 637,489 | 53,124 | 1.95 |
+| Q = Psi_{L_R} (I -> D queue permutation); = runs of L_R here, <= in general | 637,489 | 53,124 | 1.95 |
 | Psi_R in time order (rank of sa within R) | 1 rotation | 1 | m (acquiring it IS the output) |
 
 Reference counts on the same blocks: thin runs 642,283, maximal runs 682,107, steps 138,872, literal rows
@@ -132,7 +139,7 @@ Reference counts on the same blocks: thin runs 642,283, maximal runs 682,107, st
 - All 12 blocks: diff vs block-costs.tsv empty for m, strips, init/final nodes, steps and the four cases,
   zorich_batches, puts, put_bytes, bands, bands_short, bands_long, removed_sum, removed_max; every band is
   exactly tau on its D-interval; all 1,245,663 rows' W == T[sa[x], sa[x]+|W|).
-- Replay: `python3 research/inversion-discovery/map/open-structure/verify.py spread` (12 blocks, ~5 s) or
+- Replay: `python3 research/inversion-discovery/map/open-structure/verify.py spread` (12 blocks, ~2 s) or
   `verify.py ID ...`; output in map/open-structure/verify-spread.txt.
 
 ## 3. Lean declarations a new construction can reuse (research/lean-bwt/LeanBwt; zero sorry)
@@ -159,8 +166,9 @@ Elimination (Elimination.lean): `insertAfter`:24; `WordIET.step`:162 the four ca
 `step_represents`:935 main invariant; `selfClose_orbit`:1002 popped rows are whole cycles (periodic blocks);
 `preimage_in_removed_suffix`:1020; `wordAt_length_le_step`:1065 surviving words never shrink.
 Cost (Cost.lean): `StepKind`:37, `stepKind`:53, `ElimCost`:176, `elimToWidth`:219, `elimToWidth_spec`:253,
-`_steps_eq_sum_cases`:306, `_removed_sum`:313, `_piece_count`:350, `_represents`:358; `zorichBatches`:392
-(`_le_length`:405, `_ge_nonStrict`:421); `tourLength`:451, `spelledLength`:471, `spelledLength_bwt`:546 = n;
+elimToWidth_{`steps_eq_sum_cases`:306, `removed_sum`:313, `piece_count`:350, `represents`:358};
+`zorichBatches`:392 (zorichBatches_{`le_length`:405, `ge_nonStrict`:421}); `tourLength`:451,
+`spelledLength`:471, `spelledLength_bwt`:546 = n;
 `tourLength_eq_totalWidth_of_singleCycle`:791 a full tour is m steps and spells n bytes.
 Inversion (Inversion.lean): `tourWords`:34, `tourReadout`:43, `startOffset`:49, `startRow`:54,
 `startRow_spec`:61; `tourReadout_eq_walk`:165 any column L, any representing S with nonempty words, equals
@@ -175,7 +183,7 @@ selection is not a function of (L,F) or L-runs; `bipartite1Elim_zero_hole_pred`:
 Arena laws (RankGaps.lean): `split`:190, `order`:40, `arena`:73, `arena_eq`:80 (full vs retained
 coordinates, any limit/primary), `image_rank`:92, `scatter_rank`:156 strip image rank = thin base + same-byte
 counter, `count`:225. Observability/Pass1Induction.lean: `GapProfile`:42, `scanDom`:67,
-`scanDomAux_thin_byte_irrel`:72 thin bytes invisible to elimination, `buildAuxLists`:131,
+`scanDomAux_thin_byte_irrel`:72 a thin run's byte does not affect the domain scan, `buildAuxLists`:131,
 `gapProfile_isCoarsest`:176, `mtfToDomGap_eq_scanDom`:294, `rawRunRecordCount_eq_merged_add_w127`:310.
 Interfaces (Observability): InductionWiring `SameFuncView`:35, `tourReadout_eq_of_sameFuncView`:59 (only
 (m, flip.eval, wordAt) matters), `funcView_isCoarsest`:88, `SealedBand`:99, `listBandMaps_perm`:157,
@@ -205,8 +213,8 @@ Producer: cost_probe.rs + patch_wt.py injection; cost_driver.rs:99-114 asserts s
 init_nodes-final_nodes, tour_len = m, spelled_len = n, self_close+equal <= zorich_batches <= steps.
 Columns (233-block totals): `block` stream index; `is_open` Open-routed; `n` pre-RLE1 length (209,697,662);
 `out_bytes` post-RLE1 = n - rle1_runs + rle1_extra_bytes (209,691,304); `huff_syms` Huffman symbols
-(24,970,771); `mtf_runs` cap-127 run records (16,320,934; r = records - continuations, captures manifest
-`runs`); `m` |R| (26,567,581); `strips` thick fragments (755,021); `init_nodes` arena nodes w/o sentinel
+(24,970,771); `mtf_runs` cap-127 run records (16,320,934 = manifest `records`; manifest `runs` = maximal runs
+15,141,602); `m` |R| (26,567,581); `strips` thick fragments (755,021); `init_nodes` arena nodes w/o sentinel
 (1,802,974); `final_nodes` live nodes (816,102); `steps` (2,668,970) and `self_close`/`bot_wins`/`top_wins`/
 `equal` (0/632,144/1,049,954/986,872); `removed_sum` (= n), `removed_mean/med/p90/max` rows per step;
 `zorich_batches` maximal same-winner strict runs + each self/equal (1,644,697, Cost.zorichBatches);

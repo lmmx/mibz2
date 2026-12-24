@@ -96,6 +96,14 @@ def extra(i, do_text=True):
             literal=int((tl[vis] == 1).sum()), inline=int(((tl[vis] >= 2) & (tl[vis] <= 16)).sum()),
             long=int((tl[vis] > 16).sum()))
         out["visits_with_phrase_start"] = int(len(np.unique(vis)))
+        lg = np.floor(np.log2(plen)).astype(int)
+        out["text_phrase_len_log2_count"] = np.bincount(lg, minlength=21)[:21].tolist()
+        out["text_phrase_len_log2_bytes"] = np.bincount(lg, weights=plen, minlength=21)[:21].astype(np.int64).tolist()
+        # visits covered by phrases: visits whose whole word lies inside one phrase of length >= q
+        vend = np.append(tt[1:], n)  # visit j covers [tt[j], vend[j])
+        ps = np.searchsorted(starts, tt, side="right") - 1
+        inside = vend <= starts[ps] + plen[ps]
+        out["visits_inside_one_phrase_ge"] = {str(q): int((inside & (plen[ps] >= q)).sum()) for q in (1, 16, 64, 256)}
     # ---- 4. co-travel run-length histograms
     rmq = C.RMQ(lcpR)
     hh = {}

@@ -76,5 +76,13 @@ def stats(b, mask, hasher, long_cut=16):
     P_lab = 1 + int((~(cont_g & same_w)).sum())
     P_adj = 1 + int((~(cont_g & same_w & adj)).sum())
     k = 1 + int((~adj).sum())
+    # row -> LF coordinates: codomain = rank of LF(pi_R(x)) (the last row before the return) among LF(R)
+    lf = b.lf()
+    pre = lf[nxt[order]]
+    h = np.searchsorted(np.sort(lf[rows_s]), pre)
+    cont_h = h[1:] == h[:-1] + 1
+    P_rl = 1 + int((~(cont_h & same_w)).sum())
+    P_rl_unl = 1 + int((~cont_h).sum())
+    P_rl_adj = 1 + int((~(cont_h & same_w & adj)).sum())
     return dict(V=V, k=k, D=D, Lam=Lam, long=longv, maxw=int(lens.max()), P_unl=P_unl, P_lab=P_lab, P_adj=P_adj,
-                bytes_long=int(lens[lens > long_cut].sum()))
+                P_rl=P_rl, P_rl_unl=P_rl_unl, P_rl_adj=P_rl_adj, bytes_long=int(lens[lens > long_cut].sum()))

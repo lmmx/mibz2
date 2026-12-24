@@ -106,8 +106,12 @@ def main(ids):
         # tour statistics for several retained sets
         H = TS.Hasher(b.T)
         fams = {}
+        for Lw in (8, 16, 32, 64):
+            mask = b.open_retained(Lw)
+            fams[f"open{Lw}"] = TS.stats(b, mask, H)
         mask = b.open_retained()
-        fams["open16"] = TS.stats(b, mask, H)
+        mask[st[ln > 16]] = True
+        fams["open16+strip_heads"] = TS.stats(b, mask, H)
         mask = np.zeros(n, bool)
         mask[st] = True
         mask[p] = True

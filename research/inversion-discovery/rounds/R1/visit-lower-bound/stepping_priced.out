@@ -1,0 +1,5 @@
+x1 zA 5.997M zB 4.594M; brief z 4.934M
+direct budget brief-z 85.66  zA 82.87  zB 86.56
+pf budget brief-z 60.28  zA 57.67  zB 61.12
+A min over L: with time bookkeeping 100.9 ms (without 88.0) at L=255, gap steps by rank-op; budget direct 82.87 pf 57.67
+B min over L: with time bookkeeping 92.1 ms (without 81.4) at L=128, gap steps by rank-op; budget direct 86.56 pf 61.12

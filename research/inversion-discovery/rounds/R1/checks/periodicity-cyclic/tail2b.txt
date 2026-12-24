@@ -1,0 +1,4 @@
+  exhaustive: all LCE<=512 beyond k = 105
+1 W 2000 pairs 0 copyable_B 0 visits_inside 0 m 89874
+  exhaustive: all LCE<=512 beyond k = 80
+51 W 2000 pairs 0 copyable_B 0 visits_inside 0 m 186686
