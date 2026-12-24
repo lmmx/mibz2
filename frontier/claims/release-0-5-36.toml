@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-candidate_pin = "06f2cce2d3761bfaf1ba151aa2fd870a1956e42b"
+candidate_pin = "8cc3954e253cae5d514de5836eddbbcaa769ce29"
 previous_release = "de62367f42d7912b58bc93cbffe32e556aa2a11a"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0536"]
@@ -16,19 +16,14 @@ Release mibz2 0.5.36 by docs/RELEASING.md, from a new candidate that holds both 
 - #3910: BzReader::parallel_in_memory decodes on the whole-block pool at 1 to 5 threads pinned one CPU a core, and at 2 or 3 threads on 8 or more unpinned cores.
 - #3628: decode_parallel decodes outputs past its first reservation once instead of twice. Its i9 acceptance passed at 37026838.
 
-State at 07:20 UTC, 24 December:
-- Candidate 06f2cce2 (#3910 alone) is retired: its preflight was a VALID FAIL at Wikidata 8 threads (frontier/deltas/2026-12-24-release-0536-preflight-fail.md). It is not waived and not measured again. candidate_pin still names it until the holder supersedes it.
-- #3628 merges once coord.py checks passes at its reviewed head.
-- #3899 is parked and not in this release.
+Candidate 8cc3954e253cae5d514de5836eddbbcaa769ce29 is #3628's merge commit, the first on master with both changes. It supersedes 06f2cce2 (#3910 alone), whose preflight was a VALID FAIL at Wikidata 8 threads (frontier/deltas/2026-12-24-release-0536-preflight-fail.md, attribution in 2026-12-24-release-0536-8t-attribution.md): not waived and not measured again. #3899 is parked and not in this release.
 
-The holder's next steps:
-1. When #3628 is on master, set candidate_pin to a master commit that holds both changes, and record why 06f2cce2 was superseded. Every check on it must finish without failure: do not push to master in a way that cancels its runs.
-2. Run the paired Benchmark of v0.5.35 (de62367f) against it. The run for 06f2cce2, 51454524005, does not carry over.
-3. Review the research features' retention notes (RELEASING section 3.3).
-4. Register the section 5c sweep at the new pin before its data, then run it. The sweep at 06f2cce2 adopted nothing, but #3628 changes the source, so check with bench/release_inputs.py before relying on any part of it.
-5. Decide from the source diff whether the low-thread repeat at 06f2cce2 carries over: #3628 changes src/placed, not the in-memory reader's pool.
-6. Run the section 3.5 preflight against v0.5.35, one attempt. The queue row on master still names 06f2cce2 and must be replaced first. The release chain publishes on a pass, so arm bench/release-chain.toml only when every other gate has passed.
-7. If the combined candidate also fails, stop and investigate the mechanism (code placement, the changed routes, the machine), then report. Do not build candidate after candidate until one passes.
+The holder's steps (state in frontier/deltas/2026-12-24-release-0536-candidate-8cc3954e.md):
+1. Every check on the candidate finishes without failure: do not push to master in a way that cancels its runs.
+2. Read the paired Benchmark of v0.5.35 (de62367f) against it, run 51537713388.
+3. Run the section 5c sweep registered in docs/journal/2026-12-24-recalibration-0536-combined-registration.md, one attempt.
+4. Arm bench/release-chain.toml in a PR of its own once steps 1 and 2 have passed. The chain signals the section 3.5 preflight after a sweep that adopts nothing, one attempt, and publishes only on a pass.
+5. If this candidate also fails the preflight, stop and investigate the mechanism (code placement, the changed routes, the machine), then report. Do not build candidate after candidate until one passes. research/release-0536-attribution/ is the prepared experiment to adapt.
 
 The release notes disclose #3910's text CPU cost at 4 pinned threads and at 3 unpinned threads (+57% CPU for 11% less wall, frontier/deltas/2026-12-24-release-0536-sweep-and-lowt-readback.md).
 """
@@ -41,5 +36,5 @@ A failed or missing section 3 gate. In particular: an adoption or VOID in the sw
 done_when = """
 0.5.36 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
 """
-premises = ["docs/RELEASING.md", "docs/journal/2026-12-23-recalibration-0536-registration.md", "frontier/deltas/2026-12-23-par-fused-lowt-0535-transfer.md", "docs/journal/decisions.md"]
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-24-recalibration-0536-combined-registration.md", "frontier/deltas/2026-12-23-par-fused-lowt-0535-transfer.md", "docs/journal/decisions.md"]
 links = ["https://github.com/lmmx/mibz2/pull/3910", "https://github.com/lmmx/mibz2/pull/3628"]

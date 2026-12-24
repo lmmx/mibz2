@@ -1,0 +1,28 @@
+== wikidata F2000
+233 blocks; sum of minima: fixed 73.54 ms, production 42.96 ms
+fixed:
+  82.1 ns/group, 26.0 ns/overflow, -27807.5 ns/block; median error 3.2%
+production:
+  3.4 ns/lookup, 16.2 ns/run, -4307.8 ns/block; median error 3.2%
+fixed with every overflow free: 0.810 of production
+== wikidata G2000
+233 blocks; sum of minima: fixed 68.72 ms, production 42.96 ms
+fixed:
+  84.5 ns/group, 23.0 ns/overflow, -34663.9 ns/block; median error 1.7%
+production:
+  3.4 ns/lookup, 16.2 ns/run, -4307.8 ns/block; median error 3.2%
+fixed with every overflow free: 0.800 of production
+== text F2000
+52 blocks; sum of minima: fixed 65.36 ms, production 35.60 ms
+fixed:
+  95.1 ns/group, 21.6 ns/overflow, 11241.2 ns/block; median error 0.8%
+production:
+  3.3 ns/lookup, 38.0 ns/run, -23880.1 ns/block; median error 0.8%
+fixed with every overflow free: 1.003 of production
+== text G2000
+52 blocks; sum of minima: fixed 62.04 ms, production 35.60 ms
+fixed:
+  101.3 ns/group, 17.3 ns/overflow, 16761.9 ns/block; median error 0.6%
+production:
+  3.3 ns/lookup, 38.0 ns/run, -23880.1 ns/block; median error 0.8%
+fixed with every overflow free: 1.075 of production
