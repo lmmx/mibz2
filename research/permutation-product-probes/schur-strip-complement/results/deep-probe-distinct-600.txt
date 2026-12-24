@@ -1,0 +1,25 @@
+=== DEEP PROBE: distinct-600 (600 blocks) ===
+Conservation law violations across 600 blocks:
+  Thm A (O.steps - S.steps == O.empty_both == O.final_lit): 0 violations
+  Thm B (puts/bytes/over15/empty_one/put_cls invariant):    0 violations
+  Thm C (Schur-T empty_both == 0):                          0 violations
+  Thm D (Peel1..4 puts & put_bytes invariant!):             0 violations
+
+Retained [0, m) contiguous runs (strips invisible):
+  S_lit runs/blk: 538.0 (F-bucket split: 626.0) vs Open final_lit 2284.9
+  A     runs/blk: 537.5 (F-bucket split: 537.8)
+
+Multi-round Peeling (iteratively removing T_in ∩ T_out from strips!):
+  arm         strips      init      steps  empty_one       puts  put_bytes  final_nl    peel_iv
+  Open        3316.1    8739.2    14926.5     4429.8     8211.8   115992.4    3049.8        0.0
+  Schur-T     3316.1    6620.7    12641.6     4429.8     8211.8   115992.4    3049.8        0.0
+  Peel1       3443.4    6048.6    11520.6     3308.8     8211.8   115992.4    2402.5      643.8
+  Peel2       3443.4    6048.6    11520.6     3308.8     8211.8   115992.4    2402.5        0.0
+  Peel3       3443.4    6048.6    11520.6     3308.8     8211.8   115992.4    2402.5        0.0
+  Peel4       3443.4    6048.6    11520.6     3308.8     8211.8   115992.4    2402.5        0.0
+
+Paired zero-alloc VM timing (min of 7 interleaved rounds, us/blk):
+  Open    build+elim:  266.62 us/blk (build  87.17, elim  179.46)
+  Schur-T build+elim:  352.46 us/blk (sweep  92.57, build 111.05, elim  148.84)
+  Ratio (Schur-T / Open): build+elim 1.3220x | elim-only 0.8294x
+  Implied ns per removed empty_both step: 13.40 ns (VM)

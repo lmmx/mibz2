@@ -9,6 +9,10 @@ model 207, an Emerald Rapids part with Raptor Cove cores, 48 KiB L1d per core, a
 effective by an `imul` latency chain), `rustc 1.99.1`, `llvm-mca 18.1.3` (`-mcpu=skylake`),
 Valgrind 3.22. No hardware counters on this VM.*
 
+*Later, 24 December 2026: the 43–59 ns a run below is a regression coefficient, and it does not
+hold up. Measured directly, a boundary costs about 30 ns, 14–19% of Wikidata Huffman time. Budget
+against [the reconciled ceilings](2026-12-24-huffman-ceilings-reconciled.md) instead.*
+
 The elimination-chain screen found a loop whose time was set by stack spills, partial
 store-to-load forwarding and loop state reloaded every step; fixing those cut its step time by
 about 30%. The same audit applied to the Huffman decoding loop finds none of those hazards on its

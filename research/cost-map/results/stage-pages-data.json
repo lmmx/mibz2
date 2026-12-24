@@ -20,7 +20,7 @@
         "role": "None",
         "permutations": "No permutation lives here. The stage unpacks canonical Huffman codes from the bit stream into 1-byte move-to-front indices (plus a sparse escape list for symbol 256) and ends at the block boundary."
       },
-      "substage_note": "From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols).",
+      "substage_note": "From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols); the boundary price is from the 24 December regrouping control on the same corpora.",
       "substage_rows": [
         {
           "part": "4-lookup pipelined batch (`decode_run` hot loop)",
@@ -30,9 +30,9 @@
         },
         {
           "part": "Selector-run boundaries (entry, 12-sym guard, two scalar tail loops)",
-          "share_or_count": "Mean 132 symbols per coalesced run; 22–30% of Wikidata Huffman time",
-          "price_or_metric": "43–59 ns per coalesced run beyond symbol time (per-block fit R² = 0.995)",
-          "source": "docs/journal/2026-12-19-hot-loop-chain-huffman.md"
+          "share_or_count": "Mean 132 symbols per coalesced run; 14–19% of Wikidata Huffman time",
+          "price_or_metric": "About 30 ns per coalesced run on a VM (27.5–30.3 ns by block minima), mostly the loop exit waiting for the lookup chain. Replaces the fitted 43–59 ns.",
+          "source": "docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
         },
         {
           "part": "Slow table entries & run tails",
@@ -164,6 +164,46 @@
           "outcome": "On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper.",
           "record_label": "Handoff screen",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
+        },
+        {
+          "lever": "Overrun a run's end, then rewind or bridge it",
+          "status": "Stopped",
+          "change": "Whole batches past the run's end with an exact rewind (#3971); branch-free saturating steps over the end (#3976).",
+          "outcome": "Rewind 0.996x / 1.006x, bridge 1.055x / 1.053x (default / JCC-32B). With the run's batch count supplied free the rewind reaches only 0.973x.",
+          "record_label": "Reconciled ceilings",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
+        },
+        {
+          "lever": "Exactly two symbols a lookup",
+          "status": "Stopped",
+          "change": "Each 50-symbol group takes 25 lookups: no count, tail or run-end branch.",
+          "outcome": "1.033x / 1.037x: 2.98 pairs a group miss the 10-bit root, at about 23 ns each.",
+          "record_label": "PR #3983",
+          "record_url": "https://github.com/lmmx/mibz2/pull/3983"
+        },
+        {
+          "lever": "Finding positions off the root-table chain",
+          "status": "Stopped",
+          "change": "Four-codeword jumps by byte shuffle (#3974), a one-byte stride table (#3977), a byte-stepped boundary automaton (#3986).",
+          "outcome": "1.91x, 1.064x and 1.110x (default build). Free lookup positions would save 46–47% of Huffman time; the automaton gains only on runs far longer than Wikidata's.",
+          "record_label": "Reconciled ceilings",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
+        },
+        {
+          "lever": "Selectors several to a byte shuffle",
+          "status": "Stopped",
+          "change": "One `pshufb` of the group list opens up to four runs.",
+          "outcome": "Reader 0.50x, whole scan 0.988x / 0.983x against a 0.98 bar; decode level.",
+          "record_label": "PR #3984",
+          "record_url": "https://github.com/lmmx/mibz2/pull/3984"
+        },
+        {
+          "lever": "11-bit root for tables with many long codes",
+          "status": "Candidate",
+          "change": "A table with at least 4% of its Kraft mass past 10 bits, and at least 256 selectors, gets an 11-bit root.",
+          "outcome": "VM scan 0.89–0.98x on executables and libraries, level on Wikidata and text. Not adopted: safety review and i9 run outstanding.",
+          "record_label": "PR #3988",
+          "record_url": "https://github.com/lmmx/mibz2/pull/3988"
         }
       ]
     },

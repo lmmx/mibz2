@@ -1,0 +1,15 @@
+10T bypass [('pattern', 6), ('random', 3), ('records', 3), ('runs', 1), ('text', 8), ('wikidata', 198)]
+default ratio/p025/p975 2.523225 2.478489 2.571776
+held crossover wire_ns 0.360760
+held full-fusion slack3 central/fixed/pair 0.151451 -0.215544 -0.345935
+held visits, fused literal-only upper count, extra logical crossing bytes 9016901 454976 39281660
+literal-only residual ns/m, maximum ns/remaining visit, required GB/s if serial 0.033112 0.049668 87.710819
+held incremental allocation before pages rounded, side bytes and tape bytes 27050960 9016644
+10GB/s shortfall core-ms if all fused and readout additions free 656.666110
+jcc32 ratio/p025/p975 2.528682 2.476454 2.588812
+held crossover wire_ns 0.359472
+held full-fusion slack3 central/fixed/pair 0.149356 -0.217639 -0.348031
+held visits, fused literal-only upper count, extra logical crossing bytes 9016901 454976 39281660
+literal-only residual ns/m, maximum ns/remaining visit, required GB/s if serial 0.031017 0.046525 93.635930
+held incremental allocation before pages rounded, side bytes and tape bytes 27050960 9016644
+10GB/s shortfall core-ms if all fused and readout additions free 656.888774

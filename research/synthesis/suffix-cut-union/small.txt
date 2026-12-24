@@ -1,0 +1,3 @@
+weak guard fails: top 1..=2 bot [2, 1] widths [1, 1] at 1 predicted (1, 2, 1) scalar (2, 2, 1)
+31287 exchanges x 5 widths
+49164 column cases, 7824 RunUnfinished, 27392 with closed components
