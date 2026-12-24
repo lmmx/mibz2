@@ -459,3 +459,41 @@ The concurrent VM assertion run totals 57.73 ns/B, setup alone 48.19
 excluding base. No timing comparison with other assertion passes.
 Stop this mechanism on performance. Retain the direct cut identity.
 I and J locked for the same two splits without any further policy choice.
+
+## K. Independent final output, using sparse edit positions
+
+K is the downstream question. Even with correct pre-RLE positions,
+which segments can be materialised in the *returned* Vec without
+reading the preceding segment? The T7 count-candidate route already
+uses three backward extensions to locate a^4 in row space. T7,
+psi-tagged-stateless-rle1, count-seam-relative-fragments and the
+12 December sampled-quartet experiment still need count-row joins,
+seam state or segment order. Here pull each potential start backwards
+by 0..31 raw LF steps, flag its possible time-sampled token IDs,
+then verify only flagged words with up to four bytes of lookahead at
+the actual samples. No count-row navigation, source stamps, prior tour,
+byte scan of every record, whole pre-output, or per-piece CRC. Assign
+the edit to the count byte. Sparse edits fix each final destination
+slice for a group of 256 tokens. Write the slices in reverse and CRC
+the actual destination. If candidates*32 > n/4 use a dense token
+parser, charging all work. Clip cyclic hits at n, skip hits inside
+a completed count, refuse a missing count exactly. Verify every mark,
+short periods, nonclosing cycles, seams through a quartet, count zero,
+count equal to the run byte, 255, and high density.
+
+Admission. D4's supplied writer has 12% median headroom albeit noisy.
+T7's 12026 on the Open primary imply less than 0.002 n LF probes at
+32, together under 0.01 ns/B at 4.45. Test two conditions under D's
+same ten balanced whole-call pairs. Supply the base map, table and
+sample IDs (mode 10), separately supply also the plan (11). No timing
+claim from these arms. Predict under 1% flagged words and mode 11
+below 0.95. This is the remaining opportunity after doing *all* output
+work, including first touch and CRC. Restore the fully charged map,
+positions and edit handling (12) to validate and price the whole fresh
+call as well. Its ancestor D2 already failed badly, so use only one
+validation call per direction for this restoration unless substantially
+new evidence overturns that. Include damage comparisons. Use identical
+direct routing as D. No physical qualification from an oracle. Budget
+40 CPU minutes across that comparison, 20 further for correctness.
+These observations test an information contract, not a search for
+optimal storage.
