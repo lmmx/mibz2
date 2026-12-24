@@ -6,28 +6,31 @@ import subprocess, sys
 here = Path(__file__).resolve().parent
 work = Path(sys.argv[1]).resolve()
 corpus = Path(sys.argv[2]).resolve()
-subprocess.run([sys.executable, here / "overlay.py", work, "screen"], check=True)
+if "--reuse" in sys.argv:
+    sys.argv.remove("--reuse")
+else:
+    subprocess.run([sys.executable, here / "overlay.py", work, "screen"], check=True)
 
+    def patch(file, needle, statement):
+        """Add a diagnostic event at one verified call site."""
+        path = work / "src" / file
+        src = path.read_text()
+        assert src.count(needle) == 1
+        path.write_text(src.replace(needle, needle + "\n" + statement))
 
-def patch(file, needle, statement):
-    """Add a diagnostic event at one verified call site."""
-    path = work / "src" / file
-    src = path.read_text()
-    assert src.count(needle) == 1
-    path.write_text(src.replace(needle, needle + "\n" + statement))
-
-
-patch("lib.rs", "let mode = seq_mode();", 'eprintln!("block");')
-patch("runs/ranks.rs", "let m_syms = syms.len();", 'eprintln!("bitmap");')
-patch("runs/ranks.rs", "let sr = &mut f.ranks;", 'eprintln!("queue");')
-patch(
-    "lib.rs",
-    "if let Some(n) = runs::ranks::try_front(b, &mut s.runs, &mut s.ll, k) {",
-    'eprintln!("built-front");',
-)
-patch("lib.rs", "Some(Some(computed)) => {", 'eprintln!("settled {}", s.ll.len());')
-patch("lib.rs", "s.inverse.route_block_compact(b);", 'eprintln!("replay");')
-subprocess.run(["cargo", "build", "--locked", "--example", "seqprobe", "-j2"], cwd=work, check=True)
+    patch("lib.rs", "let mode = seq_mode();", 'eprintln!("block");')
+    patch("runs/ranks.rs", "let m_syms = syms.len();", 'eprintln!("bitmap");')
+    patch("runs/ranks.rs", "let sr = &mut f.ranks;", 'eprintln!("queue");')
+    patch(
+        "lib.rs",
+        "if let Some(n) = runs::ranks::try_front(b, &mut s.runs, &mut s.ll, k) {",
+        'eprintln!("built-front");',
+    )
+    patch("lib.rs", "Some(Some(computed)) => {", 'eprintln!("settled {}", s.ll.len());')
+    patch("lib.rs", "s.inverse.route_block_compact(b);", 'eprintln!("replay");')
+    subprocess.run(
+        ["cargo", "build", "--locked", "--example", "seqprobe", "-j2"], cwd=work, check=True
+    )
 print("corpus blocks bitmap queued admitted settled bytes fallback late_refusal")
 for name in sys.argv[3:] or [
     "wikidata",

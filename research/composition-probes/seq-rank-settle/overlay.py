@@ -27,6 +27,7 @@ subprocess.run(
         "Cargo.lock",
         "examples",
         "tests",
+        "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2",
         "benches",
         "README.md",
         "rust-toolchain.toml",
