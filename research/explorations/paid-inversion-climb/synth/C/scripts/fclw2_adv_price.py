@@ -74,47 +74,47 @@ def counts(t, x1):
 
 
 def items(c, who):
-    """(name, floor, realistic) in ns-sum units (count x ns); x1: /1e6 -> ms."""
+    """Per-term (floor, realistic) as count x unit price (ns); x1 counts give ns-sums (/1e6 -> ms), per-strip
+    counts give ns a strip. The inventor's fixed ms terms are turned into unit prices at their x1 counts:
+    line fill 0.18/0.4 ms over 436,870 lines; split loops 0.26+0.38 ms over 712,840 J pieces; R5 +0.1/+0.3 ms over
+    524,282 kids; drain 0.3 ms, R11 0.1 ms over 755,021 strips; R9 +0.4 ms over 827,858 bands; R10 floor 0.4 ms
+    over 404,160 walked bands."""
     inv = who == "inventor"
-    # shared floors (the inventor's; the checker keeps them, adds a guard floor)
+    lf_f, lf_r = 0.18e6 / 436_870, 0.4e6 / 436_870
+    seal_band = 10.766e6 / 827_858                 # 13.0 ns a band (stale stage price, VM share of induction)
     F = {
-        "R1": 28.0e6 / 209.7e6 * c["lines"] * 480 * 0.18 / 28.0e6 * 1e6 * 0 + c["lines"] * 0.5 + c["C"] * 0.7
-        + (0.18e6 * c["S"] / S if c["S"] == S else 0.18e6 / S),
+        "R1": c["lines"] * (lf_f + 0.5) + c["C"] * 0.7,
         "R2": c["S"] * 2 * HOP,
         "R3": c["S"] * (HOP + 0.5),
         "R4": c["JP"] * 2 * HOP + c["E"] * HOP,
-        "R5": c["K"] * 0.5 + c["DK"] * HOP + (0.1e6 if c["S"] == S else 0.1e6 / S),
-        "R5b": c["DK"] * (2 * HOP + HOP + 0.5),
+        "R5": c["K"] * (0.5 + 0.1e6 / 524_282) + c["DK"] * HOP,
+        "R5b": c["DK"] * (3 * HOP + 0.5),
         "R6": c["I"] * 2 * HOP,
         "R7": c["G"] * 1.5 + c["X"] * 8,
         "R8": 0.0,
         "R9": c["B"] * 3.0 + c["LONG"] * 8,
-        "R10": (0.4e6 if c["S"] == S else 0.4e6 / S),
+        "R10": c["WB"] * 0.4e6 / 404_160,
         "R11": 0.0,
         "guards": 0.0 if inv else c["S"] * 0.07,
     }
-    seal_per_band = 10.766e6 / N["bands"]           # 13.0 ns a band (stale stage price)
-    Rr = {
-        "R1": 0.4e6 * (c["S"] / S if c["S"] == S else 1 / S) + c["lines"] * 1.0 + c["C"] * 2.0,
-        "R2": c["S"] * 3.5 if inv else c["S"] * (2 * 1.75 + 0.8) + c["noninside"] * MISP * 0.5,
-        "R3": c["S"] * 4.5 + c["S"] * 0.25 * MISP + (0 if inv else c["S"] * (0.5 * CP32 + 0.1)),
-        "R4": (c["JP"] * 4 + (0.26e6 + 0.38e6) * (1 if c["S"] == S else 1 / S) * (c["JP"] / (X["jpieces"] / X["ns"])
-                                                                               if c["S"] != S else 1))
-        + (0 if inv else c["JP"] * 0.8 + c["JP"] * min(c["litfrac"], 1 - c["litfrac"]) * MISP * 0.5),
-        "R5": c["K"] * 2 + c["DK"] * HOP + c["roots"] * MISP + (0.3e6 if c["S"] == S else 0.3e6 / S)
+    R = {
+        "R1": c["lines"] * (lf_r + 1.0) + c["C"] * 2.0,
+        "R2": c["S"] * 3.5 + (0 if inv else c["S"] * 0.8 + c["noninside"] * MISP * 0.5),
+        "R3": c["S"] * (4.5 + 0.25 * MISP) + (0 if inv else c["S"] * (0.5 * CP32 + 0.1)),
+        "R4": c["JP"] * (4 + 0.64e6 / 712_840)
+        + (0 if inv else c["JP"] * (0.8 + min(c["litfrac"], 1 - c["litfrac"]) * MISP * 0.5)),
+        "R5": c["K"] * (2 + 0.3e6 / 524_282) + c["DK"] * HOP + c["roots"] * MISP
         + (0 if inv else c["K"] * min(c["thinkid"] / c["K"], 1 - c["thinkid"] / c["K"]) * MISP * 0.5),
-        "R5b": c["DK"] * 9.5 + c["DK"] * 0.25 * MISP
-        + (0 if inv else c["kidroots"] * MISP * 0.5 + c["DK"] * (CP32 * 1.0) * 0.5 + c["DK"] * 0.15),
+        "R5b": c["DK"] * (9.5 + 0.25 * MISP) + (0 if inv else c["kidroots"] * MISP * 0.5 + c["DK"] * (0.5 * CP32 + 0.15)),
         "R6": c["I"] * (3.8 if inv else 4.3),
         "R7": c["G"] * MISP + c["X"] * 22 + (0 if inv else c["G"] * MISP * 0.2 + c["PX"] * 0.4 * MISP * 0.5),
-        "R8": (0.3e6 if c["S"] == S else 0.3e6 / S) * (1 if inv else 1),
-        "R9": c["B"] * seal_per_band - c["FIN"] * HOP + (0.4e6 if c["S"] == S else 0.4e6 / S) * (c["B"] / 1.0 if c["S"] != S else 1) / (1 if c["S"] == S else N["bands"] / S)
-        - (0 if inv else c["FIN"] * HOP),
+        "R8": c["S"] * 0.3e6 / 755_021,
+        "R9": c["B"] * (seal_band + 0.4e6 / 827_858) - c["FIN"] * HOP - (0 if inv else c["FIN"] * HOP),
         "R10": c["WB"] * 1 + c["E"] * (1 + 0.5 * MISP) + (0 if inv else c["JP"] * (1 + 0.2 * MISP) * 0.6),
-        "R11": (0.1e6 if c["S"] == S else 0.1e6 / S),
+        "R11": c["S"] * 0.1e6 / 755_021,
         "guards": 0.0 if inv else c["S"] * 0.27,
     }
-    return F, Rr
+    return F, R
 
 
 def report():
