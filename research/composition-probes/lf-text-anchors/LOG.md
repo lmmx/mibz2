@@ -729,3 +729,42 @@ clock at 4.45 per base probe but room at 1.33. Preserve any reversal.
 No target-machine inference or new selector from this calculation.
 Check interpolation against all integer gaps on toy examples. Bound
 this accounting to 60 CPU seconds within L, using only stored counts.
+
+### L accounting and proof readback
+
+The census-only selector frozen at a1b3a28cf gives the predicted split.
+At 4.45, even among all regular spacings only five blocks have any
+room and the optimistic saving is ≤0.065% (≤1.152% giving first
+touch away). None of the six frozen clocks can save even on a single
+block at that tariff. At 1.33 the regular upper bound is 17.790%,
+with a 9.026% hypothetical saving for a free choice among the six.
+The initial aggregate reconciliation caught that pass 1 includes
+6,020 runs outside Open. Leave those 0.05093 core-ms out of the
+per-block credit. The corrected check reconciles all seven stages.
+Lean checks the gap chord inequality. Original plans and thresholds
+unchanged. Under the unrestricted prefix bound with H=32 and 4.45,
+the reserved primary costs at least 0.811264, the separate tail at
+least 1.364632. All 2,445 horizon/block rows verified against the
+retained clocks. The tail scan used 852.270 CPU seconds.
+
+Another check on **the same lower bound**, within the 60-second
+accounting allowance. No new design, clock, measured comparison,
+target or corpus. Could an oracle fold the queries into work already
+done along each cut chain? Grant a free query (including discovery
+and alignment) at every time within H of any base cut in either
+direction. Discovery of final cuts and initialisation of all seeds
+lie inside this set. Keep the existing base and posting charges and
+the initial free query. A gap of g leaves max(0,g−2H−1) consecutive
+uncovered positions. Each disjoint H-window in them needs a sample.
+Bound this from below by max(0,g−3H)/H. Use a concave **upper**
+interpolation for K(3H), crossing every possible regular H including
+the cases with no charged queries. Test algebra on tiny laps and
+against the original bounds. Predict <5% at 4.45 with first touch
+reserved. Report the waiver as well. This can price sharing only
+for this particular exposure, never for jumping unknown gaps or
+a primitive that returns several unvisited ranges at once.
+
+Fetched facca4332, a 0.5.36 release bump. The only root Cargo diffs
+from the frozen control are the package's own version. No decoder
+source, workload, general-dispatch workflow or input price changes.
+Keep all pins and reported baselines as measured on 0.5.35.

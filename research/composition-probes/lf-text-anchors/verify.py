@@ -147,6 +147,8 @@ if __name__ == "__main__":
     for script, name in (("choose", "choices"), ("weights", "l-choices")):
         assert run(script, "--freeze") == (D / (name + ".tsv")).read_bytes()
     for script in ("price", "summary", "lower", "choose", "bound", "overlap", "pruned",
-                   "collapse", "schedule", "final", "weights", "fast16"):
+                   "collapse", "schedule", "final", "weights", "fast16", "forced"):
         run(script, *SPLITS)
+    for script in ("budget", "envelope"):
+        assert run(script) == (D / (script + ".txt")).read_bytes()
     print(run("paired").decode(), end="")

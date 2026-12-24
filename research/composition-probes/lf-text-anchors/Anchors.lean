@@ -297,6 +297,41 @@ theorem disjoint (w : Nat → Nat) (s k u : Nat) (le : s + k ≤ u) :
   omega
 
 end Landing
+section Gaps
+
+theorem gap_chord (a u v g : Nat) :
+    v * min a g + u * min (a+u+v) g ≤ (u+v) * min (a+u) g := by
+  by_cases h : g ≤ a+u
+  · rw [Nat.min_eq_right h, Nat.add_mul, Nat.add_comm (u*g)]
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ (Nat.min_le_right _ _))
+      (Nat.mul_le_mul_left _ (Nat.min_le_right _ _))
+  · rw [Nat.min_eq_left (by omega : a+u ≤ g)]
+    calc
+      _ ≤ v*a + u*(a+u+v) := Nat.add_le_add
+        (Nat.mul_le_mul_left _ (Nat.min_le_left _ _))
+        (Nat.mul_le_mul_left _ (Nat.min_le_left _ _))
+      _ = _ := by
+        simp only [Nat.mul_add, Nat.add_mul]
+        rw [Nat.mul_comm v u]
+        omega
+
+def support (gs : List Nat) (t : Nat) : Nat :=
+  (gs.map (fun g => min t g)).sum
+
+/-- The straight chord is below K, including arbitrarily long gaps. -/
+theorem support_chord (gs : List Nat) (a u v : Nat) :
+    v * support gs a + u * support gs (a+u+v) ≤ (u+v) * support gs (a+u) := by
+  induction gs with
+  | nil => simp [support]
+  | cons g gs ih =>
+    have e (t : Nat) : support (g::gs) t = min t g + support gs t := by
+      simp [support]
+    rw [e, e, e, Nat.mul_add, Nat.mul_add u, Nat.mul_add (u+v)]
+    have h := gap_chord a u v g
+    omega
+
+end Gaps
+
 end TextAnchors
 
 #print axioms TextAnchors.sampled
@@ -307,3 +342,4 @@ end TextAnchors
 #print axioms TextAnchors.force_prefix
 #print axioms TextAnchors.flag_complete
 #print axioms TextAnchors.disjoint
+#print axioms TextAnchors.support_chord

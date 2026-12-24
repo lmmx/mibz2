@@ -509,6 +509,47 @@ are **not** assumed available to an actual decoder. Explicit tests
 check run-ID equality classes, all tilings and all prefix-consistent
 nondecreasing clocks of cap four on short primitive examples.
 
+### L. Free selection of regular spacing
+
+Let K(t) = |D_t|. Since K(t) = Σ min(g,t) over the gaps on the lap, it
+is nondecreasing and concave. A straight chord joining its values at
+adjacent powers of two is a lower bound. Rounding that chord **up**
+to the next integer is still a lower bound on integer K(t). After the
+last observation use K(256). The check in [envelope.py](envelope.py)
+tests all gap contributions through 256, including saturation.
+
+Take any positive H and set A = ceil(H/2). Replacing an odd H by 2A
+can only decrease the lower charge, since A stays fixed and the query
+count cannot increase. Give away the first query. With k the lower
+chord, the remaining bill in ps, in addition to 294r + 100n, is at
+least
+
+    a k(2A−1) + 294 k(A) + 4450 floor((n−1)/(2A)).
+
+Here a is 1330 or 4450. For A ≥ 129 even the first two terms alone
+are at least a K(256) + 294 K(128). Minimise over this last case and
+A = 1..128. No assumption about how a clock chooses a length inside
+the range is needed beyond the construction and coverage premises.
+For the separate comparison on the six frozen rules, charge their
+actual query and forward counts, including their initial lookup.
+
+To transfer the bill to the planner, multiply each Open block's MTF
+runs, strips, elimination steps, bands and retained rows by the stock
+unit rates for their respective stages. The last count is used for
+wiring, chase and spelling separately. The planner uses **all** runs
+for pass 1. Its 6,020 non-Open runs contribute 0.05093 core-ms on ×4.
+Leave these untouched (even granting them would add only 0.0031
+percentage points). Reconcile the sum against the seven aggregate
+stage charges in [price.py](price.py). Allocate the complete fresh
+touch reserve in proportion to Open output bytes and also report a
+sensitivity with no such reserve. In each block keep the positive
+part of credit less reserve less bill. Convert four times the sum to
+a fraction of baseline wall using the same κ and overlap. This is an
+idealised additive selection model. It neither predicts scheduling
+interactions nor bounds the performance of a different way to obtain
+the positions. The underlying block-level calibration and the split
+come from the [stock census](../../cost-map/results/block-costs.tsv).
+
 ## Checked laws and their limits
 
 [Anchors.lean](Anchors.lean) uses Lean 4.37.1 with Std alone. Its stable
@@ -528,6 +569,8 @@ laws without assumptions about cycle length.
 * `flag_complete` proves inclusion of any hit in the possible word IDs
   and `disjoint` proves non-overlap for independently weighted positions,
   including zero-width count bytes.
+* `support_chord` proves the chord inequality for sums of truncated
+  gaps at any two bracketing horizons.
 
 These facts are conditional on the stated maps, tests and widths. They
 do not verify Rust, establish the equivalence of the machine parser,
