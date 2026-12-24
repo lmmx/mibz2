@@ -32,6 +32,9 @@ def load(name, path):
 
 gate = load("ci_gate", ".github/ci_gate.py")
 coord = load("coord", ".github/coordination/coord.py")
+sys.path[:0] = [str(ROOT / "bench"), str(ROOT / "frontier/tools")]
+import ab_recipe_ci  # noqa: E402
+import run_requests  # noqa: E402
 TABLE = json.loads((ROOT / gate.TABLE).read_text())
 HEAD, OTHER = "a" * 40, "b" * 40
 T0 = dt.datetime(2026, 12, 24, 12, tzinfo=dt.timezone.utc)
@@ -146,6 +149,11 @@ class TableMatchesWorkflows(unittest.TestCase):
                      "on:\n  pull_request:\n    paths-ignore:\n      - a\n", ""):
             self.assertEqual(gate.path_filters(text), ["**"], text)
 
+    def test_the_preview_is_deployed_when_asked_for(self):
+        # the action's `auto` ignores `labeled`: it deployed nothing, and the job waited 20 minutes for it
+        step = next(s for s in workflow("site.yml")[0]["jobs"]["preview"]["steps"] if "pr-preview-action" in s.get("uses", ""))
+        self.assertEqual(step["with"]["action"], "${{ github.event.action == 'closed' && 'remove' || 'deploy' }}")
+
     def test_path_filter_semantics(self):
         reaches = gate.reaches
         self.assertTrue(reaches(["src/a/b.rs"], ["src/**"]))
@@ -163,10 +171,23 @@ class TableMatchesWorkflows(unittest.TestCase):
 # ---- the judgement ------------------------------------------------------------------------------
 
 
+def job_of(name, conclusion="success", **changed):
+    label = next((w for w in re.findall(r"[\w.-]+", name) if w.startswith("macos-")), "ubuntu-latest")
+    steps = [("Set up job", "success"), ("Run actions/checkout@v6", "success"), ("Build and test", conclusion),
+             ("Post Run actions/checkout@v6", "success"), ("Complete job", "success")]
+    return {"name": name, "status": "completed", "conclusion": conclusion, "labels": [label], "runner_id": 7, "attempt": 1,
+            "steps": [{"name": n, "conclusion": c} for n, c in steps], **changed}
+
+
+def without_runner(job, status="completed", conclusion="cancelled"):
+    job.update(status=status, conclusion=conclusion if status == "completed" else None, runner_id=0, steps=[])
+
+
 def run_of(name, jobs, number, **changed):
+    jobs = [job_of(j) for j in jobs]
     return {"id": number, "workflow": name, "event": "pull_request", "head_sha": HEAD, "status": "completed",
             "conclusion": "success", "created_at": stamp(1), "attempt": 1, "suite": number, "bases": {1: OTHER},
-            "changed": [], "jobs": [dict(name=j, status="completed", conclusion="success") for j in jobs], **changed}
+            "changed": [], "jobs": jobs, "history": jobs, **changed}
 
 
 def facts(paths=("src/lib.rs", "research/lean-bwt/X.lean"), full=True, submit=True, **changed):
@@ -181,7 +202,8 @@ def facts(paths=("src/lib.rs", "research/lean-bwt/X.lean"), full=True, submit=Tr
             runs.append(run_of(name, want, 100 + len(runs), created_at=stamp(-5 if kind == "light" else 1)))
     return {"head": HEAD, "paths": list(paths), "scope": {"full": full, "submit": submit},
             "tables": [TABLE, copy.deepcopy(TABLE)], "filters": filters, "asked_at": T0, "retargeted_at": None,
-            "runs": runs, "now": T0 + dt.timedelta(hours=1), "others": "none", **changed}
+            "runs": runs, "now": T0 + dt.timedelta(hours=1), "others": "none", "diff": None, "prerequisite": None,
+            "macos": {w: gate.mac_labels((WORKFLOWS / w).read_text()) for kind in gate.SETS for w in TABLE[kind]}, **changed}
 
 
 def states(given, retired=()):
@@ -190,6 +212,11 @@ def states(given, retired=()):
 
 def passes(given, retired=()):
     return set(states(given, retired).values()) <= gate.PASSES
+
+
+def validated(given):
+    """Passes with no exception called on."""
+    return set(states(given).values()) <= {"validated", "omitted"}
 
 
 class Judgement(unittest.TestCase):
@@ -268,7 +295,7 @@ class Judgement(unittest.TestCase):
                               ({"status": "in_progress", "conclusion": None}, "pending"),
                               ({"conclusion": "cancelled"}, "failed"), ({"conclusion": "startup_failure"}, "failed")):
             with self.subTest(change=change):
-                self.facts["runs"].insert(0, {**copy.deepcopy(old), "id": 999, "jobs": [], **change})
+                self.facts["runs"].insert(0, {**copy.deepcopy(old), "id": 999, "jobs": [], "history": [], **change})
                 self.assertFalse(passes(self.facts))
                 self.assertEqual(states(self.facts)["test.yml/(run)"], state)
                 self.facts["runs"].pop(0)
@@ -287,7 +314,7 @@ class Judgement(unittest.TestCase):
 
     def test_the_close_of_a_reopened_pull_request_is_no_build(self):
         self.facts["runs"].append(run_of("site.yml", ["pages"], 900, created_at=stamp(5)))
-        self.facts["runs"][-1]["jobs"].append(dict(name="build", status="completed", conclusion="skipped"))
+        self.facts["runs"][-1]["jobs"].append(job_of("build", "skipped"))
         self.assertEqual(states(self.facts)["site.yml/build"], "never run")
 
     def test_only_this_pull_requests_own_event_counts(self):
@@ -313,7 +340,7 @@ class Judgement(unittest.TestCase):
         self.assertEqual(states(self.facts)["frontier.yml/check"], "never run")
 
     def test_one_missing_python_leg_is_seen_by_its_run_and_a_failed_one_by_its_job(self):
-        self.run_("test.yml")["jobs"].append(dict(name="python (3.10)", status="completed", conclusion="failure"))
+        self.run_("test.yml")["jobs"].append(job_of("python (3.10)", "failure"))
         self.assertEqual(states(self.facts)["test.yml/python (*)"], "failed")
 
     def test_a_skipped_job_passes_only_where_the_diff_cannot_reach_it(self):
@@ -354,6 +381,243 @@ class Judgement(unittest.TestCase):
         for others, state in (("failure", "failed"), ("pending", "pending"), ("surprise", "pending"), ("success", "validated")):
             self.facts["others"] = others
             self.assertEqual(states(self.facts)["other checks and statuses at the head"], state)
+
+
+class MacOS(unittest.TestCase):
+    """The macOS exception: a requested job that no project step of ran. Never a failure, never `validated`."""
+
+    MACS = [("CI.yml", "macos (macos-15, x86_64)"), ("CI.yml", "macos (macos-15, aarch64)"), ("aarch64.yml", "tests (macos-15)")]
+
+    def setUp(self):
+        self.facts = facts()
+
+    run_, job = Judgement.run_, Judgement.job
+
+    def end(self, workflow, conclusion="failure"):
+        self.run_(workflow)["conclusion"] = conclusion
+
+    def test_a_job_no_runner_took_is_excepted_and_said_so(self):
+        for workflow, name in self.MACS:
+            for how in ("queued", "waiting", "pending", "cancelled", "timed_out", "failure", "startup_failure"):
+                with self.subTest(job=name, how=how):
+                    self.facts = facts()
+                    done = how not in ("queued", "waiting", "pending")
+                    without_runner(self.job(workflow, name), "completed" if done else how, how)
+                    self.run_(workflow).update(status="completed" if done else "in_progress", conclusion="failure" if done else None)
+                    got = states(self.facts)
+                    self.assertEqual((got[f"{workflow}/{name}"], got[f"{workflow}/(run)"]), ("excepted", "excepted"))
+                    self.assertTrue(passes(self.facts))
+                    self.assertFalse(validated(self.facts))
+
+    def test_setup_that_ended_before_any_project_step_is_excepted(self):
+        for workflow, name in self.MACS:
+            for how in ("failure", "cancelled", "timed_out"):
+                self.facts = facts()
+                self.job(workflow, name).update(conclusion=how, steps=[
+                    dict(name="Set up job", conclusion="success"), dict(name="Run actions/checkout@v6", conclusion=how),
+                    dict(name="Build wheels", conclusion="skipped"), dict(name="Complete job", conclusion="success")])
+                self.end(workflow)
+                self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "excepted")
+                self.assertTrue(passes(self.facts))
+                # not where the diff could have broken that setup
+                for path in (f".github/workflows/{workflow}", "rust-toolchain.toml", "pyproject.toml", "Cargo.lock"):
+                    self.facts["paths"] = ["src/lib.rs", "research/lean-bwt/X.lean", path]
+                    self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "failed", path)
+
+    def test_a_job_whose_project_steps_ran_is_judged_like_any_other(self):
+        workflow, name = self.MACS[0]
+        for how, steps in {"failed": [("Build wheels", "failure")], "cut short": [("Build wheels", "cancelled")],
+                           "after setup": [("Build wheels", "success"), ("Upload wheels", "failure")],
+                           "both": [("Run actions/checkout@v6", "failure"), ("Build wheels", "success")],
+                           "unknown step": [("Run actions/checkout@v6", "failure"), ("Machine", "success")],
+                           "unfinished step": [("Run actions/checkout@v6", "failure"), ("Build wheels", None)],
+                           "no setup failure": [("Set up job", "success"), ("Build wheels", "skipped")],
+                           "nothing said": []}.items():
+            for conclusion in ("failure", "cancelled", "timed_out"):
+                with self.subTest(how=how, conclusion=conclusion):
+                    self.job(workflow, name).update(conclusion=conclusion, steps=[dict(name=n, conclusion=c) for n, c in steps])
+                    self.end(workflow)
+                    self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "failed")
+                    self.assertFalse(passes(self.facts))
+
+    def test_a_running_a_missing_and_a_skipped_job_are_not_excepted(self):
+        workflow, name = self.MACS[0]
+        self.job(workflow, name).update(status="in_progress", conclusion=None)
+        self.run_(workflow).update(status="in_progress", conclusion=None)
+        self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "pending")
+        for runner, steps in ((0, []), (7, [dict(name="Set up job", conclusion=None)])):  # just taken; still in setup
+            self.job(workflow, name).update(runner_id=runner, steps=steps)
+            self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "pending")
+        self.facts = facts()
+        without_runner(self.job(workflow, name), conclusion="skipped")
+        self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "never run")
+        self.run_(workflow)["jobs"].remove(self.job(workflow, name))
+        self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "never run")
+
+    def test_it_has_to_have_been_asked_for_at_this_head(self):
+        for change in ({"asked_at": None}, {"asked_at": T0 + dt.timedelta(minutes=30)}, {"retargeted_at": T0 + dt.timedelta(minutes=2)},
+                       {"now": T0 + dt.timedelta(days=8)}):
+            self.facts = facts(**change)
+            without_runner(self.job(*self.MACS[0]))
+            self.end("CI.yml")
+            self.assertEqual(states(self.facts)["CI.yml/macos (macos-15, x86_64)"], "never run")
+
+    def test_no_other_platform_has_it(self):
+        for workflow, name in (("CI.yml", "windows (windows-latest, x64)"), ("CI.yml", "sdist"), ("test.yml", "rust"),
+                               ("aarch64.yml", "tests (ubuntu-24.04-arm)")):
+            self.facts = facts()
+            without_runner(self.job(workflow, name))
+            self.end(workflow)
+            self.assertEqual(states(self.facts)[f"{workflow}/{name}"], "failed")
+
+    def test_a_pull_request_cannot_claim_it_with_a_runner_that_master_does_not_use(self):
+        for labels in (["macos-14"], ["macos-15-huge"], ["ubuntu-latest"], [], ["macos-15", "macos-14"]):
+            self.facts = facts()
+            without_runner(self.job(*self.MACS[0]))
+            self.job(*self.MACS[0])["labels"] = labels
+            self.end("CI.yml")
+            self.assertEqual(states(self.facts)["CI.yml/macos (macos-15, x86_64)"], "failed", labels)
+        self.assertEqual(gate.mac_labels((WORKFLOWS / "CI.yml").read_text()), {"macos-15"})  # its comments name macos-14
+
+    def test_it_excuses_nothing_else_in_the_run(self):
+        for name, change in {"windows (windows-latest, x64)": dict(conclusion="failure"), "sdist": dict(conclusion="cancelled"),
+                             "ledger": dict(status="queued", conclusion=None), "unlisted": dict(conclusion="failure")}.items():
+            with self.subTest(other=name):
+                self.facts = facts()
+                without_runner(self.job(*self.MACS[0]))
+                if name == "unlisted":
+                    self.run_("CI.yml")["jobs"].append(job_of(name))
+                self.job("CI.yml", name).update(change)
+                self.end("CI.yml")
+                self.assertFalse(passes(self.facts))
+                self.assertEqual(states(self.facts)["CI.yml/(run)"], "failed")
+
+    def test_a_run_that_ended_some_other_way_is_not_excused(self):
+        without_runner(self.job(*self.MACS[0]))
+        for conclusion in ("startup_failure", "action_required", "stale", "neutral"):
+            self.end("CI.yml", conclusion)
+            self.assertEqual(states(self.facts)["CI.yml/(run)"], "failed", conclusion)
+
+    def test_a_real_failure_is_not_hidden_by_running_it_again(self):
+        workflow, name = self.MACS[0]
+        for how in ("another attempt", "asked for again"):
+            for since, state in ((None, "pending"), ("success", "excepted")):  # what it did between the two
+                with self.subTest(how=how, since=since):
+                    self.facts = facts()
+                    run = self.run_(workflow)
+                    before = [job_of(name, "failure")] + ([job_of(name, attempt=2)] if since else [])
+                    without_runner(self.job(workflow, name), "queued")
+                    run.update(status="queued", conclusion=None)
+                    self.job(workflow, name)["attempt"] = 3
+                    if how == "another attempt":
+                        run["history"] = before + run["jobs"]
+                    else:
+                        self.facts["runs"].insert(0, run_of(workflow, [], 1, history=before, created_at=stamp(-3)))
+                    self.assertEqual(states(self.facts)[f"{workflow}/{name}"], state)
+
+
+class QueueOnly(unittest.TestCase):
+    """A diff of the queue alone waits for no CI. It still answers for a failure and for the queue's own test."""
+
+    def setUp(self):
+        self.facts = facts(paths=(gate.QUEUE,), full=False, submit=True, asked_at=None, diff="queue-only", prerequisite=True)
+        self.whole = self.facts["runs"]
+        self.facts["runs"] = []
+
+    run_, job = Judgement.run_, Judgement.job
+
+    def test_it_waits_for_nothing_and_says_that_nothing_ran(self):
+        got = states(self.facts)
+        self.assertTrue(passes(self.facts), got)
+        self.assertEqual((got["frontier.yml/check"], got["test.yml/submit"], got["test.yml/rust"]), ("excepted", "excepted", "omitted"))
+        self.assertEqual([c for c, s in got.items() if s == "validated"], ["bench/test_workstation_queue.py at the head, run here"])
+        self.facts["others"] = "pending"
+        self.assertTrue(passes(self.facts))
+
+    def test_the_queues_own_test_has_to_pass(self):
+        for said in (False, None):
+            self.facts["prerequisite"] = said
+            self.assertFalse(passes(self.facts))
+
+    def test_what_did_run_is_said_to_be_validated(self):
+        self.facts["runs"] = [r for r in self.whole if r["workflow"] in TABLE["light"]]
+        self.assertEqual(states(self.facts)["frontier.yml/check"], "validated")
+
+    def test_unfinished_and_cancelled_jobs_are_not_waited_for(self):
+        for change in (dict(status="queued", conclusion=None), dict(status="in_progress", conclusion=None), dict(conclusion="cancelled")):
+            self.facts["runs"] = [run_of("frontier.yml", ["check"], 5)]
+            self.job("frontier.yml", "check").update(change, steps=[])
+            self.assertEqual(states(self.facts)["frontier.yml/check"], "excepted")
+
+    def test_no_failure_is_waived_labelled_or_not_rerun_or_not(self):
+        for asked in (None, T0):
+            for r in copy.deepcopy(self.whole):
+                for index, job in enumerate(r["jobs"]):
+                    for how in ("failure", "timed_out", "cancelled after a failed step"):
+                        with self.subTest(asked=asked, workflow=r["workflow"], job=job["name"], how=how):
+                            self.facts.update(asked_at=asked, runs=[copy.deepcopy(r)])
+                            bad = self.facts["runs"][0]["jobs"][index]
+                            bad.update(job_of(job["name"], "failure"))
+                            bad["conclusion"] = how.split()[0]
+                            self.assertFalse(passes(self.facts))
+        # then run again, and not finished; then passed
+        again = run_of("frontier.yml", ["check"], 5, history=[job_of("check", "failure"), job_of("check", attempt=2)])
+        self.facts["runs"] = [again]
+        again["jobs"] = [job_of("check", None, status="queued", attempt=2, steps=[])]
+        again["history"] = [job_of("check", "failure"), *again["jobs"]]
+        self.assertFalse(passes(self.facts))
+        again["jobs"] = [job_of("check", attempt=2)]
+        again["history"] = [job_of("check", "failure"), *again["jobs"]]
+        self.assertTrue(passes(self.facts))
+
+    def test_a_failure_elsewhere_at_the_head_still_binds(self):
+        for others in ("failure", "surprise"):
+            self.facts["others"] = others
+            self.assertFalse(passes(self.facts))
+        self.facts.update(others="none", runs=[run_of("ab-recipe-validation.yml", ["validate (bench-x)"], 5)])
+        self.facts["runs"][0]["jobs"][0].update(job_of("validate (bench-x)", "failure"))
+        self.assertFalse(passes(self.facts))
+        self.facts["runs"] = [run_of("frontier.yml", [], 5, conclusion="startup_failure")]
+        self.assertFalse(passes(self.facts))
+
+
+class BlogOnly(unittest.TestCase):
+    """Blog content waits for the build and its prose check, not for the look or the preview."""
+
+    def setUp(self):
+        self.facts = facts(paths=("docs/site/blog/x.md",), full=False, submit=False, diff="blog-only", prerequisite=True)
+        self.run_("site.yml")["jobs"].append(job_of("preview"))
+
+    run_, job = Judgement.run_, Judgement.job
+
+    def unfinished(self, *jobs):
+        for name in jobs:
+            self.job("site.yml", name).update(status="in_progress", conclusion=None, steps=[])
+        self.run_("site.yml").update(status="in_progress", conclusion=None)
+
+    def test_the_look_and_the_preview_are_not_waited_for(self):
+        self.unfinished("look", "preview")
+        self.assertTrue(passes(self.facts), states(self.facts))
+        self.assertEqual(states(self.facts)["site.yml/look"], "excepted")
+        self.facts["prerequisite"] = False
+        self.assertFalse(passes(self.facts))
+
+    def test_the_build_is(self):
+        self.unfinished("build", "look")
+        self.assertEqual(states(self.facts)["site.yml/build"], "pending")
+        self.assertFalse(passes(self.facts))
+
+    def test_their_failures_count(self):
+        for name in ("look", "preview", "build"):
+            self.setUp()
+            self.job("site.yml", name).update(job_of(name, "failure"))
+            self.run_("site.yml")["conclusion"] = "failure"
+            self.assertFalse(passes(self.facts), name)
+
+    def test_any_other_diff_waits(self):
+        self.facts.update(diff=None, prerequisite=None)
+        self.unfinished("look")
+        self.assertFalse(passes(self.facts))
 
 
 # ---- the classifier, on this repository's own tree ----------------------------------------------
@@ -455,8 +719,7 @@ class GitHub:
                           "pull_requests": [{"number": 1, "base": {"sha": self.base}}], **changed})
         self.jobs[number] = []
         for job in jobs:
-            job = {"name": job.replace("(*)", "(3.13)"), "status": "completed", "conclusion": conclusion,
-                   "head_sha": head or self.head}
+            job = {**job_of(job.replace("(*)", "(3.13)"), conclusion), "head_sha": head or self.head, "run_attempt": 1}
             self.jobs[number].append(job)
             self.checks.append({**job, "id": len(self.checks) + 1, "app": {"id": 1, "slug": "github-actions"},
                                 "check_suite": {"id": number}, "completed_at": at})
@@ -484,7 +747,9 @@ class GitHub:
             return page("workflow_runs", [r for r in self.runs if r["head_sha"] == query.get("head_sha", r["head_sha"])
                                           and r["status"] == query.get("status", r["status"])])
         if path.startswith("actions/runs/"):
-            return page("jobs", self.jobs[int(path.split("/")[2])])
+            jobs = self.jobs[int(path.split("/")[2])]
+            last = max((j["run_attempt"] for j in jobs), default=1)
+            return page("jobs", [j for j in jobs if query["filter"] == "all" or j["run_attempt"] == last])
         if path.endswith("/check-runs"):
             return page("check_runs", [c for c in self.checks if c["head_sha"] == self.head])
         if path.endswith("/status"):
@@ -500,7 +765,7 @@ class EndToEnd(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = pathlib.Path(tmp.name)
         self.git("init", "-q", "-b", "master")
-        for name in TABLE["requested_by_path"]:
+        for name in ["CI.yml", *TABLE["requested_by_path"]]:
             self.write(gate.WORKFLOWS + name, (WORKFLOWS / name).read_text())
         self.write(gate.TABLE, json.dumps(TABLE))
         self.write("rust-toolchain.toml", "one\n")
@@ -525,7 +790,7 @@ class EndToEnd(unittest.TestCase):
 
     def commit(self):
         self.git("add", "-A")
-        self.git("commit", "-qm", "x")
+        self.git("commit", "-qm", "x", "--allow-empty")
         return self.git("rev-parse", "HEAD")
 
     def judge(self, sha=None, *extra):
@@ -570,6 +835,130 @@ class EndToEnd(unittest.TestCase):
         self.hub.head = old
         self.assertEqual(self.judge(), 1)
         self.assertEqual({self.states[f"{w}/{j}"] for w in TABLE["requested"] for j in TABLE["requested"][w]}, {"never run"})
+
+    def lose_the_macs(self):
+        """What GitHub said of ece9408a03, 24 December 2026: no runner came, and the run reads as failed."""
+        run = next(r for r in self.hub.runs if r["name"] == "CI.yml")
+        run["conclusion"] = "failure"
+        for job in self.hub.jobs[run["id"]]:
+            if job["name"].startswith("macos"):
+                without_runner(job)
+        for check in self.hub.checks:
+            if check["name"].startswith("macos"):
+                check["conclusion"] = "cancelled"
+        return run
+
+    def test_macs_that_never_came_are_excepted_by_name_and_never_validated(self):
+        self.lose_the_macs()
+        self.assertEqual(self.judge(), 0, self.out)
+        self.assertEqual(self.out["verdict"], "may merge under an exception")
+        self.assertEqual({self.states[f"CI.yml/{j}"] for j in TABLE["requested"]["CI.yml"] if j.startswith("macos")}, {"excepted"})
+        self.assertIn("macOS: no runner took it (cancelled)", self.out["name_in_squash_message"][0])
+
+    def test_a_mac_that_failed_and_was_run_again_is_read_from_every_attempt(self):
+        run = self.lose_the_macs()
+        run["run_attempt"] = 2
+        jobs = self.hub.jobs[run["id"]]
+        first = [{**j, **job_of(j["name"], "failure"), "run_attempt": 1} for j in jobs if j["name"].startswith("macos")]
+        for job in jobs:
+            job["run_attempt"] = 2
+        jobs += first
+        self.assertEqual(self.judge(), 1)
+        self.assertEqual(self.states["CI.yml/macos (macos-15, x86_64)"], "failed")
+
+    def queue_pull(self, text="bench-x master\n", more=()):
+        self.git("checkout", "-q", "master")
+        for path in ("bench/test_workstation_queue.py", "docs/scripts/check_prose.py"):
+            self.write(path, "import pathlib, sys\nsys.exit('bad' in pathlib.Path('bench/workstation-queue.txt').read_text())\n")
+        self.write(gate.QUEUE, "\n")
+        self.base = self.commit()
+        self.git("update-ref", "refs/remotes/origin/master", self.base)
+        self.git("checkout", "-q", "-B", "topic")
+        self.write(gate.QUEUE, text)
+        for path in more:
+            self.write(path, "x\n")
+        self.head = self.commit()
+        self.hub = GitHub(self.repo, self.head, self.base)
+        self.hub.pull["labels"], self.hub.events, self.hub.runs, self.hub.checks = [], [], [], []
+
+    def test_a_queue_only_pull_request_needs_no_label_and_its_queues_test(self):
+        self.queue_pull()
+        self.assertEqual(self.judge(), 0, self.out)
+        self.assertEqual(self.out["verdict"], "may merge under an exception")
+        self.assertEqual(self.out["counts"]["validated"], 1)
+        self.queue_pull("bad\n")
+        self.assertEqual(self.judge(), 1)
+        self.queue_pull(more=["docs/notebook/x.md"])  # one line of anything else, and it waits like the rest
+        self.assertEqual(self.judge(), 1)
+        self.assertEqual(self.states["frontier.yml/check"], "never run")
+
+    def test_a_queue_only_pull_requests_exact_head_and_failures_still_bind(self):
+        self.queue_pull()
+        self.assertEqual(self.judge(OTHER), 1)
+        self.hub.add("frontier.yml", ["check"], stamp(1), conclusion="failure")
+        self.assertEqual(self.judge(), 1)
+
+    def test_only_the_text_of_the_queue_is_queue_only(self):
+        self.queue_pull()
+        (self.repo / gate.QUEUE).unlink()
+        (self.repo / gate.QUEUE).symlink_to("run-queue.sh")
+        linked = self.commit()
+        self.assertIsNone(gate.diff_kind(self.repo, self.base, linked, [gate.QUEUE]))
+        (self.repo / gate.QUEUE).unlink()
+        self.assertIsNone(gate.diff_kind(self.repo, self.base, self.commit(), [gate.QUEUE]))
+
+    def test_what_is_blog_only(self):
+        for path, kind in (("docs/site/blog/x.md", "blog-only"), ("docs/site/guide.md", None), ("docs/scripts/look_pages.py", None),
+                           ("frontier/blog/x.toml", None), ("CLAUDE.md", None)):
+            self.git("checkout", "-q", self.base)
+            self.write(path, "x\n")
+            head = self.commit()
+            self.assertEqual(gate.diff_kind(self.repo, self.base, head, [path]), kind, path)
+            both = sorted({path, "docs/site/blog/x.md"})
+            want = "blog-only" if path.startswith(("docs/site/blog", "frontier/blog")) else None
+            self.assertEqual(gate.diff_kind(self.repo, self.base, head, both), want, path)
+        self.git("checkout", "-q", self.base)
+        (self.repo / "docs/site/blog").mkdir(parents=True)
+        (self.repo / "docs/site/blog/x.md").symlink_to("/etc/passwd")
+        self.assertIsNone(gate.diff_kind(self.repo, self.base, self.commit(), ["docs/site/blog/x.md"]))
+
+    def admission(self):
+        """The workstation's two readers of a pin's CI, on this same head and unmodified."""
+        class World:
+            checks = staticmethod(lambda sha: {"total_count": len(self.hub.checks), "check_runs": self.hub.checks})
+            status = staticmethod(lambda sha: self.hub(f"commits/{sha}/status?per_page=100"))
+            suites = staticmethod(lambda sha: {"total_count": len(self.hub.runs), "check_suites": [
+                {"id": r["check_suite_id"], "app": {"slug": "github-actions"}, "status": r["status"],
+                 "conclusion": r["conclusion"]} for r in self.hub.runs]})
+        out = {}
+        try:
+            run_requests.check_ci(World, self.head)
+            out["ci"] = None
+        except run_requests.Refused as e:
+            out["ci"] = str(e)
+        with mock.patch.object(ab_recipe_ci, "recipes", lambda *a: ["bench-x"]), \
+                mock.patch.object(ab_recipe_ci, "parameterised", lambda *a: {}):
+            out["recipe"] = ab_recipe_ci.refusal(self.repo, self.head, "bench-x", (), lambda: World.checks(self.head))
+        return out
+
+    def test_no_merge_exception_reaches_workstation_admission(self):
+        self.assertEqual((self.judge(), self.admission()), (0, {"ci": None, "recipe": None}))
+        self.lose_the_macs()  # may merge; a pin with a cancelled Mac is still not admitted
+        self.assertEqual(self.judge(), 0)
+        self.assertIn("macos", self.admission()["ci"])
+        self.queue_pull()  # may merge; at such a head nothing may be measured
+        self.assertEqual(self.judge(), 0)
+        got = self.admission()
+        self.assertIn("check-commit", got["ci"])
+        self.assertIn("ab-recipe-validation must succeed", got["recipe"])
+
+    def test_admission_refuses_a_head_nobody_asked_about(self):
+        light = {r["id"] for r in self.hub.runs if r["name"] in TABLE["light"]}
+        self.hub.runs = [r for r in self.hub.runs if r["id"] in light]
+        self.hub.checks = [c for c in self.hub.checks if c["check_suite"]["id"] in light]
+        self.assertEqual(self.judge(), 1)
+        got = self.admission()
+        self.assertTrue(got["ci"] and got["recipe"], got)
 
     def test_a_change_while_it_was_judged_is_refused(self):
         def later(change):

@@ -95,8 +95,8 @@ A release never requires the maintainer to keep reminding the swarm to finish it
 published release, not the number of CI status transitions. The steps in §3 are obligations
 that must all be satisfied before §4, not a requirement to complete each independent check
 before starting the next. This applies to every candidate pin, release check and workstation
-signal. A merge is decided by OPERATIONS.md's gate alone, which omits the checks its diff cannot
-reach and carries no pass forward from another head (23 December 2026).
+signal. A merge is decided by OPERATIONS.md's gate, its standing exceptions included. That gate
+omits the checks its diff cannot reach and carries no pass forward from another head.
 
 - **Reuse evidence, check by check.** A completed passing check on an earlier exact commit
   satisfies the same check on the new pin when its complete relevant inputs and execution

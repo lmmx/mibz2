@@ -393,6 +393,8 @@ jobs:
         with:
           source-dir: site
           preview-branch: gh-pages
+          # said outright: its `auto` knows opened, synchronize and closed, and ignores `labeled`
+          action: ${{ github.event.action == 'closed' && 'remove' || 'deploy' }}
           umbrella-dir: pr-preview
           qr-code: "false"
           # Not the action's own wait: it follows the Pages build of this push alone (below).

@@ -11,18 +11,31 @@ ci_checks.json lists each job that a merge needs, and when: `light` on every pus
 when `ready` is added, `requested_by_path` likewise where a changed path matches the workflow's own
 filter. A job's condition is `always`, one of ci_scope.py's two answers (`full`, `submit`), or paths.
 
-Each job gets one state, and only the first two pass:
+Each job gets one state, and only the first three let a merge through:
   validated  succeeded in the newest run of its workflow at this exact head, asked for by the label
              now on the pull request, with the workflow and toolchain that master has today
   omitted    the complete diff cannot reach it
+  excepted   did not run, and a standing exception says that this merge need not wait for it. It is
+             no evidence: it is listed apart, to be named in the squash message
   pending    still queued or running
   never run  no such job at this head, or it was skipped, or its pass is stale or withdrawn
   failed     anything else, a cancelled job included, on every platform
 An answer that cannot be read is an error (exit 2), never a pass. An earlier head's pass is never
 reused: its inputs would have to be proven identical, and running the check is the simpler proof.
+
+The exceptions (frontier/OPERATIONS.md, "The merge gates"). None covers a check that failed: a
+failure at this head stands until the same job passes there, whatever was re-run, asked for again
+or unlabelled since. They decide merges only. Workstation admission (bench/run_requests.py) has its
+own rules for an exact pin and reads nothing from here.
+  macOS       a requested job on a GitHub macOS runner that never got one, or whose setup ended
+              before any project step
+  queue-only  the diff is bench/workstation-queue.txt alone, and the queue's own test passes here
+  blog-only   ordinary blog content, and check_prose.py passes here: `look` and the preview need
+              not have finished
 """
 
 import argparse
+import contextlib
 import datetime as dt
 import json
 import os
@@ -40,9 +53,18 @@ WORKFLOWS = ".github/workflows/"
 TOOLCHAIN = "rust-toolchain.toml"
 ADVISORY = "ready.yml"  # runs `request`; neither it nor its status is evidence of anything
 STATUS = "ready"  # the status context `request` posts: whether the heavy checks were asked for
-PASSES = {"validated", "omitted"}
+PASSES = {"validated", "omitted", "excepted"}
 SETS = ("light", "requested", "requested_by_path")
 sys.path.insert(0, str(HERE.parent / "frontier" / "tools"))
+
+QUEUE = "bench/workstation-queue.txt"
+BLOG = ("docs/site/blog/**", "docs/site/assets/social/**", "docs/scripts/figures_*.py", "zensical.toml",
+        "frontier/blog/**", "frontier/deltas/**")
+# Steps that only fetch tools or source. Any other name is a project step.
+SETUP = re.compile(r"Set up job|Complete job|Post .+|Run (actions/(checkout|setup-[\w-]+)|dtolnay/rust-toolchain"
+                   r"|Swatinem/rust-cache)@\S+")
+SETUP_INPUTS = {TOOLCHAIN, "pyproject.toml", "Cargo.lock"}
+FAILED = {"failure", "timed_out", "action_required", "startup_failure"}
 
 
 # ---- the judgement: facts in, rows out ----------------------------------------------------------
@@ -89,6 +111,7 @@ def merged_table(tables):
 def judge(facts, retired=()):
     """The rows for one head. `facts` is what collect() read; nothing here reads anything."""
     rows = []
+    kind_of_diff = facts["diff"]
     for workflow, (kind, jobs, dropped) in merged_table(facts["tables"]).items():
         def row(job, state, why, workflow=workflow):
             rows.append({"check": f"{workflow}/{job}", "state": state, "why": why})
@@ -108,22 +131,108 @@ def judge(facts, retired=()):
         if not needed:
             continue
         run, refused = newest_run(facts, workflow, kind)
+        if kind_of_diff == "queue-only":
+            for job in needed:
+                state, why = refused or judge_job(job, run)
+                if state != "validated":
+                    bad = unresolved(facts, workflow, lambda name, job=job: names(job, name))
+                    state, why = ("failed", bad) if bad else ("excepted", f"queue-only: {state}, {why}")
+                row(job, state, why)
+            bad = unresolved(facts, workflow, lambda name: not any(names(job, name) for job in needed))
+            if bad:
+                row("(run)", "failed", bad)
+            continue
         if refused:
             state, why = refused
             for job in needed:
                 row(job, state, why + ("; this pull request removes it: see --retired" if job in dropped else ""))
             continue
+        excused = {}
+        for job in run["jobs"]:
+            why = no_mac(facts, workflow, job) or unwatched(facts, workflow, job)
+            if why and not unresolved(facts, workflow, lambda name, job=job: name == job["name"]):
+                excused[job["name"]] = why
         for job in needed:
-            row(job, *judge_job(job, run))
-        if run["status"] != "completed":
+            if job in excused:
+                row(job, "excepted", excused[job])
+            else:
+                row(job, *judge_job(job, run))
+        rest = [j for j in run["jobs"] if j["name"] not in excused]
+        settled = all(j["status"] == "completed" and j["conclusion"] in ("success", "skipped") for j in rest)
+        if excused and settled and run["conclusion"] in (None, "success", "failure", "cancelled", "timed_out"):
+            row("(run)", "excepted", f"run {run['id']} waits only on what is excepted above")
+        elif run["status"] != "completed":
             row("(run)", "pending", f"run {run['id']} is {run['status']}")
         elif run["conclusion"] != "success":
             row("(run)", "failed", f"run {run['id']} concluded {run['conclusion']}")
     state = facts["others"]
     if state != "none":
         rows.append({"check": "other checks and statuses at the head",
-                     "state": {"success": "validated", "failure": "failed"}.get(state, "pending"), "why": state})
+                     "state": {"success": "validated", "failure": "failed"}.get(
+                         state, "excepted" if kind_of_diff == "queue-only" and state == "pending" else "pending"),
+                     "why": state})
+    if kind_of_diff in PREREQUISITE:
+        rows.append({"check": f"{' '.join(PREREQUISITE[kind_of_diff])} at the head, run here",
+                     "state": "validated" if facts["prerequisite"] is True else "failed",
+                     "why": f"the {kind_of_diff} exception needs it"})
     return rows
+
+
+def names(listed, name):
+    """Whether a job's name is the one a row lists; `(*)` stands for any matrix leg."""
+    return name == listed or ("(*)" in listed and bool(glob(listed.replace("(*)", "(**)")).match(name)))
+
+
+def before_project(job):
+    """Whether a job ended in its setup: some setup step failed, and every project step was skipped."""
+    setup = [s for s in job["steps"] if SETUP.fullmatch(s["name"])]
+    return (any(s["conclusion"] not in ("success", "skipped") for s in setup)
+            and all(s["conclusion"] == "skipped" for s in job["steps"] if s not in setup))
+
+
+def no_mac(facts, workflow, job):
+    """Why a macOS job is excepted, or None. A project step that ran, or a doubt, is never excepted."""
+    on = [label for label in job["labels"] if label.startswith("macos-")]
+    # the label must be one that master's own workflow asks for: a pull request cannot name a
+    # runner that does not exist and have its job excused for it
+    if "macos" not in job["name"] or not on or not set(on) <= facts["macos"].get(workflow, set()):
+        return None
+    ended = job["status"] == "completed"
+    if ended and job["conclusion"] not in FAILED | {"cancelled"}:
+        return None
+    if not job["runner_id"] and not job["steps"]:
+        if ended or job["status"] in ("queued", "waiting", "pending"):
+            return f"macOS: no runner took it ({job['conclusion'] or job['status']})"
+    elif ended and before_project(job) and not {WORKFLOWS + workflow, *SETUP_INPUTS} & set(facts["paths"]):
+        return f"macOS: {job['conclusion']} in setup, before any project step"
+    return None
+
+
+def unwatched(facts, workflow, job):
+    if (facts["diff"], workflow) == ("blog-only", "site.yml") and job["name"] in ("look", "preview") \
+            and job["status"] != "completed":
+        return f"blog-only: still {job['status']}"
+    return None
+
+
+def unresolved(facts, workflow, wanted):
+    """The failure at this head that no later pass of the same job has answered, if there is one.
+
+    Over every run and attempt, asked for or not: re-running a failed job, asking again or taking
+    the label off leaves its failure standing until it passes."""
+    last = {}
+    for run in sorted((r for r in facts["runs"] if r["workflow"] == workflow and r["event"] == "pull_request"
+                       and r["head_sha"] == facts["head"]), key=lambda r: r["id"]):
+        for job in sorted(run["history"], key=lambda j: j["attempt"]):
+            broke = job["conclusion"] in FAILED or any(s["conclusion"] in FAILED for s in job["steps"])
+            if wanted(job["name"]) and (job["conclusion"] == "success" or broke and not no_mac(facts, workflow, job)):
+                last[job["name"]] = None if job["conclusion"] == "success" else \
+                    f"{job['name']} failed in run {run['id']} attempt {job['attempt']} and has not passed since"
+        if run["conclusion"] == "startup_failure":
+            last[""] = f"run {run['id']} did not start"
+        elif run["conclusion"] == "success":
+            last.pop("", None)
+    return next((why for why in last.values() if why), None)
 
 
 def newest_run(facts, workflow, kind):
@@ -151,8 +260,7 @@ def newest_run(facts, workflow, kind):
 
 
 def judge_job(name, run):
-    pattern = glob(name.replace("(*)", "(**)")) if "(*)" in name else None
-    found = [j for j in run["jobs"] if (pattern.match(j["name"]) if pattern else j["name"] == name)]
+    found = [j for j in run["jobs"] if names(name, j["name"])]
     if not found:
         return ("pending", "not started") if run["status"] != "completed" else (
             "never run", f"run {run['id']} has no such job")
@@ -234,6 +342,11 @@ def path_filters(text):
     return [m[1] or m[2] or m[3] for m in items] if items and all(items) else ["**"]
 
 
+def mac_labels(text):
+    """The macOS runners a workflow uses. Its comments may name others, retired ones included."""
+    return set(re.findall(r"macos-[\w.-]+", re.sub(r"(^|\s)#.*", "", text)))
+
+
 def table_at(repo, commit, fallback):
     got = git(repo, "show", f"{commit}:{TABLE}", check=False)
     if got.returncode == 0:
@@ -243,10 +356,10 @@ def table_at(repo, commit, fallback):
     return fallback  # a branch cut before the table existed
 
 
-def scope_of(repo, base, head):
-    """ci_scope.py's own answer for base..head: this copy of it, run as its workflow job runs it."""
+@contextlib.contextmanager
+def head_only(repo, head):
+    """An empty repository of its own at `head`, which borrows this one's objects."""
     with tempfile.TemporaryDirectory() as tmp:
-        # A repository of its own that borrows the objects: the classifier reads HEAD
         git(tmp, "init", "-q")
         objects = git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects").stdout.decode().strip()
         pathlib.Path(tmp, ".git/objects/info/alternates").write_text(objects + "\n")
@@ -254,7 +367,13 @@ def scope_of(repo, base, head):
         if os.path.exists(shallow):
             pathlib.Path(tmp, ".git/shallow").write_bytes(pathlib.Path(shallow).read_bytes())
         git(tmp, "update-ref", "--no-deref", "HEAD", head)
-        event, out = pathlib.Path(tmp, "event.json"), pathlib.Path(tmp, "out")
+        yield pathlib.Path(tmp)
+
+
+def scope_of(repo, base, head):
+    """ci_scope.py's own answer for base..head: this copy of it, run as its workflow job runs it."""
+    with head_only(repo, head) as tmp:
+        event, out = tmp / "event.json", tmp / "out"
         event.write_text(json.dumps({"before": base}))
         out.touch()
         env = {**os.environ, "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/judged",
@@ -268,6 +387,36 @@ def scope_of(repo, base, head):
     return {"full": said["full"] == "true", "submit": "true" in said.values()}
 
 
+# What each exception needs first. The diff cannot have changed these programs or what they import,
+# so what runs here is master's code, over the pull request's text.
+PREREQUISITE = {"queue-only": ["bench/test_workstation_queue.py"],
+                "blog-only": ["docs/scripts/check_prose.py", "--changed"]}
+
+
+def diff_kind(repo, base, head, paths):
+    """`queue-only`, `blog-only` or None. Both ends of a move are in `paths`."""
+    # a file that became a link or a submodule is not the content that an exception is about
+    modes = {line.split()[1] for line in git(repo, "diff", "--raw", "--no-renames", "--no-ext-diff", base, head)
+             .stdout.decode(errors="replace").splitlines()}
+    if paths == [QUEUE] and modes == {"100644"}:
+        return "queue-only"
+    if not modes <= {"100644", "000000"}:
+        return None
+    if reaches(paths, ["docs/site/blog/**"]) and all(reaches([p], BLOG) for p in paths):
+        return "blog-only"
+    return None
+
+
+def prerequisite(repo, base, head, kind):
+    with head_only(repo, head) as tmp:
+        git(tmp, "read-tree", "HEAD")
+        git(tmp, "checkout-index", "-q", "-a")
+        env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_TOKEN", "GH_TOKEN")}
+        argv = PREREQUISITE[kind] + ([base] if kind == "blog-only" else [])
+        return subprocess.run([sys.executable, *argv], cwd=tmp, env=env, timeout=300,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def label_times(pr, label):
     """(when the label now on the pull request was added, when its base branch last changed)."""
     asked = retargeted = None
@@ -277,6 +426,11 @@ def label_times(pr, label):
         if event["event"] == "base_ref_changed":
             retargeted = when(event["created_at"])
     return asked, retargeted
+
+
+def job_facts(job):
+    return {**{k: job[k] for k in ("name", "status", "conclusion", "labels", "runner_id")}, "attempt": job["run_attempt"],
+            "steps": [{k: step[k] for k in ("name", "conclusion")} for step in job["steps"] or []]}
 
 
 def runs_at(head):
@@ -337,7 +491,7 @@ def collect(repo, pr, sha, pull):
             filters[workflow] = max(found, key=lambda f: reaches(paths, f))
     runs = runs_at(sha)
     for run in runs:
-        run["changed"], run["jobs"] = [], []
+        run["changed"], run["jobs"], run["history"] = [], [], []
         if run["workflow"] not in table or run["conclusion"] == "skipped":
             continue
         if run["event"] == "pull_request" and run["bases"] and pr not in run["bases"]:
@@ -346,7 +500,9 @@ def collect(repo, pr, sha, pull):
         jobs = every(f"actions/runs/{run['id']}/jobs?filter=latest", "jobs")
         if any(j["head_sha"] != sha for j in jobs):
             raise ValueError(f"run {run['id']} has a job at another head")
-        run["jobs"] = [{k: j[k] for k in ("name", "status", "conclusion")} for j in jobs]
+        run["jobs"] = [job_facts(j) for j in jobs]
+        run["history"] = run["jobs"] if run["attempt"] == 1 else [
+            job_facts(j) for j in every(f"actions/runs/{run['id']}/jobs?filter=all", "jobs")]
         tested = run["bases"].get(pr) or git(  # a fork's run does not say: master as it then was
             repo, "rev-list", "-1", "--first-parent", f"--before={run['created_at']}", master).stdout.decode().strip()
         if not tested:
@@ -355,7 +511,10 @@ def collect(repo, pr, sha, pull):
         raw = git(repo, "diff", "--name-only", "--no-renames", tested, master, "--",
                   WORKFLOWS + run["workflow"], TOOLCHAIN).stdout.decode()
         run["changed"] = raw.split()
-    return {"head": sha, "paths": paths, "scope": scope_of(repo, base, sha), "tables": tables,
+    kind = diff_kind(repo, base, sha, paths)
+    macos = {w: mac_labels(git(repo, "show", f"{master}:{WORKFLOWS}{w}", check=False).stdout.decode()) for w in table}
+    return {"diff": kind, "prerequisite": prerequisite(repo, base, sha, kind) if kind else None, "macos": macos,
+            "head": sha, "paths": paths, "scope": scope_of(repo, base, sha), "tables": tables,
             "filters": filters, "asked_at": asked, "retargeted_at": retargeted, "runs": runs,
             "now": dt.datetime.now(dt.timezone.utc), "others": others_at(sha, runs, table), "master": master}
 
@@ -386,11 +545,14 @@ def merge(repo, pr, sha, retired):
     gates = [p for p in facts["paths"] if p.startswith((".github/", ".pre-commit"))]
     if gates:
         out["changes_gates"] = gates  # its own runs used its own copies: independent review reads them (C6)
-    names = lambda p: sorted(x["name"] for x in p["labels"])
-    if problem(after, sha) or names(after) != names(before):
+    labels = lambda p: sorted(x["name"] for x in p["labels"])
+    if problem(after, sha) or labels(after) != labels(before):
         return {**out, "refused": "the pull request changed while it was judged"}
     worst = [state for state in ("failed", "never run", "pending") if state in counts]
-    out["verdict"] = worst[0] if worst else "validated"
+    excepted = [f"{r['check']}: {r['why']}" for r in rows if r["state"] == "excepted"]
+    if excepted:
+        out["name_in_squash_message"] = excepted
+    out["verdict"] = worst[0] if worst else "may merge under an exception" if excepted else "validated"
     out["ok"] = not worst and counts.get("validated", 0) > 0 and set(counts) <= PASSES
     return out
 

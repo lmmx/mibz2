@@ -38,7 +38,7 @@ On a day with the same pushes and merges:
 
 - pull request minutes fall by at most 76%, from 8,739 to about 2,140. The real fall will be smaller: a head pinned for the workstation or asked for and then replaced costs its heavy checks too, and one more short job (`ready.yml`) runs per push;
 - the median wait of a pull request job falls below 5 minutes, and the signal workflow's p90 below 5;
-- a merge waits longer than before in one case: its macOS jobs now have to run. They waited 27 minutes at the median on the 23rd, behind a queue that this should shorten.
+- macOS jobs that get no runner stay excepted, as before; with fewer requested, a larger share should get one than the 82 of 222 that did on the 23rd.
 
 If the first two fail on a comparable day, opt-in was not the remedy, and a cache of earlier passes becomes worth pricing. Until then none is built.
 

@@ -98,7 +98,9 @@ turn a check green.
 
 ## 3. Keep the rest of the work moving
 
-**A class B incident blocks only the merge of the PR it is on,** on every platform. Since 23 December 2026 (Louis: every applicable check runs before integration, "cross-platform ones included") that includes a macOS job that never got a runner, which the rule of 18 November let a merge ignore. It never blocks:
+**A class B incident on a macOS job blocks nothing,** not even its own PR's merge (Louis, 18 November 2026: "it's never worth holding back for that"). A macOS job whose project steps ran and failed is not class B and still holds the merge.
+
+**Any other class B incident blocks only the merge of the PR it is on.** It never blocks:
 - reading the PR's other results, such as the bench and parity, which are valid where their jobs
   ran;
 - other PRs, workstation runs, write-ups, or the next experiment;
@@ -115,7 +117,7 @@ other checks green on `<sha>`." Put it in the PR, and in its claim's state (or a
 | class A or C | fixes, or re-runs C once, in the PR |
 | class D, or a misclassification it can't rule out | investigates; escalates if it blocks |
 | class B on a PR that Louis needs merged soon | records what is blocked, and that the gate holds, in the claim (`needs_louis` only if a reserved decision is needed) |
-| class B on a **macOS** job (queued, no runner, cancelled, timed out, setup failed) | as any other class B: a queued job is waited for, and one that ended without running is re-run alone |
+| class B on a **macOS** job (queued, no runner, cancelled, timed out, setup failed) | merges anyway once every other check is green: no wait and no re-run (Louis, 18 November 2026; CLAUDE.md) |
 
 ## 4. A red check that won't recover
 

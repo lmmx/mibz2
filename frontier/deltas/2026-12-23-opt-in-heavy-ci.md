@@ -9,9 +9,11 @@ evidence: docs/notebook/2026-12-23-opt-in-heavy-ci/; tests/test_ci_gate.py; .git
 
 **What changed:** a push runs frontier, attribution and pre-commit. The `ready` label (`coord.py ready`) requests the rest for that head. `coord.py checks` now runs master's `.github/ci_gate.py`, which lists every check in `.github/ci_checks.json` as validated, omitted, pending, never run or failed, and passes only the first two. `ci_scope.py` decides relevance, unmodified, so #3933 slots in. Tests assert that the table equals the workflows, and that each guard is needed.
 
-**Also repaired:** cells-gap.yml had last run on 24 November and failed on master since `just submit` began passing an absolute path. Its test now compares the file, not the spelling.
+**Also repaired:** the site preview, whose action ignores `labeled` and so deployed nothing. And cells-gap.yml had last run on 24 November and failed on master since `just submit` began passing an absolute path. Its test now compares the file, not the spelling.
 
-**Waivers it replaces:** queue-only pull requests, content that CI had already passed, jobs argued to be out of reach, and macOS jobs without a runner. Each now needs its own pass, or the classifier's omission.
+**Exceptions kept** (owner, 24 December 2026): a macOS job that no project step of ran, a queue-only diff, and a blog-only diff's `look` and preview. The gate shows each as `excepted`, never validated. A failure at the head stands until that job passes, whatever was re-run or unlabelled since. The queue's own test and `check_prose.py` are run by the gate, not taken on trust. Workstation admission reads none of it; tests run its own code on the same heads.
+
+**Replaced:** jobs argued to be out of reach are omitted by the classifier, and content that CI passed at another head is checked again.
 
 **What's next:** `frontier/OPERATIONS.md` is held by research-ci-scope; its merge-gate section is folded once that hold ends, before this merges. Independent review at the exact head. After landing: relabel pull requests in flight, check one research-only head live, and add the "after" latency to the notebook.
 

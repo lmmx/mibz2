@@ -69,8 +69,11 @@ nothing measured changed that wasn't meant to.
 the `ready` label requests the rest for that exact head. `coord.py checks` then decides, job by job
 (frontier/OPERATIONS.md, "The merge gates"). A job the diff can't reach is omitted because the
 classifier says so, not on an author's argument, and a pass at an earlier head is not carried
-forward. This replaces the waivers of 17 and 18 November 2026 for queue-only PRs, content that CI
-has already passed, and jobs the diff can't reach.
+forward.
+
+**The standing exceptions are unchanged:** a queue-only PR, a macOS job that never got a runner, and
+a blog-only PR's `look` and preview are not waited for. The gate applies them, lists each as
+*excepted*, never as validated, and never excepts a failure. Name them in the squash message.
 
 **A red check** is handled by `docs/team/CI-INCIDENTS.md`. It classifies the failure from its
 log, re-runs only the failed job, paced to the outage, and records which checks did not run. It
