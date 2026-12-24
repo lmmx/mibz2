@@ -13,10 +13,6 @@ use super::{seq_is_injective, Runs, CAP, STEPS};
 use crate::open::{self, OpenCells, RankQueues, LIMIT};
 use crate::Kernels;
 
-/// Strips (runs of more than `LIMIT` rows) a block can hold, with the two pieces the primary
-/// row can cut one into
-const MAX_STRIPS: usize = 900_000 / (LIMIT as usize + 1) + 4;
-
 /// The least symbols worth an attempt: one for every `MIN_SHARE` rows the block may have. What
 /// the front saves grows with its runs, and a block of a few long runs would pay for the queues'
 /// buffer and then be refused. (Wikidata's full blocks have 7% and more; `runs` has 1.8%.)
@@ -99,7 +95,8 @@ pub(crate) fn try_front(
 /// - `next` holds `in_out` links, and a link is written only for a chunk taken. `cuts` holds
 ///   `EPOCHS` rows of 256, and a crossing with `epoch == EPOCHS` returns before it writes one: thin
 ///   runs are not held to `max_len` as they come, only at the end.
-/// - Strips: each push checks the reserved end.
+/// - Strips: each push checks the reserved end. (A strip has more than `LIMIT` rows and all of them
+///   fit `max_len`, but for the pieces the primary row cuts, so the reserve is enough.)
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 unsafe fn front(
@@ -200,7 +197,9 @@ unsafe fn front(
         dst.resize(b.max_len + 16 + SPARE, 0);
     }
     let sr = &mut f.ranks;
-    let strip_cap = (m_syms + 4).min(MAX_STRIPS);
+    // (by the block's bound, not its symbols: one size for every block of a file, so the list is
+    // allocated once)
+    let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
     sr.strips.clear();
     sr.strips.reserve(3 * strip_cap);
     let strip0 = sr.strips.as_mut_ptr();

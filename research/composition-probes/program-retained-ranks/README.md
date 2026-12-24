@@ -157,3 +157,14 @@ as dense keeps at most 27% of its rows, so its full chunks and one part-filled c
 95% bound below 1 at `-1` and `-2`, and at most 1.015 at `-3` and `-4`; `fixed` over `ranks` (this front before the repair) has an upper
 bound of at most 1.015 on Wikidata x1, 40 rounds. Outputs agree. Peak RSS of `fixed` at most 1.02 of `once` on Wikidata x4.
 The reviewer's trial of the same change gave 0.704 at `-1` and 0.720 at `-2`, so I predict 0.68 to 0.76 there, and x1 within 1%.
+
+**Read back** (`results/small-blocks-vm.txt`). `-1` 0.696 [0.691, 0.701], `-2` 0.726 [0.719, 0.732], `-3` 0.985 [0.972, 0.998], x1 0.994 [0.985, 1.002] of
+the unrepaired front, peak RSS on x4 1.002. **`-4` fails**: 1.012 [0.998, 1.025], limit 1.015.
+
+**Why.** No work is repeated at `-4`: all 147 blocks are taken, in 12% fewer instructions. Later calls take about 450 more page faults, and the
+system time cancels the gain. With glibc's mmap and trim thresholds fixed, `-3` and `-4` take 0.88 and 0.92 of the base's time.
+The front reserves its strip list by each block's symbol count, so a longer block reallocates it.
+
+**Second repair, frozen before timing.** Reserve by the block's bound instead, `max_len / 17 + 4` strips: the same for every block of a file, and
+never more than before at full size. The same limits apply, on 24 fresh rounds at each level and 40 on x1. If `-4` fails again, the front declines
+blocks bounded under 500,000 rows. If the limits hold, the recipe gains recompressed Wikidata at `-1`, `-2` and `-4`.
