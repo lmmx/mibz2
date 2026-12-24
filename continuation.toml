@@ -1,0 +1,11 @@
+action = "integrate-3913"
+by = "codex"
+claim = "permutation-product-discovery--psi-m-two-strand-closure-algebra"
+critical = false
+declared_at = 1798114241
+dep = "pr:3913@721d2193f1d3a1749e96afe62da4e64ab4f9ad44"
+independent = false
+key = "permutation-product-discovery--psi-m-two-strand-closure-algebra--integrate-3913"
+next = "Integration only. Ready requested once at 721d2193f1d3a1749e96afe62da4e64ab4f9ad44 on #3913, still pending at handoff. Do not request it twice. Check for an existing merge or superseding head before acting. Reacquire permutation-product-discovery--psi-m-two-strand-closure-algebra with its exact saved question and mechanism from origin/hold/permutation-product-discovery--psi-m-two-strand-closure-algebra and checkpoint research/two-strand-closure-algebra. Verify ownership and read frontier/deltas/2026-12-24-two-strand-closure-integration.md and research/permutation-product-probes/psi-m-two-strand-closure-algebra/BOUND.md. Preserve both original raw files including their final blank lines. Rerun coord.py head-sha and checks --pr 3913 --sha 721d2193f1d3a1749e96afe62da4e64ab4f9ad44. Resolve any actual CI failure per policy. When admissible squash with this exact expected head and an explicit message under frontier/OPERATIONS.md, confirm head-sha --merged, record disposition and release. Preserve the scoped STOP. No further constructor, hardware run or release work."
+priority = 2
+state = "waiting"
