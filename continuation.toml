@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--long-phase-fold"
+critical = false
+declared_at = 1798104468
+dep = "pr:4002@29531a274fa15d08725b9a8b8f88f4b3c4acd375"
+independent = false
+key = "decoder-composition--long-phase-fold--integrate"
+next = "CI requested once at 29531a274fa15d08725b9a8b8f88f4b3c4acd375. Reacquire decoder-composition --investigation long-phase-fold --mechanism tile-phase-interior-fold --checkpoint research/long-phase-fold and carry PR #4002 through checks, expected-head squash and post-merge verification. Preserve the scoped STOP. No queue."
+priority = 2
+state = "waiting"
