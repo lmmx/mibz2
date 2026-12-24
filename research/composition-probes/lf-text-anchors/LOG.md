@@ -607,3 +607,10 @@ and comparison, verify the same landing and sample operations in
 the binary. Predict the supplied-table-only route loses even after
 eliminating the pre-output. A pass would motivate a lower-query
 builder. Either way charge all of K12 when reporting a decoder.
+
+L implementation. Train pinned CPU 3, other own probes paused,
+fast16.rs, opt-level 3 +popcnt. Every mark and every marked block
+passes leaf and aggregate checks. Same counts with 0.28193 n pooled
+bytes. Base 1.416, builder 9.578, sample 2.403, pre-emit 0.385 and
+RLE1+CRC 0.734 ns/B. Stop before integration into a fresh paired
+screen. This licenses the final K13 comparison as recorded above.
