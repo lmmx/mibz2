@@ -1,0 +1,16 @@
+normal 72eca5101e221c14127be180f1126c37ce1cc5107401c6ad655bbfde7d6f4f65
+0000000000035e40 <frontier::overlap::Tape<_>::chain>: 01f979f6e7516ae611b0bf3a974d8c20a88590a7d546b28306adac1c58da6dd8 1570 popcnt 0 software mask 66
+0000000000037850 <frontier::overlap::Tape<_>::chain>: dfe6ed41a30abe649e3c31499758e4071b05ed569008f993a95fd00010b4be16 553 popcnt 0 software mask 18
+0000000000038160 <frontier::overlap::Tape<_>::expand>: 2c29e2975951c9d16b6462462e15d6d71737f5fa85d6e185fe1344b0a23632ec 280 popcnt 0 software mask 0
+00000000000385d0 <frontier::overlap::Tape<_>::sample>: 708fa2e545c1cbe37acc29fc154c52b79ff9fa6d1d475873d3062b50353325db 111 popcnt 0 software mask 0
+0000000000038780 <frontier::overlap::Tape<_>::sample>: 79c66f152ecaa6f21635131b483885a5fdeeea9b145a56f380e3bce9edb98a57 100 popcnt 0 software mask 0
+0000000000038900 <frontier::overlap::Tape<_>::sample>: 7a26538f35bb5e68a0a3a646c03e2de60b59ffd0aee8ff7b8789dc1773615f04 163 popcnt 0 software mask 2
+0000000000038bb0 <frontier::overlap::Tape<_>::sample>: c77bf485ea7bbb9303a82db3c40ee10dd0c9d99b77781f1a6739ae9cc69815e9 156 popcnt 0 software mask 2
+pop b709fb0ccc84aa6381edceb93dd9be822749f7b253716833cf1f44a3b8c515b0
+0000000000035e40 <frontier::overlap::Tape<_>::chain>: 2ae67fff99e1b4cef67be4c4efbc0cbb6fcccaf6d264f111a375d45adad356e1 966 popcnt 33 software mask 0
+0000000000036d40 <frontier::overlap::Tape<_>::chain>: 068e1b872ff3ec48b2ef0ba7cd1ce819b8f7352ae5655234040fbe7237e549c0 400 popcnt 9 software mask 0
+00000000000373a0 <frontier::overlap::Tape<_>::expand>: 29317c13b913ebd41644dd17113c2a6db9dd9eb2945eb2deb9269d7251f9f959 280 popcnt 0 software mask 0
+0000000000037810 <frontier::overlap::Tape<_>::sample>: 97febebe84902e06d0bd637dc71644926225e482e65a8dfe8a4a9051252f45d6 111 popcnt 0 software mask 0
+00000000000379c0 <frontier::overlap::Tape<_>::sample>: 9d79ca5de8aa37f99c7f07aefc89eaff39a5daf8df2746a1949685f8c99300a0 100 popcnt 0 software mask 0
+0000000000037b40 <frontier::overlap::Tape<_>::sample>: 1424728ef7406fc94a7bc3d76cdc5b2ac6969825969897815703e1157d519fa7 147 popcnt 1 software mask 0
+0000000000037d90 <frontier::overlap::Tape<_>::sample>: f2f567b3085df3e409f04d52e25a24d347f499de0d06aabdf9266b468b78f42c 140 popcnt 1 software mask 0

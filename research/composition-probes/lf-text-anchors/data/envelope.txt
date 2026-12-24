@@ -1,0 +1,18 @@
+×4 core-ms before reservation 1020.7106 non-Open excluded 0.05093 touch 165.3471 5% target 84.3825
+tariff choice touch wins_train wins_held selected saved_core_ms whole_pct
+serial regular reserved 2 3 5 1.09062 0.06462
+serial regular waived 24 49 73 19.42579 1.15106
+serial exposed reserved 13 15 28 15.89211 0.94167
+serial exposed waived 83 106 189 82.66966 4.89851
+serial six reserved 0 0 0 0.00000 0.00000
+serial six waived 0 0 0 0.00000 0.00000
+serial fixed16 reserved 0 0 0 0.00000 0.00000
+serial fixed16 waived 0 0 0 0.00000 0.00000
+fast regular reserved 115 116 231 300.23223 17.78995
+fast regular waived 117 116 233 465.36538 27.57474
+fast exposed reserved 117 116 233 370.98474 21.98232
+fast exposed waived 117 116 233 536.33181 31.77979
+fast six reserved 110 116 226 152.33001 9.02616
+fast six waived 116 116 232 315.36153 18.68642
+fast fixed16 reserved 110 116 226 152.23850 9.02073
+fast fixed16 waived 116 116 232 315.24617 18.67959

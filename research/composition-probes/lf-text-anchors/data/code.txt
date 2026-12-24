@@ -1,0 +1,32 @@
+powers 5c752b6587273ad44641398a123291e61d96205e2f42a2f3f841d43d9b523c74 default target
+powers::Map::square cd566109cf84945d15eda78a3b5a5e9e7d558ea51b803141b489877ed16f3ad7 407 ops vector 0 pclmul 0 popcnt 0 shifts 5 calls -
+powers::Map::samples a2f254641b34d71a1c92f1fc4d93fcedf48c619918945d344b0331f7b633701c 154 ops vector 0 pclmul 0 popcnt 0 shifts 2 calls -
+powers::emit d403e1bed526e71dc30210a67ffd8ed9b34f355002ce9cbf8ff359c864d32b70 210 ops vector 0 pclmul 0 popcnt 0 shifts 3 calls -
+frontier c7ea1626959ce667d00aa9b6f3737c1a6c8bc55351a95fa8b5a14ae3b63ff225 default target
+frontier::Jump<_>::fill 6f754cb4eed02f5b5b783f1bb8c2c4f5e21ff94579a09f54e413f29323bcd8b1 270 ops vector 0 pclmul 0 popcnt 0 shifts 22 calls -
+frontier::Jump<_>::fill c10490617714d47d96bb6ea76eb30b23e6b3ad73473b72e6857701220f6ab91a 382 ops vector 0 pclmul 0 popcnt 0 shifts 41 calls -
+frontier::Jump<_>::fill 76b3166abf40e77cd2a974487c18a6c8a962019813ff5c0d65cf0f3722c9a94a 296 ops vector 0 pclmul 0 popcnt 0 shifts 22 calls -
+frontier::Jump<_>::fill 4d75e399a634569e6a70ced57bef185edb1f253dd07897560e1286aad2f3e37e 271 ops vector 0 pclmul 0 popcnt 0 shifts 21 calls -
+frontier::run dd460253d235c996021e5b0fc46852b36b4556e4ac7743a5273d97b678c9f6d6 1764 ops vector 0 pclmul 0 popcnt 0 shifts 90 calls -
+frontier::run 98130ef3f7fdcf231ce6ade175550d86ba55790f853f0f4fc14761f988aea902 1506 ops vector 0 pclmul 0 popcnt 0 shifts 52 calls -
+frontier::run d120cb7aa557aeaa0748f56967683499266e22fe80b5b3fa039b291d3c2cbcfd 1462 ops vector 0 pclmul 0 popcnt 0 shifts 49 calls -
+frontier::run ab8368bf7c4325028f4a534167f3fd5c472da91db1d9cb3304ac880fc61b6201 1458 ops vector 0 pclmul 0 popcnt 0 shifts 52 calls -
+jump-direct/target/release/mibz2 512402d4c68a3bb5a3f34226eaba88a811de6234113d44a5948496899b6f3362 default target
+mibz2::runs::front_compact 036c98844c2eabb186e71bbf07c1cc717e4c3b399bfaffad86252ecb850b13c3 435 ops vector 0 pclmul 0 popcnt 0 shifts 10 calls mibz2::runs::front_avx2_u8
+mibz2::crc::clmul_update 7c1b84466915a7d55eaf0b8f3734d6b6716d90ba341b290dd565bca3fd552997 237 ops vector 0 pclmul 8 popcnt 0 shifts 9 calls -
+mibz2::open::out_tail_tour::Arena::chase_pages 932996bc4448ee7a4440bad124d835dd940184e89822f8e52fd854a06ac44735 285 ops vector 0 pclmul 0 popcnt 0 shifts 5 calls mibz2::open::out_tail_tour::Arena::run_out_u16_const_bits,mibz2::open::out_tail_tour::Arena::run_out_u16_v2_fast
+mibz2::open::out_tail_tour::spell_inline_long_avx2 c05a96940a3326119257a50d7fd369b3f127bc3841ccf6b090031fabeafd8cd3 160 ops vector 22 pclmul 0 popcnt 0 shifts 4 calls mibz2::open::out_tail_tour::copy_long_small_cold
+mibz2::open::out_tail_tour::program::Program::independent 1bbc495d1ac0efa95dfb6f809ea1e218b7c956b4edfdc593b648ab5aaf84bcc0 393 ops vector 0 pclmul 0 popcnt 0 shifts 14 calls mibz2::crc::clmul_update,mibz2::crc::update,mibz2::open::out_tail_tour::spell_program_page
+mibz2::open::out_tail_tour::program::Program::emit 5787c45af0e6935add197f073307b31dd1105acedb37f94d8e68ba8a8f3cd5df 306 ops vector 0 pclmul 0 popcnt 0 shifts 4 calls mibz2::crc::clmul_update,mibz2::crc::update,mibz2::open::out_tail_tour::spell_program_page
+mibz2::jump::expand de32a43146db4f9d31734cc3a857f42819c7692abd71e96b3526708432f053ce 919 ops vector 0 pclmul 0 popcnt 0 shifts 11 calls mibz2::jump::Jump<_>::make,mibz2::jump::Jump<_>::sample,mibz2::jump::Jump<_>::write,mibz2::jump::Runs::new
+mibz2::open::out_tail_tour::program::Program::record 6dd9a78b4ba6f021bb84787f2987a6edaf7dbd351c0d3eaa5b22158c8d354806 192 ops vector 0 pclmul 0 popcnt 0 shifts 2 calls mibz2::open::out_tail_tour::Arena::chase_pages
+mibz2::jump::paid 5316accc11cd680a45712c5a98c2e2e59437dd3cfa67c8d2a232b88e1d0f5bf0 650 ops vector 0 pclmul 0 popcnt 0 shifts 23 calls mibz2::jump::Jump<_>::fill,mibz2::jump::Runs::new
+mibz2::jump::paid 522eece013ba540f1d3a91230e8873287e84937001492986c2eb20d4587e3e16 74 ops vector 0 pclmul 0 popcnt 0 shifts 0 calls mibz2::jump::Jump<_>::make,mibz2::jump::Jump<_>::sample,mibz2::jump::Jump<_>::write,mibz2::jump::Runs::new
+mibz2::jump::Jump<_>::make 2171ce07c54ecb1549fe398e0719475bcb612232cbeeda553be0252fdc444a65 452 ops vector 0 pclmul 0 popcnt 0 shifts 17 calls mibz2::jump::Jump<_>::fill
+mibz2::jump::Jump<_>::sample a81a8b6bb14ecf9f4640b22bbc5237ba1f773552f99f33d547f0033807ee50f5 131 ops vector 0 pclmul 0 popcnt 0 shifts 7 calls -
+mibz2::jump::Jump<_>::write 18298704f361d64c1909648fdc24e425f1814027387b9def6d39ab3c8fff0f43 81 ops vector 0 pclmul 0 popcnt 0 shifts 3 calls -
+mibz2::jump::Jump<_>::fill 2f520187e15812f313a1b8a2d2490284e36ba0e0f94012eb281649046ab8a393 292 ops vector 0 pclmul 0 popcnt 0 shifts 22 calls -
+mibz2::jump::Jump<_>::fill 3ea883d3003caddbdbb96ea0a7f5428efd5920aed3b63e7c5d0a902d3690dd89 267 ops vector 0 pclmul 0 popcnt 0 shifts 21 calls -
+mibz2::open::out_tail_tour::spell_program_page e33322bd580c86ef54fd5f15012f6da55eea390e8c73a060fde2d1a00e30e4d1 246 ops vector 0 pclmul 0 popcnt 0 shifts 7 calls mibz2::open::out_tail_tour::spell_inline_long_avx2,mibz2::open::out_tail_tour::spell_inline_long_portable
+mibz2::placed::contiguous::budget::attempt_budget 29e3e095eb1373b3ce16fdd59b9eca309b596c124769c6a30089f34ae267715f 2684 ops vector 0 pclmul 0 popcnt 0 shifts 38 calls mibz2::Kernels::detect,mibz2::bits::Reg::refill_slow,mibz2::block::read_item,mibz2::placed::contiguous::Decode::epoch::{{closure}},mibz2::pooled::find_blocks
+mibz2::jump::run 020f62873457e604366af207b103b10428fb92ac792ac4c8cd81c356ac42b52b 1518 ops vector 0 pclmul 0 popcnt 0 shifts 11 calls mibz2::decode_parallel_shaped,mibz2::placed::contiguous::budget::attempt_budget

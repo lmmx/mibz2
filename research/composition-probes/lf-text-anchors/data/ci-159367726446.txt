@@ -1,0 +1,37 @@
+https://github.com/lmmx/mibz2/actions/runs/51564541264/job/159367726446
+8c133ddaedcaf320187289be100beef21e547a26 general-dispatch.yml rounds=6
+2026-12-24T10:29:48.3757420Z Model name:                              Intel(R) Xeon(R) 6973P-C
+2026-12-24T10:29:48.6993993Z cores: 2 of 4 CPUs
+2026-12-24T10:29:49.2025588Z r0 wikidata     t=4 mibz2-whole+general wall   0.216 cpu   0.393 rss   225MB others 0.36 steal 0.0%
+2026-12-24T10:29:49.6356792Z r0 wikidata     t=4 mibz2-whole+older wall   0.178 cpu   0.516 rss   242MB others 0.00 steal 0.0%
+2026-12-24T10:29:50.8786057Z r0 wikidata     t=4 mibz2-whole      wall   0.194 cpu   0.544 rss   244MB others 0.03 steal 0.0%
+2026-12-24T10:29:54.4821310Z r1 wikidata     t=4 mibz2-whole+older wall   0.181 cpu   0.524 rss   241MB others 0.00 steal 0.0%
+2026-12-24T10:29:55.6908372Z r1 wikidata     t=4 mibz2-whole      wall   0.171 cpu   0.507 rss   244MB others 0.00 steal 0.0%
+2026-12-24T10:29:56.1561963Z r1 wikidata     t=4 mibz2-whole+general wall   0.203 cpu   0.371 rss   225MB others 0.04 steal 0.0%
+2026-12-24T10:30:00.5431805Z r2 wikidata     t=4 mibz2-whole      wall   0.171 cpu   0.521 rss   243MB others 0.00 steal 0.0%
+2026-12-24T10:30:01.0135135Z r2 wikidata     t=4 mibz2-whole+general wall   0.203 cpu   0.371 rss   225MB others 0.04 steal 0.0%
+2026-12-24T10:30:01.4461705Z r2 wikidata     t=4 mibz2-whole+older wall   0.169 cpu   0.512 rss   242MB others 0.00 steal 0.0%
+2026-12-24T10:30:05.3956517Z r3 wikidata     t=4 mibz2-whole      wall   0.178 cpu   0.528 rss   241MB others 0.07 steal 0.0%
+2026-12-24T10:30:05.8830271Z r3 wikidata     t=4 mibz2-whole+general wall   0.227 cpu   0.406 rss   225MB others 0.06 steal 0.0%
+2026-12-24T10:30:06.3169494Z r3 wikidata     t=4 mibz2-whole+older wall   0.173 cpu   0.533 rss   243MB others 0.04 steal 0.0%
+2026-12-24T10:30:10.3143419Z r4 wikidata     t=4 mibz2-whole      wall   0.190 cpu   0.546 rss   243MB others 0.00 steal 0.0%
+2026-12-24T10:30:10.7851743Z r4 wikidata     t=4 mibz2-whole+general wall   0.213 cpu   0.385 rss   225MB others 0.02 steal 0.0%
+2026-12-24T10:30:11.2316491Z r4 wikidata     t=4 mibz2-whole+older wall   0.180 cpu   0.525 rss   244MB others 0.00 steal 0.0%
+2026-12-24T10:30:15.5623377Z r5 wikidata     t=4 mibz2-whole      wall   0.186 cpu   0.537 rss   241MB others 0.00 steal 0.0%
+2026-12-24T10:30:16.8065896Z r5 wikidata     t=4 mibz2-whole+older wall   0.183 cpu   0.524 rss   240MB others 0.08 steal 0.0%
+2026-12-24T10:30:17.2721635Z r5 wikidata     t=4 mibz2-whole+general wall   0.205 cpu   0.373 rss   226MB others 0.08 steal 0.0%
+2026-12-24T10:30:58.7411039Z ## General rule against the older route: ubuntu-latest
+2026-12-24T10:30:58.7411568Z Model name:                              Intel(R) Xeon(R) 6973P-C
+2026-12-24T10:30:58.7585169Z | arm | corpus | threads | CPUs | rounds | general / older wall | 95% interval | hashes |
+2026-12-24T10:30:58.7586078Z | mibz2 | random | 2 | 0,2 | 6 | 0.9642 | [0.9197, 1.0108] | same |
+2026-12-24T10:30:58.7586415Z | mibz2 | random | 4 | all | 6 | 0.9605 | [0.9215, 1.0013] | same |
+2026-12-24T10:30:58.7586717Z | mibz2 | text | 2 | 0,2 | 6 | 1.0068 | [0.9012, 1.1248] | same |
+2026-12-24T10:30:58.7587029Z | mibz2 | text | 4 | all | 6 | 1.0176 | [0.9785, 1.0582] | same |
+2026-12-24T10:30:58.7587343Z | mibz2 | wikidata | 2 | 0,2 | 6 | 1.0141 | [0.9630, 1.0680] | same |
+2026-12-24T10:30:58.7587663Z | mibz2 | wikidata | 4 | all | 6 | 1.0061 | [0.9937, 1.0187] | same |
+2026-12-24T10:30:58.7588248Z | mibz2-inmem | random | 4 | 0,1,2,3 | 6 | 1.1660 | [1.0920, 1.2451] | same |
+2026-12-24T10:30:58.7588654Z | mibz2-inmem | text | 4 | 0,1,2,3 | 6 | 1.0558 | [0.9865, 1.1299] | same |
+2026-12-24T10:30:58.7589009Z | mibz2-inmem | wikidata | 4 | 0,1,2,3 | 6 | 1.1986 | [1.1260, 1.2758] | same |
+2026-12-24T10:30:58.7589387Z | mibz2-whole | random | 4 | 0,1,2,3 | 6 | 1.1861 | [1.1369, 1.2375] | same |
+2026-12-24T10:30:58.7589734Z | mibz2-whole | text | 4 | 0,1,2,3 | 6 | 1.0986 | [0.9230, 1.3076] | same |
+2026-12-24T10:30:58.7590099Z | mibz2-whole | wikidata | 4 | 0,1,2,3 | 6 | 1.1886 | [1.1192, 1.2624] | same |
