@@ -28,6 +28,12 @@ const MIN_SHARE: usize = 25;
 /// the queues' buffer is touched. (Chosen on `runs`, whose one large block has 17.7%.)
 const MAX_LITERALS: usize = 16;
 
+/// Room beyond the block's length for a part-filled chunk of every byte. A small block's own length
+/// holds fewer chunks than it may have bytes in use (48 at 100,000 rows), and running out costs the
+/// whole attempt. With this room a block that keeps at most 27% of its rows (`Cap::dense`) cannot
+/// run out: its full chunks hold `CHUNK` ranks each, so the block's own length has room for them.
+const SPARE: usize = 256 * 2 * open::STRIDE;
+
 /// A block's strips and totals beside its queues
 #[derive(Default)]
 pub(crate) struct Ranks {
@@ -90,8 +96,9 @@ pub(crate) fn try_front(
 ///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
 ///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has `cur == end == 0` and nothing is stored
 ///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
-/// - `next` holds `in_out` links; `cuts` one row of 256 for each 2^16 retained rows a block of
-///   900,000 can have, and `epoch` cannot pass it: rows are checked against `max_len` first.
+/// - `next` holds `in_out` links, and a link is written only for a chunk taken. `cuts` holds
+///   `EPOCHS` rows of 256, and a crossing with `epoch == EPOCHS` returns before it writes one: thin
+///   runs are not held to `max_len` as they come, only at the end.
 /// - Strips: each push checks the reserved end.
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
@@ -189,8 +196,8 @@ unsafe fn front(
     if literals * 100 > b.max_len * MAX_LITERALS {
         return None;
     }
-    if dst.len() < b.max_len + 16 {
-        dst.resize(b.max_len + 16, 0);
+    if dst.len() < b.max_len + 16 + SPARE {
+        dst.resize(b.max_len + 16 + SPARE, 0);
     }
     let sr = &mut f.ranks;
     let strip_cap = (m_syms + 4).min(MAX_STRIPS);
@@ -470,8 +477,12 @@ mod tests {
 
     /// Every output against a row-by-row model, and the record count against the shipped front's
     fn check(runs: &[(u8, u32)], p: u32) {
-        let b = symbols(runs, p, N9);
-        let (mut r, mut out) = (Runs::default(), vec![0xA5u8; N9 + 16]);
+        check_in(runs, p, N9, vec![0xA5u8; N9 + 16]);
+    }
+
+    fn check_in(runs: &[(u8, u32)], p: u32, max_len: usize, mut out: Vec<u8>) {
+        let b = symbols(runs, p, max_len);
+        let mut r = Runs::default();
         // SAFETY: `on` has checked the CPU's features
         let records = unsafe { front(&b, &b.syms.bytes, &mut r, &mut out) }.expect("taken");
         let n: u32 = runs.iter().map(|r| r.1).sum();
@@ -643,6 +654,37 @@ mod tests {
         }
     }
 
+    /// A small block with most byte values in use, in a buffer the front sizes itself: more queues
+    /// than its own length has chunks. And a block that keeps nearly every row, the only kind left
+    /// that runs out of them
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_has_a_chunk_for_every_byte_of_a_small_block() {
+        if !on() {
+            return;
+        }
+        for max_len in [65_536, 100_000, 200_000] {
+            let own = max_len / (2 * open::STRIDE);
+            // thin runs of every byte value in turn, then one strip to fill the block
+            let mut runs: Vec<(u8, u32)> = (0..max_len as u32 / 50)
+                .map(|i| ((i % 251) as u8, 1 + i % 16))
+                .collect();
+            let thin: u32 = runs.iter().map(|r| r.1).sum();
+            runs.push((252, max_len as u32 - thin));
+            assert!(251 > own);
+            for p in [0, thin, max_len as u32 - 1] {
+                check_in(&runs, p, max_len, Vec::new());
+            }
+        }
+        let kept: Vec<(u8, u32)> = (0..N9 as u32 / 16).map(|i| ((i % 2) as u8, 16)).collect();
+        let b = symbols(&kept, 0, N9);
+        assert!(N9 / open::CHUNK > (N9 + 16 + SPARE) / (2 * open::STRIDE));
+        // SAFETY: `on` has checked the CPU's features
+        assert!(
+            unsafe { front(&b, &b.syms.bytes, &mut Runs::default(), &mut Vec::new()) }.is_none()
+        );
+    }
+
     /// Symbols no encoder writes: whenever this front finishes, so does the shipped one, with the
     /// same rows and records
     #[cfg(not(miri))]
@@ -704,9 +746,6 @@ mod tests {
         let mut wraps: Vec<(u8, u32)> = (0..2048).map(|i| (3 + (i % 2) as u8, 1 << 21)).collect();
         wraps.push((9, 100));
         assert!(run(&symbols(&wraps, 5, N9), N9).is_none());
-        // no chunk left: two bytes' queues in a buffer of one chunk
-        assert!(run(&symbols(&runs, 0, 2 * open::STRIDE - 16), 0).is_none());
-        assert!(run(&symbols(&runs, 0, 4 * open::STRIDE - 16), 0).is_some());
         // more literals than the front takes on
         let thin: Vec<(u8, u32)> = (0..1700).map(|i| (3 + (i % 2) as u8, 5)).collect();
         assert!(run(&symbols(&thin, 0, 11_000), N9).is_some());
