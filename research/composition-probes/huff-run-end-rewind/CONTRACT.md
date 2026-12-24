@@ -56,3 +56,11 @@ shortfall continues with W1's loop; a surplus over 15 symbols rewinds in a loop.
 the table statistic's construction is charged.
 
 Predictions: 25 ns or less a run (from 42), Wikidata 0.90-0.95, text 0.85-0.95.
+
+## Addendum 2 (after W3's even-block timing: no arm at or below 1.000 on both corpora)
+
+Callgrind shows why: on text the counted loop falls short in about 45% of runs and overshoots by
+more than 15 symbols in about 28%, so lookups a group spread far wider than the table's own model.
+Before trying a better predictor, bound every predictor with an oracle: arm **W3o** is W3 given
+each run's exact batch count, free of charge. It is a ceiling, never a candidate. If W3o does not
+reach 0.970 on even Wikidata in both builds, no batch-count predictor can, and the mechanism stops.

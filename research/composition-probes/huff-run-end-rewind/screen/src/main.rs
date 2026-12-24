@@ -24,6 +24,7 @@ pub(crate) struct Block {
     data: Vec<u8>,
     end: Reg,
     ok: bool,
+    oracle: Vec<u8>,
 }
 
 fn load(path: &str, out: &mut Vec<Block>) {
@@ -78,6 +79,7 @@ fn load(path: &str, out: &mut Vec<Block>) {
             data,
             end: Reg { pos: epos, buf: ebuf, live: elive },
             ok,
+            oracle: Vec::new(),
         });
     }
 }
@@ -184,9 +186,23 @@ arms! {
     "W3a" => w3a::kernel,
     "W3b" => w3b::kernel,
     "W3c" => w3c::kernel,
+    "W3o" => w3o::kernel,
+    "W3r" => w3r::kernel,
 }
 
-use run_arm_gen as run_arm;
+fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
+    if arm == "W3o" {
+        // (a pointer swap a block; the vector is given back below)
+        unsafe {
+            variants::w3::ORACLE = std::ptr::read(&b.oracle);
+            variants::w3::ORACLE_AT = 0;
+            let out = run_arm_gen(arm, b, chunk, patches, syms);
+            std::mem::forget(std::mem::take(&mut *std::ptr::addr_of_mut!(variants::w3::ORACLE)));
+            return out;
+        }
+    }
+    run_arm_gen(arm, b, chunk, patches, syms)
+}
 
 /// Same bit position and the same next bits (the live bits both hold), whatever the refill
 /// schedule (V7's exactness test)
@@ -225,6 +241,29 @@ fn main() {
     let mut patches = Box::<Patches>::default();
     let mut syms = SymBuf::default();
     syms.bytes.reserve(1 << 20);
+
+    // the oracle arm's batch counts, recorded by W3r (padded: a cut-off last run)
+    for (_, blocks) in corpora.iter_mut() {
+        for b in blocks.iter_mut() {
+            syms.bytes.clear();
+            syms.pos256.clear();
+            unsafe { variants::w3::ORACLE = Vec::with_capacity(20_000) };
+            run_arm("W3r", b, &mut chunk, &mut patches, &mut syms);
+            b.oracle = unsafe { std::mem::take(&mut *std::ptr::addr_of_mut!(variants::w3::ORACLE)) };
+            b.oracle.extend([0; 8]);
+        }
+    }
+    if std::env::var_os("HRE_ORACLE_TSV").is_some() {
+        println!("corpus\tblock\tgroup\tm\trate\tbatches");
+        for (name, blocks) in &corpora {
+            for (bi, b) in blocks.iter().enumerate() {
+                for (&(g, m), &n) in b.runs.iter().zip(&b.oracle) {
+                    println!("{name}\t{bi}\t{g}\t{m}\t{}\t{n}", b.tables[g as usize].rate);
+                }
+            }
+        }
+        return;
+    }
 
     // exactness: A against the capture's end state, every arm against A, every block
     for (name, blocks) in &corpora {

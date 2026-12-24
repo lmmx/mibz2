@@ -5,12 +5,19 @@ use crate::a::bits::Reg;
 use crate::a::huff::*;
 use crate::a::ErrorKind;
 
+/// Exact batches of every `decode_run` call of the block being decoded, and the next call
+pub static mut ORACLE: Vec<u8> = Vec::new();
+pub static mut ORACLE_AT: usize = 0;
+
 /// `(T + a * 0.75 * sqrt(T / 2)) * 1024 / 4` for a run of `T = 50 m` symbols: divided by the
 /// table's symbols a lookup (x 1024) it is the batches that cover the run, `a = (A + 1) / 2`
-const NEED: [[u32; 9]; 3] = [
+const NEED: [[u32; 9]; 5] = [
+
     [0, 13280, 26279, 39231, 52160, 65073, 77976, 90870, 103757],
     [0, 13760, 26958, 40063, 53120, 66147, 79151, 92139, 105114],
     [0, 14240, 27637, 40894, 54080, 67220, 80327, 93409, 106471],
+    [0; 9],
+    [0; 9],
 ];
 
 #[allow(clippy::too_many_arguments)]
@@ -30,6 +37,7 @@ fn kernel_m<S: SymSink, const A: usize>(
     let mut ck = *ck_out;
     let eob = h.eob;
     let mut rem_syms = target;
+    let mut extra = 0usize;
 
     // One slow-path symbol `s` at chunk position `at`: the end returns, `256` is patched.
     // A `<= 10`-bit `256` (frequent on `alpha == 258` blocks) is taken here, no call: its
@@ -136,7 +144,16 @@ fn kernel_m<S: SymSink, const A: usize>(
                 step!(batch, bk, true, true, { past!(bk) });
                 ck += bk;
             }}}
-            let nb = if rem_syms == target && target <= 8 * GROUP {
+            let nb = if A == 3 {
+                // (oracle ceiling: the run's exact batch count, free)
+                unsafe {
+                    let n = *(*std::ptr::addr_of!(ORACLE)).get_unchecked(ORACLE_AT) as usize;
+                    ORACLE_AT += 1;
+                    n
+                }
+            } else if A == 4 {
+                0
+            } else if rem_syms == target && target <= 8 * GROUP {
                 (NEED[A][target / GROUP] / h.rate) as usize + 1
             } else {
                 0
@@ -155,6 +172,9 @@ fn kernel_m<S: SymSink, const A: usize>(
             let stop_ck = end_ck.min(CHUNK_STOP + 1);
             while ck < stop_ck {
                 batch4!();
+                if A == 4 {
+                    extra += 1;
+                }
             }
             if ck >= end_ck {
                 break;
@@ -162,6 +182,10 @@ fn kernel_m<S: SymSink, const A: usize>(
             rem_syms = end_ck - ck;
             patches.flush(&chunk[..ck], syms);
             ck = 0;
+        }
+        if A == 4 {
+            // (records the oracle; a batch cut short by a slow entry past the end counts)
+            unsafe { (*std::ptr::addr_of_mut!(ORACLE)).push(extra.min(200) as u8) }
         }
         // rewind the `over` surplus symbols: fast entries only, codes of at most 10 bits
         let over = ck - end_ck;
@@ -240,4 +264,16 @@ pub fn kernel_a10<S: SymSink>(h: &Huff, r: &mut Reg, data: &[u8], chunk: &mut [u
 #[inline(always)]
 pub fn kernel_a15<S: SymSink>(h: &Huff, r: &mut Reg, data: &[u8], chunk: &mut [u8; CHUNK_LEN], p: &mut Patches, ck: &mut usize, syms: &mut S, target: usize) -> Result<bool, ErrorKind> {
     kernel_m::<S, 2>(h, r, data, chunk, p, ck, syms, target)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline(always)]
+pub fn kernel_o<S: SymSink>(h: &Huff, r: &mut Reg, data: &[u8], chunk: &mut [u8; CHUNK_LEN], p: &mut Patches, ck: &mut usize, syms: &mut S, target: usize) -> Result<bool, ErrorKind> {
+    kernel_m::<S, 3>(h, r, data, chunk, p, ck, syms, target)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline(always)]
+pub fn kernel_r<S: SymSink>(h: &Huff, r: &mut Reg, data: &[u8], chunk: &mut [u8; CHUNK_LEN], p: &mut Patches, ck: &mut usize, syms: &mut S, target: usize) -> Result<bool, ErrorKind> {
+    kernel_m::<S, 4>(h, r, data, chunk, p, ck, syms, target)
 }
