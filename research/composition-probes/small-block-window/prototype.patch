@@ -1,0 +1,213 @@
+diff --git a/src/parallel.rs b/src/parallel.rs
+index dedf766e3a..43d1105452 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -51,6 +51,51 @@ pub const SLOTS_PER_THREAD: usize = 4;
+ /// Bytes the scanner's window keeps behind it before it drops them
+ pub(crate) const COMPACT: usize = 4 << 20;
+ 
++/// The rows up to which a block takes no place in the window (`Shared::full`), and as many
++/// such blocks again as the window's `slots` may be in flight. lbzip2 and pbzip2 end each
++/// input chunk they compress with one: 46% of the blocks of Wikimedia's dumps, 22 rows at the
++/// median. Charged a place each, they left the window about half its blocks of real work, and
++/// the workers short of any while the reader was held up. Such a block decodes to at most
++/// 1,200 x 259 / 5 = 62,160 bytes (RLE1's longest runs), and its symbols are copied out of
++/// the pooled buffer they were read into (`detached`), so a place's worth of them stays under
++/// 64 KiB whatever the input.
++const SMALL_ROWS: usize = 1200;
++
++/// The places all the small blocks in flight take between them, at most
++const SMALL_PLACES: u64 = 2;
++
++/// Whether the block's symbols stand for at most `SMALL_ROWS` rows: a literal is one, and a
++/// run is the bijective base-2 number its RUNA (0) and RUNB (1) digits spell
++fn is_small(syms: &SymBuf) -> bool {
++    // (a symbol is a row or more: every full block is settled here, unread)
++    if syms.bytes.len() > SMALL_ROWS {
++        return false;
++    }
++    let (mut rows, mut digit) = (0usize, 1usize);
++    for &s in &syms.bytes {
++        if s <= 1 {
++            rows += digit << s;
++            digit *= 2;
++        } else {
++            rows += 1;
++            digit = 1;
++        }
++        // (checked at every symbol, so `digit` never passes `2 * SMALL_ROWS`)
++        if rows > SMALL_ROWS {
++            return false;
++        }
++    }
++    true
++}
++
++/// A small block's symbols in a buffer of their own size, and the one they were read into,
++/// emptied, for the scanner's next block
++fn detached(syms: &mut SymBuf) -> SymBuf {
++    let own = syms.clone();
++    syms.clear();
++    std::mem::replace(syms, own)
++}
++
+ /// A mark on the decoder's timeline (src/trace.rs), with the `trace` feature only
+ macro_rules! mark {
+     ($kind:ident) => {
+@@ -286,6 +331,10 @@ struct State {
+     /// blocks given a place (the scanner's), and taken by the reader
+     issued: u64,
+     taken: u64,
++    /// whether each block issued and not yet taken is small (`SMALL_ROWS`), in order, and
++    /// how many are
++    small: VecDeque<bool>,
++    small_ahead: u64,
+     /// the number of places once the scanner has ended (its last perhaps an error)
+     end: Option<u64>,
+     cancelled: bool,
+@@ -347,9 +396,11 @@ impl State {
+ 
+     fn new(slots: u64) -> State {
+         State {
+-            ready: Ready::new(slots),
++            ready: Ready::new(2 * slots),
+             issued: 0,
+             taken: 0,
++            small: VecDeque::with_capacity(2 * slots as usize + 1),
++            small_ahead: 0,
+             end: None,
+             cancelled: false,
+             free_out: Vec::new(),
+@@ -377,6 +428,23 @@ impl State {
+         }
+     }
+ 
++    /// The next block's place, given to it
++    fn issue(&mut self, small: bool) -> u64 {
++        let place = self.issued;
++        self.issued += 1;
++        self.small.push_back(small);
++        self.small_ahead += u64::from(small);
++        place
++    }
++
++    /// The block at `taken` handed to the reader
++    fn take(&mut self) {
++        self.taken += 1;
++        if self.small.pop_front() == Some(true) {
++            self.small_ahead -= 1;
++        }
++    }
++
+     /// The reader's error once the decode is cancelled: the terminal failure, if the decode
+     /// failed as a whole, else `Cancelled`
+     fn stopped(&self) -> Error {
+@@ -533,11 +601,13 @@ impl Shared {
+         !st.cancelled
+     }
+ 
+-    /// Whether the scanner must wait before it issues another block: the window full, or
+-    /// the cap's bytes ready and unread with the cap's floor of blocks in flight
++    /// Whether the scanner must wait before it issues another block: the window full (of
++    /// blocks past `SMALL_ROWS`, or of twice its places in all), or the cap's bytes ready
++    /// and unread with the cap's floor of blocks in flight
+     fn full(&self, st: &State) -> bool {
+         let ahead = st.issued - st.taken;
+-        ahead >= self.slots
++        ahead - st.small_ahead + st.small_ahead.min(SMALL_PLACES) >= self.slots
++            || ahead >= 2 * self.slots
+             || self
+                 .cap
+                 .is_some_and(|c| st.ready.bytes >= c.bytes && ahead >= c.floor)
+@@ -1171,7 +1241,7 @@ impl StreamDecoder {
+             }
+             let taken = st.taken;
+             if let Some(res) = st.ready.remove(&taken) {
+-                st.taken += 1;
++                st.take();
+                 self.shared
+                     .ready_bytes
+                     .store(st.ready.bytes, Ordering::Release);
+@@ -1302,13 +1372,17 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+         shared,
+     };
+     let mut sc = Scanner::new(src);
++    // (the plain workers' window only: the teams' was measured as it is)
++    let exempt = shared.cap.is_some() && std::env::var_os("MIBZ2_SMALL").is_some();
++    // the buffer a small block was read into, for the next
++    let mut spare: Option<SymBuf> = None;
+     let finish = |res: Option<Error>| {
+         let mut st = shared.lock();
+         let at = st.issued;
+         match res {
+             Some(e) if e.kind != ErrorKind::Cancelled => {
++                st.issue(false);
+                 st.ready.insert(at, Err(e));
+-                st.issued += 1;
+                 st.end = Some(at + 1);
+             }
+             _ => st.end = Some(at),
+@@ -1334,7 +1408,10 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+                 drop(st);
+                 return finish(None);
+             }
+-            st.free_syms.pop().unwrap_or_default()
++            match spare.take() {
++                Some(syms) => syms,
++                None => st.free_syms.pop().unwrap_or_default(),
++            }
+         };
+         mark!(SlotGot);
+         let next = catch_unwind(AssertUnwindSafe(|| sc.next_compact(syms)))
+@@ -1343,7 +1420,7 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+             Ok(CompactEvent::Block {
+                 index,
+                 bit,
+-                symbols,
++                mut symbols,
+                 ..
+             }) => {
+                 #[cfg(feature = "scan-oracle")]
+@@ -1353,9 +1430,12 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+                         crate::scan_oracle::record_compact(index, &symbols);
+                     }
+                 }
++                let small = exempt && is_small(&symbols.syms);
++                if small {
++                    spare = Some(detached(&mut symbols.syms));
++                }
+                 let mut st = shared.lock();
+-                let place = st.issued;
+-                st.issued += 1;
++                let place = st.issue(small);
+                 drop(st);
+                 mark!(
+                     Issued,
+@@ -1434,8 +1514,7 @@ fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+         #[cfg(not(feature = "trace"))]
+         let _ = syms_bytes;
+         let mut st = shared.lock();
+-        let place = st.issued;
+-        st.issued += 1;
++        let place = st.issue(false);
+         drop(st);
+         mark!(Issued, place, syms_bytes, 0);
+         if !jobs.send_job((place, 0, symbols)) {
+@@ -1490,7 +1569,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+             let _ideal_block = crate::ideal::enter_block(place);
+             super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
+                 let mut st = shared.lock();
+-                if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
++                if syms.bytes.capacity() > SMALL_ROWS && st.free_syms.len() < slots {
+                     st.free_syms.push(syms);
+                 }
+                 if n >= POOLED_FROM {
+@@ -1530,7 +1609,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+         #[cfg(feature = "trace")]
+         let ready_bytes = st.ready.bytes;
+         // (the symbols, where the block failed before its rows were known)
+-        if symbols.syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
++        if symbols.syms.bytes.capacity() > SMALL_ROWS && st.free_syms.len() < slots {
+             st.free_syms.push(std::mem::take(&mut symbols.syms));
+         }
+         drop(st);
