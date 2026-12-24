@@ -14,7 +14,7 @@ On fresh decode_parallel, does walking the construction a declined capture leave
 why = """
 32 of about 2,680 full blocks in 3,532 distinct Wikidata blocks are refused by the November cap and cost 2 to 3 times Open's price on the fallback walk; the benchmark corpus has none, so the cost map cannot show it. On one VM core the refused blocks fall to about half, and blocks whose capture is declined to 0.79, by building Open once instead of up to three times. No new unsafe.
 
-24 December 2026 (research/composition-probes/difficult-block-fallback/README.md): the refused blocks are confined to the start of a dump. 288 windows across a whole one hold 9,849 full blocks and none is over 0.27 n, so the 0.30 n cap can gain at most about 0.1% there. The stop test is unchanged; its 1,200 distinct blocks are the first of a dump, not a sample of it.
+24 December 2026 (research/composition-probes/difficult-block-fallback/README.md): the refused blocks are confined to the start of a dump. 288 windows across a whole one hold 9,849 full blocks and none is over 0.27 n, so the 0.30 n cap can gain at most about 0.1% there. Owner decision, 24 December 2026 (docs/journal/decisions.md): no cap widening on that evidence, so the cap arm does not go ahead and only build-once remains. Its 1,200 distinct blocks are the first of a dump, not a sample of it.
 """
 stop_test = """
 Two arms, judged apart: build-once, and build-once with the 0.30 cap. Correctness first: libbzip2's bytes on every bench corpus, production's exact error on damaged input, the library suite green for each arm.

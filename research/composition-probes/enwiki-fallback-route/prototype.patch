@@ -1,0 +1,542 @@
+diff --git a/examples/st.rs b/examples/st.rs
+new file mode 100644
+index 0000000000..1b78fd25db
+--- /dev/null
++++ b/examples/st.rs
+@@ -0,0 +1,30 @@
++use std::sync::atomic::Ordering::Relaxed;
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    if let Ok(v) = std::env::var("FOLD") { mibz2::fold7::ON.store(true, Relaxed); mibz2::fold7::FOLD.store(v.parse().unwrap(), Relaxed); }
++    let rounds: usize = a[1].parse().unwrap();
++    let mut best = [u64::MAX; 10];
++    let data: Vec<Vec<u8>> = a[2..].iter().map(|f| std::fs::read(f).unwrap()).collect();
++    let (mut wall, mut out) = (f64::MAX, 0);
++    for _ in 0..rounds {
++        for x in &mibz2::st::T { x.store(0, Relaxed) }
++        let t = std::time::Instant::now();
++        out = data.iter().map(|d| mibz2::st::direct(d, 1).unwrap().len()).sum::<usize>();
++        wall = wall.min(t.elapsed().as_secs_f64() * 1e3);
++        for (b, x) in best.iter_mut().zip(&mibz2::st::T) { *b = (*b).min(x.load(Relaxed)) }
++    }
++    if std::env::var("CHECK").is_ok() {
++        // `bzip2 -dc` output beside each stream, as FILE.out
++        for (f, d) in a[2..].iter().zip(&data) {
++            for w in [1, 4] {
++                assert!(mibz2::st::direct(d, w).unwrap() == std::fs::read(format!("{f}.out")).unwrap(), "{f}");
++            }
++        }
++        println!("{} streams equal bzip2's bytes at 1 and 4 workers", data.len());
++    }
++    println!("out {:.1} MB wall {wall:.1} ms", out as f64 / 1e6);
++    for (n, v) in ["scan", "front", "program", "fill", "walk", "rle_plan", "finish"].iter().zip(best) {
++        println!("{n:9} {:8.2} ms  {:.3} ns/B", v as f64 / 1e6, v as f64 / out as f64);
++    }
++    println!("column blocks/steps {} symbols {} records {}", best[7], best[8], best[9]);
++}
+diff --git a/src/bwt.rs b/src/bwt.rs
+index 584ca90467..cc9c096f25 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -211,6 +211,7 @@ impl InverseBwt for Plain {
+ /// the default
+ #[derive(Default)]
+ pub struct Segmented {
++    fold: crate::fold7::Fold,
+     tt: TVector,
+     seg: SegScratch,
+ }
+@@ -232,8 +233,12 @@ impl InverseBwt for Segmented {
+     // table's n rows, and n = ll.len() fits the capacity `ll` already has. So the success
+     // contract holds, and Segmented never falls back.
+     fn invert_in_place(&mut self, ll: &mut Vec<u8>, counts: &[u32; 256], orig_ptr: u32) -> bool {
++        let t = std::time::Instant::now();
+         if build_lf(ll, counts, &mut self.tt) {
++            crate::st::add(3, t);
++            let t = std::time::Instant::now();
+             walk_back_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
++            crate::st::add(4, t);
+         } else {
+             build(ll, counts, &mut self.tt);
+             walk_segments_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
+@@ -255,10 +260,19 @@ impl InverseBwt for Segmented {
+         out: &mut Vec<u8>,
+         k: crate::Kernels,
+     ) -> bool {
++        if crate::fold7::ON.load(std::sync::atomic::Ordering::Relaxed) && k.avx2 && n >= MIN_SEGMENTED && r.is_trusted() {
++            unsafe { self.fold.invert(r, n, orig_ptr, out) };
++            crate::st::cnt(7, self.fold.steps);
++            return true;
++        }
++        let t = std::time::Instant::now();
+         if !crate::runs::fill(r, n, &mut self.tt, k) {
+             return false;
+         }
++        crate::st::add(3, t);
++        let t = std::time::Instant::now();
+         walk_back_room_with_kernels(&mut self.tt, orig_ptr, out, &mut self.seg, k);
++        crate::st::add(4, t);
+         true
+     }
+ 
+@@ -2846,3 +2860,13 @@ pub(crate) mod tests {
+         assert_eq!(in_place, want);
+     }
+ }
++
++pub(crate) fn repeat_cycle_pub(out: &mut [u8], m: usize) {
++    let n = out.len();
++    let mut have = m;
++    while have < n {
++        let take = have.min(n - have);
++        out.copy_within(..take, have);
++        have += take;
++    }
++}
+diff --git a/src/fold7.rs b/src/fold7.rs
+new file mode 100644
+index 0000000000..9015cab786
+--- /dev/null
++++ b/src/fold7.rs
+@@ -0,0 +1,314 @@
++//! research: the backward table with seven letters' successors folded in
++use crate::runs::Runs;
++use std::arch::x86_64::*;
++pub const START: u32 = 1 << 31;
++const LANES: usize = 32;
++const TILE: usize = 128;
++
++#[derive(Default)]
++pub struct Fold {
++    t: Vec<u32>,
++    starts: Vec<u32>,
++    bufs: Vec<Vec<u16>>,
++    next: Vec<usize>,
++    shuf: Vec<[u8; 16]>,
++    pub steps: usize,
++}
++
++fn table() -> Vec<[u8; 16]> {
++    // eight tokens, token i's bytes at 2i (its own) and 2i+1 (the folded letter): the output,
++    // right-aligned, has token 0 last, and each token's own byte before its folded letter
++    (0..256usize)
++        .map(|m| {
++            let mut s = [0x80u8; 16];
++            let mut at = 16;
++            for i in 0..8 {
++                if m >> i & 1 != 0 {
++                    at -= 1;
++                    s[at] = 2 * i as u8 + 1;
++                }
++                at -= 1;
++                s[at] = 2 * i as u8;
++            }
++            s
++        })
++        .collect()
++}
++
++impl Fold {
++    /// # Safety
++    /// AVX2; `r` trusted for `n` rows, `p < n < 2^20`.
++    #[target_feature(enable = "avx2,bmi1,bmi2,popcnt")]
++    pub unsafe fn invert(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>) {
++        if self.shuf.is_empty() {
++            self.shuf = table();
++        }
++        let t0 = std::time::Instant::now();
++        let counts = r.counts_ref();
++        let mut first = [0u32; 256];
++        let mut cum = 0;
++        for c in 0..256 {
++            first[c] = cum;
++            cum += counts[c];
++        }
++        let recs = r.records();
++        self.t.clear();
++        self.t.reserve(n + 16);
++        let t = self.t.as_mut_ptr();
++        {
++            let mut next = first;
++            let lanes = _mm256_setr_epi32(0, 2048, 4096, 6144, 8192, 10240, 12288, 14336);
++            let step = _mm256_set1_epi32(16384);
++            let mut q = 0usize;
++            for &x in recs {
++                let (c, len) = ((x >> 8) as usize, (x & 0xff) as usize);
++                let cur = next[c];
++                next[c] = cur + len as u32;
++                let mut v = _mm256_add_epi32(_mm256_set1_epi32(((c as u32) << 3 | cur << 11) as i32), lanes);
++                let (mut w, end) = (q, q + len);
++                loop {
++                    _mm256_storeu_si256(t.add(w).cast(), v);
++                    w += 8;
++                    if w >= end {
++                        break;
++                    }
++                    v = _mm256_add_epi32(v, step);
++                }
++                q = end;
++            }
++        }
++        self.t.set_len(n);
++        crate::st::add(3, t0);
++        let t0 = std::time::Instant::now();
++        crate::bwt::random_rows(n, 511, &mut self.starts);
++        self.starts.push(p);
++        self.starts.sort_unstable();
++        self.starts.dedup();
++        for &s in &self.starts {
++            *t.add(s as usize) |= START;
++        }
++        // the seven commonest letters
++        let mut order: Vec<usize> = (0..256).filter(|&c| counts[c] > 0).collect();
++        order.sort_unstable_by_key(|&c| std::cmp::Reverse(counts[c]));
++        let mut tag = [0u32; 256];
++        let mut letter = [0u8; 16];
++        for (i, &c) in order.iter().take(FOLD.load(std::sync::atomic::Ordering::Relaxed)).enumerate() {
++            tag[c] = i as u32 + 1;
++            letter[i + 1] = c as u8;
++        }
++        {
++            static MASK: [i32; 16] = [-1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0];
++            let mut next = first;
++            let busy = _mm256_set1_epi32((7 | START) as i32);
++            let keep = _mm256_set1_epi32(START as i32);
++            let zero = _mm256_setzero_si256();
++            let mut q = 0usize;
++            let mut todo = [(0u32, 0u32); 257];
++            for chunk in recs.chunks(256) {
++                let mut k = 0;
++                for &x in chunk {
++                    *todo.get_unchecked_mut(k) = (q as u32, x as u32);
++                    k += usize::from(*tag.get_unchecked((x >> 8) as usize) != 0);
++                    q += (x & 0xff) as usize;
++                }
++                for &(q, x) in todo.get_unchecked(..k) {
++                    let (c, len) = ((x >> 8) as usize, (x & 0xff) as usize);
++                    let mut s = next[c] as usize;
++                    next[c] += len as u32;
++                    let gv = _mm256_set1_epi32(*tag.get_unchecked(c) as i32);
++                    let (mut w, end) = (q as usize, q as usize + len);
++                    loop {
++                        let old = _mm256_loadu_si256(t.add(w).cast());
++                        let e = _mm256_loadu_si256(t.add(s).cast());
++                        let free = _mm256_cmpeq_epi32(_mm256_and_si256(e, busy), zero);
++                        let within = _mm256_loadu_si256(MASK.as_ptr().add(8 - (end - w).min(8)).cast());
++                        let new = _mm256_or_si256(_mm256_or_si256(e, gv), _mm256_and_si256(old, keep));
++                        let v = _mm256_blendv_epi8(old, new, _mm256_and_si256(free, within));
++                        _mm256_storeu_si256(t.add(w).cast(), v);
++                        w += 8;
++                        s += 8;
++                        if w >= end {
++                            break;
++                        }
++                    }
++                }
++            }
++        }
++        crate::st::add(2, t0);
++        let t0 = std::time::Instant::now();
++        self.walk();
++        let t1 = std::time::Instant::now();
++        self.join(n, p, &letter, out);
++        crate::st::add(8, t1);
++        for &s in &self.starts {
++            *t.add(s as usize) &= !START;
++        }
++        crate::st::add(4, t0);
++    }
++
++    #[target_feature(enable = "avx2,bmi1,bmi2,popcnt")]
++    unsafe fn walk(&mut self) {
++        let ns = self.starts.len();
++        let n = self.t.len();
++        if self.bufs.len() < ns {
++            self.bufs.resize_with(ns, Vec::new);
++        }
++        for b in &mut self.bufs {
++            b.clear();
++            b.reserve(n * 2 / ns + TILE);
++        }
++        self.next.clear();
++        self.next.resize(ns, usize::MAX);
++        let t = self.t.as_ptr();
++        let (starts, bufs, next) = (&self.starts, &mut self.bufs, &mut self.next);
++        let mut rows = [0u32; LANES];
++        let mut seg = [usize::MAX; LANES];
++        let mut queued = 0;
++        let mut live = 0;
++        macro_rules! take {
++            ($k:expr) => {{
++                let e = *t.add(starts[queued] as usize) & !START;
++                bufs[queued].push(e as u16);
++                rows[$k] = e >> 11;
++                _mm_prefetch::<_MM_HINT_T0>(t.add(rows[$k] as usize).cast());
++                seg[$k] = queued;
++                queued += 1;
++            }};
++        }
++        while live < LANES && queued < ns {
++            take!(live);
++            live += 1;
++        }
++        let mut tile = [[0u16; TILE]; LANES];
++        'full: while live == LANES {
++            let mut st = [0usize; LANES];
++            for j in 0..TILE {
++                let mut marked = 0u32;
++                let tp = tile.as_mut_ptr().cast::<u16>();
++                macro_rules! sstep {
++                    ($k:expr) => {{
++                        let k = $k;
++                        let r = rows.get_unchecked_mut(k);
++                        let e = *t.add(*r as usize);
++                        if e & START != 0 {
++                            marked |= 1 << k;
++                        } else {
++                            *tp.add(k * TILE + j) = e as u16;
++                            *r = e >> 11;
++                            _mm_prefetch::<_MM_HINT_T0>(t.add((e >> 11) as usize).cast());
++                        }
++                    }};
++                }
++                let mut c = 0;
++                while c < LANES {
++                    sstep!(c);
++                    sstep!(c + 1);
++                    sstep!(c + 2);
++                    sstep!(c + 3);
++                    sstep!(c + 4);
++                    sstep!(c + 5);
++                    sstep!(c + 6);
++                    sstep!(c + 7);
++                    c += 8;
++                }
++                while marked != 0 {
++                    let k = marked.trailing_zeros() as usize;
++                    marked &= marked - 1;
++                    bufs[seg[k]].extend_from_slice(&tile[k][st[k]..j]);
++                    next[seg[k]] = starts.binary_search(&rows[k]).unwrap();
++                    if queued == ns {
++                        for i in 0..LANES {
++                            if i != k {
++                                let waiting = marked >> i & 1 != 0;
++                                let end = j + usize::from(!waiting);
++                                bufs[seg[i]].extend_from_slice(&tile[i][st[i]..end]);
++                            }
++                        }
++                        seg[k] = usize::MAX;
++                        break 'full;
++                    }
++                    take!(k);
++                    st[k] = j + 1;
++                }
++            }
++            for k in 0..LANES {
++                bufs[seg[k]].extend_from_slice(&tile[k][st[k]..]);
++            }
++        }
++        let mut left: Vec<(usize, u32)> = (0..live).filter(|&k| seg[k] != usize::MAX).map(|k| (seg[k], rows[k])).collect();
++        while !left.is_empty() {
++            let mut i = 0;
++            while i < left.len() {
++                let (s, r) = left[i];
++                let e = *t.add(r as usize);
++                if e & START != 0 {
++                    next[s] = starts.binary_search(&r).unwrap();
++                    left.swap_remove(i);
++                    continue;
++                }
++                bufs[s].push(e as u16);
++                left[i].1 = e >> 11;
++                _mm_prefetch::<_MM_HINT_T0>(t.add((e >> 11) as usize).cast());
++                i += 1;
++            }
++        }
++    }
++
++    #[target_feature(enable = "avx2,bmi1,bmi2,popcnt")]
++    unsafe fn join(&mut self, n: usize, p: u32, letter: &[u8; 16], out: &mut Vec<u8>) {
++        out.clear();
++        out.reserve(n);
++        let d = out.as_mut_ptr();
++        let mut at = n;
++        let home = self.starts.binary_search(&p).unwrap();
++        let mut seg = home;
++        let lut = _mm_loadu_si128(letter.as_ptr().cast());
++        let seven = _mm_set1_epi16(7);
++        let low = _mm_set1_epi16(0xff);
++        self.steps = 0;
++        'done: loop {
++            let b = &self.bufs[seg][..];
++            self.steps += b.len();
++            let mut i = 0;
++            while i + 8 <= b.len() && at >= 16 {
++                let x = _mm_loadu_si128(b.as_ptr().add(i).cast());
++                let g = _mm_and_si128(x, seven);
++                let own = _mm_and_si128(_mm_srli_epi16::<3>(x), low);
++                // the tag's letter in the high byte: the shuffle's index there, zero elsewhere
++                let l = _mm_slli_epi16::<8>(_mm_shuffle_epi8(lut, g));
++                let one = _mm_cmpeq_epi16(g, _mm_setzero_si128());
++                let m = !(_mm_movemask_epi8(_mm_packs_epi16(one, one)) as u32) & 0xff;
++                let v = _mm_shuffle_epi8(_mm_or_si128(own, l), _mm_loadu_si128(self.shuf[m as usize].as_ptr().cast()));
++                _mm_storeu_si128(d.add(at - 16).cast(), v);
++                at -= 8 + m.count_ones() as usize;
++                i += 8;
++            }
++            for &x in &b[i..] {
++                if x & 7 != 0 {
++                    if at == 0 {
++                        break 'done;
++                    }
++                    at -= 1;
++                    *d.add(at) = letter[(x & 7) as usize];
++                }
++                if at == 0 {
++                    break 'done;
++                }
++                at -= 1;
++                *d.add(at) = (x >> 3) as u8;
++            }
++            seg = self.next[seg];
++            if seg == home || at == 0 {
++                break;
++            }
++        }
++        out.set_len(n);
++        if at > 0 {
++            // a short cycle: repeat it, as the plain walk does
++            out.rotate_left(at);
++            crate::bwt::repeat_cycle_pub(out, n - at);
++        }
++    }
++}
++pub static FOLD: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(7);
++pub static ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f..92ee15e854 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -139,6 +139,11 @@ pub mod phase;
+ // cell (`placed::contiguous`, #3486); the rest of the module stays research
+ mod demand_zero;
+ #[doc(hidden)]
++pub mod st;
++#[doc(hidden)]
++#[allow(missing_docs)]
++pub mod fold7;
++#[doc(hidden)]
+ pub mod placed;
+ // The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
+ // from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`); its research probes
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index ded88cff74..5dabcd11ad 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -120,6 +120,7 @@ impl Decoder {
+         buf: &mut Buffer,
+         k: Kernels,
+     ) -> Option<Plan> {
++        let t0 = std::time::Instant::now();
+         let mut br = Bits::at(item_window(data, bit), bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+             &mut br,
+@@ -134,6 +135,8 @@ impl Decoder {
+         if br.overran() {
+             return None;
+         }
++        crate::st::add(0, t0);
++        let t0 = std::time::Instant::now();
+         let s = &mut self.scratch;
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = buf.program.as_mut() {
+@@ -143,6 +146,9 @@ impl Decoder {
+         buf.settled_crc = None;
+         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
++            crate::st::add(1, t0);
++            crate::st::cnt(9, s.runs.records().len());
++            let t0 = std::time::Instant::now();
+             if ptr as usize >= n {
+                 return None;
+             }
+@@ -162,6 +168,7 @@ impl Decoder {
+                     });
+                 }
+             }
++            crate::st::add(2, t0);
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+             match s
+                 .inverse
+@@ -179,7 +186,7 @@ impl Decoder {
+                     if buf.pre.len() != n {
+                         return None;
+                     }
+-                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++                    { let t = std::time::Instant::now(); let r = rle::plan(&buf.pre, &mut buf.runs, k).ok()?; crate::st::add(5, t); r }
+                 }
+                 crate::bwt::RunsInvertResult::NotHandled => {
+                     if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k)
+@@ -187,11 +194,13 @@ impl Decoder {
+                     {
+                         return None;
+                     }
+-                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++                    { let t = std::time::Instant::now(); let r = rle::plan(&buf.pre, &mut buf.runs, k).ok()?; crate::st::add(5, t); r }
+                 }
+             }
+         } else {
+             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
++            crate::st::add(1, t0);
++            crate::st::cnt(7, 1);
+             if ptr as usize >= n {
+                 return None;
+             }
+@@ -203,7 +212,7 @@ impl Decoder {
+             if buf.pre.len() != n {
+                 return None;
+             }
+-            rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++            { let t = std::time::Instant::now(); let r = rle::plan(&buf.pre, &mut buf.runs, k).ok()?; crate::st::add(5, t); r }
+         };
+         self.syms = b.syms;
+         Some(Plan {
+@@ -356,7 +365,10 @@ impl<'a> Pool<'a> {
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
+-                    if buf.finish(dst, k)? != stored {
++                    let t = std::time::Instant::now();
++                    let got = buf.finish(dst, k)?;
++                    crate::st::add(6, t);
++                    if got != stored {
+                         return None;
+                     }
+                     self.state.lock().unwrap().free.push(buf);
+diff --git a/src/runs.rs b/src/runs.rs
+index 61e66e0f9d..880dde7181 100644
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -192,6 +192,8 @@ impl Default for Runs {
+ }
+ 
+ impl Runs {
++    pub(crate) fn counts_ref(&self) -> &[u32; 256] { &self.counts }
++    pub(crate) fn is_trusted(&self) -> bool { self.trusted }
+     /// Whether the records are guaranteed injective (no adjacent equal-byte records except
+     /// `CAP`-split continuations), established in O(256) from `seq_to_unseq`.
+     #[inline]
+diff --git a/src/st.rs b/src/st.rs
+new file mode 100644
+index 0000000000..3c028b4896
+--- /dev/null
++++ b/src/st.rs
+@@ -0,0 +1,8 @@
++//! throwaway stage clocks
++use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
++pub static T: [AtomicU64; 10] = [const { AtomicU64::new(0) }; 10];
++pub fn add(i: usize, t: std::time::Instant) { T[i].fetch_add(t.elapsed().as_nanos() as u64, Relaxed); }
++pub fn cnt(i: usize, n: usize) { T[i].fetch_add(n as u64, Relaxed); }
++pub fn direct(data: &[u8], workers: usize) -> Option<Vec<u8>> {
++    crate::placed::contiguous::budget::attempt_budget(data, workers, crate::placed::contiguous::MAX_OUTPUT).map(|r| r.0)
++}
