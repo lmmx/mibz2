@@ -1,0 +1,11 @@
+action = "integrate"
+by = "claude-code"
+claim = "decoder-composition--huff-boundary-quotient-automaton"
+critical = false
+declared_at = 1798103764
+dep = "pr:3986@8eb06bf132171ef60994d04bb8645b7852b86b73"
+independent = false
+key = "decoder-composition--huff-boundary-quotient-automaton--integrate"
+next = "Integrate PR 3986 (research and frontier files only, a STOP record; no src change). At head 8eb06bf132171ef60994d04bb8645b7852b86b73 the gate (coord.py checks) refused: ab-recipe-validation plan still queued, and test.yml changelog-policy and scope stale because master changed .github/workflows/test.yml. No check had failed. Merge current master into the branch (never force; keep commit 6a4b3e9b8b75be1228f50f924e5bb16b1c4ec144, the pinned harness, in its history), push, run coord.py ready at the new head, then squash-merge with the expected head once coord.py checks exits 0. Keep the Claim line first in the PR body. The producer's hold is released."
+priority = 3
+state = "waiting"
