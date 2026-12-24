@@ -33,6 +33,8 @@ rustc --edition=2021 --cfg stamp --cfg play -A dead_code -C opt-level=2 -C debug
 "$root/target/play-tests"
 rustc --edition=2021 -C opt-level=3 -C debug-assertions=yes -A unused -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib peelcounts.rs -o "$root/target/census-peel"
 "$root/target/census-peel"
+rustc --edition=2021 -C opt-level=3 -C overflow-checks=yes -C debug-assertions=yes -A unused -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib triecheck.rs -o "$root/target/check-trie"
+"$root/target/check-trie"
 for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped subsets fringe starts quads peel; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
