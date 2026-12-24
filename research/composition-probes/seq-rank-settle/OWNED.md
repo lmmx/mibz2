@@ -42,3 +42,14 @@ secondaries <=1.015 in both layouts, peak median <=1.05 on Wikidata and
 identical bytes and errors. Margins same as PLAN.md. If no gain or a material
 regression is established, stop this mechanism. A noisy guard is still a
 miss. Only a distinct costed change, never a retry, may advance.
+
+## Diagnostic before the owned build
+
+The old X reader missed onebyte at 1.3247 and 1.2458. Zero rank attempts on its
+two expanded blocks. X swaps before it knows this, so the second block can
+require another allocation instead of reusing the first. In addition to the
+registered comparison, run five single-call processes per layout of the screen
+with mode 3 only on onebyte. Compare peak and faults with base and owned from
+the main independent measurement. The diagnosis predicts X's excess resident
+pages are comparable to the smaller expanded block, and owned returns to base.
+Use no new wall verdict and make no input-specific dispatch change.
