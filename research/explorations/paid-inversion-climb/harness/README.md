@@ -73,3 +73,15 @@ both corpora, both layouts) and v2 is frozen from it, keeping the QUALIFY bounds
 in both layouts, point <= 0.980 on held-out in both layouts) and replacing the A/A window by: the A/A 95%
 interval contains 1.000 and its point lies within [0.98, 1.02]; rounds = the smallest of 12, 18, 24, 30
 whose expected half-width is at most 2.5%. No candidate has been timed under v1.
+
+## Kernel lane for shortlisted bodies (one reusable harness)
+
+`/home/user/scratch/pic/kernel/ref` is origin/master 10ffe9de staged once with `map/harness-kit/kernel_patch.py`;
+`hole_replay-default` and `hole_replay-jcc32` are built in the shared per-layout target directories (an
+incremental rebuild of a body takes about 25 s a layout). Usage: `hole_replay FILE R|L|T ROUNDS [--depth D]
+[--warmup W] [--every K] [--vm-pages]`; arms shipped, aa (A/A) and cand. A shortlisted body is a PATCH.py
+that rewrites `src/open/hole_replay/candidate.rs` (map/harness.md section 4.2), staged as
+`kernel/cand-<id>` with `stage.py ... kernel_patch.py <body.py>` and built the same way. Smoke on x1, tier
+R, one round: 233 blocks exact (bad 0, hash 7f50c5945f078952); its times were taken with agents running and
+are not evidence. Kernel timings, like whole-call screens, run serially on an idle machine only, after the
+blind calibration passes.
