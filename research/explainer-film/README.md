@@ -13,6 +13,7 @@ builds it or depends on it.
 | [`SCRIPT.md`](SCRIPT.md) | the narration script beside the captions: every scene's and every line's start, to the frame, and the room each line has |
 | [`narration.srt`](narration.srt) | the narrator's lines alone, as subtitles, to record a voice against |
 | [`NARRATION-REWRITE.md`](NARRATION-REWRITE.md) | work in progress: what is wrong with the narration, the new draft with its pauses, and a journal of decisions |
+| [`narration-v2.srt`](narration-v2.srt) | the rewritten narration, to generate the new voice from; the film is not yet cut to it |
 | [`EVIDENCE.md`](EVIDENCE.md) | the release shown, what is illustrative, where the benchmarks come from, and where the picture simplifies |
 | [`FIGURES.md`](FIGURES.md) | every number on screen, and its source |
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |

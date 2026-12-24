@@ -335,3 +335,10 @@ Decisions, and what is still open. Comments on the drafts go here, not on the pu
 - The cuts, the reordering and the title card under "What this asks of the picture".
 
 **Next:** read part 5, the joins, aloud. It is the hardest part, so it tests the approach.
+
+**Later the same evening**
+
+- Louis asked for new subtitles, no chapter over two minutes, and a new video.
+- [`narration-v2.srt`](narration-v2.srt) is draft 2 and replaces the wording of draft 1 above. Its gaps are the pauses.
+- Draft 1's part 5 was about 2 minutes 26 seconds, so it is now two chapters, "First return" and "The joins".
+- The voice is generated first. The picture is then cut to the real recording. `narration.srt` still belongs to the old cut.
