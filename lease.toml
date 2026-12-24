@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can the serial bit-offset chain (shift, root load, shift; about 7 cycles a lookup) be carried by a separate exact automaton at fixed byte positions? A canonical code's length function has O(Lmax) residual states, so a byte's whole transition fits one u64 of 16 nibbles and the true boundary advances 8 bits in a 2-cycle register shift from stream-addressed loads. Symbols are read by independent short chains in cells whose exact start and end are known. No speculation, no second cursor."
 checkpoint = "claude/project-thread-1nnmv1"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
