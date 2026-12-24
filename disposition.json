@@ -1,0 +1,54 @@
+{
+  "by": "5c3300b132fc55eb",
+  "evidence": [
+    "swarm/run/20261224T071013Z-a7b291@a9d485859e647551e740c50445721310fbbab0e9"
+  ],
+  "handles": {
+    "peer-1": {
+      "complete": {
+        "commit": "5e215b132338bd5574976893d5142c5f4d008927",
+        "how": "merged",
+        "pr": 3970
+      },
+      "preserved": "unknown",
+      "retired": "unknown"
+    },
+    "peer-2": {
+      "complete": {
+        "commit": "01bde85c7b180c59ad0d1c7457706c69d43055c6",
+        "how": "merged",
+        "pr": 3975
+      },
+      "preserved": {
+        "commit": "2f4fbb5d9c63b281a09d7fc09ce405e32ac06ac3",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261224T071013Z-a7b291@a9d485859e647551e740c50445721310fbbab0e9",
+        "ref": "refs/heads/claude/project-thread-fo7hzv"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261224T071013Z-a7b291@a9d485859e647551e740c50445721310fbbab0e9",
+        "how": "verified-terminal"
+      }
+    },
+    "peer-3": {
+      "complete": {
+        "commit": "9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab",
+        "how": "merged",
+        "pr": 3972
+      },
+      "preserved": {
+        "commit": "c2d18e3f89931f198b91511dd465fc8a36e1087a",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261224T071013Z-a7b291@a9d485859e647551e740c50445721310fbbab0e9",
+        "ref": "refs/heads/claude/project-thread-f79m76"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261224T071013Z-a7b291@a9d485859e647551e740c50445721310fbbab0e9",
+        "how": "verified-terminal"
+      }
+    }
+  },
+  "recorded_at": "2026-12-24T14:18:06Z",
+  "revision": "a9d485859e647551e740c50445721310fbbab0e9",
+  "run": "20261224T071013Z-a7b291"
+}
