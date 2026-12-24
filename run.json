@@ -5,11 +5,11 @@
   "custodian": "5c3300b132fc55eb",
   "custody_deadline": "2026-12-24T09:10:13Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, all started, no refill; peer 3 complete: #3972 merged 9eaca3b5, both holds released, depart exit 0, verified terminally retired (archive_session refused to a project thread, 2026-12-24T083413Z-a7b291.md); peers 1 and 2 await CI on #3970 and #3975 with holds live; native archives=0; verified terminal retirements=1; outstanding custody=2",
+  "reason": "custody deadline 09:10Z reached; pref swarm, owner bound 3, all started, no refill or successor. Peer 2 complete: #3975 merged 01bde85c, hold released, depart exit 0. Peer 3 complete: #3972 merged 9eaca3b5, both holds released, depart exit 0. Both verified terminally retired (archive_session refused to project threads, incident 2026-12-24T083413Z-a7b291). Outstanding: peer 1, #3970 open at 6d1658da with CI queued, hold owned-huge-first-touch live; its own 09:38Z check merges, or hands off and releases. All four mechanisms STOP; no decoder change. native archives=0; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T07:10:13Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-24T08:34:18Z"
+  "updated_at": "2026-12-24T09:08:54Z"
 }
