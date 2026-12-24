@@ -30,3 +30,23 @@ Rule. Exactness first: every arm equals one-thread `decode`.
 A VM result never adopts. Earlier VM page-supply gains did not transfer to the i9 (#3871, #3884), so
 ADVANCE means a registered i9 run and nothing more. Known hazard to test before that: fragmented memory
 (a 6 s stall and 1.6-1.95x were recorded for unconditional advice on 0.5.33).
+
+Amendment before any screen (one exactness call an arm on the distinct file had been seen, P 725, H 728,
+O 728 ms): this VM backs plain anonymous memory with 16 KiB folios (63,044 faults, not 208,000), which
+the i9's kernel does not. P therefore advises `MADV_NOHUGEPAGE` on the output so that it takes the
+i9's 4 KiB faults. `V` is the untouched default, reported and never deciding.
+
+## Round 1 read (16 rounds a cell) and the repair, frozen before its first timing
+
+O/P: default x4 0.943 [0.903, 0.985], distinct 0.944 [0.917, 0.971]; aligned 0.931 [0.898, 0.966] and
+0.931 [0.898, 0.965]. The default intervals are not wholly below 0.97, so **O does not ADVANCE.**
+Named cost: workers wait for an extent another is zeroing, 450 waits and 66 ms of CPU a call on x4 (about
+16 ms of wall at 4 workers) and 218 waits, 45 ms on distinct blocks.
+
+Repair R: ownership is decided when the pool hands out an interval, under its lock. Intervals are handed
+out in order, so a watermark says which extents are new; only a block's first extent can still be
+someone else's. If that extent is not ready and there is a block left to plan, the worker plans that one
+and the finish stays at the front of the queue for the next worker. It waits only when nothing is left to plan.
+
+Prediction: waits under 40 a call; R/P 0.91 on x4 and 0.93 on distinct. Same rule, applied to R, with
+O kept as a control. No third variant of the ownership mechanism follows if R fails.

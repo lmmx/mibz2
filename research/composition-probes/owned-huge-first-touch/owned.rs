@@ -12,7 +12,7 @@ fn usage() -> [f64; 4] {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let data = std::fs::read(&a[1]).unwrap();
-    let arm = ["P", "H", "O"].iter().position(|x| a[2].starts_with(x)).unwrap();
+    let arm = ["P", "H", "O", "V", "R"].iter().position(|x| a[2].starts_with(x)).unwrap();
     extent::ARM.store(arm as u8, Relaxed);
     let workers: usize = a[3].parse().unwrap();
     let u0 = usage();

@@ -1,4 +1,5 @@
-//! Research arms for the fresh output's page constructor. `P` keeps 4 KiB faults, `H` advises the
+//! Research arms for the fresh output's page constructor. `P` keeps 4 KiB faults
+//! (`MADV_NOHUGEPAGE`, the i9's setting), `V` leaves the VM's default, `H` advises the
 //! 2 MiB-aligned interior and lets any worker fault, `O` also gives each extent one first-toucher.
 use std::sync::atomic::{AtomicU64, AtomicU8, AtomicUsize, Ordering::*};
 use std::sync::OnceLock;
@@ -13,16 +14,17 @@ extern "C" {
 }
 /// One call a process: advise the interior and make its extent table.
 pub fn advise(dst: &mut [u8]) {
-    if ARM.load(Relaxed) == 0 {
-        return;
+    let arm = ARM.load(Relaxed);
+    if arm == 3 {
+        return; // this VM's own default: 16 KiB folios, which the i9 does not have
     }
     let skip = dst.as_ptr().align_offset(EXTENT).min(dst.len());
     let inner = &mut dst[skip..];
     let n = inner.len() / EXTENT * EXTENT;
     // SAFETY: a page-aligned range inside one live, exclusively borrowed allocation. This advice
     // changes neither its contents nor its validity.
-    assert_eq!(unsafe { madvise(inner.as_mut_ptr(), n, 14) }, 0);
-    if ARM.load(Relaxed) == 2 {
+    assert_eq!(unsafe { madvise(inner.as_mut_ptr(), n, if arm == 0 { 15 } else { 14 }) }, 0);
+    if arm == 2 || arm == 4 {
         STATE.set((0..n / EXTENT).map(|_| AtomicU8::new(0)).collect()).unwrap();
         BASE.store(inner.as_ptr() as usize, Release);
     }
@@ -59,5 +61,25 @@ pub fn own(dst: &mut [u8]) {
             }
         }
         at = base + (e + 1) * EXTENT - start;
+    }
+}
+
+/// Arm `R`, called with the pool's lock held. `HIGH` is the first extent no block has been given.
+static HIGH: AtomicUsize = AtomicUsize::new(0);
+/// Whether the interval starting at `dst` can be written without waiting for another worker.
+pub fn ready(dst: &[u8]) -> bool {
+    let (base, start) = (BASE.load(Acquire), dst.as_ptr() as usize);
+    if ARM.load(Relaxed) != 4 || base == 0 || start < base {
+        return true;
+    }
+    let e = (start - base) / EXTENT;
+    e >= HIGH.load(Relaxed) || STATE.get().unwrap().get(e).map_or(true, |s| s.load(Acquire) == 2)
+}
+/// Gives every new extent of `dst` to the caller, who must call `own` before writing.
+pub fn assign(dst: &[u8]) {
+    let base = BASE.load(Acquire);
+    let end = dst.as_ptr() as usize + dst.len();
+    if ARM.load(Relaxed) == 4 && base != 0 && end > base && !dst.is_empty() {
+        HIGH.fetch_max((end - 1 - base) / EXTENT + 1, Relaxed);
     }
 }

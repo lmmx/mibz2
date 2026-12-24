@@ -38,3 +38,8 @@ once(b, "    decode.decoders.resize_with(shape.workers",
      "    crate::extent::advise(&mut dst);\n    decode.decoders.resize_with(shape.workers")
 once(src / "placed" / "contiguous.rs", "                    if buf.finish(dst, k)? != stored {",
      "                    crate::extent::own(dst);\n                    if buf.finish(dst, k)? != stored {")
+c = src / "placed" / "contiguous.rs"
+once(c, "            if st.pending[i].is_some() {\n", """            let planned = st.next == st.pending.len() || st.next - i >= self.window;
+            if st.pending[i].is_some() && (planned || crate::extent::ready(st.tail)) {
+""")
+once(c, "                st.tail = tail;\n", "                st.tail = tail;\n                crate::extent::assign(dst);\n")
