@@ -83,3 +83,16 @@ Projected body cost = (t_body / (t_open - t_front)) x 195.25 ms, the `par_fused`
 least the bar: **STOP** if the median projection exceeds 195.25 - 8.05 = 187.20 ms. One rescue
 allowed, registered here before it is timed. This transfers a VM ratio to i9 prices, as #4010 did;
 it is a screen, not an i9 measurement.
+
+## Stage 2, v1 result and the one rescue (appended before the rescue is timed)
+
+v1 (`body/`, nearest-start class lookup) is exact on all 233 blocks against an independent
+psi walk: 16,508,573 first visits (bands that straddle two thin runs are split, so more than
+`B_ret`), 86,391,586 walked rows, 10,059,008 band copies, 948,650 class copies.
+`timing-v1.tsv`: body 6,831 to 9,958 ms against open 225 to 396 ms and front 96 to 155 ms.
+That projects about 45 times the inverse it would replace. **v1 STOPs.**
+
+The nearest-start lookup can scan a whole strip's words when its region is still unknown, so
+the rescue removes that cost: **v2** writes the class id over every new class's rows (an n-entry
+map, its fill timed) and tests `cid[z]` with one load. Everything else, the rule and the rounds
+are unchanged. If v2 still projects above 187.20 ms the mechanism STOPs.
