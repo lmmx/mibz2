@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Run the bulk-operation enumerator backwards: give it typed holes (hypothetical operations with a signature but no body) over the whole Open span after #3940, let the cost map price what each hole may cost per element and still clear 3% on Wikidata x4, then invent exact bodies only for generously priced holes. Does any newly synthesized fused operation yield a novel, affordable decoder construction?"
 checkpoint = "claude/exciting-shannon-0vsbqx"
 base = "256a8d482b69bbeb64b30a9eb18660c6c0c0c099"
-released = false
+released = true
