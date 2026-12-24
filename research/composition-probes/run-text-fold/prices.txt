@@ -1,0 +1,19 @@
+train 117 {'id': 12365, 'open': 117, 'n': 105298817, 'out': 105295270, 'period': 105298817, 'records': 8229051, 'r': 7632909, 'm': 13042101, 'p': 9302730, 'u': 7095693, 'b': 113793380, 'j': 9864347, 'bytes': 203649, 'self': 10}
+test 314 {'id': 37651, 'open': 116, 'n': 104398845, 'out': 104396034, 'period': 104398845, 'records': 8091883, 'r': 7508693, 'm': 13525480, 'p': 9174971, 'u': 6791547, 'b': 112098503, 'j': 9736279, 'bytes': 208648, 'self': 4}
+c00 100 {'id': 5966, 'open': 89, 'n': 80096753, 'out': 80099494, 'period': 80096753, 'records': 11606574, 'r': 11216055, 'm': 19026645, 'p': 14286862, 'u': 10720769, 'b': 176431632, 'j': 15449249, 'bytes': 214086, 'self': 7}
+c07 100 {'id': 5232, 'open': 100, 'n': 89994844, 'out': 89999852, 'period': 89994844, 'records': 12729570, 'r': 12289713, 'm': 20709531, 'p': 15562864, 'u': 11527421, 'b': 192523489, 'j': 16885988, 'bytes': 248136, 'self': 14}
+combined Open {'id': 50016, 'open': 233, 'n': 209697662, 'out': 209691304, 'period': 209697662, 'records': 16320934, 'r': 15141602, 'm': 26567581, 'p': 18477701, 'u': 13887240, 'b': 225891883, 'j': 19600626, 'bytes': 412297, 'self': 14}
+fresh x1 41.336767830018495 baseline 146.80711789766653
+save 20.000 ms -> C+E x1 <= 156.3751 ms, 10.3275 ns/run, 7.9782 ns/junction
+save 54.120 ms -> C+E x1 <= 58.3168 ms, 3.8514 ns/run, 2.9753 ns/junction
+save 62.927 ms -> C+E x1 <= 33.0058 ms, 2.1798 ns/run, 1.6839 ns/junction
+cores x1 ms, C and E exclude retained front, settlement, fresh and fallback
+free C+E                     C=    0.00 E=    0.00 wall=   72.40 save=   74.41 shifted138=   63.59
+one L2 hop per message       C=  300.44 E=    0.00 wall=  182.85 save=  -36.04 shifted138=  174.04
+explicit messages 16B read + write GB x1 7.2285402560000005
+ordered seam only            C=  136.73 E=    0.00 wall=  119.97 save=   26.83 shifted138=  111.17
+scalar junction only         C=   88.20 E=    0.00 wall=  103.09 save=   43.72 shifted138=   94.28
+scalar junction + inline put C=  196.98 E=    0.00 wall=  140.94 save=    5.87 shifted138=  132.13
+scalar junction + strip init C=  262.98 E=    0.00 wall=  167.26 save=  -20.45 shifted138=  158.45
+compact binary DAG one hop   C=    0.00 E=  278.90 wall=  173.88 save=  -27.08 shifted138=  165.08
+erased but hash all pairs    C= 1385.81 E=    0.00 wall=  634.65 save= -487.84 shifted138=  625.84
