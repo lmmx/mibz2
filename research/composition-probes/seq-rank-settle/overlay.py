@@ -5,6 +5,8 @@ import pathlib, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent
 root = here.parents[2]
 base = "db20935fbd58a85f7134feb48366f389027abe8d"
+# Exact merge-base of base and proposal, also usable with a shallow PR checkout.
+fork = "db4638be15ee5cee4122905204b29fad7bcfbc4f"
 proposal = "c92ce3b1f27f572753a54b6eeae244112be843b9"
 out = pathlib.Path(sys.argv[1]).resolve()
 variant = sys.argv[2] if len(sys.argv) > 2 else "screen"
@@ -51,7 +53,8 @@ def change(path, old, new):
 if variant != "base":
     diff = git(
         "diff",
-        base + "..." + proposal,
+        fork,
+        proposal,
         "--",
         "Cargo.toml",
         "src/open.rs",

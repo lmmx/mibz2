@@ -38,7 +38,7 @@ def disassemble(exe):
     return found
 
 
-def check(root, variants):
+def check(root, variants, example="seqprobe"):
     """Require one compiler, profile, target and set of codegen flags per layout."""
     print(subprocess.check_output(["objdump", "--version"], text=True).splitlines()[0])
     for layout in ("default", "jcc"):
@@ -49,7 +49,7 @@ def check(root, variants):
         print("layout", layout, "RUSTFLAGS", flags)
         for variant in variants:
             build = root / f"{variant}-{layout}/release"
-            for unit in ("lib-mibz2", "example-seqprobe"):
+            for unit in ("lib-mibz2", f"example-{example}"):
                 (file,) = (build / ".fingerprint").glob(f"mibz2-*/{unit}.json")
                 fp = json.loads(file.read_text())
                 assert fp["rustflags"] == flags, (file, fp["rustflags"])
@@ -61,12 +61,17 @@ def check(root, variants):
                 assert pin.setdefault(unit, key) == key
                 if variant == "base":
                     print(unit, *key)
-            exe = build / "examples/seqprobe"
+            exe = build / "examples" / example
             print(variant, digest(exe.read_bytes()))
             code = disassemble(exe)
             needed = {"records", "spell", "crc", "chase"}
             changed = {"queue", "fused", "settle"}
-            assert set(code) == (needed if variant == "base" else needed | changed), code.keys()
+            if example == "ab":
+                # The normal ab binary also links the stream worker's fused CRC.
+                assert needed <= set(code) and "fused" in code
+                assert ("queue" in code) == (variant != "base")
+            else:
+                assert set(code) == (needed if variant == "base" else needed | changed), code.keys()
             for name, (addr, lines) in sorted(code.items()):
                 ops = [line.split()[0] for line in lines if line]
                 loads = sum(bool(re.search(r"\bymm[0-9]", line)) for line in lines)
@@ -92,4 +97,7 @@ def check(root, variants):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]), ["base", *(sys.argv[2:] or ["screen", "owned", "lazy"])])
+    if sys.argv[2:3] == ["--ab"]:
+        check(Path(sys.argv[1]), ["base", *sys.argv[3:]], "ab")
+    else:
+        check(Path(sys.argv[1]), ["base", *(sys.argv[2:] or ["screen", "owned", "lazy"])])

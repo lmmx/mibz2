@@ -104,6 +104,7 @@ advance and check the inputs before timing.
 d=research/composition-probes/seq-rank-settle
 work=$(mktemp -d)
 git fetch origin refs/pull/3940/head refs/heads/bench-data
+git cat-file -e db4638be15ee5cee4122905204b29fad7bcfbc4f^{commit}
 git cat-file -e c92ce3b1f27f572753a54b6eeae244112be843b9^{commit}
 git cat-file -e 21f17ee6f953542e4b5af5fb3642739f47c90245^{commit}
 bash "$d/inputs.sh" "$work/data"
