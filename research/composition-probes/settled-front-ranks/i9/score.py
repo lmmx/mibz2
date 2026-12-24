@@ -20,6 +20,7 @@ PRIMARY = CELLS[:2]
 
 
 def ratios(lines):
+    """Paired on/off wall ratios with 95% t intervals, for every build and cell."""
     wall = collections.defaultdict(dict)
     for line in lines:
         f = line.split()
@@ -40,6 +41,7 @@ def ratios(lines):
 
 
 def verdict(r):
+    """The rule in README.md, applied to `ratios`' result."""
     prim = [r[(b, *c)] for b in ("default", "jcc32") for c in PRIMARY]
     text = r["default", "text", "pool", "10"]
     if any(p[1] > 1 for p in prim) or not any(p[2] < 1 for p in prim):
@@ -50,11 +52,19 @@ def verdict(r):
 
 
 def self_test():
+    """Each verdict from made-up rows, and a missing row refused."""
+
     def rows(gain, text=1.0):
         for b in ("default", "jcc32"):
             for c in CELLS:
                 for k in range(ROUNDS.get(c, 16)):
-                    g = gain if c[1] == "pool" and c[0] != "text" else text if c[0] == "text" else 1.0
+                    g = (
+                        gain
+                        if c[1] == "pool" and c[0] != "text"
+                        else text
+                        if c[0] == "text"
+                        else 1.0
+                    )
                     noise = 1 + 0.002 * (k % 3)
                     yield f"{b} {c[0]} row {c[1]} {c[2]} {k} 0 0.100000"
                     yield f"{b} {c[0]} row {c[1]} {c[2]} {k} 1 {0.1 * g * noise:.6f}"
