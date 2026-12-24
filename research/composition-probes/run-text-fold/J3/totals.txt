@@ -1,0 +1,16 @@
+primary public pairs 5 hits {(932, 932, 932): 5}
+shipped  median  2215.47 ms,  0.379 GB/s [2215.47, 2273.01, 1770.53, 2820.27, 2148.85]
+moving   median  3292.29 ms,  0.255 GB/s [2978.5, 2985.18, 4906.93, 3589.39, 3292.29]
+median paired wall ratio 1.3444 median paired saved ms -769.13
+primary budget pairs 5 hits {(932, 932, 932): 5}
+shipped  median  1776.09 ms,  0.472 GB/s [2830.92, 1656.28, 1676.18, 1830.75, 1776.09]
+moving   median  4229.21 ms,  0.198 GB/s [3359.28, 4400.88, 3748.15, 5549.9, 4229.21]
+median paired wall ratio 2.3812 median paired saved ms -2453.12
+distinct public pairs 1 hits {(2936, 2936, 2936): 1}
+shipped  median 10973.05 ms,  0.243 GB/s [10973.05]
+moving   median 30548.81 ms,  0.087 GB/s [30548.81]
+median paired wall ratio 2.784 median paired saved ms -19575.77
+distinct budget pairs 1 hits {(2936, 2936, 2936): 1}
+shipped  median  9305.27 ms,  0.287 GB/s [9305.27]
+moving   median 33742.72 ms,  0.079 GB/s [33742.72]
+median paired wall ratio 3.6262 median paired saved ms -24437.45
