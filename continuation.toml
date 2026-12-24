@@ -1,0 +1,11 @@
+action = "integrate-record"
+by = "codex"
+claim = "decoder-composition--run-text-fold"
+critical = false
+declared_at = 1798114249
+dep = "ref:refs/heads/explore/run-text-fold@6e9428151782acc7547c50de33596a1636491f32"
+independent = false
+key = "decoder-composition--run-text-fold--integrate-record"
+next = "Carry research PR #4020 at 6e9428151782acc7547c50de33596a1636491f32 for integration only. The owner stopped at P1. Do not start more mechanisms or validation experiments. Reacquire the same investigation and verify. The unlabelled exploratory head passed head-sha. Heavy checks were NOT requested. When taking the final record to integration follow OPERATIONS.md including coord.py ready for the integration head, required checks, explicit squash message and verified merged head. The result is a scoped STOP, no adoption or workstation run."
+priority = 3
+state = "waiting"
