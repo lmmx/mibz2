@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "df0c87851acfa067",
   "custody_deadline": "2026-12-24T09:46:44Z",
   "mode": "swarm",
-  "reason": "08:07Z: peer 2 running after its one start request; peer 1 still pending after its 07:53Z request (incident 2026-12-24T074700Z-ea5ce4.md). Room appears to open as running sessions go idle. pref swarm, owner bound 2, no refill; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "08:40Z: both peers running; peer 1 started 08:39Z on its second start request, after room opened. Peer 2 holds decoder-composition--settled-front-ranks until 14:14Z; PR 3994 (head 1e897a96, unlabelled, CI pending) and run card 3995 open. The 08:13Z check was delivered late, at 08:39Z. pref swarm, owner bound 2, no refill; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-24T07:46:44Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:07:14Z"
+  "updated_at": "2026-12-24T08:39:43Z"
 }
