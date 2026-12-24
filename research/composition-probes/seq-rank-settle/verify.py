@@ -179,10 +179,30 @@ def compatibility():
         for r in (RESULTS / "small-machine.txt").read_text().splitlines()
         if r.startswith(("base ", "lazy ", "upstream "))
     ]
+    with (RESULTS / "rebuilt.txt").open() as f:
+        builds = list(csv.DictReader(f, delimiter=" "))
+    assert [" ".join(r[k] for k in ("layout", "variant", "original")) for r in builds] == exe
+    assert all(
+        len(bytes.fromhex(r[k])) == 32
+        for r in builds
+        for k in ("original", "rebuilt", "text", "stripped")
+    )
     print("Peak-only U/B ratios", *[r.split()[-1] for r in peak.decode().splitlines()])
     price = subprocess.check_output([sys.executable, "-B", HERE / "clearing.py"])
     assert price == (RESULTS / "small-clearing.txt").read_bytes()
     print("Reproduced the 45 GB/s sensitivity check")
+    delivered = (RESULTS / "delivery.txt").read_text().splitlines()
+    assert len(delivered) == 6
+    targets = {"runs", "onebyte", "pattern", "records", "random", "distinct"}
+    for line in delivered:
+        name, length, sha, outcome = line.split(" ", 3)
+        targets.remove(name)
+        assert outcome == "exact U both layouts" and int(length) == sizes[name]
+        assert len(bytes.fromhex(sha)) == 32
+    assert not targets
+    assert (RESULTS / "bufcheck.txt").read_text().count("8 sticky CRC checks matched B P U") == 2
+    assert "fill_buf exposed 99000 bytes" in (RESULTS / "bufnegative.txt").read_text()
+    print("U delivery lengths and sticky CRC checks present in both layouts")
 
 
 if __name__ == "__main__":

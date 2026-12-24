@@ -100,14 +100,34 @@ independently found a short-block loss on a 60 MB prefix. That review
 was posted before our registration. Our rule preceded our own measurements,
 and the full recompression includes the prefix. This is a targeted
 reproduction, with no claim to fresh holdout data. The reviewer raised
-no B5 objection to the old reader storage as a research overlay. The new
-producer needs its own safety review. No old VM verdict, review or
-workstation result is transferred to U. [The old plan](i9/README.md)
+no B5 objection to the old reader storage as a research overlay. A [separate review of #3940](https://github.com/lmmx/mibz2/pull/3940#pullrequestreview-6496489768)
+raised no B5 objection to the revised producer at 3e28f5db in that
+proposal. Neither review covers the complete U reader for production.
+No old VM score or workstation result is transferred to U. [The old plan](i9/README.md)
 was withdrawn before dispatch. Any fresh request first needs the
 upstream outcome and a new comparison including both short block sizes.
 
+**Why layout still matters.** The second review reports CI losses on
+`random` of 6.9% / 7.4% at one / two threads for the upstream proposal.
+It also reports that the stock `mtf_avx2_compact` kernel moved from
+offset 16 to 0 within a 64-byte line in the reviewer's builds. Check
+the actual reader programs separately. [Their addresses](results/compact.txt)
+show offsets 48 / 48 / 48 for B / P / U in default and 0 / 32 / 32
+aligned. Within each layout the mnemonic sequences of this kernel
+match. This excludes a change in its entry alignment between P and U.
+It establishes neither equal placement of other code nor the cause of
+the CI loss. No U timing on random and no extrapolated CI score.
+[compact.py](compact.py) checks the six measured hashes before recording
+this one symbol, without running the decoder.
+
 The [CRC and buffer checks](CONTRACT.md#checks-after-independent-review)
-include the case that a read-only error harness can miss.
+include the case that a harness using only `Read` can miss. As an additional
+untimed check, both U layouts [matched bzip2 byte for byte](results/delivery.txt)
+on all five other guards and the 2,671,200,000-byte distinct prefix.
+[delivery.py](delivery.py) checks the compressed hashes, consumes the three
+pipes in lockstep through EOF and requires all three processes to exit
+successfully. To reproduce after the build below, use
+`python3 -B "$d/delivery.py" "$w" "$inputs"`.
 
 ## What another clearing optimization would have to buy
 
@@ -183,3 +203,18 @@ with stdout from the probe discarded by the collector.
 python3 -B -S "$d/small_rss.py" "$w" "$w/peak.tsv"
 python3 -B "$d/small_rss.py" "$w/peak.tsv"
 ```
+
+### Independent build directories
+
+A local clean build with `small_build.sh` produced the same source trees
+as the experiment. The six rebuilt executable hashes differed. The actual
+`.text` sections matched byte for byte. After stripping debug and symbol
+information and dropping the build ID the **whole executable files**
+matched too. See [the four hashes per build pair](results/rebuilt.txt).
+Both layouts of B, P and U returned SHA-256
+`8c72a4c90d41d5b092a624252f184b840c6f8ecde65172b8d4fc5c18358299b3`
+for the 3,697,000-byte mixed input from [owned_check.sh](owned_check.sh).
+No times were taken from the new builds. Use
+`bash "$d/compare_builds.sh" "$first_build" "$second_build"`
+with two independent build directories and GNU objcopy to check this
+property locally. Build flags, dependencies and host must agree.
