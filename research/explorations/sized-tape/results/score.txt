@@ -1,0 +1,63 @@
+A. the kernel alone, constructor plus elimination, buffers free
+  kernel-c02-32          lead-2^16-2^19     0.985 [0.978, 0.997] level
+  kernel-c02-32          2^14-2^19          1.013 [1.005, 1.022] level
+  kernel-c02-32          2^16-2^18          0.974 [0.968, 0.985] faster
+  kernel-c02-32          budget-2^14-2^18   1.029 [1.020, 1.038] slower
+  kernel-c02-default     lead-2^16-2^19     1.005 [0.994, 1.021] level
+  kernel-c02-default     2^14-2^19          1.025 [1.018, 1.038] slower
+  kernel-c02-default     2^16-2^18          1.008 [0.996, 1.015] level
+  kernel-c02-default     budget-2^14-2^18   1.032 [1.025, 1.039] slower
+  kernel-c05-32          lead-2^16-2^19     1.000 [0.987, 1.016] level
+  kernel-c05-32          2^14-2^19          1.034 [1.021, 1.042] slower
+  kernel-c05-32          2^16-2^18          0.992 [0.975, 1.006] level
+  kernel-c05-32          budget-2^14-2^18   1.043 [1.026, 1.060] slower
+  kernel-c05-default     lead-2^16-2^19     1.013 [0.998, 1.022] level
+  kernel-c05-default     2^14-2^19          1.053 [1.027, 1.059] slower
+  kernel-c05-default     2^16-2^18          1.013 [0.999, 1.026] level
+  kernel-c05-default     budget-2^14-2^18   1.055 [1.036, 1.063] slower
+B. in the decoder
+  insitu-c02-32-1t: shipped stage 19.7 ms, wall 230.1 ms
+    budget          stage 1.017 [0.973, 1.063] level         wall 1.008 [0.962, 1.031] level         redone 0
+    own-tape        stage 1.019 [0.990, 1.057] level         wall 1.010 [0.997, 1.020] level         redone 0
+    own-arena       stage 0.985 [0.928, 1.033] level         wall 0.976 [0.935, 1.034] level         redone 0
+    own-tape-arena  stage 0.966 [0.932, 1.000] level         wall 0.974 [0.914, 1.002] level         redone 0
+  insitu-c02-32-4t: shipped stage 25.9 ms, wall 83.3 ms
+    budget          stage 1.031 [0.990, 1.110] level         wall 1.024 [0.952, 1.065] level         redone 0
+    own-tape        stage 1.012 [0.941, 1.086] level         wall 1.009 [0.963, 1.051] level         redone 0
+    own-arena       stage 1.020 [0.906, 1.061] level         wall 1.026 [0.937, 1.100] level         redone 0
+    own-tape-arena  stage 1.028 [0.947, 1.069] level         wall 1.028 [0.963, 1.072] level         redone 0
+  insitu-c02-default-1t: shipped stage 19.7 ms, wall 232.9 ms
+    budget          stage 1.018 [0.992, 1.063] level         wall 0.986 [0.966, 1.014] level         redone 0
+    own-tape        stage 1.048 [0.991, 1.124] level         wall 1.002 [0.982, 1.094] level         redone 0
+    own-arena       stage 1.012 [0.989, 1.069] level         wall 1.011 [0.979, 1.054] level         redone 0
+    own-tape-arena  stage 1.022 [1.004, 1.060] slower        wall 1.010 [0.977, 1.034] level         redone 0
+  insitu-c02-default-4t: shipped stage 24.7 ms, wall 83.1 ms
+    budget          stage 1.031 [0.962, 1.105] level         wall 0.989 [0.949, 1.033] level         redone 0
+    own-tape        stage 1.049 [0.991, 1.101] level         wall 1.054 [0.962, 1.086] level         redone 0
+    own-arena       stage 1.047 [0.975, 1.120] level         wall 1.041 [0.981, 1.093] level         redone 0
+    own-tape-arena  stage 1.040 [1.000, 1.130] slower        wall 1.023 [0.973, 1.062] level         redone 0
+  insitu-c05-32-1t: shipped stage 19.3 ms, wall 225.5 ms
+    budget          stage 1.041 [0.987, 1.074] level         wall 1.042 [0.955, 1.082] level         redone 0
+    own-tape        stage 1.049 [1.005, 1.092] slower        wall 1.025 [0.983, 1.069] level         redone 0
+    own-arena       stage 1.025 [0.977, 1.090] level         wall 1.026 [0.969, 1.093] level         redone 0
+    own-tape-arena  stage 1.015 [1.002, 1.061] level         wall 1.010 [0.987, 1.055] level         redone 0
+  insitu-c05-32-4t: shipped stage 25.4 ms, wall 84.0 ms
+    budget          stage 1.024 [0.960, 1.110] level         wall 0.976 [0.943, 1.027] level         redone 0
+    own-tape        stage 1.036 [0.987, 1.137] level         wall 1.003 [0.952, 1.083] level         redone 0
+    own-arena       stage 1.014 [0.925, 1.124] level         wall 0.990 [0.937, 1.045] level         redone 0
+    own-tape-arena  stage 1.020 [0.944, 1.104] level         wall 1.021 [0.938, 1.092] level         redone 0
+  insitu-c05-default-1t: shipped stage 22.6 ms, wall 268.4 ms
+    budget          stage 1.028 [0.994, 1.053] level         wall 0.990 [0.963, 1.019] level         redone 0
+    own-tape        stage 1.050 [0.966, 1.093] level         wall 1.007 [0.946, 1.033] level         redone 0
+    own-arena       stage 1.016 [0.941, 1.029] level         wall 1.009 [0.950, 1.036] level         redone 0
+    own-tape-arena  stage 1.030 [0.963, 1.050] level         wall 1.008 [0.950, 1.020] level         redone 0
+  insitu-c05-default-4t: shipped stage 23.2 ms, wall 76.9 ms
+    budget          stage 1.008 [0.921, 1.142] level         wall 1.011 [0.940, 1.084] level         redone 0
+    own-tape        stage 1.082 [0.972, 1.171] level         wall 1.047 [0.963, 1.113] level         redone 0
+    own-arena       stage 1.018 [0.929, 1.106] level         wall 1.026 [0.929, 1.086] level         redone 0
+    own-tape-arena  stage 1.016 [0.953, 1.083] level         wall 1.000 [0.959, 1.046] level         redone 0
+Advances (stage faster in all of B, wall never slower):
+  budget          no {'level': 8}
+  own-tape        no {'level': 7, 'slower': 1}
+  own-arena       no {'level': 8}
+  own-tape-arena  no {'level': 6, 'slower': 2}

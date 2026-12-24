@@ -83,6 +83,12 @@ alone. The constructor costs the same in both languages (2.2 ns a step). A call 
 blocks (1.007, and 0.992 in a second build), was not a registered comparison, and needs a tape of 512 KiB. Production's
 tape is the output's tail, with a median limit of 338,770 bytes on these blocks. It is a lead, not a result.
 
+> **Added later on 24 December, after the lead was followed up in [sized-tape](../sized-tape/README.md).** It did not hold.
+> The paragraph above also understates what the arm was given: its 2^16-node arena (1 MiB) does not fit production's
+> scratch on any block either. On 173 new blocks and two builds the same kernel is level with the shipped one, and
+> relinking identical machine code moves its ratio by two points. That sensitivity applies to every ratio in this
+> record, which all come from one binary: read differences of 2% or 3% here with that in mind.
+
 ## Why the owned tail does not pay
 
 It removes the store of `next = 0` that `eliminate_narrow` makes at every step, and Blood's stores do fall (17.0 to
