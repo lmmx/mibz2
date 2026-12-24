@@ -5,11 +5,11 @@
   "custodian": "1452fa4472f6f65c",
   "custody_deadline": "2026-12-24T09:37:25Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; 09:01Z: peer 1 PR #3992 at 27a820d6 handed off (hold wide-symbol-front released; clean git status, depart 'work preserved', head and evidence verified on origin) but still watching its PR, so not retired; needs CI and an independent review. Peer 2 PR #3973 at e334402a (two STOP records) waits on CI, holds difficult-block-fallback and enwiki-fallback-route live; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "Custody deadline 09:37Z reached (final check 09:34Z). pref swarm, owner bound 2, 2 started, 0 refused, no refill, no further wakeup. Unresolved, both idle between their own CI events and not killed: peer 1 PR #3992 at 5b6a33cc, hold wide-symbol-front released, peer reports independent safety review passed, full CI queued, i9 not run; peer 2 PR #3973 at 46108e87 (two STOP records), CI finishing, holds difficult-block-fallback and enwiki-fallback-route live until it merges, own check about 09:55Z. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:37:25Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T09:01:55Z"
+  "updated_at": "2026-12-24T09:34:53Z"
 }
