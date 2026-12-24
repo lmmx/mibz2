@@ -83,7 +83,53 @@ outcome. Files: synth/CAL/.
 
 ## 6. The strongest genuinely open premise
 
-[[PREMISE]]
+Chosen by a build-free panel of three independent lenses (structure, cost model, adversary) and one synthesis
+(synth/workflow/pic-open-premise.js, run wf_e7adf7eb-754), whose numbers were re-run from the repository.
+
+**Resume ranks are bought by walking.** Outside the exits of exact towers of width at least 2, no exact construction
+from a block's L column and origPtr yields the rank at which the walk resumes after a skipped stretch (an LZ77
+phrase end, a strand-bundle end or a contracted level) for less than the value of the visits it skips.
+
+- *Why it is the right premise.* For a copy of length l with T[i..i+l) = T[j..j+l), the offset
+  d_k = ISA[j+k] - ISA[i+k] obeys d_{k+1} = d_k + sgn(d_k) * #{rows strictly between the strands' next rows whose L
+  byte is not T[i+k]}, and the walk resumes at psi(ISA[i+l-1] + d_{l-1}). This follows from LF being a stable
+  counting sort (`lf_val_eq_count`, research/lean-bwt BWT.lean:85; `lf_lt_lf_iff`, :61); it is argued, not
+  Lean-checked, and holds on 40,000 of 40,000 capture steps (`synth/C/scripts/premise_delta_check.py`). Inside an
+  exact tower d is constant (`lf_const_run_translate`, BWT.lean:140).
+- *What is known.* Lean proves only order-free totals (`spelledLength_eq`, Cost.lean:536; `dictCRC_homomorphic`,
+  BigLeaps.lean:272) and contraction exactness (`firstReturn_subset_two`, FirstReturn.lean:180); nothing bounds rank
+  production or memory accesses. The dependent-access form of the currency law is false as mathematics (one LF level
+  composes with any array in one sequential pass); it holds only on price. Every built producer lost: twin-copy
+  bookkeeping 3.213x the chase, sibling spans 3.38x, revisit copies 37.7x; resumable cover stops at 36.67% (k = 2).
+  The census (`synth/C/scripts/premise_tower_locality.py`) puts 81.8% of exact-tower levels more than 32 KiB of
+  links from the level before (85.4% held-out dev), so capped all-width contraction nets at most 18.1-21.3 ms x1
+  even with free bands at 2.6 ns a visit.
+- *What it decides.* At realistic incumbents the route needs a visit body of 94-122 ms x1 (above the 42.9 oracle),
+  so no outcome reopens the route there. At the every-family-at-ceiling corner it needs 23.7-25.6 at c = 0.880,
+  reachable only through copies whose resume ranks cost far less than any measured design. A producer at no more
+  than 5.5 ns a phrase (z = 4.93 M phrases on x1) reopens the copy family (oracle about 37.8 ms x1) at the bar; at
+  2.5-2.9 ns copies alone meet the corner, which still needs E2's 0.73 B/B cut and a direct c of 1.05-1.15. If it
+  fails, the u16 tape and the deferred Plan/Finish split become optional rather than structural.
+- *Cheapest decisive test (build-free).* Run the recurrence along the greedy LZ77 parse of the 16 captures; count
+  steps whose window leaves the source's own 64 B line of links (each a fresh scattered read at the twelve-lane hop
+  price, 0.98-1.10 ns); price one log write a visit plus those reads plus one resume hop a phrase. Above 12.2-14.1
+  ms x1 the corner's visit leg is closed; under 27.2 ms x1 the copy family earns a tier-L kernel replay. A parallel
+  proof attempt: a cell-probe adversary that flips one window byte, keeping the BWT valid, to change d.
+
+Runners-up, one line each (the first is the strongest open premise overall, a measurement rather than mathematics):
+- *Traffic floor:* no exact body cuts 0.73 B/B or more, so E2 caps every traffic-neutral stack at 8.23 GB/s; rests on
+  the unmeasured user-mode no-RFO claim and a cache model that failed out of sample. Decisive: H1, then #3936's run.
+- *Visit value:* 2.17 ns a removed visit holds only if spelling's ~52-58 ms x1 remainder scales with bytes; at
+  2.8-3.0 ns contraction alone meets the corner. Decisive: #3878's literal-pair arm on fresh 10t_direct.
+- *Composition on the target route:* c is measured only on par_fused (0.88); reopen (b) needs 1.05-1.15 on direct.
+  Decisive: worker-kernel-stack arms singly and stacked on fresh 10t_direct, or H4.
+- *Hidden Finish compute:* the 42.9 oracle treats 14.8 ms x1 of Finish compute as hidden behind memory at ten
+  workers, while class-split spelling is priced as if its Finish saving reaches the wall. Decisive: a paired toggle of
+  a Finish-only body on fresh 10t_direct, reading `api_s` and spelling cycles.
+- *Fault-cost coupling and the DRAM roofline* (hardware): whether 65-158 cycles a fault per GB/s holds inside the
+  call, and whether this mix sustains more than 0.87 of 33.9 GB/s; either inverts the ranking toward traffic first.
+- *Structural live state:* the minimum walk state plus one output block is 14.0-15.8 MiB at ten workers on x1 against
+  a 20 MiB L3 (17.6-20.7 held-out), so induced traffic is a layout limit on x1; decisive: H3.
 
 ## 7. Handoffs (exact; nothing requested during the campaign)
 
