@@ -345,12 +345,28 @@ def _preamble(cwd, pin):
     return sorted(result.stdout.splitlines())
 
 
-def _bench_tree(cwd, pin):
+def _within(path, roots):
+    return any(path == r or path.startswith(r + "/") for r in roots)
+
+
+def _bench_tree(cwd, pin, unread=()):
     """Hash of every file under bench/ except the queue and the recipes' plans, which the key
-    takes per recipe (a queue row or another recipe's plan must not move every key)."""
+    takes per recipe (a queue row or another recipe's plan must not move every key), and the
+    `unread` paths of INPUTS: of those only which exist, since that shows in a listing of bench/.
+
+    A pass is stored only if the traced run touched none of them (validate_one), so a run of the
+    same key cannot either: up to its first such read, everything it saw is in the key."""
     listing = _git(cwd, "ls-tree", "-r", pin, "--", "bench").stdout.splitlines()
     kept = [l for l in listing if not l.endswith(("\t" + QUEUE,)) and "\tbench/cooperative/" not in l]
+    if unread:  # a pin whose INPUTS lists none keeps the key its manifest was written with
+        kept = [l for l in kept if not _within(l.split("\t", 1)[1], unread)]
+        kept += [f"{u}\t{_object(cwd, pin, u) != 'absent'}" for u in sorted(unread) if u.startswith("bench/")]
     return _sha("\n".join(kept))
+
+
+def _names(cwd, pin, folder):
+    """Hash of the names directly in a directory, for one that validators list but do not read."""
+    return _sha(_git(cwd, "ls-tree", "--name-only", pin, "--", folder + "/").stdout)
 
 
 def static_entry(cwd, pin, name):
@@ -364,7 +380,8 @@ def validation_key(cwd, pin, name):
     """(key, components) for the recipe at the pin.
 
     Conservative and static (version one): the validator's Justfile definition (and the recipes
-    it calls), the plan JSON, the recipe's queue rows, its research directory, all of bench/, the
+    it calls), the plan JSON, the recipe's queue rows, its research directory, all of bench/ but
+    the paths INPUTS lists as `unread`, the names in the directories it lists as `listed`, the
     shared tooling and, always, the build inputs (src/ and the manifests). INPUTS may narrow a
     recipe with an explicit entry; the daily full run is what catches a missed input."""
     spec = inputs_spec(cwd, pin)
@@ -379,7 +396,9 @@ def validation_key(cwd, pin, name):
         "paths": {p: _object(cwd, pin, p) for p in sorted(entry["paths"])},
         "shared": {p: _object(cwd, pin, p) for p in sorted(spec["shared"])},
     }
-    parts["bench"] = _bench_tree(cwd, pin)
+    if spec.get("listed"):
+        parts["listed"] = {p: _names(cwd, pin, p) for p in sorted(spec["listed"])}
+    parts["bench"] = _bench_tree(cwd, pin, spec.get("unread", ()))
     if entry.get("builds"):
         parts["build"] = {p: _object(cwd, pin, p) for p in BUILD_INPUTS}
     return _sha(json.dumps(parts, sort_keys=True)), parts
@@ -464,13 +483,116 @@ def _strace_reads(log, root):
             continue
         if os.path.isdir(path) and "O_DIRECTORY" not in line:
             continue
+        if re.fullmatch(r"target\w{6}/CACHEDIR\.TAG", rel):  # cargo makes target/ under this name first
+            continue
         reads.add(rel)
     return reads, builds
 
 
+# Git commands that take no file's content from a commit. What they open themselves (a patched file,
+# `config -f`) is traced as for any program, except in the two that look at every file: they compare
+# the checkout with its own commit, which CI validates clean.
+GIT_NO_CONTENT = ("rev-parse", "rev-list", "merge-base", "fetch", "ls-remote", "remote", "config",
+                  "init", "apply", "--version")
+GIT_STATE = ("status", "update-index")
+_FROZEN = re.compile(r"(?:[0-9a-f]{40}|(?:v|py-)[0-9]+(?:\.[0-9]+)+)(?:\^\{commit\})?")
+_PLAIN = re.compile(r"\.?[A-Za-z0-9_][A-Za-z0-9_./-]*")
+
+
+def _git_command(args):
+    """(subcommand, its arguments), the options before it left out."""
+    args = list(args)
+    while args and args[0].startswith("-") and args[0] != "--version":
+        args = args[2:] if args[0] in ("-C", "-c") else args[1:]
+    return (args[0], args[1:]) if args else ("--version", [])
+
+
+def _git_touches(args, head, unread):
+    """The `unread` paths a git command could have read from the commit: every one, unless its
+    arguments show otherwise. Git reads objects, not files, so strace cannot say."""
+    sub, args = _git_command(args)
+    if sub in GIT_NO_CONTENT + GIT_STATE or (sub == "cat-file" and "-e" in args) or (sub == "worktree" and args[:1] != ["add"]):
+        return set()
+    cut = args.index("--") if "--" in args else len(args)
+    words, paths = [a for a in args[:cut] if not a.startswith("-")], args[cut + 1:]
+    named = paths + [w.split(":", 1)[1] for w in words if ":" in w]
+    if named and (paths or all(":" in w for w in words)) and all(_PLAIN.fullmatch(n) and ".." not in n for n in named):
+        named = [n.rstrip("/") for n in named]  # from the root, or from any directory below it
+        return {u for u in unread if _within(u, named) or any(_within(n, [u]) or f"/{u}/".endswith(f"/{n}/") for n in named)}
+    # the tree of a commit fixed by name, which is not the one validated
+    tree = {"worktree": words[2:3] if len(words) == 3 else [], "show": words if len(words) == 1 else [],
+            "archive": words[:1], "ls-tree": words[:1]}.get(sub)
+    plain = {"-q", "--quiet", "--detach", "-r", "-t", "-z", "--name-only"}  # no option takes a word as its value
+    if any(a.startswith("-") and a not in plain and "=" not in a for a in args):
+        tree = []
+    if tree and _FROZEN.fullmatch(tree[0]) and not tree[0].startswith(head):
+        return set()
+    return set(unread)
+
+
+def _checkout_of(args, head):
+    """The directory that a `git worktree add` of the commit validated fills, if it says so plainly."""
+    words = [a for a in args if not a.startswith("-")]
+    if words[:2] == ["worktree", "add"] and len(words) == 4 and os.path.isabs(words[2]) and words[3] in ("HEAD", head):
+        return words[2]
+    return None
+
+
+def _unread_touches(log, root, head, unread):
+    """The `unread` paths that a traced run opened, listed, ran or looked for, found or not, or that a
+    git command it ran could have read. That is judged by its arguments, for it and its children.
+    A worktree it made of the same commit counts as the checkout does."""
+    roots, lines = [os.path.realpath(root)], Path(log).read_text(errors="replace").splitlines()
+    parent, git, unseen, touched = {}, set(), set(), set()
+    for line in lines:  # first: a child can run before the line that names it
+        born = re.match(r"^(\d+)\s+(?:<\.\.\. )?(?:clone3?|v?fork)\b.* = (\d+)$", line)
+        if born:
+            parent[born.group(2)] = born.group(1)
+
+    def below(pid, ancestors):
+        seen = set()
+        while pid is not None and pid not in seen:
+            if pid in ancestors:
+                return True
+            seen.add(pid)
+            pid = parent.get(pid)
+        return False
+
+    for line in lines:
+        found = _LINE.match(line)
+        if not found:
+            continue
+        pid, call, dirfd, path, rest = found.groups()
+        path = path.encode().decode("unicode_escape", "ignore")
+        if call.startswith("mkdir") or below(pid, unseen):
+            continue
+        if call == "execve" and Path(path).name == "git" and " = -1 " not in line:
+            if below(pid, git):
+                continue
+            git.add(pid)
+            args = re.findall(r'"((?:[^"\\]|\\.)*)"', rest.split("], ", 1)[0])[1:]
+            cut_short = "..." in re.sub(r'"(?:[^"\\]|\\.)*"', "", rest.split("], ", 1)[0] + "]")
+            if _git_command(args)[0] not in GIT_NO_CONTENT:
+                unseen.add(pid)
+            made = None if cut_short else _checkout_of(args, head)
+            if made:
+                roots.append(os.path.realpath(made))
+            else:
+                touched |= set(unread) if cut_short else _git_touches(args, head, unread)
+            continue
+        if not os.path.isabs(path) and dirfd is None:  # relative to a directory the log does not give
+            tail = os.path.normpath(path)
+            touched |= {u for u in unread if _within(tail, [u]) or f"/{u}/".endswith(f"/{tail}/")}
+            continue
+        seen = [os.path.realpath(path if os.path.isabs(path) else os.path.join(dirfd, path))]
+        seen += re.findall(r" = \d+<(/[^>]*)>$", line)  # what it opened, by a link that may be gone since
+        touched |= {u for u in unread for at in seen if _within(at, [os.path.join(top, u) for top in roots])}
+    return touched
+
+
 def _covered(rel, spec, entry):
     declared = list(entry["paths"]) + list(spec["shared"]) + (list(BUILD_INPUTS) if entry.get("builds") else [])
-    return any(rel == d or rel.startswith(d.rstrip("/") + "/") for d in declared)
+    return rel in spec.get("listed", ()) or any(rel == d or rel.startswith(d.rstrip("/") + "/") for d in declared)
 
 
 def uncovered_reads(reads, builds, spec, entry):
@@ -496,6 +618,8 @@ def validator_commands(root, name):
 def run_traced(root, name):
     """Run the recipe's validators under strace: (status, reads or None, builds, output tail)."""
     tracer = shutil.which("strace")
+    head = _git(root, "rev-parse", "HEAD").stdout.strip()
+    unread = inputs_spec(root, "HEAD").get("unread", ())
     if tracer is None and os.environ.get("AB_REQUIRE_TRACE"):
         raise SystemExit("strace is required to verify the declared inputs")
     reads, builds, tail = set(), False, ""
@@ -508,7 +632,7 @@ def run_traced(root, name):
             sys.stderr.write(tail)
             if tracer and log.exists():
                 got, built = _strace_reads(log, root)
-                reads |= got
+                reads |= got | _unread_touches(log, root, head, unread)
                 builds |= built
         if run.returncode:
             return "failed", (reads if tracer else None), builds, tail
@@ -529,16 +653,24 @@ def validate_one(root, name, out):
     spec = inputs_spec(root, pin)
     entry = spec.get("recipes", {}).get(name) or static_entry(root, pin, name)
     missed = uncovered_reads(reads, builds, spec, entry) if reads is not None else []
-    missed = [m for m in missed if not (m == "bench" or m.startswith("bench/"))]  # bench/ is hashed whole
+    unread = spec.get("unread", ())
+    wrong = [m for m in missed if _within(m, unread)]
+    # bench/ is hashed whole but for `unread`
+    missed = [m for m in missed if m in unread or not (m in wrong or _within(m, ("bench",)))]
+    wrong = [m for m in missed if m in unread]
     # Reuse is only as good as the key: a PR or push records the miss as a warning, the daily
-    # run (no reuse) fails on it and opens the issue that names the input.
-    if status == "passed" and missed and os.environ.get("FULL") == "true":
+    # run (no reuse) fails on it and opens the issue that names the input. A path that INPUTS says
+    # nothing reads is refused at once: a stored pass must not vouch for it.
+    if status == "passed" and (wrong or (missed and os.environ.get("FULL") == "true")):
         status = "uncovered"
+    if wrong:
+        print(f"::error::{name} reads {', '.join(wrong)}, which {INPUTS} lists as unread: take it off "
+              "that list, or name it in this recipe's own entry there")
     result = {"recipe": name, "key": key, "commit": pin, "status": status, "uncovered": missed,
               "builds": builds, "tail": tail[-1500:], **_run_info()}
     Path(out).write_text(json.dumps(result, indent=1, sort_keys=True))
     if missed:
-        print(f"::warning::{name} read inputs its key does not hash: {', '.join(missed)}")
+        print(f"::warning::{name} read inputs its key does not hash: {_some(missed)}")
     return status == "passed"
 
 
@@ -578,6 +710,11 @@ def plan(root, store, full):
     return {"commit": pin, "live": live, "todo": todo, "reused": sorted(reused), "skipped": sorted(set(recipes(root, pin)) - set(live))}
 
 
+def _some(names, most=40):
+    """The first names of a list: a validator that copies the checkout reads thousands."""
+    return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+
+
 def stale_report(stale):
     """One issue for a daily run: every recipe that failed where a stored pass said its key was good.
 
@@ -588,7 +725,7 @@ def stale_report(stale):
         missed = result.get("uncovered") or []
         was = f" (passed in {record['run_url']})" if record and record.get("run_url") else ""
         lines.append(f"- `{name}`, key `{key[:16]}`{was}: " + (
-            "read " + ", ".join(f"`{m}`" for m in missed) + " outside its key"
+            "read " + _some([f"`{m}`" for m in missed]) + " outside its key"
             if missed else "no file outside the key was observed; the input is outside the tree "
             "(a git ref or tag, a pinned commit, the network, the clock or the runner image)"))
     lines += ["", f"Add each file to the recipe's entry in `{INPUTS}` (or hash it into the key), or fix the recipe.", ""]
@@ -603,7 +740,9 @@ def open_issue(repo, title, body):
     if os.environ.get("AB_ISSUE_DRY"):
         print(f"ISSUE {title}\n{body}")
         return
-    subprocess.run([os.environ.get("GH", "gh"), "issue", "create", "-R", repo, "--title", title, "--body", body], check=True)
+    # the body by stdin: one argument holds at most 128 KiB, and the run that failed on that said nothing
+    subprocess.run([os.environ.get("GH", "gh"), "issue", "create", "-R", repo, "--title", title, "--body-file", "-"],
+                   input=body[:60000], text=True, check=True)
 
 
 def _write(path, data):
