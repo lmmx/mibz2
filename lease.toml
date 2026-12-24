@@ -1,0 +1,10 @@
+id = "decode-parallel-low-thread-i9-queue"
+holder = "claude-code"
+instance = "7361fa80836193e7"
+session = "5a2c8f067015"
+claimed_at = "2026-12-24T07:49:03+00:00"
+expires = "2026-12-24T19:49:03+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "89bf5174b7d688baa31b74cc22eb6cfae4620adb"
+released = false
