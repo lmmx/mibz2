@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 2,
+  "blocked": 1,
   "custodian": "df0c87851acfa067",
   "custody_deadline": "2026-12-24T09:46:44Z",
   "mode": "swarm",
-  "reason": "07:54Z check: both peers still pending (start refused for an unnamed limit, incident 2026-12-24T074700Z-ea5ce4.md). Peer 1's one start request delivered 07:53Z, not running 40 s later; peer 2's request withheld. pref swarm, owner bound 2, no refill; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "08:07Z: peer 2 running after its one start request; peer 1 still pending after its 07:53Z request (incident 2026-12-24T074700Z-ea5ce4.md). Room appears to open as running sessions go idle. pref swarm, owner bound 2, no refill; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": 0,
+  "started": 1,
   "started_at": "2026-12-24T07:46:44Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:54:25Z"
+  "updated_at": "2026-12-24T08:07:14Z"
 }
