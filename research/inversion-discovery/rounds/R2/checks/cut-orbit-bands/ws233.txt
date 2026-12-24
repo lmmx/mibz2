@@ -1,0 +1,6 @@
+tables > 200 KiB: 2 blocks, 0.012 of events
+tables > 256 KiB: 0 blocks, 0.000 of events
+tables + stream > 256 KiB: 61 blocks, 0.293 of events
+tables + stream > 384 KiB: 2 blocks, 0.012 of events
+tables KiB min/med/p90/max 29.9 125.2 142.8 228.3
+tables+stream KiB min/med/p90/max 81.4 241.7 277.6 390.9

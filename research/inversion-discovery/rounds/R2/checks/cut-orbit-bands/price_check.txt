@@ -1,0 +1,18 @@
+Tier B reproduced: setup 12.21 + walk 20.19 + bands 1.45 = 33.86 ms (candidate 33.86)
+C1 jump hops under A4: fused records -2.50; separate chain table +1.83 (A4 needs 3,256,117 chain hops and string writes, not 2,266,087; string writes +0.51 included)
+C2 extra mispredicts: LONG entry 106,866 + LONG loop exit 106,866 + dedup outcome 42,588 = 256,320 (+ root boundaries <= 258,968 + >=3-overlap exits <= 105,901 + third-level exits ~46,852): +0.94 .. +2.44
+C3 lane drain: event-weighted 8-lane factor 1.1024 on 15 blocks (per block 1.024..1.210) on the root/search hop term: +0.51
+Tier B corrected at sheet prices (bare-gather event): fused 32.81..34.31; separate chain table 37.14..38.64
+C4 event body: 3,774,053 root/search events at 13 cyc = 2.663 ns instead of 1.33: +5.03
+Tier B** (fused, floor-level body): 37.84 .. 39.34 ms; mid 38.59; vs pf 39.79 margin 0.45..1.95; vs direct 42.67 margin 3.33..4.83
+Sensitivity: +1 cycle per root/search event = +0.77 ms; pf budget breaks above 14.5 cycles of non-mispredict body per root/search event
+Non-mispredict cycles per root/search event: candidate charges (fused A4) 12.7; C4 central 19.3; pf break-even 19.8..21.8
+  50 uops per root/search event at IPC 4.0 (12.5 cyc, all non-mispredict walk work): Tier B 32.61 .. 34.12 ms
+  50 uops per root/search event at IPC 3.0 (16.7 cyc, all non-mispredict walk work): Tier B 35.84 .. 37.34 ms
+  50 uops per root/search event at IPC 2.4 (20.8 cyc, all non-mispredict walk work): Tier B 39.06 .. 40.56 ms
+  50 uops per root/search event at IPC 2.0 (25.0 cyc, all non-mispredict walk work): Tier B 42.28 .. 43.78 ms
+  60 uops per root/search event at IPC 3.0 (20.0 cyc, all non-mispredict walk work): Tier B 38.41 .. 39.92 ms
+Variant: root/search event = one measured L2 elimination step elim_step_l2_v6 10T 4.5 ns (i9p:5019, H), band-end mispredicts dropped: 41.24 .. 42.74 ms
+Walk allowance 26.13 ms = 6.92 ns = 33.8 cycles per root/search event all-in
+Open replaced span at its floors (strips 7.79, steps 5.33, bands 5.92): 25.01 ms; tower Tier B** loses by 13.58
+Counts: E 6,040,140 root/search 3,774,053 jumps 2,266,087 overlay 1,843,064 mispredicts(cand) 2,146,750; RS/Open steps 1.414

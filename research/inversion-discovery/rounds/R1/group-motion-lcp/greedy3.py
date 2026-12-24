@@ -138,7 +138,7 @@ def run(i, L0s=(16, 64)):
             rec.update({
                 "r0_n": int(r0.sum()), "r0_V": int(V[r0].sum()), "r0_spell": int(np.maximum(V[r0] - 1, 0).sum()),
                 "r0_long": int((LSc[e_] - LSc[s_] - long_last)[r0].sum()), "r0_bytes": int(l_[r0].sum()),
-                "v0_n": int((~has).sum()),
+                "v0_n": int((~has).sum()), "v0_bytes": int(l_[~has].sum()),
                 "kept_nl": int((has & (rig >= 1)).sum()),
                 "ps_multi": int(sum(PSM)), "splits": int(sum(SPL)), "lvl0_ret": int(sum(L0R)),
                 "nonleaders": int(len(s_)), "nonleader_bytes": int(l_.sum()),
@@ -158,9 +158,14 @@ def run(i, L0s=(16, 64)):
 
 
 if __name__ == "__main__":
-    with open(sys.argv[1], "a") as f:
-        for i in map(int, sys.argv[2:]):
-            o = run(i)
+    args = sys.argv[1:]
+    L0s = (16, 64)
+    if args[0].startswith("--L0="):
+        L0s = tuple(int(v) for v in args[0][5:].split(","))
+        args = args[1:]
+    with open(args[0], "a") as f:
+        for i in map(int, args[1:]):
+            o = run(i, L0s)
             f.write(json.dumps(o) + "\n")
             f.flush()
             print(json.dumps(o)[:300], flush=True)

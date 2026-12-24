@@ -1,0 +1,254 @@
+{
+ "D1": 13.8467550984,
+ "F1": {
+  "stage_sum": 188.89831062,
+  "floor_sum": 104.49508495936536,
+  "floor_sum_1t": 87.11266334340765,
+  "slack": 14.66491504063464,
+  "ratio_need": 1.1405545842202727,
+  "rows": [
+   {
+    "stage": "pass1",
+    "count": 16320934,
+    "pf_ns": 2.046,
+    "pf_ms": 33.392630964,
+    "floor_ns": 1.0653554599467323,
+    "floor_ms": 17.38759614833026,
+    "ratio": 1.9204857692307689,
+    "budget_uniform_ns": 1.2150960536663427,
+    "budget_uniform_cyc": 5.9308838379454185,
+    "plausible_floor_cyc": 5.2,
+    "max_ns": 1.9638895169213293,
+    "max_cyc": 9.585744732093008,
+    "keep_ok": false,
+    "total_if_kept": 120.5001197750351,
+    "cut_ms": 13.561128468451162
+   },
+   {
+    "stage": "arena (elim_construct)",
+    "count": 755021,
+    "pf_ns": 11.69,
+    "pf_ms": 8.82619549,
+    "floor_ns": 7.785289899610735,
+    "floor_ms": 5.878057365293996,
+    "ratio": 1.5015497368421054,
+    "budget_uniform_ns": 8.87954808448481,
+    "budget_uniform_cyc": 43.34107420037036,
+    "plausible_floor_cyc": 38.0,
+    "max_ns": 27.208478182631527,
+    "max_cyc": 132.80458200942448,
+    "keep_ok": true,
+    "total_if_kept": 107.44322308407136,
+    "cut_ms": 2.121950215704194
+   },
+   {
+    "stage": "elimination",
+    "count": 2668970,
+    "pf_ns": 11.0,
+    "pf_ms": 29.35867,
+    "floor_ns": 5.326777299733661,
+    "floor_ms": 14.217008809670148,
+    "ratio": 2.0650384615384616,
+    "budget_uniform_ns": 6.075480268331712,
+    "budget_uniform_cyc": 29.65441918972709,
+    "plausible_floor_cyc": 26.0,
+    "max_ns": 10.821374481655765,
+    "max_cyc": 52.81912884496179,
+    "keep_ok": false,
+    "total_if_kept": 119.63674614969521,
+    "cut_ms": 13.143395428230711
+   },
+   {
+    "stage": "seal",
+    "count": 827858,
+    "pf_ns": 11.68,
+    "pf_ms": 9.669381439999999,
+    "floor_ns": 5.920917844703953,
+    "floor_ms": 4.901679205080925,
+    "ratio": 1.972667128027682,
+    "budget_uniform_ns": 6.75312999056871,
+    "budget_uniform_cyc": 32.962027483965876,
+    "plausible_floor_cyc": 28.9,
+    "max_ns": 23.635205851384615,
+    "max_cyc": 115.36343976060832,
+    "keep_ok": true,
+    "total_if_kept": 109.26278719428443,
+    "cut_ms": 4.078748752267768
+   },
+   {
+    "stage": "wiring",
+    "count": 26567581,
+    "pf_ns": 0.338,
+    "pf_ms": 8.979842378,
+    "floor_ns": 0.215119852489244,
+    "floor_ms": 5.715214105716043,
+    "ratio": 1.5712171428571429,
+    "budget_uniform_ns": 0.24535593391339608,
+    "budget_uniform_cyc": 1.1975823134312864,
+    "plausible_floor_cyc": 1.05,
+    "max_ns": 0.7671051853140368,
+    "max_cyc": 3.744240409517814,
+    "keep_ok": true,
+    "total_if_kept": 107.75971323164931,
+    "cut_ms": 2.461328729925204
+   },
+   {
+    "stage": "chase",
+    "count": 26567581,
+    "pf_ns": 1.433,
+    "pf_ms": 38.071343573,
+    "floor_ns": 0.9325514595615774,
+    "floor_ms": 24.775636438570434,
+    "ratio": 1.5366444235406589,
+    "budget_uniform_ns": 1.0636258422242633,
+    "budget_uniform_cyc": 5.191557735896629,
+    "plausible_floor_cyc": 4.55,
+    "max_ns": 1.4845367923863702,
+    "max_cyc": 7.246024083637873,
+    "keep_ok": true,
+    "total_if_kept": 117.79079209379492,
+    "cut_ms": 9.813377856013663
+   },
+   {
+    "stage": "spell_settle",
+    "count": 26567581,
+    "pf_ns": 2.275,
+    "pf_ms": 60.441246774999996,
+    "floor_ns": 1.184183568940791,
+    "floor_ms": 31.460892886703547,
+    "ratio": 1.9211548442906572,
+    "budget_uniform_ns": 1.3506259981137423,
+    "budget_uniform_cyc": 6.592405496793177,
+    "plausible_floor_cyc": 5.78,
+    "max_ns": 1.7361689017655837,
+    "max_cyc": 8.474240409517815,
+    "keep_ok": false,
+    "total_if_kept": 133.4754388476618,
+    "cut_ms": 24.558381169407298
+   }
+  ]
+ },
+ "F1_subholes": [
+  {
+   "hole": "ThinQ+Strips->Output (pass1 kept)",
+   "cap": 85.76,
+   "body_floor": 87.1074888110351
+  },
+  {
+   "hole": "ThinQ+Bands->Output (pass1..seal kept)",
+   "cap": 37.91,
+   "body_floor": 62.11074343099002
+  },
+  {
+   "hole": "Links->Output (pass1..wire kept)",
+   "cap": 28.92,
+   "body_floor": 56.395529325273976
+  },
+  {
+   "hole": "Runs->Tour (spell kept)",
+   "cap": 58.58,
+   "body_floor": 72.8751920726618
+  },
+  {
+   "hole": "Runs->Links (chase+spell kept)",
+   "cap": 20.51,
+   "body_floor": 48.099555634091374
+  }
+ ],
+ "F2": {
+  "A10": 85.07,
+  "A10p": 49.16,
+  "A10_di": 13.569999999999993,
+  "LB_F": 33.3120029304,
+  "LB_F_l3": 54.0120029304,
+  "front": 12.372464820000001,
+  "classes": [
+   {
+    "cls": "tour of any per-run local R >= S_A (VLB)",
+    "nav": 139.5,
+    "total": 173.59,
+    "total_pess": 209.5,
+    "excluded": true
+   },
+   {
+    "cls": "tour of per-run local R >= S_B",
+    "nav": 106.2,
+    "total": 140.29000000000002,
+    "total_pess": 176.2,
+    "excluded": true
+   },
+   {
+    "cls": "stepping + bookkeeping, S_A best L=255",
+    "nav": 100.9,
+    "total": 147.36246482,
+    "total_pess": 183.27246482,
+    "excluded": true
+   },
+   {
+    "cls": "stepping + bookkeeping, S_B best L=128",
+    "nav": 92.1,
+    "total": 138.56246482,
+    "total_pess": 174.47246482,
+    "excluded": true
+   },
+   {
+    "cls": "stepping, NO bookkeeping (free sources), S_A",
+    "nav": 88.0,
+    "total": 134.46246482,
+    "total_pess": 170.37246482,
+    "excluded": true
+   },
+   {
+    "cls": "stepping, NO bookkeeping (free sources), S_B (R1 check: UNDECIDED at bar)",
+    "nav": 81.4,
+    "total": 127.86246482000001,
+    "total_pess": 163.77246482,
+    "excluded": true
+   },
+   {
+    "cls": "offset rule a0 + bookkeeping, no arena law",
+    "nav": 68.3,
+    "total": 114.76246482,
+    "total_pess": 150.67246482000002,
+    "excluded": false
+   },
+   {
+    "cls": "offset rule a1 + bookkeeping, no arena law",
+    "nav": 58.4,
+    "total": 104.86246482000001,
+    "total_pess": 140.77246482,
+    "excluded": false
+   },
+   {
+    "cls": "offset rule a1, no bookkeeping, no arena law",
+    "nav": 56.2,
+    "total": 102.66246482000001,
+    "total_pess": 138.57246482,
+    "excluded": false
+   },
+   {
+    "cls": "offset rule a0 + arena law (strip floor)",
+    "nav": 97.3,
+    "total": 143.76246482,
+    "total_pess": 179.67246482000002,
+    "excluded": true
+   },
+   {
+    "cls": "offset rule a1 + arena law (strip floor)",
+    "nav": 89.6,
+    "total": 136.06246482,
+    "total_pess": 171.97246482,
+    "excluded": true
+   }
+  ]
+ },
+ "F3": {
+  "gcap": 26963549.9207607,
+  "gcap_di": 4301109.350237717,
+  "step_need": 2.463296242253378,
+  "K_induction": 81.86175115500001
+ },
+ "F4": {
+  "allow_ns": 0.5022146832595586
+ }
+}

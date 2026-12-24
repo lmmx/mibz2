@@ -1,0 +1,11 @@
+blocks [45, 97, 122, 170, 249, 333, 383, 388]  n 7,199,920  m 974,703  F-pieces 46,557 (strip 27,673)
+K1: new pieces 224,529 (5.8227x), heavy splits 58,262, rounds/block [798, 372, 318, 319, 373, 836, 369, 174] mean 444.88
+K3: new pieces 3,260 (1.0700x), heavy splits 1,044, rounds/block [3, 4, 3, 3, 3, 3, 4, 3] mean 3.25
+K7: new pieces 896 (1.0192x), heavy splits 330, rounds/block [2, 2, 3, 3, 2, 3, 2, 2] mean 2.38
+u16 width cap splits: 0; strip>65535 0, LF(R)>65535 0
+unbalanced interior starts per strip-piece image (0,1,2,3,4-7,8-15,16+): [21347, 3884, 1255, 433, 471, 158, 125] max 204
+balanced K3 window position on band-start steps (0..3): [272077, 81888, 49939, 5594] [66.44, 20.0, 12.2, 1.37] max 3
+bands 30,773 (== Open on all: True), lookups(word bytes) 440,271, steps 409,498, literal 16,590 short 10,239 long 3,944 (Open long 3,944), components 19,869
+rigid steps (sub-piece image with 0 interior starts): 195,473 = 0.477 of steps
+table KB (16 B records, K3):  [42.8, 122.0, 99.3, 73.9, 93.6, 101.6, 138.9, 106.2]  32 B: [85.7, 244.0, 198.7, 147.8, 187.2, 203.2, 277.8, 212.5]
+non-literal bands 14,183; lane-steps (lookups minus literal) 423,681; terminal per lane-step 0.0335; P(any of 8 lanes terminal) 0.238

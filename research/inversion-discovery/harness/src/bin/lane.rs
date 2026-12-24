@@ -125,6 +125,16 @@ struct Fsim {
     ftgt: Vec<u32>,
     scanh: Vec<u64>,
     ms: bool,
+    pr: bool,
+    prb: bool,
+    prk: bool,
+    mv32: Vec<Mv32>,
+    prb_build_ns: u64,
+    pr_lin: bool,
+    pr_debug: bool,
+    pr_fresh: u64,
+    pr_ns_bandwork: u64,
+    pr_full: u64,
     bal: bool,
     mends: Vec<u32>,
     bal_ns: u64,
@@ -452,7 +462,13 @@ impl Fsim {
             self.bal_rounds += self.balance();
             self.bal_ns += tb.elapsed().as_nanos() as u64;
         }
-        if self.ms {
+        if self.prk {
+            self.simulate_prk();
+        } else if self.prb {
+            self.simulate_prb();
+        } else if self.pr {
+            self.simulate_pr();
+        } else if self.ms {
             self.simulate_ms();
         } else if self.mv {
             self.simulate_mv();
@@ -478,7 +494,13 @@ impl Fsim {
             self.bal_ns += tb.elapsed().as_nanos() as u64;
         }
         let t1 = Instant::now();
-        if self.ms {
+        if self.prk {
+            self.simulate_prk();
+        } else if self.prb {
+            self.simulate_prb();
+        } else if self.pr {
+            self.simulate_pr();
+        } else if self.ms {
             self.simulate_ms();
         } else if self.mv {
             self.simulate_mv();
@@ -1257,6 +1279,511 @@ mod simd {
     }
 }
 
+
+impl Fsim {
+    /// P8 + row-order prefix reuse (R3 post-p8-residual): one lane walks all bands in row order and
+    /// keeps the previous path in a frame (rows - G, margins + G, prefix-min of margins, piece, byte).
+    /// For a band at x', G = x' - X0; the first cached step with prefix-min margin < G is j*: steps
+    /// < j* are rigid shifts (same piece, byte), so only steps >= j* are simulated. Exact by the
+    /// rigid-shift lemma; checked against Open by `check`.
+    fn simulate_pr(&mut self) {
+        self.bdst.clear();
+        self.bh.clear();
+        self.bisucc.clear();
+        self.btape.clear();
+        self.blen.clear();
+        self.tape.clear();
+        if self.mends.len() != self.pieces.len() {
+            self.mends.clear();
+            self.mends.extend(self.pieces.iter().map(|p| p.end));
+        }
+        let pieces = &self.pieces;
+        let mends = &self.mends;
+        let (mut own, mut reused, mut fresh, mut full) = (0u64, 0u64, 0u64, 0u64);
+        let mut cy: Vec<u32> = Vec::with_capacity(4096);
+        let mut cp: Vec<u32> = Vec::with_capacity(4096);
+        let mut cpm: Vec<u32> = Vec::with_capacity(4096);
+        let mut cb: Vec<u8> = Vec::with_capacity(4096);
+        let mut c_is = 0u32; // terminal successor I-rank of the cached path, in frame
+        let mut c_term = false; // cache ends with its terminal (LF(R)) lookup
+        let mut x0 = 0u32;
+        let pr_debug = self.pr_debug;
+        let mut gi = 0usize; // monotone piece pointer for band starts
+        for ci in 0..self.comps.len() {
+            let (cs, ce, cd) = self.comps[ci];
+            let mut x = cs;
+            while x < ce {
+                while pieces[gi].end <= x {
+                    gi += 1;
+                }
+                let mut g = x.wrapping_sub(x0);
+                // j* = first i with cpm[i] < g (cpm non-increasing): binary search
+                let len = cy.len();
+                let j = if len == 0 || cpm[0] < g {
+                    0
+                } else if self.pr_lin {
+                    cpm.iter().position(|&v| v < g).unwrap_or(len)
+                } else {
+                    cpm.partition_point(|&v| v >= g)
+                };
+                let (mut y, mut t);
+                if j == 0 {
+                    fresh += 1;
+                    x0 = x;
+                    g = 0;
+                    cy.clear();
+                    cp.clear();
+                    cpm.clear();
+                    cb.clear();
+                    c_term = false;
+                    y = x;
+                    t = gi;
+                } else if j == len && c_term {
+                    // full reuse: identical word, successor shifted by g
+                    full += 1;
+                    reused += len as u64;
+                    let h = (ce - x - 1).min(cpm[len - 1] - g) + 1;
+                    let ts = self.tape.len() as u32;
+                    self.tape.extend_from_slice(&cb);
+                    self.bdst.push(cd + (x - cs));
+                    self.bh.push(h);
+                    self.bisucc.push(c_is.wrapping_add(g));
+                    self.btape.push(ts);
+                    self.blen.push(len as u32);
+                    x += h;
+                    continue;
+                } else {
+                    reused += j as u64;
+                    cy.truncate(j);
+                    cp.truncate(j);
+                    cpm.truncate(j);
+                    cb.truncate(j);
+                    c_term = false;
+                    // row at step j: psi of the rigid row at j-1, i.e. cached row j-1's successor shifted
+                    let pj = cp[j - 1] as usize;
+                    let ypj = cy[j - 1].wrapping_add(g);
+                    y = ypj.wrapping_add(pieces[pj].add);
+                    t = pieces[pj].target as usize;
+                    while pieces[t].end <= y {
+                        t += 1;
+                    }
+                }
+                // own steps from (y, t)
+                loop {
+                    own += 1;
+                    let pc = pieces[t];
+                    let mg = (mends[t] - y - 1).wrapping_add(g); // frame margin
+                    let pm = match cpm.last() {
+                        Some(&v) => v.min(mg),
+                        None => mg,
+                    };
+                    cy.push(y.wrapping_sub(g));
+                    cp.push(t as u32);
+                    cpm.push(pm);
+                    cb.push(pc.byte);
+                    if pc.lfr {
+                        c_is = y.wrapping_add(pc.add).wrapping_sub(g);
+                        c_term = true;
+                        break;
+                    }
+                    y = y.wrapping_add(pc.add);
+                    t = pc.target as usize;
+                    while pieces[t].end <= y {
+                        t += 1;
+                    }
+                }
+                let last = cpm.len() - 1;
+                if pr_debug {
+                    let isu = c_is.wrapping_add(g);
+                    let pstart = |t: usize| if t == 0 { 0 } else { pieces[t - 1].end };
+                    let tl = cp[last] as usize;
+                    if isu > 2_000_000 || cpm[last] < g {
+                        eprintln!("BAD band x={x} x0={x0} g={g} j={j} len_before={len} isu={isu} cpm_last={} last piece {} [{}, {}) lfr {} add {} row {}", cpm[last], tl, pstart(tl), pieces[tl].end, pieces[tl].lfr, pieces[tl].add as i32, cy[last].wrapping_add(g));
+                        std::process::exit(1);
+                    }
+                }
+                let h = (ce - x - 1).min(cpm[last] - g) + 1;
+                let ts = self.tape.len() as u32;
+                self.tape.extend_from_slice(&cb);
+                self.bdst.push(cd + (x - cs));
+                self.bh.push(h);
+                self.bisucc.push(c_is.wrapping_add(g));
+                self.btape.push(ts);
+                self.blen.push(cb.len() as u32);
+                x += h;
+            }
+        }
+        self.stats.steps += own;
+        self.stats.scans += reused;
+        self.stats.long_bands += self.blen.iter().filter(|&&l| l > 16).count() as u64;
+        self.stats.bands += self.bdst.len() as u64;
+        self.pr_fresh += fresh;
+        self.pr_full += full;
+        self.pr_ns_bandwork += 0;
+    }
+}
+
+
+/// One balanced move-structure piece with its target window inlined: a step is ONE dependent
+/// load. t' = target + #{k < 3 : e[k] <= y'} (balancing guarantees <= 3 interior starts).
+#[derive(Clone, Copy, Default)]
+#[repr(C, align(32))]
+struct Mv32 {
+    add: u32,
+    target: u32,
+    e: [u32; 3],
+    mend: u32,
+    bl: u32, // byte | lfr << 8
+    _pad: u32,
+}
+
+impl Fsim {
+    fn build_mv32(&mut self) {
+        let np = self.pieces.len();
+        self.mv32.clear();
+        self.mv32.reserve(np);
+        let end = |t: usize| if t < np { self.pieces[t].end } else { u32::MAX };
+        for (i, pc) in self.pieces.iter().enumerate() {
+            let tg = pc.target as usize;
+            let e = if pc.lfr { [u32::MAX; 3] } else { [end(tg), end(tg + 1), end(tg + 2)] };
+            self.mv32.push(Mv32 {
+                add: pc.add,
+                target: pc.target,
+                e,
+                mend: self.mends[i],
+                bl: u32::from(pc.byte) | u32::from(pc.lfr) << 8,
+                _pad: 0,
+            });
+        }
+    }
+
+    /// Prefix reuse over the balanced, window-inlined move structure: branchless step.
+    fn simulate_prb(&mut self) {
+        self.bdst.clear();
+        self.bh.clear();
+        self.bisucc.clear();
+        self.btape.clear();
+        self.blen.clear();
+        self.tape.clear();
+        if self.mends.len() != self.pieces.len() {
+            self.mends.clear();
+            self.mends.extend(self.pieces.iter().map(|p| p.end));
+        }
+        let tb0 = Instant::now();
+        self.build_mv32();
+        self.prb_build_ns += tb0.elapsed().as_nanos() as u64;
+        let mv = &self.mv32;
+        let pieces = &self.pieces;
+        let (mut own, mut reused, mut fresh, mut full) = (0u64, 0u64, 0u64, 0u64);
+        let mut cy: Vec<u32> = Vec::with_capacity(4096);
+        let mut cp: Vec<u32> = Vec::with_capacity(4096);
+        let mut cpm: Vec<u32> = Vec::with_capacity(4096);
+        let mut cb: Vec<u8> = Vec::with_capacity(4096);
+        let mut c_is = 0u32;
+        let mut c_term = false;
+        let mut x0 = 0u32;
+        let mut gi = 0usize;
+        let step = |t: usize, y: u32| -> (u32, usize) {
+            let r = &mv[t];
+            let y2 = y.wrapping_add(r.add);
+            let t2 = r.target as usize + usize::from(r.e[0] <= y2) + usize::from(r.e[1] <= y2) + usize::from(r.e[2] <= y2);
+            (y2, t2)
+        };
+        for ci in 0..self.comps.len() {
+            let (cs, ce, cd) = self.comps[ci];
+            let mut x = cs;
+            while x < ce {
+                while pieces[gi].end <= x {
+                    gi += 1;
+                }
+                let mut g = x.wrapping_sub(x0);
+                let len = cy.len();
+                let j = if len == 0 || cpm[0] < g { 0 } else { cpm.partition_point(|&v| v >= g) };
+                let (mut y, mut t);
+                if j == 0 {
+                    fresh += 1;
+                    x0 = x;
+                    g = 0;
+                    cy.clear();
+                    cp.clear();
+                    cpm.clear();
+                    cb.clear();
+                    c_term = false;
+                    y = x;
+                    t = gi;
+                } else if j == len && c_term {
+                    full += 1;
+                    reused += len as u64;
+                    let h = (ce - x - 1).min(cpm[len - 1] - g) + 1;
+                    let ts = self.tape.len() as u32;
+                    self.tape.extend_from_slice(&cb);
+                    self.bdst.push(cd + (x - cs));
+                    self.bh.push(h);
+                    self.bisucc.push(c_is.wrapping_add(g));
+                    self.btape.push(ts);
+                    self.blen.push(len as u32);
+                    x += h;
+                    continue;
+                } else {
+                    reused += j as u64;
+                    cy.truncate(j);
+                    cp.truncate(j);
+                    cpm.truncate(j);
+                    cb.truncate(j);
+                    c_term = false;
+                    // margins use ORIGINAL piece ends, so the shifted row may sit in a later
+                    // sub-piece of the same original piece (same add/byte, other window)
+                    let yr = cy[j - 1].wrapping_add(g);
+                    let mut tr = cp[j - 1] as usize;
+                    while pieces[tr].end <= yr {
+                        tr += 1;
+                    }
+                    (y, t) = step(tr, yr);
+                }
+                let mut pm = cpm.last().copied().unwrap_or(u32::MAX);
+                loop {
+                    own += 1;
+                    let r = &mv[t];
+                    pm = pm.min((r.mend - y - 1).wrapping_add(g));
+                    cy.push(y.wrapping_sub(g));
+                    cp.push(t as u32);
+                    cpm.push(pm);
+                    cb.push(r.bl as u8);
+                    if r.bl > 0xff {
+                        c_is = y.wrapping_add(r.add).wrapping_sub(g);
+                        c_term = true;
+                        break;
+                    }
+                    (y, t) = step(t, y);
+                }
+                let h = (ce - x - 1).min(pm - g) + 1;
+                let ts = self.tape.len() as u32;
+                self.tape.extend_from_slice(&cb);
+                self.bdst.push(cd + (x - cs));
+                self.bh.push(h);
+                self.bisucc.push(c_is.wrapping_add(g));
+                self.btape.push(ts);
+                self.blen.push(cb.len() as u32);
+                x += h;
+            }
+        }
+        self.stats.steps += own;
+        self.stats.scans += reused;
+        self.stats.long_bands += self.blen.iter().filter(|&&l| l > 16).count() as u64;
+        self.stats.bands += self.bdst.len() as u64;
+        self.pr_fresh += fresh;
+        self.pr_full += full;
+    }
+}
+
+
+/// One lane of the interleaved prefix-reuse simulation: a contiguous range of components.
+#[derive(Default)]
+struct PrLane {
+    ci: usize,
+    ci_end: usize,
+    cs: u32,
+    ce: u32,
+    cd: u32,
+    x: u32,
+    x0: u32,
+    g: u32,
+    gi: usize,
+    y: u32,
+    t: usize,
+    pm: u32,
+    c_is: u32,
+    c_term: bool,
+    done: bool,
+    cy: Vec<u32>,
+    cp: Vec<u32>,
+    cpm: Vec<u32>,
+    cb: Vec<u8>,
+    bdst: Vec<u32>,
+    bh: Vec<u32>,
+    bisucc: Vec<u32>,
+    btape: Vec<u32>,
+    blen: Vec<u32>,
+    tape: Vec<u8>,
+    own: u64,
+    reused: u64,
+}
+
+impl PrLane {
+    #[inline(always)]
+    fn emit(&mut self, len: usize) {
+        let h = (self.ce - self.x - 1).min(self.pm - self.g) + 1;
+        let ts = self.tape.len() as u32;
+        self.tape.extend_from_slice(&self.cb[..len]);
+        self.bdst.push(self.cd + (self.x - self.cs));
+        self.bh.push(h);
+        self.bisucc.push(self.c_is.wrapping_add(self.g));
+        self.btape.push(ts);
+        self.blen.push(len as u32);
+        self.x += h;
+    }
+
+    /// Start bands until one needs own steps (state = stepping) or the lane is exhausted.
+    #[inline(always)]
+    fn start(&mut self, mv: &[Mv32], pieces: &[Piece], comps: &[(u32, u32, u32)]) {
+        loop {
+            while self.x >= self.ce {
+                if self.ci >= self.ci_end {
+                    self.done = true;
+                    return;
+                }
+                let (cs, ce, cd) = comps[self.ci];
+                self.ci += 1;
+                (self.cs, self.ce, self.cd, self.x) = (cs, ce, cd, cs);
+            }
+            let x = self.x;
+            while pieces[self.gi].end <= x {
+                self.gi += 1;
+            }
+            self.g = x.wrapping_sub(self.x0);
+            let len = self.cy.len();
+            let g = self.g;
+            let j = if len == 0 || self.cpm[0] < g { 0 } else { self.cpm.partition_point(|&v| v >= g) };
+            if j == 0 {
+                self.x0 = x;
+                self.g = 0;
+                self.cy.clear();
+                self.cp.clear();
+                self.cpm.clear();
+                self.cb.clear();
+                self.c_term = false;
+                self.y = x;
+                self.t = self.gi;
+                self.pm = u32::MAX;
+                return;
+            } else if j == len && self.c_term {
+                self.reused += len as u64;
+                self.pm = self.cpm[len - 1];
+                self.emit(len);
+                continue;
+            }
+            self.reused += j as u64;
+            self.cy.truncate(j);
+            self.cp.truncate(j);
+            self.cpm.truncate(j);
+            self.cb.truncate(j);
+            self.c_term = false;
+            let yr = self.cy[j - 1].wrapping_add(g);
+            let mut tr = self.cp[j - 1] as usize;
+            while pieces[tr].end <= yr {
+                tr += 1;
+            }
+            let r = &mv[tr];
+            let y2 = yr.wrapping_add(r.add);
+            self.t = r.target as usize + usize::from(r.e[0] <= y2) + usize::from(r.e[1] <= y2) + usize::from(r.e[2] <= y2);
+            self.y = y2;
+            self.pm = self.cpm[j - 1];
+            return;
+        }
+    }
+
+    /// One own step; at the terminal, emit the band and start the next.
+    #[inline(always)]
+    fn step(&mut self, mv: &[Mv32], pieces: &[Piece], comps: &[(u32, u32, u32)]) {
+        let (y, t, g) = (self.y, self.t, self.g);
+        let r = &mv[t];
+        self.own += 1;
+        self.pm = self.pm.min((r.mend - y - 1).wrapping_add(g));
+        self.cy.push(y.wrapping_sub(g));
+        self.cp.push(t as u32);
+        self.cpm.push(self.pm);
+        self.cb.push(r.bl as u8);
+        let y2 = y.wrapping_add(r.add);
+        if r.bl > 0xff {
+            self.c_is = y2.wrapping_sub(g);
+            self.c_term = true;
+            let len = self.cb.len();
+            self.emit(len);
+            self.start(mv, pieces, comps);
+            return;
+        }
+        self.t = r.target as usize + usize::from(r.e[0] <= y2) + usize::from(r.e[1] <= y2) + usize::from(r.e[2] <= y2);
+        self.y = y2;
+    }
+}
+
+impl Fsim {
+    /// K-lane interleaved prefix reuse (lanes = contiguous component ranges, equal rows).
+    fn simulate_prk(&mut self) {
+        if self.mends.len() != self.pieces.len() {
+            self.mends.clear();
+            self.mends.extend(self.pieces.iter().map(|p| p.end));
+        }
+        let tb0 = Instant::now();
+        self.build_mv32();
+        self.prb_build_ns += tb0.elapsed().as_nanos() as u64;
+        let k = self.lanes.max(1);
+        let total: u64 = self.comps.iter().map(|&(cs, ce, _)| u64::from(ce - cs)).sum();
+        let mut lanes: Vec<PrLane> = (0..k).map(|_| PrLane::default()).collect();
+        {
+            let mut acc = 0u64;
+            let mut li = 0usize;
+            lanes[0].ci = 0;
+            for (i, &(cs, ce, _)) in self.comps.iter().enumerate() {
+                if li + 1 < k && acc * k as u64 >= total * (li as u64 + 1) {
+                    lanes[li].ci_end = i;
+                    li += 1;
+                    lanes[li].ci = i;
+                }
+                acc += u64::from(ce - cs);
+            }
+            lanes[li].ci_end = self.comps.len();
+            for l in lanes.iter_mut().skip(li + 1) {
+                l.ci = self.comps.len();
+                l.ci_end = self.comps.len();
+            }
+        }
+        let (mv, pieces, comps) = (&self.mv32, &self.pieces, &self.comps);
+        for l in lanes.iter_mut() {
+            l.start(mv, pieces, comps);
+        }
+        if k == 4 {
+            let [a, b, c, d] = &mut lanes[..] else { unreachable!() };
+            while !(a.done && b.done && c.done && d.done) {
+                if !a.done { a.step(mv, pieces, comps); }
+                if !b.done { b.step(mv, pieces, comps); }
+                if !c.done { c.step(mv, pieces, comps); }
+                if !d.done { d.step(mv, pieces, comps); }
+            }
+        } else {
+            let mut live = lanes.iter().filter(|l| !l.done).count();
+            while live > 0 {
+                live = 0;
+                for l in lanes.iter_mut() {
+                    if !l.done {
+                        l.step(mv, pieces, comps);
+                        live += usize::from(!l.done);
+                    }
+                }
+            }
+        }
+        self.bdst.clear();
+        self.bh.clear();
+        self.bisucc.clear();
+        self.btape.clear();
+        self.blen.clear();
+        self.tape.clear();
+        for l in &lanes {
+            let off = self.tape.len() as u32;
+            self.tape.extend_from_slice(&l.tape);
+            self.bdst.extend_from_slice(&l.bdst);
+            self.bh.extend_from_slice(&l.bh);
+            self.bisucc.extend_from_slice(&l.bisucc);
+            self.btape.extend(l.btape.iter().map(|&o| o + off));
+            self.blen.extend_from_slice(&l.blen);
+            self.stats.steps += l.own;
+            self.stats.scans += l.reused;
+        }
+        self.stats.long_bands += self.blen.iter().filter(|&&l| l > 16).count() as u64;
+        self.stats.bands += self.bdst.len() as u64;
+    }
+}
+
 impl Cand for Fsim {
     fn name(&self) -> &'static str {
         "fsim"
@@ -1339,6 +1866,11 @@ fn cand(name: &str) -> Box<dyn Cand> {
         "ms8" => Box::new(Fsim { lanes: 8, ms: true, ..Fsim::default() }),
         "ms32" => Box::new(Fsim { lanes: 32, ms: true, ..Fsim::default() }),
         "bal1" => Box::new(Fsim { lanes: 1, ms: true, bal: true, ..Fsim::default() }),
+        "pr" => Box::new(Fsim { lanes: 1, pr: true, ..Fsim::default() }),
+        "prbal" => Box::new(Fsim { lanes: 1, pr: true, bal: true, ..Fsim::default() }),
+        "prb" => Box::new(Fsim { lanes: 1, pr: true, prb: true, bal: true, ..Fsim::default() }),
+        "prk4" => Box::new(Fsim { lanes: 4, pr: true, prk: true, bal: true, ..Fsim::default() }),
+        "prk8" => Box::new(Fsim { lanes: 8, pr: true, prk: true, bal: true, ..Fsim::default() }),
         "bal8" => Box::new(Fsim { lanes: 8, ms: true, bal: true, ..Fsim::default() }),
         other => panic!("unknown candidate {other}"),
     }
@@ -1404,14 +1936,18 @@ fn time(path: &str, costs: &str, name: &str, rounds: usize) {
 /// against Open's own construct_capped (C0: Pass 1 + arena + elimination + seal + wiring) and walk (E0),
 /// measured by mibz2's ideal-construction counters on the same blocks, paired and alternating.
 fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
-    let (mv, ms, bal) = (kind == "mv", kind == "ms" || kind == "bal", kind == "bal");
+    let (mv, ms, bal, pr) = (kind == "mv", kind == "ms" || kind == "bal", kind == "bal" || kind == "prbal" || kind == "prb", kind == "pr" || kind == "prbal" || kind == "prb");
+    let prb = kind == "prb";
+    let prk = kind == "prk";
+    let (bal, pr) = (bal || prk, pr || prk);
     use mibz2::ideal::construction as ic;
     let k = Kernels::detect();
     let blocks = load(path, costs, k);
     let mut open = OpenCells::default();
     let floor_k: usize = std::env::var("FLOOR_K").ok().map_or(0, |v| v.parse().unwrap());
     let simd_floor = std::env::var("FLOOR_SIMD").is_ok();
-    let mut f = Fsim { lanes, mv, ms, bal, floor_k, simd_floor, ..Fsim::default() };
+    let pr_lin = std::env::var("PR_LIN").is_ok();
+    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prk, pr_lin, floor_k, simd_floor, ..Fsim::default() };
     let (mut a, mut b) = (Vec::new(), Vec::new());
     println!("round,blocks,open_c0_ns,open_e0_ns,fsim_a_ns,fsim_b_ns,fsim_c_ns,fsim_d_ns,steps,bands,long_bands,scans,m,abc_over_c0,b_ns_per_step");
     for round in 0..rounds {
@@ -1435,6 +1971,12 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
         let st = ic::take_phase_stats();
         let s = f.stats;
         eprintln!("A sub-stages ns: pass1 {} pass2 {} sort+pieces {} idx {} | recs {} | per rec pass1 {:.2} pass2 {:.2}", s.sub[0], s.sub[1], s.sub[2], s.sub[3], s.recs, s.sub[0] as f64 / s.recs as f64, s.sub[1] as f64 / s.recs as f64);
+        if f.pr {
+            eprintln!("prefix reuse: own lookups {} (incl. terminal), reused entries {}, fresh bands {}, fully reused bands {}, bands {}; own/(steps+bands of P8 = 12,072,613) = {:.4}; mv32 build ns {}", s.steps, s.scans, f.pr_fresh, f.pr_full, s.bands, s.steps as f64 / 12_072_613.0, f.prb_build_ns);
+            f.prb_build_ns = 0;
+            f.pr_fresh = 0;
+            f.pr_full = 0;
+        }
         if f.simd_floor {
             let o = f.simd_out;
             let ok = o.sum_dr == f.simd_ref[0] && o.sum_is == f.simd_ref[1] && o.sum_b == f.simd_ref[2] && o.lookups == f.simd_ref[3];

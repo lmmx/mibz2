@@ -22,7 +22,14 @@ P9 realisation evidence is applied to the chain walk (an interval-walk event pri
 5. Reprice C-thin; verdict.
 
 ## Mechanism or bound (exact)
-(pending)
+(interim, 2026-12-24) Oracle repriced on 8 fresh blocks (fit 22 75 160 186, held 240 280 333 411; oracle.py
+replicates the check's greedy4 exactly on its blocks 1, 47: 0.054 / 0.049 ms per-8-block cumulative). The oracle
+ceiling falls with the chain-walk price PC: 15.20 (PC 1.43, the check's allowance) -> 11.26 (PC 2.85, P9.3
+realised AVX2 interval event) -> 7.13 (5.4) -> 4.17 (7.9, P9 scalar floor) ms x233 at s=0; band-space walk
+(2 lookups x 2.85 per retained step) 13.03. Run-only features have 1.1-3.6% precision against the oracle set
+(w, byte, L-neighbours, first 1-3 interval steps). Upper bound for ANY run-only policy (bound.py: false gated
+groups pay >= one interval step): held-out UB 9.96 (PC 1.43), 5.03 (PC 2.85), <= 1.1 (PC >= 5.4), 7.53 (bs)
+ms x233 vs the 8.05 bar. Second block set pending.
 
 ## Exactness
 (pending)

@@ -1,0 +1,9 @@
+blocks 233  n 209,697,662  m 26,567,581  (x1 exact)  OPTIMISTIC certification (A4 free L_R bitmap)
+
+>= 128 B: non-leaders 411,373 = kept 319,053 + no-visit 62,350 + no-rigid-visit 29,970; leaders 32,466; piece-steps 1,357,961 (4.26 per kept non-leader); splits 193,311
+   pf    : value  16.71 - phrases  3.30 - piece-steps  1.82 - splits  0.85 - bytes  2.31 - bitmap 0.55 =  +7.87 ms x1; bar 8.05; margin -0.18 (piece-steps free: +9.69); parse allowance per kept phrase -0.51 ns, per group -5.5 ns
+   direct: value  21.76 - phrases  3.42 - piece-steps  1.82 - splits  0.85 - bytes  2.31 - bitmap 0.55 = +12.81 ms x1; bar 10.58; margin +2.23 (piece-steps free: +14.63); parse allowance per kept phrase +6.33 ns, per group +68.6 ns
+
+>= 256 B: non-leaders 245,545 = kept 208,022 + no-visit 19,895 + no-rigid-visit 17,628; leaders 22,405; piece-steps 1,251,547 (6.02 per kept non-leader); splits 142,612
+   pf    : value  15.18 - phrases  2.16 - piece-steps  1.68 - splits  0.63 - bytes  2.28 - bitmap 0.55 =  +7.88 ms x1; bar 8.05; margin -0.17 (piece-steps free: +9.55); parse allowance per kept phrase -0.76 ns, per group -7.8 ns
+   direct: value  19.77 - phrases  2.24 - piece-steps  1.68 - splits  0.63 - bytes  2.28 - bitmap 0.55 = +12.39 ms x1; bar 10.58; margin +1.81 (piece-steps free: +14.06); parse allowance per kept phrase +7.84 ns, per group +80.7 ns

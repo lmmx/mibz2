@@ -1,0 +1,9 @@
+blocks 233  n 209,697,662  m 26,567,581  (x1 exact)
+
+>= 128 B: non-leaders 411,373 = kept 319,053 + no-visit 62,350 + no-rigid-visit 29,970; leaders 32,466; piece-steps 1,357,961 (4.26 per kept non-leader); splits 193,311
+   pf    : value  16.71 - phrases  3.30 - piece-steps  2.86 - splits  1.26 - bytes  2.31 - bitmap 0.55 =  +6.42 ms x1; bar 8.05; margin -1.63 (piece-steps free: +9.28); parse allowance per kept phrase -4.62 ns, per group -50.1 ns
+   direct: value  21.76 - phrases  3.42 - piece-steps  3.09 - splits  1.33 - bytes  2.31 - bitmap 0.55 = +11.06 ms x1; bar 10.58; margin +0.48 (piece-steps free: +14.15); parse allowance per kept phrase +1.36 ns, per group +14.8 ns
+
+>= 256 B: non-leaders 245,545 = kept 208,022 + no-visit 19,895 + no-rigid-visit 17,628; leaders 22,405; piece-steps 1,251,547 (6.02 per kept non-leader); splits 142,612
+   pf    : value  15.18 - phrases  2.16 - piece-steps  2.63 - splits  0.93 - bytes  2.28 - bitmap 0.55 =  +6.62 ms x1; bar 8.05; margin -1.43 (piece-steps free: +9.25); parse allowance per kept phrase -6.22 ns, per group -63.9 ns
+   direct: value  19.77 - phrases  2.24 - piece-steps  2.85 - splits  0.98 - bytes  2.28 - bitmap 0.55 = +10.87 ms x1; bar 10.58; margin +0.29 (piece-steps free: +13.71); parse allowance per kept phrase +1.24 ns, per group +12.8 ns

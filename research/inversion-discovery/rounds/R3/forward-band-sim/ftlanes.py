@@ -1,7 +1,7 @@
 """Lane model for the forward interval tower: event forest from ftower.tower (parent ids, created in DFS order so
 parent id < child id).  K lanes; each round each lane executes one ready event.  Policies:
   seg_row : no stealing; a lane owns one segment tree (DFS), takes the next segment in row order when empty
-  seg_tall: no stealing; segments taken tallest-first (segment row height known before simulation)
+  seg_tall: no stealing; segments taken longest-work-first (LPT by event count: an oracle order, not implementable)
   greedy  : ideal stealing, ready events taken critical-path-first (upper bound for stealing)
 Round cost max(Lat, b*c) for b busy lanes; reports effective ns per event for (c, Lat) pairs.
 usage: python3 ftlanes.py ID ..."""

@@ -1,0 +1,67 @@
+arm lf_2.85_0.0 blocks [22, 75, 160, 186]: thin groups (w 2-16) 55169, oracle-selected 622 (1.13%)
+
+# by w: groups, selected, rate%, share of selected%, mean ell (all / selected), mean kret (all / sel)
+w=2	23035	0	0.00	0.0	114.1/0.0	16.83/0.00
+w=3	9588	152	1.59	24.4	89.2/64.0	27.03/49.74
+w=4	4563	66	1.45	10.6	65.0/62.6	18.75/41.33
+w=5	2201	34	1.54	5.5	73.0/53.4	12.45/27.91
+w=6	2314	28	1.21	4.5	114.4/211.2	24.45/63.32
+w=7	1293	25	1.93	4.0	73.1/66.0	15.11/31.48
+w=8	1750	33	1.89	5.3	69.7/144.7	16.27/52.94
+w=9	3302	79	2.39	12.7	64.0/77.3	17.10/35.86
+w=10	1852	60	3.24	9.6	77.8/50.0	19.88/23.25
+w=11	1578	53	3.36	8.5	72.2/29.5	10.45/13.09
+w=12	1155	35	3.03	5.6	48.1/44.9	9.29/16.80
+w=13	616	22	3.57	3.5	54.1/109.9	10.24/34.82
+w=14	487	15	3.08	2.4	65.6/56.5	6.32/13.40
+w=15	1157	18	1.56	2.9	50.6/61.9	10.11/17.44
+w=16	278	2	0.72	0.3	55.1/13.0	1.83/5.00
+
+# by byte c (top 25 by selected count): byte, groups, selected, rate%
+48	'0'	3011	40	1.33
+49	'1'	3001	35	1.17
+53	'5'	2494	30	1.20
+56	'8'	2424	30	1.24
+55	'7'	2583	28	1.08
+54	'6'	2233	28	1.25
+101	'e'	1913	28	1.46
+52	'4'	3289	27	0.82
+50	'2'	2546	26	1.02
+57	'9'	2481	26	1.05
+99	'c'	1075	26	2.42
+51	'3'	2968	26	0.88
+102	'f'	942	21	2.23
+97	'a'	1447	21	1.45
+114	'r'	528	19	3.60
+100	'd'	1596	18	1.13
+98	'b'	923	18	1.95
+108	'l'	493	14	2.84
+115	's'	600	14	2.33
+116	't'	869	11	1.27
+105	'i'	601	11	1.83
+110	'n'	708	10	1.41
+111	'o'	521	9	1.73
+32	' '	902	8	0.89
+84	'T'	192	7	3.65
+
+# step-1 landing (run-only after one interval step): l>=2 / landing thin / landing thick
+l=1 (G_1 straddles)	15076	0	rate 0.00%	share of selected 0.0%
+G_1 in thin run	28840	578	rate 2.00%	share of selected 92.9%
+G_1 in thick run	11253	44	rate 0.39%	share of selected 7.1%
+G_1 tunnel (= whole run)	21290	472	rate 2.22%	share of selected 75.9%
+
+# step-2 (two interval steps)
+thin,thin	22047	536	rate 2.43%	share of selected 86.2%
+thin,thick	4336	42	rate 0.97%	share of selected 6.8%
+thick,thin	1557	28	rate 1.80%	share of selected 4.5%
+thick,thick	8897	16	rate 0.18%	share of selected 2.6%
+l=2	3256	0	rate 0.00%	share of selected 0.0%
+
+# L-neighbour widths (free in Pass 1): both neighbours thin / one thick / both thick
+both nb thin	47686	515	rate 1.08%	share 82.8%
+one nb thick	6380	94	rate 1.47%	share 15.1%
+both nb thick	1103	13	rate 1.18%	share 2.1%
+
+# chain length l distribution: all groups vs selected (percentiles 10/50/90/99, mean)
+all	1/14/150/1432	mean 92.2	sum 5086591
+selected	12/69/94/244	mean 71.8	sum 44669

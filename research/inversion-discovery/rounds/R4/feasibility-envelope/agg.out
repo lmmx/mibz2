@@ -1,0 +1,20 @@
+blocks [9, 59, 106, 171, 252, 309, 371, 407] (fit 9 59 106 171; held-out 252 309 371 407)
+checks: r=manifest True records True m=cost map True strips=cost map True long-cost map [0, 0, 0, 0, 0, 0, 10, 0]
+n 7,200,000 r 507,159 m 940,708 (x1 share 0.0354) z 197,238; n/r 14.20 m/r 1.855 z/r 0.389 n/z 36.5
+visits by class {'ident-lit': 389646, 'other-lit': 375617, 'inline': 114947, 'long': 60498} shares [0.4142, 0.3993, 0.1222, 0.0643]
+thin-run records per visit by class [0.73, 0.3432, 0.3174, 0.5255] sum thin 481627 thin_runs 481627
+LZ77 length classes <=16/17-32/33-64/>64 %: [83.0, 2.8, 4.4, 9.8] (corpus 82.3/3.2/4.2/10.0)
+LZ77 source distance <=32K/<=256K/beyond %: [34.2, 41.0, 24.8] (corpus 54.1/34.6/11.3)
+identifier-streak bytes 389,646 (0.0541 n); LZ77 phrases starting there 103,339 = 0.524 z (per block 0.493-0.586); identifier bytes per such phrase 3.77; their length classes [0.951, 0.008, 0.024, 0.017]
+phrases meeting identifier bytes 111,041 = 0.563 z; identifier bytes inside phrases >= 8 B 0.240 (census-tour S12: 0.215)
+x1 (share x exact z): identifier phrases ~3.05M, non-identifier phrases ~2.77M
+
+F1 consumption by visit class, x1 ms (pass1 thin share + wiring + chase + spell_settle model split):
+| class | visits | bytes | thin recs | floor ms | floor ns/visit | stage ms | stage ns/visit | budget @1.1406 ms | cut needed ms |
+| ident-lit | 11,467,407 | 11,467,407 | 8,497,008 | 29.33 | 2.557 | 51.36 | 4.479 | 33.45 | 17.91 |
+| other-lit | 10,205,506 | 10,205,506 | 3,850,278 | 22.14 | 2.170 | 38.11 | 3.734 | 25.26 | 12.85 |
+| inline | 3,186,535 | 17,563,701 | 1,089,700 | 7.31 | 2.295 | 12.66 | 3.974 | 8.34 | 4.32 |
+| long | 1,708,133 | 170,461,048 | 949,601 | 18.49 | 10.825 | 34.78 | 20.362 | 21.09 | 13.69 |
+| thick records + construction (arena, elimination, seal) | - | - | 1,934,347 thick recs | 27.06 | - | 51.81 | - | 30.86 | 20.95 |
+| total (+0.16 rle1/crc rows) | | | | 104.49 | | 188.88 | | 119.16 | 69.73 |
+identifier class own floor (IC, one L2 hop/byte + store + CRC + wire_row + pass1_thin_run): 26.00 ms (Runs->Output)

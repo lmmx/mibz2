@@ -1,0 +1,5 @@
+blocks [47, 120, 194, 305, 359, 367, 200, 176, 7, 126, 160, 40, 339, 254, 289, 309] events 165268
+max critical path (events) 1092  max segment events 2169
+seg_row  c1.5_L7.3: 1.642 ns/ev (x1.095)  c2.5_L7.3: 2.600 ns/ev (x1.040)  c2.5_L10.0: 2.675 ns/ev (x1.070)  c3.5_L10.0: 3.634 ns/ev (x1.038)  worst block x1.59
+seg_tall  c1.5_L7.3: 1.568 ns/ev (x1.045)  c2.5_L7.3: 2.554 ns/ev (x1.022)  c2.5_L10.0: 2.587 ns/ev (x1.035)  c3.5_L10.0: 3.573 ns/ev (x1.021)  worst block x1.62
+greedy  c1.5_L7.3: 1.500 ns/ev (x1.000)  c2.5_L7.3: 2.500 ns/ev (x1.000)  c2.5_L10.0: 2.500 ns/ev (x1.000)  c3.5_L10.0: 3.500 ns/ev (x1.000)  worst block x1.00

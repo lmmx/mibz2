@@ -1,6 +1,7 @@
 # R4 word-dag: band words as a shared suffix DAG built directly from the strip IET
 
-Status: IN PROGRESS (skeleton, 2026-12-24). Worker: R4 inventor "word-dag".
+Status: CHECKPOINT 1 (2026-12-24). Worker: R4 inventor "word-dag". Counts on 8 fresh blocks done; pricing and
+like-for-like comparisons in progress.
 
 ## Question
 
@@ -11,14 +12,20 @@ trie/DAG without the words, from the strip IET itself (runs + primary row). Char
 run/piece space, give an algorithm creating each distinct node once, count its events on fresh blocks, say how
 spelling reads a word (contiguous or segment list; inline16/long), and charge it against Strips->Bands (39.79 pf).
 
-## Plan
+## Findings so far (8 fresh blocks: fit 7, 93, 162, 208; held-out 240, 279, 341, 421)
 
-1. Derive the characterisation: when do two band paths (R-row x -> thick rows -> exit row y in J = LF(R)) share
-   a word suffix as a function of (F-piece, LF(R)-block) sequences; relation to R2's backward tower (shares only
-   same-root same-ancestry: 17.7%) and to the content trie (50%).
-2. Count on fresh fit + held-out blocks: tower floors, content-trie nodes, piece-space DAG nodes, merge events.
-3. Price every operation (map/prices.md rows, P9 realisation factor for interval-walk events).
-4. Verdict.
+- Content suffix trie = label quotient of R2's backward tower (child content = (strip byte, parent content)).
+  Exact: on 9/9 blocks (47 + 8 fresh) the content-id partition of bands equals the word-bytes partition, and the
+  node count equals R2's word-built suffix trie (block 47: 19,867 = 19,867).
+- The quotient has no row-space meaning: Z_u (rows whose residual word is u) lies inside SA(u) but SA(u) holds
+  5.76x as many rows (41.48M vs 7.20M); only 32.8% of content nodes have Z_u = SA(u); merging adjacent pieces
+  of one content id removes only 9.0% of pieces (269,509 vs 296,020), and only 0.3% keep one D->I translation.
+- The mirror (prefix, "same past") structure is row-space: the forward tower (R-blocks pushed forward by psi,
+  split at F-segment boundaries, J-part -> bands) reproduces Open's bands exactly (9/9) with 182,238 pieces vs
+  296,020 backward pieces and 334,347 P8 steps; with forward chain compression 132,660 events vs R2-definition
+  backward 182,225; Open steps 82,689.
+
+(sections below are being filled)
 
 ## Mechanism or bound (exact)
 
@@ -30,7 +37,7 @@ spelling reads a word (contiguous or segment list; inline16/long), and charge it
 
 ## Counts
 
-(pending)
+(pending; raw: rounds/R4/word-dag/fresh8.jsonl, check47.jsonl; script wdag.py)
 
 ## Charged budget
 
@@ -42,4 +49,8 @@ spelling reads a word (contiguous or segment list; inline16/long), and charge it
 
 ## Replay
 
-(pending)
+```
+cd /home/user/mibz2/research/inversion-discovery/rounds/R4/word-dag
+python3 wdag.py 47 > check47.jsonl                                   # regression vs R2 (0.2 s)
+python3 wdag.py 7 93 162 208 240 279 341 421 > fresh8.jsonl          # fresh blocks (~2 s)
+```

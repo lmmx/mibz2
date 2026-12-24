@@ -1,0 +1,24 @@
+files ['contract4_fresh8.jsonl'] m 973155
+x1 ms net (negative = saving); bar = -8.05
+variant                                                                      K=5     K=6     K=7     K=8     K=9    K=10    K=12    K=14
+base (link 7.4, rec 5.92, rule 0.282/thin run, copy words, wire 3.76/band)    4.15    0.95   -0.34   -1.24   -0.80   -0.55    0.50    2.64
+rule fused (F: 0 ns)                                                        0.12   -3.08   -4.37   -5.27   -4.83   -4.58   -3.53   -1.39
+rule fused + rec 4.17 (le16 write + 1 mispredict)                          -1.93   -4.80   -5.81   -6.53   -5.85   -5.44   -4.11   -1.71
+rule fused + rec 4.17 + link 5.0                                           -7.55   -8.75   -8.84   -8.96   -7.60   -6.84   -4.98   -2.13
+link 10.0 (P9 ~8-10 ns per interval-walk event)                            10.24    5.22    2.94    1.39    1.10    0.97    1.44    3.09
+put prices for new words                                                    8.03    4.10    2.23    0.89    0.92    0.85    1.40    3.12
++ compaction 0.52/record                                                    5.22    1.92    0.55   -0.42   -0.04    0.16    1.13    3.19
+wire_band 8.65 (microbench) for d_bands                                     8.27    4.42    2.53    1.20    1.21    1.11    1.58    3.22
+no spell m-share credit (visit = chase + wiring m-share)                   14.86   10.32    8.01    6.39    5.52    4.97    4.48    4.78
+all conservative (put, compact, wire 8.65, link 10)                        19.30   12.80    9.25    6.79    5.58    4.73    4.05    4.71
+all favourable (rule 0, rec 4.17, link 5.0, copy)                          -7.55   -8.75   -8.84   -8.96   -7.60   -6.84   -4.98   -2.13
+
+per removed visit (ns), base prices:  K | removed visits x1 | saving/visit | link | records | rule | probe | words+trim | margin
+  K= 5   9.54M   2.79   1.82   0.73   0.42   0.12   0.14  -0.43
+  K= 6   8.35M   2.79   1.45   0.70   0.48   0.14   0.12  -0.11
+  K= 7   7.43M   2.77   1.25   0.66   0.54   0.16   0.11   0.05
+  K= 8   6.80M   2.78   1.10   0.62   0.59   0.17   0.10   0.18
+  K= 9   5.63M   2.74   0.96   0.62   0.72   0.21   0.10   0.14
+  K=10   4.92M   2.73   0.88   0.59   0.82   0.24   0.09   0.11
+  K=12   3.55M   2.72   0.76   0.55   1.14   0.33   0.09  -0.14
+  K=14   1.91M   2.67   0.67   0.56   2.12   0.61   0.09  -1.38

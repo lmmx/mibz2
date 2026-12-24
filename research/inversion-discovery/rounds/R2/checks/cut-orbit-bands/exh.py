@@ -166,6 +166,60 @@ def tower(L, p, limit, chains=False):
     return bands, comps, roots, m, floors, info
 
 
+def tower_a4(L, p, limit):
+    """A4 uniform walk: strip record (tot, clen, N, chain bytes); floor [os,oe) in S -> child [os+tot, oe+tot) in LF(N).
+    Returns None if the guarded chain precompute finds a nested cycle (route to fallback)."""
+    n = len(L)
+    comps, C, cnt, m = components(L, p, limit)
+    starts = [c[0] for c in comps]
+    roots, _mJ = roots_of(n, comps, C, cnt)
+    nest = {}
+    for k, c in enumerate(comps):
+        if c[2]:
+            continue
+        f0, f1 = c[4], c[4] + c[1] - c[0]
+        a, b = locate(comps, starts, f0), locate(comps, starts, f1 - 1)
+        if a == b and not comps[a][2]:
+            nest[k] = a
+    rec = {}
+    for k, c in enumerate(comps):
+        if c[2]:
+            continue
+        path, cur, seen = [], k, set()
+        while cur in nest and cur not in rec:
+            if cur in seen:
+                return None
+            seen.add(cur); path.append(cur); cur = nest[cur]
+        if cur not in rec:  # non-nested end
+            cc = comps[cur]
+            rec[cur] = (cc[4] - cc[0], 1, cur, (cc[3],))
+        for s_ in reversed(path):
+            cs_ = comps[s_]
+            tot_p, cl_p, N_p, by_p = rec[nest[s_]]
+            rec[s_] = ((cs_[4] - cs_[0]) + tot_p, 1 + cl_p, N_p, by_p + (cs_[3],))
+    bands = []
+    stack = [("P", f, w, I, (by,)) for (f, w, I, by) in reversed(roots)]
+    while stack:
+        it = stack.pop()
+        if it[0] == "B":
+            bands.append(it[1]); continue
+        _t, f, w, I, word = it
+        k = locate(comps, starts, f)
+        items = []
+        while k < len(comps) and comps[k][0] < f + w:
+            cs, ce, isR, by, lb, Dk = comps[k]
+            os_, oe = max(f, cs), min(f + w, ce)
+            if isR:
+                items.append(("B", (Dk + os_ - cs, I + os_ - f, oe - os_, None, word)))
+            else:
+                tot, cl, N, chain = rec[k]
+                items.append(("P", os_ + tot, oe - os_, I + os_ - f, chain + word))
+            k += 1
+        for x in reversed(items):
+            stack.append(x)
+    return bands
+
+
 def first_return_oracle(L, p, limit):
     n = len(L)
     psi = sorted(range(n), key=lambda j: (L[j], j))  # psi[j] = L-row of F-row j (stable)
@@ -300,6 +354,11 @@ def run_case(L, p, limit, stats):
     # 4. chains variant: same bands; cycle detection
     bandsC, _c, _r, _m, _f, infoC = tower(L, p, limit, chains=True)
     stats["nested_cycle"] += int(infoC["nested_cycle"])
+    bA4 = tower_a4(L, p, limit)
+    if bA4 is None:
+        stats["a4_fallback"] += 1
+    else:
+        stats["a4_eq"] += int([x[:3] + (x[4],) for x in bA4] == [x[:3] + (x[4],) for x in bands])
     # single-cycle?
     seenrow, x, cyc = set(), p, 0
     while x not in seenrow:
@@ -342,7 +401,7 @@ def main():
     limits = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else [0, 1, 2, 3]
     t0 = time.time()
     stats = dict(cases=0, single=0, ok_oracle=0, ok_order=0, ok_decode=0, eq_open=0, eq_open_single=0,
-                 strips_present=0, nested_cycle=0, order_fail_single=0, nested_cycle_single=0, single_with_strips=0, g_gt1=0, q1_ok=0, fail=[], open_diff=[])
+                 strips_present=0, nested_cycle=0, a4_eq=0, a4_fallback=0, order_fail_single=0, nested_cycle_single=0, single_with_strips=0, g_gt1=0, q1_ok=0, fail=[], open_diff=[])
     for n in range(1, N + 1):
         for Lt in itertools.product(alph, repeat=n):
             L = [ord(c) for c in Lt]

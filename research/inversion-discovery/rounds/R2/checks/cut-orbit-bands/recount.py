@@ -156,6 +156,8 @@ def analyse(i, check=True):
             else:
                 ev["search"] += 1
                 sp = spanl[Ns]
+                if sp == 1:
+                    ev["search_span1"] = ev.get("search_span1", 0) + 1
                 if sp > 1:
                     ev["lvl16"] += math.ceil(math.log2(sp) / 4)
                     ev["lvl2"] += math.ceil(math.log2(sp))
@@ -243,6 +245,7 @@ def analyse(i, check=True):
     res["ws_chain"] = chain_bytes
     res["ws_wordstack8"] = 8 * (max_depth + 1)
     res["ws_stack8"] = 8 * 24 * max_stack
+    res["out_stream_bytes"] = 16 * ev["bands"] + 16 * ev["short"] + ev["long_bytes"]
     res["ws_total"] = res["ws_comp16"] + res["ws_cut4"] + res["ws_chain"] + res["ws_wordstack8"] + res["ws_stack8"] + 8192
     # ---- oracle checks (sa/T ONLY here) ----
     if check:

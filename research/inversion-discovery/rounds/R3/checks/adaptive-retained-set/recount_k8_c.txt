@@ -1,0 +1,5 @@
+{"block": 110, "K": 8, "m0": 95113, "removed": 27265, "bands0": 3634, "bands1": 5361, "d_long": -1262, "created": 2630, "new_words": 921, "nw_bytes": 58495, "links": 3790, "s_runs": 2498, "thin_runs": 49330}
+{"block": 186, "K": 8, "m0": 99508, "removed": 26384, "bands0": 3301, "bands1": 4678, "d_long": -1119, "created": 2301, "new_words": 793, "nw_bytes": 64141, "links": 5646, "s_runs": 2366, "thin_runs": 58120}
+{"block": 278, "K": 8, "m0": 201418, "removed": 29362, "bands0": 3570, "bands1": 7679, "d_long": -338, "created": 4941, "new_words": 2320, "nw_bytes": 48892, "links": 5575, "s_runs": 2807, "thin_runs": 129830}
+{"block": 376, "K": 8, "m0": 181450, "removed": 46108, "bands0": 5982, "bands1": 10235, "d_long": -791, "created": 5852, "new_words": 2456, "nw_bytes": 74204, "links": 7987, "s_runs": 4348, "thin_runs": 92445}
+{"save": 2.777, "link": 1.318, "rec": 0.721, "wire": 0.334, "probe": 0.17, "rule": 0.72, "trim": 0.026, "words": 0.084, "long": 0.256, "margin": -0.339, "removed_frac": 0.224, "need": 1.355}

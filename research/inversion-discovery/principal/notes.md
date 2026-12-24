@@ -252,3 +252,62 @@ This bears directly on R2 cut-orbit-bands allowances A1/A4 (1.33 ns per compress
   use ~2.85 ns per event (VM, exact AVX2, L1/L2 tables) as the realised price, not one MLP hop. At that price
   the R2 tower's 6.04M events come to ~17 ms before its 12 ms setup and band records, which is about Open's
   construction too. Interval-walk constructions all land near Open's elimination cost.
+
+### P10 Row-order prefix reuse (R3 post-p8-residual), native: exact, count confirmed, scalar body STOP (VM)
+
+Harness candidates (`harness/src/bin/lane.rs`):
+- `pr`: P8 + prefix reuse.
+- `prbal`: with balanced pieces.
+- `prb`: balanced, with each piece's 3-end target window inlined in a 32-byte record (`Mv32`), so one step is ONE
+  dependent load plus a branchless 3-compare.
+- `prk4`, `prk8`: K interleaved lanes over contiguous component ranges.
+
+All are exact: `lane check CORPUS {pr,prbal,prb,prk4,prk8}` gives 233/233 equal to Open and CRC-checked. The
+balanced-window variant needs one extra rule. The reuse test uses ORIGINAL piece ends (margins), so a shifted
+restart row can fall in a later sub-piece of the same original piece; one forward scan from the cached piece at
+restart fixes it. Without that scan, wiring panics with `q[is..is+h]` out of range at block 1.
+
+**Exact x1 counts (233 blocks, native):**
+
+| quantity | count |
+|---|---:|
+| own lookups (incl. terminal) | 4,961,365 |
+| reused entries | 7,111,248 |
+| own + reused | 12,072,613 (= P8's lookups exactly) |
+| own / P8 | 0.4110 |
+| own non-terminal steps (4,961,365 - 827,858 + 53,228 fully reused) | 4,186,735 = 0.3723 x P8 steps |
+| fresh bands | 517,468 (62.5%) |
+| fully reused bands | 53,228 (6.4%) |
+| bands | 827,858 |
+
+The R3 24-block screen predicted a step ratio of 0.3663, and the native count agrees with it.
+
+**VM timing** (`lane stage CORPUS R K KIND`, paired and alternating with Open's construct_capped C0; B = band
+simulation only):
+
+| kernel | B us/blk | B/C0 |
+|---|---:|---:|
+| P8 bal K=1 (no reuse) | 549-596 | 1.24-1.25 |
+| pr | 332-354 | 0.74-0.78 |
+| prbal | 284-314 | 0.645-0.67 (linear reuse search 0.685) |
+| **prb (incl. 30 us/blk Mv32 build)** | **256-258** | **0.595-0.600** |
+| prk K=2 / 4 / 8 | 317-321 / 283-325 / 383-422 | 0.72-0.74 / 0.77-0.79 / 0.90-0.93 |
+
+- Interleaving makes it slower. The kernel is bound by branch mispredicts and per-band work, not latency.
+  Callgrind on 12 blocks: the scalar scan loop was the main mispredict source (130K of 236K), and the `prb`
+  window removes it. What remains is about one or two mispredicts per band (terminal exit, fresh/reuse,
+  band-start piece) plus the tape copy and 5 band pushes, about 25-40 ns per band over 827,858 bands.
+- Open's replaced share (arena + elimination + seal) is 0.549 C0, about 236 us/blk here. All-in `prb` is B
+  257 + pieces table about 39 (measured, P9) + efficient balancing about 15-35 (estimate), so **311-331 us/blk,
+  1.32-1.40x Open's replaced stages: STOP for scalar realisations.** The SIMD form needs per-lane path caches,
+  which AVX2 can only write by scatter, plus a scalar refill per band (~828K). Estimate: about 14 ms of lookups
+  at 2.84 ns + about 20 ms of refills + caches + 17 ms of pieces and balancing, about 50-55 ms against Open's ~55
+  ms. Break-even, parked as CONDITIONAL.
+- **Scoped conclusion.** Prefix reuse removes 59% of P8's dependent lookups exactly, but realised cost is
+  dominated by per-band handling (the same 827,858 bands Open seals) and branch exits, not lookups. Any
+  band-for-band replacement of Open's elimination therefore floors at about Open's per-band cost (~66 ns/band
+  VM all-in for Open). To beat it decisively, a construction must emit FEWER bands or batch band records branch-
+  free, not just make fewer lookups. This is the same family verdict as P9.3.
+- Open's emission walk already runs 4 lanes from 16 tagged rows of the retained cycle (`src/open/lanes.rs`), so
+  "parallel list decomposition with sparse anchors" for the chase is already shipped. A new visit-side
+  mechanism must change the visit count or the per-visit work, not add MLP.

@@ -1,288 +1,1083 @@
-[
- {
-  "family": "F1a pair arithmetic, oracle parse + free crossing detection (constructor only)",
-  "frame": "Links->Output ceiling",
-  "mode": "pf",
-  "charged": 114.14,
-  "budget": 58.1,
-  "parts": {
-   "walk to source rows at crossings W_cross x NAV": 96.76,
-   "forced crossings x SEL_L": 17.38
-  }
+{
+ "counts_x1": {
+  "cross": 20149403,
+  "forced": 13067433,
+  "Wf": 131461938,
+  "Wf_R": 16302643,
+  "W2": 58505751,
+  "W2_R": 12018484,
+  "Wsrc": 131013985,
+  "Wfull": 157534542,
+  "Wfull_R": 19318645,
+  "f1c_copies": 6716314,
+  "f1c_cross": 21847205,
+  "f1c_walk": 114784465,
+  "sc_steps": 71136036,
+  "sc_copies": 8507565,
+  "sc_copied": 138561626
  },
- {
-  "family": "F1a' same, decoder detects crossings (walks whole source paths)",
-  "frame": "Links->Output ceiling",
-  "mode": "pf",
-  "charged": 142.74,
-  "budget": 58.1,
-  "parts": {
-   "walk W_full x NAV": 115.95,
-   "crossings x SEL_L": 26.8
+ "rows": [
+  {
+   "family": "F1a forward walks, free detection, screen nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 114.1,
+   "budget": 58.1,
+   "margin": 56.0,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.8,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a forward walks, free detection, screen nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 154.9,
+   "budget": 58.1,
+   "margin": 96.8,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.8,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, screen nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 60.4,
+   "budget": 58.1,
+   "margin": 2.3,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 43.1,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, screen nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 101.2,
+   "budget": 58.1,
+   "margin": 43.1,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 43.1,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, chase-floor nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 72.0,
+   "budget": 58.1,
+   "margin": 13.9,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 54.6,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, chase-floor nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 112.7,
+   "budget": 58.1,
+   "margin": 54.6,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 54.6,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, L3 MLP nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 277.7,
+   "budget": 58.1,
+   "margin": 219.6,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 260.4,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, L3 MLP nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 318.5,
+   "budget": 58.1,
+   "margin": 260.4,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 260.4,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a decoder-side detection (rows on all source intervals), screen nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 113.8,
+   "budget": 58.1,
+   "margin": 55.7,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.4,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a decoder-side detection (rows on all source intervals), screen nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 154.6,
+   "budget": 58.1,
+   "margin": 96.5,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.4,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, Open chase-stage nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 101.2,
+   "budget": 58.1,
+   "margin": 43.1,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 83.8,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a FULL two-sided walks + psi/LF move tables + minimal (S, Len), free detection, screen nav (STOP), L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 94.2,
+   "budget": 58.1,
+   "margin": 36.1,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 43.1,
+    "forced crossings x L2 select": 17.4,
+    "psi + LF move tables from runs (2 x r x analog)": 26.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a FULL two-sided walks + psi/LF move tables + minimal (S, Len), free detection, chase-floor nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 105.8,
+   "budget": 58.1,
+   "margin": 47.7,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 54.6,
+    "forced crossings x L2 select": 17.4,
+    "psi + LF move tables from runs (2 x r x analog)": 26.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-IPC all-L2 + hot state (CONDITIONAL, contradicted by working set)",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 63.3,
+   "budget": 58.1,
+   "margin": 5.2,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "state read 3 B x n + write 3 B x Wsrc": 17.4,
+    "forced crossings x select": 17.4,
+    "source fetch per phrase": 7.7,
+    "run/select tables (analog)": 13.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-IPC L3 + hot state",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 122.2,
+   "budget": 58.1,
+   "margin": 64.1,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "state read 3 B x n + write 3 B x Wsrc": 17.4,
+    "forced crossings x select": 58.2,
+    "source fetch per phrase": 25.9,
+    "run/select tables (analog)": 13.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-IPC L3 + DRAM state",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 539.3,
+   "budget": 58.1,
+   "margin": 481.2,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "state read 3 B x n + write 3 B x Wsrc": 434.5,
+    "forced crossings x select": 58.2,
+    "source fetch per phrase": 25.9,
+    "run/select tables (analog)": 13.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-Links forward pi_R walks, L2 select (dominance check)",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 40.7,
+   "budget": 58.1,
+   "margin": -17.4,
+   "excluded": false,
+   "note": "full chase = 38.1",
+   "parts": {
+    "pi_R hops >= |U & R|": 23.4,
+    "forced crossings x L2 select": 17.4
+   }
+  },
+  {
+   "family": "F1a-Links two-sided (needs LF-first-return = inverse of pi_R)",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 69.9,
+   "budget": 58.1,
+   "margin": 11.8,
+   "excluded": true,
+   "note": "full chase = 38.1",
+   "parts": {
+    "hops >= |U2 & R|": 17.2,
+    "forced x L2 select": 17.4,
+    "invert pi_R: m scatter writes x L2": 35.3
+   }
+  },
+  {
+   "family": "F1b self-consistent zero-crossing decoder (free twin-range detection)",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 237.7,
+   "budget": 180.85,
+   "margin": 56.9,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "stepped bytes x screen nav": 52.4,
+    "copies x (le64 + L2 gather)": 20.0,
+    "row->time scatter per held position x L2": 105.9,
+    "time->row log x wire": 17.0,
+    "source-end lookup per copy x L2": 11.3,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, screen nav (STOP)",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 173.4,
+   "budget": 180.85,
+   "margin": -7.4,
+   "excluded": false,
+   "note": "break-even nav = 0.790 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 100.6,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, chase-floor nav",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 200.3,
+   "budget": 180.85,
+   "margin": 19.5,
+   "excluded": true,
+   "note": "break-even nav = 0.790 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 127.5,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, Open chase-stage nav",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 268.7,
+   "budget": 180.85,
+   "margin": 87.8,
+   "excluded": true,
+   "note": "break-even nav = 0.790 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 195.8,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, single chain, L2 dependent hop (table <= 256 KiB, contradicted)",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 607.1,
+   "budget": 180.85,
+   "margin": 426.3,
+   "excluded": true,
+   "note": "break-even nav = 0.790 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 534.2,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, L3 MLP nav (>= 3 blocks/thread)",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 680.9,
+   "budget": 180.85,
+   "margin": 500.0,
+   "excluded": true,
+   "note": "break-even nav = 0.790 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 608.0,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, all-L2 MLP + hot state (contradicted twice)",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 106.2,
+   "budget": 180.85,
+   "margin": -74.6,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 46.9,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, all-L2 dependent chain + hot state (residency contradicted)",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 197.3,
+   "budget": 180.85,
+   "margin": 16.4,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 137.9,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, residency-consistent MLP (search L2, fetch+crossings L3) + hot state",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 204.3,
+   "budget": 180.85,
+   "margin": 23.4,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 145.0,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, dependent chain (search L2, fetch L3 2m, crossings L3 1m) + hot state",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 741.4,
+   "budget": 180.85,
+   "margin": 560.6,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 682.1,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, residency-consistent MLP, DRAM state",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 763.6,
+   "budget": 180.85,
+   "margin": 582.8,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "per-copy accesses": 145.0,
+    "state 3 B r x 0.3035 + 3 B w x 0.6196": 580.7,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F2 context identification, screen nav (STOP)",
+   "frame": "constructor (Links->Output)",
+   "mode": "pf",
+   "charged": 158.6,
+   "budget": 58.1,
+   "margin": 100.5,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "(n + z) x screen": 158.6
+   }
+  },
+  {
+   "family": "F2' context identification whole decoder, chase-floor nav",
+   "frame": "Runs->Output",
+   "mode": "pf",
+   "charged": 246.5,
+   "budget": 180.85,
+   "margin": 65.6,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "(n + z) x chase floor": 201.1,
+    "copies x (hop + le64)": 14.3,
+    "bytes x chunk": 3.6,
+    "settle": 14.5,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "REDUCTION full chase + retained-class ends: residual for (S, Len)",
+   "frame": "constructor",
+   "mode": "pf",
+   "charged": 38.1,
+   "budget": 58.1,
+   "margin": -20.0,
+   "excluded": false,
+   "note": "(S, Len) for 0.956 z phrases must cost <= 20.0 ms = 3.60 ns/phrase",
+   "parts": {
+    "full chase m x hop": 38.1
+   }
+  },
+  {
+   "family": "F1a forward walks, free detection, screen nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 114.1,
+   "budget": 83.32,
+   "margin": 30.8,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.8,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a forward walks, free detection, screen nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 154.9,
+   "budget": 83.32,
+   "margin": 71.6,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.8,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, screen nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 60.4,
+   "budget": 83.32,
+   "margin": -22.9,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "walk x nav": 43.1,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, screen nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 101.2,
+   "budget": 83.32,
+   "margin": 17.9,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 43.1,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, chase-floor nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 72.0,
+   "budget": 83.32,
+   "margin": -11.4,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "walk x nav": 54.6,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, chase-floor nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 112.7,
+   "budget": 83.32,
+   "margin": 29.4,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 54.6,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, L3 MLP nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 277.7,
+   "budget": 83.32,
+   "margin": 194.4,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 260.4,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, L3 MLP nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 318.5,
+   "budget": 83.32,
+   "margin": 235.2,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 260.4,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a decoder-side detection (rows on all source intervals), screen nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 113.8,
+   "budget": 83.32,
+   "margin": 30.5,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.4,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a decoder-side detection (rows on all source intervals), screen nav, L3 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 154.6,
+   "budget": 83.32,
+   "margin": 71.3,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 96.4,
+    "forced crossings x select": 58.2
+   }
+  },
+  {
+   "family": "F1a two-sided walks, free detection, Open chase-stage nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 111.3,
+   "budget": 83.32,
+   "margin": 28.0,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 93.9,
+    "forced crossings x select": 17.4
+   }
+  },
+  {
+   "family": "F1a FULL two-sided walks + psi/LF move tables + minimal (S, Len), free detection, screen nav (STOP), L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 94.2,
+   "budget": 83.32,
+   "margin": 10.9,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 43.1,
+    "forced crossings x L2 select": 17.4,
+    "psi + LF move tables from runs (2 x r x analog)": 26.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a FULL two-sided walks + psi/LF move tables + minimal (S, Len), free detection, chase-floor nav, L2 select",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 105.8,
+   "budget": 83.32,
+   "margin": 22.4,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "walk x nav": 54.6,
+    "forced crossings x L2 select": 17.4,
+    "psi + LF move tables from runs (2 x r x analog)": 26.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-IPC all-L2 + hot state (CONDITIONAL, contradicted by working set)",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 63.3,
+   "budget": 83.32,
+   "margin": -20.0,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "state read 3 B x n + write 3 B x Wsrc": 17.4,
+    "forced crossings x select": 17.4,
+    "source fetch per phrase": 7.7,
+    "run/select tables (analog)": 13.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-IPC L3 + hot state",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 122.2,
+   "budget": 83.32,
+   "margin": 38.9,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "state read 3 B x n + write 3 B x Wsrc": 17.4,
+    "forced crossings x select": 58.2,
+    "source fetch per phrase": 25.9,
+    "run/select tables (analog)": 13.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-IPC L3 + DRAM state",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 539.3,
+   "budget": 83.32,
+   "margin": 456.0,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "state read 3 B x n + write 3 B x Wsrc": 434.5,
+    "forced crossings x select": 58.2,
+    "source fetch per phrase": 25.9,
+    "run/select tables (analog)": 13.0,
+    "(S, Len) minimal: 1 L2 access / phrase": 7.7
+   }
+  },
+  {
+   "family": "F1a-Links forward pi_R walks, L2 select (dominance check)",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 43.5,
+   "budget": 83.32,
+   "margin": -39.8,
+   "excluded": false,
+   "note": "full chase = 42.6",
+   "parts": {
+    "pi_R hops >= |U & R|": 26.2,
+    "forced crossings x L2 select": 17.4
+   }
+  },
+  {
+   "family": "F1a-Links two-sided (needs LF-first-return = inverse of pi_R)",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 72.0,
+   "budget": 83.32,
+   "margin": -11.3,
+   "excluded": false,
+   "note": "full chase = 42.6",
+   "parts": {
+    "hops >= |U2 & R|": 19.3,
+    "forced x L2 select": 17.4,
+    "invert pi_R: m scatter writes x L2": 35.3
+   }
+  },
+  {
+   "family": "F1b self-consistent zero-crossing decoder (free twin-range detection)",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 280.9,
+   "budget": 260.99,
+   "margin": 20.0,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "stepped bytes x screen nav": 52.4,
+    "copies x (le64 + L2 gather)": 20.0,
+    "row->time scatter per held position x L2": 105.9,
+    "time->row log x wire": 17.0,
+    "source-end lookup per copy x L2": 11.3,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, screen nav (STOP)",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 216.7,
+   "budget": 260.99,
+   "margin": -44.3,
+   "excluded": false,
+   "note": "break-even nav = 1.061 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 100.6,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, chase-floor nav",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 243.6,
+   "budget": 260.99,
+   "margin": -17.4,
+   "excluded": false,
+   "note": "break-even nav = 1.061 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 127.5,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, Open chase-stage nav",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 335.4,
+   "budget": 260.99,
+   "margin": 74.4,
+   "excluded": true,
+   "note": "break-even nav = 1.061 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 219.3,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, single chain, L2 dependent hop (table <= 256 KiB, contradicted)",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 650.3,
+   "budget": 260.99,
+   "margin": 389.3,
+   "excluded": true,
+   "note": "break-even nav = 1.061 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 534.2,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1c self-discovering walk decoder, L3 MLP nav (>= 3 blocks/thread)",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 724.1,
+   "budget": 260.99,
+   "margin": 463.1,
+   "excluded": true,
+   "note": "break-even nav = 1.061 ns/step",
+   "parts": {
+    "walk union + crossings x nav": 608.0,
+    "walked-row log x wire": 24.6,
+    "copies x (le64 + L2 held search + wire)": 17.2,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, all-L2 MLP + hot state (contradicted twice)",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 149.5,
+   "budget": 260.99,
+   "margin": -111.5,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 46.9,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, all-L2 dependent chain + hot state (residency contradicted)",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 240.5,
+   "budget": 260.99,
+   "margin": -20.5,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 137.9,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, residency-consistent MLP (search L2, fetch+crossings L3) + hot state",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 247.5,
+   "budget": 260.99,
+   "margin": -13.5,
+   "excluded": false,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 145.0,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, dependent chain (search L2, fetch L3 2m, crossings L3 1m) + hot state",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 784.6,
+   "budget": 260.99,
+   "margin": 523.7,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "per-copy dependent accesses": 682.1,
+    "state 3 B r + 3 B w per position, hot": 21.4,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F1d self-discovering IPC, residency-consistent MLP, DRAM state",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 806.8,
+   "budget": 260.99,
+   "margin": 545.9,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "per-copy accesses": 145.0,
+    "state 3 B r x 0.3035 + 3 B w x 0.6196": 580.7,
+    "copies x le64": 6.9,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "F2 context identification, screen nav (STOP)",
+   "frame": "constructor (Links->Output)",
+   "mode": "direct",
+   "charged": 158.6,
+   "budget": 83.32,
+   "margin": 75.3,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "(n + z) x screen": 158.6
+   }
+  },
+  {
+   "family": "F2' context identification whole decoder, chase-floor nav",
+   "frame": "Runs->Output",
+   "mode": "direct",
+   "charged": 290.7,
+   "budget": 260.99,
+   "margin": 29.7,
+   "excluded": true,
+   "note": "",
+   "parts": {
+    "(n + z) x chase floor": 201.1,
+    "copies x (hop + le64)": 15.3,
+    "bytes x chunk": 3.6,
+    "settle": 57.7,
+    "run/select tables (analog)": 13.0
+   }
+  },
+  {
+   "family": "REDUCTION full chase + retained-class ends: residual for (S, Len)",
+   "frame": "constructor",
+   "mode": "direct",
+   "charged": 42.6,
+   "budget": 83.32,
+   "margin": -40.7,
+   "excluded": false,
+   "note": "(S, Len) for 0.956 z phrases must cost <= 40.7 ms = 7.31 ns/phrase",
+   "parts": {
+    "full chase m x hop": 42.6
+   }
+  },
+  {
+   "family": "10GB/s: forced crossings x L2 MLP (1.33): any chase-free arithmetic resume",
+   "frame": "constructor cap (Links->Output 10 GB/s)",
+   "mode": "pf",
+   "charged": 17.4,
+   "budget": 11.07,
+   "margin": 6.3,
+   "excluded": true,
+   "note": "",
+   "parts": {}
+  },
+  {
+   "family": "10GB/s: forced crossings x L1 MLP (0.67, needs run structure <= 32 KiB: contradicted, >= 260 KB/block)",
+   "frame": "constructor cap (Links->Output 10 GB/s)",
+   "mode": "pf",
+   "charged": 8.8,
+   "budget": 11.07,
+   "margin": -2.3,
+   "excluded": false,
+   "note": "",
+   "parts": {}
+  },
+  {
+   "family": "10GB/s: IPC state instead of lookups: 6 B/position x hot 0.017",
+   "frame": "constructor cap (Links->Output 10 GB/s)",
+   "mode": "pf",
+   "charged": 21.4,
+   "budget": 11.07,
+   "margin": 10.3,
+   "excluded": true,
+   "note": "",
+   "parts": {}
+  },
+  {
+   "family": "10GB/s: full chase m x 1.433 (any chase-including constructor)",
+   "frame": "constructor cap (Links->Output 10 GB/s)",
+   "mode": "pf",
+   "charged": 38.1,
+   "budget": 11.07,
+   "margin": 27.0,
+   "excluded": true,
+   "note": "",
+   "parts": {}
   }
- },
- {
-  "family": "F1a'' whole decoder from runs, decoder detects crossings",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 182.77,
-  "budget": 180.85,
-  "parts": {
-   "walk W_full x NAV": 115.95,
-   "crossings x SEL_L": 26.8,
-   "copies (hop + le64) + bytes": 17.8,
-   "source probe per copy": 7.72,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F1b self-consistent zero-crossing decoder (twin range detection FREE)",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 223.49,
-  "budget": 180.85,
-  "parts": {
-   "stepped bytes x NAV": 52.36,
-   "copies (le64 + L2 source gather) + bytes": 22.35,
-   "row->time scatter + neighbour probe per held position": 105.93,
-   "time->row log per held position": 17.04,
-   "source-end lookup per copy": 11.32,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F2 end row identified from decoded context (>= n + z symbol steps)",
-  "frame": "Links->Output ceiling",
-  "mode": "pf",
-  "charged": 158.62,
-  "budget": 58.1,
-  "parts": {
-   "(n + z) x NAV": 158.62
-  }
- },
- {
-  "family": "F2' same as a whole decoder",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 190.98,
-  "budget": 180.85,
-  "parts": {
-   "(n + z) x NAV": 158.62,
-   "copies": 17.85,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F1a pair arithmetic, oracle parse + free crossing detection (constructor only)",
-  "frame": "Links->Output ceiling",
-  "mode": "direct",
-  "charged": 114.14,
-  "budget": 83.32,
-  "parts": {
-   "walk to source rows at crossings W_cross x NAV": 96.76,
-   "forced crossings x SEL_L": 17.38
-  }
- },
- {
-  "family": "F1a' same, decoder detects crossings (walks whole source paths)",
-  "frame": "Links->Output ceiling",
-  "mode": "direct",
-  "charged": 142.74,
-  "budget": 83.32,
-  "parts": {
-   "walk W_full x NAV": 115.95,
-   "crossings x SEL_L": 26.8
-  }
- },
- {
-  "family": "F1a'' whole decoder from runs, decoder detects crossings",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 226.98,
-  "budget": 260.99,
-  "parts": {
-   "walk W_full x NAV": 115.95,
-   "crossings x SEL_L": 26.8,
-   "copies (hop + le64) + bytes": 18.8,
-   "source probe per copy": 7.72,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F1b self-consistent zero-crossing decoder (twin range detection FREE)",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 266.71,
-  "budget": 260.99,
-  "parts": {
-   "stepped bytes x NAV": 52.36,
-   "copies (le64 + L2 source gather) + bytes": 22.35,
-   "row->time scatter + neighbour probe per held position": 105.93,
-   "time->row log per held position": 17.04,
-   "source-end lookup per copy": 11.32,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F2 end row identified from decoded context (>= n + z symbol steps)",
-  "frame": "Links->Output ceiling",
-  "mode": "direct",
-  "charged": 158.62,
-  "budget": 83.32,
-  "parts": {
-   "(n + z) x NAV": 158.62
-  }
- },
- {
-  "family": "F2' same as a whole decoder",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 235.2,
-  "budget": 260.99,
-  "parts": {
-   "(n + z) x NAV": 158.62,
-   "copies": 18.85,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F1c cut-sourced pair arithmetic, walks source paths (logs walked rows for reuse)",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 170.03,
-  "budget": 180.85,
-  "parts": {
-   "walk union x NAV": 84.48,
-   "walked-row log x LOG": 24.56,
-   "crossing psi steps x NAV": 16.08,
-   "copies (hop + le64 + held-row search + log)": 26.85,
-   "bytes": 3.56,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F1d IPC, state A cache-resident state (CONDITIONAL)",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 132.41,
-  "budget": 180.85,
-  "parts": {
-   "ISA state stream 8 B/position": 28.52,
-   "crossing psi steps x NAV": 16.08,
-   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 56.73,
-   "bytes": 3.56,
-   "run/piece table (analog)": 13.02,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F1d IPC, state C DRAM state at 1T rates",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 193.72,
-  "budget": 180.85,
-  "parts": {
-   "ISA state stream 8 B/position": 89.83,
-   "crossing psi steps x NAV": 16.08,
-   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 56.73,
-   "bytes": 3.56,
-   "run/piece table (analog)": 13.02,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F1d IPC, state B DRAM state at 10T core prices",
-  "frame": "Runs->Output",
-  "mode": "pf",
-  "charged": 878.11,
-  "budget": 180.85,
-  "parts": {
-   "ISA state stream 8 B/position": 774.21,
-   "crossing psi steps x NAV": 16.08,
-   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 56.73,
-   "bytes": 3.56,
-   "run/piece table (analog)": 13.02,
-   "settle": 14.5
-  }
- },
- {
-  "family": "F1d IPC, state A, vs 10 GB/s cap",
-  "frame": "Runs->Output cap",
-  "mode": "pf",
-  "charged": 132.41,
-  "budget": 119.16,
-  "parts": {
-   "as F1d-A": 132.41
-  }
- },
- {
-  "family": "F1c cut-sourced pair arithmetic, walks source paths (logs walked rows for reuse)",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 214.41,
-  "budget": 260.99,
-  "parts": {
-   "walk union x NAV": 84.48,
-   "walked-row log x LOG": 24.56,
-   "crossing psi steps x NAV": 16.08,
-   "copies (hop + le64 + held-row search + log)": 28.0,
-   "bytes": 3.56,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F1d IPC, state A cache-resident state (CONDITIONAL)",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 176.79,
-  "budget": 260.99,
-  "parts": {
-   "ISA state stream 8 B/position": 28.52,
-   "crossing psi steps x NAV": 16.08,
-   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 57.89,
-   "bytes": 3.56,
-   "run/piece table (analog)": 13.02,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F1d IPC, state C DRAM state at 1T rates",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 238.1,
-  "budget": 260.99,
-  "parts": {
-   "ISA state stream 8 B/position": 89.83,
-   "crossing psi steps x NAV": 16.08,
-   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 57.89,
-   "bytes": 3.56,
-   "run/piece table (analog)": 13.02,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F1d IPC, state B DRAM state at 10T core prices",
-  "frame": "Runs->Output",
-  "mode": "direct",
-  "charged": 922.49,
-  "budget": 260.99,
-  "parts": {
-   "ISA state stream 8 B/position": 774.21,
-   "crossing psi steps x NAV": 16.08,
-   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 57.89,
-   "bytes": 3.56,
-   "run/piece table (analog)": 13.02,
-   "settle": 57.72
-  }
- },
- {
-  "family": "F1d IPC, state A, vs 10 GB/s cap",
-  "frame": "Runs->Output cap",
-  "mode": "direct",
-  "charged": 176.79,
-  "budget": 90.72,
-  "parts": {
-   "as F1d-A": 176.79
-  }
- }
-]
+ ]
+}

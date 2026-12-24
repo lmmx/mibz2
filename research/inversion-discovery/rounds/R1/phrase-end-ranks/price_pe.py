@@ -1,114 +1,167 @@
-"""phrase-end-ranks: charged lower bounds per family, x1 ms (233 Wikidata blocks), from pe12*.jsonl counts.
+"""phrase-end-ranks: charged costs per family, ms x1 (233 Wikidata blocks), from the 24-block counts.
 
-Scaling: per-byte counts by the n ratio, per-copy counts by the z ratio (24 blocks = samples S1 + S2).
-Prices (10T, ns) and where they come from:
-  NAV   0.7360 per stepped byte  runs.affinePsi.move consumer screen, construction FREE, service conditional
-                                 (research/composition-probes/decoder-algebra/README.md:289; needs <= 0.3661 ns/lookup)
-  SEL_L 1.33  per crossing select, optimistic: one MLP L2 gather (i9-prices atlas rand_hop_mlp_open_l2)
-  SEL_M 5.2   per crossing select, measured rank op (rank_wavefront_op)
-  PROBE 1.33  row->time table probe, optimistic L2 (rand_hop_mlp_open_l2); the table is n entries (3.6 MB/block)
-  LOG   0.214 per held position row/time log write (wire_row)
-  COPY  1.02 + 0.017/B (word_copy_le64_avx2, word_copy_chunk32_byte); HOP 1.433 pf / 1.605 direct (holes.py)
-  settle pf 14.50 (0.24 x spell_settle 60.427); direct rle1 3.63 + crc 12.75 + first touch 41.34
-Budgets: Links->Output constructor ceiling 58.10 pf / 83.32 direct (map/census-text oracle_value.md, measured z);
-Runs->Output bar budget 180.85 pf / 260.99 direct, 10 GB/s cap 119.16 / 90.72 (map/prices.md s2).
+Inputs: pe12.jsonl + pe12b.jsonl (pe_counts.py), f1c24.jsonl (pe_f1c.py). Scaling to x1: per-byte counts by the
+n ratio, per-copy counts by the z ratio, retained-visit counts by the m ratio. x1 constants: map/prices.md s1.
+Prices (10T ns; map/prices.md s0/s3/s4 = i9-prices.json atlas_primitives, i9-floors.json):
+  NAV_SCREEN 0.7360 per decoded byte: runs.affinePsi.move consumer screen, 32 concurrent segments, construction
+             given away, "STOP under service transfer" (needs service < 0.3661 ns/lookup; fastest measured scalar
+             chase 0.45 on a smaller hot table) -- research/composition-probes/decoder-algebra/README.md:284-295
+  NAV_FLOOR  0.933 per row: chase floor 10T (map/prices.md s3, i9f)       CHASE_STAGE 1.433 pf / 1.605 direct
+  L2 1.33 rand_hop_mlp_open_l2 (32-256 KiB, i9p:4961)    L3 4.45 rand_hop_mlp_open_l3 (> 256 KiB, i9p:4968)
+  DEP_L2 3.91 rand_hop_l2_128k 10T (i9p:4912)   DEP_L3 21.27 / 24.55 rand_hop_l3_1m / 2m 10T (i9p:4919-4926)
+  RANKOP 5.2 rank_wavefront_op      LE64 1.02 word_copy_le64_avx2     CHUNK 0.017/B word_copy_chunk32_byte (hot)
+  WIRE 0.214 wire_row               DRAM read 0.3035/B, write 0.6196/B 10T core (i9p:4881, 4889)
+  TABLE 0.86 per run: pass1_thin_run 10T (i9p, analog for a per-run table pass from runs; labelled)
+  settle pf 14.50; direct 16.38 + first touch 41.34 (map/prices.md s0)
+Budgets (map/prices.md s2, map/census-text oracle_value.md): constructor ceiling (Links->Output copy oracle,
+measured z) 58.10 pf / 83.32 direct; Runs->Output bar 180.85 / 260.99, 10 GB/s cap 119.16 / 90.72;
+Tour->Output bar 52.53 / 117.25 (no 10 GB/s cap exists for Tour->Output in either mode).
 """
 import json
 
 X1 = dict(n=209_697_662, z=5_824_154, r=15_141_602, m=26_567_581)
 rows = [json.loads(l) for f in ("pe12.jsonl", "pe12b.jsonl") for l in open(f)]
 S = lambda f: sum(f(d) for d in rows)
-n, z = S(lambda d: d["n"]), S(lambda d: d["z"])
-kn, kz = X1["n"] / n, X1["z"] / z
-NAV, SEL_L, SEL_M, PROBE, LOG, COPY, CHUNK = 0.7360, 1.33, 5.2, 1.33, 0.214, 1.02, 0.017
-HOP = dict(pf=1.433, direct=1.605)
-SETTLE = dict(pf=14.50, direct=3.63 + 12.75 + 41.34)
-CEIL = dict(pf=58.10, direct=83.32)
-RUNS = dict(pf=180.85, direct=260.99)
-CAP = dict(pf=119.16, direct=90.72)
+n24, z24, m24 = S(lambda d: d["n"]), S(lambda d: d["z"]), S(lambda d: d["m"])
+kn, kz, km = X1["n"] / n24, X1["z"] / z24, X1["m"] / m24
+G = lambda k: S(lambda d: d[k])
+C = lambda k: S(lambda d: d["cross"][k])
+c = dict(
+    cross=C("total") * kz, forced=C("lower_HT") * kz,
+    Wf=G("walk_cross_union") * kn, Wf_R=G("walk_cross_union_R") * km,
+    W2=G("walk_cross_2sided") * kn, W2_R=G("walk_cross_2sided_R") * km,
+    Wsrc=G("src_interval_union") * kn, Wfull=G("walk_full_union") * kn, Wfull_R=G("walk_full_union_R") * km,
+)
+f1 = [json.loads(l) for l in open("f1c24.jsonl")]
+F = lambda k: sum(d[k] for d in f1)
+c.update(f1c_copies=F("copies") * kz, f1c_cross=F("crossings") * kz, f1c_walk=F("walk_union") * kn)
+sc = lambda k: S(lambda d: d["zero_cross_selfconsistent"]["start_and_end_held"][k])
+c.update(sc_steps=sc("steps") * kn, sc_copies=sc("copies") * kz, sc_copied=sc("copied") * kn)
+N, Z, M, R = X1["n"], X1["z"], X1["m"], X1["r"]
 ms = lambda cnt, ns: cnt * ns / 1e6
+print(f"24 blocks: n {n24:,} z {z24:,} m {m24:,}; scale kn {kn:.3f} kz {kz:.3f} km {km:.3f}")
+for k, v in c.items():
+    base = N if k in ("Wf", "W2", "Wsrc", "Wfull", "f1c_walk", "sc_steps", "sc_copied") else (M if k.endswith("_R") else Z)
+    print(f"  {k:12s} {v/1e6:8.2f}M  = {v/base:.4f} {'n' if base == N else 'm' if base == M else 'z'}")
 
-cx = lambda k: S(lambda d: d["cross"][k])
-cross_x1 = cx("total") * kz
-forced_x1 = cx("lower_HT") * kz
-wc_x1 = S(lambda d: d["walk_cross_union"]) * kn
-wf_x1 = S(lambda d: d["walk_full_union"]) * kn
-copies_x1 = S(lambda d: d["copies"]) * kz
-print(f"24 blocks: n {n:,} z {z:,}; scale kn {kn:.3f} kz {kz:.3f}")
-print(f"x1: crossings {cross_x1/1e6:.2f}M, forced {forced_x1/1e6:.2f}M; walk for crossing source rows {wc_x1/1e6:.1f}M B "
-      f"({wc_x1/X1['n']:.3f} n), full source paths {wf_x1/1e6:.1f}M B ({wf_x1/X1['n']:.3f} n)")
+NS, NF, L2, L3, D2, D3, D3b, RK = 0.7360, 0.933, 1.33, 4.45, 3.91, 21.27, 24.55, 5.2
+LE64, CH, WIRE, TAB = 1.02, 0.017, 0.214, 0.86
+HOP = dict(pf=1.433, direct=1.605)
+SET = dict(pf=14.50, direct=16.38 + 41.34)
+CEIL = dict(pf=58.10, direct=83.32)
+BAR = dict(pf=180.85, direct=260.99)
+CAP = dict(pf=119.16, direct=90.72)
+SLEN = ms(Z, L2)  # minimal conceivable (S, Len) acquisition: one L2 access per phrase (no known mechanism)
+table_ms = ms(R, TAB)
 out = []
 
 
-def row(fam, frame, mode, parts, budget):
+def add(fam, frame, mode, parts, budget, note=""):
     tot = sum(v for _, v in parts)
-    out.append((fam, frame, mode, tot, budget, parts))
+    out.append(dict(family=fam, frame=frame, mode=mode, charged=round(tot, 1), budget=budget,
+                    margin=round(tot - budget, 1), excluded=tot > budget, note=note,
+                    parts={k: round(v, 1) for k, v in parts}))
 
 
 for mode in ("pf", "direct"):
-    # F1a: pair arithmetic on LZ77-length copies, LZ77 parse and crossing positions FREE (oracle), source rows walked
-    row("F1a pair arithmetic, oracle parse + free crossing detection (constructor only)", "Links->Output ceiling", mode,
-        [("walk to source rows at crossings W_cross x NAV", ms(wc_x1, NAV)), ("forced crossings x SEL_L", ms(forced_x1, SEL_L))],
-        CEIL[mode])
-    row("F1a' same, decoder detects crossings (walks whole source paths)", "Links->Output ceiling", mode,
-        [("walk W_full x NAV", ms(wf_x1, NAV)), ("crossings x SEL_L", ms(cross_x1, SEL_L))], CEIL[mode])
-    row("F1a'' whole decoder from runs, decoder detects crossings", "Runs->Output", mode,
-        [("walk W_full x NAV", ms(wf_x1, NAV)), ("crossings x SEL_L", ms(cross_x1, SEL_L)),
-         ("copies (hop + le64) + bytes", ms(copies_x1, HOP[mode] + COPY) + ms(X1["n"], CHUNK)),
-         ("source probe per copy", ms(copies_x1, PROBE)), ("settle", SETTLE[mode])], RUNS[mode])
-    # F1b: self-consistent zero-crossing decoder (no oracle), start+end held variant
-    sc = lambda k: S(lambda d: d["zero_cross_selfconsistent"]["start_and_end_held"][k])
-    steps_x1 = sc("steps") * kn
-    sc_cop_x1 = sc("copies") * kz
-    sc_cb_x1 = sc("copied") * kn
-    held_x1 = steps_x1 + sc_cop_x1
-    row("F1b self-consistent zero-crossing decoder (twin range detection FREE)", "Runs->Output", mode,
-        [("stepped bytes x NAV", ms(steps_x1, NAV)), ("copies (le64 + L2 source gather) + bytes", ms(sc_cop_x1, COPY + SEL_L) + ms(sc_cb_x1, CHUNK)),
-         ("row->time scatter + neighbour probe per held position", ms(held_x1, PROBE)),
-         ("time->row log per held position", ms(held_x1, LOG)), ("source-end lookup per copy", ms(sc_cop_x1, SEL_L)),
-         ("settle", SETTLE[mode])], RUNS[mode])
-    # F2: context identification: >= l + 1 context symbols per phrase, each one navigation step
-    row("F2 end row identified from decoded context (>= n + z symbol steps)", "Links->Output ceiling", mode,
-        [("(n + z) x NAV", ms(X1["n"] + X1["z"], NAV))], CEIL[mode])
-    row("F2' same as a whole decoder", "Runs->Output", mode,
-        [("(n + z) x NAV", ms(X1["n"] + X1["z"], NAV)), ("copies", ms(X1["z"], HOP[mode] + COPY) + ms(X1["n"], CHUNK)),
-         ("settle", SETTLE[mode])], RUNS[mode])
+    ce, hop = CEIL[mode], HOP[mode]
+    # ---------------- F1a: arithmetic resume, constructor of (E) only, (S, Len) from an oracle -------------
+    for tag, W, nav in (("forward walks, free detection, screen nav", c["Wf"], NS),
+                        ("two-sided walks, free detection, screen nav", c["W2"], NS),
+                        ("two-sided walks, free detection, chase-floor nav", c["W2"], NF),
+                        ("two-sided walks, free detection, L3 MLP nav", c["W2"], L3),
+                        ("decoder-side detection (rows on all source intervals), screen nav", c["Wsrc"], NS)):
+        for stag, sel in (("L2 select", L2), ("L3 select", L3)):
+            add(f"F1a {tag}, {stag}", "constructor (Links->Output)", mode,
+                [("walk x nav", ms(W, nav)), ("forced crossings x select", ms(c["forced"], sel))], ce)
+    add("F1a two-sided walks, free detection, Open chase-stage nav, L2 select", "constructor (Links->Output)", mode,
+        [("walk x nav", ms(c["W2"], hop)), ("forced crossings x select", ms(c["forced"], L2))], ce)
+    for ntag, nav in (("screen nav (STOP)", NS), ("chase-floor nav", NF)):
+        add(f"F1a FULL two-sided walks + psi/LF move tables + minimal (S, Len), free detection, {ntag}, L2 select",
+            "constructor (Links->Output)", mode,
+            [("walk x nav", ms(c["W2"], nav)), ("forced crossings x L2 select", ms(c["forced"], L2)),
+             ("psi + LF move tables from runs (2 x r x analog)", 2 * table_ms), ("(S, Len) minimal: 1 L2 access / phrase", SLEN)], ce)
+    # F1a-IPC: rows of every source interval derived by gap arithmetic (state >= 3 B/position), oracle parse
+    for stag, sel, fetch, st, sn in (("all-L2 + hot state (CONDITIONAL, contradicted by working set)", L2, L2, CH, "hot"),
+                                     ("L3 + hot state", L3, L3, CH, "hot"),
+                                     ("L3 + DRAM state", L3, L3, None, "dram")):
+        state = ms(N * 3, st) + ms(c["Wsrc"] * 3, st) if st else ms(N * 3, 0.3035) + ms(c["Wsrc"] * 3, 0.6196)
+        add(f"F1a-IPC {stag}", "constructor (Links->Output)", mode,
+            [("state read 3 B x n + write 3 B x Wsrc", state), ("forced crossings x select", ms(c["forced"], sel)),
+             ("source fetch per phrase", ms(Z, fetch)), ("run/select tables (analog)", table_ms),
+             ("(S, Len) minimal: 1 L2 access / phrase", SLEN)], ce)
+    # F1a-Links: source rows by pi_R walks over the Links (forward only; pi_R lands on retained visits only)
+    add("F1a-Links forward pi_R walks, L2 select (dominance check)", "constructor (Links->Output)", mode,
+        [("pi_R hops >= |U & R|", ms(c["Wf_R"], hop)), ("forced crossings x L2 select", ms(c["forced"], L2))], ce,
+        note=f"full chase = {ms(M, hop):.1f}")
+    add("F1a-Links two-sided (needs LF-first-return = inverse of pi_R)", "constructor (Links->Output)", mode,
+        [("hops >= |U2 & R|", ms(c["W2_R"], hop)), ("forced x L2 select", ms(c["forced"], L2)),
+         ("invert pi_R: m scatter writes x L2", ms(M, L2))], ce, note=f"full chase = {ms(M, hop):.1f}")
+    # ---------------- whole decoders from runs (Runs->Output) ----------------
+    bar = BAR[mode]
+    fixed = [("bytes x chunk", ms(N, CH)), ("settle", SET[mode]), ("run/select tables (analog)", table_ms)]
+    # F1b: self-consistent zero-crossing parse (twin-range detection FREE)
+    held = c["sc_steps"] + c["sc_copies"]
+    add("F1b self-consistent zero-crossing decoder (free twin-range detection)", "Runs->Output", mode,
+        [("stepped bytes x screen nav", ms(c["sc_steps"], NS)), ("copies x (le64 + L2 gather)", ms(c["sc_copies"], LE64 + L2)),
+         ("row->time scatter per held position x L2", ms(held, L2)), ("time->row log x wire", ms(held, WIRE)),
+         ("source-end lookup per copy x L2", ms(c["sc_copies"], L2))] + fixed, bar)
+    # F1c: self-discovering, sources at held cut rows, source paths walked (one dependent chain per block)
+    steps = c["f1c_walk"] + c["f1c_cross"]
+    for ntag, nav in (("screen nav (STOP)", NS), ("chase-floor nav", NF), ("Open chase-stage nav", hop),
+                      ("single chain, L2 dependent hop (table <= 256 KiB, contradicted)", D2), ("L3 MLP nav (>= 3 blocks/thread)", L3)):
+        add(f"F1c self-discovering walk decoder, {ntag}", "Runs->Output", mode,
+            [("walk union + crossings x nav", ms(steps, nav)), ("walked-row log x wire", ms(c["f1c_walk"], WIRE)),
+             ("copies x (le64 + L2 held search + wire)", ms(c["f1c_copies"], LE64 + L2 + WIRE))] + fixed, bar)
+    nonnav = ms(c["f1c_walk"], WIRE) + ms(c["f1c_copies"], LE64 + L2 + WIRE) + sum(v for _, v in fixed)
+    for o in out[-5:]:
+        o["note"] = f"break-even nav = {(bar - nonnav) / steps * 1e6:.3f} ns/step"
+    # F1d: self-discovering IPC (rows propagated by gap arithmetic, >= 3 B/position state), per-copy dependent accesses
+    acc = 2 + c["f1c_cross"] / c["f1c_copies"]  # held search + source fetch + crossings, per copy
+    xc = acc - 2  # crossings per copy
+    for atag, per in (("all-L2 MLP + hot state (contradicted twice)", lambda: acc * L2),
+                      ("all-L2 dependent chain + hot state (residency contradicted)", lambda: acc * D2),
+                      ("residency-consistent MLP (search L2, fetch+crossings L3) + hot state",
+                       lambda: 2 * L2 + (1 + xc) * L3),
+                      ("dependent chain (search L2, fetch L3 2m, crossings L3 1m) + hot state",
+                       lambda: 2 * D2 + D3b + xc * D3)):
+        add(f"F1d self-discovering IPC, {atag}", "Runs->Output", mode,
+            [("per-copy dependent accesses", ms(c["f1c_copies"], per())), ("state 3 B r + 3 B w per position, hot", ms(N * 6, CH)),
+             ("copies x le64", ms(c["f1c_copies"], LE64))] + fixed, bar)
+    add("F1d self-discovering IPC, residency-consistent MLP, DRAM state", "Runs->Output", mode,
+        [("per-copy accesses", ms(c["f1c_copies"], 2 * L2 + (1 + xc) * L3)),
+         ("state 3 B r x 0.3035 + 3 B w x 0.6196", ms(N * 3, 0.3035) + ms(N * 3, 0.6196)),
+         ("copies x le64", ms(c["f1c_copies"], LE64))] + fixed, bar)
+    # F2: end row identified from decoded context: >= n + z backward-search steps (Lemma K)
+    add("F2 context identification, screen nav (STOP)", "constructor (Links->Output)", mode, [("(n + z) x screen", ms(N + Z, NS))], ce)
+    add("F2' context identification whole decoder, chase-floor nav", "Runs->Output", mode,
+        [("(n + z) x chase floor", ms(N + Z, NF)), ("copies x (hop + le64)", ms(Z, hop + LE64))] + fixed, bar)
+    # reduction target: full chase + retained-class ends => (E) free; residual (S, Len) budget
+    chase = ms(M, hop)
+    out.append(dict(family="REDUCTION full chase + retained-class ends: residual for (S, Len)", frame="constructor",
+                    mode=mode, charged=round(chase, 1), budget=ce, margin=round(chase - ce, 1), excluded=False,
+                    note=f"(S, Len) for 0.956 z phrases must cost <= {ce - chase:.1f} ms = "
+                         f"{(ce - chase) / (0.956 * Z) * 1e6:.2f} ns/phrase", parts={"full chase m x hop": round(chase, 1)}))
 
-# ---- F1c (cut-sourced, walks source paths) and F1d (ISA propagation through copies, IPC), from f1c24.jsonl
-f1 = [json.loads(l) for l in open("f1c24.jsonl")]
-F = lambda k: sum(d[k] for d in f1)
-c_cop = F("copies") * kz
-c_x = F("crossings") * kz
-c_walk = F("walk_union") * kn
-c_bytes = F("copied") * kn
-RUNS_ = X1["r"]
-L3G = 4.45  # rand_hop_mlp_open_l3, R-stream start gather per copy
-ST_A = 8 * 0.017  # 4 B read + 4 B write per position at word_copy_chunk32_byte (hot, CONDITIONAL cache-resident)
-ST_B = 4 * 0.3035 + 4 * 0.6196  # seq_read_dram_byte / seq_write_dram_byte 10T core prices (i9p:4881, 4889)
-ST_C = 4 * 0.0475 + 4 * 0.0596  # same at 1T rates (optimistic under 10T load)
-TABLE = RUNS_ * 0.86 / 1e6  # run/piece table from runs, optimistic analog pass1_thin_run 10T (labelled)
-print(f"F1c/F1d parse (24 blocks -> x1): copies {c_cop/1e6:.2f}M ({F('copies')/z:.3f} z), crossings {c_x/1e6:.2f}M "
-      f"({F('crossings')/F('copies'):.2f}/copy), walk union {c_walk/X1['n']:.3f} n; dependent events (crossings + copies) "
-      f"per L-run {(c_x + c_cop)/RUNS_:.2f} (Open 1.64-1.93, leap bar < 1)")
-for mode in ("pf", "direct"):
-    row("F1c cut-sourced pair arithmetic, walks source paths (logs walked rows for reuse)", "Runs->Output", mode,
-        [("walk union x NAV", ms(c_walk, NAV)), ("walked-row log x LOG", ms(c_walk, LOG)), ("crossing psi steps x NAV", ms(c_x, NAV)),
-         ("copies (hop + le64 + held-row search + log)", ms(c_cop, HOP[mode] + COPY + PROBE + LOG)), ("bytes", ms(X1["n"], CHUNK)),
-         ("settle", SETTLE[mode])], RUNS[mode])
-    for tag, stp in (("A cache-resident state (CONDITIONAL)", ST_A), ("C DRAM state at 1T rates", ST_C), ("B DRAM state at 10T core prices", ST_B)):
-        row(f"F1d IPC, state {tag}", "Runs->Output", mode,
-            [("ISA state stream 8 B/position", ms(c_bytes, stp)), ("crossing psi steps x NAV", ms(c_x, NAV)),
-             ("copies (held search + R-stream L3 start + T source hop + le64 + log)", ms(c_cop, PROBE + L3G + HOP[mode] + COPY + LOG)),
-             ("bytes", ms(X1["n"], CHUNK)), ("run/piece table (analog)", TABLE), ("settle", SETTLE[mode])], RUNS[mode])
-    row("F1d IPC, state A, vs 10 GB/s cap", "Runs->Output cap", mode,
-        [("as F1d-A", sum(v for _, v in out[-3][5]))], CAP[mode])
+# ---------------- 10 GB/s: Links->Output cap 28.92 pf (none in direct; map/prices.md s2) ----------------
+copies_body = ms(Z, HOP["pf"] + LE64) + ms(N, CH)
+cap_con = 28.92 - copies_body
+print(f"\n10 GB/s constructor cap (pf) = Links->Output cap 28.92 - copy body {copies_body:.2f} = {cap_con:.2f} ms "
+      f"= {cap_con / Z * 1e6:.2f} ns/phrase; direct: Links->Output has no 10 GB/s cap")
+for tag, v in (("forced crossings x L2 MLP (1.33): any chase-free arithmetic resume", ms(c["forced"], L2)),
+               ("forced crossings x L1 MLP (0.67, needs run structure <= 32 KiB: contradicted, >= 260 KB/block)", ms(c["forced"], 0.67)),
+               ("IPC state instead of lookups: 6 B/position x hot 0.017", ms(N * 6, CH)),
+               ("full chase m x 1.433 (any chase-including constructor)", ms(M, HOP["pf"]))):
+    print(f"  {tag}: {v:.1f} ms -> {'excluded' if v > cap_con else 'NOT excluded'} vs {cap_con:.2f}")
+    out.append(dict(family=f"10GB/s: {tag}", frame="constructor cap (Links->Output 10 GB/s)", mode="pf",
+                    charged=round(v, 1), budget=round(cap_con, 2), margin=round(v - cap_con, 1),
+                    excluded=v > cap_con, note="", parts={}))
 
 print()
-print(f"| family | frame | mode | charged ms x1 | budget | verdict | parts |")
-print("|---|---|---|---:|---:|---|---|")
-for fam, frame, mode, tot, bud, parts in out:
-    v = "excluded" if tot > bud else "NOT excluded"
-    pp = "; ".join(f"{k} {v_:.1f}" for k, v_ in parts)
-    print(f"| {fam} | {frame} | {mode} | {tot:.1f} | {bud:.2f} | {v} (margin {tot - bud:+.1f}) | {pp} |")
-json.dump([dict(family=f, frame=fr, mode=m, charged=round(t, 2), budget=b, parts={k: round(v, 2) for k, v in p})
-           for f, fr, m, t, b, p in out], open("priced.json", "w"), indent=1)
+print("| family | frame | mode | charged | budget | margin | verdict | parts | note |")
+print("|---|---|---|---:|---:|---:|---|---|---|")
+for o in out:
+    v = "excluded" if o["excluded"] else "NOT excluded"
+    pp = "; ".join(f"{k} {v_}" for k, v_ in o["parts"].items())
+    print(f"| {o['family']} | {o['frame']} | {o['mode']} | {o['charged']} | {o['budget']} | {o['margin']:+} | {v} | {pp} | {o['note']} |")
+json.dump(dict(counts_x1={k: round(v) for k, v in c.items()}, rows=out), open("priced.json", "w"), indent=1)

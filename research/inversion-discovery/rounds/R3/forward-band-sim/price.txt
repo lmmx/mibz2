@@ -1,0 +1,96 @@
+
+== FT Tier B (event priced as one Open elimination step excl. put: allowance A-ev)
+  strips bucketed by byte (F order of images)                                                 755,021 x  4.100 =   3.10 ms  [radix_pass_8b i9p:5111-5118]
+  F-piece records (strip images + R-blocks: delta / I-base, byte) [A5]                      1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 fill loop, one per piece [A5]                                                        1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 entries n/64 x 2 B (sequential bytes)                                                6,553,052 x  0.006 =   0.04 ms  [seq_read_l1l2_byte i9p:4874]
+  rigid test: lookup(pos) = idx6 entry + pend window; rigid iff pend[q] >= pos+w              755,021 x  2.000 =   1.51 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  rigid-chain precomposition (memo hop + chain string)                                        578,346 x  4.930 =   2.85 ms  [rand_hop_l2_128k i9p:4912]
+  -- setup: 8.85 ms
+  tower events below the roots (lookups + chain-into-R, conservative) at 6.19 ns            2,553,000 x  6.190 =  15.80 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  split remainders below the roots, re-looked-up as full events at 6.19 ns                    174,000 x  6.190 =   1.08 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  root events: domain gaps through the same kernel at 6.19 ns                                 516,780 x  6.190 =   3.20 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  root-level remainders (segments - domain gaps) as full events at 6.19 ns                    128,220 x  6.190 =   0.79 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  chain-string pushes onto the DFS word stack (one blind 16-B copy per event)               3,372,000 x  0.520 =   1.75 ms  [word_copy_le16 i9p:4975]
+  mispredicts: every band end (827,858) + every split [A4']                                 1,074,078 x  3.650 =   3.92 ms  [branch_miss i9p:5146]
+  lane drain +3.8% of events (ftlanes, K=8, roots in row order)                               128,136 x  6.190 =   0.79 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  -- walk: 27.34 ms
+  band records (D order) + inline16 words                                                   1,089,859 x  0.520 =   0.57 ms  [word_copy_le16 i9p:4975]
+  LONG: hash bytes                                                                         10,244,526 x  0.062 =   0.64 ms  [crc_pclmul s5 (1T only) [A6]]
+  LONG: probe                                                                                 106,866 x  0.670 =   0.07 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  LONG: compare+copy bytes                                                                 10,244,526 x  0.017 =   0.17 ms  [word_copy_chunk32_byte i9p:4989]
+  -- bands: 1.45 ms
+  TOTAL 37.64 ms   vs Strips->Bands 39.79 pf: margin +2.15 ms (+0.27 bar); vs Open 47.84: saving +10.20
+
+FT break-even event price (3.372M events incl. roots): budget 39.79 -> 6.80 ns/event; Open parity 47.84 -> 9.10 ns/event (fixed part 15.97 ms)
+  events 2.534M (+ roots) -> Tier B 37.52 ms
+  events 2.647M (+ roots) -> Tier B 38.24 ms
+
+== FT Tier B' (event at elim_step_l2_v6 4.5 ns i9p:5019)
+  strips bucketed by byte (F order of images)                                                 755,021 x  4.100 =   3.10 ms  [radix_pass_8b i9p:5111-5118]
+  F-piece records (strip images + R-blocks: delta / I-base, byte) [A5]                      1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 fill loop, one per piece [A5]                                                        1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 entries n/64 x 2 B (sequential bytes)                                                6,553,052 x  0.006 =   0.04 ms  [seq_read_l1l2_byte i9p:4874]
+  rigid test: lookup(pos) = idx6 entry + pend window; rigid iff pend[q] >= pos+w              755,021 x  2.000 =   1.51 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  rigid-chain precomposition (memo hop + chain string)                                        578,346 x  4.930 =   2.85 ms  [rand_hop_l2_128k i9p:4912]
+  -- setup: 8.85 ms
+  tower events below the roots (lookups + chain-into-R, conservative) at 4.5 ns             2,553,000 x  4.500 =  11.49 ms  [elim_step_l2_v6 i9p:5019 [A-ev]]
+  split remainders below the roots, re-looked-up as full events at 4.5 ns                     174,000 x  4.500 =   0.78 ms  [elim_step_l2_v6 i9p:5019 [A-ev]]
+  root events: domain gaps through the same kernel at 4.5 ns                                  516,780 x  4.500 =   2.33 ms  [elim_step_l2_v6 i9p:5019 [A-ev]]
+  root-level remainders (segments - domain gaps) as full events at 4.5 ns                     128,220 x  4.500 =   0.58 ms  [elim_step_l2_v6 i9p:5019 [A-ev]]
+  chain-string pushes onto the DFS word stack (one blind 16-B copy per event)               3,372,000 x  0.520 =   1.75 ms  [word_copy_le16 i9p:4975]
+  mispredicts: every band end (827,858) + every split [A4']                                 1,074,078 x  3.650 =   3.92 ms  [branch_miss i9p:5146]
+  lane drain +3.8% of events (ftlanes, K=8, roots in row order)                               128,136 x  4.500 =   0.58 ms  [elim_step_l2_v6 i9p:5019 [A-ev]]
+  -- walk: 21.42 ms
+  band records (D order) + inline16 words                                                   1,089,859 x  0.520 =   0.57 ms  [word_copy_le16 i9p:4975]
+  LONG: hash bytes                                                                         10,244,526 x  0.062 =   0.64 ms  [crc_pclmul s5 (1T only) [A6]]
+  LONG: probe                                                                                 106,866 x  0.670 =   0.07 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  LONG: compare+copy bytes                                                                 10,244,526 x  0.017 =   0.17 ms  [word_copy_chunk32_byte i9p:4989]
+  -- bands: 1.45 ms
+  TOTAL 31.72 ms   vs Strips->Bands 39.79 pf: margin +8.07 ms (+1.00 bar); vs Open 47.84: saving +16.12
+
+== FT Tier C (event at Open's full elimination step incl. puts pf 11.00; bands at Open's seal prices)
+  strips bucketed by byte (F order of images)                                                 755,021 x  4.100 =   3.10 ms  [radix_pass_8b i9p:5111-5118]
+  F-piece records (strip images + R-blocks: delta / I-base, byte) [A5]                      1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 fill loop, one per piece [A5]                                                        1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 entries n/64 x 2 B (sequential bytes)                                                6,553,052 x  0.006 =   0.04 ms  [seq_read_l1l2_byte i9p:4874]
+  rigid test: lookup(pos) = idx6 entry + pend window; rigid iff pend[q] >= pos+w              755,021 x  2.000 =   1.51 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  rigid-chain precomposition (memo hop + chain string)                                        578,346 x  4.930 =   2.85 ms  [rand_hop_l2_128k i9p:4912]
+  -- setup: 8.85 ms
+  tower events below the roots (lookups + chain-into-R, conservative) at 11.0 ns            2,553,000 x 11.000 =  28.08 ms  [elimination stage per step incl. puts pf i9f:162]
+  split remainders below the roots, re-looked-up as full events at 11.0 ns                    174,000 x 11.000 =   1.91 ms  [elimination stage per step incl. puts pf i9f:162]
+  root events: domain gaps through the same kernel at 11.0 ns                                 516,780 x 11.000 =   5.68 ms  [elimination stage per step incl. puts pf i9f:162]
+  root-level remainders (segments - domain gaps) as full events at 11.0 ns                    128,220 x 11.000 =   1.41 ms  [elimination stage per step incl. puts pf i9f:162]
+  chain-string pushes onto the DFS word stack (one blind 16-B copy per event)               3,372,000 x  0.520 =   1.75 ms  [word_copy_le16 i9p:4975]
+  mispredicts: every band end (827,858) + every split [A4']                                 1,074,078 x  3.650 =   3.92 ms  [branch_miss i9p:5146]
+  lane drain +3.8% of events (ftlanes, K=8, roots in row order)                               128,136 x 11.000 =   1.41 ms  [elimination stage per step incl. puts pf i9f:162]
+  -- walk: 44.18 ms
+  bands at Open's seal price (short)                                                          720,992 x  9.300 =   6.71 ms  [elim_seal_band i9p:5061]
+  bands at Open's seal price (long)                                                           106,866 x 18.500 =   1.98 ms  [long band i9p:5068]
+  -- bands: 8.68 ms
+  TOTAL 61.71 ms   vs Strips->Bands 39.79 pf: margin -21.92 ms (-2.72 bar); vs Open 47.84: saving -13.87
+
+== FT Tier A (P8/R2 convention: one MLP hop per event + table at strip floor + finish at seal floor): 15.27 ms (R2 tower 23.77; P8 exact 25.74; P8 rigid super-steps 17.51); ranking only (P9 addendum: one-hop allowances realised at 10-16x in scalar code)
+== FT at Open's floors (arena->strip floor 5.88, events at elimination floor 5.33, seal floor 4.90, + idx/rigid/chain/root extras): 35.59 ms vs Open floors 25.01
+
+== V1 serial rigid-chain simulation, Tier B (same allowance)
+  strips bucketed by byte (F order of images)                                                 755,021 x  4.100 =   3.10 ms  [radix_pass_8b i9p:5111-5118]
+  F-piece records (strip images + R-blocks: delta / I-base, byte) [A5]                      1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 fill loop, one per piece [A5]                                                        1,299,633 x  0.520 =   0.68 ms  [word_copy_le16 i9p:4975]
+  idx6 entries n/64 x 2 B (sequential bytes)                                                6,553,052 x  0.006 =   0.04 ms  [seq_read_l1l2_byte i9p:4874]
+  rigid test: lookup(pos) = idx6 entry + pend window; rigid iff pend[q] >= pos+w              755,021 x  2.000 =   1.51 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  rigid-chain precomposition (memo hop + chain string)                                        578,346 x  4.930 =   2.85 ms  [rand_hop_l2_128k i9p:4912]
+  -- setup: 8.85 ms
+  serial super-steps at elim_step_l2_prod                                                   5,055,000 x  6.190 =  31.29 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  band-start piece lookups + resolve (same kernel)                                            827,858 x  6.190 =   5.12 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  chain-string copies                                                                       5,055,000 x  0.520 =   2.63 ms  [word_copy_le16 i9p:4975]
+  mispredicts: every band end                                                                 827,858 x  3.650 =   3.02 ms  [branch_miss i9p:5146]
+  lane drain +10% (row-order segment tasks, lanes2/lanes3)                                    588,286 x  6.190 =   3.64 ms  [elim_step_l2_prod i9p:5012 [A-ev]]
+  -- walk: 45.71 ms
+  band records (D order) + inline16 words                                                   1,089,859 x  0.520 =   0.57 ms  [word_copy_le16 i9p:4975]
+  LONG: hash bytes                                                                         10,244,526 x  0.062 =   0.64 ms  [crc_pclmul s5 (1T only) [A6]]
+  LONG: probe                                                                                 106,866 x  0.670 =   0.07 ms  [rand_hop_mlp_open_l1 i9p:4954 (+ rand_hop_mlp_open_l2 i9p:4961 where 2.00)]
+  LONG: compare+copy bytes                                                                 10,244,526 x  0.017 =   0.17 ms  [word_copy_chunk32_byte i9p:4989]
+  -- bands: 1.45 ms
+  TOTAL 56.01 ms   vs Strips->Bands 39.79 pf: margin -16.22 ms (-2.01 bar); vs Open 47.84: saving -8.17
+V1 break-even price per dependent event (super-steps + band starts): 3.68 ns

@@ -1,0 +1,2 @@
+40 blocks: components (domain gaps) 94464, init_nodes 313730, strips 132070, R-blocks 89650, derived init-strips-Rblocks 92010, ratio 1.0267
+x1: derived 503,341 x ratio = 516,766; by strips 540,034; by m 566,628

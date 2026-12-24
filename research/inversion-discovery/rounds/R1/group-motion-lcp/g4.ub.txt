@@ -1,0 +1,13 @@
+blocks 233 (x1 exact)
+>=  64 B pf        : profit-filtered upper bound  +8.02 ms x1 (groups 21,535, members 96,942); bar 8.05; margin -0.03; parse allowance per group -1.2 ns
+>=  64 B direct    : profit-filtered upper bound +12.72 ms x1 (groups 25,730, members 107,106); bar 10.58; margin +2.14; parse allowance per group +83.2 ns
+>=  64 B pf_opt    : profit-filtered upper bound  +9.23 ms x1 (groups 25,098, members 105,460); bar 8.05; margin +1.18; parse allowance per group +47.1 ns
+>=  64 B direct_opt: profit-filtered upper bound +14.26 ms x1 (groups 27,661, members 112,176); bar 10.58; margin +3.68; parse allowance per group +132.9 ns
+>= 128 B pf        : profit-filtered upper bound  +7.65 ms x1 (groups 19,963, members 82,516); bar 8.05; margin -0.40; parse allowance per group -19.8 ns
+>= 128 B direct    : profit-filtered upper bound +11.93 ms x1 (groups 22,213, members 86,419); bar 10.58; margin +1.35; parse allowance per group +60.6 ns
+>= 128 B pf_opt    : profit-filtered upper bound  +8.76 ms x1 (groups 21,957, members 85,805); bar 8.05; margin +0.71; parse allowance per group +32.5 ns
+>= 128 B direct_opt: profit-filtered upper bound +13.30 ms x1 (groups 23,097, members 88,204); bar 10.58; margin +2.72; parse allowance per group +117.8 ns
+>= 256 B pf        : profit-filtered upper bound  +7.12 ms x1 (groups 15,152, members 62,996); bar 8.05; margin -0.93; parse allowance per group -61.3 ns
+>= 256 B direct    : profit-filtered upper bound +11.05 ms x1 (groups 16,231, members 64,944); bar 10.58; margin +0.47; parse allowance per group +29.2 ns
+>= 256 B pf_opt    : profit-filtered upper bound  +8.13 ms x1 (groups 16,104, members 64,694); bar 8.05; margin +0.08; parse allowance per group +5.3 ns
+>= 256 B direct_opt: profit-filtered upper bound +12.30 ms x1 (groups 16,641, members 65,916); bar 10.58; margin +1.72; parse allowance per group +103.5 ns

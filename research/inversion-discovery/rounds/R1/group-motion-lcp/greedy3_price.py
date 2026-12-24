@@ -19,7 +19,10 @@ FREE (CONDITIONAL allowance A1): the parse — groups, members, depths, leader s
 import json
 import sys
 
-rows = [json.loads(s) for s in open(sys.argv[1])]
+OPT = "--opt" in sys.argv  # optimistic certification: two L1 bitmap tests per piece-step (band boundaries +
+# L_R byte changes over D-ranks), split located by a bit-select (sel64_ref 0.745/word, prices.md section 5),
+# the L_R byte-change bitmap itself FREE (conditional allowance A4; ~14.4M thin-run boundary bits)
+rows = [json.loads(s) for s in open([a for a in sys.argv[1:] if not a.startswith("--")][0])]
 m = sum(r["m"] for r in rows)
 n = sum(r["n"] for r in rows)
 M_X1, N_X1 = 26_567_581, 209_697_662
@@ -29,8 +32,10 @@ sb = 1.0 if full else N_X1 / n
 PR = {"pf": dict(h=1.4331, sm=0.4935 * 60.43e6 / 26_567_581, lg=0.2665 * 60.43e6 / 1_708_133, bar=8.05),
       "direct": dict(h=1.6051, sm=0.4846 * 111.45e6 / 26_567_581, lg=0.1445 * 111.45e6 / 1_708_133, bar=10.58)}
 BITMAP_MS = 827_858 * 0.67 / 1e6
-print(f"blocks {len(rows)}  n {n:,}  m {m:,}  (x1 {'exact' if full else 'projected by m and n'})")
-for L0 in (16, 64):
+print(f"blocks {len(rows)}  n {n:,}  m {m:,}  (x1 {'exact' if full else 'projected by m and n'})"
+      f"{'  OPTIMISTIC certification (A4 free L_R bitmap)' if OPT else ''}")
+L0S = [int(k[1:]) for k in rows[0] if k.startswith("L") and k[1:].isdigit()]
+for L0 in L0S:
     K = ("nonleaders", "kept_nl", "r0_n", "v0_n", "r0_spell", "r0_long", "r0_bytes", "ps_multi", "splits",
          "lvl0_ret", "leaders", "leader_bytes", "nonleader_bytes", "V", "rigid_visits", "chase_sv", "spell_sv", "long_sv")
     s = {k: sum(r[f"L{L0}"].get(k, 0) for r in rows) for k in K}
@@ -42,8 +47,8 @@ for L0 in (16, 64):
         h = p["h"]
         val = s["chase_sv"] * h + (s["spell_sv"] - s["r0_spell"]) * p["sm"] + (s["long_sv"] - s["r0_long"]) * p["lg"]
         c_phr = kept * (2 * h + 3.65 + 1.02 + 1.33 + 0.52)
-        c_ps = s["ps_multi"] * (h + 0.67)
-        c_spl = s["splits"] * (3.65 + 2 * h)
+        c_ps = s["ps_multi"] * ((2 * 0.67) if OPT else (h + 0.67))
+        c_spl = s["splits"] * ((3.65 + 0.745) if OPT else (3.65 + 2 * h))
         c_b = ((s["nonleader_bytes"] - s["r0_bytes"]) + 2 * s["leader_bytes"]) * 0.017
         net = ((val - c_phr - c_ps - c_spl) * sv - c_b * sb) / 1e6 - BITMAP_MS
         free_ps = ((val - c_phr - c_spl) * sv - c_b * sb) / 1e6 - BITMAP_MS

@@ -1,0 +1,101 @@
+blocks: [7, 93, 162, 208, 240, 279, 341, 421, 19, 87, 137, 188, 246, 297, 353, 403]
+exact flags (fwd bands == bwd bands, bands == Open count, content partition == word partition): True
+open_steps                        170,252  (blocks 16)
+band_floors                       716,689  (blocks 16)
+band_word_bytes                   769,413  (blocks 16)
+bands                              52,724  (blocks 16)
+n_strips                           50,304  (blocks 16)
+n_rblocks                          35,566  (blocks 16)
+roots                              34,064  (blocks 16)
+pieces                            629,321  (blocks 16)
+floors                            595,257  (blocks 16)
+unary_pieces                      579,408  (blocks 16)
+multi_pieces                       12,490  (blocks 16)
+tower_compacted                    49,913  (blocks 16)
+bwd_events                        386,386  (blocks 16)
+bwd_searches                      241,964  (blocks 16)
+bwd_jumps                         144,422  (blocks 16)
+bwd_log16                         276,966  (blocks 16)
+bwd_log2                          678,646  (blocks 16)
+content_nodes                     382,050  (blocks 16)
+content_compacted                  13,973  (blocks 16)
+content_intervals                 577,518  (blocks 16)
+content_intervals_I               626,746  (blocks 16)
+piece_intervals_I                 624,793  (blocks 16)
+fwd_pieces                        381,908  (blocks 16)
+fwd_floors                        346,342  (blocks 16)
+fwd_unary                         330,024  (blocks 16)
+fwd_multi                          11,811  (blocks 16)
+fwd_events                        277,356  (blocks 16)
+fwd_searches                      186,587  (blocks 16)
+fwd_jumps                          90,769  (blocks 16)
+fwd_log16                         183,083  (blocks 16)
+fwd_log2                          422,239  (blocks 16)
+fwd_rblock_overlaps                42,473  (blocks 16)
+fwd_sync_intervals                337,189  (blocks 16)
+fwd_content_nodes                 197,297  (blocks 16)
+unshared_pieces                   769,413  (blocks 16)
+unshared_steps                    716,689  (blocks 16)
+unshared_events                   548,354  (blocks 16)
+unshared_searches                 363,915  (blocks 16)
+strips_nested_fwd                  39,022  (blocks 16)
+strips_nested_fwd_root              3,942  (blocks 16)
+strips_nested_bwd                  41,934  (blocks 16)
+fwd_cutlist_entries                38,553  (blocks 16)
+bwd_cutlist_entries                30,789  (blocks 16)
+distinct_words                     13,215  (blocks 16)
+distinct_word_bytes               489,881  (blocks 16)
+suffix_maximal_bytes              401,895  (blocks 16)
+distinct_long_bytes               447,560  (blocks 16)
+open_put_bytes                  2,116,664  (blocks 16)
+open_puts                         105,556  (blocks 16)
+sa_rows_total                  41,484,677  (blocks 8)
+z_rows_total                    7,199,887  (blocks 8)
+sa_exact_nodes                     57,378  (blocks 8)
+sa_nodes                          175,044  (blocks 8)
+max_depth                             981  (blocks 16)
+
+ratios
+pieces                /band_floors        0.8781
+fwd_pieces            /band_floors        0.5329
+fwd_floors            /band_floors        0.4833
+fwd_pieces            /pieces             0.6069
+fwd_events            /bwd_events         0.7178
+fwd_events            /unshared_events    0.5058
+unshared_events       /band_floors        0.7651
+fwd_events            /band_floors        0.3870
+fwd_events            /open_steps         1.6291
+fwd_pieces            /open_steps         2.2432
+bwd_events            /open_steps         2.2695
+content_nodes         /band_floors        0.5331
+fwd_content_nodes     /band_floors        0.2753
+content_intervals     /pieces             0.9177
+content_intervals_I   /pieces             0.9959
+fwd_sync_intervals    /fwd_floors         0.9736
+content_compacted     /content_nodes      0.0366
+tower_compacted       /pieces             0.0793
+fwd_searches          /fwd_events         0.6727
+fwd_multi             /fwd_pieces         0.0309
+sa_rows_total         /z_rows_total       5.7619
+sa_exact_nodes        /sa_nodes           0.3278
+suffix_maximal_bytes  /distinct_word_bytes 0.8204
+
+x1 projections (anchor: R2 exact x1 of the named quantity on the same blocks)
+fwd_pieces               ~      5,927,382   (381,908 x 9,767,342/629,321)
+fwd_floors               ~      5,381,638   (346,342 x 9,249,406/595,257)
+fwd_events               ~      4,335,740   (277,356 x 6,040,140/386,386)
+fwd_searches             ~      2,916,802   (186,587 x 6,040,140/386,386)
+fwd_jumps                ~      1,418,937   (90,769 x 6,040,140/386,386)
+fwd_multi                ~        183,312   (11,811 x 9,767,342/629,321)
+fwd_log16                ~      2,862,026   (183,083 x 6,040,140/386,386)
+unshared_events          ~      8,603,601   (548,354 x 11,244,755/716,689)
+content_nodes            ~      5,994,314   (382,050 x 11,244,755/716,689)
+fwd_content_nodes        ~      3,095,564   (197,297 x 11,244,755/716,689)
+content_compacted        ~        219,400   (13,973 x 827,858/52,724)
+fwd_rblock_overlaps      ~        650,377   (42,473 x 544,612/35,566)
+fwd_sync_intervals       ~      5,239,414   (337,189 x 9,249,406/595,257)
+fwd_cutlist_entries      ~        578,648   (38,553 x 755,021/50,304)
+strips_nested_fwd        ~        585,688   (39,022 x 755,021/50,304)
+distinct_word_bytes      ~      7,686,566   (489,881 x 12,072,613/769,413)
+suffix_maximal_bytes     ~      6,306,006   (401,895 x 12,072,613/769,413)
+content_intervals        ~      8,963,336   (577,518 x 9,767,342/629,321)

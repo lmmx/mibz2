@@ -44,7 +44,8 @@ def tower(b, T):
             e = min(e, segs[k + 1])
         seg_end.append(e)
     bands = []
-    cnt = dict(interval_steps=0, events=0, splits=0, extra_children=0, max_depth=0, lit_bands=0)
+    cnt = dict(interval_steps=0, events=0, splits=0, extra_children=0, max_depth=0, lit_bands=0, lookups=0,
+               scan6=[0] * 10, max_stack=0)
     seg_work = []          # events per non-literal segment
     ev_parent = []         # event tree (rigid-chain-compressed): parent event id, -1 = segment root
     for s0, s1 in zip(segs, seg_end):
@@ -68,6 +69,10 @@ def tower(b, T):
             z = y + pdelta[P]
             cnt["interval_steps"] += 1
             Q = int(pidx[z])
+            if not rigid[pfrag[P]]:
+                cnt["lookups"] += 1
+                sc = Q - int(pidx[(z >> 6) << 6]); cnt["scan6"][min(sc, 9)] += 1
+            cnt["max_stack"] = max(cnt["max_stack"], len(stack))
             parts = []
             zz, hh, DD = z, h, Dst
             while True:

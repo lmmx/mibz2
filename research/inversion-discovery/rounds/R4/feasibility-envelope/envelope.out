@@ -1,0 +1,87 @@
+
+## D1 floor (VLB)
+stores 3.565 + CRC 10.086 + reads 0.196 = 13.847 ms pf; direct + first touch = 55.19
+
+## F1 Open's event shape: stage vs floor, per-stage cap budgets
+stage sum 188.90 (holes 188.90); 10T floor sum 104.50; 1T floor sum 87.11
+cap 119.16: floor slack 14.66 ms; required uniform realisation (price/floor) 1.1406; now 1.809
+share of all stage-minus-floor headroom the cap needs: 0.826
+| stage | count | pf ns | pf ms | floor10T ns | floor ms | now/floor | budget@uniform ns (cyc) | max if others at floor ns (cyc) | keep-at-pf feasible? | cut needed @uniform ms |
+| pass1 | 16,320,934 | 2.046 | 33.39 | 1.0654 | 17.39 | 1.92 | 1.215 (5.9; plausible floor 5.2) | 1.964 (9.6) | NO (120.50) | 13.56 |
+| arena (elim_construct) | 755,021 | 11.69 | 8.83 | 7.7853 | 5.88 | 1.50 | 8.880 (43.3; plausible floor 38.0) | 27.208 (132.8) | yes (107.44) | 2.12 |
+| elimination | 2,668,970 | 11.0 | 29.36 | 5.3268 | 14.22 | 2.07 | 6.075 (29.7; plausible floor 26.0) | 10.821 (52.8) | NO (119.64) | 13.14 |
+| seal | 827,858 | 11.68 | 9.67 | 5.9209 | 4.90 | 1.97 | 6.753 (33.0; plausible floor 28.9) | 23.635 (115.4) | yes (109.26) | 4.08 |
+| wiring | 26,567,581 | 0.338 | 8.98 | 0.2151 | 5.72 | 1.57 | 0.245 (1.2; plausible floor 1.05) | 0.767 (3.7) | yes (107.76) | 2.46 |
+| chase | 26,567,581 | 1.433 | 38.07 | 0.9326 | 24.78 | 1.54 | 1.064 (5.2; plausible floor 4.55) | 1.485 (7.2) | yes (117.79) | 9.81 |
+| spell_settle | 26,567,581 | 2.275 | 60.44 | 1.1842 | 31.46 | 1.92 | 1.351 (6.6; plausible floor 5.78) | 1.736 (8.5) | NO (133.48) | 24.56 |
+
+## F1 sub-holes: keep part of Open at stage prices, rest at floors
+ThinQ+Strips->Output (pass1 kept): cap 85.76; body at floors 87.11 -> EXCLUDED (margin -1.35)
+ThinQ+Bands->Output (pass1..seal kept): cap 37.91; body at floors 62.11 -> EXCLUDED (margin -24.20)
+Links->Output (pass1..wire kept): cap 28.92; body at floors 56.40 -> EXCLUDED (margin -27.48)
+Runs->Tour (spell kept): cap 58.58; body at floors 72.88 -> EXCLUDED (margin -14.30)
+Runs->Links (chase+spell kept): cap 20.51; body at floors 48.10 -> EXCLUDED (margin -27.59)
+
+## F1 on direct
+floor sum + first touch = 145.84 vs direct cap 90.72 -> EXCLUDED
+
+## F1 LIMIT knee at floors (P4 deltas vs LIMIT 16)
+LIMIT 4: delta at floors +7.83 ms (positive = worse)
+LIMIT 2: delta at floors +27.76 ms (positive = worse)
+
+## F2 copy family (full left-to-right parse from runs alone; OPL row 1)
+A_10 = 85.07 ms (pessimistic consumer 49.16; direct 13.57)
+  optimistic consumer: per LZ77 phrase 14.61 ns (71.3 cyc); per phrase-start rank 14.18; per run 5.618 ns (27.4 cyc); per byte 0.4057 ns
+  pessimistic consumer: per LZ77 phrase 8.44 ns (41.2 cyc); per phrase-start rank 8.19; per run 3.247 ns (15.8 cyc); per byte 0.2344 ns
+  direct: per LZ77 phrase 2.33 ns (11.4 cyc); per phrase-start rank 2.26; per run 0.896 ns (4.4 cyc); per byte 0.0647 ns
+  realised interval-walk events allowed at P9 cycle-portable 17 cyc @4.881 = 3.48 ns: 24.43M = 1.613/run = 4.19/phrase (pessimistic 0.932/run)
+  realised interval-walk events allowed at P9 convention 5x L2 hop 1.33 = 6.65 ns: 12.79M = 0.845/run = 2.20/phrase (pessimistic 0.488/run)
+  realised interval-walk events allowed at P9 convention 15x = 19.95 ns: 4.26M = 0.282/run = 0.73/phrase (pessimistic 0.163/run)
+LB_F(copy) = copies 19.43 + CRC 10.09 + reads 0.20 + z_A x 0.60 (mlp_l1 1T) = 33.31 ms; with an L3-priced access 54.01
+front (pass1_thin_run 0.86 x thin runs) = 12.37 ms
+  tour of any per-run local R >= S_A (VLB): nav 139.5 + consumer 34.09 + front 0.00 = 173.59 -> EXCLUDED (margin -54.43; pessimistic consumer 209.50)
+  tour of per-run local R >= S_B: nav 106.2 + consumer 34.09 + front 0.00 = 140.29 -> EXCLUDED (margin -21.13; pessimistic consumer 176.20)
+  stepping + bookkeeping, S_A best L=255: nav 100.9 + consumer 34.09 + front 12.37 = 147.36 -> EXCLUDED (margin -28.20; pessimistic consumer 183.27)
+  stepping + bookkeeping, S_B best L=128: nav 92.1 + consumer 34.09 + front 12.37 = 138.56 -> EXCLUDED (margin -19.40; pessimistic consumer 174.47)
+  stepping, NO bookkeeping (free sources), S_A: nav 88.0 + consumer 34.09 + front 12.37 = 134.46 -> EXCLUDED (margin -15.30; pessimistic consumer 170.37)
+  stepping, NO bookkeeping (free sources), S_B (R1 check: UNDECIDED at bar): nav 81.4 + consumer 34.09 + front 12.37 = 127.86 -> EXCLUDED (margin -8.70; pessimistic consumer 163.77)
+  offset rule a0 + bookkeeping, no arena law: nav 68.3 + consumer 34.09 + front 12.37 = 114.76 -> not excluded (margin +4.40; pessimistic consumer 150.67)
+  offset rule a1 + bookkeeping, no arena law: nav 58.4 + consumer 34.09 + front 12.37 = 104.86 -> not excluded (margin +14.30; pessimistic consumer 140.77)
+  offset rule a1, no bookkeeping, no arena law: nav 56.2 + consumer 34.09 + front 12.37 = 102.66 -> not excluded (margin +16.50; pessimistic consumer 138.57)
+  offset rule a0 + arena law (strip floor): nav 97.3 + consumer 34.09 + front 12.37 = 143.76 -> EXCLUDED (margin -24.60; pessimistic consumer 179.67)
+  offset rule a1 + arena law (strip floor): nav 89.6 + consumer 34.09 + front 12.37 = 136.06 -> EXCLUDED (margin -16.90; pessimistic consumer 171.97)
+
+## F2 hybrid in Open's frame (pass1..wire kept)
+stage prices: construction 90.23 + K 34.09 = 124.32; A_10 = -5.16 (OPL: -5.17)
+floors: construction 48.10 + K 34.09 = 82.19; A_10 = 36.97 (6.35 ns/phrase); beats F1-at-floors only if A < 22.15
+
+## F3 grammar family (SLP consumer = copy loop + 3.155 ns/rule, OPL row 12)
+g cap (free acquisition) = 26.96M = 4.63 z = 1.78 r = 0.1286 n; direct 4.30M (< z = 5.82M -> direct EXCLUDED, z <= g)
+  g = 5.82M: acquisition budget 66.69 ms (11.45 ns/rule, 4.405 ns/run)
+  g = 11.65M: acquisition budget 48.32 ms (4.15 ns/rule, 3.191 ns/run)
+  g = 57.46M: acquisition budget -96.21 ms (nan ns/rule, -6.354 ns/run)
+induction on psi (r pieces): g >= steps >= r-1 -> consumer >= 81.86; step budget <= 2.46 ns all-in (12.0 cyc) vs elim floor 5.33 (10T) / 4.91 (1T), l2_v6 4.50/4.15 (excl puts), l3_v4d 18.0/9.39, P9 >= 3.48
+  at P9 17 cyc 3.48 ns: total 134.60 ms (EXCLUDED)
+  at elim floor 10T 5.33 ns: total 162.52 ms (EXCLUDED)
+  at l2_v6 10T 4.50 ns: total 150.00 ms (EXCLUDED)
+  at l3_v4d 10T (applicable) 18.00 ns: total 354.41 ms (EXCLUDED)
+  measured right-end full induction 1.812 r = 27.44M steps; monodromy order 1.279 r = 19.37M (SG)
+
+## F4 plain traversal (>= 1 table-dependent random load per output byte)
+per-step allowance with free construction: 0.5022 ns = 2.45 cyc @4.881
+  mlp_l1 1T 0.60 (table <= 32 KiB: impossible): n x p + D1 = 139.7 ms (1.17x cap)
+  mlp_l1 10T 0.67: n x p + D1 = 154.3 ms (1.30x cap)
+  mlp_l2 1T 1.15: n x p + D1 = 255.0 ms (2.14x cap)
+  L3 LFB limit 1T 10.32/10: n x p + D1 = 230.3 ms (1.93x cap)
+  mlp_l3 10T 4.45 (applicable: tables > 256 KiB): n x p + D1 = 947.0 ms (7.95x cap)
+  measured best layout M 0.736 (stops ledger s0): n x p + D1 = 168.2 ms (1.41x cap)
+  P9 17 cyc: n x p + D1 = 744.2 ms (6.25x cap)
+smallest psi table: r_min 47936 pieces x 4 B = 187 KiB (> 32 KiB L1); x 6 B = 281 KiB; x 8 B (balanced move structure: destination row + destination piece) = 374 KiB (> 256 KiB L2)
+  L1-hot 4-lane chase (catalogue chase_k4 0.450, needs a <= 32 KiB table: impossible here): n x 0.45 + D1 = 108.2 ms
+cheapest table fill alone (runs_fill 0.45/rec + 0.55/row, i9p:5244): 122.7 ms
+
+## Per maximal run and per byte scale
+cap: 119.16 ms = 7.870 ns/run (38.4 cyc) = 0.5682 ns/B (2.77 cyc/B)
+Open stage: 188.90 ms = 12.476 ns/run (60.9 cyc) = 0.9008 ns/B (4.40 cyc/B)
+F1 floors: 104.50 ms = 6.901 ns/run (33.7 cyc) = 0.4983 ns/B (2.43 cyc/B)
+D1: 13.85 ms = 0.914 ns/run (4.5 cyc) = 0.0660 ns/B (0.32 cyc/B)

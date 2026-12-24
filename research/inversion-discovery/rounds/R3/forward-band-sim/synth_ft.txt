@@ -1,0 +1,6 @@
+seed 7:
+{'tested': 3000, 'multi_cycle': 2777, 'columns_with_R_free_cycles': 1875, 'R_free_cycles': 92349, 'mismatches_tower_open_itinerary': 0}
+seed 11:
+{'tested': 3000, 'multi_cycle': 2740, 'columns_with_R_free_cycles': 1843, 'R_free_cycles': 85147, 'mismatches_tower_open_itinerary': 0}
+seed 23:
+{'tested': 3000, 'multi_cycle': 2757, 'columns_with_R_free_cycles': 1812, 'R_free_cycles': 83753, 'mismatches_tower_open_itinerary': 0}
