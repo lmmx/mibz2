@@ -11,4 +11,4 @@ question = "Can a sequential BzReader settle directly from front-queued ranks in
 draws_on = ["decoder-composition--program-retained-ranks@c92ce3b1f27f572753a54b6eeae244112be843b9"]
 checkpoint = "research/seq-rank-settle"
 base = "db20935fbd58a85f7134feb48366f389027abe8d"
-released = false
+released = true
