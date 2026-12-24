@@ -1,0 +1,85 @@
+diff --git a/examples/hlc_capture.rs b/examples/hlc_capture.rs
+new file mode 100644
+index 0000000000..4945f3ba1c
+--- /dev/null
++++ b/examples/hlc_capture.rs
+@@ -0,0 +1,6 @@
++fn main() {
++    let p = std::env::args().nth(1).unwrap();
++    let d = std::fs::read(&p).unwrap();
++    let out = mibz2::decode(&d).unwrap();
++    eprintln!("{} -> {} bytes", p, out.len());
++}
+diff --git a/src/block.rs b/src/block.rs
+index e7ae1d7ccc..b1e8bd5d75 100644
+--- a/src/block.rs
++++ b/src/block.rs
+@@ -285,6 +285,43 @@ fn decode_runs<S: SymSink>(
+     chunk: &mut [u8; CHUNK_LEN],
+     patches: &mut Patches,
+     syms: &mut S,
++) -> (Result<(), ErrorKind>, Reg) {
++    if let Some(path) = std::env::var_os("HLC_DUMP") {
++        let p0 = r.pos;
++        let (res, r_end) = decode_runs_real(tables, runs, r, data, chunk, patches, syms);
++        let mut o = Vec::new();
++        o.extend_from_slice(b"HLC1");
++        o.extend_from_slice(&(runs.len() as u32).to_le_bytes());
++        let mut used = 0u8;
++        for &(g, n) in runs { o.push(g); o.extend_from_slice(&n.to_le_bytes()); used |= 1 << g; }
++        o.push(used);
++        for g in 0..MAX_GROUPS { if (used >> g) & 1 != 0 { tables[g].hlc_dump(&mut o); } }
++        let end = (r_end.pos + 64).min(data.len());
++        o.extend_from_slice(&r.buf.to_le_bytes());
++        o.extend_from_slice(&r.live.to_le_bytes());
++        o.extend_from_slice(&((data.len() - p0) as u64).to_le_bytes());
++        o.extend_from_slice(&((end - p0) as u64).to_le_bytes());
++        o.extend_from_slice(&data[p0..end]);
++        o.extend_from_slice(&((r_end.pos - p0) as u64).to_le_bytes());
++        o.extend_from_slice(&r_end.buf.to_le_bytes());
++        o.extend_from_slice(&r_end.live.to_le_bytes());
++        o.push(res.is_ok() as u8);
++        use std::io::Write;
++        let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++        f.write_all(&o).unwrap();
++        return (res, r_end);
++    }
++    decode_runs_real(tables, runs, r, data, chunk, patches, syms)
++}
++
++fn decode_runs_real<S: SymSink>(
++    tables: &[Huff; MAX_GROUPS],
++    runs: &[(u8, u16)],
++    r: Reg,
++    data: &[u8],
++    chunk: &mut [u8; CHUNK_LEN],
++    patches: &mut Patches,
++    syms: &mut S,
+ ) -> (Result<(), ErrorKind>, Reg) {
+     #[cfg(target_arch = "x86_64")]
+     if std::is_x86_feature_detected!("bmi2") {
+diff --git a/src/huff.rs b/src/huff.rs
+index 0b8ba8b4c1..6a9a69f3fb 100644
+--- a/src/huff.rs
++++ b/src/huff.rs
+@@ -696,6 +696,20 @@ impl Huff {
+             && self.eob == o.eob
+     }
+ 
++    /// hot-loop-chain-huffman capture (throwaway)
++    pub(crate) fn hlc_dump(&self, o: &mut Vec<u8>) {
++        for v in self.lut.iter() { o.extend_from_slice(&v.to_le_bytes()); }
++        for v in self.sub_lut.iter() { o.extend_from_slice(&v.to_le_bytes()); }
++        for v in self.limit.iter() { o.extend_from_slice(&v.to_le_bytes()); }
++        for v in self.base.iter() { o.extend_from_slice(&v.to_le_bytes()); }
++        for v in self.perm.iter() { o.extend_from_slice(&v.to_le_bytes()); }
++        o.extend_from_slice(&self.sym_len);
++        o.extend_from_slice(&self.min_len.to_le_bytes());
++        o.push(self.multi as u8);
++        o.extend_from_slice(&self.alpha.to_le_bytes());
++        o.extend_from_slice(&self.eob.to_le_bytes());
++    }
++
+     #[inline(always)]
+     pub(crate) fn symbol(&self, zn: u32, zvec: i32) -> Option<u16> {
+         let i = zvec - self.base[zn as usize];
