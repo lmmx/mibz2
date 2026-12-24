@@ -1,0 +1,23 @@
+id = "decode-parallel-low-thread-i9-queue"
+title = "Queue the registered i9 measurement of decode_parallel on one to seven threads"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-decode-parallel-low-thread-i9 record for decoder-composition--decode-parallel-low-thread-pool (PR #3965; cells, rule and predictions frozen in research/composition-probes/decode-parallel-low-thread/README.md at the reviewed pin)? It compares decode_parallel on the whole-block pool with the shipped route and the in-memory reader, pinned at 1 to 5 threads and unpinned at 2 to 7, with the routes the change leaves alone as guards.
+"""
+why = """
+Owner direction, 24 December 2026: pursue the low-thread decode_parallel improvement independently of the parked output-buffer API (#3899), register placement-specific predictions and guardrails before timing, and queue the reviewed exact head behind release work. The in-memory reader already gains there (#3910, #3958); decode_parallel still runs the stream decoder.
+"""
+stop_test = """
+One attempt at the exact reviewed pin, expect=70m, behind the live release rows and never displacing them. A void run is repeated only for a named, fixed cause. The registration is applied without alteration. Never treat a signal as evidence. The result merges and ships nothing.
+"""
+done_when = """
+The exact-pin receipt and bundle read, the bundle's SHA-256 checked, score.py rerun offline, the result published by the registered rule with its missed predictions, and the row retired by the normal procedure. ADMIT hands #3965 to the ordinary production acceptance.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3965"]
