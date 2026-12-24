@@ -96,3 +96,9 @@ The nearest-start lookup can scan a whole strip's words when its region is still
 the rescue removes that cost: **v2** writes the class id over every new class's rows (an n-entry
 map, its fill timed) and tests `cid[z]` with one load. Everything else, the rule and the rounds
 are unchanged. If v2 still projects above 187.20 ms the mechanism STOPs.
+
+## Verdict (appended after v2 was timed)
+
+v2 (`timing-v2.tsv`) is exact on all 233 blocks with the same counts as v1, and projects a
+median 7,352 ms [4,893, 15,085] against 187.20 allowed: body / (open - front) 37.7 [25.1, 77.3].
+**STOP** under the frozen rule, after the one rescue. No further body.

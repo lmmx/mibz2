@@ -63,7 +63,11 @@ pub struct Scratch {
     cid: Vec<u32>,
     classes: Vec<Class>,
     path: Vec<(u32, i64, i64)>,
+    class_first: Vec<u32>,
 }
+
+/// v2 (the registered rescue): an n-entry class map written over every new class's rows
+pub const V2: bool = true;
 
 impl Scratch {
     #[inline]
@@ -198,6 +202,7 @@ pub fn invert(l: &[u8], p: usize, s: &mut Scratch, out: &mut Vec<u8>) -> Stats {
     s.cid.clear();
     s.cid.resize(n, 0);
     s.classes.clear();
+    s.class_first.clear();
     out.clear();
     out.reserve(n);
     // the tour, from the primary row
@@ -243,12 +248,13 @@ pub fn invert(l: &[u8], p: usize, s: &mut Scratch, out: &mut Vec<u8>) -> Stats {
             if q.thin {
                 break (q.base + (z - q.s), None);
             }
-            if let Some(c) = s.known(z, q.s) {
+            let kc = if V2 { s.known_v2(z) } else { s.known(z, q.s) };
+            if let Some(c) = kc {
                 let cl = s.classes[c];
                 let so = cl.o0 as usize;
                 out.extend_from_within(so..so + cl.len as usize);
                 st.class_copies += 1;
-                let a = s.class_start(c, z, q.s);
+                let a = if V2 { s.class_first[c] } else { s.class_start(c, z, q.s) };
                 break (cl.e0 + (z - cl.y0), Some((a as i64 - z as i64, cl.end as i64 - 1 - z as i64)));
             }
             own_c = (q.s as i64 - z as i64, (q.s + q.w) as i64 - 1 - z as i64);
@@ -280,9 +286,15 @@ pub fn invert(l: &[u8], p: usize, s: &mut Scratch, out: &mut Vec<u8>) -> Stats {
                     len: total - t as u32,
                     e0: e as u32,
                 });
-                debug_assert_eq!(s.cid[a as usize], 0);
-                s.cid[a as usize] = id;
-                s.cst[(a >> 6) as usize] |= 1 << (a & 63);
+                if V2 {
+                    let b = (yt as i64 + hi + 1) as usize;
+                    s.cid[a as usize..b].fill(id);
+                    s.class_first.push(a);
+                } else {
+                    debug_assert_eq!(s.cid[a as usize], 0);
+                    s.cid[a as usize] = id;
+                    s.cst[(a >> 6) as usize] |= 1 << (a & 63);
+                }
             }
         }
         k = exit;
@@ -293,6 +305,12 @@ pub fn invert(l: &[u8], p: usize, s: &mut Scratch, out: &mut Vec<u8>) -> Stats {
 }
 
 impl Scratch {
+    #[inline]
+    fn known_v2(&self, z: u32) -> Option<usize> {
+        let c = self.cid[z as usize];
+        if c != 0 { Some(c as usize - 1) } else { None }
+    }
+
     /// the first row of class `c`, found as the nearest start at or below `z`
     fn class_start(&self, _c: usize, z: u32, lo: u32) -> u32 {
         let mut w = (z >> 6) as usize;
