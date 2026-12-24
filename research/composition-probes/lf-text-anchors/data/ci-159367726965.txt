@@ -1,0 +1,37 @@
+https://github.com/lmmx/mibz2/actions/runs/51564541264/job/159367726965
+8c133ddaedcaf320187289be100beef21e547a26 general-dispatch.yml rounds=6
+2026-12-24T10:26:45.4742244Z Model name:                              AMD EPYC 7763 64-Core Processor
+2026-12-24T10:26:45.8081794Z cores: 2 of 4 CPUs
+2026-12-24T10:26:46.3598191Z r0 wikidata     t=4 mibz2-whole+general wall   0.273 cpu   0.501 rss   225MB others 0.10 steal 0.0%
+2026-12-24T10:26:46.8693261Z r0 wikidata     t=4 mibz2-whole+older wall   0.244 cpu   0.718 rss   241MB others 0.32 steal 0.0%
+2026-12-24T10:26:48.2296448Z r0 wikidata     t=4 mibz2-whole      wall   0.233 cpu   0.717 rss   241MB others 0.06 steal 0.0%
+2026-12-24T10:26:51.9726221Z r1 wikidata     t=4 mibz2-whole+older wall   0.225 cpu   0.695 rss   240MB others 0.00 steal 0.0%
+2026-12-24T10:26:53.3315638Z r1 wikidata     t=4 mibz2-whole      wall   0.229 cpu   0.704 rss   242MB others 0.03 steal 0.0%
+2026-12-24T10:26:53.8652711Z r1 wikidata     t=4 mibz2-whole+general wall   0.274 cpu   0.503 rss   225MB others 0.03 steal 0.0%
+2026-12-24T10:26:58.4994826Z r2 wikidata     t=4 mibz2-whole      wall   0.233 cpu   0.719 rss   244MB others 0.01 steal 0.0%
+2026-12-24T10:26:59.0331166Z r2 wikidata     t=4 mibz2-whole+general wall   0.269 cpu   0.495 rss   225MB others 0.02 steal 0.0%
+2026-12-24T10:26:59.5211630Z r2 wikidata     t=4 mibz2-whole+older wall   0.229 cpu   0.713 rss   240MB others 0.03 steal 0.0%
+2026-12-24T10:27:03.6743764Z r3 wikidata     t=4 mibz2-whole      wall   0.225 cpu   0.711 rss   242MB others 0.04 steal 0.0%
+2026-12-24T10:27:04.2079105Z r3 wikidata     t=4 mibz2-whole+general wall   0.272 cpu   0.499 rss   225MB others 0.04 steal 0.0%
+2026-12-24T10:27:04.6997632Z r3 wikidata     t=4 mibz2-whole+older wall   0.229 cpu   0.727 rss   241MB others 0.10 steal 0.0%
+2026-12-24T10:27:08.8824027Z r4 wikidata     t=4 mibz2-whole      wall   0.230 cpu   0.724 rss   242MB others 0.07 steal 0.0%
+2026-12-24T10:27:09.4167537Z r4 wikidata     t=4 mibz2-whole+general wall   0.274 cpu   0.503 rss   225MB others 0.06 steal 0.0%
+2026-12-24T10:27:09.9059365Z r4 wikidata     t=4 mibz2-whole+older wall   0.229 cpu   0.732 rss   241MB others 0.04 steal 0.0%
+2026-12-24T10:27:14.5533903Z r5 wikidata     t=4 mibz2-whole      wall   0.229 cpu   0.719 rss   242MB others 0.00 steal 0.0%
+2026-12-24T10:27:15.9155925Z r5 wikidata     t=4 mibz2-whole+older wall   0.231 cpu   0.728 rss   243MB others 0.05 steal 0.0%
+2026-12-24T10:27:16.4493428Z r5 wikidata     t=4 mibz2-whole+general wall   0.276 cpu   0.507 rss   225MB others 0.08 steal 0.0%
+2026-12-24T10:28:00.0906666Z ## General rule against the older route: ubuntu-22.04
+2026-12-24T10:28:00.0910876Z Model name:                              AMD EPYC 7763 64-Core Processor
+2026-12-24T10:28:00.1130074Z | arm | corpus | threads | CPUs | rounds | general / older wall | 95% interval | hashes |
+2026-12-24T10:28:00.1132496Z | mibz2 | random | 2 | 0,2 | 6 | 0.9962 | [0.9569, 1.0371] | same |
+2026-12-24T10:28:00.1133370Z | mibz2 | random | 4 | all | 6 | 1.0052 | [0.9735, 1.0380] | same |
+2026-12-24T10:28:00.1134227Z | mibz2 | text | 2 | 0,2 | 6 | 0.9839 | [0.9254, 1.0461] | same |
+2026-12-24T10:28:00.1135050Z | mibz2 | text | 4 | all | 6 | 1.0175 | [0.9648, 1.0732] | same |
+2026-12-24T10:28:00.1135896Z | mibz2 | wikidata | 2 | 0,2 | 6 | 0.9900 | [0.9677, 1.0128] | same |
+2026-12-24T10:28:00.1136808Z | mibz2 | wikidata | 4 | all | 6 | 0.9974 | [0.9644, 1.0315] | same |
+2026-12-24T10:28:00.1137771Z | mibz2-inmem | random | 4 | 0,1,2,3 | 6 | 1.1644 | [1.1303, 1.1995] | same |
+2026-12-24T10:28:00.1138750Z | mibz2-inmem | text | 4 | 0,1,2,3 | 6 | 1.0862 | [1.0428, 1.1313] | same |
+2026-12-24T10:28:00.1140046Z | mibz2-inmem | wikidata | 4 | 0,1,2,3 | 6 | 1.2121 | [1.1915, 1.2330] | same |
+2026-12-24T10:28:00.1140901Z | mibz2-whole | random | 4 | 0,1,2,3 | 6 | 1.1348 | [1.1118, 1.1583] | same |
+2026-12-24T10:28:00.1141673Z | mibz2-whole | text | 4 | 0,1,2,3 | 6 | 0.9912 | [0.9427, 1.0421] | same |
+2026-12-24T10:28:00.1142453Z | mibz2-whole | wikidata | 4 | 0,1,2,3 | 6 | 1.1811 | [1.1446, 1.2186] | same |
