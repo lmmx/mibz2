@@ -9,3 +9,6 @@ key = "forward-psi-i9-queue--check-forward-reader"
 next = "After #4037 (138ec305a48f8ac2b5e950e59869d056e07d7f84), read research/composition-probes/forward-psi-lines/PRESSURE.md. Wait for the workstation queue to be free behind release and prior holders. Claim and verify forward-psi-i9-queue, check history, signals, inputs and evidence, wire i9/forward.just and run the frozen bench-forward-psi-i9 once at the pushed research-only pin (expect=20m, lane=exploratory). Validate receipt, archive, 9 cells and decision before retirement. Any positive result still requires its own separate, independently reviewed production pin and ordinary acceptance."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "d197ed7fafdf"
+waiter_until = 1798130582
