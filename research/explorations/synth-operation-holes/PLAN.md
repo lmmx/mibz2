@@ -95,3 +95,36 @@ exceeds the 3% bar after floors. The screen is frozen here before it is built:
 - instructions and simulated mispredictions are reported beside time.
 
 If no candidate passes on paper, record the budgets and stop.
+
+### Part 2 screen, frozen after pricing and before any timing: twin copies
+
+**What the pricing found.**
+- Census A follows full rows, which Open does not hold.
+- The copies Open can follow are twin copies (`census/src/bin/twins.rs`). Ranks x and x + 1 are twins when they have
+  the same word and consecutive links. A copy continues while every step is a twin.
+- Every copy in that census is asserted exact.
+- With the twelve lanes, 76.0% of link reads and 74.4% of spellings remain.
+- The frozen scheme passes this at 18.99 ms on `10t_direct`, against a bar of 10.58.
+- That scheme omits work that every chased visit then does, so it is a deviation, recorded here:
+  - log its rank;
+  - scatter its rank to the visit;
+  - look up the visits at x - 1 and x + 1, wherever a twin bit allows a copy.
+- Charged on the chased visits alone, that work bounds the cost from below.
+
+**Measurement.** One kernel, safe Rust, run on the real links and words of all 233 blocks. The words become codes
+of a deduplicated dictionary, and links are the next retained rank.
+- **plain:** the twelve-lane round-robin chase, as shipped. Anchors are m/12 apart from the root. Each step reads
+  a link and writes a code.
+- **probe:** plain, plus:
+  - the twin bits built in wiring;
+  - at every step, the rank log store and the visit scatter;
+  - the two neighbour probes, gated by the bits.
+- No copies are taken, so probe does strictly more work than a twin chase does at each chased visit.
+
+Paired and rotated, one worker, on this VM. Reported beside time: instructions and simulated conditional mispredictions
+(callgrind, 14 blocks).
+
+**Rule.** Projected added cost = (probe - plain) / plain × 42.64 ms (the shipped chase stage on `10t_direct`)
+× 0.760 (the chased fraction).
+- **STOP** if it is at least 17.59 ms: the frozen saving of 28.17 ms less the bar of 10.58.
+- Otherwise, build the full copy kernel and run the part-2 screen above.
