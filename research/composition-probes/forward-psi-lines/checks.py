@@ -13,7 +13,7 @@ code = once(
 code = once(
     code,
     'GUARD = ["docs", "articles", "source", "held", "phase", "random", "wikidata"]',
-    'GUARD = ["journal-subdirs","vwiki","phase","random","wikidata"]',
+    'GUARD = ["journal-subdirs","vwiki","vclean","phase","random","wikidata"]',
 )
 code = once(code, 's.startswith("OK ")', 's.startswith(("OK ","REF "))')
 code = once(

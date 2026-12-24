@@ -10,7 +10,7 @@ PLACEMENTS = ("0", "w6", "w10")
 ARMS = ("base", "aa", "strip")
 PANEL = {
     "train": (6, ("text", "wiki", "pattern"), 2.570582),
-    "held": (10, ("journal-subdirs", "vwiki", "phase", "random", "wikidata"), 2.262157),
+    "held": (10, ("journal-subdirs", "vwiki", "vclean", "phase", "random", "wikidata"), 2.262157),
 }
 
 
