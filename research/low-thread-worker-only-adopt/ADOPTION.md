@@ -212,8 +212,13 @@ before measuring anything. It now answers it, and builds both trees and the dist
 The recipe also had no `validate-bench-low-thread-worker-only-i9`, which admission to the
 workstation requires; `validate.py` is that dry run.
 
-**Unchanged:** arms, threads, 4 batches of 6 paired rounds, warmups, `batch_seconds`,
-`budget_seconds`, `investigation_budget_seconds` and every earlier bar. @TIMING@
+**Time.** `budget_seconds` rises from 1200 to 1800; `batch_seconds` (600) and
+`investigation_budget_seconds` (3600) stay. On a 4-CPU VM a round of all 14 cells takes about
+20 s, so a batch (60 s settle, 1 warmup and 6 rounds) takes about 200 s and four take about
+800 s, before building two source trees at about 100 s each in the first batch. That is too
+close to 1200 s, and an attempt that exceeds its budget is lost.
+
+**Unchanged:** arms, threads, 4 batches of 6 paired rounds, warmups and every earlier bar.
 
 **What this run cannot show.** #3994 and #3923 are measured under their own registrations, and no
 gain of theirs is counted here. Release scaling's 1-thread cell runs `BzReader::new`, which this
