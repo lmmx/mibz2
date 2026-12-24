@@ -5,11 +5,11 @@
   "custodian": "03acc4a7bcc91e88",
   "custody_deadline": "2026-12-24T08:32:11Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; 07:38Z: #3628 merged as 8cc3954e at reviewed head 24e03a42, hold released, its peer archived; #3940 at c92ce3b1 can now merge master in, then needs an independent B5 and registration review and the i9; #3923 at 29860b20 needs an independent exact-head review, then the i9; native archives=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "pref swarm, owner bound 3, no refill; 07:45Z: #3628 merged 8cc3954e, peer archived; #3923 at 8acb2234 handed off, hold released, independently takeable: exact-head review (B5 not needed), then its queue row under stream-pool-gate-i9-queue; its peer stays idle and unarchived at its own request to watch CI and review; #3940 peer still holds program-retained-ranks; native archives=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T06:32:11Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:37:34Z"
+  "updated_at": "2026-12-24T07:44:24Z"
 }
