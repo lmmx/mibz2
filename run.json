@@ -5,11 +5,11 @@
   "custodian": "a1f9cd068d13134c",
   "custody_deadline": "2026-12-24T09:48:03Z",
   "mode": "swarm",
-  "reason": "08:13Z: peer 1 running on branch research/elim-order-schedules; peer 2 still pending (single restart spent); native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "08:25Z: peer 1 running; a hold permutation-constructor-golf--elim-order-expensive-steps is on origin (matches its preference). Peer 2 still pending (single restart spent); native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:03Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:13:44Z"
+  "updated_at": "2026-12-24T08:25:49Z"
 }
