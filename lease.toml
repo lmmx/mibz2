@@ -1,0 +1,10 @@
+id = "low-thread-worker-only-i9-queue"
+holder = "claude-code"
+instance = "ca3f87573b7410d8"
+session = "24b2f756aaad"
+claimed_at = "2026-12-24T14:38:04+00:00"
+expires = "2026-12-24T20:38:04+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "10ffe9de12b672823eb9a4553def8b89d1656371"
+released = false
