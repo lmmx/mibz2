@@ -1,0 +1,14 @@
+id = "decoder-composition--seq-rank-settle"
+holder = "codex"
+instance = "ec6686549d3867bb"
+session = "661e6319f6f9"
+claimed_at = "2026-12-24T07:45:44+00:00"
+expires = "2026-12-24T19:45:44+00:00"
+owned_paths = ["research/composition-probes/seq-rank-settle/"]
+mechanisms = ["seq-rank-settle"]
+programmes = ["decoder-composition"]
+question = "Can a sequential BzReader settle directly from front-queued ranks into its recycled block, paying refusal, construction, checks and Read delivery, clearing the swap STOP? Separate the fresh decode append."
+draws_on = ["decoder-composition--program-retained-ranks@c92ce3b1f27f572753a54b6eeae244112be843b9"]
+checkpoint = "research/seq-rank-settle"
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+released = false
