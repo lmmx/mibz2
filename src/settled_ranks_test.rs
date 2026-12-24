@@ -1,0 +1,212 @@
+//! `settled-ranks` against the shipped route: the same bytes, or the same error, for each block and
+//! for the calling-thread decoder
+
+use std::cell::Cell;
+use std::io::Write;
+
+use crate::block::{CompactItem, SymBuf};
+use crate::bwt::OpenCells;
+use crate::{block, decode, decode_owned, Kernels, Scratch};
+
+thread_local! {
+    /// This thread takes the shipped route
+    pub(crate) static OFF: Cell<bool> = const { Cell::new(false) };
+    /// This thread's blocks built from the front's queues, and those built twice (the settling
+    /// walk gave up)
+    static BUILT: Cell<[usize; 2]> = const { Cell::new([0; 2]) };
+}
+
+pub(crate) fn count(i: usize) {
+    let mut c = BUILT.get();
+    c[i] += 1;
+    BUILT.set(c);
+}
+
+struct Rng(u64);
+
+impl Rng {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 11) as usize % n
+    }
+}
+
+/// Records much alike, as a dump's are; some with the long runs RLE1 shortens
+fn records(rng: &mut Rng, len: usize, long_runs: bool) -> Vec<u8> {
+    let mut v = Vec::with_capacity(len + 512);
+    while v.len() < len {
+        let (id, prop) = (rng.below(1 << 20), rng.below(40));
+        write!(
+            v,
+            "{{\"mainsnak\":{{\"snaktype\":\"value\",\"property\":\"P{prop}\",\"datavalue\":{{\"value\":\
+             {{\"entity-type\":\"item\",\"numeric-id\":{id},\"id\":\"Q{id}\"}},\"type\":\
+             \"wikibase-entityid\"}},\"datatype\":\"wikibase-item\"}},\"type\":\"statement\"}},"
+        )
+        .unwrap();
+        if long_runs && rng.below(3) == 0 {
+            v.extend(std::iter::repeat_n(b' ', 4 + rng.below(300)));
+        }
+    }
+    v.truncate(len);
+    v
+}
+
+fn bz2(data: &[u8], level: u32) -> Vec<u8> {
+    let mut e = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
+    e.write_all(data).unwrap();
+    e.finish().unwrap()
+}
+
+/// What the worker's decoder gives for each block, up to the first that cannot be read
+fn blocks(data: &[u8], level: u32, k: Kernels) -> Vec<Result<Vec<u8>, crate::ErrorKind>> {
+    let mut br = crate::bits::Bits::at(data, 32);
+    let mut s = Scratch::<OpenCells>::default();
+    let mut got = Vec::new();
+    while let Ok((CompactItem::Block(mut b), _)) =
+        block::read_item_compact(&mut br, level, SymBuf::default())
+    {
+        let mut taken = 0;
+        got.push(decode_owned(&mut b, k, &mut s, |n, syms| {
+            taken += 1;
+            assert!(!syms.bytes.is_empty(), "the symbols come back");
+            // a recycled buffer: its old bytes, and a length of its own
+            vec![0xA5; n / 2]
+        }));
+        assert!(taken <= 1);
+    }
+    got
+}
+
+/// Both routes over `data`; the blocks built from the queues, and those built twice
+fn same(data: &[u8], level: u32, k: Kernels) -> [usize; 2] {
+    BUILT.set([0; 2]);
+    let on = (blocks(data, level, k), decode(data));
+    let built = BUILT.get();
+    OFF.set(true);
+    let off = (blocks(data, level, k), decode(data));
+    OFF.set(false);
+    assert_eq!(BUILT.get(), built, "the shipped route builds nothing here");
+    assert!(on.0 == off.0, "a worker's blocks differ");
+    assert_eq!(
+        on.1.as_ref().map_err(|e| format!("{e:?}")),
+        off.1.as_ref().map_err(|e| format!("{e:?}"))
+    );
+    built
+}
+
+fn ready() -> bool {
+    Kernels::detect().avx2 && std::is_x86_feature_detected!("bmi2")
+}
+
+#[test]
+fn settled_ranks_give_the_shipped_bytes() {
+    let k = Kernels::detect();
+    let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+    for (level, len, long_runs, large) in [
+        (9, 2_500_000, false, 3),
+        (9, 1_500_000, true, 1),
+        (1, 400_000, true, 3),
+    ] {
+        let data = records(&mut rng, len, long_runs);
+        let packed = bz2(&data, level);
+        let built = same(&packed, level, k);
+        assert_eq!(decode(&packed).unwrap(), data);
+        if ready() {
+            // (each large block by each of the two decoders)
+            assert!(built[0] >= 2 * large, "{built:?}");
+        }
+        // (the scalar worker builds none; `decode` chooses its own kernels)
+        assert_eq!(same(&packed, level, Kernels::scalar())[0], built[0] / 2);
+    }
+}
+
+/// `n` short records, the ids of seven digits, each followed by `spaces` spaces
+fn short_records(rng: &mut Rng, n: usize, spaces: usize) -> Vec<u8> {
+    let mut v = Vec::new();
+    for _ in 0..n {
+        let id = 1_000_000 + rng.below(9_000_000);
+        write!(v, "{{\"numeric-id\":{id},\"type\":\"item\"}},").unwrap();
+        v.extend(std::iter::repeat_n(b' ', spaces));
+    }
+    v
+}
+
+/// A block of whole periods has a permutation of short cycles: the settling walk does not apply
+#[test]
+fn settled_ranks_walk_short_cycles() {
+    let data = short_records(&mut Rng(7), 3_000, 0).repeat(8);
+    let packed = bz2(&data, 9);
+    let built = same(&packed, 9, Kernels::detect());
+    assert_eq!(decode(&packed).unwrap(), data);
+    if ready() {
+        assert_eq!(built, [2, 0]);
+    }
+}
+
+/// A block whose RLE1 more than doubles it: the settling walk gives up part way, its table spent,
+/// and the table is built again from the same queues
+#[test]
+fn settled_ranks_build_again_after_a_spent_walk() {
+    let data = short_records(&mut Rng(9), 18_000, 259);
+    let packed = bz2(&data, 9);
+    let built = same(&packed, 9, Kernels::detect());
+    assert_eq!(decode(&packed).unwrap(), data);
+    if ready() {
+        // (only the worker's decoder settles as it walks)
+        assert_eq!(built, [2, 1]);
+    }
+}
+
+/// A worker whose blocks the open kernel keeps refusing late asks for one block in 15
+#[test]
+fn settled_ranks_pause_after_refusals() {
+    if !ready() {
+        return;
+    }
+    let k = Kernels::detect();
+    let packed = bz2(&records(&mut Rng(3), 180_000, false), 2);
+    let mut br = crate::bits::Bits::at(&packed, 32);
+    let Ok((CompactItem::Block(mut b), _)) =
+        block::read_item_compact(&mut br, 2, SymBuf::default())
+    else {
+        panic!("a block");
+    };
+    let mut s = Scratch::<OpenCells>::default();
+    assert!(crate::queue_ranks(&b, k, &mut s));
+    // a primary index past every row: the front reads the whole block, then declines it
+    let p = std::mem::replace(&mut b.orig_ptr, u32::MAX);
+    assert!(!crate::queue_ranks(&b, k, &mut s));
+    assert!(!crate::queue_ranks(&b, k, &mut s));
+    b.orig_ptr = p;
+    let asked: Vec<bool> = (0..15).map(|_| crate::queue_ranks(&b, k, &mut s)).collect();
+    assert_eq!(asked.iter().filter(|&&x| x).count(), 2, "{asked:?}");
+    assert!(asked[13] && asked[14], "{asked:?}");
+}
+
+#[test]
+fn settled_ranks_give_the_shipped_errors() {
+    let k = Kernels::detect();
+    let mut rng = Rng(11);
+    let packed = bz2(&records(&mut rng, 180_000, true), 2);
+    let cases = std::env::var("SETTLED_DAMAGE").map_or(60, |n| n.parse().unwrap());
+    let mut built = 0;
+    for i in 0..cases {
+        let mut bad = packed.clone();
+        let at = 4 + rng.below(bad.len() - 40);
+        match i % 5 {
+            0 => bad.truncate(at),
+            1 => bad[at] ^= 1 << rng.below(8),
+            2 => bad[at..at + 32].fill_with(|| rng.below(256) as u8),
+            // the primary index and the header just after it
+            3 => bad[14 + rng.below(4)] ^= 1 << rng.below(8),
+            // the block's CRC
+            _ => bad[10 + rng.below(4)] ^= 1 << rng.below(8),
+        }
+        built += same(&bad, 2, k)[0];
+    }
+    if ready() {
+        assert!(built > cases / 4, "{built} of {cases}");
+    }
+}

@@ -161,6 +161,8 @@ pub mod scan_oracle;
 // (research, test builds only: the run-fed T-vector and the Ψ² census, #145)
 #[cfg(test)]
 mod run_fed;
+#[cfg(all(test, feature = "settled-ranks", target_arch = "x86_64"))]
+mod settled_ranks_test;
 pub mod stream;
 mod whole;
 // (the `trace` feature's; compiled for the tests too, which check its footprint ledger)
@@ -472,6 +474,9 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
     /// block's output buffer, so that a block it declines has taken none
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     queues: Vec<u8>,
+    /// `settled-ranks`: the late refusals in a row, then the blocks let past (`queue_ranks`)
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    refused: u8,
     #[cfg(any(test, feature = "trace"))]
     allocation_history: Vec<trace::AllocationSample>,
 }
@@ -560,6 +565,8 @@ impl<I: bwt::InverseBwt> Default for Scratch<I> {
             rle_runs: Vec::new(),
             #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
             queues: Vec::new(),
+            #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+            refused: 0,
             #[cfg(any(test, feature = "trace"))]
             allocation_history: Vec::new(),
         }
@@ -720,6 +727,14 @@ fn queue_ranks<I: bwt::InverseBwt>(
     k: Kernels,
     s: &mut Scratch<I>,
 ) -> bool {
+    /// Refusals in a row after which a worker stops asking, and the count at which it asks again:
+    /// one block in 15 on a file the open kernel keeps refusing
+    const PAUSE: u8 = 2;
+    const RESUME: u8 = 16;
+    #[cfg(test)]
+    if settled_ranks_test::OFF.get() {
+        return false;
+    }
     // (the builds that record or replay the stages this removes keep the shipped path)
     if cfg!(any(
         feature = "ideal-mtf",
@@ -729,14 +744,27 @@ fn queue_ranks<I: bwt::InverseBwt>(
     )) || !s.inverse.takes_ranks()
         || b.max_len < 65_536
         || !runs::takes_runs_compact(b)
+        || !open::sym_open_compact(b)
     {
         return false;
+    }
+    // The open kernel's row cap is known only near a block's end, so its refusal costs the front's
+    // whole pass. Blocks of one file tend to be refused together.
+    if s.refused >= PAUSE {
+        s.refused += 1;
+        if s.refused < RESUME {
+            return false;
+        }
+        s.refused = PAUSE - 1;
     }
     if s.queues.is_empty() {
         // zeroed by the allocator: only the pages the queues reach are ever touched
         s.queues = vec![0; runs::ranks::ROOM];
     }
-    runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k).is_some_and(|n| n >= 65_536)
+    let queued =
+        runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k).is_some_and(|n| n >= 65_536);
+    s.refused = if queued { 0 } else { s.refused + 1 };
+    queued
 }
 
 /// `settled-ranks`: the block `queue_ranks` queued (`InverseBwt::invert_ranks`)

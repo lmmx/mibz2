@@ -821,6 +821,8 @@ impl Kernel {
         let n = r.n;
         self.rle_meta.reset();
         let (mut stats, mut mark, mut bits) = self.construct_ranks(r, queues, k.avx2)?;
+        #[cfg(test)]
+        crate::settled_ranks_test::count(0);
         let mut out = take(n);
         // the walk's buffer: `n` bytes and its copies' 16
         out.resize(n + INLINE, 0);
@@ -840,12 +842,15 @@ impl Kernel {
             ) {
                 out_tail_tour::SettleOutcome::Finished(crc) => return Some((out, Some(crc))),
                 out_tail_tour::SettleOutcome::NotApplied => {}
-                // The walk has spent the table. The queues are untouched, so the same table is
+                // The walk gave up part way (an unfinished run at the end, or RLE1 more than doubling
+                // the block) with the table spent. The queues are untouched: the same table is
                 // built again, for the plain walk.
                 out_tail_tour::SettleOutcome::RetryFromRuns => {
                     (stats, mark, bits) = self
                         .construct_ranks(r, queues, k.avx2)
                         .expect("built once from the same queues");
+                    #[cfg(test)]
+                    crate::settled_ranks_test::count(1);
                 }
             }
         }
