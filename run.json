@@ -5,11 +5,11 @@
   "custodian": "0e70ef46972e16f7",
   "custody_deadline": "2026-12-23T12:17:57Z",
   "mode": "swarm",
-  "reason": "Post-deadline update 12:54Z: peer 2 archived (PR #3920 merged as b077946031 at verified head 22bb912d, hold released, unpushed_work false, READY TO ARCHIVE stated). Peer 3 archived earlier (PR #3936 open, independently takeable, needs master conflict check). Outstanding custody 1: peer 1 running on its own PR #3940 at f821432b (needs independent B5 and FIT TO QUEUE; hold program-retained-ranks released). No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=1",
+  "reason": "Post-deadline update 2026-12-24 00:50Z: peer 1 reports bench-front-ranks-i9 read back SMALL GAIN by its frozen rule, pushed to PR #3940 at 22a7e377 (open; needs exact-head review and heavy CI); hold program-retained-ranks released; idle, left unarchived because it asked to stay until CI has run. Peers 2 and 3 archived. PR #3936 conflicts with master, independently takeable. No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-23T10:17:57Z",
   "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-23T12:53:55Z"
+  "updated_at": "2026-12-24T00:50:06Z"
 }
