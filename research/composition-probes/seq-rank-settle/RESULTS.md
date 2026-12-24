@@ -61,3 +61,39 @@ first failed the topology assumption (five allowed cores against quota four),
 then passed with matching affinity, 335 passed and seven ignored. The bench
 processes ran after correctness work finished. Shared-host noise is large.
 The original X verdict stands even if [the repair](OWNED.md) works.
+
+## Repair 1. The direct block fixes the excess pages, misses guard medians
+
+[Independent executable comparison](results/owned-summary.tsv) from
+[raw ABBA/BAAB groups](results/owned.tsv), CPU 4. The primary reader meets
+both speed and peak limits. The secondary point rule fails in four cells.
+All four intervals span one. These are misses, not resolved regressions.
+
+| Input | Default | Aligned |
+|---|---:|---:|
+| Wikidata x1 | 0.903 [0.826, 0.946] | 0.919 [0.872, 0.968] |
+| distinct | 0.893 [0.859, 0.960] | 0.918 [0.896, 0.961] |
+| text | 0.936 | 0.998 |
+| records | **1.042** | 0.960 |
+| random | 1.013 | 0.980 |
+| runs | 0.990 | 1.002 |
+| onebyte | 0.986 | **1.031** |
+| pattern | **1.060** | **1.042** |
+
+The old X reader still acquired **two** expanded buffers on onebyte although
+neither block entered the queue producer. Swapping the consumed buffer with
+scratch put the previous block's large allocation on the wrong side of the
+next refusal. [X diagnostic](results/expansion.tsv) versus the main
+measurement, median per fresh process, default / aligned:
+
+| onebyte | peak KiB | minor faults |
+|---|---:|---:|
+| X | 85,188 / 85,232 | 21,244 / 21,244 |
+| stock | 52,786 / 52,812 | 13,135 / 13,135 |
+| direct reader block | 53,058 / 53,014 | 13,141 / 13,141 |
+
+The repair removes about 31 MiB of peak and 8,103 minor faults. The
+[check log](results/owned-checks.txt) includes unchanged error transcripts,
+both layouts, and 335 passing tests. These results establish that ownership
+matters even where construction never starts. They do not justify changing
+the default. The [last mechanism](LAZY.md) targets remaining work on refusals.
