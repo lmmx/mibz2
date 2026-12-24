@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "03acc4a7bcc91e88",
   "custody_deadline": "2026-12-24T08:32:11Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; 07:33Z: #3628 at 24e03a42 waits on its last CI job (rust); #3940 at c92ce3b1 composed, overlap with #3925/#3936 settled, acceptance run registered, waits on #3628, an independent B5 and registration review, then the i9; #3923 at 29860b20 needs an independent exact-head review, then the i9; merged by peers: #3962, #3966; all three holds live; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3, no refill; 07:38Z: #3628 merged as 8cc3954e at reviewed head 24e03a42, hold released, its peer archived; #3940 at c92ce3b1 can now merge master in, then needs an independent B5 and registration review and the i9; #3923 at 29860b20 needs an independent exact-head review, then the i9; native archives=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T06:32:11Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-24T07:32:52Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-24T07:37:34Z"
 }
