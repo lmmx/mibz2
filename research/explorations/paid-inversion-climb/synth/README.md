@@ -35,12 +35,14 @@ suite, the captures and the Lean library.
   A lower bound is PRICED only if each term is a floor (the work cannot be avoided by the body as stated).
 - **UNKNOWN**: everything else, including cost-map forecasts used as estimates.
 
+Three quantities are kept apart in `state.json`: `effort` (search spent on a node), `cpu` (charged decoder x1 ms) and `wall` (serial matched screens only; null until measured). Callgrind counts ([../captures/callgrind.md](../captures/callgrind.md)) screen per-unit work ratios; they are not measurements of time.
+
 ## The loop (one wave)
 
-1. **Select.** Score `= plausibility x max(0, budget_eff - lb) / (1 + uncertainty)`. Expansion slots (at
+1. **Select.** Priority `= plausibility x max(0, budget_eff - lb) / (1 + uncertainty) / (1 + 0.5 x expansions)`: search effort spent on a node lowers its priority, never its charged cost. A recombination of known stages carries plausibility x 0.3. Expansion slots (at
    most 16 a wave) go to the highest-scoring open nodes, in proportion to score, at most 4 a node, each slot
    with a mathematical prior not yet applied to that node.
-2. **Expand (build-free).** A worker fills one open step of its node, or proposes an alternative
+2. **Expand (build-free).** Each child must introduce a new typed operation, a new artefact type or a new representation of an existing artefact, and name the fact that makes it cheaper; a recombination is labelled so. A worker fills one open step of its node, or proposes an alternative
    decomposition of the root, under its prior. No decoder compile, no corpus rebuild, no implementation;
    Python on the captures, `tools`, Lean citations and prices only. It writes its file under `Wnn/` at first
    meaningful progress and keeps it current.
@@ -56,12 +58,12 @@ suite, the captures and the Lean library.
 6. **Review.** Adversarial reviewers attack the top survivors (hidden or free intermediates, mispredicts,
    per-visit bookkeeping, first touch, RLE1, CRC, fallback) and restate plausibility and estimate.
 7. **Reuse and ratchet.** Checked sub-constructions enter the library; incumbents ratchet budgets.
-8. **Finalists** (complete, semantics checked, `lb + reviewed estimate <= 0.8 x budget_eff`) go to the
+8. **Finalists** (complete, semantics checked, `lb <= budget_eff` and reviewed estimate `<= 0.8 x budget`) are held until the price screen passes its blind calibration (`CAL/`, contract rule 8); then at most two at a time go to the
    narrow lane: a minimal standalone constructor/replay harness in `/home/user/scratch/pic/lane/<id>/`,
    exact on all 16 captures, with callgrind instruction and mispredict counts as noise-free proxies while
    other agents run, and wall time only serially. Only a lane survivor is staged into the decoder for the
    whole-call screen ([../harness/README.md](../harness/README.md)).
-9. **Checkpoint.** `state.json`, the round manifest and ledger lines are written, committed locally and
+9. **Checkpoint.** Each worker and checker commits its own hypothesis files locally as soon as a hypothesis is complete, with its witness (command, inputs, pins, key output) and next action, under `flock /home/user/scratch/pic/git.lock`. At the wave's end `state.json`, the round manifest and ledger lines are written, committed locally and
    pushed to the dev branch `claude/kind-davinci-g6kqat` (no PR; every CI push trigger is master-only),
    then verified by a fresh fetch.
 

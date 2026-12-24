@@ -68,10 +68,28 @@ blocks, `direct` route) the whole call is **352.7 ms**; the materiality bar is *
    [vocab/](vocab/), so the next round's vocabulary and prices improve. A mechanism whose paid upper bound is
    already below the bar is not refined further.
 7. **Scope.** Local scratch trees only (`/home/user/scratch/pic/`); durable source and evidence here,
-   committed locally. No push, PR update, workflow dispatch or i9 request during rounds. Workflow agents are
+   committed locally. No PR or PR update, workflow dispatch, i9 request or push to any other branch during
+   rounds. The one remote checkpoint mechanism is a push of the dev branch `claude/kind-davinci-g6kqat`
+   (every CI push trigger is master-only, so it runs no CI), verified by `ls-remote` and a fresh fetch. Workflow agents are
    internal workers of this one lease, not repository swarm peers. A qualifying prototype is preserved as an
    exact reviewable handoff (`handoffs/`) for the normal exploratory and adoption gates; the campaign does not
    wait for CI.
+8. **Calibrated screen before any native build** (owner, 2026-12-24). The price screen must first pass a
+   blind calibration on known controls ([synth/CAL/](synth/CAL/)): it must reject #4010's twin copies, which
+   the first pricer passed at 19.0 ms while rank logging, reverse scatter and neighbour probes cost 71.7 ms
+   against 17.6 allowed, and must price that bookkeeping within a factor of two of the measurement. It must
+   also not reject #3940 (front ranks, measured SMALL GAIN), and it must reject #3993's ordered phrase column
+   (constructor 8.77 ns a run against 2.82 allowed). Until it passes, finalists are held and no lane builds.
+   Any change to the scoring rules reruns the calibration. Every body that skips, copies, reorders or
+   batches work charges the state that keeps it exact on the whole set, not only where it saves.
+9. **Three quantities, never mixed** (owner, 2026-12-24): search effort (agents, expansions, checks; it
+   steers allocation and is never charged to the decoder), charged decoder CPU (x1 ms from counts and
+   measured prices) and measured whole-call wall time (serial matched screens only). Callgrind counts are a
+   shared screening aid for per-unit work ratios, never a substitute for measured performance.
+10. **Novel operations, immediate checkpoints** (owner, 2026-12-24). Roots must yield genuinely new typed
+   operations or representations; recombining the old catalogue (#4010's enumerator found -0.10% at best) is
+   labelled and deprioritised. Each completed hypothesis is committed locally at once with its reproducible
+   witness (command, inputs, pins, key numbers) and its next action; wave checkpoints go remote by rule 7.
 
 ## Layout
 

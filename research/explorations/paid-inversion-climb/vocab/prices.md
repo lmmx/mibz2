@@ -77,3 +77,17 @@ about 14.5-14.8 ms x1: an open pricing conflict, UNKNOWN until resolved).
   mispredict counts per stage on three capture blocks are in [../captures/callgrind.md](../captures/callgrind.md):
   Program::record about 11-12 Ir a visit, the 12-lane chase about 8-10, Program::emit 16-20 (CRC 2-5),
   elimination's FlatSliceElim 5-11 Ir and 0.05-0.11 simulated mispredicts a visit.
+- 2026-12-24 (map/prices.md, reproduced there): **floors for Output writers are 61.28 ms x1, not 54.99**:
+  first touch 41.34 + CRC 12.75 (direct stage, 0.0608 ns/B) + stores 3.56 + RLE1 3.63 (0.0173 ns/B). The
+  after-floor Links->Output budget is 98.61, and about 85 once the stale chase price is corrected.
+- 2026-12-24 (map/prices.md, derived): **the stage table's chase (42.64) is stale**; the shipped twelve-lane
+  chase is about 29.2 ms x1 (0.98 ns a hop on the i9 x 1.12 direct-route factor). Nine of fourteen direct
+  stage prices are 0.5.33-era; the model is 21.5-26.2 ms x1 too dear overall. Budgets that credit removing
+  the chase at 42.64 overstate by ~13.4 ms.
+- 2026-12-24 (map/prices.md): route-wide mispredictions about 54.0M at x4 = 49.3 ms x1 (14% of the call):
+  spelling 15.27, induction 11.80, wiring 5.37. 10 GB/s needs 77-86% of the 210.29 ms x1 non-floor inversion
+  pool removed (7.92 ns a retained row): no single hole suffices; composition is required.
+- 2026-12-24 (map/harness.md): kernel-level screening exists: `map/harness-kit/kernel_patch.py` (hole_replay)
+  replays shipped code in tiers R = Runs->Output, L = Links->Output, T = Tour->Output with fresh mmap output;
+  VM upper bounds needed to clear the bar: R 0.961, L 0.938, T 0.917 (0.913/0.862/0.816 with the 0.45x
+  compute-transfer prior; MLP bodies 0.972/0.955/0.940).

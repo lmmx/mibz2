@@ -62,3 +62,14 @@ Verdict for a body against the reference, frozen:
   differing lengths or sampled hashes.
 
 A VM ratio is a forecast for the i9, labelled so. It decides only whether a handoff is prepared.
+
+## Pending amendment (v2), to be frozen before any candidate is timed
+
+The harness map (map/harness.md) priced this rule's power: at the VM's per-round sd(log) of 3/5/7% the
+12-round 95% half-width is 1.9/3.2/4.4%, and an A/A point falls outside [0.985, 1.015] in 8/30/46% of
+cells, so most sessions would VOID. The smoke calls already spread 442-475 ms on x4. Before the first
+candidate screen, one idle session measures sd(log) per cell (base arm three times: A/A/A, 24 rounds,
+both corpora, both layouts) and v2 is frozen from it, keeping the QUALIFY bounds (upper 95% <= 0.970 on x4
+in both layouts, point <= 0.980 on held-out in both layouts) and replacing the A/A window by: the A/A 95%
+interval contains 1.000 and its point lies within [0.98, 1.02]; rounds = the smallest of 12, 18, 24, 30
+whose expected half-width is at most 2.5%. No candidate has been timed under v1.
