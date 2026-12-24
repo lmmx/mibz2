@@ -136,3 +136,31 @@ panic. Discard the reader after a panic. A production port should
 isolate unpublished workspace until success, including during unwind,
 and add a forced-panic check. Merely retaining the old offset is
 insufficient when resizing can grow the vector beyond it.
+
+## Exercise the revised writer across reader calls
+
+[miri_reader.py](miri_reader.py) prepares a separate U tree. The test
+uses the first 99,000 decoded bytes of Wikidata at level 1. It reads 77
+bytes through `Read`, borrows and consumes the rest, then presents the
+same compressed member with a bad block CRC. The reader must report the
+same sticky error via both interfaces. An added assertion requires a
+rank result on each block, so fallback cannot satisfy this test.
+
+Use a fresh directory containing no previous `miri-reader` tree. The
+normal test and Miri commands below use the same feature flags. The
+check does not change the binaries used for timing. Miri uses the
+crate's own interpreter-specific code, including the scalar alternative
+to the outlined AVX2 wiring loop. It cannot stand in for the actual
+release code or independent review.
+
+```sh
+python3 -B "$d/miri_reader.py" "$w/miri-reader" "$inputs/wikidata.bz2"
+(
+    cd "$w/miri-reader"
+    export RUSTFLAGS='-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq'
+    CARGO_TARGET_DIR="$w/miri-native" cargo test --locked --lib -j2 -- miri_reader_reuse
+    export CARGO_TARGET_DIR="$w/miri-target"
+    cargo +nightly-2026-12-24 miri test --locked --lib -j2 -- miri_reader_reuse
+    cargo +nightly-2026-12-24 miri test --locked --lib -j2 -- miri_front_ranks
+)
+```
