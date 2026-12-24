@@ -16,6 +16,7 @@ elimination steps by kind, puts, bands (literal / non-literal), and the identifi
 
     python3 bands_ppl.py            # all 16 blocks
     python3 bands_ppl.py x1 1       # one block
+    python3 bands_ppl.py --compose  # also PPL after the exact-chain fold (seed-words FoldedStrips)
 """
 import sys
 from pathlib import Path
@@ -25,6 +26,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bands_census as BC  # noqa: E402
+import bands_fold as BF  # noqa: E402
+COMPOSE = "--compose" in sys.argv
+if COMPOSE:
+    sys.argv.remove("--compose")
 from load import blocks, load  # noqa: E402
 
 
@@ -56,7 +61,8 @@ def ppl(B, prepaired=True):
     lr = runs_of(lit)                  # literal nodes: top + bottom terminals only
     # nodes: 0 sentinel, 1..ns strips, then dgap pieces, igap pieces, literal nodes
     width = [0] + st[:, 2].tolist()
-    word = [()] + [(int(c),) for c in st[:, 3].tolist()]
+    sw = getattr(B, "words", None)          # optional multi-byte strip words (folded chains)
+    word = [()] + ([tuple(w) for w in sw] if sw is not None else [(int(c),) for c in st[:, 3].tolist()])
     dg_id = list(range(len(width), len(width) + len(dg))); width += (dg[:, 1] - dg[:, 0]).tolist(); word += [()] * len(dg)
     ig_id = list(range(len(width), len(width) + len(ig))); width += (ig[:, 1] - ig[:, 0]).tolist(); word += [()] * len(ig)
     lr_id = list(range(len(width), len(width) + len(lr))); width += (lr[:, 1] - lr[:, 0]).tolist(); word += [()] * len(lr)
@@ -187,6 +193,13 @@ def main():
         B = load(b)
         full = BC.shipped(B)
         p = ppl(B)
+        if COMPOSE:
+            vb, _lit, _keep, _inimg = BF.reduced(B, lps=False, cf=True)
+            vb.S = B.S
+            pc = ppl(vb)
+            okc = exact(B, pc["bands"])
+        else:
+            pc, okc, vb = None, None, None
         ok = exact(B, p["bands"])
         lit_b = sum(1 for (_k, _d, wd) in p["bands"] if len(wd) == 1)
         full_lit_b = sum(1 for (_k, _d, wd) in full["bands"] if len(wd) == 1)
@@ -200,6 +213,12 @@ def main():
                     full_final=full["final"], ppl_final=p["final_nodes"],
                     full_bands=len(full["bands"]), ppl_bands=len(p["bands"]),
                     full_lit_bands=full_lit_b, ppl_lit_bands=lit_b)
+        if COMPOSE:
+            line.update(cf_exact=okc, cf_ns=len(vb.strips), cf_active=pc["init_active"],
+                        cf_lit_nodes=pc["lit_nodes"], cf_steps=pc["steps"], cf_eq=pc["eq"],
+                        cf_puts=pc["puts"], cf_put_bytes=pc["put_bytes"], cf_bands=len(pc["bands"]),
+                        cf_chain_bytes=sum(len(w) for w in vb.words),
+                        cf_chains=sum(1 for w in vb.words if len(w) > 1))
         print(" ".join(f"{k}={v}" for k, v in line.items()), flush=True)
         for k, v in line.items():
             if isinstance(v, (int, bool)):
