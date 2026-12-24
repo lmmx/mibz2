@@ -143,3 +143,17 @@ wide to judge: `stack` against `ranks`, and the distinct corpus at 12 rounds. On
 - **`prog` and `progw` are not resolved** on x1 (0.981 [0.958, 1.006], 0.991 [0.964, 1.018]). The shared contract is counted once, inside `front-ranks`.
 - **The candidate is `front-ranks` alone**, on #3628. Its acceptance run is registered in `adopt/`.
 - The predictions for `ranks` held. `stack`/`ranks` was to be 0.985 to 0.997; three of four points lie outside it.
+
+## Small blocks (24 December 2026; frozen before the repair is timed)
+
+Review 6495633106 found that files with small blocks get slower: 1.049 [1.026, 1.074] at `bzip2 -1` and 1.145 [1.123, 1.169] at
+`-2`. The front takes its queues' chunks only from a buffer as long as the block. That holds 48 chunks at `-1`, for up to 256
+queues, and when they run out the block is done again from the start. The shipped queues spill instead. No recipe had such a file.
+
+**Repair.** The buffer has room for one part-filled chunk a byte (256 x 2 KiB) beyond the block's length. A block the open kernel admits
+as dense keeps at most 27% of its rows, so its full chunks and one part-filled chunk a byte then always fit.
+
+**Rule.** Wikidata's first 60 MB recompressed at each level, 4 workers, 24 paired rounds, default build: `fixed` over `once` has an upper
+95% bound below 1 at `-1` and `-2`, and at most 1.015 at `-3` and `-4`; `fixed` over `ranks` (this front before the repair) has an upper
+bound of at most 1.015 on Wikidata x1, 40 rounds. Outputs agree. Peak RSS of `fixed` at most 1.02 of `once` on Wikidata x4.
+The reviewer's trial of the same change gave 0.704 at `-1` and 0.720 at `-2`, so I predict 0.68 to 0.76 there, and x1 within 1%.
