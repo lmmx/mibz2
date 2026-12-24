@@ -3,6 +3,7 @@ mod anchors;
 mod external;
 mod feedback;
 mod forest;
+mod gapped;
 mod grid;
 mod halo;
 mod lpf;
@@ -186,7 +187,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "overlap") {
+    if args.get(3).is_some_and(|x| x == "gapped") {
+        gapped::header()
+    } else if args.get(3).is_some_and(|x| x == "overlap") {
         overlap::header()
     } else if args.get(3).is_some_and(|x| x == "halo") {
         println!("id,psi,b,depth,n,r,wide,thin,last,coverage,nodes,samples,tests,contacts,letters,all_letters,puts,longputs,fragments,ideal,ideal64,ideal256,visits,single,long,area,probes,pages,psingle,plong,parea")
@@ -259,7 +262,9 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            if args.get(3).is_some_and(|x| x == "overlap") {
+            if args.get(3).is_some_and(|x| x == "gapped") {
+                gapped::stats(&r, id, open, mark)
+            } else if args.get(3).is_some_and(|x| x == "overlap") {
                 overlap::stats(&r, id, open, mark)
             } else if args.get(3).is_some_and(|x| x == "halo") {
                 halo::stats(&r, id, open, mark)
