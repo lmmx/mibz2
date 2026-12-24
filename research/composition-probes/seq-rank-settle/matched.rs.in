@@ -1,0 +1,28 @@
+// Both arms use the same rank producer, strip layout and symbol admission.
+// A plain walk leaves the pre-RLE1 bytes in ll for the separate finish.
+let settle = crate::MODE.load(std::sync::atomic::Ordering::Relaxed) == 3;
+let stage = if scratch.inverse.rank_eligible() && crate::runs::takes_runs_compact(&symbols) {
+    let work = if settle { &mut self.out } else { &mut scratch.ll };
+    crate::runs::ranks::try_front(&symbols, &mut scratch.runs, work, k)
+        .and_then(|n| scratch.inverse.rank_finish(
+            &scratch.runs, n, work, &mut scratch.rle_runs, k, settle,
+        ))
+} else { None };
+if stage.is_some() {
+    scratch.inverse.rank_consumed();
+}
+let result = match stage {
+    Some(None) => {
+        self.out.clear();
+        crate::finish(&scratch.ll, symbols.crc, k, &mut self.out)
+    }
+    Some(Some(crc)) if crc == symbols.crc => Ok(crc),
+    Some(Some(crc)) => {
+        self.out.clear();
+        Err(ErrorKind::BlockCrc { stored: symbols.crc, computed: crc })
+    }
+    None => {
+        self.out.clear();
+        crate::decode_block_compact(&symbols, k, scratch, &mut self.out)
+    }
+};

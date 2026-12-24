@@ -179,3 +179,20 @@ python3 "$d/owned.py" "$work/lazy.tsv"
 Use the indicated file names. The runner and scorer select the extended
 design for lazy.tsv. The peak and fault diagnostic for the previous swap
 uses `python3 "$d/expansion.py" "$work" "$work/data"`.
+
+## Isolate the cost of the consumer
+
+[Matched comparison](MARGINAL.md), in a fourth overlay using the same two
+release layouts. The only two modes in this executable are plain finish
+(0) and settlement in the consumed reader block (3). The constructor,
+its admission rule and the fallback are common. The plain path is a
+control for the operation that #3994 also exercises. Its counters, timing
+harness and 65,536-row condition are absent. The caller sees the same
+bytes through 64 KiB reads.
+
+```sh
+bash "$d/build.sh" "$work" matched
+bash "$d/matched_check.sh" "$work" "$work/data"
+python3 "$d/owned.py" "$work" "$work/data" "$work/matched.tsv"
+python3 "$d/owned.py" "$work/matched.tsv"
+```

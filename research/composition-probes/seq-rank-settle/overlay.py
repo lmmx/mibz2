@@ -8,6 +8,9 @@ base = "db20935fbd58a85f7134feb48366f389027abe8d"
 proposal = "c92ce3b1f27f572753a54b6eeae244112be843b9"
 out = pathlib.Path(sys.argv[1]).resolve()
 variant = sys.argv[2] if len(sys.argv) > 2 else "screen"
+matched = variant == "matched"
+if matched:
+    variant = "lazy"
 assert variant in ("base", "screen", "candidate", "rank", "owned", "lazy")
 out.mkdir(parents=True, exist_ok=False)
 
@@ -139,6 +142,28 @@ let result = match computed {""",
             )
             with (out / "src/read.rs").open("a") as f:
                 f.write((here / "storage.rs.in").read_text())
+        if matched:
+            text = (out / "src/read.rs").read_text()
+            start = text.index("let computed = if scratch.inverse.rank_eligible()")
+            end = text.index("                    if let Err(kind) = result", start)
+            change("src/read.rs", text[start:end], (here / "matched.rs.in").read_text())
+            with (out / "src/lib.rs").open("a") as f:
+                f.write("""
+#[doc(hidden)]
+pub static MODE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(3);
+""")
+            check = (
+                (here / "owned_check.rs")
+                .read_text()
+                .replace(
+                    "fn main() {",
+                    """fn main() {
+    let a: usize = std::env::var("CONSUMER_MODE").unwrap().parse().unwrap();
+    assert!(matches!(a, 0 | 3));
+    mibz2::MODE.store(a, std::sync::atomic::Ordering::Relaxed);""",
+                )
+            )
+            (out / "examples/owned_check.rs").write_text(check)
         subprocess.run(["rustfmt", "--edition", "2021", "src/read.rs"], cwd=out, check=True)
     else:
         change(
@@ -195,7 +220,7 @@ pub static MODE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize
 fn seq_mode() -> usize {{ {mode} }}
 """)
 probe = (here / "probe.rs").read_text()
-if variant in ("owned", "lazy"):
+if variant in ("owned", "lazy") and not matched:
     probe = probe.replace("mibz2::MODE.store(a, Ordering::Relaxed);", "assert_eq!(a, 3);")
 if variant == "base":
     probe = probe.replace("mibz2::MODE.store(a, Ordering::Relaxed);", "assert_eq!(a, 0);")

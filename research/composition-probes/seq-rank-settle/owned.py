@@ -18,7 +18,11 @@ SIZES = {
     "pattern": 12,
     "distinct": 6,
 }
-VARIANT = "lazy" if Path(sys.argv[-1]).stem == "lazy" else "owned"
+VARIANT = Path(sys.argv[-1]).stem
+if VARIANT not in ("lazy", "owned", "matched"):
+    raise SystemExit("use owned.tsv, lazy.tsv or matched.tsv for the respective registered designs")
+if VARIANT == "matched":
+    SIZES = {"wikidata": 32, "distinct": 12}
 if VARIANT == "lazy":
     SIZES = {k: {"wikidata": 32, "distinct": 8}.get(k, 128) for k in SIZES}
 FIELDS = (
@@ -33,6 +37,7 @@ def steal(cpu):
 
 def run(out, corpus, path):
     """Rotate ABBA order and keep every observation, including the first group."""
+    binaries = {"0": "matched" if VARIANT == "matched" else "base", "3": VARIANT}
     cpu = 4
     os.sched_setaffinity(0, {cpu})
     with path.open("x") as fp:
@@ -45,7 +50,7 @@ def run(out, corpus, path):
                     for j, a in enumerate(
                         "0330" if (i + int(layout == "jcc")) % 2 == 0 else "3003"
                     ):
-                        v = "base" if a == "0" else VARIANT
+                        v = binaries[a]
                         exe = out / f"{v}-{layout}" / "release/examples/seqprobe"
                         before = steal(cpu)
                         with subprocess.Popen(
@@ -87,8 +92,10 @@ def summarize(path):
             assert int(row["position"]) == len(group)
             group.append(row)
     assert len(rows) == 2 * sum(SIZES.values())
+    arms = "plain_ms direct_ms" if VARIANT == "matched" else f"base_ms {VARIANT}_ms"
+    decision = "saving_ms verdict" if VARIANT == "matched" else "pass"
     print(
-        f"layout corpus groups base_ms {VARIANT}_ms median lo hi peak_ratio user_ratio sys_ratio minflt_ratio margin_ms pass".replace(
+        f"layout corpus groups {arms} median lo hi peak_ratio user_ratio sys_ratio minflt_ratio margin_ms {decision}".replace(
             " ", "\t"
         )
     )
@@ -118,12 +125,19 @@ def summarize(path):
             limit = {"wikidata": 0.97, "distinct": 0.97, "text": 1.005}.get(name, 1.015)
             margin = median((limit * z - y) / 2e6 for z, y in times)
             ok = m <= limit and (name != "wikidata" or (hi < 1 and peak <= 1.05))
+            decision = [ok]
+            if VARIANT == "matched":
+                saving = median((z - y) / 2e6 for z, y in times)
+                decision = [
+                    f"{saving:.5f}",
+                    "gain" if hi < 1 else "loss" if lo > 1 else "unresolved",
+                ]
             print(
                 layout,
                 name,
                 n,
                 *(f"{v:.5f}" for v in [b, x, m, lo, hi, peak, user, system, faults, margin]),
-                ok,
+                *decision,
                 sep="\t",
             )
 
