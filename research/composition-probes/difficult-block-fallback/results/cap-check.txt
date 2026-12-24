@@ -1,0 +1,6 @@
+Planning time summed over round 0's full blocks, one worker, two windows at a time, median of 5 rounds a block, ms
+arms: shipped; the same again; no retained-row cap (outright to r/n 0.21)
+r/n band     blocks  shipped    again   no cap  again/shipped  no cap/mean of both  median block
+0.00-0.10      1714   1893.2   1898.3   1901.0         1.0027               1.0028        0.9995
+0.10-0.15       260    468.0    474.6    475.7         1.0142               1.0093        1.0028
+0.15-0.21         1      1.8      1.7      1.8         0.9976               1.0046        1.0046
