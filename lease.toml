@@ -1,10 +1,10 @@
-id = "stream-pool-gate-i9-queue"
+id = "release-0-5-37"
 holder = "claude-code"
-instance = "de03f41b6a313751"
-session = "2e77cd575d46"
-claimed_at = "2026-12-24T20:05:44+00:00"
-expires = "2026-12-24T22:05:44+00:00"
-owned_paths = ["bench/workstation-queue.txt"]
-mechanisms = ["workstation-queue"]
+instance = "3815010a0f7a0056"
+session = "b40b7634ca63"
+claimed_at = "2026-12-24T20:10:17+00:00"
+expires = "2026-12-25T08:10:17+00:00"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0537"]
 base = "fbc959009975b558292b758d7c287ce168fe9512"
 released = false
