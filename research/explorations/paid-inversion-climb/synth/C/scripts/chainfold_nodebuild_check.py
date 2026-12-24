@@ -866,6 +866,8 @@ def run_capture(b, C, tdir):
             A, info = build_stock(st, n)
         else:
             A, info, _s = build_fold(st, n, tdir)
+        # distinct 64 B arena lines first-written by the build (16 B nodes, slot 0 = sentinel); the table excluded
+        res[f"arena_lines_{arm}"] = len({k >> 2 for k in range(A.nodes) if A.written[k]})
         import copy
         Pe = Pred()
         A2 = copy.deepcopy(A)
@@ -963,7 +965,7 @@ def cmd_captures():
         for k in ("n", "m", "ns", "links", "tile_missed", "lines_fill", "lines_probe", "lines_table", "lines_union",
                   "probe_current_tile", "probe_stale_valid_c", "chains", "removed_lit", "removed_short",
                   "removed_long", "aa_letters_only_fold", "aa_s0s1_violations", "lit_merges",
-                  "aa_straddle_search_steps"):
+                  "aa_straddle_search_steps", "arena_lines_stock", "arena_lines_fold"):
             t[k] = t.get(k, 0) + r[k]
         for k in ("strips_ok", "thin_ok", "ret_start_ok", "tile_ok", "aa_hitseq_equal", "rows_identical",
                   "nonlit_identical", "lit_union_ok"):

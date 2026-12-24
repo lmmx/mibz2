@@ -1,0 +1,417 @@
+{
+ "A": {
+  "3940": {
+   "rows": [
+    [
+     "#3940",
+     17.633850000000002,
+     25.483370575019737
+    ],
+    [
+     "FJ1",
+     1.7,
+     23.4
+    ],
+    [
+     "MTF-slot",
+     1.875,
+     6.397499999999999
+    ],
+    [
+     "Huffman",
+     0.0,
+     2.7
+    ],
+    [
+     "magic",
+     0.0,
+     3.6
+    ],
+    [
+     "fold+PPL",
+     6.28,
+     14.360000000000001
+    ],
+    [
+     "P0",
+     1.57,
+     3.04
+    ],
+    [
+     "misp",
+     1.806554307116105,
+     6.279582771535581
+    ],
+    [
+     "aa-int",
+     2.6176000000000004,
+     6.2168
+    ],
+    [
+     "rope-V4",
+     0.486,
+     4.842
+    ],
+    [
+     "sched",
+     0.0,
+     2.5
+    ],
+    [
+     "crc",
+     0.0,
+     4.9
+    ],
+    [
+     "E1",
+     5.978550940074907,
+     17.98673911985019
+    ]
+   ],
+   "sum_real": 39.94755524719102,
+   "sum_ceil": 121.70599246640553,
+   "own_real": 22.313705247191017,
+   "own_ceil": 96.2226218913858
+  },
+  "master": {
+   "rows": [
+    [
+     "FJ1",
+     0.2,
+     14.5
+    ],
+    [
+     "MTF-slot",
+     1.875,
+     6.397499999999999
+    ],
+    [
+     "Huffman",
+     0.0,
+     2.7
+    ],
+    [
+     "magic",
+     0.0,
+     3.6
+    ],
+    [
+     "fold+PPL",
+     6.28,
+     14.360000000000001
+    ],
+    [
+     "P0",
+     1.57,
+     3.04
+    ],
+    [
+     "misp",
+     1.806554307116105,
+     6.279582771535581
+    ],
+    [
+     "aa-int",
+     2.6176000000000004,
+     6.2168
+    ],
+    [
+     "rope-V4",
+     0.486,
+     4.842
+    ],
+    [
+     "sched",
+     0.0,
+     2.5
+    ],
+    [
+     "crc",
+     0.0,
+     4.9
+    ],
+    [
+     "E1",
+     9.287238440074905,
+     21.94923911985019
+    ]
+   ],
+   "sum_real": 24.12239274719101,
+   "sum_ceil": 91.28512189138577,
+   "own_real": 24.12239274719101,
+   "own_ceil": 91.28512189138577
+  }
+ },
+ "B": {
+  "rows": {
+   "mtf_rle2": {
+    "ms": 1.8427843750000008,
+    "cyc": 1.7326408928571428,
+    "insn_part": 0.2591456649172605,
+    "cpi_part": 1.4734952279398823,
+    "d_insns_pct": 0.8386385349830898,
+    "ipc_direct": 2.678943251797465,
+    "ipc_stream": 2.8056256102831214
+   },
+   "pass1": {
+    "ms": 3.9623296250000024,
+    "cyc": 3.7567923214285712,
+    "insn_part": 0.4650556744595894,
+    "cpi_part": 3.2917366469689817,
+    "d_insns_pct": 1.5088552107714934,
+    "ipc_direct": 2.541142892515063,
+    "ipc_stream": 2.808500692290688
+   },
+   "induction": {
+    "ms": 5.990282125,
+    "cyc": 5.928428596938776,
+    "insn_part": 3.3901698491144385,
+    "cpi_part": 2.5382587478243375,
+    "d_insns_pct": 7.176126464734485,
+    "ipc_direct": 2.465032187599069,
+    "ipc_stream": 2.58860674278742
+   },
+   "wiring": {
+    "ms": 8.45833325,
+    "cyc": 8.372943928571429,
+    "insn_part": 1.37585565947181,
+    "cpi_part": 6.997088269099619,
+    "d_insns_pct": 11.459131635566347,
+    "ipc_direct": 1.017733594162042,
+    "ipc_stream": 1.5498597928256217
+   },
+   "chase_or_walk": {
+    "ms": 5.707533124999998,
+    "cyc": 5.490907831632653,
+    "insn_part": 0.7182485307748115,
+    "cpi_part": 4.772659300857842,
+    "d_insns_pct": 1.9445951934011227,
+    "ipc_direct": 1.1243587447026249,
+    "ipc_stream": 1.2668721085035255
+   }
+  },
+  "total": {
+   "ms": 25.961262500000004,
+   "cyc": 25.281713571428575,
+   "insn": 6.20847537873791,
+   "cpi": 19.073238192690663
+  }
+ },
+ "C": {
+  "credited": 17.633850000000002,
+  "measured_x4": 14.107022369855207,
+  "cpu_real": 23.825999999999983,
+  "held_credited": 25.128236250000004,
+  "held_measured": 4.6
+ },
+ "D": {
+  "validated": 16,
+  "max_alpha": {
+   "x1": 99,
+   "dev": 102
+  },
+  "captures_with_256": 0,
+  "syms": 6008,
+  "n256": 27,
+  "runs_ref": 5980,
+  "chunk_equal": false,
+  "symbuf_equal": false,
+  "chunk_first_div": "(0, (255, 1), (0, 1))",
+  "symbuf_first_div": "(0, (255, 1), (254, 1))"
+ },
+ "E": {
+  "x1": {
+   "strips": 21957,
+   "absorbed": 7033,
+   "chains": 3119,
+   "longest": 41,
+   "cycle_strips": 0
+  },
+  "dev": {
+   "strips": 24469,
+   "absorbed": 5760,
+   "chains": 2874,
+   "longest": 41,
+   "cycle_strips": 0
+  }
+ },
+ "F": {
+  "rows": [
+   [
+    "FJ1",
+    0.0,
+    4.9,
+    0.7,
+    11.1,
+    "PRICED (checked)",
+    "front-joint--1--check: stated body -8.4 and NOT exact (symbol 256, s3 and section D); repaired 0.7 / 11.1; dead on master (ceiling about 4.9)"
+   ],
+   [
+    "MTF lane swap",
+    2.5,
+    3.81,
+    2.5,
+    3.81,
+    "PRICED (checked); PROVED exact",
+    "mtf--2--check: body ceiling 3.81 (8.53 is the family floor of c1, not a body); its slot price is already the 4-wide width price (0.25 x 32.537 / 10.556), so kept = 1.0, not 0.75"
+   ],
+   [
+    "Huffman",
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    "no body",
+    "c3 STOP: family bound 2.7 is not a body ceiling"
+   ],
+   [
+    "magic (SparseStarts)",
+    0.0,
+    2.57,
+    0.0,
+    2.57,
+    "PRICED (checked)",
+    "huffman--2--check: body ceiling 2.57, realistic -0.1 (the stage's 3.60 is the free oracle)"
+   ],
+   [
+    "fold 1a-bf",
+    5.3149999999999995,
+    10.545620000000001,
+    4.415000000000001,
+    9.83362,
+    "PRICED (inventor b; check running)",
+    "b file s4.1/s4.5: master 5.74 component / 4.89 at M1's 0.76x; #3940 head re-placed in the held rank_nodes_from_edges at cost 3.3, emission 0.8x; ceiling at the shipped BM8 kernel (f 0.686)"
+   ],
+   [
+    "PPL increment",
+    0.0,
+    1.72,
+    0.0,
+    1.72,
+    "PRICED (checked)",
+    "bands--1/2--check: PPL alone -1.39 (c10); with the fold it needs its own merged walk (1a-bf has a tile directory, no K1), and C2 checked 2.62 < 1a-bf alone: realistic increment <= 0; ceiling kept generous"
+   ],
+   [
+    "P0 paired gap",
+    1.57,
+    2.52818,
+    0.0,
+    0.3909486166007905,
+    "UNKNOWN (VM only)",
+    "b file s4.3: 95% of P0's value is the stock three-pass build, which does not run on #3940's head; no i9 verdict on master; elimination share re-priced at f 0.686"
+   ],
+   [
+    "PES-W / misp",
+    0.0,
+    0.15914191616990825,
+    0.0,
+    0.15914191616990825,
+    "PRICED (checked)",
+    "induction--1--check: realistic -1.5, ceiling +0.2; stated TailWindow rule NOT exact; 8.69 is the all-mispredicts-free oracle, not a body"
+   ],
+   [
+    "aa-interval",
+    2.6176000000000004,
+    6.2168,
+    2.6176000000000004,
+    6.2168,
+    "PRICED (single pricer, W00 p 0.02); exactness UNKNOWN",
+    "W00 Pick 3 as stated; binding cost of the only measured fused seal+wire (D5, 1.0175/1.0209 at ten workers, LLC +4%) unpriced"
+   ],
+   [
+    "rope V4",
+    0.486,
+    4.842,
+    0.486,
+    4.842,
+    "PRICED (inventor b; check running)",
+    "b file s4 V4; overlaps PES-W's forwarding mispredicts only when PES-W is stacked (it is not)"
+   ],
+   [
+    "E1 EvictOutput",
+    0.0,
+    9.667607980085691,
+    0.0,
+    6.37587133311671,
+    "UNKNOWN (checker STOP)",
+    "b-seed-sys-output-l3-evict--1--check: realistic -1.86 alone, -5.02 / -6.40 in this stack; ceiling without the instruction part and without the wiring excess aa-interval claims"
+   ],
+   [
+    "sched / CRC",
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    "no body",
+    "stops-c L259/L272 STOPs: 2.5 / 4.9 are family oracles"
+   ]
+  ],
+  "tot": {
+   "rm": 12.488600000000002,
+   "cm": 46.959349896255596,
+   "rh": 10.718600000000002,
+   "ch": 47.01838186588741
+  },
+  "e1": {
+   "alone": -1.886923054551648,
+   "master": [
+    -5.024698668314223,
+    9.667607980085691
+   ],
+   "3940": [
+    -6.3989987184237735,
+    6.37587133311671
+   ]
+  }
+ },
+ "G": {
+  "book": {
+   "fold 1a-bf": [
+    2.87,
+    3.3
+   ],
+   "aa-interval test": [
+    0.6544000000000001,
+    0.6544000000000001
+   ],
+   "rope V4 log+replay": [
+    2.868,
+    2.868
+   ]
+  },
+  "est": {
+   "master": 9.89453312,
+   "3940": 8.177837120000001
+  },
+  "est_range": {
+   "master": [
+    6.107132160000002,
+    11.7892384
+   ],
+   "3940": [
+    4.057724160000003,
+    10.118358400000002
+   ]
+  },
+  "realised": {
+   "master": 6.6293371904,
+   "3940": 5.479150870400002
+  },
+  "held_out": {
+   "paper": [
+    13.466867857648598,
+    51.08563245821401,
+    12.25103648532404,
+    53.903092853695654
+   ],
+   "charged": {
+    "master": 10.717832028538425,
+    "3940": 9.488762964472942
+   }
+  },
+  "tax": [
+   0.056,
+   0.136
+  ]
+ }
+}

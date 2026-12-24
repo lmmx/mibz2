@@ -17,8 +17,8 @@
       0.08 /   0.00  NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot
       0.18 /   0.06  NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 12242 search steps a regime x 15 ns (floor 5)
       5.81 /   3.23  COST
-  NET realistic 1.74  ceiling 8.62  (bar 10.58); table at 10t saturated: -6.04; gshare mispredict arm: 1.07; without the table (L1 directory): 3.05 / 9.39; ceiling with the stale eliminate: 10.27; with all the inventor's ceiling prices: 10.83
-  table: dirty 213,208 lines, probe-only 36,837, 1T 0.93 ms, 10t 9.17 ms, +0.141 B/B
+  NET realistic 1.74  ceiling 8.62  (bar 10.58); table and arena lines at 10t saturated: -2.43; gshare mispredict arm: 1.07; without the table (L1 directory): 3.05 / 9.39; ceiling with the stale eliminate: 10.27; with all the inventor's ceiling prices: 10.83
+  table: dirty 213,208 lines, probe-only 36,837, 1T 0.93 ms, 10t 9.17 ms, +0.141 B/B; arena first-writes 91,107 fewer lines and the tape 546,547 fewer bytes, so net +0.081 B/B; the 10t arm credits the arena lines at 3.61 ms
 == dev: ns=712,671 absorbed=167,763 rm_nodes=469,241 rm_steps=391,679 rm_puts=253,275 rm_bands=145,045 chains2=83,707 p_scale=1.000
   INVENTOR (re-typed, this replay): arena 1.65/1.93 elim 3.31/4.82 seal 0.96/1.89 wire 0.54/1.68 gross 6.46/10.32 cost 2.44/1.25 NET 4.02 realistic / 9.07 ceiling (link 2.105 ns, rm_misp 294,590, misp line 0.44 from +0.1679 a strip, share 0.146)
   CORRECTED (realistic / ceiling-or-floor):
@@ -38,5 +38,5 @@
       0.05 /   0.00  NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot
       0.04 /   0.01  NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 2886 search steps a regime x 15 ns (floor 5)
       5.13 /   2.81  COST
-  NET realistic 0.55  ceiling 6.07  (bar 10.58); table at 10t saturated: -7.80; gshare mispredict arm: 0.08; without the table (L1 directory): 1.98 / 6.92; ceiling with the stale eliminate: 7.09; with all the inventor's ceiling prices: 7.52
-  table: dirty 228,518 lines, probe-only 39,931, 1T 0.99 ms, 10t 9.84 ms, +0.152 B/B
+  NET realistic 0.55  ceiling 6.07  (bar 10.58); table and arena lines at 10t saturated: -4.62; gshare mispredict arm: 0.08; without the table (L1 directory): 1.98 / 6.92; ceiling with the stale eliminate: 7.09; with all the inventor's ceiling prices: 7.52
+  table: dirty 228,518 lines, probe-only 39,931, 1T 0.99 ms, 10t 9.84 ms, +0.152 B/B; arena first-writes 80,066 fewer lines and the tape 957,558 fewer bytes, so net +0.094 B/B; the 10t arm credits the arena lines at 3.17 ms

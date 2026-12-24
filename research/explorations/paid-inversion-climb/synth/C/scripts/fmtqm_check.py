@@ -14,7 +14,12 @@ Sections
      (long_hash dedup in the 1,024-slot table) and the candidate's QuartetMask state (one u32 band
      index per new code). Validated against the callgrind branch counts of b1/b51/b379.
   C  per-unit callgrind work of the replaced lines, scaled to x1 by per-band unit counts of the 8 x1
-     capture blocks (and the dev blocks for the held-out regime), and the charged saving.
+     capture blocks (and the dev blocks for the held-out regime), and the charged saving; also the
+     dominating in-place SIMD rewrite of the same two tests.
+  D  constructed counterexample: x1-b270 with one RLE1 quartet planted in its most shared LONG word,
+     BWT recomputed (cyclic_sa reproduces a capture's L and p), shipped vs candidate interior bands.
+  D2 natural counterexamples: x1-b1's entities as a JSON-lines dump with 1-3 entities pretty-printed
+     (indent=2), RLE1-encoded; the text-side guards of edited_length all clear, under the 4,096 cap.
 """
 import itertools
 import json

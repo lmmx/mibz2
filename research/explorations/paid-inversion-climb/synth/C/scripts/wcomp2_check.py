@@ -459,24 +459,41 @@ def section_g(res, rows, tot):
         wh = base3940 - ANCHOR * c * est["3940"]
         say("  projection c %-38s master %.1f ms (%.2f GB/s); #3940 head %.1f ms (%.2f GB/s)" % (
             lbl, wm, OUT_BYTES / wm / 1e6, wh, OUT_BYTES / wh / 1e6))
-    # held-out (per 838.8 MB of output)
-    ho = {
-        "FJ1": (0.0, 4.9, 0.7, 11.1),                 # thresholds in uops a cycle: verdict as x1 (no byte scaling credited)
-        "MTF lane swap": (2.5 * 1.413, 3.81 * 1.413, 2.5 * 1.413, 3.81 * 1.413),   # 1.413x literals a row
+    # held-out (per 838.8 MB of output). Front savings are per literal: dev has 1.413x literals a row (mtf--2--check).
+    # Fold: b's dev 1a-bf 4.06 / 9.08 (stale ceiling); dev removed steps (110,758 - 97,310) x 29.13, priced as on x1.
+    dev_steps = (110_758 - 97_310) * 29.13
+    ns_r = 4.32e6 / 545_245                      # b's realistic ns a removed step (component model)
+    dev_adj_r = dev_steps * ns_r * (1 - 0.76 / 0.95) / 2 * 1e-6     # half-way to M1's measured 0.76x
+    dev_adj_c = dev_steps * 12.239 * (1 - 0.686) * 1e-6            # stale -> shipped kernel on the ceiling
+    fold_d_m = (4.06 - dev_adj_r, 9.08 - dev_adj_c)
+    rr_ratio = res["F"]["rows"][4][3] / res["F"]["rows"][4][1]    # #3940 / master placement ratios (x1)
+    cc_ratio = res["F"]["rows"][4][4] / res["F"]["rows"][4][2]
+    fold_d_h = (fold_d_m[0] * rr_ratio, fold_d_m[1] * cc_ratio)
+    bands_ho = 41_440 / 27_235                   # bands a byte, dev against x1 (same n within 0.01%)
+    e1c = res["F"]["e1"]
+    ho = {   # (realistic master, ceiling master, realistic #3940, ceiling #3940)
+        "FJ1": (0.0, 4.9 * 1.413, 0.7 * 1.413, 11.1 * 1.413),
+        "MTF lane swap": (2.5 * 1.413, 3.81 * 1.413, 2.5 * 1.413, 3.81 * 1.413),
         "magic": (0.0, 2.57, 0.0, 2.57),
-        "fold 1a-bf": (4.06 - 0.39, 9.08 - 1.88, 4.06 * 0.84 - 0.39, 9.08 * 0.78 - 1.88),
+        "fold 1a-bf": (fold_d_m[0], fold_d_m[1], fold_d_h[0], fold_d_h[1]),
         "PPL increment": (0.0, 1.25, 0.0, 1.25),
-        "P0": (1.57, 2.53, 0.0, 0.39),
-        "aa-interval": (3.2 * 1.522 * 0.88, 7.6 * 1.522 * 0.88, 3.2 * 1.522 * 0.88, 7.6 * 1.522 * 0.88),
+        "P0 (x1 as-is, no dev record)": (1.57, 2.53, 0.0, 0.39),
+        "aa-interval": (3.2 * bands_ho * 0.88, 7.6 * bands_ho * 0.88, 3.2 * bands_ho * 0.88, 7.6 * bands_ho * 0.88),
         "rope V4": (0.55 * 0.6, 8.35 * 0.6, 0.55 * 0.6, 8.35 * 0.6),
-        "E1": (0.0, 0.0, 0.0, 0.0),                   # no held-out route excess measured (E1 check s4.7)
+        "E1 (no held-out measurement; x1 ceiling per byte)": (0.0, e1c["master"][1], 0.0, e1c["3940"][1]),
     }
     hs = [sum(v[i] for v in ho.values()) for i in range(4)]
-    hm = {"master": hs[0] - 0.3 * (2.87 * 1.1) - 0.3 * 0.8 * 1.522 * 0.88 - 0.55 * 0.6,
-          "3940": hs[2] - 0.3 * (3.3 * 1.1) - 0.3 * 0.8 * 1.522 * 0.88 - 0.55 * 0.6}
-    say("  held-out (paper, per 838.8 MB): master %.2f / %.2f, #3940 head %.2f / %.2f; after 1.3x margins and the "
-        "mid tax: %.2f / %.2f; #3940's own held-out realisation was 0.22-0.33x of its prediction" % (
+    dev_strips = 24_469 / 21_957
+    hm = {"master": hs[0] - 0.3 * 2.87 * dev_strips - 0.3 * 0.8 * bands_ho * 0.88 - 0.55 * 0.6,
+          "3940": hs[2] - 0.3 * 3.3 * dev_strips - 0.3 * 0.8 * bands_ho * 0.88 - 0.55 * 0.6}
+    for k, v in ho.items():
+        say("    held-out %-48s master %5.2f / %5.2f   #3940 %5.2f / %5.2f" % (k, *v))
+    say("  held-out (paper, per 838.8 MB): master %.2f / %.2f, #3940 head %.2f / %.2f; after 1.3x margins (V4 out) "
+        "and the mid tax: %.2f / %.2f. #3940's own held-out realisation was 0.22-0.33x of its prediction" % (
             hs[0], hs[1], hs[2], hs[3], hm["master"] * (1 - mid), hm["3940"] * (1 - mid)))
+    say("  without aa-interval (single pricer, D5-type footprint unpriced) held-out charged: master %.2f, #3940 %.2f" % (
+        (hm["master"] - ho["aa-interval"][0] + 0.3 * 0.8 * bands_ho * 0.88) * (1 - mid),
+        (hm["3940"] - ho["aa-interval"][2] + 0.3 * 0.8 * bands_ho * 0.88) * (1 - mid)))
     say("  inventor's held-out 50.4 / 153.2 includes #3940 at 25.1 against about 4.6 measured")
     res["G"] = {"book": book, "est": est, "est_range": est_rng, "realised": {h: 0.67 * est[h] for h in est},
                 "held_out": {"paper": hs, "charged": {h: hm[h] * (1 - mid) for h in hm}}, "tax": tax}

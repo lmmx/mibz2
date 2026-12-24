@@ -1,0 +1,38 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "SRRIP",
+   "kappa": 1.25,
+   "accesses": 5516920,
+   "induced_read_KB_block": 946.3,
+   "induced_write_KB_block": 933.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     719.5,
+     739.1
+    ],
+    "tape": [
+     226.8,
+     194.2
+    ],
+    "output": [
+     0.0,
+     891.1
+    ]
+   },
+   "arm": "shipped"
+  }
+ ]
+}

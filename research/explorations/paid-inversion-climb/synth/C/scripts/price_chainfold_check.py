@@ -153,11 +153,18 @@ def regime(name):
     pr1, pr10 = probe_only * 64 * RD1 * 1e-6, probe_only * 64 * RD10 * 1e-6
     tr1, tr10 = fill1 + pr1, fill10 + pr10
     bpb = (dirty * 128 + probe_only * 64) / X1_OUT_BYTES
+    # the fold's arena first-writes fewer lines (fewer gap nodes; absorbed slots are holes) and its tape fewer bytes
+    ar_scale = (ns / cap_ns + blocks / 8) / 2
+    arena_less = (t["arena_lines_stock"] - t["arena_lines_fold"]) * ar_scale
+    tape_less = (t["stock_put_bytes"] - t["fold_put_bytes"] - t["fold_chain_bytes"]) * ar_scale
+    bpb_net = bpb - (arena_less * 128 + tape_less * 2) / X1_OUT_BYTES
+    arena10 = arena_less * 64 * WR10 * 1e-6
     fill_c_R, fill_c_F = ns * 0.40e-6, ns * 0.20e-6
     fill_R, fill_F = max(fill_c_R, 1.5 * fill1) + 1.5 * pr1, max(fill_c_F, fill1) + pr1
     fill_10 = max(fill_c_R, fill10) + pr10
     out["table"] = dict(dirty_lines=dirty, probe_only_lines=probe_only, ms_1t=tr1, ms_10t=tr10, B_per_B=bpb,
-                        fill_R=fill_R, fill_F=fill_F, fill_10t=fill_10)
+                        fill_R=fill_R, fill_F=fill_F, fill_10t=fill_10, arena_lines_less=arena_less,
+                        tape_bytes_less=tape_less, B_per_B_net=bpb_net, arena_lines_less_ms_10t=arena10)
     costs.insert(0, ("tile fill (replaces the creation loop) as a bandwidth-bound store loop: max(compute 0.40 ns a "
                      "strip, StripTileDir line traffic) + probe-only line reads. NEW traffic: %.0fk dirtied lines (RFO "
                      "+ writeback) + %.0fk probe-only lines; realistic 1.5 x the 1T DRAM price (floor 1T %.2f; 10t "
@@ -176,7 +183,7 @@ def regime(name):
     out["rows"], out["costs"] = rows, costs
     out["gross"], out["cost"] = (gross_R, gross_C), (cost_R, cost_F)
     out["net_R"], out["ceiling"] = gross_R - cost_R, gross_C - cost_F
-    out["net_R_10t"] = gross_R - (cost_R - fill_R + fill_10)
+    out["net_R_10t"] = gross_R - (cost_R - fill_R + fill_10) + arena10   # saturated: arena lines saved count too
     out["net_R_gshare"] = gross_R - (cost_R - misp_R + misp_G)
     out["free_fold_R"], out["free_fold_C"] = gross_R, gross_C
     out["ceiling_stale_elim"] = gross_C - e_C + S2_C - cost_F
@@ -204,13 +211,15 @@ def show(o):
     for c in o["costs"]:
         print(f"    {c[1]:6.2f} / {c[2]:6.2f}  {c[0]}")
     print(f"    {o['cost'][0]:6.2f} / {o['cost'][1]:6.2f}  COST")
-    print(f"  NET realistic {o['net_R']:.2f}  ceiling {o['ceiling']:.2f}  (bar {BAR}); table at 10t saturated: "
+    print(f"  NET realistic {o['net_R']:.2f}  ceiling {o['ceiling']:.2f}  (bar {BAR}); table and arena lines at 10t saturated: "
           f"{o['net_R_10t']:.2f}; gshare mispredict arm: {o['net_R_gshare']:.2f}; without the table (L1 directory): "
           f"{o['no_table_R']:.2f} / {o['no_table_C']:.2f}; ceiling with the stale eliminate: "
           f"{o['ceiling_stale_elim']:.2f}; with all the inventor's ceiling prices: {o['ceiling_inv_seal_wire_stale']:.2f}")
     tb = o["table"]
     print(f"  table: dirty {tb['dirty_lines']:,.0f} lines, probe-only {tb['probe_only_lines']:,.0f}, 1T {tb['ms_1t']:.2f} ms, "
-          f"10t {tb['ms_10t']:.2f} ms, +{tb['B_per_B']:.3f} B/B")
+          f"10t {tb['ms_10t']:.2f} ms, +{tb['B_per_B']:.3f} B/B; arena first-writes {tb['arena_lines_less']:,.0f} fewer "
+          f"lines and the tape {tb['tape_bytes_less']:,.0f} fewer bytes, so net {tb['B_per_B_net']:+.3f} B/B; the 10t arm "
+          f"credits the arena lines at {tb['arena_lines_less_ms_10t']:.2f} ms")
 
 
 if __name__ == "__main__":

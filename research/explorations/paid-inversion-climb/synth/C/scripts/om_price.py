@@ -49,6 +49,9 @@ def inverse(pts, v):
     return k0 + (k1 - k0) * (v - v0) / (v1 - v0)
 
 
+S_MEAN_KB, RUNS_KB = 1101.1, 140.1   # om_pool footprint S (x1 mean, Open blocks) and its run-record term
+
+
 def load():
     data = {}
     for f in sorted(glob.glob(os.path.join(OUT, "om_cache-*.json"))):
@@ -105,7 +108,7 @@ def main():
         sR, sW = MEAS_R, interp([(k, v[1]) for k, v in sh.items()], kc)
         row = dict(kappa_cal=round(kc, 4), shipped_KB_block=[round(sR, 1), round(sW, 1)], arms={})
         for arm, pts in sorted(arms.items()):
-            if arm == "shipped":
+            if arm == "shipped" or arm.startswith("h-"):
                 continue
             ks = sorted(pts)
             near = min(abs(k - kc) for k in ks)
@@ -141,6 +144,62 @@ def main():
                                 clears_bar_ceiling=sav["ceiling"] >= BAR,
                                 dram_B_per_B={p: round(v, 3) for p, v in bb.items()},
                                 dram_wall_bound_ms={p: round(N4 * v / CEIL_GBS / 1e6, 1) for p, v in bb.items()})
+    # Footprint-consistent ceiling: only policies whose calibrated kappa keeps the scratch footprint inside
+    # the code map's 1.1-1.4 MB a block (kappa x 1,101 KB <= 1.4 MB)
+    for arm, v in res["arms"].items():
+        ok = {p: f for p, f in v["removed_by_policy"].items()
+              if res["policies"][p]["kappa_cal"] * S_MEAN_KB <= 1400}
+        if ok:
+            cf = v["cost_total_ms_x1"][0]
+            v["ceiling_footprint_consistent_ms_x1"] = round(POOL * max(ok.values()) - cf, 2)
+            v["ceiling_policies"] = sorted(ok)
+    # On #3940's head (3e28f5db; runs/ranks.rs:3-7: "there is no record and no first pass"), the run records
+    # (2 B a run, 140.1 KB a block) leave the scratch set: read every arm at kappa_cal x (S - runs) / S.
+    # The pool shrinks with the shipped arm's induced traffic there (model-scaled, UNKNOWN).
+    res["p3940"] = {}
+    for pol, arms in sorted(data.items()):
+        if pol not in res["policies"] or "kappa_cal" not in res["policies"][pol]:
+            continue
+        kc = res["policies"][pol]["kappa_cal"]
+        k3 = kc * (S_MEAN_KB - RUNS_KB) / S_MEAN_KB
+        sh = arms["shipped"]
+        s3 = interp([(k, v[0] + v[1]) for k, v in sh.items()], k3)
+        s0 = interp([(k, v[0] + v[1]) for k, v in sh.items()], kc)
+        row = dict(kappa=round(k3, 4), shipped_induced_KB_block=round(s3, 1),
+                   pool_ms_x1=round(POOL * s3 / s0, 2), arms={})
+        for arm, pts in arms.items():
+            if arm == "shipped" or arm.startswith("h-"):
+                continue
+            ks = sorted(pts)
+            if min(abs(k - k3) for k in ks) > 0.12:
+                continue
+            a3 = interp([(k, v[0] + v[1]) for k, v in pts.items()], k3)
+            f3 = 1 - a3 / s3
+            row["arms"][arm] = dict(removed=round(f3, 4), recovered_attr1_ms_x1=round(POOL * s3 / s0 * f3, 2),
+                                    recovered_central_ms_x1=round(POOL * s3 / s0 * f3 * ATTR["central"], 2),
+                                    kappa_points=ks)
+        res["p3940"][pol] = row
+    # Held-out shape (OM_REGIME=heldout runs, arms h-*): same kappa as x1; pool scaled by the model's shipped
+    # induced traffic a block against x1's (same output bytes a block), attribution as for x1.
+    res["heldout"] = {}
+    for pol, arms in sorted(data.items()):
+        if "h-shipped" not in arms or pol not in res["policies"]:
+            continue
+        kc = res["policies"][pol]["kappa_cal"]
+        hs = arms["h-shipped"]
+        kh = min(hs, key=lambda k: abs(k - kc))
+        hsv = hs[kh][0] + hs[kh][1]
+        x1v = sum(res["policies"][pol]["shipped_KB_block"])
+        row = dict(kappa=kh, shipped_induced_KB_block=round(hsv, 1), x1_shipped_induced_KB_block=round(x1v, 1),
+                   pool_ms_x1_equiv=round(POOL * hsv / x1v, 2), arms={})
+        for arm, pts in arms.items():
+            if not arm.startswith("h-") or arm == "h-shipped" or kh not in pts:
+                continue
+            f = 1 - (pts[kh][0] + pts[kh][1]) / hsv
+            row["arms"][arm] = dict(removed=round(f, 4), KB_block=[pts[kh][0], pts[kh][1]],
+                                    recovered_attr1_ms_x1=round(POOL * hsv / x1v * f, 2),
+                                    recovered_central_ms_x1=round(POOL * hsv / x1v * f * ATTR["central"], 2))
+        res["heldout"][pol] = row
     with open(os.path.join(OUT, "om_price.json"), "w") as f:
         json.dump(res, f, indent=1)
     for pol, row in res["policies"].items():
@@ -151,7 +210,17 @@ def main():
             print(f"   {arm:22s} {v['KB_block']} removed {v['removed']:.3f} (points {v['kappa_points']})")
     for arm, v in res["arms"].items():
         print(f"{arm:22s} recovered {v['recovered_ms_x1']} costs {v['cost_total_ms_x1']} -> saving "
-              f"{v['saving_ms_x1']} | DRAM B/B {v['dram_B_per_B']}")
+              f"{v['saving_ms_x1']} | footprint-consistent ceiling {v.get('ceiling_footprint_consistent_ms_x1')} "
+              f"| DRAM B/B {v['dram_B_per_B']}")
+    for pol, row in res["p3940"].items():
+        print(f"#3940 {pol:7s} kappa {row['kappa']:.3f} shipped {row['shipped_induced_KB_block']} pool "
+              f"{row['pool_ms_x1']} | " + "; ".join(f"{a} removed {v['removed']:.3f} -> {v['recovered_attr1_ms_x1']}"
+                                                  f" / {v['recovered_central_ms_x1']}" for a, v in row["arms"].items()))
+    for pol, row in res["heldout"].items():
+        print(f"held-out {pol:7s} shipped {row['shipped_induced_KB_block']} (x1 {row['x1_shipped_induced_KB_block']})"
+              f" pool {row['pool_ms_x1_equiv']} | " + "; ".join(f"{a} removed {v['removed']:.3f} -> "
+                                                              f"{v['recovered_attr1_ms_x1']} / {v['recovered_central_ms_x1']}"
+                                                              for a, v in row["arms"].items()))
 
 
 if __name__ == "__main__":

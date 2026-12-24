@@ -17,6 +17,8 @@
    "lines_probe": 898,
    "lines_table": 1758,
    "lines_union": 1033,
+   "arena_lines_stock": 1947,
+   "arena_lines_fold": 1452,
    "stock": {
     "init_nodes": 7786,
     "dgaps": 2241,
@@ -360,6 +362,8 @@
    "lines_probe": 959,
    "lines_table": 1758,
    "lines_union": 1130,
+   "arena_lines_stock": 1743,
+   "arena_lines_fold": 1430,
    "stock": {
     "init_nodes": 6971,
     "dgaps": 2318,
@@ -691,6 +695,8 @@
    "lines_probe": 902,
    "lines_table": 1758,
    "lines_union": 1048,
+   "arena_lines_stock": 2178,
+   "arena_lines_fold": 1611,
    "stock": {
     "init_nodes": 8711,
     "dgaps": 2625,
@@ -1033,6 +1039,8 @@
    "lines_probe": 713,
    "lines_table": 1758,
    "lines_union": 844,
+   "arena_lines_stock": 987,
+   "arena_lines_fold": 799,
    "stock": {
     "init_nodes": 3947,
     "dgaps": 1277,
@@ -1360,6 +1368,8 @@
    "lines_probe": 931,
    "lines_table": 1758,
    "lines_union": 1080,
+   "arena_lines_stock": 1730,
+   "arena_lines_fold": 1295,
    "stock": {
     "init_nodes": 6916,
     "dgaps": 1943,
@@ -1687,6 +1697,8 @@
    "lines_probe": 252,
    "lines_table": 1758,
    "lines_union": 332,
+   "arena_lines_stock": 357,
+   "arena_lines_fold": 320,
    "stock": {
     "init_nodes": 1426,
     "dgaps": 510,
@@ -1997,6 +2009,8 @@
    "lines_probe": 942,
    "lines_table": 1758,
    "lines_union": 1095,
+   "arena_lines_stock": 1742,
+   "arena_lines_fold": 1377,
    "stock": {
     "init_nodes": 6966,
     "dgaps": 2183,
@@ -2335,6 +2349,8 @@
    "lines_probe": 1125,
    "lines_table": 1758,
    "lines_union": 1312,
+   "arena_lines_stock": 2716,
+   "arena_lines_fold": 2247,
    "stock": {
     "init_nodes": 10861,
     "dgaps": 3541,
@@ -2649,6 +2665,8 @@
    "lines_probe": 926,
    "lines_table": 1758,
    "lines_union": 1088,
+   "arena_lines_stock": 1730,
+   "arena_lines_fold": 1423,
    "stock": {
     "init_nodes": 6916,
     "dgaps": 2303,
@@ -2990,6 +3008,8 @@
    "lines_probe": 1037,
    "lines_table": 1758,
    "lines_union": 1234,
+   "arena_lines_stock": 2309,
+   "arena_lines_fold": 1994,
    "stock": {
     "init_nodes": 9235,
     "dgaps": 3099,
@@ -3312,6 +3332,8 @@
    "lines_probe": 861,
    "lines_table": 1758,
    "lines_union": 1027,
+   "arena_lines_stock": 1603,
+   "arena_lines_fold": 1314,
    "stock": {
     "init_nodes": 6411,
     "dgaps": 2125,
@@ -3634,6 +3656,8 @@
    "lines_probe": 990,
    "lines_table": 1758,
    "lines_union": 1156,
+   "arena_lines_stock": 2161,
+   "arena_lines_fold": 1765,
    "stock": {
     "init_nodes": 8641,
     "dgaps": 2892,
@@ -3968,6 +3992,8 @@
    "lines_probe": 999,
    "lines_table": 1758,
    "lines_union": 1191,
+   "arena_lines_stock": 2065,
+   "arena_lines_fold": 1758,
    "stock": {
     "init_nodes": 8257,
     "dgaps": 2788,
@@ -4286,6 +4312,8 @@
    "lines_probe": 1007,
    "lines_table": 1758,
    "lines_union": 1191,
+   "arena_lines_stock": 2268,
+   "arena_lines_fold": 1921,
    "stock": {
     "init_nodes": 9069,
     "dgaps": 3031,
@@ -4611,6 +4639,8 @@
    "lines_probe": 986,
    "lines_table": 1758,
    "lines_union": 1144,
+   "arena_lines_stock": 1851,
+   "arena_lines_fold": 1434,
    "stock": {
     "init_nodes": 7403,
     "dgaps": 2398,
@@ -4947,6 +4977,8 @@
    "lines_probe": 1005,
    "lines_table": 1758,
    "lines_union": 1186,
+   "arena_lines_stock": 2348,
+   "arena_lines_fold": 1977,
    "stock": {
     "init_nodes": 9389,
     "dgaps": 3123,
@@ -5277,6 +5309,8 @@
    "aa_s0s1_violations": 0,
    "lit_merges": 4944,
    "aa_straddle_search_steps": 420.32884649424204,
+   "arena_lines_stock": 13400,
+   "arena_lines_fold": 10531,
    "strips_ok": 8,
    "thin_ok": 8,
    "ret_start_ok": 8,
@@ -5546,6 +5580,8 @@
    "aa_s0s1_violations": 0,
    "lit_merges": 4980,
    "aa_straddle_search_steps": 99.10943869215154,
+   "arena_lines_stock": 16335,
+   "arena_lines_fold": 13586,
    "strips_ok": 8,
    "thin_ok": 8,
    "ret_start_ok": 8,
