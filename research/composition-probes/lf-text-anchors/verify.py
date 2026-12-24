@@ -142,6 +142,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
     census()
+    assert run("panels") == b"decoded blocks 687 distinct digests 687\n"
     direct()
     ci()
     for script, name in (("choose", "choices"), ("weights", "l-choices")):

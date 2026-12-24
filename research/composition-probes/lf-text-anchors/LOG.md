@@ -768,3 +768,49 @@ Fetched facca4332, a 0.5.36 release bump. The only root Cargo diffs
 from the frozen control are the package's own version. No decoder
 source, workload, general-dispatch workflow or input price changes.
 Keep all pins and reported baselines as measured on 0.5.35.
+
+### L exposed queries and independent replay
+
+With all queries inside the exposed ranges free the ceilings at
+4.45 are 0.94167% with touch reserved and 4.89851% without. The
+latter margin is small relative to price uncertainty. At 1.33 they
+are 21.98232% and 31.77979%. This is still a conditional obstruction.
+Lean verifies the integer window charge. Exact and relaxed counts
+checked on all nonempty cut sets and sampling subsets containing
+the mark through length eight. Upper and lower interpolation have
+opposite directions here.
+
+Rebuilt each of the three binary overlays in a clean checkout, using
+the pinned stock export. The three source trees agree byte for byte
+and the compressed adversarial comparisons reproduce exactly. The
+clean standalone checks, separate suffix extraction, independent
+census alignment and proof checks pass. As a final integrity test,
+enumerate decoded-block SHA-256 digests in input order using the
+archived output lengths. Report any whole-block repeats, including
+very small fragments, without resplitting or retuning anything.
+No performance measurements in this check.
+
+Result: 687 different decoded SHA-256 digests for 687 blocks, 431
+on the primary file plus 256 on the tail. This excludes identical
+whole blocks in the comparison, not shared substrings. All quotas,
+reservations and choices unchanged.
+
+### Disposition
+
+STOP as scoped in the report. All twelve design questions and all
+twelve paired screens allocated at entry are accounted for (five
+whole D, four within-build G, three whole K). K12 and the unseen
+and seam pairs are validation only. The entire cgroup used under
+14,700 CPU seconds through the experiments, including builds, setup
+and unrelated processes, below the 21,600-second experimental budget.
+The targeted i9 reduction was never earned on a paid arm. No request,
+adoption or claim on the physical machine. No claim of a cache or
+branch cause. The only hosted experiment was dispatch control.
+
+Checked #3872 still at ecaa416b4 and followed master through
+4eb72781b. #4013's single owner for two orders can change how an
+induced product is posted, but does not supply the missing timed IDs.
+The surviving conditional gain requires avoiding serial work on
+unseen gaps as well as paying for setup. Preserve the distinct
+nonclosing witness, reverse schedule law and count-position plan
+for other constructions. No production or shared pricing edits.

@@ -7,3 +7,4 @@
 'TextAnchors.flag_complete' does not depend on any axioms
 'TextAnchors.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TextAnchors.support_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TextAnchors.uncovered' depends on axioms: [propext, Classical.choice, Quot.sound]

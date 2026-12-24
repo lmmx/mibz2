@@ -50,9 +50,11 @@ window at each chain tail, with one seed on each closed cut component.
 Sliding back along the links gives every word and displacement. The
 overlapping bytes can share a tape. With s seeds and q = ceil(n/t)
 the one-pass count is K + st + q, including the real serial queries.
-The simpler reference recomputes the links, adding K probes. Bitmap
-work, base construction, posting the records, memory and output remain
-on top. K can equal n. No general sublinear running-time claim follows.
+The simpler reference recomputes the links, adding K probes. Even
+the one-pass 16-step code needs **another K rank operations** to
+post the records. Thus its 0.35136n map probes use 0.54704n rank
+operations including postings on the primary file. Bitmap scans,
+base construction, memory and output remain on top. K can equal n. No general sublinear running-time claim follows.
 
 ## Fresh whole-output comparison
 
@@ -118,6 +120,9 @@ indices 3276–3531 of a distinct Wikidata dump, outside #3872's c00.
 The policies are frozen from training. The independent references run
 on all 256 blocks including eight small ones. The direct integration
 takes its large-block branch on 248 and leaves the others to stock.
+[Decoded SHA-256 digests](data/blocks.tsv) are distinct across all
+431 primary blocks and these 256 blocks. This checks whole-block
+identity. Shared fragments and repeated substrings are expected.
 
 | Observation | Training | Primary holdback | Distinct tail |
 |---|---:|---:|---:|
@@ -298,6 +303,18 @@ the direct 16-step implementation was worth testing. Its measured
 base construction alone exceeded the total budget on the VM.
 See the [derivation](THEORY.md#l-free-selection-of-regular-spacing),
 [raw totals](data/envelope.txt) and [break-even bills](data/budget.txt).
+
+Can the constructor itself supply many anchors for free? Its backward
+chains and seed windows already expose stretches of consecutive rows.
+Give away **all** queries within H steps of a base cut in either
+direction, including alignment to the right text positions. Gaps still
+force queries. With 4.45 ns base probes, the selectable wall saving
+then rises to **at most 0.942%**, or 4.899% with free first touch.
+The latter is close to the 5% target and sensitive to prices. At
+1.33 ns the corresponding ceilings are 21.983% and 31.780%. The
+[gap argument](THEORY.md#l-giving-away-every-exposed-sample) covers
+these particular stretches. It leaves jumping across unseen gaps or
+answering several queries from one record open.
 
 ## Exactness and scope
 

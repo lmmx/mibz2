@@ -550,6 +550,43 @@ interactions nor bounds the performance of a different way to obtain
 the positions. The underlying block-level calibration and the split
 come from the [stock census](../../cost-map/results/block-costs.tsv).
 
+### L. Giving away every exposed sample
+
+The backward discovery steps lie at most H positions before a base
+cut. With the indicated clocks, a maximal chain ending before a gap
+ends at a base cut. Indeed, a cut required by reaching a *later* D
+forces the next row to reach the same D by monotonicity. The seed
+starts at the tail, or at a base cut in a closed component. Therefore
+its forward probes stay within H of D too.
+
+Give every sample in either range away. This even waives the cost of
+finding its global time. Between two consecutive D at distance g on
+the primitive circle there are max(0,g−2H−1) uncovered rows. Every
+consecutive H rows contain at least one sample because the time gaps,
+including the clipped gap back to the primary, are at most H. Disjoint
+windows within these uncovered rows thus require at least
+
+    floor(max(0,g−2H−1) / H) ≥ max(0,g−3H) / H
+
+charged queries, before the separate waiver for the initial lookup.
+These windows do not cross between gaps. Summing over gaps gives
+(n−K(3H))/H. Here an **upper** bound U on K is needed, so extend the
+previous secant to the right and the following one to the left, where
+available, taking the smaller value and also bounding by n and the
+next observation. This is the same concavity inequality with a
+different unknown. Round down to integer U and use
+
+    max(0, ceil((n−U(3H))/H) − 1).
+
+The same minimisation over even H is valid because increasing H by
+one also enlarges the free region. For H ≥ 257 waive every query as
+before. This relaxation leaves the cost of constructing the required
+cuts and seeding their chains intact. It does not give random access
+to another lane of a translated interval from a free visit to its
+representative. The example verifies the count on every nonempty cut
+pattern and every marked sampling subset through n=8. The script also
+checks the upper secants on individual gaps and longer combinations.
+
 ## Checked laws and their limits
 
 [Anchors.lean](Anchors.lean) uses Lean 4.37.1 with Std alone. Its stable
@@ -570,7 +607,8 @@ laws without assumptions about cycle length.
   and `disjoint` proves non-overlap for independently weighted positions,
   including zero-width count bytes.
 * `support_chord` proves the chord inequality for sums of truncated
-  gaps at any two bracketing horizons.
+  gaps at any two bracketing horizons. `uncovered` proves the integer
+  window inequality.
 
 These facts are conditional on the stated maps, tests and widths. They
 do not verify Rust, establish the equivalence of the machine parser,

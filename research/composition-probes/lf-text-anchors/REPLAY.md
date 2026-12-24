@@ -9,6 +9,7 @@ All the data files and the [frozen decisions](LOG.md) are local.
 ```sh
 cd research/composition-probes/lf-text-anchors
 python3 verify.py
+python3 panels.py
 python3 budget.py
 python3 envelope.py
 for s in price summary lower choose bound overlap pruned collapse schedule final weights fast16 forced
@@ -72,6 +73,7 @@ lbzip2 -n 2 -dc "$W/distinct.bz2" > "$W/distinct.raw"
 cd "$D"
 bash build.sh powers
 bash tail.sh "$W/distinct.bz2" "$W/distinct.raw" "$W/tail"
+python3 panels.py "$W/wiki.raw" "$W/tail.raw" | diff -u data/blocks.tsv -
 ```
 
 [tail.sh](tail.sh) checks the complete compressed and decoded hashes in

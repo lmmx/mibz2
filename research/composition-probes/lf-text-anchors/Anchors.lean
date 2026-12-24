@@ -330,6 +330,14 @@ theorem support_chord (gs : List Nat) (a u v : Nat) :
     have h := gap_chord a u v g
     omega
 
+/-- Remove h places at each side of a gap and the cut itself. The
+number of disjoint h-windows left pays the positive excess over 3h. -/
+theorem uncovered (g h : Nat) (pos : 0 < h) :
+    g - min (3*h) g ≤ h * ((g - 2*h - 1) / h) := by
+  have m := Nat.mod_lt (g - 2*h - 1) pos
+  have e := Nat.mod_add_div (g - 2*h - 1) h
+  omega
+
 end Gaps
 
 end TextAnchors
@@ -343,3 +351,4 @@ end TextAnchors
 #print axioms TextAnchors.flag_complete
 #print axioms TextAnchors.disjoint
 #print axioms TextAnchors.support_chord
+#print axioms TextAnchors.uncovered

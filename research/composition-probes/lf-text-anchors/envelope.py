@@ -44,13 +44,62 @@ def toy():
             assert interpolate(k, t) <= sum(min(g, t) for g in gaps)
 
 
-def regular(n, k, a):
+def upper(n, k, t):
+    """Upper bound by extending either neighboring secant away from its chord."""
+    assert t >= 1
+    if t in k:
+        return k[t]
+    a = min(256, 1 << (t.bit_length() - 1))
+    b = 2 * a
+    u = n
+    if a >= 2:
+        u = min(u, k[a] + (t-a) * (k[a]-k[a//2]) // (a//2))
+    if b <= 256:
+        u = min(u, k[b])
+    if 2*b <= 256:
+        u = min(u, k[b] - ((b-t)*(k[2*b]-k[b]) + b-1) // b)
+    return u
+
+
+def windows(n, k, h):
+    # Give away every start within h of D and also the initial lookup.
+    holes = n - upper(n, k, 3*h)
+    return max(0, (holes + h-1) // h - 1)
+
+
+def check_windows():
+    for g in range(1, 775):
+        k = {h: min(g, h) for h in DYADIC}
+        for t in range(1, 3*256+1):
+            assert min(g, t) <= upper(g, k, t) <= g
+    for gaps in ([4, 13, 90, 1003], [300, 241, 189, 301], [50] * 40):
+        n = sum(gaps)
+        k = {h: sum(min(g, h) for g in gaps) for h in DYADIC}
+        for h in range(1, 257):
+            disjoint = sum(max(0, g-2*h-1)//h for g in gaps)
+            assert windows(n, k, h) <= max(0, disjoint-1)
+    # All cut patterns up to rotations, all sample sets containing time zero.
+    for n in range(1, 9):
+        for mask in range(1, 1 << n):
+            D = {i for i in range(n) if mask >> i & 1}
+            k = {h: len({(i-j) % n for i in D for j in range(min(h, n))}) for h in DYADIC}
+            dist = [min(min((i-d) % n, (d-i) % n) for d in D) for i in range(n)]
+            for samples in range(1, 1 << n, 2):
+                times = [i for i in range(n) if samples >> i & 1]
+                h = max(e-s for s, e in zip(times, times[1:]+[n], strict=True))
+                cold = sum(dist[i] > h for i in times[1:])
+                assert windows(n, k, h) <= cold
+
+
+def regular(n, k, a, free=False):
     # All charges in ps. For the same A=ceil(H/2), the even H is cheaper.
     first = 294 * k[1] + 100 * n
     best = a * k[256] + 294 * k[128]  # A >= 129, all queries waived
     for lo in range(1, 129):
+        h = 2 * lo
+        q = windows(n, k, h) if free else (n - 1) // h
         bill = (a * interpolate(k, 2 * lo - 1) + 294 * interpolate(k, lo)
-                + 4450 * ((n - 1) // (2 * lo)))
+                + 4450 * q)
         best = min(best, bill)
     return first + best
 
@@ -97,15 +146,20 @@ def scenarios():
             n = items[16, 0, 0]["n"]
             for a, key in ((1330, "fast"), (4450, "serial")):
                 any_regular = regular(n, k[i], a)
+                discount = regular(n, k[i], a, True)
+                assert 0 < discount <= any_regular
                 six = min(o[key] for o in items.values())
                 for (h, rule, _), o in items.items():
                     if rule == 0:
                         assert any_regular <= o["reg_" + key] <= o[key]
-                yield name, i, key, {"regular": any_regular, "six": six, "fixed16": items[16, 0, 0][key]}
+                yield name, i, key, {
+                    "regular": any_regular, "exposed": discount, "six": six, "fixed16": items[16, 0, 0][key],
+                }
 
 
 def report():
     toy()
+    check_windows()
     price, reserve, other = credit()
     data = list(scenarios())
     assert set(price) == {i for _, i, _, _ in data} and len(data) == 466
@@ -113,7 +167,7 @@ def report():
           "non-Open excluded", round(other, 5), "touch", round(touch, 4), "5% target", round(target, 4))
     print("tariff choice touch wins_train wins_held selected saved_core_ms whole_pct")
     for key in ("serial", "fast"):
-        for rule in ("regular", "six", "fixed16"):
+        for rule in ("regular", "exposed", "six", "fixed16"):
             for label, weight in (("reserved", 1), ("waived", 0)):
                 best = [(name, max(0.0, price[i] - weight * reserve[i] - cost[rule] / 1000))
                         for name, i, a, cost in data if a == key]
