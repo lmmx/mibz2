@@ -1,0 +1,61 @@
+## 1. F2 acquisition allowance A = 119.16 - K (+ R7 per-copy bounds check 0.95 moved into K)
+  K floor (R4 env. copies 19.43 + CRC 10.09 + reads)      29.71 -> A  88.50 ms = 5.84 ns/run
+  K OPL inventor                                          34.09 -> A  84.12 ms = 5.56 ns/run
+  K OPL check (central; defines A_10)                     47.15 -> A  71.06 ms = 4.69 ns/run
+  K OPL check high                                        54.10 -> A  64.11 ms = 4.23 ns/run
+
+## 2. Intra-block multi-chain gap-arithmetic window (R5 W6-1, R8 intra-block-chains)
+  table 13.02; B2 selects 15,141,369
+  (a) text-order exact all-parse LB (R5 dp_full, k_c = 2 per crossing, search+insert per copy), chord bound:
+    L1 CA 0.67                                 p 0.67: LB >=  43.55 (8 blk  43.71); + h_min + D0 floor =  47.37 (room +24.64); realised D0 + ctrl =  54.48 (room +17.53)
+    MLP mix 4B/run own L2 (N1) 1.86            p 1.86: LB >=  69.65 (8 blk  70.02); + h_min + D0 floor =  73.47 (room  -1.46); realised D0 + ctrl =  80.59 (room  -8.58)
+    L2 CA 1.33                                 p 1.33: LB >=  59.68 (8 blk  59.96); + h_min + D0 floor =  63.50 (room  +8.51); realised D0 + ctrl =  70.61 (room  +1.40)
+    kt16 VM floor 2.07 + i9 miss 0.169x3.12    p 2.60: LB >=  83.52 (8 blk  84.00); + h_min + D0 floor =  87.35 (room -15.34); realised D0 + ctrl =  94.46 (room -22.45)
+    kt16 VM floor 2.16 + miss                  p 2.69: LB >=  85.22 (8 blk  85.71); + h_min + D0 floor =  89.04 (room -17.03); realised D0 + ctrl =  96.15 (room -24.14)
+    P9.3 2.85 + miss                           p 3.38: LB >=  98.15 (8 blk  98.76); + h_min + D0 floor = 101.98 (room -29.97); realised D0 + ctrl = 109.09 (room -37.08)
+  (b) order-free: B2 x p + table + inserts 20.14 + row log 10.69 + search 0.15r x p + h_min + D0
+    L1 CA 0.67                                : D0 floor  59.34 (room +12.67); realised D0+ctrl  66.46 (room  +5.55); floor-K rooms +30.11 / +22.99
+    MLP mix 4B/run own L2 (N1) 1.86           : D0 floor  80.06 (room  -8.05); realised D0+ctrl  87.18 (room -15.17); floor-K rooms  +9.39 /  +2.27
+    L2 CA 1.33                                : D0 floor  70.84 (room  +1.17); realised D0+ctrl  77.95 (room  -5.94); floor-K rooms +18.61 / +11.50
+    kt16 VM floor 2.07 + i9 miss 0.169x3.12   : D0 floor  92.90 (room -20.89); realised D0+ctrl 100.01 (room -28.00); floor-K rooms  -3.45 / -10.56
+    kt16 VM floor 2.16 + miss                 : D0 floor  94.47 (room -22.46); realised D0+ctrl 101.58 (room -29.57); floor-K rooms  -5.02 / -12.13
+    P9.3 2.85 + miss                          : D0 floor 106.48 (room -34.47); realised D0+ctrl 113.60 (room -41.59); floor-K rooms -17.03 / -24.15
+  (a'/b') consumer K floor 29.71 (no RLE1): A = 89.45; rooms [dp chord: D0 floor / realised] [order-free: D0 floor / realised]
+    L1 CA 0.67                                : +42.08 / +34.97   +30.11 / +22.99
+    MLP mix 4B/run own L2 (N1) 1.86           : +15.98 /  +8.86    +9.39 /  +2.27
+    L2 CA 1.33                                : +25.95 / +18.84   +18.61 / +11.50
+    kt16 VM floor 2.07 + i9 miss 0.169x3.12   :  +2.10 /  -5.01    -3.45 / -10.56
+    kt16 VM floor 2.16 + miss                 :  +0.41 /  -6.70    -5.02 / -12.13
+    P9.3 2.85 + miss                          : -12.53 / -19.64   -17.03 / -24.15
+  (a'/b') consumer K OPL 34.09 (fused settle 14.66): A = 85.07; rooms [dp chord: D0 floor / realised] [order-free: D0 floor / realised]
+    L1 CA 0.67                                : +37.70 / +30.59   +25.73 / +18.61
+    MLP mix 4B/run own L2 (N1) 1.86           : +11.60 /  +4.48    +5.01 /  -2.11
+    L2 CA 1.33                                : +21.57 / +14.46   +14.23 /  +7.12
+    kt16 VM floor 2.07 + i9 miss 0.169x3.12   :  -2.28 /  -9.39    -7.83 / -14.94
+    kt16 VM floor 2.16 + miss                 :  -3.97 / -11.08    -9.40 / -16.51
+    P9.3 2.85 + miss                          : -16.91 / -24.02   -21.41 / -28.53
+  break-even select (all-in incl. miss and control), K 47.15: 0.99 ns (VM kt16 pure-lookup floor 2.07-2.16 before i9 misses and control)
+  break-even select (all-in incl. miss and control), K OPL 34.09: 1.74 ns (VM kt16 pure-lookup floor 2.07-2.16 before i9 misses and control)
+  break-even select (all-in incl. miss and control), K floor 29.71: 1.99 ns (VM kt16 pure-lookup floor 2.07-2.16 before i9 misses and control)
+  dp-chord break-even access price (text order, realised D0), K 47.15: 1.40 ns
+  dp-chord break-even access price (text order, realised D0), K OPL 34.09: 2.10 ns
+  dp-chord break-even access price (text order, realised D0), K floor 29.71: 2.33 ns
+
+## 3. Certificate charge for non-orbit-local constructors (R7 cycle-certificate + check)
+  H floor chase_k4 0.450 x (r-1) [premise: >=1 dependent access/op]        6.81 -> A_10 left  65.20 (4.31 ns/run)
+  full-t check stream floor (check)                                        7.55 -> A_10 left  64.46 (4.26 ns/run)
+  full-t check at floors (check)                                          28.00 -> A_10 left  44.01 (2.91 ns/run)
+  Open split w/o spelling at floors (cheapest exact found)                55.51 -> A_10 left  16.50 (1.09 ns/run)
+
+## 4. Forward band family (P11.1 measured kt16 floor projection, all-in 0.47-0.53 C0)
+  stage pf replaced    47.84: saving 1.66..6.88 ms = 0.21..0.85 bar
+  V6 replaced          43.33: saving 1.50..6.24 ms = 0.19..0.77 bar
+
+## 5. Composition (groups: C construction max; V-wide max; W wiring; V-lit; S settle)
+  skeptical central: C forward family (P11.1 central 0.50 C0, V6) 3.87, W qfree A2 composed (R5 N5) 2.10, V-wide max (C-thin forest DP, R5/R6) 3.40, V-lit identifier-core D2 (price-conditional STOP) 2.18, S settle-algebra (STOP at every price row) 0.00
+  sum 11.55 x (1 - 0.1641) = 9.65 ms = 13.8% of 69.74; worst defensible 0
+  R7 adds no lever: run-signature best exact -5.26 (ceiling +1.88), pair-quotient -15..-36.7, certificates/delivery are costs
+
+## 6. R7 STOP margins
+  run-signature W=1 symmetric Model C: net -5.26; free registration+reverse +1.88 vs bar 8.052 / haircut 9.63
+  pair-quotient T5 pairing cap 2.23-5.45 vs bar 8.052; Q1 steps +3,333,162 x 4.50..11.00 = 15.0..36.7 ms cost

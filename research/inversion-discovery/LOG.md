@@ -36,3 +36,7 @@
   spell_settle is the binding stage up to T2; native lane EMPTY). Checkpointed. Next: a narrow round R9 from the
   checked ranker seeds W7-1, W7-2 and W7-3; W7-4 is already covered by R8.
 - 2026-12-24 ~20:45Z: launched R9 (wf_f0002c8b-273): 3 inventors + 3 checks from R6 seeds W7-1..W7-3.
+- 2026-12-24 ~20:55Z: wave 7 completed. Its ranker found that the R8 intra-block premise omitted the source side,
+  closing that window at realised select prices; the correction is routed to R8's checker through MANIFEST. F2's
+  swing premise is the consumer K, which has never been measured. Next: a principal native decision measurement of K
+  (paired VM ratio, reject-only), and R10 = W8-1 (resume-acquisition lower bound).

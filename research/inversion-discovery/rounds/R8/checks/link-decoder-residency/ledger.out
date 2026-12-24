@@ -1,0 +1,24 @@
+room 15.27 ms = 0.5748 ns/row
+zero-miss m x mlp_l1 10T 0.6700: 17.80 ms, margin -2.53
+zero-miss m x mlp_l1 1T 0.6000: 15.94 ms, margin -0.67
+zero-miss m x chase_k4 1T 0.4500: 11.96 ms, margin +3.31
+zero-miss m x chase_k4 x(0.67/0.60) 0.5025: 13.35 ms, margin +1.92
+K1 e2.0 OPT32 f1 0.291-0.302; p1 0.450, CAL, f2=0, spell free: chase 14.90 ms, left for decode +0.37 = +0.0141 ns/row
+K1 e2.0 OPT32 f1 0.291-0.302; p1 0.503, CAL, f2=0, spell free: chase 16.12 ms, left for decode -0.85 = -0.0318 ns/row
+K1 e1.0 OPT32 f1 0.162-0.176; p1 0.450, CAL, f2=0, spell free: chase 13.59 ms, left for decode +1.68 = +0.0632 ns/row
+K1 e1.0 OPT32 f1 0.162-0.176; p1 0.503, CAL, f2=0, spell free: chase 14.89 ms, left for decode +0.38 = +0.0144 ns/row
+K1 e0.5 OPT32 f1 0.039-0.052; p1 0.450, CAL, f2=0, spell free: chase 12.35 ms, left for decode +2.92 = +0.1098 ns/row
+K1 e0.5 OPT32 f1 0.039-0.052; p1 0.503, CAL, f2=0, spell free: chase 13.72 ms, left for decode +1.55 = +0.0582 ns/row
+K4 e2.0 OPT32 f1 0.324-0.353; p1 0.450, CAL, f2=0, spell free: chase 15.23 ms, left for decode +0.04 = +0.0015 ns/row
+K4 e2.0 OPT32 f1 0.324-0.353; p1 0.503, CAL, f2=0, spell free: chase 16.43 ms, left for decode -1.16 = -0.0436 ns/row
+K4 e1.0 OPT32 f1 0.188-0.212; p1 0.450, CAL, f2=0, spell free: chase 13.85 ms, left for decode +1.42 = +0.0535 ns/row
+K4 e1.0 OPT32 f1 0.188-0.212; p1 0.503, CAL, f2=0, spell free: chase 15.13 ms, left for decode +0.14 = +0.0052 ns/row
+K4 e0.5 OPT32 f1 0.048-0.064; p1 0.450, CAL, f2=0, spell free: chase 12.44 ms, left for decode +2.83 = +0.1066 ns/row
+K4 e0.5 OPT32 f1 0.048-0.064; p1 0.503, CAL, f2=0, spell free: chase 13.80 ms, left for decode +1.47 = +0.0552 ns/row
+K12 e2.0 OPT32 f1 0.413-0.428; p1 0.450, CAL, f2=0, spell free: chase 16.12 ms, left for decode -0.85 = -0.0322 ns/row
+K12 e2.0 OPT32 f1 0.413-0.428; p1 0.503, CAL, f2=0, spell free: chase 17.27 ms, left for decode -2.00 = -0.0753 ns/row
+K12 e1.0 OPT32 f1 0.248-0.271; p1 0.450, CAL, f2=0, spell free: chase 14.46 ms, left for decode +0.81 = +0.0306 ns/row
+K12 e1.0 OPT32 f1 0.248-0.271; p1 0.503, CAL, f2=0, spell free: chase 15.70 ms, left for decode -0.43 = -0.0163 ns/row
+K12 e0.5 OPT32 f1 0.064-0.084; p1 0.450, CAL, f2=0, spell free: chase 12.60 ms, left for decode +2.67 = +0.1005 ns/row
+K12 e0.5 OPT32 f1 0.064-0.084; p1 0.503, CAL, f2=0, spell free: chase 13.96 ms, left for decode +1.31 = +0.0494 ns/row
+1 B/row all-blocks-fit compulsory per run: 0.027415755157545418

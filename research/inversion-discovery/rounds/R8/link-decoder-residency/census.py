@@ -10,6 +10,8 @@ Inputs (no captures): cost-map block-costs.tsv (m, bands, bands_short, bands_lon
   lr_bands   retained subcolumn L_R (1 B/row) + 16 B per band (Q by select on L_R; select samples extra)
   runs2      the run records themselves, 2 B per record (input of Runs->Output)
   mv8        an 8 B/run move/select table over maximal runs (R5 N1 table)
+  pk_aux     PK: ceil(log2 m_b)-bit successor + code-run bitmap (1 bit/row) + u16 prefix per 64 rows + 2 B per band
+  ef_aux     EF(Q) at 7.86 bit/row (max of 16 sampled blocks, entropy.jsonl) + band-rank aux (1 bit + u16/64 rows) + 8 B per band
 Usage: python3 census.py > census.out
 """
 import csv, math
@@ -23,7 +25,7 @@ man = {int(r['id']): r for r in csv.DictReader(open(MF), delimiter='\t')}
 assert len(rows) == 233
 KiB = 1024
 L2, L1 = 256 * KiB, 32 * KiB
-rep = {k: [] for k in ('open4', 'succbits', 'minexpl', 'q16bands', 'lr_bands', 'runs2', 'mv8')}
+rep = {k: [] for k in ('open4', 'succbits', 'minexpl', 'q16bands', 'lr_bands', 'runs2', 'mv8', 'pk_aux', 'ef_aux')}
 mb, rb = [], []
 for r in rows:
     b = int(r['block']); m = int(r['m']); bands = int(r['bands'])
@@ -39,6 +41,8 @@ for r in rows:
     rep['lr_bands'].append(m + 16 * bands)
     rep['runs2'].append(2 * rec)
     rep['mv8'].append(8 * rr)
+    rep['pk_aux'].append(m * (sb / 8 + 0.15625) + 2 * bands)
+    rep['ef_aux'].append(m * (7.86 / 8 + 0.15625) + 8 * bands)
 mb = np.array(mb); rb = np.array(rb)
 print(f'blocks 233; m_b median {int(np.median(mb))} p90 {int(np.percentile(mb,90))} max {mb.max()} min {mb.min()} sum {mb.sum()}')
 print(f'r_b median {int(np.median(rb))} p90 {int(np.percentile(rb,90))} max {rb.max()} sum {rb.sum()}; m/r x1 {mb.sum()/rb.sum():.4f}')

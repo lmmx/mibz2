@@ -83,8 +83,45 @@ def census(b, T_, tau, seg, a, psv, nsv, run_rows, sizes=(256, 192, 128)):
     g = np.where(err <= 3, err, 2 * np.ceil(np.log2(np.maximum(err, 1))))
     loads_i = np.where(fwd | bwd, 1 + g, 1)
     res["loads_interp_mean"] = float(loads_i.mean())
+    # tier 2: predicted jump |lp - la| >= 4 -> row directory dirL[y >> 9] (2 B per 512 rows, ~3.5 KiB, L1) giving
+    # the line holding row k*512 and the next; interpolate inside; the directory read is priced as one more
+    # lane-step (a per-lane load, not free)
+    G = 512
+    nb_ = (n + G - 1) // G
+    dirL = np.searchsorted(Fb, np.arange(nb_ + 1) * G, side="right") - 1
+    dirL = np.clip(dirL, 0, nl - 1)
+    kq = y // G
+    l0 = dirL[kq]; l1 = dirL[np.minimum(kq + 1, nb_)]
+    lp2 = l0 + ((y - kq * G) * (l1 - l0 + 1)) // G
+    lp2 = np.clip(lp2, l0, l1)
+    err2 = np.abs(lb - lp2)
+    g2 = np.where(err2 <= 3, err2, 2 * np.ceil(np.log2(np.maximum(err2, 1))))
+    far = np.abs(lp - la) >= 4
+    loads_t = np.where(far, 2 + g2, loads_i)
+    res["far_share"] = float(far.mean())
+    res["loads_tier2_mean"] = float(loads_t.mean())
+    res["tier2_err_hist"] = np.bincount(np.minimum(np.where(far, err2, 0), 9), minlength=10).tolist()
+    res["dir_KiB"] = 2 * (nb_ + 1) / 1024
     res["interp_err_hist"] = np.bincount(np.minimum(np.where(fwd | bwd, err, 0), 9), minlength=10).tolist()
     res["interp_gt1"] = float(((fwd | bwd) & (err >= 1)).mean())
+    # the same interpolation predictor from EACH side's nearest decoded row (a parse's copy fixes the side; its
+    # source row is at least as far as that side's nearest, so 'min' is a floor and 'side-blind' a central guess)
+    per_side = []
+    for dl in (d_lo, d_hi):
+        okd = np.abs(dl) < (1 << 39)
+        las = np.where(okd, lb - np.where(okd, dl, 0), lb)
+        Ws = Fe[las] - Fb[las]
+        fw = okd & (y >= Fe[las]); bw = okd & (y < Fb[las])
+        lps = np.where(fw, las + (-(-(y - Fe[las] + 1) // Ws)), np.where(bw, las - (-(-(Fb[las] - y) // Ws)), las))
+        lps = np.clip(lps, 0, nl - 1)
+        es = np.abs(lb - lps)
+        gs = np.where(es <= 3, es, 2 * np.ceil(np.log2(np.maximum(es, 1))))
+        per_side.append((np.where(fw | bw, 1 + gs, 1).astype(float), okd))
+    (a0, o0), (a1, o1) = per_side
+    both = o0 & o1
+    res["loads_interp_minside"] = float(np.where(both, np.minimum(a0, a1), np.where(o0, a0, a1)).mean())
+    res["loads_interp_maxside"] = float(np.where(both, np.maximum(a0, a1), np.where(o0, a0, a1)).mean())
+    res["loads_interp_blind"] = float(np.where(both, 0.5 * (a0 + a1), np.where(o0, a0, a1)).mean())
     adx = np.maximum(np.where(np.abs(d_lo) < (1 << 39), np.abs(d_lo), -1),
                      np.where(np.abs(d_hi) < (1 << 39), np.abs(d_hi), -1))
     adx = np.where(adx < 0, adl, adx)       # worse existing side

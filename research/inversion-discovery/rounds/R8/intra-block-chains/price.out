@@ -1,0 +1,35 @@
+## table residency over all 233 blocks (F4 lines, B/run interpolated from the sample)
+p50 r_b 56032: 4.377 B/run, 239.5 KiB
+p90 r_b 99380: 4.200 B/run, 407.6 KiB
+p100 r_b 179972: 4.130 B/run, 725.9 KiB
+blocks with table <= 256 KiB: 152/233 holding 0.540 of runs
+blocks with table <= 192 KiB: 0/233 holding 0.000 of runs
+run-weighted miss share over 233 blocks: 256 KiB 0.1685, 192 KiB 0.3070, 128 KiB 0.5288
+(sample of 11 blocks, event-weighted: {'256': 0.3258729055011316, '192': 0.4681721656438072, '128': 0.6437551017004104})
+loads/select (M2C16K1024): floor (better side) 1.1561, side-blind 1.3628, worse side 1.5695; event efficiency 0.9113; z ratio (i) 1.0142
+realised select excl. misses (kill line 2.5 ns): floor 2.443, central 2.957, pess 3.490
+per select all-in: floor 2.969 ns, central 3.822 ns, pess 4.881 ns
+consumer delta M2C16K1024 vs seq (sample): copy classes +0.0037, source-distance classes +0.0379
+
+## ledger vs A_10 = 72.01 ms x1 pf (consumer K 47.15 already inside the 119.16 cap)
+| item | floor | central | pess | basis |
+|---|---:|---:|---:|---|
+| B2 first-visit selects (r - 1) | 44.95 | 57.87 | 73.91 | census loads x K-T16 lane-step 2.07-2.16 (P11.1) + F4 decode CA 0.05-0.10 + miss x 3.12 (i9p:4968-4961) / lane eff |
+| parse crossings beyond B2 | 0.00 | 5.61 | 26.75 | 0 / dpc0 +0.097 r / lz77 +0.362 r (R5 parse-vs-ranks sweep), same select price |
+| table build from runs | 13.02 | 17.50 | 26.34 | r x pass1_thin_run 0.86 (i9p:5167, R5 CA) [+ psum_avx2 0.296/run s5] / Pass-1 bottom-up 21.86 (R3) + psum |
+| anchors (K=1024 width-1 rows/block, slot flags) | 0.00 | 0.78 | 2.65 | fused in build (0) / 1 uop per run x 0.0513 (R4 A-uop) / separate cmp8_ssse3 0.175 per run (s5) |
+| D0 stitch, segment-relative sources (R7) | 2.75 | 8.45 | 14.14 | R7 segment-stitch-delivery E 1.81-5.41, C per start 3.65-20 ns at 238.6K starts, P psum, RB 0-3.89 |
+| source-restriction penalty (i), consumer side | 0.07 | 0.81 | 1.62 | consumer delta (copy length class; + source written-distance class) x K copies 19.43 (OPL); pess 2x (CA) |
+| tau-order consumer: settle as a separate text-order pass | 1.26 | 3.77 | 6.35 | n x re-read 0.006 (seq_read_l1l2_byte i9p:4874) .. 0.0303 (seq_read_dram_byte 10T wall i9p:4881); settle itself in K |
+| closure / malformed-input checks | 0.00 | 0.51 | 1.02 | R7 cycle-certificate closure contract: fused 0 .. z x cmp8 0.175 = 1.02; Q1 gcd ~0.001 (R1) |
+| **subtotal** | **62.05** | **95.30** | **152.79** | |
+floor: residual for parse acquisition + per-phrase handling = 9.96 ms = 1.69 ns per phrase (z' = 5.907M) = 0.658 ns per run
+central: residual for parse acquisition + per-phrase handling = -23.29 ms = -3.94 ns per phrase (z' = 5.907M) = -1.538 ns per run
+pess: residual for parse acquisition + per-phrase handling = -80.78 ms = -13.67 ns per phrase (z' = 5.907M) = -5.335 ns per run
+one mispredict per phrase (3.65 ns, i9p:5146) = 21.56 ms
+
+## reproduction of the task's premise line (R5 N1 miss 0.169, 4 B/run, one block owns L2)
+15.14M x (2.07 + 0.169 x 3.12) + 13.02 = 52.34 ms
+15.14M x (2.16 + 0.169 x 3.12) + 13.02 = 53.71 ms
+same with this census (floor loads 1.156, run-weighted miss 0.168): 57.21 .. 58.79 ms
+scope 'table owns L2' (152 blocks, 0.540 of runs): miss 0.0700
