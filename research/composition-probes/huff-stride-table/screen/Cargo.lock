@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "hlc-huff-screen"
+name = "huff-stride-screen"
 version = "0.0.0"

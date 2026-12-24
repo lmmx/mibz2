@@ -1,0 +1,70 @@
+## /tmp/hlc/wikidata.dump parity Some(0): 9605711 symbols, 73140 runs, 61872 slow steps, 654 used tables
+tables of >= 16 groups: 522 holding 99.6% of groups
+tables of >= 32 groups: 522 holding 99.6% of groups
+tables of >= 64 groups: 522 holding 99.6% of groups
+tables of >= 128 groups: 476 holding 97.2% of groups
+tables of >= 256 groups: 368 holding 87.3% of groups
+B	K	steps	syms_a_step	steps_vs_A	chain_cycles_vs_A
+10	3	4619072	2.080	1.0000	1.0000
+11	3	4321682	2.223	0.9356	0.9356
+11	4	4127926	2.327	0.8937	0.8937
+12	3	3919245	2.451	0.8485	0.8582
+12	4	3682049	2.609	0.7971	0.8063
+13	4	3398087	2.827	0.7357	0.7441
+13	6	3268642	2.939	0.7076	0.7158
+## /tmp/hlc/text.dump parity None: 18443704 symbols, 212277 runs, 188763 slow steps, 312 used tables
+tables of >= 16 groups: 312 holding 100.0% of groups
+tables of >= 32 groups: 312 holding 100.0% of groups
+tables of >= 64 groups: 312 holding 100.0% of groups
+tables of >= 128 groups: 312 holding 100.0% of groups
+tables of >= 256 groups: 311 holding 99.9% of groups
+B	K	steps	syms_a_step	steps_vs_A	chain_cycles_vs_A
+10	3	8515143	2.166	1.0000	1.0000
+11	3	7936683	2.324	0.9321	0.9321
+11	4	7370058	2.503	0.8655	0.8655
+12	3	7461368	2.472	0.8762	0.8863
+12	4	6780268	2.720	0.7963	0.8054
+13	4	6345102	2.907	0.7452	0.7537
+13	6	6005260	3.071	0.7052	0.7134
+## /tmp/hlc/records.dump parity None: 38399687 symbols, 587072 runs, 335042 slow steps, 258 used tables
+tables of >= 16 groups: 258 holding 100.0% of groups
+tables of >= 32 groups: 258 holding 100.0% of groups
+tables of >= 64 groups: 258 holding 100.0% of groups
+tables of >= 128 groups: 258 holding 100.0% of groups
+tables of >= 256 groups: 258 holding 100.0% of groups
+B	K	steps	syms_a_step	steps_vs_A	chain_cycles_vs_A
+10	3	38399687	1.000	1.0000	1.0000
+11	3	38399687	1.000	1.0000	1.0000
+11	4	38399687	1.000	1.0000	1.0000
+12	3	38386919	1.000	0.9997	1.0112
+12	4	38386919	1.000	0.9997	1.0112
+13	4	38297856	1.003	0.9973	1.0088
+13	6	38297856	1.003	0.9973	1.0088
+## /tmp/hlc/random.dump parity None: 31998051 symbols, 368735 runs, 113208 slow steps, 216 used tables
+tables of >= 16 groups: 216 holding 100.0% of groups
+tables of >= 32 groups: 216 holding 100.0% of groups
+tables of >= 64 groups: 216 holding 100.0% of groups
+tables of >= 128 groups: 215 holding 100.0% of groups
+tables of >= 256 groups: 212 holding 99.9% of groups
+B	K	steps	syms_a_step	steps_vs_A	chain_cycles_vs_A
+10	3	31997775	1.000	1.0000	1.0000
+11	3	31997548	1.000	1.0000	1.0000
+11	4	31997548	1.000	1.0000	1.0000
+12	3	31966843	1.001	0.9990	1.0105
+12	4	31966843	1.001	0.9990	1.0105
+13	4	31499577	1.016	0.9844	0.9957
+13	6	31499577	1.016	0.9844	0.9957
+## /tmp/hlc/runs.dump parity None: 247973 symbols, 2218 runs, 649 slow steps, 12 used tables
+tables of >= 16 groups: 12 holding 100.0% of groups
+tables of >= 32 groups: 11 holding 99.5% of groups
+tables of >= 64 groups: 10 holding 98.8% of groups
+tables of >= 128 groups: 7 holding 92.7% of groups
+tables of >= 256 groups: 5 holding 86.3% of groups
+B	K	steps	syms_a_step	steps_vs_A	chain_cycles_vs_A
+10	3	163202	1.519	1.0000	1.0000
+11	3	156590	1.584	0.9595	0.9595
+11	4	149506	1.659	0.9161	0.9161
+12	3	141979	1.747	0.8700	0.8800
+12	4	135383	1.832	0.8295	0.8391
+13	4	127187	1.950	0.7793	0.7883
+13	6	120990	2.050	0.7414	0.7499

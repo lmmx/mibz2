@@ -1,118 +1,81 @@
-//! hot-loop-chain-huffman: critical-path screen of `Huff::decode_run` on a copied kernel.
+//! Paid screen of the stride table (../CONTRACT.md). Every arm starts from a block's code lengths:
+//! arm A is production's `Huff::build_into` and `decode_runs`, verbatim (src/a, a3dff72abe, whose
+//! huff.rs, bits.rs and block.rs equal master's at 8cc3954e apart from visibility); the others
+//! build stride tables too. `*b` arms time construction alone.
 //!
-//! Input: every `decode_runs` call (one a block) of a single-threaded `mibz2::decode`, captured
-//! by the throwaway patch `../capture.patch` (env `HLC_DUMP`): the block's coalesced selector
-//! runs, its used `Huff` tables bit for bit, the reader state and the input bytes it reads.
-//! Arm A is the verbatim `Huff::decode_run` (src/huff.rs at a3dff72abe) driven by a verbatim
-//! `decode_runs_inner` under the same BMI2 `target_feature` wrapper as src/block.rs. Every
-//! other arm is checked exact against A (symbols, `256` positions, end reader state and
-//! result) on every block before it is timed.
-//!
-//!   hlc-huff-screen ROUNDS ARMS DUMP...
+//!   huff-stride-screen ROUNDS ARMS DUMP...
+//!   HST_PARITY=0|1  even or odd blocks only      HST_FUZZ=N  N malformed cases a corpus
 #![allow(clippy::too_many_arguments)]
 mod a;
+mod dump;
 mod sink;
+mod stride;
 mod variants;
 
 use a::bits::Reg;
 use a::huff::{Huff, Patches, SymSink, CHUNK_LEN, GROUP};
 use a::ErrorKind;
+use dump::{Block, MAX_GROUPS};
 use sink::SymBuf;
 use std::time::Instant;
+use stride::Book;
 
-pub(crate) const MAX_GROUPS: usize = 6;
+type Out = (Result<(), ErrorKind>, Reg);
 
-pub(crate) struct Block {
-    runs: Vec<(u8, u16)>,
+struct Scratch {
     tables: Box<[Huff; MAX_GROUPS]>,
-    r0: Reg,
-    data: Vec<u8>,
-    end: Reg,
-    ok: bool,
+    books: Box<[Book; MAX_GROUPS]>,
+    chunk: Box<[u8; CHUNK_LEN]>,
+    patches: Box<Patches>,
+    syms: SymBuf,
 }
 
-fn load(path: &str, out: &mut Vec<Block>) {
-    let d = std::fs::read(path).unwrap();
-    let mut i = 0usize;
-    macro_rules! rd {
-        ($t:ty) => {{
-            let n = std::mem::size_of::<$t>();
-            let v = <$t>::from_le_bytes(d[i..i + n].try_into().unwrap());
-            i += n;
-            v
-        }};
-    }
-    while i < d.len() {
-        assert_eq!(&d[i..i + 4], b"HLC1");
-        i += 4;
-        let n_runs = rd!(u32) as usize;
-        let mut runs = Vec::with_capacity(n_runs);
-        for _ in 0..n_runs {
-            let g = d[i];
-            i += 1;
-            runs.push((g, rd!(u16)));
+/// production's gates (src/block.rs: PAIR_GATE_SEL, TRIPLE_GATE_SEL)
+fn gates(b: &Block) -> (bool, bool) {
+    (b.n_sel >= 64, b.n_sel >= 1024)
+}
+
+fn build_a(b: &Block, tables: &mut [Huff; MAX_GROUPS]) {
+    let (pairs, triples) = gates(b);
+    for (t, lens) in tables.iter_mut().zip(&b.lens) {
+        if !lens.is_empty() {
+            t.build_into(lens, pairs, triples);
         }
-        let used = d[i];
-        i += 1;
-        let mut tables: Box<[Huff; MAX_GROUPS]> = Box::new(std::array::from_fn(|_| Huff::default()));
-        for (g, t) in tables.iter_mut().enumerate() {
-            if (used >> g) & 1 != 0 {
-                *t = Huff::from_dump(&d, &mut i);
+    }
+}
+
+fn build_s(b: &Block, books: &mut [Book; MAX_GROUPS]) {
+    let (pairs, triples) = gates(b);
+    let mut groups = [0usize; MAX_GROUPS];
+    for &(g, n) in &b.runs {
+        groups[g as usize] += n as usize;
+    }
+    for ((t, lens), &n) in books.iter_mut().zip(&b.lens).zip(&groups) {
+        if !lens.is_empty() {
+            t.h.build_into(lens, pairs, triples);
+            t.on = false;
+            if triples {
+                t.build_stride(lens, n);
             }
         }
-        let buf = rd!(u64);
-        let live = rd!(u32);
-        let orig_len = rd!(u64) as usize;
-        let dumped = rd!(u64) as usize;
-        // the decode reads nothing past `dumped` (its end position plus 64); the rest of the
-        // window only decides `decode_runs_inner`'s `take` split, whose largest need is
-        // 18002 * 125 + 16 bytes, so zeros up to that bound reproduce every decision
-        let len = orig_len.min(dumped + 18_002 * 125 + 64);
-        let mut data = vec![0u8; len];
-        data[..dumped].copy_from_slice(&d[i..i + dumped]);
-        i += dumped;
-        let epos = rd!(u64) as usize;
-        let ebuf = rd!(u64);
-        let elive = rd!(u32);
-        let ok = d[i] != 0;
-        i += 1;
-        out.push(Block {
-            runs,
-            tables,
-            r0: Reg { pos: 0, buf, live },
-            data,
-            end: Reg { pos: epos, buf: ebuf, live: elive },
-            ok,
-        });
     }
 }
 
-/// The kernel interface every arm implements (`Huff::decode_run`'s signature, free).
-pub(crate) type Kernel<S> = fn(
-    &Huff,
-    &mut Reg,
-    &[u8],
-    &mut [u8; CHUNK_LEN],
-    &mut Patches,
-    &mut usize,
-    &mut S,
-    usize,
-) -> Result<bool, ErrorKind>;
-
-/// `decode_runs_inner` + `decode_runs_bmi2`, verbatim from src/block.rs at a3dff72abe, with
-/// `t.decode_run(..)` replaced by the arm's kernel (inlined, as `decode_run` is).
+/// `decode_runs_inner` under the BMI2 wrapper, verbatim from src/block.rs at a3dff72abe, over an
+/// arm's table type and kernel
 macro_rules! driver {
-    ($name:ident, $kernel:path) => {
-        #[inline(always)]
-        fn $name<S: SymSink>(
-            tables: &[Huff; MAX_GROUPS],
+    ($name:ident, $table:ty, |$t:ident, $r:ident, $d:ident, $c:ident, $p:ident, $ck:ident, $s:ident, $n:ident| $kernel:expr) => {
+        #[target_feature(enable = "bmi2")]
+        #[inline(never)]
+        unsafe fn $name(
+            tables: &[$table; MAX_GROUPS],
             runs: &[(u8, u16)],
             mut r: Reg,
             data: &[u8],
             chunk: &mut [u8; CHUNK_LEN],
             patches: &mut Patches,
-            syms: &mut S,
-        ) -> (Result<(), ErrorKind>, Reg) {
+            syms: &mut SymBuf,
+        ) -> Out {
             let data_len = data.len();
             let mut ck = 0usize;
             patches.clear();
@@ -131,7 +94,9 @@ macro_rules! driver {
                             (1, true)
                         }
                     };
-                    match $kernel(t, &mut r, data, chunk, patches, &mut ck, syms, take * GROUP) {
+                    let ($t, $r, $d, $c, $p, $ck, $s, $n) =
+                        (t, &mut r, data, &mut *chunk, &mut *patches, &mut ck, &mut *syms, take * GROUP);
+                    match $kernel {
                         Ok(true) => return (Ok(()), r),
                         Ok(false) => {}
                         Err(err) => return (Err(err), r),
@@ -146,118 +111,135 @@ macro_rules! driver {
         }
     };
 }
+driver!(run_a, Huff, |t, r, d, c, p, ck, s, n| t.decode_run(r, d, c, p, ck, s, n));
+driver!(run_s1, Book, |t, r, d, c, p, ck, s, n| variants::s1::kernel(t, r, d, c, p, ck, s, n));
+driver!(run_d1, Book, |t, r, d, c, p, ck, s, n| variants::d1::kernel(t, r, d, c, p, ck, s, n));
+driver!(run_d2, Book, |t, r, d, c, p, ck, s, n| variants::d2::kernel(t, r, d, c, p, ck, s, n));
 
-macro_rules! arms {
-    ($( $label:literal => $modname:ident :: $kernel:ident ),* $(,)?) => {
-        mod drivers {
-            use super::*;
-            $(
-                pub mod $modname {
-                    use super::*;
-                    driver!(inner, crate::variants::$modname::$kernel);
-                    #[target_feature(enable = "bmi2")]
-                    #[inline(never)]
-                    pub unsafe fn run(
-                        tables: &[Huff; MAX_GROUPS],
-                        runs: &[(u8, u16)],
-                        r: Reg,
-                        data: &[u8],
-                        chunk: &mut [u8; CHUNK_LEN],
-                        patches: &mut Patches,
-                        syms: &mut SymBuf,
-                    ) -> (Result<(), ErrorKind>, Reg) {
-                        inner(tables, runs, r, data, chunk, patches, syms)
-                    }
-                }
-            )*
+const ARMS: &[&str] = &["A", "S1", "Ab", "Sb", "D1", "D2"];
+
+fn run(arm: &str, b: &Block, x: &mut Scratch) -> Out {
+    x.syms.bytes.clear();
+    x.syms.pos256.clear();
+    let (c, p, s) = (&mut *x.chunk, &mut *x.patches, &mut x.syms);
+    // SAFETY (the `run_*` calls): `main` checked BMI2; the bodies are safe Rust
+    match arm {
+        "A" => {
+            build_a(b, &mut x.tables);
+            unsafe { run_a(&x.tables, &b.runs, b.r0, &b.data, c, p, s) }
         }
-        pub(crate) const ARMS: &[&str] = &[$($label,)* "V7", "V8", "V9"];
-        fn run_arm_gen(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
-            match arm {
-                $($label => unsafe { drivers::$modname::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) },)*
-                _ => panic!("unknown arm {arm}"),
-            }
+        "S1" => {
+            build_s(b, &mut x.books);
+            unsafe { run_s1(&x.books, &b.runs, b.r0, &b.data, c, p, s) }
         }
-    };
-}
-
-arms! {
-    "A" => a::kernel,
-    "V1" => v1::kernel,
-    "V2" => v2::kernel,
-    "V3" => v3::kernel,
-    "V4" => v4::kernel,
-    "V5" => v5::kernel,
-    "V6" => v6::kernel,
-}
-
-/// V7: the whole-block pipeline, A's driver where it declines (overrun reachable)
-#[target_feature(enable = "bmi2")]
-#[inline(never)]
-unsafe fn v7_run(
-    b: &Block,
-    chunk: &mut [u8; CHUNK_LEN],
-    patches: &mut Patches,
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
-    match variants::v7::run_block(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) {
-        Some(out) => out,
-        None => drivers::a::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms),
+        "D1" => {
+            build_s(b, &mut x.books);
+            unsafe { run_d1(&x.books, &b.runs, b.r0, &b.data, c, p, s) }
+        }
+        "D2" => {
+            build_s(b, &mut x.books);
+            unsafe { run_d2(&x.books, &b.runs, b.r0, &b.data, c, p, s) }
+        }
+        "Ab" => {
+            build_a(b, &mut x.tables);
+            std::hint::black_box(&x.tables);
+            (Ok(()), b.r0)
+        }
+        "Sb" => {
+            build_s(b, &mut x.books);
+            std::hint::black_box(&x.books);
+            (Ok(()), b.r0)
+        }
+        _ => panic!("unknown arm {arm}"),
     }
 }
 
-/// V8: as V7, boundary inline
-#[target_feature(enable = "bmi2")]
-#[inline(never)]
-unsafe fn v8_run(
-    b: &Block,
-    chunk: &mut [u8; CHUNK_LEN],
-    patches: &mut Patches,
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
-    match variants::v8::run_block(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) {
-        Some(out) => out,
-        None => drivers::a::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms),
-    }
+fn is_decode(arm: &str) -> bool {
+    !arm.ends_with('b') && !arm.starts_with('D')
 }
 
-/// V9: as V8, boundary test per batch
-#[target_feature(enable = "bmi2")]
-#[inline(never)]
-unsafe fn v9_run(
-    b: &Block,
-    chunk: &mut [u8; CHUNK_LEN],
-    patches: &mut Patches,
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
-    match variants::v9::run_block(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) {
-        Some(out) => out,
-        None => drivers::a::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms),
-    }
-}
-
-fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
-    if arm == "V9" {
-        return unsafe { v9_run(b, chunk, patches, syms) };
-    }
-    if arm == "V8" {
-        return unsafe { v8_run(b, chunk, patches, syms) };
-    }
-    if arm == "V7" {
-        return unsafe { v7_run(b, chunk, patches, syms) };
-    }
-    run_arm_gen(arm, b, chunk, patches, syms)
-}
-
-/// Same bit position and the same next bits (the live bits both hold), whatever the refill
-/// schedule (V7's exactness test)
+/// Same bit position and the same next bits, whatever the refill schedule
 fn same_bits(x: &Reg, y: &Reg) -> bool {
     let n = x.live.min(y.live);
     x.bit_pos() == y.bit_pos() && (n == 0 || (x.buf >> (64 - n)) == (y.buf >> (64 - n)))
 }
 
-fn same_reg(x: &Reg, y: &Reg) -> bool {
-    x.pos == y.pos && x.buf == y.buf && x.live == y.live
+fn exact(name: &str, blocks: &[Block], arms: &[&str], x: &mut Scratch) {
+    let (mut n_syms, mut on, mut used) = (0usize, 0usize, 0usize);
+    for (bi, b) in blocks.iter().enumerate() {
+        let reference = dump::reference(b);
+        let (res, r) = run("A", b, x);
+        assert!(same_bits(&r, &b.end) && res.is_ok() == b.ok, "{name}: A differs from the capture");
+        for (g, t) in x.tables.iter().enumerate().filter(|(g, _)| !b.lens[*g].is_empty()) {
+            let c = &b.tables[g];
+            assert!(t.lut == c.lut && t.limit == c.limit && t.base == c.base && t.multi == c.multi, "{name}: A's rebuilt table differs from the capture");
+        }
+        let want = x.syms.clone();
+        assert_eq!(want.bytes.len(), reference.len());
+        assert!(want.bytes.iter().zip(&reference).all(|(&w, &s)| w as u16 == s.min(255)));
+        n_syms += want.bytes.len();
+        build_s(b, &mut x.books);
+        for (t, _) in x.books.iter().zip(&b.lens).filter(|(_, l)| !l.is_empty()) {
+            used += 1;
+            on += t.on as usize;
+            if t.on {
+                for w in 0..stride::STRIDE_LEN {
+                    assert_eq!(t.stride[w], t.stride_by_definition(w), "{name} block {bi} window {w:#x}");
+                }
+            }
+        }
+        for arm in arms.iter().filter(|a| is_decode(a)) {
+            let (ra, rr) = run(arm, b, x);
+            assert!(x.syms == want && ra == res && same_bits(&rr, &r), "{name} block {bi}: {arm} NOT EXACT");
+        }
+    }
+    eprintln!("{name}: {} blocks, {n_syms} symbols exact; stride on {on} of {used} books, each entry checked", blocks.len());
+}
+
+fn fuzz(name: &str, blocks: &mut [Block], arms: &[&str], cases: usize, x: &mut Scratch) {
+    let mut s = 0x9e37_79b9_7f4a_7c15u64;
+    let mut rnd = move |n: usize| {
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        (s >> 11) as usize % n.max(1)
+    };
+    let mut kinds = std::collections::BTreeMap::<String, usize>::new();
+    for case in 0..cases {
+        let bi = rnd(blocks.len());
+        let b = &mut blocks[bi];
+        let (data, runs) = (b.data.clone(), b.runs.clone());
+        let used = b.end.pos.min(b.data.len());
+        match case % 4 {
+            0 => b.data.truncate(rnd(used + 12)),
+            1 => {
+                for _ in 0..1 + rnd(4) {
+                    let i = rnd(used);
+                    b.data[i] ^= 1 << rnd(8);
+                }
+            }
+            2 => {
+                let (i, j) = (rnd(b.runs.len()), rnd(b.runs.len()));
+                b.runs[i].0 = b.runs[j].0;
+            }
+            _ => {
+                let n = 1 + rnd(b.runs.len());
+                b.runs.truncate(n);
+                b.data.truncate(used.saturating_sub(rnd(64)));
+            }
+        }
+        let (ra, rega) = run("A", b, x);
+        let want = x.syms.clone();
+        *kinds.entry(format!("{ra:?}")).or_default() += 1;
+        for arm in arms.iter().filter(|a| is_decode(a)) {
+            let (r, reg) = run(arm, b, x);
+            assert!(r == ra && same_bits(&reg, &rega), "{name} case {case}: {arm} {r:?} against {ra:?}");
+            assert!(ra.is_err() || x.syms == want, "{name} case {case}: {arm} symbols");
+        }
+        b.data = data;
+        b.runs = runs;
+    }
+    println!("{name}: {cases} malformed cases agree: {kinds:?}");
 }
 
 fn main() {
@@ -265,107 +247,60 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let rounds: usize = args[1].parse().unwrap();
     let arms: Vec<&str> = args[2].split(',').collect();
-    for a in &arms {
-        assert!(ARMS.contains(a), "unknown arm {a}");
-    }
-    let mut corpora: Vec<(String, Vec<Block>)> = Vec::new();
-    for p in &args[3..] {
-        let mut v = Vec::new();
-        load(p, &mut v);
-        corpora.push((p.clone(), v));
-    }
-    let mut chunk = Box::new([0u8; CHUNK_LEN]);
-    let mut patches = Box::<Patches>::default();
-    let mut syms = SymBuf::default();
-    syms.bytes.reserve(1 << 20);
-
-    // exactness: A against the capture's end state, every arm against A, every block
-    for (name, blocks) in &corpora {
-        let mut n_syms = 0usize;
-        let mut ref_out: Vec<(SymBuf, Result<(), ErrorKind>, Reg)> = Vec::new();
-        for b in blocks {
-            syms.bytes.clear();
-            syms.pos256.clear();
-            let (res, r) = run_arm("A", b, &mut chunk, &mut patches, &mut syms);
-            assert!(same_reg(&r, &b.end) && res.is_ok() == b.ok, "{name}: A differs from the capture");
-            n_syms += syms.bytes.len();
-            ref_out.push((syms.clone(), res, r));
+    assert!(arms.iter().all(|a| ARMS.contains(a)) && arms[0] == "A");
+    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<usize>().ok());
+    let mut x = Scratch {
+        tables: Box::new(std::array::from_fn(|_| Huff::default())),
+        books: Box::new(std::array::from_fn(|_| Book::default())),
+        chunk: Box::new([0; CHUNK_LEN]),
+        patches: Box::default(),
+        syms: SymBuf::default(),
+    };
+    x.syms.bytes.reserve(1 << 20);
+    for path in &args[3..] {
+        let name = path.rsplit('/').next().unwrap();
+        let mut blocks = Vec::new();
+        dump::load(path, &mut blocks);
+        if let Some(q) = env("HST_PARITY") {
+            let mut i = 0;
+            blocks.retain(|_| {
+                i += 1;
+                (i - 1) % 2 == q
+            });
         }
-        for arm in &arms {
-            for (b, (rs, rres, rr)) in blocks.iter().zip(&ref_out) {
-                syms.bytes.clear();
-                syms.pos256.clear();
-                let (res, r) = run_arm(arm, b, &mut chunk, &mut patches, &mut syms);
-                let reg_ok = if matches!(*arm, "V7" | "V8" | "V9") { same_bits(&r, rr) } else { same_reg(&r, rr) };
-                assert!(
-                    syms == *rs && res == *rres && reg_ok,
-                    "{name}: arm {arm} NOT EXACT"
-                );
-            }
+        if let Some(n) = env("HST_FUZZ") {
+            fuzz(name, &mut blocks, &arms, n, &mut x);
+            continue;
         }
-        eprintln!("{name}: {} blocks, {n_syms} symbols; exact: {}", blocks.len(), arms.join(","));
-    }
-
-    // HLC_PERBLOCK=ARM: per-block minimum of 9 repetitions, for the cost model
-    if let Ok(arm) = std::env::var("HLC_PERBLOCK") {
-        println!("corpus\tblock\truns\tcalls_ge\tsymbols\tmin_ns");
-        for (name, blocks) in &corpora {
-            for (bi, b) in blocks.iter().enumerate() {
-                let mut best = f64::INFINITY;
-                let mut n = 0;
-                for _ in 0..9 {
-                    syms.bytes.clear();
-                    syms.pos256.clear();
-                    let t0 = Instant::now();
-                    let out = run_arm(&arm, b, &mut chunk, &mut patches, &mut syms);
-                    let dt = t0.elapsed().as_nanos() as f64;
-                    std::hint::black_box(&out);
-                    best = best.min(dt);
-                    n = syms.bytes.len();
-                }
-                println!("{name}\t{bi}\t{}\t{}\t{n}\t{best:.0}", b.runs.len(), b.runs.iter().map(|r| r.1 as usize).sum::<usize>());
-            }
-        }
-        return;
-    }
-
-    // paired timing: each round runs every arm once over every block of a corpus, in an order
-    // rotated by the round; a round's ratio is arm / A
-    for (name, blocks) in &corpora {
+        exact(name, &blocks, &arms, &mut x);
+        // each round runs every arm once over every block, in an order rotated by the round
         let mut t: Vec<Vec<f64>> = vec![Vec::new(); arms.len()];
         for round in 0..rounds + 1 {
-            let n = arms.len();
-            for k in 0..n {
-                let ai = (k + round) % n;
+            for k in 0..arms.len() {
+                let ai = (k + round) % arms.len();
                 let t0 = Instant::now();
-                for b in blocks {
-                    syms.bytes.clear();
-                    syms.pos256.clear();
-                    let out = run_arm(arms[ai], b, &mut chunk, &mut patches, &mut syms);
-                    std::hint::black_box(&out);
+                for b in &blocks {
+                    std::hint::black_box(&run(arms[ai], b, &mut x));
                 }
-                let dt = t0.elapsed().as_secs_f64() * 1e3;
                 if round > 0 {
-                    t[ai].push(dt); // round 0 warms up
+                    t[ai].push(t0.elapsed().as_secs_f64() * 1e3);
                 }
             }
         }
         if rounds == 0 {
-            continue; // a profiling run: the warm-up only
+            continue;
         }
-        let med = |v: &mut Vec<f64>| {
-            v.sort_by(|x, y| x.partial_cmp(y).unwrap());
+        let med = |mut v: Vec<f64>| {
+            v.sort_by(f64::total_cmp);
             v[v.len() / 2]
         };
-        let base = arms.iter().position(|&a| a == "A").expect("A is the baseline");
-        println!("## {name} ({} blocks, {rounds} rounds)", blocks.len());
-        println!("arm\tmedian_ms\tpaired_vs_A\tmin\tmax");
+        println!("## {name} ({} blocks, {rounds} rounds)\narm\tmedian_ms\tpaired_vs_A\tmin\tmax\twins", blocks.len());
         for i in 0..arms.len() {
-            let mut ratios: Vec<f64> = t[i].iter().zip(&t[base]).map(|(x, y)| x / y).collect();
-            let lo = ratios.iter().cloned().fold(f64::INFINITY, f64::min);
-            let hi = ratios.iter().cloned().fold(0.0, f64::max);
-            let mut ti = t[i].clone();
-            println!("{}\t{:.3}\t{:.4}\t{:.3}\t{:.3}", arms[i], med(&mut ti), med(&mut ratios), lo, hi);
+            let ratios: Vec<f64> = t[i].iter().zip(&t[0]).map(|(x, y)| x / y).collect();
+            let lo = ratios.iter().copied().fold(f64::INFINITY, f64::min);
+            let hi = ratios.iter().copied().fold(0.0, f64::max);
+            let wins = ratios.iter().filter(|&&q| q < 1.0).count();
+            println!("{}\t{:.3}\t{:.4}\t{lo:.3}\t{hi:.3}\t{wins}/{rounds}", arms[i], med(t[i].clone()), med(ratios));
         }
     }
 }

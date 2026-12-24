@@ -1,5 +1,5 @@
 [package]
-name = "hlc-huff-screen"
+name = "huff-stride-screen"
 version = "0.0.0"
 edition = "2021"
 publish = false

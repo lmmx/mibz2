@@ -41,3 +41,17 @@ are ceilings, never candidates.
   end).
 - A KEEP goes to a production port and an i9 recipe; nothing here is i9 evidence.
 - Budget: this session, one VM, at most three kernel variants after the first.
+
+## Addendum 1 (after S1's development timings, before S2's)
+
+S1 is exact, takes 19-20% fewer chain cycles by the census and is slower: 1.028-1.048 on even
+Wikidata blocks and 1.026-1.076 on text. Two diagnostics that keep positions and write wrong symbols price the
+parts: D1 (the stride chain alone, no root read, no store) is 0.970 / 0.948 paid, D2 (the first
+root read only) 0.979 / 0.966. So D1 is the ceiling of any spelling beside this chain, and S1's
+second root read costs more than the chain saves.
+
+S2, the second kernel: the same tables; the steps' bit counts leave the loop as one packed sum
+where the refill allows it, and the gate admits every book with a first code of 2 to 5 bits (S1's
+turned away 4- and 5-bit ones). D1 is widened with it. If the widened D1 is above 0.950 paid on even
+Wikidata blocks, no spelling can reach 0.970 with margin and the investigation stops there without
+reading the odd blocks for a KEEP (they are read once to record the size of the loss).
