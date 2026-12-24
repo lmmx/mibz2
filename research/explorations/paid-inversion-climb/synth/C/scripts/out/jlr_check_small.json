@@ -1,0 +1,12 @@
+{
+ "blocks": 4516,
+ "results": {
+  "no_strips": 601,
+  "ok": 7830,
+  "with_self_steps": 1859,
+  "nonjoin_steps": 14110,
+  "left_gt0": 0,
+  "joins": 4208
+ },
+ "mismatches": []
+}

@@ -312,6 +312,20 @@ def main():
         "full %.1f, memory-stalled %.1f ms x1" % (M["kernel_ms_x1"], model_ft_kernel,
                                                   M["kernel_ms_x1"] - model_ft_kernel,
                                                   M["store_buffer_full_ms_x1"], M["stall_mem_any_ms_x1"]))
+    # In-situ first touch against the model's one-thread price (map/prices.md:100, 104-106; extras.txt:10-17, 25).
+    copy_w10 = 1053                 # user cycles a fresh page, W=10 paced micro, spin removed (extras.txt:25)
+    pages_x1 = OUT_BYTES / 4096 / 4
+    ft_insitu = M["kernel_ms_x1"] + pages_x1 * copy_w10 / (M["ghz"] * 1e9) * 1e3
+    chain = [119.8, 137.9, 142.6, 176.1, 237.0]   # kernel CPU ms x4 (extras.txt:11-15)
+    say("  in-situ first touch: kernel %.1f + fresh-line user work %.1f = %.1f ms x1 against the model's %.2f -> "
+        "%+.1f (plan.py:372-376 leaves 29.2 ms x1 of spelling unexplained)" % (
+            M["kernel_ms_x1"], ft_insitu - M["kernel_ms_x1"], ft_insitu, SPELL_PARTS["first touch"],
+            ft_insitu - SPELL_PARTS["first touch"]))
+    say("  kernel chain x1: one-core split %.1f -> W=1 %.1f -> W=1 paced %.1f -> W=10 paced %.1f -> in situ %.1f "
+        "(13,666 scratch faults %.1f; beyond the matched-pace micro %.1f)" % (
+            *[c / 4 for c in chain], 11.8 / 4, 49.0 / 4))
+    res["first_touch_insitu"] = {"ms_x1": ft_insitu, "excess_vs_model": ft_insitu - SPELL_PARTS["first touch"],
+                                 "chain_x1": [c / 4 for c in chain]}
     SC = stage_counters()
     g = 4.9e9
 

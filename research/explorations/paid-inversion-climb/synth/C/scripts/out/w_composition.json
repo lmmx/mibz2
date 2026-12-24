@@ -30,6 +30,17 @@
  },
  "serial_idle_ms": 4.154714296131942,
  "conv_wall_per_real_ms": 0.41261438471649226,
+ "first_touch_insitu": {
+  "ms_x1": 70.19906280295632,
+  "excess_vs_model": 28.859062802956316,
+  "chain_x1": [
+   29.95,
+   34.475,
+   35.65,
+   44.025,
+   59.25
+  ]
+ },
  "ledger": {
   "model": 352.677,
   "corrected": [

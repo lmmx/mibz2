@@ -11,6 +11,8 @@
   if P6's par_fused spelling saving (13.9) also holds on direct: +14.5 .. +22.2 above it
   spell+check 127.829 = first touch 41.34 + CRC 12.75 + RLE1 3.63 + stores 3.56 + visit work 14.65 + byte-proportional memory remainder 51.90
   PMU of the same call: kernel 59.2 (model's first-touch kernel share 32.0, so +27.2), store buffer full 27.4, memory-stalled 79.0 ms x1
+  in-situ first touch: kernel 59.2 + fresh-line user work 11.0 = 70.2 ms x1 against the model's 41.34 -> +28.9 (plan.py:372-376 leaves 29.2 ms x1 of spelling unexplained)
+  kernel chain x1: one-core split 29.9 -> W=1 34.5 -> W=1 paced 35.6 -> W=10 paced 44.0 -> in situ 59.2 (13,666 scratch faults 3.0; beyond the matched-pace micro 12.2)
   0.5.33 counters (cycles at 4.9 GHz, x1): Finish path direct 127.5 vs stream (reused buffers) 58.2 -> fresh-output excess 69.3; Plan stages 218.8 vs 194.0 -> route excess 24.8
   totals: direct 369.8, stream 259.5, one thread 306.6 (direct/1t cycles 1.206, instructions 1.017)
   instructions: 0.5.33 stage sum 3114 M x1, measured 0.5.35 call 2904 M x1 (-6.8%)

@@ -1,0 +1,38 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "QLRU",
+   "kappa": 0.9,
+   "accesses": 4815420,
+   "induced_read_KB_block": 828.9,
+   "induced_write_KB_block": 839.6,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     580.8,
+     593.3
+    ],
+    "output": [
+     0.0,
+     889.4
+    ],
+    "tape": [
+     248.1,
+     246.3
+    ]
+   },
+   "arm": "shipped"
+  }
+ ]
+}

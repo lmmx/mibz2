@@ -1,0 +1,1 @@
+true Links tail x1 65.3 MB = 1.02 M lines; non-wiring induced read lines 3.65 M; average stall a non-wiring line 4.80 ns (17.50 ms x1)

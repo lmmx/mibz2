@@ -114,7 +114,27 @@ def main():
         for band in (0.0, 0.72, MISS, WBAND):
             bb = ben_c - nb * band - nb * PROBE
             sweep[str(band)] = float(bb[bb > 0].sum() * k * MS - ident_floor * MS - sel_all * MS)
+        bb = ben_c - nb * PROBE              # the charged ceiling body (bands free): its own selection
+        s2 = bb > 0
+        charged = {"pieces_selected": float(s2.sum() * k), "rows_removed": float(l[s2].sum() * k),
+                   "rows_removed_frac_m": float(l[s2].sum() / P["m"]),
+                   "gross_ms": float(ben_c[s2].sum() * k * MS), "probe_ms": float((nb[s2] * PROBE).sum() * k * MS),
+                   "identify_ms": ident_floor * MS, "select_ms": sel_all * MS,
+                   "puts_le16": float(p16[s2].sum() * k), "puts_gt16": float(pgt[s2].sum() * k),
+                   "long_cross": float(lcross[s2].sum() * k)}
+        charged["total_ms"] = charged["gross_ms"] - charged["probe_ms"] - charged["identify_ms"] - charged["select_ms"]
+        # removed-visit price at which the charged ceiling would reach the bar (bands free / one mispredict a band)
+        cross = {}
+        base = - STEP_FLOOR - p16 * PUT16 - pgt * PUTCOLD - pbytes * PUTB - lcross * LONG_EXTRA
+        for band in (0.0, MISS):
+            cross[str(band)] = None
+            for v in np.arange(VISIT_OPT, 6.0001, 0.05):
+                bb = l * v + base - nb * (PROBE + band)
+                if bb[bb > 0].sum() * k * MS - ident_floor * MS - sel_all * MS >= BAR:
+                    cross[str(band)] = round(float(v), 2)
+                    break
         R["F4_sadic"] = {
+            "visit_price_crossing_ns": cross,
             "pieces": len(L2) * k, "rows_per_piece": float(l.mean()),
             "pieces_singleton_frac": float((l == 1).mean()),
             "rows_in_selected_ceiling": float(l[sel_c].sum() * k),
@@ -123,12 +143,12 @@ def main():
             "ident_floor_ms": ident_floor * MS,
             "free_band_free_select_ms": float(ben_c[sel_c].sum() * k * MS - ident_floor * MS),
             "select_all_pieces_ms": sel_all * MS, "dedupe_probe_ms": probe_c * MS,
-            "ceiling": sweep["0.0"],
+            "ceiling": sweep["0.0"], "charged_body": charged,
             "ceiling_by_band_price": sweep,
             "realistic": float(ben_r[sel_r].sum() * k * MS - ident_real * MS
                                - len(L2) * k * MISS * float(min(np.mean(l > 1), np.mean(l == 1))) * MS),
             "long_cross_in_selected": float(lcross[sel_c].sum() * k),
-            "nested_ceiling": float(nest_c[nest_c > 0].sum() * k * MS - ident_floor * MS),
+            "nested_ceiling": float(nest_c[nest_c > 0].sum() * k * MS - ident_floor * MS - sel_all * MS),
             "nested_realistic": float(nest_r[nest_r > 0].sum() * k * MS - ident_real * MS),
             "all_pieces_flat_ceiling": float(ben_c.sum() * k * MS - ident_floor * MS),
             "length_hist": {str(x): int((l == x).sum()) for x in (1, 2, 3, 4)} | {">=5": int((l >= 5).sum())},
@@ -190,6 +210,8 @@ def main():
         res[tag]["ident"]["full_streak_ceiling"] = (terms["gross"] - terms["access"] - terms["test_level1"]
                                                    - terms["test_later"] - terms["puts"] - terms["long_heads"]) * MS
         res[tag]["ident"]["levels_needed"] = float(np.log(mean_len) / np.log(1 / (1 - frac)))
+        # removed-visit price (before the wire_row the removed row still pays) at which one level reaches the bar
+        res[tag]["ident"]["one_level_crossing_ns"] = WIRE_ROW + HOP + (BAR + m * SCAN_FLOOR * MS) / (removed * MS)
     (HERE / "out" / "alg_price.json").write_text(json.dumps(res, indent=1) + "\n")
     for tag in ("x1", "dev"):
         R = res[tag]

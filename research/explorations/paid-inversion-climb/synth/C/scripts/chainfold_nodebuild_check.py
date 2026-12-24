@@ -386,6 +386,75 @@ def eliminate(A, left):
     return c
 
 
+def eliminate_bm8_branches(A, left, P):
+    """Replays the elimination (same list semantics as eliminate()) and feeds the BM8 kernel's
+    data-dependent branch sites (out_scratch_flat.rs:2077-2168) to the predictor P:
+      guard (w-1 >= left), x == y, wx == 0, wy == 0, inline guard (m,n <= 32), aw < bw, aw > bw,
+      ny == 0 / nx == 0 / ny0 == 0 (the moved node becomes the new tail)."""
+    Pv, N, W, WD = A.prev, A.next, A.width, A.word
+    steps = 0
+
+    def pop_tail(i, s):
+        p = Pv[s][i]
+        N[s][p] = 0
+        Pv[s][0] = p
+
+    def insert(at, i, s):
+        nx = N[s][at]
+        Pv[s][i] = at
+        N[s][i] = nx
+        N[s][at] = i
+        Pv[s][nx] = i
+
+    def cut(i, s):
+        p, nx = Pv[s][i], N[s][i]
+        N[s][p] = nx
+        Pv[s][nx] = p
+
+    while left:
+        x, y = Pv[0][0], Pv[1][0]
+        aw, bw = W[x], W[y]
+        wmin = min(aw, bw)
+        P.br("E_guard", wmin - 1 >= left)
+        left -= wmin
+        steps += 1
+        P.br("E_self", x == y)
+        if x == y:
+            pop_tail(x, 0)
+            pop_tail(x, 1)
+            continue
+        wx, wy = WD[x], WD[y]
+        P.br("E_wx0", not wx)
+        if wx:
+            P.br("E_wy0", not wy)
+            if wy:
+                P.br("E_inl", len(wx) <= 32 and len(wy) <= 32)
+        word = (wx + wy) if (wx and wy) else (wx or wy)
+        P.br("E_lt", aw < bw)
+        if aw < bw:
+            pop_tail(x, 0)
+            P.br("E_n0", N[0][y] == 0)
+            insert(y, x, 0)
+            WD[x] = word
+            W[y] = bw - wmin
+            continue
+        P.br("E_gt", aw > bw)
+        if aw > bw:
+            pop_tail(y, 1)
+            P.br("E_n0", N[1][x] == 0)
+            insert(x, y, 1)
+            WD[y] = word
+            W[x] = aw - wmin
+            continue
+        pop_tail(x, 0)
+        P.br("E_n0", N[0][y] == 0)
+        insert(y, x, 0)
+        WD[x] = word
+        cut(y, 0)
+        pop_tail(y, 1)
+    return steps
+
+
 def seal(A, m, thin_cnt):
     """assign_bottom (:1444, over side 1) then the seal split over side 0 by letter (:723-864).
     Returns bands [(k_end, dst, word_with_letter, letter)] and counts."""
@@ -759,14 +828,23 @@ def run_capture(b, C, tdir):
                tile_ok=tile_ok, tile_missed=missed, links=sum(1 for s in succ_true if s != NONE),
                probe_current_tile=cur_val, probe_stale_valid_c=stale_val,
                lines_fill=len({f >> 9 for f in frm}), lines_probe=len({t >> 9 for t in to}),
-               lines_table=((n >> 4) * 2 + 63) // 64)
+               lines_table=((n >> 4) * 2 + 63) // 64,
+               lines_union=len({f >> 9 for f in frm} | {t >> 9 for t in to}))
     arms = {}
     for arm in ("stock", "fold"):
         if arm == "stock":
             A, info = build_stock(st, n)
         else:
             A, info, _s = build_fold(st, n, tdir)
+        import copy
+        Pe = Pred()
+        A2 = copy.deepcopy(A)
+        eliminate_bm8_branches(A2, info["interior"], Pe)
         el = eliminate(A, info["interior"])
+        el["E_gshare"], el["E_bimodal"] = Pe.miss()
+        el["E_branches"] = sum(v[0] for v in Pe.site.values())
+        for s_, v in Pe.site.items():
+            el[f"E_site_{s_}_n"], el[f"E_site_{s_}_g"], el[f"E_site_{s_}_b"] = v
         bands, sc = seal(A, m, thin_cnt)
         rows = band_rows(bands)
         exact = rows_equal(rows, ref)
@@ -847,7 +925,7 @@ def cmd_captures():
     tot = {}
     for r in rows:
         t = tot.setdefault("x1" if r["tag"].startswith("x1") else "dev", {})
-        for k in ("n", "m", "ns", "links", "tile_missed", "lines_fill", "lines_probe", "lines_table",
+        for k in ("n", "m", "ns", "links", "tile_missed", "lines_fill", "lines_probe", "lines_table", "lines_union",
                   "probe_current_tile", "probe_stale_valid_c", "chains", "removed_lit", "removed_short",
                   "removed_long", "aa_letters_only_fold", "aa_s0s1_violations"):
             t[k] = t.get(k, 0) + r[k]

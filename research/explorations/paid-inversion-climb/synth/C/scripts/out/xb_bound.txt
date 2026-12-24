@@ -45,6 +45,7 @@ J  join copy work, free identification, 100% reuse (G_copy)                     
    persistent table first touch, 10 workers x 896 KiB a fresh call (564 KiB: see below)    -0.42   -0.42
    -> XB-SLP charged ceiling at 100% reuse                                                  4.49    4.09
    -> at rho 0.9116 (L13, consecutive blocks) with mispredicted miss inserts                3.24    2.84
+   -> at the pooled reuse of blocks 25-50 apart (x1 0.7961 / dev 0.8351; a pool worker sees every ~10th)    1.61    1.75
    -> realistic: probes at L3 MLP (the +564-896 KiB table is not L2-resident)              -1.90   -2.58
 D  seal dictionary copies (LONG 0.24 + inline slots), free identification                   0.43    0.43
    less one L2-MLP probe a non-literal band word (identification)                          -0.49   -0.49

@@ -12,7 +12,8 @@ Per block:
              IET-renormalisation family (map: B_0 = 0.544 m on x1).
   level2     a second induction level built piece by piece: for every labelled piece, removing its
              image rows (contracting src_k -> img_k for every k) is ONE elimination step. Counted per
-             piece: rows removed, distinct merged words (puts), merged words that cross 16 B while the
+             piece: rows removed, distinct merged words, their puts amortised over every piece sharing the
+             merged word (a lower bound for any selection), merged words that cross 16 B while the
              source word was inline (spelling moves from the inline path to LONG), new bands.
   types      the literal / non-literal visit sequence along the tour (factorisation family): fraction
              non-literal, and the Bayes-optimal mispredict rate of a branch on the next visit's type
@@ -111,8 +112,8 @@ def census(b):
     prk = int(rk[p])
     img0 = succ[st]
     # image of piece q is [img0[q], img0[q] + ln[q]) in S-rank (a labelled piece maps onto consecutive ranks)
-    pieces = []
-    pair_seen = set()
+    raw = []
+    pair_count = {}
     for q in range(len(st)):
         a, l, i0 = int(st[q]), int(ln[q]), int(img0[q])
         if i0 <= prk < i0 + l:
@@ -123,19 +124,25 @@ def census(b):
         li = wl_r[img]
         merged_len = ls + li
         long_cross = int(((ls <= 16) & (merged_len > 16)).sum())
-        # distinct merged words in the piece; first-seen in the block counts as a put
-        pairs = set(zip([ws] * l, wi.tolist()))
-        new = [pp for pp in pairs if pp not in pair_seen]
-        pair_seen.update(new)
-        new_len = [ls + int(li[np.flatnonzero(wi == pp[1])[0]]) for pp in new]
-        puts_le16 = sum(1 for x in new_len if x <= 16)
-        puts_gt16 = len(new) - puts_le16
-        put_bytes = sum(new_len)
+        # distinct merged words (source word, image word) of the piece with their merged lengths
+        pairs = {}
+        for w2, l2 in zip(wi.tolist(), li.tolist()):
+            pairs[(ws, w2)] = ls + l2
+        for pp in pairs:
+            pair_count[pp] = pair_count.get(pp, 0) + 1
         # bands of the merged rows: breaks in (successor of image, image word) over the image interval
         s2 = succ[img]
         nb = 1 + int(((np.diff(s2) != 1) | (np.diff(wi) != 0)).sum()) if l > 1 else 1
-        pieces.append((l, len(new), puts_le16, puts_gt16, put_bytes, long_cross, nb))
-    P = np.array(pieces, np.int64).reshape(-1, 7)
+        raw.append((l, pairs, long_cross, nb))
+    # puts amortised over every piece that needs the same merged word: a lower bound on the puts of ANY
+    # selection (a merged word used by the selection is put once and shared by at most all its pieces)
+    pieces = []
+    for l, pairs, long_cross, nb in raw:
+        p16 = sum(1.0 / pair_count[pp] for pp, x in pairs.items() if x <= 16)
+        pgt = sum(1.0 / pair_count[pp] for pp, x in pairs.items() if x > 16)
+        pby = sum(x / pair_count[pp] for pp, x in pairs.items())
+        pieces.append((l, len(pairs), p16, pgt, pby, long_cross, nb))
+    P = np.array(pieces, np.float64).reshape(-1, 7)
     np.save(HERE / "out" / f"alg_level2_{b[0]}-b{b[1]}.npy", P)
     r["level2_pieces"] = int(len(P))
 

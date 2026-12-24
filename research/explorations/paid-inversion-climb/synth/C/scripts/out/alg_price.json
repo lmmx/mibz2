@@ -31,26 +31,43 @@
    "realistic": -199.25684240000004
   },
   "F4_sadic": {
+   "visit_price_crossing_ns": {
+    "0.0": 3.0,
+    "3.65": 3.75
+   },
    "pieces": 17852609.46132837,
    "rows_per_piece": 1.4881517341366026,
    "pieces_singleton_frac": 0.8599584141174662,
-   "rows_in_selected_ceiling": 9972253.205491468,
-   "selected_pieces_ceiling": 2136896.1918790108,
-   "gross_ceiling_ms": 15.091665694652301,
+   "rows_in_selected_ceiling": 9912585.440565052,
+   "selected_pieces_ceiling": 2078056.4887180282,
+   "gross_ceiling_ms": 14.754706373930496,
    "ident_floor_ms": 2.6567581,
-   "free_band_free_select_ms": 12.434907594652302,
+   "free_band_free_select_ms": 12.097948273930497,
    "select_all_pieces_ms": 2.677891419199255,
-   "dedupe_probe_ms": 2.913523492225778,
-   "ceiling": 7.382875555995675,
-   "ceiling_by_band_price": {
-    "0.0": 7.382875555995675,
-    "0.72": 6.163818994686343,
-    "3.65": 2.6524164538692916,
-    "8.65": -0.6939582271728133
+   "dedupe_probe_ms": 2.8367266782086693,
+   "ceiling": 7.1621091256897085,
+   "charged_body": {
+    "pieces_selected": 1309378.581319427,
+    "rows_removed": 8295286.177042091,
+    "rows_removed_frac_m": 0.3122334011908006,
+    "gross_ms": 14.293392427897347,
+    "probe_ms": 1.7966337830083832,
+    "identify_ms": 2.6567581,
+    "select_ms": 2.677891419199255,
+    "puts_le16": 196123.6427022796,
+    "puts_gt16": 9771.840799733656,
+    "long_cross": 23.658907583828906,
+    "total_ms": 7.1621091256897085
    },
-   "realistic": -14.642428890598287,
-   "long_cross_in_selected": 70.97672275148672,
-   "nested_ceiling": 2.9461344572611785,
+   "ceiling_by_band_price": {
+    "0.0": 7.1621091256897085,
+    "0.72": 5.944730835878076,
+    "3.65": 2.521354921236562,
+    "8.65": -0.758198788778536
+   },
+   "realistic": -14.64799873430843,
+   "long_cross_in_selected": 47.31781516765781,
+   "nested_ceiling": 0.2682430380619234,
    "nested_realistic": -5.6854623339999995,
    "all_pieces_flat_ceiling": -57.76689319054628,
    "length_hist": {
@@ -85,7 +102,8 @@
     "long_heads": 4.355050084800061
    },
    "full_streak_ceiling": 1.7265034283651224,
-   "levels_needed": 5.817065751940917
+   "levels_needed": 5.817065751940917,
+   "one_level_crossing_ns": 3.5588643962592483
   }
  },
  "dev": {
@@ -120,26 +138,43 @@
    "realistic": -366.61748675132753
   },
   "F4_sadic": {
+   "visit_price_crossing_ns": {
+    "0.0": 2.7,
+    "3.65": 3.65
+   },
    "pieces": 32452421.12698877,
    "rows_per_piece": 1.506269811923592,
    "pieces_singleton_frac": 0.7892666491956762,
-   "rows_in_selected_ceiling": 20804182.042546447,
-   "selected_pieces_ceiling": 5956305.516083636,
-   "gross_ceiling_ms": 25.99184541624779,
+   "rows_in_selected_ceiling": 20296233.737123605,
+   "selected_pieces_ceiling": 5644604.669487578,
+   "gross_ceiling_ms": 25.0729957008862,
    "ident_floor_ms": 4.88823352712244,
-   "free_band_free_select_ms": 21.10361188912535,
+   "free_band_free_select_ms": 20.184762173763758,
    "select_all_pieces_ms": 4.867863169048315,
-   "dedupe_probe_ms": 8.101717220541898,
-   "ceiling": 9.701869282627582,
-   "ceiling_by_band_price": {
-    "0.0": 9.701869282627582,
-    "0.72": 6.750164932666602,
-    "3.65": -0.795639565690041,
-    "8.65": -5.857525589690818
+   "dedupe_probe_ms": 7.746794167222932,
+   "ceiling": 9.256730754452205,
+   "charged_body": {
+    "pieces_selected": 2962992.9476649496,
+    "rows_removed": 14806023.217122637,
+    "rows_removed_frac_m": 0.30289107782946917,
+    "gross_ms": 23.414764551350732,
+    "probe_ms": 4.40193710072777,
+    "identify_ms": 4.88823352712244,
+    "select_ms": 4.867863169048315,
+    "puts_le16": 249963.88024106534,
+    "puts_gt16": 10978.923887317906,
+    "long_cross": 58.25095245674812,
+    "total_ms": 9.256730754452205
    },
-   "realistic": -35.25784041342915,
-   "long_cross_in_selected": 203.8783335986184,
-   "nested_ceiling": 2.2758367520279705,
+   "ceiling_by_band_price": {
+    "0.0": 9.256730754452205,
+    "0.72": 6.33629960628822,
+    "3.65": -1.0088846797670064,
+    "8.65": -5.929634182680747
+   },
+   "realistic": -35.2625547888293,
+   "long_cross_in_selected": 174.75285737024436,
+   "nested_ceiling": -2.592026417020344,
    "nested_realistic": -10.46081974804202,
    "all_pieces_flat_ceiling": -98.22984662975647,
    "length_hist": {
@@ -174,7 +209,8 @@
     "long_heads": 6.281983387466931
    },
    "full_streak_ceiling": 1.1676592645687676,
-   "levels_needed": 5.781362613071889
+   "levels_needed": 5.781362613071889,
+   "one_level_crossing_ns": 3.155298687073234
   }
  }
 }

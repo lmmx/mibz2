@@ -200,8 +200,13 @@ def main():
         xb100 = g - idf - book
         xbrho = rho * g - idf - book - miss
         xbreal = rho * g - idr - book - miss
+        rho_far = pooled["x1" if col == "x1" else "dev"]
+        rho_far = rho_far["js"] / rho_far["joins"]                  # union of 7 captures 25-50 blocks apart
+        miss_far = (1 - rho_far) * joins * (P["branch_miss"] + 2 * P["store_cycle"]) * 1e-6
+        xbfar = rho_far * g - idf - book - miss_far
         seal_net = SEAL_COPY + SEAL_INLINE - SEAL_IDENT
         out[col] = dict(G=g, idf=idf, idr=idr, ids=ids, ft=ft, miss=miss, xb100=xb100, xbrho=xbrho, xbreal=xbreal,
+                        rho_far=rho_far, xbfar=xbfar,
                         seal_net=seal_net,
                         free=g + SEAL_COPY + SEAL_INLINE + RESET + TINY_TABLES,
                         charged=max(0.0, xb100) + max(0.0, seal_net) + RESET + TINY_TABLES,
@@ -215,6 +220,8 @@ def main():
         ("   persistent table first touch, 10 workers x 896 KiB a fresh call (564 KiB: see below)", -a["ft"][1], -h["ft"][1]),
         ("   -> XB-SLP charged ceiling at 100% reuse", a["xb100"], h["xb100"]),
         ("   -> at rho 0.9116 (L13, consecutive blocks) with mispredicted miss inserts", a["xbrho"], h["xbrho"]),
+        ("   -> at the pooled reuse of blocks 25-50 apart (x1 0.7961 / dev 0.8351; a pool worker sees every ~10th)",
+         a["xbfar"], h["xbfar"]),
         ("   -> realistic: probes at L3 MLP (the +564-896 KiB table is not L2-resident)", a["xbreal"], h["xbreal"]),
         ("D  seal dictionary copies (LONG 0.24 + inline slots), free identification", SEAL_COPY + SEAL_INLINE,
          SEAL_COPY + SEAL_INLINE),

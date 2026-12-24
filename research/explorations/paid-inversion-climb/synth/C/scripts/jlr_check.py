@@ -819,7 +819,78 @@ def stress(seed=7, n_texts=60, n_random=400):
     return dict(results=dict(res), escaped_cases=esc_cases, failure_cases=fail_cases, mismatches=notes[:20])
 
 
+def strips_lim(L, p, lim):
+    """derive.strips with the strip threshold as a parameter (thick = run width > lim; the primary row is cut out)."""
+    n = len(L)
+    cnt = [0] * 256
+    for c in L:
+        cnt[c] += 1
+    at, acc = [0] * 256, 0
+    for c in range(256):
+        at[c], acc = acc, acc + cnt[c]
+    v, i = [], 0
+    while i < n:
+        j = i
+        while j < n and L[j] == L[i]:
+            j += 1
+        c, w = L[i], j - i
+        to = at[c]
+        at[c] += w
+        if w > lim:
+            if i <= p < j:
+                k = p - i
+                if k > 0:
+                    v.append((i, to, k, c))
+                if k + 1 < w:
+                    v.append((p + 1, to + k + 1, w - k - 1, c))
+            else:
+                v.append((i, to, w, c))
+        i = j
+    return v
+
+
+def exhaustive_small():
+    """E3: the exhaustive small-block suite of #4010 (every binary column n<=8 and ternary n<=6, primaries at start,
+    middle, end and all primaries for n<=6, strip limits 1 and 2; plus the 40-block fixed suite with the Lean
+    witnesses). Most columns are not BWTs of any text: their LF permutation has several cycles, which the
+    elimination meets as self-closing steps and leftovers. Each block runs shipped BM8 and V4 on a fresh tape
+    (garbage beyond the identity table) and on the minimum tape FlatSlice::create accepts."""
+    sys.path.insert(0, str(INV.parents[1] / "explorations/bulk-operation-synthesis"))
+    import blocks as SB  # noqa: E402
+    suite = SB.exhaustive_suite() + SB.fixed_suite()
+    res = Counter()
+    notes = []
+    for bi, blk in enumerate(suite):
+        L = list(blk.col)
+        st = strips_lim(L, blk.primary, blk.limit)
+        if not st:
+            res["no_strips"] += 1
+            continue
+        A, ns, widest = arena_from_strips(st, len(L))
+        for tl in (FLAT_SPACE + 64, 4096 + 32):
+            va, limit = fresh_tape(tl, bi * 7 + tl)
+            vb = bytearray(va)
+            tr = []
+            a = eliminate(A, len(L), va, limit, 256, "bm8", rec=False, trace=tr)
+            b = eliminate(A, len(L), vb, limit, 256, "v4", rec=False)
+            v = compare(a, b, va, vb)
+            res[v] += 1
+            res["with_self_steps"] += int(any(t[0] == "K" and t[1] == "self" for t in tr)) if tl == 4096 + 32 else 0
+            res["nonjoin_steps"] += sum(1 for t in tr if t[0] == "K") - len(a["joins"]) if tl == 4096 + 32 else 0
+            res["left_gt0"] += int(a["left"] > 0) if tl == 4096 + 32 else 0
+            res["joins"] += len(a["joins"]) if tl == 4096 + 32 else 0
+            if v != "ok":
+                notes.append((blk.name, tl, v))
+    return dict(blocks=len(suite), results=dict(res), mismatches=notes[:20])
+
+
 def main():
+    if "--small" in sys.argv:
+        r = exhaustive_small()
+        print("exhaustive small suite:", json.dumps(r))
+        (HERE / "out").mkdir(exist_ok=True)
+        (HERE / "out/jlr_check_small.json").write_text(json.dumps(r, indent=1) + "\n")
+        return
     quick = "--quick" in sys.argv
     preds = {"gshare14": lambda: GShare(14, 14), "gshare16": lambda: GShare(16, 16)}
     if not quick:

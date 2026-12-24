@@ -1,0 +1,77 @@
+A. source guards (pin 10ffe9de12b6 and #3940 head 3e28f5db)
+  guard OK  contiguous.rs plan(): a None from try_program falls through to invert_and_unrle_runs(&s.runs)
+  guard OK  contiguous.rs plan(): NotHandled then invert_runs(&s.runs)
+  guard OK  open.rs try_program: construct_capped (Pass 1 .. wiring) runs before capture
+  guard OK  open.rs Cap::NONE: no strip cap on outright blocks (1/64 <= r/n < 0.10)
+  guard OK  open.rs push_strip: strips written at edges[3ns..] while ns < cap_strips
+  guard OK  program.rs capture: an edited_length decline returns None (after wiring)
+  guard OK  program.rs capture: a chase_pages refusal returns None (after wiring)
+  guard OK  program.rs capture: the test arm witness::BYPASS refuses every capture (after wiring)
+  guard OK  runs.rs fill: trusted records take the unchecked AVX2 fill
+  guard OK  runs.rs fill_avx2_trusted: stores at out.add(w) with no bound but the records' tiling
+  guard OK  bwt.rs invert_runs (the fallback) calls runs::fill on the records
+  guard OK  endpoint.rs: a Narrow node is 4 u32
+  guard OK  out_scratch_flat.rs: OSF nodes start at edges[4ns], no rule region in edges (tape in work)
+  guard OK  out_scratch_flat.rs node(): node id at STRIDE words
+  guard OK  #3940 plan(): a None from try_program_ranks re-runs front_compact on the symbols b
+  guard OK  #3940 ranks.rs: the ranks front writes no run records
+  guard OK  #3940 ranks.rs: the symbols must stay untouched until the ranks program is accepted
+
+B. captures: counts, the inventor's cov256 reproduced, corrected hot, liveness audit at X = 256 KiB
+  x1-b1    m= 89874 ns=3448 nodes= 7786 nsym= 89729 R= 56386 (L runs  51184) hot_inv= 297.2K hot_true= 175.5K links= 351.1K | records overwritten by wiring   3811 of 56386 ( 6.8%), by the arena     0; strips end  40.4K block-costs=exact
+  x1-b51   m=186686 ns=2611 nodes= 6971 nsym=164875 R=117560 (L runs 112876) hot_inv= 258.7K hot_true= 149.7K links= 729.2K | records overwritten by wiring 117560 of 117560 (100.0%), by the arena     0; strips end  30.6K block-costs=exact
+  x1-b106  m=103485 ns=3644 nodes= 8711 nsym= 96414 R= 58910 (L runs  53827) hot_inv= 329.2K hot_true= 193.1K links= 404.2K | records overwritten by wiring  27691 of 58910 (47.0%), by the arena     0; strips end  42.7K block-costs=exact
+  x1-b160  m=145151 ns=1520 nodes= 3947 nsym=114189 R= 76971 (L runs  71526) hot_inv= 147.1K hot_true=  85.4K links= 567.0K | records overwritten by wiring  76971 of 76971 (100.0%), by the arena     0; strips end  17.8K block-costs=exact
+  x1-b216  m= 92290 ns=3155 nodes= 6916 nsym= 92726 R= 62664 (L runs  57506) hot_inv= 265.5K hot_true= 157.4K links= 360.5K | records overwritten by wiring   7145 of 62664 (11.4%), by the arena     0; strips end  37.0K block-costs=exact
+  x1-b270  m=199189 ns= 568 nodes= 1426 nsym=199449 R=185251 (L runs 179972) hot_inv=  53.5K hot_true=  31.2K links= 778.1K | records overwritten by wiring 167581 of 185251 (90.5%), by the arena     0; strips end   6.7K block-costs=exact
+  x1-b325  m=115129 ns=2819 nodes= 6966 nsym= 97142 R= 59207 (L runs  54092) hot_inv= 261.8K hot_true= 152.9K links= 449.7K | records overwritten by wiring  50615 of 59207 (85.5%), by the arena     0; strips end  33.0K block-costs=exact
+  x1-b379  m=191138 ns=4192 nodes=10861 nsym=172528 R=109201 (L runs 105056) hot_inv= 404.9K hot_true= 235.2K links= 746.6K | records overwritten by wiring 109201 of 109201 (100.0%), by the arena     0; strips end  49.1K block-costs=exact
+  dev-b25  m=204729 ns=2579 nodes= 6916 nsym=180030 R=124038 (L runs 119446) hot_inv= 256.5K hot_true= 148.4K links= 799.7K | records overwritten by wiring 124038 of 124038 (100.0%), by the arena     0; strips end  30.2K
+  dev-b75  m=231807 ns=3485 nodes= 9235 nsym=203243 R=135225 (L runs 131098) hot_inv= 343.1K hot_true= 198.8K links= 905.5K | records overwritten by wiring 135225 of 135225 (100.0%), by the arena     0; strips end  40.8K
+  dev-b175 m=194873 ns=2394 nodes= 6411 nsym=168945 R=115764 (L runs 111022) hot_inv= 237.8K hot_true= 137.6K links= 761.2K | records overwritten by wiring 115764 of 115764 (100.0%), by the arena     0; strips end  28.1K
+  dev-b225 m=209678 ns=3191 nodes= 8641 nsym=187266 R=127923 (L runs 123497) hot_inv= 319.9K hot_true= 184.9K links= 819.1K | records overwritten by wiring 127923 of 127923 (100.0%), by the arena     0; strips end  37.4K
+  dev-b275 m=227945 ns=3079 nodes= 8257 nsym=199588 R=132049 (L runs 127777) hot_inv= 306.2K hot_true= 177.1K links= 890.4K | records overwritten by wiring 132049 of 132049 (100.0%), by the arena     0; strips end  36.1K
+  dev-b325 m=228783 ns=3402 nodes= 9069 nsym=199612 R=135005 (L runs 130784) hot_inv= 336.6K hot_true= 194.9K links= 893.7K | records overwritten by wiring 135005 of 135005 (100.0%), by the arena     0; strips end  39.9K
+  dev-b375 m=148615 ns=2768 nodes= 7403 nsym=140513 R= 98360 (L runs  93376) hot_inv= 274.6K hot_true= 158.9K links= 580.5K | records overwritten by wiring  95901 of 98360 (97.5%), by the arena     0; strips end  32.4K
+  dev-b126 m=231906 ns=3571 nodes= 9389 nsym=204067 R=136788 (L runs 132672) hot_inv= 349.2K hot_true= 202.5K links= 905.9K | records overwritten by wiring 136788 of 136788 (100.0%), by the arena     0; strips end  41.8K
+  x1  inventor's cov256 reproduced = 0.7552 (tail/links 0.5400); true tail/links 0.7309; blocks whose records wiring overwrites: 8/8; records overwritten 77.2%
+  dev inventor's cov256 reproduced = 0.7135 (tail/links 0.6303); true tail/links 0.7860; blocks whose records wiring overwrites: 8/8; records overwritten 99.8%
+
+C. true tail [16ns + 16(nodes+1), 4m) and coverage by variant (fraction of the true tail)
+  x1 population (233 blocks): Links 106.3 MB, true tail 65.3 MB = 0.6148 of Links; Syms 25.0 MB, Runs 32.6 MB
+  max ns on the 233 x1 blocks 5264; X/12 = 21845 strips; max ns on the 8 distinct captures 3571
+  V0 stated: Syms + Runs, no rescue                    X= 256K  pop 0.6449 (+arena 0.0005)  x1 caps 0.6543  dev 0.6612 (dev-best X=208K 0.6621)  strips below Runs on every block: True
+  V1 master, Syms only (+ lit/one bitmaps)             X= 224K  pop 0.4693 (+arena 0.0043)  x1 caps 0.3876  dev 0.3514 (dev-best X=208K 0.3514)  strips below Runs on every block: True
+  V2 master, Syms + Runs + re-decode rescue            X= 184K  pop 0.8039 (+arena 0.0273)  x1 caps 0.7155  dev 0.6533 (dev-best X=208K 0.6621)  strips below Runs on every block: True
+  V3 #3940 as is: bitmaps + ranks.strips               X= 248K  pop 0.2322 (+arena 0.0011)  x1 caps 0.1585  dev 0.1259 (dev-best X=208K 0.1259)  strips below Runs on every block: True
+  V4 #3940 + re-decode rescue: Syms + bitmaps + strips X= 200K  pop 0.5945 (+arena 0.0118)  x1 caps 0.4603  dev 0.4065 (dev-best X=208K 0.4070)  strips below Runs on every block: True
+
+D. prices: wiring backend excess direct - stream = 7.63 ms x1 (v0.5.33 counters)
+   ceiling = covered share x excess + arena share x excess (every covered byte at the tail's per-byte stall, the most generous reading)
+   realistic = 0.5 (tail-RFO share of the excess) x covered share x excess x 0.7 (stall removed a covered line), the inventor's own factors, plus 0 arena (sequential, prefetched stores)
+  V0 stated: Syms + Runs, no rescue                    ceiling  4.93  realistic  1.72  (bar 10.58; dev covered share 0.661)
+  V1 master, Syms only (+ lit/one bitmaps)             ceiling  3.61  realistic  1.25  (bar 10.58; dev covered share 0.351)
+  V2 master, Syms + Runs + re-decode rescue            ceiling  6.34  realistic  2.15  (bar 10.58; dev covered share 0.653)
+  V3 #3940 as is: bitmaps + ranks.strips               ceiling  1.78  realistic  0.62  (bar 10.58; dev covered share 0.126)
+  V4 #3940 + re-decode rescue: Syms + bitmaps + strips ceiling  4.63  realistic  1.59  (bar 10.58; dev covered share 0.407)
+  inventor (cov256 0.7552 of the inventor's tail, + arena 1.0): ceiling 6.76, realistic 2.32
+
+E. the stated body on a post-wiring refusal: the trusted fill's cursor over the overwritten records
+   (lower bound; OOB once the cursor passes n: `tt` reserves n + 8 u32)
+  x1-b1    records  56386, overwritten   3780; of those with len outside 1..127 (lower bound)   1903; cursor sum >=   1080045 against n = 899931 -> OUT OF BOUNDS by >= 180114 u32 (0.7 MB)
+  x1-b51   records 117560, overwritten 117560; of those with len outside 1..127 (lower bound)  46844; cursor sum >=   7531495 against n = 899979 -> OUT OF BOUNDS by >= 6631516 u32 (26.5 MB)
+  x1-b106  records  58910, overwritten  27674; of those with len outside 1..127 (lower bound)  11783; cursor sum >=   2383958 against n = 900000 -> OUT OF BOUNDS by >= 1483958 u32 (5.9 MB)
+  x1-b160  records  76971, overwritten  76971; of those with len outside 1..127 (lower bound)  34304; cursor sum >=   4929787 against n = 900000 -> OUT OF BOUNDS by >= 4029787 u32 (16.1 MB)
+  x1-b216  records  62664, overwritten   7140; of those with len outside 1..127 (lower bound)   3636; cursor sum >=   1214007 against n = 900000 -> OUT OF BOUNDS by >= 314007 u32 (1.3 MB)
+  x1-b270  records 185251, overwritten 167562; of those with len outside 1..127 (lower bound)  67946; cursor sum >=  11142321 against n = 900000 -> OUT OF BOUNDS by >= 10242321 u32 (41.0 MB)
+  x1-b325  records  59207, overwritten  50610; of those with len outside 1..127 (lower bound)  21956; cursor sum >=   3630288 against n = 900000 -> OUT OF BOUNDS by >= 2730288 u32 (10.9 MB)
+  x1-b379  records 109201, overwritten 109201; of those with len outside 1..127 (lower bound)  41981; cursor sum >=   7028097 against n = 899975 -> OUT OF BOUNDS by >= 6128122 u32 (24.5 MB)
+  dev-b25   records 124038, overwritten 124038; of those with len outside 1..127 (lower bound)  48423; cursor sum >=   7966442 against n = 899965 -> OUT OF BOUNDS by >= 7066477 u32 (28.3 MB)
+  dev-b75   records 135225, overwritten 135225; of those with len outside 1..127 (lower bound)  50074; cursor sum >=   8731611 against n = 899995 -> OUT OF BOUNDS by >= 7831616 u32 (31.3 MB)
+  dev-b175  records 115764, overwritten 115764; of those with len outside 1..127 (lower bound)  47842; cursor sum >=   7478883 against n = 899990 -> OUT OF BOUNDS by >= 6578893 u32 (26.3 MB)
+  dev-b225  records 127923, overwritten 127923; of those with len outside 1..127 (lower bound)  50500; cursor sum >=   8235455 against n = 900000 -> OUT OF BOUNDS by >= 7335455 u32 (29.3 MB)
+  dev-b275  records 132049, overwritten 132049; of those with len outside 1..127 (lower bound)  49510; cursor sum >=   8470355 against n = 899907 -> OUT OF BOUNDS by >= 7570448 u32 (30.3 MB)
+  dev-b325  records 135005, overwritten 135005; of those with len outside 1..127 (lower bound)  50573; cursor sum >=   8696648 against n = 899979 -> OUT OF BOUNDS by >= 7796669 u32 (31.2 MB)
+  dev-b375  records  98360, overwritten  95886; of those with len outside 1..127 (lower bound)  41553; cursor sum >=   6225722 against n = 899977 -> OUT OF BOUNDS by >= 5325745 u32 (21.3 MB)
+  dev-b126  records 136788, overwritten 136788; of those with len outside 1..127 (lower bound)  52095; cursor sum >=   8876710 against n = 899989 -> OUT OF BOUNDS by >= 7976721 u32 (31.9 MB)
+

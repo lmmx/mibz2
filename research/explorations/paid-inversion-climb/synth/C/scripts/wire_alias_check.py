@@ -278,11 +278,69 @@ def part_d(res):
           f" {0.5*0.7552*excess*0.7+0.3:.2f}")
 
 
+# ---------------------------------------------------------------- E. consequence of the stated body
+def record_lens(L):
+    """the records' lengths in L order (runs cut at CAP), as runs::front writes them"""
+    edge = np.flatnonzero(np.diff(L.astype(np.int16)) != 0)
+    starts = np.concatenate([[0], edge + 1])
+    lens = np.diff(np.concatenate([starts, [len(L)]]))
+    full = lens // CAP
+    rest = lens % CAP
+    # in order: each run gives `full` records of CAP, then one of `rest` if nonzero
+    k = np.zeros(len(lens) + 1, dtype=np.int64)
+    k[1:] = np.cumsum(full + (rest > 0))
+    rec = np.empty(k[-1], dtype=np.int64)
+    pos = k[:-1]
+    for j in range(int(full.max()) if len(full) else 0):
+        sel = full > j
+        rec[pos[sel] + j] = CAP
+    selr = rest > 0
+    rec[pos[selr] + full[selr]] = rest[selr]
+    return rec
+
+
+def part_e():
+    """What `runs::fill` -> `fill_avx2_trusted` would see after wiring under the stated layout, if the
+    block were refused after wiring (capture bound, edited_length decline, chase_pages None, or the test
+    arm witness::BYPASS). Each overwritten record is a 16-bit half of a u32 link (code << bits | succ):
+    the low half is succ & 0xffff exactly; the high half's low byte is at least the epoch succ >> 16
+    (OR with code bits only raises it), so the cursor sum below is a LOWER bound."""
+    print("E. the stated body on a post-wiring refusal: the trusted fill's cursor over the overwritten records")
+    print("   (lower bound; OOB once the cursor passes n: `tt` reserves n + 8 u32)")
+    for b in blocks():
+        B = load(b)
+        L = np.asarray(B.L)
+        n, m = B.n, int(np.asarray(B.thin).sum())
+        thin = np.asarray(B.thin)
+        drank = np.cumsum(thin) - 1
+        S = np.asarray(B.S).astype(np.int64)
+        d = drank[S]
+        succ = np.empty(m, dtype=np.int64)
+        succ[d] = np.roll(d, -1)                         # links[d(S[i])] -> d(S[i+1]) (tour order)
+        lens = record_lens(L)
+        assert int(lens.sum()) == n
+        nsym = len(B.syms) - 1
+        r0 = -(-(X_STATED + nsym) // 64) * 64            # Runs 64-B aligned after the Syms
+        off = r0 + 2 * np.arange(len(lens), dtype=np.int64)
+        hit = off + 2 <= 4 * m
+        word = succ[np.minimum(off // 4, m - 1)]
+        low = (off % 4) == 0
+        clob = np.where(low, word & 0xFF, (word >> 16) & 0xFF)   # low byte = the record's `len` field
+        bad = int((hit & ((clob == 0) | (clob > CAP))).sum())
+        q_lb = int(np.where(hit, clob, lens).sum())
+        print(f"  {b[0]}-b{b[1]:<4d} records {len(lens):6d}, overwritten {int(hit.sum()):6d}; of those with len"
+              f" outside 1..127 (lower bound) {bad:6d}; cursor sum >= {q_lb:9d} against n = {n}"
+              f" -> {'OUT OF BOUNDS by >= %d u32 (%.1f MB)' % (q_lb - n, 4 * (q_lb - n) / 1e6) if q_lb > n else 'in bounds'}")
+    print()
+
+
 def main():
     part_a()
     caps = capture_rows()
     res, _pop = part_c(caps)
     part_d(res)
+    print()
+    part_e()
 
 
 if __name__ == "__main__":
