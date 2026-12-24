@@ -1,0 +1,29 @@
+default whole skylake 93702be1d23ab6009b9ccc926e7700a30319523dea21f668ec7dcd3a77c183e6
+00000000000d0780 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+d0b50:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+00000000001ad110 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+1ad4f0:	c4 82 7d 33 0c 44    	vpmovzxwd (%r12,%r8,2),%ymm1
+0000000000191e70 <mibz2::open::fence::wire::<1008, 1024>>: ymm 98 gather 1 min 1 add 6
+19282d:	c4 e2 75 90 54 85 00 	vpgatherdd %ymm1,0x0(%rbp,%ymm0,4),%ymm2
+192834:	c5 fd fe 84 24 80 02 	vpaddd 0x280(%rsp),%ymm0,%ymm0
+19283b:	00 00
+19283d:	c4 e2 7d 3b c2       	vpminud %ymm2,%ymm0,%ymm0
+192842:	c5 fd fe 84 24 60 02 	vpaddd 0x260(%rsp),%ymm0,%ymm0
+192849:	00 00
+19284b:	c5 fe 7f 84 24 a0 02 	vmovdqu %ymm0,0x2a0(%rsp)
+192852:	00 00
+192854:	c5 fe 7f 84 24 20 01 	vmovdqu %ymm0,0x120(%rsp)
+19285b:	00 00
+19285d:	48 83 ff f7          	cmp    $0xfffffffffffffff7,%rdi
+192861:	0f 87 84 06 00 00    	ja     192eeb <mibz2::open::fence::wire::<1008, 1024>+0x107b>
+192867:	4c 8d 77 08          	lea    0x8(%rdi),%r14
+19286b:	4c 3b b4 24 b0 27 00 	cmp    0x27b0(%rsp),%r14
+192872:	00
+192873:	0f 87 72 06 00 00    	ja     192eeb <mibz2::open::fence::wire::<1008, 1024>+0x107b>
+192879:	be 08 00 00 00       	mov    $0x8,%esi
+19287e:	b9 08 00 00 00       	mov    $0x8,%ecx
+0000000000185ec0 <<mibz2::open::out_tail_tour::program::Program>::chase::<131072, 12>>: ymm 85 gather 1 min 0 add 0
+00000000000b90b0 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+000000000018c4d0 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+00000000000deac0 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0
+00000000001880c0 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0

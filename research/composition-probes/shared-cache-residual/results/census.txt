@@ -1,0 +1,9 @@
+wikidata 431 blocks 209700196 bytes plan ms 327.7
+   ('literal', 'small') blocks 196 bytes 0.00% plan ms 1.7 = 0.5% ms/block 0.008 m/n 0.000
+   ('program', 'big') blocks 233 bytes 100.00% plan ms 326.1 = 99.5% ms/block 1.399 m/n 0.127
+   ('rleplan', 'small') blocks 2 bytes 0.00% plan ms 0.0 = 0.0% ms/block 0.015 m/n 0.000
+wikidata-distinct-1200 1200 blocks 853199974 bytes plan ms 1527.7
+   ('literal', 'small') blocks 249 bytes 0.00% plan ms 1.9 = 0.1% ms/block 0.008 m/n 0.000
+   ('program', 'big') blocks 927 bytes 97.78% plan ms 1413.0 = 92.5% ms/block 1.524 m/n 0.223
+   ('rleplan', 'big') blocks 21 bytes 2.22% plan ms 112.8 = 7.4% ms/block 5.370 m/n 0.000
+   ('rleplan', 'small') blocks 3 bytes 0.00% plan ms 0.0 = 0.0% ms/block 0.008 m/n 0.000

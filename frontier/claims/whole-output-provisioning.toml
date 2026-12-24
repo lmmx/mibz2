@@ -4,10 +4,13 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write", "long-context"]
 priority = 1
-status = "open"
+status = "blocked"
+needs_louis = ""
 owned_paths = ["research/whole-output-provisioning/", "src/whole.rs"]
 mechanisms = ["whole-output-provisioning-hugetlb-prefault-reuse", "workstation-queue"]
 question = """
+Parked by the owner, 24 December 2026 (docs/journal/decisions.md): #3899 (`decode_parallel_into` and `OutputBuffer`) is not approved for integration and is not part of 0.5.36. This answers arm (c)'s question. The PR and its evidence stay as they are; do not integrate, admit or queue it. Only a new owner decision reopens it.
+
 Owner direction, 18 December 2026 (speedup swarm, item 1; production-track). Goal: full-decode throughput on the primary workload (Wikidata x4 on the i9) and the contiguous whole-output API (`decode_parallel`) that most callers use.
 
 Close the gap between `decode_parallel` (fresh contiguous output) and the lent path. #3437 measured 177.77 ms against 131.91 ms on i9 Wikidata x4 (+45.86 ms), the 17 December ledgers (#3621/#3622/#3623) attributed ~16-18% of CPU on the contiguous route to first-touch page faults on the fresh 839 MB destination, and worker-resident-decode (#3688, #3693) confirmed that reusing output memory drops minor faults from ~214k to ~7-8k per call and system time from ~300 ms to ~25 ms.

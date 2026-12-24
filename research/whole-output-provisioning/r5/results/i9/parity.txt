@@ -1,0 +1,72 @@
+proto-bin: 355 functions in both, 350 the same instructions in order
+  differs: <mibz2::open::out_tail_tour::PageSettlement<true>>::settle: 532, 536 instructions
+  differs: <mibz2::placed::contiguous::Decode>::epoch: 958, 754 instructions
+  differs: <mibz2::placed::contiguous::State>::fresh: 139, 161 instructions
+  differs: mibz2::magic_avx2::find_blocks_avx2_stride2: 219, 218 instructions
+  differs: std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::placed::contiguous::Decode>::epoch::{closure#1}::{closure#0}, ()>: 5, 4 instructions
+  only in one: 27
+    base: <mibz2::decode_parallel_shaped::{closure#0}::{closure#1} as core::ops::function::FnOnce<(alloc::vec::Vec<u8>,)>>::call_once::{shim:vtable#0}
+    base: <std::thread::lifecycle::spawn_unchecked<mibz2::decode_parallel_shaped::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    base: <std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    base: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::decode_parallel_shaped::{closure#0}::{closure#0}, ()>::{closure#1}>
+    base: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch::{closure#0}::{closure#0}, ()>::{closure#1}>
+    base: mibz2::decode_parallel
+    base: mibz2::decode_parallel_shaped::{closure#0}::{closure#1}
+    base: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::decode_parallel_shaped::{closure#0}::{closure#0}, ()>
+    base: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::whole::fill_epoch::{closure#0}::{closure#0}, ()>
+    base: std::thread::scoped::scope::<mibz2::whole::fill_epoch::{closure#0}, ()>
+    prototype: <mibz2::into::best::Map as mibz2::into::Room>::grow
+    prototype: <mibz2::placed::contiguous::Decode>::new
+    prototype: <std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    prototype: <std::thread::lifecycle::spawn_unchecked<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    prototype: core::ptr::drop_glue::<alloc::sync::ArcInner<mibz2::parallel::StreamDecoder>>
+    prototype: core::ptr::drop_glue::<alloc::vec::Vec<core::option::Option<mibz2::placed::contiguous::Buffer>>>
+    prototype: core::ptr::drop_glue::<alloc::vec::Vec<mibz2::placed::contiguous::Buffer>>
+    prototype: core::ptr::drop_glue::<mibz2::placed::contiguous::kept::Spare>
+    prototype: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}::{closure#0}, ()>::{closure#1}>
+    prototype: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#0}, ()>::{closure#1}>
+    prototype: mibz2::placed::contiguous::budget::budget
+    prototype: mibz2::placed::contiguous::candidates
+    prototype: mibz2::placed::contiguous::chained
+    prototype: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}::{closure#0}, ()>
+    prototype: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#0}, ()>
+    prototype: std::thread::scoped::scope::<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}, core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>>
+    prototype: std::thread::scoped::scope::<mibz2::with_stream_blocks<core::result::Result<usize, mibz2::Error>, mibz2::into::decode_into_room<mibz2::into::best::Map>::{closure#0}>::{closure#0}, core::result::Result<usize, mibz2::Error>>
+plain-bin: 355 functions in both, 350 the same instructions in order
+  differs: <mibz2::open::out_tail_tour::PageSettlement<true>>::settle: 532, 537 instructions
+  differs: <mibz2::placed::contiguous::Decode>::epoch: 958, 754 instructions
+  differs: <mibz2::placed::contiguous::State>::fresh: 139, 161 instructions
+  differs: mibz2::magic_avx2::find_blocks_avx2_stride2: 219, 218 instructions
+  differs: std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::placed::contiguous::Decode>::epoch::{closure#1}::{closure#0}, ()>: 5, 4 instructions
+  only in one: 31
+    base: <mibz2::decode_parallel_shaped::{closure#0}::{closure#1} as core::ops::function::FnOnce<(alloc::vec::Vec<u8>,)>>::call_once::{shim:vtable#0}
+    base: <std::thread::lifecycle::spawn_unchecked<mibz2::decode_parallel_shaped::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    base: <std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    base: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::decode_parallel_shaped::{closure#0}::{closure#0}, ()>::{closure#1}>
+    base: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch::{closure#0}::{closure#0}, ()>::{closure#1}>
+    base: mibz2::decode_parallel
+    base: mibz2::decode_parallel_shaped::{closure#0}::{closure#1}
+    base: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::decode_parallel_shaped::{closure#0}::{closure#0}, ()>
+    base: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::whole::fill_epoch::{closure#0}::{closure#0}, ()>
+    base: std::thread::scoped::scope::<mibz2::whole::fill_epoch::{closure#0}, ()>
+    prototype: <&mut dyn core::ops::function::FnMut<(alloc::vec::Vec<u8>,), Output = core::option::Option<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>>> as core::ops::function::FnMut<(alloc::vec::Vec<u8>,)>>::call_mut
+    prototype: <&mut dyn core::ops::function::FnMut<(alloc::vec::Vec<u8>,), Output = core::option::Option<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>>> as core::ops::function::FnOnce<(alloc::vec::Vec<u8>,)>>::call_once::{shim:vtable#0}
+    prototype: <mibz2::into::Plain as mibz2::into::Room>::grow
+    prototype: <mibz2::placed::contiguous::Decode>::new
+    prototype: <mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#1} as core::ops::function::FnOnce<(alloc::vec::Vec<u8>,)>>::call_once::{shim:vtable#0}
+    prototype: <std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    prototype: <std::thread::lifecycle::spawn_unchecked<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    prototype: core::ptr::drop_glue::<alloc::sync::ArcInner<mibz2::parallel::StreamDecoder>>
+    prototype: core::ptr::drop_glue::<alloc::vec::Vec<core::option::Option<mibz2::placed::contiguous::Buffer>>>
+    prototype: core::ptr::drop_glue::<alloc::vec::Vec<mibz2::placed::contiguous::Buffer>>
+    prototype: core::ptr::drop_glue::<mibz2::placed::contiguous::kept::Spare>
+    prototype: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}::{closure#0}, ()>::{closure#1}>
+    prototype: core::ptr::drop_glue::<std::thread::lifecycle::spawn_unchecked<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#0}, ()>::{closure#1}>
+    prototype: mibz2::placed::contiguous::budget::budget
+    prototype: mibz2::placed::contiguous::candidates
+    prototype: mibz2::placed::contiguous::chained
+    prototype: mibz2::whole::assemble_onto::<&mut dyn core::ops::function::FnMut<(alloc::vec::Vec<u8>,), Output = core::option::Option<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>>>>
+    prototype: mibz2::with_stream_blocks::<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#1}
+    prototype: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}::{closure#0}, ()>
+    prototype: std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::with_stream_blocks<core::result::Result<alloc::vec::Vec<u8>, mibz2::Error>, mibz2::decode_parallel_shaped::{closure#0}>::{closure#0}::{closure#0}, ()>
+    prototype: std::thread::scoped::scope::<mibz2::whole::fill_epoch<core::mem::maybe_uninit::MaybeUninit<u8>>::{closure#0}, ()>

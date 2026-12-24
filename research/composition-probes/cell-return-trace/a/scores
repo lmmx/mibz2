@@ -1,0 +1,29 @@
+activated [(('wikidata', 'open_dense'), 35), (('wikidata', 'open_outright'), 198)]
+bypassed [(('pattern', 'non_open_runs_segmented'), 6), (('random', 'non_open_col_segmented'), 3), (('records', 'non_open_col_segmented'), 3), (('runs', 'non_open_cap_reject_segmented'), 1), (('text', 'non_open_cap_reject_segmented'), 4), (('text', 'non_open_runs_segmented'), 4), (('wikidata', 'non_open_col_segmented'), 48), (('wikidata', 'non_open_runs_segmented'), 150)]
+direct wall goal credit build eliminate seal kappa alpha
+146.807118 83.880078 213.003625 39.276403 130.664220 43.063002 0.104066 0.164100
+target net_core_ms replacement_core_ms max_ratio scale80 scale120
+146.807118 0.000000 213.003625 1.000000 1.000000 1.000000
+142.402904 50.629522 162.374103 0.762307 0.702883 0.801922
+83.880078 723.390429 -510.386804 -2.396141 -3.245177 -1.830118
+planner induction only net3 ratio3 ns/action3 42.321217 0.801312 3.534496
+free_wall 128.278137
+split n m strips bands nonempty thick_area U unit_work lookups events_div_n
+train 105298817 13042101 375526 398488 175196 92256716 5412994 819169 5811482 0.055190
+held 104398845 13525480 379495 429370 193671 90873365 5831761 805171 6261131 0.059973
+all 209697662 26567581 755021 827858 368867 183130081 11244755 1624340 12072613 0.057572
+event count_x1 max_3pct_ns/event zero_gain_ns/event
+U+B 12072613 3.362447 4.410885
+U 11244755 3.609996 4.735622
+B 827858 49.034407 64.323720
+H 755021 53.764764 70.529040
+cells16 13106123 3.097295 4.063056
+dense_rows 209697662 0.193581 0.253941
+arm split reached stock_ms trial_ms ratio isolated_wall screen_wall pct_gain pct80 pct120 headroom_ms min_credit_ms
+default train 117 37.724274 76.262390 2.021573 169.451830 169.451830 -15.424805 -12.339844 -18.509766 -268.228369 infeasible
+default held 116 42.601911 85.597761 2.009247 169.178595 169.178595 -15.238687 -12.190950 -18.286424 -265.602782 infeasible
+default all 233 80.326185 161.860152 2.015036 169.306917 169.306917 -15.326095 -12.260876 -18.391314 -266.835859 infeasible
+arm split reached stock_ms trial_ms ratio isolated_wall screen_wall pct_gain pct80 pct120 headroom_ms min_credit_ms
+jcc32 train 117 35.890038 70.435315 1.962531 168.143067 168.143067 -14.533321 -11.626657 -17.439985 -255.652131 infeasible
+jcc32 held 116 39.823785 76.819174 1.928977 167.399296 167.399296 -14.026689 -11.221351 -16.832027 -248.505039 infeasible
+jcc32 all 233 75.713823 147.254489 1.944883 167.751860 167.751860 -14.266844 -11.413475 -17.120212 -251.892920 infeasible

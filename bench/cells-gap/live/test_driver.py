@@ -72,9 +72,9 @@ class DriverTests(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, child_exit == 0, result.stderr)
                 bundles = list(root.glob("target/*/*.tar.gz"))
                 self.assertEqual(len(bundles), 1, result.stdout + result.stderr)
-                self.assertEqual(
-                    (root / "submitted").read_text().strip(), str(bundles[0].relative_to(root))
-                )
+                # `just submit` hands over an absolute path; either spelling must name this bundle
+                submitted = (root / "submitted").read_text().strip()
+                self.assertEqual((root / submitted).resolve(), bundles[0].resolve())
                 with tarfile.open(bundles[0]) as bundle:
                     stamp = bundles[0].name.removesuffix(".tar.gz")
                     self.assertEqual(

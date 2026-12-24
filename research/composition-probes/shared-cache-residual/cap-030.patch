@@ -1,0 +1,116 @@
+--- a/src/open/b5.rs
++++ b/src/open/b5.rs
+@@ -251,7 +251,7 @@
+     );
+ }
+ 
+-/// The gates' edges, exactly: outright admission in `[1/64, 0.10)`, `m <= 0.27*n` capped band in
++/// The gates' edges, exactly: outright admission in `[1/64, 0.10)`, `m <= 0.30*n` capped band in
+ /// `[0.10, 0.21)`, `Segmented` from `0.21` and below `1/64`, and the kernel's entry condition
+ #[test]
+ fn open_cells_gate_edges() {
+--- a/src/open/dense.rs
++++ b/src/open/dense.rs
+@@ -23,7 +23,7 @@
+ }
+ 
+ /// The two-tier record-count gates' edges: sparse below 1/64, outright `Cap::NONE` for
+-/// `1/64 <= r/n < 0.10`, capped `Cap::dense(n)` (`m <= 0.27 * n`) for `0.10 <= r/n < 0.21`
++/// `1/64 <= r/n < 0.10`, capped `Cap::dense(n)` (`m <= 0.30 * n`) for `0.10 <= r/n < 0.21`
+ /// (retaining all 5 `wikidata` dense blocks at `r/n <= 0.206`, `m/n <= 0.257`), `None`
+ /// (`Segmented`) for `r/n >= 0.21`, and the kernel's entry condition
+ #[test]
+@@ -66,20 +66,20 @@
+     assert_eq!(
+         O::cap(120_000, 900_000, 0),
+         Some(Cap {
+-            m: 243_000,
++            m: 270_000,
+             strips: 16_384,
+         })
+     );
+-    assert_eq!(Cap::dense(1_000).m, 270, "exact 0.27 * n cap at n=1,000");
++    assert_eq!(Cap::dense(1_000).m, 300, "exact 0.30 * n cap at n=1,000");
+     assert_eq!(
+         Cap::dense(800_000).m,
+-        216_000,
+-        "exact 0.27 * n cap at n=800,000"
++        240_000,
++        "exact 0.30 * n cap at n=800,000"
+     );
+     assert_eq!(
+         Cap::dense(900_000).m,
+-        243_000,
+-        "exact 0.27 * n cap at n=900,000 (> wikidata max 231,600)"
++        270_000,
++        "exact 0.30 * n cap at n=900,000 (> wikidata max 231,600)"
+     );
+     assert_eq!(ForcedOpenCells::cap(500, 1000, 0), Some(Cap::NONE));
+ }
+@@ -184,7 +184,7 @@
+ }
+ 
+ /// `OpenCells` on columns spanning all three bands (`r/n < 0.10`, `0.10 <= r/n < 0.21`,
+-/// `r/n >= 0.21`): opened outright below 0.10, gated by `Cap::dense` (`m <= 0.27 * n`) in
++/// `r/n >= 0.21`): opened outright below 0.10, gated by `Cap::dense` (`m <= 0.30 * n`) in
+ /// `[0.10, 0.21)`, and routed straight to `Segmented` from 0.21; the plain inverse's output
+ /// whatever the route, through one decoder reused
+ #[test]
+@@ -199,7 +199,7 @@
+             2_000 + g.below(120_000) as usize
+         };
+         let l = if i % 4 == 0 {
+-            // Moderate short runs (1..=6) with periodic long runs: r/n in [0.10, 0.21) with m/n > 0.27
++            // Moderate short runs (1..=6) with periodic long runs: r/n in [0.10, 0.21) with m/n > 0.30
+             let mut col = Vec::with_capacity(n);
+             let mut c = 0u8;
+             let long = 20 + g.below(25);
+@@ -302,7 +302,7 @@
+         }
+     }
+ 
+-    // A refused `[0.15, 0.21)` dense-band block (`!lazy_counts_admit`, `m > 0.27 * n`) skips
++    // A refused `[0.15, 0.21)` dense-band block (`!lazy_counts_admit`, `m > 0.30 * n`) skips
+     // `Kernel::try_run` entirely via `within_cap`, while a refused `[0.10, 0.15)` block skips
+     // `within_cap` and refuses cleanly inside Pass 1 with identical route and output.
+     let mut cells = OpenCells::default();
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2203,7 +2203,7 @@
+ /// - `1/64 <= r/n < 0.10` (`OPEN_OUTRIGHT`): admitted outright (`Cap::NONE`), zero `within_cap`
+ ///   overhead on 194/233 full `wikidata` blocks;
+ /// - `0.10 <= r/n < 0.21` (`OPEN_BAND`): checked by `within_cap` against `Cap::dense(n)`
+-///   (`m <= min(256_000, 0.27 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
++///   (`m <= min(270_000, 0.30 * n)`, `strips <= 16_384`), keeping all 233/233 full `wikidata`
+ ///   blocks (including the 5 dense blocks at `r/n = 0.151..0.206`, `m/n = 0.221..0.257`) inside
+ ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
+ ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
+@@ -2212,8 +2212,8 @@
+ ///   dropping the dead `[0.21, 0.28)` dense tail.
+ const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
+ const OPEN_BAND: (usize, usize) = (21, 100);
+-const DENSE_M: u32 = 256_000;
+-const DENSE_M_RATIO: (u64, u64) = (27, 100);
++const DENSE_M: u32 = 270_000;
++const DENSE_M_RATIO: (u64, u64) = (30, 100);
+ const DENSE_STRIPS: usize = 16_384;
+ 
+ /// What the open kernel may take of a block, checked by its first pass
+@@ -2232,7 +2232,7 @@
+         strips: usize::MAX,
+     };
+ 
+-    /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
++    /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(270_000, 0.30 * n)`)
+     pub(crate) fn dense(n: usize) -> Cap {
+         Cap {
+             m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
+@@ -2242,7 +2242,7 @@
+ }
+ 
+ /// The workers' default inverse-BWT kernel: the open kernel outright on run-route blocks in
+-/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.27 * n`
++/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.30 * n`
+ /// and `strips <= 16_384`; `Segmented` directly on every other block (`r/n >= 0.21`, `r/n < 1/64`,
+ /// and the column route). The output is the same either way.
+ pub type OpenCells = OpenCellsOf<false>;

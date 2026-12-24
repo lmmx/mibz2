@@ -1,0 +1,23 @@
+id = "stream-pool-gate-i9-queue"
+title = "Queue the i9 run of the file pool with its back halves held while blocks walk"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-stream-pool-gate-i9 record for decoder-composition--stream-source-pool (PR #3923; cells, rule and predictions frozen in research/composition-probes/stream-source-pool/gate/README.md)? It compares the pool that has no serial Huffman scanner, with a cap on the blocks inverted at once while blocks walk, against BzReader::parallel over the same file: Wikidata x4, 1,200 distinct blocks and the guards at six placements.
+"""
+why = """
+The first run (#3923, read back in #3958) takes 0.754 and 0.762 of the streaming reader's time on Wikidata at 10 threads and fails two guards, text x8 at 1.343 and pattern at 1.310. The bundle and November's fallback-walk runs give the cause: ten blocks inverted at once, where the streaming reader runs six. Only the target machine shows whether the cap repairs them.
+"""
+stop_test = """
+One attempt at the exact reviewed head of #3923, expect=50m, no same-pin retry, behind the live release rows and never displacing them. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, validate SHA-256, rerun gate/i9.py score offline, publish the result with its missed predictions, and retire the row by the normal procedure. ADMIT hands the dispatch change of BzReader::parallel, at the placements it names, to decoder-composition--stream-source-pool.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3923"]

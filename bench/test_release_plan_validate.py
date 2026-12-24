@@ -282,13 +282,14 @@ class ValidationWorkflow(unittest.TestCase):
     # short-circuit semantics (github.ref and github.sha are never empty).
     GROUP = (
         "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}"
-        "-${{ github.event_name == 'schedule' && 'daily' || 'commit' }}"
+        "-${{ github.event_name == 'schedule' && 'daily' || 'commit' }}-${{ github.event.label.name }}"
     )
     CANCEL = "${{ github.event_name == 'pull_request' }}"
 
-    def group(self, text, event, ref, sha):
+    def group(self, text, event, ref, sha, label=""):
         self.assertEqual(text, self.GROUP)
-        return f"AB recipe validation-{ref if event == 'pull_request' else sha}-{'daily' if event == 'schedule' else 'commit'}"
+        return (f"AB recipe validation-{ref if event == 'pull_request' else sha}"
+                f"-{'daily' if event == 'schedule' else 'commit'}-{label}")
 
     def evaluate(self, text, event, ref, sha):
         self.assertEqual(text, self.CANCEL)
@@ -312,9 +313,11 @@ class ValidationWorkflow(unittest.TestCase):
         b = self.group(conc["group"], "push", "refs/heads/master", "b" * 40)
         self.assertNotEqual(a, b)
         self.assertFalse(self.evaluate(conc["cancel-in-progress"], "push", "", ""))
-        p = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "a" * 40)
-        q = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "b" * 40)
+        p = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "a" * 40, "ready")
+        q = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "b" * 40, "ready")
         self.assertEqual(p, q)
+        # adding another label must not cancel the run that `ready` asked for
+        self.assertNotEqual(p, self.group(conc["group"], "pull_request", "refs/pull/1/merge", "a" * 40, "bug"))
         self.assertTrue(self.evaluate(conc["cancel-in-progress"], "pull_request", "", ""))
 
 

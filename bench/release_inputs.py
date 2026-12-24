@@ -12,6 +12,8 @@ CHECK_ONLY_WORKFLOWS = (
     "channel-routing.yml",
     "run-signal.yml",
     "site.yml",
+    "pre-commit.yml",
+    "ready.yml",
 )
 NON_PERFORMANCE_PREFIXES = (
     "docs/",
