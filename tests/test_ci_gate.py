@@ -1176,11 +1176,10 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.judge(), 1)
         self.assertEqual(self.states["miri.yml/miri"], "never run")
 
-    def test_other_checks_and_statuses_bind_and_the_labels_own_status_does_not(self):
-        self.hub.statuses = [{"context": "ready", "state": "pending"}]
-        self.assertEqual(self.judge(), 0, self.out)
-        self.hub.statuses = [{"context": "ready", "state": "success"}, {"context": "x", "state": "failure"}]
-        self.assertEqual(self.judge(), 1)
+    def test_other_checks_and_statuses_bind(self):
+        for state in ("failure", "pending"):
+            self.hub.statuses = [{"context": "y", "state": "success"}, {"context": "x", "state": state}]
+            self.assertEqual(self.judge(), 1)
         self.hub.statuses = [{"context": "pre-commit.ci - pr", "state": "error"}]
         self.assertEqual(self.judge(), 0, self.out)  # the all-files run stands in for the service
         self.hub.statuses = []
@@ -1212,19 +1211,24 @@ class Request(unittest.TestCase):
         self.hub.calls.clear()
         with mock.patch.object(gate, "api", self.hub), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(gate.main(["request", "--pr", "1", "--sha", HEAD]), 0)
-        return [(m, p, f.get("state")) for m, p, f in self.hub.calls if m != "GET"]
+        return [(m, p) for m, p, _ in self.hub.calls if m != "GET"]
 
-    def test_a_request_for_this_head_is_said(self):
-        self.assertEqual(self.request(), [("POST", f"statuses/{HEAD}", "success")])
+    def test_a_request_for_this_head_changes_nothing(self):
+        # The last is `coord.py ready` straight after a push: the label is there two seconds before
+        # the head's first run. A status used to be posted that then said "not requested" for good,
+        # and a workstation pin needs every status at its head to have passed.
+        for asked in (0, -5, -5 - 2 / 60):
+            self.hub.events[0]["created_at"] = stamp(asked)
+            self.assertEqual(self.request(), [])
 
     def test_an_earlier_heads_label_is_withdrawn_even_after_another_label(self):
         self.hub.events[0]["created_at"] = stamp(-60)  # the light runs, and so the push, are at -5
         self.hub.add("test.yml", [], stamp(2), conclusion="skipped")
-        self.assertEqual(self.request(), [("DELETE", "issues/1/labels/ready", None), ("POST", f"statuses/{HEAD}", "pending")])
+        self.assertEqual(self.request(), [("DELETE", "issues/1/labels/ready")])
 
-    def test_no_label_is_pending(self):
+    def test_no_label_changes_nothing(self):
         self.hub.pull["labels"] = []
-        self.assertEqual(self.request(), [("POST", f"statuses/{HEAD}", "pending")])
+        self.assertEqual(self.request(), [])
 
     def test_only_this_pull_requests_earlier_heavy_runs_are_stopped(self):
         def queued(number, name="test.yml", head=OTHER, **changed):
@@ -1238,7 +1242,7 @@ class Request(unittest.TestCase):
         queued(15, pull_requests=[{"number": 2}])
         queued(16, head=HEAD)
         queued(900)  # a newer head's
-        self.assertEqual([p for m, p, _ in self.request() if p.endswith("cancel")],
+        self.assertEqual([p for m, p in self.request() if p.endswith("cancel")],
                          ["actions/runs/10/cancel", "actions/runs/11/cancel"])
 
     def test_a_head_already_replaced_is_left_alone(self):

@@ -22,11 +22,13 @@ evidence: docs/notebook/2026-12-23-opt-in-heavy-ci/; tests/test_ci_gate.py; .git
 - A failure in a dispatched run, or another pull request's, at the same head was in no row.
 - A base changed by deleting the branch below was not seen; and "ask again" was the wrong remedy for a workflow changed on master.
 
+**Found by merging it the documented way** (28807285, reviewed fit, gate passed): master's `coord.py checks` still said pending. `coord.py ready` straight after a push sets the label two seconds before the head's first run, so `ready.yml` took it for the earlier head's and posted a `ready` status of "not requested" that nothing would correct. The new gate ignored that status, but workstation admission needs every status at a pin to have passed, so a fully checked head could have been kept off the i9. The status is removed, not corrected: admission already refuses a head nobody asked about, because `check-commit` and `ab-recipe-validation` have not run there.
+
 **What's next:** the final exact-head review. After landing: pull requests in flight merge master, push, then ask with the label (their merge refs still hold workflows that do not listen for it), check one research-only head live, and add the "after" latency to the notebook.
 
 **Caveats:**
 - Editing ab-recipe-validation.yml changes every recipe's key once, so each is validated again once.
-- CI.yml and miri.yml count as release inputs: land this before a release candidate is pinned, not after.
+- CI.yml and miri.yml count as release inputs: #3952 pinned the 0.5.36 candidate (06f2cce2) first. That candidate is unaffected: its sweep runs at the pin and its checks are read there. A replacement candidate that contains this change needs a new sweep.
 - A head pinned for the workstation needs its label first, since the signal gate reads check-commit and ab-recipe-validation there.
 - The pull request's own runs use its own copies of the workflows. Review of `.github/` changes stays the safeguard; the gate lists them.
 

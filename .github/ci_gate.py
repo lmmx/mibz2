@@ -2,7 +2,7 @@
 """The merge gate: is every check that applies to a pull request's exact head validated?
 
     ci_gate.py merge --pr N --sha SHA --repo DIR    judge the head; exit 0 only if it may merge
-    ci_gate.py request --pr N --sha SHA             keep the `ready` label and status truthful (ready.yml)
+    ci_gate.py request --pr N --sha SHA             keep the `ready` label truthful (ready.yml)
 
 `.github/coordination/coord.py checks` runs `merge` from a fresh copy of master, never from the
 pull request's own files. The `ready` label asks for the heavy checks; it decides nothing here.
@@ -52,8 +52,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY") or "lmmx/mibz2"
 TABLE = ".github/ci_checks.json"
 WORKFLOWS = ".github/workflows/"
 TOOLCHAIN = "rust-toolchain.toml"
-ADVISORY = "ready.yml"  # runs `request`; neither it nor its status is evidence of anything
-STATUS = "ready"  # the status context `request` posts: whether the heavy checks were asked for
+ADVISORY = "ready.yml"  # runs `request`; no evidence of anything
 PASSES = {"validated", "omitted", "excepted"}
 SETS = ("light", "requested", "requested_by_path")
 sys.path.insert(0, str(HERE.parent / "frontier" / "tools"))
@@ -461,11 +460,6 @@ def others_at(head, runs, listed):
     checks = every(f"commits/{head}/check-runs?filter=latest", "check_runs")
     status = api(f"commits/{head}/status?per_page=100")
     complete_items(status, "statuses")
-    left = [s for s in status["statuses"] if s["context"] != STATUS]
-    if len(left) != len(status["statuses"]):  # our own note is no evidence either way
-        states = {s["state"] for s in left}
-        status = {**status, "statuses": left, "total_count": len(left), "state":
-                  "failure" if states & {"failure", "error"} else "pending" if states - {"success"} else "success"}
     status = effective_status(checks, status, head)  # pre-commit.ci's equivalent, as merges read it
     suites = {r["suite"] for r in runs if r["workflow"] in listed or r["workflow"] == ADVISORY}
     rest = [c for c in checks if (c.get("check_suite") or {}).get("id") not in suites]
@@ -577,8 +571,9 @@ def merge(repo, pr, sha, retired):
 
 
 def request(pr, sha):
-    """Withdraw a label that asked for an earlier head, stop that head's heavy runs, and post
-    whether this head's were asked for. All advice: `merge` reads none of it."""
+    """Withdraw a label that asked for an earlier head and stop that head's heavy runs. `merge`
+    reads none of it. It posts no status: a workstation pin needs every status at its head to have
+    passed, so one that is late or wrong would keep a fully checked head off the workstation."""
     table = json.loads((HERE / "ci_checks.json").read_text())
     label, heavy = table["label"], {**table["requested"], **table["requested_by_path"]}
     pull = api(f"pulls/{pr}")
@@ -588,14 +583,10 @@ def request(pr, sha):
     asked = label_times(pr, label)[0] if label in {x["name"] for x in pull["labels"]} else None
     first = min((r for r in here if r["workflow"] in {**table["light"], ADVISORY: 0}), key=lambda r: r["id"])
     pushed = when(first["created_at"])
-    requested = asked is not None and asked >= pushed
-    # Within seconds of the push it may have asked for either head: leave it, and vouch for neither
+    # Within seconds of the push it may have asked for either head: leave it
     if asked and pushed - asked > dt.timedelta(seconds=10):
         api(f"issues/{pr}/labels/{label}", "DELETE")
         print(f"withdrew `{label}`: it asked for an earlier head")
-    api(f"statuses/{sha}", "POST", context=STATUS, state="success" if requested else "pending",
-        description="Heavy checks requested for this head; not a merge verdict" if requested
-        else f"Heavy checks not requested for this head: add the `{label}` label")
     owner = (pull["head"]["repo"] or {}).get("full_name")
     for state in ("queued", "in_progress"):
         for r in every(f"actions/runs?event=pull_request&status={state}", "workflow_runs"):
