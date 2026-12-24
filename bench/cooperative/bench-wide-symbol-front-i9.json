@@ -1,13 +1,13 @@
 {
   "schema": 2,
-  "purpose": "comparative-development",
+  "purpose": "transfer-confirmation",
   "investigation": "wide-symbol-front-i9",
-  "investigation_budget_seconds": 4800,
+  "investigation_budget_seconds": 9600,
   "roles": {
     "candidate": "aa62c9fd3147eebb93ee33692ecd689c028f7b67",
     "baseline": "8915673701f3867c67e6155d46f53c3b4095dbf7"
   },
-  "note": "Registered before any i9 data, 24 December 2026: research/composition-probes/wide-symbol-front-i9/README.md (owner decision of 24 December 2026, docs/journal/decisions.md; claim wide-symbol-front-i9, #3992). decode_parallel at #3992 on the 0.5.36 release (the pin's ab, mibz2-whole) against that release's own ab (built by child.sh), one decode a process, at 4, 10 and 20 threads unpinned. Executables and libraries must gain; Rust source, Wikidata x4, Wikidata x1, text and runs are guards. Judged on api_s by that directory's score.py. Dispatch only at a pin where validate-bench-wide-symbol-front-i9 passes.",
+  "note": "Registered before any i9 data, 24 December 2026: research/composition-probes/wide-symbol-front-i9/README.md (owner decision of 24 December 2026, docs/journal/decisions.md; claim wide-symbol-front-i9, #3992). decode_parallel at #3992 on the 0.5.36 release (the pin's ab, mibz2-whole) against that release's own ab (built by child.sh), one decode a process, at 4, 10 and 20 threads unpinned. Executables and libraries must gain; Wikidata x4, Wikidata x1, text, Rust source, runs, random and records are guards. Judged on api_s by that directory's score.py. The investigation's budget covers one repeat, which only a PRIMARY LOSS allows. Dispatch only at a pin where validate-bench-wide-symbol-front-i9 passes.",
   "batches": 4,
   "rounds_per_batch": 4,
   "warmups": 1,
@@ -39,7 +39,9 @@
       "research/composition-probes/wide-symbol-front-i9/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
       "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
       "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
-      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec"
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b"
     },
     "args": [
       "--settle",
