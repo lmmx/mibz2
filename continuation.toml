@@ -1,0 +1,11 @@
+action = "review-and-i9"
+by = "claude-code"
+claim = "decoder-composition--heavy-tail-huff-tables"
+critical = false
+declared_at = 1798103178
+dep = "pr:3988@4015cc52d8a9a8dcc83cffe0e6e5770f72d8dbf9"
+independent = false
+key = "decoder-composition--heavy-tail-huff-tables--review-and-i9"
+next = "NO PRODUCTION MERGE before the physical results (Louis, 24 December 2026). Read CI at the pin, get an independent safety review at that exact head, then queue bench-heavy-tail-huff-i9 and read it back with the frozen score.py; adoption even on PASS is Louis's decision. See PR 3988 and research/composition-probes/heavy-tail-huff-tables/README.md"
+priority = 3
+state = "waiting"
