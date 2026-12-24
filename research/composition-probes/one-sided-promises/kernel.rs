@@ -27,8 +27,8 @@ fn put(t: &mut FlatSlice<'_>, a: u32, b: u32) -> Option<u32> {
         let j = (b & FLAT_MASK) as usize;
         let left: [u8; 32] = t.v[i..i + 32].try_into().unwrap();
         let right: [u8; 32] = t.v[j..j + 32].try_into().unwrap();
-        t.v[p..p + 32].copy_from_slice(&left);
-        t.v[p + u..p + u + 32].copy_from_slice(&right);
+        *t.v[p..].first_chunk_mut::<32>().unwrap() = left;
+        *t.v[p + u..].first_chunk_mut::<32>().unwrap() = right;
         t.stop = end;
         Some((((u + v) as u32) << 19) | p as u32)
     } else {

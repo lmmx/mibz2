@@ -90,3 +90,16 @@ widths, immediate reuse, surviving literals and disconnected cycles.
   and public calls including resources, refusals, malformed input
   and final output. All ordinary physical and review gates continue
   to apply. A failure stops the scoped representation.
+
+## Pre-timing code-generation check
+
+The first valid build 9bc4302a1 matched every band, command, edit
+record and public byte in both controls. No timing data were taken.
+Disassembly showed that `copy_from_slice` in the safe short BM8
+counterpart lowered to **two calls** to `copy_from_slice_impl` plus
+stack traffic per nonempty short join in the candidate alone.
+Use direct fixed-array assignment at those same offsets before any
+timing. Check both binaries have the 32-byte moves and no such
+call in the hot loop. Preserve all bounds and both original operands.
+This is a matched primitive requirement, without a new layout or
+change to the induction or gate.
