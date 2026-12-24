@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 mod anchors;
 mod external;
+mod feedback;
 mod forest;
 mod lpf;
 mod quotient;
@@ -182,7 +183,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "anchors") {
+    if args.get(3).is_some_and(|x| x == "feedback") {
+        println!("id,rev,method,k,u,edges,pairs,cyclic,largest,sccarea,heap,cuts,feedback,entries,arrivals,widest,joins,splits,opened,leaf,pushes,updates,pieces,nonempty,H,short,long,area")
+    } else if args.get(3).is_some_and(|x| x == "anchors") {
         println!("id,lf_first_f,lf_first_copies,lf_first_full,lf_first_bytes,lf_first_checks,lf_first_mins,lf_last_f,lf_last_copies,lf_last_full,lf_last_bytes,lf_last_checks,lf_last_mins,lf_near_f,lf_near_copies,lf_near_full,lf_near_bytes,lf_near_checks,lf_near_mins,lf_whole_f,lf_whole_copies,lf_whole_full,lf_whole_bytes,lf_whole_checks,lf_whole_mins,lf_cold_f,lf_cold_copies,lf_cold_full,lf_cold_bytes,lf_cold_checks,lf_cold_mins,psi_first_f,psi_first_copies,psi_first_full,psi_first_bytes,psi_first_checks,psi_first_mins,psi_last_f,psi_last_copies,psi_last_full,psi_last_bytes,psi_last_checks,psi_last_mins,psi_near_f,psi_near_copies,psi_near_full,psi_near_bytes,psi_near_checks,psi_near_mins,psi_whole_f,psi_whole_copies,psi_whole_full,psi_whole_bytes,psi_whole_checks,psi_whole_mins,psi_cold_f,psi_cold_copies,psi_cold_full,psi_cold_bytes,psi_cold_checks,psi_cold_mins")
     } else if args.get(3).is_some_and(|x| x == "lpf") {
         println!("id,bands,nonempty,pairs,H,lf,lf_lit,lf_multi,lf_long,lf_self,lf_slit,lf_smulti,lf_slong,psi,psi_lit,psi_multi,psi_long,psi_self,psi_slit,psi_smulti,psi_slong")
@@ -247,7 +250,9 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            if args.get(3).is_some_and(|x| x == "external") {
+            if args.get(3).is_some_and(|x| x == "feedback") {
+                feedback::stats(&r, id, open)
+            } else if args.get(3).is_some_and(|x| x == "external") {
                 external::stats(&r, id, open)
             } else if args.get(3).is_some_and(|x| x == "rays") {
                 rays::stats(&r, id, open)

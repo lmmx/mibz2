@@ -1,0 +1,21 @@
+L b'nnbaaa' 3
+graph [(0, 4, 2, 110), (3, 0, 3, 97)] [(1, 0, 2), (1, 2, 1), (2, 1, 1), (0, 1, 2)] order [0, 1] ports [(98, 0), (None, 1), (None, 2)]
+equations [(0, 1, 1, b'a'), (1, 2, 1, b'na'), (2, 0, 1, b'na')] mark (0, 0)
+forward b'banana'
+L b'baaaaaa' 0
+graph [(1, 0, 6, 97)] [(0, 1, 1), (0, 0, 5), (1, 0, 1)] order [0] ports [(98, 0), (None, 1), (None, 2), (None, 3), (None, 4), (None, 5)]
+equations [(0, 5, 1, b'a'), (1, 0, 1, b'a'), (2, 1, 4, b'a')] mark (0, -1)
+forward b'aaaaaab'
+L b'aba' 1
+graph [] [(0, 0, 3)] order [] ports [(97, 0), (98, 2), (97, 1)]
+equations [(0, 0, 3, b'')] mark (2, -1)
+forward b'aba'
+L b'ccaaaabbab' 3
+graph [(0, 8, 2, 99), (2, 0, 4, 97), (6, 5, 2, 98)] [(1, 0, 2), (1, 1, 2), (3, 1, 1), (2, 1, 1), (2, 2, 1), (4, 2, 1), (0, 3, 2)] order [2, 0, 1] ports [(97, 0), (98, 1), (None, 2), (None, 3), (None, 4), (None, 5), (None, 6)]
+equations [(0, 4, 1, b'a'), (1, 6, 1, b'b'), (2, 0, 2, b'c'), (4, 2, 2, b'a'), (6, 5, 1, b'ba')] mark (5, 0)
+forward b'abbbcaabbb'
+L b'aaaa' 2
+graph [(0, 0, 4, 97)] [(0, 0, 4)] order [0] ports [(None, 0), (None, 1), (None, 2), (None, 3)]
+equations [(0, 0, 4, b'a')] mark (2, 0)
+forward b'aaaa'
+118072 small comparisons
