@@ -1,13 +1,14 @@
-id = "permutation-product-discovery--schur-strip-complement"
-holder = "codex"
-instance = "c4ae446fb8b54748"
-session = "f21b37a74555"
-claimed_at = "2026-12-24T07:57:26+00:00"
-expires = "2026-12-24T15:57:26+00:00"
-owned_paths = ["research/permutation-product-probes/schur-strip-complement/"]
-mechanisms = ["strip-complement-excursion-iet"]
-programmes = ["permutation-product-discovery"]
-question = "Does factoring Open first-return construction via the exact Schur complement Psi_S = Psi_SS + Psi_TS o Psi_TT* o Psi_ST (separating the monotone literal bijection Psi_SS from the strip-only excursion IET on T = [n]\\S) reduce nodes, elimination steps, puts, bands, or total online constructor cost versus Open auxiliary WordIET on the 233 Wikidata Open blocks and distinct Wikidata blocks, and what exact mathematical identities and irreducible bounds govern it?"
-checkpoint = "frontier/schur-strip-complement"
+id = "decoder-composition--fixed-trip-group-lookups"
+holder = "claude-code"
+instance = "75b1c0d42017ce80"
+session = "83834f99ea98"
+claimed_at = "2026-12-24T08:01:10+00:00"
+expires = "2026-12-24T16:01:10+00:00"
+owned_paths = ["research/composition-probes/fixed-trip-group-lookups/"]
+mechanisms = ["huffman-exact-stride-fixed-trip-group"]
+programmes = ["decoder-composition"]
+question = "Can a selector group's 50 symbols be decoded in a fixed number of lookups that each take exactly k codes (k chosen per table from its code lengths), so that run ends need no tail loop, count or data-dependent branch, and do the extra lookups, overflow pairs, table construction and cache lines leave a whole-decoder gain on Wikidata?"
+draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
+checkpoint = "claude/project-thread-pvxhy6"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
 released = false
