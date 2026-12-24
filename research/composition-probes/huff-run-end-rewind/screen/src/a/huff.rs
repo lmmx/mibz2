@@ -143,6 +143,8 @@ pub(crate) struct Huff {
     /// whether an entry may hold more than one symbol (pairs built and `2 * min_len <= 10`);
     /// if not, every fast entry holds exactly one
     pub(crate) multi: bool,
+    /// harness addition: symbols a lookup x 1024 (the mean entry count of the table)
+    pub(crate) rate: u32,
     pub(crate) alpha: i32,
     pub(crate) eob: u16,
 }

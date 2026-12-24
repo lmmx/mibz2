@@ -136,8 +136,13 @@ fn kernel_m<S: SymSink, const A: usize>(
                 step!(batch, bk, true, true, { past!(bk) });
                 ck += bk;
             }}}
-            if rem_syms == target && target <= 8 * GROUP {
-                let nb = (NEED[A][target / GROUP] / h.rate) as usize + 1;
+            let nb = if rem_syms == target && target <= 8 * GROUP {
+                (NEED[A][target / GROUP] / h.rate) as usize + 1
+            } else {
+                0
+            };
+            // (12 symbols a batch at most: 80 batches fit the chunk)
+            if nb != 0 && nb <= 80 {
                 if ck + 12 * nb > CHUNK_STOP {
                     patches.flush(&chunk[..ck], syms);
                     ck = 0;
