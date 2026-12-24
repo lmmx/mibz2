@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "b6ad4375c4e11fcc",
   "custody_deadline": "2026-12-24T08:32:08Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference for new decoder algorithms with >=3% whole-decoder upside on Wikidata x4. Three requested and available, independent clone preflight. Bounded join. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 3,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-24T06:32:08Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-24T06:32:08Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-24T06:33:17Z"
 }
