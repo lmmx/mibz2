@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb",
+ "ended_at": "2026-12-24T00:04:16Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-contiguous-large-output-i9-20261223T235006Z.log",
+ "outcome": "passed",
+ "pin": "37026838bafbb0fde2beec2aa189aace961ba73f",
+ "recipe": "bench-contiguous-large-output-i9",
+ "schema": 1,
+ "started_at": "2026-12-23T23:50:17Z"
+}
