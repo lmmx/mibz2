@@ -17,3 +17,9 @@ because a pointer was spilled: a gain of this size depends on the compiled
 loop, so check the disassembly before timing a port. The Skylake model gives
 14% on the hot path, nearly all from the list move; that needs an i9 kernel
 run, after #3940's own. VM results only; no production or workstation change.
+
+Handoff: the author departed before CI finished, at the owner's request
+(24 December 2026). #3990 is records only and needs no i9 run. Next action, for
+any eligible participant: squash-merge it under the ordinary gates once its
+head is green; the exact head is pinned by the continuation
+`decoder-composition--carried-rank-vector--integrate`.
