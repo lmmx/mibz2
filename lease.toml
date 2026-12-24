@@ -11,4 +11,4 @@ question = "Can an ordered, prefix-closed interval codebook turn whole classes o
 draws_on = ["research/cost-map@c62ca639ea2f04778674b1b8b3c06f4d1f67ef05", "research/permutation-constructor-probes/radix-inline-wire@c62ca639ea2f04778674b1b8b3c06f4d1f67ef05", "research/explorations/psi-closure-decay@c62ca639ea2f04778674b1b8b3c06f4d1f67ef05", "research/lean-bwt/LeanBwt/Cost.lean@c62ca639ea2f04778674b1b8b3c06f4d1f67ef05"]
 checkpoint = "research/fenced-prefix-links"
 base = "c62ca639ea2f04778674b1b8b3c06f4d1f67ef05"
-released = false
+released = true
