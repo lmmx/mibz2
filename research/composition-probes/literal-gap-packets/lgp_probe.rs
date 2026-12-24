@@ -35,56 +35,56 @@ fn ablate(bl: &mut [Blk], rounds: usize) {
         println!("chase {:<24} {:.2} ms  ratio {:.4}", names[k], med(r.iter().map(|x| x[k]).collect()), med(r.iter().map(|x| x[k] / x[0]).collect()));
     }
 }
+fn chase(t: &mut Tape, v: usize, b: &mut Blk) { match v { 0 => t.chase_s(b), 1 => t.chase_c::<2>(b), _ => t.chase_c::<4>(b) } }
+fn spell(t: &Tape, v: usize, b: &Blk, o: &mut [u8]) -> usize { match v { 0 => t.spell_s(b, o), 1 => t.spell_c(b, o), _ => t.spell_e(b, o) } }
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let mut bl = load(&a[1]);
     let rounds: usize = a.get(2).map_or(15, |s| s.parse().unwrap());
-    if a.get(3).is_some() { return ablate(&mut bl, rounds); }
-    let (mut ts, mut tc) = (Tape::default(), Tape::default());
-    let mut out = vec![0u8; 2_000_000];
-    let mut out2 = vec![0u8; 2_000_000];
-    let mut c = [0usize; 3];
-    let mut bytes = 0;
+    if a.get(3).map_or(false, |s| s == "ablate") { return ablate(&mut bl, rounds); }
+    let k: usize = a.get(3).map_or(1, |s| s.parse().unwrap()); // blocks chased before any is spelled
+    let all = bl.len();
+    bl.retain(|b| b.widths.len() <= 4096 && (b.bits == 17 || b.bits == 18));
+    let mut out = vec![0u8; k * 1_000_000];
+    let mut o2 = vec![0u8; 2_000_000];
+    let (mut c, mut bytes) = ([0usize; 3], 0);
+    let mut tp: Vec<Vec<Tape>> = (0..3).map(|_| (0..k).map(|_| Tape::default()).collect()).collect();
     for b in bl.iter_mut() {
-        let l0 = b.links.clone();
-        ts.chase_s(b); tc.chase_c::<2>(b);
-        assert_eq!(l0, b.links);
         let len = b.len;
-        assert_eq!(ts.spell_s(b, &mut out[..len]), len);
-        out2.fill(0xAA);
-        assert_eq!(tc.spell_c(b, &mut out2[..len]), len);
-        assert!(out[..len] == out2[..len] && out2[len..].iter().all(|&x| x == 0xAA));
-        for (x, y) in c.iter_mut().zip(tc.census()) { *x += y; }
+        for v in 0..3 {
+            chase(&mut tp[v][0], v, b);
+            o2.fill(0xAA);
+            assert_eq!(spell(&tp[v][0], v, b, &mut o2[..len]), len);
+            assert!(o2[len..].iter().all(|&x| x == 0xAA));
+            if v == 0 { out[..len].copy_from_slice(&o2[..len]) } else { assert!(out[..len] == o2[..len]) }
+        }
+        for (x, y) in c.iter_mut().zip(tp[1][0].census()) { *x += y; }
         bytes += len;
     }
-    println!("exact {} blocks {bytes} bytes; codes {} nonliteral {} ({:.2}%) stops {} ({:.2}%)", bl.len(), c[0], c[1], 100.0 * c[1] as f64 / c[0] as f64, c[2], 100.0 * c[2] as f64 / c[0] as f64);
-    // per round, per block: S then C or C then S; ms summed over blocks
-    let mut r = vec![[0f64; 4]; rounds + 1];
+    println!("exact {}/{all} blocks {bytes} bytes; codes {} nonliteral {} stops(C) {}; {k} blocks chased before spelling", bl.len(), c[0], c[1], c[2]);
+    let mut r = vec![[0f64; 6]; rounds + 1];
     for (q, row) in r.iter_mut().enumerate() {
-        for (i, b) in bl.iter_mut().enumerate() {
-            let len = b.len;
-            for z in 0..2 {
-                let arm = (z + q + i) % 2;
+        for (g, ch) in bl.chunks_mut(k).enumerate() {
+            for z in 0..3 {
+                let v = (z + q + g) % 3;
                 let t0 = Instant::now();
-                if arm == 0 { ts.chase_s(b) } else { tc.chase_c::<2>(b) }
+                for (t, b) in tp[v].iter_mut().zip(ch.iter_mut()) { chase(t, v, b); }
                 let t1 = Instant::now();
-                let d = if arm == 0 { ts.spell_s(b, &mut out[..len]) } else { tc.spell_c(b, &mut out[..len]) };
-                let t2 = Instant::now();
-                assert_eq!(d, len);
-                row[arm * 2] += (t1 - t0).as_secs_f64() * 1e3;
-                row[arm * 2 + 1] += (t2 - t1).as_secs_f64() * 1e3;
+                for (i, (t, b)) in tp[v].iter().zip(ch.iter()).enumerate() {
+                    assert_eq!(spell(t, v, b, &mut out[i * 1_000_000..][..b.len]), b.len);
+                }
+                row[v * 2] += (t1 - t0).as_secs_f64() * 1e3;
+                row[v * 2 + 1] += t1.elapsed().as_secs_f64() * 1e3;
             }
         }
     }
     r.remove(0);
-    let col = |k: usize| med(r.iter().map(|x| x[k]).collect());
-    println!("ms median: S chase {:.2} spell {:.2} | C chase {:.2} spell {:.2}", col(0), col(1), col(2), col(3));
-    let pr = |name: &str, f: &dyn Fn(&[f64; 4]) -> f64| {
-        let v: Vec<f64> = r.iter().map(f).collect();
-        let (lo, hi) = v.iter().fold((9f64, 0f64), |(l, h), &x| (l.min(x), h.max(x)));
-        println!("{name} {:.4} [{lo:.4}, {hi:.4}] below1 {}/{}", med(v.clone()), v.iter().filter(|&&x| x < 1.0).count(), v.len());
-    };
-    pr("spell C/S", &|x| x[3] / x[1]);
-    pr("chase C/S", &|x| x[2] / x[0]);
-    pr("chase+spell C/S", &|x| (x[2] + x[3]) / (x[0] + x[1]));
+    for (v, nm) in ["S", "C", "E"].iter().enumerate() {
+        let col = |k: usize| med(r.iter().map(|x| x[k]).collect());
+        let f = |g: &dyn Fn(&[f64; 6]) -> f64| -> (f64, usize) { let w: Vec<f64> = r.iter().map(g).collect(); (med(w.clone()), w.iter().filter(|&&x| x < 1.0).count()) };
+        let (s, _) = f(&|x| x[2 * v + 1] / x[1]);
+        let (h, _) = f(&|x| x[2 * v] / x[0]);
+        let (t, n) = f(&|x| (x[2 * v] + x[2 * v + 1]) / (x[0] + x[1]));
+        println!("{nm}: chase {:.2} ms ({h:.4}) spell {:.2} ms ({s:.4}) sum ratio {t:.4} below1 {n}/{rounds}", col(2 * v), col(2 * v + 1));
+    }
 }

@@ -69,6 +69,54 @@ unsafe fn flush(b: *const u16, len: usize, tlen: usize, dst: *mut u8, c: usize) 
 #[inline(never)]
 unsafe fn flush_mask(b: *const u16, len: usize, dst: *mut u32) { dst.write_unaligned(stops(b, len)) }
 
+/// GAP[m]: byte i is (codes after stop i up to the next stop or the octet's end) << 4, zero off the stops
+const GAP: [u64; 256] = {
+    let mut t = [0u64; 256];
+    let mut m = 0usize;
+    while m < 256 {
+        let (mut v, mut next, mut b) = (0u64, 8u64, 8u64);
+        while b > 0 {
+            b -= 1;
+            if m >> b & 1 == 1 { v |= ((next - b - 1) << 4) << (8 * b); next = b; }
+        }
+        t[m] = v;
+        m += 1;
+    }
+    t
+};
+/// Arm E: copy one flush, each stop (code >= 256, or code 0 of a 16-group) tagged with its gap in bits 12..16.
+/// Requires codes < 4096. `dst..dst + len` writable.
+#[target_feature(enable = "avx2,popcnt,bmi1,lzcnt")]
+#[inline(never)]
+unsafe fn tag(b: *const u16, len: usize, dst: *mut u16) {
+    if len < QUANTUM {
+        for g in (0..len).step_by(16) {
+            let e = (g + 16).min(len);
+            let mut next = e;
+            for i in (g..e).rev() {
+                let mut x = *b.add(i);
+                if x >= 256 || i == g { x |= ((next - i - 1) << 12) as u16; next = i; }
+                dst.add(i).write_unaligned(x);
+            }
+        }
+        return;
+    }
+    let hi = _mm_set1_epi16(0xFF00u16 as i16);
+    let z = _mm_setzero_si128();
+    for g in [0usize, 16] {
+        let (v0, v1) = (_mm_loadu_si128(b.add(g) as *const _), _mm_loadu_si128(b.add(g + 8) as *const _));
+        let lit = _mm_packs_epi16(_mm_cmpeq_epi16(_mm_and_si128(v0, hi), z), _mm_cmpeq_epi16(_mm_and_si128(v1, hi), z));
+        let m = !(_mm_movemask_epi8(lit) as u32) & 0xFFFF | 1;
+        let (m0, m1) = (m & 255, m >> 8);
+        // the low octet's last stop also owns the high octet's leading literals
+        let lead = (m1 | 256).trailing_zeros() as u64;
+        let g0 = GAP[m0 as usize] + ((lead << 4) << (8 * (31 - m0.leading_zeros())));
+        let up = |x: u64| _mm_slli_epi16::<8>(_mm_cvtepu8_epi16(_mm_cvtsi64_si128(x as i64)));
+        _mm_storeu_si128(dst.add(g) as *mut _, _mm_or_si128(v0, up(g0)));
+        _mm_storeu_si128(dst.add(g + 8) as *mut _, _mm_or_si128(v1, up(GAP[m1 as usize])));
+    }
+}
+
 /// run_out_u16_v2_fast verbatim, plus the stop stream at each flush
 #[inline(never)]
 unsafe fn chase_c<const V: u8, const BITS: u32, const L: usize>(a: &mut Arena, npos: &mut Vec<u16>, posv: &mut [u8], links: &[u32], initial: &[u32; N], root: u32,
@@ -114,7 +162,9 @@ unsafe fn chase_c<const V: u8, const BITS: u32, const L: usize>(a: &mut Arena, n
                 tlen = 0;
             }
             let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
-            if len == QUANTUM {
+            if V == 4 {
+                tag(batch[lane].as_ptr(), len, out.as_mut_ptr().add(base) as *mut u16);
+            } else if len == QUANTUM {
                 write_u16_quantum32_fast((&mut out[base..base + 64]).try_into().unwrap(), &batch[lane]);
             } else {
                 write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
@@ -280,22 +330,22 @@ unsafe fn packets(page: *const u8, cnt: usize, pos: *const u8, k: usize, out: &m
     cnt
 }
 
-pub static ARM: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub static ARM: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 pub static HITS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// `Arena::chase_pages` plus the stop stream; `None` exactly where the shipped chase refuses
 #[allow(clippy::too_many_arguments)]
 pub(super) fn chase_pages_lgp(a: &mut Arena, npos: &mut Vec<u16>, pos: &mut Vec<u8>, links: &mut [u32], root: u32, bits: u32, stop: u32,
-    n: usize, max_pages: usize, out: &mut [u8]) -> Option<([usize; N], usize, [u16; N], [u16; N], [u16; N])> {
-    if pos.len() < max_pages * STRIDE + 8 { pos.resize(max_pages * STRIDE + 8, 0); }
+    n: usize, max_pages: usize, out: &mut [u8], arm: u8) -> Option<([usize; N], usize, [u16; N], [u16; N], [u16; N])> {
+    if arm == 2 && pos.len() < max_pages * STRIDE + 8 { pos.resize(max_pages * STRIDE + 8, 0); }
     let m = links.len();
     a.next_page.clear();
     npos.clear();
     let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
     let initial: [u32; N] = std::array::from_fn(|i| std::mem::replace(&mut links[at[i]], (stop << bits) | at[i] as u32));
     let (mut h, mut t, mut u) = ([NONE_PAGE; N], [NONE_PAGE; N], [0u16; N]);
-    macro_rules! go { ($b:literal) => { unsafe { chase_c::<2, $b, 12>(a, npos, pos, links, &initial, root, stop, n, max_pages, out, &mut h, &mut t, &mut u) } } }
-    let r = if bits == 17 { go!(17) } else { go!(18) };
+    macro_rules! go { ($v:literal, $b:literal) => { unsafe { chase_c::<$v, $b, 12>(a, npos, pos, links, &initial, root, stop, n, max_pages, out, &mut h, &mut t, &mut u) } } }
+    let r = match (arm, bits) { (2, 17) => go!(2, 17), (2, _) => go!(2, 18), (_, 17) => go!(4, 17), _ => go!(4, 18) };
     for (a, e) in at.into_iter().zip(initial) { links[a] = e; }
     let (path, pages) = r?;
     Some((path, pages, h, t, u))
@@ -305,4 +355,62 @@ pub(super) fn chase_pages_lgp(a: &mut Arena, npos: &mut Vec<u16>, pos: &mut Vec<
 pub(super) fn page_lgp(scratch: &[u8], s: usize, w: usize, pos: &[u8], c: usize, dst: &mut [u8], d: &mut usize, slots: &[[u8; INLINE]], widths: &[u8], long: &[u8]) -> usize {
     assert!(s + 2 * w + PAD <= scratch.len() && c > 0 && c <= pos.len());
     unsafe { packets(scratch.as_ptr().add(s), w, pos.as_ptr(), c, dst, d, slots, widths, long) }
+}
+
+/// Spells one tagged page into `out` at `d`. Reads at most 32 bytes past the page (PAD).
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+unsafe fn tagged(page: *const u8, cnt: usize, out: &mut [u8], d: &mut usize, slots: &[[u8; INLINE]], widths: &[u8], long: &[u8]) -> Option<()> {
+    let limit = out.len();
+    let o = out.as_mut_ptr();
+    let mut at = 0usize;
+    if *d + cnt * INLINE + 16 <= limit {
+        let mut dst = o.add(*d);
+        let (wp, sp) = (widths.as_ptr(), slots.as_ptr());
+        core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+        while at < cnt {
+            let src = page.add(2 * at);
+            let x = usize::from((src as *const u16).read_unaligned());
+            let (w, gap) = (x & 0xFFF, x >> 12);
+            let len = *wp.add(w);
+            if len != LONG {
+                std::ptr::copy_nonoverlapping(sp.add(w) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(len));
+            } else {
+                let v = long_word(&*sp.add(w), long);
+                let end = dst.offset_from(o) as usize + v.len();
+                if end + (cnt - at - 1) * INLINE + 16 > limit { break; }
+                copy_long_avx2_bl64(dst, v.as_ptr(), v.len());
+                dst = o.add(end);
+            }
+            let v = _mm_packus_epi16(_mm_loadu_si128(src.add(2) as *const _), _mm_loadu_si128(src.add(18) as *const _));
+            _mm_storeu_si128(dst as *mut _, v);
+            dst = dst.add(gap);
+            at += 1 + gap;
+        }
+        *d = dst.offset_from(o) as usize;
+    }
+    // near the output's end: exact copies
+    while at < cnt {
+        let x = usize::from((page.add(2 * at) as *const u16).read_unaligned());
+        let (w, gap) = (x & 0xFFF, x >> 12);
+        let v = if widths[w] == LONG { long_word(&slots[w], long) } else { &slots[w][..usize::from(widths[w])] };
+        out.get_mut(*d..*d + v.len())?.copy_from_slice(v);
+        *d += v.len();
+        for i in 1..=gap { *out.get_mut(*d)? = *page.add(2 * (at + i)); *d += 1; }
+        at += 1 + gap;
+    }
+    Some(())
+}
+pub(super) fn page_tagged(scratch: &[u8], s: usize, w: usize, dst: &mut [u8], d: &mut usize, slots: &[[u8; INLINE]], widths: &[u8], long: &[u8]) -> Option<()> {
+    assert!(s + 2 * w + PAD <= scratch.len());
+    unsafe { tagged(scratch.as_ptr().add(s), w, dst, d, slots, widths, long) }
+}
+impl Tape {
+    #[inline(never)]
+    pub fn spell_e(&self, b: &Blk, dst: &mut [u8]) -> usize {
+        let mut d = 0;
+        self.pages(|s, w, _| page_tagged(&self.scratch, s, w, dst, &mut d, &b.slots, &b.widths, &b.long).unwrap());
+        d
+    }
 }
