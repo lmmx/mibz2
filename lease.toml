@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can sparse rank queries on the existing per-byte queues relabel isolated count edges before first return, giving exact post-RLE1 output on arbitrary marked orbits without a full-cycle certificate, dense rank index or output scan?"
 checkpoint = "research/diagonal-settlement"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
