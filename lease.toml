@@ -1,0 +1,14 @@
+id = "decoder-composition--recycled-front-ranks"
+holder = "claude-code"
+instance = "256d2ec364ae9fa8"
+session = "5f603717f0ee"
+claimed_at = "2026-12-24T07:44:54+00:00"
+expires = "2026-12-24T17:44:54+00:00"
+owned_paths = ["research/composition-probes/recycled-front-ranks/", "research/composition-probes/recycled-front-ranks"]
+mechanisms = ["front-ranks-recycled-settled-readers"]
+programmes = ["decoder-composition"]
+question = "The STOP on fusing MTF into Open's first pass (dead-ends mtf-fold-batch-measure; journal 2026-12-20 section 4.4: sink 2.50 ns a thin run against a 2.1 ns limit, text 1.36) assumed the batched FoldSink and a late refusal. #3940 (proposed, unmerged) replaces both, for decode_parallel only. With that front, does deleting the run records and Pass 1 on the recycled-buffer readers (in-memory pool, streaming workers) pay in whole calls with text and runs level?"
+draws_on = ["c92ce3b1f27f572753a54b6eeae244112be843b9:src/runs/ranks.rs", "decoder-composition--program-retained-ranks@c92ce3b1f27f572753a54b6eeae244112be843b9"]
+checkpoint = "claude/gallant-tesla-sf7apr"
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+released = false
