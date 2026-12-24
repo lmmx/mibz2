@@ -48,3 +48,16 @@ window, each taking a recycled buffer, so in time every buffer is given a tape. 
 Seen before this amendment: three unpaired runs a cell of both forms, and a six-round smoke run of the harness
 on w03, records and random. Its rows are not used. The rule, inputs and predictions stand; the small file
 is w03 (47 blocks). 48 rounds on x1 and w03, 24 on the rest.
+
+## Verdict of the first rule, and amendment 2 (a new question, frozen before its rounds)
+
+By the rule above: **NULL** on time. x1's interval contains 1 in both builds; its A/A is as wide. No input
+was resolved slower. The counts hold: 0.73 to 0.75 of base on x1 and x4, 0.85 to 0.88 on distinct blocks.
+The one-megabyte file w03 was resolved faster in both builds (0.957, 0.967), which the rule did not ask about.
+
+**New question.** This memory is a fixed cost of a call, so its share grows as the file shrinks. Does the
+saving show on small files from blocks not used so far? Inputs h2 to h6: the first 20 blocks found in chunks c02 to
+c06 of the dated dump. 48 rounds each, 4 workers, both builds, same three arms.
+**Rule.** SMALL-FILE GAIN if the geometric mean over the five files has its 95% interval below 1 in both
+builds, the A/A's interval contains 1, and no file's point is above 1.01. Otherwise NULL and STOP.
+**Predicted.** 0.965 (0.94 to 0.985).
