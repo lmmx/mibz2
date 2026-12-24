@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-pool-gate-i9/20261224T143610Z-51ec555ab35d",
+ "bundle": "stream-pool-gate-i9/run-20261224T143615Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "2357e854053777250a4b8a0106eedd9f6586329c",
+ "head": "",
+ "outcome": "VERDICT NONE",
+ "repo": "lmmx/mibz2",
+ "run": "stream-pool-gate-i9/run-20261224T143615Z",
+ "schema": 1,
+ "sha256": "b266f25ca6c7d8b2b1f6cef9895fb9181f043f226f76f476854a25de32bcccef",
+ "size": 35350
+}
