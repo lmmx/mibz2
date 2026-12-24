@@ -32,6 +32,8 @@ import subprocess
 import sys
 import time
 
+import numpy as np
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "captures"))
 from load import blocks, load  # noqa: E402
@@ -119,7 +121,7 @@ def front_scalar(syms, s2u, max_len=1 << 30):
 
 
 def ref_decode(syms, s2u, k):
-    """Independent reference (libbzip2 semantics on a byte list of size nInUse)."""
+    """Independent reference (libbzip2 semantics on a byte list of size nInUse), byte level."""
     yy = list(s2u[:k])
     out = bytearray()
     i, m = 0, len(syms)
@@ -140,21 +142,57 @@ def ref_decode(syms, s2u, k):
     return bytes(out)
 
 
-def cap_runs(L):
-    """Maximal runs of L cut at 127, CAP-first: the records the front must equal."""
-    out, i, n = [], 0, len(L)
-    while i < n:
-        j = i
-        c = L[i]
-        while j < n and L[j] == c:
-            j += 1
-        r = j - i
+def ref_runs(syms, s2u, k):
+    """The same reference, returning the maximal runs [(byte, length)] of its output and n."""
+    yy = list(s2u[:k])
+    runs = []
+    n = 0
+    i, m = 0, len(syms)
+    while i < m:
+        if syms[i] <= 1:
+            es, w = 0, 1
+            while i < m and syms[i] <= 1:
+                es += (syms[i] + 1) * w
+                w <<= 1
+                i += 1
+            c = yy[0]
+            if runs and runs[-1][0] == c:
+                runs[-1][1] += es
+            else:
+                runs.append([c, es])
+            n += es
+            continue
+        j = syms[i] - 1
+        c = yy.pop(j)
+        yy.insert(0, c)
+        if runs and runs[-1][0] == c:
+            runs[-1][1] += 1
+        else:
+            runs.append([c, 1])
+        n += 1
+        i += 1
+    return runs, n
+
+
+def cap_split(runs):
+    out = []
+    for c, r in runs:
         while r > 0:
             w = min(r, CAP)
             out.append((c << 8) | w)
             r -= w
-        i = j
     return out
+
+
+def cap_runs(L):
+    """Maximal runs of L cut at 127, CAP-first: the records the front must equal (numpy run scan)."""
+    a = np.frombuffer(bytes(L), dtype=np.uint8)
+    if a.size == 0:
+        return []
+    cut = np.flatnonzero(a[1:] != a[:-1]) + 1
+    starts = np.concatenate(([0], cut))
+    lens = np.diff(np.concatenate((starts, [a.size])))
+    return cap_split(zip(a[starts].tolist(), lens.tolist()))
 
 
 def bitmap_s2u(used):
@@ -183,14 +221,17 @@ def check_stream(syms, s2u, k, stats):
         stats["error"] += 1
         return
     recs, n = got
-    L = ref_decode(syms, s2u, k)
-    assert n == len(L), (syms, n, len(L))
-    assert recs == cap_runs(L), ("front records != cap-split maximal runs", syms)
+    runs, rn = ref_runs(syms, s2u, k)
+    assert n == rn, (syms, n, rn)
+    if rn <= 4096:  # validate the run-level reference against the byte-level one
+        assert cap_split(runs) == cap_runs(ref_decode(syms, s2u, k))
+        stats["bytechecked"] += 1
     cert = seq_is_injective(s2u, k + 1)
     full = records_injective(recs)
     stats["cases"] += 1
     stats["cert"] += cert
     stats["capsplit"] += any((r & 0xFF) == 127 for r in recs)
+    stats["notmaximal"] += recs != cap_split(runs)
     if cert and not full:
         stats["counterexample"] += 1
         stats.setdefault("first", (k, list(syms)))
@@ -210,7 +251,8 @@ def section_a():
             for seq in itertools.product(alpha, repeat=ln):
                 check_stream(seq, s2u, k, st)
         print(f"A1 raw streams nInUse {k}: lengths <= {lens[k]}, {st['cases']:,} streams, cap-split in "
-              f"{st['capsplit']:,}, certificate true {st['cert']:,}, counterexamples {st['counterexample']}")
+              f"{st['capsplit']:,}, certificate true {st['cert']:,}, front != capped maximal runs {st['notmaximal']}, "
+              f"byte-checked {st['bytechecked']:,}, counterexamples {st['counterexample']}")
         tot.update(st)
     # A2: token streams around the cap (literal symbols and zero runs of chosen lengths)
     RUNS = (1, 2, 3, 126, 127, 128, 129, 253, 254, 255, 256, 381, 508)
@@ -225,7 +267,8 @@ def section_a():
                     syms += [v] if kind == "L" else encode_run(v)
                 check_stream(syms, s2u, k, st)
         print(f"A2 token streams nInUse {k}: <= 4 tokens over runs {RUNS}: {st['cases']:,} streams, "
-              f"cap-split in {st['capsplit']:,}, counterexamples {st['counterexample']}")
+              f"cap-split in {st['capsplit']:,}, front != capped maximal runs {st['notmaximal']}, "
+              f"counterexamples {st['counterexample']}")
         tot.update(st)
     # A3: random streams, nInUse up to 256 (symbol 256 = MTF index 255 when nInUse = 256)
     rng = random.Random(20261224)
@@ -245,7 +288,8 @@ def section_a():
                 syms.append(s)
         check_stream(syms, s2u, k, st)
     print(f"A3 random streams: {st['cases']:,} streams (nInUse 1..256, runs to 5,000), cap-split in "
-          f"{st['capsplit']:,}, counterexamples {st['counterexample']}")
+          f"{st['capsplit']:,}, front != capped maximal runs {st['notmaximal']}, counterexamples "
+          f"{st['counterexample']}")
     tot.update(st)
     # A4: negative control: a non-injective seq_to_unseq (not producible by the bitmap parse)
     st = collections.Counter()
@@ -289,7 +333,7 @@ def section_a():
           f"and the front's records are injective")
     print(f"A total: {tot['cases']:,} streams, counterexamples {tot['counterexample']} "
           f"({time.time() - t0:.1f} s)")
-    assert tot["counterexample"] == 0 and agree == 16
+    assert tot["counterexample"] == 0 and tot["notmaximal"] == 0 and agree == 16
     return tot
 
 

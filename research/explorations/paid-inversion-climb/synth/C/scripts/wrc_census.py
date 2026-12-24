@@ -18,6 +18,7 @@ compared byte for byte with the block text (exactness on the captures).
 
     python3 wrc_census.py                 # 16 blocks, K = 1, 2, 3; one line a block and K, then totals
     python3 wrc_census.py --noexcl        # the same without the RLE1 band exclusions (loss measurement)
+    python3 wrc_census.py --refined       # the body's rule: only quartet-ending suffix bands excluded
 Writes out/wrc_census.json and prints the totals.
 """
 import json
@@ -117,6 +118,12 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
                 c["rows_band_multi_seg"] += span
             is_suffix = len(wd) >= 2 and wd[-2] == a
             is_aa = bool(((ts >= lo1[a]) & (ts < hi1[a])).any())
+            if excl == "refined":
+                # only a suffix band whose word ends with a full quartet (max_j = 4: every next byte is a
+                # count byte) is excluded; AA and max_j 2-3 suffix records are cut to their J(a,1)-target
+                # sub-range, whose targets (F = a) are ineligible anyway
+                is_suffix = len(wd) >= 4 and wd[-4:] == bytes([a]) * 4
+                is_aa = False
             if excl and (is_suffix or is_aa):
                 c["excl_suffix"] += int(is_suffix)
                 c["excl_aa"] += int(is_aa and not is_suffix)
@@ -268,7 +275,11 @@ def spell_l1(R, cur_w, cur_n, dead, bands, mint_order, cap_lines=320):
 
 
 def main():
-    excl = "--noexcl" not in sys.argv
+    excl = "full"
+    if "--noexcl" in sys.argv:
+        excl = None
+    if "--refined" in sys.argv:
+        excl = "refined"
     rk = rank_table()
     res = []
     for b in blocks():
@@ -292,11 +303,11 @@ def main():
                        retained=retained, **{k: v for k, v in c.items() if k != "pulled_by_depth"},
                        pulled_by_depth=c["pulled_by_depth"], codes=lim, codes_nodedup=lim_nd,
                        pbits_bytes=(R["m"] + 7) // 8)
-            if K in (1, 3) and excl:
+            if K in (1, 3) and excl == "refined":
                 row["spell"] = spell_l1(R, cur_w, cur_n, dead, bands, sorted(mw))
             res.append(row)
             print(json.dumps(row), flush=True)
-    tag = "" if excl else "_noexcl"
+    tag = {"full": "", None: "_noexcl", "refined": "_refined"}[excl]
     (HERE / "out").mkdir(exist_ok=True)
     (HERE / "out" / f"wrc_census{tag}.json").write_text(json.dumps(res, indent=0) + "\n")
     # totals

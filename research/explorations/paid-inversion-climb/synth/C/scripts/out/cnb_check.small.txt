@@ -1,0 +1,2 @@
+exhaustive done {'cases': 195592, 'fails': 0, 'with_links': 83842, 'guard': 60539, 'absorbed': 18788, 'err_parity_ok': 0, 'fold_errors': 0, 'stock_errors': 0, 'collisions_shift': 97796} 175.6s
+SMALL cases=199528 fails=0 with_links=85343 guard=61866 absorbed=18981 err_parity_ok=0 fold_errors=0 stock_errors=0 collisions_shift=97796 seconds=181.7

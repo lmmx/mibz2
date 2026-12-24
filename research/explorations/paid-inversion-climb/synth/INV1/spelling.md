@@ -165,8 +165,8 @@ pass 1, 2.6 a cycle in the fill, 0.4 pass-2 mispredicts a LONG, one exit a page 
 | **shipped in-loop** (24.86 M x 2.98 + 1.708 M x 46.8 cycles) | 31.55 | 31.55 | 31.55 | MEASURED |
 | **saving** (x transfer) | **16.05** | **10.93** | **3.13** | |
 
-Per unit, realistic: a short code 2.98 -> 2.00 cycles; a LONG visit 46.8 -> about 27.7 cycles (pass-1 slot 2.0, mask
-and walk 3.9, fill 14.9, mispredicts 5.7, bytes 1.2). The LONG part saves 19.1 cycles, which is the record's
+Per unit, realistic: a short code 2.98 -> 2.00 cycles; a LONG visit 46.8 -> about 27.7 cycles (pass-1 slot 2.0, mask,
+walk and batch exits 3.9, fill 14.9, mispredicts 5.7, bytes 1.2). The LONG part saves 19.1 cycles, which is the record's
 ordering term (20.5) made exact at no extra floor; the short part (0.98 cycles a code) is the per-code test, shift
 and loop overhead that the uniform pass no longer needs. Break-even: with every other item realistic, the bar needs
 pass 1 at or below **2.063 cycles a code** (shipped 2.98; floor 1.594). Each 0.1 cycle a code is 0.54 ms x1.
@@ -193,8 +193,9 @@ Held-out regime (a corpus of the same output size with the 8 held-out captures' 
 - L245 (uniform 64 B) removed the LONG test but doubled the per-code store work (two YMM stores, about 48% split);
   CSP keeps one 16 B store a code.
 - L212 (T2) lost because unrolling met LONG exits; pass 1 has no exit.
-- L257's ceiling covers only the LONG visits' control flow; CSP's LONG part (about 6.7 ms realistic) lies within it, and
-  the rest comes from the per-code test the record never priced as removable.
+- L257's ceiling covers only the LONG visits' control flow. CSP's saving on the LONG visits (19.1 cycles x 1.708 M
+  = about 6.7 ms realistic) lies within it. The rest (0.98 cycles x 24.86 M short codes = about 5.0 ms) comes from
+  the per-code test, shift and loop overhead, which the record never priced as removable.
 - L249 and the in-situ excess: the in-loop work is per code and per LONG; at ten workers the transfer is UNKNOWN.
   P6, the last in-loop change, transferred better than predicted (0.949 measured against 0.9771).
 - C2 and spell-xmm8 were literal-specialised paths with branches or compaction; CSP has no literal special case.
@@ -288,5 +289,7 @@ sub-bar fallback and composition element.
 What is left after S1:
 - Literal codes (82.6%) still cost one 16 B store each, and no branch-free literal path survives the record (C2,
   spell-xmm8, L35).
-- The store floor per code (1.23 commit cycles with 23% split stores, 3 loads a code) caps any one-store-per-code
-  body at about 114 M cycles saved (about 23 ms x1).
+- If the core commits one 16 B store a cycle and a line-split store (15/64 = 23% of 16 B stores at random offsets)
+  takes two, the store floor is 1.23 cycles a code: 26.57 M x 1.23 = 32.7 M cycles, plus 6.5 M for the LONG fill
+  pieces. Against 154 M in-loop cycles, that caps any one-store-per-code body at about 114 M cycles saved (about
+  23 ms x1). The commit rate is an assumption (UNKNOWN for the i9's two store ports); a higher rate raises the cap.

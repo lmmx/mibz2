@@ -189,6 +189,32 @@
     ]
    },
    "arm": "shipped"
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.25,
+   "accesses": 5516920,
+   "induced_read_KB_block": 1332.9,
+   "induced_write_KB_block": 1341.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "tape": [
+     288.7,
+     277.9
+    ],
+    "scratch": [
+     1044.2,
+     1063.2
+    ],
+    "output": [
+     0.0,
+     889.7
+    ]
+   },
+   "arm": "shipped"
   }
  ]
 }
