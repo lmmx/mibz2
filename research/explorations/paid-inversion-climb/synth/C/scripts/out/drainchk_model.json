@@ -341,6 +341,19 @@
    "compact_share_of_chase": 0.008125184018670635,
    "nsym": 140514,
    "seconds": 24.3
+  },
+  "dev-b126": {
+   "useful": 231906,
+   "chase_alone": 1267405,
+   "compact_alone": 1260422,
+   "batches": 7104,
+   "fused": 1449174,
+   "huff_alone": 289031,
+   "saving_cycles": 107262,
+   "saving_share_of_chase": 0.08463119523751288,
+   "compact_share_of_chase": 0.005509683171519759,
+   "nsym": 204068,
+   "seconds": 32.7
   }
  },
  "pool_x1": {

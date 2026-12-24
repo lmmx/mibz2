@@ -1,0 +1,312 @@
+{
+ "x1": {
+  "name": "x1",
+  "ns": 755021,
+  "ab": 272487,
+  "rm_nodes": 669031,
+  "rm_gaps": 396544,
+  "rm_steps": 545245,
+  "rm_puts": 362561,
+  "rm_bands": 187968.93015854975,
+  "chains2": 113746,
+  "chain_bytes": 386233,
+  "p_scale": 1.1267281395541897,
+  "k_step": 36.628039768910384,
+  "inventor": {
+   "S1": [
+    2.353724693503076,
+    2.75640772
+   ],
+   "S2": [
+    4.321544320849264,
+    6.673350831968886
+   ],
+   "S3": [
+    1.2405949390464281,
+    2.4435960920611466
+   ],
+   "S4": [
+    0.7048834880945615,
+    2.1828071984913864
+   ],
+   "share": 0.14608979055425214,
+   "link_ns": 2.2060286222914507,
+   "rm_misp": 303151.97114738676,
+   "misp_line": 0.4348536849495237,
+   "inv_m_per_strip": 0.1400464544336658,
+   "gross": [
+    8.620747441493329,
+    14.05616184252142
+   ],
+   "cost": [
+    2.87329916242002,
+    1.4221647331983507
+   ],
+   "net": [
+    5.747448279073309,
+    12.633997109323069
+   ]
+  },
+  "table": {
+   "dirty_lines": 213207.5886562372,
+   "probe_only_lines": 36836.5807031926,
+   "ms_1t": 0.9252422315080566,
+   "ms_10t": 9.170132747188706,
+   "B_per_B": 0.14138504087376372,
+   "fill_R": 1.387863347262085,
+   "fill_F": 0.9252422315080566,
+   "fill_10t": 9.170132747188706
+  },
+  "rows": [
+   [
+    "saving: arena, removed gap emissions x 4.12 x (1-share) + absorbed strips at the creation-loop share only (their two list appends still execute as selects)",
+    1.7405515637456748,
+    2.75640772,
+    "saving"
+   ],
+   [
+    "saving: eliminate, mean of M1 0.76x (3.48) and component model (4.32); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666",
+    3.899692208233337,
+    5.025544311101286,
+    "saving"
+   ],
+   [
+    "saving: seal, removed literal bands x 6.6 (ceiling 13.0 stage average)",
+    1.2405949390464281,
+    2.4435960920611466,
+    "saving"
+   ],
+   [
+    "saving: wire, removed literal bands x 3.75 (ceiling wire_band 8.65)",
+    0.7048834880945615,
+    1.6259312458714554,
+    "saving"
+   ]
+  ],
+  "costs": [
+   [
+    "tile fill (replaces the creation loop) as a bandwidth-bound store loop: max(compute 0.40 ns a strip, StripTileDir line traffic) + probe-only line reads. NEW traffic: 213k dirtied lines (RFO + writeback) + 37k probe-only lines; realistic 1.5 x the 1T DRAM price (floor 1T 0.93; 10t saturated 9.17); +0.141 B/B",
+    1.387863347262085,
+    0.9252422315080566
+   ],
+   [
+    "probe + validate in the image pass, 1.0 ns a strip (floor 0.5)",
+    0.7550209999999999,
+    0.37751049999999997
+   ],
+   [
+    "select skips, 0.40 ns a strip (floor 0.20)",
+    0.3020084,
+    0.1510042
+   ],
+   [
+    "net build mispredicts of the consistent select shape bf_v1 (bimodal +12986 on the captures: walk+hop 6328, emission +6653, fb +5; gshare +17478 = 2.47 ms)",
+    1.836426000895777,
+    1.3660062340715198
+   ],
+   [
+    "head-walk hops x 1.5 ns (floor 1.024)",
+    0.4087305,
+    0.279026688
+   ],
+   [
+    "chain words, one tape append a chain >= 2 x 5.55 (floor byte stores)",
+    0.6312902999999999,
+    0.070815935
+   ],
+   [
+    "cycle guard (no cyclic block in either regime)",
+    0.0,
+    0.0
+   ],
+   [
+    "NEW table first touch in a fresh call (10 workers x 28 pages; floor 0 if pooled)",
+    0.22609451216022888,
+    0.0
+   ],
+   [
+    "NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot",
+    0.0817461,
+    0.0
+   ],
+   [
+    "NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 12232 search steps a regime x 15 ns (floor 5)",
+    0.1834875,
+    0.061162499999999995
+   ]
+  ],
+  "gross": [
+   7.585722199120002,
+   11.851479369033887
+  ],
+  "cost": [
+   5.81266766031809,
+   3.2307682885795765
+  ],
+  "net_R": 1.7730545388019117,
+  "ceiling": 8.62071108045431,
+  "net_R_10t": -6.0092148611247085,
+  "net_R_gshare": 1.137814619194347,
+  "free_fold_R": 7.585722199120002,
+  "free_fold_C": 11.851479369033887,
+  "ceiling_stale_elim": 10.26851760132191,
+  "ceiling_inv_seal_wire_stale": 10.825393553941844,
+  "no_table_R": 3.0850039982242254,
+  "no_table_C": 9.394949111962367
+ },
+ "dev": {
+  "name": "dev",
+  "ns": 712671.2778320848,
+  "ab": 167762.74307543458,
+  "rm_nodes": 469240.54751533445,
+  "rm_gaps": 301477.80443989986,
+  "rm_steps": 391679.40431917435,
+  "rm_puts": 253275.1412819408,
+  "rm_bands": 145044.87161730282,
+  "chains2": 83706.61868034705,
+  "chain_bytes": 251469.36175578163,
+  "p_scale": 1.0,
+  "k_step": 29.12547622837406,
+  "inventor": {
+   "S1": [
+    1.651013481621754,
+    1.933271055763178
+   ],
+   "S2": [
+    3.3542021830667794,
+    4.891445022859795
+   ],
+   "S3": [
+    0.9572961526741985,
+    1.8855833310249366
+   ],
+   "S4": [
+    0.5439182685648856,
+    1.684347458930871
+   ],
+   "share": 0.146,
+   "link_ns": 2.2227752918770274,
+   "rm_misp": 295317.76621759875,
+   "misp_line": 0.43681952365171983,
+   "inv_m_per_strip": 0.16792676447750216,
+   "gross": [
+    6.506430085927617,
+    10.39464686857878
+   ],
+   "cost": [
+    2.4358436720385503,
+    1.253826070996084
+   ],
+   "net": [
+    4.070586413889067,
+    9.140820797582696
+   ]
+  },
+  "table": {
+   "dirty_lines": 228518.48648782287,
+   "probe_only_lines": 39931.027909100834,
+   "ms_1t": 0.9930512397028181,
+   "ms_10t": 9.837383756689098,
+   "B_per_B": 0.1516752821813711,
+   "fill_R": 1.4895768595542271,
+   "fill_F": 0.9930512397028181,
+   "fill_10t": 9.837383756689098
+  },
+  "rows": [
+   [
+    "saving: arena, removed gap emissions x 4.12 x (1-share) + absorbed strips at the creation-loop share only (their two list appends still execute as selects)",
+    1.2734376074561193,
+    1.933271055763178,
+    "saving"
+   ],
+   [
+    "saving: eliminate, mean of M1 0.76x (2.50) and component model (3.35); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666",
+    2.9262627867059887,
+    3.8077964712565566,
+    "saving"
+   ],
+   [
+    "saving: seal, removed literal bands x 6.6 (ceiling 13.0 stage average)",
+    0.9572961526741985,
+    1.8855833310249366,
+    "saving"
+   ],
+   [
+    "saving: wire, removed literal bands x 3.75 (ceiling wire_band 8.65)",
+    0.5439182685648856,
+    1.2546381394896693,
+    "saving"
+   ]
+  ],
+  "costs": [
+   [
+    "tile fill (replaces the creation loop) as a bandwidth-bound store loop: max(compute 0.40 ns a strip, StripTileDir line traffic) + probe-only line reads. NEW traffic: 229k dirtied lines (RFO + writeback) + 40k probe-only lines; realistic 1.5 x the 1T DRAM price (floor 1T 0.99; 10t saturated 9.84); +0.152 B/B",
+    1.4895768595542271,
+    0.9930512397028181
+   ],
+   [
+    "probe + validate in the image pass, 1.0 ns a strip (floor 0.5)",
+    0.7126712778320847,
+    0.35633563891604236
+   ],
+   [
+    "select skips, 0.40 ns a strip (floor 0.20)",
+    0.28506851113283393,
+    0.14253425556641697
+   ],
+   [
+    "net build mispredicts of the consistent select shape bf_v1 (bimodal +15086 on the captures: walk+hop 5239, emission +9844, fb +3; gshare +19324 = 2.05 ms)",
+    1.6037623104915661,
+    1.080514392405958
+   ],
+   [
+    "head-walk hops x 1.5 ns (floor 1.024)",
+    0.2516441146131519,
+    0.171789048909245
+   ],
+   [
+    "chain words, one tape append a chain >= 2 x 5.55 (floor byte stores)",
+    0.4645717336759261,
+    0.04900157497090337
+   ],
+   [
+    "cycle guard (no cyclic block in either regime)",
+    0.0,
+    0.0
+   ],
+   [
+    "NEW table first touch in a fresh call (10 workers x 28 pages; floor 0 if pooled)",
+    0.22609451216022888,
+    0.0
+   ],
+   [
+    "NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot",
+    0.05032882292263037,
+    0.0
+   ],
+   [
+    "NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 2883 search steps a regime x 15 ns (floor 5)",
+    0.043251332199135475,
+    0.014417110733045158
+   ]
+  ],
+  "gross": [
+   5.700914815401192,
+   8.881288997534341
+  ],
+  "cost": [
+   5.126969474581784,
+   2.807643261204429
+  ],
+  "net_R": 0.5739453408194075,
+  "ceiling": 6.073645736329912,
+  "net_R_10t": -7.773861556315462,
+  "net_R_gshare": 0.12341208668555748,
+  "free_fold_R": 5.700914815401192,
+  "free_fold_C": 8.881288997534341,
+  "ceiling_stale_elim": 7.15729428793315,
+  "ceiling_inv_seal_wire_stale": 7.587003607374351,
+  "no_table_R": 2.00454820140103,
+  "no_table_C": 6.924162720466312
+ }
+}

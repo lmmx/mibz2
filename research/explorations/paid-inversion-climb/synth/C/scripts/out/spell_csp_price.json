@@ -1,0 +1,454 @@
+{
+ "x1": {
+  "totals": {
+   "m": 26567581,
+   "n": 209697662,
+   "long": 1707792,
+   "pages": 115382,
+   "blocks": 233,
+   "codes_dict": 428487,
+   "short": 24859789,
+   "frac_b": 0.38053247152970143,
+   "b_iters_per_long": 0.9814728067477524,
+   "batches_per_page": 0.26825695752249423
+  },
+  "cases": {
+   "floor": {
+    "case": "floor",
+    "ship_cycles": 154006836.82,
+    "csp_cycles": 75690356.48134856,
+    "saving_cycles": 78316480.33865143,
+    "breakeven_pass1": 2.597812068678794,
+    "ship_ms": 31.552312399098543,
+    "csp_ms": 15.507141258215235,
+    "saving_ms": 16.04517114088331,
+    "tau": 1.0,
+    "pass1_cycles_per_code": 1.59375,
+    "fill_uops_per_long": 44.605642011308305,
+    "items": [
+     [
+      "pass 1: one 16 B slot store and true advance per code (all codes)",
+      8.675,
+      "PRICED"
+     ],
+     [
+      "page LONG mask (sign of pre-scaled class codes) and word transitions",
+      0.366,
+      "PRICED"
+     ],
+     [
+      "mask walk per LONG",
+      0.7,
+      "PRICED"
+     ],
+     [
+      "pass 2 fill per LONG: position recovery, loads, exact copy",
+      3.902,
+      "PRICED"
+     ],
+     [
+      "pass 2 class/trip mispredicts",
+      1.302,
+      "UNKNOWN rate"
+     ],
+     [
+      "LONG byte volume residual",
+      0.21,
+      "PRICED"
+     ],
+     [
+      "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+      0.157,
+      "PRICED"
+     ],
+     [
+      "chase: pi lookup, one L1 load a visit",
+      0.0,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi, adv, src and slot tables",
+      0.154,
+      "PRICED"
+     ],
+     [
+      "L1 pressure of the added tables (pessimistic only)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "guard tail on the shipped path (share of the gross saving)",
+      0.042,
+      "PRICED"
+     ]
+    ]
+   },
+   "realistic": {
+    "case": "realistic",
+    "ship_cycles": 154006836.82,
+    "csp_cycles": 100644859.9496713,
+    "saving_cycles": 53361976.870328695,
+    "breakeven_pass1": 2.0632106812373943,
+    "ship_ms": 31.552312399098543,
+    "csp_ms": 20.61972135826087,
+    "saving_ms": 10.932591040837675,
+    "tau": 1.0,
+    "pass1_cycles_per_code": 1.9984326018808778,
+    "fill_uops_per_long": 44.605642011308305,
+    "items": [
+     [
+      "pass 1: one 16 B slot store and true advance per code (all codes)",
+      10.878,
+      "PRICED"
+     ],
+     [
+      "page LONG mask (sign of pre-scaled class codes) and word transitions",
+      0.419,
+      "PRICED"
+     ],
+     [
+      "mask walk per LONG",
+      0.8,
+      "PRICED"
+     ],
+     [
+      "pass 2 fill per LONG: position recovery, loads, exact copy",
+      5.202,
+      "PRICED"
+     ],
+     [
+      "pass 2 class/trip mispredicts",
+      1.996,
+      "UNKNOWN rate"
+     ],
+     [
+      "LONG byte volume residual",
+      0.42,
+      "PRICED"
+     ],
+     [
+      "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+      0.157,
+      "PRICED"
+     ],
+     [
+      "chase: pi lookup, one L1 load a visit",
+      0.544,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi, adv, src and slot tables",
+      0.176,
+      "PRICED"
+     ],
+     [
+      "L1 pressure of the added tables (pessimistic only)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "guard tail on the shipped path (share of the gross saving)",
+      0.029,
+      "PRICED"
+     ]
+    ]
+   },
+   "pessimistic": {
+    "case": "pessimistic",
+    "ship_cycles": 154006836.82,
+    "csp_cycles": 132165840.3106688,
+    "saving_cycles": 21840996.509331197,
+    "breakeven_pass1": 0.44372577094668814,
+    "ship_ms": 31.552312399098543,
+    "csp_ms": 27.077615306426715,
+    "saving_ms": 3.1322879648702804,
+    "tau": 0.7,
+    "pass1_cycles_per_code": 2.3984326018808777,
+    "fill_uops_per_long": 44.605642011308305,
+    "items": [
+     [
+      "pass 1: one 16 B slot store and true advance per code (all codes)",
+      13.055,
+      "PRICED"
+     ],
+     [
+      "page LONG mask (sign of pre-scaled class codes) and word transitions",
+      0.489,
+      "PRICED"
+     ],
+     [
+      "mask walk per LONG",
+      0.933,
+      "PRICED"
+     ],
+     [
+      "pass 2 fill per LONG: position recovery, loads, exact copy",
+      6.003,
+      "PRICED"
+     ],
+     [
+      "pass 2 class/trip mispredicts",
+      3.471,
+      "UNKNOWN rate"
+     ],
+     [
+      "LONG byte volume residual",
+      0.42,
+      "PRICED"
+     ],
+     [
+      "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+      0.586,
+      "PRICED"
+     ],
+     [
+      "chase: pi lookup, one L1 load a visit",
+      1.361,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi, adv, src and slot tables",
+      0.205,
+      "PRICED"
+     ],
+     [
+      "L1 pressure of the added tables (pessimistic only)",
+      0.544,
+      "UNKNOWN"
+     ],
+     [
+      "guard tail on the shipped path (share of the gross saving)",
+      0.012,
+      "PRICED"
+     ]
+    ]
+   }
+  }
+ },
+ "dev": {
+  "totals": {
+   "m": 48882335,
+   "n": 209697662,
+   "long": 2165275,
+   "pages": 202131,
+   "blocks": 233,
+   "codes_dict": 788472,
+   "short": 46717060,
+   "frac_b": 0.1593510808593067,
+   "b_iters_per_long": 0.34213535291031627,
+   "batches_per_page": 0.2621037463976945
+  },
+  "cases": {
+   "floor": {
+    "case": "floor",
+    "ship_cycles": 240454585.9,
+    "csp_cycles": 120368245.12511875,
+    "saving_cycles": 120086340.77488126,
+    "breakeven_pass1": 2.993956450344102,
+    "ship_ms": 49.26338576111453,
+    "csp_ms": 24.660570605433055,
+    "saving_ms": 24.60281515568147,
+    "tau": 1.0,
+    "pass1_cycles_per_code": 1.59375,
+    "fill_uops_per_long": 42.096705632306055,
+    "items": [
+     [
+      "pass 1: one 16 B slot store and true advance per code (all codes)",
+      15.961,
+      "PRICED"
+     ],
+     [
+      "page LONG mask (sign of pre-scaled class codes) and word transitions",
+      0.642,
+      "PRICED"
+     ],
+     [
+      "mask walk per LONG",
+      0.887,
+      "PRICED"
+     ],
+     [
+      "pass 2 fill per LONG: position recovery, loads, exact copy",
+      4.669,
+      "PRICED"
+     ],
+     [
+      "pass 2 class/trip mispredicts",
+      1.624,
+      "UNKNOWN rate"
+     ],
+     [
+      "LONG byte volume residual",
+      0.266,
+      "PRICED"
+     ],
+     [
+      "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+      0.265,
+      "PRICED"
+     ],
+     [
+      "chase: pi lookup, one L1 load a visit",
+      0.0,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi, adv, src and slot tables",
+      0.283,
+      "PRICED"
+     ],
+     [
+      "L1 pressure of the added tables (pessimistic only)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "guard tail on the shipped path (share of the gross saving)",
+      0.064,
+      "PRICED"
+     ]
+    ]
+   },
+   "realistic": {
+    "case": "realistic",
+    "ship_cycles": 240454585.9,
+    "csp_cycles": 159321455.19194943,
+    "saving_cycles": 81133130.70805058,
+    "breakeven_pass1": 2.601762019513046,
+    "ship_ms": 49.26338576111453,
+    "csp_ms": 32.641150418346534,
+    "saving_ms": 16.622235342767993,
+    "tau": 1.0,
+    "pass1_cycles_per_code": 1.9984326018808778,
+    "fill_uops_per_long": 42.096705632306055,
+    "items": [
+     [
+      "pass 1: one 16 B slot store and true advance per code (all codes)",
+      20.014,
+      "PRICED"
+     ],
+     [
+      "page LONG mask (sign of pre-scaled class codes) and word transitions",
+      0.734,
+      "PRICED"
+     ],
+     [
+      "mask walk per LONG",
+      1.014,
+      "PRICED"
+     ],
+     [
+      "pass 2 fill per LONG: position recovery, loads, exact copy",
+      6.225,
+      "PRICED"
+     ],
+     [
+      "pass 2 class/trip mispredicts",
+      2.49,
+      "UNKNOWN rate"
+     ],
+     [
+      "LONG byte volume residual",
+      0.532,
+      "PRICED"
+     ],
+     [
+      "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+      0.265,
+      "PRICED"
+     ],
+     [
+      "chase: pi lookup, one L1 load a visit",
+      1.001,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi, adv, src and slot tables",
+      0.323,
+      "PRICED"
+     ],
+     [
+      "L1 pressure of the added tables (pessimistic only)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "guard tail on the shipped path (share of the gross saving)",
+      0.043,
+      "PRICED"
+     ]
+    ]
+   },
+   "pessimistic": {
+    "case": "pessimistic",
+    "ship_cycles": 240454585.9,
+    "csp_cycles": 209942290.03304577,
+    "saving_cycles": 30512295.866954237,
+    "breakeven_pass1": 1.5134394299206113,
+    "ship_ms": 49.26338576111453,
+    "csp_ms": 43.012147107774176,
+    "saving_ms": 4.375867057338243,
+    "tau": 0.7,
+    "pass1_cycles_per_code": 2.3984326018808777,
+    "fill_uops_per_long": 42.096705632306055,
+    "items": [
+     [
+      "pass 1: one 16 B slot store and true advance per code (all codes)",
+      24.02,
+      "PRICED"
+     ],
+     [
+      "page LONG mask (sign of pre-scaled class codes) and word transitions",
+      0.856,
+      "PRICED"
+     ],
+     [
+      "mask walk per LONG",
+      1.183,
+      "PRICED"
+     ],
+     [
+      "pass 2 fill per LONG: position recovery, loads, exact copy",
+      7.183,
+      "PRICED"
+     ],
+     [
+      "pass 2 class/trip mispredicts",
+      4.33,
+      "UNKNOWN rate"
+     ],
+     [
+      "LONG byte volume residual",
+      0.532,
+      "PRICED"
+     ],
+     [
+      "batch loop exits (one mispredict a batch of 4 pages or a tile)",
+      1.01,
+      "PRICED"
+     ],
+     [
+      "chase: pi lookup, one L1 load a visit",
+      2.504,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi, adv, src and slot tables",
+      0.377,
+      "PRICED"
+     ],
+     [
+      "L1 pressure of the added tables (pessimistic only)",
+      1.001,
+      "UNKNOWN"
+     ],
+     [
+      "guard tail on the shipped path (share of the gross saving)",
+      0.016,
+      "PRICED"
+     ]
+    ]
+   }
+  }
+ }
+}

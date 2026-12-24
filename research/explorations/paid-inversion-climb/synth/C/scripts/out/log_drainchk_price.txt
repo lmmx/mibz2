@@ -1,0 +1,33 @@
+T_drain_generous                                8.905  [BOUND] 0.3050 of quanta x 29.2 (a drain quantum is a subset of a full one's lanes)
+T_drain_critical_path                           6.876  [PRICED] 0.2355 critical-path share (5/19/104 cycles) x 29.2
+T_drain_critical_path_L3_61                     7.006  [PRICED] 0.2399 x 29.2
+gross_fill_model_pooled                         4.007  [UNKNOWN] pooled 8 x1 blocks 0.1372 of chase cycles x 29.2
+of_which_compaction_alone                       0.514  [UNKNOWN] 0.0176 x 29.2
+gross_fill_model_b325_inventor                  3.892  [UNKNOWN] x1-b325 0.1333 x 29.2 (reproduces 82,272 cycles)
+placed SymBuf bytes x1                          14.12 MB (73408 batches over m 1122942, x 26567581 m, x 8.13 syms; 0.566 of Syms)
+cost_symbuf_reread_floor                        0.410  [PRICED] 14.12 MB x (0.035-0.006) ns/B
+cost_symbuf_reread_real                         0.897  [PRICED] 14.12 MB x (0.0695-0.006) ns/B
+cost_symbuf_reread_dram                         4.202  [PRICED] if a Finish job between plan(i) and plan(j) evicts it (worst)
+cost_unpaired_ends                              0.172  [PRICED] 10 workers' last Open block has no partner: 10/233 x gross
+cost_dispatch_and_compaction                    0.015  [PRICED] 2388 k-changes x1 (exact replay) x (3.65 ns miss + 11 moves)
+cost_claim_ahead_floor                          0.023  [PRICED] 233 pool-lock claims inside plan(i) at 0.1 us
+cost_claim_ahead_real                           0.117  [UNKNOWN] at 0.5 us with ten workers contending
+cost_code_footprint_floor                       0.078  [UNKNOWN] 328 cold i-lines a block x 5 cycles (next-line prefetch)
+cost_code_footprint_real                        0.313  [UNKNOWN] x 20 cycles (L2/L3 fetch)
+cost_lut_rewarm_floor                           0.092  [UNKNOWN] 6 x 64 root lines re-fetched on the serial chain when plan(j) resumes, 5 cycles each (L2, overlapped)
+cost_lut_rewarm_real                            0.165  [UNKNOWN] 9 extra cycles each on the chain
+costs_at_floor                                  0.790  [PRICED/UNKNOWN] sum of the floors
+costs_realistic                                 1.679  [PRICED/UNKNOWN] sum of the realistic terms
+ceiling                                         3.217  [UNKNOWN] model gross (uncut) - floors
+ceiling_any_filler_bound                        8.115  [BOUND] T_drain generous - floors
+transfer: L112 0.27-0.44; k_l14 scalar at L3 share 0.416: hidden 0.4..4.9% against the model's 24.0% -> 0.01..0.21
+realistic_gross                                 0.933  [UNKNOWN] gross x 0.233 (mean of the L112 mid 0.355 and the k_l14-scalar mid 0.111)
+realistic                                      -0.746  [UNKNOWN] realistic gross - realistic costs
+realistic_best                                  0.973  [UNKNOWN] gross x 0.44 - floors
+realistic_worst                                -5.567  [UNKNOWN] gross x low transfer - worst costs (DRAM re-read)
+inventor_ceiling_reproduced                     3.052  [UNKNOWN] 3.89 - 0.54 - 0.3
+inventor_realistic_reproduced_mid              -0.138  [UNKNOWN] 3.89 x 0.355 - 1.22 - 0.3
+heldout_T_drain_generous                       15.135  [BOUND] 0.2691 x 56.2
+heldout_gross_fill_model                        8.353  [UNKNOWN] 0.1485 x 56.2
+heldout_bar                                    17.700  [PRICED] 3% of about 590 ms x1-eq
+bar                                            10.580  [PRICED] 3% of 352.677

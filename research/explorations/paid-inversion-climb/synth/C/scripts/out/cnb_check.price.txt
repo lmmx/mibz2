@@ -1,0 +1,42 @@
+== x1: ns=755,021 absorbed=272,487 rm_nodes=669,031 rm_steps=545,245 rm_puts=362,561 rm_bands=187,969 chains2=113,746 p_scale=1.127
+  INVENTOR (re-typed, this replay): arena 2.35/2.76 elim 4.32/6.67 seal 1.24/2.44 wire 0.70/2.18 gross 8.62/14.06 cost 2.87/1.42 NET 5.75 realistic / 12.63 ceiling (link 2.206 ns, rm_misp 303,152, misp line 0.43 from +0.1400 a strip, share 0.146)
+  CORRECTED (realistic / ceiling-or-floor):
+      1.74 /   2.76  saving: arena, removed gap emissions x 4.12 x (1-share) + absorbed strips at the creation-loop share only (their two list appends still execute as selects)
+      3.90 /   5.03  saving: eliminate, mean of M1 0.76x (3.48) and component model (4.32); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666
+      1.24 /   2.44  saving: seal, removed literal bands x 6.6 (ceiling 13.0 stage average)
+      0.70 /   1.63  saving: wire, removed literal bands x 3.75 (ceiling wire_band 8.65)
+      7.59 /  11.85  GROSS (free-fold bound)
+      1.39 /   0.93  tile fill (replaces the creation loop) as a bandwidth-bound store loop: max(compute 0.40 ns a strip, StripTileDir line traffic) + probe-only line reads. NEW traffic: 213k dirtied lines (RFO + writeback) + 37k probe-only lines; realistic 1.5 x the 1T DRAM price (floor 1T 0.93; 10t saturated 9.17); +0.141 B/B
+      0.76 /   0.38  probe + validate in the image pass, 1.0 ns a strip (floor 0.5)
+      0.30 /   0.15  select skips, 0.40 ns a strip (floor 0.20)
+      1.84 /   1.37  net build mispredicts of the consistent select shape bf_v1 (bimodal +12986 on the captures: walk+hop 6328, emission +6653, fb +5; gshare +17478 = 2.47 ms)
+      0.41 /   0.28  head-walk hops x 1.5 ns (floor 1.024)
+      0.63 /   0.07  chain words, one tape append a chain >= 2 x 5.55 (floor byte stores)
+      0.00 /   0.00  cycle guard (no cyclic block in either regime)
+      0.23 /   0.00  NEW table first touch in a fresh call (10 workers x 28 pages; floor 0 if pooled)
+      0.08 /   0.00  NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot
+      0.18 /   0.06  NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 12232 search steps a regime x 15 ns (floor 5)
+      5.81 /   3.23  COST
+  NET realistic 1.77  ceiling 8.62  (bar 10.58); table at 10t saturated: -6.01; gshare mispredict arm: 1.14; without the table (L1 directory): 3.09 / 9.39; ceiling with the stale eliminate: 10.27; with all the inventor's ceiling prices: 10.83
+  table: dirty 213,208 lines, probe-only 36,837, 1T 0.93 ms, 10t 9.17 ms, +0.141 B/B
+== dev: ns=712,671 absorbed=167,763 rm_nodes=469,241 rm_steps=391,679 rm_puts=253,275 rm_bands=145,045 chains2=83,707 p_scale=1.000
+  INVENTOR (re-typed, this replay): arena 1.65/1.93 elim 3.35/4.89 seal 0.96/1.89 wire 0.54/1.68 gross 6.51/10.39 cost 2.44/1.25 NET 4.07 realistic / 9.14 ceiling (link 2.223 ns, rm_misp 295,318, misp line 0.44 from +0.1679 a strip, share 0.146)
+  CORRECTED (realistic / ceiling-or-floor):
+      1.27 /   1.93  saving: arena, removed gap emissions x 4.12 x (1-share) + absorbed strips at the creation-loop share only (their two list appends still execute as selects)
+      2.93 /   3.81  saving: eliminate, mean of M1 0.76x (2.50) and component model (3.35); ceiling at the top of the corrected 18.2-24.6 range, not the stale 32.666
+      0.96 /   1.89  saving: seal, removed literal bands x 6.6 (ceiling 13.0 stage average)
+      0.54 /   1.25  saving: wire, removed literal bands x 3.75 (ceiling wire_band 8.65)
+      5.70 /   8.88  GROSS (free-fold bound)
+      1.49 /   0.99  tile fill (replaces the creation loop) as a bandwidth-bound store loop: max(compute 0.40 ns a strip, StripTileDir line traffic) + probe-only line reads. NEW traffic: 229k dirtied lines (RFO + writeback) + 40k probe-only lines; realistic 1.5 x the 1T DRAM price (floor 1T 0.99; 10t saturated 9.84); +0.152 B/B
+      0.71 /   0.36  probe + validate in the image pass, 1.0 ns a strip (floor 0.5)
+      0.29 /   0.14  select skips, 0.40 ns a strip (floor 0.20)
+      1.60 /   1.08  net build mispredicts of the consistent select shape bf_v1 (bimodal +15086 on the captures: walk+hop 5239, emission +9844, fb +3; gshare +19324 = 2.05 ms)
+      0.25 /   0.17  head-walk hops x 1.5 ns (floor 1.024)
+      0.46 /   0.05  chain words, one tape append a chain >= 2 x 5.55 (floor byte stores)
+      0.00 /   0.00  cycle guard (no cyclic block in either regime)
+      0.23 /   0.00  NEW table first touch in a fresh call (10 workers x 28 pages; floor 0 if pooled)
+      0.05 /   0.00  NEW zero the unwritten absorbed slots so invariant I (narrow_sound) holds, 0.3 ns a slot
+      0.04 /   0.01  NEW RLE1: letters whose merged literal band straddles [lo1,hi1) now run J(a,2)+J(a,3) (no hit; exact), 2883 search steps a regime x 15 ns (floor 5)
+      5.13 /   2.81  COST
+  NET realistic 0.57  ceiling 6.07  (bar 10.58); table at 10t saturated: -7.77; gshare mispredict arm: 0.12; without the table (L1 directory): 2.00 / 6.92; ceiling with the stale eliminate: 7.16; with all the inventor's ceiling prices: 7.59
+  table: dirty 228,518 lines, probe-only 39,931, 1T 0.99 ms, 10t 9.84 ms, +0.152 B/B

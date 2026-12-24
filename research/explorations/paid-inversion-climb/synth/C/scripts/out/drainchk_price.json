@@ -111,22 +111,22 @@
    0.44
   ],
   "k_l14_scalar": [
-   0.012988147292289844,
-   0.17972233305163676
+   0.01489759948783356,
+   0.2061442079896738
   ],
   "k_l14_hidden_pct": [
    0.3570168361322299,
    4.94018871856249
   ],
-  "model_hidden_pct": 27.48789554797903
+  "model_hidden_pct": 23.964722398651894
  },
  "realistic_gross": {
-  "ms": 0.904,
-  "how": "gross x 0.226 (mean of the L112 mid 0.355 and the k_l14-scalar mid 0.096)",
+  "ms": 0.933,
+  "how": "gross x 0.233 (mean of the L112 mid 0.355 and the k_l14-scalar mid 0.111)",
   "cls": "UNKNOWN"
  },
  "realistic": {
-  "ms": -0.775,
+  "ms": -0.746,
   "how": "realistic gross - realistic costs",
   "cls": "UNKNOWN"
  },
@@ -136,7 +136,7 @@
   "cls": "UNKNOWN"
  },
  "realistic_worst": {
-  "ms": -5.575,
+  "ms": -5.567,
   "how": "gross x low transfer - worst costs (DRAM re-read)",
   "cls": "UNKNOWN"
  },

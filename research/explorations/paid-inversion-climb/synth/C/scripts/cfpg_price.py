@@ -165,7 +165,7 @@ def mine(c, name):
     sav = [("arena: removed node emissions (inventor's model, 4.12 ns a node net of the misp share)",
             c["rm_nodes"] * EMIT * (1 - share) * 1e-6, c["rm_nodes"] * EMIT * 1e-6),
            ("eliminate: puts + link work + misp at the corrected 22.4 (range %.2f-%.2f); ceiling 24.6 x step share"
-            % (S2lo, S2hi), S2R, ELIM_HI * c["rm_steps"] / c["steps"]),
+            % (S2lo, S2hi), S2R, max(ELIM_HI * c["rm_steps"] / X1_STEPS, S2hi)),
            ("seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3",
             c["rm_bands"] * SEAL_LIT_M1 * 1e-6, c["rm_bands"] * SEAL_BAND * 1e-6),
            ("wire: removed literal bands, measured coalescing 3.75 (dead-ends.tsv:251); ceiling wire_band 8.65",
@@ -195,8 +195,35 @@ def mine(c, name):
     cR, cF = sum(x[1] for x in cost), sum(x[2] for x in cost)
     R, C, ev = p0_increment(c)
     pR, pC = sum(R.values()), sum(C.values())
+    # optimistic P0 ceiling from the single disturbed M1P rep: no shrink on the fold, wire penalty ignored
+    mx = ev["m1p_x1"]
+    pC_m1p = mx["build"] + mx["elim"] * ELIM_HI / ELIM_MID + mx["seal"]
+    # 1b: separate probe and compaction passes; survivors compact (sequential ids); gap tests at survivors only
+    ab_loop = c["ab"] * 7.29 + c["rm_gaps"] * EMIT
+    sav_b = [("arena: absorbed strips leave every build loop (7.29 ns) + removed gaps (4.12), net of the misp share",
+              ab_loop * (1 - share) * 1e-6, ab_loop * 1e-6)] + sav[1:]
+    mi = (ms(c["m_inv"][0]) + ms(c["m_inv"][1])) / 2 * c["p_scale"]
+    lines_b = c["lines_seq_delta"] + (c["ns"] - c["ab"]) / 4
+    stream = c["ns"] * 8 / 64
+    cost_b = [cost[0],
+              ("probe pass (image order) -> succ, absorbed, compacted image stream (inventor 1.3 / 0.7)",
+               c["ns"] * 1.3e-6, c["ns"] * 0.7e-6),
+              ("compaction pass (L order) -> survivors + merged domain gaps + ret_start (inventor 1.2 / 0.6)",
+               c["ns"] * 1.2e-6, c["ns"] * 0.6e-6),
+              cost[4],
+              ("build misp, survivor-only gap tests (consistent here): mean / min of bimodal %.3f, gshare %.3f"
+               % (c["m_inv"][0], c["m_inv"][1]), mi, min(ms(c["m_inv"][0]), ms(c["m_inv"][1]))),
+              cost[5],
+              ("first-touch: table + compact survivor slots (sequential) - stock lines (2.22 / 0.67 ns a line)",
+               lines_b * 2.22e-6, lines_b * 0.67e-6),
+              ("the two intermediate streams, 8 B a strip, a block old (2.22 / 0.67 ns a line)",
+               stream * 2.22e-6, stream * 0.67e-6)]
+    gbR, gbC = sum(x[1] for x in sav_b), sum(x[2] for x in sav_b)
+    cbR, cbF = sum(x[1] for x in cost_b), sum(x[2] for x in cost_b)
     return dict(sav=sav, cost=cost, gross=(gR, gC), costs=(cR, cF), fold=(gR - cR, gC - cF), p0=(R, C, pR, pC),
-                c1=(gR - cR + pR, gC - cF + pC), free=gR + pR, ev=ev, link=link)
+                c1=(gR - cR + pR, gC - cF + pC), free=gR + pR, ev=ev, link=link, p0_c_m1p=pC_m1p,
+                c1_m1p_ceil=gC - cF + pC_m1p, sav_b=sav_b, cost_b=cost_b, fold_b=(gbR - cbR, gbC - cbF),
+                c1b=(gbR - cbR + pR, gbC - cbF + pC), c1b_m1p_ceil=gbC - cbF + pC_m1p, free_b=gbR + pR)
 
 
 def main():
@@ -240,7 +267,13 @@ def main():
         log(f" M gross {m['gross'][0]:.2f} / {m['gross'][1]:.2f}  costs {m['costs'][0]:.2f} / {m['costs'][1]:.2f}  "
             f"fold NET {m['fold'][0]:.2f} ceiling {m['fold'][1]:.2f}")
         log(f" M 1c NET realistic {m['c1'][0]:.2f}  ceiling {m['c1'][1]:.2f}  free-fold realistic {m['free']:.2f}  "
-            f"(bar {BAR}); ceiling without P0's elim transfer {m['c1'][1] - C['elim']:.2f}")
+            f"(bar {BAR}); ceiling without P0's elim transfer {m['c1'][1] - C['elim']:.2f}; with the optimistic "
+            f"M1P-rep P0 ceiling ({m['p0_c_m1p']:.2f}) {m['c1_m1p_ceil']:.2f}")
+        log(" M 1b variant, changed items (realistic / ceiling or floor):")
+        for w, a, b in m["sav_b"][:1] + m["cost_b"]:
+            log(f"    {w:<118s} {a:6.2f} / {b:6.2f}")
+        log(f" M 1b fold NET {m['fold_b'][0]:.2f} ceiling {m['fold_b'][1]:.2f}; 1c/1b NET {m['c1b'][0]:.2f} "
+            f"ceiling {m['c1b'][1]:.2f} (M1P-rep P0 ceiling {m['c1b_m1p_ceil']:.2f}) free-fold {m['free_b']:.2f}")
     (HERE / "out/cfpg_price.json").write_text(json.dumps(res, indent=1, default=float))
     (HERE / "out/cfpg_price.txt").write_text("\n".join(OUT) + "\n")
 

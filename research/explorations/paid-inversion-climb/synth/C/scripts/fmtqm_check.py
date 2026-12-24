@@ -362,6 +362,116 @@ def cg_counts():
     return out
 
 
+# ------------------------------------------------------------------ C. counts x prices
+def section_c(per, cg):
+    """Per-unit work of the replaced lines (callgrind b1/b51/b379, deterministic), unit counts per band
+    from the capture blocks, scaled to x1 by bands (827,858); charged against the candidate's new work."""
+    cgb = (1, 51, 379)
+    S = lambda key, b: per[f"x1-b{b}"][key]  # noqa: E731
+    G = lambda key, ev: sum(cg[b][key][ev] for b in cgb)  # noqa: E731  ev 0 Ir, 1 Bc, 2 Bcm
+    tests = sum(S("inline_tested", b) for b in cgb)
+    inl = sum(S("inline", b) for b in cgb)
+    newl = sum(S("long_new", b) for b in cgb)
+    calls = sum(S("scan_calls", b) for b in cgb)
+    lb = sum(S("long_bands", b) for b in cgb)
+    bands3 = sum(S("bands", b) for b in cgb)
+    unit = dict(
+        swar_ir_per_test=G("swar", 0) / tests,
+        l766_ir_per_inline=G("line766", 0) / inl,
+        l767_ir_per_test=G("line767", 0) / tests,
+        scan_interior_ir_per_check16=G("scan_interior", 0) / calls,
+        scan_suffix_ir_per_word=G("scan_suffix", 0) / newl,
+        scan_frame_call_ir_per_word=(G("scan_frame", 0) + G("call805", 0)) / newl,
+        l844_ir_per_long_band=G("line844", 0) / lb,
+        bcm766_per_inline=G("line766", 2) / inl,
+        bcm140_per_new_long=G("line140", 2) / newl,
+        bcm_other_per_test=(G("line767", 2)) / tests,
+        bcm141_per_new_long=G("line141", 2) / newl,
+        seal_ir_total_3=G("seal_loop", 0) + G("swar", 0) + G("scan_all", 0),
+        seal_bcm_total_3=G("seal_loop", 2) + G("swar", 2) + G("scan_all", 2),
+        bands_3=bands3,
+    )
+
+    def removed_ir(c, frame_share):
+        return (c["tests"] * (unit["swar_ir_per_test"] + unit["l767_ir_per_test"])
+                + c["inline"] * unit["l766_ir_per_inline"]
+                + c["calls"] * unit["scan_interior_ir_per_check16"]
+                + c["new_long"] * unit["scan_frame_call_ir_per_word"] * frame_share
+                + c["long_bands"] * unit["l844_ir_per_long_band"])
+
+    def removed_bcm(c):
+        return (c["inline"] * unit["bcm766_per_inline"] + c["tests"] * unit["bcm_other_per_test"]
+                + c["new_long"] * (unit["bcm140_per_new_long"] + unit["bcm141_per_new_long"]))
+    # SCREEN: refined removed share of the seal's instructions on the three callgrind blocks
+    c3 = dict(tests=tests, inline=inl, calls=calls, new_long=newl, long_bands=lb)
+    share = removed_ir(c3, 1.0) / unit["seal_ir_total_3"]
+    out = dict(unit=unit, removed_share_of_seal_ir=share,
+               removed_share_of_seal_bcm=removed_bcm(c3) / unit["seal_bcm_total_3"])
+    for reg, tag in (("x1", "x1"), ("heldout_proxy_dev", "dev")):
+        keys = [k for k in per if k.startswith(tag + "-")]
+        tot = {k: sum(per[b][k] for b in keys) for k in ("bands", "inline", "inline_tested", "long_bands",
+                                                          "long_new", "scan_calls", "long_new_bytes", "new_codes")}
+        pb = {k: v / tot["bands"] for k, v in tot.items()}
+        if tag == "x1":   # population per-band shares (map/code.md 5.8: 1,124.5 short and 458.7 long of 3,553)
+            inline_x1 = 1124.5 * 233
+            long_x1 = 458.7 * 233
+        else:
+            inline_x1 = pb["inline"] * X1["bands"]
+            long_x1 = pb["long_bands"] * X1["bands"]
+        c = dict(inline=inline_x1, tests=inline_x1 * tot["inline_tested"] / tot["inline"], long_bands=long_x1,
+                 new_long=long_x1 * tot["long_new"] / tot["long_bands"])
+        c["calls"] = c["new_long"] * tot["scan_calls"] / tot["long_new"]
+        c["new_long_bytes"] = c["new_long"] * tot["long_new_bytes"] / tot["long_new"]
+        c["new_codes"] = c["inline"] + c["new_long"]
+        ir_real, ir_max = removed_ir(c, 0.5), removed_ir(c, 1.0)
+        bcm = removed_bcm(c)
+        ms = lambda ir, ipc: ir / ipc / GHZ / 1e6  # noqa: E731
+        # candidate's new work, uops (floor = the inventor's own unit costs; realistic = my itemisation)
+        new_floor = (c["new_codes"] - c["new_long"]) * 7.5 + c["new_long_bytes"] * 0.19
+        new_real = (c["new_codes"] * 12.5                             # every new-code lane (LONG lanes masked): load, 3 vpsrldq, 3 vpcmpeqb, 2 vpand,
+                    # lens broadcast + signed compare (3/code), and, movemask, bit pack (2.5/code), loop (1/code)
+                    + c["new_long_bytes"] * 0.40                        # 4 loads, 3 cmp, 2 and, movemask, store a 32 B;
+                    # prefix popcount 0.0625/B
+                    + c["new_long"] * 12)                               # per-word range test
+        state = dict(band_index_stores_uops=c["new_codes"] * 1.5,     # u32 band index per new code (in the seal loop)
+                     long_band_list_uops=c["long_bands"] * 6)          # exactness fix: every LONG band (section D)
+        new_floor_t = new_floor + state["band_index_stores_uops"] + state["long_band_list_uops"]
+        new_real_t = new_real + state["band_index_stores_uops"] + state["long_band_list_uops"]
+        reread_bytes = c["new_codes"] * 16 + c["new_long_bytes"] + c["new_codes"]
+        r = dict(counts=c, per_band={k: round(v, 4) for k, v in pb.items()},
+                 removed_ir_real=ir_real, removed_ir_max=ir_max, removed_bcm_callgrind=bcm,
+                 removed_ms_ipc3=ms(ir_real, 3), removed_ms_ipc4=ms(ir_real, 4), removed_ms_ipc_seal=ms(ir_max, 1.56),
+                 removed_bcm_ms=bcm * BRANCH_MISS_NS / 1e6,
+                 removed_ms_screen_stage=share * SEAL_STAGE_MS,
+                 removed_ms_screen_band_price=share * SEAL_BAND_NS * X1["bands"] / 1e6,
+                 new_uops_floor=new_floor_t, new_uops_real=new_real_t, state_uops=state,
+                 new_ms_floor=new_floor_t / 3.5 / GHZ / 1e6, new_ms_real=new_real_t / 3.5 / GHZ / 1e6,
+                 reread_bytes=reread_bytes, reread_ms_l1l2=reread_bytes * SEQ_L1L2_NS_B / 1e6)
+        if tag == "dev":
+            r["removed_ms_screen_stage"] = out["x1"]["removed_ms_screen_stage"] * ir_max / out["x1"]["removed_ir_max"]
+        # dominating simpler body: the same two tests rewritten in place with SIMD (no new state, no second
+        # pass, exact by construction): SSE test on arr for every inline band (branchless length mask),
+        # AVX2 scan of the just-written LONG bytes with one loop exit a word
+        inplace_uops = c["inline"] * 13 + c["new_long_bytes"] * 0.34 + c["new_long"] * 8
+        r["inplace_simd"] = dict(uops=inplace_uops, ms=inplace_uops / 3.5 / GHZ / 1e6,
+                                 loop_exit_bcm_ms=c["new_long"] * BRANCH_MISS_NS / 1e6)
+        r["inplace_simd"]["est_ms"] = [r["removed_ms_ipc4"] + 0.5 * r["removed_bcm_ms"] - r["inplace_simd"]["ms"]
+                                       - r["inplace_simd"]["loop_exit_bcm_ms"],
+                                       r["removed_ms_ipc3"] + r["removed_bcm_ms"] - r["inplace_simd"]["ms"]
+                                       - 0.5 * r["inplace_simd"]["loop_exit_bcm_ms"]]
+        r["ceiling_ms"] = r["removed_ms_screen_stage"] - r["new_ms_floor"]
+        r["ceiling_ms_band_price"] = r["removed_ms_screen_band_price"] * (ir_max / out["x1"]["removed_ir_max"]
+                                                                          if tag == "dev" else 1.0) - r["new_ms_floor"]
+        r["est_ms"] = [r["removed_ms_ipc4"] + 0.5 * r["removed_bcm_ms"] - r["new_ms_real"],
+                       r["removed_ms_ipc3"] + r["removed_bcm_ms"] - r["new_ms_real"]]
+        out[reg] = r
+    # the inventor's own figures, reproduced
+    out["inventor_repro"] = dict(interior_tests_ir_x1_by_m=(G("swar", 0) + G("scan_all", 0)) / sum(
+        per[f"x1-b{b}"]["m"] for b in cgb) * X1["m"], share_inventor=(G("swar", 0) + G("scan_all", 0)) / unit["seal_ir_total_3"],
+        ceiling_inventor=(G("swar", 0) + G("scan_all", 0)) / unit["seal_ir_total_3"] * SEAL_STAGE_MS - 0.43 - 0.2)
+    return out
+
+
 # ------------------------------------------------------------------ D. a constructed counterexample
 def cyclic_sa(T):
     """Suffix array of the n cyclic rotations (prefix doubling); checked: reproduces a capture's L and p."""
@@ -514,6 +624,8 @@ def main():
         )
     res["validation"] = {str(k): v for k, v in val.items()}
     print("validation (sim, callgrind):", json.dumps(res["validation"]))
+    res["C"] = section_c(per, cg)
+    print("C", json.dumps(res["C"], default=float))
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "captures"))
     res["D"] = section_d()
     print("D", json.dumps({k: v for k, v in res["D"].items() if k != "tried"}))

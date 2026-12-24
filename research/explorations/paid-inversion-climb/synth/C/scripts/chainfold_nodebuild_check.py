@@ -33,6 +33,7 @@ Subcommands:
 import json
 import random
 import sys
+import zlib
 from itertools import product
 from pathlib import Path
 
@@ -659,7 +660,7 @@ class Pred:
 
     def br(self, site, t):
         t = bool(t)
-        idx = (hash(site) * 0x9E37 ^ self.h) & 0x3FFF
+        idx = (zlib.crc32(site.encode()) * 0x9E37 ^ self.h) & 0x3FFF   # stable across processes
         rec = self.site.setdefault(site, [0, 0, 0])
         rec[0] += 1
         c = self.g[idx]

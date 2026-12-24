@@ -6,3 +6,28 @@ held-out scaling: covered bytes per output byte, 8 distinct captures against the
    V3 #3940 as is: bitmaps + ranks.strips               x1 0.0727 B/B covered (round trip 0.145 B/B -> L194 0.26 / 0.59 / 1.31 ms x1); distinct 0.0923 B/B = 1.27x x1
    V4 #3940 + re-decode rescue: Syms + bitmaps + strips x1 0.1889 B/B covered (round trip 0.378 B/B -> L194 0.68 / 1.53 / 3.40 ms x1); distinct 0.2983 B/B = 1.58x x1
 
+LRU    calibrated W 998 KB: shipped induced R/W  1301.2 /  1135.3 KB a block (3 seeds)
+QLRU-A calibrated W 1081 KB: shipped induced R/W  1349.3 /  1188.9 KB a block (3 seeds)
+SRRIP  calibrated W 1456 KB: shipped induced R/W  1236.2 /  1008.8 KB a block (3 seeds)
+
+V0 stated: Syms + Runs, no rescue: dW = 181.0 KB a block (X 256 KiB); direct ceiling 4.92
+   LRU    W    998 ->    817 KB: induced R/W   940.5 /   835.2; removed reads  360.7 KB (overlap 181.0, cliff  179.7); removed share of induced traffic 0.271; generous ceiling 4.92 + 3.14 = 8.06 ms x1 (bar 10.58); model removal 0.734 B/B -> L194 1.32 / 2.97 / 6.61 ms x1
+   QLRU-A W   1081 ->    900 KB: induced R/W   908.6 /   799.0; removed reads  440.8 KB (overlap 181.0, cliff  259.8); removed share of induced traffic 0.327; generous ceiling 4.92 + 4.54 = 9.46 ms x1 (bar 10.58); model removal 0.923 B/B -> L194 1.66 / 3.74 / 8.31 ms x1
+   SRRIP  W   1456 ->   1275 KB: induced R/W   861.3 /   666.1; removed reads  374.9 KB (overlap 181.0, cliff  193.9); removed share of induced traffic 0.320; generous ceiling 4.92 + 3.39 = 8.31 ms x1 (bar 10.58); model removal 0.797 B/B -> L194 1.44 / 3.23 / 7.18 ms x1
+V1 master, Syms only (+ lit/one bitmaps): dW = 132.8 KB a block (X 224 KiB); direct ceiling 3.61
+   LRU    W    998 ->    865 KB: induced R/W  1040.0 /   919.1; removed reads  261.2 KB (overlap 132.8, cliff  128.4); removed share of induced traffic 0.196; generous ceiling 3.61 + 2.24 = 5.86 ms x1 (bar 10.58); model removal 0.530 B/B -> L194 0.95 / 2.15 / 4.77 ms x1
+   QLRU-A W   1081 ->    948 KB: induced R/W  1010.7 /   890.3; removed reads  338.6 KB (overlap 132.8, cliff  205.8); removed share of induced traffic 0.251; generous ceiling 3.61 + 3.59 = 7.21 ms x1 (bar 10.58); model removal 0.708 B/B -> L194 1.27 / 2.87 / 6.37 ms x1
+   SRRIP  W   1456 ->   1323 KB: induced R/W   963.0 /   755.2; removed reads  273.2 KB (overlap 132.8, cliff  140.4); removed share of induced traffic 0.235; generous ceiling 3.61 + 2.45 = 6.06 ms x1 (bar 10.58); model removal 0.585 B/B -> L194 1.05 / 2.37 / 5.27 ms x1
+V2 master, Syms + Runs + re-decode rescue: dW = 233.1 KB a block (X 184 KiB); direct ceiling 6.34
+   LRU    W    998 ->    765 KB: induced R/W   846.6 /   753.5; removed reads  454.6 KB (overlap 233.1, cliff  221.5); removed share of induced traffic 0.343; generous ceiling 6.34 + 3.87 = 10.21 ms x1 (bar 10.58); model removal 0.929 B/B -> L194 1.67 / 3.76 / 8.36 ms x1
+   QLRU-A W   1081 ->    848 KB: induced R/W   797.4 /   701.9; removed reads  551.9 KB (overlap 233.1, cliff  318.8); removed share of induced traffic 0.409; generous ceiling 6.34 + 5.57 = 11.91 ms x1 (bar 10.58); model removal 1.154 B/B -> L194 2.08 / 4.68 / 10.39 ms x1
+   SRRIP  W   1456 ->   1223 KB: induced R/W   755.7 /   571.0; removed reads  480.5 KB (overlap 233.1, cliff  247.4); removed share of induced traffic 0.409; generous ceiling 6.34 + 4.32 = 10.66 ms x1 (bar 10.58); model removal 1.020 B/B -> L194 1.84 / 4.13 / 9.18 ms x1
+V3 #3940 as is: bitmaps + ranks.strips: dW = 65.4 KB a block (X 248 KiB); direct ceiling 1.78
+   LRU    W    998 ->    933 KB: induced R/W  1169.5 /  1031.6; removed reads  131.6 KB (overlap  65.4, cliff   66.2); removed share of induced traffic 0.097; generous ceiling 1.78 + 1.16 = 2.94 ms x1 (bar 10.58); model removal 0.261 B/B -> L194 0.47 / 1.06 / 2.35 ms x1
+   QLRU-A W   1081 ->   1016 KB: induced R/W  1185.6 /  1042.1; removed reads  163.7 KB (overlap  65.4, cliff   98.3); removed share of induced traffic 0.122; generous ceiling 1.78 + 1.72 = 3.50 ms x1 (bar 10.58); model removal 0.345 B/B -> L194 0.62 / 1.40 / 3.11 ms x1
+   SRRIP  W   1456 ->   1391 KB: induced R/W  1115.0 /   896.3; removed reads  121.2 KB (overlap  65.4, cliff   55.8); removed share of induced traffic 0.104; generous ceiling 1.78 + 0.97 = 2.75 ms x1 (bar 10.58); model removal 0.260 B/B -> L194 0.47 / 1.05 / 2.34 ms x1
+V4 #3940 + re-decode rescue: Syms + bitmaps + strips: dW = 170.0 KB a block (X 200 KiB); direct ceiling 4.63
+   LRU    W    998 ->    828 KB: induced R/W   960.9 /   853.1; removed reads  340.3 KB (overlap 170.0, cliff  170.3); removed share of induced traffic 0.256; generous ceiling 4.63 + 2.97 = 7.60 ms x1 (bar 10.58); model removal 0.692 B/B -> L194 1.25 / 2.80 / 6.23 ms x1
+   QLRU-A W   1081 ->    911 KB: induced R/W   933.9 /   822.0; removed reads  415.4 KB (overlap 170.0, cliff  245.4); removed share of induced traffic 0.308; generous ceiling 4.63 + 4.29 = 8.91 ms x1 (bar 10.58); model removal 0.869 B/B -> L194 1.56 / 3.52 / 7.82 ms x1
+   SRRIP  W   1456 ->   1286 KB: induced R/W   889.7 /   690.4; removed reads  346.5 KB (overlap 170.0, cliff  176.5); removed share of induced traffic 0.296; generous ceiling 4.63 + 3.08 = 7.71 ms x1 (bar 10.58); model removal 0.739 B/B -> L194 1.33 / 2.99 / 6.65 ms x1
+rc=0

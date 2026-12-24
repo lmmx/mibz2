@@ -92,7 +92,9 @@ line("ceiling_any_filler_bound", out["T_drain_generous"]["ms"] - floors, "T_drai
 # x1 live-hop L3 share (big-leaps.md:204: L2-warm -13.2/-8.7 %, L3-cold +19.4/+24.1 % of the partner hidden)
 l3 = bx["l3"]
 hid = [(-13.2 + l3 * (19.4 + 13.2)), (-8.7 + l3 * (24.1 + 8.7))]
-model_hidden = sum(v["saving_cycles"] for v in xb.values()) / sum(v["huff_alone"] for v in xb.values()) * 100
+# the partner's hidden share, net of the compaction's own saving (k_l14 measures the partner alone)
+model_hidden = (sum(v["saving_cycles"] - (v["chase_alone"] - v["compact_alone"]) for v in xb.values())
+                / sum(v["huff_alone"] for v in xb.values()) * 100)
 k14 = [max(h, 0) / model_hidden for h in hid]
 out["transfer"] = dict(L112=[0.27, 0.44], k_l14_scalar=k14, k_l14_hidden_pct=hid, model_hidden_pct=model_hidden)
 print(f"transfer: L112 0.27-0.44; k_l14 scalar at L3 share {l3:.3f}: hidden {hid[0]:.1f}..{hid[1]:.1f}% against the "

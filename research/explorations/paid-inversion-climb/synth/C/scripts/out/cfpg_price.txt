@@ -23,14 +23,25 @@
    P0 on Q (VM ms x4, medians): build -25.07 elim -13.19 seal +9.53 wire +1.60; P0 on M1 = M1P - M1 (one rep): build -28.37 elim -15.32 seal +9.09 wire +8.09
    M1P-based increment at stage prices (elim at 22.4 if it transferred to BM8): build 2.50 elim 1.31 seal -0.96 wire -0.93  total 1.92, without elim 0.61
  M gross 8.63 / 11.38  costs 4.88 / 2.42  fold NET 3.75 ceiling 8.96
- M 1c NET realistic 4.18  ceiling 10.64  free-fold realistic 9.06  (bar 10.58); ceiling without P0's elim transfer 9.66
+ M 1c NET realistic 4.18  ceiling 10.64  free-fold realistic 9.06  (bar 10.58); ceiling without P0's elim transfer 9.66; with the optimistic M1P-rep P0 ceiling (2.98) 11.94
+ M 1b variant, changed items (realistic / ceiling or floor):
+    arena: absorbed strips leave every build loop (7.29 ns) + removed gaps (4.12), net of the misp share                     3.09 /   3.62
+    tile fill, L order (inventor 0.40 / 0.20 ns a strip)                                                                     0.30 /   0.15
+    probe pass (image order) -> succ, absorbed, compacted image stream (inventor 1.3 / 0.7)                                  0.98 /   0.53
+    compaction pass (L order) -> survivors + merged domain gaps + ret_start (inventor 1.2 / 0.6)                             0.91 /   0.45
+    head-walk hops (dependent, L1; inventor 1.5 / 1.024 ns)                                                                  0.41 /   0.28
+    build misp, survivor-only gap tests (consistent here): mean / min of bimodal 0.140, gshare 0.085                         0.35 /   0.23
+    chain words: one put a chain >= 2 (census 113746 chains)                                                                 0.63 /   0.07
+    first-touch: table + compact survivor slots (sequential) - stock lines (2.22 / 0.67 ns a line)                           0.16 /   0.05
+    the two intermediate streams, 8 B a strip, a block old (2.22 / 0.67 ns a line)                                           0.21 /   0.06
+ M 1b fold NET 5.42 ceiling 10.42; 1c/1b NET 5.85 ceiling 12.10 (M1P-rep P0 ceiling 13.40) free-fold 9.79
 == dev: ns 712,671 absorbed 167,763 rm_nodes 469,241 rm_gaps 301,478 rm_steps 391,679 rm_puts 253,275 rm_bands 145,045 chains2 83,707 rm_misp 294,997 p_scale 1.000
    remaining: nodes 0.753 steps 0.879 final 0.878 bands 0.880; build misp a strip: inventor model 0.168/0.166, select model 0.621/0.583 (bimodal/gshare)
    first-touch lines (x1-scaled): sequential delta -25,135, scattered 173,559
  R (inventor's formulas on my counts): arena 1.65/1.93 elim 3.36/4.90 seal 0.96/1.89 wire 0.54/1.68 gross 6.52/10.41 cost 2.44/1.30 1a-bf NET 4.08 ceiling 9.11; 1c NET 5.97 ceiling 12.15 free 8.40 (link 2.249 ns, misp share 0.146)
  M savings (realistic / ceiling):
     arena: removed node emissions (inventor's model, 4.12 ns a node net of the misp share)                                   1.65 /   1.93
-    eliminate: puts + link work + misp at the corrected 22.4 (range 2.75-3.69); ceiling 24.6 x step share                    3.36 /   2.99
+    eliminate: puts + link work + misp at the corrected 22.4 (range 2.75-3.69); ceiling 24.6 x step share                    3.36 /   3.69
     seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3                                              0.96 /   1.35
     wire: removed literal bands, measured coalescing 3.75 (dead-ends.tsv:251); ceiling wire_band 8.65                        0.54 /   1.25
     RLE1: 6437 fewer aa bands flagged (hits identical); ceiling ~30 ns a flagged band                                        0.00 /   0.19
@@ -48,5 +59,16 @@
    P0 VM ratios: build_r 0.2250 build_c 0.2449 elim 0.0503 seal 0.0930 wire 0.0138
    P0 on Q (VM ms x4, medians): build -25.07 elim -13.19 seal +9.53 wire +1.60; P0 on M1 = M1P - M1 (one rep): build -28.37 elim -15.32 seal +9.09 wire +8.09
    M1P-based increment at stage prices (elim at 22.4 if it transferred to BM8): build 2.50 elim 1.31 seal -0.96 wire -0.93  total 1.92, without elim 0.61
- M gross 6.52 / 7.72  costs 4.52 / 2.79  fold NET 1.99 ceiling 4.93
- M 1c NET realistic 2.61  ceiling 6.95  free-fold realistic 7.14  (bar 10.58); ceiling without P0's elim transfer 5.86
+ M gross 6.52 / 8.42  costs 4.52 / 2.79  fold NET 1.99 ceiling 5.63
+ M 1c NET realistic 2.61  ceiling 7.65  free-fold realistic 7.14  (bar 10.58); ceiling without P0's elim transfer 6.56; with the optimistic M1P-rep P0 ceiling (2.98) 8.61
+ M 1b variant, changed items (realistic / ceiling or floor):
+    arena: absorbed strips leave every build loop (7.29 ns) + removed gaps (4.12), net of the misp share                     2.11 /   2.47
+    tile fill, L order (inventor 0.40 / 0.20 ns a strip)                                                                     0.29 /   0.14
+    probe pass (image order) -> succ, absorbed, compacted image stream (inventor 1.3 / 0.7)                                  0.93 /   0.50
+    compaction pass (L order) -> survivors + merged domain gaps + ret_start (inventor 1.2 / 0.6)                             0.86 /   0.43
+    head-walk hops (dependent, L1; inventor 1.5 / 1.024 ns)                                                                  0.25 /   0.17
+    build misp, survivor-only gap tests (consistent here): mean / min of bimodal 0.168, gshare 0.166                         0.43 /   0.43
+    chain words: one put a chain >= 2 (census 83707 chains)                                                                  0.46 /   0.05
+    first-touch: table + compact survivor slots (sequential) - stock lines (2.22 / 0.67 ns a line)                           0.25 /   0.07
+    the two intermediate streams, 8 B a strip, a block old (2.22 / 0.67 ns a line)                                           0.20 /   0.06
+ M 1b fold NET 3.31 ceiling 7.09; 1c/1b NET 3.93 ceiling 9.11 (M1P-rep P0 ceiling 10.07) free-fold 7.59

@@ -1,0 +1,142 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "LRU",
+   "kappa": 1.15,
+   "accesses": 5316508,
+   "induced_read_KB_block": 1144.9,
+   "induced_write_KB_block": 1156.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     897.2,
+     913.7
+    ],
+    "tape": [
+     247.7,
+     242.4
+    ],
+    "output": [
+     0.0,
+     889.6
+    ]
+   },
+   "arm": "shipped-late"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.2,
+   "accesses": 5416720,
+   "induced_read_KB_block": 1218.3,
+   "induced_write_KB_block": 1229.0,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     966.6,
+     984.0
+    ],
+    "tape": [
+     251.7,
+     245.0
+    ],
+    "output": [
+     0.0,
+     889.7
+    ]
+   },
+   "arm": "shipped-late"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.15,
+   "accesses": 5316508,
+   "induced_read_KB_block": 717.8,
+   "induced_write_KB_block": 692.5,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     393.7,
+     412.2
+    ],
+    "output": [
+     0.0,
+     888.3
+    ],
+    "tape": [
+     324.1,
+     280.3
+    ]
+   },
+   "arm": "affine_4_0_24"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.2,
+   "accesses": 5416720,
+   "induced_read_KB_block": 766.9,
+   "induced_write_KB_block": 737.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     432.4,
+     451.8
+    ],
+    "output": [
+     0.0,
+     888.4
+    ],
+    "tape": [
+     334.5,
+     285.6
+    ]
+   },
+   "arm": "affine_4_0_24"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.15,
+   "accesses": 5316508,
+   "induced_read_KB_block": 631.2,
+   "induced_write_KB_block": 624.0,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     373.5,
+     391.5
+    ],
+    "tape": [
+     257.7,
+     232.5
+    ],
+    "output": [
+     0.0,
+     887.9
+    ]
+   },
+   "arm": "affine_4_0_24-late"
+  }
+ ]
+}

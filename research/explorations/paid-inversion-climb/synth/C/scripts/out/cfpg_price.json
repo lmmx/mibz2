@@ -179,7 +179,88 @@
     10.64360960497958
    ],
    "free": 9.056545390210976,
-   "link": 2.244866682134268
+   "link": 2.244866682134268,
+   "p0_c_m1p": 2.9818930149147502,
+   "c1_m1p_ceil": 11.944190341078997,
+   "sav_b": [
+    [
+     "arena: absorbed strips leave every build loop (7.29 ns) + removed gaps (4.12), net of the misp share",
+     3.0905318214214597,
+     3.6201915099999997
+    ],
+    [
+     "eliminate: puts + link work + misp at the corrected 22.4 (range 3.48-4.78); ceiling 24.6 x step share",
+     4.3350332689417606,
+     5.025544311101286
+    ],
+    [
+     "seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3",
+     1.2405949390464286,
+     1.748111050474513
+    ],
+    [
+     "wire: removed literal bands, measured coalescing 3.75 (dead-ends.tsv:251); ceiling wire_band 8.65",
+     0.7048834880945616,
+     1.6259312458714557
+    ],
+    [
+     "RLE1: 7462 fewer aa bands flagged (hits identical); ceiling ~30 ns a flagged band",
+     0.0,
+     0.22385511272031697
+    ]
+   ],
+   "cost_b": [
+    [
+     "tile fill, L order (inventor 0.40 / 0.20 ns a strip)",
+     0.3020084,
+     0.1510042
+    ],
+    [
+     "probe pass (image order) -> succ, absorbed, compacted image stream (inventor 1.3 / 0.7)",
+     0.9815273,
+     0.5285147
+    ],
+    [
+     "compaction pass (L order) -> survivors + merged domain gaps + ret_start (inventor 1.2 / 0.6)",
+     0.9060252,
+     0.4530126
+    ],
+    [
+     "head-walk hops (dependent, L1; inventor 1.5 / 1.024 ns)",
+     0.4087305,
+     0.279026688
+    ],
+    [
+     "build misp, survivor-only gap tests (consistent here): mean / min of bimodal 0.140, gshare 0.085",
+     0.3485900271221385,
+     0.23369992359156533
+    ],
+    [
+     "chain words: one put a chain >= 2 (census 113746 chains)",
+     0.6312902999999999,
+     0.070815935
+    ],
+    [
+     "first-touch: table + compact survivor slots (sequential) - stock lines (2.22 / 0.67 ns a line)",
+     0.15925417736712666,
+     0.04806319767386255
+    ],
+    [
+     "the two intermediate streams, 8 B a strip, a block old (2.22 / 0.67 ns a line)",
+     0.2095183275,
+     0.06323300875
+    ]
+   ],
+   "fold_b": [
+    5.424099285514945,
+    10.416262977152144
+   ],
+   "c1b": [
+    5.847007254680689,
+    12.097575255967477
+   ],
+   "c1b_m1p_ceil": 13.398155992066894,
+   "free_b": 9.793951486669954
   },
   "ev": {
    "ratios": {
@@ -291,7 +372,7 @@
     [
      "eliminate: puts + link work + misp at the corrected 22.4 (range 2.75-3.69); ceiling 24.6 x step share",
      3.3633008618495994,
-     2.986879503060727
+     3.6861575029891336
     ],
     [
      "seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3",
@@ -358,7 +439,7 @@
    ],
    "gross": [
     6.515528764710438,
-    7.71680791174861
+    8.416085911677017
    ],
    "costs": [
     4.524833795201968,
@@ -366,7 +447,7 @@
    ],
    "fold": [
     1.9906949695084695,
-    4.927922983410209
+    5.627200983338616
    ],
    "p0": [
     {
@@ -386,10 +467,91 @@
    ],
    "c1": [
     2.613901637775075,
-    6.94771977989915
+    7.646997779827557
    ],
    "free": 7.138735432977043,
-   "link": 2.2489907796973205
+   "link": 2.2489907796973205,
+   "p0_c_m1p": 2.9818930149147502,
+   "c1_m1p_ceil": 8.609093998253366,
+   "sav_b": [
+    [
+     "arena: absorbed strips leave every build loop (7.29 ns) + removed gaps (4.12), net of the misp share",
+     2.1051774244207087,
+     2.4650789513123055
+    ],
+    [
+     "eliminate: puts + link work + misp at the corrected 22.4 (range 2.75-3.69); ceiling 24.6 x step share",
+     3.3633008618495994,
+     3.6861575029891336
+    ],
+    [
+     "seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3",
+     0.9572961526741985,
+     1.3489173060409163
+    ],
+    [
+     "wire: removed literal bands, measured coalescing 3.75 (dead-ends.tsv:251); ceiling wire_band 8.65",
+     0.5439182685648856,
+     1.2546381394896693
+    ],
+    [
+     "RLE1: 6437 fewer aa bands flagged (hits identical); ceiling ~30 ns a flagged band",
+     0.0,
+     0.19310190739412003
+    ]
+   ],
+   "cost_b": [
+    [
+     "tile fill, L order (inventor 0.40 / 0.20 ns a strip)",
+     0.28506851113283393,
+     0.14253425556641697
+    ],
+    [
+     "probe pass (image order) -> succ, absorbed, compacted image stream (inventor 1.3 / 0.7)",
+     0.9264726611817102,
+     0.49886989448245933
+    ],
+    [
+     "compaction pass (L order) -> survivors + merged domain gaps + ret_start (inventor 1.2 / 0.6)",
+     0.8552055333985017,
+     0.42760276669925085
+    ],
+    [
+     "head-walk hops (dependent, L1; inventor 1.5 / 1.024 ns)",
+     0.2516441146131519,
+     0.171789048909245
+    ],
+    [
+     "build misp, survivor-only gap tests (consistent here): mean / min of bimodal 0.168, gshare 0.166",
+     0.43421497793999747,
+     0.43235458814591005
+    ],
+    [
+     "chain words: one put a chain >= 2 (census 83707 chains)",
+     0.4645717336759261,
+     0.04900157497090337
+    ],
+    [
+     "first-touch: table + compact survivor slots (sequential) - stock lines (2.22 / 0.67 ns a line)",
+     0.24662390190304814,
+     0.07443153796173076
+    ],
+    [
+     "the two intermediate streams, 8 B a strip, a block old (2.22 / 0.67 ns a line)",
+     0.19776627959840354,
+     0.059686219518437104
+    ]
+   ],
+   "fold_b": [
+    3.308124994065819,
+    7.091623920971791
+   ],
+   "c1b": [
+    3.9313316623324237,
+    9.111420717460732
+   ],
+   "c1b_m1p_ceil": 10.073516935886541,
+   "free_b": 7.592899375775997
   },
   "ev": {
    "ratios": {

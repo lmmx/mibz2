@@ -1,0 +1,180 @@
+{
+ "batch": 4,
+ "captures": [
+  {
+   "tag": "x1",
+   "idx": 1,
+   "n": 899931,
+   "pages": 401,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 51,
+   "n": 899979,
+   "pages": 779,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 106,
+   "n": 900000,
+   "pages": 454,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 160,
+   "n": 900000,
+   "pages": 610,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 216,
+   "n": 900000,
+   "pages": 411,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 270,
+   "n": 900000,
+   "pages": 827,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 325,
+   "n": 900000,
+   "pages": 500,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "x1",
+   "idx": 379,
+   "n": 899975,
+   "pages": 797,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 25,
+   "n": 899965,
+   "pages": 843,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 75,
+   "n": 899995,
+   "pages": 954,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 175,
+   "n": 899990,
+   "pages": 808,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 225,
+   "n": 900000,
+   "pages": 869,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 275,
+   "n": 899907,
+   "pages": 938,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 325,
+   "n": 899979,
+   "pages": 947,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 375,
+   "n": 899977,
+   "pages": 629,
+   "head": true,
+   "nohead": true
+  },
+  {
+   "tag": "dev",
+   "idx": 126,
+   "n": 899989,
+   "pages": 952,
+   "head": true,
+   "nohead": true
+  }
+ ],
+ "captures_exact": true,
+ "exhaustive": [
+  4259520,
+  0
+ ],
+ "random": [
+  20000,
+  0
+ ],
+ "counts": {
+  "x1": {
+   "codes": 1122942,
+   "groups": 281013,
+   "ckpt_stores": 281013,
+   "slot_stores": 1122918,
+   "long": 64980,
+   "long_a": 40253,
+   "long_b": 24727,
+   "b_iters": 54832,
+   "fill_pieces": 200318,
+   "exact_codes": 24,
+   "pages": 4779,
+   "batches": 1282,
+   "tiles": 217,
+   "mask_words": 17918,
+   "mask_words_nonzero": 16717,
+   "prefix_adv_loads": 194940
+  },
+  "dev": {
+   "codes": 1678336,
+   "groups": 419852,
+   "ckpt_stores": 419852,
+   "slot_stores": 1678288,
+   "long": 74339,
+   "long_a": 62493,
+   "long_b": 11846,
+   "b_iters": 25434,
+   "fill_pieces": 224759,
+   "exact_codes": 48,
+   "pages": 6940,
+   "batches": 1819,
+   "tiles": 219,
+   "mask_words": 26618,
+   "mask_words_nonzero": 20429,
+   "prefix_adv_loads": 223017
+  }
+ }
+}

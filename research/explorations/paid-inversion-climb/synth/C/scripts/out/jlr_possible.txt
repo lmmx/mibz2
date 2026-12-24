@@ -1,0 +1,4 @@
+T.possible(['Arena'], ['JoinLog']) = True
+T.possible(['Arena', 'JoinLog'], ['Induced']) = True
+T.possible(['JoinLog'], ['Induced']) = False
+T.possible(['Induced'], ['JoinLog']) = False
