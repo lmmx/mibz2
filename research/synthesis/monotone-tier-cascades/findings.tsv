@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Strictly decreasing tiers of literal labels form disjoint paths. Mixed-radix addition reuses each lower suffix, and an adjacency histogram scores even overlapping contractions exactly.	README.md, search.rs, audit.txt	Count all quotient vertices. Use a single full orbit for visit savings.
+counterexample	Column 010 with primary 0 loses a vertex on an unreachable cycle. With primary 1 and reverse order its 01 cycle needs final clipping.	witnesses.txt, audit.txt	Thin limit one. Protect the primary.
+obstruction	The best of 1,972,004 training tier orders saves 0.31130748 ns per retained row at the transferred probe, clear and book prices even giving free range cuts. The gate needs 0.321904.	orders.rs, orders.txt, prices.txt	Conditional price model for active F bucket gathers, bounded complete vocabulary, no measured gain.

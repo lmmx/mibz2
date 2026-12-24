@@ -1,0 +1,4 @@
+case 0 L=[1, 0, 0] p=2 limit=1 mark=1 words=[[0, 0], [1]] next=[1, 0] merges=0 visits=2
+case 2 L=[0, 1, 0] p=0 limit=1 mark=0 words=[[0], [0], [1]] next=[0, 2, 1] merges=1 visits=3
+case 1 L=[1, 2, 0] p=2 limit=1 mark=2 words=[[0], [1], [2]] next=[2, 0, 1] merges=2 visits=1
+12030 ternary checks
