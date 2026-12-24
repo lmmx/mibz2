@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "d31bae46888d9ce5",
   "custody_deadline": "2026-12-24T09:24:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; all three STOP, no production change; peer 1 merged #3971 as 97a15e36 and released its hold, departure check requested because its transcript shows none; peers 2-3 wait on checks for #3984 and #3977 with holds live; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3, no refill, launched by one-off scheduled tasks because create_session is absent. All three mechanisms STOP, no production change: huff-run-end-rewind merged as 97a15e36 (#3971); selector-shuffle-front #3984 at eac2d829, continuation declared; huff-stride-table #3977 at 655fc57c, handoff in its delta; #3984 and #3977 await checks and are open to any participant. Each peer departed on the owner's instruction with holds released, raw clean git status and swarm.py depart exit 0 read from its transcript, heads verified on origin, turn ended. Not natively archived, by owner choice. Departure feedback not reviewed, cursor not advanced. native archives=0; verified terminal retirements=3; outstanding custody=0",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T07:24:10Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-24T09:00:03Z"
+  "updated_at": "2026-12-24T09:17:40Z"
 }
