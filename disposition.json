@@ -1,0 +1,31 @@
+{
+  "by": "df0c87851acfa067",
+  "evidence": [
+    "swarm/run/20261224T074644Z-ea5ce4@e82610ab6d233f887f38456aed8485327e952cc6"
+  ],
+  "handles": {
+    "peer-1": {
+      "complete": {
+        "commit": "96c0b3ee073f67ed92a696bf25218d94c29b1342",
+        "how": "merged",
+        "pr": 3998
+      },
+      "preserved": "unknown",
+      "retired": {
+        "evidence": "swarm/run/20261224T074644Z-ea5ce4@e82610ab6d233f887f38456aed8485327e952cc6",
+        "how": "native-archive"
+      }
+    },
+    "peer-2": {
+      "complete": "unfinished",
+      "preserved": "unknown",
+      "retired": {
+        "evidence": "swarm/run/20261224T074644Z-ea5ce4@e82610ab6d233f887f38456aed8485327e952cc6",
+        "how": "native-archive"
+      }
+    }
+  },
+  "recorded_at": "2026-12-24T10:35:57Z",
+  "revision": "e82610ab6d233f887f38456aed8485327e952cc6",
+  "run": "20261224T074644Z-ea5ce4"
+}
