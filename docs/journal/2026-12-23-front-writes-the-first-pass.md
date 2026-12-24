@@ -3,7 +3,7 @@
 **Result.** On `decode_parallel`'s fresh-output route, the MTF front now queues Open's retained ranks and
 lists its strips directly. The run records and the whole of Pass 1 are gone. On a 4-core VM the call is 7 to 10% shorter
 on Wikidata and on held-out Wikidata chunks, in both code layouts. Output is exact. It
-is off by default (`front-ranks`), and nothing has run on the i9 yet.
+is off by default (`front-ranks`), and its i9 run is a small gain (section 8).
 
 Files, frozen rule and raw results:
 [research/composition-probes/program-retained-ranks](../../research/composition-probes/program-retained-ranks/README.md).
@@ -112,3 +112,20 @@ share of this route. I predict 2 to 4% off the whole process on Wikidata x4 and 
 
 The recycled-buffer readers still write records and run Pass 1. The same front could serve them; that is a separate
 change with a different consumer.
+
+## 8. The i9 result: a small gain, and a corpus that was decoded twice
+
+By the frozen rule the verdict is SMALL GAIN. The whole process takes 0.960 [0.952, 0.967] of the time on Wikidata
+x4 and 0.987 [0.979, 0.995] on the distinct blocks (0.967 and 0.988 with aligned branches). I predicted 0.950 to
+0.975 for distinct, and that was wrong. In the aligned build `records` and `random` read 2% slower, past the
+guard limit, with intervals that include no change; the default build does not show it. That is not settled.
+
+The distinct corpus decodes to 2.49 GiB. The direct route has room for 1 GiB. When it runs out it throws its work
+away, and the stream route decodes the whole file again with the old front. So the new front only sped up work that
+was then discarded. [#3628](https://github.com/lmmx/mibz2/pull/3628) already removes that second decode. I built the
+two together and timed Wikidata x8, 1.68 GB, on the VM: the new front takes 0.982 [0.961, 1.004] of the time without
+#3628 and 0.907 [0.881, 0.934] with it.
+
+This explanation came after the verdict and does not change it. The rule says to compose first, so the next i9 run
+of this front should sit on top of #3628. I should have checked the deciding input against the route's limit before
+freezing a prediction for it.

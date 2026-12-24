@@ -72,3 +72,26 @@ after `runs` came out 1 to 3% slower; the chunks `h02` and `h07` were first read
 
 `pair.py` runs `examples/fresh_call.rs` builds; `examples/fresh_mutants.rs` compares damaged files between
 builds. `i9/` is the registered recipe `bench-front-ranks-i9`.
+
+## i9 readback, 24 December 2026: SMALL GAIN
+
+Run `front-ranks/run-20261223T233056Z` at `7e5f5508`; `results/i9/verdict.txt`, reproduced offline by `score.py`.
+Whole process, 10 threads, 12 rounds, default / JCC-32B:
+
+| input | ratio | predicted |
+|---|---|---|
+| Wikidata x4 | 0.960 [0.952, 0.967] / 0.967 [0.951, 0.983] | 0.960 to 0.980: met |
+| distinct blocks | 0.987 [0.979, 0.995] / 0.988 [0.983, 0.992] | 0.950 to 0.975: **missed** |
+
+Guards: `records` 1.019 and `random` 1.020 are over 1.015, in the JCC-32B build only (0.985 and 1.002 in the
+default); every guard's wall interval includes 1. `random`'s CPU time there is 1.027 [1.003, 1.051]. Not settled.
+Peak RSS is within 1.4%.
+
+**Why distinct missed (found after the verdict; it does not change it).** Distinct is 2.49 GiB of output. The
+direct route stops at 1 GiB (`MAX_OUTPUT`), discards that, and the stream route decodes everything again. This
+feature only reaches the discarded part. The `decode_parallel` call alone (`results/i9/split-wall.txt`, by `split_wall.py`) is
+0.931 / 0.923 on x4 and 0.987 / 0.986 on distinct, and distinct costs 2.67 ms of CPU a block against 1.55.
+#3628 removes the second decode. Composed with it on the VM, an input over 1 GiB (Wikidata x8) gains 0.907
+[0.881, 0.934] from this feature, against 0.982 [0.961, 1.004] without it (`results/over-1gib-vm.txt`, `quad.py`).
+
+**Next, by the frozen rule: compose first.** After #3628 lands, register this feature again on top of it.
