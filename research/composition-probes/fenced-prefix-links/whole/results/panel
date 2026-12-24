@@ -1,0 +1,20 @@
+exact wikidata 4 11854933 209700196 4 4
+exact text 4 1191795 7937675 4 4
+exact runs 4 9955 2500444 1 1
+exact pattern 4 314 4900000 4 4
+exact records 4 2397517 2400000 3 3
+exact random 4 1774781 2000000 3 3
+exact onebyte 4 49 5000000 1 1
+exact x4 4 47419732 838800784 4 4
+exact distinct 4 268259591 2671200000 4 4
+mutations counts 122 119 3
+mutations fallback 74 72 2
+mutations mixed 554 544 10
+mutations power 90 82 8
+mutations tall 54 49 5
+mutations control_run3_bad_crc 106 106 0
+mutations direct_run30 106 106 0
+mutations direct_run70 106 106 0
+mutations run30_cross_word 106 106 0
+mutations run30_in_word 106 106 0
+mutations run30_lead 106 106 0
