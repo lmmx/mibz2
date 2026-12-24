@@ -1,0 +1,4 @@
+train 2340 configs 2340 changed long counts 2340 changed long areas, other common counters identical
+test 2320 configs 2312 changed long counts 2320 changed long areas, other common counters identical
+c00 1780 configs 1780 changed long counts 1780 changed long areas, other common counters identical
+c07 2000 configs 2000 changed long counts 2000 changed long areas, other common counters identical
