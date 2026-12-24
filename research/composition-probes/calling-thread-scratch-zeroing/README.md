@@ -75,3 +75,7 @@ so `parallel_in_memory` is the streaming decoder there: `pool which` counts seve
 follows from the simulated machine, not from the host. #3989's candidate A was therefore timed on the streaming route and not on
 the pool it names. Three cells are added: #3989's wiring through that same dispatch, consumer reading. **Prediction:** the route explains
 most of the gap: about 0.955 there, and 0.92 to 0.93 for the same wiring on the real pool.
+
+**One extension, fixed after the first look and before it ran.** The first 24 rounds (`results/pool-replication.txt`) give intervals 4 to 6% to a
+side, too wide to separate anything. Eight more passes over all 15 cells, 24 rounds a cell a pass, cells interleaved. A cell's figure is the
+geometric mean of its eight passes and the interval is over passes. These passes alone are read, by the 0.02 rule above.
