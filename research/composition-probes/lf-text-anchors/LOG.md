@@ -634,3 +634,37 @@ built paid executables in validation mode. No additional paired
 screens or promotion. Check the disassembly of the final modes, the
 single-rank builder and the variable schedules, the independent
 count identities and all stored direct outcomes.
+
+### Locked outcomes
+
+K13 (cda316618) took 1.7688× control [1.2341,2.0751], zero wins.
+All 22 calls including warm-up used the direct route. All eleven
+candidate calls had 932 substitutions. Even if the map and words
+are already resident the serial index acquisition in this design
+does not buy the required improvement. In data/late-code.txt the
+two table sampling calls in prepare are the paid and supplied-table
+branches. Both make the plan. Pages::finish and Program::emit both
+call clmul_update. The POPCNT build has the expected instructions in
+Table::new, batch and sample. These are static checks, not counter
+claims. Keep construction and queries together in any successor test.
+
+Primary holdback then distinct tail, fixed T=32 K/n 0.27885, 0.55178.
+The independent clipped binary-parse lower charges 0.22693, 0.39552
+lookups per input byte. E's trained 32/8 forward choice 0.8447, 1.2921
+ns/B at its optimistic extension tariff. F, 128 forward at 4.45, 0.56764,
+0.97749. I with charged restriction 0.99470, 1.68198. J setup probe
+fractions 0.38960, 0.71534, queries 0.04614, 0.06093, seven closed
+components on the latter. L fixed 16 at 1.33 costs 0.84264, 1.32117
+in its tariff. Regular H=32 at 4.45 bounds 1.53772 and 2.82095.
+K finds 5,578 and 20,156 edits. The one excess cyclic candidate on
+the distinct side is block 3385, n=1, which also forces K's dense
+check. Repeat A took 202.305 wall, 198.841 user plus system in total.
+All 2,304 count records agree exactly including the singletons.
+No timing inference drawn from concurrent assertion passes.
+
+Five additional compressed successes and four specific refusals
+per paid mode pass. The non-closing swap, repeated triple and
+quartet-with-count streams match libbzip2. The invalid mark, missing
+count and mismatching block and stream checksums agree on error kind,
+block and bit with decode_parallel. Every case except the invalid
+mark reaches the candidate. Details in data/marked-*.tsv.

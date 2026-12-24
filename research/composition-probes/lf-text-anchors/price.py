@@ -27,6 +27,10 @@ joint = (construction + chase + ms["spelling"] - touch - target) / scale
 same = (construction + chase - target) / scale
 
 def read(name):
+    # A's first tail assertion pass was suspended within the level-32 timer.
+    # Keep its counts in the archive. Every one agrees with the repeat (verify.py).
+    if name == "distinct":
+        name = "a-tail-check"
     rows = defaultdict(Counter)
     with (HERE / "data" / (name + ".tsv")).open() as f:
         for r in csv.DictReader(f, delimiter="\t"):

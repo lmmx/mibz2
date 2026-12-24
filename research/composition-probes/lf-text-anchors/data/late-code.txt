@@ -1,0 +1,43 @@
+pruned 2925311f14332fab18f14a45d271c735edee111f0d4b28ded168918f485f5284 generic
+frontier::pruned::Adaptive::chain bf3f8267f043a072a733c9ebfa35d94afd072f1970f216705961dd3416770fc9 340 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::pruned::Adaptive::chain 6a43fd8808e9702ebf199a6738b3f59612974d235c48e08e5a57859950b6da4b 547 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::pruned::Adaptive::chain 1ee9d967554c3d99d1df835eae22cb6cb1c82bba99a25d3810993f39f5fbebea 331 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::pruned::Adaptive::sample 12f15b1ff040fe019918a80453bdf3b19677ee20765290c7952335ceee17bc03 152 instructions popcnt 0 pclmul 0 selected_calls -
+schedule 3c55c1bc6a4fa22f4567c0303caa9ab2f76618e5145c849039c12fefba612d20 generic
+frontier::pruned::Adaptive::sample d5a5714ffd27b2251c6f81ed4b33697493fa52d0c4d0d96a35af5f9805faf2ca 152 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::pruned::schedule::build e4d72b145cc60bb2edd1ba6fd7cfc1a51616d3807b6ccaeee370d109d0fb3c92 907 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::pruned::schedule::chain 2ecb2fe66b884e3bbec4ebec18eb2bdfb0b3620312cfea5e8353cdeec6462db4 856 instructions popcnt 0 pclmul 0 selected_calls -
+landing 3836456c3eebc8795ce93193972f6948dc57a3eb3c8af154e828fc6cc76f50bc generic
+frontier::landing::Plan::make 180e404661000dd3897c52854a4c554129b399c3861a5b7576b7364f3f087d21 939 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::landing::Plan::write 5a3a7cb5f7336c325e0e43fdc5e636cd919b694caed166a7b80b924850379034 341 instructions popcnt 0 pclmul 0 selected_calls -
+frontier::Jump<_>::sample 9ef9248571dace97382c84e1d84386fa196c575003b18351f002ab7c206296c6 149 instructions popcnt 0 pclmul 0 selected_calls -
+fast16 b086ca140c56176496a395595fa7a0ffb26b3871c0cf03da5a0eb3f5dbbd5325 +popcnt
+fast16::Table::new 5d89fabc3b2867ea5a86ecc5fa7cb850331c74289488120355b3e65fbf17b98c 731 instructions popcnt 6 pclmul 0 selected_calls -
+fast16::Table::batch 557f65f198a402ca3919817cdc86d17b13e10d05c8e8b14667a62f726987f1aa 625 instructions popcnt 12 pclmul 0 selected_calls -
+fast16::Table::sample 1a93df571eda910fb33ab56313ae9b2e3216729a4789575ac3f29c413170aa4b 124 instructions popcnt 1 pclmul 0 selected_calls -
+fast16::Table::write 7b0fed19f2e3455e47248d61b6b63a425537d576145e1453129c0344173d11cc 119 instructions popcnt 0 pclmul 0 selected_calls -
+jump-final/target/release/mibz2 4d92a9f73f70fabcd77824c0b587f42f627c2e71fd59236b37d43cb3e056824f generic
+mibz2::runs::front_compact cc4f0145cd97f3baf3f7c702f2a9e16108b2d8751caad1e039f117589aa18ff7 435 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::crc::clmul_update 9ce1a84e31dba8b7927c6c4370a74de6051e2d64161ddea3e67767a22b6f40ac 237 instructions popcnt 0 pclmul 8 selected_calls -
+mibz2::open::out_tail_tour::Arena::chase_pages 6f71ffb15aed0944b0a4077e0a28acaae0fd70fa34f44715c915ed3a020f39b0 285 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::open::out_tail_tour::spell_inline_long_avx2 0e15efafa03ff4cb2db8dbb5f730bde3f4f70c1d35e17388020d59fd2bcdc1e5 160 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::Pages::finish 48303db3f27cb65562bdf2381a78479d52353dd3da763c2a8aa4e5bcf34be8e9 377 instructions popcnt 0 pclmul 0 selected_calls mibz2::crc::clmul_update
+mibz2::open::out_tail_tour::program::Program::emit 9d31cc86fec70c21dd2966f10e41f23cdf16c478f2f109092a7a7cc5cdf14db9 412 instructions popcnt 0 pclmul 0 selected_calls mibz2::open::out_tail_tour::spell_inline_long_avx2,mibz2::open::out_tail_tour::spell_inline_long_portable,mibz2::crc::clmul_update,mibz2::crc::clmul_update
+mibz2::jump::prepare 28e61ff38e58231911af27b66e848474e0785e1474e76960db75f7c678ea798d 1951 instructions popcnt 0 pclmul 0 selected_calls mibz2::jump::Cuts::new,mibz2::jump::Cuts::new,mibz2::jump::landing::Plan::make,mibz2::jump::Jump<_>::fill,mibz2::jump::Jump<_>::fill,mibz2::jump::landing::Plan::make
+mibz2::jump::Jump<_>::fill b5e475d08ef11e665ccd307f586af78876db74f7f19c3ccfa3e69042ba7a9e6d 292 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::landing::Plan::make 25c349f565d13fbf87aee6ad2ed183bae10f01aa3eff9be6a12e5882fd178836 907 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::placed::contiguous::budget::attempt_budget 3c72c21d964005fa3e818f706a3c4bac713c52fc9d2ea30baf63871fd8f69fa0 2817 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::run 661e81d6440b2de2872473e2a4162cf006b447595fd93adf7e13493406797779 1518 instructions popcnt 0 pclmul 0 selected_calls mibz2::placed::contiguous::budget::attempt_budget,mibz2::decode_parallel_shaped
+jump-query/target/release/mibz2 df948e5d0c06fcec6fd0febc7c65383886a44f514893d6fa9c5e29baae1e64a5 generic
+mibz2::runs::front_compact 84b6bfc6d1dbd23c02e1f8ffe13c159d47c8983d8ae313c3f52967c27542ab4f 435 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::crc::clmul_update 0e3a91931bcfc840aa10f811b4378e118f551ba4f71e68090872fb5a117b806b 237 instructions popcnt 0 pclmul 8 selected_calls -
+mibz2::open::out_tail_tour::Arena::chase_pages 09271ca9ae4763858d8b572427a1a1abbc9f8ec4953fe03c02ffa50554aa945a 285 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::open::out_tail_tour::spell_inline_long_avx2 7f82928bac739a4d13e08e969698a928401a8512d9845c916b50d04f2a212fa1 160 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::Pages::finish 1904e13ff8f84fb53fe2a935f561692fb7c40e706a68906e7b76e127b08b67ac 379 instructions popcnt 0 pclmul 0 selected_calls mibz2::crc::clmul_update
+mibz2::open::out_tail_tour::program::Program::emit 78c7d8fe0f1b522a586440f720f955fce656de60453b091ae3432eae27a8dced 412 instructions popcnt 0 pclmul 0 selected_calls mibz2::open::out_tail_tour::spell_inline_long_avx2,mibz2::open::out_tail_tour::spell_inline_long_portable,mibz2::crc::clmul_update,mibz2::crc::clmul_update
+mibz2::jump::prepare 8a0ab9da7ad02d7e00c6baabaf32a095f4c782c1714f2da593cfa661514bc880 2084 instructions popcnt 0 pclmul 0 selected_calls mibz2::jump::Cuts::new,mibz2::jump::Cuts::new,mibz2::jump::landing::Plan::make,mibz2::jump::Jump<_>::sample,mibz2::jump::landing::Plan::make,mibz2::jump::Jump<_>::fill,mibz2::jump::Jump<_>::fill,mibz2::jump::Jump<_>::sample,mibz2::jump::landing::Plan::make
+mibz2::jump::Jump<_>::fill fe17e2188efc3fabe87b24febcf97f41208846cc314921beb8217a4e266b7c3c 292 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::Jump<_>::sample de2251c9ffd291c8fd741a07fc3e8cb7b05ba3a9ecf03a8a05c3e27a91101e81 131 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::landing::Plan::make c74361f7a385d92af20bd1f5f4c7946cd5b18cdd1327a8b2a023b73d99dbcbed 907 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::placed::contiguous::budget::attempt_budget da55ba811411080c25c49cde3cb92c56d76dde3042fcf03bb6d4952b019d7a22 2735 instructions popcnt 0 pclmul 0 selected_calls -
+mibz2::jump::run b424a5cc631f894ff23063397b5880e8db72e1a49fcc0a077c0e8ec5008bbf18 1518 instructions popcnt 0 pclmul 0 selected_calls mibz2::placed::contiguous::budget::attempt_budget,mibz2::decode_parallel_shaped
