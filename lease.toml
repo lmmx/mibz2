@@ -1,0 +1,13 @@
+id = "decoder-composition--literal-gap-packets"
+holder = "claude"
+instance = "97b94684548a43b8"
+session = "3b608d36478e"
+claimed_at = "2026-12-24T07:54:21+00:00"
+expires = "2026-12-24T15:54:21+00:00"
+owned_paths = ["research/composition-probes/literal-gap-packets/"]
+mechanisms = ["chase-emitted-literal-gap-packets"]
+programmes = ["decoder-composition"]
+question = "If the chase's 32-code flush also emits a branch-free position stream of the non-literal codes, does one dispatch per non-literal word plus one packed literal copy lower the summed chase + spell cost of Program::record/emit on the Open blocks, with packet production, page ends and memory traffic charged?"
+checkpoint = "research/literal-gap-packets"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
