@@ -18,8 +18,9 @@ validate-bench-wide-symbol-front-i9:
     done
     build=(src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs)
     git diff --quiet "$candidate" HEAD -- "${build[@]}" || { say "the decoder source differs from $candidate"; exit 1; }
-    git diff --quiet "$candidate" HEAD -- "$dir" ":(exclude)$dir/README.md" ":(exclude)$dir/plan.draft.json" \
-      || { say "frozen paths differ from $candidate"; exit 1; }
+    moved=$(git diff --name-only --no-renames "$candidate" HEAD -- "$dir")
+    moved=$(grep -vxF -e "$dir/README.md" -e "$dir/plan.draft.json" <<<"$moved" | xargs || true)
+    [[ -z "$moved" ]] || { say "frozen paths differ from $candidate: $moved"; exit 1; }
     [[ "$(git diff --name-only "$base" "$candidate" -- "${build[@]}" | xargs)" == \
       "src/placed/contiguous.rs src/rle.rs src/runs.rs src/runs/tests.rs" ]] \
       || { say "the arms differ in more than #3992's files"; exit 1; }

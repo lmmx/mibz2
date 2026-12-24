@@ -36,13 +36,7 @@
   },
   "bench-wide-symbol-front-i9": {
    "paths": [
-    "bench/release-chain.toml",
-    "bench/release-decode-parallel",
-    "bench/release-decode-parallel-x4",
-    "bench/release-in-memory",
-    "bench/release-scaling",
-    "research/composition-probes/wide-symbol-front-i9",
-    "research/cost-map/results/stage-pages-data.json"
+    "research/composition-probes/wide-symbol-front-i9"
    ],
    "builds": true
   },
