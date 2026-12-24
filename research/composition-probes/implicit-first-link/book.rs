@@ -1,7 +1,9 @@
 //! Decode every possible source by following just the original arrows.
 //! The constructor under test has no access to this reference or the graph.
 #![forbid(unsafe_code)]
-use super::measures::{Counts, Stages, Totals, H, N};
+#[cfg(frozen)]
+use super::measures::Counts;
+use super::measures::{Stages, Totals, H, N};
 pub const SPECS: &str = include_str!("tables.txt");
 #[derive(Default, Copy, Clone)]
 pub struct Rule {
@@ -14,6 +16,7 @@ pub struct Book {
     pub slots: u32,
     words: Vec<Vec<u32>>,
 }
+#[cfg_attr(paid, allow(dead_code))]
 pub struct Expected {
     pub edge: Vec<u32>,
     pub side: Vec<Option<u16>>,

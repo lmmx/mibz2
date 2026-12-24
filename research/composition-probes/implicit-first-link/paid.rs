@@ -209,7 +209,7 @@ pub(super) fn bench<const C: usize, const S: usize>(
 ) {
     let book = Book::load(SPECS.lines().find(|s| s.starts_with("B ")).unwrap());
     let table = Table::from(&book);
-    assert!(book.applies(bits, dict));
+    assert!(book.fits(bits, dict));
     let expected = book.reference(old, bits, dict, last, pins, mark);
     assert_eq!(expected.n, s.predict(&book.t));
     let n = expected.n;
