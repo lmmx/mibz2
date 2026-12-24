@@ -4,6 +4,7 @@ mod external;
 mod feedback;
 mod forest;
 mod grid;
+mod halo;
 mod lpf;
 mod quotient;
 mod rays;
@@ -184,7 +185,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "grid") {
+    if args.get(3).is_some_and(|x| x == "halo") {
+        println!("id,psi,b,depth,n,r,wide,thin,last,coverage,nodes,samples,tests,contacts,letters,all_letters,puts,longputs,fragments,ideal,ideal64,ideal256,visits,single,long,area,probes,pages,psingle,plong,parea")
+    } else if args.get(3).is_some_and(|x| x == "grid") {
         println!("id,psi,b,depth,n,r,m,dirty_pages,dirty,ideal,ideal64,tests,extra,success,letters,final_letters,puts16,longputs,visits,dirty_visits,single,long,area")
     } else if args.get(3).is_some_and(|x| x == "feedback") {
         println!("id,rev,method,k,u,edges,pairs,cyclic,largest,sccarea,heap,cuts,feedback,entries,arrivals,widest,joins,splits,opened,leaf,pushes,updates,pieces,nonempty,H,short,long,area")
@@ -253,7 +256,9 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            if args.get(3).is_some_and(|x| x == "grid") {
+            if args.get(3).is_some_and(|x| x == "halo") {
+                halo::stats(&r, id, open, mark)
+            } else if args.get(3).is_some_and(|x| x == "grid") {
                 grid::stats(&r, id, open, mark)
             } else if args.get(3).is_some_and(|x| x == "feedback") {
                 feedback::stats(&r, id, open)
