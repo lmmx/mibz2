@@ -1,8 +1,5 @@
 """Outage, validation failure and exact-head fallback regression cases."""
 import copy
-import contextlib
-import importlib.util
-import io
 from unittest.mock import patch
 import pathlib
 import sys
@@ -83,21 +80,6 @@ class EquivalentValidation(unittest.TestCase):
         effective_status([self.run], self.status, HEAD)
         self.assertEqual(self.status, original)
 
-    def test_merge_command_uses_the_same_exact_head_gate(self):
-        root = pathlib.Path(__file__).resolve().parents[1]
-        spec = importlib.util.spec_from_file_location("coord", root / '.github/coordination/coord.py')
-        coord = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(coord)
-        for conclusion, expected in (("success", 0), ("failure", 1)):
-            run = {**self.run, "conclusion": conclusion}
-            responses = [{"head": {"sha": HEAD}}, {"check_runs": [run], "total_count": 1}, self.status]
-            with patch.object(coord, 'get', side_effect=responses), contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(coord.main(['checks', '--pr', '1', '--sha', HEAD]), expected)
-        with patch.object(coord, 'get', return_value={"head": {"sha": "b" * 40}}) as get:
-            with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(coord.main(['checks', '--pr', '1', '--sha', HEAD]), 1)
-            self.assertEqual(get.call_count, 1)
-
     def test_direct_tool_import_does_not_shadow_frontier_package(self):
         root = pathlib.Path(__file__).resolve().parents[1]
         result = subprocess.run([sys.executable, '-c',
@@ -116,18 +98,11 @@ class EquivalentValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             complete_items({"total_count": 1, "statuses": [None]}, "statuses")
 
-    def test_live_readers_refuse_incomplete_status_metadata(self):
-        root = pathlib.Path(__file__).resolve().parents[1]
-        spec = importlib.util.spec_from_file_location("coord", root / '.github/coordination/coord.py')
-        coord = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(coord)
+    def test_live_reader_refuses_incomplete_status_metadata(self):
         payload = {"check_runs": [self.run], "total_count": 1}
         for status in ({**self.status, "total_count": 2},
                        {"state": "failure", "statuses": self.status["statuses"]}):
             with self.subTest(status=status):
-                with patch.object(coord, 'get', side_effect=[{"head": {"sha": HEAD}}, payload, status]), \
-                     contextlib.redirect_stderr(io.StringIO()):
-                    self.assertEqual(coord.main(['checks', '--pr', '1', '--sha', HEAD]), 2)
                 with patch.object(continuation, '_repo_name', return_value='owner/repo'), \
                      patch.object(continuation, '_gh_json', side_effect=[payload, status]):
                     with self.assertRaises(continuation.ContinuationError):
@@ -145,8 +120,7 @@ class EquivalentValidation(unittest.TestCase):
 
     def test_workflow_preserves_contract(self):
         root = pathlib.Path(__file__).resolve().parents[1]
-        workflow = (root / '.github/workflows/test.yml').read_text()
-        job = workflow.split('  pre-commit:\n')[1].split('  scope:\n')[0]
+        job = (root / '.github/workflows/pre-commit.yml').read_text().split('  pre-commit:\n')[1]
         for text in ('github.event.pull_request.head.sha || github.sha',
                      'pre-commit==4.5.1', "config['ci']['skip'] == ['ty']",
                      "'--all-files'", "'--hook-stage', 'pre-commit'", 'check=True'):

@@ -19,4 +19,5 @@ PR #3933, or a repaired successor, is on master after an independent exact-head 
 """
 premises = [".github/ci_scope.py", "bench/ab_recipe_ci.py", "frontier/deltas/2026-12-23-i9-path-and-deferred-ci.md"]
 links = ["https://github.com/lmmx/mibz2/pull/3933"]
-status = "open"
+status = "done"
+pr = 3933
