@@ -82,3 +82,31 @@ processes estimate per-arm peak memory. Timing excludes reading the compressed
 file, checking against the external reference and freeing the returned Vec.
 Scores give paired medians and percentile bootstrap intervals. Positive margin
 is remaining budget against B, in milliseconds or MiB, not the interval width.
+
+## Direct use of the consumed reader block
+
+[Repair 1](OWNED.md) leaves the calling-thread append helper alone. Its only
+consumer change is in `Seq::fill`. The old output is already exhausted when
+we ask the scanner for the next block. Keeping the old cursor across EOF or
+a retriable input error still exposes an empty slice. After obtaining a block,
+reset the cursor, use the initialized buffer for queues and settlement, and
+on refusal clear it before calling the original decoder. On a CRC failure
+clear it and preserve the existing sticky error. This also avoids trading
+the expanded buffer with the inverse scratch on a refusal. See
+[owned.rs.in](owned.rs.in) and the uniquely matched insertion in overlay.py.
+
+Run after building the screen, with the paths above. The two binaries contain
+no switch in the timed path. The second checker compares length-delimited
+bytes and errors from two different executables, including a source error
+between members, and checks mixed read sizes, fill_buf, consume, read_to_end
+with a prefix, and repeated EOF. Use a four-CPU affinity on a five-CPU VM
+with a four-CPU cgroup quota for the library topology test.
+
+```sh
+bash "$d/build.sh" "$work" base
+bash "$d/build.sh" "$work" owned
+bash "$d/owned_check.sh" "$work" "$work/data"
+(cd "$work/owned" && taskset -c 0-3 cargo test --lib --locked)
+python3 "$d/owned.py" "$work" "$work/data" "$work/owned.tsv"
+python3 "$d/owned.py" "$work/owned.tsv"
+```
