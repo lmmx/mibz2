@@ -1,0 +1,37 @@
+id = "release-0-5-37"
+title = "Release 0.5.37: the streaming reader's faster decoder at 2 and 3 threads"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = "fbc959009975b558292b758d7c287ce168fe9512"
+previous_release = "8915673701f3867c67e6155d46f53c3b4095dbf7"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0537"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.37 by docs/RELEASING.md, from #4028's merge commit fbc959009975b558292b758d7c287ce168fe9512 (owner direction, 24 December 2026: "proceed with the focused 0.5.37 release").
+
+#4028 is the only change to src/, Cargo.toml or Cargo.lock since v0.5.36: BzReader::parallel's default takes the Open workers at 2 and 3 threads, as it already did at 4 to 7. "Focused" is read as that change alone: #3923, #3940, #3992, #4025 and #4027 are not waited for.
+
+The holder's steps (state in frontier/deltas/2026-12-24-release-0537-candidate-fbc95900.md):
+1. Every check on the candidate finishes without failure.
+2. Read the paired Benchmark of v0.5.36 against it, run 51658498283.
+3. Run the section 5c sweep registered in docs/journal/2026-12-24-recalibration-0537-registration.md, one attempt.
+4. Arm bench/release-chain.toml in a PR of its own once steps 1 and 2 have passed. The chain signals the section 3.5 preflight after a sweep that adopts nothing, one attempt, and publishes only on a pass.
+5. After publication: the History runs, the release-reader review and the claim's close.
+
+The release notes report the CI flag as measured: pattern at 4 threads 5.1% slower (0.6% to 9.8%), accepted by Louis for #4028 alone. It is no general exception. If this release's own paired Benchmark flags a cell, that flag needs its own disposition.
+"""
+why = """
+On the i9-10900K, one Wikidata copy takes 0.582 of 0.5.36's time at 2 threads and 0.525 at 3, with 0.54 and 0.44 of its peak memory (bench-low-thread-worker-only-i9, evidence 416fcbff).
+"""
+stop_test = """
+A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or a loss in the paired Benchmark outside PERFORMANCE-POLICY section 2. Record it and repair or revert; never re-run to chase a pass.
+"""
+done_when = """
+0.5.37 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-24-recalibration-0537-registration.md", "frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4028"]
