@@ -5,11 +5,11 @@
   "custodian": "033fc01dfbd4d47e",
   "custody_deadline": "2026-12-24T09:41:19Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; preference: the serial bit-offset dependency in the Huffman decoder (after #3723, #2198, #3475). Owner-authorised one-off scheduled tasks. Peer 1 isolated on its own branch, self-selected and holding decoder-composition--symbol-counted-jumps; peer 2 scheduled 07:56Z with the identical brief; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 2, both started by one-off scheduled task on separate sessions and branches, no refill; preference: the serial bit-offset dependency in the Huffman decoder. Peer 1: jump decoder stopped, record in #3974 awaiting checks, holds decoder-composition--symbol-counted-jumps; peer 2 reading, hold not yet taken; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-24T07:41:19Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T07:53:25Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-24T08:01:50Z"
 }
