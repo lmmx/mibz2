@@ -396,7 +396,7 @@ def section_f(res, brows, btot):
          "workers, LLC +4%) unpriced"),
         ("rope V4", 0.81 * 0.6, 8.07 * 0.6, 0.81 * 0.6, 8.07 * 0.6, "PRICED (inventor b; check running)",
          "b file s4 V4; overlaps PES-W's forwarding mispredicts only when PES-W is stacked (it is not)"),
-        ("E1 EvictOutput", min(0.0, e1r_m) * 0 + 0.0, e1c_m, 0.0, e1c_h, "UNKNOWN (checker STOP)",
+        ("E1 EvictOutput", 0.0, e1c_m, 0.0, e1c_h, "UNKNOWN (checker STOP)",
          "b-seed-sys-output-l3-evict--1--check: realistic -1.86 alone, %.2f / %.2f in this stack; ceiling without "
          "the instruction part and without the wiring excess aa-interval claims" % (e1r_m, e1r_h)),
         ("sched / CRC", 0.0, 0.0, 0.0, 0.0, "no body", "stops-c L259/L272 STOPs: 2.5 / 4.9 are family oracles"),
