@@ -294,3 +294,43 @@ sample count divided by j. The transition prices in LOG.md are
 optimistic. In particular identifying new keys in the presence of
 holes, keeping old tables and reconstructing token payloads are not
 free operations in a decoder.
+
+## J. Compose the stopping schedule before constructing the table
+
+Iterate I's adjunction. For any j≥1,
+
+    G^j(i) > z   iff   i > B^j(z).
+
+The length of a composed action is G^j(i)−i. Its interval is the
+cylinder for the full itinerary. Indeed two adjacent rows sharing the
+entire itinerary see the same widths and reset boundaries. At the
+first change of run ID the still active computation separates them.
+Every base cut z now contributes exactly the positions at backward
+distances 0 ≤ d < z−B^j(z), including z. Their preimage stops on
+another base cut as in B. Therefore the **reverse** stopping rule
+computes the full final cut set directly. There is no restriction pass
+and no construction of powers 1,2,...,j−1. This works for a cycle
+shorter than one action since the argument uses unrolled time and we
+stop at a base cut. Full steps that meet another base cut exactly at
+the stopping distance connect the two paths but do not reinsert it.
+
+For w=4, bit u of an edge's mask says whether the four rows beginning
+u positions to the left of the current one fit in the edge's run.
+They also fit in its image, so either orientation uses the same mask.
+Intersect masks along the path to detect the first failure. When
+prepending one edge in a backwards chain, maintain eight prefix masks
+packed from short to long in a u32. Shift by four and insert the full
+empty mask, then intersect each nibble with the new mask. The index of
+the highest surviving nibble gives the longest wide prefix, capped at
+eight. The ring stores the first stride at each previous step. Following
+these small indices four times supplies the full length and the ring
+gives the destination. No external probes occur in that recurrence.
+
+G^j is nondecreasing, so going back one position can extend the length
+by at most one. The initial window of each chain is sufficient for
+every later prepend. In particular the short prefixes needed in the
+ring never extend beyond the available end. Construction costs one LF
+probe per final record plus that initial window per chain, and the
+bitmap, node, ring, posting and output costs in schedule.rs. The result
+is useful for computing time-ordered anchors even though this scalar
+implementation is slow.

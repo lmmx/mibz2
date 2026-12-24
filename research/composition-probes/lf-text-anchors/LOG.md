@@ -449,3 +449,13 @@ components). K/q match I on every training block. Extra forward probes
 0.117203 n exceed the prediction but fit the cutoff. Even optimistic
 setup, query and store total 0.89623 ns/B. Proceed to check the exact
 single-pass proposal. Also preserve I's first finite tests and proof.
+
+## J measured
+
+The exact schedule has the predicted 0.26748 n records, 0.11720 n
+initialisation steps and 0.04628 n queries. Training passes all
+identities, pre-RLE, final bytes and CRC, and toy all-mark tests.
+The concurrent VM assertion run totals 57.73 ns/B, setup alone 48.19
+excluding base. No timing comparison with other assertion passes.
+Stop this mechanism on performance. Retain the direct cut identity.
+I and J locked for the same two splits without any further policy choice.

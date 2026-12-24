@@ -237,7 +237,9 @@ fn measure<const H: usize, const W: u32>(b: &corpus::Block, r: &Runs, base: u128
 }
 #[cfg(collapse)]
 pub mod collapse;
-#[cfg(not(collapse))]
+#[cfg(schedule)]
+pub mod schedule;
+#[cfg(not(any(collapse, schedule)))]
 pub fn bench() {
     println!("id\tn\tm\tcap\tw\tentries\ttape\tseeds\tforward\tqueries\tbuild_bytes\tbase_ns\tbuild_ns\tquery_ns\temit_ns\tsettle_ns");
     corpus::blocks(|b| {
