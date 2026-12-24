@@ -1,10 +1,15 @@
 # Sequential rank settlement
 
-See [the frozen screen](PLAN.md). Only the calling thread is in scope. The
-parallel pool and streaming worker experiments belong to
-`decoder-composition--recycled-front-ranks`. The direct-output experiment
-belongs to `decoder-composition--program-retained-ranks`. The two share a
-source dependency with this experiment, not results or acceptance gates.
+[Results](RESULTS.md) · [frozen comparison](PLAN.md) · [reader ownership](OWNED.md) · [deferred allocation](LAZY.md)
+
+The target is calling-thread `BzReader::new` through 64 KiB `Read`. The
+separate `decode` screen is an append control. No changes to the installed
+decoder. The parallel pool and stream worker experiments are separate
+(`decoder-composition--recycled-front-ranks` and
+[#3994](https://github.com/lmmx/mibz2/pull/3994)). The latter also reports a
+one-thread plain-walk `decode` control. This probe asks whether *settling
+into the reader's consumed block* pays, including all refusals and delivery.
+It neither advances that control nor tests parallel dispatch.
 
 ## What is different here
 
@@ -34,46 +39,75 @@ the old choice of that threshold. The debug audit counts only this one route.
 `fallback` includes blocks which never tried the producer. `late_refusal`
 counts blocks that reached queue construction but did not settle there.
 
-## Price checks
+## Which prices still apply
 
-Run `python3 research/cost-map/plan.py provenance --ref db20935f`. Its 3271d52f
-Huffman and MTF measurements describe the old front, not a queue writer.
-Pass 1, induction and walk/settle prices are stale, wiring provisional. The
-0.5.35 S* worker changes include retained induction and changed chase, spelling
-and CRC kernels. The [reconciliation](../../../docs/journal/2026-12-23-cost-map-reconciliation.md)
-also separates destruction and first touch. The old 1T stage fraction and
-the [catalogue](../../../docs/journal/2026-12-21-primitive-catalogue.md)
-microbenchmarks are not interchangeable end-to-end times. In particular, an
-already fused settle does not get a second CRC saving, and the old FULL-width
-fold sink at 2.50 ns/thin run is not the new rank queue.
+**Production base.** db20935f includes the 0.5.35 worker stack, #3910's
+[extension of the in-memory pool](../../../frontier/deltas/2026-12-23-par-fused-lowt-0535-transfer.md)
+and [#3628](../../../frontier/deltas/2026-12-24-contiguous-large-output-landed.md)
+at 8cc3954e. The caller already has retained induction. It still builds the
+records and Open's first pass. At 10 threads #3628 reduced x8 direct API time
+to 0.487 [0.483, 0.491] and process wall to 0.640 on the i9 by removing the
+second decode over 1 GiB. That gives **zero** credit here, even on a 2.49 GiB
+stream. Neither the 6-worker scanner ceiling nor the pooled thread plan
+prices a caller doing its own scan.
 
-Base db20935f contains 8cc3954e (#3628). Its x8 direct API ratio of 0.487 at
-10T measures a removed decode. The original #3940 i9 x4 0.960 and distinct
-0.987 were SMALL GAIN before that composition, with the distinct result
-diluted by fallback. Neither number prices sequential work. This probe imports
-only the proposed front and Open dependencies from c92ce3b1, excluding placed
-output and default production dispatch. The source being compared lives in
-separate temporary trees. No existing kernel in the repository is edited.
+**Proposed.** [#3940 at c92ce3b1](https://github.com/lmmx/mibz2/blob/c92ce3b1f27f572753a54b6eeae244112be843b9/research/composition-probes/program-retained-ranks/README.md)
+puts a different constructor on fresh direct output. Its earlier i9 result
+at 7e5f5508 was SMALL GAIN, x4 0.960 and distinct 0.987, whole process.
+Only the discarded direct attempt benefited on distinct. After composing
+with #3628 on a VM, the x8 front ratio changed from 0.982 to 0.907.
+No second saving for that composition here. The overlay imports the proposal's
+Cargo features, Open and runs support (including `program-ranks`) into temporary
+trees. It omits `src/placed` and never calls a Program or the parallel route.
+The proposal's default feature setting is local to those trees.
+
+**Constructor bound.** In [the proposal's two-worker diagnostic](https://github.com/lmmx/mibz2/blob/c92ce3b1f27f572753a54b6eeae244112be843b9/docs/journal/2026-12-23-front-writes-the-first-pass.md#2-what-each-step-was-worth)
+the moved work costs 96.2 − 69.0 = 27.2 M cycles against 70.8 − 0.5 = 70.3 M
+removed per x1. That leaves at most 43.1 M from these terms alone, excluding
+the Program-specific node change and before charging fallback. This motivated
+the test. A measurement of a different route cannot decide it.
+
+Run `python3 research/cost-map/plan.py provenance --ref db20935f`.
+The 3271d52f Huffman, old MTF and unfused CRC costs apply to those kernels.
+Pass 1, induction, chase, spelling and fused settlement are stale. Wiring is
+provisional. The [reconciliation](../../../docs/journal/2026-12-23-cost-map-reconciliation.md)
+also separates destruction and first touch. The i9
+[catalogue](../../../docs/journal/2026-12-21-primitive-catalogue.md) prices
+stock copy at 11.87 ms and CRC at 13.09 ms per x1. The reader still copies to
+the caller and checks the CRC. Neither microbenchmark can be counted as
+saved. There is no 2.50 ns FoldSink in this producer. The only current price
+used for a decision is an actual whole call in its own build and layout.
+
+The [#3899 six-order comparison](../../../docs/journal/2026-12-23-decode-into-r5-readback.md)
+took a 2.5% records slowdown to 0.1% by shuffling linker order. Code placement
+can move unchanged paths. That is why the test retains the same-binary
+controls, both layouts and separately linked master. The 11–25% repeat-call
+savings reported there require a kept destination and are excluded here.
 
 ## Reproduction
 
 Linux x86-64, pinned Rust toolchain, Python 3, bzip2 and lbzip2. Fetch the
 proposed commit and bench-data if absent. The benchmark input script checks the
-frozen SHA-256s. Use a new absolute working directory and an available CPU.
+frozen SHA-256s. Use a new absolute working directory. The independent comparisons require
+logical CPU 4, the screen used CPU 3. Fetch the exact pins if the remote tips
+advance and check the inputs before timing.
 
 ```sh
 d=research/composition-probes/seq-rank-settle
 work=$(mktemp -d)
 git fetch origin refs/pull/3940/head refs/heads/bench-data
+git cat-file -e c92ce3b1f27f572753a54b6eeae244112be843b9^{commit}
+git cat-file -e 21f17ee6f953542e4b5af5fb3642739f47c90245^{commit}
 bash "$d/inputs.sh" "$work/data"
 bash "$d/build.sh" "$work"
 bash "$d/check.sh" "$work" "$work/data"
-(cd "$work/screen" && cargo test --lib --locked)
+(cd "$work/screen" && taskset -c 0-3 cargo test --lib --locked)
 python3 "$d/audit.py" "$work/audit" "$work/data"
 for part in screen rss; do
-    python3 "$d/run.py" "$work" "$work/data" "$work/$part.tsv" "$part"
+    CPU=3 python3 "$d/run.py" "$work" "$work/data" "$work/$part.tsv" "$part"
     python3 "$d/score.py" "$work/$part.tsv"
 done
+python3 "$d/reprice.py" "$work/screen.tsv"
 ```
 
 The raw TSV includes warm-up round 0. Resource columns refer to the whole

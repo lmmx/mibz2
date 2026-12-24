@@ -88,7 +88,7 @@ def summarize(path):
             group.append(row)
     assert len(rows) == 2 * sum(SIZES.values())
     print(
-        "layout corpus groups base_ms owned_ms median lo hi peak_ratio user_ratio sys_ratio minflt_ratio margin_ms pass".replace(
+        f"layout corpus groups base_ms {VARIANT}_ms median lo hi peak_ratio user_ratio sys_ratio minflt_ratio margin_ms pass".replace(
             " ", "\t"
         )
     )

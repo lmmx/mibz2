@@ -12,7 +12,12 @@ The [complete table](results/screen-summary.tsv) comes from
 [raw samples](results/screen.tsv). X includes both changes. B is the stock
 algorithm in the same binary. R changes only construction. S is the earlier
 swap control. Intervals are paired bootstrap 95%. CPU 3.
-No samples removed.
+No samples removed. [Current bounds](results/bounds.tsv) from
+[reprice.py](reprice.py) give the required saving `control − limit × B`,
+observed saving `control − trial` and headroom `limit × B − trial` for
+each comparison. Each column is the median of its own paired differences.
+A negative required saving is the allowed overhead. The old fold test used
+worker CPU. This test has tighter guard limits on full API wall.
 
 | Reader | X/B default | X/B aligned |
 |---|---:|---:|
@@ -22,7 +27,7 @@ No samples removed.
 | onebyte | 1.325 [1.205, 1.423] | 1.246 [1.182, 1.416] |
 | runs | 1.042 [0.876, 1.331] | 0.867 [0.800, 1.089] |
 
-1. **Late fold refusal** ([line 59](../../../frontier/dead-ends.tsv#L59)).
+1. **Late fold refusal** ([line 59](https://github.com/lmmx/mibz2/blob/db20935fbd58a85f7134feb48366f389027abe8d/frontier/dead-ends.tsv#L59)).
    The earlier 28/28 text queues were all thrown away. Today, of 52 text
    blocks only one even queues, then refuses. Neither runs block queues.
    [Scale-16 counts](results/audit-scale16.txt) distinguish entering the bitmap,
@@ -35,7 +40,7 @@ No samples removed.
    invoked, yet X/B loses clearly. Even the 1.015 allowance permits only
    1.32 / 1.31 ms. The paired deficit beyond that is 25.70 / 19.23 ms.
    This isolates a cost off the rank path, where early refusal cannot help.
-2. **Separate finish** ([line 243](../../../frontier/dead-ends.tsv#L243),
+2. **Separate finish** ([line 243](https://github.com/lmmx/mibz2/blob/db20935fbd58a85f7134feb48366f389027abe8d/frontier/dead-ends.tsv#L243),
    [reader addenda](../../explorations/single-thread-fused-settle/PLAN.md)).
    On x1 the current incremental saving needed over S, median of S − 0.97 B,
    is 19.40 / 17.11 ms. Measured X leaves 13.26 / 13.20 ms inside the
