@@ -1,0 +1,6 @@
+text.bz2       paid even  ref    2.1926 ms  cand/ref 0.9662 [0.9530, 0.9868] 15/15  A/A 1.0297
+text.bz2       paid odd   ref    1.9345 ms  cand/ref 0.9646 [0.9566, 0.9912] 14/15  A/A 0.9790
+text.bz2       selectors  ref    0.1640 ms  cand/ref 0.4685 [0.4655, 0.4773] 15/15  A/A 0.9980
+wikidata.bz2   paid even  ref   15.6136 ms  cand/ref 0.9649 [0.9168, 1.0036] 11/15  A/A 1.0029
+wikidata.bz2   paid odd   ref   24.7152 ms  cand/ref 0.9758 [0.9253, 1.0332] 10/15  A/A 0.9907
+wikidata.bz2   selectors  ref    1.1272 ms  cand/ref 0.5136 [0.5045, 0.5248] 15/15  A/A 1.0128

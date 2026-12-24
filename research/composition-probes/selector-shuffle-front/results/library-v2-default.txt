@@ -1,0 +1,12 @@
+wikidata.bz2 scan   base 37.577 ms cand/base 0.9877 CI95 [0.9866, 0.9886] 88/94
+wikidata.bz2 decode base 293.533 ms cand/base 1.0006 CI95 [0.9978, 1.0024] 5/12
+text.bz2 scan   base 4.087 ms cand/base 0.9778 CI95 [0.9773, 0.9784] 185/186
+text.bz2 decode base 33.824 ms cand/base 0.9946 CI95 [0.9895, 0.9976] 17/23
+random.bz2 scan   base 5.127 ms cand/base 0.9747 CI95 [0.9741, 0.9755] 149/149
+random.bz2 decode base 26.081 ms cand/base 0.9953 CI95 [0.9895, 1.0077] 17/29
+records.bz2 scan   base 6.212 ms cand/base 0.9727 CI95 [0.9717, 0.9737] 123/123
+records.bz2 decode base 29.291 ms cand/base 0.9980 CI95 [0.9926, 1.0033] 17/26
+runs.bz2 scan   base 0.047 ms cand/base 0.8690 CI95 [0.8689, 0.8691] 15589/16851
+runs.bz2 decode base 0.761 ms cand/base 0.9950 CI95 [0.9880, 0.9983] 536/990
+pattern.bz2 scan   base 0.012 ms cand/base 0.5204 CI95 [0.5204, 0.5204] 81463/82627
+pattern.bz2 decode base 8.320 ms cand/base 0.9991 CI95 [0.9971, 1.0006] 50/91
