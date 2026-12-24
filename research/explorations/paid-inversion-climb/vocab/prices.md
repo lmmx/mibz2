@@ -116,3 +116,18 @@ about 14.5-14.8 ms x1: an open pricing conflict, UNKNOWN until resolved).
   interleaving saving at 40.7% of 32.666 ms = 13.3 ms (two-block AMAC induction, literature.md), ~1.7 expected.
 - **Literature**: no external mechanism has a credible paid ceiling above the bar; libsais 2.12.3 inverts at
   1.090x Open's kernel. Run-length methods need n/r in the hundreds; Wikidata has n/r = 12.8-13.9.
+
+## Corrections from the climb's first cells (2026-12-24, principal; supersede the stage table where they apply)
+
+| quantity | stale | corrected (x1 ms) | status | source |
+|---|---|---|---|---|
+| eliminate | 32.666 (0.5.33, 12.24 ns a step) | **18.2-24.6** (6.8-9.2 ns a step): lower from the BM8/A kernel ratio 0.5558 default / 0.6116 jcc32, upper from the measured V6b 0.9783 and BM8 0.9905 whole-call effects | PRICED (derived, not measured) | synth/INV1/induction.md:18-24 |
+| magic_scan | 5.98 (before atlas-magic-avx2) | **3.60** (DRAM-bound: 11.85 MB x 0.3035 ns; 2.31 if cached) | PRICED | synth/INV1/huffman.md:21-28 |
+| scan+huffman | 41.586 | **37.9-39.2** | PRICED | synth/INV1/huffman.md:27 |
+| huffman symbols a lookup | - | 2.033 x1, 2.007 held-out (the shipped kernel is already multi-symbol) | MEASURED by replay on real tables | synth/INV1/huffman.md:165 |
+| inverse MTF/RLE2 | - | issue-bound: 31.62 fused slots a literal at 0.771 ms x1 a slot; exact floor of the movable part 15.23 slots (no byte-granular cross-lane permute in AVX2) | PRICED; lane-swap body PROVED exact | synth/INV1/mtf.md, mtf--2--check.md |
+
+Screening rule (from C-huff-3): a cache keyed on block content (tables, dictionaries, join rules) hits only on
+x4's repeated copies when no x1 block repeats it (0 of 1,398 x1 and 0 of 1,962 held-out table vectors repeat), so
+it is a phantom winner on x4. Price every cross-block reuse on x1 order and on the held-out blocks, never on x4
+repetition.
