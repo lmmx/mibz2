@@ -1,6 +1,7 @@
 """Compile isolated paid clocks and an independent per-row correctness build."""
 
 from pathlib import Path
+import subprocess as sp
 import sys
 
 from oracle import driver, once, stock
@@ -16,13 +17,18 @@ def overlay(dest, kind, mode):
     if kind == "base":
         stock(dest, kind, mode)
         return
-    assert kind == "relay" and mode in ("check", "clock", "")
+    assert kind in ("relay", "strip") and mode in ("check", "clock", "")
     stock(dest, "base", "clock")
     bwt = dest / "src/bwt.rs"
     s = bwt.read_text()
     folder = bwt.parent / "bwt"
     folder.mkdir(exist_ok=True)
     code = (HERE / "forward.rs").read_text()
+    if kind == "strip":
+        code = sp.check_output(
+            ["patch", "--fuzz=0", "-s", "-o", "-", HERE / "forward.rs", HERE / "strip.patch"],
+            text=True,
+        )
     (folder / "forward.rs").write_text(code)
     s += "\nmod forward;\n"
     s = once(s, "pub struct Segmented {", "pub struct Segmented {\n    forward: forward::Forward,")
