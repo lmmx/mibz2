@@ -11,4 +11,4 @@ question = "BzReader::parallel to EOF on Wikidata: on the 0.5.36 worker kernels,
 draws_on = ["scanner-adaptive-seam-composed@371555799c7d587f57388020af37941104d6e313"]
 checkpoint = "claude/project-thread-4ktqlw"
 base = "371555799c7d587f57388020af37941104d6e313"
-released = false
+released = true
