@@ -705,22 +705,25 @@ def run_small(D_list=(1, 2, 3, 4)):
         tot["cases"] += 1
         for D in D_list:
             for limit in (4096, 300):            # roomy tape, and a tape that can fail
-                o = run_block(prev, nxt, width, word, n, limit, D)
+                o = run_block(prev, nxt, width, word, n, limit, D, rules=("fixed", "spec", "spec_c2"))
                 if D == D_list[0] and limit == 4096:
                     tot["steps"] += o["bm8"]["steps"]
                     tot["sc"] += o["fixed"]["census"]["sc"]
                     tot["back"] += o["fixed"]["census"]["back"]
                     tot["c2_eq_adv"] += o["fixed"]["census"]["c2_eq_adv"]
-                for rule in ("fixed", "spec"):
+                for rule in ("fixed", "spec", "spec_c2"):
                     if not o[rule]["same"]:
-                        bad[(rule, D)].append((name, limit, o[rule]["err"]))
+                        bad.setdefault((rule, D), []).append((name, tuple(L), p, lim, limit, o[rule]["err"]))
                         if o[rule]["err"] and rule == "fixed":
                             errs.append((name, D, limit, o[rule]["err"]))
     print(f"small suites: {tot['cases']} blocks, {tot['steps']} BM8 steps at D=1 "
           f"(self-close {tot['sc']}, back {tot['back']}, eq with x == prev(y,1) {tot['c2_eq_adv']})")
     for D in D_list:
-        print(f"   D={D}: fixed rule mismatches {len(bad[('fixed', D)])}; spec rule mismatches "
-              f"{len(bad[('spec', D)])}" + (f" (first: {bad[('spec', D)][0][:2]})" if bad[('spec', D)] else ""))
+        sb = bad.get(("spec", D), [])
+        small = min(sb, key=lambda r: (len(r[1]), r[1], r[2])) if sb else None
+        print(f"   D={D}: fixed rule mismatches {len(bad.get(('fixed', D), []))}; spec rule mismatches "
+              f"{len(sb)} (block x tape runs); spec rule + C2 select mismatches {len(bad.get(('spec_c2', D), []))}" +
+              (f"; smallest spec failure: L={small[1]} p={small[2]} LIMIT={small[3]}" if small else ""))
     for e in errs[:5]:
         print("   fixed-rule assertion:", e)
     return bad
@@ -744,11 +747,13 @@ def run_captures(D_list=(1, 2, 3, 4)):
         a = agg.setdefault(g, dict(steps=0, kind=[0, 0, 0], sc=0, back=0, cold=0, junk32=0, stores32=0,
                                    c1={D: 0 for D in D_list}, c2_hold=0, c2_eq_adv=0,
                                    spec={D: 0 for D in D_list}, specbad={D: 0 for D in D_list},
-                                   fixedbad={D: 0 for D in D_list}, model_ok=True, small_tape_ok=True,
+                                   fixedbad={D: 0 for D in D_list}, specc2bad={D: 0 for D in D_list},
+                                   model_ok=True, small_tape_ok=True,
                                    fw={}))
         for D in D_list:
             log = (D == 2)
-            o = run_block(prev, nxt, width, word, B.n, FLAT_SPACE, D, logsteps=log)
+            o = run_block(prev, nxt, width, word, B.n, FLAT_SPACE, D, logsteps=log,
+                          rules=("fixed", "spec", "spec_c2"))
             r0 = o["bm8"]
             if D == D_list[0]:
                 # BM8 model vs ind_elimsim: steps and final top list (widths; words compared as bytes)
@@ -772,6 +777,9 @@ def run_captures(D_list=(1, 2, 3, 4)):
             a["c1"][D] += o["fixed"]["census"]["c1"]
             a["spec"][D] += o["spec"]["census"]["coll_spec"]
             a["specbad"][D] += (not o["spec"]["same"])
+            a["specc2bad"][D] += (not o["spec_c2"]["same"])
+            if D == 2 and not o["spec"]["same"] and a.get("first_bad") is None:
+                a["first_bad"] = (f"{g}-b{b[1]}", o["spec"]["census"].get("first_c2_eq"))
             a["fixedbad"][D] += (not o["fixed"]["same"])
             if log:
                 # forwarding census: BM8, PES-W with two u16 link loads, PES-W with the spec's u32 load
@@ -802,7 +810,10 @@ def run_captures(D_list=(1, 2, 3, 4)):
               " ".join(f"D={D} {'True' if a['fixedbad'][D] == 0 else 'FALSE x' + str(a['fixedbad'][D])}"
                        for D in D_list) + f"; 4096 B tape (failures) exact {a['small_tape_ok']}")
         print("   spec rule exact: " + " ".join(f"D={D} {a['specbad'][D] == 0} (bad blocks {a['specbad'][D]})"
-                                               for D in D_list))
+                                               for D in D_list) +
+              "; spec rule + C2 select exact: " + " ".join(f"D={D} {a['specc2bad'][D] == 0}" for D in D_list))
+        if a.get("first_bad"):
+            print(f"   first spec-rule failure: {a['first_bad'][0]}, first eq step with x == prev(y,1): {a['first_bad'][1]}")
         print("   C1 (branch, reload) per step: " + " ".join(f"D={D} {a['c1'][D] / s:.4f}" for D in D_list) +
               "; spec census rule per step: " + " ".join(f"D={D} {a['spec'][D] / s:.4f}" for D in D_list))
         print(f"   C2 (select): P == W_t[0] on the non-advancing side {a['c2_hold'] / s:.4f}/step; "

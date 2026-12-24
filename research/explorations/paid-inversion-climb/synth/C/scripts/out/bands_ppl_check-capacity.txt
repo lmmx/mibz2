@@ -15,3 +15,7 @@ CAPACITY dev-b275 ns=3079 ppl_nodes=8692 shipped_alloc=9240 ratio=0.941
 CAPACITY dev-b325 ns=3402 ppl_nodes=9502 shipped_alloc=10209 ratio=0.931
 CAPACITY dev-b375 ns=2768 ppl_nodes=7129 shipped_alloc=8307 ratio=0.858
 CAPACITY dev-b126 ns=3571 ppl_nodes=9703 shipped_alloc=10716 ratio=0.905
+
+real	0m3.286s
+user	0m3.055s
+sys	0m0.103s

@@ -1,6 +1,6 @@
 EDGES small blocks=5976 no_strips=660 lit_at_0=3171 lit_at_end=2715 lit_has_primary=3541 lit_w1=3887 lit_whole=660 multi_cycle=4626 multi_cycle_with_lit=3970 lit_blocks=4839 limits= {1: 4368, 2: 837, 3: 332, 4: 125, 16: 314}
 EDGES captures blocks=16 lit_at_0=16 lit_at_end=10 lit_has_primary=2 lit_w1=2256 lit_runs=31022
 
-real	0m2.946s
-user	0m3.236s
-sys	0m0.056s
+real	0m3.152s
+user	0m3.045s
+sys	0m0.068s

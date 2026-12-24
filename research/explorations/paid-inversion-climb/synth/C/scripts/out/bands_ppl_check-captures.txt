@@ -17,6 +17,6 @@ tag=dev-b126 n=899989 ns=3571 nodes_s=9389 nodes_p=9702 lit=2431 steps_s=16054 s
 TOTAL x1 n=7199885 ns=21957 nodes_s=53584 nodes_p=51177 lit=13534 steps_s=84488 steps_p=70954 puts_s=50676 puts_p=50676 final_s=26818 final_p=26818 same_final=8 steps_identity=8 bound=65895 s_sc=0 s_lt=22053 s_gt=35669 s_eq=26766 p_sc=0 p_lt=14201 p_gt=32394 p_eq=24359 items=43914 segs=47125 switches=27751 lit_lt=3863 lit_gt=1613 lit_eq=8058 lit_11=5176 rows_s=8 rows_p=8 gs_s=56524 gs_p=47480 bi_s=74661 bi_p=49067
 TOTAL dev n=7199802 ns=24469 nodes_s=65321 nodes_p=67011 lit=17488 steps_s=110758 steps_p=93270 puts_s=59636 puts_p=59636 final_s=40841 final_p=40841 same_final=8 steps_identity=8 bound=73431 s_sc=0 s_lt=34244 s_gt=52034 s_eq=24480 p_sc=0 p_lt=20374 p_gt=46726 p_eq=26170 items=48938 segs=65515 switches=28211 lit_lt=6849 lit_gt=2702 lit_eq=7937 lit_11=4197 rows_s=8 rows_p=8 gs_s=69411 gs_p=62419 bi_s=101698 bi_p=68778
 
-real	0m4.923s
-user	0m5.121s
-sys	0m0.144s
+real	0m5.508s
+user	0m5.641s
+sys	0m0.200s

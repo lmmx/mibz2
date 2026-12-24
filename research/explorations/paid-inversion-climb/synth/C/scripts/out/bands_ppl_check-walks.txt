@@ -17,6 +17,6 @@ dev-b126 ns=3571 ship_br=7142 ppl_br=57981 ship_gs=1402 ppl_gs=5739
 TOTAL x1 ns=21957 ship_br=43914 ppl_br=325966 ship_gs=12688 ppl_gs=32748 ship_miss/strip=0.578 ppl_miss/strip=1.491 extra/strip=0.914
 TOTAL dev ns=24469 ship_br=48938 ppl_br=398840 ship_gs=8847 ppl_gs=38751 ship_miss/strip=0.362 ppl_miss/strip=1.584 extra/strip=1.222
 
-real	0m2.020s
-user	0m2.272s
-sys	0m0.080s
+real	0m3.167s
+user	0m3.109s
+sys	0m0.060s

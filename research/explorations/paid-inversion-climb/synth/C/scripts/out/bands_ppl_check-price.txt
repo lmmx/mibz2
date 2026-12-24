@@ -8,3 +8,7 @@ Schur-T same-harness: sweep / elim win 1.201, (sweep+build) / elim win 1.622 (Wi
 #3940 head 3e28f5db (retained build): K3 absolute image starts 0.38-0.76, K4 explicit top links 0.00-0.90 (0 if ids follow top order), S2 x0.56; NET realistic -2.49, ceiling 3.86
 captures x1 (8 blocks, us): S1 60.9 (removed-step miss 0.668) S2 6.0 K 97.9 NET -31.1
 captures dev (8 blocks, us): S1 64.2 (removed-step miss 0.400) S2 -4.2 K 120.0 NET -60.0
+
+real	0m0.189s
+user	0m0.235s
+sys	0m0.004s
