@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "10:28Z: PR #3985 gate validated at c6dc606b but squash refused HTTP 405 (dead-ends.tsv append conflict after master moved; incidents 2026-12-24T102326Z-49ce43, 2026-12-24T102338Z-9221d5). Peer 1 released hold and departed cleanly (work preserved). Custody's earlier no-push restriction caused the stop; peer 1 asked to re-acquire, merge master keeping both rows, re-gate and merge (one retry), then release and depart. native archives=1; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Stopped 10:40Z; all accounted for. pref swarm, owner bound 2: started 1, start refused for a limit 1 (incident 2026-12-24T074830Z-d5f870; never ran, archived). Peer 1: STOP on band-structured wired-link encodings, merged as #3985 e19553ff at expected head b6eaf4ee (head-sha --merged ok) after an append conflict on dead-ends.tsv (incidents 2026-12-24T102326Z-49ce43, 2026-12-24T102338Z-9221d5); hold released; depart: work preserved; unpushed_work false; READY TO ARCHIVE; natively archived. Custody lesson: a no-push restriction on a waiting PR turned a re-merge into a handoff. native archives=2; verified terminal retirements=0; outstanding custody=0",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T10:28:32Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-24T10:39:51Z"
 }
