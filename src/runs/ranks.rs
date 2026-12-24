@@ -476,7 +476,7 @@ mod tests {
 
     /// Every output against a row-by-row model, and the record count against the shipped front's
     fn check(runs: &[(u8, u32)], p: u32) {
-        check_in(runs, p, N9, vec![0xA5u8; N9 + 16]);
+        check_in(runs, p, N9, vec![0xA5u8; N9 + 16 + SPARE]);
     }
 
     fn check_in(runs: &[(u8, u32)], p: u32, max_len: usize, mut out: Vec<u8>) {
@@ -677,7 +677,7 @@ mod tests {
         }
         let kept: Vec<(u8, u32)> = (0..N9 as u32 / 16).map(|i| ((i % 2) as u8, 16)).collect();
         let b = symbols(&kept, 0, N9);
-        assert!(N9 / open::CHUNK > (N9 + 16 + SPARE) / (2 * open::STRIDE));
+        const { assert!(N9 / open::CHUNK > (N9 + 16 + SPARE) / (2 * open::STRIDE)) };
         // SAFETY: `on` has checked the CPU's features
         assert!(
             unsafe { front(&b, &b.syms.bytes, &mut Runs::default(), &mut Vec::new()) }.is_none()
