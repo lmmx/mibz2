@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "How much calling-thread wall time (decode, BzReader::new) goes to zero-filling Scratch::ll again after each small block, on merged production and beneath the settled front of #3994, and does keeping its length remove it?"
 checkpoint = "research/calling-thread-rezero"
 base = "01bde85c7b180c59ad0d1c7457706c69d43055c6"
-released = false
+released = true
