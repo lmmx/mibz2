@@ -12,6 +12,7 @@ dest.mkdir(parents=True, exist_ok=True)
 subprocess.run(["tar", "xf", "-", "-C", dest], input=subprocess.check_output(
     ["git", "archive", pin, "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "src", "examples", "tests", "benches", "README.md"]), check=True)
 shutil.copy(here / "drive.rs", dest / "examples/laps.rs")
+shutil.copy(here / "errors.rs", dest / "examples/laps_errors.rs")
 bwt = dest / "src/bwt.rs"
 fn = bwt.read_text()
 begin = "        if !crate::runs::fill(r, n, &mut self.tt, k) {"
@@ -39,8 +40,65 @@ if arm == "oracle":
             f.write_all(&orig_ptr.to_le_bytes()).unwrap();
             for &v in &self.tt.0 { f.write_all(&v.to_le_bytes()).unwrap(); }
         }""".replace("let mut f=std::fs", "let f=std::fs").replace("f.write_all(&(n", "let mut f=std::io::BufWriter::new(f); f.write_all(&(n"), 1)
+elif arm in ("guarded", "laps-count", "paired", "paired-clock", "six", "six-clock", "cursor", "cursor-clock"):
+    runs = dest / "src/runs.rs"
+    runs.write_text(runs.read_text().replace("impl Runs {", """impl Runs {
+    pub(crate) fn checked_counts(&self,n:usize)->Option<&[u32;256]>{
+        (self.trusted && self.len==n).then_some(&self.counts)
+    }
+""",1))
+    if arm.startswith(("paired","six","cursor")):
+        src=(here / "paired.rs").read_text()
+        if arm.startswith(("six","cursor")):
+            i = src.index("        let mut f = 0;")
+            j = src.index("        Self {",i)
+            src = src[:i] + "        fill(&mut t,records,&mut next,&ends,&gaps);\n" + src[j:] + (here / (arm.split("-")[0]+".rs")).read_text()
+        if arm.startswith("cursor"):
+            edits = [
+                ("; 4096]", "; 10240]"),
+                ("(count + 255) & !255","(count + 511) & !511"),
+                ("next[c] >> 8","next[c]*5 >> 9"),
+                ("phys >> 8","phys*5 >> 9"),
+                ("tab.first[(r >> 8)", "tab.first[(r*5 >> 9)"),
+                ("init[i] = load(&tab.t, r);", "init[i] = load(&tab.t, r)*5;"),
+                ("let q = load(t, r);","let q = read_nibbles(t, r);"),
+                ("tile[h][j] = first[(r >> 8)", "tile[h][j] = first[(r >> 9)"),
+                ("rows[h] = q;","rows[h] = q*5;"),
+                ("load(t, rows[i])", "read_nibbles(t, rows[i])"),
+            ]
+            for old, new in edits:
+                assert old in src
+                src=src.replace(old,new)
+        if arm.endswith("-clock"):
+            src=src.replace("let mut tab = Table::build", "let start=std::time::Instant::now();let mut tab=Table::build").replace(
+                "walk(&mut tab, n, p, s, out, k)", """let c=start.elapsed().as_nanos();
+    let now=std::time::Instant::now();
+    walk(&mut tab,n,p,s,out,k);
+    let e=now.elapsed().as_nanos();
+    eprintln!("P {n} {} {p} {} {c} {e}",rec.len(),tab.t.len());""")
+        (dest / "src/bwt_paired.rs").write_text(src)
+        fn += '\n#[path="bwt_paired.rs"] mod paired;\n'
+        fn = fn.replace(begin,"""        if (65536..=900000).contains(&n) && (orig_ptr as usize)<n && r.records().len()*64>=n {
+            if let Some(counts)=r.checked_counts(n){
+                paired::invert(r.records(),counts,n,orig_ptr,&mut self.seg,out,k);
+                return true
+            }
+        }
+"""+begin,1)
+    else:
+        shutil.copy(here / "laps.rs", dest / "src/bwt_laps.rs")
+        fn += '\n#[path="bwt_laps.rs"] mod laps;\n'
+        fn = fn.replace(begin, """        if (65536..=900000).contains(&n) && (orig_ptr as usize)<n && r.records().len()*64<n {
+            if let Some(counts)=r.checked_counts(n){
+                let ok = laps::invert(r.records(),counts,n,orig_ptr,out);
+                CLOCK
+                if ok {return true}
+            }
+        }
+""".replace("CLOCK",'eprintln!("L {n} {ok}");' if arm.endswith("-count") else "")+begin,1)
 elif arm != "base":
     raise ValueError(arm)
 bwt.write_text(fn)
-subprocess.run(["cargo", "build", "--locked", "--release", "--example", "laps", "--target-dir", scratch / "build"], cwd=dest, check=True)
+subprocess.run(["cargo", "build", "--locked", "--release", "--example", "laps", "--example", "laps_errors", "--target-dir", scratch / "build"], cwd=dest, check=True)
 shutil.copy(scratch / "build/release/examples/laps", scratch / arm)
+shutil.copy(scratch / "build/release/examples/laps_errors", scratch / (arm+"-errors"))

@@ -13,3 +13,19 @@ The e windows have 109 complete blocks, 108 calls to Segmented::invert_runs. Cou
 On pattern, `witness.rs` followed all 100,400,000 entries including every row predicted by a translation, checking addresses and bytes. Just 44,427 non-copied steps. At 32 B × 812,097 records across the call, 50 ns per record plus 100 ns per step and supplied copy costs 59.42 ms. For full blocks 7,280 records collapse to 252 bands. No assumption of a global period or divisible block length.
 
 Both screens license implementation. First screen the sparse route below 1/64 records/row with a hard step and search budget, then paired links on dense refusals. Frozen thresholds in PLAN.md stand. No parallel prediction from the single-worker totals.
+
+## First paid screen and bounded rescue decision
+
+The clocks count only rows charged on both arms. The first Wikipedia comparison stopped at the identity check. Its baseline included an 86-row runt outside the candidate gate. See the kept incomplete row. Compare only eligible rows on both for stage prices (107 e blocks), retaining *all* blocks in every whole call. No other filter. The first text constructor costs 240.69 ms vs 75.12, while the measured walk costs 214.31 vs 197.41. C+E ratio 1.730, over 1.25. Reject the per-three-link loop. On e the constructor also exceeds the entire available joint margin. A constructor at parity with the matched text control would leave about 17 ms extra, inside the 25% limit. Try one variable-length store per six links using the same spare address markers. Test the same rule against both cohorts with C+E the geometric mean of five paired sums. Where constructor parity cannot pay for the measured walk, a constructor-only change is insufficient. No held data seen.
+
+## Packed cursor rescue
+
+Six-link u128 stores reduced C to 161.92 and 269.48 ms but C+E still failed (1.620/1.547). Objdump shows a wide multiply plus high-half multiply per record and double-precision shift. With that consumer, median matched allowable construction is just 59.34 ms on text and 136.44 on e. Change both costs. Maintain the next three destinations packed in a u64 per character, advance with an increment indexed by record length, and derive the high half of the six-link store by addition and shift. Carry a nibble address after prefetch so the next read need not multiply again. Coarsen F bucket alignment to 512 rows so a table indexed by nibble address shifted by nine still fits in 10 KiB. Charge the larger padding and all 10 KiB. Same five-pair rule. No held data consulted.
+
+## Last dense screen
+
+The first packed-cursor differential check caught a missing low nibble on an even six-entry write (length 6, origin 0). Discard that version. Restoring the low four bits of the fourth value before the shift passed both suites before timing. It failed the price test, C+E 1.837/1.770, even with a cheaper high-half calculation.
+
+One final different mechanism. Separate short-record expansion and packing. Stage bounded, uncompressed runs in a small hot buffer before packing adjacent pairs in a regular pass. Eliminate per-record varying-width shifts, crossing branches and carries in the inner fill. Charge the extra round trip and 8.5 KiB staging. Keep the original 256-row consumer. The first consumer's median 214 ms left roughly 64 ms of the original 278 ms text budget and the e median 424 ms left 122 ms of 546.5 ms. At shipped fill cost this just fits. The matched 1.25 test and 5% scenario floor still apply. Stop dense work after this design. No held inputs seen.
+
+Sparse candidate frozen at the first guarded build. Timed training pattern wall ratios 0.286 serial, 0.421 at request 4. Six paired fresh process rounds. No other improvements creditable to it unless the guard actually fires. Held decision on the first ten paired rounds of phase, source, h, random and Wikidata at 0 and 4. No fitting to these controls.
