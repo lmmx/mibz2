@@ -1,0 +1,4 @@
+b'nnbaaa' 3 b'banana'
+b'hbcaafaaaa' 1 b'aafahaacab'
+b'aba' 1 b'aba'
+88554 start schedules

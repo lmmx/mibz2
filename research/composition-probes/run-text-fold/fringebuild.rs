@@ -439,3 +439,7 @@ impl<const T: u32> Book<T> {
         (out, m, deep, area)
     }
 }
+
+#[cfg(starts)]
+#[path = "startstats.rs"]
+mod startstats;
