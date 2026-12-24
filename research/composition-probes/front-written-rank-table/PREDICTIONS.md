@@ -54,3 +54,11 @@ of the walk's step before the deciding run; the deciding run is made once, on th
 - Wikidata must take the shipped route on every full block (counted), with its call time inside the A/A's interval.
 - `text` and the breadth corpora must not lose more than the performance policy allows.
 - Held out until the code is fixed: twelve windows of 2 MB at `(i + 1)/13` of the dump, as the earlier record reserved them.
+
+## Spelling fixed before the deciding run (08:40Z)
+
+Two spellings of the front's store were compared by eye over four rounds of the stage clocks: one 8-row store and a loop,
+or two 8-row stores and a loop past 16 rows. The second was a little shorter each time but one and is the one kept
+(`prototype.patch`). The walk's step has had one spelling. The deciding run is `pair.py` with 16 rounds: shipped, a copy
+of the shipped binary, and the candidate, in random order within a round, on the twelve windows, at 1 worker (pinned) and
+4. The held-out windows have not been fetched.
