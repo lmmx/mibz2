@@ -1144,6 +1144,8 @@ class DepartBatchTests(unittest.TestCase):
         """Set branches on origin without leaving a tracking ref in `repo`."""
         refs = [f"+{sha}:refs/heads/{name}" for name, sha in branches.items()]
         _git(repo, "push", "-q", str(self.sb.remote), *refs)
+        for name in branches:  # newer git writes one even for a push to origin's path
+            _git(repo, "update-ref", "-d", f"refs/remotes/origin/{name}")
 
     def load(self, repo):
         (repo / ".git" / "info" / "exclude").write_text("__pycache__/\n")  # `module` leaves one
@@ -1293,6 +1295,15 @@ class DepartBatchTests(unittest.TestCase):
         rc, out, _ = self.depart()
         self.assertEqual(rc, 0, out)
         self.assertIn("redundant: master, work", out)
+
+    def test_a_tracking_ref_to_an_unreadable_commit_is_unknown(self):
+        bad = self.grow(self.a, "origin/master", name="bad")
+        self.publish(self.a, bad=bad)
+        _git(self.a, "update-ref", "refs/remotes/origin/bad", bad)
+        self.corrupt(self.a, bad)
+        rc, out, _ = self.depart("--prune")
+        self.assertEqual(rc, 1)
+        self.assertIn("departure: UNKNOWN", out)
 
     def test_an_unreadable_local_tip_is_never_preserved_or_pruned(self):
         good, bad = (self.grow(self.a, "origin/master", name=n) for n in ("good", "bad"))
