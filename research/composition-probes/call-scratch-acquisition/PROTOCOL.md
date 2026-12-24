@@ -34,3 +34,17 @@ NULL if x1's interval contains 1 in either build: then the count result stands a
 STOP if any input is resolved slower than 1.015.
 
 **Predicted time.** x1 0.985 (0.965 to 1.00), x4 0.995, distinct 0.99. A VM result is not an i9 result.
+
+## Amendment 1, before the registered rounds
+
+The first form of the change missed its count: 0.89 of base on x1 at 10 workers (predicted 0.75), 1.00 on
+distinct, because a separate tape vector was added beside the old buffer. A residency count of the *first* call
+showed why the queue holds 40 full-size tapes when about five programs are live: runts fill the look-ahead
+window, each taking a recycled buffer, so in time every buffer is given a tape. Items 2 and 3 become:
+
+2. a block of fewer than 65,536 rows is queued in a small buffer of its own and never takes a recycled one;
+3. the tape stays in the queue buffer, replaced (not grown) by a lazily zeroed one at the full bound.
+
+Seen before this amendment: three unpaired runs a cell of both forms, and a six-round smoke run of the harness
+on w03, records and random. Its rows are not used. The rule, inputs and predictions stand; the small file
+is w03 (47 blocks). 48 rounds on x1 and w03, 24 on the rest.
