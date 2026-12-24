@@ -5,11 +5,11 @@
   "custodian": "57aa4aaeb29817d2",
   "custody_deadline": "2026-12-24T14:39:29Z",
   "mode": "swarm",
-  "reason": "14:05Z: peer 2 verified terminal retirement (owner rule 07:32Z): STOP on online sibling copy records (bookkeeping 3.38x the plain chase; Lean lockstep invariant proved); raw clean git status and in-tree swarm.py depart 'work preserved' exit 0 in transcript; head 479db94c on origin = PR #4026 head; hold sibling-span-tags released; turn ended, thread resolved, PR unsubscribed. Handoffs for any taker after the 0.5.36 History signals: #4024 at edda8f27 (comment 8034610884) and #4026 at 479db94c (comment 8034914212, 4 cancelled light checks) need their checks at those heads and exact-head merges. Peer 3 running, hold permutation-constructor-golf--revisit-copy-tour. native archives=0; verified terminal retirements=2; outstanding custody=1",
+  "reason": "14:38Z final: all 3 peers retired by verified terminal retirement (owner rule 07:32Z): each STOP, raw clean git status and in-tree swarm.py depart 'work preserved' exit 0 in its transcript, head on origin = PR head, hold released, idle, thread resolved, PR unsubscribed; launch task disabled (cannot fire). Archive not attempted (known project-thread refusal, 2026-12-24T083413Z-a7b291). Results: #4020 prefix-group decoder exact but 12x Open; online sibling copy records bookkeeping 3.38x the chase; revisit-copy tour exact but 37.7x (itinerary-class floor proved in Lean). Handoff for any taker after the 0.5.36 History signals: research-record PRs #4024 at edda8f27 (comment 8034610884), #4026 at 479db94c (8034914212), #4029 at debc0b7c (8036152574) need checks at those heads and exact-head squash merges. No refill. native archives=0; verified terminal retirements=3; outstanding custody=0",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T12:39:29Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T14:04:35Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-24T14:37:31Z"
 }
