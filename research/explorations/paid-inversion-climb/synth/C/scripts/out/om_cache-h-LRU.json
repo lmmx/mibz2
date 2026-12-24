@@ -1,0 +1,64 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "LRU",
+   "kappa": 1.19,
+   "accesses": 8003396,
+   "induced_read_KB_block": 2753.0,
+   "induced_write_KB_block": 2706.6,
+   "by_kind_KB_block": {
+    "input": [
+     66.6,
+     0.0
+    ],
+    "scratch": [
+     2058.6,
+     2094.7
+    ],
+    "tape": [
+     694.4,
+     611.9
+    ],
+    "output": [
+     0.0,
+     890.4
+    ]
+   },
+   "arm": "h-shipped"
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.19,
+   "accesses": 8003396,
+   "induced_read_KB_block": 2558.5,
+   "induced_write_KB_block": 2382.8,
+   "by_kind_KB_block": {
+    "input": [
+     66.6,
+     0.0
+    ],
+    "scratch": [
+     1842.3,
+     1876.5
+    ],
+    "tape": [
+     716.2,
+     506.3
+    ],
+    "output": [
+     0.0,
+     890.3
+    ]
+   },
+   "arm": "h-affine_4_0_24-late"
+  }
+ ]
+}

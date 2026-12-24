@@ -101,7 +101,29 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
         k0 = kend
     c = dict(bands=len(bands), excl_suffix=0, excl_aa=0, excl_len=0, rows_excl=0, seg_total=0, seg_elig=0,
              rows_elig=0, rows_elig_bands=0, pulled=0, runs=0, mint_pairs=0, lines_pulled=0, bands_with_pull=0,
-             pulled_by_depth=[0, 0, 0, 0], lost_len=0, rows_band_multi_seg=0, bands_multi_seg=0)
+             pulled_by_depth=[0, 0, 0, 0], lost_len=0, rows_band_multi_seg=0, bands_multi_seg=0,
+             bands_elig=0, lit_bands=0, g_l1=0, g_l2=0, g_miss=0)
+    # LRU screen of the links lines wiring touches (band writes, then the pull gathers), UNKNOWN class:
+    # capacities 512 lines (L1d) and 3,000 lines (about 3/4 of a 256 KiB L2; the queue and P compete)
+    l1 = OrderedDict(); l2 = OrderedDict()
+
+    def touch(ln, gather):
+        h1 = ln in l1
+        h2 = ln in l2
+        for cache, cap in ((l1, 512), (l2, 3000)):
+            if ln in cache:
+                cache.move_to_end(ln)
+            else:
+                cache[ln] = None
+                if len(cache) > cap:
+                    cache.popitem(last=False)
+        if gather:
+            if h1:
+                c["g_l1"] += 1
+            elif h2:
+                c["g_l2"] += 1
+            else:
+                c["g_miss"] += 1
     mint_words = set()
     mint_pairs = set()
     for a in sorted(range(256), key=lambda b: -rk[b]):
@@ -109,6 +131,10 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
         for (bi, k0, kend, dst, wd) in byband[a]:
             span = kend - k0
             ts = tgt[dst:dst + span]
+            if len(wd) == 1:
+                c["lit_bands"] += 1
+            for ln in range(dst >> 4, ((dst + span - 1) >> 4) + 1):
+                touch(ln, False)
             # production order check: band rows d = dst..dst+span have increasing targets
             fs = F[ts]
             nseg = int((np.diff(fs) != 0).sum()) + 1 if span else 0
@@ -138,6 +164,7 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
             if ne == 0:
                 continue
             c["seg_elig"] += len(set(fs[elig].tolist()))
+            c["bands_elig"] += 1
             c["rows_elig"] += ne
             c["rows_elig_bands"] += span
             prev_pull = False
@@ -168,6 +195,8 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
                     any_pull = True
                 prev_pull = pull
             c["lines_pulled"] += len(lines)
+            for ln in sorted(lines):
+                touch(ln, True)
             c["bands_with_pull"] += int(any_pull)
     c["mint_pairs"] = len(mint_pairs)
     c["mint_words"] = len(mint_words)

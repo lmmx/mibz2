@@ -1,0 +1,38 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "QLRU",
+   "kappa": 1.216,
+   "accesses": 8090216,
+   "induced_read_KB_block": 2426.6,
+   "induced_write_KB_block": 2386.0,
+   "by_kind_KB_block": {
+    "input": [
+     66.6,
+     0.0
+    ],
+    "scratch": [
+     1925.4,
+     1960.1
+    ],
+    "tape": [
+     501.2,
+     425.9
+    ],
+    "output": [
+     0.0,
+     890.8
+    ]
+   },
+   "arm": "h-affine_4_0_16-late"
+  }
+ ]
+}

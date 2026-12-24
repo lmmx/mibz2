@@ -229,6 +229,7 @@ def check_stream(syms, s2u, k, stats):
     cert = seq_is_injective(s2u, k + 1)
     full = records_injective(recs)
     stats["cases"] += 1
+    stats["sym256"] += 256 in syms
     stats["cert"] += cert
     stats["capsplit"] += any((r & 0xFF) == 127 for r in recs)
     stats["notmaximal"] += recs != cap_split(runs)
@@ -252,7 +253,8 @@ def section_a():
                 check_stream(seq, s2u, k, st)
         print(f"A1 raw streams nInUse {k}: lengths <= {lens[k]}, {st['cases']:,} streams, cap-split in "
               f"{st['capsplit']:,}, certificate true {st['cert']:,}, front != capped maximal runs {st['notmaximal']}, "
-              f"byte-checked {st['bytechecked']:,}, counterexamples {st['counterexample']}")
+              f"byte-checked {st['bytechecked']:,}, front errors {st['error']}, counterexamples "
+              f"{st['counterexample']}")
         tot.update(st)
     # A2: token streams around the cap (literal symbols and zero runs of chosen lengths)
     RUNS = (1, 2, 3, 126, 127, 128, 129, 253, 254, 255, 256, 381, 508)
@@ -268,7 +270,7 @@ def section_a():
                 check_stream(syms, s2u, k, st)
         print(f"A2 token streams nInUse {k}: <= 4 tokens over runs {RUNS}: {st['cases']:,} streams, "
               f"cap-split in {st['capsplit']:,}, front != capped maximal runs {st['notmaximal']}, "
-              f"counterexamples {st['counterexample']}")
+              f"front errors (RunTooLong) {st['error']}, counterexamples {st['counterexample']}")
         tot.update(st)
     # A3: random streams, nInUse up to 256 (symbol 256 = MTF index 255 when nInUse = 256)
     rng = random.Random(20261224)
@@ -278,17 +280,21 @@ def section_a():
         used = rng.sample(range(256), k)
         s2u = bitmap_s2u(used)
         syms = []
-        for _ in range(rng.randint(1, 3000)):
-            u = rng.random()
-            if u < 0.35:
-                syms += encode_run(rng.choice((rng.randint(1, 8), rng.randint(100, 400), rng.randint(1, 5000))))
-            elif k >= 2:
-                hi = k
-                s = 2 + min(int(rng.expovariate(0.15)), hi - 2) if rng.random() < 0.8 else rng.randint(2, hi)
+        prev_run = False
+        for _ in range(rng.randint(1, 3000) if k >= 2 else 1):
+            # a zero run is never followed by another (adjacent digit groups are one run)
+            if (not prev_run and rng.random() < 0.4) or k < 2:
+                syms += encode_run(rng.choice((rng.randint(1, 8), rng.randint(100, 400),
+                                               rng.randint(1, 5000), 127, 254, 381)))
+                prev_run = True
+            else:
+                s = 2 + min(int(rng.expovariate(0.15)), k - 2) if rng.random() < 0.8 else rng.randint(2, k)
                 syms.append(s)
+                prev_run = False
         check_stream(syms, s2u, k, st)
-    print(f"A3 random streams: {st['cases']:,} streams (nInUse 1..256, runs to 5,000), cap-split in "
-          f"{st['capsplit']:,}, front != capped maximal runs {st['notmaximal']}, counterexamples "
+    print(f"A3 random streams: {st['cases']:,} streams (nInUse 1..256, runs to 5,000), front errors "
+          f"{st['error']}, cap-split in {st['capsplit']:,}, symbol 256 used in "
+          f"{st['sym256']}, front != capped maximal runs {st['notmaximal']}, counterexamples "
           f"{st['counterexample']}")
     tot.update(st)
     # A4: negative control: a non-injective seq_to_unseq (not producible by the bitmap parse)
@@ -453,7 +459,8 @@ def section_c(ir_rec, n_ins):
           f"({floor_3925:.3f} on #3925's Ir); IPC 3 = {ipc3:.3f} ms ({ipc3_3925:.3f} on #3925's Ir)")
     added = 233 * 2 / 4 / GHZ / 1e6
     print(f"C2 added: is_injective() is already set by the front (runs.rs:977, :1359), so 1 load + 1 "
-          f"always-taken branch a block: {added * 1e3:.4f} us x1 (inventor charged 0.12 ms)")
+          f"always-taken branch a block: {added * 1e3:.4f} us x1; <= 1 mispredict a block "
+          f"{233 * 3.65 / 1e3:.2f} us (inventor charged 0.12 ms)")
     print(f"C3 ceiling (IPC 3, #3925 Ir) {ipc3_3925:.2f}; realistic (issue floor, my Ir) {floor:.2f}; "
           f"bar 10.58: {ipc3_3925 / 10.58:.1%} of the bar")
     dev = [len(cap_runs(bytes(load(kk).L))) / load(kk).n for kk in blocks() if kk[0] == "dev"]
@@ -462,7 +469,7 @@ def section_c(ir_rec, n_ins):
     r_x1c = sum(x1c) / len(x1c)
     r_pop = X1_RECORDS / X1_N
     scale = r_dev / r_pop
-    print(f"C4 records/n: x1 population {r_pop:.4f}, x1 captures {r_x1c:.4f}, dev (held-out proxy) "
+    print(f"C4 records/n: x1 population {r_pop:.4f}, x1 captures {r_x1c:.4f}, distinct-dev (held-out-regime proxy) "
           f"{r_dev:.4f}; per-n scale vs population {scale:.2f} (inventor used {r_dev / r_x1c:.2f} vs captures)")
     print(f"C4 held-out-proxy saving at x1 n: floor {floor * scale:.2f}, IPC 3 {ipc3_3925 * scale:.2f} ms")
     print(f"C5 wall (single stage x {WALL_SINGLE}): {floor * WALL_SINGLE:.2f}-{ipc3_3925 * WALL_SINGLE:.2f} "

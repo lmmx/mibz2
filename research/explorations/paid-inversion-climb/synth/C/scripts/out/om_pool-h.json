@@ -121,6 +121,48 @@
    "finish_wait_us_mean": 995.2,
    "finish_wait_us_p90": 1398.9,
    "late_bind_buffers": 25
+  },
+  "affine:4:0:16": {
+   "makespan_ms": 198.446,
+   "busy_ms": 1949.544,
+   "idle_share": 0.0176,
+   "buffers": 22,
+   "own_finish_open": 163,
+   "finishes_open": 932,
+   "cold_plans_open": 361,
+   "warm_plans_open": 571,
+   "kind_switches": 1086,
+   "plan_gap_us_mean": 732.2,
+   "plan_gap_us_p50": 4.0,
+   "plan_gap_us_p90": 2167.6,
+   "own_finish_bytes_between_plans_KB_mean": 890.2,
+   "pending_mean": 7.36,
+   "pending_max": 13,
+   "pending_p90": 9,
+   "finish_wait_us_mean": 264.2,
+   "finish_wait_us_p90": 627.5,
+   "late_bind_buffers": 18
+  },
+  "affine:5:0:16": {
+   "makespan_ms": 198.578,
+   "busy_ms": 1949.544,
+   "idle_share": 0.0182,
+   "buffers": 22,
+   "own_finish_open": 241,
+   "finishes_open": 932,
+   "cold_plans_open": 414,
+   "warm_plans_open": 518,
+   "kind_switches": 1068,
+   "plan_gap_us_mean": 738.7,
+   "plan_gap_us_p50": 5.3,
+   "plan_gap_us_p90": 2170.6,
+   "own_finish_bytes_between_plans_KB_mean": 895.1,
+   "pending_mean": 6.97,
+   "pending_max": 13,
+   "pending_p90": 9,
+   "finish_wait_us_mean": 227.4,
+   "finish_wait_us_p90": 598.4,
+   "late_bind_buffers": 18
   }
  }
 }

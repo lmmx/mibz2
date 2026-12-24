@@ -33,6 +33,84 @@
     ]
    },
    "arm": "shipped"
+  },
+  {
+   "policy": "SRRIP",
+   "kappa": 1.35,
+   "accesses": 5717344,
+   "induced_read_KB_block": 1093.8,
+   "induced_write_KB_block": 1081.6,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     860.1,
+     882.0
+    ],
+    "tape": [
+     233.7,
+     199.6
+    ],
+    "output": [
+     0.0,
+     890.9
+    ]
+   },
+   "arm": "shipped"
+  },
+  {
+   "policy": "SRRIP",
+   "kappa": 1.25,
+   "accesses": 5516920,
+   "induced_read_KB_block": 459.6,
+   "induced_write_KB_block": 436.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     237.7,
+     254.9
+    ],
+    "tape": [
+     221.9,
+     181.4
+    ],
+    "output": [
+     0.0,
+     891.8
+    ]
+   },
+   "arm": "affine_4_0_24-late"
+  },
+  {
+   "policy": "SRRIP",
+   "kappa": 1.35,
+   "accesses": 5717344,
+   "induced_read_KB_block": 514.3,
+   "induced_write_KB_block": 484.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     271.9,
+     290.7
+    ],
+    "tape": [
+     242.4,
+     193.4
+    ],
+    "output": [
+     0.0,
+     892.0
+    ]
+   },
+   "arm": "affine_4_0_24-late"
   }
  ]
 }
