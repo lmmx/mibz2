@@ -1,0 +1,152 @@
+//! Research only (`stream-pool`): how many threads of a whole-block pool may run a block's back
+//! half (MTF, inversion, RLE1, CRC) at once while the open kernel is refusing the blocks.
+//!
+//! A refused block is inverted by a walk over a table of 4 bytes a row. On the i9-10900K the
+//! same walks, with the same instructions and cache misses, cost far more CPU once eight or ten
+//! blocks are decoded at a time, and no more at six (docs/journal/2026-11-30-text-walk-l3/,
+//! 2026-11-30-text-walk-snoop/). `StreamDecoder` runs six workers there (`parallel::shared_workers_at`);
+//! a pool of one whole block a thread runs ten. Reading a block's symbols has no such table, so
+//! only the back half is held: the other threads read ahead.
+//!
+//! Every permit is given back by `Drop`, when its block is done, failed or unwinding, and no
+//! thread holds one while it waits for anything. So a waiting thread always gets one.
+use std::sync::{Condvar, Mutex, MutexGuard};
+
+/// The least output that says anything of the route: a shorter block's table fits a core's cache
+const COUNTED_FROM: usize = 256 << 10;
+/// The blocks remembered, a bit each, and how many of them walked for the next to be held
+const RECENT: u32 = 0b1111;
+const WALKED: u32 = 3;
+
+#[derive(Default)]
+struct State {
+    active: usize,
+    waiting: usize,
+    recent: u32,
+    held: u64,
+}
+
+pub(crate) struct Gate {
+    cap: usize,
+    state: Mutex<State>,
+    cv: Condvar,
+}
+
+pub(crate) struct Permit<'a> {
+    gate: &'a Gate,
+    walked: Option<bool>,
+}
+
+impl State {
+    fn full(&self, cap: usize) -> bool {
+        self.active >= cap && (self.recent & RECENT).count_ones() >= WALKED
+    }
+}
+
+impl Gate {
+    /// At most `cap` (at least one) blocks past their symbols while blocks walk
+    pub(crate) fn new(cap: usize) -> Self {
+        Gate {
+            cap: cap.max(1),
+            state: Mutex::default(),
+            cv: Condvar::new(),
+        }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub(crate) fn enter(&self) -> Permit<'_> {
+        let mut st = self.lock();
+        st.held += u64::from(st.full(self.cap));
+        while st.full(self.cap) {
+            st.waiting += 1;
+            st = self.cv.wait(st).unwrap_or_else(|e| e.into_inner());
+            st.waiting -= 1;
+        }
+        st.active += 1;
+        Permit {
+            gate: self,
+            walked: None,
+        }
+    }
+
+    /// The blocks that waited
+    pub(crate) fn held(&self) -> u64 {
+        self.lock().held
+    }
+}
+
+impl Permit<'_> {
+    /// The block came to `len` bytes, and walked or not
+    pub(crate) fn decoded(&mut self, len: usize, walked: bool) {
+        self.walked = (len >= COUNTED_FROM).then_some(walked);
+    }
+}
+
+impl Drop for Permit<'_> {
+    fn drop(&mut self) {
+        let mut st = self.gate.lock();
+        st.active -= 1;
+        if let Some(w) = self.walked {
+            st.recent = st.recent << 1 | u32::from(w);
+        }
+        let wake = st.waiting > 0 && !st.full(self.gate.cap);
+        drop(st);
+        if wake {
+            // (all: once blocks stop walking, nobody is held)
+            self.gate.cv.notify_all();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+
+    fn run(gate: &Gate, blocks: usize, walked: bool, len: usize) -> usize {
+        let (now, most) = (AtomicUsize::new(0), AtomicUsize::new(0));
+        std::thread::scope(|s| {
+            for t in 0..8 {
+                let (now, most) = (&now, &most);
+                s.spawn(move || {
+                    for i in 0..blocks {
+                        let block = || {
+                            let mut p = gate.enter();
+                            most.fetch_max(now.fetch_add(1, SeqCst) + 1, SeqCst);
+                            std::thread::sleep(std::time::Duration::from_micros(200));
+                            now.fetch_sub(1, SeqCst);
+                            assert!((i + t) % 5 != 0, "a decode that panics, as this test asks");
+                            p.decoded(len, walked);
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(block));
+                    }
+                });
+            }
+        });
+        let st = gate.lock();
+        assert_eq!((st.active, st.waiting), (0, 0));
+        most.into_inner()
+    }
+
+    /// Walking blocks are held at the cap, the others never, and both end, panics and all
+    #[test]
+    fn holds_only_what_walks() {
+        let gate = Gate::new(3);
+        run(&gate, 20, false, 900_000);
+        run(&gate, 20, true, 1000);
+        assert_eq!(gate.held(), 0);
+        for _ in 0..4 {
+            gate.enter().decoded(900_000, true);
+        }
+        assert!(run(&gate, 40, true, 900_000) <= 3);
+        assert!(gate.held() > 0);
+        // (and lets go again)
+        run(&gate, 40, false, 900_000);
+        let held = gate.held();
+        run(&gate, 20, false, 900_000);
+        assert_eq!(gate.held(), held);
+    }
+}

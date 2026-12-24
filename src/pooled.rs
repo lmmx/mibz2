@@ -25,6 +25,8 @@
 pub mod par_fused;
 
 #[cfg(feature = "stream-pool")]
+mod gate;
+#[cfg(feature = "stream-pool")]
 #[doc(hidden)]
 pub mod stream_pool;
 

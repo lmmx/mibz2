@@ -4,7 +4,7 @@
 //! bytes, and with `check` the output's CRC-32 (its blocks', in order; outside any timing).
 //!
 //! Arms: `serial` (production's `BzReader::parallel` over the file), `pool` (`StreamPool` over
-//! the file), `mem` (the file read whole, then the in-memory pool on the same threads).
+//! the file; `pool-cN` holds N threads past the symbols, src/pooled/gate.rs), `mem` (the file read whole, then the in-memory pool on the same threads).
 
 use mibz2::pooled::stream_pool::StreamPool;
 use std::io::{BufRead, Read};
@@ -75,17 +75,22 @@ fn main() {
     let mut note = String::new();
     let (t, c0) = (Instant::now(), cpu());
     let open = || std::fs::File::open(file).expect("open");
+    // (`pool-c6`: at most six threads past a block's symbols while blocks walk)
+    let (arm, hold) = match arm.split_once("-c") {
+        Some((a, n)) => (a, Some(n.parse().expect("the cap"))),
+        None => (arm, None),
+    };
     match arm {
         "serial" => drain(mibz2::BzReader::parallel(open(), threads), sink),
         "mem" => {
             let mut v = Vec::new();
             open().read_to_end(&mut v).expect("read");
-            let r = mibz2::BzReader::parallel_in_memory_as(v, threads, Some(threads - 1));
+            let r = mibz2::BzReader::parallel_in_memory_held(v, threads, threads - 1, hold);
             drain(r, sink);
         }
         "pool" => {
             let mut sink = sink;
-            let mut p = StreamPool::new(open(), threads, mibz2::Kernels::detect());
+            let mut p = StreamPool::held(open(), threads, mibz2::Kernels::detect(), hold);
             while let Some(b) = p.next_block().expect("decode") {
                 sink(b);
             }
@@ -95,7 +100,8 @@ fn main() {
     }
     let wall = t.elapsed().as_secs_f64();
     println!(
-        "{arm}\t{threads}\t{wall:.6}\t{:.2}\t{}\t{n}\t{:08x}\t{note}",
+        "{}\t{threads}\t{wall:.6}\t{:.2}\t{}\t{n}\t{:08x}\t{note}",
+        a[1],
         cpu() - c0,
         hwm(),
         !c

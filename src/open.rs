@@ -2258,7 +2258,7 @@ pub struct OpenCellsOf<const FORCED: bool> {
     open: Kernel,
     fallback: Segmented,
     /// The last run-route block used the open kernel, not the fallback T-vector.
-    #[cfg(any(test, feature = "trace"))]
+    #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
     took: bool,
     /// (test only) blocks the open kernel inverted
     #[cfg(test)]
@@ -2596,7 +2596,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         // Keep that retained allocation history visible even after an open block.
         self.fallback.buffers()
     }
-    #[cfg(any(test, feature = "trace"))]
+    #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
     fn took_cells(&self) -> bool {
         self.took
     }
@@ -2618,14 +2618,14 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         let outcome = self.fold(b, scratch, buf, k, admitted);
-        #[cfg(any(test, feature = "trace"))]
+        #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
         {
             self.took = matches!(&outcome, crate::runs::fold::Outcome::Done(_));
         }
         outcome
     }
     fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
-        #[cfg(any(test, feature = "trace"))]
+        #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
         {
             self.took = false;
         }
@@ -2650,7 +2650,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 crate::census::record(r.records(), n, p, LIMIT, c);
             }
             if ran.is_some() {
-                #[cfg(any(test, feature = "trace"))]
+                #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
                 {
                     self.took = true;
                 }
@@ -2685,7 +2685,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         }
         #[cfg(feature = "out-scratch-flat")]
         {
-            #[cfg(any(test, feature = "trace"))]
+            #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
             {
                 self.took = false;
             }
@@ -2713,7 +2713,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                     crate::census::record(r.records(), n, p, LIMIT, &_stats);
                     return match settled {
                         Some(Ok(crc)) => {
-                            #[cfg(any(test, feature = "trace"))]
+                            #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
                             {
                                 self.took = true;
                             }
@@ -2728,7 +2728,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                             crate::bwt::RunsInvertResult::NotHandled
                         }
                         None => {
-                            #[cfg(any(test, feature = "trace"))]
+                            #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
                             {
                                 self.took = true;
                             }
@@ -2794,7 +2794,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         }
         #[cfg(feature = "out-scratch-flat")]
         {
-            #[cfg(any(test, feature = "trace"))]
+            #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
             {
                 self.took = false;
             }
@@ -2803,7 +2803,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 .try_run_split_with_settle(&r.split, n, p, out, rle_runs, k)
             {
                 Some(Ok(crc)) => {
-                    #[cfg(any(test, feature = "trace"))]
+                    #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
                     {
                         self.took = true;
                     }
@@ -2814,7 +2814,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                     crate::bwt::RunsInvertResult::FinishedCrc(crc)
                 }
                 Some(Err(())) => {
-                    #[cfg(any(test, feature = "trace"))]
+                    #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
                     {
                         self.took = true;
                     }

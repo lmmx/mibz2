@@ -26,6 +26,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
+use super::gate::Gate;
 use super::par_fused::{decode_candidate, Decoder, Done};
 use crate::pooled::{find_blocks, header_level, last_probe};
 use crate::stream::{CompactEvent, Scanner, Source};
@@ -94,6 +95,8 @@ pub struct Stats {
     pub carried: u64,
     pub candidates: u64,
     pub fresh_out: u64,
+    /// blocks that waited to be inverted (gate.rs)
+    pub held: u64,
 }
 
 struct State {
@@ -127,6 +130,8 @@ struct Shared {
     lie_every: Option<u64>,
     window: usize,
     floor: usize,
+    /// the hold on back halves while blocks walk, if any
+    gate: Option<Arc<Gate>>,
     stop: AtomicBool,
     state: Mutex<State>,
     caller_cv: Condvar,
@@ -217,8 +222,14 @@ impl Shared {
         }
     }
 
-    fn worker(&self, k: Kernels) {
+    fn decoder(&self) -> Decoder {
         let mut dec = Decoder::default();
+        dec.gate.clone_from(&self.gate);
+        dec
+    }
+
+    fn worker(&self, k: Kernels) {
+        let mut dec = self.decoder();
         let mut st = self.lock();
         loop {
             if self.stop.load(Ordering::Acquire) {
@@ -481,6 +492,25 @@ impl StreamPool {
             threads,
             k,
             CHUNK,
+            None,
+            #[cfg(test)]
+            None,
+        )
+    }
+
+    /// `new`, with at most `hold` threads past a block's symbols while blocks walk (gate.rs)
+    pub fn held(
+        r: impl Read + Send + 'static,
+        threads: usize,
+        k: Kernels,
+        hold: Option<usize>,
+    ) -> Self {
+        Self::build(
+            r,
+            threads,
+            k,
+            CHUNK,
+            hold,
             #[cfg(test)]
             None,
         )
@@ -498,6 +528,7 @@ impl StreamPool {
             threads,
             k,
             chunk.max(64),
+            None,
             #[cfg(test)]
             None,
         )
@@ -508,6 +539,7 @@ impl StreamPool {
         threads: usize,
         k: Kernels,
         chunk: usize,
+        hold: Option<usize>,
         #[cfg(test)] lie_every: Option<u64>,
     ) -> Self {
         let threads = threads.max(1);
@@ -518,6 +550,7 @@ impl StreamPool {
             lie_every,
             window,
             floor: (threads + 4).min(window),
+            gate: hold.map(|n| Arc::new(Gate::new(n))),
             stop: AtomicBool::new(false),
             state: Mutex::new(State {
                 segs: VecDeque::new(),
@@ -542,6 +575,7 @@ impl StreamPool {
             work_cv: Condvar::new(),
             feed_cv: Condvar::new(),
         });
+        let dec = shared.decoder();
         let s = shared.clone();
         let feeder = std::thread::Builder::new()
             .name("mibz2-read".into())
@@ -565,7 +599,7 @@ impl StreamPool {
             }),
             shared,
             k,
-            dec: Decoder::default(),
+            dec,
             cur: Vec::new(),
             failed: None,
             done: false,
@@ -575,7 +609,10 @@ impl StreamPool {
     }
 
     pub fn stats(&self) -> Stats {
-        self.shared.lock().stats
+        Stats {
+            held: self.shared.gate.as_ref().map_or(0, |g| g.held()),
+            ..self.shared.lock().stats
+        }
     }
 
     /// The block lent
@@ -796,7 +833,14 @@ mod tests {
         lie: Option<u64>,
     ) -> (Vec<u8>, Option<String>, Stats) {
         let r = Cursor::new(z.to_vec());
-        drain(StreamPool::build(r, t, Kernels::detect(), chunk, lie))
+        drain(StreamPool::build(
+            r,
+            t,
+            Kernels::detect(),
+            chunk,
+            (chunk == 65_536).then_some(1),
+            lie,
+        ))
     }
 
     fn agrees(z: &[u8], what: &str) {

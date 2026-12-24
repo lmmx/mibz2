@@ -119,7 +119,7 @@ pub trait InverseBwt: Default + Send {
     /// Whether the last `invert_runs` that returned true was done by Cells, in its own
     /// buffers, rather than by the fallback's table: the footprint ledger's route only
     /// (src/trace.rs), so that a Cells block is not charged the fallback's T-vector
-    #[cfg(any(test, feature = "trace"))]
+    #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
     fn took_cells(&self) -> bool {
         false
     }

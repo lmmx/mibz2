@@ -216,6 +216,26 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
             None => BzReader::parallel(io::Cursor::new(data), threads),
         }
     }
+
+    /// Research (`stream-pool`): `parallel_in_memory_as` on `Some(workers)`, with at most
+    /// `hold` threads past a block's symbols while blocks walk (src/pooled/gate.rs)
+    #[cfg(feature = "stream-pool")]
+    #[doc(hidden)]
+    pub fn parallel_in_memory_held(
+        data: T,
+        threads: usize,
+        workers: usize,
+        hold: Option<usize>,
+    ) -> Self {
+        BzReader {
+            inner: Inner::Pool(Box::new(PoolRead {
+                lent: crate::pooled::Lent::held(Shared(Arc::new(data)), workers, hold),
+                threads,
+                at: 0,
+                rest: None,
+            })),
+        }
+    }
 }
 
 impl<R: Read + Send + 'static> BzReader<R> {
