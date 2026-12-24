@@ -10,7 +10,8 @@ the class mix of the reads the jumps remove. Prices per class use the atlas MLP 
 (rand_hop_mlp_open_l1 0.67, _l2 1.33, _l3 4.45 ns) rescaled so that the baseline mix averages the corrected
 1.10 ns a hop (29.2 ms x1 / m); a removed read is credited its class price.
 
-Usage (from /home/user/mibz2): python3 research/explorations/paid-inversion-climb/synth/C/scripts/cps_hop_locality.py
+Usage (from /home/user/mibz2): python3 research/explorations/paid-inversion-climb/synth/C/scripts/cps_hop_locality.py [K ...]
+(K = minimum pushed run length, default 2; the witness run used 2 4 8 16)
 """
 import sys
 from collections import defaultdict
@@ -101,41 +102,46 @@ def reuse_classes(seq):
 
 
 def main():
-    tot = {t: defaultdict(int) for t in ("x1", "dev")}
+    ks = [int(a) for a in sys.argv[1:]] or [2]
+    tot = {(t, K): defaultdict(int) for t in ("x1", "dev") for K in ks}
     for b in blocks():
         B = load(b)
         m, tour, succ, code, wlen, root = P.block_links(B)
         seq = access_order(m, tour, succ, code, wlen, int(root))
         assert len(seq) == m
         cls = reuse_classes(seq)
-        st = P.simulate(m, tour, succ, code, wlen, int(root), P.VARIANTS["PL"])
         base = defaultdict(int)
         for x in seq:
             base[cls[x]] += 1
-        rem = defaultdict(int)
-        for x in st["skipped_rows"]:
-            rem[cls[x]] += 1
-        T = tot[b[0]]
-        for c in ("L1", "L2", "L3"):
-            T["base_" + c] += base[c]
-            T["rem_" + c] += rem[c]
-        T["m"] += m
-        print(f"{b[0]}-b{b[1]} m {m}: baseline L1/L2/L3 {base['L1'] / m:.3f}/{base['L2'] / m:.3f}/{base['L3'] / m:.3f}"
-              f" | removed {len(st['skipped_rows'])} L1/L2/L3 "
-              + "/".join(f"{rem[c] / max(1, len(st['skipped_rows'])):.3f}" for c in ("L1", "L2", "L3")), flush=True)
-    for tag, T in tot.items():
+        line = f"{b[0]}-b{b[1]} m {m}: baseline L1/L2/L3 {base['L1'] / m:.3f}/{base['L2'] / m:.3f}/{base['L3'] / m:.3f}"
+        for K in ks:
+            st = P.simulate(m, tour, succ, code, wlen, int(root), P.VARIANTS["PL"], kmin=K)
+            assert st["exact"]
+            rem = defaultdict(int)
+            for x in st["skipped_rows"]:
+                rem[cls[x]] += 1
+            T = tot[(b[0], K)]
+            for c in ("L1", "L2", "L3"):
+                T["base_" + c] += base[c]
+                T["rem_" + c] += rem[c]
+            T["m"] += m
+            T["taken"] += st["taken"]
+            line += (f" | K>={K} removed {len(st['skipped_rows'])} L1/L2/L3 "
+                     + "/".join(f"{rem[c] / max(1, len(st['skipped_rows'])):.3f}" for c in ("L1", "L2", "L3")))
+        print(line, flush=True)
+    for (tag, K), T in tot.items():
         m = T["m"]
         mix = {c: T["base_" + c] / m for c in ("L1", "L2", "L3")}
         raw = sum(mix[c] * PRICE[c] for c in mix)
         scale = HOP_NS / raw
         nrem = sum(T["rem_" + c] for c in mix)
         credit = sum(T["rem_" + c] * PRICE[c] * scale for c in mix)
-        print(f"POOLED {tag}: baseline mix " + " ".join(f"{c} {mix[c]:.4f}" for c in mix)
+        print(f"POOLED {tag} PL K>={K}: baseline mix " + " ".join(f"{c} {mix[c]:.4f}" for c in mix)
               + f"; class prices (scaled x{scale:.3f}) " + " ".join(f"{c} {PRICE[c] * scale:.3f}" for c in mix)
               + f" ns; removed reads {nrem} ({nrem / m:.4f} m) mix "
               + " ".join(f"{c} {T['rem_' + c] / max(1, nrem):.4f}" for c in mix)
               + f"; credit {credit / max(1, nrem):.3f} ns a removed read = {credit / m * 26_567_581 / 1e6:.2f} ms x1 "
-              f"(at the flat {HOP_NS:.3f} ns: {nrem / m * 26_567_581 * HOP_NS / 1e6:.2f})")
+              f"(at the flat {HOP_NS:.3f} ns: {nrem / m * 26_567_581 * HOP_NS / 1e6:.2f}); taken copies {T['taken'] / m:.5f} m")
 
 
 if __name__ == "__main__":

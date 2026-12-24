@@ -1,0 +1,879 @@
+{
+ "runs": [
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.25,
+   "accesses": 5516920,
+   "induced_read_KB_block": 1283.2,
+   "induced_write_KB_block": 1281.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     991.8,
+     1010.4
+    ],
+    "tape": [
+     291.4,
+     271.0
+    ],
+    "output": [
+     0.0,
+     890.2
+    ]
+   },
+   "probe": "A",
+   "arm": "shipped",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.25,
+   "accesses": 5516920,
+   "induced_read_KB_block": 655.7,
+   "induced_write_KB_block": 643.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     394.4,
+     413.5
+    ],
+    "tape": [
+     261.3,
+     229.8
+    ],
+    "output": [
+     0.0,
+     888.9
+    ]
+   },
+   "probe": "A",
+   "arm": "om1",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.1906,
+   "accesses": 5397900,
+   "induced_read_KB_block": 813.5,
+   "induced_write_KB_block": 834.2,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     578.3,
+     590.0
+    ],
+    "output": [
+     0.0,
+     890.5
+    ],
+    "tape": [
+     235.2,
+     244.2
+    ]
+   },
+   "probe": "B",
+   "arm": "shipped8",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.1906,
+   "accesses": 5397900,
+   "induced_read_KB_block": 1282.3,
+   "induced_write_KB_block": 1293.2,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     975.3,
+     993.0
+    ],
+    "tape": [
+     307.0,
+     300.2
+    ],
+    "output": [
+     0.0,
+     889.6
+    ]
+   },
+   "probe": "B",
+   "arm": "shipped",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.216,
+   "accesses": 5448776,
+   "induced_read_KB_block": 807.5,
+   "induced_write_KB_block": 826.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     599.0,
+     611.4
+    ],
+    "output": [
+     0.0,
+     890.6
+    ],
+    "tape": [
+     208.5,
+     215.5
+    ]
+   },
+   "probe": "B",
+   "arm": "shipped8",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.216,
+   "accesses": 5448776,
+   "induced_read_KB_block": 1282.6,
+   "induced_write_KB_block": 1290.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "tape": [
+     284.9,
+     274.9
+    ],
+    "scratch": [
+     997.7,
+     1016.0
+    ],
+    "output": [
+     0.0,
+     889.7
+    ]
+   },
+   "probe": "B",
+   "arm": "shipped",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.2493,
+   "accesses": 5515548,
+   "induced_read_KB_block": 808.6,
+   "induced_write_KB_block": 819.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     593.5,
+     606.1
+    ],
+    "tape": [
+     215.1,
+     213.2
+    ],
+    "output": [
+     0.0,
+     891.0
+    ]
+   },
+   "probe": "B",
+   "arm": "shipped8",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.2493,
+   "accesses": 5515548,
+   "induced_read_KB_block": 1282.9,
+   "induced_write_KB_block": 1280.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     991.1,
+     1009.7
+    ],
+    "tape": [
+     291.8,
+     271.2
+    ],
+    "output": [
+     0.0,
+     890.3
+    ]
+   },
+   "probe": "B",
+   "arm": "shipped",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1201.6,
+   "induced_write_KB_block": 1206.7,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     885.2,
+     901.3
+    ],
+    "tape": [
+     316.4,
+     305.4
+    ],
+    "output": [
+     0.0,
+     889.9
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 2240,
+   "l3_MiB": 17.5
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 723.8,
+   "induced_write_KB_block": 698.2,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     440.1,
+     456.6
+    ],
+    "tape": [
+     283.7,
+     241.6
+    ],
+    "output": [
+     0.0,
+     888.8
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 2240,
+   "l3_MiB": 17.5
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1399.2,
+   "induced_write_KB_block": 1327.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     961.3,
+     978.9
+    ],
+    "tape": [
+     437.9,
+     348.2
+    ],
+    "output": [
+     0.0,
+     889.1
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 2048,
+   "l3_MiB": 16.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1260.5,
+   "induced_write_KB_block": 1069.7,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     720.2,
+     737.9
+    ],
+    "tape": [
+     540.3,
+     331.8
+    ],
+    "output": [
+     0.0,
+     888.5
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 2048,
+   "l3_MiB": 16.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1366.3,
+   "induced_write_KB_block": 1348.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     993.4,
+     1011.9
+    ],
+    "tape": [
+     372.9,
+     336.4
+    ],
+    "output": [
+     0.0,
+     890.9
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 1792,
+   "l3_MiB": 14.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1162.3,
+   "induced_write_KB_block": 1069.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     766.0,
+     784.1
+    ],
+    "tape": [
+     396.3,
+     285.3
+    ],
+    "output": [
+     0.0,
+     890.4
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 1792,
+   "l3_MiB": 14.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 524.0,
+   "induced_write_KB_block": 522.5,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     282.6,
+     297.9
+    ],
+    "tape": [
+     241.4,
+     224.6
+    ],
+    "output": [
+     0.0,
+     887.5
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "LRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1001.7,
+   "induced_write_KB_block": 1014.5,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     717.1,
+     731.1
+    ],
+    "tape": [
+     284.6,
+     283.4
+    ],
+    "output": [
+     0.0,
+     889.4
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1174.6,
+   "induced_write_KB_block": 1177.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     881.2,
+     897.4
+    ],
+    "tape": [
+     293.4,
+     279.9
+    ],
+    "output": [
+     0.0,
+     889.9
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 2240,
+   "l3_MiB": 17.5
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 687.4,
+   "induced_write_KB_block": 664.8,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     412.5,
+     428.9
+    ],
+    "tape": [
+     274.9,
+     235.9
+    ],
+    "output": [
+     0.0,
+     889.1
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 2240,
+   "l3_MiB": 17.5
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1387.1,
+   "induced_write_KB_block": 1310.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "tape": [
+     441.8,
+     347.2
+    ],
+    "scratch": [
+     945.3,
+     962.9
+    ],
+    "output": [
+     0.0,
+     889.3
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 2048,
+   "l3_MiB": 16.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1244.5,
+   "induced_write_KB_block": 1055.7,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     709.2,
+     726.6
+    ],
+    "tape": [
+     535.3,
+     329.1
+    ],
+    "output": [
+     0.0,
+     888.8
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 2048,
+   "l3_MiB": 16.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1355.6,
+   "induced_write_KB_block": 1335.6,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     994.8,
+     1013.4
+    ],
+    "tape": [
+     360.8,
+     322.2
+    ],
+    "output": [
+     0.0,
+     891.1
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 1792,
+   "l3_MiB": 14.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 1130.3,
+   "induced_write_KB_block": 1043.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     743.3,
+     761.4
+    ],
+    "tape": [
+     387.0,
+     281.7
+    ],
+    "output": [
+     0.0,
+     890.6
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 1792,
+   "l3_MiB": 14.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 495.0,
+   "induced_write_KB_block": 494.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     264.2,
+     279.2
+    ],
+    "tape": [
+     230.8,
+     215.2
+    ],
+    "output": [
+     0.0,
+     888.0
+    ]
+   },
+   "probe": "C",
+   "arm": "om1",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  },
+  {
+   "policy": "QLRU",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 967.3,
+   "induced_write_KB_block": 977.5,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     707.2,
+     721.5
+    ],
+    "tape": [
+     260.1,
+     256.0
+    ],
+    "output": [
+     0.0,
+     889.5
+    ]
+   },
+   "probe": "C",
+   "arm": "shipped",
+   "sets": 2560,
+   "l3_MiB": 20.0
+  }
+ ],
+ "identifiability": {
+  "LRU": {
+   "shipped": [
+    [
+     14.0,
+     1366.3,
+     1348.3
+    ],
+    [
+     16.0,
+     1399.2,
+     1327.1
+    ],
+    [
+     17.5,
+     1201.6,
+     1206.7
+    ],
+    [
+     20.0,
+     1001.7,
+     1014.5
+    ]
+   ],
+   "om1": [
+    [
+     14.0,
+     1162.3,
+     1069.4
+    ],
+    [
+     16.0,
+     1260.5,
+     1069.7
+    ],
+    [
+     17.5,
+     723.8,
+     698.2
+    ],
+    [
+     20.0,
+     524.0,
+     522.5
+    ]
+   ],
+   "calibrated_l3_MiB": 16.89,
+   "shipped_at_cal": [
+    1282.2,
+    1255.8
+   ],
+   "om1_at_cal": [
+    942.7,
+    849.7
+   ],
+   "removed": 0.2938
+  },
+  "QLRU": {
+   "shipped": [
+    [
+     14.0,
+     1355.6,
+     1335.6
+    ],
+    [
+     16.0,
+     1387.1,
+     1310.1
+    ],
+    [
+     17.5,
+     1174.6,
+     1177.3
+    ],
+    [
+     20.0,
+     967.3,
+     977.5
+    ]
+   ],
+   "om1": [
+    [
+     14.0,
+     1130.3,
+     1043.1
+    ],
+    [
+     16.0,
+     1244.5,
+     1055.7
+    ],
+    [
+     17.5,
+     687.4,
+     664.8
+    ],
+    [
+     20.0,
+     495.0,
+     494.4
+    ]
+   ],
+   "calibrated_l3_MiB": 16.74,
+   "shipped_at_cal": [
+    1282.2,
+    1244.5
+   ],
+   "om1_at_cal": [
+    969.5,
+    862.7
+   ],
+   "removed": 0.2749
+  }
+ },
+ "out_of_sample_8w": {
+  "LRU": {
+   "kappa": 1.1906,
+   "model_10w": [
+    1282.3,
+    1293.2
+   ],
+   "model_8w": [
+    813.5,
+    834.2
+   ],
+   "measured_10w": [
+    1282.2,
+    1155.8
+   ],
+   "measured_8w": [
+    1698.0,
+    1174.6
+   ],
+   "model_change_read": -0.366,
+   "measured_change_read": 0.324
+  },
+  "QLRU": {
+   "kappa": 1.216,
+   "model_10w": [
+    1282.6,
+    1290.9
+   ],
+   "model_8w": [
+    807.5,
+    826.9
+   ],
+   "measured_10w": [
+    1282.2,
+    1155.8
+   ],
+   "measured_8w": [
+    1698.0,
+    1174.6
+   ],
+   "model_change_read": -0.37,
+   "measured_change_read": 0.324
+  },
+  "QLRU-A": {
+   "kappa": 1.2493,
+   "model_10w": [
+    1282.9,
+    1280.9
+   ],
+   "model_8w": [
+    808.6,
+    819.3
+   ],
+   "measured_10w": [
+    1282.2,
+    1155.8
+   ],
+   "measured_8w": [
+    1698.0,
+    1174.6
+   ],
+   "model_change_read": -0.37,
+   "measured_change_read": 0.324
+  }
+ }
+}

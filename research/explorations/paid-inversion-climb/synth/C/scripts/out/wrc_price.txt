@@ -1,65 +1,65 @@
 == all-x1: K=1, sources=all bands, regime=x1
-  pulled 0.3122 of m; eligible rows 0.4607; P lanes per pull 1.345; lines per pull 0.464 (LRU L1 0.086 / L2 0.549 / beyond 0.365); mint pairs/band 0.517, words/band 0.311; extra dictionary misses/row 0.0345
+  pulled 0.3122 of m; eligible rows 0.4607 (in bands with an eligible segment 0.6483); P lanes per pull 1.345; lines per pull 0.464 (LRU L1 0.086 / L2 0.549 / beyond 0.365); mint pairs/band 0.517, words/band 0.311; extra dictionary misses/row 0.0345
   gross saving x1 ms: optimistic 19.79 (2.386 ns), realistic 16.01 (1.93), low 13.60 (1.64)
-    litmap (seal)            floor   0.44   realistic   1.01
+    litmap + F table (seal)  floor   0.56   realistic   1.25
     bucket order             floor   0.00   realistic   0.50
-    band eligibility         floor   0.72   realistic   1.73
-    P test                   floor   1.22   realistic   1.84
+    band classification      floor   1.54   realistic   3.39
+    P test                   floor   1.72   realistic   2.58
     edges[t] gather+patch    floor   2.03   realistic   4.49
     mints (band, c)          floor   0.84   realistic   2.98
     rle1 records             floor   0.00   realistic   0.05
     dictionary growth        floor   0.00   realistic   1.22
     first-touch tax          floor   1.11   realistic   1.54
-  CEILING (opt gross - floors)  13.42 ms x1; with the corrected chase price   9.44
-  REALISTIC (1.3x margin on single-pricer items)  -2.16; no margin   0.64; L249-anchored   1.88; L249-anchored at the low visit price  -0.30
+  CEILING (opt gross - floors)  11.98 ms x1; with L249's measured chase removal (1.39 ns, ID-A's optimistic convention)  10.27; with the corrected chase price (1.10)   8.00
+  REALISTIC (1.3x margin on single-pricer items)  -5.58; no margin  -1.99; L249-anchored   1.88; L249-anchored at the low visit price  -0.30; L249-anchored without separate dictionary and tax charges (L249's measured 1.93 already carries its own)   4.63
   pessimistic gather at LRU-weighted MLP hop prices: 10.94 ms (vs realistic 4.49)
   allowance for ALL added costs to clear the bar: realistic 0.204 ns/row (0.654 ns a pull), optimistic 0.347 ns/row
 == all-dev: K=1, sources=all bands, regime=held-out
-  pulled 0.3049 of m; eligible rows 0.4706; P lanes per pull 1.345; lines per pull 0.446 (LRU L1 0.068 / L2 0.419 / beyond 0.513); mint pairs/band 0.518, words/band 0.291; extra dictionary misses/row 0.0440
+  pulled 0.3049 of m; eligible rows 0.4706 (in bands with an eligible segment 0.6064); P lanes per pull 1.345; lines per pull 0.446 (LRU L1 0.068 / L2 0.419 / beyond 0.513); mint pairs/band 0.518, words/band 0.291; extra dictionary misses/row 0.0440
   gross saving x1 ms: optimistic 19.33 (2.386 ns), realistic 15.63 (1.93), low 13.28 (1.64)
-    litmap (seal)            floor   0.31   realistic   0.74
+    litmap + F table (seal)  floor   0.42   realistic   0.97
     bucket order             floor   0.00   realistic   0.50
-    band eligibility         floor   0.57   realistic   1.37
-    P test                   floor   1.25   realistic   1.88
+    band classification      floor   1.22   realistic   2.69
+    P test                   floor   1.61   realistic   2.42
     edges[t] gather+patch    floor   1.96   realistic   4.39
     mints (band, c)          floor   0.68   realistic   2.39
     rle1 records             floor   0.00   realistic   0.05
     dictionary growth        floor   0.00   realistic   1.56
     first-touch tax          floor   1.08   realistic   1.50
-  CEILING (opt gross - floors)  13.48 ms x1; with the corrected chase price   9.59
-  REALISTIC (1.3x margin on single-pricer items)  -1.28; no margin   1.26; L249-anchored   1.90; L249-anchored at the low visit price  -0.23
+  CEILING (opt gross - floors)  12.35 ms x1; with L249's measured chase removal (1.39 ns, ID-A's optimistic convention)  10.67; with the corrected chase price (1.10)   8.45
+  REALISTIC (1.3x margin on single-pricer items)  -4.00; no margin  -0.82; L249-anchored   1.90; L249-anchored at the low visit price  -0.23; L249-anchored without separate dictionary and tax charges (L249's measured 1.93 already carries its own)   4.95
   pessimistic gather at LRU-weighted MLP hop prices: 12.06 ms (vs realistic 4.39)
   allowance for ALL added costs to clear the bar: realistic 0.190 ns/row (0.624 ns a pull), optimistic 0.329 ns/row
 == lit-x1: K=1, sources=literal bands only, regime=x1
-  pulled 0.2794 of m; eligible rows 0.3931; P lanes per pull 1.327; lines per pull 0.484 (LRU L1 0.079 / L2 0.560 / beyond 0.361); mint pairs/band 0.367, words/band 0.205; extra dictionary misses/row 0.0269
+  pulled 0.2794 of m; eligible rows 0.3931 (in bands with an eligible segment 0.5803); P lanes per pull 1.327; lines per pull 0.484 (LRU L1 0.079 / L2 0.560 / beyond 0.361); mint pairs/band 0.367, words/band 0.205; extra dictionary misses/row 0.0269
   gross saving x1 ms: optimistic 17.71 (2.386 ns), realistic 14.33 (1.93), low 12.17 (1.64)
-    litmap (seal)            floor   0.44   realistic   1.01
+    litmap + F table (seal)  floor   0.56   realistic   1.25
     bucket order             floor   0.00   realistic   0.50
-    band eligibility         floor   0.37   realistic   0.89
-    P test                   floor   1.04   realistic   1.57
+    band classification      floor   0.79   realistic   1.74
+    P test                   floor   1.54   realistic   2.31
     edges[t] gather+patch    floor   1.84   realistic   4.00
     mints (pair table)       floor   0.49   realistic   1.64
     rle1 records             floor   0.00   realistic   0.05
     dictionary growth        floor   0.00   realistic   0.95
     first-touch tax          floor   0.99   realistic   1.38
-  CEILING (opt gross - floors)  12.53 ms x1; with the corrected chase price   8.96
-  REALISTIC (1.3x margin on single-pricer items)   0.35; no margin   2.33; L249-anchored   2.45; L249-anchored at the low visit price   0.50
+  CEILING (opt gross - floors)  11.49 ms x1; with L249's measured chase removal (1.39 ns, ID-A's optimistic convention)   9.96; with the corrected chase price (1.10)   7.93
+  REALISTIC (1.3x margin on single-pricer items)  -2.02; no margin   0.51; L249-anchored   2.45; L249-anchored at the low visit price   0.50; L249-anchored without separate dictionary and tax charges (L249's measured 1.93 already carries its own)   4.78
   pessimistic gather at LRU-weighted MLP hop prices: 10.11 ms (vs realistic 4.00)
   allowance for ALL added costs to clear the bar: realistic 0.141 ns/row (0.505 ns a pull), optimistic 0.268 ns/row
 == lit-dev: K=1, sources=literal bands only, regime=held-out
-  pulled 0.2517 of m; eligible rows 0.3509; P lanes per pull 1.310; lines per pull 0.481 (LRU L1 0.060 / L2 0.458 / beyond 0.482); mint pairs/band 0.333, words/band 0.182; extra dictionary misses/row 0.0398
+  pulled 0.2517 of m; eligible rows 0.3509 (in bands with an eligible segment 0.4862); P lanes per pull 1.310; lines per pull 0.481 (LRU L1 0.060 / L2 0.458 / beyond 0.482); mint pairs/band 0.333, words/band 0.182; extra dictionary misses/row 0.0398
   gross saving x1 ms: optimistic 15.95 (2.386 ns), realistic 12.90 (1.93), low 10.97 (1.64)
-    litmap (seal)            floor   0.31   realistic   0.74
+    litmap + F table (seal)  floor   0.42   realistic   0.97
     bucket order             floor   0.00   realistic   0.50
-    band eligibility         floor   0.25   realistic   0.60
-    P test                   floor   0.93   realistic   1.40
+    band classification      floor   0.53   realistic   1.17
+    P test                   floor   1.29   realistic   1.94
     edges[t] gather+patch    floor   1.66   realistic   3.59
     mints (pair table)       floor   0.35   realistic   1.16
     rle1 records             floor   0.00   realistic   0.05
     dictionary growth        floor   0.00   realistic   1.41
     first-touch tax          floor   0.89   realistic   1.24
-  CEILING (opt gross - floors)  11.57 ms x1; with the corrected chase price   8.35
-  REALISTIC (1.3x margin on single-pricer items)   0.47; no margin   2.22; L249-anchored   1.61; L249-anchored at the low visit price  -0.15
+  CEILING (opt gross - floors)  10.80 ms x1; with L249's measured chase removal (1.39 ns, ID-A's optimistic convention)   9.42; with the corrected chase price (1.10)   7.59
+  REALISTIC (1.3x margin on single-pricer items)  -1.28; no margin   0.88; L249-anchored   1.61; L249-anchored at the low visit price  -0.15; L249-anchored without separate dictionary and tax charges (L249's measured 1.93 already carries its own)   4.25
   pessimistic gather at LRU-weighted MLP hop prices: 10.30 ms (vs realistic 3.59)
   allowance for ALL added costs to clear the bar: realistic 0.087 ns/row (0.348 ns a pull), optimistic 0.202 ns/row
 == K=3 over K=1, all sources, x1: marginal pulls 0.1021 of m, merged-target pulls 0.1280, new (band, word) pairs 0.0327/row

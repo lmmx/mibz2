@@ -11,11 +11,12 @@ the same control decisions, and compares them:
   A. the 16 shared captures: tour words in output order, a production-like dictionary (literal codes 0..255, short
      words <= 16 B inline with garbage padding, LONG words > 16 B as (start, end) into a deduplicated slab), pages of
      256 codes inside the 96 retained-rank segments (as spell_csp_census.py), dst = the block's exact slice;
-  B. a bounded exhaustive domain: every sequence of K <= 4 codes over 14 dictionary words that include the RLE1-edit
-     cases (count-only codes of length 0, LONG-flagged words of length 0, 1, 15 and 16, i.e. a LONG flag that no
-     longer means > 16 B), LONG words of 17, 32, 33, 64, 65, 129 and 300 B, against 13 dst limits from below the
-     true length (both must refuse) through the tight end (the ChunkHit::Long exit, the 16 B reservation, the exact
-     tail) to slack, at page level, and the same sequences as two-page programs at emit level;
+  B. a bounded exhaustive domain: every sequence of K <= 4 codes over 15 codes (14 dictionary words and one literal):
+     inline words of 0 (count-only), 1, 2, 15 and 16 B; LONG-flagged words of 0, 1, 15 and 16 B (a LONG flag that does
+     not mean > 16 B; production never builds one, endpoint/compact_flat.rs:540-569, interval_rle.rs:683-696); LONG
+     words of 17, 33, 64, 65 and 300 B; against up to 13 dst limits from below the true length (both must refuse)
+     through the tight end (the ChunkHit::Long exit, the 16 B reservation, the exact tail) to slack, at page level,
+     and the same sequences as two-page programs (the sequence, then its reverse) at emit level;
   C. the chase side: pi must be injective on codes plus the stop sentinel (stop = min(u32::MAX >> bits, 65535)),
      the sentinel must map to an odd value, all codes of all 233 x1 blocks must fit the i16 tape, and the LONG
      advances the u16 adv table.

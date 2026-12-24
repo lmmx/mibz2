@@ -25,6 +25,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 40433,
 "bands_multi_seg": 481,
+"bands_elig": 1428,
+"lit_bands": 1878,
+"g_l1": 1163,
+"g_l2": 9133,
+"g_miss": 1015,
+"elig_lit_blocked": 8048,
 "mint_words": 803,
 "pulled_by_depth": [
 26648,
@@ -48,15 +54,7 @@
 "total_codes": 2775,
 "over": 0
 },
-"pbits_bytes": 11235,
-"spell": {
-"l1miss_orig": 327,
-"visits_orig": 89874,
-"l1miss_contr": 3382,
-"visits_contr": 63226,
-"dict_codes_orig": 1370,
-"dict_codes_contr": 2173
-}
+"pbits_bytes": 11235
 },
 {
 "tag": "x1-b1",
@@ -84,6 +82,12 @@
 "lost_len": 60,
 "rows_band_multi_seg": 40433,
 "bands_multi_seg": 481,
+"bands_elig": 1428,
+"lit_bands": 1878,
+"g_l1": 1331,
+"g_l2": 10580,
+"g_miss": 1897,
+"elig_lit_blocked": 1745,
 "mint_words": 1997,
 "pulled_by_depth": [
 25210,
@@ -135,6 +139,12 @@
 "lost_len": 109,
 "rows_band_multi_seg": 40433,
 "bands_multi_seg": 481,
+"bands_elig": 1428,
+"lit_bands": 1878,
+"g_l1": 1381,
+"g_l2": 10955,
+"g_miss": 1989,
+"elig_lit_blocked": 315,
 "mint_words": 2598,
 "pulled_by_depth": [
 24903,
@@ -158,15 +168,7 @@
 "total_codes": 4580,
 "over": 0
 },
-"pbits_bytes": 11235,
-"spell": {
-"l1miss_orig": 327,
-"visits_orig": 89874,
-"l1miss_contr": 9590,
-"visits_contr": 55602,
-"dict_codes_orig": 1370,
-"dict_codes_contr": 3968
-}
+"pbits_bytes": 11235
 },
 {
 "tag": "x1-b51",
@@ -194,6 +196,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 101617,
 "bands_multi_seg": 707,
+"bands_elig": 2202,
+"lit_bands": 1977,
+"g_l1": 1362,
+"g_l2": 13325,
+"g_miss": 9733,
+"elig_lit_blocked": 18241,
 "mint_words": 1283,
 "pulled_by_depth": [
 55083,
@@ -217,15 +225,7 @@
 "total_codes": 4605,
 "over": 0
 },
-"pbits_bytes": 23336,
-"spell": {
-"l1miss_orig": 2896,
-"visits_orig": 186686,
-"l1miss_contr": 8310,
-"visits_contr": 131603,
-"dict_codes_orig": 2373,
-"dict_codes_contr": 3656
-}
+"pbits_bytes": 23336
 },
 {
 "tag": "x1-b51",
@@ -253,6 +253,12 @@
 "lost_len": 1,
 "rows_band_multi_seg": 101617,
 "bands_multi_seg": 707,
+"bands_elig": 2202,
+"lit_bands": 1977,
+"g_l1": 1517,
+"g_l2": 11094,
+"g_miss": 17556,
+"elig_lit_blocked": 4171,
 "mint_words": 3463,
 "pulled_by_depth": [
 51472,
@@ -304,6 +310,12 @@
 "lost_len": 29,
 "rows_band_multi_seg": 101617,
 "bands_multi_seg": 707,
+"bands_elig": 2202,
+"lit_bands": 1977,
+"g_l1": 1610,
+"g_l2": 11316,
+"g_miss": 18513,
+"elig_lit_blocked": 668,
 "mint_words": 4984,
 "pulled_by_depth": [
 50922,
@@ -327,15 +339,7 @@
 "total_codes": 8436,
 "over": 0
 },
-"pbits_bytes": 23336,
-"spell": {
-"l1miss_orig": 2896,
-"visits_orig": 186686,
-"l1miss_contr": 27480,
-"visits_contr": 114059,
-"dict_codes_orig": 2373,
-"dict_codes_contr": 7357
-}
+"pbits_bytes": 23336
 },
 {
 "tag": "x1-b106",
@@ -363,6 +367,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 42994,
 "bands_multi_seg": 518,
+"bands_elig": 1750,
+"lit_bands": 2191,
+"g_l1": 1409,
+"g_l2": 9125,
+"g_miss": 1693,
+"elig_lit_blocked": 9669,
 "mint_words": 921,
 "pulled_by_depth": [
 30288,
@@ -386,15 +396,7 @@
 "total_codes": 3431,
 "over": 0
 },
-"pbits_bytes": 12936,
-"spell": {
-"l1miss_orig": 1832,
-"visits_orig": 103485,
-"l1miss_contr": 7428,
-"visits_contr": 73197,
-"dict_codes_orig": 1752,
-"dict_codes_contr": 2673
-}
+"pbits_bytes": 12936
 },
 {
 "tag": "x1-b106",
@@ -422,6 +424,12 @@
 "lost_len": 135,
 "rows_band_multi_seg": 42994,
 "bands_multi_seg": 518,
+"bands_elig": 1750,
+"lit_bands": 2191,
+"g_l1": 1617,
+"g_l2": 10814,
+"g_miss": 2614,
+"elig_lit_blocked": 1942,
 "mint_words": 2285,
 "pulled_by_depth": [
 28622,
@@ -473,6 +481,12 @@
 "lost_len": 218,
 "rows_band_multi_seg": 42994,
 "bands_multi_seg": 518,
+"bands_elig": 1750,
+"lit_bands": 2191,
+"g_l1": 1673,
+"g_l2": 10638,
+"g_miss": 3314,
+"elig_lit_blocked": 318,
 "mint_words": 2997,
 "pulled_by_depth": [
 28347,
@@ -496,15 +510,7 @@
 "total_codes": 5530,
 "over": 0
 },
-"pbits_bytes": 12936,
-"spell": {
-"l1miss_orig": 1832,
-"visits_orig": 103485,
-"l1miss_contr": 14890,
-"visits_contr": 64064,
-"dict_codes_orig": 1752,
-"dict_codes_contr": 4749
-}
+"pbits_bytes": 12936
 },
 {
 "tag": "x1-b160",
@@ -532,6 +538,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 91129,
 "bands_multi_seg": 535,
+"bands_elig": 1230,
+"lit_bands": 1267,
+"g_l1": 1210,
+"g_l2": 10386,
+"g_miss": 4866,
+"elig_lit_blocked": 14120,
 "mint_words": 1001,
 "pulled_by_depth": [
 43819,
@@ -555,15 +567,7 @@
 "total_codes": 2677,
 "over": 0
 },
-"pbits_bytes": 18144,
-"spell": {
-"l1miss_orig": 275,
-"visits_orig": 145151,
-"l1miss_contr": 1856,
-"visits_contr": 101332,
-"dict_codes_orig": 1188,
-"dict_codes_contr": 2189
-}
+"pbits_bytes": 18144
 },
 {
 "tag": "x1-b160",
@@ -591,6 +595,12 @@
 "lost_len": 3,
 "rows_band_multi_seg": 91129,
 "bands_multi_seg": 535,
+"bands_elig": 1230,
+"lit_bands": 1267,
+"g_l1": 1449,
+"g_l2": 12093,
+"g_miss": 6730,
+"elig_lit_blocked": 3094,
 "mint_words": 2538,
 "pulled_by_depth": [
 41286,
@@ -642,6 +652,12 @@
 "lost_len": 8,
 "rows_band_multi_seg": 91129,
 "bands_multi_seg": 535,
+"bands_elig": 1230,
+"lit_bands": 1267,
+"g_l1": 1511,
+"g_l2": 12486,
+"g_miss": 7093,
+"elig_lit_blocked": 649,
 "mint_words": 3506,
 "pulled_by_depth": [
 40731,
@@ -665,15 +681,7 @@
 "total_codes": 5249,
 "over": 0
 },
-"pbits_bytes": 18144,
-"spell": {
-"l1miss_orig": 275,
-"visits_orig": 145151,
-"l1miss_contr": 9553,
-"visits_contr": 87869,
-"dict_codes_orig": 1188,
-"dict_codes_contr": 4694
-}
+"pbits_bytes": 18144
 },
 {
 "tag": "x1-b216",
@@ -701,6 +709,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 43047,
 "bands_multi_seg": 333,
+"bands_elig": 1228,
+"lit_bands": 1594,
+"g_l1": 894,
+"g_l2": 9966,
+"g_miss": 1132,
+"elig_lit_blocked": 7998,
 "mint_words": 678,
 "pulled_by_depth": [
 26468,
@@ -724,15 +738,7 @@
 "total_codes": 2484,
 "over": 0
 },
-"pbits_bytes": 11537,
-"spell": {
-"l1miss_orig": 301,
-"visits_orig": 92290,
-"l1miss_contr": 3326,
-"visits_contr": 65822,
-"dict_codes_orig": 1292,
-"dict_codes_contr": 1970
-}
+"pbits_bytes": 11537
 },
 {
 "tag": "x1-b216",
@@ -760,6 +766,12 @@
 "lost_len": 29,
 "rows_band_multi_seg": 43047,
 "bands_multi_seg": 333,
+"bands_elig": 1228,
+"lit_bands": 1594,
+"g_l1": 1030,
+"g_l2": 11321,
+"g_miss": 2298,
+"elig_lit_blocked": 1684,
 "mint_words": 1747,
 "pulled_by_depth": [
 25056,
@@ -811,6 +823,12 @@
 "lost_len": 55,
 "rows_band_multi_seg": 43047,
 "bands_multi_seg": 333,
+"bands_elig": 1228,
+"lit_bands": 1594,
+"g_l1": 1063,
+"g_l2": 11299,
+"g_miss": 2879,
+"elig_lit_blocked": 317,
 "mint_words": 2427,
 "pulled_by_depth": [
 24784,
@@ -834,15 +852,7 @@
 "total_codes": 4249,
 "over": 0
 },
-"pbits_bytes": 11537,
-"spell": {
-"l1miss_orig": 301,
-"visits_orig": 92290,
-"l1miss_contr": 10070,
-"visits_contr": 58196,
-"dict_codes_orig": 1292,
-"dict_codes_contr": 3719
-}
+"pbits_bytes": 11537
 },
 {
 "tag": "x1-b270",
@@ -870,6 +880,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 184263,
 "bands_multi_seg": 274,
+"bands_elig": 465,
+"lit_bands": 366,
+"g_l1": 1002,
+"g_l2": 3425,
+"g_miss": 20300,
+"elig_lit_blocked": 6849,
 "mint_words": 614,
 "pulled_by_depth": [
 41516,
@@ -893,15 +909,7 @@
 "total_codes": 1343,
 "over": 0
 },
-"pbits_bytes": 24899,
-"spell": {
-"l1miss_orig": 123,
-"visits_orig": 199189,
-"l1miss_contr": 278,
-"visits_contr": 157673,
-"dict_codes_orig": 616,
-"dict_codes_contr": 1230
-}
+"pbits_bytes": 24899
 },
 {
 "tag": "x1-b270",
@@ -929,6 +937,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 184263,
 "bands_multi_seg": 274,
+"bands_elig": 465,
+"lit_bands": 366,
+"g_l1": 1294,
+"g_l2": 4186,
+"g_miss": 22543,
+"elig_lit_blocked": 843,
 "mint_words": 1329,
 "pulled_by_depth": [
 40725,
@@ -980,6 +994,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 184263,
 "bands_multi_seg": 274,
+"bands_elig": 465,
+"lit_bands": 366,
+"g_l1": 1329,
+"g_l2": 4367,
+"g_miss": 22780,
+"elig_lit_blocked": 55,
 "mint_words": 1655,
 "pulled_by_depth": [
 40674,
@@ -1003,15 +1023,7 @@
 "total_codes": 2395,
 "over": 0
 },
-"pbits_bytes": 24899,
-"spell": {
-"l1miss_orig": 123,
-"visits_orig": 199189,
-"l1miss_contr": 2336,
-"visits_contr": 150879,
-"dict_codes_orig": 616,
-"dict_codes_contr": 2271
-}
+"pbits_bytes": 24899
 },
 {
 "tag": "x1-b325",
@@ -1039,6 +1051,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 53375,
 "bands_multi_seg": 508,
+"bands_elig": 1591,
+"lit_bands": 1878,
+"g_l1": 1018,
+"g_l2": 9485,
+"g_miss": 2017,
+"elig_lit_blocked": 10174,
 "mint_words": 924,
 "pulled_by_depth": [
 32905,
@@ -1062,15 +1080,7 @@
 "total_codes": 3273,
 "over": 0
 },
-"pbits_bytes": 14392,
-"spell": {
-"l1miss_orig": 1787,
-"visits_orig": 115129,
-"l1miss_contr": 8394,
-"visits_contr": 82224,
-"dict_codes_orig": 1709,
-"dict_codes_contr": 2633
-}
+"pbits_bytes": 14392
 },
 {
 "tag": "x1-b325",
@@ -1098,6 +1108,12 @@
 "lost_len": 35,
 "rows_band_multi_seg": 53375,
 "bands_multi_seg": 508,
+"bands_elig": 1591,
+"lit_bands": 1878,
+"g_l1": 1197,
+"g_l2": 10678,
+"g_miss": 3443,
+"elig_lit_blocked": 2292,
 "mint_words": 2248,
 "pulled_by_depth": [
 30970,
@@ -1149,6 +1165,12 @@
 "lost_len": 79,
 "rows_band_multi_seg": 53375,
 "bands_multi_seg": 508,
+"bands_elig": 1591,
+"lit_bands": 1878,
+"g_l1": 1255,
+"g_l2": 10842,
+"g_miss": 3861,
+"elig_lit_blocked": 383,
 "mint_words": 2997,
 "pulled_by_depth": [
 30618,
@@ -1172,15 +1194,7 @@
 "total_codes": 5398,
 "over": 0
 },
-"pbits_bytes": 14392,
-"spell": {
-"l1miss_orig": 1787,
-"visits_orig": 115129,
-"l1miss_contr": 16935,
-"visits_contr": 72512,
-"dict_codes_orig": 1709,
-"dict_codes_contr": 4706
-}
+"pbits_bytes": 14392
 },
 {
 "tag": "x1-b379",
@@ -1208,6 +1222,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 86347,
 "bands_multi_seg": 743,
+"bands_elig": 3045,
+"lit_bands": 2788,
+"g_l1": 1442,
+"g_l2": 14850,
+"g_miss": 7591,
+"elig_lit_blocked": 18841,
 "mint_words": 1486,
 "pulled_by_depth": [
 55902,
@@ -1231,15 +1251,7 @@
 "total_codes": 6154,
 "over": 0
 },
-"pbits_bytes": 23893,
-"spell": {
-"l1miss_orig": 9283,
-"visits_orig": 191138,
-"l1miss_contr": 19113,
-"visits_contr": 135236,
-"dict_codes_orig": 3291,
-"dict_codes_contr": 4777
-}
+"pbits_bytes": 23893
 },
 {
 "tag": "x1-b379",
@@ -1267,6 +1279,12 @@
 "lost_len": 41,
 "rows_band_multi_seg": 86347,
 "bands_multi_seg": 743,
+"bands_elig": 3045,
+"lit_bands": 2788,
+"g_l1": 1603,
+"g_l2": 15261,
+"g_miss": 12702,
+"elig_lit_blocked": 4345,
 "mint_words": 3859,
 "pulled_by_depth": [
 52250,
@@ -1318,6 +1336,12 @@
 "lost_len": 148,
 "rows_band_multi_seg": 86347,
 "bands_multi_seg": 743,
+"bands_elig": 3045,
+"lit_bands": 2788,
+"g_l1": 1674,
+"g_l2": 14104,
+"g_miss": 15086,
+"elig_lit_blocked": 786,
 "mint_words": 5573,
 "pulled_by_depth": [
 51559,
@@ -1341,15 +1365,7 @@
 "total_codes": 10436,
 "over": 0
 },
-"pbits_bytes": 23893,
-"spell": {
-"l1miss_orig": 9283,
-"visits_orig": 191138,
-"l1miss_contr": 39756,
-"visits_contr": 117329,
-"dict_codes_orig": 3291,
-"dict_codes_contr": 8864
-}
+"pbits_bytes": 23893
 },
 {
 "tag": "dev-b25",
@@ -1377,6 +1393,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 106713,
 "bands_multi_seg": 684,
+"bands_elig": 2208,
+"lit_bands": 1914,
+"g_l1": 1142,
+"g_l2": 9972,
+"g_miss": 15956,
+"elig_lit_blocked": 19292,
 "mint_words": 1258,
 "pulled_by_depth": [
 60602,
@@ -1400,15 +1422,7 @@
 "total_codes": 4574,
 "over": 0
 },
-"pbits_bytes": 25592,
-"spell": {
-"l1miss_orig": 3068,
-"visits_orig": 204729,
-"l1miss_contr": 8970,
-"visits_contr": 144127,
-"dict_codes_orig": 2383,
-"dict_codes_contr": 3641
-}
+"pbits_bytes": 25592
 },
 {
 "tag": "dev-b25",
@@ -1436,6 +1450,12 @@
 "lost_len": 16,
 "rows_band_multi_seg": 106713,
 "bands_multi_seg": 684,
+"bands_elig": 2208,
+"lit_bands": 1914,
+"g_l1": 1228,
+"g_l2": 10937,
+"g_miss": 20870,
+"elig_lit_blocked": 4527,
 "mint_words": 3102,
 "pulled_by_depth": [
 56698,
@@ -1487,6 +1507,12 @@
 "lost_len": 28,
 "rows_band_multi_seg": 106713,
 "bands_multi_seg": 684,
+"bands_elig": 2208,
+"lit_bands": 1914,
+"g_l1": 1232,
+"g_l2": 10994,
+"g_miss": 22127,
+"elig_lit_blocked": 713,
 "mint_words": 4661,
 "pulled_by_depth": [
 56079,
@@ -1510,15 +1536,7 @@
 "total_codes": 8141,
 "over": 0
 },
-"pbits_bytes": 25592,
-"spell": {
-"l1miss_orig": 3068,
-"visits_orig": 204729,
-"l1miss_contr": 28230,
-"visits_contr": 125576,
-"dict_codes_orig": 2383,
-"dict_codes_contr": 7044
-}
+"pbits_bytes": 25592
 },
 {
 "tag": "dev-b75",
@@ -1546,6 +1564,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 103184,
 "bands_multi_seg": 716,
+"bands_elig": 3103,
+"lit_bands": 2515,
+"g_l1": 1307,
+"g_l2": 10215,
+"g_miss": 17636,
+"elig_lit_blocked": 21077,
 "mint_words": 1554,
 "pulled_by_depth": [
 66788,
@@ -1569,15 +1593,7 @@
 "total_codes": 6377,
 "over": 0
 },
-"pbits_bytes": 28976,
-"spell": {
-"l1miss_orig": 13109,
-"visits_orig": 231807,
-"l1miss_contr": 24573,
-"visits_contr": 165019,
-"dict_codes_orig": 3519,
-"dict_codes_contr": 5073
-}
+"pbits_bytes": 28976
 },
 {
 "tag": "dev-b75",
@@ -1605,6 +1621,12 @@
 "lost_len": 3,
 "rows_band_multi_seg": 103184,
 "bands_multi_seg": 716,
+"bands_elig": 3103,
+"lit_bands": 2515,
+"g_l1": 1398,
+"g_l2": 11920,
+"g_miss": 22461,
+"elig_lit_blocked": 4727,
 "mint_words": 3800,
 "pulled_by_depth": [
 62746,
@@ -1656,6 +1678,12 @@
 "lost_len": 49,
 "rows_band_multi_seg": 103184,
 "bands_multi_seg": 716,
+"bands_elig": 3103,
+"lit_bands": 2515,
+"g_l1": 1445,
+"g_l2": 12045,
+"g_miss": 23732,
+"elig_lit_blocked": 740,
 "mint_words": 5588,
 "pulled_by_depth": [
 62066,
@@ -1679,15 +1707,7 @@
 "total_codes": 10620,
 "over": 0
 },
-"pbits_bytes": 28976,
-"spell": {
-"l1miss_orig": 13109,
-"visits_orig": 231807,
-"l1miss_contr": 47341,
-"visits_contr": 144731,
-"dict_codes_orig": 3519,
-"dict_codes_contr": 9107
-}
+"pbits_bytes": 28976
 },
 {
 "tag": "dev-b175",
@@ -1715,6 +1735,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 107283,
 "bands_multi_seg": 642,
+"bands_elig": 2116,
+"lit_bands": 1840,
+"g_l1": 1178,
+"g_l2": 10984,
+"g_miss": 13824,
+"elig_lit_blocked": 18516,
 "mint_words": 1264,
 "pulled_by_depth": [
 58398,
@@ -1738,15 +1764,7 @@
 "total_codes": 4336,
 "over": 0
 },
-"pbits_bytes": 24360,
-"spell": {
-"l1miss_orig": 3844,
-"visits_orig": 194873,
-"l1miss_contr": 9095,
-"visits_contr": 136475,
-"dict_codes_orig": 2174,
-"dict_codes_contr": 3438
-}
+"pbits_bytes": 24360
 },
 {
 "tag": "dev-b175",
@@ -1774,6 +1792,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 107283,
 "bands_multi_seg": 642,
+"bands_elig": 2116,
+"lit_bands": 1840,
+"g_l1": 1328,
+"g_l2": 11010,
+"g_miss": 19516,
+"elig_lit_blocked": 4198,
 "mint_words": 3236,
 "pulled_by_depth": [
 54785,
@@ -1825,6 +1849,12 @@
 "lost_len": 6,
 "rows_band_multi_seg": 107283,
 "bands_multi_seg": 642,
+"bands_elig": 2116,
+"lit_bands": 1840,
+"g_l1": 1385,
+"g_l2": 11266,
+"g_miss": 20449,
+"elig_lit_blocked": 631,
 "mint_words": 4804,
 "pulled_by_depth": [
 54205,
@@ -1848,15 +1878,7 @@
 "total_codes": 7999,
 "over": 0
 },
-"pbits_bytes": 24360,
-"spell": {
-"l1miss_orig": 3844,
-"visits_orig": 194873,
-"l1miss_contr": 27271,
-"visits_contr": 118596,
-"dict_codes_orig": 2174,
-"dict_codes_contr": 6978
-}
+"pbits_bytes": 24360
 },
 {
 "tag": "dev-b225",
@@ -1884,6 +1906,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 94867,
 "bands_multi_seg": 731,
+"bands_elig": 2795,
+"lit_bands": 2399,
+"g_l1": 1294,
+"g_l2": 10089,
+"g_miss": 16448,
+"elig_lit_blocked": 19586,
 "mint_words": 1407,
 "pulled_by_depth": [
 62218,
@@ -1907,15 +1935,7 @@
 "total_codes": 5532,
 "over": 0
 },
-"pbits_bytes": 26210,
-"spell": {
-"l1miss_orig": 8283,
-"visits_orig": 209678,
-"l1miss_contr": 16295,
-"visits_contr": 147460,
-"dict_codes_orig": 2934,
-"dict_codes_contr": 4341
-}
+"pbits_bytes": 26210
 },
 {
 "tag": "dev-b225",
@@ -1943,6 +1963,12 @@
 "lost_len": 3,
 "rows_band_multi_seg": 94867,
 "bands_multi_seg": 731,
+"bands_elig": 2795,
+"lit_bands": 2399,
+"g_l1": 1461,
+"g_l2": 11508,
+"g_miss": 21070,
+"elig_lit_blocked": 4489,
 "mint_words": 3549,
 "pulled_by_depth": [
 58341,
@@ -1994,6 +2020,12 @@
 "lost_len": 35,
 "rows_band_multi_seg": 94867,
 "bands_multi_seg": 731,
+"bands_elig": 2795,
+"lit_bands": 2399,
+"g_l1": 1462,
+"g_l2": 11878,
+"g_miss": 22156,
+"elig_lit_blocked": 681,
 "mint_words": 5299,
 "pulled_by_depth": [
 57735,
@@ -2017,15 +2049,7 @@
 "total_codes": 9605,
 "over": 0
 },
-"pbits_bytes": 26210,
-"spell": {
-"l1miss_orig": 8283,
-"visits_orig": 209678,
-"l1miss_contr": 37939,
-"visits_contr": 128590,
-"dict_codes_orig": 2934,
-"dict_codes_contr": 8233
-}
+"pbits_bytes": 26210
 },
 {
 "tag": "dev-b275",
@@ -2053,6 +2077,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 110501,
 "bands_multi_seg": 700,
+"bands_elig": 2922,
+"lit_bands": 2337,
+"g_l1": 1435,
+"g_l2": 10367,
+"g_miss": 17218,
+"elig_lit_blocked": 22090,
 "mint_words": 1526,
 "pulled_by_depth": [
 67610,
@@ -2076,15 +2106,7 @@
 "total_codes": 5939,
 "over": 0
 },
-"pbits_bytes": 28494,
-"spell": {
-"l1miss_orig": 11216,
-"visits_orig": 227945,
-"l1miss_contr": 21468,
-"visits_contr": 160335,
-"dict_codes_orig": 3136,
-"dict_codes_contr": 4662
-}
+"pbits_bytes": 28494
 },
 {
 "tag": "dev-b275",
@@ -2112,6 +2134,12 @@
 "lost_len": 1,
 "rows_band_multi_seg": 110501,
 "bands_multi_seg": 700,
+"bands_elig": 2922,
+"lit_bands": 2337,
+"g_l1": 1517,
+"g_l2": 12145,
+"g_miss": 22082,
+"elig_lit_blocked": 5208,
 "mint_words": 3994,
 "pulled_by_depth": [
 63229,
@@ -2163,6 +2191,12 @@
 "lost_len": 7,
 "rows_band_multi_seg": 110501,
 "bands_multi_seg": 700,
+"bands_elig": 2922,
+"lit_bands": 2337,
+"g_l1": 1521,
+"g_l2": 12483,
+"g_miss": 23229,
+"elig_lit_blocked": 889,
 "mint_words": 5879,
 "pulled_by_depth": [
 62418,
@@ -2186,15 +2220,7 @@
 "total_codes": 10522,
 "over": 0
 },
-"pbits_bytes": 28494,
-"spell": {
-"l1miss_orig": 11216,
-"visits_orig": 227945,
-"l1miss_contr": 45742,
-"visits_contr": 139141,
-"dict_codes_orig": 3136,
-"dict_codes_contr": 9015
-}
+"pbits_bytes": 28494
 },
 {
 "tag": "dev-b325",
@@ -2222,6 +2248,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 107908,
 "bands_multi_seg": 697,
+"bands_elig": 3099,
+"lit_bands": 2516,
+"g_l1": 1316,
+"g_l2": 10464,
+"g_miss": 17267,
+"elig_lit_blocked": 21453,
 "mint_words": 1533,
 "pulled_by_depth": [
 66767,
@@ -2245,15 +2277,7 @@
 "total_codes": 6186,
 "over": 0
 },
-"pbits_bytes": 28598,
-"spell": {
-"l1miss_orig": 11698,
-"visits_orig": 228783,
-"l1miss_contr": 22997,
-"visits_contr": 162016,
-"dict_codes_orig": 3312,
-"dict_codes_contr": 4845
-}
+"pbits_bytes": 28598
 },
 {
 "tag": "dev-b325",
@@ -2281,6 +2305,12 @@
 "lost_len": 6,
 "rows_band_multi_seg": 107908,
 "bands_multi_seg": 697,
+"bands_elig": 3099,
+"lit_bands": 2516,
+"g_l1": 1435,
+"g_l2": 12197,
+"g_miss": 21978,
+"elig_lit_blocked": 4849,
 "mint_words": 3833,
 "pulled_by_depth": [
 62650,
@@ -2332,6 +2362,12 @@
 "lost_len": 8,
 "rows_band_multi_seg": 107908,
 "bands_multi_seg": 697,
+"bands_elig": 3099,
+"lit_bands": 2516,
+"g_l1": 1456,
+"g_l2": 12473,
+"g_miss": 23177,
+"elig_lit_blocked": 808,
 "mint_words": 5628,
 "pulled_by_depth": [
 61922,
@@ -2355,15 +2391,7 @@
 "total_codes": 10569,
 "over": 0
 },
-"pbits_bytes": 28598,
-"spell": {
-"l1miss_orig": 11698,
-"visits_orig": 228783,
-"l1miss_contr": 46208,
-"visits_contr": 141379,
-"dict_codes_orig": 3312,
-"dict_codes_contr": 8940
-}
+"pbits_bytes": 28598
 },
 {
 "tag": "dev-b375",
@@ -2391,6 +2419,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 76303,
 "bands_multi_seg": 717,
+"bands_elig": 2082,
+"lit_bands": 2064,
+"g_l1": 1241,
+"g_l2": 14028,
+"g_miss": 5863,
+"elig_lit_blocked": 15442,
 "mint_words": 1241,
 "pulled_by_depth": [
 45368,
@@ -2414,15 +2448,7 @@
 "total_codes": 4240,
 "over": 0
 },
-"pbits_bytes": 18577,
-"spell": {
-"l1miss_orig": 1748,
-"visits_orig": 148615,
-"l1miss_contr": 5999,
-"visits_contr": 103247,
-"dict_codes_orig": 2059,
-"dict_codes_contr": 3300
-}
+"pbits_bytes": 18577
 },
 {
 "tag": "dev-b375",
@@ -2450,6 +2476,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 76303,
 "bands_multi_seg": 717,
+"bands_elig": 2082,
+"lit_bands": 2064,
+"g_l1": 1445,
+"g_l2": 16307,
+"g_miss": 8343,
+"elig_lit_blocked": 3524,
 "mint_words": 3253,
 "pulled_by_depth": [
 42294,
@@ -2501,6 +2533,12 @@
 "lost_len": 2,
 "rows_band_multi_seg": 76303,
 "bands_multi_seg": 717,
+"bands_elig": 2082,
+"lit_bands": 2064,
+"g_l1": 1492,
+"g_l2": 15544,
+"g_miss": 10152,
+"elig_lit_blocked": 506,
 "mint_words": 4732,
 "pulled_by_depth": [
 41848,
@@ -2524,15 +2562,7 @@
 "total_codes": 7868,
 "over": 0
 },
-"pbits_bytes": 18577,
-"spell": {
-"l1miss_orig": 1748,
-"visits_orig": 148615,
-"l1miss_contr": 20823,
-"visits_contr": 88313,
-"dict_codes_orig": 2059,
-"dict_codes_contr": 6791
-}
+"pbits_bytes": 18577
 },
 {
 "tag": "dev-b126",
@@ -2560,6 +2590,12 @@
 "lost_len": 0,
 "rows_band_multi_seg": 110114,
 "bands_multi_seg": 728,
+"bands_elig": 3094,
+"lit_bands": 2500,
+"g_l1": 1092,
+"g_l2": 11052,
+"g_miss": 17001,
+"elig_lit_blocked": 21662,
 "mint_words": 1484,
 "pulled_by_depth": [
 67193,
@@ -2583,15 +2619,7 @@
 "total_codes": 6197,
 "over": 0
 },
-"pbits_bytes": 28989,
-"spell": {
-"l1miss_orig": 13648,
-"visits_orig": 231906,
-"l1miss_contr": 24690,
-"visits_contr": 164713,
-"dict_codes_orig": 3422,
-"dict_codes_contr": 4906
-}
+"pbits_bytes": 28989
 },
 {
 "tag": "dev-b126",
@@ -2619,6 +2647,12 @@
 "lost_len": 18,
 "rows_band_multi_seg": 110114,
 "bands_multi_seg": 728,
+"bands_elig": 3094,
+"lit_bands": 2500,
+"g_l1": 1194,
+"g_l2": 12751,
+"g_miss": 21832,
+"elig_lit_blocked": 4867,
 "mint_words": 3773,
 "pulled_by_depth": [
 63038,
@@ -2670,6 +2704,12 @@
 "lost_len": 41,
 "rows_band_multi_seg": 110114,
 "bands_multi_seg": 728,
+"bands_elig": 3094,
+"lit_bands": 2500,
+"g_l1": 1223,
+"g_l2": 13069,
+"g_miss": 22984,
+"elig_lit_blocked": 780,
 "mint_words": 5548,
 "pulled_by_depth": [
 62337,
@@ -2693,14 +2733,6 @@
 "total_codes": 10469,
 "over": 0
 },
-"pbits_bytes": 28989,
-"spell": {
-"l1miss_orig": 13648,
-"visits_orig": 231906,
-"l1miss_contr": 47940,
-"visits_contr": 143872,
-"dict_codes_orig": 3422,
-"dict_codes_contr": 8970
-}
+"pbits_bytes": 28989
 }
 ]

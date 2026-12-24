@@ -1,0 +1,94 @@
+PMU x1: short 2.977 cyc, 9.621 uops, 11.55 instr (retiring 0.808 of 4-wide, FE-bound slots 0.0043, stall_l1d 0.279 cyc, L1-miss loads 0.0525) | LONG floor 19.44 cyc 49.72 uops | ordering 20.49 cyc 0.825 misp (24.8 cyc each; recovery 5.98, stall_mem 4.16 a misp) | length misp 0.206 | visit 46.81 cyc 1.097 misp
+PMU c00: short 3.021 cyc, 9.620 uops, 11.55 instr (retiring 0.796 of 4-wide, FE-bound slots 0.0041, stall_l1d 0.271 cyc, L1-miss loads 0.0531) | LONG floor 20.59 cyc 49.73 uops | ordering 22.16 cyc 0.909 misp (24.4 cyc each; recovery 5.93, stall_mem 3.82 a misp) | length misp 0.127 | visit 45.69 cyc 1.118 misp
+PMU c07: short 3.010 cyc, 9.620 uops, 11.55 instr (retiring 0.799 of 4-wide, FE-bound slots 0.0041, stall_l1d 0.470 cyc, L1-miss loads 0.0507) | LONG floor 20.66 cyc 49.73 uops | ordering 22.67 cyc 0.930 misp (24.4 cyc each; recovery 5.95, stall_mem 3.79 a misp) | length misp 0.129 | visit 46.26 cyc 1.141 misp
+
+== x1: m 26,567,581 LONG 1,707,792 short 24,859,789 dictionary codes 428,515
+  ceiling     saving   4.53 ms x1 (bar 10.58; 0.43 of it; wall 1.46-1.74 ms)
+        +1.576  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +1.443  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +1.231  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.432  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -0.000  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.154  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.000  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+  realistic   saving   2.49 ms x1 (bar 10.58; 0.24 of it; wall 0.80-0.96 ms)
+        +1.273  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +1.154  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +0.700  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.288  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -0.567  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.301  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.054  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+  pessimistic saving  -0.88 ms x1 (bar 10.58; -0.08 of it; wall -0.28--0.34 ms)
+        +0.764  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +0.577  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +0.437  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.072  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -1.890  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.567  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.272  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+
+== heldout_map: m 47,119,065 LONG 2,420,718 short 44,698,347 dictionary codes 759,995
+  ceiling     saving   7.11 ms x1 (bar 10.58; 0.67 of it; wall 2.29-2.74 ms)
+        +2.870  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +2.280  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +1.851  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.381  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -0.000  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.272  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.000  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+  realistic   saving   3.72 ms x1 (bar 10.58; 0.35 of it; wall 1.20-1.43 ms)
+        +2.289  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +1.824  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +0.992  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.254  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -1.006  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.534  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.097  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+  pessimistic saving  -1.87 ms x1 (bar 10.58; -0.18 of it; wall -0.60--0.72 ms)
+        +1.374  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +0.912  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +0.620  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.064  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -3.352  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -1.005  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.483  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+
+== heldout_dev_captures: m 48,882,335 LONG 2,165,275 short 46,717,060 dictionary codes 788,435
+  ceiling     saving   6.75 ms x1 (bar 10.58; 0.64 of it; wall 2.17-2.60 ms)
+        +3.000  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +2.040  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +1.656  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.341  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -0.000  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.283  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.000  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+  realistic   saving   3.44 ms x1 (bar 10.58; 0.33 of it; wall 1.11-1.33 ms)
+        +2.393  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +1.632  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +0.887  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.227  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -1.043  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -0.554  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.100  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+  pessimistic saving  -2.16 ms x1 (bar 10.58; -0.20 of it; wall -0.69--0.83 ms)
+        +1.436  shl removed: 1 fused uop a short code (24.86 M x1) [PRICED]
+        +0.816  entry branch resolves one indexed L1 load earlier: mispredicts x cycles [UNKNOWN (bound PRICED)]
+        +0.555  LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv [PRICED]
+        +0.057  length-class branches resolve on adv (already loaded): length mispredicts x cycles [UNKNOWN (bound PRICED)]
+        -3.477  chase: pi load on every lane-step (idle lanes included, 1.39 a hop) [UNKNOWN slack]
+        -1.043  capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy [PRICED]
+        -0.501  L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set) [UNKNOWN]
+        -0.000  fallback (i16 tape, u16 LONG advance): no x1 block [PROVED (chase_side check)]
+
+mechanism bound (shl at the measured issue rate, 5/6-cycle earlier resolution of every entry/length mispredict, the 9-uop decode at the LONG floor's rate): 4.68 ms x1 against the bar 10.58
+for scale: every LONG entry and length mispredict made free (not this mechanism): 8.96 ms x1
+inventor: ceiling 3.0, realistic 1.2, pessimistic -1.1 ms x1

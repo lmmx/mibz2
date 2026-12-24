@@ -1,0 +1,51 @@
+binary /home/user/scratch/pic/arms/base/target-default/release/examples/pic_call
+sha256 963f35af0c8d2d992f8a75810f3c0e39addc19c1a2f32812c18b242f4d78a7a4
+
+short loop 0x323e0..0x3240f: 11 instructions, 9 fused uops
+  0x323e0  shl r11d,0x4   <- slot index x16 (S2: scale-8 address on 2i)
+  0x323e4  vmovups xmm0,XMMWORD PTR [rbx+r11*1]
+  0x323ea  vmovups XMMWORD PTR [r9],xmm0
+  0x323ef  add r9,rax
+  0x323f2  add rdx,0x2
+  0x323f6  cmp rdx,r15
+  0x323f9  jae 32585 <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x205>
+  0x323ff  movzx r11d,WORD PTR [rdx]   <- tape load (code)
+  0x32403  movzx eax,BYTE PTR [rbp+r11*1+0x0]   <- widths[w]: dependent indexed L1 load in front of the LONG test (S2: test/js on the code)
+  0x32409  cmp rax,0xff
+  0x3240f  jne 323e0 <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x60>   <- LONG test = back-edge, waits on tape -> widths
+
+LONG path 0x32411..0x32482 (to the copy-class dispatch): 31 instructions, 26 fused uops
+  0x32411  mov eax,r11d   <- removed by pre-validated src/adv
+  0x32414  shl eax,0x4   <- removed by pre-validated src/adv
+  0x32417  mov r10d,DWORD PTR [rbx+rax*1]
+  0x3241b  mov eax,DWORD PTR [rbx+rax*1+0x4]   <- removed by pre-validated src/adv
+  0x3241f  cmp QWORD PTR [rsp+0x68],rax   <- removed by pre-validated src/adv
+  0x32424  setb bl   <- removed by pre-validated src/adv
+  0x32427  cmp eax,r10d   <- removed by pre-validated src/adv
+  0x3242a  jb 3253b <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x1bb>   <- removed by pre-validated src/adv
+  0x32430  test bl,bl   <- removed by pre-validated src/adv
+  0x32432  jne 325bf <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x23f>   <- removed by pre-validated src/adv
+  0x32438  mov r12,rdx
+  0x3243b  sub r12,rsi
+  0x3243e  shr r12,1
+  0x32441  mov rbx,r9
+  0x32444  sub rbx,r8
+  0x32447  sub rax,r10   <- removed by pre-validated src/adv
+  0x3244a  lea r14,[rax+rbx*1]
+  0x3244e  cmp r14,QWORD PTR [rsp+0x70]
+  0x32453  ja 32594 <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x214>
+  0x32459  mov r13,r15
+  0x3245c  mov r15,r12
+  0x3245f  not r15
+  0x32462  add r15,rcx
+  0x32465  shl r15,0x4
+  0x32469  add r15,r14
+  0x3246c  cmp r15,QWORD PTR [rsp+0x78]
+  0x32471  ja 32594 <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x214>
+  0x32477  mov r15,r13
+  0x3247a  add r10,QWORD PTR [rsp+0x60]   <- removed by pre-validated src/adv
+  0x3247f  cmp eax,0x41
+  0x32482  jae 324d3 <mibz2::open::out_tail_tour::spell_inline_long_avx2+0x153>
+removed: 11 instructions, 9 fused uops (+ conditional: 0x32484 cmp eax,0xf, 0x32527 mov rbx,QWORD PTR [rsp+0x50])
+
+chase run_out_u16_const_bits::<17,12> inner loop 0x53ed0..0x540d3: 101 instructions, 12 links loads, GPRs used 16/16: r10 r11 r12 r13 r14 r15 r8 r9 rax rbp rbx rcx rdi rdx rsi rsp

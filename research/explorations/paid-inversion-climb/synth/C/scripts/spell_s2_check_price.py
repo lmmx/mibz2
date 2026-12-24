@@ -104,9 +104,20 @@ def heldout_regimes(cen, p):
 # case parameters: ceiling (every cost at its floor, every saving at its mechanism bound), realistic, pessimistic
 CASES = {
     "ceiling": dict(shl="prop", entry_dc=5.0, long_uops="prop", len_dc=6.0, chase=0.0, build="floor", l1=0.0),
-    "realistic": dict(shl=0.25, entry_dc=4.0, long_uops=2.25, len_dc=4.0, chase=0.075, build="branchfree", l1=0.01),
-    "pessimistic": dict(shl=0.15, entry_dc=2.0, long_uops=1.5, len_dc=1.0, chase=0.25, build="branchy", l1=0.05),
+    "realistic": dict(shl=0.25, entry_dc=4.0, long_uops=2.0, len_dc=4.0, chase=0.075, build="branchfree", l1=0.01),
+    "pessimistic": dict(shl=0.15, entry_dc=2.0, long_uops=1.25, len_dc=1.0, chase=0.25, build="branchy", l1=0.05),
 }
+# long_uops realistic: 9 removed fused uops at the 4-wide issue rate (2.25 cycles) less one predicted LONG-path check of
+# an adv sentinel for words > 65,535 B (u16 adv; the shipped long_slot is u32), 0.25 cycles. Pessimistic: 5 effective.
+# entry_dc: the removed widths load is an indexed L1 load (5 cycles, map/prices.md rand_hop_l1_32k); realistic 4 allows
+# load-port contention (3 loads a short code). len_dc: post-recovery the shipped length class waits mov/shl/load/sub
+# (about 7 cycles) while S2's adv is loaded before the entry branch; ceiling 6.
+# chase (cycles a lane-step): ceiling 0 (pi applied where codes are packed, or the load hides in MLP slack);
+# realistic 0.075 (one L1 load uop off the hop chain, stack-resident table: all 16 GPRs are live, spell_s2_check_asm.py);
+# pessimistic 0.25 (a lane spilled or the table base rematerialised; L275 memory-held lane 0.4-0.7 ns a hop).
+# build (cycles a dictionary code): floor 7 uops at 4/cycle (class test, pi store, adv store, LONG descriptor store, loop);
+# realistic 12 uops at IPC 3.5 (slot copy or in-place 2c numbering, validation); pessimistic adds a 25% class
+# mispredict (LONG is 24.9% of dictionary codes, seal order is data-dependent) at prices.md branch_miss.
 LANE_STEPS_PER_HOP = 1 / (1 - 0.28)        # 26.8-28.7% idle lane-steps (chase-lane-drain); idle lanes run the body
 LONG_DECODE_UOPS = 9                       # spell_s2_check_asm.py: long_word decode removed by pre-validated src/adv
 BRANCH_MISS_CYC = 3.65 * GHZ               # prices.md branch_miss (10t) in cycles

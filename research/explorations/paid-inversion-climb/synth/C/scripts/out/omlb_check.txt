@@ -7,3 +7,21 @@
 [F] late_no_settled: {'finishes_checked': 18056, 'wrong_dispatch': 4785, 'shortest_counterexample': {'sequence': ['PROG_REF_FIN_pre', 'PROG_OK'], 'at': 'PROG_OK', 'intended': 'program', 'dispatched': 'settled'}}
 [F] late_literal: {'finishes_checked': 18056, 'wrong_dispatch': 5367, 'shortest_counterexample': {'sequence': ['PROG_OK', 'PROG_REF_INV_pre'], 'at': 'PROG_REF_INV_pre', 'intended': 'runs', 'dispatched': 'program'}}
 total 0 s
+[A] inventor pool: Buffers 28 -> 25 late; makespan 139.241 ms; own finishes 548/932; pending mean 6.41
+[A] shipped      QLRU   k 1.2000: R 1258.3 W 1266.8 {'input': [51.3, 0.0], 'scratch': [975.5, 993.5], 'tape': [282.8, 273.3], 'output': [0.0, 889.7]}
+[A] shipped-late QLRU   k 1.2000: R 1177.0 W 1188.5 {'input': [51.3, 0.0], 'scratch': [951.0, 968.7], 'tape': [226.0, 219.8], 'output': [0.0, 889.7]}
+[A] shipped      QLRU   k 1.2500: R 1332.9 W 1341.1 {'input': [51.3, 0.0], 'tape': [288.7, 277.9], 'scratch': [1044.2, 1063.2], 'output': [0.0, 889.7]}
+[A] shipped-late QLRU   k 1.2500: R 1252.9 W 1264.2 {'input': [51.3, 0.0], 'scratch': [1021.7, 1040.3], 'tape': [231.2, 223.9], 'output': [0.0, 889.8]}
+[A] shipped      QLRU-A k 1.2500: R 1283.2 W 1281.4 {'input': [51.3, 0.0], 'scratch': [991.8, 1010.4], 'tape': [291.4, 271.0], 'output': [0.0, 890.2]}
+[A] shipped-late QLRU-A k 1.2500: R 1197.4 W 1202.5 {'input': [51.3, 0.0], 'scratch': [965.3, 983.6], 'tape': [232.1, 218.9], 'output': [0.0, 890.2]}
+[A] shipped      QLRU   k 1.0613: R 1054.9 W 1064.7 {'input': [51.3, 0.0], 'scratch': [787.7, 803.1], 'tape': [267.2, 261.6], 'output': [0.0, 889.6]}
+[A] shipped-late QLRU   k 1.0613: R 973.6 W 985.1 {'input': [51.3, 0.0], 'scratch': [760.9, 775.9], 'tape': [212.7, 209.2], 'output': [0.0, 889.6]}
+[A] #3940 QLRU kappa 1.0613: LateBuffer removes 0.0759
+[A] committed interpolation: {'LRU': {'kappa_cal': 1.1906, 'removed': 0.0604, 'removed_R': 0.0606, 'footprint_ok': True}, 'QLRU': {'kappa_cal': 1.216, 'removed': 0.0617, 'removed_R': 0.0631, 'footprint_ok': True}, 'QLRU-A': {'kappa_cal': 1.2494, 'removed': 0.0643, 'removed_R': 0.0669, 'footprint_ok': True}, 'SRRIP': {'kappa_cal': 1.4754, 'removed': 0.0738, 'removed_R': 0.0753, 'footprint_ok': False}}
+[A] inventor prices reproduced: ceiling (fc) 1.66, SRRIP 1.9, realistic 1.09, low 0.69
+total 233 s
+[C] inventor stream, FA-LRU: {'kappa_cal': 1.109, 'shipped': [1282.2, 1297.9], 'late': [1223.5, 1238.9], 'removed': 0.0456, 'removed_R': 0.0458} (29 s)
+[C] own stream (dictionary by swap), FA-LRU: {'kappa_cal': 1.1609, 'shipped': [1282.2, 1285.8], 'late': [1216.2, 1220.5], 'removed': 0.0511, 'removed_R': 0.0514} (48 s)
+[C] own stream, inventor's QLRU-A class: {'kappa_cal': 1.1615, 'shipped': [1282.2, 1187.9], 'late': [1226.0, 1139.2], 'removed': 0.0425, 'removed_R': 0.0438} (221 s)
+[C] #3940 (no run records), own stream FA-LRU at kappa 1.1609: {'kappa': 1.1609, 'shipped': [997.6, 1004.6], 'late': [932.1, 938.7], 'removed': 0.0656, 'pool_scale': 0.7797}
+total 312 s

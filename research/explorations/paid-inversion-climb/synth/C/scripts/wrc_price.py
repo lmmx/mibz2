@@ -40,7 +40,7 @@ def ratios(res, grp, K):
     g = s("g_l1") + s("g_l2") + s("g_miss")
     sp = [r for r in rows if "spell" in r]
     extra_miss = (sum(r["spell"]["l1miss_contr"] - r["spell"]["l1miss_orig"] for r in sp) / m) if sp else None
-    return dict(P=s("pulled") / m, E=s("rows_elig") / m, bands_per_row=bands / m,
+    return dict(P=s("pulled") / m, E=s("rows_elig") / m, Eb=s("rows_elig_bands") / m, bands_per_row=bands / m,
                 LB=s("lit_bands") / bands, BE=s("bands_elig") / bands, SE=s("seg_elig") / bands,
                 BWP=s("bands_with_pull") / bands, MP=s("mint_pairs") / bands, MW=s("mint_words") / bands,
                 G=1 + s("elig_lit_blocked") / s("pulled"), Lp=s("lines_pulled") / s("pulled"),
@@ -53,15 +53,21 @@ def price(r, grp, variant):
     B = BANDS_X1 / M_X1 if grp == "x1" else r["bands_per_row"]
     P, E = r["P"], r["E"]
     it = {}
-    # 1. LitMap at seal: one bit range per literal band, plus the per-block clear of m/8 bytes
-    it["litmap (seal)"] = (r["LB"] * B * 1.0 + 0.125 * 0.006, r["LB"] * B * 2.0 + 0.125 * 0.05)
+    # 1. LitMap at seal: one bit range per literal band, the per-block clear of m/8 bytes, and a 1K-entry
+    #    two-level F table per block (F of a row = its ret_start bucket; about 1 us a block, 233 blocks)
+    ftab = 233 * 1.0e3 / M_X1
+    it["litmap + F table (seal)"] = (r["LB"] * B * 1.0 + 0.125 * 0.006 + ftab * 0.5,
+                                     r["LB"] * B * 2.0 + 0.125 * 0.05 + ftab)
     # 2. descending-rank bucket order (a permutation of the 256-bucket loop); locality effect UNKNOWN
     it["bucket order"] = (0.0, 0.5e6 / M_X1)
-    # 3. per-band eligibility: first/last target F and a rank compare, a data-dependent branch
+    # 3. band classification: F of the first and last target (two F-table loads), rank compares, a lane
+    #    mask per segment (branch-free), and one data-dependent branch "any eligible lane" per band
     nb = B if variant == "all" else r["LB"] * B   # litsrc: only literal bands (a seal-time list per byte)
-    it["band eligibility"] = (nb * (0.5 + 0.10 * BR), nb * (1.0 + 0.30 * BR))
-    # 4. P bit gather and test on every row of an eligible segment
-    it["P test"] = (E * GATHER_EL[0], E * GATHER_EL[1])
+    it["band classification"] = (nb * (1.5 + 0.10 * BR), nb * (3.0 + 0.30 * BR))
+    # 4. P bit gather and test on every row of a band that has an eligible segment (ineligible segments of
+    #    such a band run with a zero mask)
+    Eb = r["Eb"]
+    it["P test"] = (Eb * GATHER_EL[0], Eb * GATHER_EL[1])
     # 5. edges[t] gather + blend for every P lane (pulled and blocked); realistic = L249's measured patch
     gfl = P * (r["G"] * GATHER_EL[0] + r["Lp"] * (1 - r["l1"]) * LINE_FLOOR)
     greal = P * (L249_PATCH + (r["G"] - 1) * GATHER_EL[1])
@@ -108,11 +114,14 @@ def main():
                             est_low_anchored=ms(g_low - anch + TAX[1] * (g_real - g_low)),
                             ceiling_corrected_chase=ms(P * (1.10 + 0.557 + 0.22) - (fl - TAX[0] * g_opt)
                                                        - TAX[0] * P * (1.10 + 0.557 + 0.22)),
+                            ceiling_l249_chase=ms(P * (1.39 + 0.557 + 0.22) - (fl - TAX[0] * g_opt)
+                                                  - TAX[0] * P * (1.39 + 0.557 + 0.22)),
+                            est_anchored_no_dict_tax=ms(g_real - (anch - it["dictionary growth"][1] - TAX[1] * g_real)),
                             gather_lru_pessimistic=ms(lru), allowance_real_ns_per_row=(g_real - BAR * 1e6 / M_X1),
                             allowance_opt_ns_per_row=(g_opt - BAR * 1e6 / M_X1))
             print(f"== {key}: K=1, sources={'all bands' if variant == 'all' else 'literal bands only'}, "
                   f"regime={'x1' if grp == 'x1' else 'held-out'}")
-            print(f"  pulled {P:.4f} of m; eligible rows {r['E']:.4f}; P lanes per pull {r['G']:.3f}; lines per pull "
+            print(f"  pulled {P:.4f} of m; eligible rows {r['E']:.4f} (in bands with an eligible segment {r['Eb']:.4f}); P lanes per pull {r['G']:.3f}; lines per pull "
                   f"{r['Lp']:.3f} (LRU L1 {r['l1']:.3f} / L2 {r['l2']:.3f} / beyond {r['l3']:.3f}); mint pairs/band "
                   f"{r['MP']:.3f}, words/band {r['MW']:.3f}; extra dictionary misses/row {r['extra_miss']:.4f}")
             print(f"  gross saving x1 ms: optimistic {ms(g_opt):.2f} (2.386 ns), realistic {ms(g_real):.2f} (1.93), "
@@ -120,11 +129,14 @@ def main():
             for k, (a, b) in it.items():
                 print(f"    {k:24s} floor {ms(a):6.2f}   realistic {ms(b):6.2f}")
             print(f"    {'first-touch tax':24s} floor {ms(TAX[0] * g_opt):6.2f}   realistic {ms(TAX[1] * g_real):6.2f}")
-            print(f"  CEILING (opt gross - floors) {ms(g_opt - fl):6.2f} ms x1; with the corrected chase price "
-                  f"{out[key]['ceiling_corrected_chase']:6.2f}")
+            print(f"  CEILING (opt gross - floors) {ms(g_opt - fl):6.2f} ms x1; with L249's measured chase removal "
+                  f"(1.39 ns, ID-A's optimistic convention) {out[key]['ceiling_l249_chase']:6.2f}; with the corrected "
+                  f"chase price (1.10) {out[key]['ceiling_corrected_chase']:6.2f}")
             print(f"  REALISTIC (1.3x margin on single-pricer items) {ms(g_real - real):6.2f}; no margin "
                   f"{ms(g_real - real_nomargin):6.2f}; L249-anchored {ms(g_real - anch):6.2f}; "
-                  f"L249-anchored at the low visit price {out[key]['est_low_anchored']:6.2f}")
+                  f"L249-anchored at the low visit price {out[key]['est_low_anchored']:6.2f}; L249-anchored without "
+                  f"separate dictionary and tax charges (L249's measured 1.93 already carries its own) "
+                  f"{out[key]['est_anchored_no_dict_tax']:6.2f}")
             print(f"  pessimistic gather at LRU-weighted MLP hop prices: {ms(lru):.2f} ms (vs realistic "
                   f"{ms(it['edges[t] gather+patch'][1]):.2f})")
             print(f"  allowance for ALL added costs to clear the bar: realistic {g_real - BAR * 1e6 / M_X1:.3f} ns/row "

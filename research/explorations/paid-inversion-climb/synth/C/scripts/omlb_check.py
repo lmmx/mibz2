@@ -556,8 +556,6 @@ def exactness():
 def main():
     secs = [a for a in sys.argv[1:] if len(a) == 1] or list("ABCDEF")
     res = json.load(open(JSON_OUT)) if os.path.exists(JSON_OUT) else {}
-    if "A" not in secs or len(secs) < 6:
-        pass
     t00 = time.time()
 
     if "A" in secs:

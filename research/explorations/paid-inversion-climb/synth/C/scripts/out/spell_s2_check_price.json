@@ -195,9 +195,9 @@
    },
    "realistic": {
     "case": "realistic",
-    "saving_ms": 2.58,
+    "saving_ms": 2.493,
     "shl_cyc": 0.25,
-    "long_uops_cyc": 2.25,
+    "long_uops_cyc": 2.0,
     "items": [
      [
       "shl removed: 1 fused uop a short code (24.86 M x1)",
@@ -211,7 +211,7 @@
      ],
      [
       "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
-      -0.787,
+      -0.7,
       "PRICED"
      ],
      [
@@ -243,9 +243,9 @@
    },
    "pessimistic": {
     "case": "pessimistic",
-    "saving_ms": -0.791,
+    "saving_ms": -0.878,
     "shl_cyc": 0.15,
-    "long_uops_cyc": 1.5,
+    "long_uops_cyc": 1.25,
     "items": [
      [
       "shl removed: 1 fused uop a short code (24.86 M x1)",
@@ -259,7 +259,7 @@
      ],
      [
       "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
-      -0.525,
+      -0.437,
       "PRICED"
      ],
      [
@@ -341,9 +341,9 @@
    },
    "realistic": {
     "case": "realistic",
-    "saving_ms": 3.848,
+    "saving_ms": 3.724,
     "shl_cyc": 0.25,
-    "long_uops_cyc": 2.25,
+    "long_uops_cyc": 2.0,
     "items": [
      [
       "shl removed: 1 fused uop a short code (24.86 M x1)",
@@ -357,7 +357,7 @@
      ],
      [
       "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
-      -1.116,
+      -0.992,
       "PRICED"
      ],
      [
@@ -389,9 +389,9 @@
    },
    "pessimistic": {
     "case": "pessimistic",
-    "saving_ms": -1.746,
+    "saving_ms": -1.87,
     "shl_cyc": 0.15,
-    "long_uops_cyc": 1.5,
+    "long_uops_cyc": 1.25,
     "items": [
      [
       "shl removed: 1 fused uop a short code (24.86 M x1)",
@@ -405,7 +405,7 @@
      ],
      [
       "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
-      -0.744,
+      -0.62,
       "PRICED"
      ],
      [
@@ -487,9 +487,9 @@
    },
    "realistic": {
     "case": "realistic",
-    "saving_ms": 3.553,
+    "saving_ms": 3.442,
     "shl_cyc": 0.25,
-    "long_uops_cyc": 2.25,
+    "long_uops_cyc": 2.0,
     "items": [
      [
       "shl removed: 1 fused uop a short code (24.86 M x1)",
@@ -503,7 +503,7 @@
      ],
      [
       "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
-      -0.998,
+      -0.887,
       "PRICED"
      ],
      [
@@ -535,9 +535,9 @@
    },
    "pessimistic": {
     "case": "pessimistic",
-    "saving_ms": -2.047,
+    "saving_ms": -2.158,
     "shl_cyc": 0.15,
-    "long_uops_cyc": 1.5,
+    "long_uops_cyc": 1.25,
     "items": [
      [
       "shl removed: 1 fused uop a short code (24.86 M x1)",
@@ -551,7 +551,7 @@
      ],
      [
       "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
-      -0.665,
+      -0.555,
       "PRICED"
      ],
      [

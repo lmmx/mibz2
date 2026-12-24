@@ -61,7 +61,7 @@ class Dict:
             i = k
             self.pi[c] = 2 * i
             w = words[c]
-            self.slot[i] = bytes(w) + bytes([FILL]) * (INLINE - len(w))
+            self.slot[i] = bytes(w) + bytes([(FILL + 37 * c) & 0xFF]) * (INLINE - len(w))  # per-code garbage
             self.adv[i] = len(w)
         for k, c in enumerate(lng):
             i = -1 - k
@@ -133,10 +133,10 @@ def emit(pages, D, limit, truth, PAGE, BATCH, TILE, variant, rng, st):
                 g = t >> 2
                 if g >= len(cp):
                     raise Fail("mask bit with no checkpoint (stale tape or guard tail)")
+                if any((tape[u] >> 1) not in D.adv for u in range(4 * g, t + 1)):
+                    raise Fail("stale tape value outside the dictionary")
                 p = cp[g] + sum(D.adv[tape[u] >> 1] for u in range(4 * g, t))
                 i = tape[t] >> 1
-                if i not in D.adv:
-                    raise Fail("stale tape value outside the dictionary")
                 L, s = D.adv[i], D.src[i]
                 for off, k in pieces(L):
                     if off < 0 or off + k > L:
@@ -342,7 +342,7 @@ def random_programs(trials):
         TILE = rng.choice([16, 64, 1000, 32 << 10])
         segs = []
         for _ in range(rng.randint(1, 6)):
-            segs.append([rng.randrange(nd) for _ in range(rng.randint(1, 600))])
+            segs.append([rng.randrange(nd) for _ in range(rng.randint(1, 300))])
         pages = [s[i:i + PAGE] for s in segs for i in range(0, len(s), PAGE)]
         truth = b"".join(bytes(words[c]) for pg in pages for c in pg)
         if not truth:

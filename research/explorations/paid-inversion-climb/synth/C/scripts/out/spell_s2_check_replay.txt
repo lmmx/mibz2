@@ -1,0 +1,4 @@
+chase side: {"codes": 3891, "longc": 885, "ratio_signed_field": 0.4749755859375, "tape_max": 6010, "tape_min": -1770, "blocks": 233, "i16_ok": true}
+exhaustive: {"cases": 584613, "ship_refuse": 71469, "ship_ok": 513144, "mismatch_flag": 0, "mismatch_len": 0, "writes_differ_flag": 0, "emit_cases": 108480, "emit_mismatch": 0, "first_bad": null, "shipped_long_exit": 129831, "shipped_tail_codes": 782896, "shipped_slow_page": 149048} (5 s)
+capture edge paths (shipped): {"long_exit": 129833, "tail_codes": 793675, "slow_page": 149098}
+captures: 16/16 flag rule identical (bytes and write count), 16/16 len rule identical bytes; shipped exact 16; all True (8 s)
