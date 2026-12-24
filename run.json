@@ -5,11 +5,11 @@
   "custodian": "5c3300b132fc55eb",
   "custody_deadline": "2026-12-24T09:10:13Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, all started, no refill; 08:05Z: all four measured mechanisms are STOP, research records awaiting CI before their authors merge: #3970 (owned-huge-first-touch), #3975 (chase-lane-drain), #3972 (crc-sparse-frobenius-fold and a chase hidden under spelling); holds still live; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3, all started, no refill; peer 3 complete: #3972 merged 9eaca3b5, both holds released, depart exit 0, verified terminally retired (archive_session refused to a project thread, 2026-12-24T083413Z-a7b291.md); peers 1 and 2 await CI on #3970 and #3975 with holds live; native archives=0; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T07:10:13Z",
   "state": "draining",
   "unarchived": 3,
-  "updated_at": "2026-12-24T08:05:52Z"
+  "updated_at": "2026-12-24T08:34:18Z"
 }
