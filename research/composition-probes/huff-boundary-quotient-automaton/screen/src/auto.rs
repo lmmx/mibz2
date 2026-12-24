@@ -109,3 +109,68 @@ impl Code {
         v
     }
 }
+
+/// `off` of the absorbing state: makes any cell ending in it fail its length check
+const OFF_TRAP: u8 = 120;
+
+pub struct Auto {
+    /// for each stream byte, the next state (a nibble) of each of 16 states
+    pub f: [u64; 256],
+    /// the root LUT with every slow entry zero and index 1023 (the padding) a no-op
+    pub lut: [u32; 1024],
+    /// `lut` relaid for cells: symbols in the low 24 bits, `cnt << 6 | bits` in the top byte
+    pub cell: [u32; 1024],
+    /// the state after `m <= 8` bits `y` read from a codeword start, at `1 << m | y`
+    pub w: [u8; 512],
+    /// each state's codeword start against its boundary, plus 8
+    pub off: [u8; 16],
+    pub ok: bool,
+}
+
+impl Default for Auto {
+    fn default() -> Self {
+        Auto { f: [0; 256], lut: [0; 1024], cell: [0; 1024], w: [0; 512], off: [0; 16], ok: false }
+    }
+}
+
+impl Auto {
+    /// The reference builder (one bit at a time; not the one to price)
+    pub fn build(&mut self, h: &Huff) {
+        let c = Code::of(h);
+        let (end, lmax) = *c.iv.last().unwrap();
+        // the all-ones codeword is the longest: 9 or fewer ones of padding hold no codeword
+        self.ok = h.multi && !(end == 1 << TOP && lmax < 10);
+        if !self.ok {
+            return;
+        }
+        let keep: Vec<St> = c.states().into_iter().map(|x| x.0)
+            .filter(|s| match s { St::Rest(r) => *r <= 8, St::Mid(d, _) => *d <= 8, St::Trap => false })
+            .take(15).collect();
+        let id = |s: St| keep.iter().position(|&k| k == s).unwrap_or(15) as u8;
+        self.off = [OFF_TRAP; 16];
+        for (i, s) in keep.iter().enumerate() {
+            self.off[i] = match s { St::Rest(r) => 8 + r, St::Mid(d, _) => 8 - d, St::Trap => OFF_TRAP };
+        }
+        for x in 0..256u32 {
+            let mut e = 15u64 << 60;
+            for (i, &s) in keep.iter().enumerate() {
+                let mut s = s;
+                for k in (0..8).rev() { s = c.step(s, x >> k & 1); }
+                e |= (id(s) as u64) << (4 * i);
+            }
+            self.f[x as usize] = e;
+        }
+        for m in 0..=8u32 { for y in 0..1u32 << m {
+            let mut s = St::Rest(0);
+            for k in (0..m).rev() { s = c.step(s, y >> k & 1); }
+            self.w[(1 << m | y) as usize] = id(s);
+        }}
+        for (d, &e) in self.lut.iter_mut().zip(&h.lut) {
+            *d = if e >> 30 != 0 { e } else { 0 };
+        }
+        self.lut[1023] = 0;
+        for (d, &e) in self.cell.iter_mut().zip(&self.lut) {
+            *d = (e >> 6 & 0xff_ffff) | (e >> 30) << 30 | (e & 15) << 24;
+        }
+    }
+}

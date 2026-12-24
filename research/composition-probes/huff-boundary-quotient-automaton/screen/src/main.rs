@@ -60,6 +60,9 @@ fn load(path: &str, out: &mut Vec<Block>) {
         for (g, t) in tables.iter_mut().enumerate() {
             if (used >> g) & 1 != 0 {
                 *t = Huff::from_dump(&d, &mut i);
+                let mut au = Box::<auto::Auto>::default();
+                au.build(t);
+                t.au = au;
             }
         }
         let buf = rd!(u64);
@@ -190,6 +193,16 @@ macro_rules! arms {
 
 arms! {
     "A" => a::kernel,
+    "B23" => b23::kernel,
+    "B34" => b34::kernel,
+    "B45" => b45::kernel,
+    "B46" => b46::kernel,
+    "S34" => s34::kernel,
+    "O23" => o23::kernel,
+    "O34" => o34::kernel,
+    "O35" => o35::kernel,
+    "O46" => o46::kernel,
+    "O56" => o56::kernel,
 }
 
 fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
@@ -221,8 +234,126 @@ fn main() {
         load(p, &mut v);
         corpora.push((p.clone(), v));
     }
+    // SYN=maxlen: replace each block's data by one endless run of its first multi table, codewords
+    // of at most `maxlen` bits drawn at their dyadic rates: the cell loop alone, no failures
+    if let Some(ml) = std::env::var("SYN").ok().and_then(|x| x.parse::<u8>().ok()) {
+        let mut z = 0x9e3779b97f4a7c15u64;
+        let mut rnd = || { z ^= z << 13; z ^= z >> 7; z ^= z << 17; z };
+        for (_, blocks) in corpora.iter_mut() {
+            blocks.retain(|b| b.tables[b.runs[0].0 as usize].au.ok);
+            blocks.truncate(40);
+            for b in blocks.iter_mut() {
+                let g = b.runs[0].0;
+                let t = &b.tables[g as usize];
+                let (mut acc, mut nb) = (0u64, 0u32);
+                let mut out = vec![0u8; 8];
+                let n = 1000 * 50;
+                let mut k = 0;
+                while k < n + 1 {
+                    let mut w = (rnd() >> 44) as u32;
+                    // the end symbol closes the block
+                    let mut l = 0;
+                    let want_end = k == n;
+                    if want_end {
+                        l = (1..=20u32).find(|&l| (0..1u32 << l).any(|c| l >= t.min_len && c as i32 <= t.limit[l as usize]
+                            && (l == t.min_len || (c >> 1) as i32 > t.limit[l as usize - 1]) && t.symbol(l, c as i32) == Some(t.eob))).unwrap();
+                        w = (0..1u32 << l).find(|&c| c as i32 <= t.limit[l as usize] && (l == t.min_len || (c >> 1) as i32 > t.limit[l as usize - 1]) && t.symbol(l, c as i32) == Some(t.eob)).unwrap();
+                    } else {
+                        for q in t.min_len..=ml as u32 {
+                            if (w >> (20 - q)) as i32 <= t.limit[q as usize] { l = q; break; }
+                        }
+                        if l == 0 || t.symbol(l, (w >> (20 - l)) as i32) == Some(t.eob) { continue; }
+                        w >>= 20 - l;
+                    }
+                    acc = acc << l | w as u64;
+                    nb += l;
+                    while nb >= 8 { out.push((acc >> (nb - 8)) as u8); nb -= 8; }
+                    k += 1;
+                }
+                out.push((acc << (8 - nb)) as u8);
+                let bits = (out.len() - 1) * 8 + nb as usize;
+                out.resize(out.len() + 200_000, 0);
+                b.data = out;
+                b.runs = vec![(g, 1001)];
+                b.r0 = Reg { pos: 8, buf: 0, live: 0 };
+                let _ = bits;
+                let mut c = Box::new([0u8; CHUNK_LEN]);
+                let (res, r) = run_arm("A", b, &mut c, &mut Default::default(), &mut Default::default());
+                b.end = r;
+                b.ok = res.is_ok();
+            }
+        }
+    }
+    // MUT=n: n truncated or bit-flipped blocks, every arm against A
+    if let Some(n) = std::env::var("MUT").ok().and_then(|x| x.parse::<u64>().ok()) {
+        let mut z = 0xd1b54a32d192ed03u64;
+        let mut rnd = || { z ^= z << 13; z ^= z >> 7; z ^= z << 17; z };
+        let (mut chunk, mut patches) = (Box::new([0u8; CHUNK_LEN]), Box::<Patches>::default());
+        let mut errs = std::collections::BTreeMap::<String, usize>::new();
+        for i in 0..n {
+            let bl = &mut corpora[(i % args[3..].len() as u64) as usize].1;
+            let k = rnd() as usize % bl.len();
+            let b = &mut bl[k];
+            let used = b.end.pos;
+            let keep = b.data.clone();
+            if i % 3 == 0 {
+                b.data.truncate(8 + rnd() as usize % used);
+            } else {
+                for _ in 0..1 + rnd() % 4 {
+                    let at = 8 + rnd() as usize % (used - 8);
+                    b.data[at] ^= 1 << (rnd() % 8);
+                }
+                if i % 3 == 1 { b.data.truncate(used + rnd() as usize % 24); }
+            }
+            let mut want = SymBuf::default();
+            let (w, wr) = run_arm("A", b, &mut chunk, &mut patches, &mut want);
+            *errs.entry(format!("{w:?}")).or_default() += 1;
+            for arm in &arms {
+                let mut got = SymBuf::default();
+                let (g, gr) = run_arm(arm, b, &mut chunk, &mut patches, &mut got);
+                // on an error the staged chunk is dropped, and where the last flush fell depends
+                // on the arm's batch size: compare what both flushed (callers discard it)
+                let m = got.bytes.len().min(want.bytes.len());
+                let same = if w.is_ok() { got == want } else {
+                    got.bytes[..m] == want.bytes[..m]
+                        && got.pos256.iter().filter(|&&p| (p as usize) < m).eq(want.pos256.iter().filter(|&&p| (p as usize) < m))
+                };
+                assert!(g == w && same && same_bits(&gr, &wr), "case {i}: {arm} differs: {g:?} {w:?} {} {} bits {} {}", got.bytes.len(), want.bytes.len(), gr.bit_pos(), wr.bit_pos());
+            }
+            b.data = keep;
+        }
+        println!("{n} damaged blocks: {} match A; {errs:?}", arms.join(","));
+        return;
+    }
     if std::env::var_os("CENSUS").is_some() {
         std::thread::scope(|s| { for (n, b) in &corpora { s.spawn(move || census::run(n, b)); } });
+        return;
+    }
+    // STATS: a block's runs, symbols in automaton tables, cells, failed cells, trapped cells, times
+    if std::env::var_os("STATS").is_some() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let mut chunk = Box::new([0u8; CHUNK_LEN]);
+        let mut patches = Box::<Patches>::default();
+        for (_, blocks) in &corpora { for b in blocks {
+            let mut syms = SymBuf::default();
+            for c in &variants::b::CNT { c.store(0, Relaxed); }
+            run_arm("S34", b, &mut chunk, &mut patches, &mut syms);
+            let ok = b.runs.iter().filter(|r| b.tables[r.0 as usize].au.ok).map(|r| r.1 as usize).sum::<usize>();
+            let all = b.runs.iter().map(|r| r.1 as usize).sum::<usize>();
+            print!("{}\t{}\t{}\t{}", b.runs.len(), syms.bytes.len(), ok, all);
+            for c in &variants::b::CNT[..3] { print!("\t{}", c.load(Relaxed)); }
+            for arm in &arms {
+                let mut best = f64::INFINITY;
+                for _ in 0..12 {
+                    syms.bytes.clear(); syms.pos256.clear();
+                    let t0 = Instant::now();
+                    run_arm(arm, b, &mut chunk, &mut patches, &mut syms);
+                    best = best.min(t0.elapsed().as_nanos() as f64);
+                }
+                print!("\t{best:.0}");
+            }
+            println!();
+        }}
         return;
     }
     let mut chunk = Box::new([0u8; CHUNK_LEN]);

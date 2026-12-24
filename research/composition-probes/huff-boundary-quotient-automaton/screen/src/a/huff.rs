@@ -132,6 +132,7 @@ impl SymSink for Vec<u16> {
 }
 
 pub(crate) struct Huff {
+    pub(crate) au: Box<crate::auto::Auto>,
     pub(crate) lut: [u32; LUT_LEN],
     pub(crate) sub_lut: [u16; SUB_CAP],
     pub(crate) limit: [i32; MAX_CODE_LEN],
@@ -150,6 +151,7 @@ pub(crate) struct Huff {
 impl Default for Huff {
     fn default() -> Self {
         Self {
+            au: Default::default(),
             lut: [0; LUT_LEN],
             sub_lut: [0; SUB_CAP],
             limit: [0; MAX_CODE_LEN],
