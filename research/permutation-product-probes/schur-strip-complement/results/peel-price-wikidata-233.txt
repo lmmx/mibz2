@@ -1,0 +1,17 @@
+=== PEEL-K & CONTIGUOUS SWEEP: wikidata-233-open (233 blocks) ===
+True k-step excursion removal (excursions of length 1..=k removed from T BEFORE Schur-T):
+  arm          strips     init     steps    empty1      puts  put_bytes   over15 final_nl  k_rows%
+  Open         3240.4   7738.1   11454.8    2462.8    7071.9   141237.0   1688.1   1582.5    0.00%
+  Schur-T      3240.4   5204.4    9534.7    2462.8    7071.9   141237.0   1688.1   1582.5    0.00%
+  Rem<=step1   3259.6   4688.1    8874.9    1803.0    7071.9   141237.0   1688.1   1222.2   17.59%
+  Rem<=step2   3367.8   4596.7    8547.0    1516.5    7030.5   141154.3   1688.1   1039.1   28.31%
+  Rem<=step3   3441.0   4561.0    8348.8    1387.9    6960.8   140937.9   1688.1    941.8   34.18%
+  Rem<=step4   3482.1   4494.9    8120.6    1256.6    6864.0   140575.5   1688.1    850.9   39.92%
+  (Note: Open empty_both = 1920.1/blk; Rem<=step k hit_ivs/blk = 358.2 / 182.7 / 97.0 / 90.1)
+
+Contiguous sweep timing (NO img_idx gather inside sweep, min of 9 rounds, us/blk):
+  sweep_contig alone:  32.10 us/blk
+  Open    build+elim: 223.28 us/blk (build 86.62, elim 136.66)
+  Schur-T build+elim: 239.92 us/blk (incl sweep: 129.98 build+sweep, 109.93 elim)
+  Ratio Schur-T / Open: total 1.0745x | elim-only 0.8044x
+
