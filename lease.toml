@@ -11,4 +11,4 @@ question = "The STOP on fusing MTF into Open's first pass (dead-ends mtf-fold-ba
 draws_on = ["c92ce3b1f27f572753a54b6eeae244112be843b9:src/runs/ranks.rs", "decoder-composition--program-retained-ranks@c92ce3b1f27f572753a54b6eeae244112be843b9"]
 checkpoint = "claude/gallant-tesla-sf7apr"
 base = "db20935fbd58a85f7134feb48366f389027abe8d"
-released = false
+released = true
