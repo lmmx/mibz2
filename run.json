@@ -5,11 +5,11 @@
   "custodian": "a1f9cd068d13134c",
   "custody_deadline": "2026-12-24T09:48:03Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; preference: exact equivalent elimination order/confluence avoiding bottom-win/equal cases and intermediate word writes. Both created, starts refused for an unnamed limit (incident 2026-12-24T074830Z-2a641b.md); prompts retained, one restart request each at a later checkpoint; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "07:54Z check: both peers still PENDING (start refused for a limit); account at capacity with ~10 other launchers' peers pending; restart request deferred until running sessions end so the single request is not spent into the same refusal; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 0,
   "started_at": "2026-12-24T07:48:03Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T07:48:38Z"
+  "updated_at": "2026-12-24T07:54:42Z"
 }
