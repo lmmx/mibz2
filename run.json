@@ -5,11 +5,11 @@
   "custodian": "94cfbc19fb1bf8b3",
   "custody_deadline": "2026-12-24T11:10:23Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 repeated unedited LONG words on Open/BM8, bounded join. Independent preflight passed, two fresh peers started. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm 2 repeated unedited LONG words on Open/BM8, bounded join. Both STOPs preserved. #4002 and #4003 exact-head continuations, lease releases and clean separate checkouts verified. native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T09:10:23Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T09:11:35Z"
+  "updated_at": "2026-12-24T09:30:22Z"
 }
