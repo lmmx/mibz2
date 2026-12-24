@@ -4,6 +4,15 @@
     "swarm/run/20261223T101744Z-617f88@4f02bec488c40e23a4f53dc2573af59d1bd179ad"
   ],
   "handles": {
+    "peer-1": {
+      "complete": {
+        "commit": "7f00bf85da7a070aeb39b68b945ea8c87524c62d",
+        "how": "merged",
+        "pr": 4008
+      },
+      "preserved": "unknown",
+      "retired": "unknown"
+    },
     "peer-2": {
       "complete": {
         "commit": "0315b5ff1324ce7331335a33895d308802633f31",
@@ -23,7 +32,7 @@
       "retired": "unknown"
     }
   },
-  "recorded_at": "2026-12-23T15:24:17Z",
+  "recorded_at": "2026-12-24T10:23:13Z",
   "revision": "4f02bec488c40e23a4f53dc2573af59d1bd179ad",
   "run": "20261223T101744Z-617f88"
 }
