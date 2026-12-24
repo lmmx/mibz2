@@ -1,0 +1,109 @@
+== 1. The fresh call (MEASURED, bundle 6239a09c0577, insitu-10, 3 count reps)
+  wall 135.9 ms; CPU 329.4 ms x1 at 4.898 GHz; kernel 59.2 (218452 faults x 5308 cycles); output pages 204786, other faults 13666
+  first touch in situ = kernel 59.2 + fresh-line user work 11.0 (1053 cycles a page) = 70.2 ms x1
+  kernel beyond faults x 4214 (A) 12.2 ms x1; other faults at 4214 2.9 ms x1; output faults' share 55.5
+  stalls (share of the stall group's cycles x CPU): any memory 76.3 (79.0 as absolute cycles, the claim's method), L1D miss outstanding 47.0, store buffer full 26.2 ms x1; store page walks active 4.0 ms x1
+  DRAM 4.116 B/B at 25.39 GB/s (74.9% of 33.9); S 4.15 ms; 0.4126 ms wall a real ms x1
+
+== 2. Page zeroing doubles as the write-allocate (MEASURED micro, W=10 shared, 204,777 pages)
+  micro-w10-shared-fresh-p0            wall   33.2 ms  5.16 KiB a page (1.05 read, 4.12 written)
+  micro-w10-shared-populated-p0        wall   52.3 ms  8.00 KiB a page (4.01 read, 3.99 written)
+  micro-w10-shared-fresh-p4500         wall  115.2 ms  5.18 KiB a page (1.06 read, 4.12 written)
+  micro-w10-shared-populated-p4500     wall  102.8 ms  8.00 KiB a page (4.01 read, 3.99 written)
+  pre-zeroed pages (zeroing moved out of the fault) write to cold lines: +0.71 B/B and user +11.3 ms x1 (2133 vs 1053 cycles a page);
+  kernel saved 8.3-22.2 ms x1 at zeroing share 0.15-0.40 -> net -3.0..+10.9 ms x1 and the traffic rise deepens E2: CLOSED
+
+== 3. Measured composition of oracle pairs on the i9 at ten unpinned threads (#3437, bundle d53a153bbcd2; pool route, recycled output)
+  CE  singles  23.7 +  12.5 ms, joint  45.0 ms -> joint/sum 1.247
+  ED  singles  12.5 +   3.4 ms, joint  19.6 ms -> joint/sum 1.231
+  CD  singles  23.7 +   3.4 ms, joint  32.5 ms -> joint/sum 1.201
+  SM  singles  13.7 +  14.8 ms, joint  30.2 ms -> joint/sum 1.059
+  MD  singles  14.8 +   3.4 ms, joint  18.7 ms -> joint/sum 1.025
+  SD  singles  13.7 +   3.4 ms, joint  16.9 ms -> joint/sum 0.985
+  ME  singles  14.8 +  12.5 ms, joint  25.0 ms -> joint/sum 0.916
+  SE  singles  13.7 +  12.5 ms, joint  23.3 ms -> joint/sum 0.888
+  CM  singles  23.7 +  14.8 ms, joint  32.4 ms -> joint/sum 0.843
+  SC  singles  13.7 +  23.7 ms, joint  30.2 ms -> joint/sum 0.809
+  SR  singles  13.7 +  -9.1 ms, joint   2.1 ms -> joint/sum n/a (a single loses)
+  CR  singles  23.7 +  -9.1 ms, joint  -1.6 ms -> joint/sum n/a (a single loses)
+  MR  singles  14.8 +  -9.1 ms, joint   3.4 ms -> joint/sum n/a (a single loses)
+  ER  singles  12.5 +  -9.1 ms, joint  -5.2 ms -> joint/sum n/a (a single loses)
+  RD  singles  -9.1 +   3.4 ms, joint  -2.6 ms -> joint/sum n/a (a single loses)
+  largest: CE joint/sum 1.247 (wall), 1.206 (process CPU); log interaction -0.1202 [-0.1474, -0.0931]
+
+== 4. Requirement and the claim's stack (from out/w_composition.json)
+  10 GB/s = 83.88 ms: 52.0 ms wall off; 126.1 real (S proportional) .. 130.1 (S fixed) ms x1; 135.0 model
+  stack on #3940's head: realistic 39.95, ceilings 121.71 without visits, 175.98 with the visit oracle (model)
+  E1 is carried at the inventor's values (5.98 / 17.99 under the stack); its check is STOP (realistic -1.9, ceiling 17.24 vs 25.15)
+  E1 at its check: realistic stack 33.97 (E1 not adopted), ceilings 116.05 without visits (E1 scaled by 0.685)
+  c needed by the realistic stack (claim): 3.16 (real conv) .. 3.38 (anchor)
+  c needed by the realistic stack (E1 at its check): 3.71 (real conv) .. 3.97 (anchor)
+  c needed at ceilings without visits: claim 1.036 .. 1.109; E1 at its check 1.086 .. 1.163
+  largest measured c on the i9 (#3437 CE, oracles, pool route) 1.247: the realistic leg needs 2.5x that
+
+== 5. Mechanism classes on the fresh call (real ms x1 unless stated)
+  folio 16 KiB, zeroing share 0.15: kernel 35.4 + store walks 3.0 -> saves 38.3 ms x1
+  folio 16 KiB, zeroing share 0.40: kernel 25.0 + store walks 3.0 -> saves 27.9 ms x1
+  folio 64 KiB, zeroing share 0.15: kernel 44.2 + store walks 3.7 -> saves 47.9 ms x1
+  folio 64 KiB, zeroing share 0.40: kernel 31.2 + store walks 3.7 -> saves 34.9 ms x1
+  2 MiB owned pages: owner's projection 7.4 ms wall = 17.9 ms x1; at the VM's 59% of system CPU 34.9 ms x1
+  helper on SMT siblings: kernel 59.2 moved off the workers, sibling interference 10-30% costs 5.7-17.2 -> 42.0-53.5 ms x1;
+    best-supported scale: the kept buffer's measured 18.6-21.3 ms wall (no faults, pays RFO) = 45.1-51.6 ms x1
+  fault cost against the DRAM rate at the target (rate = B/B x 10.00 GB/s):
+    1.407 B/B -> 14.07 GB/s ->  4572 cycles a fault -> kernel  -8.2 ms x1
+    1.787 B/B -> 17.87 GB/s ->  4819 cycles a fault -> kernel  -5.5 ms x1
+    2.539 B/B -> 25.39 GB/s ->  5308 cycles a fault -> kernel  +0.0 ms x1
+    2.707 B/B -> 27.07 GB/s ->  5573 cycles a fault -> kernel  +2.9 ms x1
+    2.882 B/B -> 28.82 GB/s ->  5848 cycles a fault -> kernel  +6.0 ms x1
+    3.390 B/B -> 33.90 GB/s ->  6649 cycles a fault -> kernel +15.0 ms x1  (above the ceiling)
+    4.116 B/B -> 41.16 GB/s ->  7794 cycles a fault -> kernel +27.7 ms x1  (above the ceiling)
+  induced traffic 2.709 B/B fully removed: 4.9 / 11.0 / 24.4 ms x1 at 1.80 / 4.05 / 9.00 a B/B
+  own-worker finish oracle 0.969 -> 10.2 ms x1 (VM, null); all serial + idle 4.15 ms wall -> 10.1 ms x1
+  FT oracle (all first touch free)                                         ORACLE                   top   70.2  supported -          kernel + fresh-line user work; not a body
+  kernel oracle (all kernel free)                                          ORACLE                   top   59.2  supported -          
+  page size of the fresh output (16-64 KiB folios; platform/owner)         PRICED                   top   47.9  supported -          i9 mTHP = never (machine contract #3906); VM 16 KiB folios 211k->58k faults, 440->380 ms at W=4
+  2 MiB owned pages (R/A, L273/L274)                                       PRICED projection        top   34.9  supported 17.9       owner projection 7.4 ms wall; VM share 59% of system CPU; zeroing 2 MiB on the i9 unpriced; FRAG fail
+  helper first touch on idle SMT siblings (thread budget/owner)            PRICED ceiling           top   53.5  supported 45.1-51.6  L176 0.818 on the retired append route failed CPU 1.0285>1.02; L198 VM lose (VMA lock, cold pages)
+  fault cost via DRAM rate (coupling)                                      PRICED (UNKNOWN transfer) top    8.2  supported -          credit only below 2.54 B/B; a tax in the E2-feasible band
+  kernel residual A + other faults (cause UNKNOWN)                         UNKNOWN (bounded)        top   15.1  supported -          inside the kernel oracle; first-call contract (fresh process) excludes cross-call scratch reuse
+  pre-zeroed pages (init_on_free / zero pool; boot option)                 PRICED + MEASURED micro  top   10.9  supported -          +0.71 B/B against E2: closed
+  induced traffic removed (scratch residency, phase gating; E1 is STOP)    PRICED oracle            top   24.4  supported 0.0        full removal 4.9/11.0/24.4; no surviving body: E1 check STOP, L151/L153 slower, L154 gate <= 4.4-10.0 ms wall; feed-scratch-residency queued (UNKNOWN)
+  DRAM queueing credit on user stalls                                      UNKNOWN (bounded)        top   47.0  supported 0.0        needs B/B < 2.54 at the target; at E2-feasible traffic the rate is above today's
+  co-schedule C1 Huffman i+1 under the chase                               PRICED                   top    7.8  supported 0.7        b-seed-sys-chase-huff-coschedule.md
+  co-schedule C2                                                           PRICED                   top    3.0  supported -0.1       b-seed-sys-chase-huff-coschedule.md
+  co-schedule C3                                                           PRICED                   top   -6.8  supported -11.3      b-seed-sys-chase-huff-coschedule.md
+  own-worker finish (L263)                                                 MEASURED VM oracle, null top   10.2  supported 4.3        i9 L3 not represented
+  serial + idle S removed                                                  ORACLE                   top   10.1  supported 0.0        L262 STOP: cost moved
+
+== 6. Compositions against 83.88 ms (wall range over the two conversions, c on/off the added term)
+  realistic stack (claim)                                          c 1.051: 118.6-119.7 ms (7.01-7.07 GB/s), short 34.7-35.8 ms wall | c 0.836: 122.1 | c 0.669: 124.9
+  realistic stack + FT oracle 70.2                                 c 1.051:  88.1- 90.7 ms (9.24-9.52 GB/s), short  4.2- 6.9 ms wall | c 0.836:  93.1 | c 0.669:  95.9
+  realistic stack + kernel oracle 59.2                             c 1.051:  92.9- 95.3 ms (8.80-9.03 GB/s), short  9.0-11.4 ms wall | c 0.836:  97.7 | c 0.669: 100.4
+  E1 at its check + FT oracle                                      c 1.051:  90.7- 93.2 ms (9.00-9.25 GB/s), short  6.8- 9.3 ms wall | c 0.836:  95.2 | c 0.669:  97.5
+  realistic stack + helper, kept-buffer scale 51.6                 c 1.051:  96.2- 98.4 ms (8.52-8.72 GB/s), short 12.3-14.5 ms wall | c 0.836: 100.8 | c 0.669: 103.6
+  realistic stack + helper ceiling 53.5                            c 1.051:  95.4- 97.7 ms (8.59-8.79 GB/s), short 11.5-13.8 ms wall | c 0.836: 100.1 | c 0.669: 102.8
+  realistic stack + folios, priced top 47.9                        c 1.051:  97.8- 99.9 ms (8.39-8.58 GB/s), short 13.9-16.1 ms wall | c 0.836: 102.3 | c 0.669: 105.1
+  realistic stack + 2 MiB owned, VM share 34.9                     c 1.051: 103.4-105.3 ms (7.97-8.11 GB/s), short 19.5-21.4 ms wall | c 0.836: 107.7 | c 0.669: 110.5
+  realistic stack + supported union of omitted classes 56.6        c 1.051:  94.0- 96.4 ms (8.71-8.92 GB/s), short 10.1-12.5 ms wall | c 0.836:  98.8 | c 0.669: 101.5
+  oracle chain on the realistic stack at c 1.051 (best case over conversions; S oracle = the S left):
+    + FT oracle                                 70.2 ->  70.2 ms x1 of CPU terms, wall  88.1 ms
+    + all serial+idle S left                     S   ->  70.2 ms x1 of CPU terms, wall  85.4 ms
+    + own-worker finish oracle                  10.2 ->  80.4 ms x1 of CPU terms, wall  81.1 ms  <- crosses
+    + induced traffic at the geometric price    11.0 ->  91.4 ms x1 of CPU terms, wall  76.5 ms
+    + co-schedule C1 ceiling                     7.8 ->  99.2 ms x1 of CPU terms, wall  73.2 ms
+
+== 7. Ceiling leg: what an FT family (owner levers) does to reopen (b) and to the c = 0.669 enumeration
+  2 MiB projection    17.9 x1: c >= 0.90-0.96 at every ceiling (claim 1.04-1.11); c 0.669 union 193.9 vs 188.5 (real), 195.2 vs 201.9 (anchor) -> reachable
+  folios low          27.9 x1: c >= 0.84-0.89 at every ceiling (claim 1.04-1.11); c 0.669 union 203.9 vs 188.5 (real), 205.9 vs 201.9 (anchor) -> reachable
+  folios high         47.9 x1: c >= 0.74-0.78 at every ceiling (claim 1.04-1.11); c 0.669 union 223.9 vs 188.5 (real), 227.3 vs 201.9 (anchor) -> reachable
+  helper ceiling      53.5 x1: c >= 0.72-0.75 at every ceiling (claim 1.04-1.11); c 0.669 union 229.4 vs 188.5 (real), 233.2 vs 201.9 (anchor) -> reachable
+  FT oracle           70.2 x1: c >= 0.66-0.69 at every ceiling (claim 1.04-1.11); c 0.669 union 246.2 vs 188.5 (real), 251.2 vs 201.9 (anchor) -> reachable
+  an FT family of 12.5 (real conv) .. 24.2 (anchor) ms x1 at its ceiling is enough for the c 0.669 union
+  reopen (a) visit body needed at c 1.051, realistic incumbents (claim): 80.0-88.5 ms x1
+  reopen (a) visit body needed at c 1.051, realistic incumbents (E1 at its check): 86.0-94.5 ms x1
+  reopen (a) visit body needed at c 1.051, realistic incumbents (E1 at check + 2 MiB projection): 68.0-75.3 ms x1
+
+== 8. E2 is a second, independent closure
+  10 GB/s needs a cut of 0.73 B/B (1.23 at 85% of the ceiling); first-touch classes remove at most 0.29 B/B (fresh-page traffic beyond the 4 KiB written)
+  the remainder (0.43-0.94 B/B) must come from induced traffic: E1 STOP by its check; L151, L153 slower; scratch residency queued, UNKNOWN.
+  CPU value of that minimum cut at 1.80-9.00 a B/B: 0.8-3.9 ms x1 (1.7-8.5 at 85%): the E2 closure binds whatever CPU is saved, and lifting it buys little CPU

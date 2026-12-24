@@ -59,7 +59,7 @@ def block_links(B):
     return m, tour, succ, code, wlen, tour[0]
 
 
-def simulate(m, tour, succ, code, wlen, root, deltas_of, n_anch=N_ANCH, lanes=LANES):
+def simulate(m, tour, succ, code, wlen, root, deltas_of, n_anch=N_ANCH, lanes=LANES, kmin=2):
     """deltas_of(x) -> iterable of delta to probe at row x. Returns stats and checks exactness."""
     N_ANCH, LANES = n_anch, lanes
     code_l = code.tolist()
@@ -86,10 +86,11 @@ def simulate(m, tour, succ, code, wlen, root, deltas_of, n_anch=N_ANCH, lanes=LA
               copied_bytes_before=0, run_k_hist=defaultdict(int))
     complete = 0
     done = [False] * LANES
+    skipped_rows = []
 
     def close(lane, delta, x):
         b0, k, src = runs[lane].pop(delta)
-        if k < 2:
+        if k < kmin:
             return
         st["pushes"] += 1
         st["run_k_hist"][min(k, 64)] += 1
@@ -138,6 +139,7 @@ def simulate(m, tour, succ, code, wlen, root, deltas_of, n_anch=N_ANCH, lanes=LA
                         if consumed[r + dj]:
                             st["violations"] += 1
                         consumed[r + dj] = 1
+                        skipped_rows.append(r + dj)
                     for d in list(runs[lane]):
                         close(lane, d, x)
                     cur[lane] = resume
@@ -207,6 +209,8 @@ def simulate(m, tour, succ, code, wlen, root, deltas_of, n_anch=N_ANCH, lanes=LA
     st["exact"] = ok and total == m and st["violations"] == 0
     st["m"] = m
     st["run_k_hist"] = dict(st["run_k_hist"])
+    st["skipped_rows"] = skipped_rows
+    st["at"] = at
     return st
 
 
@@ -215,6 +219,8 @@ VARIANTS = {
     "P2": lambda x: (1, -1),
     "PL": lambda x: [d for d in range(-15, 16) if d and ((x + d) >> 4) == (x >> 4)],
     "PA": lambda x: [d for d in range(-16, 17) if d],
+    "P1L": lambda x: (1,) if (x & 15) != 15 else (),
+    "P2L": lambda x: tuple(d for d in (1, -1) if ((x + d) >> 4) == (x >> 4)),
 }
 ORDERS = {"12lane": (N_ANCH, LANES), "text": (1, 1)}
 KEYS = ("visits", "probes", "pushes", "push_dead", "push_over", "taken", "skipped", "taken_k", "m",

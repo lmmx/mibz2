@@ -1,0 +1,364 @@
+{
+ "chase_side": {
+  "codes": 3891,
+  "longc": 885,
+  "ratio_signed_field": 0.4749755859375,
+  "tape_max": 6010,
+  "tape_min": -1770,
+  "blocks": 233,
+  "i16_ok": true
+ },
+ "exhaustive": {
+  "cases": 584613,
+  "ship_refuse": 71469,
+  "ship_ok": 513144,
+  "mismatch_flag": 0,
+  "mismatch_len": 0,
+  "writes_differ_flag": 0,
+  "emit_cases": 108480,
+  "emit_mismatch": 0,
+  "first_bad": null,
+  "shipped_long_exit": 129831,
+  "shipped_tail_codes": 782896,
+  "shipped_slow_page": 149048
+ },
+ "captures": [
+  {
+   "block": "x1-b1",
+   "m": 89874,
+   "n": 899931,
+   "codes": 2120,
+   "long_codes": 933,
+   "max_word": 895,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -1866,
+    2372
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -1866,
+    2372
+   ]
+  },
+  {
+   "block": "x1-b51",
+   "m": 186686,
+   "n": 899979,
+   "codes": 3652,
+   "long_codes": 1381,
+   "max_word": 589,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2762,
+    4540
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2762,
+    4540
+   ]
+  },
+  {
+   "block": "x1-b106",
+   "m": 103485,
+   "n": 900000,
+   "codes": 2533,
+   "long_codes": 1054,
+   "max_word": 664,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2108,
+    2956
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2108,
+    2956
+   ]
+  },
+  {
+   "block": "x1-b160",
+   "m": 145151,
+   "n": 900000,
+   "codes": 2015,
+   "long_codes": 815,
+   "max_word": 341,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -1630,
+    2398
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -1630,
+    2398
+   ]
+  },
+  {
+   "block": "x1-b216",
+   "m": 92290,
+   "n": 900000,
+   "codes": 2049,
+   "long_codes": 998,
+   "max_word": 737,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -1996,
+    2100
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -1996,
+    2100
+   ]
+  },
+  {
+   "block": "x1-b270",
+   "m": 199189,
+   "n": 900000,
+   "codes": 871,
+   "long_codes": 321,
+   "max_word": 129,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -642,
+    1098
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -642,
+    1098
+   ]
+  },
+  {
+   "block": "x1-b325",
+   "m": 115129,
+   "n": 900000,
+   "codes": 2592,
+   "long_codes": 1042,
+   "max_word": 555,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2084,
+    3098
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2084,
+    3098
+   ]
+  },
+  {
+   "block": "x1-b379",
+   "m": 191138,
+   "n": 899975,
+   "codes": 4331,
+   "long_codes": 1781,
+   "max_word": 1607,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -3562,
+    5098
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -3562,
+    5098
+   ]
+  },
+  {
+   "block": "dev-b25",
+   "m": 204729,
+   "n": 899965,
+   "codes": 3331,
+   "long_codes": 1330,
+   "max_word": 545,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2660,
+    4000
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2660,
+    4000
+   ]
+  },
+  {
+   "block": "dev-b75",
+   "m": 231807,
+   "n": 899995,
+   "codes": 4578,
+   "long_codes": 1489,
+   "max_word": 446,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2978,
+    6176
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2978,
+    6176
+   ]
+  },
+  {
+   "block": "dev-b175",
+   "m": 194873,
+   "n": 899990,
+   "codes": 3117,
+   "long_codes": 1197,
+   "max_word": 1027,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2394,
+    3838
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2394,
+    3838
+   ]
+  },
+  {
+   "block": "dev-b225",
+   "m": 209678,
+   "n": 900000,
+   "codes": 3986,
+   "long_codes": 1367,
+   "max_word": 681,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2734,
+    5236
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2734,
+    5236
+   ]
+  },
+  {
+   "block": "dev-b275",
+   "m": 227945,
+   "n": 899907,
+   "codes": 4117,
+   "long_codes": 1339,
+   "max_word": 281,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2678,
+    5554
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2678,
+    5554
+   ]
+  },
+  {
+   "block": "dev-b325",
+   "m": 228783,
+   "n": 899979,
+   "codes": 4472,
+   "long_codes": 1575,
+   "max_word": 434,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -3150,
+    5792
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -3150,
+    5792
+   ]
+  },
+  {
+   "block": "dev-b375",
+   "m": 148615,
+   "n": 899977,
+   "codes": 3127,
+   "long_codes": 1203,
+   "max_word": 1066,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -2406,
+    3846
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -2406,
+    3846
+   ]
+  },
+  {
+   "block": "dev-b126",
+   "m": 231906,
+   "n": 899989,
+   "codes": 4824,
+   "long_codes": 2009,
+   "max_word": 551,
+   "ship_exact": true,
+   "s2_flag_same_bytes": true,
+   "s2_flag_same_writes": true,
+   "tape_range_flag": [
+    -4018,
+    5628
+   ],
+   "s2_len_same_bytes": true,
+   "s2_len_same_writes": true,
+   "tape_range_len": [
+    -4018,
+    5628
+   ]
+  }
+ ],
+ "captures_all_identical": true
+}

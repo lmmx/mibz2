@@ -1,0 +1,519 @@
+{
+ "bundles": {
+  "contended-first-touch": [
+   "origin/evidence:contended-first-touch/run-20261223T164557Z.tar.gz",
+   "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8"
+  ],
+  "pool-ideal-delivery": [
+   "origin/evidence:pool-ideal-delivery/run-20261215T142829Z.tar.gz",
+   "d53a153bbcd247bc3cd38dfc697f11aa0a7f7f2be8a1321e575f1baaabfce0ef"
+  ]
+ },
+ "call": {
+  "wall": 135.885,
+  "cpu": 329.36321425967014,
+  "ghz": 4.897720646721064,
+  "kernel": 59.19195426021013,
+  "faults": 218452.0,
+  "kappa": 5308.363512350539,
+  "fresh_line": 11.007143605891798,
+  "ft_oracle": 70.19909786610194,
+  "a_resid": 12.202916174897108,
+  "scratch_faults": 13666.0,
+  "scratch_kernel": 2.939557406084118,
+  "k_out": 55.4890023672541,
+  "stall_mem": 76.25307009076539,
+  "stall_l1d": 46.953465241263245,
+  "rs_sb": 26.21868423568492,
+  "store_walk": 3.9563199185262885,
+  "bpb": 4.116031980055946,
+  "gbs": 25.39447212215717,
+  "S": 4.154714296131942,
+  "conv": 0.41261438471649226
+ },
+ "zeroing": {
+  "micro": {
+   "micro-w10-shared-fresh-p0": {
+    "wall": 33.245,
+    "read_kib": 1.045967467049522,
+    "write_kib": 4.1185125282624515
+   },
+   "micro-w10-shared-populated-p0": {
+    "wall": 52.271,
+    "read_kib": 4.006049898181924,
+    "write_kib": 3.991798297660382
+   },
+   "micro-w10-shared-fresh-p4500": {
+    "wall": 115.237,
+    "read_kib": 1.0613691967359615,
+    "write_kib": 4.115012135151897
+   },
+   "micro-w10-shared-populated-p4500": {
+    "wall": 102.772,
+    "read_kib": 4.00669997118817,
+    "write_kib": 3.993448482983929
+   }
+  },
+  "extra_bpb": 0.7083420501325832,
+  "rfo_penalty": 11.289378057324921,
+  "kernel_saved": [
+   8.323350355088115,
+   22.195600946901642
+  ]
+ },
+ "superadditivity": {
+  "pairs": [
+   [
+    "SC",
+    13.711382500000013,
+    23.654702,
+    30.2278735,
+    0.8089655072101545
+   ],
+   [
+    "SM",
+    13.711382500000013,
+    14.78427400000001,
+    30.177468500000003,
+    1.0590199422147013
+   ],
+   [
+    "SE",
+    13.711382500000013,
+    12.474113500000001,
+    23.255653500000008,
+    0.8881120105572946
+   ],
+   [
+    "SR",
+    13.711382500000013,
+    -9.132307499999996,
+    2.1255000000000166,
+    NaN
+   ],
+   [
+    "SD",
+    13.711382500000013,
+    3.445465499999983,
+    16.90741,
+    0.9854613155050392
+   ],
+   [
+    "CM",
+    23.654702,
+    14.78427400000001,
+    32.40148900000001,
+    0.8429331988448392
+   ],
+   [
+    "CE",
+    23.654702,
+    12.474113500000001,
+    45.046349500000005,
+    1.2468260826320199
+   ],
+   [
+    "CR",
+    23.654702,
+    -9.132307499999996,
+    -1.5535689999999818,
+    NaN
+   ],
+   [
+    "CD",
+    23.654702,
+    3.445465499999983,
+    32.537748500000006,
+    1.2006475052229852
+   ],
+   [
+    "ME",
+    14.78427400000001,
+    12.474113500000001,
+    24.972236499999994,
+    0.9161303653783622
+   ],
+   [
+    "MR",
+    14.78427400000001,
+    -9.132307499999996,
+    3.425261999999975,
+    NaN
+   ],
+   [
+    "MD",
+    14.78427400000001,
+    3.445465499999983,
+    18.69071050000001,
+    1.0252867573889366
+   ],
+   [
+    "ER",
+    12.474113500000001,
+    -9.132307499999996,
+    -5.246004499999998,
+    NaN
+   ],
+   [
+    "ED",
+    12.474113500000001,
+    3.445465499999983,
+    19.5955175,
+    1.2309067658133432
+   ],
+   [
+    "RD",
+    -9.132307499999996,
+    3.445465499999983,
+    -2.643112999999971,
+    NaN
+   ]
+  ],
+  "ce_wall": 1.2468260826320199,
+  "ce_cpu": 1.2062493536651357,
+  "ce_log_interaction": [
+   -0.12023673492606117,
+   -0.14735694313419778,
+   -0.09311652671792456
+  ],
+  "c_max": 1.2468260826320199
+ },
+ "requirement": {
+  "need_real": 126.07413102125125,
+  "need_real_fixed": 130.05,
+  "need_model": 134.9976644002699,
+  "c": {
+   "1.051": 1.051032806804374,
+   "0.836": 0.8359,
+   "0.669": 0.66872
+  },
+  "real_stack": 39.94755524719103,
+  "ceil_nv": 121.7059924664055,
+  "ceil_v": 175.9835604494055,
+  "real_stack_e1chk": 33.96900430711612,
+  "ceil_nv_e1chk": 116.04893058020212,
+  "e1_ceil_chk": 12.329677233646807
+ },
+ "classes": {
+  "FT oracle (all first touch free)": {
+   "cls": "ORACLE",
+   "top": 70.19909786610194,
+   "supported": null,
+   "note": "kernel + fresh-line user work; not a body"
+  },
+  "kernel oracle (all kernel free)": {
+   "cls": "ORACLE",
+   "top": 59.19195426021013,
+   "supported": null,
+   "note": ""
+  },
+  "page size of the fresh output (16-64 KiB folios; platform/owner)": {
+   "cls": "PRICED",
+   "top": 47.926848685024005,
+   "low": 27.93729100415906,
+   "supported": null,
+   "note": "i9 mTHP = never (machine contract #3906); VM 16 KiB folios 211k->58k faults, 440->380 ms at W=4"
+  },
+  "2 MiB owned pages (R/A, L273/L274)": {
+   "cls": "PRICED projection",
+   "top": 34.923253013523976,
+   "low": 17.93442079118145,
+   "supported": 17.93442079118145,
+   "note": "owner projection 7.4 ms wall; VM share 59% of system CPU; zeroing 2 MiB on the i9 unpriced; FRAG fail"
+  },
+  "helper first touch on idle SMT siblings (thread budget/owner)": {
+   "cls": "PRICED ceiling",
+   "top": 53.45371958369676,
+   "low": 41.977250230670016,
+   "supported": [
+    45.07840901567229,
+    51.62204903407633
+   ],
+   "note": "L176 0.818 on the retired append route failed CPU 1.0285>1.02; L198 VM lose (VMA lock, cold pages)"
+  },
+  "fault cost via DRAM rate (coupling)": {
+   "cls": "PRICED (UNKNOWN transfer)",
+   "top": 8.205734232055882,
+   "low": -6.022473696251859,
+   "supported": null,
+   "note": "credit only below 2.54 B/B; a tax in the E2-feasible band"
+  },
+  "kernel residual A + other faults (cause UNKNOWN)": {
+   "cls": "UNKNOWN (bounded)",
+   "top": 15.142473580981227,
+   "supported": null,
+   "note": "inside the kernel oracle; first-call contract (fresh process) excludes cross-call scratch reuse"
+  },
+  "pre-zeroed pages (init_on_free / zero pool; boot option)": {
+   "cls": "PRICED + MEASURED micro",
+   "top": 10.906222889576721,
+   "low": -2.966027702236806,
+   "supported": null,
+   "note": "+0.71 B/B against E2: closed"
+  },
+  "induced traffic removed (scratch residency, phase gating; E1 is STOP)": {
+   "cls": "PRICED oracle",
+   "top": 24.381,
+   "low": 4.8762,
+   "supported": 0.0,
+   "note": "full removal 4.9/11.0/24.4; no surviving body: E1 check STOP, L151/L153 slower, L154 gate <= 4.4-10.0 ms wall; feed-scratch-residency queued (UNKNOWN)"
+  },
+  "DRAM queueing credit on user stalls": {
+   "cls": "UNKNOWN (bounded)",
+   "top": 46.953465241263245,
+   "supported": 0.0,
+   "note": "needs B/B < 2.54 at the target; at E2-feasible traffic the rate is above today's"
+  },
+  "co-schedule C1 Huffman i+1 under the chase": {
+   "cls": "PRICED",
+   "top": 7.8,
+   "supported": 0.7,
+   "note": "b-seed-sys-chase-huff-coschedule.md"
+  },
+  "co-schedule C2": {
+   "cls": "PRICED",
+   "top": 3.0,
+   "supported": -0.1,
+   "note": "b-seed-sys-chase-huff-coschedule.md"
+  },
+  "co-schedule C3": {
+   "cls": "PRICED",
+   "top": -6.8,
+   "supported": -11.3,
+   "note": "b-seed-sys-chase-huff-coschedule.md"
+  },
+  "own-worker finish (L263)": {
+   "cls": "MEASURED VM oracle, null",
+   "top": 10.209132681824391,
+   "supported": 4.281249189152164,
+   "note": "i9 L3 not represented"
+  },
+  "serial + idle S removed": {
+   "cls": "ORACLE",
+   "top": 10.069242493779393,
+   "supported": 0.0,
+   "note": "L262 STOP: cost moved"
+  }
+ },
+ "oracle_chain": [
+  [
+   "FT oracle",
+   88.11756272171594
+  ],
+  [
+   "all serial+idle S left",
+   85.42334851425952
+  ],
+  [
+   "own-worker finish oracle",
+   81.13131010460067
+  ],
+  [
+   "induced traffic at the geometric price",
+   76.5187846063782
+  ],
+  [
+   "co-schedule C1 ceiling",
+   73.23957366469452
+  ]
+ ],
+ "oracle_chain_crosses_at": "own-worker finish oracle",
+ "supported_union": 56.6032982232285,
+ "ft_min_for_c0669_union": [
+  12.546962073102037,
+  24.179720186402268
+ ],
+ "ceiling_leg": {
+  "thresholds": {
+   "2 MiB projection": [
+    0.9028484525370838,
+    0.9580430350049001,
+    193.91798124058695,
+    188.53052252250754,
+    195.18738045251962,
+    201.87472245524273
+   ],
+   "folios low": [
+    0.8424977593200869,
+    0.8903644196350643,
+    203.92085145356455,
+    188.53052252250754,
+    205.89825432579175,
+    201.87472245524273
+   ],
+   "folios high": [
+    0.7432177057549024,
+    0.780220093931786,
+    223.9104091344295,
+    188.53052252250754,
+    227.30267391172865,
+    201.87472245524273
+   ],
+   "helper ceiling": [
+    0.7197667177323819,
+    0.7544164168568565,
+    229.43728003310227,
+    188.53052252250754,
+    233.22073701253146,
+    201.87472245524273
+   ],
+   "FT oracle": [
+    0.6569608487341679,
+    0.6857066505357656,
+    246.18265831550744,
+    188.53052252250754,
+    251.15135401787614,
+    201.87472245524273
+   ]
+  },
+  "visit_needed": {
+   "claim": [
+    80.00505727360643,
+    88.49530926312362
+   ],
+   "E1 at its check": [
+    85.98360821368134,
+    94.47386020319853
+   ],
+   "E1 at check + 2 MiB projection": [
+    68.04918742249988,
+    75.2700402000844
+   ]
+  }
+ },
+ "E2": {
+  "cut_needed": [
+   0.7260351485794518,
+   1.2345346733009261
+  ],
+  "ft_cut": 0.29400000000000004
+ },
+ "compositions": {
+  "realistic stack (claim)": {
+   "1.051": [
+    118.560893585906,
+    119.70604111519563
+   ],
+   "0.836": [
+    122.10691385674174,
+    123.01766451412952
+   ],
+   "0.669": [
+    124.8625310853934,
+    125.59113161130361
+   ]
+  },
+  "realistic stack + FT oracle 70.2": {
+   "1.051": [
+    88.11756272171594,
+    90.74088354152116
+   ],
+   "0.836": [
+    93.14175628306727,
+    98.80568929829502
+   ],
+   "0.669": [
+    95.89737351171892,
+    106.22155143863601
+   ]
+  },
+  "realistic stack + kernel oracle 59.2": {
+   "1.051": [
+    92.89104450210831,
+    95.28258932795228
+   ],
+   "0.836": [
+    97.68346206949839,
+    102.6021011651728
+   ],
+   "0.669": [
+    100.43907929815005,
+    109.25868093213823
+   ]
+  },
+  "E1 at its check + FT oracle": {
+   "1.051": [
+    90.71028841036049,
+    93.16222645604111
+   ],
+   "0.836": [
+    95.20378459379855,
+    100.73141466970483
+   ],
+   "0.669": [
+    97.54699616030395,
+    107.76213173576384
+   ]
+  },
+  "realistic stack + helper, kept-buffer scale 51.6": {
+   "1.051": [
+    96.17389480097283,
+    98.40604111519563
+   ],
+   "0.836": [
+    100.80691385674174,
+    105.21299451412952
+   ],
+   "0.669": [
+    103.5625310853934,
+    111.34739561130361
+   ]
+  },
+  "realistic stack + helper ceiling 53.5": {
+   "1.051": [
+    95.3795519351621,
+    97.65026749836068
+   ],
+   "0.836": [
+    100.05114023990679,
+    104.58124334781718
+   ],
+   "0.669": [
+    102.80675746855844,
+    110.84199467825374
+   ]
+  },
+  "realistic stack + folios, priced top 47.9": {
+   "1.051": [
+    97.7763969734401,
+    99.93073393362403
+   ],
+   "0.836": [
+    102.33160667517014,
+    106.48748524105382
+   ],
+   "0.669": [
+    105.0872239038218,
+    112.36698819284305
+   ]
+  },
+  "realistic stack + 2 MiB owned, VM share 34.9": {
+   "1.051": [
+    103.41568262646537,
+    105.29620456072206
+   ],
+   "0.836": [
+    107.69707730226816,
+    110.97248213824506
+   ],
+   "0.669": [
+    110.45269453091981,
+    115.95498571059603
+   ]
+  },
+  "realistic stack + supported union of omitted classes 56.6": {
+   "1.051": [
+    94.01367021416137,
+    96.35070604589409
+   ],
+   "0.836": [
+    98.7515787874402,
+    103.49493992970037
+   ],
+   "0.669": [
+    101.50719601609185,
+    109.97295194376028
+   ]
+  }
+ }
+}

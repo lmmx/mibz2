@@ -21,8 +21,10 @@ and then link[d] = (next(t), w ++ word(t)). Checks, every case:
     test) or n bytes, spells the reference Output;
   * multi-cycle blocks (periodic texts and malformed columns): the shipped 12-lane chase declines them
     (taken != m or trace_cycle fails, out_tail_tour.rs:1534-1587), and so does the contracted chase,
-    because the cycle count is unchanged; the body's fallback re-wires without contraction, so its output
-    is the shipped path's.
+    because the cycle count is unchanged; the shipped fallback (open.rs:1527-1530, walk: spell from the
+    mark until n bytes) then runs on the contracted links, and its n bytes must equal the same walk on
+    the shipped links (a pulled row's bytes are spliced into its source's word, so the start cycle's
+    byte sequence is unchanged).
 
     python3 wrc_small_check.py
 """
@@ -120,6 +122,9 @@ def main():
                             ok = ok and got == want
                             single += 1
                         else:
+                            got, _h = chase(nxt, wrd, start, n, 10 * n * m + 10)
+                            ref, _h0 = chase(nxt0, [tuple(w) for _t, w in link], start, n, 10 * n * m + 10)
+                            ok = ok and got == ref
                             multi += 1
                         cases += 1
                         fails += int(not ok)

@@ -1,0 +1,37 @@
+A. identifier-cell STOP: ceilings of each direction (ms x1; held-out per 209.7 MB)
+ x1: identifier visits 11.315M
+  A1 one level, local rule at the exact UB 0.3098: 5.86 (1.671 ns a deletion = chase 1.39 + visit 0.557 + wire row 0.214 - patch 0.490)
+     perfect pairing 0.4964, selection free: 9.39; parity by a streak walk (>= 1.33 ns an identifier visit): -5.66; radius-1 rule with one extra pass over links (>= wire row a row): 3.70
+  A2 deep, words of <= 16 B: removed 10.451M, new words 0.864M; walk hop >= chase hop (1.1), so net <= 0.847 ns a removed visit: free bands 8.85, bands charged 1.38
+  A2 deep, words of <= 40 B: removed 10.949M, new words 0.365M; walk hop >= chase hop (1.1), so net <= 0.847 ns a removed visit: free bands 9.27, bands and LONG premium charged 3.21
+  A3 repeats (every later copy free, all-in 2.6 ns): 0.1075 of identifier visits -> 3.16
+     local-rule greedy share 0.2555 (realistic body size)
+ dev: identifier visits 17.231M
+  A1 one level, local rule at the exact UB 0.3086: 8.88 (1.671 ns a deletion = chase 1.39 + visit 0.557 + wire row 0.214 - patch 0.490)
+     perfect pairing 0.4971, selection free: 14.31; parity by a streak walk (>= 1.33 ns an identifier visit): -8.61; radius-1 rule with one extra pass over links (>= wire row a row): 4.23
+  A2 deep, words of <= 16 B: removed 15.897M, new words 1.335M; walk hop >= chase hop (1.1), so net <= 0.847 ns a removed visit: free bands 13.46, bands charged 1.92
+  A2 deep, words of <= 40 B: removed 16.767M, new words 0.464M; walk hop >= chase hop (1.1), so net <= 0.847 ns a removed visit: free bands 14.20, bands and LONG premium charged 6.50
+  A3 repeats (every later copy free, all-in 2.6 ns): 0.1581 of identifier visits -> 7.08
+     local-rule greedy share 0.2531 (realistic body size)
+
+B. Pass-1 local pair rule (open question 3 of map/theory-data.md)
+ x1: ceiling (UB 0.3098, 1.457 ns a deletion, classification at the 4-wide floor 4.03, thin bitmap 0.50): 0.58; free classification 5.11
+     realistic (greedy 0.2555, 1.167 ns, classification 8.68): -5.80; L249's whole wiring classification for comparison 3.85
+ dev: ceiling (UB 0.3086, 1.457 ns a deletion, classification at the 4-wide floor 5.69, thin bitmap 0.71): 1.35; free classification 7.75
+     realistic (greedy 0.2531, 1.167 ns, classification 12.26): -7.88; L249's whole wiring classification for comparison 6.83
+
+C. RankCert16 window-certified 16-entry head (vs shipped 14-slot move; composed with c1's 8.53 floor body)
+ x1 W4   f 0.6474 t 0.1216: standalone ceiling 0.97, realistic -2.99; composed with c1 7.01 (free move and gate 9.66)
+ x1 W8   f 0.4926 t 0.0617: standalone ceiling 1.90, realistic -0.27; composed with c1 8.53 (free move and gate 10.24)
+ x1 W16  f 0.3388 t 0.0230: standalone ceiling 1.95, realistic 1.00; composed with c1 9.17 (free move and gate 10.25)
+ x1 W32  f 0.2270 t 0.0070: standalone ceiling 1.52, realistic 1.11; composed with c1 9.17 (free move and gate 9.91)
+ x1 W64  f 0.1607 t 0.0023: standalone ceiling 1.12, realistic 0.91; composed with c1 9.03 (free move and gate 9.58)
+ x1 W128 f 0.1143 t 0.0009: standalone ceiling 0.78, realistic 0.65; composed with c1 8.87 (free move and gate 9.30)
+   best composed (free move and gate) W16 10.25 against the bar 10.58
+ dev W4   f 0.6075 t 0.1279: standalone ceiling 0.65, realistic -5.14; composed with c1 9.40 (free move and gate 13.02)
+ dev W8   f 0.4443 t 0.0609: standalone ceiling 2.13, realistic -0.83; composed with c1 11.76 (free move and gate 14.03)
+ dev W16  f 0.2925 t 0.0213: standalone ceiling 2.27, realistic 1.05; composed with c1 12.73 (free move and gate 14.09)
+ dev W32  f 0.1907 t 0.0059: standalone ceiling 1.75, realistic 1.27; composed with c1 12.77 (free move and gate 13.70)
+ dev W64  f 0.1365 t 0.0019: standalone ceiling 1.31, realistic 1.06; composed with c1 12.62 (free move and gate 13.32)
+ dev W128 f 0.1021 t 0.0007: standalone ceiling 0.97, realistic 0.81; composed with c1 12.47 (free move and gate 13.03)
+   best composed (free move and gate) W16 14.09 against the bar 10.58

@@ -25,7 +25,7 @@ sys.path.insert(0, str(HERE.parents[2] / "captures"))
 sys.path.insert(0, str(HERE))
 from load import blocks, load  # noqa: E402
 
-WS = (16, 32, 64, 128)
+WS = (4, 8, 16, 32, 64, 128)
 
 
 def check_move_exact():

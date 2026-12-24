@@ -8,9 +8,13 @@
    wlen[i] = 1). For every block and pooled we report the greedy cut (ident_pairs.fit_split) and the exact upper
    bound 1/2 * sum_x max(out_x, in_x) (every cut edge has its tail in A and its head in B), per block (rule chosen
    per block, the most favourable case) and pooled.
+   Tighter, exact: for nonnegative weights the best B given A is the complement of A, so the max cut is
+   max over A of sum_{a in A, b not in A} w_ab. We enumerate all 2^K subsets of the K = 22 bytes with the most
+   incident weight and add the whole weight of every edge touching another byte (an upper bound on what those
+   edges can add): UB_exact = max_top + residual.
 2. Repeats. Identifier streak strings that occur more than once in a block: visits removable if every copy after
    the first were free (sum (count - 1) * length), the upper limit of any copy/twin mechanism for identifiers.
-3. Classes, with '"' treated as a delimiter: GUID (8-4-4-4-12 hex, either case), SHA-1 (40 lowercase hex), other.
+3. Classes of the streak strings: GUID (holds an uppercase hex 4-4-4 fragment), SHA-1 (30+ lowercase hex once quotes are\n   stripped), other.
 
 Usage: python3 ident_bound.py [--json out.json]
 """
@@ -27,8 +31,10 @@ sys.path.insert(0, str(HERE))
 from ident_pairs import fit_split, prep, rule_counts  # noqa: E402
 from load import blocks  # noqa: E402  (ident_pairs put captures/ on sys.path)
 
-GUID = re.compile(rb"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}")
-SHA1 = re.compile(rb"[0-9a-f]{40}")
+# streaks are cut by the non-literal visits at both ends, so classes test fragments: a GUID streak looks like
+# b'99$0EF8A40C-5CE8-4302-BACA-3B0B69926C6', a SHA-1 streak like b'"cbff8d4b3b7b35f905ef3147a7a6cb88845a774'
+GUID = re.compile(rb"[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}")
+SHA1 = re.compile(rb"[0-9a-f]{30,}")
 
 
 def bigram_weights(P, ident_only=False):
@@ -47,6 +53,24 @@ def cut_ub(W):
     return int(np.maximum(out, inn).sum()) // 2
 
 
+def exact_cut_ub(W, K=22):
+    """max over A of the directed cut A -> complement on the top-K bytes, exhaustively, plus the residual weight."""
+    tot = W.sum(axis=0) + W.sum(axis=1)
+    top = np.argsort(-tot, kind="stable")[:K]
+    Wt = W[np.ix_(top, top)].astype(np.float64)
+    resid = int(W.sum() - W[np.ix_(top, top)].sum())
+    outw = Wt.sum(axis=1)
+    bits = np.arange(K, dtype=np.int64)
+    best = 0.0
+    chunk = 1 << 18
+    for s in range(0, 1 << K, chunk):
+        idx = np.arange(s, min(1 << K, s + chunk), dtype=np.int64)
+        X = ((idx[:, None] >> bits) & 1).astype(np.float64)
+        cut = X @ outw - np.einsum("ij,ij->i", X @ Wt, X)
+        best = max(best, float(cut.max()))
+    return int(round(best)), resid
+
+
 def streak_strings(P):
     text, off = P["text"], P["off"]
     res = []
@@ -59,10 +83,9 @@ def streak_strings(P):
 
 
 def classify(s):
-    core = s.strip(b'"')
-    if GUID.search(core):
+    if GUID.search(s):
         return "guid"
-    if SHA1.search(core):
+    if SHA1.fullmatch(s.strip(b'"')):
         return "sha1"
     return "other"
 
@@ -86,11 +109,26 @@ def main():
             sc, A, B = fit_split([P], "all", iters=6)
             greedy_blk += sc
         ub_pool = cut_ub(Wp)
+        ex_top = ex_res = ex_top_id = ex_res_id = 0
+        Wp_id = np.zeros((256, 256), np.int64)
+        for P in R:
+            t, r = exact_cut_ub(bigram_weights(P))
+            ex_top += t; ex_res += r
+            Wi = bigram_weights(P, True)
+            Wp_id += Wi
+            t, r = exact_cut_ub(Wi)
+            ex_top_id += t; ex_res_id += r
+        pt, pr = exact_cut_ub(Wp_id)
         elig = int(sum(int((P["prev_lit"] & P["self_lit"]).sum()) for P in R))
         print(f"{tag}: m {m}; eligible visits (u literal and v literal) {elig} ({elig/m:.4f} m)")
         print(f"  local pair rule, per-block choice: greedy {greedy_blk} ({greedy_blk/m:.4f} m), "
               f"exact UB {ub_blk} ({ub_blk/m:.4f} m); identifier-only UB {ub_blk_id} ({ub_blk_id/idv:.4f} of identifier visits)")
         print(f"  local pair rule, one rule for all blocks: exact UB {ub_pool} ({ub_pool/m:.4f} m)")
+        print(f"  exact top-22 enumeration, per-block rule: all visits max {ex_top} + residual {ex_res} = "
+              f"{ex_top+ex_res} ({(ex_top+ex_res)/m:.4f} m); identifier visits max {ex_top_id} + residual {ex_res_id} = "
+              f"{ex_top_id+ex_res_id} ({(ex_top_id+ex_res_id)/idv:.4f} of identifier visits; top part alone {ex_top_id/idv:.4f})")
+        print(f"  exact top-22 enumeration, one rule for all blocks, identifier visits: {pt} + {pr} = {pt+pr} "
+              f"({(pt+pr)/idv:.4f} of identifier visits)")
         # repeats and classes
         rem = 0
         rep_streaks = 0
@@ -111,9 +149,11 @@ def main():
                 cls_vis[cl] += len(s)
         print(f"  repeats: {rep_streaks} of {nstreak} streaks are repeated strings; visits removable if every later copy "
               f"were free: {rem} ({rem/idv:.4f} of identifier visits, {rem/m:.4f} m)")
-        print("  classes ('\"' as delimiter), share of identifier visits: " +
+        print("  classes, share of identifier visits: " +
               ", ".join(f"{k} {cls_vis[k]/idv:.4f} ({cls[k]} streaks)" for k in ("guid", "sha1", "other")))
         out[tag] = dict(m=m, ident=idv, eligible=elig, greedy_blk=greedy_blk, ub_blk=ub_blk, ub_blk_id=ub_blk_id,
+                        exact_top=ex_top, exact_res=ex_res, exact_top_id=ex_top_id, exact_res_id=ex_res_id,
+                        pool_id_top=pt, pool_id_res=pr,
                         ub_pool=ub_pool, repeat_removable=rem, repeat_streaks=rep_streaks, streaks=nstreak,
                         classes={k: [cls[k], cls_vis[k]] for k in cls})
     if "--json" in sys.argv:

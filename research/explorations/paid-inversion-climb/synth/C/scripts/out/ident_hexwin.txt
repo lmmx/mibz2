@@ -1,26 +1,30 @@
 PROVED 16-entry move exact for r < 16: True
-x1-b1 lits 51184 rank<16 0.8511 ident 0.5716 W16:0.358/t1409 W32:0.250/t423 W64:0.187/t177 W128:0.122/t71
-x1-b51 lits 112876 rank<16 0.8429 ident 0.5421 W16:0.319/t2339 W32:0.215/t665 W64:0.154/t197 W128:0.121/t97
-x1-b106 lits 53827 rank<16 0.8470 ident 0.5430 W16:0.355/t1569 W32:0.244/t547 W64:0.168/t195 W128:0.100/t67
-x1-b160 lits 71526 rank<16 0.8567 ident 0.6012 W16:0.372/t1823 W32:0.255/t563 W64:0.182/t175 W128:0.128/t73
-x1-b216 lits 57506 rank<16 0.8636 ident 0.6192 W16:0.371/t1533 W32:0.255/t467 W64:0.191/t173 W128:0.131/t75
-x1-b270 lits 179972 rank<16 0.8701 ident 0.8301 W16:0.335/t3033 W32:0.215/t831 W64:0.150/t229 W128:0.115/t87
-x1-b325 lits 54092 rank<16 0.8437 ident 0.5560 W16:0.361/t1639 W32:0.245/t539 W64:0.165/t175 W128:0.112/t63
-x1-b379 lits 105056 rank<16 0.8230 ident 0.4711 W16:0.295/t2403 W32:0.197/t761 W64:0.137/t243 W128:0.093/t81
-dev-b25 lits 119446 rank<16 0.8279 ident 0.5520 W16:0.280/t2313 W32:0.185/t637 W64:0.134/t217 W128:0.098/t81
-dev-b75 lits 131098 rank<16 0.8360 ident 0.4796 W16:0.305/t2977 W32:0.201/t893 W64:0.144/t303 W128:0.105/t107
-dev-b175 lits 111022 rank<16 0.8280 ident 0.5314 W16:0.281/t2268 W32:0.180/t588 W64:0.129/t192 W128:0.098/t72
-dev-b225 lits 123497 rank<16 0.8311 ident 0.4854 W16:0.291/t2621 W32:0.188/t655 W64:0.140/t211 W128:0.110/t89
-dev-b275 lits 127777 rank<16 0.8331 ident 0.4507 W16:0.307/t2846 W32:0.200/t802 W64:0.140/t240 W128:0.104/t84
-dev-b325 lits 130784 rank<16 0.8335 ident 0.4689 W16:0.300/t2732 W32:0.201/t822 W64:0.141/t262 W128:0.103/t84
-dev-b375 lits 93376 rank<16 0.8213 ident 0.5291 W16:0.257/t2019 W32:0.155/t511 W64:0.109/t141 W128:0.083/t53
-dev-b126 lits 132672 rank<16 0.8377 ident 0.4593 W16:0.308/t2893 W32:0.204/t847 W64:0.146/t267 W128:0.109/t95
+x1-b1 lits 51184 rank<16 0.8511 ident 0.5716 W4:0.675/t7363 W8:0.522/t3935 W16:0.358/t1409 W32:0.250/t423 W64:0.187/t177 W128:0.122/t71
+x1-b51 lits 112876 rank<16 0.8429 ident 0.5421 W4:0.627/t13699 W8:0.470/t6659 W16:0.319/t2339 W32:0.215/t665 W64:0.154/t197 W128:0.121/t97
+x1-b106 lits 53827 rank<16 0.8470 ident 0.5430 W4:0.665/t7761 W8:0.515/t4101 W16:0.355/t1569 W32:0.244/t547 W64:0.168/t195 W128:0.100/t67
+x1-b160 lits 71526 rank<16 0.8567 ident 0.6012 W4:0.680/t9567 W8:0.524/t4889 W16:0.372/t1823 W32:0.255/t563 W64:0.182/t175 W128:0.128/t73
+x1-b216 lits 57506 rank<16 0.8636 ident 0.6192 W4:0.675/t7389 W8:0.524/t3903 W16:0.371/t1533 W32:0.255/t467 W64:0.191/t173 W128:0.131/t75
+x1-b270 lits 179972 rank<16 0.8701 ident 0.8301 W4:0.648/t15723 W8:0.492/t7913 W16:0.335/t3033 W32:0.215/t831 W64:0.150/t229 W128:0.115/t87
+x1-b325 lits 54092 rank<16 0.8437 ident 0.5560 W4:0.664/t7797 W8:0.515/t4155 W16:0.361/t1639 W32:0.245/t539 W64:0.165/t175 W128:0.112/t63
+x1-b379 lits 105056 rank<16 0.8230 ident 0.4711 W4:0.600/t14155 W8:0.443/t6769 W16:0.295/t2403 W32:0.197/t761 W64:0.137/t243 W128:0.093/t81
+dev-b25 lits 119446 rank<16 0.8279 ident 0.5520 W4:0.597/t15395 W8:0.430/t7039 W16:0.280/t2313 W32:0.185/t637 W64:0.134/t217 W128:0.098/t81
+dev-b75 lits 131098 rank<16 0.8360 ident 0.4796 W4:0.617/t16549 W8:0.456/t8001 W16:0.305/t2977 W32:0.201/t893 W64:0.144/t303 W128:0.105/t107
+dev-b175 lits 111022 rank<16 0.8280 ident 0.5314 W4:0.601/t14584 W8:0.434/t6854 W16:0.281/t2268 W32:0.180/t588 W64:0.129/t192 W128:0.098/t72
+dev-b225 lits 123497 rank<16 0.8311 ident 0.4854 W4:0.606/t15775 W8:0.440/t7425 W16:0.291/t2621 W32:0.188/t655 W64:0.140/t211 W128:0.110/t89
+dev-b275 lits 127777 rank<16 0.8331 ident 0.4507 W4:0.617/t16118 W8:0.459/t7958 W16:0.307/t2846 W32:0.200/t802 W64:0.140/t240 W128:0.104/t84
+dev-b325 lits 130784 rank<16 0.8335 ident 0.4689 W4:0.613/t16446 W8:0.452/t7902 W16:0.300/t2732 W32:0.201/t822 W64:0.141/t262 W128:0.103/t84
+dev-b375 lits 93376 rank<16 0.8213 ident 0.5291 W4:0.580/t12313 W8:0.412/t5823 W16:0.257/t2019 W32:0.155/t511 W64:0.109/t141 W128:0.083/t53
+dev-b126 lits 132672 rank<16 0.8377 ident 0.4593 W4:0.621/t16873 W8:0.459/t8083 W16:0.308/t2893 W32:0.204/t847 W64:0.146/t267 W128:0.109/t95
 x1: literals 686039, rank<16 0.8512, identifier literals 0.6228
+  W4   certified windows 0.6937; literals in certified windows f = 0.6474; of identifier literals 0.6210; transitions per literal 0.1216 (per certified literal 0.1879)
+  W8   certified windows 0.5313; literals in certified windows f = 0.4926; of identifier literals 0.4495; transitions per literal 0.0617 (per certified literal 0.1252)
   W16  certified windows 0.3662; literals in certified windows f = 0.3388; of identifier literals 0.2839; transitions per literal 0.0230 (per certified literal 0.0678)
   W32  certified windows 0.2431; literals in certified windows f = 0.2270; of identifier literals 0.1699; transitions per literal 0.0070 (per certified literal 0.0308)
   W64  certified windows 0.1690; literals in certified windows f = 0.1607; of identifier literals 0.1121; transitions per literal 0.0023 (per certified literal 0.0142)
   W128 certified windows 0.1204; literals in certified windows f = 0.1143; of identifier literals 0.0761; transitions per literal 0.0009 (per certified literal 0.0078)
 dev: literals 969672, rank<16 0.8315, identifier literals 0.4919
+  W4   certified windows 0.6683; literals in certified windows f = 0.6075; of identifier literals 0.5277; transitions per literal 0.1279 (per certified literal 0.2106)
+  W8   certified windows 0.5013; literals in certified windows f = 0.4443; of identifier literals 0.3346; transitions per literal 0.0609 (per certified literal 0.1372)
   W16  certified windows 0.3424; literals in certified windows f = 0.2925; of identifier literals 0.1676; transitions per literal 0.0213 (per certified literal 0.0729)
   W32  certified windows 0.2316; literals in certified windows f = 0.1907; of identifier literals 0.0730; transitions per literal 0.0059 (per certified literal 0.0311)
   W64  certified windows 0.1696; literals in certified windows f = 0.1365; of identifier literals 0.0422; transitions per literal 0.0019 (per certified literal 0.0138)

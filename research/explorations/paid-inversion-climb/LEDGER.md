@@ -40,3 +40,11 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb-b | R01 | b10 | seed-sys-chase-huff-coschedule | pruned | ceiling 3 est -0.7 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-sys-chase-huff-coschedule.md |
 | climb-b | R01 | b11 | seed-words-chainfold-nodebuild | pruned | ceiling 10.64 est 4.18 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-words-chainfold-nodebuild.md |
 | climb-b | R01 | b12 | seed-dyn-rope-elim-fused-sealwire | pruned | ceiling 5.19 est -2.45 p 0.00 | research/explorations/paid-inversion-climb/synth/C/b-seed-dyn-rope-elim-fused-sealwire.md |
+| climb-w | R01 | w1 | feed-w-distinct | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-distinct.md |
+| climb-w | R01 | w2 | feed-w-format | pruned | ceiling 8.28 est 3 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-format.md |
+| climb-w | R01 | w3 | feed-w-composition | pruned | ceiling 176 est 39.9 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-composition.md |
+| climb-w | R01 | w4 | feed-w-algebra | pruned | ceiling 7.16 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-algebra.md |
+| climb-w | R01 | w5 | feed-w-distinct | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-distinct.md |
+| climb-w | R01 | w6 | feed-w-format | pruned | ceiling 3.2 est 1 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-format.md |
+| climb-w | R01 | w7 | feed-w-format | pruned | ceiling 1.25 est 0.9 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-format.md |
+| climb-w | R01 | w8 | feed-w-composition | pruned | ceiling 45.2 est 5.67 p 0.01 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-composition.md |

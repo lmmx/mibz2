@@ -1,0 +1,1 @@
+small blocks=4476 cases=644544 single_cycle=223056 multi_cycle=421488 fails=0 pulled/rows=0.1092

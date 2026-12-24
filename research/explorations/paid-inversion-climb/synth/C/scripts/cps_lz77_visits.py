@@ -104,14 +104,14 @@ def main():
         wlen = np.asarray(B.wlen).tolist()
         m = len(S)
         vis_at = {o: k for k, o in enumerate(off)}  # visit index by output offset
-        copies = skipped = follow_copies = follow_skipped = covered = 0
+        copies = skipped = follow_copies = follow_skipped = covered = pre_copies = pre_skipped = 0
         i = 0
         # the first visit's offset may be > 0 (the wrap word); parse visits in output order
         while i < m:
             o = off[i]
             l = best[o]
             j = i
-            while j < m and off[j] + wlen[j] <= o + l and (j + 1 < m and off[j + 1] <= o + l):
+            while j < m and off[j] + wlen[j] <= o + l:
                 j += 1
             # visits i .. j-1 are fully inside [o, o + l); resume at visit j
             if j - i >= 1:
@@ -120,31 +120,46 @@ def main():
                 covered += j - i
                 s = src[o]
                 ip = vis_at.get(s)
+                # strict: the whole LZ77 copy is followable (constant displacement at start and resume)
                 ok = False
-                if ip is not None and ip + (j - i) < m:
-                    if all(wlen[ip + q] == wlen[i + q] for q in range(j - i)):
-                        d0 = rr_row[S[i]] - rr_row[S[ip]]
-                        d1 = rr_row[S[j]] - rr_row[S[ip + j - i]] if j < m else None
-                        ok = d1 is not None and d0 == d1 and abs(d0) <= 16
+                # prefix: the longest prefix i .. jp-1 of the copy whose resume jp keeps the start
+                # displacement at every visit (a bundle copy truncated before the divergence)
+                jp = i
+                if ip is not None:
+                    d0 = rr_row[S[i]] - rr_row[S[ip]]
+                    if 0 < abs(d0) <= 16:
+                        q = 0
+                        while i + q < j and ip + q + 1 < m and wlen[ip + q] == wlen[i + q] \
+                                and rr_row[S[i + q + 1]] - rr_row[S[ip + q + 1]] == d0:
+                            q += 1
+                        jp = i + q
+                        ok = jp == j
                 if ok:
                     follow_copies += 1
                     follow_skipped += j - i
+                if jp - i >= 1:
+                    pre_copies += 1
+                    pre_skipped += jp - i
                 i = j
             else:
                 i += 1
         P = pooled[b[0]]
         for k, v in (("n", n), ("m", m), ("z", z), ("copies", copies), ("skipped", skipped),
-                     ("follow_copies", follow_copies), ("follow_skipped", follow_skipped)):
+                     ("follow_copies", follow_copies), ("follow_skipped", follow_skipped),
+                     ("pre_copies", pre_copies), ("pre_skipped", pre_skipped)):
             P[k] += v
         print(f"{b[0]}-b{b[1]}: n {n} z {z} ({n / z:.2f} B/phrase) m {m} | visit-LZ77 copies {copies} "
-              f"skip {skipped / m:.4f} of m | followable copies {follow_copies} skip {follow_skipped / m:.4f} of m",
+              f"skip {skipped / m:.4f} of m | followable copies {follow_copies} skip {follow_skipped / m:.4f} of m"
+              f" | followable prefixes {pre_copies} skip {pre_skipped / m:.4f} of m",
               flush=True)
     for tag, P in pooled.items():
         print(f"POOLED {tag}: n {P['n']} z {P['z']} ({P['n'] / P['z']:.2f} B/phrase, {P['z'] / P['m']:.4f} m) "
               f"m {P['m']} | visit-LZ77 copies {P['copies']} ({P['copies'] / P['m']:.4f} m) skipped visits "
               f"{P['skipped']} ({P['skipped'] / P['m']:.4f} of m) | followable copies {P['follow_copies']} "
               f"skipped {P['follow_skipped']} ({P['follow_skipped'] / P['m']:.4f} of m; "
-              f"{P['follow_skipped'] / max(1, P['skipped']):.4f} of the oracle's)")
+              f"{P['follow_skipped'] / max(1, P['skipped']):.4f} of the oracle's) | followable prefixes "
+              f"{P['pre_copies']} skipped {P['pre_skipped']} ({P['pre_skipped'] / P['m']:.4f} of m; "
+              f"{P['pre_skipped'] / max(1, P['skipped']):.4f} of the oracle's)")
 
 
 if __name__ == "__main__":
