@@ -5,11 +5,11 @@
   "custodian": "57aa4aaeb29817d2",
   "custody_deadline": "2026-12-24T14:39:29Z",
   "mode": "swarm",
-  "reason": "13:51Z: peer 1 verified terminal retirement (owner rule 07:32Z): STOP on #4020 prefix-group decoder (exact, 12x Open); raw clean git status and in-tree swarm.py depart 'work preserved' rc 0 in its transcript; head edda8f27 on origin = PR #4024 head; hold prefix-group-decoder released; idle, thread resolved, PR subscription ended; launch task disabled. Archive not attempted (known project-thread refusal, incident 2026-12-24T083413Z-a7b291). Handoff: #4024 is a STOP record whose CI was cancelled for the 0.5.36 History priority; after those signals land it needs its checks rerun at edda8f27 and an exact-head merge by any taker (handoff comment 8034610884). Launcher note: my stdin depart request ran from repo root, so REPO resolved outside the repo (UNKNOWN); the documented form runs from frontier/tools. Peers 2 (hold sibling-span-tags) and 3 running. native archives=0; verified terminal retirements=1; outstanding custody=2",
+  "reason": "14:05Z: peer 2 verified terminal retirement (owner rule 07:32Z): STOP on online sibling copy records (bookkeeping 3.38x the plain chase; Lean lockstep invariant proved); raw clean git status and in-tree swarm.py depart 'work preserved' exit 0 in transcript; head 479db94c on origin = PR #4026 head; hold sibling-span-tags released; turn ended, thread resolved, PR unsubscribed. Handoffs for any taker after the 0.5.36 History signals: #4024 at edda8f27 (comment 8034610884) and #4026 at 479db94c (comment 8034914212, 4 cancelled light checks) need their checks at those heads and exact-head merges. Peer 3 running, hold permutation-constructor-golf--revisit-copy-tour. native archives=0; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T12:39:29Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-24T13:50:57Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-24T14:04:35Z"
 }
