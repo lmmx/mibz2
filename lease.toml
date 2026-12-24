@@ -11,4 +11,4 @@ question = "Can Huff::decode_run decode whole batches past a coalesced selector 
 draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@c7ba0e54e54dbb6f7f16c46a9b3472c40a536caa"]
 checkpoint = "claude/project-thread-ecf84f"
 base = "c7ba0e54e54dbb6f7f16c46a9b3472c40a536caa"
-released = false
+released = true
