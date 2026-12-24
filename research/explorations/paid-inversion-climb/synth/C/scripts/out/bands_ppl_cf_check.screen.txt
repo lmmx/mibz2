@@ -1,0 +1,22 @@
+tag=x1-b1 ns=3448 ship_dec=6896 ship_miss=2396 ship_gaps=4338 walk_dec=13792 walk_miss=2909 pieces=2668 cls_dec=4343 cls_miss=1544 chains2=571 chain_end_miss=990 nodes_cfppl=4805 bound_3ns3=10347 over_bound=0 over_narrow=0
+tag=x1-b51 ns=2611 ship_dec=5222 ship_miss=964 ship_gaps=4359 walk_dec=10444 walk_miss=2735 pieces=3905 cls_dec=6462 cls_miss=1758 chains2=305 chain_end_miss=643 nodes_cfppl=5858 bound_3ns3=7836 over_bound=0 over_narrow=0
+tag=x1-b106 ns=3644 ship_dec=7288 ship_miss=2364 ship_gaps=5067 walk_dec=14576 walk_miss=3119 pieces=3326 cls_dec=5456 cls_miss=1794 chains2=549 chain_end_miss=973 nodes_cfppl=5598 bound_3ns3=10935 over_bound=0 over_narrow=0
+tag=x1-b160 ns=1520 ship_dec=3040 ship_miss=687 ship_gaps=2425 walk_dec=6080 walk_miss=1776 pieces=2212 cls_dec=3560 cls_miss=1156 chains2=174 chain_end_miss=402 nodes_cfppl=3316 bound_3ns3=4563 over_bound=0 over_narrow=0
+tag=x1-b216 ns=3155 ship_dec=6310 ship_miss=2460 ship_gaps=3761 walk_dec=12620 walk_miss=2717 pieces=2309 cls_dec=3762 cls_miss=1331 chains2=510 chain_end_miss=897 nodes_cfppl=4232 bound_3ns3=9468 over_bound=0 over_narrow=0
+tag=x1-b270 ns=568 ship_dec=1136 ship_miss=290 ship_gaps=856 walk_dec=2272 walk_miss=508 pieces=850 cls_dec=1451 cls_miss=407 chains2=45 chain_end_miss=100 nodes_cfppl=1337 bound_3ns3=1707 over_bound=0 over_narrow=0
+tag=x1-b325 ns=2819 ship_dec=5638 ship_miss=1582 ship_gaps=4145 walk_dec=11276 walk_miss=2859 pieces=3182 cls_dec=5173 cls_miss=1643 chains2=400 chain_end_miss=830 nodes_cfppl=5096 bound_3ns3=8460 over_bound=0 over_narrow=0
+tag=x1-b379 ns=4192 ship_dec=8384 ship_miss=1945 ship_gaps=6668 walk_dec=16768 walk_miss=3710 pieces=5737 cls_dec=9614 cls_miss=2597 chains2=565 chain_end_miss=1034 nodes_cfppl=8879 bound_3ns3=12579 over_bound=0 over_narrow=0
+tag=dev-b25 ns=2579 ship_dec=5158 ship_miss=898 ship_gaps=4335 walk_dec=10316 walk_miss=2429 pieces=3860 cls_dec=6454 cls_miss=1691 chains2=264 chain_end_miss=608 nodes_cfppl=5805 bound_3ns3=7740 over_bound=0 over_narrow=0
+tag=dev-b75 ns=3485 ship_dec=6970 ship_miss=1329 ship_gaps=5748 walk_dec=13940 walk_miss=3071 pieces=5651 cls_dec=9435 cls_miss=2275 chains2=406 chain_end_miss=732 nodes_cfppl=8466 bound_3ns3=10458 over_bound=0 over_narrow=0
+tag=dev-b175 ns=2394 ship_dec=4788 ship_miss=846 ship_gaps=4015 walk_dec=9576 walk_miss=2312 pieces=3570 cls_dec=5902 cls_miss=1593 chains2=296 chain_end_miss=603 nodes_cfppl=5358 bound_3ns3=7185 over_bound=0 over_narrow=0
+tag=dev-b225 ns=3191 ship_dec=6382 ship_miss=1031 ship_gaps=5448 walk_dec=12764 walk_miss=2948 pieces=4853 cls_dec=8103 cls_miss=2098 chains2=353 chain_end_miss=717 nodes_cfppl=7248 bound_3ns3=9576 over_bound=0 over_narrow=0
+tag=dev-b275 ns=3079 ship_dec=6158 ship_miss=1069 ship_gaps=5176 walk_dec=12316 walk_miss=2837 pieces=5045 cls_dec=8387 cls_miss=2074 chains2=359 chain_end_miss=698 nodes_cfppl=7481 bound_3ns3=9240 over_bound=0 over_narrow=0
+tag=dev-b325 ns=3402 ship_dec=6804 ship_miss=1248 ship_gaps=5665 walk_dec=13608 walk_miss=3103 pieces=5468 cls_dec=9121 cls_miss=2308 chains2=405 chain_end_miss=780 nodes_cfppl=8134 bound_3ns3=10209 over_bound=0 over_narrow=0
+tag=dev-b375 ns=2768 ship_dec=5536 ship_miss=1024 ship_gaps=4633 walk_dec=11072 walk_miss=2568 pieces=3607 cls_dec=5973 cls_miss=1922 chains2=367 chain_end_miss=751 nodes_cfppl=5501 bound_3ns3=8307 over_bound=0 over_narrow=0
+tag=dev-b126 ns=3571 ship_dec=7142 ship_miss=1402 ship_gaps=5818 walk_dec=14284 walk_miss=3218 pieces=5448 cls_dec=9141 cls_miss=2233 chains2=424 chain_end_miss=812 nodes_cfppl=8226 bound_3ns3=10716 over_bound=0 over_narrow=0
+TOTAL x1 ns=21957 ship_dec=43914 ship_miss=12688 ship_gaps=31619 walk_dec=87828 walk_miss=20333 pieces=24189 cls_dec=39821 cls_miss=12230 chains2=3119 chain_end_miss=5869 nodes_cfppl=39121 bound_3ns3=65895 over_bound=0 over_narrow=0
+TOTAL dev ns=24469 ship_dec=48938 ship_miss=8847 ship_gaps=40838 walk_dec=97876 walk_miss=22486 pieces=37502 cls_dec=62516 cls_miss=16194 chains2=2874 chain_end_miss=5701 nodes_cfppl=56219 bound_3ns3=73431 over_bound=0 over_narrow=0
+
+real	0m1.595s
+user	0m1.779s
+sys	0m0.080s

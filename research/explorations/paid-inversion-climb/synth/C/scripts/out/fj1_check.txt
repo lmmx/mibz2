@@ -42,6 +42,9 @@
   ceiling = bar when front-ranks issues 46.1 fused uops a literal (at 48.0 ms); inventor's hand count 37.3 insns = 42.1 uops at 1.13, VM-ratio count 39.5 insns = 44.6
   ceiling with front-ranks at its high mispredict count (1.84M): 8.8 ms
   bar-clearing rate with every overhead at its floor: 3.96 uops a cycle
+  inventor's IPC 2.9 = 3.17 uops a cycle for the fused body (1.092 uops an insn): saving here -4.9 ms (central charges)
+  inventor's IPC 3.31 = 3.61 uops a cycle for the fused body (1.092 uops an insn): saving here 2.4 ms (central charges)
+  inventor's IPC 4.0 = 4.37 uops a cycle for the fused body (1.092 uops an insn): saving here 11.2 ms (central charges)
   realistic low    : 3.3 uops/cycle sustained, extra 8.5 uops/lit, fused share 0.897, batches fed 1.000, L1d 2.0 ms, predictor +10%, gate waste 0.45 ms:  -5.2 ms
   realistic central: 3.5 uops/cycle sustained, extra 6.0 uops/lit, fused share 0.980, batches fed 0.924, L1d 1.0 ms, predictor +5%, gate waste 0.45 ms:   0.7 ms
   realistic high   : 3.7 uops/cycle sustained, extra 4.0 uops/lit, fused share 1.000, batches fed 1.000, L1d 0.5 ms, predictor +0%, gate waste 0.45 ms:   6.4 ms

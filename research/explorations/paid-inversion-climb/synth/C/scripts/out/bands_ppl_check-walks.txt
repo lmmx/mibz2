@@ -1,0 +1,22 @@
+x1-b1 ns=3448 ship_br=6896 ppl_br=47411 ship_gs=2396 ppl_gs=4431
+x1-b51 ns=2611 ship_br=5222 ppl_br=42253 ship_gs=964 ppl_gs=4309
+x1-b106 ns=3644 ship_br=7288 ppl_br=52251 ship_gs=2364 ppl_gs=5086
+x1-b160 ns=1520 ship_br=3040 ppl_br=23926 ship_gs=687 ppl_gs=2748
+x1-b216 ns=3155 ship_br=6310 ppl_br=42596 ship_gs=2460 ppl_gs=4222
+x1-b270 ns=568 ship_br=1136 ppl_br=9154 ship_gs=290 ppl_gs=891
+x1-b325 ns=2819 ship_br=5638 ppl_br=41966 ship_gs=1582 ppl_gs=4551
+x1-b379 ns=4192 ship_br=8384 ppl_br=66409 ship_gs=1945 ppl_gs=6510
+dev-b25 ns=2579 ship_br=5158 ppl_br=42050 ship_gs=898 ppl_gs=3939
+dev-b75 ns=3485 ship_br=6970 ppl_br=57243 ship_gs=1329 ppl_gs=5792
+dev-b175 ns=2394 ship_br=4788 ppl_br=38738 ship_gs=846 ppl_gs=3750
+dev-b225 ns=3191 ship_br=6382 ppl_br=52205 ship_gs=1031 ppl_gs=4944
+dev-b275 ns=3079 ship_br=6158 ppl_br=50873 ship_gs=1069 ppl_gs=4991
+dev-b325 ns=3402 ship_br=6804 ppl_br=55972 ship_gs=1248 ppl_gs=5506
+dev-b375 ns=2768 ship_br=5536 ppl_br=43778 ship_gs=1024 ppl_gs=4090
+dev-b126 ns=3571 ship_br=7142 ppl_br=57981 ship_gs=1402 ppl_gs=5739
+TOTAL x1 ns=21957 ship_br=43914 ppl_br=325966 ship_gs=12688 ppl_gs=32748 ship_miss/strip=0.578 ppl_miss/strip=1.491 extra/strip=0.914
+TOTAL dev ns=24469 ship_br=48938 ppl_br=398840 ship_gs=8847 ppl_gs=38751 ship_miss/strip=0.362 ppl_miss/strip=1.584 extra/strip=1.222
+
+real	0m2.020s
+user	0m2.272s
+sys	0m0.080s

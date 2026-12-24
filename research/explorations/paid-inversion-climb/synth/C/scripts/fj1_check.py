@@ -490,6 +490,16 @@ for _ in range(60):
     lo, hi = (lo, mid) if v >= BAR else (mid, hi)
 print(f"  bar-clearing rate with every overhead at its floor: {hi:.2f} uops a cycle")
 OUT.setdefault("D", {})["bar_rate_all_floors"] = hi
+# the inventor's IPC (instructions a cycle) thresholds read in fused-domain uops, and what this model gives there
+ins_f = HB_INS + FR_INS + EX["central"] * LIT + CTRL
+uop_f = HB_UOPS + FR_INS * RHO["central"] + EX["central"] * LIT + CTRL
+for ipc in (2.9, 3.31, 4.0):
+    xu = ipc * uop_f / ins_f
+    v, _ = saving(FRMS["central"], RHO["central"], EX["central"], xu, HB_SEP["central"], 0.98, 1.0, 0.05, 0.45, 0.0,
+                  OUT["B"]["x1"]["fed_batches_hi"])
+    print(f"  inventor's IPC {ipc} = {xu:.2f} uops a cycle for the fused body ({uop_f/ins_f:.3f} uops an insn): "
+          f"saving here {v:.1f} ms (central charges)")
+    OUT.setdefault("D", {})[f"at_inventor_ipc_{ipc}"] = [xu, v]
 real = {}
 fedc = OUT["B"]["x1"]["fed_batches_hi"]
 for lab, xu, ex, fs, l1, pred, ctl, fed in (("low", 3.3, EX["high"], lp["fused_lo"], 2.0, 0.10, 0.0, 1.0),

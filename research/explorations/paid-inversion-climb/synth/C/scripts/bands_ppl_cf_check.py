@@ -17,6 +17,7 @@ column L and the primary row p only:
     python3 bands_ppl_cf_check.py captures     # 16 captures: exactness + counts + bookkeeping counts
     python3 bands_ppl_cf_check.py small        # exhaustive small blocks (all L, all p, several LIMITs)
     python3 bands_ppl_cf_check.py periodic     # periodic / multi-cycle / constant blocks, larger n
+    python3 bands_ppl_cf_check.py screen       # gshare proxy of node-build decisions; arena bounds
 """
 import itertools
 import random
@@ -405,6 +406,79 @@ def elim_branch_outcomes(kinds):
     return out
 
 
+def piece_classes(n, surv, deleted):
+    """PPL piece classes of the folded arena in row order: 0 literal, 1 dgap (thin & img), 2 igap (dom & J)."""
+    keep = ~deleted
+    red = np.cumsum(keep) - 1
+    nk = int(keep.sum())
+    dom = np.zeros(nk, bool)
+    img = np.zeros(nk, bool)
+    for f, t, w, _wd in surv:
+        dom[red[f]:red[f] + w] = True
+        img[red[t]:red[t] + w] = True
+    cls = np.full(nk, -1, np.int8)
+    cls[~dom & ~img] = 0
+    cls[~dom & img] = 1
+    cls[dom & ~img] = 2
+    starts = np.flatnonzero(np.diff(np.concatenate([[-2], cls])) != 0)
+    seq = cls[starts]
+    return [int(c) for c in seq if c >= 0]
+
+
+def screen():
+    """gshare screen (proxy counts, never a time) of the node-build decisions: shipped two walks against a
+    BRANCHY shared walk (side, skip-absorbed, skip-has-successor, piece class), plus arena bounds."""
+    from load import blocks, load
+    tot = {}
+    for b in blocks():
+        B = load(b)
+        L = np.asarray(B.L)
+        n = len(L)
+        strips = make_strips(L, B.p, 16)
+        ns = len(strips)
+        # shipped: gap present before each strip (domain order) and before each image (image order)
+        x = 0; dom_gap = []
+        for f, _t, w, _c in sorted(strips):
+            dom_gap.append(x < f); x = f + w
+        x = 0; img_gap = []
+        for t, w in sorted((s[1], s[2]) for s in strips):
+            img_gap.append(x < t); x = t + w
+        ship_out = [(21, g) for g in dom_gap] + [(22, g) for g in img_gap]
+        wc = walk_counts(strips, n)
+        surv, absorbed, chains, cyc, succ = fold(strips)
+        deleted = np.zeros(n, bool)
+        for xx in absorbed:
+            f, _t, w, _c = strips[xx]
+            deleted[f:f + w] = True
+        cls = piece_classes(n, surv, deleted)
+        cls_out = []
+        for c in cls:
+            cls_out.append((31, c == 0))
+            if c != 0:
+                cls_out.append((32, c == 1))
+        # interleave the walk's decisions in merged order: side, then that item's skip test
+        dom_iter = iter(wc["dom_seq"]); img_iter = iter(wc["img_seq"])
+        walk_out = []
+        for t in wc["typ"]:
+            walk_out.append((11, t == 1))
+            walk_out.append((12, next(dom_iter)) if t == 0 else (13, next(img_iter)))
+        line = dict(tag=f"{b[0]}-b{b[1]}", ns=ns, ship_dec=len(ship_out), ship_miss=gshare(ship_out),
+                    ship_gaps=sum(dom_gap) + sum(img_gap),
+                    walk_dec=len(walk_out), walk_miss=gshare(walk_out), pieces=len(cls),
+                    cls_dec=len(cls_out), cls_miss=gshare(cls_out), chains2=sum(1 for c in chains if c > 1),
+                    chain_end_miss=gshare([(41, c > 1) for c in chains]),
+                    nodes_cfppl=1 + len(surv) + len(cls), bound_3ns3=3 * ns + 3,
+                    over_bound=int(1 + len(surv) + len(cls) > 3 * ns + 3),
+                    over_narrow=int(1 + len(surv) + len(cls) > 65536))
+        print(" ".join(f"{k}={v}" for k, v in line.items()), flush=True)
+        for k, v in line.items():
+            if isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+                tot.setdefault(b[0], {}).setdefault(k, 0)
+                tot[b[0]][k] += int(v)
+    for t, d in tot.items():
+        print("TOTAL", t, " ".join(f"{k}={v}" for k, v in d.items()), flush=True)
+
+
 # ------------------------------------------------------------------ drivers
 def captures():
     from load import blocks, load
@@ -523,4 +597,4 @@ def periodic():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "captures"
-    {"captures": captures, "small": small, "periodic": periodic}[mode]()
+    {"captures": captures, "small": small, "periodic": periodic, "screen": screen}[mode]()

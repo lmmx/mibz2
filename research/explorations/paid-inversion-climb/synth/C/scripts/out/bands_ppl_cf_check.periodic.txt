@@ -1,0 +1,5 @@
+PERIODIC cases=9112 fails=0 with_links=578 with_closed_cycles=1287
+
+real	0m16.484s
+user	0m16.749s
+sys	0m0.052s

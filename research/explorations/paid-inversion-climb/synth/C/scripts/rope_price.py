@@ -201,7 +201,9 @@ def main():
                                                        est=v3["est_half_miss"] + fwd_mid - 2 * log_lb)
         # V4 flat tape through a branch-free join log, replayed in creation order before the seal
         replay_lb = (puts * (2 * STORE + 2 * UOP * 2 + 6 * UOP) + a["cold_bytes"] * sp * P["chunk_byte"]) / 1e6
-        replay_est = (a["inline_puts"] * sp * (P["copy32"] + 0.5) + a["cold_puts"] * sp * (P["copy64"] + 1.0)
+        # realistic replay: an inline join is two 32-byte slot copies (2 x word_copy_le32_avx2) plus about
+        # 0.5 ns of log load and handle decode; a cold join two <= 64-byte copies plus 1 ns and its bytes
+        replay_est = (a["inline_puts"] * sp * (2 * P["copy32"] + 0.5) + a["cold_puts"] * sp * (2 * P["copy64"] + 1.0)
                       + a["cold_bytes"] * sp * P["chunk_byte"]) / 1e6
         log_est = (steps * (STORE + 4 * UOP)) / 1e6
         reg["bodies"]["V4_join_log_replay"] = dict(

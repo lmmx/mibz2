@@ -1,0 +1,7 @@
+alpha=2 through n=11: cases=163848 fails=0 with_links=31116 with_closed_cycles=63320 with_literal_nodes=122318
+alpha=3 through n=7: cases=249144 fails=0 with_links=43878 with_closed_cycles=88153 with_literal_nodes=188916
+SMALL cases=249144 fails=0 with_links=43878 with_closed_cycles=88153 with_literal_nodes=188916
+
+real	2m1.200s
+user	2m0.735s
+sys	0m0.376s
