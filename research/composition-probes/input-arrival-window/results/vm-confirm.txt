@@ -1,0 +1,2 @@
+window  wall 138.24 first 3.96 cpu 479.60 rss 27.89
+both    wall 137.55 first 1.56 cpu 477.99 rss 28.51  wall ratio 0.9899 [0.9816, 1.0025]

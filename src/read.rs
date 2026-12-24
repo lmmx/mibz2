@@ -6,17 +6,12 @@ use crate::block::SymBuf;
 use crate::parallel::{Plan, SLOTS_PER_THREAD};
 use crate::stream::{CompactEvent, Scanner, SliceSource, Source};
 use crate::{decode_routed_block_compact, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
-use std::cell::OnceCell;
 use std::io::{self, BufRead, Read};
-use std::sync::mpsc::{sync_channel, Receiver};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 /// The input chunks a parallel `BzReader` reads from its source
 const CHUNK: usize = 4 << 20;
-/// The first of them, so that the scanner starts on it while the rest is read: each chunk
-/// after takes four times the one before, up to `CHUNK`
-const FIRST_CHUNK: usize = 256 << 10;
 /// Bytes a sequential reader's window keeps behind it before it drops them
 const COMPACT: usize = 4 << 20;
 
@@ -240,13 +235,13 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// `parallel`, with the blocks in flight (`slots`, at least `threads`; scaled to the
     /// teams where it plans teams) and the kernels given
     pub fn parallel_with(r: R, threads: usize, slots: usize, kernels: Kernels) -> Self {
-        Self::on(r, || StreamDecoder::new(threads, slots, kernels))
+        Self::on(r, StreamDecoder::new(threads, slots, kernels))
     }
 
     /// Decode as `plan` says (production's workers, or cooperative teams: `Plan`), with
     /// `slots` blocks in flight and the kernels given
     pub fn parallel_planned(r: R, plan: Plan, slots: usize, kernels: Kernels) -> Self {
-        Self::on(r, || StreamDecoder::planned(plan, slots, kernels))
+        Self::on(r, StreamDecoder::planned(plan, slots, kernels))
     }
 
     /// `threads` workers of a block each, with lazy letters or without, whatever the thread
@@ -260,7 +255,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
         kernels: Kernels,
         lazy: bool,
     ) -> Self {
-        Self::on(r, || StreamDecoder::workers(threads, slots, kernels, lazy))
+        Self::on(r, StreamDecoder::workers(threads, slots, kernels, lazy))
     }
 
     /// `parallel`, with the lazy kernel replaced by `I` wherever production would invert
@@ -268,13 +263,14 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// bench arms that compare another kernel with production's own decoder
     #[doc(hidden)]
     pub fn parallel_lazy_as<I: crate::bwt::InverseBwt + 'static>(r: R, threads: usize) -> Self {
-        Self::on(r, || {
+        Self::on(
+            r,
             StreamDecoder::new_lazy_as::<I>(
                 threads,
                 SLOTS_PER_THREAD * threads.max(1),
                 Kernels::detect(),
-            )
-        })
+            ),
+        )
     }
 
     /// `threads` workers of a block each, inverting with `I` whatever the thread count
@@ -287,9 +283,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
         slots: usize,
         kernels: Kernels,
     ) -> Self {
-        Self::on(r, || {
-            StreamDecoder::workers_with::<I>(threads, slots, kernels)
-        })
+        Self::on(r, StreamDecoder::workers_with::<I>(threads, slots, kernels))
     }
 
     /// Research, opt-in (`memory-lever`): workers with the experiment's staged Cells kernel,
@@ -304,7 +298,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
         kernels: Kernels,
         lazy: bool,
     ) -> Self {
-        Self::on(r, || StreamDecoder::lever(threads, slots, kernels, lazy))
+        Self::on(r, StreamDecoder::lever(threads, slots, kernels, lazy))
     }
 
     /// Research, opt-in: `teams` pipelined teams of `k` (`StreamDecoder::pipelined`),
@@ -317,7 +311,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
         slots: usize,
         kernels: Kernels,
     ) -> Self {
-        Self::on(r, || StreamDecoder::pipelined(teams, k, slots, kernels))
+        Self::on(r, StreamDecoder::pipelined(teams, k, slots, kernels))
     }
 
     /// Research, opt-in: `parallel_pipelined` with its levers
@@ -331,9 +325,10 @@ impl<R: Read + Send + 'static> BzReader<R> {
         kernels: Kernels,
         levers: crate::parallel::Levers,
     ) -> Self {
-        Self::on(r, || {
-            StreamDecoder::pipelined_levers(teams, k, slots, kernels, levers)
-        })
+        Self::on(
+            r,
+            StreamDecoder::pipelined_levers(teams, k, slots, kernels, levers),
+        )
     }
 
     /// Research, opt-in: the service core (`StreamDecoder::service`): `teams` teams of `k`
@@ -348,61 +343,51 @@ impl<R: Read + Send + 'static> BzReader<R> {
         slots: usize,
         kernels: Kernels,
     ) -> Self {
-        Self::on(r, || {
-            StreamDecoder::service(teams, k, services, slots, kernels)
-        })
+        Self::on(
+            r,
+            StreamDecoder::service(teams, k, services, slots, kernels),
+        )
     }
 
-    /// `r` read on a thread of its own into the decoder `build` makes. The reading starts
-    /// first, so that the first chunk is on its way while the decoder is planned and its
-    /// threads are spawned.
-    fn on(mut r: R, build: impl FnOnce() -> StreamDecoder) -> Self {
+    fn on(mut r: R, dec: StreamDecoder) -> Self {
+        let dec = Arc::new(dec);
         let read_error = Arc::new(Mutex::new(None));
-        let (built, coming) = sync_channel::<Arc<StreamDecoder>>(1);
-        let e = read_error.clone();
+        let (d, e) = (dec.clone(), read_error.clone());
         let feeder = std::thread::Builder::new()
             .name("mibz2-read".into())
             .spawn(move || {
                 // (a panic in `r`'s read unwinds this thread: the guard then records it as
                 // the read's error and cancels the decode, so the reader is not left
                 // waiting for input that will never come)
-                let feed = Feed {
-                    coming,
-                    dec: OnceCell::new(),
-                    read_error: e,
-                };
-                let mut take = FIRST_CHUNK;
-                let mut buf = Vec::new();
+                let _unwind = CancelOnUnwind(&d, &e);
                 loop {
                     // (a chunk the scanner is done with, where there is one: its bytes are
                     // overwritten, so it is not zeroed again unless it grows; else a new one,
                     // zeroed by the allocator, so that a short input touches only its pages)
+                    let mut buf = d.spare();
                     if buf.capacity() < CHUNK {
                         buf = vec![0u8; CHUNK];
                     }
-                    buf.resize(take, 0);
-                    take = (take * 4).min(CHUNK);
-                    let read = read_full(&mut r, &mut buf);
-                    // (none: the decoder could not be built, and its maker is unwinding)
-                    let Some(d) = feed.decoder() else { return };
-                    let n = match read {
+                    buf.resize(CHUNK, 0);
+                    let n = match read_full(&mut r, &mut buf) {
                         Ok(n) => n,
-                        Err(err) => return feed.fail(err),
+                        Err(err) => {
+                            *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
+                            d.cancel();
+                            return;
+                        }
                     };
                     if n == 0 {
-                        break d.close();
+                        break;
                     }
                     buf.truncate(n);
                     if d.write(buf).is_err() {
                         return;
                     }
-                    buf = d.spare();
                 }
+                d.close();
             })
             .expect("spawn the bz2 reader thread");
-        let dec = Arc::new(build());
-        // (one place, and one decoder: this never waits, and the feeder may have ended)
-        let _ = built.send(dec.clone());
         BzReader {
             inner: Inner::Par(Par {
                 dec,
@@ -415,38 +400,17 @@ impl<R: Read + Send + 'static> BzReader<R> {
     }
 }
 
-/// A parallel reader's feeder's end of the decode: the decoder, once it is built, and the
-/// guard of its unwind. If the feeder unwinds (its source's `read` panicked), the decode is
-/// cancelled and the reader's next read fails with an `io::Error` saying so, instead of
-/// waiting for input that will never come
-struct Feed {
-    coming: Receiver<Arc<StreamDecoder>>,
-    dec: OnceCell<Arc<StreamDecoder>>,
-    read_error: Arc<Mutex<Option<io::Error>>>,
-}
+/// A parallel reader's feeder's guard: if the feeder unwinds (its source's `read`
+/// panicked), the decode is cancelled and the reader's next read fails with an
+/// `io::Error` saying so, instead of waiting for input that will never come
+struct CancelOnUnwind<'a>(&'a StreamDecoder, &'a Mutex<Option<io::Error>>);
 
-impl Feed {
-    /// The decoder, waiting for it to be built; None if building it failed
-    fn decoder(&self) -> Option<&StreamDecoder> {
-        if self.dec.get().is_none() {
-            let _ = self.dec.set(self.coming.recv().ok()?);
-        }
-        self.dec.get().map(|d| &**d)
-    }
-
-    /// The decode ended by the input's error
-    fn fail(&self, err: io::Error) {
-        *self.read_error.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
-        if let Some(d) = self.decoder() {
-            d.cancel();
-        }
-    }
-}
-
-impl Drop for Feed {
+impl Drop for CancelOnUnwind<'_> {
     fn drop(&mut self) {
         if std::thread::panicking() {
-            self.fail(io::Error::other("the input's reader panicked"));
+            *self.1.lock().unwrap_or_else(|p| p.into_inner()) =
+                Some(io::Error::other("the input's reader panicked"));
+            self.0.cancel();
         }
     }
 }
