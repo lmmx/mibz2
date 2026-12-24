@@ -1,0 +1,13 @@
+g_runs.tsv big 1 refused 1 scanned+admitted 0
+  arm 0 total 11.2 ratio 1.0000 | refused 11.2 (1.000) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 1
+  arm 1 total 60.9 ratio 5.4389 | refused 60.9 (5.439) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.05 inj 0.01 still refused 0
+t-base rs Collected : 1576315459
+t-base runs Collected : 490839213
+t-base text Collected : 1356074280
+t-br rs Collected : 1559013470
+t-br runs Collected : 487541377
+t-br text Collected : 1306394723
+t-base x1 Collected : 3276758492
+t-br x1 Collected : 3261624837
+t-base c00 Collected : 7721110313
+t-br c00 Collected : 7285677289

@@ -117,6 +117,13 @@ class TableMatchesWorkflows(unittest.TestCase):
                     if group:  # another label's run must not cancel the requested one
                         self.assertIn("github.event.label.name", group)
 
+    def test_a_push_to_master_never_cancels_an_earlier_commits_suite(self):
+        """A release candidate's checks must complete, whatever lands after it."""
+        conc = workflow("test.yml")[0]["concurrency"]
+        self.assertIn("github.event.pull_request.number || github.sha", conc["group"])
+        self.assertNotIn("github.ref", conc["group"])
+        self.assertEqual(conc["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}")
+
     def test_conditions_are_the_workflows_own(self):
         """`full` and `submit` rows are exactly the jobs whose `if` reads the classifier."""
         for name, jobs in TABLE["requested"].items():

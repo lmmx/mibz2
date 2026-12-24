@@ -1,0 +1,17 @@
+=== PEEL-K & CONTIGUOUS SWEEP: distinct-600 (600 blocks) ===
+True k-step excursion removal (excursions of length 1..=k removed from T BEFORE Schur-T):
+  arm          strips     init     steps    empty1      puts  put_bytes   over15 final_nl  k_rows%
+  Open         3316.1   8739.2   14926.5    4429.8    8211.8   115992.4   1666.4   3049.8    0.00%
+  Schur-T      3316.1   6620.7   12641.6    4429.8    8211.8   115992.4   1666.4   3049.8    0.00%
+  Rem<=step1   3443.4   6048.6   11520.6    3308.8    8211.8   115992.4   1666.4   2402.5   22.52%
+  Rem<=step2   3607.9   5771.0   10706.8    2671.3    8035.6   115639.8   1666.4   1953.8   36.56%
+  Rem<=step3   3735.2   5651.0   10264.2    2370.5    7893.7   115194.0   1666.4   1706.5   43.70%
+  Rem<=step4   3820.8   5468.0    9668.9    2026.4    7642.5   114237.4   1666.4   1435.7   53.16%
+  (Note: Open empty_both = 2284.9/blk; Rem<=step k hit_ivs/blk = 643.8 / 448.1 / 247.2 / 263.2)
+
+Contiguous sweep timing (NO img_idx gather inside sweep, min of 9 rounds, us/blk):
+  sweep_contig alone:  43.87 us/blk
+  Open    build+elim: 259.01 us/blk (build 81.58, elim 177.42)
+  Schur-T build+elim: 311.87 us/blk (incl sweep: 166.35 build+sweep, 145.52 elim)
+  Ratio Schur-T / Open: total 1.2041x | elim-only 0.8202x
+

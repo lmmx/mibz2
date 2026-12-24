@@ -1,0 +1,45 @@
+diff --git a/examples/cap.rs b/examples/cap.rs
+new file mode 100644
+index 0000000000..26ba159291
+--- /dev/null
++++ b/examples/cap.rs
+@@ -0,0 +1,5 @@
++fn main() {
++    let d = std::fs::read(std::env::args().nth(1).unwrap()).unwrap();
++    let (out, fallback) = mibz2::placed::contiguous::decode_whole(&d, 1, 1).unwrap();
++    println!("{} fallback {fallback}", out.len());
++}
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 77ad63ce07..9d1c834cc2 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -81,6 +81,29 @@ impl Program {
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
++        {
++            // research capture: one file per CAP_EVERY-th program, before its chase
++            use std::io::Write;
++            use std::sync::atomic::{AtomicUsize, Ordering};
++            static SEQ: AtomicUsize = AtomicUsize::new(0);
++            let q = SEQ.fetch_add(1, Ordering::Relaxed);
++            let every: usize = std::env::var("CAP_EVERY").unwrap().parse().unwrap();
++            if q % every == 0 {
++                let dir = std::env::var("CAP_DIR").unwrap();
++                let mut f = std::fs::File::create(format!("{dir}/{q:04}.blk")).unwrap();
++                for v in [m as u32, root, bits, o.lens.len() as u32, o.spelling.len() as u32, end as u32] {
++                    f.write_all(&v.to_le_bytes()).unwrap();
++                }
++                for v in &o.edges[..m] {
++                    f.write_all(&v.to_le_bytes()).unwrap();
++                }
++                for v in &o.inline16[..o.lens.len()] {
++                    f.write_all(v).unwrap();
++                }
++                f.write_all(&o.lens).unwrap();
++                f.write_all(&o.spelling).unwrap();
++            }
++        }
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
