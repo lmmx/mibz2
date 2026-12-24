@@ -532,3 +532,26 @@ What would change the map (each item is a genuinely changed premise):
 - a spelling count reduction toward 7.45 cycles/visit (R9 W7-3);
 - an LZ consumer <= 19.7 cycles/record (P11.2 reopen);
 - the K-T16 forward family with band control <= ~6 ns and a K16 schedule factor <= 1.15 (P11.1 reopen).
+
+## P12 addendum (2026-12-24 ~21:55Z): R9 arrivals, frontier corrections
+- **T2 is unattained.** No exact composition order goes below d_2. The right-end family has SS >= puts (B1, scoped).
+  The frontier's attainable rho is therefore T1 = 1.170: every stage would have to run within 1.17x its i9 floor.
+  The bar beyond B1 would need SS <= ~1.30 d_SS at a selection cost of <= ~3 ns/event; known online orders cost
+  160-831 ns/step.
+- **spell_settle still binds alone at T1.** Count levers inside visit-wise emission save at most 2.69 ms, which
+  does not reach T2's 7.45 cycles/visit. The STOP hinges on the settle price: it flips if settle reaches
+  <= 0.0664 ns/B at H rows (0.0544 ns/B at PMU).
+  - Cross-reference: P11.2 measured mibz2's separate rle::unrle + crc::crc32 at 0.33-0.37 cycles/B on the VM, i.e.
+    0.068-0.076 ns/B at 4.881 GHz. That is within 3-15% of the H-row threshold, before fusing or pulling RLE1 off
+    the per-byte path. It is a VM cycle transfer, not an i9 measurement. Typed-hole handoff (a).
+- **F2-lite CER is exact by construction** (Lean, class C) but is a value non-earn (0.65-0.87 bar at sheet).
+  Typed-hole handoff: a native A/B of Open's chase with branchless twin tracking, needing <= 0.083 ns per chased
+  visit.
+- **Typed-hole handoffs collected from the campaign**, all Open-internal and none a structural route:
+  - settle <= 0.0664 ns/B;
+  - CER tracking tau <= 0.083 ns;
+  - IH literal fold 0.19-0.25 bar;
+  - qfree A2 2.10 ms;
+  - C-thin forest DP 3.40;
+  - identifier-core D2 2.18;
+  - forward K-T16 family 3.87 (band control <= ~6 ns, K16 schedule factor <= 1.15).

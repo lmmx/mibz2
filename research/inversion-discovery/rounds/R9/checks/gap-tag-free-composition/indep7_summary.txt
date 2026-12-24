@@ -1,0 +1,9 @@
+12 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+110 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+190 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+240 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+301 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+377 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+429 {'LIT_eq_dIR': True, 'SS_eq_puts': True, 'SSnew_eq_dSS': True, 'ih_eq_steps_minus_lit': True, 'd2_match': True, 'd2_sum': True, 'dIS_eq_STnew': True, 'dSR_eq_ENnew': True} True {}
+{'d2': 64707, 'dSS': 34716, 'dIS': 8410, 'dSR': 6139, 'dIR': 15442, 'dIR_runs': 15442, 'igaps': 17535, 'rblocks': 18681, 'steps': 91629, 'SS': 58813, 'SS_new': 34716, 'ST': 8952, 'EN': 8422, 'LIT': 15442, 'puts_costs': 58813, 'ih_iters': 76187, 'ih_exact': 7, 'cand_d2': 64707, 'cand_dSS': 34716}
+SS/dSS 1.694117985943081 steps/d2 1.4160600862348742 LIT/steps 0.16852743127175895 IH/steps 0.831472568728241 dSS/steps 0.3788756834626592 ST/s 0.09769832694889173 EN/s 0.09191413198878085

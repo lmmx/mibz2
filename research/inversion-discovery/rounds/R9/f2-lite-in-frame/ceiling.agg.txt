@@ -1,0 +1,1 @@
+in64 367180 twin any 0.901 earlier-twin 0.723 cable(<=15)-earlier 0.847 | src retained 0.978 D-adjacent 0.515 <=4 0.747 <=16 0.870 | twins/m 0.435

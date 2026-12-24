@@ -1,0 +1,6 @@
+{"id": 101, "m": 101863, "twins": 40585, "theta": 8, "walked": 84757, "skipped": 17106, "copies": 402, "regs": 588, "bad_resume": 0, "lanes": 12, "makespan": 11556, "ideal": 8489, "z64": 2778, "ready": 1703, "seglen_max": 6162}
+{"id": 137, "m": 92820, "twins": 42564, "theta": 8, "walked": 73746, "skipped": 19074, "copies": 470, "regs": 729, "bad_resume": 0, "lanes": 12, "makespan": 10388, "ideal": 7735, "z64": 2184, "ready": 1551, "seglen_max": 5010}
+{"id": 165, "m": 221139, "twins": 87730, "theta": 8, "walked": 183281, "skipped": 37858, "copies": 1342, "regs": 1909, "bad_resume": 0, "lanes": 12, "makespan": 23680, "ideal": 18429, "z64": 3587, "ready": 2381, "seglen_max": 10253}
+{"id": 263, "m": 99519, "twins": 50122, "theta": 8, "walked": 76786, "skipped": 22733, "copies": 692, "regs": 1133, "bad_resume": 0, "lanes": 12, "makespan": 9920, "ideal": 8294, "z64": 2254, "ready": 1647, "seglen_max": 4281}
+{"id": 313, "m": 98392, "twins": 50140, "theta": 8, "walked": 73439, "skipped": 24953, "copies": 558, "regs": 870, "bad_resume": 0, "lanes": 12, "makespan": 10669, "ideal": 8200, "z64": 2139, "ready": 1512, "seglen_max": 9081}
+{"id": 375, "m": 148030, "twins": 66949, "theta": 8, "walked": 116708, "skipped": 31322, "copies": 762, "regs": 1058, "bad_resume": 0, "lanes": 12, "makespan": 14370, "ideal": 12336, "z64": 2544, "ready": 1672, "seglen_max": 5486}

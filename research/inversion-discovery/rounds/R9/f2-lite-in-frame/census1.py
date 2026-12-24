@@ -120,7 +120,11 @@ def main():
         tail = np.zeros(n, bool); tail[st_r + ln_r - 1] = True
         Ee = np.minimum(E, n - 1)
         er = isa[Ee]
-        valid_end = E < n
+        valid_end = (E < n) & (Q + Ln < n)
+        lf = b.lf()
+        er_src = isa[np.minimum(Q + Ln, n - 1)]
+        dlt = lf[er] - lf[er_src]                       # c-rank distance of the two continuation rows (same L byte)
+        adj1 = (np.abs(dlt) == 1) & valid_end
         # resume visit = the visit containing e (last visit with t_ret <= e)
         rv = np.searchsorted(t_ret, E, side='right') - 1
         resume_at_visit_start = t_ret[np.maximum(rv, 0)] == E
@@ -154,6 +158,8 @@ def main():
                    end_head=int((head[er] & valid_end).sum()), end_tail=int((tail[er] & valid_end).sum()),
                    end_head_or_tail=int(((head[er] | tail[er]) & valid_end).sum()),
                    end_retained=int((mask[er] & valid_end).sum()), end_valid=int(valid_end.sum()),
+                   end_crank_adj=int(adj1.sum()), end_crank_adj_headtail=int((adj1 & (head[er] | tail[er])).sum()),
+                   end_crank_le4=int(((np.abs(dlt) <= 4) & valid_end).sum()),
                    resume_at_visit_start=int(resume_at_visit_start.sum()),
                    ready_exec=int(ready_exec.sum()), ready_fin=int(ready_fin.sum()),
                    same_seg_earlier=int(same_earlier.sum()),

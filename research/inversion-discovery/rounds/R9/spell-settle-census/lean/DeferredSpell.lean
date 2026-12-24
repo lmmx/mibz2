@@ -63,3 +63,5 @@ theorem deferred_long (m : Nat → Nat) (shorts lpre lpost : List W) (w : W) (x 
 def s0 : W := ⟨0, 4, fun x => if x = 0 then 1 else if x = 1 then 2 else 9⟩
 def l1 : W := ⟨2, 4, fun x => if x = 2 then 3 else 4⟩
 example : (List.range 4).map (run (fun _ => 0) [s0, l1]) = [1, 2, 3, 4] := by decide
+-- counterexample: LONG copy first, then the short's blind store overwrites it with junk (order matters)
+example : (List.range 4).map (run (fun _ => 0) [l1, s0]) = [1, 2, 9, 9] := by decide

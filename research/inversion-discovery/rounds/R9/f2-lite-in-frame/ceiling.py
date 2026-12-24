@@ -32,8 +32,30 @@ for bid in map(int, sys.argv[1:]):
     Dof = np.full(b.n, -1, np.int64); Dof[rows] = np.arange(m)
     sd = Dof[srow]; dd = np.where(sd >= 0, np.abs(sd - a), -1)
     sel = in64 & (ln[ph] >= 64)
+    # cable ceiling: partners within +-15 D-ranks linked to a by an unbroken run of twin pairs, earlier in text
+    INF = np.iinfo(np.int64).max
+    best = np.full(m, INF)
+    for side in (1, -1):
+        ok = np.ones(m, bool)
+        for d in range(1, 16):
+            # pair between a+(d-1)*side and a+d*side must be twin
+            if side == 1:
+                pi = np.arange(m) + d - 1
+                good = pi < m - 1
+                t = np.zeros(m, bool); t[good] = tw[pi[good]]
+                nb = np.arange(m) + d
+            else:
+                pi = np.arange(m) - d
+                good = pi >= 0
+                t = np.zeros(m, bool); t[good] = tw[pi[good]]
+                nb = np.arange(m) - d
+            ok &= t
+            tt = np.full(m, INF); v = ok & (nb >= 0) & (nb < m); tt[v] = tD[nb[v]]
+            best = np.minimum(best, tt)
+    cable_earlier = (best < tD)[a]
     out = dict(id=bid, in64=int(in64.sum()), in64_twin_any=int((in64 & anyt).sum()), in64_twin_earlier=int((in64 & earl).sum()),
                visits_in_long_phrase=int(sel.sum()), src_row_retained=int((sel & (sd >= 0)).sum()),
                src_D_adjacent=int((sel & (dd == 1)).sum()), src_D_le4=int((sel & (dd >= 1) & (dd <= 4)).sum()),
-               src_D_le16=int((sel & (dd >= 1) & (dd <= 16)).sum()))
+               src_D_le16=int((sel & (dd >= 1) & (dd <= 16)).sum()), in64_cable_earlier=int((in64 & cable_earlier).sum()),
+               m=m, twins=int(tw.sum()))
     print(json.dumps(out))

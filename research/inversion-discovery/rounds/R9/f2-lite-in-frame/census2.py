@@ -135,7 +135,10 @@ def run_lanes(b, order, nxD, wlD, tw, theta, K, mask_rows):
         state.append(None)
     copies = []
     tick = 0
-    active = 0
+    PAGE = int(os.environ.get('PAGE', '0'))   # registration visible only when the walker's code page completes
+
+    def vis(s):
+        return tick if PAGE == 0 else tick + (PAGE - s['codes'] % PAGE)
 
     def start_seg(l):
         nonlocal nxt_seg
@@ -144,7 +147,8 @@ def run_lanes(b, order, nxD, wlD, tw, theta, K, mask_rows):
             return
         j = nxt_seg
         nxt_seg += 1
-        state[l] = dict(seg=j, i=int(pos[anchors[j]]), first=True, segs={'U': None, 'L': None})
+        state[l] = dict(seg=j, i=int(pos[anchors[j]]), first=True, segs={'U': None, 'L': None},
+                        codes=state[l]['codes'] if state[l] is not None else 0)
 
     for l in range(lanes):
         start_seg(l)
@@ -161,7 +165,7 @@ def run_lanes(b, order, nxD, wlD, tw, theta, K, mask_rows):
                 for sd in ('U', 'L'):
                     if s['segs'][sd] is not None:
                         pr = a + 1 if sd == 'U' else a - 1
-                        sim.register(s['segs'][sd], pr, tick, s['seg'])
+                        sim.register(s['segs'][sd], pr, vis(s), s['seg'])
                 start_seg(l)
                 s = state[l]
                 if s is None:
@@ -177,15 +181,17 @@ def run_lanes(b, order, nxD, wlD, tw, theta, K, mask_rows):
                 for sd in ('U', 'L'):
                     if s['segs'][sd] is not None:
                         pr = a + 1 if sd == 'U' else a - 1
-                        sim.register(s['segs'][sd], pr, tick, s['seg'])
+                        sim.register(s['segs'][sd], pr, vis(s), s['seg'])
                         s['segs'][sd] = None
                 h = best[0]
+                s['codes'] += 1
                 copies.append((i, h, best[6], best[5], s['seg'], best[4], best[2]))
                 s['i'] = i + h
                 taken += h
                 continue
             sim.walked[a] = True
             taken += 1
+            s['codes'] += 1
             for sd, pr, t in (('U', a + 1, tw[a] if a + 1 < m else False),
                               ('L', a - 1, tw[a - 1] if a >= 1 else False)):
                 sg = s['segs'][sd]
@@ -197,7 +203,7 @@ def run_lanes(b, order, nxD, wlD, tw, theta, K, mask_rows):
                         sg['tour'].append(i)
                         sg['h'] += 1
                 elif sg is not None:
-                    sim.register(sg, pr, tick, s['seg'])
+                    sim.register(sg, pr, vis(s), s['seg'])
                     s['segs'][sd] = None
             s['i'] = i + 1
         tick += 1

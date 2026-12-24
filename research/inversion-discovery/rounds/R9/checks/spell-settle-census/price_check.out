@@ -1,0 +1,16 @@
+T2 40.54 ms  T1 36.81 ms; spelling H 29.31 PMU 31.83 floorA 22.06
+H   floor  settle_eff 0.0448 ns/B  total  36.02 ms = 6.62 cyc  T2 gap -4.52  T1 gap -0.79
+H   crc10t settle_eff 0.0608 ns/B  total  39.37 ms = 7.23 cyc  T2 gap -1.17  T1 gap +2.56
+H   pf     settle_eff 0.0692 ns/B  total  41.12 ms = 7.56 cyc  T2 gap +0.58  T1 gap +4.32
+H   atlas  settle_eff 0.0710 ns/B  total  41.50 ms = 7.62 cyc  T2 gap +0.96  T1 gap +4.69
+   T2 settle threshold with levers 0.0664 ns/B; without 0.0535
+PMU floor  settle_eff 0.0448 ns/B  total  38.54 ms = 7.08 cyc  T2 gap -2.00  T1 gap +1.73
+PMU crc10t settle_eff 0.0608 ns/B  total  41.89 ms = 7.70 cyc  T2 gap +1.35  T1 gap +5.08
+PMU pf     settle_eff 0.0692 ns/B  total  43.64 ms = 8.02 cyc  T2 gap +3.11  T1 gap +6.84
+PMU atlas  settle_eff 0.0710 ns/B  total  44.02 ms = 8.09 cyc  T2 gap +3.48  T1 gap +7.21
+   T2 settle threshold with levers 0.0544 ns/B; without 0.0415
+lever saving needed at H/pf model 3.27 ms = 0.602 cyc vs central 2.69 (0.494 cyc)
+VW: stores 0.4674 loads 0.4108 uops 1.2532 -> spell 0.467; crc 1.727; VW 2.444 cyc = 13.30 ms
+absolute floor (byte stores + crc, no control) 1.973 cyc; with cross-class register assembly the V2 store term falls to 0.2466
+prices.md s3 spell_settle 1T 1.418 ns @5.294 GHz = 7.51 cyc/visit; at 10T clock 40.86 ms vs T2 40.54
+pf/1T ratio spell 1.604; chase 1.145; pass1 1.126; elim 1.131; clock 1.085

@@ -40,8 +40,8 @@ REALISED = (10.0, 15.0, 20.0)  # P10.2 data-dependent control per event, VM, rej
 ids8 = None
 
 
-def load(mode, th):
-    rs = [json.loads(l) for l in open(os.path.join(HERE, f'c2_{mode}_t{th}.jsonl'))]
+def load(mode, th, path=None):
+    rs = [json.loads(l) for l in open(path or os.path.join(HERE, f'c2_{mode}_t{th}.jsonl'))]
     agg = dict(m=0, copies=0, skipped=0, skipped_long=0, registrations=0, walked=0, in64=0, skipped_in64=0,
                reversed=0, long_excess=0.0, hist=[[0] * 3 for _ in range(4)], skipped_bytes=0)
     for r in rs:
@@ -117,6 +117,71 @@ def main():
             for rn, rv in (('sheet', None), ('real 10', 10.0), ('real 15', 15.0), ('real 20', 20.0)):
                 L = ledger(a, tv, rv)
                 P(f"| {th} | {tn} {tv:.3f} | {rn} | {L['V_f']:.2f} | {L['V_s']:.2f} | {L['V_s'] / BAR:.2f} | {T2 - L['V_f']:.2f} |")
+    P("\n## the two implementable designs (lanes mode, Open's split)")
+    P("CER-page: twin bits ride in the u16 codes, a SIMD page scan registers runs >= theta when the walker's 256-code "
+      "page completes (registration delayed: census PAGE=256), tau central = row log + scan")
+    P("CER-loop: in-loop branchless tracking, registration at the chain end, tau high (~10 uops/visit, ESTIMATE)")
+    P("| design | theta | skipped/m | cov >=64 B set | V floors sheet | V stage sheet | bars sheet | V floors real15 | V stage real15 | bars real15 |")
+    for nm, mode, tv in (('CER-page', 'lanesP', TAU['central']), ('CER-loop', 'lanes', TAU['high']),
+                         ('CER-loop at central tau', 'lanes', TAU['central'])):
+        for th in (8, 16, 32):
+            a = load(mode, th)
+            Ls, Lr = ledger(a, tv), ledger(a, tv, 15.0)
+            P(f"| {nm} | {th} | {a['skipped'] / a['m']:.3f} | {a['skipped_in64'] / a['in64']:.3f} | {Ls['V_f']:.2f} | "
+              f"{Ls['V_s']:.2f} | {Ls['V_s'] / BAR:.2f} | {Lr['V_f']:.2f} | {Lr['V_s']:.2f} | {Lr['V_s'] / BAR:.2f} |")
+    P("\n## CER-page refined: registration found by the page scan's bitmask loop (stores only; one loop-exit event per "
+      "256-code page), events per copy = target flag + spell boundary (2) + page loop exits amortised over copies (kill line: <= 2 per phrase)")
+    P("| theta | events/copy | events/>=64 B phrase | V floors sheet | V stage sheet | bars | V floors real10 | V stage real10 | "
+      "bars real10 | V floors real15 | V stage real15 | bars real15 |")
+    for th in (8, 16, 32):
+        a = load('lanesP', th)
+        out = []
+        for rv in (None, 10.0, 15.0):
+            L = ledger(a, TAU['central'], rv)
+            pages = L['walked'] / 256
+            if rv is not None:   # replace per-registration events by store prices + one event per page
+                fix = (L['regs'] * (MISS * 0 + MLP_L2 + 24 * STORE_B) + pages * rv) / 1e6 - L['reg']
+            else:
+                fix = (L['regs'] * (MLP_L2 + 24 * STORE_B) + pages * MISS) / 1e6 - L['reg']
+            out.append((L['V_f'] - fix, L['V_s'] - fix))
+        L = ledger(a, TAU['central'])
+        ev = 2 * L['copies'] + L['walked'] / 256
+        P(f"| {th} | {ev / L['copies']:.2f} | {ev / 582_015:.2f} | {out[0][0]:.2f} | {out[0][1]:.2f} | {out[0][1] / BAR:.2f} | "
+          f"{out[1][0]:.2f} | {out[1][1]:.2f} | {out[1][1] / BAR:.2f} | {out[2][0]:.2f} | {out[2][1]:.2f} | {out[2][1] / BAR:.2f} |")
+    P("\n## cable-aware CER (walker registers partners at offsets <= D inside an unbroken twin run; cable.py, single lane "
+      "in text order = readiness upper bound). tau_cable = row log 0.068 + in-loop twin-run cap extraction from the "
+      "loaded link line ~2 cyc (0.410, ESTIMATE) = 0.478; tau* = break-even")
+    P("| theta | D | skipped/m | cov >=64 B | copies | V floors (tau_cable, sheet) | V stage | bars | V stage real15 tau=0 | "
+      "tau* floors=0 sheet | tau* stage=bar sheet | tau* stage=bar real10 | free ceiling floors / stage |")
+    TC = 0.068 + 2.0 / GHZ
+    for th in (8, 16):
+        for D in (1, 2, 4, 15):
+            a = load(None, None, os.path.join(HERE, f'cable_t{th}_D{D}.jsonl'))
+            L = ledger(a, TC)
+            Lr0 = ledger(a, 0.0, 15.0)
+            bf, bs = tau_breakeven(a)
+            _, bs10 = tau_breakeven(a, realised=10.0)
+            P(f"| {th} | {D} | {a['skipped'] / a['m']:.3f} | {a['skipped_in64'] / a['in64']:.3f} | {L['copies']:,.0f} | "
+              f"{L['V_f']:.2f} | {L['V_s']:.2f} | {L['V_s'] / BAR:.2f} | {Lr0['V_s']:.2f} | {bf:.3f} | {bs:.3f} | {bs10:.3f} | "
+              f"{L['sav_f'] - L['cop']:.2f} / {L['sav_s'] - L['cop']:.2f} |")
+    P("cap changes per walked visit (cable.py): 0.31 (D=1) .. 0.43 (D=15); a data-dependent branch per change at "
+      "branch_miss 3.65 would add up to ~1.1-1.6 ns per walked visit; branchless SIMD tracking avoids it at ~20 uops/visit")
+    P("\n## cable variants that fit the link word (cable.py): LINE=16 caps read from the walker's own link line only; "
+      "UPONLY 2-bit up-cap (the 2 spare bits) -- compare D=1")
+    P("| file | skipped/m | cov >=64 B | V floors (tau central, sheet) | V stage | bars |")
+    for f in ('cable_t8_D1', 'cable_t8_D15_line', 'cable_t8_D3_uponly', 'cable_t16_D1', 'cable_t16_D15_line',
+              'cable_t16_D3_uponly'):
+        a = load(None, None, os.path.join(HERE, f + '.jsonl'))
+        L = ledger(a, TAU['central'])
+        P(f"| {f} | {a['skipped'] / a['m']:.3f} | {a['skipped_in64'] / a['in64']:.3f} | {L['V_f']:.2f} | {L['V_s']:.2f} | "
+          f"{L['V_s'] / BAR:.2f} |")
+    P("\n## CER-loop with tracking fully hidden in the chase's 10T slack (tau = 0; CONDITIONAL typed hole), lanes mode")
+    P("| theta | control | V floors | V stage | bars |")
+    for th in (8, 16, 32):
+        a = load('lanes', th)
+        for rn, rv in (('sheet', None), ('real 10', 10.0), ('real 15', 15.0)):
+            L = ledger(a, 0.0, rv)
+            P(f"| {th} | {rn} | {L['V_f']:.2f} | {L['V_s']:.2f} | {L['V_s'] / BAR:.2f} |")
     P("\n## break-even tracking price tau* (ns per chased visit), lanes mode")
     P("| theta | control | tau* for V floors = 0 | tau* for V stage = bar 8.05 |")
     for th in (4, 8, 16, 32):

@@ -67,6 +67,59 @@ tau (ns per chased visit): low 0.068 (row-log store only, 4 B x 0.017), central 
 | 32 | high 0.410 | real 15 | -7.47 | -2.18 | -0.27 | 99.98 |
 | 32 | high 0.410 | real 20 | -8.38 | -3.09 | -0.38 | 100.89 |
 
+## the two implementable designs (lanes mode, Open's split)
+CER-page: twin bits ride in the u16 codes, a SIMD page scan registers runs >= theta when the walker's 256-code page completes (registration delayed: census PAGE=256), tau central = row log + scan
+CER-loop: in-loop branchless tracking, registration at the chain end, tau high (~10 uops/visit, ESTIMATE)
+| design | theta | skipped/m | cov >=64 B set | V floors sheet | V stage sheet | bars sheet | V floors real15 | V stage real15 | bars real15 |
+| CER-page | 8 | 0.165 | 0.347 | -0.04 | 6.08 | 0.76 | -5.06 | 1.06 | 0.13 |
+| CER-page | 16 | 0.146 | 0.319 | 0.69 | 6.06 | 0.75 | -2.19 | 3.18 | 0.40 |
+| CER-page | 32 | 0.125 | 0.285 | 0.63 | 5.25 | 0.65 | -1.17 | 3.45 | 0.43 |
+| CER-loop | 8 | 0.189 | 0.399 | -5.83 | 1.16 | 0.14 | -11.02 | -4.03 | -0.50 |
+| CER-loop | 16 | 0.168 | 0.368 | -5.31 | 0.82 | 0.10 | -8.29 | -2.15 | -0.27 |
+| CER-loop | 32 | 0.144 | 0.331 | -5.61 | -0.32 | -0.04 | -7.47 | -2.18 | -0.27 |
+| CER-loop at central tau | 8 | 0.189 | 0.399 | 0.77 | 7.76 | 0.96 | -4.42 | 2.57 | 0.32 |
+| CER-loop at central tau | 16 | 0.168 | 0.368 | 1.47 | 7.60 | 0.94 | -1.51 | 4.62 | 0.57 |
+| CER-loop at central tau | 32 | 0.144 | 0.331 | 1.35 | 6.65 | 0.83 | -0.51 | 4.79 | 0.59 |
+
+## CER-page refined: registration found by the page scan's bitmask loop (stores only; one loop-exit event per 256-code page), events per copy = target flag + spell boundary (2) + page loop exits amortised over copies (kill line: <= 2 per phrase)
+| theta | events/copy | events/>=64 B phrase | V floors sheet | V stage sheet | bars | V floors real10 | V stage real10 | bars real10 | V floors real15 | V stage real15 | bars real15 |
+| 8 | 2.69 | 0.58 | 0.52 | 6.65 | 0.83 | -1.47 | 4.66 | 0.58 | -3.16 | 2.96 | 0.37 |
+| 16 | 3.23 | 0.40 | 0.88 | 6.25 | 0.78 | -0.51 | 4.86 | 0.60 | -1.67 | 3.70 | 0.46 |
+| 32 | 4.04 | 0.31 | 0.62 | 5.24 | 0.65 | -0.46 | 4.16 | 0.52 | -1.36 | 3.26 | 0.40 |
+
+## cable-aware CER (walker registers partners at offsets <= D inside an unbroken twin run; cable.py, single lane in text order = readiness upper bound). tau_cable = row log 0.068 + in-loop twin-run cap extraction from the loaded link line ~2 cyc (0.410, ESTIMATE) = 0.478; tau* = break-even
+| theta | D | skipped/m | cov >=64 B | copies | V floors (tau_cable, sheet) | V stage | bars | V stage real15 tau=0 | tau* floors=0 sheet | tau* stage=bar sheet | tau* stage=bar real10 | free ceiling floors / stage |
+| 8 | 1 | 0.191 | 0.466 | 140,712 | -6.88 | 0.16 | 0.02 | 5.43 | 0.158 | 0.110 | -0.008 | 7.29 / 14.32 |
+| 8 | 2 | 0.238 | 0.583 | 188,938 | -5.46 | 3.33 | 0.41 | 6.46 | 0.208 | 0.244 | 0.079 | 9.01 / 17.80 |
+| 8 | 4 | 0.266 | 0.652 | 225,347 | -4.78 | 5.04 | 0.63 | 6.79 | 0.233 | 0.323 | 0.124 | 9.96 / 19.78 |
+| 8 | 15 | 0.284 | 0.696 | 256,599 | -4.31 | 6.16 | 0.76 | 7.27 | 0.252 | 0.378 | 0.162 | 10.48 / 20.95 |
+| 16 | 1 | 0.170 | 0.433 | 80,929 | -6.48 | -0.26 | -0.03 | 7.42 | 0.184 | 0.101 | 0.035 | 6.68 / 12.90 |
+| 16 | 2 | 0.212 | 0.540 | 104,925 | -4.80 | 2.94 | 0.37 | 9.34 | 0.249 | 0.234 | 0.146 | 8.28 / 16.02 |
+| 16 | 4 | 0.235 | 0.602 | 122,495 | -3.91 | 4.71 | 0.58 | 10.30 | 0.285 | 0.313 | 0.209 | 9.17 / 17.79 |
+| 16 | 15 | 0.250 | 0.641 | 135,892 | -3.26 | 5.90 | 0.73 | 11.21 | 0.314 | 0.370 | 0.261 | 9.71 / 18.88 |
+cap changes per walked visit (cable.py): 0.31 (D=1) .. 0.43 (D=15); a data-dependent branch per change at branch_miss 3.65 would add up to ~1.1-1.6 ns per walked visit; branchless SIMD tracking avoids it at ~20 uops/visit
+
+## cable variants that fit the link word (cable.py): LINE=16 caps read from the walker's own link line only; UPONLY 2-bit up-cap (the 2 spare bits) -- compare D=1
+| file | skipped/m | cov >=64 B | V floors (tau central, sheet) | V stage | bars |
+| cable_t8_D1 | 0.191 | 0.466 | 1.17 | 8.21 | 1.02 |
+| cable_t8_D15_line | 0.198 | 0.490 | -4.31 | 2.81 | 0.35 |
+| cable_t8_D3_uponly | 0.188 | 0.475 | 0.77 | 7.81 | 0.97 |
+| cable_t16_D1 | 0.170 | 0.433 | 1.78 | 8.00 | 0.99 |
+| cable_t16_D15_line | 0.127 | 0.330 | -1.73 | 2.82 | 0.35 |
+| cable_t16_D3_uponly | 0.167 | 0.439 | 1.63 | 7.85 | 0.98 |
+
+## CER-loop with tracking fully hidden in the chase's 10T slack (tau = 0; CONDITIONAL typed hole), lanes mode
+| theta | control | V floors | V stage | bars |
+| 8 | sheet | 3.00 | 9.99 | 1.24 |
+| 8 | real 10 | 0.34 | 7.33 | 0.91 |
+| 8 | real 15 | -2.19 | 4.80 | 0.60 |
+| 16 | sheet | 3.75 | 9.89 | 1.23 |
+| 16 | real 10 | 2.23 | 8.36 | 1.04 |
+| 16 | real 15 | 0.77 | 6.91 | 0.86 |
+| 32 | sheet | 3.70 | 9.00 | 1.12 |
+| 32 | real 10 | 2.75 | 8.04 | 1.00 |
+| 32 | real 15 | 1.84 | 7.13 | 0.89 |
+
 ## break-even tracking price tau* (ns per chased visit), lanes mode
 | theta | control | tau* for V floors = 0 | tau* for V stage = bar 8.05 |
 | 4 | sheet | -0.033 | -0.012 |

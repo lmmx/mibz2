@@ -1,0 +1,39 @@
+ResumeBound.lean:49:10: warning: This simp argument is unused:
+  this
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ResumeBound.lean:88:10: warning: This simp argument is unused:
+  this
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ResumeBound.lean:163:12: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hb, none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ResumeBound.lean:165:12: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ResumeBound.lean:188:28: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'lf_swap_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+'lf_swap_i1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'lf_swap_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'bs_le_probes' depends on axioms: [propext, Classical.choice, Quot.sound]

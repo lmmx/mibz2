@@ -1,0 +1,12 @@
+12 [('N', 10324, 7950, True), ('W', 9892, 7950, True), ('J', 9783, 8587, True), ('Jw', 9361, 8587, True), ('R', 10206, 8933, True), ('Rw', 9669, 8933, True), ('JR', 9518, 9518, True)]
+190 [('N', 8799, 7316, True), ('W', 8578, 7316, True), ('J', 8391, 7677, True), ('Jw', 8159, 7677, True), ('R', 8808, 7997, True), ('Rw', 8454, 7997, True), ('JR', 8318, 8318, True)]
+301 [('N', 9610, 7003, True), ('W', 9053, 7003, True), ('J', 8854, 7569, True), ('Jw', 8380, 7569, True), ('R', 9427, 7975, True), ('Rw', 8809, 7975, True), ('JR', 8499, 8499, True)]
+429 [('N', 13375, 10034, True), ('W', 12954, 10034, True), ('J', 12527, 10860, True), ('Jw', 12043, 10860, True), ('R', 13387, 11551, True), ('Rw', 12760, 11551, True), ('JR', 12263, 12263, True)]
+{'steps': 50934, 'dSS': 19182, 'SS': 32303, 'Niters': 42108, 'NSS': 32303, 'Ncuts': 0, 'Nexact': 4, 'Witers': 40477, 'WSS': 32303, 'Wcuts': 0, 'Wexact': 4, 'Jiters': 39555, 'JSS': 34693, 'Jcuts': 5076, 'Jexact': 4, 'Jwiters': 37943, 'JwSS': 34693, 'Jwcuts': 5076, 'Jwexact': 4, 'Riters': 41828, 'RSS': 36456, 'Rcuts': 4647, 'Rexact': 4, 'Rwiters': 39692, 'RwSS': 36456, 'Rwcuts': 4647, 'Rwexact': 4, 'JRiters': 38598, 'JRSS': 38598, 'JRcuts': 9723, 'JRexact': 4}
+N iters/steps 0.8267 SS/dSS 1.6840 SS/openSS 1.0000
+W iters/steps 0.7947 SS/dSS 1.6840 SS/openSS 1.0000
+J iters/steps 0.7766 SS/dSS 1.8086 SS/openSS 1.0740
+Jw iters/steps 0.7449 SS/dSS 1.8086 SS/openSS 1.0740
+R iters/steps 0.8212 SS/dSS 1.9005 SS/openSS 1.1286
+Rw iters/steps 0.7793 SS/dSS 1.9005 SS/openSS 1.1286
+JR iters/steps 0.7578 SS/dSS 2.0122 SS/openSS 1.1949

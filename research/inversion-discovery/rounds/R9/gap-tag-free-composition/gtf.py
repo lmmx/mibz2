@@ -114,6 +114,7 @@ def open_replay(n, strips, m, thin_base):
     init_w = list(width)
     first = list(range(N))
     last = list(range(N))
+    blen = [0] + [1] * ns + [0] * (N - 1 - ns)   # word bytes: one per strip atom, none for gap atoms
     virgin = [True] * N           # node still an unmodified initial atom
     prv = [[0] * N, [0] * N]
     nxt = [[0] * N, [0] * N]
@@ -138,7 +139,7 @@ def open_replay(n, strips, m, thin_base):
                         "SS", "SS_new", "SS_eq", "SS_bw", "SS_tw",
                         "ST", "ST_new", "ST_pop", "ST_split", "ST_pop_virgin", "ST_split_virgin",
                         "EN", "EN_new", "EN_pop", "EN_split", "EN_pop_virgin", "EN_split_virgin",
-                        "LIT", "LIT_new", "bot_wins", "top_wins", "equal")}
+                        "LIT", "LIT_new", "bot_wins", "top_wins", "equal", "puts", "put_bytes")}
     junc_seen = set()
     left = n
     while left:
@@ -179,6 +180,13 @@ def open_replay(n, strips, m, thin_base):
         if new:
             C[cl + "_new"] += 1
         nf, nl = first[xx], last[yy]
+        if blen[xx] and blen[yy]:
+            C["puts"] += 1; C["put_bytes"] += blen[xx] + blen[yy]
+        nb = blen[xx] + blen[yy]
+        if aw <= bw:
+            blen[xx] = nb     # x takes the composed word (botWins / equal)
+        else:
+            blen[yy] = nb     # y takes the composed word (topWins)
         virgin[xx] = virgin[yy] = False
         if aw <= bw:
             pop_tail(xx, 0); insert(yy, xx, 0); first[xx], last[xx] = nf, nl
@@ -251,6 +259,7 @@ def implicit_hole(n, strips, lf_of_start, hid):
     C = {k: 0 for k in ("iters", "lit_fold", "SS", "SS_new", "ST_pop", "ST_split", "EN_pop", "EN_split",
                         "ST_pop_origin", "EN_pop_origin", "new_nodes", "max_listlen")}
     juncs = set()
+    words = set()
 
     def finish(u):
         finals.append((lo[u], wd[u], tr[u], hsh[u], hl[u]))
@@ -279,6 +288,7 @@ def implicit_hole(n, strips, lf_of_start, hid):
             # word(y then x)
             nh = (hsh[y] * pw[x] + hsh[x]) & MASK
             npw = (pw[y] * pw[x]) & MASK
+            words.add((nh, hl[y] + hl[x]))
             if aw <= bw:                # x's whole remaining domain lies in y's image: x becomes y.x
                 pop_tail(x, 0)
                 lo[x] -= tr[y]; tr[x] += tr[y]
@@ -355,6 +365,7 @@ def implicit_hole(n, strips, lf_of_start, hid):
                     insert(y, z, 0)     # z's domain is the right part of y's domain
                 wd[y] = ex - yl; origin[y] = False
                 M = ex
+    C["SS_distinct_words"] = len(words)
     C["finals_nonlit"] = len(finals)
     C["lit_records"] = len(lits)
     return C, finals, lits
@@ -419,6 +430,7 @@ def analyse(i):
     out["costs_diff"] = {k: (A[k], int(cr[k])) for k in ("steps", "bot_wins", "top_wins", "equal", "final_nodes",
                                                          "init_nodes") if A[k] != int(cr[k])}
     out["puts_costs"] = int(cr["puts"])
+    out["put_bytes_costs"] = int(cr["put_bytes"])
     out["bands_costs"] = int(cr["bands"])
     cells, cuts, p8, comp, inJ = oracle_cells(b, R)
     hid = [int(comp[s]) + 1 for (s, c, w, tb) in strips]      # same atom ids as the oracle's hash

@@ -1,0 +1,2 @@
+{"id": 53, "m": 173355, "twins": 64119, "theta": 8, "walked": 151047, "skipped": 22308, "copies": 706, "regs": 997, "bad_resume": 0, "lanes": 12, "makespan": 16311, "ideal": 14447, "z64": 3073, "ready": 2098, "seglen_max": 7863}
+{"id": 229, "m": 90110, "twins": 43750, "theta": 8, "walked": 69797, "skipped": 20313, "copies": 498, "regs": 714, "bad_resume": 0, "lanes": 12, "makespan": 8578, "ideal": 7510, "z64": 2525, "ready": 1601, "seglen_max": 5774}

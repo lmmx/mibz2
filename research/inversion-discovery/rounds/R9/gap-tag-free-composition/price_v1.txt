@@ -1,0 +1,54 @@
+x1 anchors: {"steps": 2668970, "puts": 1647746, "put_bytes": 32908218, "strips": 755021, "bands": 827858, "init_nodes": 1802974}
+scale: steps x28.654, strips x27.532; I-gaps x1 491,921; R-blocks x1 526,860; literal cells x1 453,076; merges J 1,738,864 R 1,808,741 L 2,037,563 elements
+node build: floor 3.262 ns, pf 4.895 ns per arena node (elim_construct per strip / 2.388 nodes)
+
+x1 counts per variant (pooled 8-block ratios):
+mode	iters	iters/steps (min..max)	SS(puts)	put_bytes	static cuts	pieces
+N	2,215,894	0.8302 (0.8189..0.8419)	1,647,746	32,908,218	0	755,021
+W	2,122,540	0.7953 (0.7728..0.8212)	1,647,746	32,908,218	0	755,021
+J	2,084,946	0.7812 (0.7605..0.8024)	1,780,564	33,436,355	259,603	1,014,624
+Jw	1,996,004	0.7479 (0.7252..0.7812)	1,780,564	33,436,355	259,603	1,014,624
+R	2,202,369	0.8252 (0.8146..0.8475)	1,873,587	34,763,305	238,486	993,507
+Rw	2,086,780	0.7819 (0.7600..0.8171)	1,873,587	34,763,305	238,486	993,507
+JR	2,033,827	0.7620 (0.7409..0.7998)	1,994,770	35,253,756	498,089	1,204,873
+
+pf control share per event c_pf = 6.402 ns (11.00 incl. puts, minus put_inline 5.55 x puts and put_byte)
+
+-- frame F: F1 floors (step 5.327); ms x1, negative = saving vs Open --
+mode	loop	fold	static tags	construct(credit)	construct(no credit)	seal merge	NET credit	NET no-credit	NET realised(15 ns/cut)
+N	-2.41	+0.62	+0.00	-3.42	+0.00	+0.23	-4.97	-1.56	-4.97
+W	-2.91	+0.60	+1.58	-3.42	+0.00	+0.23	-3.92	-0.50	-3.92
+J	-2.32	+0.59	+2.01	-2.57	+0.85	+0.23	-2.06	+1.36	+0.88
+Jw	-2.80	+0.56	+2.52	-2.57	+0.85	+0.23	-2.05	+1.37	+0.90
+R	-1.06	+0.62	+1.96	-2.64	+0.78	+0.23	-0.89	+2.53	+1.82
+Rw	-1.67	+0.59	+2.45	-2.64	+0.78	+0.23	-1.04	+2.37	+1.66
+JR	-1.23	+0.57	+3.39	-1.95	+1.47	+0.23	+1.01	+4.43	+6.67
+
+-- frame M: measured kernel (ctl 4.50 + put 5.55 + byte 0.095); ms x1, negative = saving vs Open --
+mode	loop	fold	static tags	construct(credit)	construct(no credit)	seal merge	NET credit	NET no-credit	NET realised(15 ns/cut)
+N	-2.04	+0.62	+0.00	-3.42	+0.00	+0.23	-4.60	-1.18	-4.60
+W	-2.46	+0.60	+1.58	-3.42	+0.00	+0.23	-3.47	-0.05	-3.47
+J	-1.84	+0.59	+2.01	-2.57	+0.85	+0.23	-1.58	+1.84	+1.37
+Jw	-2.24	+0.56	+2.52	-2.57	+0.85	+0.23	-1.49	+1.92	+1.45
+R	-0.67	+0.62	+1.96	-2.64	+0.78	+0.23	-0.50	+2.92	+2.21
+Rw	-1.19	+0.59	+2.45	-2.64	+0.78	+0.23	-0.56	+2.86	+2.14
+JR	-0.71	+0.57	+3.39	-1.95	+1.47	+0.23	+1.54	+4.96	+7.19
+
+-- frame PF: stage pf (ctl c_pf + put + byte); ms x1, negative = saving vs Open --
+mode	loop	fold	static tags	construct(credit)	construct(no credit)	seal merge	NET credit	NET no-credit	NET realised(15 ns/cut)
+N	-2.90	+0.62	+0.00	-5.13	+0.00	+0.23	-7.17	-2.04	-7.17
+W	-3.50	+0.60	+1.58	-5.13	+0.00	+0.23	-6.22	-1.09	-6.22
+J	-2.95	+0.59	+2.01	-3.86	+1.27	+0.23	-3.98	+1.15	-1.03
+Jw	-3.52	+0.56	+2.52	-3.86	+1.27	+0.23	-4.06	+1.07	-1.12
+R	-1.56	+0.62	+1.96	-3.96	+1.17	+0.23	-2.71	+2.42	-0.00
+Rw	-2.30	+0.59	+2.45	-3.96	+1.17	+0.23	-2.99	+2.14	-0.29
+JR	-1.92	+0.57	+3.39	-2.93	+2.20	+0.23	-0.65	+4.48	+5.01
+
+best in frame F: N: net -4.97 ms (credit) / -1.56 (no credit) / -4.97 (realised cuts); bar 8.05 -> 0.62 bars at best
+best in frame M: N: net -4.60 ms (credit) / -1.18 (no credit) / -4.60 (realised cuts); bar 8.05 -> 0.57 bars at best
+best in frame PF: N: net -7.17 ms (credit) / -2.04 (no credit) / -7.17 (realised cuts); bar 8.05 -> 0.89 bars at best
+
+frontier: T1->T2 lever (steps -> dSS ~951,755) at floors = 9.15 ms; T1->T2a (d2 1,831,217) = 4.46 ms; tag half T2a->T2 = 4.68 ms
+attained N: count-only lever (iters x 5.327) 2.41 ms; all-in at floors -4.97 / -1.56 ms
+attained Jw: count-only lever (iters x 5.327) 3.58 ms; all-in at floors -2.05 / +1.37 ms
+attained JR: count-only lever (iters x 5.327) 3.38 ms; all-in at floors +1.01 / +4.43 ms

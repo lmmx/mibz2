@@ -1,0 +1,16 @@
+theta 8 D 1 copies 5430 skip/m 0.191 long 12733 cov64 0.466 regs 7998 cap changes per walked visit 0.314 bad 0
+theta 8 D 2 copies 7291 skip/m 0.238 long 15982 cov64 0.583 regs 10021 cap changes per walked visit 0.365 bad 0
+theta 8 D 4 copies 8696 skip/m 0.266 long 18020 cov64 0.652 regs 11042 cap changes per walked visit 0.395 bad 0
+theta 8 D 15 copies 9902 skip/m 0.284 long 19386 cov64 0.696 regs 10039 cap changes per walked visit 0.417 bad 0
+theta 16 D 1 copies 3123 skip/m 0.170 long 10394 cov64 0.433 regs 4499 cap changes per walked visit 0.315 bad 0
+theta 16 D 2 copies 4049 skip/m 0.212 long 13024 cov64 0.540 regs 5465 cap changes per walked visit 0.369 bad 0
+theta 16 D 4 copies 4727 skip/m 0.235 long 14679 cov64 0.602 regs 5992 cap changes per walked visit 0.403 bad 0
+theta 16 D 15 copies 5244 skip/m 0.250 long 15828 cov64 0.641 regs 5277 cap changes per walked visit 0.427 bad 0
+cable_t8_D15.jsonl copies 9902 skip/m 0.284 cov64 0.696 regs 10039 capchg/walked 0.417 bad 0
+cable_t8_D15_line.jsonl copies 14409 skip/m 0.198 cov64 0.490 regs 17983 capchg/walked 0.477 bad 0
+cable_t16_D15.jsonl copies 5244 skip/m 0.250 cov64 0.641 regs 5277 capchg/walked 0.427 bad 0
+cable_t16_D15_line.jsonl copies 5374 skip/m 0.127 cov64 0.330 regs 6484 capchg/walked 0.505 bad 0
+cable_t8_D1.jsonl copies 5430 skip/m 0.191 cov64 0.466 regs 7998 bad 0
+cable_t8_D3_uponly.jsonl copies 5551 skip/m 0.188 cov64 0.475 regs 10604 bad 0
+cable_t16_D1.jsonl copies 3123 skip/m 0.170 cov64 0.433 regs 4499 bad 0
+cable_t16_D3_uponly.jsonl copies 3129 skip/m 0.167 cov64 0.439 regs 5784 bad 0

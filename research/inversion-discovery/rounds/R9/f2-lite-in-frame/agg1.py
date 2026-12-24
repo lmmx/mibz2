@@ -11,6 +11,8 @@ def agg(sel, name):
     ev = S('end_valid')
     print(f"  end row isa[e]: run head {S('end_head')/ev:.3f}, run tail {S('end_tail')/ev:.3f}, head or tail {S('end_head_or_tail')/ev:.3f}, "
           f"retained {S('end_retained')/ev:.3f}; resume at a visit start {S('resume_at_visit_start')/ev:.3f}")
+    print(f"  continuation rows isa[e], isa[q+len] (same L byte): consecutive c-occurrences {S('end_crank_adj')/ev:.3f} "
+          f"(of which across a run boundary = head/tail {S('end_crank_adj_headtail')/ev:.3f}); c-rank distance <= 4 {S('end_crank_le4')/ev:.3f}")
     print(f"  Open lane split: source fully executed before target decision {S('ready_exec')/z:.3f} (visits {S('ready_exec_visits')/S('vin_sum'):.3f}); "
           f"in finished segments {S('ready_fin')/z:.3f} (visits {S('ready_fin_visits')/S('vin_sum'):.3f}); same segment & earlier {S('same_seg_earlier')/z:.3f}")
     print(f"  source distance <= 32 KiB {S('dist_le_32k')/z:.3f}, <= 256 KiB {S('dist_le_256k')/z:.3f}; median dist per block {[r['dist_med'] for r in R]}; "

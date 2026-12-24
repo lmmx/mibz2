@@ -1,0 +1,8 @@
+copies 24 blocks [63, 145, 268, 321] (fit 63, 145; held-out 268, 321)
+verified fooling columns 56 ; index-stable verified instances 13
+bs witness sizes (pairwise disjoint touched rows incl. outer neighbours and repairs): [2, 3, 2, 2, 1, 3, 2, 1, 2, 2, 3, 1, 2, 3, 1, 1, 3, 7, 1, 3, 3, 1, 4, 3]
+copy lengths: [2, 3, 12, 13, 310, 94, 2, 3, 9, 8, 706, 528, 3, 3, 12, 12, 727, 112, 3, 3, 9, 14, 85, 457]
+fooling depths found (count.py rule): [3, 5, 2, 2, 1, 5, 4, 1, 2, 2, 4, 2, 4, 3, 1, 1, 3, 8, 1, 6, 3, 1, 4, 4]
+max l-d among witness columns: [1, 2, 1, 12, 46, 2, 1, 2, 1, 6, 274, 1, 2, 2, 2, 11, 13, 62, 1, 2, 8, 13, 3, 25]
+resume shifts (rows) of witness columns: [-9, -1, -9844, -6, -1, -423, -1, 3, 1, 1, -712, -4, -1, -9, -1, -526, -32, -1, 17, -1, -4, 6423, 1, -1, -215, -1, -12408, 299, -1, -1160, -1, 11, 5, 1, -1770, 8760, -697, 7799, -1, 5, 1, 1, -341, -36, -1, 607, -1876, -1, -1, -11093, -653, -40, 1, 4379, -105, 3]
+largest witness: 7 at l = 112

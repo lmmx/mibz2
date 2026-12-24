@@ -1,0 +1,12 @@
+shares (fresh 7): {'SS': 0.6419, 'dSS': 0.3789, 'ST': 0.0977, 'EN': 0.0919, 'LIT': 0.1685, 'dIS': 0.0918, 'dSR': 0.067, 'dIR': 0.1685, 'd2': 0.7062}
+x1: {'SS': 1713105, 'dSS': 1011207, 'ST': 260753, 'EN': 245316, 'LIT': 449794, 'dIS': 244966, 'dSR': 178816, 'dIR': 449794, 'd2': 1884785}
+IH: LIT folded                                             F   1.54 ms (0.19 bar)   PF   2.02 ms (0.25 bar)
+SS=puts family ceiling (LIT+ST+EN free, C1 VM cap)         F   5.38 ms (0.67 bar)   PF   6.99 ms (0.87 bar)
+ideal zero-selection, SS = 1.00 dSS                        F   5.71 ms (0.71 bar)   PF  12.27 ms (1.52 bar)
+   selection allowance to stay at bar: F -1.63 ns/event, PF +2.94 ns/event  (census online orders measured 159.6-831 ns/step)
+ideal zero-selection, SS = 1.30 dSS                        F   4.10 ms (0.51 bar)   PF   8.07 ms (1.00 bar)
+   selection allowance to stay at bar: F -2.27 ns/event, PF +0.01 ns/event  (census online orders measured 159.6-831 ns/step)
+ideal zero-selection, SS = 1.33 dSS                        F   3.94 ms (0.49 bar)   PF   7.64 ms (0.95 bar)
+   selection allowance to stay at bar: F -2.33 ns/event, PF -0.23 ns/event  (census online orders measured 159.6-831 ns/step)
+ideal zero-selection, SS = 1.39 dSS                        F   3.61 ms (0.45 bar)   PF   6.80 ms (0.85 bar)
+   selection allowance to stay at bar: F -2.43 ns/event, PF -0.68 ns/event  (census online orders measured 159.6-831 ns/step)
