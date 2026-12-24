@@ -1,0 +1,4 @@
+partial 140134
+alphabet 2 to 9 32776
+alphabet 3 to 7 85296
+total 260206 off-cycle 116793 self 116793 immediate 147506 source split 70325 tie 260206 poison 260206
