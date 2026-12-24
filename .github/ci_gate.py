@@ -2,7 +2,7 @@
 """The merge gate: is every check that applies to a pull request's exact head validated?
 
     ci_gate.py merge --pr N --sha SHA --repo DIR    judge the head; exit 0 only if it may merge
-    ci_gate.py request --pr N --sha SHA             keep the `ready` label truthful (ready.yml)
+    ci_gate.py request --pr N --sha SHA             keep the `ready` label and status truthful (ready.yml)
 
 `.github/coordination/coord.py checks` runs `merge` from a fresh copy of master, never from the
 pull request's own files. The `ready` label asks for the heavy checks; it decides nothing here.
@@ -45,6 +45,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -52,7 +53,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY") or "lmmx/mibz2"
 TABLE = ".github/ci_checks.json"
 WORKFLOWS = ".github/workflows/"
 TOOLCHAIN = "rust-toolchain.toml"
-ADVISORY = "ready.yml"  # runs `request`; no evidence of anything
+ADVISORY = "ready.yml"  # runs `request`; neither it nor its status is evidence of anything
+STATUS = "ready"  # the status context `request` posts: whether the heavy checks were asked for
 PASSES = {"validated", "omitted", "excepted"}
 SETS = ("light", "requested", "requested_by_path")
 sys.path.insert(0, str(HERE.parent / "frontier" / "tools"))
@@ -310,8 +312,9 @@ def api(path, method="GET", **fields):
     return json.loads(text) if text.strip() else None
 
 
-def every(path, key=None):
-    """All pages of a listing; refuses one that GitHub does not return whole."""
+def every(path, key=None, whole=True):
+    """All pages of a listing; refuses one that GitHub does not return whole, as it often does not
+    in the seconds after a push. Only `request`, which looks again, may ask for what there is."""
     out, page = [], 1
     while True:
         got = api(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
@@ -320,7 +323,7 @@ def every(path, key=None):
         if len(items) < 100:
             break
         page += 1
-    if key and got["total_count"] != len(out):
+    if whole and key and got["total_count"] != len(out):
         raise ValueError(f"incomplete {key}: {len(out)} of {got['total_count']}")
     return out
 
@@ -444,12 +447,12 @@ def job_facts(job):
             "steps": [{k: step[k] for k in ("name", "conclusion")} for step in job["steps"] or []]}
 
 
-def runs_at(head):
+def runs_at(head, whole=True):
     return [{"id": r["id"], "workflow": r["path"].split("@")[0].removeprefix(WORKFLOWS), "event": r["event"],
              "head_sha": r["head_sha"], "status": r["status"], "conclusion": r["conclusion"],
              "created_at": r["created_at"], "attempt": r["run_attempt"], "suite": r["check_suite_id"],
              "bases": {p["number"]: p["base"]["sha"] for p in r["pull_requests"]}}
-            for r in every(f"actions/runs?head_sha={head}", "workflow_runs")]
+            for r in every(f"actions/runs?head_sha={head}", "workflow_runs", whole)]
 
 
 def others_at(head, runs, listed):
@@ -460,6 +463,11 @@ def others_at(head, runs, listed):
     checks = every(f"commits/{head}/check-runs?filter=latest", "check_runs")
     status = api(f"commits/{head}/status?per_page=100")
     complete_items(status, "statuses")
+    left = [s for s in status["statuses"] if s["context"] != STATUS]
+    if len(left) != len(status["statuses"]):  # our own note is no evidence either way
+        states = {s["state"] for s in left}
+        status = {**status, "statuses": left, "total_count": len(left), "state":
+                  "failure" if states & {"failure", "error"} else "pending" if states - {"success"} else "success"}
     status = effective_status(checks, status, head)  # pre-commit.ci's equivalent, as merges read it
     suites = {r["suite"] for r in runs if r["workflow"] in listed or r["workflow"] == ADVISORY}
     rest = [c for c in checks if (c.get("check_suite") or {}).get("id") not in suites]
@@ -570,29 +578,58 @@ def merge(repo, pr, sha, retired):
 # ---- keeping the request truthful (ready.yml) ---------------------------------------------------
 
 
+def asked_here(pr, pull, sha, table):
+    """Whether the label on the pull request asked for this head. None: GitHub does not show yet."""
+    if table["label"] not in {x["name"] for x in pull["labels"]}:
+        return False
+    asked = label_times(pr, table["label"])[0]
+    here = [r for r in runs_at(sha, whole=False) if r["event"] == "pull_request" and (not r["bases"] or pr in r["bases"])]
+    light = [r for r in here if r["workflow"] in {**table["light"], ADVISORY: 0}]
+    if asked is None or not light:
+        return None
+    pushed = when(min(light, key=lambda r: r["id"])["created_at"])
+    if pushed - asked > dt.timedelta(seconds=10):
+        return False
+    # Set within seconds of the push, it may have asked for either head. The runs it started say which
+    return any(r["workflow"] in table["requested"] and r["conclusion"] != "skipped" for r in here) or None
+
+
 def request(pr, sha):
-    """Withdraw a label that asked for an earlier head and stop that head's heavy runs. `merge`
-    reads none of it. It posts no status: a workstation pin needs every status at its head to have
-    passed, so one that is late or wrong would keep a fully checked head off the workstation."""
+    """Say in a status whether this head's heavy checks were asked for, withdraw a label that asked
+    for an earlier head, and stop that head's heavy runs. `merge` reads none of it.
+
+    Others do read the status: a coord.py from before this gate and continuation.py's `pr:` probe
+    pass a head on whatever ran there, so one that nobody asked about must not look green, and
+    run_requests.py admits no pin with a status pending, so one that was asked about must not stay
+    so. The push's job and the label's can overlap: each looks again after it posts, so whichever
+    posts last has checked what it said."""
     table = json.loads((HERE / "ci_checks.json").read_text())
     label, heavy = table["label"], {**table["requested"], **table["requested_by_path"]}
-    pull = api(f"pulls/{pr}")
-    if pull["state"] != "open" or pull["head"]["sha"] != sha:
-        return print(f"#{pr} is no longer open at {sha[:12]}: nothing to do")
-    here = [r for r in runs_at(sha) if r["event"] == "pull_request" and (not r["bases"] or pr in r["bases"])]
-    asked = label_times(pr, label)[0] if label in {x["name"] for x in pull["labels"]} else None
-    first = min((r for r in here if r["workflow"] in {**table["light"], ADVISORY: 0}), key=lambda r: r["id"])
-    pushed = when(first["created_at"])
-    # Within seconds of the push it may have asked for either head: leave it
-    if asked and pushed - asked > dt.timedelta(seconds=10):
+    said = None
+    for _ in range(12):
+        pull = api(f"pulls/{pr}")
+        if pull["state"] != "open" or pull["head"]["sha"] != sha:
+            return print(f"#{pr} is no longer open at {sha[:12]}: nothing to do")
+        asked = asked_here(pr, pull, sha, table)
+        if said is not bool(asked):
+            said = bool(asked)
+            api(f"statuses/{sha}", "POST", context=STATUS, state="success" if said else "pending",
+                description="Heavy checks requested for this head; not a merge verdict" if said
+                else f"Heavy checks not requested for this head: add the `{label}` label")
+        elif asked is None:
+            time.sleep(5)
+        else:
+            break
+    if not said and label in {x["name"] for x in pull["labels"]}:
         api(f"issues/{pr}/labels/{label}", "DELETE")
         print(f"withdrew `{label}`: it asked for an earlier head")
     owner = (pull["head"]["repo"] or {}).get("full_name")
+    first = min((r["id"] for r in runs_at(sha, whole=False)), default=0)
     for state in ("queued", "in_progress"):
-        for r in every(f"actions/runs?event=pull_request&status={state}", "workflow_runs"):
+        for r in every(f"actions/runs?event=pull_request&status={state}", "workflow_runs", whole=False):
             # Older than this head's first run, so never a newer head's
             if (r["path"].split("@")[0].removeprefix(WORKFLOWS) in heavy and r["head_sha"] != sha
-                    and r["id"] < first["id"] and r["head_branch"] == pull["head"]["ref"]
+                    and r["id"] < first and r["head_branch"] == pull["head"]["ref"]
                     and (r["head_repository"] or {}).get("full_name") == owner
                     and pr in {p["number"] for p in r["pull_requests"]}):
                 api(f"actions/runs/{r['id']}/cancel", "POST")

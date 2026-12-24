@@ -1,7 +1,9 @@
 # Keeps the `ready` label truthful (frontier/OPERATIONS.md, "The merge gates"). A push leaves behind
-# a label that asked for the earlier head: this withdraws it and stops that head's unfinished heavy
-# runs. It is a convenience and never evidence: the merge gate does not read this job, and refuses
-# the same heads without it. So an error here is a warning, not a failed check.
+# a label that asked for the earlier head: this withdraws it, stops that head's unfinished heavy
+# runs, and posts the `ready` status, pending until the heavy checks are asked for at this head.
+# The merge gate reads neither this job nor its status, and refuses the same heads without them. But
+# a coord.py from before that gate, and continuation.py, would pass a head that has neither: so it
+# tries again, and fails if it could not say.
 #
 # Not workflow_run: that attaches its check runs to master's head, where the release chain and the
 # signal gate read them.
@@ -16,6 +18,7 @@ permissions:
   actions: write # stop an earlier head's runs
   issues: write # withdraw the label
   pull-requests: write
+  statuses: write
 
 # (no concurrency group: a job it cancelled would be a cancelled check at this head)
 jobs:
@@ -32,14 +35,15 @@ jobs:
             .github
             frontier/tools
           persist-credentials: false
-      - name: Withdraw a stale request
+      - name: Withdraw a stale request, and say whether this head has one
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          for wait in 5 10 0; do # GitHub can list a new head's runs short for a moment
+          for wait in 5 15 0; do
             python3 .github/ci_gate.py request --pr "$PR" --sha "$HEAD_SHA" && exit
             sleep "$wait"
           done
-          echo "::warning::the ready label may be out of date; the merge gate does not depend on it"
+          echo "::error::the ready label or status may be out of date: re-run this job"
+          exit 1
