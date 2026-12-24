@@ -8,7 +8,7 @@ w=$(mktemp -d "$PWD/target/fence-call.XXXXXX")
 echo "$w"
 flags=(-C target-cpu=skylake --check-cfg 'cfg(observe)')
 case "$1" in
-    audit) flags+=(--cfg observe) ;;
+    audit|trace) flags+=(--cfg observe) ;;
     default) ;;
     jcc32) flags+=(-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp) ;;
     *) exit 1 ;;
@@ -22,6 +22,7 @@ for arm in stock trial; do
     git archive "$rev" Cargo.toml Cargo.lock src examples benches tests | tar -x -C "$t"
     touch "$t/probe-export"
     if [[ "$arm" == trial ]]; then python3 -B "$d/export.py" "$t"; fi
+    if [[ "$arm" == trial && "$1" == trace ]]; then python3 -B "$d/probe.py" install "$t"; fi
     cat >> "$t/src/lib.rs" <<'EOF'
 
 /// Only exposed in the matched exports. Bypass the hardware threshold,

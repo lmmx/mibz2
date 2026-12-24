@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+from export_utils import sub
+
 HERE = Path(__file__).resolve().parent
 DEST = Path(sys.argv[1]).resolve()
 assert DEST.parent == HERE.parents[3] / "target"
@@ -10,12 +12,6 @@ assert not (DEST / ".git").exists() and (DEST / "probe-export").is_file()
 SRC = DEST / "src"
 OPEN = SRC / "open"
 BASE = 256
-
-
-def sub(s, old, new, expected=1):
-    """Fail on ambiguous hooks or drift in a source export."""
-    assert s.count(old) == expected, (old, s.count(old))
-    return s.replace(old, new)
 
 
 def dictionary():
@@ -76,7 +72,8 @@ def construction():
         key,
         """        } else if QUEUE && !wide && self.rle_meta.try_fence
             && self.rle_meta.enabled && self.rle_meta.valid
-            && fence::fits(bits,m as usize,self.lens.len()) {
+            && fence::fits(bits,m as usize,self.lens.len())
+            && self.rle_meta.grouped.try_reserve_exact(self.bands.len()).is_ok() {
             fence::wire::<CHUNK, STRIDE>(out,&self.spill,heads,&self.bands,&cursors,
                 bits,mark,&mut self.edges[..m as usize],&mut self.rle_meta);
 """
@@ -121,7 +118,8 @@ def intervals():
         s,
         "        self.valid = false;",
         """        self.valid = false;
-        self.visits = 0;""",
+        self.visits = 0;
+        self.grouped.clear();""",
     )
     # The stock path is byte-identity below 256. Fenced copies of the
     # same singletons live above 255. Both have unit length.
@@ -150,6 +148,15 @@ def intervals():
         "                    emit_band_range_hits(\n",
         "                    emit_band_range_hits(\n                        o.rle_meta.visits!=0,\n",
         3,
+    )
+    s = sub(
+        s,
+        "            o.spelling.extend_from_slice(&o.rle_meta.edit_buf);",
+        """            if o.rle_meta.visits!=0 && o.spelling.try_reserve(elen).is_err() {
+                decline_reason=6;
+                break 'edits;
+            }
+            o.spelling.extend_from_slice(&o.rle_meta.edit_buf);""",
     )
     p.write_text(s)
 

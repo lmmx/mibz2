@@ -40,11 +40,19 @@ impl Program {
         // The prefix always has the original 256 identity codes and then
         // the closed dictionary. The mutable part for this block is appended.
         // Retain a prefix only across programs with this representation.
+        // Even a maximal legal edit suffix must fit. Roll back to
+        // the existing run decoder on reservation failure. Avoid implicit
+        // doubling of this larger dictionary at the first edit.
+        let cap = (PREFIX + o.lens.len() + 4095).min(stop as usize);
+        self.slots
+            .try_reserve_exact(cap.saturating_sub(self.slots.len()))
+            .ok()?;
+        self.widths
+            .try_reserve_exact(cap.saturating_sub(self.widths.len()))
+            .ok()?;
         if !self.prefixed {
             self.slots.clear();
             self.widths.clear();
-            self.slots.reserve_exact(PREFIX + o.inline16.len() + 128);
-            self.widths.reserve_exact(PREFIX + o.lens.len() + 128);
             self.slots.extend_from_slice(&SLOTS);
             self.widths.extend_from_slice(&WIDTHS);
             self.prefixed = true;
@@ -64,7 +72,7 @@ impl Program {
             return None;
         }
         if scratch.len() < size {
-            scratch.reserve_exact(size - scratch.len());
+            scratch.try_reserve_exact(size - scratch.len()).ok()?;
             scratch.resize(size, 0);
         }
         // Preserve the original domain and protect every anchor.
@@ -72,7 +80,7 @@ impl Program {
         // bounds for every masked state. No legitimate edge enters the pad.
         let len = 1usize << bits;
         if o.edges.len() < len {
-            o.edges.reserve_exact(len - o.edges.len());
+            o.edges.try_reserve_exact(len - o.edges.len()).ok()?;
             o.edges.resize(len, 0);
         }
         let links = &mut o.edges[..len];
