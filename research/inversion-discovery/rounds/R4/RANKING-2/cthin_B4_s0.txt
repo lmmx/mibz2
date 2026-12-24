@@ -6,3 +6,16 @@ inventor L2.85/R2.85                   | lambda 0.52 le16 10T       | net   3.33
 inventor L2.85/R2.85                   | lambda 0.48 le16 1T        | net   3.11 = credit  13.86 - ex  4.90 - sel  5.26 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
 check links+L2 gather / dep. L2 read   | VV 3.38 (inventor/check)   | net   9.98 = credit  19.49 - ex  5.46 - sel  3.48 - gate 0.58 | acc 783 | lit 0.814 inl 0.156 long 0.031
 check links+L2 gather / dep. L2 read   | lambda 1.121 stale         | net   8.48 = credit  17.94 - ex  5.40 - sel  3.48 - gate 0.58 | acc 725 | lit 0.806 inl 0.153 long 0.041
+check links+L2 gather / dep. L2 read   | lambda 0.67 VM top         | net   5.94 = credit  15.04 - ex  5.04 - sel  3.48 - gate 0.58 | acc 670 | lit 0.807 inl 0.151 long 0.042
+check links+L2 gather / dep. L2 read   | lambda 0.52 le16 10T       | net   5.11 = credit  14.08 - ex  4.91 - sel  3.48 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+check links+L2 gather / dep. L2 read   | lambda 0.48 le16 1T        | net   4.89 = credit  13.86 - ex  4.90 - sel  3.48 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+check favourable L1.432/R1.15          | VV 3.38 (inventor/check)   | net  10.76 = credit  19.49 - ex  5.46 - sel  2.69 - gate 0.58 | acc 783 | lit 0.814 inl 0.156 long 0.031
+check favourable L1.432/R1.15          | lambda 1.121 stale         | net   9.26 = credit  17.94 - ex  5.40 - sel  2.69 - gate 0.58 | acc 725 | lit 0.806 inl 0.153 long 0.041
+check favourable L1.432/R1.15          | lambda 0.67 VM top         | net   6.72 = credit  15.04 - ex  5.04 - sel  2.69 - gate 0.58 | acc 670 | lit 0.807 inl 0.151 long 0.042
+check favourable L1.432/R1.15          | lambda 0.52 le16 10T       | net   5.90 = credit  14.08 - ex  4.91 - sel  2.69 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+check favourable L1.432/R1.15          | lambda 0.48 le16 1T        | net   5.68 = credit  13.86 - ex  4.90 - sel  2.69 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+L3 table L4.332/R2.27                  | VV 3.38 (inventor/check)   | net   7.17 = credit  19.49 - ex  5.46 - sel  6.29 - gate 0.58 | acc 783 | lit 0.814 inl 0.156 long 0.031
+L3 table L4.332/R2.27                  | lambda 1.121 stale         | net   5.67 = credit  17.94 - ex  5.40 - sel  6.29 - gate 0.58 | acc 725 | lit 0.806 inl 0.153 long 0.041
+L3 table L4.332/R2.27                  | lambda 0.67 VM top         | net   3.13 = credit  15.04 - ex  5.04 - sel  6.29 - gate 0.58 | acc 670 | lit 0.807 inl 0.151 long 0.042
+L3 table L4.332/R2.27                  | lambda 0.52 le16 10T       | net   2.30 = credit  14.08 - ex  4.91 - sel  6.29 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+L3 table L4.332/R2.27                  | lambda 0.48 le16 1T        | net   2.09 = credit  13.86 - ex  4.90 - sel  6.29 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042

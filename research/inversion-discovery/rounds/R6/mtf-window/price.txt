@@ -1,0 +1,27 @@
+== Pass-1 increment ==
+record has no room for the rank: u16 = byte<<8 | length, length <= 127 (src/runs.rs:30,145-147): 1 spare bit
+carry MTF rank: +1 B write (front end) +1 B read (Pass 1) per record at 0.006..0.062 ns/B: 0.20..2.02 ms
+recompute rank in Pass 1 instead (mtf_ssse3 2.84 ns/sym, catalogue): 46.35 ms
+one table lookup per record for any table-driven window rule: dependent L1 1.024 ns -> 16.71 ms; MLP L1 0.67 ns -> 10.94 ms (each alone above the 8.05 bar)
+Pass-1 floor room (stale 2.046 vs floor 1.065 10T): 16.01 ms (allowance, unrealised)
+
+== W = 0 decisions (per-byte state) ==
+R membership, D-rank, f_s, I-rank/thin-queue order, mark, rA_id class, record cuts: computed by Open Pass 1 now (src/open.rs:370-438,457-574): removable 0
+bucket-boundary band cuts = bands - final nodes = 11,756: at seal price 11.68 -> 0.137 ms; at P10.2 control 20 ns -> 0.235 ms (upper bounds)
+
+== bounded windows, free evaluation (CA-W, unrealisable allowance) ==
+W	arena(8.82xPIDX)	elim(29.35xsteps)	seal(9.67xbands)	wiring(8.99xrows)	literal(15.27xLIT)	C-thin(6.06xsel)	+cuts 0.235	total	vs bar
+1	0.003	0.000	0.000	0.000	0.001	0.000	0.235	0.24	below
+2	0.004	0.000	0.000	0.000	0.002	0.000	0.235	0.24	below
+4	0.007	0.000	0.000	0.000	0.004	0.000	0.235	0.25	below
+8	0.011	0.000	0.000	0.000	0.009	0.000	0.235	0.26	below
+16	0.026	0.000	0.000	0.000	0.021	0.000	0.235	0.28	below
+32	0.044	0.001	0.001	0.000	0.044	0.000	0.235	0.32	below
+64	0.078	0.004	0.005	0.001	0.086	0.000	0.235	0.41	below
+128	0.139	0.025	0.027	0.010	0.162	0.000	0.235	0.60	below
+256	0.275	0.090	0.096	0.045	0.321	0.000	0.235	1.06	below
+1024	1.052	0.618	0.644	0.439	1.215	0.000	0.235	4.20	below
+4096	3.183	2.171	2.149	1.555	3.791	0.041	0.235	13.13	above
+16384	5.326	4.281	4.114	3.958	9.543	0.304	0.235	27.76	above
+literal lever needs phi_LIT >= 8.05/15.27 = 52.7% even at zero cost (gross bound); measured 62.5% only at W=16384
+cost-free 10 GB/s: Runs->Output needs 69.74 ms net CPU saving (prices.md section 0)

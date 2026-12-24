@@ -1,0 +1,9 @@
+{"id": 221, "m": 105488, "acc": 240, "removed_w": 25861.3, "lit": 0.7093, "inl": 0.2517, "lng": 0.039, "mean_wordlen": 4.05}
+{"id": 319, "m": 115251, "acc": 332, "removed_w": 31975.3, "lit": 0.7756, "inl": 0.1876, "lng": 0.0368, "mean_wordlen": 3.84}
+{"id": 30, "m": 95642, "acc": 195, "removed_w": 16668.7, "lit": 0.8827, "inl": 0.0825, "lng": 0.0347, "mean_wordlen": 3.07}
+{"id": 126, "m": 103736, "acc": 227, "removed_w": 21248.8, "lit": 0.8548, "inl": 0.1111, "lng": 0.0341, "mean_wordlen": 3.01}
+{"id": 246, "m": 109595, "acc": 268, "removed_w": 35501.0, "lit": 0.7094, "inl": 0.2589, "lng": 0.0317, "mean_wordlen": 3.44}
+{"id": 269, "m": 181469, "acc": 176, "removed_w": 8360.9, "lit": 0.7737, "inl": 0.1774, "lng": 0.0489, "mean_wordlen": 3.99}
+{"id": 291, "m": 109679, "acc": 392, "removed_w": 30149.5, "lit": 0.8213, "inl": 0.1421, "lng": 0.0366, "mean_wordlen": 3.53}
+{"id": 344, "m": 102803, "acc": 276, "removed_w": 22854.5, "lit": 0.833, "inl": 0.1256, "lng": 0.0414, "mean_wordlen": 3.91}
+{"blocks": [221, 319, 30, 126, 246, 269, 291, 344], "m": 923663, "accepted": 2106, "removed_weighted": 192620.0, "removed_mix": {"lit": 0.7864, "inl": 0.1769, "lng": 0.0367}, "all_visits_mix": {"lit": 0.8147, "inl": 0.1217, "lng": 0.0636}, "credit_vv_ms_x1": 18.726, "credit_per_removed_visit_ns": {"avg_marginal_3.38 (inventor/check)": 3.38, "stale split (1.121/visit + 9.448/long)": 3.121, "lambda 0.667 (VM band top), long 9.43": 2.642, "lambda 0.52 (le16 i9p:4975), long 9.43": 2.5}, "credit_ms_x1": {"avg_marginal_3.38 (inventor/check)": 18.726, "stale split (1.121/visit + 9.448/long)": 17.291, "lambda 0.667 (VM band top), long 9.43": 14.637, "lambda 0.52 (le16 i9p:4975), long 9.43": 13.852}}

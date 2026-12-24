@@ -122,6 +122,12 @@ struct Fsim {
     simd_ns: u64,
     simd_out: simd::Out,
     simd_ref: [u64; 4],
+    kt_floor: bool,
+    kt_ns: u64,
+    kt_build_ns: u64,
+    kt_out: simd::Out,
+    kt_ref: [u64; 4],
+    kt_skip: u64,
     ftgt: Vec<u32>,
     scanh: Vec<u64>,
     ms: bool,
@@ -963,6 +969,73 @@ impl Fsim {
             self.simd_ref[2] += self.tape.iter().map(|&v| u64::from(v)).sum::<u64>();
             self.simd_ref[3] += self.tape.len() as u64;
         }
+        if self.kt_floor {
+            let t = Instant::now();
+            let np = self.pieces.len();
+            let mut start = Vec::with_capacity(np + 4);
+            let mut ok = true;
+            let mut prev = 0u32;
+            for p in &self.pieces {
+                ok &= p.end > prev;
+                start.push(prev);
+                prev = p.end;
+            }
+            let mut rec: Vec<[u32; 4]> = Vec::with_capacity(np + 4);
+            for (i, p) in self.pieces.iter().enumerate() {
+                let mrel = self.mends[i].wrapping_sub(start[i]).wrapping_sub(1);
+                if p.lfr {
+                    rec.push([simd::TT | u32::from(p.byte) << 24, mrel, 0, 0]);
+                    continue;
+                }
+                let len = p.end - start[i];
+                let tg = p.target as usize;
+                let img = start[i].wrapping_add(p.add);
+                ok &= len <= 0xFFFF && mrel <= 0xFFFF && tg < np && (tg as u32) < simd::TT;
+                if !ok {
+                    break;
+                }
+                let mut sk = [0xFFFFu32; 3];
+                for (k, s) in sk.iter_mut().enumerate() {
+                    if tg + k < np {
+                        let e = self.pieces[tg + k].end.wrapping_sub(img);
+                        if e < len {
+                            *s = e;
+                        }
+                    }
+                }
+                // balanced: at most 3 interior starts
+                ok &= tg + 3 >= np || self.pieces[tg + 3].end.wrapping_sub(img) >= len;
+                rec.push([p.target | u32::from(p.byte) << 24, img.wrapping_sub(start[tg]), sk[0] | sk[1] << 16, sk[2] | mrel << 16]);
+            }
+            if ok {
+                let mut add: Vec<u32> = self.pieces.iter().map(|p| p.add).collect();
+                let mut tb: Vec<u32> = self.pieces.iter().map(|p| if p.lfr { simd::TT | u32::from(p.byte) << 24 } else { p.target | u32::from(p.byte) << 24 }).collect();
+                let mut mend = self.mends.clone();
+                for _ in 0..4 {
+                    rec.push([simd::TT, u32::MAX, 0, 0]);
+                    start.push(0);
+                    add.push(0);
+                    tb.push(simd::TT);
+                    mend.push(u32::MAX);
+                }
+                self.kt_build_ns += t.elapsed().as_nanos() as u64;
+                let tabs = simd::KtTables { rec: &rec, start: &start, add: &add, tb: &tb, mend: &mend, dummy: np as u32 };
+                let t = Instant::now();
+                let o = simd::kt16(&tabs, &self.starts3);
+                self.kt_ns += t.elapsed().as_nanos() as u64;
+                self.kt_out.lookups += o.lookups;
+                self.kt_out.bands += o.bands;
+                self.kt_out.sum_dr += o.sum_dr;
+                self.kt_out.sum_is += o.sum_is;
+                self.kt_out.sum_b += o.sum_b;
+                self.kt_ref[0] += self.bh.iter().map(|&h| u64::from(h - 1)).sum::<u64>();
+                self.kt_ref[1] += self.bisucc.iter().map(|&v| u64::from(v)).sum::<u64>();
+                self.kt_ref[2] += self.tape.iter().map(|&v| u64::from(v)).sum::<u64>();
+                self.kt_ref[3] += self.tape.len() as u64;
+            } else {
+                self.kt_skip += 1;
+            }
+        }
         if self.floor_k > 0 {
             let ends: Vec<u32> = self.pieces.iter().map(|p| p.end).collect();
             let info: Vec<(u32, u32, u32)> = self.pieces.iter().map(|p| (p.add, if p.lfr { TERM } else { p.target }, u32::from(p.byte))).collect();
@@ -1286,6 +1359,157 @@ mod simd {
                         live &= !(1 << l);
                         pi[l] = t.dummy;
                         y[l] = 0;
+                        dr[l] = 0;
+                    }
+                }
+            }
+        }
+        let mut lanes = [0u32; 8];
+        _mm256_storeu_si256(lanes.as_mut_ptr() as *mut __m256i, accb);
+        o.sum_b += lanes.iter().map(|&v| u64::from(v)).sum::<u64>();
+        o
+    }
+
+    /// P11.1 decision floor: gather-free K-T16 (R4 simd-realisation). One 16-B record per balanced piece:
+    /// d0 = tgt | byte << 24 (tgt = TT: terminal), d1 = g (image start - start(tgt)) or, terminal, mrel,
+    /// d2 = s1 | s2 << 16, d3 = s3 | mrel << 16 (s_k = interior piece starts relative to the image start,
+    /// 0xFFFF = none; mrel = ORIGINAL end - piece start - 1). Lane state (piece, offset o, right margin).
+    /// Records are loaded by 8 128-bit loads per 8-lane group and transposed; no gather, no scatter.
+    /// `start`, `add`, `tb`, `mend` are the scalar tables for the literal refill path and successors.
+    pub struct KtTables<'a> {
+        pub rec: &'a [[u32; 4]],
+        pub start: &'a [u32],
+        pub add: &'a [u32],
+        pub tb: &'a [u32],
+        pub mend: &'a [u32],
+        pub dummy: u32,
+    }
+
+    pub fn kt16(t: &KtTables, starts: &[(u32, u32, u32)]) -> Out {
+        assert!(is_x86_feature_detected!("avx2"));
+        let n = t.rec.len();
+        assert!(t.start.len() == n && t.add.len() == n && t.tb.len() == n && t.mend.len() == n && (t.dummy as usize) < n);
+        for r in t.rec {
+            let tg = r[0] & TT;
+            // non-terminal: tgt + 3 <= n - 1 keeps i' = tgt + c in bounds
+            assert!(tg == TT || (tg as usize) + 3 < n);
+        }
+        for &(x, i, _) in starts {
+            assert!((i as usize) < n && x >= t.start[i as usize]);
+        }
+        // SAFETY: avx2 checked above; record loads use lane piece indices that are < n: starts are checked,
+        // a non-terminal step gives tgt + c with c <= 3 and tgt + 3 < n (checked), terminal and idle lanes keep
+        // their piece (the dummy for idle lanes). All other accesses are bounds-checked slice indexing.
+        unsafe { kt16_avx2(t, starts) }
+    }
+
+    #[target_feature(enable = "avx2")]
+    unsafe fn kt16_avx2(t: &KtTables, starts: &[(u32, u32, u32)]) -> Out {
+        let mut ov = [0u32; 16];
+        let mut pi = [t.dummy; 16];
+        let mut dr = [0u32; 16];
+        let mut o = Out::default();
+        let mut next = 0usize;
+        let mut live: u32 = 0;
+        macro_rules! take {
+            () => {{
+                let mut got = None;
+                while next < starts.len() {
+                    let (x, i, d) = starts[next];
+                    next += 1;
+                    let tbv = t.tb[i as usize];
+                    if tbv & TT == TT {
+                        let m = t.mend[i as usize] - x - 1;
+                        o.bands += 1;
+                        o.lookups += 1;
+                        o.sum_dr += u64::from(d.min(m));
+                        o.sum_is += u64::from(x.wrapping_add(t.add[i as usize]));
+                        o.sum_b += u64::from(tbv >> 24);
+                    } else {
+                        got = Some((x - t.start[i as usize], i, d));
+                        break;
+                    }
+                }
+                got
+            }};
+        }
+        for l in 0..16 {
+            if let Some((x, i, d)) = take!() {
+                ov[l] = x;
+                pi[l] = i;
+                dr[l] = d;
+                live |= 1 << l;
+            }
+        }
+        let rp = t.rec.as_ptr() as *const __m128i;
+        let ttv = _mm256_set1_epi32(TT as i32);
+        let m16 = _mm256_set1_epi32(0xFFFF);
+        let mut accb = _mm256_setzero_si256();
+        while live != 0 {
+            for h in 0..2usize {
+                let off = h * 8;
+                let lm = (live >> off) & 0xFF;
+                if lm == 0 {
+                    continue;
+                }
+                let p = &pi[off..off + 8];
+                // transposed record load: row k = (lane k, lane k + 4)
+                let r0 = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(_mm_loadu_si128(rp.add(p[0] as usize))), _mm_loadu_si128(rp.add(p[4] as usize)));
+                let r1 = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(_mm_loadu_si128(rp.add(p[1] as usize))), _mm_loadu_si128(rp.add(p[5] as usize)));
+                let r2 = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(_mm_loadu_si128(rp.add(p[2] as usize))), _mm_loadu_si128(rp.add(p[6] as usize)));
+                let r3 = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(_mm_loadu_si128(rp.add(p[3] as usize))), _mm_loadu_si128(rp.add(p[7] as usize)));
+                let t0 = _mm256_unpacklo_epi32(r0, r1);
+                let t1 = _mm256_unpacklo_epi32(r2, r3);
+                let t2 = _mm256_unpackhi_epi32(r0, r1);
+                let t3 = _mm256_unpackhi_epi32(r2, r3);
+                let d0 = _mm256_unpacklo_epi64(t0, t1);
+                let d1 = _mm256_unpackhi_epi64(t0, t1);
+                let d2 = _mm256_unpacklo_epi64(t2, t3);
+                let d3 = _mm256_unpackhi_epi64(t2, t3);
+                // lane order of d* is (0,1,2,3 | 4,5,6,7): the state arrays are in the same order
+                let pv = _mm256_loadu_si256(pi.as_ptr().add(off) as *const __m256i);
+                let ovv = _mm256_loadu_si256(ov.as_ptr().add(off) as *const __m256i);
+                let dv = _mm256_loadu_si256(dr.as_ptr().add(off) as *const __m256i);
+                let tg = _mm256_and_si256(d0, ttv);
+                let term = _mm256_cmpeq_epi32(tg, ttv);
+                let mrel = _mm256_blendv_epi8(_mm256_srli_epi32::<16>(d3), d1, term);
+                let dv2 = _mm256_min_epu32(dv, _mm256_sub_epi32(mrel, ovv));
+                let s1 = _mm256_and_si256(d2, m16);
+                let s2 = _mm256_srli_epi32::<16>(d2);
+                let s3 = _mm256_and_si256(d3, m16);
+                let c1 = _mm256_cmpeq_epi32(_mm256_max_epu32(s1, ovv), ovv);
+                let c2 = _mm256_cmpeq_epi32(_mm256_max_epu32(s2, ovv), ovv);
+                let c3 = _mm256_cmpeq_epi32(_mm256_max_epu32(s3, ovv), ovv);
+                // masks are -1 when s_k <= o: i' = tgt + #{k}
+                let i2 = _mm256_sub_epi32(tg, _mm256_add_epi32(_mm256_add_epi32(c1, c2), c3));
+                let mut o2 = _mm256_add_epi32(ovv, d1);
+                o2 = _mm256_blendv_epi8(o2, _mm256_sub_epi32(ovv, s1), c1);
+                o2 = _mm256_blendv_epi8(o2, _mm256_sub_epi32(ovv, s2), c2);
+                o2 = _mm256_blendv_epi8(o2, _mm256_sub_epi32(ovv, s3), c3);
+                let i2 = _mm256_blendv_epi8(i2, pv, term);
+                let o2 = _mm256_blendv_epi8(o2, ovv, term);
+                accb = _mm256_add_epi32(accb, _mm256_srli_epi32::<24>(d0));
+                _mm256_storeu_si256(ov.as_mut_ptr().add(off) as *mut __m256i, o2);
+                _mm256_storeu_si256(pi.as_mut_ptr().add(off) as *mut __m256i, i2);
+                _mm256_storeu_si256(dr.as_mut_ptr().add(off) as *mut __m256i, dv2);
+                o.lookups += u64::from(lm.count_ones());
+                let tm = (_mm256_movemask_ps(_mm256_castsi256_ps(term)) as u32) & lm;
+                let mut bits = tm;
+                while bits != 0 {
+                    let l = off + bits.trailing_zeros() as usize;
+                    bits &= bits - 1;
+                    let i = pi[l] as usize;
+                    o.bands += 1;
+                    o.sum_dr += u64::from(dr[l]);
+                    o.sum_is += u64::from(t.start[i].wrapping_add(ov[l]).wrapping_add(t.add[i]));
+                    if let Some((x, i, d)) = take!() {
+                        ov[l] = x;
+                        pi[l] = i;
+                        dr[l] = d;
+                    } else {
+                        live &= !(1 << l);
+                        pi[l] = t.dummy;
+                        ov[l] = 0;
                         dr[l] = 0;
                     }
                 }
@@ -2140,8 +2364,9 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
     let mut open = OpenCells::default();
     let floor_k: usize = std::env::var("FLOOR_K").ok().map_or(0, |v| v.parse().unwrap());
     let simd_floor = std::env::var("FLOOR_SIMD").is_ok();
+    let kt_floor = std::env::var("FLOOR_KT").is_ok();
     let pr_lin = std::env::var("PR_LIN").is_ok();
-    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prb2, prb_mode, prb_lit, prk, pr_lin, floor_k, simd_floor, ..Fsim::default() };
+    let mut f = Fsim { lanes, mv, ms, bal, pr, prb, prb2, prb_mode, prb_lit, prk, pr_lin, floor_k, simd_floor, kt_floor, ..Fsim::default() };
     let (mut a, mut b) = (Vec::new(), Vec::new());
     println!("round,blocks,open_c0_ns,open_e0_ns,fsim_a_ns,fsim_b_ns,fsim_c_ns,fsim_d_ns,steps,bands,long_bands,scans,m,abc_over_c0,b_ns_per_step");
     for round in 0..rounds {
@@ -2179,6 +2404,16 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
             f.simd_out = simd::Out::default();
             f.simd_ref = [0; 4];
             f.simd_ns = 0;
+        }
+        if f.kt_floor {
+            let o = f.kt_out;
+            let ok = o.sum_dr == f.kt_ref[0] && o.sum_is == f.kt_ref[1] && o.sum_b == f.kt_ref[2] && o.lookups == f.kt_ref[3];
+            eprintln!("kt16 floor (gather-free): {} lookups in {} ns = {:.3} ns/lookup; record build {} ns; bands {}; blocks skipped (u16 limits) {}; sums match scalar: {} (dr {} vs {}, is {} vs {}, bytes {} vs {}, lookups {} vs {})", o.lookups, f.kt_ns, f.kt_ns as f64 / o.lookups.max(1) as f64, f.kt_build_ns, o.bands, f.kt_skip, ok, o.sum_dr, f.kt_ref[0], o.sum_is, f.kt_ref[1], o.sum_b, f.kt_ref[2], o.lookups, f.kt_ref[3]);
+            f.kt_out = simd::Out::default();
+            f.kt_ref = [0; 4];
+            f.kt_ns = 0;
+            f.kt_build_ns = 0;
+            f.kt_skip = 0;
         }
         if f.bal {
             eprintln!("balance: {} ns total, rounds {}, pieces {} -> {} ({:.3}x)", f.bal_ns, f.bal_rounds, f.bal_pieces0, f.bal_pieces1, f.bal_pieces1 as f64 / f.bal_pieces0.max(1) as f64);

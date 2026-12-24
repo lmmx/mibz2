@@ -1,0 +1,5 @@
+blocks 24 native lane-steps 442,671
+X128   chunks/blk  895.4 seeds 21009 sum-dur/native 1.241 | K8W1 1.338 | K8W2 1.280 | K16W1 1.583 | K16W2 1.369
+X256   chunks/blk  448.0 seeds 10501 sum-dur/native 1.114 | K8W1 1.280 | K8W2 1.169 | K16W1 1.748 | K16W2 1.350
+X512   chunks/blk  224.2 seeds  5240 sum-dur/native 1.054 | K8W1 1.303 | K8W2 1.150 | K16W1 2.176 | K16W2 1.407
+X1024  chunks/blk  112.5 seeds  2614 sum-dur/native 1.026 | K8W1 1.597 | K8W2 1.168 | K16W1 3.042 | K16W2 1.800

@@ -3,3 +3,15 @@ block 89 n 900000 runs 60042 p 351809; inversion convention check T(L1,p) == cap
   W=1 PIDX: FOUND strip run 2419 (width 19), f_s=500629 lies 53472 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
   W=1 CTHIN: FOUND group run 54169 (w 15), G_1 at 444848 lies 985 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
   W=1 sealed band start flipped: True
+  W=64 LIT: FOUND x=244883 run 22121, psi(x) 31730 runs ahead, swaps 430358,245530; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=64 PIDX: FOUND strip run 32847 (width 17), f_s=559767 lies 24182 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=64 CTHIN: FOUND group run 3285 (w 12), G_1 at 695825 lies 55650 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=64 sealed band start flipped: True
+  W=1024 LIT: FOUND x=395484 run 47628, psi(x) 5558 runs ahead, swaps 416896,397234; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=1024 PIDX: FOUND strip run 3269 (width 17), f_s=855252 lies 56459 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=1024 CTHIN: FOUND group run 3285 (w 12), G_1 at 695825 lies 55650 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=1024 sealed band start flipped: True
+  W=8192 LIT: FOUND x=244883 run 22121, psi(x) 31730 runs ahead, swaps 430358,287021; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=8192 PIDX: FOUND strip run 14301 (width 17), f_s=516650 lies 42051 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=8192 CTHIN: FOUND group run 5298 (w 4), G_1 at 247498 lies 17144 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=8192 sealed band start flipped: True

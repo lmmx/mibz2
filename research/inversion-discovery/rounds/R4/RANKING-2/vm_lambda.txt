@@ -1,0 +1,16 @@
+open blocks 233; fit 117; held 116
+CV across open blocks: n 0.000  m 0.287  long 0.187  corr(m,long) 0.863
+spelling_med_us        ~ m+long+1     | VM sum   79.22 ms | per-visit  1.082 ns VM | shares m +0.363 long +0.651 const -0.017 | m-share 90% CI [0.310, 0.408] -> i9-share-transfer per visit 0.627 ns [0.536, 0.705] | rel-rms fit 0.037 held 0.041
+spelling_med_us        ~ m+long+n     | VM sum   79.22 ms | per-visit  1.082 ns VM | shares m +0.363 long +0.651 n -0.017 | m-share 90% CI [0.310, 0.408] -> i9-share-transfer per visit 0.627 ns [0.536, 0.705] | rel-rms fit 0.037 held 0.041
+spelling_med_us        ~ m+long+n+1   | VM sum   79.22 ms | per-visit  1.088 ns VM | shares m +0.365 long +0.653 n +79.430 const -79.451 | m-share 90% CI [0.307, 0.409] -> i9-share-transfer per visit 0.631 ns [0.531, 0.707] | rel-rms fit 0.037 held 0.041
+spelling_min_us        ~ m+long+1     | VM sum   75.89 ms | per-visit  0.960 ns VM | shares m +0.336 long +0.652 const +0.007 | m-share 90% CI [0.288, 0.377] -> i9-share-transfer per visit 0.581 ns [0.499, 0.651] | rel-rms fit 0.027 held 0.033
+spelling_min_us        ~ m+long+n     | VM sum   75.89 ms | per-visit  0.960 ns VM | shares m +0.336 long +0.652 n +0.007 | m-share 90% CI [0.288, 0.377] -> i9-share-transfer per visit 0.581 ns [0.499, 0.651] | rel-rms fit 0.027 held 0.033
+spelling_min_us        ~ m+long+n+1   | VM sum   75.89 ms | per-visit  0.968 ns VM | shares m +0.339 long +0.654 n +94.871 const -94.868 | m-share 90% CI [0.290, 0.377] -> i9-share-transfer per visit 0.586 ns [0.502, 0.652] | rel-rms fit 0.027 held 0.033
+chase_or_walk_med_us   ~ m+long+1     | VM sum   43.03 ms | per-visit  2.235 ns VM | shares m +1.380 long +0.100 const -0.469 | m-share 90% CI [1.276, 1.484] -> i9-share-transfer per visit 1.977 ns [1.829, 2.126] | rel-rms fit 0.076 held 0.068
+chase_or_walk_med_us   ~ m+long+n     | VM sum   43.03 ms | per-visit  2.235 ns VM | shares m +1.380 long +0.100 n -0.469 | m-share 90% CI [1.276, 1.484] -> i9-share-transfer per visit 1.977 ns [1.829, 2.126] | rel-rms fit 0.076 held 0.067
+chase_or_walk_med_us   ~ m+long+n+1   | VM sum   43.03 ms | per-visit  2.245 ns VM | shares m +1.386 long +0.104 n +213.904 const -214.384 | m-share 90% CI [1.277, 1.486] -> i9-share-transfer per visit 1.986 ns [1.831, 2.129] | rel-rms fit 0.077 held 0.069
+chase_or_walk_min_us   ~ m+long+1     | VM sum   41.20 ms | per-visit  1.929 ns VM | shares m +1.244 long +0.088 const -0.327 | m-share 90% CI [1.165, 1.335] -> i9-share-transfer per visit 1.783 ns [1.669, 1.913] | rel-rms fit 0.057 held 0.051
+chase_or_walk_min_us   ~ m+long+n     | VM sum   41.20 ms | per-visit  1.929 ns VM | shares m +1.244 long +0.088 n -0.327 | m-share 90% CI [1.165, 1.335] -> i9-share-transfer per visit 1.783 ns [1.669, 1.913] | rel-rms fit 0.057 held 0.051
+chase_or_walk_min_us   ~ m+long+n+1   | VM sum   41.20 ms | per-visit  1.944 ns VM | shares m +1.254 long +0.096 n +349.154 const -349.498 | m-share 90% CI [1.165, 1.341] -> i9-share-transfer per visit 1.797 ns [1.669, 1.922] | rel-rms fit 0.058 held 0.055
+stale split of spell_settle: per-visit 0.493, long 0.267, settle/bytes 0.240 -> of spelling alone: per-visit 0.649, long 0.351
+catalogue: lambda 0.52 -> per-visit 13.82 ms; stale 1.121 -> 29.79 ms; i9 spelling (excl. settle) 45.93 ms; long visits 1,707,792 x 9.43 (release-prices:43 H) = 16.10 ms

@@ -1,0 +1,6 @@
+blocks 24 native lane-steps 442,671
+comp  seeds      0 waste       0 sum-dur/native 1.279 | K8W1 1.623 | K8W2 1.329 | K16W1 2.883 | K16W2 1.741
+X64   seeds 26,256 waste 241,598 sum-dur/native 1.816 | K8W1 1.866 | K8W2 1.837 | K16W1 1.988 | K16W2 1.892
+X128  seeds  9,607 waste  97,674 sum-dur/native 1.497 | K8W1 1.557 | K8W2 1.521 | K16W1 1.801 | K16W2 1.588
+X256  seeds  3,225 waste  35,817 sum-dur/native 1.359 | K8W1 1.446 | K8W2 1.383 | K16W1 1.854 | K16W2 1.495
+X512  seeds  1,034 waste  10,813 sum-dur/native 1.303 | K8W1 1.463 | K8W2 1.346 | K16W1 2.176 | K16W2 1.532

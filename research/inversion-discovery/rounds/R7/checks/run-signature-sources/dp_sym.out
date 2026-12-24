@@ -1,0 +1,2 @@
+{"block": 27, "n": 900000, "m": 96835, "prev_greedy_free": 0.1919, "prev_greedy_strict": 0.1874, "prev_dp_free": 0.1928, "sym_greedy_free": 0.3354, "sym_greedy_strict": 0.3227, "sym_dp_free": 0.3417, "secs": 0.2}
+{"block": 240, "n": 900000, "m": 84673, "prev_greedy_free": 0.1898, "prev_greedy_strict": 0.1814, "prev_dp_free": 0.1927, "sym_greedy_free": 0.3272, "sym_greedy_strict": 0.3071, "sym_dp_free": 0.3347, "secs": 0.2}

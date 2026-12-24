@@ -87,6 +87,15 @@ def main(i):
     # width-1 runs
     st, ln, _ = b.runs()
     w1 = int((ln == 1).sum())
+    # tails variant: cells holding a row that is neither a head nor a run tail (target R = H u Tails)
+    Tl = np.zeros(n, bool)
+    Tl[st + ln - 1] = True
+    nt = (~H) & (~Tl)
+    ntp = np.concatenate(([0], np.cumsum(nt)))
+    N2T = int(((ntp[starts + widths] - ntp[starts]) > 0).sum())
+    pairT = run_id[nt].astype(np.int64) * (r + 1) + fp_id[nt]
+    assert N2T == int(len(np.unique(pairT)))
+    nonbnd_tails = int((Tl & ~H).sum())
     # single-head cells split: width-1 run vs head followed by an F-piece start
     sh = starts[head_only]
     nxt_head = np.zeros(len(sh), bool)
@@ -94,7 +103,7 @@ def main(i):
     out = dict(block=i, n=n, r=r, m=int(b.open_retained().sum()), HA=int((H & A).sum()), HuA=int((H | A).sum()),
                cells=cells, head_only_cells=int(head_only.sum()),
                head_only_w1run=int(nxt_head.sum()), head_only_Fstart=int((~nxt_head).sum()),
-               N2=N2, N2_full=int(cells - 1), w1_runs=w1,
+               N2=N2, N2_full=int(cells - 1), w1_runs=w1, N2T=N2T, tails_not_heads=nonbnd_tails,
                d1=int((d == 1).sum()), d2plus=int((d >= 2).sum()), sum_d=int(d.sum()),
                d_hist={k: int(((d >= a) & (d <= bb)).sum()) for k, (a, bb) in
                        {"1": (1, 1), "2": (2, 2), "3-4": (3, 4), "5-16": (5, 16), "17-64": (17, 64),

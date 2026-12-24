@@ -1,0 +1,9 @@
+{"sigma": 2, "N": 4, "M": 4, "prefixes": 16, "classes": 8, "bits_needed": 3.0, "bits_prefix": 4.0, "classes_summed_within_histogram_groups": 11, "histogram_groups": 5}
+{"sigma": 2, "N": 5, "M": 5, "prefixes": 32, "classes": 14, "bits_needed": 3.807, "bits_prefix": 5.0, "classes_summed_within_histogram_groups": 18, "histogram_groups": 6}
+{"sigma": 2, "N": 6, "M": 6, "prefixes": 64, "classes": 25, "bits_needed": 4.644, "bits_prefix": 6.0, "classes_summed_within_histogram_groups": 30, "histogram_groups": 7}
+{"sigma": 2, "N": 7, "M": 7, "prefixes": 128, "classes": 46, "bits_needed": 5.524, "bits_prefix": 7.0, "classes_summed_within_histogram_groups": 52, "histogram_groups": 8}
+{"sigma": 2, "N": 8, "M": 8, "prefixes": 256, "classes": 87, "bits_needed": 6.443, "bits_prefix": 8.0, "classes_summed_within_histogram_groups": 94, "histogram_groups": 9}
+{"sigma": 2, "N": 8, "M": 10, "prefixes": 256, "classes": 87, "bits_needed": 6.443, "bits_prefix": 8.0, "classes_summed_within_histogram_groups": 94, "histogram_groups": 9}
+{"sigma": 3, "N": 3, "M": 3, "prefixes": 27, "classes": 17, "bits_needed": 4.087, "bits_prefix": 4.755, "classes_summed_within_histogram_groups": 22, "histogram_groups": 10}
+{"sigma": 3, "N": 4, "M": 4, "prefixes": 81, "classes": 42, "bits_needed": 5.392, "bits_prefix": 6.34, "classes_summed_within_histogram_groups": 52, "histogram_groups": 15}
+{"sigma": 3, "N": 4, "M": 6, "prefixes": 81, "classes": 43, "bits_needed": 5.426, "bits_prefix": 6.34, "classes_summed_within_histogram_groups": 52, "histogram_groups": 15}

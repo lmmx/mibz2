@@ -1,0 +1,198 @@
+{
+ "fresh8": {
+  "pooled": {
+   "blocks": [
+    13,
+    63,
+    128,
+    186,
+    231,
+    287,
+    341,
+    393
+   ],
+   "ref_steps": 2.2488570778428247,
+   "sgl_steps": 2.0436792784592788,
+   "ref_nodes": 2.272321029582626,
+   "sgl_nodes": 1.9327911341496111,
+   "ref_bands": 2.3406188006821425,
+   "sgl_bands": 1.9453589948839314,
+   "cons_per_node": 1.4388089492656477,
+   "exc_runs_per_node": 1.2515863794798463,
+   "pairable_share": 0.5915435139573071,
+   "dss_share": 0.365217930948884,
+   "gapnew_share": 0.33243002834033225,
+   "dup_share": 0.3023520407107838
+  },
+  "refined (pair interiors + exception runs)": {
+   "steps_x1": 6002132,
+   "extra_steps_x1": 3333162,
+   "extra_nodes_x1": 2293962,
+   "extra_bands_x1": 1109842,
+   "constraints_x1": 2594135,
+   "tiers": {
+    "stage pf": {
+     "extra_steps_ms": 36.66,
+     "extra_nodes_ms": 11.22,
+     "extra_bands_ms": 17.14,
+     "phase_selection_ms": 14.92,
+     "saving_ms": -79.94,
+     "saving_steps_only_ms": -36.66
+    },
+    "i9 floors 10T": {
+     "extra_steps_ms": 17.77,
+     "extra_nodes_ms": 7.48,
+     "extra_bands_ms": 16.17,
+     "phase_selection_ms": 14.92,
+     "saving_ms": -56.34,
+     "saving_steps_only_ms": -17.77
+    },
+    "v6 step": {
+     "extra_steps_ms": 15.0,
+     "extra_nodes_ms": 7.48,
+     "extra_bands_ms": 10.74,
+     "phase_selection_ms": 14.92,
+     "saving_ms": -48.14,
+     "saving_steps_only_ms": -15.0
+    }
+   }
+  },
+  "singletons-only split": {
+   "steps_x1": 5454519,
+   "extra_steps_x1": 2785549,
+   "extra_nodes_x1": 1681798,
+   "extra_bands_x1": 782623,
+   "constraints_x1": 2594135,
+   "tiers": {
+    "stage pf": {
+     "extra_steps_ms": 30.64,
+     "extra_nodes_ms": 8.23,
+     "extra_bands_ms": 12.08,
+     "phase_selection_ms": 0.0,
+     "saving_ms": -50.95,
+     "saving_steps_only_ms": -30.64
+    },
+    "i9 floors 10T": {
+     "extra_steps_ms": 14.85,
+     "extra_nodes_ms": 5.49,
+     "extra_bands_ms": 11.4,
+     "phase_selection_ms": 0.0,
+     "saving_ms": -31.74,
+     "saving_steps_only_ms": -14.85
+    },
+    "v6 step": {
+     "extra_steps_ms": 12.53,
+     "extra_nodes_ms": 5.49,
+     "extra_bands_ms": 7.58,
+     "phase_selection_ms": 0.0,
+     "saving_ms": -25.6,
+     "saving_steps_only_ms": -12.53
+    }
+   }
+  },
+  "piece-pairing cap (zero overhead)": {
+   "removable_steps_x1": 495567,
+   "saving_ms": {
+    "step_v6": 2.23,
+    "step_floor": 2.64,
+    "step_pf": 5.45
+   }
+  }
+ },
+ "edge4": {
+  "pooled": {
+   "blocks": [
+    270,
+    153,
+    54,
+    216
+   ],
+   "ref_steps": 2.158557263974709,
+   "sgl_steps": 1.991550510130766,
+   "ref_nodes": 2.2582871059396563,
+   "sgl_nodes": 1.897352636088937,
+   "ref_bands": 2.2477577394155657,
+   "sgl_bands": 1.8882245153823898,
+   "cons_per_node": 1.4526225589681143,
+   "exc_runs_per_node": 1.2478690299012312,
+   "pairable_share": 0.57868638538495,
+   "dss_share": 0.338525650237103,
+   "gapnew_share": 0.33111079178042824,
+   "dup_share": 0.33036355798246875
+  },
+  "refined (pair interiors + exception runs)": {
+   "steps_x1": 5761125,
+   "extra_steps_x1": 3092155,
+   "extra_nodes_x1": 2268659,
+   "extra_bands_x1": 1032966,
+   "constraints_x1": 2619041,
+   "tiers": {
+    "stage pf": {
+     "extra_steps_ms": 34.01,
+     "extra_nodes_ms": 11.1,
+     "extra_bands_ms": 15.95,
+     "phase_selection_ms": 15.06,
+     "saving_ms": -76.12,
+     "saving_steps_only_ms": -34.01
+    },
+    "i9 floors 10T": {
+     "extra_steps_ms": 16.48,
+     "extra_nodes_ms": 7.4,
+     "extra_bands_ms": 15.05,
+     "phase_selection_ms": 15.06,
+     "saving_ms": -53.99,
+     "saving_steps_only_ms": -16.48
+    },
+    "v6 step": {
+     "extra_steps_ms": 13.91,
+     "extra_nodes_ms": 7.4,
+     "extra_bands_ms": 10.0,
+     "phase_selection_ms": 15.06,
+     "saving_ms": -46.37,
+     "saving_steps_only_ms": -13.91
+    }
+   }
+  },
+  "singletons-only split": {
+   "steps_x1": 5315389,
+   "extra_steps_x1": 2646419,
+   "extra_nodes_x1": 1617903,
+   "extra_bands_x1": 735324,
+   "constraints_x1": 2619041,
+   "tiers": {
+    "stage pf": {
+     "extra_steps_ms": 29.11,
+     "extra_nodes_ms": 7.91,
+     "extra_bands_ms": 11.35,
+     "phase_selection_ms": 0.0,
+     "saving_ms": -48.38,
+     "saving_steps_only_ms": -29.11
+    },
+    "i9 floors 10T": {
+     "extra_steps_ms": 14.11,
+     "extra_nodes_ms": 5.28,
+     "extra_bands_ms": 10.71,
+     "phase_selection_ms": 0.0,
+     "saving_ms": -30.1,
+     "saving_steps_only_ms": -14.11
+    },
+    "v6 step": {
+     "extra_steps_ms": 11.91,
+     "extra_nodes_ms": 5.28,
+     "extra_bands_ms": 7.12,
+     "phase_selection_ms": 0.0,
+     "saving_ms": -24.3,
+     "saving_steps_only_ms": -11.91
+    }
+   }
+  },
+  "piece-pairing cap (zero overhead)": {
+   "removable_steps_x1": 484796,
+   "saving_ms": {
+    "step_v6": 2.18,
+    "step_floor": 2.58,
+    "step_pf": 5.33
+   }
+  }
+ }
+}

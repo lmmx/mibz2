@@ -1,0 +1,2 @@
+{'trials': 4000, 'fewer': 0, 'equal': 1072, 'more': 2928, 'positions_superset_fail': 0, 'weighted_trace_mismatch': 0}
+{'trials': 4000, 'fewer': 0, 'equal': 1094, 'more': 2906, 'positions_superset_fail': 0, 'weighted_trace_mismatch': 0}

@@ -1,0 +1,93 @@
+{
+ "stats": {
+  "s2_L": 8190,
+  "A_checked": 18030,
+  "A_steps": 141913,
+  "A_batches": 129297,
+  "A_runs": 101640,
+  "A_steps_ge_r_minus_1": 18030,
+  "B_checked": 18030,
+  "L_multicycle": 15965,
+  "L_periodic_valid": 110,
+  "L_g1_multicycle": 15672,
+  "L_parity_passes_multicycle": 6950,
+  "C_checked_all": 163926,
+  "C_checked_p": 163926,
+  "C_checked_heads": 163926,
+  "C_checked_R": 163926,
+  "C_checked_rand": 163926,
+  "ref_ok": 158322,
+  "pairs": 163926,
+  "E_multicycle_pairs": 146189,
+  "F_checked": 2517,
+  "E_exploitable_none": 121817,
+  "E_exploitable_histogram": 121817,
+  "E_exploitable_gcd": 121567,
+  "D_checked_L": 1440,
+  "E_exploitable_parity": 55306,
+  "E_exploitable_gcd+parity": 55790,
+  "E_exploitable_bigram": 66594,
+  "ref_err": 5604,
+  "ref_err_RunUnfinished": 5604,
+  "E_settle_err_none": 11627,
+  "E_settle_err_parity": 5680,
+  "E_settle_err_histogram": 11627,
+  "E_settle_err_gcd": 11452,
+  "E_settle_err_gcd+parity": 5707,
+  "E_settle_err_bigram": 8630,
+  "s3_L": 9840,
+  "A_fail": 0,
+  "B_kernel_fail": 0,
+  "B_identity_fail": 0,
+  "D_fail_single": 0,
+  "D_fail_pair": 0,
+  "F_fail": 0,
+  "E_exploitable_certificate": 0,
+  "C_cp_fail_all": 0,
+  "C_cp_fail_p": 0,
+  "C_cp_fail_heads": 0,
+  "C_cp_fail_R": 0,
+  "C_cp_fail_rand": 0,
+  "C_out_fail_all": 0,
+  "C_out_fail_p": 0,
+  "C_out_fail_heads": 0,
+  "C_out_fail_R": 0,
+  "C_out_fail_rand": 0,
+  "C_verdict_fail_all": 0,
+  "C_verdict_fail_p": 0,
+  "C_verdict_fail_heads": 0,
+  "C_verdict_fail_R": 0,
+  "C_verdict_fail_rand": 0,
+  "A_steps_per_run": 1.3962317985045258,
+  "A_batches_per_run": 1.272107438016529
+ },
+ "examples": {
+  "E_example": {
+   "L": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "p": 0,
+   "cycles": [
+    1,
+    1,
+    2
+   ],
+   "ref": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fast": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "ref_result": "err:RunUnfinished"
+  }
+ }
+}

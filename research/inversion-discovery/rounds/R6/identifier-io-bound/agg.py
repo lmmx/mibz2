@@ -213,3 +213,64 @@ print(f"  Links->Output: identifier core must be > {CAP_LINKS - D1:.2f} ms alone
 print(f"  ThinQ+Bands->Output: > {CAP_TQB - D1 - NI_X1 * P['wire_floor'] / 1e6:.2f} ms (after identifier wiring at the 10T floor {NI_X1 * P['wire_floor'] / 1e6:.2f})"
       f" = {(CAP_TQB - D1 - NI_X1 * P['wire_floor'] / 1e6) * 1e6 / NI_X1:.3f} ns/probe")
 print(f"  other visits: {OTHER_VISITS:,}; at the L1 probe price 0.67 they need {OTHER_VISITS * 0.67 / 1e6:.2f} ms, at chase_k4 0.450 {OTHER_VISITS * 0.45 / 1e6:.2f} ms")
+
+# ---- content-family counting bound (AV information argument, indivisible records)
+print("\n## Counting bound for the actual content family (<= 4 bits per unique identifier byte)")
+bits = 4 * u8 * NI_X1
+print(f"  order information to resolve <= 4 x {u8 * NI_X1:,.0f} unique bytes = {bits / 1e6:.1f} Mbit x1")
+Nb = float(np.median(allNI))
+for s in (4.0, 2.0, 1.0):
+    Bp = 64 / s
+    Mrec = 32768 / s
+    per = math.log2(Nb / Bp) + Bp * math.log2(math.e * Mrec / Bp)
+    tr = bits / per
+    print(f"  s={s:g} B at L1: <= {per:.0f} bits per transfer -> >= {tr:,.0f} transfers = {tr * P['L2'] / 1e6:.3f} ms at 1.33 ns/line")
+
+# ---- control, re-layout and cap comparison (identifier-core D2 line items; ESTIMATE rows labelled)
+STREAKS = 291_251  # census-tour 2.2, >= 32 streaks x1
+K_ROWS, K_STRETCH, K_STITCH, K_BANDS = 19_247_353, 2_613_914, 7_320_228, 827_858  # identifier-core C1/D2
+lad = {name: ms for name, ms, _, _ in ladder}
+core_o = lad["I@2B lockstep_unsorted LRU"]
+core_d = lad["K@3B lockstep_unsorted LRU"]
+core_open = lad["R@4B lanes12 LRU"]
+core_env = lad["I@2B lockstep OPT, L1 hit at chase_k4 0.450"]
+ctl_o = STREAKS * 3.65 / 1e6  # one branch_miss per streak exit (i9p:5146)
+rel_o = (NI_X1 * 6 * P["seq_l1l2_B"] / 1e6, NI_X1 * P["wire_row"] / 1e6)  # ESTIMATE seq 6 B/row, or wire_row
+ctl_d = (K_ROWS * 0.10 / 1e6, K_STRETCH * 3.65 / 1e6)  # D2 phase-1 lane refill opt (ESTIMATE 0.10) / meas
+rel_d = (K_ROWS * 7 * P["seq_l1l2_B"] / 1e6, K_ROWS * P["wire_row"] / 1e6)  # ESTIMATE seq 7 B/row (translation free), or wire_row
+sti_d = (K_STITCH * 0.10 / 1e6, K_STITCH * 0.15 / 1e6)  # D2 stitch-list append ESTIMATE
+band_d = (K_BANDS * 0.60 / 1e6, K_BANDS * 0.67 / 1e6)  # D2 per-band F-bucket offset in wiring, hop_l1
+others = OTHER_VISITS * P["chase_k4"] / 1e6  # cheapest cited dependent probe per non-identifier visit (1T, L1-hot)
+room_L = CAP_LINKS - D1
+room_T = CAP_TQB - D1 - 26_567_581 * P["wire_floor"] / 1e6
+print("\n## Control / re-layout (ms x1)")
+print(f"  oracle I@2B: exits {ctl_o:.2f}; re-layout {rel_o[0]:.2f} / {rel_o[1]:.2f}")
+print(f"  decidable K@3B: lane refill {ctl_d[0]:.2f} / {ctl_d[1]:.2f}; re-layout {rel_d[0]:.2f} / {rel_d[1]:.2f}; stitch {sti_d[0]:.2f} / {sti_d[1]:.2f}; per-band offset {band_d[0]:.2f} / {band_d[1]:.2f}")
+print(f"  other visits {OTHER_VISITS:,} x chase_k4 0.450 = {others:.2f} ms")
+print(f"\n## Cap comparison: room = Links {room_L:.2f} (28.92 - D1) / ThinQ+Bands {room_T:.2f} (37.91 - D1 - wiring of all 26,567,581 rows at 0.2151)")
+print("| frame | identifier-core strategy | core ms (lo / hi) | room - core | per other visit ns | core + others at 0.450 vs room |")
+print("|---|---|---|---:|---:|---:|")
+def row(frame, name, lo, hi, room):
+    print(f"| {frame} | {name} | {lo:.2f} / {hi:.2f} | {room - lo:+.2f} | {(room - lo) * 1e6 / OTHER_VISITS:.3f} | {room - lo - others:+.2f} |")
+row("Links", "AV I/O floor (s=0.5 B .. 4 B at L1)", av[(0.5, "L1 32K")] * P["L2"] / 1e6, av[(4.0, "L1 32K")] * P["L2"] / 1e6, room_L)
+row("Links", "lower envelope I@2B lockstep OPT + chase_k4 hits, no control (unrealisable)", core_env, core_env + ctl_o, room_L)
+row("Links", "oracle I@2B W lanes LRU + exits + re-layout", core_o + ctl_o + rel_o[0], core_o + ctl_o + rel_o[1], room_L)
+row("Links", "Open's links R@4B lanes12 LRU warm (C2 shared-cache 1.379 ns: 15.81)", core_open, 1.379 * NI_X1 / 1e6, room_L)
+row("Links", "decidable K@3B W lanes LRU + refill + re-layout + stitch", core_d + ctl_d[0] + rel_d[0] + sti_d[0], core_d + ctl_d[1] + rel_d[1] + sti_d[1], room_L)
+row("TQ+B", "AV I/O floor", av[(0.5, "L1 32K")] * P["L2"] / 1e6, av[(4.0, "L1 32K")] * P["L2"] / 1e6, room_T)
+row("TQ+B", "lower envelope (unrealisable)", core_env, core_env + ctl_o, room_T)
+row("TQ+B", "oracle I@2B W lanes LRU + exits (wiring writes the table)", core_o + ctl_o, core_o + ctl_o, room_T)
+row("TQ+B", "Open's links R@4B lanes12 LRU warm / C2 1.379", core_open, 1.379 * NI_X1 / 1e6, room_T)
+row("TQ+B", "decidable K@3B W lanes LRU + refill + stitch + per-band offset", core_d + ctl_d[0] + sti_d[0] + band_d[0], core_d + ctl_d[1] + sti_d[1] + band_d[1], room_T)
+
+# ---- P10.2 realisation applied to the per-streak / per-stretch control (VM-measured 15-20 ns per band start of
+#      data-dependent control; used only in the rejecting direction)
+print("\n## P10.2-realised control (15-20 ns per lane refill / streak exit; rejection direction only)")
+ctl_o_r = (STREAKS * 15 / 1e6, STREAKS * 20 / 1e6)
+ctl_d_r = (K_STRETCH * 15 / 1e6, K_STRETCH * 20 / 1e6)
+print(f"  oracle exits {ctl_o_r[0]:.2f}-{ctl_o_r[1]:.2f} ms; decidable refills {ctl_d_r[0]:.2f}-{ctl_d_r[1]:.2f} ms")
+row("Links", "oracle I@2B W lanes LRU + P10.2 control + re-layout (seq)", core_o + ctl_o_r[0] + rel_o[0], core_o + ctl_o_r[1] + rel_o[1], room_L)
+row("Links", "lower envelope + P10.2 control", core_env + ctl_o_r[0], core_env + ctl_o_r[1], room_L)
+row("TQ+B", "oracle I@2B W lanes LRU + P10.2 control", core_o + ctl_o_r[0], core_o + ctl_o_r[1], room_T)
+row("TQ+B", "lower envelope + P10.2 control", core_env + ctl_o_r[0], core_env + ctl_o_r[1], room_T)
+row("TQ+B", "decidable K@3B + P10.2 refills + stitch + per-band offset", core_d + ctl_d_r[0] + sti_d[0] + band_d[0], core_d + ctl_d_r[1] + sti_d[1] + band_d[1], room_T)

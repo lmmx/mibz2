@@ -1,0 +1,66 @@
+## Per block (oracle counts; walk law and Lemma S checked on every record)
+block split n r m z walk lemmaS tab12KiB asc/z succ_row<=4096 succ_idx<=64 succ_head zseg16 zseg96 zseg256 zf-z(ret96) zf-z(bucket) eff_idx96_8 eff_idx96_12 eff_open96_8 eff_open96_12 srcsame96_phr srcsame96_B sigma rle1split(bucket) rle1split(ret96)
+20 fit 900000 53087 98950 21334 True True 250 0.497 0.055 0.0128 0.621 2.16 4.47 6.65 53 53 0.86 0.76 0.93 0.88 0.156 0.353 91 12 0
+56 fit 899996 134923 230034 48593 True True 569 0.489 0.040 0.0066 0.718 1.55 2.42 3.37 60 50 0.96 0.88 0.85 0.79 0.171 0.307 95 19 0
+91 fit 900000 70176 101781 26131 True True 306 0.488 0.051 0.0110 0.687 2.02 3.84 5.51 44 52 0.91 0.80 0.90 0.85 0.139 0.175 84 5 0
+178 fit 900000 58381 95202 22317 True True 262 0.482 0.054 0.0118 0.694 2.16 4.59 6.90 49 65 0.81 0.73 0.88 0.82 0.153 0.285 86 7 0
+229 held 900000 50257 90110 20170 True True 236 0.495 0.053 0.0132 0.620 2.21 4.23 6.52 57 52 0.88 0.74 0.90 0.88 0.158 0.429 89 6 0
+278 held 899938 132011 201418 47224 True True 553 0.479 0.041 0.0058 0.732 1.51 2.46 3.60 44 57 0.79 0.72 0.92 0.87 0.173 0.325 97 21 0
+297 held 900000 53169 102539 21027 True True 246 0.483 0.054 0.0127 0.621 2.13 4.60 6.73 58 67 0.90 0.82 0.84 0.74 0.143 0.373 88 6 0
+361 held 900000 50040 87618 19854 True True 233 0.497 0.054 0.0127 0.662 2.24 4.26 6.48 54 51 0.89 0.83 0.88 0.75 0.175 0.374 87 4 0
+
+## Pooled all (8 blocks: 20 56 91 178 229 278 297 361)
+n 7,199,934  r 602,044  m 1,007,652  z 226,650  n/z 31.77  z/r 0.3765  m/z 4.45
+ascending runs of times in row order: 110,457 = 0.4873 z (random permutation: 0.5 z)
+successor row within 4096 rows: 0.0479; successor record index within 64: 0.0097
+successor row is a run head: 0.6831; retained: 0.8604
+segment-local LZ77 (sources inside own segment): K=1: 226,650 = 1.000 z, K=16: 427,589 = 1.887 z, K=96: 798,652 = 3.524 z, K=256: 1,175,005 = 5.184 z
+forced cuts at anchors, global sources (z_forced - z <= #anchors): ret16: +81 for 128 anchors, ret96: +419 for 768 anchors, bucket: +447 for 725 anchors
+  anchors idx16   : lane eff 8/12 = 0.572/0.411 (block mean); max seg/mean <= 4.0; copies with source in own segment 0.354 (0.562 of copied bytes)
+  anchors idx96   : lane eff 8/12 = 0.875/0.785 (block mean); max seg/mean <= 6.6; copies with source in own segment 0.158 (0.328 of copied bytes)
+  anchors idx256  : lane eff 8/12 = 0.949/0.900 (block mean); max seg/mean <= 11.7; copies with source in own segment 0.103 (0.209 of copied bytes)
+  anchors idx1024 : lane eff 8/12 = 0.984/0.973 (block mean); max seg/mean <= 9.8; copies with source in own segment 0.049 (0.069 of copied bytes)
+  anchors ret96   : lane eff 8/12 = 0.863/0.757 (block mean); max seg/mean <= 11.1; copies with source in own segment 0.192 (0.331 of copied bytes)
+  anchors bucket  : lane eff 8/12 = 0.744/0.614 (block mean); max seg/mean <= 17.7; copies with source in own segment 0.213 (0.413 of copied bytes)
+  anchors p       : lane eff 8/12 = 0.125/0.083 (block mean); max seg/mean <= 1.0; copies with source in own segment 1.000 (1.000 of copied bytes)
+  Open's own tour (visits) at 96 D-rank anchors: lane eff 8/12 = 0.887/0.823
+
+## Pooled fit (4 blocks: 20 56 91 178)
+n 3,599,996  r 316,567  m 525,967  z 118,375  n/z 30.41  z/r 0.3739  m/z 4.44
+ascending runs of times in row order: 57,849 = 0.4887 z (random permutation: 0.5 z)
+successor row within 4096 rows: 0.0477; successor record index within 64: 0.0097
+successor row is a run head: 0.6890; retained: 0.8608
+segment-local LZ77 (sources inside own segment): K=1: 118,375 = 1.000 z, K=16: 222,356 = 1.878 z, K=96: 415,795 = 3.513 z, K=256: 603,310 = 5.097 z
+forced cuts at anchors, global sources (z_forced - z <= #anchors): ret16: +42 for 64 anchors, ret96: +206 for 384 anchors, bucket: +220 for 360 anchors
+  anchors idx16   : lane eff 8/12 = 0.585/0.440 (block mean); max seg/mean <= 4.0; copies with source in own segment 0.339 (0.512 of copied bytes)
+  anchors idx96   : lane eff 8/12 = 0.885/0.794 (block mean); max seg/mean <= 6.6; copies with source in own segment 0.155 (0.280 of copied bytes)
+  anchors idx256  : lane eff 8/12 = 0.959/0.903 (block mean); max seg/mean <= 11.7; copies with source in own segment 0.099 (0.182 of copied bytes)
+  anchors idx1024 : lane eff 8/12 = 0.992/0.981 (block mean); max seg/mean <= 7.9; copies with source in own segment 0.048 (0.066 of copied bytes)
+  anchors ret96   : lane eff 8/12 = 0.877/0.766 (block mean); max seg/mean <= 11.1; copies with source in own segment 0.189 (0.289 of copied bytes)
+  anchors bucket  : lane eff 8/12 = 0.722/0.587 (block mean); max seg/mean <= 17.7; copies with source in own segment 0.207 (0.368 of copied bytes)
+  anchors p       : lane eff 8/12 = 0.125/0.083 (block mean); max seg/mean <= 1.0; copies with source in own segment 1.000 (1.000 of copied bytes)
+  Open's own tour (visits) at 96 D-rank anchors: lane eff 8/12 = 0.890/0.835
+
+## Pooled held-out (4 blocks: 229 278 297 361)
+n 3,599,938  r 285,477  m 481,685  z 108,275  n/z 33.25  z/r 0.3793  m/z 4.45
+ascending runs of times in row order: 52,608 = 0.4859 z (random permutation: 0.5 z)
+successor row within 4096 rows: 0.0482; successor record index within 64: 0.0098
+successor row is a run head: 0.6766; retained: 0.8600
+segment-local LZ77 (sources inside own segment): K=1: 108,275 = 1.000 z, K=16: 205,233 = 1.895 z, K=96: 382,857 = 3.536 z, K=256: 571,695 = 5.280 z
+forced cuts at anchors, global sources (z_forced - z <= #anchors): ret16: +39 for 64 anchors, ret96: +213 for 384 anchors, bucket: +227 for 365 anchors
+  anchors idx16   : lane eff 8/12 = 0.559/0.383 (block mean); max seg/mean <= 4.0; copies with source in own segment 0.369 (0.612 of copied bytes)
+  anchors idx96   : lane eff 8/12 = 0.864/0.776 (block mean); max seg/mean <= 5.8; copies with source in own segment 0.162 (0.375 of copied bytes)
+  anchors idx256  : lane eff 8/12 = 0.939/0.897 (block mean); max seg/mean <= 7.4; copies with source in own segment 0.107 (0.236 of copied bytes)
+  anchors idx1024 : lane eff 8/12 = 0.977/0.964 (block mean); max seg/mean <= 9.8; copies with source in own segment 0.051 (0.072 of copied bytes)
+  anchors ret96   : lane eff 8/12 = 0.850/0.747 (block mean); max seg/mean <= 10.4; copies with source in own segment 0.194 (0.374 of copied bytes)
+  anchors bucket  : lane eff 8/12 = 0.767/0.641 (block mean); max seg/mean <= 10.9; copies with source in own segment 0.218 (0.458 of copied bytes)
+  anchors p       : lane eff 8/12 = 0.125/0.083 (block mean); max seg/mean <= 1.0; copies with source in own segment 1.000 (1.000 of copied bytes)
+  Open's own tour (visits) at 96 D-rank anchors: lane eff 8/12 = 0.884/0.810
+
+## 233-block record tables (census-text z per block; 233 blocks, z = 5,824,154)
+cross-check: census-text z equals ssd_counts z on all 8 sample blocks
+ 8 B/record: 199/233 blocks fit 256 KiB; 0.760 of records; max table 464 KiB
+12 B/record: 112/233 blocks fit 256 KiB; 0.399 of records; max table 696 KiB
+16 B/record: 0/233 blocks fit 256 KiB; 0.000 of records; max table 928 KiB
+z per block: min 18,756 median 21,930 max 59,392
+bits per record at the median block: successor index log2 z_b = 14.42, successor row log2 n_b = 19.78, segment-local ordinal at K=96 log2(z_b/96) = 7.84, global ordinal = 14.42

@@ -1,0 +1,10 @@
+{'n': 7199903, 'm': 845401, 'maximal_bands': 20243, 'nonlit_rows': 160284, 'nonlit_word_bytes': 6514786, 'full_rows': 75217, 'full_bytes': 3067370, 'same_band_rows': 48539, 'same_band_bytes': 2422650, 'diff_band_rows': 26678, 'diff_band_bytes': 644720, 'diff_band_bands': 3961, 'nonlit_bands': 11891, 'mirror_bands': 1482, 'mirror_band_wordlen': 30021, 'nonlit_band_wordlen': 416400, 'mirror_band_rows': 7944, 'touched_band_wordlen': 112352, 'touched_bands': 3961, 'cand_rows': 91588, 'cand_bands': 11106, 'steps_all': 896937, 'steps_until': 308393, 'succ_bands': 3961, 'first_steps': 118977, 'first_succ': 3170}
+maximal bands/m 0.0239
+non-literal rows/m 0.1896, word bytes/n 0.9048
+whole-word certified non-literal rows/m 0.0890 bytes/n 0.4260
+  same maximal band rows/m 0.0574 bytes/n 0.3365
+  different band rows/m 0.0316 bytes/n 0.0895
+non-literal maximal bands 11891 (word length sum 416400)
+  touched (>=1 row whole-word certified by a partner in another band): 3961 = 0.3331 of non-literal bands, word length 0.2698
+  fully mirrorable (every non-literal row so certified): 1482 = 0.1246, word length 0.0721, rows 7944
+certification walks: candidate rows 91588 in 11106 bands; steps if all tried 896937; steps trying until first success 308393 (bands certified 3961); first-candidate-only steps 118977 (certified 3170)

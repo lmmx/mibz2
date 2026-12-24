@@ -1,0 +1,32 @@
+{
+ "ratios": {
+  "steps_r": 1.7823051678218147,
+  "batch_r": 1.1667085431991866,
+  "odd_r": 0.7996401195220664
+ },
+ "ms": {
+  "H_floor_CHASE_K4": 6.81372045,
+  "H_floor_MLP_L1": 10.14487267,
+  "H_floor_CHASE_FL": 14.127113733000002,
+  "H_floor_EV_P93": 43.15356285,
+  "H_floor_P9_STEP": 52.69277148,
+  "H_interval_min_P9_STEP_CHASE_K4": 58.180919856708854,
+  "H_interval_min_ELIM_FL_CHASE_FL": 114.75127979902439,
+  "H_interval_min_ELIM_L3_CHASE_FL": 154.2503388475216,
+  "open_split_floor": 55.507726038,
+  "open_split_stage": 94.905432881,
+  "rauzy_lb_P9": 52.69277148,
+  "rauzy_meas_P9_STEP": 93.91460511807992,
+  "rauzy_meas_ELIM_FL": 143.840472781427,
+  "rauzy_meas_ELIM_L3": 485.7651988866203,
+  "rauzy_zorich_splice": 67.72226049603226,
+  "parity_cmp8": 2.118870675781223,
+  "parity_psum": 3.5839184001785256,
+  "contract_stitch_upper": 1.01922695,
+  "F2_left_A10_H floor, every event at chase_k4": 65.19627955,
+  "F2_left_A10_H floor, every event at chase floor": 57.882886267,
+  "F2_left_A10_Open split at floors (cheapest found)": 16.502273962000004,
+  "F2_left_A10_Rauzy proved count at P9": 19.317228520000008,
+  "F2_left_A10_Open split at pf stage": -22.89543288099999
+ }
+}

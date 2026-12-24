@@ -1,0 +1,4 @@
+{"id": 7, "n": 900000, "strips": 3452, "d2": 8548, "d2_ss": 4243, "gap_Istart": 3395, "gap_Rend": 910, "steps": 12403, "cost_keys": null}
+{"id": 13, "n": 900000, "strips": 3689, "d2": 8934, "d2_ss": 4547, "gap_Istart": 3436, "gap_Rend": 951, "steps": 13083, "cost_keys": null}
+{"id": 287, "n": 900000, "strips": 2905, "d2": 7255, "d2_ss": 3352, "gap_Istart": 3084, "gap_Rend": 819, "steps": 10450, "cost_keys": null}
+{"id": 7, "pq_dSS": 4243, "pq_d2": 8548, "pq_steps": 12403}

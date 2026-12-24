@@ -1,0 +1,57 @@
+## 8 fresh blocks (fit 19 83 147 192; held-out 239 275 329 401)
+sum n 7,199,905  r 474,526  m 826,875 (1.743 r)  z 183,479 (0.387 r; n/z 39.2)
+  block  19: r 50,447  z 19,931  g_rc 45,716 = 0.906 r = 2.29 z  | CDAWG e  81,076 = 1.607 r, maximal repeats 22,427 = 0.445 r
+  block  83: r 60,934  z 23,190  g_rc 51,163 = 0.840 r = 2.21 z  | CDAWG e  96,844 = 1.589 r, maximal repeats 26,479 = 0.435 r
+  block 147: r 51,933  z 20,149  g_rc 45,947 = 0.885 r = 2.28 z  | CDAWG e  82,608 = 1.591 r, maximal repeats 22,421 = 0.432 r
+  block 192: r 59,976  z 22,646  g_rc 50,918 = 0.849 r = 2.25 z  | CDAWG e  94,021 = 1.568 r, maximal repeats 25,760 = 0.430 r
+  block 239: r 51,297  z 20,585  g_rc 47,086 = 0.918 r = 2.29 z  | CDAWG e  82,822 = 1.615 r, maximal repeats 22,735 = 0.443 r
+  block 275: r 84,815  z 31,439  g_rc 67,204 = 0.792 r = 2.14 z  | CDAWG e 133,463 = 1.574 r, maximal repeats 35,900 = 0.423 r
+  block 329: r 51,811  z 20,755  g_rc 46,602 = 0.899 r = 2.25 z  | CDAWG e  82,906 = 1.600 r, maximal repeats 22,734 = 0.439 r
+  block 401: r 63,313  z 24,784  g_rc 54,873 = 0.867 r = 2.21 z  | CDAWG e 101,425 = 1.602 r, maximal repeats 27,817 = 0.439 r
+
+## H1. F3 'BWT-derived RLSLP' (envelope: 0.274 n = 57.46M rules, 215.4 ms with free acquisition)
+r log2(n/r) = 57.41M = 3.792 r = 0.2738 n  (an O() UPPER bound, constant 1)
+counted recompression RLSLP (Jez, best-of-4 partitions, min of 3 seeds): 409,509 = 0.8630 r = 2.232 z = 0.0569 n (seed mean 0.8739 r); 0.228 of r log2(n/r)
+x1 by r-ratio: g = 13.07M (by z-ratio 13.00M); consumer K + RV g = 34.09 + 41.23 = 75.32 ms; acquisition allowance A = 43.84 ms = 2.896 ns/run = 14.1 cyc/run = 3.36 ns/rule (free acquisition: 75.32 < cap)
+F3 general cap (envelope) g <= 26.96M = 1.781 r; counted g is 0.485 of it
+
+## H1'. Recompression on runs as the RLSLP constructor (counts rc_pieces.jsonl)
+composed pieces, all rounds 1.542 r; pieces scanned, all rounds 5.929 r
+compositions x P9 3.483 = 81.33; x elim floor 5.33 = 124.39; x one L2 MLP hop 1.33 (allowance, P9 says not realisable) = 31.06
+per-round piece scan x psum_avx2 0.296 = 26.57
+constructor >= 107.91 (realised) / 57.63 (one-hop allowance) vs A = 43.84 -> STOP; scan-free one-hop sliver 31.06
+truncated at length <= m: rounds to m composed 1.092 r, touched 2.218 r, scanned 4.219 r, rules 0.484 r, length 0.833 m
+  compositions 57.58 + scans 18.91 + rule words x word_copy_le16 3.81 + tour/spell of 0.833 m at floors (0.933 + 1.184) 46.87 + front 11.7 = 138.87 vs cap 119.16 -> STOP
+  Open's construction for comparison: 2,668,970 steps + 755,021 strips + 827,858 bands = 0.281 r events; model M bound d_2 = 1,831,217 = 0.121 r
+
+## CDAWG grammars (one rule per CDAWG edge, labelled)
+e = 755,165 = 1.5914 r = 4.116 z (maximal repeats 0.4347 r); x1 e = 24.10M; consumer 110.11; A = 9.05 ms vs front floor 11.7 -> STOP; with one rule per edge and per node: g = 2.026 r -> consumer 130.88
+
+## H2. F3 induction-derived grammar: rule sharing (envelope assumes one rule per loser, g = S)
+  S = r-1 (Cost.lean bound): g_d = z (maximal sharing, z <= g) -> 105.20 ms; sharing detection allowance 0.922 ns/step; with an L2 hop 1.33/step 125.34; L1 hop 0.67 115.35 (table > L1); hash_intern_word 75 1240.8
+  S = 1.2203 r (A-IND floor): g_d = z (maximal sharing, z <= g) -> 116.82 ms; sharing detection allowance 0.127 ns/step; with an L2 hop 1.33/step 141.39; L1 hop 0.67 129.20 (table > L1); hash_intern_word 75 1502.6
+  S = 1.812 r (measured right-end): g_d = z (maximal sharing, z <= g) -> 148.02 ms; sharing detection allowance -1.052 ns/step; with an L2 hop 1.33/step 184.51; L1 hop 0.67 166.41 (table > L1); hash_intern_word 75 2205.8
+  envelope's form (g = r-1, P9): 134.60
+
+## (a) order-free / sort / scan traversal (outside F4's random-load model)
+n-item distribution pass: radix_pass_4b 440.4 (1T) / 608.1 (10T); counting-only hist_tiled 74.2; L1 MLP 0.67 140.5; conjugate_row_4b_l3 1279.2
+m-item pass (sort-based ranking of Open's tour): 77.05 (10T) / 55.79 (1T) vs chase pf 38.07, floor 24.78; 2-3 passes 154.1-231.1
+r-item ranking needs psi_H: R1 E3 head-tour construction >= 141.3 (thin heads) / 149.1 (all heads) at floors
+KKP Precopy 0.28 n misses x L3 MLP 4.45 = 261.3
+
+## (b) late permutation
+by band: chase 38.07 + distribute visits by band 77.05 + word scatter at L2 MLP 35.33 = 150.45 vs Open chase + spell_settle 98.51
+by F bucket (row-level scatter): n x conjugate_row_4b_l3 = 1279.2
+coarse (lane) late permutation: Open already does it (12 lanes, 96 anchors); in-cache memcpy of all bytes x word_copy_chunk32_byte 0.017 = 3.56
+
+## (c)/(F2) route F lockstep walk as a pure constructor (R1 counts: 1.000 m interval ops, stitch 1.284 r)
+events per run 1.755 vs envelope realised budget 1.61 (17-cycle floor); at chase-hop allowance 79.58; realised 134.04; vs F2 acquisition cap 85.07
+
+## G3b reach object as a retained set (53,739,628 eventual ranks = trajectory rows, 526,331 intervals)
+visits 2.023 m; tour+spell at floors + front = 125.45 vs cap 119.16; intervals 0.0348 r
+
+## (d) hybrid routing among already-priced decoders (envelope table B, floors)
+identifier: Open floor 29.33 vs IC 26.00 -> <= 3.33 ms; no cited cheaper per-class decoder for other classes; bar 8.05
+
+## Universal floor
+D1 = 13.85 ms pf (stores + CRC + reads) is the only bound that holds for every exact decoder; cap 119.16; Open 188.9; needed cut 69.74

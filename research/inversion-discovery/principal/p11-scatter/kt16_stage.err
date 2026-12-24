@@ -1,0 +1,18 @@
+A sub-stages ns: pass1 23690211 pass2 141854086 sort+pieces 18312584 idx 16995052 | recs 16320934 | per rec pass1 1.45 pass2 8.69
+simd16 floor: 12072613 lookups in 33684627 ns = 2.790 ns/lookup; bands 827858; sums match scalar: true (dr 25739723 vs 25739723, is 52098602939 vs 52098602939, bytes 977553463 vs 977553463, lookups vs words 12072613 vs 12072613)
+kt16 floor (gather-free): 12072613 lookups in 25085396 ns = 2.078 ns/lookup; record build 13981751 ns; bands 827858; blocks skipped (u16 limits) 0; sums match scalar: true (dr 25739723 vs 25739723, is 52098602939 vs 52098602939, bytes 977553463 vs 977553463, lookups 12072613 vs 12072613)
+balance: 158746404 ns total, rounds 766, pieces 1272957 -> 1355411 (1.065x)
+scan hist (cum frac): <=0:0.6626 <=1:0.8711 <=2:0.9849 <=3:1.0000 <=4:1.0000 <=7:1.0000 <=15:1.0000 <=31:1.0000 <=63:1.0000
+mv: steps 11244755 single-target 0 (0.000) chain-compressed steps 0 (0.000 of steps)
+A sub-stages ns: pass1 23431023 pass2 137609679 sort+pieces 17907559 idx 16506727 | recs 16320934 | per rec pass1 1.44 pass2 8.43
+simd16 floor: 12072613 lookups in 32733375 ns = 2.711 ns/lookup; bands 827858; sums match scalar: true (dr 25739723 vs 25739723, is 52098602939 vs 52098602939, bytes 977553463 vs 977553463, lookups vs words 12072613 vs 12072613)
+kt16 floor (gather-free): 12072613 lookups in 24719679 ns = 2.048 ns/lookup; record build 13713150 ns; bands 827858; blocks skipped (u16 limits) 0; sums match scalar: true (dr 25739723 vs 25739723, is 52098602939 vs 52098602939, bytes 977553463 vs 977553463, lookups 12072613 vs 12072613)
+balance: 154816301 ns total, rounds 766, pieces 1272957 -> 1355411 (1.065x)
+scan hist (cum frac): <=0:0.6626 <=1:0.8711 <=2:0.9849 <=3:1.0000 <=4:1.0000 <=7:1.0000 <=15:1.0000 <=31:1.0000 <=63:1.0000
+mv: steps 11244755 single-target 0 (0.000) chain-compressed steps 0 (0.000 of steps)
+A sub-stages ns: pass1 22937823 pass2 136666811 sort+pieces 17693339 idx 16433123 | recs 16320934 | per rec pass1 1.41 pass2 8.37
+simd16 floor: 12072613 lookups in 32612068 ns = 2.701 ns/lookup; bands 827858; sums match scalar: true (dr 25739723 vs 25739723, is 52098602939 vs 52098602939, bytes 977553463 vs 977553463, lookups vs words 12072613 vs 12072613)
+kt16 floor (gather-free): 12072613 lookups in 24050898 ns = 1.992 ns/lookup; record build 13460405 ns; bands 827858; blocks skipped (u16 limits) 0; sums match scalar: true (dr 25739723 vs 25739723, is 52098602939 vs 52098602939, bytes 977553463 vs 977553463, lookups 12072613 vs 12072613)
+balance: 153853607 ns total, rounds 766, pieces 1272957 -> 1355411 (1.065x)
+scan hist (cum frac): <=0:0.6626 <=1:0.8711 <=2:0.9849 <=3:1.0000 <=4:1.0000 <=7:1.0000 <=15:1.0000 <=31:1.0000 <=63:1.0000
+mv: steps 11244755 single-target 0 (0.000) chain-compressed steps 0 (0.000 of steps)

@@ -1,0 +1,45 @@
+native lane-steps x1 4,521,410 (own 4,961,365; 8-block lane-steps/own 0.9113)
+paid/native lane-steps (c1 recount): {'F': 1.121, 'M': 1.228, 'R': 1.217}  configs (X, K, W): {'F': (512, 8, 2), 'M': (256, 16, 2), 'R': (256, 8, 1)}
+seed searches x1 (mid-comp chunk starts): X=256 101504, X=512 50783
+
+## P10-SIMD K-T (candidate s7, re-derived): F 22.59-23.79 / M 32.29-33.49 / M-realised 34.73-40.81 / R 52.33-53.53
+candidate F                                                     22.59- 23.79 | stale: margin +17.20..+16.00, saving +3.14..+2.99 bars | V6: margin +12.69..+11.49, saving +2.58..+2.43 bars
+candidate M                                                     32.29- 33.49 | stale: margin  +7.50.. +6.30, saving +1.93..+1.78 bars | V6: margin  +2.99.. +1.79, saving +1.37..+1.22 bars
+candidate M-realised (R5-A3)                                    34.73- 40.81 | stale: margin  +5.06.. -1.02, saving +1.63..+0.87 bars | V6: margin  +0.55.. -5.53, saving +1.07..+0.31 bars
+candidate R                                                     52.33- 53.53 | stale: margin -12.54..-13.74, saving -0.56..-0.71 bars | V6: margin -17.05..-18.25, saving -1.12..-1.27 bars
+
+## checker recomposition (c1 lane-steps and seeds replace the candidate drain + seed-reuse terms)
+F: R4 tiers, c1 lanes                                           22.29- 23.49 | stale: margin +17.50..+16.30, saving +3.17..+3.02 bars | V6: margin +12.99..+11.79, saving +2.61..+2.46 bars
+      parts {'lanes': 6.74, 'seeds': 0.19, 'ctl': 4.68, 'cache': 0.5, 'fixed': 8.14, 'rec': 1.45, 'misc': 0.59}
+M: R4 tiers, c1 lanes                                           31.30- 32.50 | stale: margin  +8.49.. +7.29, saving +2.05..+1.91 bars | V6: margin  +3.98.. +2.78, saving +1.49..+1.34 bars
+      parts {'lanes': 9.81, 'seeds': 0.37, 'ctl': 6.67, 'cache': 1.24, 'fixed': 11.16, 'rec': 1.45, 'misc': 0.59}
+R: R4 tiers, c1 lanes                                           43.57- 44.77 | stale: margin  -3.78.. -4.98, saving +0.53..+0.38 bars | V6: margin  -8.29.. -9.49, saving -0.03..-0.18 bars
+      parts {'lanes': 10.95, 'seeds': 1.56, 'ctl': 8.67, 'cache': 2.48, 'fixed': 14.41, 'rec': 4.9, 'misc': 0.59}
+M: + realised band control 11.0-17.1 ns (R5-A3, VM-derived)     33.75- 39.97 | stale: margin  +6.04.. -0.18, saving +1.75..+0.98 bars | V6: margin  +1.53.. -4.69, saving +1.19..+0.42 bars
+M: + realised records (P10.2 ~5 ns/band)                        36.43- 42.66 | stale: margin  +3.36.. -2.87, saving +1.42..+0.64 bars | V6: margin  -1.15.. -7.38, saving +0.86..+0.08 bars
+M: + P9.3 realised walk 2.85 ns/lane-step (all P9/P10 realisation)  42.45- 48.68 | stale: margin  -2.66.. -8.89, saving +0.67..-0.10 bars | V6: margin  -7.17..-13.40, saving +0.11..-0.66 bars
+F fixed costs + all P9/P10 realisation (K8 W2 schedule)         37.12- 43.35 | stale: margin  +2.67.. -3.56, saving +1.33..+0.56 bars | V6: margin  -1.84.. -8.07, saving +0.77..-0.00 bars
+break-even lane-step for >= 1 bar, stale, ctl 11.0 ns: 2.37 ns (R4 M 1.766, P9.3 2.85)
+break-even lane-step for >= 1 bar, stale, ctl 17.1 ns: 1.47 ns (R4 M 1.766, P9.3 2.85)
+break-even lane-step for >= 1 bar, V6, ctl 11.0 ns: 1.56 ns (R4 M 1.766, P9.3 2.85)
+break-even lane-step for >= 1 bar, V6, ctl 17.1 ns: 0.65 ns (R4 M 1.766, P9.3 2.85)
+
+per band: V6 budget 42.6 ns/band, V6 replaced 52.3, stale replaced 57.8
+
+## P8-SIMD K-T (candidate s7: F 29.87-31.26 / M 40.17-41.56 / R 57.43-58.82)
+candidate F                                                     29.87- 31.26 | stale: margin  +9.92.. +8.53, saving +2.23..+2.06 bars | V6: margin  +5.41.. +4.02, saving +1.67..+1.50 bars
+candidate M                                                     40.17- 41.56 | stale: margin  -0.38.. -1.77, saving +0.95..+0.78 bars | V6: margin  -4.89.. -6.28, saving +0.39..+0.22 bars
+candidate R                                                     57.43- 58.82 | stale: margin -17.64..-19.03, saving -1.19..-1.36 bars | V6: margin -22.15..-23.54, saving -1.75..-1.92 bars
+candidate M + P10.2 realised records                            42.86- 44.25 | stale: margin  -3.07.. -4.46, saving +0.62..+0.45 bars | V6: margin  -7.58.. -8.97, saving +0.06..-0.11 bars
+candidate M + P9.3 walk 2.85 (11.61M x 1.052) + records         56.10- 57.49 | stale: margin -16.31..-17.70, saving -1.03..-1.20 bars | V6: margin -20.82..-22.21, saving -1.59..-1.76 bars
+
+## P10.4 band-control split (VM, scalar prb3 with literal fast path: literal ~6.1 ns, non-literal ~15.2 ns; reject-only)
+M: band control 10.1 ns/band (P10.4 split) + realised records   35.70- 36.90 | stale: margin  +4.09.. +2.89, saving +1.51..+1.36 bars | V6: margin  -0.42.. -1.62, saving +0.95..+0.80 bars
+      parts {'lanes': 9.81, 'seeds': 0.37, 'ctl': 8.38, 'cache': 1.24, 'fixed': 11.16, 'rec': 4.14, 'misc': 0.59}
+M: same + P9.3 walk 2.85                                        41.72- 42.92 | stale: margin  -1.93.. -3.13, saving +0.76..+0.61 bars | V6: margin  -6.44.. -7.64, saving +0.20..+0.05 bars
+V6 >= 1 bar: non-lane non-control fixed 17.51 ms; room 17.77 ms for lanes (5.553M paid) + control (827,858 bands)
+  lane-step 1.330 ns -> band control must be <= 12.54 ns/band
+  lane-step 1.766 ns -> band control must be <=  9.62 ns/band
+  lane-step 2.850 ns -> band control must be <=  2.34 ns/band
+  (stale 39.79) lane-step 1.766 ns -> band control <= 15.06 ns/band
+  (stale 39.79) lane-step 2.850 ns -> band control <=  7.79 ns/band

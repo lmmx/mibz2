@@ -1,0 +1,75 @@
+native lane-steps x1 4,532,926; V6 budget 35.28 (replaced 43.33); fixed 11.16 rec 4.14 misc 0.59 res (0.01, 1.21)
+
+## schedule K16W2 X256 (R5 config, my recount)
+  drop-log (exact, = P10 reuse)                F 1.33 (core hidden)          33.40- 34.60 (central  34.00, V6 margin  +1.28, saving +1.16 bars) | with sweep  32.35- 35.30  {'lanes': 8.37, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                M 1.766 (K-T16 static issue)  36.06- 37.26 (central  36.66, V6 margin  -1.38, saving +0.83 bars) | with sweep  35.02- 37.97  {'lanes': 11.04, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                R 1.99                        37.44- 38.64 (central  38.04, V6 margin  -2.76, saving +0.66 bars) | with sweep  36.39- 39.34  {'lanes': 12.41, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                K-T16 measured VM floor 2.12/lane-step  38.23- 39.43 (central  38.83, V6 margin  -3.55, saving +0.56 bars) | with sweep  37.19- 40.14  {'lanes': 13.21, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                P9.3 realised walk16 2.85     42.70- 43.90 (central  43.30, V6 margin  -8.02, saving +0.00 bars) | with sweep  41.65- 44.60  {'lanes': 17.67, 'seeds': 0.37, 'ctl': 8.75}
+  register last3 (+1.4% steps)                 F 1.33 (core hidden)          33.81- 35.01 (central  34.41, V6 margin  +0.87, saving +1.11 bars) | with sweep  32.76- 35.71  {'lanes': 8.97, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 M 1.766 (K-T16 static issue)  36.51- 37.71 (central  37.11, V6 margin  -1.83, saving +0.77 bars) | with sweep  35.47- 38.42  {'lanes': 11.67, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 R 1.99                        37.90- 39.10 (central  38.50, V6 margin  -3.22, saving +0.60 bars) | with sweep  36.86- 39.81  {'lanes': 13.06, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 K-T16 measured VM floor 2.12/lane-step  38.71- 39.91 (central  39.31, V6 margin  -4.03, saving +0.50 bars) | with sweep  37.66- 40.61  {'lanes': 13.87, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 P9.3 realised walk16 2.85     43.24- 44.44 (central  43.84, V6 margin  -8.56, saving -0.06 bars) | with sweep  42.19- 45.14  {'lanes': 18.4, 'seeds': 0.37, 'ctl': 8.57}
+  per-step cache, scatter emulated (R5-A2 M)   F 1.33 (core hidden)          34.47- 35.67 (central  35.07, V6 margin  +0.21, saving +1.03 bars) | with sweep  33.42- 36.37  {'lanes': 9.81, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   M 1.766 (K-T16 static issue)  37.14- 38.34 (central  37.74, V6 margin  -2.46, saving +0.69 bars) | with sweep  36.09- 39.04  {'lanes': 12.48, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   R 1.99                        38.51- 39.71 (central  39.11, V6 margin  -3.83, saving +0.52 bars) | with sweep  37.46- 40.41  {'lanes': 13.85, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   K-T16 measured VM floor 2.12/lane-step  39.30- 40.50 (central  39.90, V6 margin  -4.62, saving +0.43 bars) | with sweep  38.26- 41.21  {'lanes': 14.65, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   P9.3 realised walk16 2.85     43.77- 44.97 (central  44.37, V6 margin  -9.09, saving -0.13 bars) | with sweep  42.73- 45.68  {'lanes': 19.11, 'seeds': 0.37, 'ctl': 8.38}
+
+## schedule K8W2 X512 (my recount)
+  drop-log (exact, = P10 reuse)                F 1.33 (core hidden)          31.97- 33.17 (central  32.57, V6 margin  +2.71, saving +1.34 bars) | with sweep  30.92- 33.87  {'lanes': 7.13, 'seeds': 0.19, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                M 1.766 (K-T16 static issue)  34.24- 35.44 (central  34.84, V6 margin  +0.44, saving +1.05 bars) | with sweep  33.20- 36.15  {'lanes': 9.4, 'seeds': 0.19, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                R 1.99                        35.41- 36.61 (central  36.01, V6 margin  -0.73, saving +0.91 bars) | with sweep  34.36- 37.31  {'lanes': 10.57, 'seeds': 0.19, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                K-T16 measured VM floor 2.12/lane-step  36.09- 37.29 (central  36.69, V6 margin  -1.41, saving +0.83 bars) | with sweep  35.04- 37.99  {'lanes': 11.25, 'seeds': 0.19, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                P9.3 realised walk16 2.85     39.89- 41.09 (central  40.49, V6 margin  -5.21, saving +0.35 bars) | with sweep  38.85- 41.80  {'lanes': 15.05, 'seeds': 0.19, 'ctl': 8.75}
+  register last3 (+1.4% steps)                 F 1.33 (core hidden)          32.29- 33.49 (central  32.89, V6 margin  +2.39, saving +1.30 bars) | with sweep  31.25- 34.20  {'lanes': 7.64, 'seeds': 0.19, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 M 1.766 (K-T16 static issue)  34.60- 35.80 (central  35.20, V6 margin  +0.08, saving +1.01 bars) | with sweep  33.55- 36.50  {'lanes': 9.94, 'seeds': 0.19, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 R 1.99                        35.78- 36.98 (central  36.38, V6 margin  -1.10, saving +0.86 bars) | with sweep  34.74- 37.69  {'lanes': 11.13, 'seeds': 0.19, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 K-T16 measured VM floor 2.12/lane-step  36.47- 37.67 (central  37.07, V6 margin  -1.79, saving +0.78 bars) | with sweep  35.42- 38.37  {'lanes': 11.81, 'seeds': 0.19, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 P9.3 realised walk16 2.85     40.33- 41.53 (central  40.93, V6 margin  -5.65, saving +0.30 bars) | with sweep  39.28- 42.23  {'lanes': 15.67, 'seeds': 0.19, 'ctl': 8.57}
+  per-step cache, scatter emulated (R5-A2 M)   F 1.33 (core hidden)          32.83- 34.03 (central  33.43, V6 margin  +1.85, saving +1.23 bars) | with sweep  31.78- 34.73  {'lanes': 8.36, 'seeds': 0.19, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   M 1.766 (K-T16 static issue)  35.10- 36.30 (central  35.70, V6 margin  -0.42, saving +0.95 bars) | with sweep  34.06- 37.01  {'lanes': 10.63, 'seeds': 0.19, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   R 1.99                        36.27- 37.47 (central  36.87, V6 margin  -1.59, saving +0.80 bars) | with sweep  35.22- 38.17  {'lanes': 11.8, 'seeds': 0.19, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   K-T16 measured VM floor 2.12/lane-step  36.95- 38.15 (central  37.55, V6 margin  -2.27, saving +0.72 bars) | with sweep  35.90- 38.85  {'lanes': 12.48, 'seeds': 0.19, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   P9.3 realised walk16 2.85     40.75- 41.95 (central  41.35, V6 margin  -6.07, saving +0.25 bars) | with sweep  39.71- 42.66  {'lanes': 16.28, 'seeds': 0.19, 'ctl': 8.38}
+
+## schedule K8W2 guided c1 [128,1024] (new)
+  drop-log (exact, = P10 reuse)                F 1.33 (core hidden)          31.66- 32.86 (central  32.26, V6 margin  +3.02, saving +1.38 bars) | with sweep  30.61- 33.56  {'lanes': 6.91, 'seeds': 0.1, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                M 1.766 (K-T16 static issue)  33.86- 35.06 (central  34.46, V6 margin  +0.82, saving +1.10 bars) | with sweep  32.82- 35.77  {'lanes': 9.11, 'seeds': 0.1, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                R 1.99                        34.99- 36.19 (central  35.59, V6 margin  -0.31, saving +0.96 bars) | with sweep  33.95- 36.90  {'lanes': 10.24, 'seeds': 0.1, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                K-T16 measured VM floor 2.12/lane-step  35.65- 36.85 (central  36.25, V6 margin  -0.97, saving +0.88 bars) | with sweep  34.60- 37.55  {'lanes': 10.9, 'seeds': 0.1, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                P9.3 realised walk16 2.85     39.33- 40.53 (central  39.93, V6 margin  -4.65, saving +0.42 bars) | with sweep  38.29- 41.24  {'lanes': 14.58, 'seeds': 0.1, 'ctl': 8.75}
+  register last3 (+1.4% steps)                 F 1.33 (core hidden)          31.97- 33.17 (central  32.57, V6 margin  +2.71, saving +1.34 bars) | with sweep  30.92- 33.87  {'lanes': 7.4, 'seeds': 0.1, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 M 1.766 (K-T16 static issue)  34.20- 35.40 (central  34.80, V6 margin  +0.48, saving +1.06 bars) | with sweep  33.15- 36.10  {'lanes': 9.63, 'seeds': 0.1, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 R 1.99                        35.34- 36.54 (central  35.94, V6 margin  -0.66, saving +0.92 bars) | with sweep  34.30- 37.25  {'lanes': 10.78, 'seeds': 0.1, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 K-T16 measured VM floor 2.12/lane-step  36.01- 37.21 (central  36.61, V6 margin  -1.33, saving +0.83 bars) | with sweep  34.97- 37.92  {'lanes': 11.44, 'seeds': 0.1, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 P9.3 realised walk16 2.85     39.75- 40.95 (central  40.35, V6 margin  -5.07, saving +0.37 bars) | with sweep  38.70- 41.65  {'lanes': 15.18, 'seeds': 0.1, 'ctl': 8.57}
+  per-step cache, scatter emulated (R5-A2 M)   F 1.33 (core hidden)          32.48- 33.68 (central  33.08, V6 margin  +2.20, saving +1.27 bars) | with sweep  31.43- 34.38  {'lanes': 8.1, 'seeds': 0.1, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   M 1.766 (K-T16 static issue)  34.68- 35.88 (central  35.28, V6 margin  -0.00, saving +1.00 bars) | with sweep  33.64- 36.59  {'lanes': 10.3, 'seeds': 0.1, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   R 1.99                        35.81- 37.01 (central  36.41, V6 margin  -1.13, saving +0.86 bars) | with sweep  34.77- 37.72  {'lanes': 11.43, 'seeds': 0.1, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   K-T16 measured VM floor 2.12/lane-step  36.47- 37.67 (central  37.07, V6 margin  -1.79, saving +0.78 bars) | with sweep  35.42- 38.37  {'lanes': 12.09, 'seeds': 0.1, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   P9.3 realised walk16 2.85     40.16- 41.36 (central  40.76, V6 margin  -5.48, saving +0.32 bars) | with sweep  39.11- 42.06  {'lanes': 15.77, 'seeds': 0.1, 'ctl': 8.38}
+
+## schedule K16W2 X256 (R5 checker c1, optimistic cache persistence)
+  drop-log (exact, = P10 reuse)                F 1.33 (core hidden)          32.64- 33.84 (central  33.24, V6 margin  +2.04, saving +1.25 bars) | with sweep  31.59- 34.54  {'lanes': 7.61, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                M 1.766 (K-T16 static issue)  35.07- 36.27 (central  35.67, V6 margin  -0.39, saving +0.95 bars) | with sweep  34.02- 36.97  {'lanes': 10.04, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                R 1.99                        36.31- 37.51 (central  36.91, V6 margin  -1.63, saving +0.80 bars) | with sweep  35.27- 38.22  {'lanes': 11.29, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                K-T16 measured VM floor 2.12/lane-step  37.04- 38.24 (central  37.64, V6 margin  -2.36, saving +0.71 bars) | with sweep  35.99- 38.94  {'lanes': 12.01, 'seeds': 0.37, 'ctl': 8.75}
+  drop-log (exact, = P10 reuse)                P9.3 realised walk16 2.85     41.10- 42.30 (central  41.70, V6 margin  -6.42, saving +0.20 bars) | with sweep  40.06- 43.01  {'lanes': 16.08, 'seeds': 0.37, 'ctl': 8.75}
+  register last3 (+1.4% steps)                 F 1.33 (core hidden)          33.00- 34.20 (central  33.60, V6 margin  +1.68, saving +1.21 bars) | with sweep  31.95- 34.90  {'lanes': 8.16, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 M 1.766 (K-T16 static issue)  35.46- 36.66 (central  36.06, V6 margin  -0.78, saving +0.90 bars) | with sweep  34.41- 37.36  {'lanes': 10.62, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 R 1.99                        36.72- 37.92 (central  37.32, V6 margin  -2.04, saving +0.75 bars) | with sweep  35.68- 38.63  {'lanes': 11.88, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 K-T16 measured VM floor 2.12/lane-step  37.46- 38.66 (central  38.06, V6 margin  -2.78, saving +0.66 bars) | with sweep  36.41- 39.36  {'lanes': 12.62, 'seeds': 0.37, 'ctl': 8.57}
+  register last3 (+1.4% steps)                 P9.3 realised walk16 2.85     41.58- 42.78 (central  42.18, V6 margin  -6.90, saving +0.14 bars) | with sweep  40.53- 43.48  {'lanes': 16.74, 'seeds': 0.37, 'ctl': 8.57}
+  per-step cache, scatter emulated (R5-A2 M)   F 1.33 (core hidden)          33.58- 34.78 (central  34.18, V6 margin  +1.10, saving +1.14 bars) | with sweep  32.54- 35.49  {'lanes': 8.93, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   M 1.766 (K-T16 static issue)  36.01- 37.21 (central  36.61, V6 margin  -1.33, saving +0.83 bars) | with sweep  34.96- 37.91  {'lanes': 11.35, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   R 1.99                        37.26- 38.46 (central  37.86, V6 margin  -2.58, saving +0.68 bars) | with sweep  36.21- 39.16  {'lanes': 12.6, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   K-T16 measured VM floor 2.12/lane-step  37.98- 39.18 (central  38.58, V6 margin  -3.30, saving +0.59 bars) | with sweep  36.94- 39.89  {'lanes': 13.32, 'seeds': 0.37, 'ctl': 8.38}
+  per-step cache, scatter emulated (R5-A2 M)   P9.3 realised walk16 2.85     42.04- 43.24 (central  42.64, V6 margin  -7.36, saving +0.09 bars) | with sweep  41.00- 43.95  {'lanes': 17.39, 'seeds': 0.37, 'ctl': 8.38}
+VM K16W2 X256   lane-step 2.07: walk 12.91 sub-span 25.41 ms = 109.1 us/blk (kill 108) | all-in 45.48-50.14 ms = 0.472-0.520 C0 (earn <= 0.405, kill > 0.491)
+VM K16W2 X256   lane-step 2.16: walk 13.46 sub-span 25.96 ms = 111.4 us/blk (kill 108) | all-in 46.04-50.70 ms = 0.478-0.526 C0 (earn <= 0.405, kill > 0.491)
+VM K8W2 guided  lane-step 2.07: walk 10.65 sub-span 23.16 ms =  99.4 us/blk (kill 108) | all-in 43.23-47.89 ms = 0.448-0.497 C0 (earn <= 0.405, kill > 0.491)
+VM K8W2 guided  lane-step 2.16: walk 11.11 sub-span 23.61 ms = 101.3 us/blk (kill 108) | all-in 43.68-48.34 ms = 0.453-0.501 C0 (earn <= 0.405, kill > 0.491)
+VM K8W2 X512    lane-step 2.07: walk 11.00 sub-span 23.50 ms = 100.9 us/blk (kill 108) | all-in 43.57-48.23 ms = 0.452-0.500 C0 (earn <= 0.405, kill > 0.491)
+VM K8W2 X512    lane-step 2.16: walk 11.47 sub-span 23.97 ms = 102.9 us/blk (kill 108) | all-in 44.04-48.70 ms = 0.457-0.505 C0 (earn <= 0.405, kill > 0.491)

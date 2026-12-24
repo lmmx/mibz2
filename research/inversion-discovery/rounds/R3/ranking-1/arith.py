@@ -119,11 +119,14 @@ for lab, frac in (("w>=6 rows", w6), ("all twins", f("twins"))):
         print(f"  gross ceiling {lab}: {frac * M_X1 / 1e6:.2f}M visits x {plab} = {ms(frac * M_X1, pv):.1f} ms (free construction)")
 
 print("\n== 4. Composition of compatible survivors (plausible central, x1 ms)")
-comp = [("FT B-seq+M3 (construction)", 47.84 - (FIX_B - 1.12 - M3 + ms(EV, 6.19))),
-        ("RIF static6 + A1, check-corrected (visit V-wide)", 6.5),
-        ("literal-streaks at lam 0.5-1.12 (visit V-lit, distinct rows)", 2.5)]
-tot = 0
-for lab, v in comp:
-    tot += v
-    print(f"  {lab:60s} {v:6.2f}")
-print(f"  sum {tot:.2f} ms = {tot / BAR:.2f} bars = {100 * tot / 69.74:.0f}% of the 69.74 ms 10 GB/s requirement")
+ft_cur = 47.84 - (FIX_B - 1.12 - M3 + ms(EV, 6.19))
+ft_v6 = 43.33 - (FIX_B - 1.12 - M3 + ms(EV, 6.19))
+# literal-streaks removes literal rows of thin runs with w >= 2 (R1 literal-streaks: 12.1M candidates), which overlap the
+# V-wide rows (literal visits in w >= 6 runs here: see wide_mass) -> not added; take the V-wide maximum (RIF / C-thin 6.5)
+vwide = 6.5
+lw6 = f("literal_w6_7") + f("literal_w8_16")
+print(f"  literal visits inside w>=6 runs: {lw6:.3f} m (shared by literal-streaks and the V-wide members) -> V-lit not added")
+for lab, ftv in (("0.5.35 table", ft_cur), ("V6 budget", ft_v6)):
+    tot = ftv + vwide
+    print(f"  {lab:12s}: FT B-seq+M3 {ftv:5.2f} + V-wide max {vwide:.1f} = {tot:5.2f} ms = {tot / BAR:.2f} bars = "
+          f"{100 * tot / 69.74:.0f}% of 69.74; gap {69.74 - tot:.1f} ms")

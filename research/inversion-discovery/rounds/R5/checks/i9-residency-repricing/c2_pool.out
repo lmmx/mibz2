@@ -1,0 +1,24 @@
+blocks [30, 89, 157, 210, 261, 319, 346, 415] m 852749 secs 0.9
+all     share 1.0000  L1 0.1289 L2 0.6040 L3 0.2671  model ns 2.0784  factor 1.000  above-floor factor 1.000
+twin    share 0.5029  L1 0.1425 L2 0.6339 L3 0.2236  model ns 1.9336  factor 0.930  above-floor factor 0.977
+rep64   share 0.3086  L1 0.1273 L2 0.6893 L3 0.1833  model ns 1.8180  factor 0.875  above-floor factor 0.959
+rep128  share 0.2459  L1 0.1214 L2 0.7008 L3 0.1778  model ns 1.8045  factor 0.868  above-floor factor 0.957
+lit     share 0.4888  L1 0.1450 L2 0.6233 L3 0.2317  model ns 1.9572  factor 0.942  above-floor factor 0.981
+per-block factors (twin, rep64, lit): [(30, 0.938, 0.875, 0.941), (89, 0.953, 0.931, 0.949), (157, 0.875, 0.777, 0.908), (210, 0.93, 0.88, 0.941), (261, 0.937, 0.87, 0.946), (319, 0.947, 0.908, 0.95), (346, 0.946, 0.885, 0.951), (415, 0.932, 0.893, 0.956)]
+per-block load L3 share: [(30, 12, 0.2244), (89, 12, 0.2698), (157, 12, 0.2915), (210, 12, 0.2596), (261, 12, 0.2609), (319, 12, 0.3217), (346, 12, 0.2217), (415, 12, 0.2658)]
+V5-D direct with inventor 0.900  (whole price): correction -0.71 -> net 10.50 vs bar 10.58 (margin -0.08)
+V5-D direct with inventor 0.900  (above floor): correction -0.23 -> net 10.98 vs bar 10.58 (margin +0.40)
+V5-D direct with c2 rep64        (whole price): correction -0.89 -> net 10.32 vs bar 10.58 (margin -0.26)
+V5-D direct with c2 rep64        (above floor): correction -0.29 -> net 10.92 vs bar 10.58 (margin +0.34)
+V5-D direct with c2 rep128       (whole price): correction -0.94 -> net 10.27 vs bar 10.58 (margin -0.31)
+V5-D direct with c2 rep128       (above floor): correction -0.31 -> net 10.90 vs bar 10.58 (margin +0.32)
+validation vs footprint-233.tsv (chase, loads+stores; model stores miss once per 32 codes):
+  30: footprint miss@32K 0.3830 miss@256K 0.1181 | model 0.4203 0.1224
+  89: footprint miss@32K 0.3594 miss@256K 0.1307 | model 0.4075 0.1388
+  157: footprint miss@32K 0.3972 miss@256K 0.1353 | model 0.4345 0.1519
+  210: footprint miss@32K 0.4046 miss@256K 0.1370 | model 0.4340 0.1410
+  261: footprint miss@32K 0.4123 miss@256K 0.1390 | model 0.4321 0.1419
+  319: footprint miss@32K 0.3880 miss@256K 0.1463 | model 0.4282 0.1673
+  346: footprint miss@32K 0.3676 miss@256K 0.1096 | model 0.4135 0.1193
+  415: footprint miss@32K 0.3643 miss@256K 0.1302 | model 0.4108 0.1383
+chase floor gap (premium ceiling): 10T (1.390-0.933) x m = 12.14 ms; pf (1.433-0.933) x m = 13.28 ms

@@ -1,0 +1,36 @@
+blocks [24, 40, 43, 116, 221, 244, 246, 337]  n 7,199,982 r 525,465 z 203,094 (z/r 0.3865); x1 scale by n 29.12, by r 28.82
+
+LZ77 K_class on these blocks: copies+lits 19.57 + settle 14.66 = 34.23 (OPL 233-block 34.09)
+
+recompression RLSLP g: best8 min-of-2 0.8610 r (2.228 z), best8 seed0 0.8638 r, rand1 0.9079 r; inventor 0.8630 r (2.232 z)
+x1 g = 13.04M by r, 13.18M by n, 12.97M by z
+CDAWG e 1.6064 r (maximal repeats 0.4383 r); inventor 1.5914 r / 0.4347 r
+  block 24: g 48,593 = 0.899 r; rule table >= 12 B x g = 569 KiB (8 B: 380 KiB) vs L2 256 KiB
+  block 40: g 92,953 = 0.788 r; rule table >= 12 B x g = 1089 KiB (8 B: 726 KiB) vs L2 256 KiB
+  block 43: g 69,177 = 0.802 r; rule table >= 12 B x g = 811 KiB (8 B: 540 KiB) vs L2 256 KiB
+  block 116: g 48,887 = 0.908 r; rule table >= 12 B x g = 573 KiB (8 B: 382 KiB) vs L2 256 KiB
+  block 221: g 50,511 = 0.913 r; rule table >= 12 B x g = 592 KiB (8 B: 395 KiB) vs L2 256 KiB
+  block 244: g 46,652 = 0.891 r; rule table >= 12 B x g = 547 KiB (8 B: 364 KiB) vs L2 256 KiB
+  block 246: g 48,287 = 0.920 r; rule table >= 12 B x g = 566 KiB (8 B: 377 KiB) vs L2 256 KiB
+  block 337: g 47,391 = 0.892 r; rule table >= 12 B x g = 555 KiB (8 B: 370 KiB) vs L2 256 KiB
+
+memoised decoder (best8 seed 0): copies 1.731 z, literal stores 0.504 z, ops P = 2.235 z (LZ77 z: 1.000); merged copies 1.533 z; first expansions 0.8638 r (= g)
+copy histogram (len <=16/17-32/33-64/>64 x src L1/L2/L3), first-occurrence source: [[45412, 91007, 144471], [5420, 8919, 14042], [4254, 5942, 9532], [8989, 6260, 7264]]
+                                      most-recent pruned occurrence: [[191462, 71327, 18101], [19988, 6755, 1638], [13075, 5247, 1406], [16100, 4992, 1421]]
+                                      LZ77 (most recent source):    [[89523, 58847, 18856], [3706, 1897, 700], [4685, 3448, 1141], [12383, 5544, 1658]]
+
+x1 ms (pf): settle 14.66; literal stores 1.55; rule visits g x 3.155 = 41.26 (L3-sized table x 6.275 = 82.07)
+  inventor H1: K_class(z) + g x 3.155                                         consumer   75.35  A =  43.81 ms =  2.89 ns/run =  14.1 cyc/run; realised events/run at P9 0.83
+  memo decoder, first-occurrence sources (OPL row 12 as defined)              consumer  103.44  A =  15.72 ms =  1.04 ns/run =   5.1 cyc/run; realised events/run at P9 0.30
+  memo decoder, most-recent sources (memo update stores UNCHARGED)            consumer   86.30  A =  32.86 ms =  2.17 ns/run =  10.6 cyc/run; realised events/run at P9 0.62
+  flattened + merged parse (merging free, in acquisition), + rule visits      consumer   98.98  A =  20.18 ms =  1.33 ns/run =   6.5 cyc/run; realised events/run at P9 0.38
+  memo decoder most-recent + memo update store per emission (>= 0.5 ns, P7 CONDITIONAL) consumer   97.95  A =  21.21 ms =  1.40 ns/run =   6.8 cyc/run; realised events/run at P9 0.40
+  preorder-serialised grammar, rule = seq 16 B + 0.5 miss (1.92), first-occ sources consumer   87.30  A =  31.86 ms =  2.10 ns/run =  10.3 cyc/run; realised events/run at P9 0.60
+  preorder-serialised grammar, sources precomputed most-recent (in acquisition) consumer   70.16  A =  49.00 ms =  3.24 ns/run =  15.8 cyc/run; realised events/run at P9 0.93
+  memo decoder first-occ, rule table L3-priced                                consumer  144.25  A = -25.09 ms = -1.66 ns/run =  -8.1 cyc/run; realised events/run at P9 -0.48
+  memo decoder most-recent, rule table L3-priced                              consumer  127.11  A =  -7.95 ms = -0.52 ns/run =  -2.6 cyc/run; realised events/run at P9 -0.15
+  copies part: first-occ 45.96, most-recent 28.83, merged 41.51, LZ77 K_class copies 19.56
+
+recompression-on-runs constructor (inventor counts): compositions at one L2 hop 31.05, at P9 81.32; + scans 26.57
+CDAWG: break-even rules at A = front 11.70 under K_class(z) + 3.155 g: 23.26M = 1.536 r; counted e 1.606 r (margin 4.6%)
+CDAWG: break-even rules at A = 0 (free acquisition): 26.96M = 1.781 r

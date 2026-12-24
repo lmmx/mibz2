@@ -38,7 +38,6 @@
   gross ceiling all twins: 12.00M visits x floor 0.933+0.830 = 21.2 ms (free construction)
 
 == 4. Composition of compatible survivors (plausible central, x1 ms)
-  FT B-seq+M3 (construction)                                    12.65
-  RIF static6 + A1, check-corrected (visit V-wide)               6.50
-  literal-streaks at lam 0.5-1.12 (visit V-lit, distinct rows)   2.50
-  sum 21.65 ms = 2.69 bars = 31% of the 69.74 ms 10 GB/s requirement
+  literal visits inside w>=6 runs: 0.243 m (shared by literal-streaks and the V-wide members) -> V-lit not added
+  0.5.35 table: FT B-seq+M3 12.65 + V-wide max 6.5 = 19.15 ms = 2.38 bars = 27% of 69.74; gap 50.6 ms
+  V6 budget   : FT B-seq+M3  8.14 + V-wide max 6.5 = 14.64 ms = 1.82 bars = 21% of 69.74; gap 55.1 ms

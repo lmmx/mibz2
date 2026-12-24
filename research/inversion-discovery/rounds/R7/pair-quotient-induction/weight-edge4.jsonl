@@ -1,0 +1,4 @@
+{"id": 270, "cycles": 35, "weight_top_eq_bot": true, "steps_open": 3557, "steps_weighted": 3557, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 153, "cycles": 186, "weight_top_eq_bot": true, "steps_open": 5459, "steps_weighted": 5459, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 54, "cycles": 81, "weight_top_eq_bot": true, "steps_open": 16005, "steps_weighted": 16005, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 216, "cycles": 48, "weight_top_eq_bot": true, "steps_open": 9774, "steps_weighted": 9774, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}

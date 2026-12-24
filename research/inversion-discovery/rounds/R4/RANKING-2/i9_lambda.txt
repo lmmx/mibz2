@@ -1,0 +1,11 @@
+spelling 1T x4: cycles 800.5M insns 1751.4M wall 151.3 ms -> 5.29 GHz; IPC 2.19; bad-spec 0.350 retiring 0.508 BE 0.102 FE 0.040
+per visit: 7.53 cyc, 16.5 insns; mispredicts per long visit 1.92 (21.4 cyc each)
+H row long visit 8.685 ns 1T = 46.0 cyc
+  I_long  30: short 4.62 cyc = 0.873 ns 1T -> lambda10T 0.947; long 49.9 cyc = 9.43 ns 1T (H row 8.685)
+  I_long  40: short 4.42 cyc = 0.835 ns 1T -> lambda10T 0.905; long 52.9 cyc = 9.99 ns 1T (H row 8.685)
+  I_long  60: short 4.01 cyc = 0.757 ns 1T -> lambda10T 0.821; long 58.8 cyc = 11.12 ns 1T (H row 8.685)
+  I_long  80: short 3.60 cyc = 0.680 ns 1T -> lambda10T 0.738; long 64.8 cyc = 12.24 ns 1T (H row 8.685)
+  half bad-spec on short visits, I_long 40: lambda10T 1.194
+  half bad-spec on short visits, I_long 80: lambda10T 1.026
+  long visit at H row exactly: short 4.89 cyc -> lambda10T 1.003
+  floor: short insns 12.1/visit at IPC 4 -> 3.03 cyc -> lambda10T 0.621

@@ -1,0 +1,38 @@
+ratios (8 fresh blocks, r = 517,394): steps/r 1.7823  batches/r 1.1667  odd/r 0.7996
+
+[H] induce-then-walk class (any induction order, any residual domain D, residual toured or induced):
+    events >= (r - P_D) + P_D - 1 = r - 1   (each induction op removes <= 1 piece; a residual tour visits
+    |D| >= P_D points; a residual induction needs >= P_D - 1 ops)
+    every event at CHASE_K4   0.450 ns: >=    6.81 ms  (2.3x the 3 ms target)
+    every event at MLP_L1     0.670 ns: >=   10.14 ms  (3.4x the 3 ms target)
+    every event at CHASE_FL   0.933 ns: >=   14.13 ms  (4.7x the 3 ms target)
+    every event at EV_P93     2.850 ns: >=   43.15 ms  (14.4x the 3 ms target)
+    every event at P9_STEP    3.480 ns: >=   52.69 ms  (17.6x the 3 ms target)
+    interval domains D = [0, W) (right-end order), cost = steps*ind + W*walk, minimised over W = n 2^-k:
+      ind P9_STEP  walk CHASE_K4: min    58.2 ms at W = n/2^1
+      ind ELIM_FL  walk CHASE_FL: min   114.8 ms at W = n/2^1
+      ind ELIM_L3  walk CHASE_FL: min   154.3 ms at W = n/2^1
+    Open's thin/thick split (D = R, the m thin rows; construct + elimination + seal + wiring + chase, no spelling):
+      floors 5.88 + 14.23 + 4.90 + 5.71 + 24.79 = 55.51 ms; pf stage 94.91 ms
+      elimination alone (14.23 floor / 29.36 stage) is NOT a certificate (elim_alone.json)
+
+[R] pure Rauzy/Zorich on psi (r pieces, 24 B/node arena = 1.21-2.07 MB per block: L3 on the i9):
+    proved count r - 1 ops at P9 3.48: 52.7 ms
+    measured 1.782 r right-end steps at P9_STEP 3.48: 93.9 ms
+    measured 1.782 r right-end steps at ELIM_FL 5.33: 143.8 ms
+    measured 1.782 r right-end steps at ELIM_L3 18.0: 485.8 ms
+    Zorich splice (one P9 step per batch, MLP_L1 per extra loser): 67.7 ms
+
+[N] necessary-only filters (NOT certificates):
+    parity (fused Pass-1 kernel, per odd-width run, stand-in rows cmp8/psum): 2.12-3.58 ms
+    Q1 gcd early exit: <= 2 runs read on 8/8 blocks (blocks8.jsonl): ~0 ms
+
+[C] closure contract (orbit-local record facts + chained or stitch-checked delivery): exact by construction;
+    0 extra ops when fused; explicit stitch compare per record upper stand-in z x cmp8 = 1.02 ms
+
+[F2] allowance left for a NON-orbit-local constructor after a standalone certificate:
+    H floor, every event at chase_k4         6.81 ms | A_10 left   65.20 ( 4.31 ns/run) | A_max left  126.89 ( 8.38 ns/run)
+    H floor, every event at chase floor     14.13 ms | A_10 left   57.88 ( 3.82 ns/run) | A_max left  119.57 ( 7.90 ns/run)
+    Open split at floors (cheapest found)   55.51 ms | A_10 left   16.50 ( 1.09 ns/run) | A_max left   78.19 ( 5.16 ns/run)
+    Rauzy proved count at P9                52.69 ms | A_10 left   19.32 ( 1.28 ns/run) | A_max left   81.01 ( 5.35 ns/run)
+    Open split at pf stage                  94.91 ms | A_10 left  -22.90 (-1.51 ns/run) | A_max left   38.79 ( 2.56 ns/run)

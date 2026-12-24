@@ -1,0 +1,49 @@
+== Strips->Bands (forward family and towers)
+P10-SIMD K-T tier F (R5 table)                                 cost  22.58 | saving stale +25.26 (+3.14 bar) | V6 +20.75 (+2.58 bar)
+P10-SIMD K-T tier F + F2 band records (+2.7)                   cost  25.28 | saving stale +22.56 (+2.80 bar) | V6 +18.05 (+2.24 bar)
+P10-SIMD K-T tier M (R5 table)                                 cost  32.28 | saving stale +15.56 (+1.93 bar) | V6 +11.05 (+1.37 bar)
+P10-SIMD K-T tier M + F2 band records (+2.7)                   cost  34.98 | saving stale +12.86 (+1.60 bar) | V6  +8.35 (+1.04 bar)
+P10-SIMD K-T M, band control realised 9.11, + F2               cost  37.42 | saving stale +10.42 (+1.29 bar) | V6  +5.91 (+0.73 bar)
+   same, own lookups at P9.3 2.85 ns (+4.92)                   cost  42.34 | saving stale  +5.50 (+0.68 bar) | V6  +0.99 (+0.12 bar)
+   break-even own-lookup price at V6 bar: 1.43 ns (M fixed, band control 9.11)
+P10-SIMD K-T M, band control realised 14.14, + F2              cost  42.45 | saving stale  +5.39 (+0.67 bar) | V6  +0.88 (+0.11 bar)
+   same, own lookups at P9.3 2.85 ns (+4.92)                   cost  47.37 | saving stale  +0.47 (+0.06 bar) | V6  -4.04 (-0.50 bar)
+   break-even own-lookup price at V6 bar: 0.41 ns (M fixed, band control 14.14)
+P8-SIMD K-T F fixed, lane-step 1.33                            cost  30.68 | saving stale +17.16 (+2.13 bar) | V6 +12.65 (+1.57 bar)
+P8-SIMD K-T M fixed, lane-step 1.33                            cost  35.69 | saving stale +12.15 (+1.51 bar) | V6  +7.64 (+0.95 bar)
+P8-SIMD K-T M fixed, P9.3 2.85 + fresh drain (check central)   cost  55.30 | saving stale  -7.46 (-0.93 bar) | V6 -11.97 (-1.49 bar)
+FT central (word-dag check)                                    cost  38.76 | saving stale  +9.08 (+1.13 bar) | V6  +4.57 (+0.57 bar)
+FT low                                                         cost  34.00 | saving stale +13.84 (+1.72 bar) | V6  +9.33 (+1.16 bar)
+FT high                                                        cost  43.92 | saving stale  +3.92 (+0.49 bar) | V6  -0.59 (-0.07 bar)
+FT if A2 fails                                                 cost  47.05 | saving stale  +0.79 (+0.10 bar) | V6  -3.72 (-0.46 bar)
+   FT break-even event at V6: 3.21 - 4.51 ms / 2.44M = 1.36 ns
+cut-orbit-bands Tier B (R2 check)                              cost  38.59 | saving stale  +9.25 (+1.15 bar) | V6  +4.74 (+0.59 bar)
+cut-orbit-bands at P9.3 events                                 cost  43.00 | saving stale  +4.84 (+0.60 bar) | V6  +0.33 (+0.04 bar)
+R2 tower AVX2 at 2.85 (R4 simd check)                          cost  43.00 | saving stale  +4.84 (+0.60 bar) | V6  +0.33 (+0.04 bar)
+
+== Links->Output visit levers (pf); credit bases: stale 1.121/visit, floor 0.830, class lambda
+RIF as specified (code6)   ev 2.85: net stale  +2.98  floor-credit  -2.42
+RIF as specified (code6)   ev 4.45: net stale  +0.52  floor-credit  -4.88
+RIF as specified (code6)   ev 7.90: net stale  -4.80  floor-credit -10.20
+   ev* at bar: stale -0.44 ns, floor-credit -3.95 ns
+RIF +A1                    ev 2.85: net stale  +9.13  floor-credit  +3.73
+RIF +A1                    ev 4.45: net stale  +6.67  floor-credit  +1.27
+RIF +A1                    ev 7.90: net stale  +1.35  floor-credit  -4.05
+   ev* at bar: stale  3.55 ns, floor-credit  0.04 ns
+RIF +A1 + moved anchors    ev 2.85: net stale +10.48  floor-credit  +5.05
+RIF +A1 + moved anchors    ev 4.45: net stale  +8.46  floor-credit  +3.03
+RIF +A1 + moved anchors    ev 7.90: net stale  +4.12  floor-credit  -1.31
+   ev* at bar: stale  4.78 ns, floor-credit  0.47 ns
+C-thin forest DP credit avg 3.38          : s=0  7.19 /  7.53; s=5.5  6.20 /  6.62  (after 1 ms table build; sets A / B)
+C-thin forest DP credit stale class split : s=0  5.76 /  6.00; s=5.5  4.70 /  5.05  (after 1 ms table build; sets A / B)
+C-thin forest DP credit lambda 0.667      : s=0  3.10 /  3.42; s=5.5  2.23 /  2.63  (after 1 ms table build; sets A / B)
+C-thin forest DP credit lambda 0.52       : s=0  2.32 /  2.65; s=5.5  1.49 /  1.90  (after 1 ms table build; sets A / B)
+
+== composition (optimistic, overlap ignored except where named)
+forward (P10-SIMD K-T M-realised low + F2) 5.9 + visit-lever union (upper, overlapping) 8.0 = 13.9 ms; haircut bar 9.63; vs 10 GB/s 69.74 -> gap 55.8
+(streaming-induction fusion 6.0 conflicts with the forward family on the arena 8.82)
+
+== forward-family kill lines and fixed-cost sensitivity
+VM paired kill line (P11.4: 0.549 C0 replaced share x budget/replaced): stale 0.4566 C0, V6 0.4470 C0
+P10-SIMD K-T F-tier fixed 11.20 + band control 9.11 + F2 2.7: break-even own lookup at V6 2.47 ns; at stale 3.38 ns
+P10-SIMD K-T F-tier fixed 11.20 + band control 14.14 + F2 2.7: break-even own lookup at V6 1.46 ns; at stale 2.37 ns

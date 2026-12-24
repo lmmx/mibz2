@@ -1,0 +1,2 @@
+'chain_delivers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'chain_closure' depends on axioms: [propext, Classical.choice, Quot.sound]

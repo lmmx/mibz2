@@ -1,0 +1,4 @@
+7 bands 3816 own 22861 max word len 865 p99 word 204
+153 bands 2226 own 8806 max word len 341 p99 word 189
+263 bands 3047 own 18801 max word len 533 p99 word 307
+421 bands 3707 own 22511 max word len 919 p99 word 345

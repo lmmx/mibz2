@@ -1,0 +1,6 @@
+TILE 1.750 (links hop + full spell /2), PIECE 15.0: hybrid body 73.89 (saving 33.76, open share 0.4705, |S| 0.5161, P 0.4738); pure body 72.85
+TILE 1.750 (links hop + full spell /2), PIECE 5.92: hybrid body 73.09 (saving 34.56, open share 0.4696, |S| 0.5161, P 0.4729); pure body 71.8
+TILE 1.146 (links hop + word_copy_le16 /2), PIECE 15.0: hybrid body 54.98 (saving 52.67, open share 0.0, |S| 0.0344, P 0.0026); pure body 54.16
+TILE 1.146 (links hop + word_copy_le16 /2), PIECE 5.92: hybrid body 54.34 (saving 53.31, open share 0.0, |S| 0.0359, P 0.0027); pure body 53.39
+TILE 0.717 (chase only /2 (lower)), PIECE 15.0: hybrid body 41.02 (saving 66.63, open share 0.0, |S| 0.0211, P 0.0017); pure body 40.42
+TILE 0.717 (chase only /2 (lower)), PIECE 5.92: hybrid body 40.56 (saving 67.09, open share 0.0, |S| 0.0243, P 0.002); pure body 39.88

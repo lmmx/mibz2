@@ -1,0 +1,23 @@
+elim V6 24.84  replaced stale 47.84 V6 43.33  budget stale 39.79 V6 35.28
+V6 all-in elimination per step 9.31 ns; stale 11.00 ns
+FT Tier B: cost 39.34 slope 3.46 ms/ns  saving stale 8.50 V6 3.99 (0.50 bar)  V6 break-even event 5.02 ns
+FT B-seq: cost 38.23 slope 3.32 ms/ns  saving stale 9.61 V6 5.10 (0.63 bar)  V6 break-even event 5.30 ns
+FT VM low: events 82.5 tables 27.3 band_ctl 30.2 records 17.8 splits 6.1 rigid 5.0 roots 7.0 reorder 7.0  total 182.9 us/blk = 0.425 C0 = 0.775x Open replaced; V6-equiv saving +9.8 ms
+FT VM high: events 115.8 tables 74.0 band_ctl 35.6 records 17.8 splits 6.1 rigid 5.0 roots 7.0 reorder 10.0  total 271.2 us/blk = 0.631 C0 = 1.149x Open replaced; V6-equiv saving -6.5 ms
+kill lines (x Open replaced): stale 0.832 (0.457 C0, 196 us/blk), V6 0.814 (0.447 C0, 192 us/blk)
+prb3 all-in 0.668 C0 = 1.216x Open replaced; V6 saving -9.4 ms
+prb3 all-in 0.728 C0 = 1.326x Open replaced; V6 saving -14.1 ms
+P10-SIMD K-T M-realised (R5): saving stale 10.09 [7.04,13.14]  V6 5.58 [2.53,8.63]  (0.69 bar)
+word-dag FT (R4 check): saving stale 9.08 [3.94,13.84]  V6 4.57 [-0.57,9.33]  (0.57 bar)
+tower (R2 check): saving stale 9.25 [5.14,15.04]  V6 4.74 [0.63,10.53]  (0.59 bar)
+P8-SIMD K-T M (R5): saving stale 6.97 [6.28,7.67]  V6 2.46 [1.77,3.16]  (0.31 bar)
+count lever at floor 5.33 ns: 9.2-9.6 ms (1.15-1.19 bar); junction half 0.92M: 4.9 ms
+count lever at V6 excl put 4.50 ns: 7.8-8.1 ms (0.97-1.01 bar); junction half 0.92M: 4.1 ms
+count lever at V6 all-in 9.31 ns: 16.1-16.8 ms (2.00-2.08 bar); junction half 0.92M: 8.6 ms
+count lever at stale stage 11.00 ns: 19.0-19.8 ms (2.36-2.46 bar); junction half 0.92M: 10.1 ms
+M2 fresh-8 base: saving 1.19 ms (0.15 bar)
+M2 candidate base: saving 2.66 ms (0.33 bar)
+M2 allowance F: saving 5.24 ms (0.65 bar)
+M2 F + records 4.17: saving 6.50 ms (0.81 bar)
+M2 F + rec + links 5.0: saving 9.29 ms (1.15 bar)
+literal visits 0.816 m; identifier 0.432 m; non-identifier literal 10.21M = 34.5 ms at 3.38 ns; identifier above P6 floor 23.5 ms; literal visits above P_1 floor 7.33M = 24.8 ms

@@ -20,3 +20,12 @@
 - 2026-12-24 ~18:25Z: wave 2 complete (5 inventors, 5 checks, 2 rankers; checkpoint 7e5fc649). P10.2 recorded (prb emission decomposition: band control and step latency dominate, not emission). Lane: tower not admitted (P10.3). Wave 6 launched (wf_7ffaa000-285): completeness-audit, mtf-window, identifier-io-bound, a-ind-census, hybrid-regions; ranker computes the structure x floors frontier.
 - 2026-12-24 ~18:50Z: wave 1 complete (34 agents; both R1 rankers: no lane candidate). Seeds recorded in MANIFEST R1 RANKING row. P10.4 (literal fast path, exact, ~1.5 ms) recorded.
 - 2026-12-24 ~18:55Z: wave 7 launched (wf_061e3b96-a89): F2 obstacles (certificate, sources, delivery) + pair-quotient induction.
+- 2026-12-24 ~20:15Z: waves 3, 4 and 5 completed and recorded in MANIFEST, with their rankers; the native lane is
+  EMPTY from R4-2 and R5, and R3/R4-1 asked only for decision kernels. P11.1 is done:
+  - the prefix-reuse scatter is avoidable exactly (staircase drop log);
+  - the paid counts are recounted independently (the checker's K16 W2 1.228 is optimistic; my recount is 1.350);
+  - the gather-free K-T16 floor is built in the harness (`FLOOR_KT`), exact on 233/233, 1.99-2.08 ns/lookup on the
+    VM against 2.70-2.79 for gather;
+  - the projected body is above the R5 kill line, so the forward band family is STOP at the bar and no body is
+    built.
+  Waves 6 and 7 are still running.

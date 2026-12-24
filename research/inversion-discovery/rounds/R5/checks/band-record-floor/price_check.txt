@@ -1,0 +1,58 @@
+== 1. Reproduce the candidate's BE arithmetic (its formula, its counts) and the same formula on fresh counts
+  candidate BE p8 static (mispredicts/NL 0.717)                                     2.510  = 3.03 ns/band
+  candidate BE p8 realised (mispredicts/NL 0.972)                                   3.699  = 4.47 ns/band
+  candidate BE p8 pessimistic (mispredicts/NL 0.972)                                7.241  = 8.75 ns/band
+  candidate BE p10 static (mispredicts/NL 0.516)                                    2.240  = 2.71 ns/band
+  candidate BE p10 realised (mispredicts/NL 0.771)                                  3.428  = 4.14 ns/band
+  candidate BE p10 pessimistic (mispredicts/NL 0.771)                               6.970  = 8.42 ns/band
+  same formula, fresh counts: P8 static (mispredicts 0.720)                         2.514  
+  same formula, fresh counts: P8 realised (mispredicts 0.975)                       3.703  
+
+== 2. Corrected BE (P8 workload).  Uncharged items added:
+   U2 seed straddles: a seeded lane's straddle walk ends in a refill slot (50 uops, no record); fresh: 1.027 (X=256) /
+      1.099 (X=64) slot executions per NL band; mispredicts h0 + c>=2 + c>=3 (second loop exit) from the seeded schedule
+   U3 slot uops 62 -> 73: successor I-start (reload o, load I base, add) 3; dst 1; variable-lane blend vpblendvb (2 uops,
+      vpblendd takes only an immediate) x4 = +4; deferred inline16 copy queue after the 8x8 transpose 3
+   U4 literal path 10 -> 18 uops: segment merge advance (next piece / component end, compare, select) 5 + 2-stream split 3
+   U5 realisation: scalar slot code 1.7x (M) / 2.0x (R) (P9/P10 scalar evidence), not the SIMD walk's 1.6x
+   U1 record format: lane-completion order cannot derive span from a neighbour's end (Open derives it from the previous
+      record in SEAL order), so each record carries dst:20, I-start:20, span:20, code:>=14 = 74+ bits: 16-B records,
+      +2 uops (pack, second store) on every record path and +8 B stored per band (0.017 ns/B); wiring changes order
+   U6 refill latency on the lockstep critical path: ~30 cycles per terminal group-step (tzcnt 3, store-forward reload 6,
+      add 2, restart-scan 16-B load 5-14, compares 3, initial state 3, vmovd+vpbroadcastd+vpblendvb 7), exposed 0 / 50% / 100%
+  tier F: slots/NL 1.027, mispredicts/NL 0.720, terminal group-steps/NL 0.847, x1.0, latency exposed 0%: NL  6.54 ns, literal 1.03 ns ->  3.13 ms = 3.79 ns/band
+  tier M: slots/NL 1.063, mispredicts/NL 1.056, terminal group-steps/NL 0.865, x1.7, latency exposed 50%: NL 13.33 ns, literal 1.74 ns ->  5.97 ms = 7.21 ns/band
+  tier R: slots/NL 1.099, mispredicts/NL 1.091, terminal group-steps/NL 0.883, x2.0, latency exposed 100%: NL 17.61 ns, literal 2.05 ns ->  7.69 ms = 9.29 ns/band
+  measured anchor: P10.4 scalar band control 36 us/blk x paired ratio               6.610  + SIMD lane mgmt 0.72 = 7.33 ms = 8.85 ns/band
+  principal estimate: P10.2 P8-SIMD refill + emission (12 ms x1 VM, paired)         9.454  = 11.42 ns/band
+  A-wireD (unpriced): one random queue read per band at rand_hop_mlp_open_l3 4.45 (sign unknown)    3.684  (+/-)
+
+== 3. Family substitution (P8-SIMD + BE), budget V6 35.28 (stale 39.79), replaced 43.33
+  tier F: BE  3.13.. 3.13; body at R4 lane price 1.33 (fresh drain)  28.52.. 28.52; at P9.3 2.85 ns  47.41.. 47.41  (candidate 28.25 realised)
+      break-even P8 lane-step price (V6): 1.87..1.87 ns  (P9.3 realised 2.85)
+      break-even P8 lane-step price (stale): 2.24..2.24 ns  (P9.3 realised 2.85)
+  tier M: BE  5.97.. 7.33; body at R4 lane price 1.77 (fresh drain)  40.86.. 42.22; at P9.3 2.85 ns  54.79.. 56.16  (candidate 37.38 realised)
+      break-even P8 lane-step price (V6): 1.23..1.33 ns  (P9.3 realised 2.85)
+      break-even P8 lane-step price (stale): 1.58..1.68 ns  (P9.3 realised 2.85)
+  tier R: BE  7.69.. 9.45; body at R4 lane price 1.99 (fresh drain)  53.06.. 54.83; at P9.3 2.85 ns  64.41.. 66.17  (candidate 50.02 realised)
+      break-even P8 lane-step price (V6): 0.50..0.64 ns  (P9.3 realised 2.85)
+      break-even P8 lane-step price (stale): 0.85..0.98 ns  (P9.3 realised 2.85)
+  BE saving vs R4 per-band lines M 6.47: +0.50 (model) / -0.86 (anchor) ms = +0.06 / -0.11 bar; candidate +2.77
+
+== 4. P10-SIMD projection (INDICATIVE; P10 lane statistics are the inventor's, seeding increments extrapolated from P8)
+  BE P10 tier F: mispredicts/NL 0.516, terminal group-steps/NL 0.514 ->  2.86 ms (candidate static/realised/pess 2.24/3.43/6.97)
+  BE P10 tier M: mispredicts/NL 0.852, terminal group-steps/NL 0.545 ->  5.33 ms (candidate static/realised/pess 2.24/3.43/6.97)
+  BE P10 tier R: mispredicts/NL 0.886, terminal group-steps/NL 0.563 ->  6.69 ms (candidate static/realised/pess 2.24/3.43/6.97)
+  M setup, lanes at R4 tier M 1.77: body lo / mid / hi  26.55 /  33.17 /  38.67  (candidate 25.47 / 30.73 / 38.34; V6 35.28); saving vs 43.33 +2.08 / +1.26 / +0.58 bars
+  M setup, lanes at P9.3 realised 2.85: body lo / mid / hi  31.96 /  39.41 /  45.75  (candidate 25.47 / 30.73 / 38.34; V6 35.28); saving vs 43.33 +1.41 / +0.49 / -0.30 bars
+  break-even P10 lane-step price (V6, M setup, BE M): 1.46 (L2 search, reuse loss) .. 3.02 (L1 search, no loss) ns  (candidate V6 1.28..3.59; P9.3 2.85)
+  break-even P10 lane-step price (stale, M setup, BE M): 2.15 (L2 search, reuse loss) .. 3.92 (L1 search, no loss) ns  (candidate V6 1.28..3.59; P9.3 2.85)
+
+== 5. B1 floor and B2 ceiling (reproduced) and what realised per-band handling leaves
+  F0 branch-free floor lo / hi (candidate 0.481 / 0.985)                            0.481  / 0.985
+  predicated lane slot (one slot per group-step, P8, fresh G/NL x 62 uops), static    5.128  (a forward walk cannot reach F0: its terminal events must be handled)
+  V6 room for lane-steps after setup F and corrected BE F:  23.29 ms = 1.87 ns/lane-step (P8)
+  V6 room for lane-steps after setup M and corrected BE M:  17.19 ms = 1.33 ns/lane-step (P8)
+  V6 room for lane-steps after setup R and corrected BE R:   8.41 ms = 0.64 ns/lane-step (P8)
+  B2 ceiling: 229,598 x (seal 11.68 + wiring 3.76)                                  3.545  = 0.44 bar
+  B2 + skipping the walks of 15,604 merged non-literal bands at 2.85 ns/lane-step    5.089  = 0.63 bar

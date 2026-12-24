@@ -1,0 +1,105 @@
+blocks [17, 73, 150, 173, 239, 275, 317, 348]
+  open_ok                      True
+  law_eq_open                  True
+  word_first_ok                True
+  word_last_ok                 True
+  inside_ok                    True
+  band_in_one_seg              True
+  literal_law                  True
+  literal_is_whole_segment     True
+  tour_len_ok                  True
+  mixed segments 0
+pooled totals: bands 26327 literal 14494 short 8173 long 3660 m 899870 maximal 19199 internal 7128 segments 20668 nl segments 6174
+  maximal/bands                                    0.7293
+  internal/bands                                   0.2707
+  internal_literal/internal                        0.9324
+  internal_cross_comp/internal                     0.9927
+  tau/maximal                                      0.9745
+  tau_resolve_rows/m                               0.1454
+  components/bands                                 0.651
+  comp_pieces/maximal                              1.3686
+  comp_resolve_rows/m                              0.3856
+  tour_cross/m                                     0.0025
+  literal/bands                                    0.5505
+  segments/bands                                   0.785
+  nonliteral_segments/nl                           0.5218
+  nl_word_bytes/nl                                 34.7172
+  ideal: G/nl                                      4.3707
+  ideal: terminal group-steps/nl                   0.7251
+  ideal: q                                         0.1659
+  ideal: waste (busy/useful-1)                     0.0
+  ideal: idle frac                                 0.0071
+  ideal: c>=2 / nl                                 0.1953
+  ideal: c>=3 / nl                                 0.06
+  ideal: bayes h0/nl                               0.7251
+  ideal: bayes h8/nl                               0.5244
+  ideal: bayes h16/nl                              0.2409
+  ideal: mispredicts/nl (h0 guard + c>=2)          0.9204
+  ideal: mispredicts/nl (h8 guard + c>=2)          0.7197
+  ideal: mispredicts/nl (h0 guard + c>=2 + c>=3)   0.9804
+  ideal: c hist 0/1/2/3/4+                         [43139, 6269, 1601, 516, 194]
+  seg: G/nl                                        7.357
+  seg: terminal group-steps/nl                     0.8341
+  seg: q                                           0.1134
+  seg: waste (busy/useful-1)                       0.0
+  seg: idle frac                                   0.4101
+  seg: c>=2 / nl                                   0.1412
+  seg: c>=3 / nl                                   0.0201
+  seg: bayes h0/nl                                 0.8341
+  seg: bayes h8/nl                                 0.6907
+  seg: bayes h16/nl                                0.3067
+  seg: mispredicts/nl (h0 guard + c>=2)            0.9753
+  seg: mispredicts/nl (h8 guard + c>=2)            0.8319
+  seg: mispredicts/nl (h0 guard + c>=2 + c>=3)     0.9954
+  seg: c hist 0/1/2/3/4+                           [77185, 8199, 1433, 201, 37]
+  seedX64: G/nl                                    5.2218
+  seedX64: terminal group-steps/nl                 0.8833
+  seedX64: q                                       0.1692
+  seedX64: waste (busy/useful-1)                   0.1559
+  seedX64: idle frac                               0.0394
+  seedX64: c>=2 / nl                               0.1738
+  seedX64: c>=3 / nl                               0.0335
+  seedX64: bayes h0/nl                             0.8833
+  seedX64: bayes h8/nl                             0.7006
+  seedX64: bayes h16/nl                            0.3248
+  seedX64: mispredicts/nl (h0 guard + c>=2)        1.0571
+  seedX64: mispredicts/nl (h8 guard + c>=2)        0.8744
+  seedX64: mispredicts/nl (h0 guard + c>=2 + c>=3) 1.0906
+  seedX64: c hist 0/1/2/3/4+                       [51338, 8395, 1661, 320, 76]
+  seedX256: G/nl                                   5.2533
+  seedX256: terminal group-steps/nl                0.8475
+  seedX256: q                                      0.1613
+  seedX256: waste (busy/useful-1)                  0.0434
+  seedX256: idle frac                              0.1381
+  seedX256: c>=2 / nl                              0.1478
+  seedX256: c>=3 / nl                              0.0268
+  seedX256: bayes h0/nl                            0.8475
+  seedX256: bayes h8/nl                            0.6886
+  seedX256: bayes h16/nl                           0.3154
+  seedX256: mispredicts/nl (h0 guard + c>=2)       0.9953
+  seedX256: mispredicts/nl (h8 guard + c>=2)       0.8364
+  seedX256: mispredicts/nl (h0 guard + c>=2 + c>=3) 1.0221
+  seedX256: c hist 0/1/2/3/4+                      [52134, 8279, 1432, 268, 49]
+
+inventor's 8 blocks (counts8.jsonl), same ratios where defined:
+  maximal/bands                                    inventor 0.7247   check 0.7293   ratio 1.006
+  internal/bands                                   inventor 0.2753   check 0.2707   ratio 0.984
+  internal_literal/internal                        inventor 0.9335   check 0.9324   ratio 0.999
+  internal_cross_comp/internal                     inventor 0.9923   check 0.9927   ratio 1.000
+  tau/maximal                                      inventor 0.9755   check 0.9745   ratio 0.999
+  tau_resolve_rows/m                               inventor 0.1376   check 0.1454   ratio 1.056
+  components/bands                                 inventor 0.6602   check 0.6510   ratio 0.986
+  comp_pieces/maximal                              inventor 1.3769   check 1.3686   ratio 0.994
+  comp_resolve_rows/m                              inventor 0.3867   check 0.3856   ratio 0.997
+  tour_cross/m                                     inventor 0.0022   check 0.0025   ratio 1.149
+  literal/bands                                    inventor 0.5539   check 0.5505   ratio 0.994
+  nonliteral_segments/nl                           inventor 0.5223   check 0.5218   ratio 0.999
+  nl_word_bytes/nl                                 inventor 33.3732   check 34.7172   ratio 1.040
+  ideal: G/nl                                      inventor 4.2792   check 4.3707   ratio 1.021
+  ideal: terminal group-steps/nl                   inventor 0.7068   check 0.7251   ratio 1.026
+  ideal: q                                         inventor 0.1652   check 0.1659   ratio 1.004
+  ideal: mispredicts/nl (h8 guard + c>=2)          inventor 0.7166   check 0.7197   ratio 1.004
+  seg: G/nl                                        inventor 7.1091   check 7.3570   ratio 1.035
+  seg: terminal group-steps/nl                     inventor 0.8331   check 0.8341   ratio 1.001
+  seg: q                                           inventor 0.1172   check 0.1134   ratio 0.968
+  seg: mispredicts/nl (h0 guard + c>=2)            inventor 0.9722   check 0.9753   ratio 1.003

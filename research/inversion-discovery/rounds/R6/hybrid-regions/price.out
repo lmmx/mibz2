@@ -1,0 +1,72 @@
+== per-class counts (8 blocks: [15, 198, 89, 155, 335, 344, 391, 266]), x1 by m-scale 29.521
+  I   visits   606,514 (x1  17.90M)  literal   595,918  runs  374,349  bytes    800,981  long   1,194
+  N1  visits    66,521 (x1   1.96M)  literal    24,574  runs   66,521  bytes  2,785,200  long  25,715
+  N2  visits   226,921 (x1   6.70M)  literal   122,621  runs   48,612  bytes  3,613,819  long  32,428
+  tour seams I<->N: 113,662 (x1 3.36M), N1<->N2: 48,157 (x1 1.42M)
+
+== exclusive construction attribution (Open work feeding only bands of S's rows), x1 counts and stale ms
+  I      steps  10.6% bands  27.2% strips   1.6% gaps  28.7% | lit-only steps   6.6% lit bands  22.0% | stale   5.89  floor   2.94  realised(R1G ratios)   2.99 ms
+  N1     steps   8.9% bands  10.4% strips   2.2% gaps   7.1% | lit-only steps   0.9% lit bands   3.0% | stale   3.80  floor   1.90  realised(R1G ratios)   3.41 ms
+  N2     steps  19.0% bands  20.9% strips  10.6% gaps  13.6% | lit-only steps   1.8% lit bands   6.5% | stale   8.54  floor   4.35  realised(R1G ratios)   7.70 ms
+  IN1    steps  21.6% bands  43.9% strips   4.3% gaps  44.4% | lit-only steps   9.4% lit bands  31.2% | stale  10.96  floor   5.47  realised(R1G ratios)   6.86 ms
+  IN2    steps  31.5% bands  52.6% strips  13.5% gaps  48.9% | lit-only steps   9.7% lit bands  32.6% | stale  15.53  floor   7.85  realised(R1G ratios)  11.25 ms
+  N1N2   steps  78.9% bands  55.9% strips  81.0% gaps  43.2% | lit-only steps   5.3% lit bands  18.7% | stale  35.71  floor  18.72  realised(R1G ratios)  33.28 ms
+  IN1N2  steps 100.0% bands 100.0% strips 100.0% gaps 100.0% | lit-only steps  16.8% lit bands  56.8% | stale  47.85  floor  25.01  realised(R1G ratios)  40.40 ms
+  R1G relative cost of a literal-only step 0.466 x average, of a literal band seal 0.127 x average
+
+== D1 plain move-structure walk on class S (replaces chase + wiring + exclusive construction for S)
+  I      visits  17.90M walk steps   23.65M seams  3.36M | saving  37.59 (chase+wire stale + excl construction stale) cost    93.99 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net   -56.40
+  N1     visits   1.96M walk steps   82.22M seams  2.62M | saving   7.28 (chase+wire stale + excl construction stale) cost   289.57 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net  -282.29
+  N2     visits   6.70M walk steps  106.68M seams  3.58M | saving  20.40 (chase+wire stale + excl construction stale) cost   374.89 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net  -354.49
+  IN1    visits  19.87M walk steps  105.87M seams  3.58M | saving  46.14 (chase+wire stale + excl construction stale) cost   381.96 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net  -335.81
+  IN2    visits  24.60M walk steps  130.33M seams  2.62M | saving  59.10 (chase+wire stale + excl construction stale) cost   465.99 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net  -406.88
+  N1N2   visits   8.66M walk steps  188.91M seams  3.36M | saving  51.05 (chase+wire stale + excl construction stale) cost   662.55 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net  -611.50
+  IN1N2  visits  26.57M walk steps  212.55M seams  0.00M | saving  94.91 (chase+wire stale + excl construction stale) cost   752.04 (walk 3.48/step, pass1_thin_run, L1 hop per seam) net  -657.14
+
+== D4 forward band simulation (P8/P10 family) on class S: one-VM screen from P10/P10.4 (reject-only)
+  I      Open removable <=   8.45 ms VM | sim >= fixed  19.6 + literal  182.1K x6.1 + starts   43.4K x15 + lookups  0.26M x6 =  22.88 ms VM | net <= -14.43 ms VM
+  N1     Open removable <=   4.56 ms VM | sim >= fixed  19.6 + literal   24.9K x6.1 + starts   60.8K x15 + lookups  0.85M x6 =  25.74 ms VM | net <= -21.18 ms VM
+  N2     Open removable <=   9.84 ms VM | sim >= fixed  19.6 + literal   53.7K x6.1 + starts  119.2K x15 + lookups  1.17M x6 =  28.73 ms VM | net <= -18.90 ms VM
+  IN1    Open removable <=  15.01 ms VM | sim >= fixed  19.6 + literal  258.2K x6.1 + starts  105.5K x15 + lookups  1.11M x6 =  29.39 ms VM | net <= -14.38 ms VM
+  IN2    Open removable <=  19.92 ms VM | sim >= fixed  19.6 + literal  270.0K x6.1 + starts  165.4K x15 + lookups  1.43M x6 =  32.30 ms VM | net <= -12.38 ms VM
+  N1N2   Open removable <=  38.45 ms VM | sim >= fixed  19.6 + literal  154.8K x6.1 + starts  308.0K x15 + lookups  4.29M x6 =  50.86 ms VM | net <= -12.40 ms VM
+  IN1N2  Open removable <=  54.99 ms VM | sim >= fixed  19.6 + literal  470.6K x6.1 + starts  357.3K x15 + lookups  4.55M x6 =  55.10 ms VM | net <=  -0.11 ms VM
+  (Open's replaced stages 55.0 ms VM; the all-class row is P10.4's ~1-bar break-even; any subset keeps the fixed 19.6-24.2 ms and loses removable work, so routing only lowers it)
+
+== D2 direct literal rows of class S (no elimination/seal; overlay emission), counts x1
+  R1G paired-ratio projection onto i9 pf stages: removal elim 2.29 + seal 0.68 - release 0.14 = 2.83 ms; discovery 4.06 ms = 3.95 ns per merge item (1.03M items)
+  I      steps removed  39.3% of gg, lit bands removed  38.7%, merge items  1.07M, seam pieces + 606.8K | paper(stale, segscan)  +1.04 | R1G-ratio removal  1.11: with segscan merge  -1.93, with realised merge  -5.42
+  N1     steps removed   5.1% of gg, lit bands removed   5.3%, merge items  1.28M, seam pieces + 753.9K | paper(stale, segscan)  -3.19 | R1G-ratio removal  0.15: with segscan merge  -3.59, with realised merge  -7.75
+  N2     steps removed  11.0% of gg, lit bands removed  11.4%, merge items  1.27M, seam pieces + 639.9K | paper(stale, segscan)  -2.13 | R1G-ratio removal  0.31: with segscan merge  -2.98, with realised merge  -7.12
+  IN1    steps removed  55.5% of gg, lit bands removed  54.9%, merge items  1.50M, seam pieces + 639.9K | paper(stale, segscan)  +2.30 | R1G-ratio removal  1.57: with segscan merge  -1.89, with realised merge  -6.77
+  IN2    steps removed  57.6% of gg, lit bands removed  57.4%, merge items  1.59M, seam pieces + 753.9K | paper(stale, segscan)  +2.05 | R1G-ratio removal  1.63: with segscan merge  -2.32, with realised merge  -7.50
+  N1N2   steps removed  31.7% of gg, lit bands removed  32.9%, merge items  1.06M, seam pieces + 606.8K | paper(stale, segscan)  +0.35 | R1G-ratio removal  0.91: with segscan merge  -2.12, with realised merge  -5.58
+  IN1N2  steps removed 100.0% of gg, lit bands removed 100.0%, merge items  1.03M, seam pieces +   0.0K | paper(stale, segscan)  +9.72 | R1G-ratio removal  2.83: with segscan merge  +2.11, with realised merge  -1.23
+
+== D3 skip-wiring K=2 W0=2 (literal-streaks Q2 items), candidates restricted to class set S
+  I      dead  4.64M cand  2.08M | net lambda 1.121:  +4.82 (segscan)   -4.39 (realised merge) | lambda 0.48:  +1.85 /   -7.36
+  N1     dead  0.00M cand  0.00M | net lambda 1.121:  -0.56 (segscan)   -3.02 (realised merge) | lambda 0.48:  -0.56 /   -3.02
+  N2     dead  1.47M cand  1.45M | net lambda 1.121:  -0.73 (segscan)   -7.91 (realised merge) | lambda 0.48:  -1.67 /   -8.85
+  IN1    dead  4.64M cand  2.08M | net lambda 1.121:  +4.81 (segscan)   -4.40 (realised merge) | lambda 0.48:  +1.83 /   -7.38
+  IN2    dead  5.98M cand  3.53M | net lambda 1.121:  +4.30 (segscan)   -9.64 (realised merge) | lambda 0.48:  +0.47 /  -13.47
+  N1N2   dead  1.47M cand  1.45M | net lambda 1.121:  -0.74 (segscan)   -7.92 (realised merge) | lambda 0.48:  -1.69 /   -8.86
+  IN1N2  dead  5.98M cand  3.53M | net lambda 1.121:  +4.90 (segscan)   -9.03 (realised merge) | lambda 0.48:  +1.07 /  -12.87
+  (IN1N2 at lambda 1.121 with segscan reproduces literal-streaks Q2 +4.91 up to the 8-block ratio scaling)
+
+== D5 identifier-core two-phase (R2, rA_id): net saving opt / meas: lambda 1.121 18.96 / 2.17; lambda 0.48 6.42 / -9.59
+   D5 opt with A2 at its own 5-uop count (0.256 ns/hop instead of 0.10): +2.27 ms (lambda 0.48)
+
+== exhaustive assignment (thick class T: Open; D4 rejected by the VM screen)
+  paper-current (lambda 0.48, D5 opt, D2 R1G-ratio removal + segscan merge, D3 segscan)
+      best  +8.53 ms  (tour {'I': 'D5', 'N1': 'Open', 'N2': 'Open'}, D2 on IN1N2)  CLEARS the 8.05 bar
+  realisation on D2 only (D5 opt, D2/D3 realised merge)
+      best  +6.42 ms  (tour {'I': 'D5', 'N1': 'Open', 'N2': 'Open'}, D2 on none)  below the 8.05 bar
+  realisation on D5 only (D5 meas, D2/D3 segscan)
+      best  +3.96 ms  (tour {'I': 'D3', 'N1': 'Open', 'N2': 'Open'}, D2 on IN1N2)  below the 8.05 bar
+  realised (lambda 0.48, D5 meas, D2 + D3 realised merge)
+      best  +0.00 ms  (all Open)  below the 8.05 bar
+  stale split (lambda 1.121, D5 opt, D2 paper stale prices, D3 segscan) [rejected sizing]
+      best +28.68 ms  (tour {'I': 'D5', 'N1': 'Open', 'N2': 'Open'}, D2 on IN1N2)  CLEARS the 8.05 bar
+
+  paper corner D5(opt) + D2(class-free): clears only if the overlay merge costs <= 1.17 ns/item (R1G realised, projected 3.95; segscan 0.70)
+  ... and, with the merge at segscan 0.70, only if D5's branch-free refill/select costs <= 0.118 ns/hop (A2 assumes 0.10; its own 5-uop count gives 0.256; then the corner is +4.38)

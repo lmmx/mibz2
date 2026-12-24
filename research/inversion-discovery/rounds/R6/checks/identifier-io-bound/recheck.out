@@ -1,0 +1,17 @@
+blocks 233 NI sum 11467407 n sum 209697662 other 198230255 max NI 161015
+s=0.5 L1: AV 90,796 (0.12 ms @1.33) over 31 | alg-upper 354,686 (0.47 ms @1.33, 0.14 @0.384)
+s=0.5 L2: AV 89,706 (0.12 ms @1.33) over 0 | alg-upper 268,998 (0.36 ms @1.33, 0.10 @0.384)
+s=2 L1: AV 424,742 (0.56 ms @1.33) over 233 | alg-upper 1,971,637 (2.62 ms @1.33, 0.76 @0.384)
+s=2 L2: AV 358,594 (0.48 ms @1.33) over 1 | alg-upper 557,889 (0.74 ms @1.33, 0.21 @0.384)
+s=3 L1: AV 671,982 (0.89 ms @1.33) over 233 | alg-upper 2,867,522 (3.81 ms @1.33, 1.10 @0.384)
+s=3 L2: AV 538,963 (0.72 ms @1.33) over 13 | alg-upper 967,374 (1.29 ms @1.33, 0.37 @0.384)
+s=4 L1: AV 928,982 (1.24 ms @1.33) over 233 | alg-upper 3,763,417 (5.01 ms @1.33, 1.45 @0.384)
+s=4 L2: AV 723,355 (0.96 ms @1.33) over 31 | alg-upper 1,581,289 (2.10 ms @1.33, 0.61 @0.384)
+whole-block sort-based permute, L1: 68,807,261 transfers, 91.51 ms @1.33, 26.42 @0.384
+whole-block sort-based permute, L2: 68,807,261 transfers, 91.51 ms @1.33, 26.42 @0.384
+I2 lsu 1.003 11.51 warm(rm compulsory as L1 hit) 0.885 warm alt(f2 compulsory at L2) 0.906
+K3 lsu 1.29 14.79 warm(rm compulsory as L1 hit) 1.005 warm alt(f2 compulsory at L2) 1.054
+R4 l12 1.649 18.91 warm(rm compulsory as L1 hit) 1.284 warm alt(f2 compulsory at L2) 1.347
+Links room 15.070000000000002 TQB room -21.045967096200002 others@0.45 89.20361475
+breakeven Links ns -6.464723433117879 TQB -9.614168385773699
+P10.2 exits 4.368765 5.82502

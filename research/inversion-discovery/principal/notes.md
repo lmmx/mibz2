@@ -406,3 +406,72 @@ share.
 Verdict: the forward-simulation family is capped at about 1 bar (scoped: scalar, VM-calibrated). It is not admitted
 for further lane work unless a ranker wants that bar. Replay: `lane stage CORPUS 3 1 prb3` and `lane check CORPUS
 prb3`.
+
+## P11 (2026-12-24 ~19:05Z): synthesis after waves 1-2 and R4/R5 partials; lane rule for the SIMD survivor
+
+1. **Where Open's visits come from.** R holds every row in an L-run of width <= 16, so Open walks byte by byte not
+   only through novel text but also through every substring repeated 2-16 times (pairs are width-2 runs). Literal
+   visits are 0.81 m, about 1.42 r. LZ77 has 0.385 r phrases (R1 sadic-grammar census).
+   - In-frame copies of those visits are capped. Per the R1 cylinder-copies check, the implementable adaptive source
+     set copies 0.267 m visits at a 19.70 ms ceiling, and fails at zero registration cost.
+   - Allsup's paired returns reach 0.16 outer visits per run, but its build costs 32x Open's. R7
+     pair-quotient-induction asks the unanswered question: can the pair quotient shrink the induction instead?
+2. **F2 still needs rows for its literals.** A copy parse with z phrases still needs the BWT row of about z text
+   positions to read its literal bytes from L. F2's acquisition obstacle is therefore an ISA-sampling problem, about
+   0.385 r anchors without a walk. R7 cycle-certificate, segment-stitch-delivery and run-signature-sources take its
+   three side obstacles. The R7 ranker reports the binding one.
+3. **Count levers multiply price levers.**
+
+   | lever | count slack |
+   |---|---|
+   | construction compositions (d_SS) | 2.9x |
+   | visits (in-frame copies) | <= 0.27 m |
+   | Pass 1 (stale price) | 33.41 vs 21.86 bottom-up |
+
+   Each is worth about 1-3 bars alone. Together they relax F1's per-event requirement from 1.14x the i9 floors to
+   roughly 1.5x (today 1.81x). The R6 ranker's structure x floors frontier is the place to check this. It is the
+   only quantitative route to 10 GB/s that the closures leave inside the model.
+4. **Lane rule for the strongest construction survivor (P10-SIMD K-T16, R5: 0.9-1.6 bars on the i9).**
+   - The kill line is all-in <= 0.457 C0 on the VM, by paired ratio. This is the same line as FT's:
+     0.549 x 39.79 / 47.84.
+   - Rough principal estimate per block: own lookups 117 -> ~35 us at SIMD throughput, refill about 3.55K bands x
+     15-20 ns = 53-71 us, fixed costs 94 us (25 if optimised). That gives about 0.29-0.44 C0, inside the kill line
+     only if the per-lane path caches of prefix reuse need no scatter.
+   - The lane is admitted only if the R5 or R3 ranker picks it. Otherwise it stays idle.
+
+## P11.1 (2026-12-24 ~19:40Z): prefix-reuse scatter in P10-SIMD resolved; family does not earn V6 (MODELED)
+Full record and replay: `principal/p11-scatter/README.md`.
+- **The scatter is avoidable, exactly.** Reuse needs only the prefix-min staircase:
+  - 0.0666 strict drops per own lookup;
+  - max depth 11;
+  - restart = the lowest staircase point below g; for an unclipped successor the restart row is the next original
+    piece start.
+- **Drop log.** Each group-step makes unconditional contiguous stores of (dr, i|o) plus a drop-mask byte; the
+  refill decodes with pext/lzcnt. This reproduces P10's reuse with 0 fallbacks, at ~0.038 ns per lane-step plus
+  ~1 ns per non-literal band, against the R5-A2 scatter allowance of 0.25 ns per own lookup.
+- **Exactness.** Bands are identical to P10 and to block-costs.tsv on 24 fresh blocks (12 fit, 12 held-out).
+- **Independent recount of paid lane-steps.** K16 W2 X=256 is 1.350, not the checker's 1.228 (its cache
+  persistence across lane-distributed units is unrealisable). K8 W2 X=512 is 1.150. A new guided chunking that uses
+  only remaining rows reaches 1.114 at K8 W2. K16 is drain-bound on two-block groups.
+- **Modeled ledger at the frozen V6 budget (35.28).**
+
+  | pairing | central ms | bars |
+  |---|---:|---:|
+  | K-T16 at M | 36.66 | 0.83 |
+  | K-T8 at R, guided | 35.59 | 0.96 |
+  | F tier only (core fully hidden) | 32.3-34.0 | earns |
+  | P9.3 walk realisation | 39.9-43.3 | 0.00-0.42 |
+
+- **Verdict: NOT earned at consistent static prices**, so it is not admitted to the native harness and the VM kill
+  test is not run (reject-only, and the model already misses). The binding terms are band control 8.4, fixed 11.16
+  and records 4.14 (~24 ms of non-walk terms), plus the lane-step realisation. Removing the scatter (~1.1-1.4 ms)
+  does not change the sign.
+- **Modeled vs measured.** Every figure above is modeled CPU at i9 prices; no whole-call throughput was measured.
+- **P11.1 addendum: measured gather-free K-T16 floor (VM).** `simd::kt16`, run with `FLOOR_KT=1`, is exact on all
+  233 blocks with the same sums as walk16.
+  - Price: 1.99-2.08 ns/lookup (2.07-2.16 per lane-step), against 2.70-2.79 for the gather floor in the same run.
+  - Projected body at the consistent K16 pairing: sub-span 109-111 us/blk (R5 kill line 108); all-in 0.47-0.53 C0
+    (earn line <= 0.405).
+  - Verdict: forward band family **STOP at the bar** (rejected on a measured floor plus measured components; not
+    built as a body).
+  - Reopen: band control <= ~6 ns/band all-in, with a K16 schedule factor <= 1.15.

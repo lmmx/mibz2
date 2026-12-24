@@ -1,0 +1,49 @@
+# Delivery price list (x1 ms pf; z = 5,824,154 records, 5,803,621 copies; r = 15,141,602)
+
+| component | low | high | basis |
+|---|---:|---:|---|
+| E record emission (8-16 B, text order per segment) | 1.81 | 5.41 | z x (B x 0.017 stores floor + control 0.175 cmp8_ssse3 .. 8 uops x 0.0513 x 1.6); R5 band-record-floor F0 method |
+| E pessimistic (P10.2 VM emission 5 ns/record) | 29.12 | 29.12 | rejection-only |
+| C segment control, 96 anchors/block | 0.08 | 0.45 | 22,368 starts x branch_miss 3.65 (i9p:5146) .. 20 ns (P10.2 band start, VM) |
+| C segment control, 256 anchors/block | 0.22 | 1.19 | 59,648 starts, same |
+| P prefix sums over segment lengths (96) | 0.01 | 0.01 | 22,368 x psum_avx2 0.296 (s5) |
+| RB re-basing base[seg] + offset (if sources segment-relative) | 0.00 | 3.89 | 0 .. copies x L1 MLP 0.67 (i9p:4954) |
+| CH successor chase, 96 anchors | 5.43 | 11.92 | floor 0.9326 .. max(Open stage 1.433 pf, residency L2 1.33/L3 4.45 at 12 B, L3 share 0.147, /lane eff 0.875) |
+| CH successor chase, 256 anchors | 5.43 | 10.99 | same, /lane eff 0.949 |
+| CH sensitivity: L2 share 192 KiB (96 anchors) | 16.01 | 16.01 | L3 share 0.345 |
+| CH sensitivity: hop at P9.3 2.85 (not an interval-walk event) | 16.60 | 16.60 | P9.3 |
+| G source-time gathers (sources as (record, offset)) | 7.29 | 10.39 | copies x residency price; low scaled to the chase floor |
+| CV successor row -> record index | 7.75 | 29.53 | z x L2 MLP 1.33 .. rank512 5.07 |
+| RX radix reorder by time, 2 passes | 33.78 | 33.78 | 2 z x 2.9 (i9p:5111; OPL check) |
+| SC scatter by time into n slots + bitmap scan | 26.07 | 26.07 | z x 4.45 (i9p:4968; OPL check) + n/8 x 0.006 |
+| single dependent chain (no anchors) | 22.77 | 123.88 | z x 3.91 (i9p:4912) .. 21.27 (i9p:4919) |
+
+# Delivery variants against the F2 allowances
+
+| variant | x1 ms | ns/run | share of A_10 72.01 | left of A_10, ns/run | left of A_10(K 34.09) 85.07, ns/run | share of the 8.73 ns/run bar |
+|---|---:|---:|---:|---:|---:|---:|
+| D0 walk-shaped, absolute sources | 1.90-5.86 | 0.13-0.39 | 2.6-8.1% | 4.37-4.63 | 5.23-5.49 | 1.4-4.4% |
+| D0 walk-shaped, segment-relative sources | 1.90-9.75 | 0.13-0.64 | 2.6-13.5% | 4.11-4.63 | 4.97-5.49 | 1.4-7.4% |
+| D0 at P10.2 pessimistic emission | 29.21-33.46 | 1.93-2.21 | 40.6-46.5% | 2.55-2.83 | 3.41-3.69 | 22.1-25.3% |
+| D-stitch(96), successor indices, (record, offset) sources | 14.62-32.06 | 0.97-2.12 | 20.3-44.5% | 2.64-3.79 | 3.50-4.65 | 11.1-24.3% |
+| D-stitch(256) | 14.77-31.89 | 0.98-2.11 | 20.5-44.3% | 2.65-3.78 | 3.51-4.64 | 11.2-24.1% |
+| D-stitch(96), absolute-time sources (no G) | 7.33-17.78 | 0.48-1.17 | 10.2-24.7% | 3.58-4.27 | 4.44-5.13 | 5.5-13.4% |
+| D-rows(96) (successor rows) | 22.36-61.59 | 1.48-4.07 | 31.1-85.5% | 0.69-3.28 | 1.55-4.14 | 16.9-46.6% |
+| D-time radix ((record, offset) sources) | 41.07-44.17 | 2.71-2.92 | 57.0-61.3% | 1.84-2.04 | 2.70-2.91 | 31.1-33.4% |
+| D-time radix (absolute sources) | 33.78-33.78 | 2.23-2.23 | 46.9-46.9% | 2.52-2.52 | 3.39-3.39 | 25.6-25.6% |
+| D-time scatter (absolute sources) | 26.07-31.48 | 1.72-2.08 | 36.2-43.7% | 2.68-3.03 | 3.54-3.90 | 19.7-23.8% |
+
+A_10 = 119.16 - 47.15 = 72.01 ms = 4.76 ns/run; A_10(K 34.09) = 85.07; A_max = 133.70 (8.83 ns/run), haircut 132.12 (8.73 ns/run)
+like-for-like relief of the stitch over the radix (both carry G; the radix's last pass writes the stream): 16.01 .. 26.46 ms (radix 33.78 vs chase+emission+control 7.32-17.77)
+
+# Cheapest known acquisition: S_B bookkeeping-free stepping (VLB C4, free sources labelled; R4 check s5)
+cap basis: acquisition >= 93.81 ms; with K 47.15: 140.96 vs 119.16 (over by 21.80); + D0 -> over by 23.70-31.55
+hard floors (R4 check: central +0.14, range -1.56..+1.84): with D0 1.90-5.86: central -5.72..-1.76, range -7.42..-0.06; with segment-relative sources (D0 high 9.75) range low -11.31; at P10.2 pessimistic emission range -35.02..-27.37
+
+# Segment-independent parsing (sources restricted to the own segment; 8-block exact z_seg/z)
+K=16: records x1.887: K_class copies 19.43 ms (OPL) -> >= 36.7 ms (+17.2); emission x1.887; extra records 5,166,025
+K=96: records x3.524: K_class copies 19.43 ms (OPL) -> >= 68.5 ms (+49.0); emission x3.524; extra records 14,700,165
+K=256: records x5.184: K_class copies 19.43 ms (OPL) -> >= 100.7 ms (+81.3); emission x5.184; extra records 24,368,260
+
+# Overlap R6 a-ind-census: the same stitch over pi_H (successor on run heads, r items, 8 B entries)
+chase floor 14.12, Open stage 21.70, residency 43.56 (L3 share 0.496), /0.875 49.78; emission 4.71-14.06; radix of r items 87.82; R5's SA-sample text order of heads+tails (1.2833 r) by L3 scatter + scan: 91.5

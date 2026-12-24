@@ -352,7 +352,16 @@ def analyse(i):
         srun[s:s + w] = si
     cross = [set() for _ in strips]
     steps_by = [0] * 5
-    for (k0, wdt, dst, nid, a), wlen, bc_ in zip(bands, wl.tolist(), bcls.tolist()):
+    pre_c = np.zeros((3, m + 1), np.int64)
+    for c_ in range(3):
+        pre_c[c_, 1:] = np.cumsum(cD == c_)
+    bmask = np.zeros(nb, np.int64)
+    for c_ in range(3):
+        bmask |= np.where(pre_c[c_][bdst + bw_] - pre_c[c_][bdst] > 0, 1 << c_, 0)
+    steps_mask = [0] * 8; nonlit_mask = [0] * 8; lit_mask = [0] * 8
+    for bm, wlen in zip(bmask.tolist(), wl.tolist()):
+        (lit_mask if wlen == 0 else nonlit_mask)[bm] += 1
+    for (k0, wdt, dst, nid, a), wlen, bc_, bm in zip(bands, wl.tolist(), bcls.tolist(), bmask.tolist()):
         if wlen == 0:
             continue
         xrow = int(rows_d[dst])
@@ -362,6 +371,7 @@ def analyse(i):
             cross[srun[z]].add(bc_)
             z = int(psi[z]); nst += 1
         steps_by[bc_] += nst
+        steps_mask[bm] += nst
     excl = [0] * 5; multi = 0; excl_rows = [0] * 5; multi_rows = 0
     for si, sset in enumerate(cross):
         w = strips[si][2]
@@ -370,6 +380,7 @@ def analyse(i):
         elif len(sset) > 1:
             multi += 1; multi_rows += w
     out["sim_steps_by_band_class"] = steps_by
+    out["sim_steps_by_mask"] = steps_mask; out["nonlit_bands_by_mask"] = nonlit_mask; out["lit_bands_by_mask"] = lit_mask
     out["strips_exclusive_by_band_class"] = excl; out["strips_multi"] = multi
     out["strip_rows_exclusive"] = excl_rows; out["strip_rows_multi"] = multi_rows
     out["strips_uncrossed"] = sum(1 for sset in cross if not sset)

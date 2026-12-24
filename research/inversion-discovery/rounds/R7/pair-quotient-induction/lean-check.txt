@@ -1,0 +1,6 @@
+== lean PairQuotient.lean (silent = checked)
+exit 0
+== axioms
+'PairQuotient.pair_quotient_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairQuotient.pair_quotient_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairQuotient.step_scale' depends on axioms: [propext, Classical.choice, Quot.sound]

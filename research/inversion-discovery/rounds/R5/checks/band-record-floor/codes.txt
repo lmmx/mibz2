@@ -1,0 +1,6 @@
+blocks 233 over limit without LONG dedup: 0
+  ratio 0.475 block 268 m 196841 bits 18 codes(no dedup) 3891 limit 8192
+  ratio 0.441 block 379 m 191138 bits 18 codes(no dedup) 3616 limit 8192
+  ratio 0.431 block 389 m 194364 bits 18 codes(no dedup) 3527 limit 8192
+  ratio 0.416 block 383 m 158249 bits 18 codes(no dedup) 3408 limit 8192
+  ratio 0.415 block 40 m 214284 bits 18 codes(no dedup) 3396 limit 8192

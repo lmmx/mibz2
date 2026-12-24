@@ -1,0 +1,2 @@
+cdawg test done
+recompression test ok

@@ -1,0 +1,8 @@
+{"id": 13, "cycles": 164, "weight_top_eq_bot": true, "steps_open": 13083, "steps_weighted": 13083, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 63, "cycles": 9, "weight_top_eq_bot": true, "steps_open": 13109, "steps_weighted": 13109, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 128, "cycles": 37, "weight_top_eq_bot": true, "steps_open": 12325, "steps_weighted": 12325, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 186, "cycles": 95, "weight_top_eq_bot": true, "steps_open": 10583, "steps_weighted": 10583, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 231, "cycles": 45, "weight_top_eq_bot": true, "steps_open": 11740, "steps_weighted": 11740, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 287, "cycles": 191, "weight_top_eq_bot": true, "steps_open": 10450, "steps_weighted": 10450, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 341, "cycles": 44, "weight_top_eq_bot": true, "steps_open": 12030, "steps_weighted": 12030, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}
+{"id": 393, "cycles": 56, "weight_top_eq_bot": true, "steps_open": 13362, "steps_weighted": 13362, "trace_identical": true, "final_nodes_identical": true, "final_widths_are_weights": true}

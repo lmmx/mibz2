@@ -1,0 +1,46 @@
+bars: pf 8.052  haircut 9.63  direct 10.58  direct-haircut 12.66
+Strips->Bands budget stale 39.79  V6 35.28
+
+[1] orbit-ruling-sets lazy claim L=8 (R1 RANKING-2 sum_lazy.out: U/m 0.2622, net at c_t=0 hot 10.21, DRAM 7.34, favourable 12.50; price.py credits every skipped visit 1.121 per-visit spell)
+  favourable   net@c_t=0: stale 12.50 | vm_top  9.36 | le16_10T  8.31 | le16_1T  8.03 | lambda needed at c_t=0: bar 0.482, haircut 0.709
+  honest hot   net@c_t=0: stale 10.21 | vm_top  7.07 | le16_10T  6.02 | le16_1T  5.74 | lambda needed at c_t=0: bar 0.811, haircut 1.038
+  honest DRAM  net@c_t=0: stale  7.34 | vm_top  4.20 | le16_10T  3.15 | le16_1T  2.87 | lambda needed at c_t=0: bar 1.223, haircut 1.450
+  per ns of lambda: 6.966 ms; c_t of one uop (~0.05 ns) over 19.60M walked steps = 0.98 ms
+
+[2] forward family at V6 (word-dag check: central 38.76 at C1 2.85 ns, break-even 3.21 ns at 39.79)
+  word-dag FT central                                     38.76: saving vs V6 replaced  +4.57 (+0.57 bar); margin V6  -3.48; stale margin  +1.03
+  word-dag FT low                                         34.00: saving vs V6 replaced  +9.33 (+1.16 bar); margin V6  +1.28; stale margin  +5.79
+  word-dag FT high                                        43.92: saving vs V6 replaced  -0.59 (-0.07 bar); margin V6  -8.64; stale margin  -4.13
+  R3 FT Tier B (A-ev 6.19, unbuilt)                       39.34: saving vs V6 replaced  +3.99 (+0.50 bar); margin V6  -4.06; stale margin  +0.45
+  R3 FT B-seq                                             38.23: saving vs V6 replaced  +5.10 (+0.63 bar); margin V6  -2.95; stale margin  +1.56
+  R3 FT B-seq + M3 (R3 RANKING-1 projection, composed)    35.19: saving vs V6 replaced  +8.14 (+1.01 bar); margin V6  +0.09; stale margin  +4.60
+  R2 tower checked central                                38.59: saving vs V6 replaced  +4.74 (+0.59 bar); margin V6  -3.31; stale margin  +1.20
+  R2 tower AVX2 events 2.85                               43.00: saving vs V6 replaced  +0.33 (+0.04 bar); margin V6  -7.72; stale margin  -3.21
+  P8-SIMD K-T checked central                             55.30: saving vs V6 replaced -11.97 (-1.49 bar); margin V6 -20.02; stale margin -15.51
+  FT event-equivalent count x drain = 2.86M; V6 break-even event price 1.63 ns (P9.3 measured 2.82-2.88; L2 MLP hop 1.33)
+  FT + M3 is composed (Pass 1 + construction): needs <= 33.70 at V6 under the haircut; 35.19 misses by 1.49
+  VM kill line: stale 0.549 x 0.8317 = 0.457 C0; V6 0.549 x 0.8142 = 0.447 C0 (if the VM C0 runs shipped V6b)
+
+[3] S_B bookkeeping-free stepping at the 10 GB/s cap (envelope check s5: 119.02, range margins -1.56..+1.84, free sources) + Lemma T source charge (RIF check s5: 4.50M copy phrases x1, >= 1 walk event each)
+  central          119.02 + 4.50M x L1 hop 0.67 (n/a: tables >= L2)  =  122.03  margin  -2.88
+  central          119.02 + 4.50M x L2 hop 1.33                      =  125.00  margin  -5.84
+  central          119.02 + 4.50M x P9.3 2.85                        =  131.84  margin -12.69
+  best of range    117.32 + 4.50M x L1 hop 0.67 (n/a: tables >= L2)  =  120.33  margin  -1.17
+  best of range    117.32 + 4.50M x L2 hop 1.33                      =  123.30  margin  -4.14
+  best of range    117.32 + 4.50M x P9.3 2.85                        =  130.14  margin -10.98
+  worst of range   120.72 + 4.50M x L1 hop 0.67 (n/a: tables >= L2)  =  123.73  margin  -4.58
+  worst of range   120.72 + 4.50M x L2 hop 1.33                      =  126.70  margin  -7.55
+  worst of range   120.72 + 4.50M x P9.3 2.85                        =  133.54  margin -14.38
+
+[4] streaming-induction offline arena-into-Pass-1 fusion (R2 check: ceiling 8.6 = 1.07x bar; needs <= 5.3 cyc/strip vs plausible 33)
+  fusion changes Pass 1 + arena (2 top-level stages, plan.py:895-930) -> haircut bar 9.63 > ceiling 8.6: closed at any cost under the haircut convention; plain-bar margin at zero cost +0.55
+
+[5] adaptive-retained-set M2 (R3 check fresh-8: margin 0.17 ns per removed visit at credit 2.777 = 1.433 + 1.121 + 0.22; 7.06M removed x1)
+  lambda stale    : net  +1.20 ms
+  lambda vm_top   : net  -1.98 ms
+  lambda le16_10T : net  -3.04 ms
+  lambda le16_1T  : net  -3.33 ms
+
+[6] skeptical composition of compatible levers (each fails alone); values from family_sweep.txt
+  lambda 0.90 (i9-counter central): 4.57 + 5.46 + 0.63 + 1.28 = 11.94; x0.8359 = 9.98; share of 69.74 17.1%
+  lambda 1.121 (stale): 4.57 + 6.65 + 4.96 + 1.28 = 17.46; x0.8359 = 14.59; share of 69.74 25.0%

@@ -178,3 +178,36 @@ T(N; M, s) = F * max(1, log_{M/B} F) if N*s > M else F (compulsory), F = ceil(N*
   Links->Output: identifier core must be > 15.07 ms alone = 1.314 ns/probe to close it by itself
   ThinQ+Bands->Output: > 21.59 ms (after identifier wiring at the 10T floor 2.47) = 1.883 ns/probe
   other visits: 15,100,174; at the L1 probe price 0.67 they need 10.12 ms, at chase_k4 0.450 6.80 ms
+
+## Counting bound for the actual content family (<= 4 bits per unique identifier byte)
+  order information to resolve <= 4 x 8,646,180 unique bytes = 34.6 Mbit x1
+  s=4 B at L1: <= 178 bits per transfer -> >= 193,797 transfers = 0.258 ms at 1.33 ns/line
+  s=2 B at L1: <= 345 bits per transfer -> >= 100,379 transfers = 0.134 ms at 1.33 ns/line
+  s=1 B at L1: <= 678 bits per transfer -> >= 51,032 transfers = 0.068 ms at 1.33 ns/line
+
+## Control / re-layout (ms x1)
+  oracle I@2B: exits 1.06; re-layout 0.41 / 2.45
+  decidable K@3B: lane refill 1.92 / 9.54; re-layout 0.81 / 4.12; stitch 0.73 / 1.10; per-band offset 0.50 / 0.55
+  other visits 15,100,174 x chase_k4 0.450 = 6.80 ms
+
+## Cap comparison: room = Links 15.07 (28.92 - D1) / ThinQ+Bands 18.35 (37.91 - D1 - wiring of all 26,567,581 rows at 0.2151)
+| frame | identifier-core strategy | core ms (lo / hi) | room - core | per other visit ns | core + others at 0.450 vs room |
+|---|---|---|---:|---:|---:|
+| Links | AV I/O floor (s=0.5 B .. 4 B at L1) | 0.12 / 1.24 | +14.95 | 0.990 | +8.15 |
+| Links | lower envelope I@2B lockstep OPT + chase_k4 hits, no control (unrealisable) | 6.84 / 7.90 | +8.23 | 0.545 | +1.43 |
+| Links | oracle I@2B W lanes LRU + exits + re-layout | 11.88 / 13.93 | +3.19 | 0.211 | -3.61 |
+| Links | Open's links R@4B lanes12 LRU warm (C2 shared-cache 1.379 ns: 15.81) | 15.44 / 15.81 | -0.37 | -0.024 | -7.16 |
+| Links | decidable K@3B W lanes LRU + refill + re-layout + stitch | 15.56 / 26.85 | -0.49 | -0.032 | -7.28 |
+| TQ+B | AV I/O floor | 0.12 / 1.24 | +18.22 | 1.207 | +11.43 |
+| TQ+B | lower envelope (unrealisable) | 6.84 / 7.90 | +11.50 | 0.762 | +4.71 |
+| TQ+B | oracle I@2B W lanes LRU + exits (wiring writes the table) | 11.47 / 11.47 | +6.87 | 0.455 | +0.08 |
+| TQ+B | Open's links R@4B lanes12 LRU warm / C2 1.379 | 15.44 / 15.81 | +2.91 | 0.193 | -3.89 |
+| TQ+B | decidable K@3B W lanes LRU + refill + stitch + per-band offset | 15.25 / 23.29 | +3.10 | 0.205 | -3.70 |
+
+## P10.2-realised control (15-20 ns per lane refill / streak exit; rejection direction only)
+  oracle exits 4.37-5.83 ms; decidable refills 39.21-52.28 ms
+| Links | oracle I@2B W lanes LRU + P10.2 control + re-layout (seq) | 15.19 / 18.69 | -0.12 | -0.008 | -6.91 |
+| Links | lower envelope + P10.2 control | 11.21 / 12.67 | +3.86 | 0.256 | -2.93 |
+| TQ+B | oracle I@2B W lanes LRU + P10.2 control | 14.78 / 16.23 | +3.57 | 0.236 | -3.23 |
+| TQ+B | lower envelope + P10.2 control | 11.21 / 12.67 | +7.14 | 0.473 | +0.34 |
+| TQ+B | decidable K@3B + P10.2 refills + stitch + per-band offset | 52.53 / 66.02 | -34.18 | -2.264 | -40.98 |
