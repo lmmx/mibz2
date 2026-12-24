@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=552d93e693ba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=0b845988af98">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=552d93e693ba">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5455,9 +5455,9 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 <!-- stages:end huffman-cost-table -->
 
 <h3 id="inside-the-stage">Inside the stage<a class="headerlink" href="#inside-the-stage" title="Permanent link">&para;</a></h3>
-<p>The 19 December critical-path screen disassembled <code>Huff::decode_run</code> and isolated two distinct regimes inside the stage: the pipelined four-lookup batch running at the hardware latency floor of the serial shift-lookup chain, and a previously unpriced fixed overhead paid at every coalesced selector-run boundary.</p>
+<p>The 19 December critical-path screen disassembled <code>Huff::decode_run</code> and isolated two distinct regimes inside the stage: the pipelined four-lookup batch running at the hardware latency floor of the serial shift-lookup chain, and a fixed overhead paid at every coalesced selector-run boundary. That screen fitted the overhead by regression. Re-encoding each block with its groups sorted by table, so that only the boundaries go, has since <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md">measured it directly at about 30 ns</a>.</p>
 <!-- stages:begin huffman-substage-table -->
-<p>From the 19 December critical-path screen of <code>Huff::decode_run</code> on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols).</p>
+<p>From the 19 December critical-path screen of <code>Huff::decode_run</code> on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols); the boundary price is from the 24 December regrouping control on the same corpora.</p>
 <table>
 <thead>
 <tr>
@@ -5474,8 +5474,8 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 </tr>
 <tr>
 <td>Selector-run boundaries (entry, 12-sym guard, two scalar tail loops)</td>
-<td>Mean 132 symbols per coalesced run; 22–30% of Wikidata Huffman time</td>
-<td>43–59 ns per coalesced run beyond symbol time (per-block fit R² = 0.995)</td>
+<td>Mean 132 symbols per coalesced run; 14–19% of Wikidata Huffman time</td>
+<td>About 30 ns per coalesced run on a VM (27.5–30.3 ns by block minima), mostly the loop exit waiting for the lookup chain. Replaces the fitted 43–59 ns.</td>
 </tr>
 <tr>
 <td>Slow table entries &amp; run tails</td>
@@ -5489,7 +5489,7 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 <h2 id="permutation-atlas-role">Permutation atlas role<a class="headerlink" href="#permutation-atlas-role" title="Permanent link">&para;</a></h2>
 <p><strong>Atlas role: None.</strong> Huffman decoding neither defines nor consumes a permutation. It translates variable-length prefix codes into a flat sequence of move-to-front indices and marks the exact end of each block in the bit stream.</p>
 <h2 id="levers-tried">Levers tried<a class="headerlink" href="#levers-tried" title="Permanent link">&para;</a></h2>
-<p>The three kept levers established the register-resident bit buffer, compact one-byte symbol handover, and the 10-bit <span class="arithmatex">\(K \le 3\)</span> multi-symbol lookup table. Nine subsequent variants tested on the 19 December critical-path screen—six removing off-chain stack traffic and three unifying selector-run boundaries into one loop—all failed to beat the verbatim loop because the register file is already saturated and the 7-cycle serial lookup chain pins throughput.</p>
+<p>The three kept levers established the register-resident bit buffer, compact one-byte symbol handover, and the 10-bit <span class="arithmatex">\(K \le 3\)</span> multi-symbol lookup table. Nine subsequent variants tested on the 19 December critical-path screen—six removing off-chain stack traffic and three unifying selector-run boundaries into one loop—all failed to beat the verbatim loop because the register file is already saturated and the 7-cycle serial lookup chain pins throughput. The 24 December round then attacked the run boundary and the chain with new mechanisms, and none made a Wikidata decode measurably faster.</p>
 <!-- stages:begin huffman-levers-table -->
 <table>
 <thead>
@@ -5551,6 +5551,41 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 <td>On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
 </tr>
+<tr>
+<td>Overrun a run's end, then rewind or bridge it</td>
+<td><strong>Stopped</strong></td>
+<td>Whole batches past the run's end with an exact rewind (#3971); branch-free saturating steps over the end (#3976).</td>
+<td>Rewind 0.996x / 1.006x, bridge 1.055x / 1.053x (default / JCC-32B). With the run's batch count supplied free the rewind reaches only 0.973x.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md">Reconciled ceilings</a></td>
+</tr>
+<tr>
+<td>Exactly two symbols a lookup</td>
+<td><strong>Stopped</strong></td>
+<td>Each 50-symbol group takes 25 lookups: no count, tail or run-end branch.</td>
+<td>1.033x / 1.037x: 2.98 pairs a group miss the 10-bit root, at about 23 ns each.</td>
+<td><a href="https://github.com/lmmx/mibz2/pull/3983">PR #3983</a></td>
+</tr>
+<tr>
+<td>Finding positions off the root-table chain</td>
+<td><strong>Stopped</strong></td>
+<td>Four-codeword jumps by byte shuffle (#3974), a one-byte stride table (#3977), a byte-stepped boundary automaton (#3986).</td>
+<td>1.91x, 1.064x and 1.110x (default build). Free lookup positions would save 46–47% of Huffman time; the automaton gains only on runs far longer than Wikidata's.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md">Reconciled ceilings</a></td>
+</tr>
+<tr>
+<td>Selectors several to a byte shuffle</td>
+<td><strong>Stopped</strong></td>
+<td>One <code>pshufb</code> of the group list opens up to four runs.</td>
+<td>Reader 0.50x, whole scan 0.988x / 0.983x against a 0.98 bar; decode level.</td>
+<td><a href="https://github.com/lmmx/mibz2/pull/3984">PR #3984</a></td>
+</tr>
+<tr>
+<td>11-bit root for tables with many long codes</td>
+<td><strong>Candidate</strong></td>
+<td>A table with at least 4% of its Kraft mass past 10 bits, and at least 256 selectors, gets an 11-bit root.</td>
+<td>VM scan 0.89–0.98x on executables and libraries, level on Wikidata and text. Not adopted: safety review and i9 run outstanding.</td>
+<td><a href="https://github.com/lmmx/mibz2/pull/3988">PR #3988</a></td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end huffman-levers-table -->
@@ -5562,7 +5597,7 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Paying down the selector-run boundary without spilling registers.</strong> Coalesced run boundaries account for roughly a quarter of Wikidata Huffman time, yet every in-loop check (<code>V7</code>–<code>V9</code>) added live values that spilled the table or batch pointer. Can a run-aware table switch live outside the register-bound batch loop—for instance by batching only full 50-symbol groups before a compact boundary handler?</li>
+<li><strong>Knowing a run's lookup count before decoding it.</strong> Selector-run boundaries take 14–19% of Wikidata Huffman time on a VM, mostly because the loop's exit waits for the lookup chain to deliver the symbol count. Supplying each run's batch count and end state would recover 11–15%, but an oracle that is given the count and still pays for its rewind recovers under 3%. Can the count come from anywhere cheaper than the chain? The <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md">reconciled ceilings</a> give the budget by route. No i9 figure exists yet.</li>
 <li><strong>Parallel bitstream scanning without speculative waste (<code>10t_par_fused</code>, Rank 1 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> In shipped <code>10t_stream</code>, the single scanner takes <code>147.4 ms</code> wall (<code>5.62 GB/s</code>), and even at its core-projector floor (<code>92.5 ms</code>, <code>0.93 ns/sym</code>, <code>52.2 ms</code> 10T headroom) a single scanner cannot reach the <code>83.88 ms</code> (<code>10 GB/s</code>) wall target. Composing <code>10t_direct</code>'s parallel <code>magic_scan</code> + <code>huffman_scan</code> with <code>10t_stream</code>'s L1-hot <code>spell_settle</code> and recycled buffers is the <code>#3759</code> cost planner's #1 lever (<strong>5.62 → 7.62–7.93 GB/s</strong> with zero new per-stage kernels), removing the single-scanner bottleneck so downstream worker gains can reach 10T wall.</li>
 <li><strong>Formalising bzip2's canonical Huffman front end in Lean.</strong> Defining <code>decodeCanonical</code> and proving exact agreement with the packed <span class="arithmatex">\(K \le 3\)</span> lookup table would close the upstream gap before <a href="https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn"><code>WordIET.ofColumn</code></a>.</li>
 </ol>
@@ -5728,23 +5763,23 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/bench.js?v=552d93e693ba"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/couriers.js?v=552d93e693ba"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/blog.js?v=552d93e693ba"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/announce.js?v=552d93e693ba"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/frontier.js?v=552d93e693ba"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/observatory.js?v=552d93e693ba"></script>
       
-        <script src="../../assets/javascripts/health.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/health.js?v=552d93e693ba"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=0b845988af98"></script>
+        <script src="../../assets/javascripts/katex.js?v=552d93e693ba"></script>
       
     
   </body>
