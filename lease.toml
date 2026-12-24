@@ -1,14 +1,13 @@
-id = "decoder-composition--front-written-rank-table"
-holder = "claude-code"
-instance = "4e09ef1dc55104fa"
-session = "96a6d5dbc1b0"
-claimed_at = "2026-12-24T08:32:32+00:00"
-expires = "2026-12-24T14:32:32+00:00"
-owned_paths = ["research/composition-probes/front-written-rank-table/"]
-mechanisms = ["front-written-rank-table"]
-programmes = ["decoder-composition"]
-question = "On fallback blocks (r/n >= 0.21), can the MTF front write the backward table itself, as byte and rank within that byte, with the bucket base added at each walk step, so that the run records and the separate fill disappear, and is the whole call faster on the pinned English Wikipedia windows with Wikidata unchanged?"
-draws_on = ["research/composition-probes/tiled-lf16@9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab", "2af3efaa93f1501b04a5cd960379ac276a09ebea:research/composition-probes/enwiki-fallback-route/README.md"]
-checkpoint = "claude/project-thread-t21e1v"
+id = "permutation-product-discovery--schur-strip-complement"
+holder = "codex"
+instance = "9c193c0d297f552c"
+session = "88ce17f4fa4b"
+claimed_at = "2026-12-24T08:38:02+00:00"
+expires = "2026-12-24T16:38:02+00:00"
+owned_paths = ["research/permutation-product-probes/schur-strip-complement/"]
+mechanisms = ["strip-complement-excursion-iet"]
+programmes = ["permutation-product-discovery"]
+question = "Does factoring Open first-return construction via the exact Schur complement Psi_S = Psi_SS + Psi_TS o Psi_TT* o Psi_ST (separating the monotone literal bijection Psi_SS from the strip-only excursion IET on T = [n]\\S) reduce nodes, elimination steps, puts, bands, or total online constructor cost versus Open auxiliary WordIET on the 233 Wikidata Open blocks and distinct Wikidata blocks, and what exact mathematical identities and irreducible bounds govern it?"
+checkpoint = "frontier/schur-strip-complement"
 base = "9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab"
 released = false
