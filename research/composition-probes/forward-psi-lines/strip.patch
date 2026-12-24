@@ -1,0 +1,290 @@
+--- a/forward.rs
++++ b/forward.rs
+@@ -17,4 +17,6 @@
+ const STRIDE: usize = Q * LANES;
+ const RELAY: u16 = u16::MAX;
++type Word = [u8; 2];
++const STRIP: usize = 65536 + 8;
+
+ #[derive(Clone, Copy, Default)]
+@@ -47,6 +49,6 @@
+ #[derive(Default)]
+ pub(super) struct Forward {
+-    arena: Vec<u16>,
+-    ramp: Vec<u16>,
++    arena: Vec<Word>,
++    ramp: Vec<Word>,
+     tag: Vec<u16>,
+     pieces: Vec<Piece>,
+@@ -64,17 +66,18 @@
+
+ #[inline(always)]
+-fn header(table: &mut [u16], pos: usize, base: u32, c: u8) {
++fn header(table: &mut [Word], pos: usize, base: u32, c: u8) {
+     let h = (base << 8) | u32::from(c);
+-    table[pos + 30] = h as u16;
+-    table[pos + 31] = (h >> 16) as u16;
++    table[pos + 30] = (h as u16).to_le_bytes();
++    table[pos + 31] = ((h >> 16) as u16).to_le_bytes();
+ }
+
+ #[inline(always)]
+-fn read(table: &[u16; WORDS], row: u32) -> (u32, u8) {
++fn read(table: &[Word; WORDS], row: u32) -> (u32, u8) {
+     // The mask is redundant for valid entries. Every address test, including
+     // normalisation and restoration, uses the *unmasked* value.
+     let x = row as usize & (WORDS - 1);
+-    let h = u32::from(table[(x & !31) + 30]) | (u32::from(table[x | 31]) << 16);
+-    (u32::from(table[x]) + (h >> 8), h as u8)
++    let b = (x & !31) + 30;
++    let h = u32::from_le_bytes(table[b..b + 2].as_flattened().try_into().unwrap());
++    (u32::from(u16::from_le_bytes(table[x])) + (h >> 8), h as u8)
+ }
+
+@@ -92,5 +95,5 @@
+     fn allocate(&mut self) -> bool {
+         if !reserve(&mut self.arena, WORDS + PREFIX + 31)
+-            || !reserve(&mut self.ramp, 2048 * Q + 8)
++            || !reserve(&mut self.ramp, STRIP)
+             || !reserve(&mut self.tag, LINES)
+             || !reserve(&mut self.pieces, PIECES)
+@@ -99,5 +102,5 @@
+             return false;
+         }
+-        self.arena.resize(WORDS + PREFIX + 31, 0);
++        self.arena.resize(WORDS + PREFIX + 31, [0; 2]);
+         let fix = self.arena.as_ptr().align_offset(64);
+         if fix >= 32 {
+@@ -105,8 +108,5 @@
+         }
+         self.offset = PREFIX + fix;
+-        if self.ramp.is_empty() {
+-            self.ramp
+-                .extend((0..(2048 * Q + 8) as u32).map(|i| slot(i) as u16));
+-        }
++        self.ramp.resize(STRIP, [0; 2]);
+         self.tag.resize(LINES, 0);
+         self.tag.fill(0);
+@@ -171,42 +171,51 @@
+     #[inline(never)]
+     fn scatter(&mut self, entries: &[u16], tiles: &[Tile], cursor: &mut [u32; 256]) {
++        let t: &mut [Word; WORDS + 8] = (&mut self.arena[..WORDS + 8]).try_into().unwrap();
++        let ramp: &mut [Word; STRIP] = self.ramp.as_mut_slice().try_into().unwrap();
+         let mut next = self.pieces.iter();
+-        let mut rem = 0usize;
+-        let mut src = 0usize;
+-        let t = &mut self.arena;
+-        let ramp = &self.ramp;
+-        for &record in entries {
+-            let c = (record >> 8) as usize;
+-            let len = (record & 255) as usize;
+-            let mut dst = cursor[c] as usize;
+-            cursor[c] += len as u32;
+-            if len <= 8 && len <= rem {
+-                t[dst..dst + 8].copy_from_slice(&ramp[src..src + 8]);
+-                src += len;
+-                rem -= len;
+-                continue;
+-            }
+-            let mut todo = len;
+-            while todo != 0 {
+-                if rem == 0 {
+-                    let part = next.next().unwrap();
+-                    rem = (part.end - part.begin) as usize;
+-                    let tile = &tiles[part.source as usize];
+-                    src = (part.first - tile.first) as usize / 32 * Q;
++        let mut i = 0;
++        for tile in tiles {
++            // Pieces partition the logical tile in increasing order. Up to
++            // 29 extra labels are overwritten by the next piece or ignored.
++            let mut end = 0;
++            let width = (tile.hi - tile.lo) as usize;
++            while end < width {
++                let part = next.next().unwrap();
++                debug_assert_eq!(tiles[part.source as usize].lo, tile.lo);
++                let mut off = (part.first - tile.first) as u16;
++                let mut at = (part.begin - tile.lo) as usize;
++                end = (part.end - tile.lo) as usize;
++                while at < end {
++                    for (j, k) in ramp[at..at + Q].iter_mut().enumerate() {
++                        *k = off.wrapping_add(j as u16).to_le_bytes();
++                    }
++                    at += Q;
++                    off = off.wrapping_add(32);
+                 }
+-                let count = todo.min(rem);
++            }
++            let mut src = 0;
++            while src < width {
++                let record = entries[i];
++                i += 1;
++                let c = (record >> 8) as usize;
++                let len = (record & 255) as usize;
++                let dst = cursor[c] as usize;
++                cursor[c] += len as u32;
+                 let mut copied = 0;
+-                while copied < count {
+-                    t[dst + copied..dst + copied + 8]
+-                        .copy_from_slice(&ramp[src + copied..src + copied + 8]);
++                loop {
++                    // Redundant masks. Source < 49,278, destination < n + PREFIX.
++                    let a = (src + copied) as u16 as usize;
++                    let b = (dst + copied) & (WORDS - 1);
++                    t[b..b + 8].copy_from_slice(&ramp[a..a + 8]);
+                     copied += 8;
++                    if copied >= len {
++                        break;
++                    }
+                 }
+-                src += count;
+-                dst += count;
+-                rem -= count;
+-                todo -= count;
++                src += len;
+             }
++            assert_eq!(src, width);
+         }
+-        assert!(rem == 0 && next.next().is_none());
++        assert!(i == entries.len() && next.next().is_none());
+     }
+
+@@ -291,13 +300,14 @@
+         for (id, m) in self.marks.iter().enumerate() {
+             let p = m.row as usize;
+-            let h = (u32::from(data[p | 31]) << 16) | u32::from(data[(p & !31) + 30]);
++            let b = (p & !31) + 30;
++            let h = u32::from_le_bytes(data[b..b + 2].as_flattened().try_into().unwrap());
+             assert!(m.dest <= 65535);
+             let r = (h >> 8) as usize + m.dest as usize;
+             assert_eq!(self.tag[r / 32], RELAY);
+-            data[r] = (id * 32) as u16;
++            data[r] = ((id * 32) as u16).to_le_bytes();
+             let a = bank + 32 * id;
+             self.tag[a / 32] = id as u16 + 1;
+             for (i, k) in data[a..a + Q].iter_mut().enumerate() {
+-                *k = (i + 1) as u16;
++                *k = ((i + 1) as u16).to_le_bytes();
+             }
+             header(data, a, a as u32, 0);
+@@ -367,5 +377,5 @@
+     pub(super) fn verify(&self, lf: &[u32], primary: u32) {
+         assert_eq!(self.n, lf.len());
+-        let t: &[u16; WORDS] = self.arena[self.offset..self.offset + WORDS]
++        let t: &[Word; WORDS] = self.arena[self.offset..self.offset + WORDS]
+             .try_into()
+             .unwrap();
+@@ -383,5 +393,5 @@
+         }
+         for (i, m) in self.marks.iter().enumerate() {
+-            let base = read(t, m.row).0 - u32::from(t[m.row as usize]);
++            let base = read(t, m.row).0 - u32::from(u16::from_le_bytes(t[m.row as usize]));
+             let relay = base + m.dest;
+             assert_eq!(self.tag[relay as usize / 32], RELAY);
+@@ -393,49 +403,15 @@
+ }
+
+-// Full batches use #3509's eight-at-a-time issue order. Every address
+-// sees the same two independent reads. The generated bytes are forward.
+-#[inline(always)]
+-fn steps<const FULL: bool>(
+-    table: &[u16; WORDS],
+-    rows: &mut [u32; LANES],
+-    dst: &mut [u8],
+-    active: usize,
+-) {
+-    assert!(active <= LANES && dst.len() >= active * Q);
+-    let hint = |x| prefetch::<PF_L1>(table.as_ptr().cast(), x >> 1);
++// Issue both loads and the output and hint for each live lane together.
++// Use the same loop for full batches and the drain.
++#[inline(never)]
++fn steps(table: &[Word; WORDS], rows: &mut [u32], dst: &mut [u8]) {
++    assert!(rows.len() <= LANES && dst.len() >= rows.len() * Q);
+     for j in 0..Q {
+-        if FULL {
+-            macro_rules! bank {
+-                ($a:expr) => {{
+-                    let pos = $a;
+-                    let group = [
+-                        read(table, rows[pos]),
+-                        read(table, rows[pos + 1]),
+-                        read(table, rows[pos + 2]),
+-                        read(table, rows[pos + 3]),
+-                        read(table, rows[pos + 4]),
+-                        read(table, rows[pos + 5]),
+-                        read(table, rows[pos + 6]),
+-                        read(table, rows[pos + 7]),
+-                    ];
+-                    for k in 0..8 {
+-                        let (x, c) = group[k];
+-                        rows[pos + k] = x;
+-                        dst[(pos + k) * Q + j] = c;
+-                        hint(x);
+-                    }
+-                }};
+-            }
+-            bank!(0);
+-            bank!(8);
+-            bank!(16);
+-            bank!(24);
+-        } else {
+-            for i in 0..active {
+-                let (x, c) = read(table, rows[i]);
+-                rows[i] = x;
+-                dst[i * Q + j] = c;
+-                hint(x);
+-            }
++        for (i, r) in rows.iter_mut().enumerate() {
++            let (x, c) = read(table, *r);
++            dst[i * Q + j] = c;
++            *r = x;
++            prefetch::<PF_L1>(table.as_ptr().wrapping_add(x as usize).cast(), 0);
+         }
+     }
+@@ -446,9 +422,9 @@
+ // is kept from this batch, since each marker is emitted separately.
+ #[inline(always)]
+-fn ended(table: &[u16; WORDS], tag: &[u16; LINES], x: u32) -> Option<(usize, usize)> {
++fn ended(table: &[Word; WORDS], tag: &[u16; LINES], x: u32) -> Option<(usize, usize)> {
+     let addr = x as usize;
+     match tag[addr / 32] {
+         0 => None,
+-        RELAY => Some((table[addr] as usize / 32, 1)),
++        RELAY => Some((u16::from_le_bytes(table[addr]) as usize / 32, 1)),
+         id => Some((id as usize - 1, 2 + (addr & 31))),
+     }
+@@ -485,5 +461,5 @@
+         let count = self.marks.len();
+         let tag: &[u16; LINES] = self.tag.as_slice().try_into().unwrap();
+-        let table: &mut [u16; WORDS] = (&mut self.arena[self.offset..self.offset + WORDS])
++        let table: &mut [Word; WORDS] = (&mut self.arena[self.offset..self.offset + WORDS])
+             .try_into()
+             .unwrap();
+@@ -512,5 +488,5 @@
+         s.first = 0;
+         let mut saved = [(0u32, 0u8); S];
+-        let mut words = [0u16; S];
++        let mut words = [[0u8; 2]; S];
+         let mut begin = [0u32; S];
+         let mut len = [0u32; S];
+@@ -518,5 +494,6 @@
+         for (id, m) in self.marks.iter().enumerate() {
+             saved[id] = read(table, m.row);
+-            words[id] = std::mem::replace(&mut table[m.row as usize], m.dest as u16);
++            words[id] =
++                std::mem::replace(&mut table[m.row as usize], (m.dest as u16).to_le_bytes());
+         }
+         let mut rows: [u32; LANES] = std::array::from_fn(|i| saved[i].0);
+@@ -528,5 +505,5 @@
+         let mut pos = 0;
+         loop {
+-            steps::<true>(table, &mut rows, &mut data[pos..pos + STRIDE], LANES);
++            steps(table, &mut rows, &mut data[pos..pos + STRIDE]);
+             pos += STRIDE;
+             let mut drain = false;
+@@ -573,5 +550,5 @@
+         while active != 0 {
+             let end = pos + active * Q;
+-            steps::<false>(table, &mut rows, &mut data[pos..end], active);
++            steps(table, &mut rows[..active], &mut data[pos..end]);
+             pos = end;
+             total += Q;
