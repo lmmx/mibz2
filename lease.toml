@@ -11,4 +11,4 @@ question = "decode_parallel must know a block's exact length before it can place
 draws_on = ["c92ce3b1f27f572753a54b6eeae244112be843b9:src/runs/ranks.rs"]
 checkpoint = "claude/project-thread-7uvzgx"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
