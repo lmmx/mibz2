@@ -1,0 +1,13 @@
+id = "explore--huffman-round-ceilings"
+holder = "claude-code"
+instance = "c7be53c5741cf1d6"
+session = "f63c0b05bacc"
+claimed_at = "2026-12-24T09:12:13+00:00"
+expires = "2026-12-24T12:12:13+00:00"
+owned_paths = ["research/explorations/huffman-round-ceilings/"]
+mechanisms = ["huffman-ceiling-reconciliation"]
+programmes = ["explore"]
+question = "Which of the 24 December Huffman ceilings agree, which overlap, and what may a successor budget against?"
+checkpoint = "claude/project-thread-rp0car"
+base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
+released = false
