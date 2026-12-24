@@ -8682,6 +8682,244 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
         self.assertIn("pending consolidation PR #81", str(cm.exception))
 
 
+class TestReviewCardMergedOnMaster(unittest.TestCase):
+    """A review card is consolidation-takeable only when its stored PR is verified merged on master."""
+
+    CID = "rev-merged"
+    MERGE = "a" * 40
+
+    def _verdict(self, card, pr, ancestor_rc=0, cid=None):
+        mod = _load_frontier_module(REPO_ROOT)
+        mod.read_pr = lambda number: pr if not isinstance(pr, Exception) else (_ for _ in ()).throw(pr)
+        mod.git = lambda *a, **k: (ancestor_rc, "")
+        return mod._review_card_merged_on_master(cid or self.CID, card)
+
+    def _merged(self, **over):
+        pr = {
+            "number": 7,
+            "state": "closed",
+            "merged": True,
+            "base": {"ref": "master"},
+            "body": f"Claim: {self.CID}\n\nMerged change.",
+            "merge_commit_sha": self.MERGE,
+        }
+        pr.update(over)
+        return pr
+
+    def test_verified_merge_on_master_is_takeable(self) -> None:
+        self.assertTrue(self._verdict({"pr": 7}, self._merged()))
+
+    def test_every_other_case_fails_closed(self) -> None:
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(state="open", merged=False)))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(state="closed", merged=False)))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(merge_commit_sha="short")))
+        for bad_sha in (None, 123, True, [self.MERGE], {"sha": self.MERGE}):
+            self.assertFalse(self._verdict({"pr": 7}, self._merged(merge_commit_sha=bad_sha)), bad_sha)
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(base={"ref": "other"})))
+        for bad_base in (None, "master", {}):
+            self.assertFalse(self._verdict({"pr": 7}, self._merged(base=bad_base)), bad_base)
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(body="Claim: other-card\n")))
+        for bad_body in (None, "", "No header here", 42):
+            self.assertFalse(self._verdict({"pr": 7}, self._merged(body=bad_body)), bad_body)
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(number=8)))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(), ancestor_rc=1))
+        self.assertFalse(self._verdict({"pr": 7}, SystemExit("unreadable")))
+        for card in ({}, {"pr": 0}, {"pr": "7"}, {"pr": True}):
+            self.assertFalse(self._verdict(card, self._merged()), card)
+
+
+class TestMergedReviewCardClosureEndToEnd(unittest.TestCase):
+    """End-to-end private-remote fixtures for `claim --consolidate`, `verify` and `check` on review cards."""
+
+    CID = "rev-card"
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory()
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.clone("rev-seed")
+        # Create a real merged commit on master and an unmerged commit off master.
+        (seed / "frontier" / "claims" / f"{self.CID}.toml").write_text(
+            _claim_toml(self.CID, status="review") + "pr = 7\n"
+        )
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "seed merged review card")
+        _git(seed, "push", "origin", "HEAD:master")
+        self.merge_sha = _git(seed, "rev-parse", "HEAD")
+
+        _git(seed, "checkout", "-b", "side-unmerged")
+        (seed / "side.txt").write_text("not on master\n")
+        _git(seed, "add", "side.txt")
+        _git(seed, "commit", "-m", "unmerged commit")
+        _git(seed, "push", "origin", "HEAD:refs/heads/side-unmerged")
+        self.unmerged_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "checkout", "master")
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _pr(self, **over):
+        pr = {
+            "number": 7,
+            "state": "closed",
+            "merged": True,
+            "draft": False,
+            "base": {"ref": "master"},
+            "body": f"Claim: {self.CID}\n",
+            "merge_commit_sha": self.merge_sha,
+            "head": {"sha": self.unmerged_sha},
+        }
+        pr.update(over)
+        return pr
+
+    def _mod(self, name: str, prs=(), read_pr_obj=None):
+        mod = _load_frontier_module(self.sb.clone(name))
+        for patch in (
+            mock.patch.object(mod, "github_repository", return_value="o/r"),
+            mock.patch.object(mod, "read_open_prs", return_value=(list(prs), None)),
+            mock.patch.object(
+                mod,
+                "read_pr",
+                return_value=read_pr_obj if read_pr_obj is not None else self._pr(),
+            ),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return mod
+
+    def test_merged_review_card_acquires_verifies_and_passes_check(self) -> None:
+        mod = self._mod("consolidator")
+        mod.claim(self.CID, "consolidator", 1, consolidate=True)
+        sha, lease = mod.holds()[self.CID]
+        self.assertEqual((lease["purpose"], lease["owned_paths"], lease["mechanisms"]),
+                         ("consolidation", [], []))
+        self.assertNotIn("phase", lease)
+        # verify passes for the direct consolidation lease on the merged review card.
+        self.assertEqual(mod.main(["frontier", "verify", self.CID, "--session", lease["session"]]), 0)
+        # verify fails closed if the stored PR stops reading verified-merged on master.
+        with mock.patch.object(mod, "read_pr", return_value=self._pr(body="Claim: other\n")):
+            with self.assertRaisesRegex(SystemExit, "consolidation hold decides"):
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+        # verify also fails closed if the lease has a non-None phase.
+        parked = {**lease, "phase": "parked"}
+        self.assertTrue(mod.write_lease(self.CID, parked, sha, sha)[0])
+        with self.assertRaisesRegex(SystemExit, "has lapsed"):
+            mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+        # verify also fails closed for an integration-phase lease whose PR is not consolidation-shaped.
+        sha2 = mod.holds()[self.CID][0]
+        integ = {**lease, "phase": "integration", "pr": 7, "pr_head": self.unmerged_sha}
+        self.assertTrue(mod.write_lease(self.CID, integ, sha2, sha2)[0])
+        with mock.patch.object(mod, "read_pr", return_value=self._pr(state="open", merged=False)), \
+             mock.patch.object(mod, "pr_paths", return_value=["src/lib.rs"]):
+            with self.assertRaisesRegex(SystemExit, "consolidation hold decides"):
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+
+        # Card-only done disposition (keeping merged pr = 7) passes frontier check.
+        work = self.sb.clone("check-done")
+        card = work / "frontier" / "claims" / f"{self.CID}.toml"
+        card.write_text(card.read_text().replace('status = "review"', 'status = "done"', 1))
+        (work / "frontier" / "deltas" / f"2026-12-23-close-{self.CID}.md").write_text(
+            f"claim: {self.CID}\nby: consolidator\noutcome: done\n"
+            f"evidence: PR #7 merged at {self.merge_sha}\n\nClosed after checking done_when.\n"
+        )
+        r = self.sb.run_frontier(work, "check")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_invalid_stored_pr_states_refuse_claim_consolidate(self) -> None:
+        cases = (
+            ("open", self._pr(state="open", merged=False)),
+            ("closed-unmerged", self._pr(state="closed", merged=False)),
+            ("not-on-master", self._pr(merge_commit_sha=self.unmerged_sha)),
+            ("wrong-base", self._pr(base={"ref": "release"})),
+            ("wrong-claim", self._pr(body="Claim: another-card\n")),
+            ("non-string-sha", self._pr(merge_commit_sha=12345)),
+        )
+        for label, pr in cases:
+            with self.subTest(label=label):
+                mod = self._mod(f"bad-{label}", read_pr_obj=pr)
+                with self.assertRaisesRegex(SystemExit, "is review, not open or idea or blocked"):
+                    mod.claim(self.CID, "consolidator", 1, consolidate=True)
+                self.assertNotIn(self.CID, mod.holds())
+
+    def test_second_open_pr_still_refuses_merged_review_card(self) -> None:
+        other = {
+            "number": 8,
+            "state": "open",
+            "draft": False,
+            "base": {"ref": "master"},
+            "body": f"Claim: {self.CID}\n",
+            "head": {"sha": self.unmerged_sha},
+        }
+        mod = self._mod("with-pending", prs=[other])
+        with self.assertRaisesRegex(SystemExit, "already has a pending PR"):
+            mod.claim(self.CID, "consolidator", 1, consolidate=True)
+        self.assertNotIn(self.CID, mod.holds())
+
+    def test_guards_still_refuse_merged_review_card(self) -> None:
+        # Live hold refuses.
+        holder = self._mod("holder")
+        holder.claim(self.CID, "holder", 1, consolidate=True)
+        contender = self._mod("contender")
+        with self.assertRaisesRegex(SystemExit, "is held by holder"):
+            contender.claim(self.CID, "contender", 1, consolidate=True)
+        self.assertEqual(holder.main(["frontier", "release", self.CID,
+                                      "--session", holder.holds()[self.CID][1]["session"]]), 0)
+
+        # Open flag refuses.
+        prep = self.sb.clone("prep-flag")
+        flag = prep / "frontier" / "flags" / "2026-12-23-flag-rev.md"
+        flag.write_text(f"flags: {self.CID}\ninvariant: C2\nby: checker\nstatus: open\n\n**Evidence:** x.\n")
+        _git(prep, "add", str(flag))
+        _git(prep, "commit", "-m", "open flag")
+        _git(prep, "push", "origin", "HEAD:master")
+        flagged = self._mod("flagged")
+        with self.assertRaisesRegex(SystemExit, "open flag"):
+            flagged.claim(self.CID, "consolidator", 1, consolidate=True)
+        _git(prep, "rm", str(flag))
+        _git(prep, "commit", "-m", "clear flag")
+        _git(prep, "push", "origin", "HEAD:master")
+
+        # needs_louis refuses.
+        card = prep / "frontier" / "claims" / f"{self.CID}.toml"
+        orig_card = card.read_text()
+        card.write_text(orig_card.replace('needs_louis = ""', 'needs_louis = "owner decision"', 1))
+        _git(prep, "add", str(card))
+        _git(prep, "commit", "-m", "set needs_louis")
+        _git(prep, "push", "origin", "HEAD:master")
+        nl = self._mod("needs-louis")
+        with self.assertRaisesRegex(SystemExit, "needs Louis"):
+            nl.claim(self.CID, "consolidator", 1, consolidate=True)
+        card.write_text(orig_card)
+        _git(prep, "add", str(card))
+        _git(prep, "commit", "-m", "clear needs_louis")
+        _git(prep, "push", "origin", "HEAD:master")
+
+        # drain (max_live_holds = 0 in limits.toml) and quiet both refuse.
+        cfg_toml = prep / "frontier" / "config.toml"
+        limits_toml = prep / "frontier" / "limits.toml"
+        orig_cfg = cfg_toml.read_text()
+        cfg_toml.write_text(
+            orig_cfg.replace("max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0', 1)
+        )
+        limits_toml.write_text("max_live_holds = 0\n")
+        _git(prep, "add", str(cfg_toml), str(limits_toml))
+        _git(prep, "commit", "-m", "set drain")
+        _git(prep, "push", "origin", "HEAD:master")
+        drain = self._mod("drain")
+        with self.assertRaisesRegex(SystemExit, "not acquired: DRAIN"):
+            drain.claim(self.CID, "consolidator", 1, consolidate=True)
+        cfg_toml.write_text(orig_cfg)
+        _git(prep, "rm", str(limits_toml))
+        _git(prep, "add", str(cfg_toml))
+        _git(prep, "commit", "-m", "clear drain")
+        _git(prep, "push", "origin", "HEAD:master")
+
+        quiet = self._mod("quiet")
+        with mock.patch.object(quiet, "rest_state", return_value=("quiet", None, "QUIET: test")):
+            with self.assertRaisesRegex(SystemExit, "not acquired: QUIET"):
+                quiet.claim(self.CID, "consolidator", 1, consolidate=True)
+
+
+
 class TestConfigValidation(unittest.TestCase):
     """`check` names a hand-edited `config.toml` setting instead of crashing or passing it (C14, C16, C17)."""
 
