@@ -3,7 +3,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1
 corpus=$2
-for v in base owned; do
+arm=${3:-owned}
+for v in base "$arm"; do
   cp "$here/owned_check.rs" "$out/$v/examples/owned_check.rs"
   for layout in default jcc; do
     (
@@ -25,18 +26,18 @@ a,b=part('wikidata'),part('text')
 (o/'mixed.bz2').write_bytes(b''.join(map(bz2.compress,[a,b,b'z'*1000000,a])))
 PY
 for layout in default jcc; do
-    for v in base owned; do
+    for v in base "$arm"; do
         "$out/$v-$layout/release/examples/owned_check" "$out/mut.bz2" mutate >"$out/$v.stream"
     done
-    cmp "$out/base.stream" "$out/owned.stream"
+    cmp "$out/base.stream" "$out/$arm.stream"
     echo "$layout: 1024 edits and source fault match"
-    sha256sum "$out/owned.stream"
-    rm "$out/base.stream" "$out/owned.stream"
+    sha256sum "$out/$arm.stream"
+    rm "$out/base.stream" "$out/$arm.stream"
 done
 for c in "$out"/mixed.bz2 "$corpus"/{wikidata,text,runs,records,random,onebyte,pattern,distinct}.bz2; do
     bzip2 -dc "$c" > "$out/want"
     for layout in default jcc; do
-        "$out/owned-$layout/release/examples/owned_check" "$c" "$out/want"
+        "$out/$arm-$layout/release/examples/owned_check" "$c" "$out/want"
     done
 done
 rm "$out/want"

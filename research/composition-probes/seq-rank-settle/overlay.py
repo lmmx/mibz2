@@ -8,7 +8,7 @@ base = "db20935fbd58a85f7134feb48366f389027abe8d"
 proposal = "c92ce3b1f27f572753a54b6eeae244112be843b9"
 out = pathlib.Path(sys.argv[1]).resolve()
 variant = sys.argv[2] if len(sys.argv) > 2 else "screen"
-assert variant in ("base", "screen", "candidate", "rank", "owned")
+assert variant in ("base", "screen", "candidate", "rank", "owned", "lazy")
 out.mkdir(parents=True, exist_ok=False)
 
 
@@ -81,7 +81,7 @@ if variant != "base":
     }
 """,
     )
-    if variant == "owned":
+    if variant in ("owned", "lazy"):
         # Keep the original cursor through EOF and retriable scanner errors.
         change(
             "src/read.rs",
@@ -98,6 +98,47 @@ if variant != "base":
                     ) {""",
             (here / "owned.rs.in").read_text() + "                    if let Err(kind) = result {",
         )
+        if variant == "lazy":
+            change(
+                "src/runs.rs", "pub(crate) ranks: ranks::Ranks,", "pub(crate) ranks: PendingRanks,"
+            )
+            change(
+                "src/runs.rs", "ranks: ranks::Ranks::default(),", "ranks: PendingRanks::default(),"
+            )
+            with (out / "src/runs.rs").open("a") as f:
+                f.write((here / "lazy.rs.in").read_text())
+            change(
+                "src/open.rs",
+                "self.rle_meta.first = starts(r.rows.0);",
+                "if self.rle_meta.enabled { self.rle_meta.first = starts(r.rows.0); }",
+            )
+            change(
+                "src/open.rs",
+                "impl SeqRouted {",
+                """impl SeqRouted {
+    pub(crate) fn rank_eligible(&self) -> bool { self.sym_open }
+    pub(crate) fn rank_consumed(&mut self) { self.sym_open = false; }
+""",
+            )
+            change(
+                "src/read.rs",
+                "let computed = if crate::open::sym_open_compact(&symbols)",
+                """scratch.inverse.route_block_compact(&symbols);
+let computed = if scratch.inverse.rank_eligible()""",
+            )
+            change(
+                "src/read.rs",
+                "decode_routed_block_compact(&symbols, k, scratch, &mut self.out)",
+                "crate::decode_block_compact(&symbols, k, scratch, &mut self.out)",
+            )
+            change(
+                "src/read.rs",
+                "let result = match computed {",
+                """if computed.is_some() { scratch.inverse.rank_consumed(); }
+let result = match computed {""",
+            )
+            with (out / "src/read.rs").open("a") as f:
+                f.write((here / "storage.rs.in").read_text())
         subprocess.run(["rustfmt", "--edition", "2021", "src/read.rs"], cwd=out, check=True)
     else:
         change(
@@ -154,7 +195,7 @@ pub static MODE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize
 fn seq_mode() -> usize {{ {mode} }}
 """)
 probe = (here / "probe.rs").read_text()
-if variant == "owned":
+if variant in ("owned", "lazy"):
     probe = probe.replace("mibz2::MODE.store(a, Ordering::Relaxed);", "assert_eq!(a, 3);")
 if variant == "base":
     probe = probe.replace("mibz2::MODE.store(a, Ordering::Relaxed);", "assert_eq!(a, 0);")

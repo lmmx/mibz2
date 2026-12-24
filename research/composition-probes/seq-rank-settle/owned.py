@@ -18,6 +18,9 @@ SIZES = {
     "pattern": 12,
     "distinct": 6,
 }
+VARIANT = "lazy" if Path(sys.argv[-1]).stem == "lazy" else "owned"
+if VARIANT == "lazy":
+    SIZES = {k: {"wikidata": 32, "distinct": 8}.get(k, 128) for k in SIZES}
 FIELDS = (
     "layout corpus group position arm ns bytes peak_kib user_s sys_s faults steal_ticks".split()
 )
@@ -42,7 +45,7 @@ def run(out, corpus, path):
                     for j, a in enumerate(
                         "0330" if (i + int(layout == "jcc")) % 2 == 0 else "3003"
                     ):
-                        v = "base" if a == "0" else "owned"
+                        v = "base" if a == "0" else VARIANT
                         exe = out / f"{v}-{layout}" / "release/examples/seqprobe"
                         before = steal(cpu)
                         with subprocess.Popen(

@@ -110,3 +110,27 @@ bash "$d/owned_check.sh" "$work" "$work/data"
 python3 "$d/owned.py" "$work" "$work/data" "$work/owned.tsv"
 python3 "$d/owned.py" "$work/owned.tsv"
 ```
+
+## Lazy acquisition and one decision on the common fallback
+
+The [last repair](LAZY.md) uses the existing route bit to decide whether to
+try ranks. On refusal, the stock compact decoder consumes the precomputed
+route. On success we clear that bit. The box is allocated at first mutable
+access by the rank producer, after the literal gate. The three tables,
+queues and strips stay together and are reused. Reads of that box follow a
+successful producer. The producer itself is unchanged, including its unsafe
+blocks. The added safe indirection changes the type those blocks access,
+which needs safety review before adoption. The Program-only prefix is now
+constructed only when metadata collection is enabled.
+
+```sh
+bash "$d/build.sh" "$work" lazy
+bash "$d/owned_check.sh" "$work" "$work/data" lazy
+(cd "$work/lazy" && SEQ_VERIFY_DIR="$work/data" taskset -c 0-3 cargo test --locked --lib)
+python3 "$d/owned.py" "$work" "$work/data" "$work/lazy.tsv"
+python3 "$d/owned.py" "$work/lazy.tsv"
+```
+
+Use the indicated file names. The runner and scorer select the extended
+design for lazy.tsv. The peak and fault diagnostic for the previous swap
+uses `python3 "$d/expansion.py" "$work" "$work/data"`.
