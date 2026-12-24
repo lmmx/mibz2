@@ -1,0 +1,28 @@
+valgrind-3.24.0
+pattern 22a1c845a5e768d8f8025a0bbaea0334f82a9ce77da98660bbd2c27bbcc5eb25
+default base c5f6c14de758c01fcb0875b27aa38d4518de80f1f6b9bd6d6e1d53df7418b82d 1040089591 Ir
+  mibz2::bwt::reverse_copy_avx2
+  mibz2::crc::clmul_update
+  mibz2::rle::unrle_avx2_2load
+  mibz2::runs::fill_avx2_trusted
+  mibz2::runs::front_avx2_u8
+default lazy f207e9757ceecff111015155e70df82ac16df09d516da93e0c6ef4846d7f963e 1040165899 Ir
+  mibz2::bwt::reverse_copy_avx2
+  mibz2::crc::clmul_update
+  mibz2::rle::unrle_avx2_2load
+  mibz2::runs::fill_avx2_trusted
+  mibz2::runs::front_avx2_u8
+default ratio 1.0000734
+jcc base 906c65b9ffb5bdf8bb30d5aedba690d0e97c381066026c62591ca8a47044150f 1064253884 Ir
+  mibz2::bwt::reverse_copy_avx2
+  mibz2::crc::clmul_update
+  mibz2::rle::unrle_avx2_2load
+  mibz2::runs::fill_avx2_trusted
+  mibz2::runs::front_avx2_u8
+jcc lazy 43288a36f91faa843da81925c2292faf5f9ed07c89cc31115a02fc892553f0d2 1064330748 Ir
+  mibz2::bwt::reverse_copy_avx2
+  mibz2::crc::clmul_update
+  mibz2::rle::unrle_avx2_2load
+  mibz2::runs::fill_avx2_trusted
+  mibz2::runs::front_avx2_u8
+jcc ratio 1.0000722
