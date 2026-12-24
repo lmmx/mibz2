@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3923-stream-pool-shape"
+holder = "claude-code"
+instance = "e6afde874d1b1b31"
+session = "9dde4909a52a"
+claimed_at = "2026-12-24T15:57:23+00:00"
+expires = "2026-12-24T18:57:23+00:00"
+owned_paths = ["research/composition-probes/review-3923-stream-pool-shape/"]
+mechanisms = ["review-3923-shape-registration"]
+programmes = ["decoder-composition"]
+question = "Is bench-stream-pool-shape-i9 at 33bf73d0 (#3923) fit to queue: switching safety, scorer against the frozen rule, placements?"
+checkpoint = "claude/project-thread-ca9zp3"
+base = "aba251c42dc1f6c302fb1d3d2343805aca3df4a6"
+released = false
