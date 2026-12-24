@@ -382,3 +382,32 @@ fn main() {
         }
     }
 }
+
+// Independent offline validation only. No shared state with the constructor.
+#[cfg(tree)]
+pub fn verify_cuts(
+    r: &[u16],
+    n: u32,
+    p: u32,
+    encoded: &[u8],
+    b: u32,
+    k: u32,
+    expected: &[u32],
+) -> [usize; 21] {
+    let src = Source::new(r, n, p, encoded);
+    let mut lab = Lab::default();
+    lab.first(n);
+    let mut pre = [0usize; 3];
+    for d in 0..=k {
+        let fixed = lab.index(&src, b, true);
+        if d == k || fixed {
+            break;
+        }
+        pre[0] += lab.contacts;
+        pre[1] += lab.groups;
+        pre[2] += lab.cuts.len() - 1;
+        lab.advance(n);
+    }
+    assert!(lab.cuts == expected);
+    lab.tally(&src, pre)
+}

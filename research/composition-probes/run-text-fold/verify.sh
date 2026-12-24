@@ -35,6 +35,8 @@ rustc --edition=2021 -C opt-level=3 -C debug-assertions=yes -A unused -L depende
 "$root/target/census-peel"
 rustc --edition=2021 -C opt-level=3 -C overflow-checks=yes -C debug-assertions=yes -A unused -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib triecheck.rs -o "$root/target/check-trie"
 "$root/target/check-trie"
+rustc --cfg tree --edition=2021 -C opt-level=3 -C overflow-checks=yes -A unused -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib branchcounts.rs -o "$root/target/census-branch"
+"$root/target/census-branch"
 for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped subsets fringe starts quads peel predict branchcuts; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
