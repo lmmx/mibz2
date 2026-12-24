@@ -1,0 +1,13 @@
+id = "explore--synth-operation-holes"
+holder = "claude-code"
+instance = "20524f6a8089fd50"
+session = "ba22295f83d2"
+claimed_at = "2026-12-24T10:01:00+00:00"
+expires = "2026-12-24T18:01:00+00:00"
+owned_paths = ["research/explorations/synth-operation-holes/"]
+mechanisms = ["typed-hole-operation-synthesis"]
+programmes = ["explore"]
+question = "Run the bulk-operation enumerator backwards: give it typed holes (hypothetical operations with a signature but no body) over the whole Open span after #3940, let the cost map price what each hole may cost per element and still clear 3% on Wikidata x4, then invent exact bodies only for generously priced holes. Does any newly synthesized fused operation yield a novel, affordable decoder construction?"
+checkpoint = "claude/exciting-shannon-0vsbqx"
+base = "256a8d482b69bbeb64b30a9eb18660c6c0c0c099"
+released = false
