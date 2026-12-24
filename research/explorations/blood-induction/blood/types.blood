@@ -1,0 +1,46 @@
+namespace induct
+
+/// A piece's neighbours in one order. Node 0 is the sentinel of both orders.
+@repr(C) @derive(Copy, Eq)
+pub struct Link {
+    pub prev: u16
+    pub next: u16
+}
+
+/// One piece of the interval exchange: 16 bytes, the layout of mibz2's `Narrow` arena
+/// (`side[0]` the top order, `side[1]` the bottom).
+@repr(C) @derive(Copy, Eq)
+pub struct Node {
+    pub side: [Link; 2]
+    pub width: u32
+    pub word: u32
+}
+
+/// The word tape's state. The bytes are a separate `mut [u8]`, so this stays a plain value.
+@derive(Copy)
+struct Tape {
+    stop: u32
+    limit: u32
+    failed: bool
+}
+
+@repr(C) @derive(Copy)
+pub struct Outcome {
+    pub left: u32
+    pub steps: u32
+    pub stop: u32
+    pub failed: u32
+}
+
+const TOP: u64 = 0
+const BOT: u64 = 1
+/// A word is a length (13 bits) over a tape offset (19 bits); `ESCAPE` says the length is the
+/// `u32` before the offset.
+const OFFSET: u32 = 0x7FFFF
+const ESCAPE: u32 = 8191
+const TAPE_START: u32 = 256
+
+/// The node arena. Its length is in its type, so a `u16` link is in bounds by type and no access
+/// through one is checked.
+@repr(C)
+pub struct Arena { pub node: [Node; 65536] }

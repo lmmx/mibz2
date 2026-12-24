@@ -1,0 +1,49 @@
+namespace induct
+
+// The tape's length in its type, as the arena's is: a 19-bit offset plus a 32-byte copy is in
+// bounds by type. Not free in mibz2: its tape is the output's dead tail, often shorter than this.
+
+@repr(C)
+pub struct TapeBytes { pub b: [u8; 524320] }
+
+/// `join32` with no check left on the short path. The masks change nothing: both words are
+/// non-empty and `end <= limit <= 2^19`.
+@inline(always) @overflow(wrap)
+priv fn join_sized(mut v: TapeBytes, mut tape: Tape, x: u32, y: u32) -> u32 {
+    if x == 0 { return y }
+    if y == 0 { return x }
+    let m = x >> 19
+    let n = y >> 19
+    let p = tape.stop
+    let end = p + m + n
+    if m <= 32 && n <= 32 && end <= tape.limit {
+        let a = std.simd.u8x32.load_slice(v.b, (x & OFFSET).to_u64())
+        let b = std.simd.u8x32.load_slice(v.b, (y & OFFSET).to_u64())
+        std.simd.u8x32.store_slice(a, mut v.b, (p & OFFSET).to_u64())
+        std.simd.u8x32.store_slice(b, mut v.b, (p + m & OFFSET).to_u64())
+        tape.stop = end
+        return (m + n) << 19 | p
+    }
+    if join_long(mut v.b, tape.stop, tape.limit, x, y) is .Some(made) {
+        tape.stop = made.1
+        made.0
+    } else {
+        tape.failed = true
+        0
+    }
+}
+
+@inline(never) @overflow(wrap)
+priv fn v6_sized(mut a: Arena, mut v: TapeBytes, limit: u32, rows: u32) -> Outcome {
+    induce_v6(mut a.node, limit, rows, { mut tape, x, y => join_sized(mut v, mut tape, x, y) })
+}
+
+@inline(never) @overflow(wrap)
+priv fn owned_sized(mut a: Arena, mut v: TapeBytes, limit: u32, rows: u32) -> Outcome {
+    induce_owned(mut a.node, limit, rows, { mut tape, x, y => join_sized(mut v, mut tape, x, y) })
+}
+
+@export("bl_induce_sized")
+pub fn induce_sized(arm: u32, mut a: Arena, mut v: TapeBytes, limit: u32, rows: u32, mut out: Outcome) {
+    out = if arm == 0 { v6_sized(mut a, mut v, limit, rows) } else { owned_sized(mut a, mut v, limit, rows) }
+}

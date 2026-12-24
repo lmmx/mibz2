@@ -1,0 +1,34 @@
+namespace induct
+
+// The arms: one elimination each, the join spliced in as a closure over the tape's bytes.
+
+@inline(never) @overflow(wrap)
+priv fn v6_16(mut a: Arena, mut v: [u8], limit: u32, rows: u32) -> Outcome {
+    induce_v6(mut a.node, limit, rows, { mut tape, x, y => join16(mut v, mut tape, x, y) })
+}
+
+@inline(never) @overflow(wrap)
+priv fn v6_32(mut a: Arena, mut v: [u8], limit: u32, rows: u32) -> Outcome {
+    induce_v6(mut a.node, limit, rows, { mut tape, x, y => join32(mut v, mut tape, x, y) })
+}
+
+@inline(never) @overflow(wrap)
+priv fn owned_16(mut a: Arena, mut v: [u8], limit: u32, rows: u32) -> Outcome {
+    induce_owned(mut a.node, limit, rows, { mut tape, x, y => join16(mut v, mut tape, x, y) })
+}
+
+@inline(never) @overflow(wrap)
+priv fn owned_32(mut a: Arena, mut v: [u8], limit: u32, rows: u32) -> Outcome {
+    induce_owned(mut a.node, limit, rows, { mut tape, x, y => join32(mut v, mut tape, x, y) })
+}
+
+@export("bl_induce")
+pub fn induce(arm: u32, mut a: Arena, mut v: [u8], limit: u32, rows: u32, mut out: Outcome) {
+    out = match arm {
+        0 => v6_first(mut a.node, mut v, limit, rows)
+        1 => v6_16(mut a, mut v, limit, rows)
+        2 => v6_32(mut a, mut v, limit, rows)
+        3 => owned_16(mut a, mut v, limit, rows)
+        _ => owned_32(mut a, mut v, limit, rows)
+    }
+}

@@ -1,0 +1,17 @@
+language	defect	result
+blood	none (must pass)	compiles; NOT FOUND
+blood	forget to put the bottom tail back	rejected: [access] rejected linear_not_consumed: linear value `y` must be consumed before scope exit (induct:induct.induce_owned) at owned.b
+blood	overwrite a held tail that was never placed	rejected: [access] rejected linear_not_consumed: linear value `y` must be consumed before scope exit (induct:induct.induce_owned) at owned.b
+blood	put the top tail back twice	rejected: [access] rejected use_after_move: use of moved value `x` (moved at expr 264) — `.clone()` `x` before moving it (induct:induct.indu
+blood	read a tail after placing it	rejected: [access] rejected use_after_move: use of moved value `x` (moved at expr 140) — `.clone()` `x` before moving it (induct:induct.indu
+blood	leave a held width and word stale in the arena	compiles; found by fuzz
+blood	place the top tail in the bottom order	compiles; found by verify, fuzz
+blood	join the words the wrong way round	compiles; found by verify, fuzz
+rust	none (must pass)	compiles; NOT FOUND
+rust	forget to put the bottom tail back	compiles; found by verify (it never ends), fuzz
+rust	overwrite a held tail that was never placed	compiles (with a warning); found by verify, fuzz
+rust	put the top tail back twice	rejected: error[E0382]: use of moved value: `x`
+rust	read a tail after placing it	rejected: error[E0382]: use of moved value: `x.prev`
+rust	leave a held width and word stale in the arena	compiles; found by fuzz
+rust	place the top tail in the bottom order	compiles; found by verify, fuzz
+rust	join the words the wrong way round	compiles; found by verify, fuzz

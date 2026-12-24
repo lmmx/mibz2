@@ -1,0 +1,128 @@
+namespace induct
+
+/// The last piece of one order, taken out of the arena. While it is out, the arena holds only
+/// interior pieces: this value is the piece's width, word and `prev`, and its `next`, like its
+/// predecessor's, is not stored anywhere. Linear, so each one must be placed, retired or
+/// restored exactly once.
+linear struct Tail {
+    id: u16
+    prev: u16
+    width: u32
+    word: u32
+}
+
+@inline(always)
+priv fn take(a: [Node], side: u64, id: u16) -> Tail {
+    let i = id.to_u64()
+    Tail { id, prev: a[i].side[side].prev, width: a[i].width, word: a[i].word }
+}
+
+/// Back into the arena, right after the interior piece `at`.
+@inline(always)
+priv fn place_after(mut a: [Node], side: u64, move t: Tail, at: u16) {
+    let Tail { id, prev: _, width, word } = move t
+    let next = a[at.to_u64()].side[side].next
+    let i = id.to_u64()
+    a[i].side[side] = Link { prev: at, next }
+    a[i].width = width
+    a[i].word = word
+    a[at.to_u64()].side[side].next = id
+    a[next.to_u64()].side[side].prev = id
+}
+
+/// Back into the arena, in the place of the interior piece `at`, which leaves the order.
+@inline(always)
+priv fn place_over(mut a: [Node], side: u64, move t: Tail, at: u16) {
+    let Tail { id, prev: _, width, word } = move t
+    let prev = a[at.to_u64()].side[side].prev
+    let next = a[at.to_u64()].side[side].next
+    let i = id.to_u64()
+    a[i].side[side] = Link { prev, next }
+    a[i].width = width
+    a[i].word = word
+    a[prev.to_u64()].side[side].next = id
+    a[next.to_u64()].side[side].prev = id
+}
+
+/// The piece is gone from its order; what comes before it.
+@inline(always)
+priv fn retire(move t: Tail) -> u16 {
+    let Tail { id: _, prev, width: _, word: _ } = move t
+    prev
+}
+
+/// Back into the arena as the last piece: the only place its links are written.
+priv fn restore(mut a: [Node], side: u64, move t: Tail) {
+    let Tail { id, prev, width, word } = move t
+    let i = id.to_u64()
+    if id == 0 {
+        a[0].side[side] = Link { prev: 0, next: 0 }
+        return
+    }
+    a[i].side[side] = Link { prev, next: 0 }
+    a[i].width = width
+    a[i].word = word
+    a[prev.to_u64()].side[side].next = id
+    a[0].side[side].prev = id
+}
+
+/// Induce on the first rows of the exchange: drop the last `rows` rows, a step at a time
+/// (`LeanBwt.WordIET.step`).
+@inline(always) @overflow(wrap)
+priv fn induce_owned(mut a: [Node], limit: u32, rows: u32, join: (mut Tape, u32, u32) -> u32) -> Outcome {
+    let left = rows
+    let steps: u32 = 0
+    let tape = Tape { stop: TAPE_START, limit, failed: false }
+    let x = take(a, TOP, a[0].side[TOP].prev)
+    let y = take(a, BOT, a[0].side[BOT].prev)
+    while left != 0 && !tape.failed {
+        let w = if x.width < y.width { x.width } else { y.width }
+        // an empty step, or more rows than are left: malformed
+        if w - 1 >= left { break }
+        left -= w
+        steps += 1
+        if x.id == y.id {
+            // the piece maps onto itself: its orbits close
+            let px = retire(move x)
+            x = take(a, TOP, px)
+            let py = retire(move y)
+            y = take(a, BOT, py)
+            continue
+        }
+        let word = join(mut tape, x.word, y.word)
+        if x.width < y.width {
+            y.width -= x.width
+            x.word = word
+            if x.prev != y.id {
+                let px = x.prev
+                place_after(mut a, TOP, move x, y.id)
+                x = take(a, TOP, px)
+            }
+        } else if x.width > y.width {
+            x.width -= y.width
+            y.word = word
+            if y.prev != x.id {
+                let py = y.prev
+                place_after(mut a, BOT, move y, x.id)
+                y = take(a, BOT, py)
+            }
+        } else {
+            x.word = word
+            if x.prev == y.id {
+                x.prev = a[y.id.to_u64()].side[TOP].prev
+                // `y`'s predecessor below may be this piece
+                a[x.id.to_u64()].width = x.width
+                a[x.id.to_u64()].word = word
+            } else {
+                let px = x.prev
+                place_over(mut a, TOP, move x, y.id)
+                x = take(a, TOP, px)
+            }
+            let py = retire(move y)
+            y = take(a, BOT, py)
+        }
+    }
+    restore(mut a, TOP, move x)
+    restore(mut a, BOT, move y)
+    Outcome { left, steps, stop: tape.stop, failed: if tape.failed { 1 } else { 0 } }
+}

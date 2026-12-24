@@ -1,0 +1,147 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 082295749d..3505582d48 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -681,6 +681,12 @@ impl Kernel {
+                 e.eliminate_plain(&mut remaining, &mut steps);
+             }
+             stats.steps = steps;
++            // blood-induction capture (research only): inputs and post-elimination state
++            if let Some((m, thick)) = rank {
++                blood_probe::capture(
++                    ns, n, m, widest, thin, thick, &hdr[..3 * ns], e.a, e.nodes, &e.tape, steps,
++                );
++            }
+             if e.tape.failed {
+                 return None;
+             }
+@@ -3738,3 +3744,129 @@ mod kernels_choose_the_elimination {
+         }
+     }
+ }
++
++/// Research only (`research/explorations/blood-induction`): C-ABI entries to the unchanged
++/// production constructor and kernels, and the capture of their real inputs.
++pub mod blood_probe {
++    use super::*;
++
++    /// FNV-1a over everything the construction reads after the elimination: both live lists in
++    /// order (ids, widths, words), each word's bytes, and the tape's stop.
++    fn state_hash(a: &[u32], tape: &FlatSlice<'_>) -> u64 {
++        let mut h = 0xcbf2_9ce4_8422_2325u64;
++        let mut eat = |x: u64| h = (h ^ x).wrapping_mul(0x100_0000_01b3);
++        for side in 0..2 {
++            let mut id = Narrow::next(a, 0, side);
++            while id != 0 {
++                let i = id as usize * 4;
++                eat(u64::from(id));
++                eat(u64::from(a[i + 2]));
++                eat(u64::from(a[i + 3]));
++                if side == 0 {
++                    let (p, n) = tape.get(a[i + 3]);
++                    for &b in tape.bytes(p, n) {
++                        eat(u64::from(b));
++                    }
++                }
++                id = Narrow::next(a, id, side);
++            }
++            eat(u64::MAX);
++        }
++        eat(tape.stop as u64);
++        h
++    }
++
++    pub(super) fn capture(
++        ns: usize, n: u32, m: u32, widest: u32, thin: &[u32; 256], thick: &[u32; 256],
++        strips: &[u32], a: &[u32], nodes: u32, tape: &FlatSlice<'_>, steps: usize,
++    ) {
++        use std::io::Write;
++        static OUT: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> =
++            std::sync::OnceLock::new();
++        let Some(out) = OUT.get_or_init(|| {
++            std::env::var_os("MIBZ2_CAPTURE")
++                .map(|p| std::sync::Mutex::new(std::fs::File::create(p).unwrap()))
++        }) else {
++            return;
++        };
++        assert!(!tape.failed);
++        let h = state_hash(a, tape);
++        let mut w: Vec<u32> = vec![
++            0xB100_D001, ns as u32, n, m, nodes, widest, steps as u32, tape.stop as u32,
++            tape.v.len() as u32, tape.limit as u32, h as u32, (h >> 32) as u32,
++        ];
++        w.extend_from_slice(thin);
++        w.extend_from_slice(thick);
++        w.extend_from_slice(strips);
++        let bytes: Vec<u8> = w.iter().flat_map(|x| x.to_le_bytes()).collect();
++        out.lock().unwrap().write_all(&bytes).unwrap();
++    }
++
++    /// `rank_nodes_from_edges` and `FlatSlice::create`: `[nodes, widest, limit]`
++    ///
++    /// # Safety
++    /// `strips[..3 * ns]`, `image[..2 * ns]`, `a[..alen]`, `v[..vlen]` are live and disjoint.
++    #[no_mangle]
++    pub unsafe extern "C" fn mibz2_construct(
++        ns: usize, n: u32, m: u32, thin: &[u32; 256], thick: &[u32; 256], strips: *const u32,
++        image: *mut u32, a: *mut u32, alen: usize, v: *mut u8, vlen: usize, out: &mut [u32; 3],
++    ) {
++        let tape = FlatSlice::create(std::slice::from_raw_parts_mut(v, vlen)).unwrap();
++        let (nodes, widest) = retained::rank_nodes_from_edges(
++            ns, n, m, thin, thick, std::slice::from_raw_parts(strips, 3 * ns),
++            std::slice::from_raw_parts_mut(image, 2 * ns), std::slice::from_raw_parts_mut(a, alen),
++            tape.limit,
++        );
++        *out = [nodes, widest, tape.limit as u32];
++    }
++
++    /// The elimination: kernel 0 the general loop, 1 `eliminate_narrow`, 2 the shipped
++    /// dispatch (`eliminate_plain`: bm8 on AVX2). `[left, steps, stop, failed]`; the last
++    /// flag also runs `assign_bottom(m)`.
++    ///
++    /// # Safety
++    /// `mibz2_construct`'s output, unmodified.
++    #[no_mangle]
++    pub unsafe extern "C" fn mibz2_eliminate(
++        kernel: u32, a: *mut u32, alen: usize, v: *mut u8, vlen: usize, limit: usize,
++        nodes: u32, rows: u32, bottom: u32, out: &mut [u32; 4],
++    ) {
++        let mut e = FlatSliceElim::<Narrow> {
++            a: std::slice::from_raw_parts_mut(a, alen),
++            tape: FlatSlice {
++                v: std::slice::from_raw_parts_mut(v, vlen),
++                limit,
++                stop: 256,
++                failed: false,
++            },
++            nodes,
++            avx2: true,
++            _links: std::marker::PhantomData,
++        };
++        let (mut left, mut steps) = (rows, 0usize);
++        match kernel {
++            0 => e.eliminate::<false>(&mut left, &mut steps),
++            1 => e.eliminate_narrow(&mut left, &mut steps),
++            _ => e.eliminate_plain(&mut left, &mut steps),
++        }
++        if bottom != 0 {
++            e.assign_bottom(bottom);
++        }
++        *out = [left, steps as u32, e.tape.stop as u32, u32::from(e.tape.failed)];
++    }
++
++    /// # Safety
++    /// A finished elimination's arena and tape.
++    #[no_mangle]
++    pub unsafe extern "C" fn mibz2_state_hash(
++        a: *mut u32, alen: usize, v: *mut u8, vlen: usize, limit: usize, stop: usize,
++    ) -> u64 {
++        let tape = FlatSlice {
++            v: std::slice::from_raw_parts_mut(v, vlen),
++            limit,
++            stop,
++            failed: false,
++        };
++        state_hash(std::slice::from_raw_parts(a, alen), &tape)
++    }
++}

@@ -1,0 +1,187 @@
+diff --git a/src/open.rs b/src/open.rs
+index e02a343b..a1ddf121 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -127,6 +127,9 @@ pub struct Kernel {
+     /// `Kernels::scalar()` gets the scalar elimination
+     #[cfg_attr(not(feature = "out-scratch-flat"), allow(dead_code))]
+     elim_avx2: bool,
++    /// sized-tape (research only): an arena and a tape of the arm's own
++    #[cfg(feature = "out-scratch-flat")]
++    own: endpoint::Own,
+ }
+ 
+ // Production records cap a run at 127. Selection is on maximal runs.
+diff --git a/src/open/endpoint.rs b/src/open/endpoint.rs
+index 92c92f24..e298b107 100644
+--- a/src/open/endpoint.rs
++++ b/src/open/endpoint.rs
+@@ -883,6 +883,7 @@ impl Kernel {
+ mod compact_flat;
+ #[cfg(feature = "out-scratch-flat")]
+ mod out_scratch_flat;
++pub(super) use out_scratch_flat::Own;
+ 
+ #[cfg(feature = "a6b-endpoint-redesign")]
+ mod redesign {
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 3505582d..f379ef2b 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -494,8 +494,11 @@ impl Kernel {
+         scratch_out: &mut [u8],
+         #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
+     ) -> Option<[usize; 256]> {
+-        let tape = FlatSlice::create(scratch_out)?;
++        // sized-tape (research only)
++        let t0 = std::time::Instant::now();
++        let arm = if rank.is_some() { sized_probe::arm() } else { 0 };
+         let Kernel {
++            own,
+             #[cfg(feature = "elim-pair33")]
+             endpoint,
+             bands,
+@@ -514,9 +517,12 @@ impl Kernel {
+         #[cfg(not(feature = "retained-ranks"))]
+         let hdr_words = 4 * ns;
+         assert!(edges.len() >= hdr_words + nodes_words);
+-        #[cfg(feature = "atlas-elim-v6c")]
+-        assert!(255 <= tape.limit);
+         let (hdr, arena) = edges.split_at_mut(hdr_words);
++        own.fill(arm);
++        let Own { a: own_a, v: own_v } = own;
++        let arena = if arm >= 3 { &mut own_a[..] } else { arena };
++        let scratch_out = if matches!(arm, 2 | 3) { &mut own_v[..] } else { scratch_out };
++        let tape = FlatSlice::create(scratch_out)?;
+         let mut e = FlatSliceElim::<L> {
+             a: arena,
+             tape,
+@@ -678,8 +684,21 @@ impl Kernel {
+             };
+             #[cfg(not(all(feature = "elim-pair33", target_endian = "little")))]
+             {
+-                e.eliminate_plain(&mut remaining, &mut steps);
++                if arm == 0 || !sized_probe::eliminate(arm, &mut e, &mut remaining, &mut steps) {
++                    if arm != 0 {
++                        // the words did not fit: the constructor again, then the shipped kernel
++                        let (m, thick) = rank.unwrap();
++                        let (strips_raw, image) = hdr.split_at_mut(3 * ns);
++                        let limit = e.tape.limit;
++                        retained::rank_nodes_from_edges(
++                            ns, n, m, thin, thick, strips_raw, image, e.a, limit,
++                        );
++                        (e.tape.stop, e.tape.failed) = (256, false);
++                    }
++                    e.eliminate_plain(&mut remaining, &mut steps);
++                }
+             }
++            sized_probe::add(t0);
+             stats.steps = steps;
+             // blood-induction capture (research only): inputs and post-elimination state
+             if let Some((m, thick)) = rank {
+@@ -715,6 +734,7 @@ impl Kernel {
+         // `hdr` (`edges[0..hdr_words]`) is dead now that nodes are built; reuse for 4 KiB LONG dedup!
+         const LONG_TABLE: usize = 1024;
+         let (header, arena) = edges.split_at_mut(hdr_words);
++        let arena = if arm >= 3 { &mut own_a[..] } else { arena };
+         let (live, tail) = arena.split_at_mut(live_nodes_words);
+         let long_table = if header.len() >= LONG_TABLE {
+             header[..LONG_TABLE].fill(0);
+@@ -3870,3 +3890,97 @@ pub mod blood_probe {
+         state_hash(std::slice::from_raw_parts(a, alen), &tape)
+     }
+ }
++
++#[path = "out_scratch_flat/sized.rs"]
++pub mod sized;
++
++/// sized-tape (research only): memory of the arm's own, kept for the kernel's life like `edges`
++#[derive(Default)]
++pub(in crate::open) struct Own {
++    a: Vec<u32>,
++    v: Vec<u8>,
++}
++impl Own {
++    fn fill(&mut self, arm: u32) {
++        if matches!(arm, 2 | 3) && self.v.is_empty() {
++            self.v = vec![0; 524_320];
++        }
++        if arm >= 3 && self.a.is_empty() {
++            self.a = vec![0; 4 << 16];
++        }
++    }
++}
++
++/// sized-tape (research only). Arms: 0 shipped; 1 the sized kernel in the memory the block
++/// already owns (2^14 nodes in `edges`, 2^18 + 32 bytes of the output's tail); 2 a tape of
++/// 2^19 + 32 bytes a worker allocates, the arena in `edges`; 3 that tape and an arena of 2^16
++/// nodes, both allocated; 4 that arena, the tape as in 1.
++pub mod sized_probe {
++    use super::*;
++    use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
++
++    static ARM: AtomicU32 = AtomicU32::new(0);
++    static NS: AtomicU64 = AtomicU64::new(0);
++    static TAKEN: AtomicU64 = AtomicU64::new(0);
++    static BACK: AtomicU64 = AtomicU64::new(0);
++
++    pub(super) fn arm() -> u32 {
++        ARM.load(Relaxed)
++    }
++    pub(super) fn add(t0: std::time::Instant) {
++        NS.fetch_add(t0.elapsed().as_nanos() as u64, Relaxed);
++    }
++
++    /// Whether the arm's kernel finished; when it did not the arena is spoilt.
++    pub(super) fn eliminate<L: Links>(
++        arm: u32, e: &mut FlatSliceElim<'_, '_, L>, left: &mut u32, steps: &mut usize,
++    ) -> bool {
++        assert!(L::STRIDE == 4);
++        let out = match arm {
++            1 => run::<{ 1 << 14 }, { (1 << 18) + 32 }>(e, *left),
++            2 => run::<{ 1 << 14 }, { (1 << 19) + 32 }>(e, *left),
++            3 => run::<{ 1 << 16 }, { (1 << 19) + 32 }>(e, *left),
++            _ => run::<{ 1 << 16 }, { (1 << 18) + 32 }>(e, *left),
++        };
++        match out {
++            Some(o) if o[3] == 0 => {
++                (*left, *steps, e.tape.stop) = (o[0], o[1] as usize, o[2] as usize);
++                TAKEN.fetch_add(1, Relaxed);
++                true
++            }
++            _ => {
++                BACK.fetch_add(1, Relaxed);
++                false
++            }
++        }
++    }
++
++    fn run<const N: usize, const T: usize>(
++        e: &mut FlatSliceElim<'_, '_, impl Links>, rows: u32,
++    ) -> Option<[u32; 4]>
++    where
++        [u8; T]: sized::Bytes,
++    {
++        if e.nodes as usize > N || e.a.len() < 4 * N {
++            return None;
++        }
++        let v: &mut [u8; T] = e.tape.v.get_mut(..T)?.try_into().unwrap();
++        // SAFETY: `Node` is 16 bytes with `u32`'s alignment and no invalid values, and the
++        // arena holds `4 * N` words; the only unsafe code of the arm
++        let a = unsafe { &mut *e.a.as_mut_ptr().cast::<[sized::Node; N]>() };
++        let limit = e.tape.limit.min(T - 32) as u32;
++        let mut tape = sized::Tape { v, stop: 256, limit, failed: false };
++        Some(sized::induce::<32, N, [u8; T]>(a, &mut tape, rows))
++    }
++
++    #[no_mangle]
++    pub extern "C" fn mibz2_sized_arm(arm: u32) {
++        ARM.store(arm, Relaxed);
++    }
++    /// Since the last call: ns from before the tape to after the elimination, blocks the arm's
++    /// kernel finished, blocks it gave back.
++    #[no_mangle]
++    pub extern "C" fn mibz2_sized_take(out: &mut [u64; 3]) {
++        *out = [NS.swap(0, Relaxed), TAKEN.swap(0, Relaxed), BACK.swap(0, Relaxed)];
++    }
++}
