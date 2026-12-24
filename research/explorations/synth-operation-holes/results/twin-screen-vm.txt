@@ -1,0 +1,9 @@
+plain 167.597 ms probe 539.998 ms a pass (26567581 ranks); probe/plain 3.2133 [3.1600, 3.3283] over 10 rounds
+projected added cost 71.73 ms x1 on 10t_direct (STOP at >= 17.59): STOP
+
+# callgrind --branch-sim=yes, BLOCKS=14 ROUNDS=2 (each arm called 3 times), self counts
+Ir                   Bc                   Bcm                
+681,999,166 (100.0%) 165,122,478 (100.0%) 9,126,676 (100.0%)  PROGRAM TOTALS
+Ir                   Bc                   Bcm                 file:function
+486,828,457 (71.38%) 100,831,884 (61.06%) 6,125,860 (67.12%)  ???:twinscreen::probe 
+174,747,390 (25.62%)  44,111,445 (26.71%) 2,997,501 (32.84%)  ???:twinscreen::plain 
