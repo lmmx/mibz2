@@ -37,7 +37,8 @@ about 17.7 ms of wall at 11.05 ms per ns per row (`research/cost-map/results/i9-
 
 ## What a link holds, and what the band structure gives for free
 
-The shipped chase (`out_tail_tour::run_out_u16_v2_fast`, the default build's 8-lane loop) holds
+The shipped chase (`out_tail_tour::run_out_u16_const_bits::<17 | 18, 12>`, Rank 7b, enabled by
+`worker-kernel-stack` in the default build; `run_out_u16_v2_fast` is its 8-lane fallback) holds
 one register per lane, the current link `x = next | code << bits`. Each hop emits `x >> bits` and
 loads `links[x & mask]`. Wiring (`wire_fwd_edges_plain_avx2`) fills each band
 `edges[dst..dst+span]` with `queue | code << bits` in two `vpmaskmovd` stores. Bands are visited
@@ -73,7 +74,7 @@ needs 17–18 bits on 232 of 233 blocks (as `narrow-links` found).
 
 `screen.rs` (standalone `rustc --edition 2021 -C opt-level=3`; the `_pc` runs add
 `-C target-feature=+popcnt,+bmi2`) reads the real tables dumped by the census hook. It runs an
-eight-lane chase, mirroring the shipped loop's inner step, over five encodings of the same rows
+eight-lane chase, mirroring the inner step of `run_out_u16_v2_fast`, over five encodings of the same rows
 from the same eight starts:
 
 - **A**: the shipped 4 B link.
@@ -98,6 +99,12 @@ On this VM every table sits in its 2 MiB L2, so the screen isolates what each fo
 hop. It cannot show the footprint gain, which only the i9's 256 KiB L2 can. Even the free
 3-byte arm is slower here. The `lea` for `3·u` sits on the dependent chain, and about 3 in 64
 unaligned loads cross a cache line.
+
+The 8-lane harness understates the rebuild's cost in the shipped kernel. Rank 7b reaches 12
+lanes only by freeing the general registers spent on a dynamic shift and mask, and
+`wide-lane-chase` found 12 to be the spill-free limit (24 stack operations at 12 lanes without
+that). A per-lane source row adds 12 live registers, so the exact arms would spill there or fall
+back to 8 lanes.
 
 ## Projection against the rule
 

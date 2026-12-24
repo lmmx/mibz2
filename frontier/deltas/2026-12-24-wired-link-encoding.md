@@ -13,7 +13,7 @@ rows, and a literal's code is the F-bucket of its row. So a 3-byte link
 with no escape. A self-contained link still needs 26–30 bits on every block.
 
 The constructor screen ran on the real tables and both exact forms matched the shipped code
-stream on all 233 blocks. The rebuild needs the source row in each lane and costs
+stream on all 233 blocks. The rebuild needs the source row in each lane (12 more live registers in the shipped 12-lane chase, which is already at its spill-free limit) and costs
 +0.37–0.61 ns per hop (3 B) and +0.82 ns per hop (18-bit) on an L2-resident core, and the
 3-byte stride alone adds +0.13–0.19 ns. The free footprint gain the projector gives a 3/4-size
 table is −5.2% of walk time (generously −13% at ten workers). The best net is about 0.5% of a
