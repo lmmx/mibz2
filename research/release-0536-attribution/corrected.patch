@@ -1,0 +1,47 @@
+diff --git a/src/parallel.rs b/src/parallel.rs
+index dedf766e3a..e431788e04 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -3723,22 +3723,14 @@ pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+         let t = m.target.as_ref()?;
+         let pinned_min = from_cores(PAR_FUSED_PINNED_FROM_CORES).max(1);
+         let shared_min = from_cores(DIRECT_FROM_CORES).max(2);
+-        if pinned_one_a_core(threads, t) && threads >= pinned_min {
+-            Some(threads.min(t.phys).saturating_sub(1))
+-        } else if shared_cores(t) && t.phys >= shared_min {
+-            if threads >= shared_min {
+-                Some(threads.min(t.phys).saturating_sub(1).max(1))
+-            } else if (2..=PAR_FUSED_SPARE_TO_THREADS).contains(&threads) {
+-                // Spare-core parity (`bench-par-fused-lowt-i9`): matches `StreamDecoder`'s
+-                // extra scanner core without exceeding the physical core count; still fewer
+-                // OS threads than `StreamDecoder` (which also spawns a feeder thread).
+-                Some(threads.min(t.phys.saturating_sub(1)))
+-            } else {
+-                None
+-            }
+-        } else {
+-            None
+-        }
++        let shared = shared_cores(t) && t.phys >= shared_min;
++        // 2 and 3 threads keep one spare core (`bench-par-fused-lowt-i9`): the stream decoder's scanner
++        // has one too, and this is still fewer OS threads than it runs
++        let spare = shared && threads < shared_min && threads <= PAR_FUSED_SPARE_TO_THREADS;
++        let admitted = (pinned_one_a_core(threads, t) && threads >= pinned_min)
++            || (shared && threads >= shared_min)
++            || (spare && threads >= 2);
++        admitted.then(|| threads.min(t.phys) - usize::from(!spare))
+     }
+     #[cfg(not(feature = "par-fused"))]
+     {
+@@ -3750,10 +3742,7 @@ pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+ pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+     #[cfg(feature = "par-fused")]
+     {
+-        let min_threads = from_cores(PAR_FUSED_PINNED_FROM_CORES)
+-            .min(from_cores(DIRECT_FROM_CORES))
+-            .max(1);
+-        if FORCED.with(|c| c.get()).is_some() || threads < min_threads || !general_kernels(k) {
++        if FORCED.with(|c| c.get()).is_some() || threads == 0 || !general_kernels(k) {
+             return None;
+         }
+         pool_workers(threads, k, &Machine::here())

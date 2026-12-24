@@ -1,0 +1,11 @@
+[package]
+name = "symbol-counted-jumps"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[profile.release]
+debug = true
+codegen-units = 1

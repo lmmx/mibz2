@@ -41,7 +41,7 @@ log shows it.
 
 ## External pre-commit availability
 
-The Test workflow runs `pre-commit (all files)` at the candidate head using the
+The Pre-commit workflow runs `pre-commit (all files)` at every pushed head using the
 repository configuration and its pinned bundled tools. It retains all configured
 pre-commit-stage hooks except `ci.skip` (currently ty, covered by Test/typing),
 all-files scope, and nonzero exits for hook failures or modifications. Commit-message
