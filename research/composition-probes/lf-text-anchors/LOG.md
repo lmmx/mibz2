@@ -668,3 +668,28 @@ quartet-with-count streams match libbzip2. The invalid mark, missing
 count and mismatching block and stream checksums agree on error kind,
 block and bit with decode_parallel. Every case except the invalid
 mark reaches the candidate. Details in data/marked-*.tsv.
+
+### L proof check, shared prefixes
+
+The unconditioned tile bound at the end of THEORY.md grants an empty
+tile zero construction cost. It also ignores how a decision to pass
+a prefix in a tile forces *other* rows with that prefix to pass it.
+Sharpen the same L tariff and proof, keeping the same policy selections
+and no new design, pairs or eligibility. For the subclass with
+k(x)>v decided by the v-step run itinerary, every entire v-step
+cylinder containing an in-tile prefix must extend. Assign its split
+cost uniformly to the starts in that cylinder, always rounding down.
+Charge compulsory base cuts separately. Test both the cut-only charge
+and base-probe ownership by nearer D (ties towards the next D), where
+a previous D can cover an interior position through forward seeds.
+Use both old base prices with fixed query charge, H=8,16,32,64,128.
+Check all primitive small columns and all admissible clocks on tiny
+cycles against direct activation and exact exposure. Compare to the
+old lower bounds and all L observations on all splits. Predict this
+closes the 0.9192 room at H=32 and 4.45 but not H=128 and 1.33.
+Do not add the two bounds or change the registered policies. Up to
+2,000 further CPU seconds inside L's existing 3,900 s allocation,
+one pass per set and one repair if invalid, no fresh timing claim.
+Checker note: balance C's subqueries through ceil(n/32) full trees,
+so counts at d < 32 can include up to (32/d) ceil(n/32) − ceil(n/d)
+more keys than B. Checked exact equality at d = 32.
