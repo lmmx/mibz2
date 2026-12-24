@@ -40,7 +40,9 @@ def ratios(res, grp, K):
     g = s("g_l1") + s("g_l2") + s("g_miss")
     sp = [r for r in rows if "spell" in r]
     extra_miss = (sum(r["spell"]["l1miss_contr"] - r["spell"]["l1miss_orig"] for r in sp) / m) if sp else None
+    lit = sum(r["lit"] * r["m"] for r in rows) / m
     return dict(P=s("pulled") / m, E=s("rows_elig") / m, Eb=s("rows_elig_bands") / m, bands_per_row=bands / m,
+                X=s("rows_excl") / m, LIT=lit, RUNS=s("runs") / m,
                 LB=s("lit_bands") / bands, BE=s("bands_elig") / bands, SE=s("seg_elig") / bands,
                 BWP=s("bands_with_pull") / bands, MP=s("mint_pairs") / bands, MW=s("mint_words") / bands,
                 G=1 + s("elig_lit_blocked") / s("pulled"), Lp=s("lines_pulled") / s("pulled"),
@@ -53,21 +55,23 @@ def price(r, grp, variant):
     B = BANDS_X1 / M_X1 if grp == "x1" else r["bands_per_row"]
     P, E = r["P"], r["E"]
     it = {}
-    # 1. LitMap at seal: one bit range per literal band, the per-block clear of m/8 bytes, and a 1K-entry
-    #    two-level F table per block (F of a row = its ret_start bucket; about 1 us a block, 233 blocks)
-    ftab = 233 * 1.0e3 / M_X1
-    it["litmap + F table (seal)"] = (r["LB"] * B * 1.0 + 0.125 * 0.006 + ftab * 0.5,
-                                     r["LB"] * B * 2.0 + 0.125 * 0.05 + ftab)
-    # 2. descending-rank bucket order (a permutation of the 256-bucket loop); locality effect UNKNOWN
+    # Design: the wiring visits byte buckets in descending rank and sets the P bits of a bucket's literal
+    # bands once the bucket is wired. Then P[t] = 1 exactly when t is a literal row whose bucket F(t) outranks
+    # the current bucket a, i.e. P[t] alone is the eligibility test: no per-band F lookup or rank compare.
+    # 1. LitMap (P bits) in wiring: the per-block clear of m/8 bytes and one bit range per literal band
+    it["P bits (clear + set)"] = (r["LB"] * B * 1.0 + 0.125 * 0.006, r["LB"] * B * 2.0 + 0.125 * 0.05)
+    # 2. descending-rank bucket order (a permutation of the 256-bucket loop; aa_band_starts become per-byte
+    #    ranges); locality effect UNKNOWN
     it["bucket order"] = (0.0, 0.5e6 / M_X1)
-    # 3. band classification: F of the first and last target (two F-table loads), rank compares, a lane
-    #    mask per segment (branch-free), and one data-dependent branch "any eligible lane" per band
-    nb = B if variant == "all" else r["LB"] * B   # litsrc: only literal bands (a seal-time list per byte)
-    it["band classification"] = (nb * (1.5 + 0.10 * BR), nb * (3.0 + 0.30 * BR))
-    # 4. P bit gather and test on every row of a band that has an eligible segment (ineligible segments of
-    #    such a band run with a zero mask)
-    Eb = r["Eb"]
-    it["P test"] = (Eb * GATHER_EL[0], Eb * GATHER_EL[1])
+    # 3. band mask: inline cap (len(w) <= 15) and the quartet-suffix flag, broadcast branch-free
+    nb = B if variant == "all" else r["LB"] * B   # litsrc: only literal bands run the pull pass
+    it["band mask"] = (nb * 0.3, nb * 0.6)
+    # 4. P bit gather and test on every row of a band that passes the mask (all sources: every non-excluded
+    #    row; litsrc: the rows of literal bands), plus the "any P lane in this 8-row group" branch, which
+    #    mispredicts about once a run of pulls (floor 0.2, realistic 0.5 a run)
+    rows_tested = (1 - r["X"]) if variant == "all" else r["LIT"]
+    it["P test"] = (rows_tested * GATHER_EL[0] + r["RUNS"] * 0.2 * BR,
+                    rows_tested * GATHER_EL[1] + r["RUNS"] * 0.5 * BR)
     # 5. edges[t] gather + blend for every P lane (pulled and blocked); realistic = L249's measured patch
     gfl = P * (r["G"] * GATHER_EL[0] + r["Lp"] * (1 - r["l1"]) * LINE_FLOOR)
     greal = P * (L249_PATCH + (r["G"] - 1) * GATHER_EL[1])
