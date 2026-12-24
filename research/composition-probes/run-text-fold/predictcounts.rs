@@ -411,3 +411,80 @@ pub fn verify_cuts(
     assert!(lab.cuts == expected);
     lab.tally(&src, pre)
 }
+
+#[cfg(lifting)]
+pub mod interrupted {
+    use super::*;
+    pub struct Audit {
+        s: Source,
+        lab: Lab,
+    }
+    impl Audit {
+        pub fn new(r: &[u16], n: u32, p: u32, text: &[u8]) -> Self {
+            Self {
+                s: Source::new(r, n, p, text),
+                lab: Lab::default(),
+            }
+        }
+        pub fn evaluate(&mut self, cuts: &[u32], colours: &[u8], matched: u32) -> [usize; 21] {
+            let lab = &mut self.lab;
+            let s = &self.s;
+            lab.first(s.n);
+            assert_eq!(cuts[0], 0);
+            assert_eq!(cuts[cuts.len() - 1], s.n);
+            assert_eq!(colours.len() + 1, cuts.len());
+            lab.cuts.clear();
+            lab.cuts.extend_from_slice(cuts);
+            lab.a.clear();
+            lab.contacts = 0;
+            lab.groups = 0;
+            for (j, pair) in cuts.windows(2).enumerate() {
+                assert!(pair[0] < pair[1]);
+                lab.owner[pair[0] as usize..pair[1] as usize].fill(j as u32);
+            }
+            let mut run = 0;
+            let mut selected = 0;
+            let mut seen = [usize::MAX; 256];
+            for (i, g) in cuts.windows(2).enumerate() {
+                let mut x = g[0];
+                let c = colours[i] as usize;
+                let mut lo = NONE;
+                let mut hi = 0;
+                let mut mark = false;
+                while x < g[1] {
+                    let a = s.runs[run];
+                    let y = g[1].min(a.e);
+                    lab.contacts += 1;
+                    if seen[a.c] != i {
+                        seen[a.c] = i;
+                        lab.groups += 1
+                    }
+                    if a.c == c {
+                        let t = x.wrapping_add(a.delta);
+                        if lo == NONE {
+                            lo = t;
+                            hi = t
+                        }
+                        assert_eq!(hi, t);
+                        hi += y - x;
+                        selected += y - x;
+                        mark |= x <= s.p && s.p < y;
+                    }
+                    x = y;
+                    run += usize::from(x == a.e);
+                }
+                assert!(hi > lo);
+                let j = lab.owner[lo as usize];
+                assert_eq!(j, lab.owner[hi as usize - 1]);
+                let mass = hi - lo - u32::from(mark);
+                lab.a.push(Pred {
+                    c,
+                    mass,
+                    to: if mass == 0 { NONE } else { j },
+                })
+            }
+            assert_eq!(selected, matched);
+            lab.tally(s, [0; 3])
+        }
+    }
+}

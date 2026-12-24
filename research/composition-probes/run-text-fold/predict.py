@@ -35,8 +35,11 @@ def classify(R,k,B):
         cells=sorted(cuts)
 
 
-def prepare(R,p,k,B):
-    cells,rows=classify(R,k,B)
+def prepare(R,p,k,B,supply=None):
+    if supply is not None:
+        cells,rows,colours=supply
+    else:
+        cells,rows=classify(R,k,B)
     if not 0<=p<cells[-1]:raise ValueError('origPtr')
     links={}
     labels={}
@@ -44,7 +47,7 @@ def prepare(R,p,k,B):
     for i,contacts in enumerate(rows):
         freq=Counter()
         for s,t,w,c in contacts:freq[c]+=w
-        a=min(freq,key=lambda c:(-freq[c],c))
+        a=min(freq,key=lambda c:(-freq[c],c)) if supply is None else colours[i]
         u=v=None
         m=0
         for s,t,w,c in contacts:
@@ -78,8 +81,8 @@ def prepare(R,p,k,B):
     return cells,rows,links,labels,order,height
 
 
-def build(R,p,k,B,show=False):
-    cells,rows,links,labels,order,height=prepare(R,p,k,B)
+def build(R,p,k,B,show=False,supply=None):
+    cells,rows,links,labels,order,height=prepare(R,p,k,B,supply)
     incoming=defaultdict(list)
     terminal=[]
     parts=[]
@@ -127,8 +130,8 @@ def build(R,p,k,B,show=False):
     return cells[-1],sorted(terminal),sorted(parts),book
 
 
-def decode(R,p,k,B,show=False):
-    n,terminal,parts,book=build(R,p,k,B,show)
+def decode(R,p,k,B,show=False,supply=None):
+    n,terminal,parts,book=build(R,p,k,B,show,supply)
     done=bytearray()
     T=[r[0] for r in terminal]
     P=[r[0] for r in parts]

@@ -37,7 +37,9 @@ rustc --edition=2021 -C opt-level=3 -C overflow-checks=yes -C debug-assertions=y
 "$root/target/check-trie"
 rustc --cfg tree --edition=2021 -C opt-level=3 -C overflow-checks=yes -A unused -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib branchcounts.rs -o "$root/target/census-branch"
 "$root/target/census-branch"
-for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped subsets fringe starts quads peel predict branchcuts; do
+rustc --cfg lifting --edition=2021 -C opt-level=3 -C overflow-checks=yes -A unused -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib liftcounts.rs -o "$root/target/census-lift"
+"$root/target/census-lift"
+for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped subsets fringe starts quads peel predict branchcuts lift; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done
