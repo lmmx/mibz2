@@ -126,7 +126,7 @@ impl Ribbons {
         let (label, middle) = (ease(t, 6.9, 7.4), (from + to + width) / 2.0);
         fframes::svgr!(<g opacity={shown}>
             <rect x={from - 3.0} y={above.0} width={width + 6.0} height={above.1} rx="7" fill="none" stroke={RED} stroke-width="5" />
-            <path d={line} fill="none" stroke={RED} stroke-width="3" stroke-dasharray="3 10" opacity={1.0 - ease(t, 3.3, 3.9)} />
+            {(seen > 0.01).then(|| fframes::svgr!(<path d={line} fill="none" stroke={RED} stroke-width="3" stroke-dasharray="3 10" opacity={1.0 - ease(t, 3.3, 3.9)} />))}
             <rect x={to - 3.0} y={below.0} width={width + 6.0} height={below.1} rx="7" fill="none" stroke={RED} stroke-width="5" opacity={ease(t, 2.5, 3.0)} />
             <g opacity={ghost}>
                 <rect x={x - 3.0} y={below.0} width={width + 6.0} height={below.1} rx="7" fill="none" stroke={INK} stroke-width="3"

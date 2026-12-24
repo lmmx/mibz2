@@ -2,13 +2,15 @@
 //!
 //! Every frame is a function of the recorded traces in `fixtures/` and the scene's clock.
 
+pub mod figures;
 pub mod kit;
 pub mod scenes;
+pub mod seen;
 pub mod trace;
 pub mod words;
 
 use fframes::{AudioMap, Color, Duration, FFramesContext, Frame, Scene, Scenes, Svgr, Video, include_media_dir};
-use kit::act::{Entry, Shot};
+use kit::act::{Act, Entry, Shot};
 use kit::look::PAPER;
 use kit::stage::World;
 use std::sync::Arc;
@@ -31,6 +33,11 @@ macro_rules! film {
 
             fn shots(&self) -> Vec<&dyn Scene> {
                 vec![$(&self.$field),+]
+            }
+
+            /// The pictures at `t` seconds into each scene, without the captions; none past a scene's end.
+            pub fn drawn(&self, t: f32) -> Vec<Option<Svgr<'_>>> {
+                vec![$((t < self.$field.0.seconds()).then(|| self.$field.0.draw(t))),+]
             }
 
             /// Every scene's name, times and words, for the transcript and the chapter list.

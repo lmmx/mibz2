@@ -1,6 +1,7 @@
 # Evidence ledger
 
 What the film depicts, where its figures come from, and where a picture is simpler than the program.
+[`FIGURES.md`](FIGURES.md) lists every number on screen with its source; a test holds the pictures against it.
 
 ## The release
 
@@ -40,6 +41,7 @@ recomputes each figure from the raw runs on the repository's `evidence` branch a
 | in-memory reader at 1 to 4 threads, new against old | 0.5.36's and 0.5.35's routes | from building the reader to the last block lent | `par-fused-lowt-i9/run-20261224T032225Z` |
 | streaming reader, new against old | 0.5.36 and 0.5.35 | the whole process, reading the file and hashing | `release-scaling/run-20261224T134153Z` |
 | page faults | 0.5.35, the same route | one call | `contended-first-touch/run-20261223T164557Z` |
+| the wait for one row, 60 cycles | none: a memory probe | loads that each need the last one's answer, over 4 MiB, the other cores idle: 11.34 ns at 5.294 GHz | `distillate-i9/run-20261218T105848Z` |
 | one scanner's time, the 1 : 5.5 of reading and working, the shares of one thread's cycles | **0.5.33** | cycle counters around each stage | `research/cost-map/results/i9-stage-counters.json` |
 
 Two clocks are never put on one axis. For the smallest file the project's own page gives 2.88 GB/s for `decode_parallel`

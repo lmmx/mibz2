@@ -278,6 +278,7 @@ pub struct Bench {
     pub whole: Whole,
     pub changed: Changed,
     pub touch: Touch,
+    pub load: Load,
     pub process: Process,
     pub costs: Costs,
 }
@@ -338,6 +339,15 @@ pub struct Touch {
     pub page_faults: usize,
     pub output_pages: usize,
     pub pool_page_faults: usize,
+}
+
+/// A load that needs the last one's answer, in a table a little larger than a full block's.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Load {
+    pub bytes: usize,
+    pub nanoseconds: f32,
+    pub cycles: f32,
+    pub clock_ghz: f32,
 }
 
 #[derive(Debug, Clone, Deserialize)]

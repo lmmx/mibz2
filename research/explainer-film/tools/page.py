@@ -20,8 +20,10 @@ PAGE = CRATE.parents[1] / "docs" / "site" / "concepts" / "film.md"
 
 
 def words():
-    target = Path(os.environ.get("CARGO_TARGET_DIR", CRATE / "target"))
-    return json.loads(subprocess.run([target / "release" / "words", "json"], check=True, capture_output=True, text=True).stdout)
+    tool = Path(os.environ.get("CARGO_TARGET_DIR", CRATE / "target")) / "release" / "words"
+    if not tool.exists():
+        sys.exit(f"{tool} is missing: build it with `cargo build --release --bin words` in {CRATE}")
+    return json.loads(subprocess.run([tool, "json"], check=True, capture_output=True, text=True).stdout)
 
 
 def clock(seconds):

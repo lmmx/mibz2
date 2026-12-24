@@ -1,5 +1,6 @@
 [
   { "name": "poster", "at": "Opening@7.3s" },
+  { "name": "card", "at": "Opening@7.3s", "card": true },
   { "name": "arrange", "at": "Arrange@16s", "crop": "60,30,1800,880" },
   { "name": "unpack", "at": "Unpack@9s", "crop": "60,30,1800,880" },
   { "name": "walk", "at": "Walk@24s", "crop": "60,30,1800,880" },

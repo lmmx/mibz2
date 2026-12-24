@@ -11,7 +11,8 @@ builds it or depends on it.
 |---|---|
 | [`STORYBOARD.md`](STORYBOARD.md) | the picture language, and what happens in every scene |
 | [`SCRIPT.md`](SCRIPT.md) | the narration script beside the captions, with times |
-| [`EVIDENCE.md`](EVIDENCE.md) | where every figure comes from, what is illustrative, and where the picture simplifies |
+| [`EVIDENCE.md`](EVIDENCE.md) | the release shown, what is illustrative, where the benchmarks come from, and where the picture simplifies |
+| [`FIGURES.md`](FIGURES.md) | every number on screen, and its source |
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
 | `trace/` | the Python that writes and checks them; it uses only the standard library |
 | `src/kit/` | the shared parts: rails, ribbons, the exchange, the text line, captions, the pictures scenes hand over |
@@ -48,7 +49,8 @@ A scene is one file. Change it, build, look at single frames.
 
     python3 trace/check_fixtures.py             # the traces against libbz2, brute force and each other
     python3 trace/make_bench.py --check         # the benchmark figures against the raw runs they come from
-    cargo test --release                        # captions can be read; the film's replays end where the traces do
+    cargo test --release                        # reads the pictures: every number has a source, captions can be read,
+                                                # and the film's replays end where the traces do
 
 `make_bench.py` reads the repository's `evidence` branch (`git fetch origin evidence`). `trace/make_fixtures.py` writes the
 traces again. For the genuine block it needs the benchmark corpus: `bash bench/corpus.sh`, at the top of the repository,

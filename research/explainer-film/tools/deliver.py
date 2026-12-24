@@ -1,6 +1,6 @@
 """Make everything that is handed over, from the compiled film.
 
-    python3 tools/deliver.py OUT              # film, chapters, stills, poster
+    python3 tools/deliver.py OUT              # film, chapters, stills, poster, preview card
     python3 tools/deliver.py OUT --master M   # the same, from a master rendered earlier
     python3 tools/deliver.py OUT --stills     # only the still pictures
 
@@ -61,7 +61,8 @@ def film_and_chapters(master, out, words):
     for k, c in enumerate(chapters, 1):
         part = folder / f"{k}-{slug(c['name'])}.mp4"
         length = c["end"] - c["start"]
-        ffmpeg("-ss", f"{c['start']:.3f}", "-i", film, "-t", f"{length:.3f}", "-map", "0:v:0", "-c", "copy",
+        # Counted in frames: cut by time, a copy also takes the first frames of the next chapter, which are stored early
+        ffmpeg("-ss", f"{c['start']:.3f}", "-i", film, "-frames:v", round(length * 30), "-map", "0:v:0", "-c", "copy",
                "-map_chapters", "-1", "-metadata", f"title={c['name']}", "-movflags", "+faststart", part)
         found = seconds(part)
         if abs(found - length) > 1e-3:
@@ -82,8 +83,13 @@ def stills(film, out):
         made = list(spare.glob("*.png"))
         if len(made) != 1:
             sys.exit(f"{s['name']}: expected one picture at {s['at']}, found {len(made)}")
-        ffmpeg("-i", made[0], "-c:v", "libwebp", "-lossless", "1", "-compression_level", "6", folder / f"{s['name']}.webp")
-        made[0].rename(folder / f"{s['name']}.png")
+        if s.get("card"):
+            # What a link to the page shows: 1200 x 630, without the frame's empty edges
+            ffmpeg("-i", made[0], "-vf", "scale=1200:675:flags=lanczos,crop=1200:630:0:18", folder / f"{s['name']}.png")
+            made[0].unlink()
+        else:
+            ffmpeg("-i", made[0], "-c:v", "libwebp", "-lossless", "1", "-compression_level", "6", folder / f"{s['name']}.webp")
+            made[0].rename(folder / f"{s['name']}.png")
         spare.rmdir()
 
 

@@ -32,6 +32,11 @@
    "sha256": "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
    "what": "page faults of one decode_parallel call, v0.5.35, whose route is v0.5.36's at this size"
   },
+  "load": {
+   "path": "distillate-i9/run-20261218T105848Z.tar.gz",
+   "sha256": "b0d5f0f30f8dd99289aa3150d33950b0102e5fcbaf6e26dad0ada2fcba51d40e",
+   "what": "loads that each need the last one's answer, at random places in tables of several sizes"
+  },
   "stages": {
    "path": "research/cost-map/results/i9-stage-counters.json",
    "sha256": "ef3b548090bdfadcee3bb5268341dde7648c9c5df12cddc4c8b836202754d049",
@@ -119,6 +124,12 @@
   "page_faults": 218329,
   "output_pages": 204786,
   "pool_page_faults": 4232
+ },
+ "load": {
+  "bytes": 4194304,
+  "nanoseconds": 11.34,
+  "cycles": 60.0,
+  "clock_ghz": 5.294
  },
  "process": {
   "copies": 1,

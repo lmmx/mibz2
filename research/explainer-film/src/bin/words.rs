@@ -1,24 +1,38 @@
 //! The film's words and times, from the same cues that the pictures use.
 //!
 //! `words script` prints the narration script, `words chapters` the chapter list as FFmpeg reads it,
-//! and `words json` both for a web page.
+//! and `words json` both for a web page. `words seen` lists every line on screen with its times, read off
+//! the pictures, and `words figures` where each figure among them comes from.
 
 use mibz2_film::Film;
+use mibz2_film::figures::table;
 use mibz2_film::kit::act::Entry;
 use mibz2_film::kit::caption::plain;
+use mibz2_film::seen::said;
 use mibz2_film::trace::Trace;
 use mibz2_film::words::{TITLE, chapters, script};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    let entries = Film::new(Trace::load()).entries();
+    let film = Film::new(Trace::load());
+    let entries = film.entries();
     let kind = std::env::args().nth(1).unwrap_or_default();
     match kind.as_str() {
         "script" => print!("{}", script(&entries)),
         "chapters" => print!("{}", metadata(&entries)),
         "json" => println!("{}", json(&entries)),
+        "figures" => print!("{}", table(&Trace::load())),
+        "seen" => {
+            for (scene, lines) in said(&film, 0.1) {
+                let mut lines: Vec<_> = lines.into_iter().collect();
+                lines.sort_by(|a, b| a.1.0.total_cmp(&b.1.0));
+                for (line, (from, to)) in lines {
+                    println!("{scene}\t{from:.1}\t{to:.1}\t{line}");
+                }
+            }
+        }
         _ => {
-            eprintln!("usage: words script|chapters|json");
+            eprintln!("usage: words script|chapters|json|seen|figures");
             return ExitCode::FAILURE;
         }
     }

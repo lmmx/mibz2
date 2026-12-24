@@ -1,4 +1,5 @@
 ---
+image: assets/film/card.png
 description: "A silent seven-minute film of how mibz2 0.5.36 undoes bzip2's sort, with chapters, still pictures and a text account that says everything it shows."
 ---
 
@@ -119,7 +120,7 @@ The film has its own plain words for things that these pages and the source call
 
 ## Where the figures come from {#evidence}
 
-Every number, letter and line in the film is computed from recorded traces, and nothing was drawn by hand. The small text follows the shipped rule exactly, but mibz2 would not build this map for so small a block; the real block is one that it does build it for. The [evidence ledger](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/EVIDENCE.md) lists the source of each figure and every place where a picture is simpler than the program. The [film's source](https://github.com/lmmx/mibz2/tree/master/research/explainer-film) is a Rust crate that nothing in mibz2 depends on.
+Every number, letter and line in the film is computed from recorded traces, and nothing was drawn by hand. The small text follows the shipped rule exactly, but mibz2 would not build this map for so small a block; the real block is one that it does build it for. The [evidence ledger](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/EVIDENCE.md) says what was measured, on which version and by which clock, and lists every place where a picture is simpler than the program. The [table of figures](https://github.com/lmmx/mibz2/blob/master/research/explainer-film/FIGURES.md) gives the source of every number on screen, and a test reads the pictures and compares. The [film's source](https://github.com/lmmx/mibz2/tree/master/research/explainer-film) is a Rust crate that nothing in mibz2 depends on.
 
 ## Transcript {#transcript}
 
@@ -132,7 +133,7 @@ Every number, letter and line in the film is computed from recorded traces, and 
 | time | narrator | on screen |
 |---|---|---|
 | 0:00 | Undoing bzip2's sort is a walk through the text, step by step. | An ordinary decoder walks this text in 33 steps. |
-| 0:04 | mibz2 makes the same journey in six hops. Here is how. | mibz2 needs six hops. This is how it finds them. |
+| 0:04 | mibz2 makes the same journey in six hops. Here is how. | mibz2 crosses it in six hops. This is how. |
 
 **How bzip2 arranges a text**
 
@@ -140,12 +141,12 @@ Every number, letter and line in the film is computed from recorded traces, and 
 |---|---|---|
 | 0:09 | bzip2 shortens long repeats first: six exclamation marks become four, and a count. | First, long repeats: four equal letters, then a count. |
 | 0:14 | Then it writes out every rotation of the text and sorts them, like words in a dictionary. | Write out every rotation, then sort them. |
-| 0:21 | Rows that begin alike stand together. These six begin with n, and each follows an a. | Rows that begin alike tend to follow the same letter. |
+| 0:21 | Rows that begin alike stand together. These six begin with n, and each follows an a. | Rows that begin alike often have the same letter before them. |
 | 0:26 | Only the last column is kept, and the number of the text's own row: fourteen. | Keep only the last column, and row number 14. |
 | 0:31 | Its runs are cheap to write: sixty-six bits in all. | Its runs pack into 66 bits. |
 | 0:35 | Decoding begins with those bits. A table says where each code ends. | To decode, read one code at a time. |
-| 0:40 | Most codes pick a letter by its place in a list. It is written, and moves to the front. | A code picks a letter from the list. The letter moves to the front. |
-| 0:46 | Two codes, A and B, are digits of a count: write the front letter again, that many times. | Codes A and B repeat the front letter. |
+| 0:40 | Most codes name a place in a list. Its letter is written, and moves to the front. | A code picks a letter from the list. The letter moves to the front. |
+| 0:45 | Two codes, A and B, are digits of a count: write the front letter again, that many times. | Codes A and B count repeats of the front letter. |
 | 0:53 | A real block has several code tables. A list says which one serves each fifty codes. | In a real block, the code table can change every 50 codes. |
 | 0:58 | And here is the last column again. It is not the text yet. | This is the last column again, not yet the text. |
 
@@ -158,7 +159,7 @@ Every number, letter and line in the film is computed from recorded traces, and 
 | 1:16 | Start at row fourteen, the text's own row. Follow its line down to the same letter. | Start at row 14. Follow the line down, and write the letter. |
 | 1:21 | That letter belongs to the next row. Go straight up, and follow the next line. Every step writes one letter. | Then straight up, and down the next line. |
 | 1:31 | Thirty-three steps visit every row once, and write the text in reading order. | 33 steps write the 33 letters, in order. |
-| 1:36 | In memory, the diagram is one table. An entry packs the next row's number with this row's letter. | In memory, each row is one number: the next row, and its letter. |
+| 1:36 | In memory, the diagram is one table. An entry packs the next row's number with this row's letter. | In memory, each row is one number: the next row, and a letter. |
 | 1:42 | The walk jumps all over the table, and each load has to wait for the last. | The next address is inside the answer, so each step waits. |
 | 1:47 | lbzip2 expands counts and updates the checksum during that wait, and decodes a block on every thread. | lbzip2 works during the wait, and decodes many blocks at once. |
 | 1:52 | But within each block, every row still gets a visit of its own. | Still, every row gets a visit of its own. |
@@ -222,7 +223,7 @@ Every number, letter and line in the film is computed from recorded traces, and 
 | 5:22 | In the real block, one row in ten is kept, and the table shrinks with them. | A real block: of 899,931 rows, 89,874 are kept. |
 | 5:27 | Five hops in six write one letter. But one in thirteen writes a long word: most of the text. | Most hops write one letter. 7.5% of them write 86% of the text. |
 | 5:34 | This word of 320 letters is stored once and written 161 times. | These 320 letters are written 161 times. |
-| 5:39 | On one thread, building the map takes 29 per cent of the time; following it, 26. | On one thread, building the map costs more than following it. |
+| 5:39 | Building the map takes 29 per cent of one thread's time; following it and writing, 26. | On one thread, building the map costs more than following it. |
 | 5:44 | A tenth of the steps is not a tenth of the time. Every byte is still unpacked, written and checked. | Ten times fewer steps is not ten times faster: every byte is still unpacked, written and checked. |
 
 **Three ways to call it**
@@ -236,7 +237,11 @@ Every number, letter and line in the film is computed from recorded traces, and 
 | 6:14 | One large result needs new memory, touched page by page. A reader reuses a few small buffers. | One large result also needs new memory, page by page. |
 | 6:19 | These are sizes, not thread counts: one, four and eight copies of the same file. | ×1, ×4, ×8: the same file, once, four and eight times over. |
 | 6:25 | Past one gibibyte, the old version started again. The new one does not. | Past 1 GiB, 0.5.35 had to start again. 0.5.36 does not. |
-| 6:30 | A pipe, a socket or a file: BzReader parallel. The whole file in memory: parallel in memory. One contiguous result: decode parallel, with memory for all of it, and nothing to read until it is done. One thread: BzReader new. And if your program pushes the data in: StreamDecoder. |  |
+| 6:31 | A pipe, a socket or a file: BzReader parallel. |  |
+| 6:34 | The whole file in memory: parallel in memory. |  |
+| 6:37 | One result in one piece: decode parallel. Nothing to read until it is done. |  |
+| 6:43 | One thread: BzReader new. |  |
+| 6:45 | And if your program pushes the data in: StreamDecoder. |  |
 | 6:52 | A return word: the text between two kept rows. | A return word is the text between two kept rows. |
 
 </details>

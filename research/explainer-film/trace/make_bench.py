@@ -59,6 +59,11 @@ BUNDLES = {
         "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
         "page faults of one decode_parallel call, v0.5.35, whose route is v0.5.36's at this size",
     ),
+    "load": (
+        "distillate-i9/run-20261218T105848Z.tar.gz",
+        "b0d5f0f30f8dd99289aa3150d33950b0102e5fcbaf6e26dad0ada2fcba51d40e",
+        "loads that each need the last one's answer, at random places in tables of several sizes",
+    ),
 }
 STAGES = "research/cost-map/results/i9-stage-counters.json"
 COPY = 209_700_196  # decoded bytes of one copy of the corpus
@@ -170,6 +175,10 @@ def make() -> dict:
     calls = [r for r in calls if r["mode"] == "insitu" and r["threads"] == 10]
     assert {r["len"] for r in calls} == {4 * COPY}
 
+    probe = next(v for k, v in bundle("load").items() if k.endswith("m2/default-k1-probe.tsv")).decode().splitlines()
+    clock = float(re.search(r"clock: ([\d.]+) GHz", probe[0])[1])
+    load = next(dict(zip(probe[1].split("\t"), r.split("\t"))) for r in probe[2:] if r.startswith(f"{4 << 20}\t"))
+
     s = json.loads((REPO / STAGES).read_text())
     one, ten = s["builds"]["default"]["1t"], s["builds"]["default"]["10t_stream"]
     share = {k: v["cycle_share_pct"] for k, v in one["roles"]["all"]["stages"].items()}
@@ -216,6 +225,13 @@ def make() -> dict:
             "page_faults": round(st.median(r["minflt"] for r in calls)),
             "output_pages": -(-4 * COPY // 4096),
             "pool_page_faults": round(st.median(r["minflt"] for r in pool4)),
+        },
+        # One load in a 4 MiB table, a little more than a full block's, the other cores idle
+        "load": {
+            "bytes": int(load["bytes"]),
+            "nanoseconds": float(load["ns_median"]),
+            "cycles": float(load["cycles_median"]),
+            "clock_ghz": clock,
         },
         # One copy, from the file, the whole process: milliseconds at 1, 2, 4, 8 and 10 threads
         "process": {
