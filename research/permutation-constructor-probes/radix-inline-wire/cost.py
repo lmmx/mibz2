@@ -48,7 +48,21 @@ def expand(c):
     return (c % 16,) + expand((c - 16) // 16)
 
 
+def check_add_pair():
+    # R uses 96 codes for singles, then 96 disjoint slabs of width 96.
+    # Since g already packs (j, c), translation leaves j unchanged.
+    for bits in range(1, 19):
+        mask = (1 << bits) - 1
+        for d, c in product(range(96), repeat=2):
+            g = (c << bits) | mask
+            new = g + ((d + 1) * 96 << bits)
+            assert (new & mask) == mask
+            assert divmod((new >> bits) - 96, 96) == (d, c)
+            assert (new >> bits) < 9312 < 9408
+
+
 def validate():
+    check_add_pair()
     for c in range(272):
         for d in range(16):
             assert expand(16 + d + 16 * c) == (d,) + expand(c)
@@ -84,21 +98,21 @@ def validate():
     return checked
 
 
-def read_rows(path):
+def read_rows(path, rescue=False):
     with (MAP / "results/block-costs.tsv").open() as f:
         blocks = [b for b in csv.DictReader(f, delimiter="\t") if int(b["is_open"])]
     rows = [list(map(int, line.split())) for line in path.read_text().splitlines()]
     assert len(rows) == len(blocks) == 233
     for row, b in zip(rows, blocks, strict=True):
         m, bands, dictionary, bits, mark = row[:5]
-        assert len(row) == 49 and min(row[13:]) > 0
+        assert len(row) == (33 if rescue else 49) and min(row[9 if rescue else 13:]) > 0
         assert (m, bands) == (int(b["m"]), int(b["bands"]))
         assert 0 <= mark < m <= (1 << bits)
-        assert dictionary + 4368 < min(65535, (2**32 - 1) >> bits)
-        for i in (5, 9):
+        assert dictionary + (9408 if rescue else 4368) < min(65535, (2**32 - 1) >> bits)
+        for i in ((5,) if rescue else (5, 9)):
             opaque, single, pair, triple = row[i:i+4]
             assert opaque + single + 2 * pair + 3 * triple == m
-            assert i == 5 or triple == 0
+            assert (i == 5 and not rescue) or triple == 0
     return rows
 
 
@@ -121,30 +135,55 @@ def estimate(planner, fraction, ratio, wire_ns):
     return answer["delta"]["wall_pct"]
 
 
+def budget(planner, fraction, unexplained_ms=0):
+    """Maximum extra ns/original row at the 3% screen. Negative means
+    even costless rewrites need the ordinary wire itself to get cheaper.
+    Sensitivity: hold 117 ms of unassigned CPU fixed instead of scaling it.
+    """
+    lo, hi = -1.0, 4.0
+    penalty = fraction * unexplained_ms * 1e6 / (4 * planner.c1["m"])
+    for _ in range(36):
+        mid = (lo + hi) / 2
+        if estimate(planner, fraction, 1 + mid + penalty, 1) < -3:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
 def report(directory):
     planner = CostPlanner(release="0.5.35")
     print("Exhaustive cases", validate())
     with (MAP / "results/all-corpora-blocks.tsv").open() as f:
         panel = list(csv.DictReader(f, delimiter="\t"))
-    print("10T Open", Counter(b["corpus"] for b in panel if int(b["is_open_10t"])))
+    routed = Counter(b["corpus"] for b in panel if int(b["is_open_10t"]))
+    assert routed == {"wikidata": 233}
+    print("10T Open", routed)
     print("Blocks", Counter(b["corpus"] for b in panel))
+    for rescue in (False, True):
+        report_arms(directory, planner, rescue)
+
+
+def report_arms(directory, planner, rescue):
     previous = None
-    print("build split arm m H0 H1 H2 H3 cuts pct base_ms arm_ms ratio free% .294% .453%")
+    start, arms = (9, 2) if rescue else (13, 3)
+    print("build split cap m H0 H1 H2 H3 cuts pct base_ms arm_ms ratio free% .294% .453% extra_ns budget_ns fixed117_ns")
     for name in ("default", "jcc32"):
-        rows = read_rows(directory / (name+".tsv"))
-        signature = [r[:13] for r in rows]
+        rows = read_rows(directory / (("R-" if rescue else "") + name + ".tsv"), rescue)
+        signature = [r[:start] for r in rows]
         assert previous is None or signature == previous
         previous = signature
         for split, sample in (("train",rows[:117]), ("held",rows[117:]), ("all",rows)):
             m = sum(r[0] for r in sample)
-            times = [sum(statistics.median(r[13+i::3]) for r in sample)/1e6 for i in range(3)]
-            for arm, pos in enumerate((5,9), 1):
+            times = [sum(statistics.median(r[start+i::arms]) for r in sample)/1e6 for i in range(arms)]
+            for arm, pos in enumerate((5,) if rescue else (5,9), 1):
                 hist = [sum(r[pos+k] for r in sample) for k in range(4)]
                 cuts = hist[2]+2*hist[3]
                 ratio = times[arm]/times[0]
                 gains = [estimate(planner, cuts/m, ratio, ns) for ns in (0, .294, .453)]
-                print(name,split,4-arm,m,*hist,cuts,
-                      *(f"{x:.4f}" for x in (100*cuts/m,times[0],times[arm],ratio,*gains)))
+                limits = (budget(planner, cuts/m), budget(planner, cuts/m, 117))
+                print(name,split,("R" if rescue else 4-arm),m,*hist,cuts,
+                      *(f"{x:.4f}" for x in (100*cuts/m,times[0],times[arm],ratio,*gains,.294*(ratio-1),*limits)))
 
 
 if __name__ == "__main__":
