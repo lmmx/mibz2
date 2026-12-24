@@ -1,0 +1,7 @@
+{"m1_fail": 0, "m1_tests": 3945, "parity_fail": 0, "parity_tests": 4000, "tcert_fail": 0, "tcert_tests": 4000}
+target ns/run 0.19812962987668015
+full-t stream floor ms (seq_read_l1l2 0.006/B x 6B x n) 7.549115832
+full-t piece starts ms (MLP_L1 0.67 / MLP_L2 1.33) 10.14487334 20.13833066
+t materialisation stores ms (0.017/B x 3B x n) 10.694580762
+H floor ms chase_k4 0.45 x (r-1) 6.81372045  at cmp8 0.175 2.6497801749999996
+Open split no spelling floors 55.507726038

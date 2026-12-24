@@ -1,0 +1,42 @@
+# 1. Recomputed candidate components (sanity)
+E 1.81-5.41  C96 0.08-0.45  P96 0.01  CH 5.43-11.92  G 7.28-10.39
+radix 2z x 2.9 = 33.78; scatter z x 4.45 + n/8 x 0.006 = 26.07
+
+# 2. Realised D-stitch (successor INDEX links, (record, offset) sources)
+E realised 5.41-5.82 (P10.2 per push ~1 ns; the candidate's 29.12 'pessimistic' is 5 pushes per record)
+CH realised 12.31-16.54 (Open chase stage / residency 12 B at 256 or 192 KiB L2 share, lane eff 0.847)
+G as own pass (L2 share 256/192 KiB + 24 B/record sequential) 11.23-14.80; G inside the consumer (rec table evicted by the 900 KB output window) up to copies x L3 MLP = 25.83
+source bound check (memory safety; unstated) 0.95
+D-stitch(96) index links realised: 30.35-38.56  (without G: 19.12-23.77)  candidate 14.62-32.06 (7.33-17.78)
+
+# 3. The form a non-walk constructor holds: successor ROWS (M1/M3, P11.2) -> D-rows
+CV row->index rank realised 10.61-29.53 (1 L2 gather + ~6 uops x 1.6 .. rank512)
+D-rows(96) realised: 40.97-68.09 ; central 54.53
+comparators with the same G and check: radix 45.96-49.53; scatter 38.26-47.65
+relief of D-stitch(index) over radix: 7.40 .. 19.18; over scatter: -0.31 .. 17.30
+relief of D-rows over radix: -22.13 .. 8.56; over scatter: -29.84 .. 6.68
+shares of A_10 72.01: D-stitch(index) 42.2-53.6%; D-rows 56.9-94.6% (2.71-4.50 ns/run of 4.76)
+
+# 3b. D0 realised where every lane step is a record (tour lanes over records); lanes cannot know absolute times,
+#     so re-basing is never 0 for K > 1; consumer source check included
+D0 realised: 7.77-11.12 (candidate 1.90-9.75; its 'P10.2 pessimistic' 29.21-33.46 over-applies 5 ns/band)
+
+# 3c. Non-orbit-local links (R7 cycle-certificate): the D-stitch test is not a certificate; cheapest certificate
+certificate 6.81 (class-H floor at chase_k4) .. 55.51 (Open's split at floors, cheapest found)
+D-rows + certificate: 47.78-123.60 vs A_10 72.01
+
+# 4. D0 inside S_B bookkeeping-free stepping (R4 check s5 window: central +0.14, range -1.56..+1.84, hard floors)
+S_B: V = 50.00M visits (L=128) / 60.25M (L=255), z_B = 4.594M records: 10.9 / 13.1 visits per record
+candidate D0 floor (z records) 1.90 -> best corner -0.06; with z_B records 1.52 -> best corner +0.32 (wiring credit refused: the wiring store builds the link table before the walk; it cannot also be the walk's record store)
+  L=128 1 uop/visit (ptr += flag): D0 = 3.75 -> S_B range -5.31..-1.91, central -3.61
+  L=128 2 uops/visit (store + ptr add): D0 = 6.31 -> S_B range -7.87..-4.47, central -6.17
+  L=128 branchy: 1 mispredict/record: D0 = 17.95 -> S_B range -19.51..-16.11, central -17.81
+  L=255 1 uop/visit (ptr += flag): D0 = 4.27 -> S_B range -5.83..-2.43, central -4.13
+  L=255 2 uops/visit (store + ptr add): D0 = 7.37 -> S_B range -8.93..-5.53, central -7.23
+  L=255 branchy: 1 mispredict/record: D0 = 17.95 -> S_B range -19.51..-16.11, central -17.81
+
+# 5. Record-table residency (233 blocks, census-text z)
+8 B: 199/233 blocks fit 256 KiB; 0.760 of records
+12 B: 112/233 blocks fit 256 KiB; 0.399 of records
+16 B: 0/233 blocks fit 256 KiB; 0.000 of records
+z_b min 18756 median 21930 max 59392

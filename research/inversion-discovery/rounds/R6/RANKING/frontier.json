@@ -1,0 +1,297 @@
+{
+ "T": {
+  "T0 F1 (Open counts)": {
+   "total": 104.495,
+   "rho": 1.1406,
+   "today": 188.9,
+   "stages": {
+    "pass1": 17.388,
+    "arena": 5.878,
+    "elim": 14.217,
+    "seal": 4.902,
+    "wire": 5.715,
+    "chase": 24.776,
+    "spell": 31.461
+   }
+  },
+  "T1 attained exact counts (maximal bands + maximal-run records)": {
+   "total": 101.879,
+   "rho": 1.1699,
+   "today": 183.8,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 14.217,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 24.776,
+    "spell": 31.461
+   }
+  },
+  "T2a T1 + steps at d_2 (gap tags charged)": {
+   "total": 97.417,
+   "rho": 1.2236,
+   "today": 174.59,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 9.754,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 24.776,
+    "spell": 31.461
+   }
+  },
+  "T2 T1 + steps at the d_SS bound (zero selection overhead)": {
+   "total": 92.51,
+   "rho": 1.2886,
+   "today": 164.46,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 4.847,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 24.776,
+    "spell": 31.461
+   }
+  },
+  "T3 T2 + copies of LZ77 phrases >= 64 B in Open's frame, (S,Len) free": {
+   "total": 80.762,
+   "rho": 1.4764,
+   "today": 136.09,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 4.847,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 14.975,
+    "spell": 29.514
+   }
+  },
+  "T3b T3 with (S,Len) at a' = 6.5 ns/phrase": {
+   "total": 84.545,
+   "rho": 1.4102,
+   "today": 139.88,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 4.847,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 14.975,
+    "spell": 33.297
+   }
+  },
+  "T3x T2 + every LZ77 phrase copied in Open's frame, (S,Len) free (F2-in-frame edge)": {
+   "total": 66.054,
+   "rho": 1.8059,
+   "today": 101.07,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 4.847,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 0.165,
+    "spell": 29.616
+   }
+  },
+  "T4 T3 + L2-resident links (chase at port-6 floor)": {
+   "total": 74.703,
+   "rho": 1.5964,
+   "today": 136.09,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 4.847,
+    "seal": 3.542,
+    "wire": 5.715,
+    "chase": 8.916,
+    "spell": 29.514
+   }
+  },
+  "T3w T3 + skip-wiring of copied rows": {
+   "total": 78.501,
+   "rho": 1.519,
+   "today": 132.54,
+   "stages": {
+    "pass1": 16.131,
+    "arena": 5.878,
+    "elim": 4.847,
+    "seal": 3.542,
+    "wire": 3.454,
+    "chase": 14.975,
+    "spell": 29.514
+   }
+  }
+ },
+ "levers": {
+  "steps_bound": 9.37,
+  "steps_d2": 4.463,
+  "steps_attained": 2.373,
+  "bands": 1.359,
+  "records": 1.256,
+  "visits_l64_free": 11.748,
+  "visits_l64_a6.5": 7.965,
+  "visits_l2_free": 26.455,
+  "misses_all": 10.025
+ },
+ "visits": {
+  "2": {
+   "z": 5583538,
+   "groups": 144651,
+   "skipped": 26391092,
+   "skip_long": 1698074,
+   "saved_A": 46.538,
+   "saved_B": 48.37,
+   "copies": 19.142,
+   "res_hi": 2.343,
+   "res_lo": 0.94,
+   "VA_hi": 25.052,
+   "VA_lo": 26.455,
+   "VB_lo": 28.288
+  },
+  "4": {
+   "z": 2435388,
+   "groups": 1010657,
+   "skipped": 18320884,
+   "skip_long": 1674254,
+   "saved_A": 35.471,
+   "saved_B": 36.011,
+   "copies": 13.625,
+   "res_hi": 16.373,
+   "res_lo": 6.569,
+   "VA_hi": 5.473,
+   "VA_lo": 15.277,
+   "VB_lo": 15.818
+  },
+  "8": {
+   "z": 1256439,
+   "groups": 727850,
+   "skipped": 13813230,
+   "skip_long": 1599632,
+   "saved_A": 28.897,
+   "saved_B": 28.807,
+   "copies": 10.747,
+   "res_hi": 11.791,
+   "res_lo": 4.731,
+   "VA_hi": 6.359,
+   "VA_lo": 13.419,
+   "VB_lo": 13.329
+  },
+  "12": {
+   "z": 1104004,
+   "groups": 667175,
+   "skipped": 13215941,
+   "skip_long": 1585908,
+   "saved_A": 28.002,
+   "saved_B": 27.834,
+   "copies": 10.477,
+   "res_hi": 10.808,
+   "res_lo": 4.337,
+   "VA_hi": 6.717,
+   "VA_lo": 13.189,
+   "VB_lo": 13.02
+  },
+  "16": {
+   "z": 1030434,
+   "groups": 641416,
+   "skipped": 12913080,
+   "skip_long": 1571518,
+   "saved_A": 27.5,
+   "saved_B": 27.304,
+   "copies": 10.341,
+   "res_hi": 10.391,
+   "res_lo": 4.169,
+   "VA_hi": 6.768,
+   "VA_lo": 12.99,
+   "VB_lo": 12.793
+  },
+  "32": {
+   "z": 835260,
+   "groups": 566520,
+   "skipped": 11979247,
+   "skip_long": 1504038,
+   "saved_A": 25.806,
+   "saved_B": 25.556,
+   "copies": 9.317,
+   "res_hi": 9.178,
+   "res_lo": 3.682,
+   "VA_hi": 7.311,
+   "VA_lo": 12.807,
+   "VB_lo": 12.556
+  },
+  "64": {
+   "z": 582015,
+   "groups": 462632,
+   "skipped": 10509763,
+   "skip_long": 1302315,
+   "saved_A": 22.531,
+   "saved_B": 22.336,
+   "copies": 7.776,
+   "res_hi": 7.495,
+   "res_lo": 3.007,
+   "VA_hi": 7.26,
+   "VA_lo": 11.748,
+   "VB_lo": 11.553
+  },
+  "128": {
+   "z": 332309,
+   "groups": 300934,
+   "skipped": 8194805,
+   "skip_long": 941236,
+   "saved_A": 17.094,
+   "saved_B": 17.052,
+   "copies": 5.329,
+   "res_hi": 4.875,
+   "res_lo": 1.956,
+   "VA_hi": 6.89,
+   "VA_lo": 9.809,
+   "VB_lo": 9.767
+  },
+  "256": {
+   "z": 222526,
+   "groups": 217856,
+   "skipped": 6675129,
+   "skip_long": 727261,
+   "saved_A": 13.672,
+   "saved_B": 13.696,
+   "copies": 4.1,
+   "res_hi": 3.529,
+   "res_lo": 1.416,
+   "VA_hi": 6.043,
+   "VA_lo": 8.156,
+   "VB_lo": 8.18
+  },
+  "512": {
+   "z": 108611,
+   "groups": 108227,
+   "skipped": 4709559,
+   "skip_long": 490465,
+   "saved_A": 9.502,
+   "saved_B": 9.552,
+   "copies": 2.481,
+   "res_hi": 1.753,
+   "res_lo": 0.703,
+   "VA_hi": 5.268,
+   "VA_lo": 6.317,
+   "VB_lo": 6.368
+  },
+  "1024": {
+   "z": 6760,
+   "groups": 6671,
+   "skipped": 1228931,
+   "skip_long": 98023,
+   "saved_A": 2.288,
+   "saved_B": 2.345,
+   "copies": 0.287,
+   "res_hi": 0.108,
+   "res_lo": 0.043,
+   "VA_hi": 1.893,
+   "VA_lo": 1.958,
+   "VB_lo": 2.015
+  }
+ }
+}

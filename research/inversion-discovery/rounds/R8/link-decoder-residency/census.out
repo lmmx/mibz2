@@ -1,0 +1,14 @@
+blocks 233; m_b median 101980 p90 168896 max 231600 min 65112 sum 26567581
+r_b median 56032 p90 99380 max 179972 sum 15141602; m/r x1 1.7546
+bytes/row that fit L2 at median m_b: 2.571; p90 1.552; max-block 1.132
+bytes/row that fit L1 at median m_b: 0.321; min block 0.503
+
+| representation | median KiB | p90 KiB | max KiB | blocks > 256 KiB | blocks > 32 KiB |
+|---|---:|---:|---:|---:|---:|
+| open4 | 398.4 | 659.8 | 904.7 | 232 | 233 |
+| succbits | 211.6 | 371.1 | 508.9 | 52 | 233 |
+| minexpl | 349.7 | 603.7 | 848.1 | 230 | 233 |
+| q16bands | 256.8 | 388.5 | 523.3 | 120 | 233 |
+| lr_bands | 156.0 | 218.9 | 298.3 | 13 | 233 |
+| runs2 | 119.4 | 202.8 | 361.8 | 6 | 233 |
+| mv8 | 437.8 | 776.4 | 1406.0 | 233 | 233 |

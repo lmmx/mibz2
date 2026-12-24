@@ -1,0 +1,121 @@
+== F0. F1 at i9 10T floors (Open counts) ==
+floors ns: pass1 1.0654, arena 7.7853, elim 5.3268, seal 5.9209, wire 0.2151, chase 0.9326, spell 1.1842
+spell split A (cycle basis): byte 0.04482 ns/B, short visit 0.4200, long extra 6.385 ns/long visit; B (count weights): byte 0.03601, short 0.5844, long extra 4.909
+stage ms: pass1 17.39, arena 5.88, elim 14.22, seal 4.90, wire 5.72, chase 24.78, spell 31.46; total 104.50 (R4: 104.50)
+rho0 = 1.1406 (R4 1.1406)
+
+== L. Exact structural count levers (x1), priced at the F1 floors ==
+steps -> d_SS central 0.91M (bound, gap tags free): removed 1,758,970 -> 9.37 ms at floor 5.327
+steps -> d_SS lo 0.87M: removed 1,798,970 -> 9.58 ms at floor 5.327
+steps -> d_SS hi 0.94M: removed 1,728,970 -> 9.21 ms at floor 5.327
+steps -> d_2 (gap tags charged as compositions): removed 837,753 -> 4.46 ms at floor 5.327
+steps -> census best measured order (exact, attained): removed 445,459 -> 2.37 ms at floor 5.327
+  attained orders' measured selection: best order 831 ns/step x 2,223,511 = 1848 ms; online_flat 159.6 ns/step x ~2.24M = 358 ms (census, VM, reject-only): no attained order is a lever; reopen needs <= +4.9 ns/step (census) and the bound needs zero
+bands -> maximal 598,260: removed 229,598 x seal floor 5.921 = 1.36 ms (wiring is per row in F1; coalescing test labelled free)
+records -> maximal runs: removed 1,179,332 127-cut continuation records x pass1 floor 1.0654 = 1.26 ms (upper bound: continuations ride the thick path; crosses the hole input)
+
+visits: LZ77 copies of phrases >= LAMBDA inside Open's frame (OPL hybrid; exact x1, 233 blocks; wiring kept)
+| LAMBDA | z_L | groups | skipped short | skipped long | saved A | saved B | copies | resumes 16.2 / 6.5 | V A (16.2) | V A (6.5) | V B (6.5) | A_10 room per phrase (A, 6.5) |
+| 2 | 5,583,538 | 144,651 | 24,693,018 | 1,698,074 | 46.54 | 48.37 | 19.14 | 2.34 / 0.94 | 25.05 | 26.46 | 28.29 | 4.7 ns |
+| 4 | 2,435,388 | 1,010,657 | 16,646,630 | 1,674,254 | 35.47 | 36.01 | 13.62 | 16.37 / 6.57 | 5.47 | 15.28 | 15.82 | 6.3 ns |
+| 8 | 1,256,439 | 727,850 | 12,213,598 | 1,599,632 | 28.90 | 28.81 | 10.75 | 11.79 / 4.73 | 6.36 | 13.42 | 13.33 | 10.7 ns |
+| 12 | 1,104,004 | 667,175 | 11,630,033 | 1,585,908 | 28.00 | 27.83 | 10.48 | 10.81 / 4.34 | 6.72 | 13.19 | 13.02 | 11.9 ns |
+| 16 | 1,030,434 | 641,416 | 11,341,562 | 1,571,518 | 27.50 | 27.30 | 10.34 | 10.39 / 4.17 | 6.77 | 12.99 | 12.79 | 12.6 ns |
+| 32 | 835,260 | 566,520 | 10,475,209 | 1,504,038 | 25.81 | 25.56 | 9.32 | 9.18 / 3.68 | 7.31 | 12.81 | 12.56 | 15.3 ns |
+| 64 | 582,015 | 462,632 | 9,207,448 | 1,302,315 | 22.53 | 22.34 | 7.78 | 7.49 / 3.01 | 7.26 | 11.75 | 11.55 | 20.2 ns |
+| 128 | 332,309 | 300,934 | 7,253,569 | 941,236 | 17.09 | 17.05 | 5.33 | 4.88 / 1.96 | 6.89 | 9.81 | 9.77 | 29.5 ns |
+| 256 | 222,526 | 217,856 | 5,947,868 | 727,261 | 13.67 | 13.70 | 4.10 | 3.53 / 1.42 | 6.04 | 8.16 | 8.18 | 36.7 ns |
+| 512 | 108,611 | 108,227 | 4,219,094 | 490,465 | 9.50 | 9.55 | 2.48 | 1.75 / 0.70 | 5.27 | 6.32 | 6.37 | 58.2 ns |
+| 1024 | 6,760 | 6,671 | 1,130,908 | 98,023 | 2.29 | 2.35 | 0.29 | 0.11 / 0.04 | 1.89 | 1.96 | 2.01 | 289.6 ns |
+V = saved - copies - resume mechanics; the 6.5 ns resume = one P9.3 select 2.85 + one miss 3.65 per group (P5's one non-local rank acquisition). (S, Len) per phrase is NOT charged in V.
+
+net of a further (S, Len) acquisition a' ns per phrase (basis A, resume 6.5): V - a' x z_L
+| LAMBDA | a'=0.0 | a'=2.85 | a'=6.5 | a'=12.0 | a'=20.0 |
+| 2 | 26.46 | 10.54 | -9.84 | -40.55 | -85.22 |
+| 4 | 15.28 | 8.34 | -0.55 | -13.95 | -33.43 |
+| 8 | 13.42 | 9.84 | 5.25 | -1.66 | -11.71 |
+| 12 | 13.19 | 10.04 | 6.01 | -0.06 | -8.89 |
+| 16 | 12.99 | 10.05 | 6.29 | 0.62 | -7.62 |
+| 32 | 12.81 | 10.43 | 7.38 | 2.78 | -3.90 |
+| 64 | 11.75 | 10.09 | 7.96 | 4.76 | 0.11 |
+| 128 | 9.81 | 8.86 | 7.65 | 5.82 | 3.16 |
+| 256 | 8.16 | 7.52 | 6.71 | 5.49 | 3.71 |
+| 512 | 6.32 | 6.01 | 5.61 | 5.01 | 4.15 |
+| 1024 | 1.96 | 1.94 | 1.91 | 1.88 | 1.82 |
+  best LAMBDA at a'=0.0: 2 -> 26.46 ms
+  best LAMBDA at a'=2.85: 2 -> 10.54 ms
+  best LAMBDA at a'=6.5: 64 -> 7.96 ms
+  best LAMBDA at a'=12.0: 128 -> 5.82 ms
+  best LAMBDA at a'=20.0: 512 -> 4.15 ms
+  pf-stage form LAMBDA 16: saved 47.82, V 27.09 (resume 16.2) / 33.31 (6.5) ms = 32.3 ns/phrase allowance for (S, Len, resume-row) acquisition; + skip-wiring if the parse is known before wiring: 4.36 pf / 2.78 at floor
+  pf-stage form LAMBDA 64: saved 39.14, V 23.87 (resume 16.2) / 28.35 (6.5) ms = 48.7 ns/phrase allowance for (S, Len, resume-row) acquisition; + skip-wiring if the parse is known before wiring: 3.55 pf / 2.26 at floor
+  pf-stage form LAMBDA 256: saved 23.92, V 16.29 (resume 16.2) / 18.40 (6.5) ms = 82.7 ns/phrase allowance for (S, Len, resume-row) acquisition; + skip-wiring if the parse is known before wiring: 2.26 pf / 1.44 at floor
+
+chase residency: floor 0.9326 (latency-bound, miss@256K 15.0%) vs port-6 0.5552 ns/row: <= 10.02 ms on all m
+  links of ceil(log2 m_b) + 0 bits fit 256 KiB L2 (links alone, nothing else resident): 181/233 blocks, 0.674 of m
+  links of ceil(log2 m_b) + 4 bits fit 256 KiB L2 (links alone, nothing else resident): 105/233 blocks, 0.365 of m
+  links of ceil(log2 m_b) + 8 bits fit 256 KiB L2 (links alone, nothing else resident): 10/233 blocks, 0.029 of m
+  links of ceil(log2 m_b) + 16 bits fit 256 KiB L2 (links alone, nothing else resident): 1/233 blocks, 0.002 of m
+  entropy floor of an arbitrary tour permutation: mean 214 KiB/block, 188/233 blocks <= 256 KiB before any code bits
+
+== T. Compatible tiers (levers act on disjoint stages unless noted) ==
+| tier | total ms | vs F1 | rho (uniform realisation/floor) | headroom capture needed from today pf |
+| T0 F1 (Open counts) | 104.50 | +0.00 | 1.1406 | today 188.90: 0.826 |
+| T1 attained exact counts (maximal bands + maximal-run records) | 101.88 | -2.62 | 1.1699 | today 183.80: 0.789 |
+| T2a T1 + steps at d_2 (gap tags charged) | 97.42 | -7.08 | 1.2236 | today 174.59: 0.718 |
+| T2 T1 + steps at the d_SS bound (zero selection overhead) | 92.51 | -11.99 | 1.2886 | today 164.46: 0.630 |
+| T3 T2 + copies of LZ77 phrases >= 64 B in Open's frame, (S,Len) free | 80.76 | -23.73 | 1.4764 | today 136.09: 0.306 |
+| T3b T3 with (S,Len) at a' = 6.5 ns/phrase | 84.54 | -19.95 | 1.4102 | today 139.88: 0.374 |
+| T3x T2 + every LZ77 phrase copied in Open's frame, (S,Len) free (F2-in-frame edge) | 66.05 | -38.44 | 1.8059 | today 101.07: -0.516 |
+| T4 T3 + L2-resident links (chase at port-6 floor) | 74.70 | -29.79 | 1.5964 | today 136.09: 0.276 |
+| T3w T3 + skip-wiring of copied rows | 78.50 | -25.99 | 1.5190 | today 132.54: 0.248 |
+
+-- per-stage budgets at T0 F1 (Open counts) (rho 1.1406; cycles at 4.881 GHz) --
+| stage | count | floor ns (cyc) | floor ms | uniform budget ns (cyc) | today pf ns (ratio) | cut needed ms | max if rest at floor ns (cyc) | keep at pf, rest at floors |
+| pass1 | 16,320,934 | 1.0654 (5.20) | 17.39 | 1.2151 (5.93) | 2.046 (1.92) | 13.56 | 1.9639 (9.59) | 120.50 BLOCKS |
+| arena | 755,021 | 7.7853 (38.00) | 5.88 | 8.8795 (43.34) | 11.690 (1.50) | 2.12 | 27.2085 (132.80) | 107.44 ok |
+| elim | 2,668,970 | 5.3268 (26.00) | 14.22 | 6.0755 (29.65) | 11.000 (2.07) | 13.14 | 10.8214 (52.82) | 119.64 BLOCKS |
+| seal | 827,858 | 5.9209 (28.90) | 4.90 | 6.7531 (32.96) | 11.680 (1.97) | 4.08 | 23.6352 (115.36) | 109.26 ok |
+| wire | 26,567,581 | 0.2151 (1.05) | 5.72 | 0.2454 (1.20) | 0.338 (1.57) | 2.46 | 0.7671 (3.74) | 107.76 ok |
+| chase | 26,567,581 | 0.9326 (4.55) | 24.78 | 1.0636 (5.19) | 1.433 (1.54) | 9.81 | 1.4845 (7.25) | 117.79 ok |
+| spell | 26,567,581 | 1.1842 (5.78) | 31.46 | 1.3506 (6.59) | 2.275 (1.92) | 24.56 | 1.7362 (8.47) | 133.48 BLOCKS |
+cap per maximal run 7.870 ns = 38.4 cyc; this tier at floors 33.7 cyc/run; Open today 60.9 cyc/run
+
+-- per-stage budgets at T1 attained exact counts (maximal bands + maximal-run records) (rho 1.1699; cycles at 4.881 GHz) --
+| stage | count | floor ns (cyc) | floor ms | uniform budget ns (cyc) | today pf ns (ratio) | cut needed ms | max if rest at floor ns (cyc) | keep at pf, rest at floors |
+| pass1 | 15,141,602 | 1.0654 (5.20) | 16.13 | 1.2463 (6.08) | 2.046 (1.92) | 12.11 | 2.2066 (10.77) | 116.73 ok |
+| arena | 755,021 | 7.7853 (38.00) | 5.88 | 9.1079 (44.46) | 11.690 (1.50) | 1.95 | 30.6731 (149.72) | 104.83 ok |
+| elim | 2,668,970 | 5.3268 (26.00) | 14.22 | 6.2317 (30.42) | 11.000 (2.07) | 12.73 | 11.8015 (57.60) | 117.02 ok |
+| seal | 598,260 | 5.9209 (28.90) | 3.54 | 6.9268 (33.81) | 11.680 (1.97) | 2.84 | 34.8059 (169.89) | 105.32 ok |
+| wire | 26,567,581 | 0.2151 (1.05) | 5.72 | 0.2517 (1.23) | 0.338 (1.57) | 2.29 | 0.8656 (4.22) | 105.14 ok |
+| chase | 26,567,581 | 0.9326 (4.55) | 24.78 | 1.0910 (5.33) | 1.433 (1.54) | 9.09 | 1.5830 (7.73) | 115.17 ok |
+| spell | 26,567,581 | 1.1842 (5.78) | 31.46 | 1.3854 (6.76) | 2.275 (1.92) | 23.64 | 1.8346 (8.95) | 130.86 BLOCKS |
+cap per maximal run 7.870 ns = 38.4 cyc; this tier at floors 32.8 cyc/run; Open today 60.9 cyc/run
+
+-- per-stage budgets at T2 T1 + steps at the d_SS bound (zero selection overhead) (rho 1.2886; cycles at 4.881 GHz) --
+| stage | count | floor ns (cyc) | floor ms | uniform budget ns (cyc) | today pf ns (ratio) | cut needed ms | max if rest at floor ns (cyc) | keep at pf, rest at floors |
+| pass1 | 15,141,602 | 1.0654 (5.20) | 16.13 | 1.3728 (6.70) | 2.046 (1.92) | 10.19 | 2.8254 (13.79) | 107.36 ok |
+| arena | 755,021 | 7.7853 (38.00) | 5.88 | 10.0320 (48.97) | 11.690 (1.50) | 1.25 | 43.0828 (210.29) | 95.46 ok |
+| elim | 910,000 | 5.3268 (26.00) | 4.85 | 6.8640 (33.50) | 11.000 (2.07) | 3.76 | 34.6129 (168.95) | 97.67 ok |
+| seal | 598,260 | 5.9209 (28.90) | 3.54 | 7.6296 (37.24) | 11.680 (1.97) | 2.42 | 50.4674 (246.33) | 95.96 ok |
+| wire | 26,567,581 | 0.2151 (1.05) | 5.72 | 0.2772 (1.35) | 0.338 (1.57) | 1.62 | 1.2182 (5.95) | 95.77 ok |
+| chase | 26,567,581 | 0.9326 (4.55) | 24.78 | 1.2017 (5.87) | 1.433 (1.54) | 6.15 | 1.9357 (9.45) | 105.81 ok |
+| spell | 26,567,581 | 1.1842 (5.78) | 31.46 | 1.5259 (7.45) | 2.275 (1.92) | 19.90 | 2.1873 (10.68) | 121.49 BLOCKS |
+cap per maximal run 7.870 ns = 38.4 cyc; this tier at floors 29.8 cyc/run; Open today 60.9 cyc/run
+
+-- per-stage budgets at T3 T2 + copies of LZ77 phrases >= 64 B in Open's frame, (S,Len) free (rho 1.4764; cycles at 4.881 GHz) --
+| stage | count | floor ns (cyc) | floor ms | uniform budget ns (cyc) | today pf ns (ratio) | cut needed ms | max if rest at floor ns (cyc) | keep at pf, rest at floors |
+| pass1 | 15,141,602 | 1.0654 (5.20) | 16.13 | 1.5729 (7.68) | 2.046 (1.92) | 7.16 | 3.6013 (17.58) | 95.61 ok |
+| arena | 755,021 | 7.7853 (38.00) | 5.88 | 11.4941 (56.10) | 11.690 (1.50) | 0.15 | 58.6423 (286.23) | 83.71 ok |
+| elim | 910,000 | 5.3268 (26.00) | 4.85 | 7.8644 (38.39) | 11.000 (2.07) | 2.85 | 47.5225 (231.96) | 85.92 ok |
+| seal | 598,260 | 5.9209 (28.90) | 3.54 | 8.7416 (42.67) | 11.680 (1.97) | 1.76 | 70.1039 (342.18) | 84.21 ok |
+| wire | 26,567,581 | 0.2151 (1.05) | 5.72 | 0.3176 (1.55) | 0.338 (1.57) | 0.54 | 1.6604 (8.10) | 84.03 ok |
+| chase | 16,057,818 | 0.9326 (4.55) | 14.97 | 1.3768 (6.72) | 1.433 (1.54) | 0.90 | 3.3238 (16.22) | 88.80 ok |
+| spell | 16,057,818 | 1.8380 (8.97) | 29.51 | 2.7136 (13.24) | 2.936 (1.60) | 3.57 | 4.2292 (20.64) | 98.39 ok |
+cap per maximal run 7.870 ns = 38.4 cyc; this tier at floors 26.0 cyc/run; Open today 60.9 cyc/run
+pass1 kept at bottom-up 21.86 (R3), rest at floors (T0 ): 108.97
+pass1 kept at bottom-up 21.86 (R3), rest at floors (T2 ): 98.24
+
+sensitivity: spell split basis B (count weights) at T2: 92.51
+
+P11 check: rho T2 1.289; T3 1.476; T3b 1.410; T3x 1.806

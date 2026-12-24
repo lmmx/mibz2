@@ -1,0 +1,13 @@
+| block | split | n | r | z (= census-text) | Lemma S | succ row <= 4096 | asc/z | D-stitch exact (K96/K256 x 8/12 lanes) | eff K96 8/12 | eff K256 8/12 | copies src-in-seg: ct SRC / any source (bytes) | z_seg96/z |
+|---|---|---:|---:|---:|---|---:|---:|---|---|---|---|---:|
+| 130 | fit | 900,000 | 47,958 | 18,756 (yes) | True | 0.0595 | 0.501 | 4/4 T byte-exact | 0.892 / 0.797 | 0.963 / 0.944 | 0.167 / 0.316 (0.425) | 3.914 |
+| 165 | fit | 899,934 | 136,178 | 49,076 (yes) | True | 0.0406 | 0.483 | 4/4 T byte-exact | 0.889 / 0.777 | 0.942 / 0.914 | 0.177 / 0.312 (0.374) | 2.457 |
+| 244 | held | 900,000 | 52,333 | 20,689 (yes) | True | 0.0546 | 0.499 | 4/4 T byte-exact | 0.807 / 0.695 | 0.983 / 0.975 | 0.172 / 0.320 (0.492) | 4.015 |
+| 270 | held | 900,000 | 179,972 | 59,392 (yes) | True | 0.0421 | 0.487 | 4/4 T byte-exact | 0.804 / 0.711 | 0.936 / 0.898 | 0.077 / 0.192 (0.175) | 1.971 |
+| 350 | held | 899,952 | 47,936 | 19,110 (yes) | True | 0.0525 | 0.493 | 4/4 T byte-exact | 0.845 / 0.783 | 0.948 / 0.912 | 0.172 / 0.337 (0.469) | 4.388 |
+
+pooled (z = 167,023): z_seg96/z 2.862; succ<=4096 0.0464; asc/z 0.4898; ct-SRC same seg 0.139; any-source same seg 0.274
+dstitch_K96_L8 block-mean lane eff 0.847
+dstitch_K96_L12 block-mean lane eff 0.753
+dstitch_K256_L8 block-mean lane eff 0.954
+dstitch_K256_L12 block-mean lane eff 0.929

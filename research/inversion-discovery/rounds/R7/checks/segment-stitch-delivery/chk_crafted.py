@@ -202,6 +202,8 @@ def main():
         Lr = np.array([T[(i - 1) % n] for i in rot], np.uint8)
         p = rot.index(0)
         cases.append(("syn", Lr, p))
+        if len(np.unique(Lr)) < 2:
+            continue
         for sw in (1, 2, 3):
             cases.append(("craft%d" % sw, craft(Lr, rng, sw), p))
     for nm, Lr, p in real:

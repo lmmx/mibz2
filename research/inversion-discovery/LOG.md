@@ -32,3 +32,6 @@
 - 2026-12-24 ~20:25Z: R6 and R7 arrivals recorded. Launched R8 (wf_7af1ec60-de5), a narrow round of 2 inventors
   and 2 checks, not a mapping wave. Its changed premise is the measured gather-free select price, applied to R5 seed
   W6-1 (intra-block chains, the copy route's one open escape) and to the W6-3 residency closure.
+- 2026-12-24 ~20:40Z: wave 6 completed (ranker: structure x floors frontier T1 101.88 / T2 92.51 / T3 80.76;
+  spell_settle is the binding stage up to T2; native lane EMPTY). Checkpointed. Next: a narrow round R9 from the
+  checked ranker seeds W7-1, W7-2 and W7-3; W7-4 is already covered by R8.
