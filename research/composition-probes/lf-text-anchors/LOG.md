@@ -75,3 +75,40 @@ construction layers, queries, emission and checks. These are sensitivities,
 not universal lower bounds. Reject an explicit design failing even with
 output supplied for free. Separate construction from query failure. Try
 adaptive or shared construction if the free-consumer envelope survives.
+
+## A. Exact interval doubling on training
+
+Source 0bfdf10034aa927bcf57a766a647d4172add31ba. The moonshot feature
+only exposes the run records. The attempted trace build kept them private,
+and a missing /usr/bin/time prevented a first launch. Neither produced
+census data. The successful instrument used shell time, 53.497 s elapsed,
+50.039 user and 3.308 system, one thread, on the shared VM. Each step
+validated emitted input to RLE1, final bytes and CRC. No dense reference
+data enters the constructor. Timings are component diagnostics, not
+matched whole calls. The oracle preparation outside the clock includes a
+plain inversion for comparison. The 117 inputs total 105,298,817 rows.
+Both size predictions failed. At 4, K/n is 0.1089 versus m/n 0.1239.
+At 32 it is 0.2764. Even forgetting labels only reduces that to 0.2689.
+The gap between the final-only and full-doubling estimates merits a
+different builder. Explicit two-sweep squaring with per-byte predecessor
+emission stops. Even its cheapest sum at 4 costs 33.99 ns/B, 9.97 setup
+alone. Keep separate the VM and the target prices. The latter permit
+0.585 ns/B if spelling stays or 0.919 ns/B for a complete replacement
+including stores (first touch, RLE and CRC reserved). The composition
+correction raises the 5% savings requirement to 84.38 core-ms.
+
+## B. Freeze a sparse cut builder and a consumer before their counts
+
+A cut born at a run start can be moved backwards until the preceding cut
+or a horizon. No sort or repeated doubling. Unlike #2561 and #2576 the
+target is a fixed number of text steps on the whole domain. Derive the
+length-t translations and shared tokens by following newly cut paths.
+Test widths 4, 8, 16, 32. Predict the direct builder will beat the time
+of squaring at 16 and 32 but neither will afford the 5% envelope. Require
+the same interval count, entry/exit rows and emission. Test a more
+generous oracle first: supply all mapped row/token pairs for just those
+pieces that the marked trajectory uses. If even the smaller information
+product costs too much, avoid additional generality in the paid screen.
+One bounded training pass per instrument and one reserved confirmation,
+component times diagnostic only. Scalar run-space walking (#ground-up)
+is not a sufficient consumer. Use the jump to get the entire token.
