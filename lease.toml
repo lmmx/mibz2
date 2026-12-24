@@ -1,0 +1,14 @@
+id = "decoder-composition--selector-shuffle-front"
+holder = "claude-code"
+instance = "815edc46c66e88ec"
+session = "584a55f6442b"
+claimed_at = "2026-12-24T07:47:06+00:00"
+expires = "2026-12-24T15:47:06+00:00"
+owned_paths = ["research/composition-probes/selector-shuffle-front/"]
+mechanisms = ["selector-mtf-composed-shuffle"]
+programmes = ["decoder-composition"]
+question = "The selector list is bzip2's own unary-coded move-to-front stream over at most six groups. Can one 8-bit prefix lookup give the composed permutation of the group list and the group-run starts it opens, so one byte shuffle consumes several selectors with no data-dependent branch, and does that shorten the paid Huffman stage (header, tables, symbols) on Wikidata without moving cost to the 4 KiB static table, the run list or the decode loop?"
+draws_on = ["docs/notebook/2026-11-28-explore-post-a3-u8-scanner.md@89bf5174b7d688baa31b74cc22eb6cfae4620adb"]
+checkpoint = "claude/project-thread-tbzmzj"
+base = "89bf5174b7d688baa31b74cc22eb6cfae4620adb"
+released = false
