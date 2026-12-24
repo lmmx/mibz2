@@ -1,0 +1,28 @@
+wikidata 1T v35 pf/stream 0.506 [0.459, 0.559]  med 322.5/648.2 ms rss 25/46 | v33 pf/stream 0.597 [0.539, 0.662] | stream 35/33 1.001 [0.910, 1.101] | pf 35/33 0.848 [0.771, 0.934]
+wikidata 2T v35 pf/stream 0.510 [0.481, 0.540]  med 194.7/369.7 ms rss 25/66 | v33 pf/stream 0.560 [0.505, 0.620] | stream 35/33 1.001 [0.947, 1.058] | pf 35/33 0.911 [0.804, 1.033]
+wikidata 3T v35 pf/stream 0.503 [0.468, 0.541]  med 131.4/249.8 ms rss 28/84 | v33 pf/stream 0.612 [0.563, 0.665] | stream 35/33 1.062 [1.009, 1.117] | pf 35/33 0.873 [0.823, 0.927]
+wikidata 4T v35 pf/stream 0.842 [0.801, 0.885]  med 98.5/119.6 ms rss 34/39 | v33 pf/stream 0.851 [0.770, 0.940] | stream 35/33 0.910 [0.848, 0.976] | pf 35/33 0.900 [0.790, 1.026]
+text 1T v35 pf/stream 0.861 [0.705, 1.052]  med 169.1/208.0 ms rss 19/26
+text 2T v35 pf/stream 0.815 [0.701, 0.948]  med 101.2/112.9 ms rss 36/41
+text 3T v35 pf/stream 0.958 [0.902, 1.017]  med 76.0/77.5 ms rss 49/56
+text 4T v35 pf/stream 0.875 [0.829, 0.923]  med 59.2/70.0 ms rss 62/52
+random 1T v35 pf/stream 0.988 [0.872, 1.118]  med 271.9/284.8 ms rss 29/39
+random 2T v35 pf/stream 0.907 [0.835, 0.985]  med 146.2/159.9 ms rss 37/50
+random 3T v35 pf/stream 0.925 [0.876, 0.977]  med 112.9/122.4 ms rss 48/60
+random 4T v35 pf/stream 0.930 [0.790, 1.094]  med 91.6/107.1 ms rss 56/58
+records 1T v35 pf/stream 0.940 [0.865, 1.020]  med 333.5/352.5 ms rss 39/57
+records 2T v35 pf/stream 0.863 [0.783, 0.950]  med 174.0/205.8 ms rss 43/65
+records 3T v35 pf/stream 0.873 [0.816, 0.934]  med 123.7/138.5 ms rss 52/70
+records 4T v35 pf/stream 0.945 [0.851, 1.049]  med 103.3/109.4 ms rss 63/71
+onebyte 1T v35 pf/stream 0.909 [0.835, 0.990]  med 26.2/27.8 ms rss 48/51
+onebyte 2T v35 pf/stream 0.928 [0.875, 0.983]  med 25.0/28.3 ms rss 48/51
+onebyte 3T v35 pf/stream 0.923 [0.885, 0.964]  med 27.6/30.3 ms rss 49/51
+onebyte 4T v35 pf/stream 0.935 [0.871, 1.004]  med 28.8/30.2 ms rss 49/51
+pattern 1T v35 pf/stream 0.989 [0.805, 1.215]  med 94.5/92.7 ms rss 10/11
+pattern 2T v35 pf/stream 0.962 [0.871, 1.061]  med 57.6/58.4 ms rss 19/19
+pattern 3T v35 pf/stream 0.923 [0.789, 1.080]  med 43.8/48.5 ms rss 28/28
+pattern 4T v35 pf/stream 0.858 [0.776, 0.949]  med 37.5/43.4 ms rss 36/27
+runs 1T v35 pf/stream 0.820 [0.743, 0.906]  med 15.3/19.7 ms rss 27/31
+runs 2T v35 pf/stream 0.875 [0.819, 0.935]  med 18.1/20.9 ms rss 27/31
+runs 3T v35 pf/stream 0.843 [0.796, 0.892]  med 18.7/21.7 ms rss 28/31
+runs 4T v35 pf/stream 0.860 [0.776, 0.953]  med 18.1/21.8 ms rss 28/31

@@ -19,6 +19,7 @@ import ".just/stream-split.just"
 import ".just/text-walk-l3.just"
 import ".just/text-walk-snoop.just"
 import ".just/clock-modes.just"
+import ".just/contended-first-touch-i9.just"
 import ".just/long-visit-pmu-i9.just"
 import ".just/settle-zero.just"
 import ".just/forward-adopt.just"
@@ -47,6 +48,7 @@ import ".just/factorial-stack-i9.just"
 import ".just/factorial-v5-i9.just"
 import ".just/factorial-sstar-confirm-i9.just"
 import ".just/factorial-sstar-guardrail-followup-i9.just"
+import ".just/one-construction-i9.just"
 
 default: clippy
 

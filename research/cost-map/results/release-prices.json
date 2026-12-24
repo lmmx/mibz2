@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "release": "0.5.35",
+  "release_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+  "release_boundary": {
+    "source": "origin/evidence:stage-counters-i9/run-20261219T092751Z.tar.gz",
+    "1t": {
+      "release_ms_x4": 29.112,
+      "wall_with_release_ms_x4": 1120.344,
+      "wall_call_only_ms_x4": 1091.232,
+      "rep0_wall_ms_x4": 1091.97
+    },
+    "10t_direct": {
+      "release_ms_x4": 44.129,
+      "wall_with_release_ms_x4": 193.92,
+      "wall_call_only_ms_x4": 149.791,
+      "rep0_wall_ms_x4": 155.478
+    }
+  },
+  "par_fused_stages": {
+    "source": "origin/evidence:par-fused-i9/run-20261219T211146Z.tar.gz",
+    "pin": "a736fc3105f045d0b902542cc90d775846b7c2d4",
+    "stage_cpu_ms_x4": {
+      "magic_scan": 24.206,
+      "huffman_scan": 139.34,
+      "mtf_rle2": 129.091,
+      "pass1": 133.633,
+      "induction": 191.389,
+      "wiring": 55.324,
+      "chase_or_walk": 152.292,
+      "fallback_bwt": 0.862,
+      "spell_settle": 241.708,
+      "rle1": 0.535,
+      "crc": 0.098,
+      "other_overhead": 24.547
+    },
+    "wall_ms_x4": 109.081,
+    "tail_factor": 0.998
+  },
+  "long_visit": {
+    "source": "origin/evidence:long-visit-pmu-i9/run-20261223T001034Z.tar.gz score.txt (#3877)",
+    "status": "measured (i9, 1 thread, warm, Track P spell_codes_fast, 0.5.35 build)",
+    "ns_1t": 8.685,
+    "ns_range_1t": [
+      8.523,
+      8.832
+    ],
+    "ghz": 5.3,
+    "pin": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
+    "cells": {
+      "c00": {
+        "visits": 7356690,
+        "ns_per_visit_interleaved": 8.523,
+        "ns_per_visit_cycles": 8.616,
+        "cycles_per_visit": 45.69,
+        "ghz": 5.303,
+        "kernel_cycles_per_page": 3163.0
+      },
+      "c07": {
+        "visits": 8008545,
+        "ns_per_visit_interleaved": 8.586,
+        "ns_per_visit_cycles": 8.73,
+        "cycles_per_visit": 46.26,
+        "ghz": 5.299,
+        "kernel_cycles_per_page": 3135.0
+      },
+      "x1": {
+        "visits": 8540255,
+        "ns_per_visit_interleaved": 8.685,
+        "ns_per_visit_cycles": 8.832,
+        "cycles_per_visit": 46.81,
+        "ghz": 5.3,
+        "kernel_cycles_per_page": 3049.0
+      }
+    }
+  },
+  "first_touch": {
+    "source": "docs/journal/2026-12-22-long-visit-residual.md Round 4 (same bundle)",
+    "status": "measured at 1 thread (decoder-derived); matched 10-worker measurement in first_touch_matched (descriptive; the model above is unchanged by it)",
+    "kernel_cycles_per_page": 3049.0,
+    "user_cycles_per_page": 892,
+    "page_bytes": 4096
+  },
+  "first_touch_matched": {
+    "source": "research/explorations/contended-first-touch/readback/{score,extras}.txt; docs/journal/2026-12-23-contended-first-touch.md",
+    "pin": "4ec4a8a9d54f55b70a46588425b4cca259a730f9 (v0.5.35 sources de62367f42d7)",
+    "status": "measured, descriptive; not a fitted coefficient; i9-10900K, 4 KiB pages, THP madvise (held off), paced",
+    "single_worker": {
+      "kernel_cycles_per_page": 3725,
+      "copy_cycles_per_page_fresh": 1013,
+      "copy_cycles_per_page_populated": 1379,
+      "ghz": 5.29,
+      "note": "spin removed from user cycles; the unpaced W=1 kappa is 3,511 and the decoder-derived 1-thread price is 3,049 (+892 user); the micro's kappa runs 13% above the latter, cause not measured"
+    },
+    "ten_workers": {
+      "kernel_cycles_per_page": 4270,
+      "copy_cycles_per_page_fresh": 1053,
+      "copy_cycles_per_page_populated": 2133,
+      "ghz": 4.9,
+      "kappa_ratio_paced_w10_over_w1": 1.144
+    },
+    "co_running_increment_ms": {
+      "range": [
+        2.4,
+        3.2
+      ],
+      "basis": "fresh page 4,738 -> 5,323 cycles (+12%) over 204,777 pages at 4.90 GHz, ten-way: 2.4 ms; 3.2 ms holding the populated baseline at its one-worker cost",
+      "rule_E_ms": -0.5,
+      "rule_E_interval90_ms": [
+        -0.8,
+        -0.0
+      ],
+      "caveat": "the rule's E subtracts a populated baseline whose copy is itself ~750 cycles dearer at ten workers (read-for-ownership, 8.0 vs 5.2 KiB DRAM per page), so E hides most of the rise"
+    },
+    "critical_path_ms": {
+      "first_touch_F_w10_paced": 12.5,
+      "share_of_fresh_call": 0.087,
+      "fresh_call_ms": 143.6
+    },
+    "unnamed_residual": {
+      "kernel_cycles_above_faults_x_kappa_M": 239,
+      "cpu_ms": 49,
+      "wall_ms_ten_way": 4.9,
+      "extra_faults": 13666,
+      "extra_faults_ms_ten_way": 1.2,
+      "note": "an inference (cycles above faults x the micro's kappa); no kernel profile (kptr_restrict 1)"
+    },
+    "bound_ms": {
+      "F_plus_A": 17.3,
+      "with_extra_faults": 18.5
+    },
+    "not_measured": [
+      "kernel profile",
+      "huge pages / multi-size THP",
+      "kept-buffer arm",
+      "eight-worker in-situ cell"
+    ]
+  },
+  "wiring": {
+    "source": "docs/journal/2026-12-19-worker-kernel-stack.md (pf_r7a); docs/journal/2026-12-22-psi-closure-decay.md \u00a77-\u00a78 (#3878)",
+    "status": "provisional",
+    "price_ratio": 0.65,
+    "price_ratio_range": [
+      0.65,
+      1.0
+    ],
+    "price_ratio_basis": "paper estimate for wire-branchless (0.453 -> 0.294 ns/row); the i9 arm pf_r7a is consistent with it but does not resolve it",
+    "band_ns": 3.76,
+    "band_ns_range": [
+      3.5,
+      8.06
+    ],
+    "band_vm": {
+      "wikidata_ns": [
+        3.5,
+        4.02
+      ],
+      "distinct_ns": 8.06,
+      "machine": "VM, one pinned core, warm; not an i9 calibration"
+    }
+  },
+  "i9_arms_0535_members": {
+    "source": "origin/evidence:worker-kernel-stack-i9/run-20261219T230725Z.tar.gz summary.json (default, 10t_par_fused)",
+    "pf_v6b": {
+      "ratio": 0.9783,
+      "ci95": [
+        0.9335,
+        1.0252
+      ],
+      "registered_prediction": 0.9844
+    },
+    "pf_p6": {
+      "ratio": 0.949,
+      "ci95": [
+        0.921,
+        0.9778
+      ],
+      "registered_prediction": 0.9771
+    },
+    "pf_v6b_p6": {
+      "ratio": 0.9529,
+      "ci95": [
+        0.9044,
+        1.0041
+      ],
+      "registered_prediction": 0.9615
+    },
+    "pf_r7a": {
+      "ratio": 0.9779,
+      "ci95": [
+        0.949,
+        1.0076
+      ],
+      "registered_prediction": 0.9841
+    },
+    "pf_r7b": {
+      "ratio": 0.9559,
+      "ci95": [
+        0.9246,
+        0.9883
+      ],
+      "registered_prediction": 0.9721
+    },
+    "pf_stack": {
+      "ratio": 0.9135,
+      "ci95": [
+        0.8819,
+        0.9463
+      ],
+      "registered_prediction": 0.9177
+    }
+  },
+  "boundaries": {
+    "decode_parallel_x4_10t": {
+      "ms": 137.843,
+      "ms_0534": 143.72,
+      "what": "public call, fresh output, excluding its release; median api_s",
+      "source": "bench/release-decode-parallel-x4/20261222T134050Z-6fc11bc3e203/evidence.tar.gz"
+    },
+    "par_fused_engine_x4_10t": {
+      "ms": 99.096,
+      "what": "S* engine decode_into (recycled buffers), same composition as parallel_in_memory",
+      "source": "origin/evidence:factorial-sstar-confirm-i9/run-20261221T115748Z.tar.gz"
+    },
+    "par_fused_engine_x1_1t": {
+      "ms": 199.173,
+      "what": "S* engine at 1 thread, Wikidata x1",
+      "source": "origin/evidence:factorial-sstar-confirm-i9/run-20261221T115748Z.tar.gz"
+    },
+    "parallel_in_memory_lent_x4_10t": {
+      "ms": 108.431,
+      "what": "public lent reader over in-memory input, every byte hashed on delivery",
+      "source": "bench/release-in-memory/2026-12-22-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.35/cells.json"
+    },
+    "stream_lent_x4_10t": {
+      "ms": 147.357,
+      "what": "BzReader::parallel (streaming) over in-memory input, lent, every byte hashed",
+      "source": "bench/release-in-memory/2026-12-22-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.35/cells.json"
+    },
+    "bzreader_x1_1t": {
+      "ms": 226.65,
+      "what": "BzReader::new on wikidata x1, 1 thread, whole process",
+      "source": "bench/release-scaling/2026-12-22-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.35/runs.jsonl"
+    }
+  },
+  "sstar_vs_stack": {
+    "pin": "626b89497a9ddd0ba483cbdf2667c746affa39ec",
+    "wikidata_x4_10t_worker_kernel_stack_ms": 102.94,
+    "wikidata_x4_10t_sstar_ms": 99.096,
+    "wikidata_x1_1t_worker_kernel_stack_ms": 208.742,
+    "wikidata_x1_1t_sstar_ms": 199.173
+  },
+  "reuse_saving": {
+    "what": "later-call decode_parallel saving from a kept output buffer (first touch avoided)",
+    "output_reuse_ms": 14.5,
+    "output_reuse_source": "docs/journal/2026-12-22-output-reuse-i9-design.md (#3892)",
+    "decode_into_ms": 21.3,
+    "decode_into_source": "docs/journal/2026-12-23-decode-into-readback.md (#3903)"
+  }
+}

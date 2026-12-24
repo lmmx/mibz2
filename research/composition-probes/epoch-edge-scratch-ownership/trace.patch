@@ -1,0 +1,93 @@
+diff -ruN e1/src/edge.rs e2/src/edge.rs
+--- e1/src/edge.rs	2026-12-23 10:24:55.291621995 +0000
++++ e2/src/edge.rs	2026-12-23 10:30:03.700281432 +0000
+@@ -33,3 +33,9 @@
+ pub fn own() -> bool {
+     ARM.load(Relaxed) == 2
+ }
++
++pub static LOG: std::sync::Mutex<Vec<(usize, u8, u64, u64, (usize, usize), usize)>> = std::sync::Mutex::new(Vec::new());
++pub static WINDOW: AtomicUsize = AtomicUsize::new(0);
++pub fn window(d: usize) -> usize {
++    match WINDOW.load(Relaxed) { 0 => d, w => w }
++}
+diff -ruN e1/src/open/out_tail_tour/program.rs e2/src/open/out_tail_tour/program.rs
+--- e1/src/open/out_tail_tour/program.rs	2026-12-22 11:02:07.000000000 +0000
++++ e2/src/open/out_tail_tour/program.rs	2026-12-23 10:30:03.700281432 +0000
+@@ -35,6 +35,12 @@
+ }
+ 
+ impl Program {
++    pub(crate) fn bytes(&self) -> (usize, usize) {
++        let codes: usize = self.segments.len();
++        if self.len == 0 { return (0, self.slots.capacity() * INLINE + self.widths.capacity() + self.long.capacity()); }
++        let _ = codes;
++        (self.slots.len() * INLINE + self.widths.len() + self.long.len(), self.slots.capacity() * INLINE + self.widths.capacity() + self.long.capacity())
++    }
+     pub(crate) fn reset(&mut self) {
+         self.len = 0;
+     }
+diff -ruN e1/src/placed/contiguous.rs e2/src/placed/contiguous.rs
+--- e1/src/placed/contiguous.rs	2026-12-23 10:24:55.291121840 +0000
++++ e2/src/placed/contiguous.rs	2026-12-23 10:30:03.700150718 +0000
+@@ -213,6 +213,10 @@
+ }
+ 
+ impl Buffer {
++    fn bytes(&self) -> (usize, usize) {
++        let p = self.program.as_ref().map_or((0, 0), |p| p.bytes());
++        (p.0, p.1 + self.pre.capacity() + self.runs.capacity() * 12)
++    }
+     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+         if let Some(sum) = self.settled_crc {
+             if self.pre.len() != dst.len() {
+@@ -344,7 +348,9 @@
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
++                    let t0 = crate::edge::now();
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    crate::edge::LOG.lock().unwrap().push((i, 0, t0, crate::edge::now(), buf.bytes(), plan.len));
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -353,9 +359,12 @@
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
++                    let t0 = crate::edge::now();
++                    let n = dst.len();
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    crate::edge::LOG.lock().unwrap().push((usize::MAX, 1, t0, crate::edge::now(), buf.bytes(), n));
+                     let mut st = self.state.lock().unwrap();
+                     if crate::edge::own() && st.next == st.pending.len() {
+                         drop(st);
+@@ -499,7 +508,7 @@
+         let pool = Pool {
+             state: Mutex::new(state),
+             moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
++            window: crate::edge::window(self.decoders.len() * WINDOW_PER_WORKER),
+         };
+         let run = |decoder: &mut Decoder| {
+             // Wake every waiter even when a speculative parse panics. No
+--- e1/examples/edges.rs	2026-12-23 10:24:55.291679660 +0000
++++ e2/examples/edges.rs	2026-12-23 10:30:03.700371298 +0000
+@@ -38,6 +38,7 @@
+     }
+     let arm = ["base", "leak", "own"].iter().position(|x| *x == a[0]).unwrap();
+     ARM.store(arm as u8, Relaxed);
++    WINDOW.store(std::env::var("WIN").map_or(0, |w| w.parse().unwrap()), Relaxed);
+     std::thread::scope(|s| {
+         for _ in 0..workers {
+             s.spawn(|| {
+@@ -59,6 +60,7 @@
+     let t2 = edge::now();
+     drop(v);
+     let t3 = edge::now();
++    if std::env::var("LOG").is_ok() { for (i, k, a, b, by, n) in LOG.lock().unwrap().iter() { println!("L {i} {k} {} {} {} {} {n}", a - t0, b - t0, by.0, by.1); } }
+     let ms = |x: u64| x.saturating_sub(t0) as f64 / 1e6;
+     let at: Vec<f64> = AT.iter().map(|x| ms(x.load(Relaxed))).collect();
+     println!(
