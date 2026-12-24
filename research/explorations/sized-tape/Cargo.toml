@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+edition = "2021"
+name = "sized-tape"
+publish = false
+version = "0.0.0"
+
+[dependencies]
+# v0.5.35 with overlay.patch, checked out by run.sh
+mibz2 = { path = "work/mibz2-v0.5.35" }
+
+# mibz2's own release profile
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

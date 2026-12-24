@@ -1,0 +1,44 @@
+dev.cap 233
+  ns     [568, 1566, 2809, 3433, 3694, 4290, 5264]
+  nodes  [1427, 4049, 6972, 7996, 8655, 10021, 12836]
+  stop   [44822, 86093, 130498, 145149, 157641, 174633, 313398]
+  vlen   [293808, 379799, 539568, 572336, 584624, 607152, 639920]
+  limit  [293776, 379767, 524288, 524288, 524288, 524288, 524288]
+  tape 2^17+32: tail holds it 233/233; and words fit 60/233, 21.0% of steps
+  tape 2^18+32: tail holds it 233/233; and words fit 232/233, 99.3% of steps
+  tape 2^19+32: tail holds it 183/233; and words fit 183/233, 77.7% of steps
+  nodes <=16384 233  <=32768 233 words copied total 32967874
+  edges holds 2^14 nodes: 229/233 sized for the block alone, 233/233 as grown; 2^16 nodes: 0/233
+held.cap 89
+  ns     [2585, 2909, 3143, 3276, 3415, 3576, 3706]
+  nodes  [6833, 7775, 8382, 8709, 9077, 9478, 9825]
+  stop   [98383, 100977, 109160, 115749, 121993, 130060, 153153]
+  vlen   [310140, 318273, 330592, 338802, 349064, 365449, 390042]
+  limit  [310108, 318241, 330560, 338770, 349032, 365417, 390010]
+  tape 2^17+32: tail holds it 89/89; and words fit 84/89, 94.2% of steps
+  tape 2^18+32: tail holds it 89/89; and words fit 89/89, 100.0% of steps
+  tape 2^19+32: tail holds it 0/89; and words fit 0/89, 0.0% of steps
+  nodes <=16384 89  <=32768 89 words copied total 10336587
+  edges holds 2^14 nodes: 89/89 sized for the block alone, 89/89 as grown; 2^16 nodes: 0/89
+c02.cap 89
+  ns     [1401, 2668, 3008, 3190, 3373, 3769, 6422]
+  nodes  [3634, 7022, 8093, 8547, 8984, 9966, 15718]
+  stop   [89346, 92672, 100990, 111338, 120036, 129223, 216456]
+  vlen   [263088, 289702, 314288, 336809, 355240, 394143, 605104]
+  limit  [263056, 289670, 314256, 336777, 355208, 394111, 524288]
+  tape 2^17+32: tail holds it 89/89; and words fit 86/89, 95.6% of steps
+  tape 2^18+32: tail holds it 89/89; and words fit 89/89, 100.0% of steps
+  tape 2^19+32: tail holds it 1/89; and words fit 1/89, 0.4% of steps
+  nodes <=16384 89  <=32768 89 words copied total 9947356
+  edges holds 2^14 nodes: 89/89 sized for the block alone, 89/89 as grown; 2^16 nodes: 0/89
+c05.cap 84
+  ns     [2105, 2912, 3078, 3289, 3490, 4575, 6261]
+  nodes  [5591, 7768, 8193, 8754, 9221, 11853, 15454]
+  stop   [85334, 99309, 104002, 111034, 123326, 135930, 227211]
+  vlen   [289612, 302000, 324490, 332643, 348929, 398129, 521136]
+  limit  [289580, 301968, 324458, 332611, 348897, 398097, 521104]
+  tape 2^17+32: tail holds it 84/84; and words fit 75/84, 85.6% of steps
+  tape 2^18+32: tail holds it 84/84; and words fit 84/84, 100.0% of steps
+  tape 2^19+32: tail holds it 0/84; and words fit 0/84, 0.0% of steps
+  nodes <=16384 84  <=32768 84 words copied total 9847899
+  edges holds 2^14 nodes: 84/84 sized for the block alone, 84/84 as grown; 2^16 nodes: 0/84
