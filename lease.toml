@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--alphabet-dag-literal-contraction"
+id = "decoder-composition--run-text-fold"
 holder = "codex"
-instance = "9c193c0d297f552c"
-session = "3e4b5b5fe5eb"
-claimed_at = "2026-12-24T10:18:59+00:00"
-expires = "2026-12-24T18:18:59+00:00"
-owned_paths = ["research/permutation-product-probes/alphabet-dag-literal-contraction/"]
-mechanisms = ["alphabet-dag-literal-chain-contraction"]
-programmes = ["permutation-product-discovery"]
-question = "Generalizing bipartite1Elim (19.8% cut) to an alphabet-DAG order pi on bytes (deleting forward-literal v != mark with L(v) <_pi F(v), collapsing chains in one descending-pi pull pass) and proving the co-lexicographic reverse-word monotonicity law for Psi_m: how much of m (unconstrained and length-bounded, lit-in vs all-in) is removable on all 233 Open Wikidata blocks and distinct Wikidata blocks, does it surpass oracleAltElim (38.1%), and what is the constructor cost (pull-form wiring and upstream) versus chase+spelling+wiring savings?"
-draws_on = ["frontier/atlas/products/2026-12-22-closure-decay.md@b137aeb4e602f7e5d408836a40babaec6f2441d2", "frontier/atlas/constructors/2026-12-22-pull-form-literal-pair.md@b137aeb4e602f7e5d408836a40babaec6f2441d2"]
-checkpoint = "research/alphabet-dag-literal-contraction"
-base = "b137aeb4e602f7e5d408836a40babaec6f2441d2"
+instance = "276b3c7a190c2267"
+session = "e55ff80fb2b3"
+claimed_at = "2026-12-24T08:02:17+00:00"
+expires = "2026-12-25T07:46:03+00:00"
+owned_paths = ["research/composition-probes/run-text-fold/"]
+mechanisms = ["sibling-crossing-grammar"]
+programmes = ["decoder-composition"]
+question = "Can crossing paths be folded directly into cyclic text without text positions or a retained-row table? Try ordered port forests, sparse copies, homogeneous or overlapping window words and slack-preserving multiscale reconstruction. Then separate common spelling from contiguous destination by admitting sparse gaps. Charge discovery, storage, dispatch, validation and fresh delivery against the 20 ms gate."
+draws_on = ["research/cost-map@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/permutation-product-probes/derived-acquisition-by-composition@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
+checkpoint = "explore/run-text-fold"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
 released = false
