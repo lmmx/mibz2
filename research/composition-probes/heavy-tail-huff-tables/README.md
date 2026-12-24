@@ -118,6 +118,12 @@ source in this branch. Same files, 15 paired rounds (`results/port-*.txt`):
 Three executables first read after the port, 11 rounds: cargo 0.919 / 0.922, clippy-driver
 0.945 / 0.941, rustfmt 0.918 / 0.923.
 
+**Damaged input.** 2,800 first blocks of cc1, gdb, ICU and cargo with 1 to 3 flipped bits, a
+seventh also cut short, 2,394 of them with a wide table (`harness/bin/dmg.rs`). Every block gave
+the base's symbols and end bit, or its error kind and end bit (1,591 decoded, 1,209 failed). In
+100 failures the partial symbol buffer handed back for reuse had a different length, because the
+staging chunk fills at different lookups. The crate's callers only recycle that buffer.
+
 **Whole decoder, this VM.** Unresolved, as the budget says it should be: 12 paired rounds at 1
 and 4 threads on cc1, gdb, libraries and rlibs gave CPU ratios of 0.97 to 1.02 with intervals
 of several percent. All outputs matched. Four cores cannot reach the worker count at which the
