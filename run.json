@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "09:40Z sweep: PR #3985 checks green at 8059004b but still unmerged; peer 1 idle since 08:59Z awaiting its own gate loop, hold live; peer 2 pending. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "Custody deadline 09:48Z reached (final sweep 09:47Z). pref swarm, owner bound 2: started 1, start refused for a limit 1 (incident 2026-12-24T074830Z-d5f870). Peer 2 never ran; natively archived. Peer 1: verdict STOP (band-structured link encodings: exact 3 B links +0.37-0.61 ns/hop cancel ~0.21 ns footprint gain); PR #3985 open at 8059004b, label ready, mergeable clean, all checks green; hold decoder-composition--wired-link-encoding live to 16:04Z; idle with unpushed_work false; left in place, not archived. native archives=1; verified terminal retirements=0; outstanding custody=1",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-24T09:40:40Z"
+  "state": "draining",
+  "unarchived": 1,
+  "updated_at": "2026-12-24T09:52:33Z"
 }
