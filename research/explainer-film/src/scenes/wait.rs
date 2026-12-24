@@ -25,25 +25,25 @@ const CUES: &[Cue] = &[
         from: 0.3,
         to: 5.7,
         text: "In memory, each row holds the next row's number and a letter.",
-        say: "In memory, the diagram is one table. An entry packs the next row's number with this row's letter.",
+        say: "In memory, this is a table: the next row's number, packed with this row's letter.",
     },
     Cue {
         from: 6.1,
         to: 10.9,
         text: "Each entry names the next row, so every step must wait.",
-        say: "The walk jumps all over the table, and each load has to wait for the last.",
+        say: "It jumps all over the table, and each load waits for the last.",
     },
     Cue {
         from: 11.2,
         to: 16.5,
-        text: "bzip2 works during the wait. lbzip2 does so on many blocks at once.",
-        say: "bzip2 expands counts and updates the checksum during that wait. lbzip2 does so on every thread.",
+        text: "bzip2 works during the wait; the parallel lbzip2, on many blocks.",
+        say: "bzip2 uses that wait to expand counts and update the checksum; lbzip2, on every thread.",
     },
     Cue {
         from: 16.8,
         to: 20.9,
         text: "Still, every row gets a visit of its own.",
-        say: "But within each block, every row still gets a visit of its own.",
+        say: "But in each block, every row still gets its own visit.",
     },
 ];
 

@@ -21,13 +21,13 @@ const CUES: &[Cue] = &[
         from: 0.5,
         to: 4.5,
         text: "An ordinary decoder walks this text in 33 steps.",
-        say: "Undoing bzip2's sort is a walk through the text, step by step.",
+        say: "Undoing bzip2's sort means walking the text, step by step.",
     },
     Cue {
         from: 4.6,
         to: 8.9,
         text: "mibz2's method joins steps first, then makes six hops.",
-        say: "mibz2's method joins steps first, and then makes the same journey in six hops.",
+        say: "mibz2's method joins steps first, then makes the journey in six hops.",
     },
 ];
 

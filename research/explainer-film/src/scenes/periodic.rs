@@ -21,13 +21,13 @@ const CUES: &[Cue] = &[
         from: 0.8,
         to: 5.7,
         text: "If a text repeats, a ribbon can end where it began.",
-        say: "In a text that repeats exactly, a ribbon can land just where it started.",
+        say: "If a text repeats exactly, a ribbon can land where it started.",
     },
     Cue {
         from: 5.8,
         to: 9.45,
         text: "The loop is dropped. One word stays.",
-        say: "No walk ever enters that loop, so it goes. One word remains, written three times.",
+        say: "No walk enters, so it goes. One word stays, written three times.",
     },
 ];
 

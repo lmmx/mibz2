@@ -25,25 +25,25 @@ const CUES: &[Cue] = &[
         from: 0.5,
         to: 5.0,
         text: "Sort these letters. Equal letters keep their order.",
-        say: "Sort the column's letters once more and you have the first letter of every row. Equal letters keep their order.",
+        say: "Sorting this column gives every row's first letter. Equal letters keep their order.",
     },
     Cue {
         from: 6.0,
         to: 10.1,
         text: "These rows end in `b`, and are in order.",
-        say: "These three rows end in b. Where they first differ decides their order.",
+        say: "These three end in b. Their first difference decides their order.",
     },
     Cue {
         from: 10.4,
         to: 14.5,
         text: "Put `b` in front: the same letters still decide.",
-        say: "Put the b in front, and the same letters still decide. So they stay in order.",
+        say: "Put the b in front, and the same letters decide: they stay in order.",
     },
     Cue {
         from: 15.7,
         to: 20.7,
         text: "Start at row 14. Follow the line down, and write the letter.",
-        say: "Start at row fourteen, the text's own row. Follow its line down to the same letter.",
+        say: "Start at row fourteen, the text's own. Follow its line down to the letter.",
     },
     Cue {
         from: 21.2,
@@ -55,7 +55,7 @@ const CUES: &[Cue] = &[
         from: 31.1,
         to: 35.3,
         text: "33 steps write all 33 bytes, in order.",
-        say: "Thirty-three steps visit every row once, and write the text in reading order.",
+        say: "Thirty-three steps visit every row, and write the text in order.",
     },
 ];
 

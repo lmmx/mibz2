@@ -27,19 +27,19 @@ const CUES: &[Cue] = &[
         from: 7.0,
         to: 11.7,
         text: "Nine steps, one word, no kept row between.",
-        say: "The original walk took nine steps here, past eight rows that were not kept.",
+        say: "The original walk took nine steps here, past eight rows not kept.",
     },
     Cue {
         from: 12.1,
         to: 15.9,
         text: "Every letter is back, once, in its place.",
-        say: "The other words fill the rest: every letter once, in its own place.",
+        say: "The other words fill the rest: every letter once, in place.",
     },
     Cue {
         from: 16.2,
         to: 19.8,
         text: "This method is called _first-return induction_.",
-        say: "This is first-return induction. Proved in Lean, for a model: no join changes a return.",
+        say: "This is first-return induction. A model of it is proved in Lean.",
     },
 ];
 

@@ -27,43 +27,43 @@ const CUES: &[Cue] = &[
         from: 0.5,
         to: 4.6,
         text: "One decoder, three calls. Each waits for something different.",
-        say: "The same decoder can be called in three ways. Each has its own wait.",
+        say: "The same decoder has three calls, and each has its own wait.",
     },
     Cue {
         from: 5.0,
         to: 10.1,
         text: "In this call, one thread finds every block, in order.",
-        say: "One thread reads the stream's codes in order: a block's end is known only once they are read.",
+        say: "Here one thread reads the codes in order, to find where each block ends.",
     },
     Cue {
         from: 10.6,
         to: 15.5,
         text: "From eight threads on, the workers wait for that one thread.",
-        say: "The workers catch up with it, and the curve goes flat. Version 0.5.36 changed nothing there.",
+        say: "The workers catch up, and the curve goes flat. This release changed nothing there.",
     },
     Cue {
         from: 16.0,
         to: 21.4,
         text: "In memory, the threads first find every block;\nthen each takes its own.",
-        say: "All threads first search the file for the marks that begin blocks; then each takes its own.",
+        say: "All threads first search the file for the blocks' marks; then each takes its own.",
     },
     Cue {
         from: 21.8,
         to: 25.8,
         text: "With few threads, 0.5.35 still took the stream’s way.",
-        say: "With few threads, 0.5.35 still read memory as a stream. 0.5.36 does not.",
+        say: "With few threads, the previous release still read memory as a stream.",
     },
     Cue {
         from: 26.2,
         to: 30.7,
         text: "One large result also needs new memory, page by page.",
-        say: "One large result needs new memory, page by page. The first two reuse small buffers.",
+        say: "One large result needs new memory. The first two calls reuse small buffers.",
     },
     Cue {
         from: 31.1,
         to: 36.8,
         text: "×1, ×4, ×8: one file of Wikidata JSON,\nonce, four and eight times over.",
-        say: "These are sizes, not thread counts: one, four and eight copies of one file of Wikidata JSON.",
+        say: "These are sizes, not thread counts: one, four and eight copies of the same file.",
     },
     Cue {
         from: 37.2,
@@ -497,7 +497,7 @@ impl Lanes {
                 let here = (k as f32) < SPAN;
                 let from = if here { lerp(k as f32, q.read, goes) } else { q.read };
                 let lane = if here { between(READER, self.lane(q.lane, t), goes) } else { self.lane(q.lane, t) };
-                let seen = if here { lerp(1.0, PALE, goes) } else { PALE * goes };
+                let seen = if here { lerp(1.0, PALE, goes) } else { PALE * ease(t, OWN.1 - 0.1, OWN.1 + 0.2) };
                 fframes::svgr!(<g>
                     {at(seen, || numbered((from, from + 1.0), SPAN, lane, SLATE, k, 1.0))}
                     {numbered((q.read, q.read + 1.0), now, lane, SLATE, k, 1.0)}
@@ -732,7 +732,7 @@ fn axes<'a>(threads: &[usize]) -> Svgr<'a> {
     fframes::svgr!(<g>
         {marks}{counts}
         <rect x={left} y={y - 1.2} width={right - left} height="2.4" fill={INK2} />
-        {rich(left - 4.0, y + 40.0, 32.0, Anchor::End, "threads")}
+        {rich(right - 4.0, y + 76.0, 32.0, Anchor::End, "threads")}
     </g>)
 }
 
@@ -755,7 +755,7 @@ fn line<'a>(points: &[(f32, f32)], threads: f32) -> Svgr<'a> {
 }
 
 /// The reader's buffers go round this track: its middle, half its straight length, its radius.
-const TRACK: (f32, f32, f32, f32) = (440.0, 356.0, 240.0, 62.0);
+const TRACK: (f32, f32, f32, f32) = (440.0, 358.0, 240.0, 80.0);
 const BUFFERS: usize = 5;
 const BOX: (f32, f32) = (72.0, 54.0);
 /// The first buffers filled, and the blocks whose text goes into them: the first block is the furthest on.
@@ -833,7 +833,7 @@ impl Lanes {
         let touch = &self.0.trace.bench.touch;
         let (x, width, y, h) = RESULT;
         let few = width * touch.pool_page_faults as f32 / touch.output_pages as f32;
-        let (written, each) = (self.written(), self.each(t));
+        let written = self.written();
         fframes::svgr!(<g>
             // At the end the result itself goes on: it is four copies of the file
             {at(if t < COPIES.0 { ease(t, ROUND.0, ROUND.0 + 0.3) } else { 0.0 }, || self.result(t))}
@@ -841,7 +841,7 @@ impl Lanes {
                 {self.round(t)}
                 {at(ease(t, ROUND.0, ROUND.0 + 0.3), || rich(x, y - 18.0, 36.0, Anchor::Start, "one large result"))}
                 {at(ease(t, WIDER.0 + 0.3, WIDER.0 + 0.6), || {
-                    let (pages, by) = (thousands(written.touched(each)), COUNT[written.threads]);
+                    let (pages, by) = (thousands(written.touched(self.each(t))), COUNT[written.threads]);
                     rich(x + width, y - 18.0, 36.0, Anchor::End, &format!("`{pages}` new pages, by {by} threads"))
                 })}
                 {at(ease(t, FULL + 0.05, FULL + 0.35), || fframes::svgr!(<g>
@@ -894,38 +894,38 @@ impl Lanes {
         PAGE * (end / PAGE).powf(ease(t, WIDER.0, WIDER.1))
     }
 
-    /// Pages that every thread has written. While the look widens, the part of it that is written grows evenly.
-    fn each(&self, t: f32) -> f32 {
-        let w = self.written();
-        let wide = |t: f32| {
-            let shown = lerp(ONE_BY_ONE * PAGE, 0.4 * RESULT.1, linear(t, WIDER.0, WIDER.1));
-            (shown / self.page(t) / w.threads as f32).max(ONE_BY_ONE)
-        };
+    /// Pages written so far. While the look widens, the part of the picture that is written grows evenly.
+    fn done(&self, t: f32) -> f32 {
+        let shown = |t: f32| lerp(ONE_BY_ONE * PAGE, 0.4 * RESULT.1, linear(t, WIDER.0, WIDER.1)) / self.page(t);
         if t < WIDER.0 {
             along(&[(PAGES.0, 0.0), (PAGES.1, ONE_BY_ONE)], t)
         } else if t < WIDER.1 {
-            wide(t)
+            shown(t)
         } else {
-            along(&[(WIDER.1, wide(WIDER.1)), (FULL, w.each())], t)
+            along(&[(WIDER.1, shown(WIDER.1)), (FULL, self.0.trace.bench.touch.output_pages as f32)], t)
         }
     }
 
-    /// The result: pages one by one, then all of it, written by ten threads at a time, each at a block of its own.
+    /// Pages that every thread has written by then.
+    fn each(&self, t: f32) -> f32 {
+        self.done(t) / self.0.trace.bench.touch.output_pages as f32 * self.written().each()
+    }
+
+    /// The result: pages one by one; and from far, all of it, where ten threads write, each at a block of its own.
     fn result<'a>(&'a self, t: f32) -> Svgr<'a> {
         let (x, width, y, h) = RESULT;
-        let (w, each, page) = (self.written(), self.each(t), self.page(t));
+        let (w, each, page, done) = (self.written(), self.each(t), self.page(t), self.done(t));
         let block = w.block * page;
         let here = |pages: f32| (x + pages * page).min(x + width);
         // One by one, a page is brought in when it is touched for the first time; then it is written
         let slowly = t < PAGES.1;
-        let done = if slowly { each.floor() + linear(each.fract(), 0.5, 1.0) } else { each };
+        let near = if slowly { done.floor() + linear(done.fract(), 0.5, 1.0) } else { done };
         let full = (each / w.block + 1e-3) as usize * w.threads;
-        // While the look widens only the first block is in it; the others come into sight as it comes to rest
-        let blocks = 1.0 - linear(block, 90.0, 300.0);
+        let far = 1.0 - linear(block, 25.0, 60.0);
         let writing: Vec<Svgr<'a>> = (full..(full + w.threads).min(w.blocks))
             .map(|b| {
                 let from = b as f32 * w.block;
-                at(if b == 0 { 1.0 } else { blocks }, || slab(here(from), here(from + w.of_block(b, done)), y, h, TEAL))
+                slab(here(from), here(from + w.of_block(b, each)), y, h, TEAL)
             })
             .collect();
         let grid = |step: f32| {
@@ -934,8 +934,9 @@ impl Lanes {
         };
         fframes::svgr!(<g>
             {slab(x, x + width, y, h, CELL)}
-            {(slowly && each > 0.0).then(|| waits(here(each.floor()), here(each.floor() + 1.0), y, h))}
-            {slab(x, here(full as f32 * w.block), y, h, TEAL)}{writing}
+            {(slowly && done > 0.0).then(|| waits(here(done.floor()), here(done.floor() + 1.0), y, h))}
+            {at(1.0 - far, || slab(x, here(near), y, h, TEAL))}
+            {at(far, || fframes::svgr!(<g>{slab(x, here(full as f32 * w.block), y, h, TEAL)}{writing}</g>))}
             {at(linear(page, 5.0, 14.0), || grid(page))}
             <rect x={x} y={y} width={width} height={h} rx="3" fill="none" stroke={INK2} stroke-width="2.5" />
         </g>)
@@ -1025,7 +1026,7 @@ impl Lanes {
             fframes::svgr!(<g>
                 <path d={d.clone()} fill="none" stroke={PAPER} stroke-width="9" />
                 <path d={d} fill="none" stroke={INK} stroke-width="3.5" stroke-dasharray="11 8" />
-                {rich(x, TOP - 14.0, 36.0, Anchor::Middle, &format!("{} GiB", bytes >> 30))}
+                {rich(x, TOP - 14.0, 36.0, Anchor::Middle, &format!("{} GiB of result", bytes >> 30))}
             </g>)
         })
     }

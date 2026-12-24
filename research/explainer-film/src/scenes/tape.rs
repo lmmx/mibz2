@@ -23,32 +23,32 @@ const CUES: &[Cue] = &[
     Cue {
         from: 0.5,
         to: 5.3,
-        text: "A join copies both words to the end of a tape.",
-        say: "The decoder stores no towers. A join copies both words to the end of a tape.",
+        text: "Joining two words copies both to the end of a tape.",
+        say: "In memory, joining two words copies both to the end of a tape.",
     },
     Cue {
         from: 5.6,
         to: 10.0,
         text: "Each word is a start, a length and one letter.",
-        say: "A word is then two numbers and one letter, and rows can share it.",
+        say: "A word is then two numbers and a letter. Rows can share it.",
     },
     Cue {
         from: 10.6,
         to: 14.7,
         text: "Here 11,215 joins turn 899,931 steps into 89,874 hops.",
-        say: "In a real block, eleven thousand joins leave a tenth of the steps.",
+        say: "In a real block, eleven thousand joins leave one step in ten.",
     },
     Cue {
         from: 15.0,
         to: 18.7,
         text: "Joins depend on long runs, not on rows.",
-        say: "Each long run takes about three joins, however many rows it has.",
+        say: "A long run takes about three joins, whatever its length.",
     },
     Cue {
         from: 18.9,
         to: 25.2,
-        text: "This map is not free. With many short runs, as in prose,\nmibz2 visits every row instead.",
-        say: "This map is not free. Where it would not pay, as in prose, mibz2 visits every row, in thirty-two places at once.",
+        text: "This map is not free. With short runs, as in prose,\nmibz2 visits every row instead.",
+        say: "This map is not free. Where runs are short, as in prose, mibz2 visits every row, in thirty-two places at once.",
     },
 ];
 
@@ -219,6 +219,11 @@ impl Act for Tape {
     }
 }
 
+/// Which block the corner names: it changes at the middle of each movement, so the corner is never empty.
+fn real(t: f32) -> bool {
+    ((OUT.0 + OUT.1) / 2.0..(BACK.0 + BACK.1) / 2.0).contains(&t)
+}
+
 /// Drawn only while there is something of it to see.
 fn seen<'a>(opacity: f32, drawn: impl FnOnce() -> Svgr<'a>) -> Option<Svgr<'a>> {
     (opacity > 0.0).then(|| fframes::svgr!(<g opacity={opacity}>{drawn()}</g>))
@@ -246,7 +251,8 @@ impl Tape {
         let (read, near) = (1.0 - linear(away, 0.0, 0.25), 1.0 - linear(away, 0.15, 0.45));
         let words = if towers { s.exchange.draw(&s.spread, done, Moment::default()) } else { self.stored(t) };
         fframes::svgr!(<g>
-            {seen(read, || fframes::svgr!(<g>{tag(MINIATURE, 1.0)}{s.line_during(done, Moment::default())}</g>))}
+            {(!real(t)).then(|| tag(MINIATURE, 1.0))}
+            {seen(read, || s.line_during(done, Moment::default()))}
             {seen(near, || distant(0.02_f32.powf(away), words))}
         </g>)
     }
@@ -538,7 +544,7 @@ impl Tape {
             {(t > BARS).then(|| self.bars(t))}
         </g>);
         fframes::svgr!(<g>
-            {tag(REAL, window(t, OUT.1 - 0.2, BACK.0 + 0.3, 0.4))}
+            {real(t).then(|| tag(REAL, 1.0))}
             {seen(linear(away, 0.45, 0.85), || widened(40.0_f32.powf(1.0 - away), drawn))}
             {count(x + wait(b.open.steps, joins), y, joins, "joins", [INK, INK2], own)}
             {count(560.0 + wait(b.n, left), 270.0, left, "steps left", [INK, INK2], others)}
@@ -589,8 +595,18 @@ impl Tape {
             {count(x0 + APART, rows + 39.0, b.n, "rows", ["#FFFFFF"; 2], label(1.35))}
             {seen(label(1.85), || rich(690.0, TOPS[0] + 31.0, 36.0, Anchor::Start, &largest))}
             <g opacity={window(t, RULER.0, RULER.1 + 0.4, 0.3)}>{tenths}</g>
-            {(t > RULER.0).then(|| ruler(t, whole / 100.0, (rows, tall), [100.0 * runs, self.runs_of_the_miniature()], above))}
+            {(t > RULER.0).then(|| fframes::svgr!(<g>
+                {ruler(t, whole / 100.0, (rows, tall), [100.0 * runs, self.runs_of_the_miniature()], above)}
+                {source(&self.counted(), window(t, ANSWERS[0], BACK.0 + 0.1, 0.3))}
+            </g>))}
         </g>)
+    }
+
+    /// How the gate counts runs, and what that makes of this block's.
+    fn counted(&self) -> String {
+        let runs = &self.0.trace.block.runs;
+        let (records, all) = (thousands(runs.records), thousands(runs.all));
+        format!("mibz2 0.5.36, `src/open.rs`. A run counts once for every {CUT} rows: {records} here, not {all}")
     }
 
     /// For every hundred of its rows, counted as the gate counts them. None is long enough to count twice.
@@ -622,7 +638,6 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), [runs, small]: [f32; 2], 
     let foot = y + tall + 100.0;
     let here = format!("this block: `{runs:.1}` runs for every 100 rows");
     let there = format!("the miniature: `{small:.1}`");
-    let counted = format!("mibz2 0.5.36, `src/open.rs`. A run counts once for every {CUT} rows: 56,386 here, not 51,184.");
     fframes::svgr!(<g>
         {zone(few, some, SLATE, shown[0])}{zone(some, many, PAPER, shown[1])}{zone(some, many, SLATE, 0.45 * shown[1])}
         {number(0.0, read[0])}{number(few, read[0])}{number(some, read[0])}{number(many, read[1])}
@@ -634,7 +649,6 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), [runs, small]: [f32; 2], 
             {rich(x(small) - APART, above + 32.0, 38.0, Anchor::End, &there)}
             {serif(BAR.0, foot, 36.0, INK2, Anchor::Start, "longer runs")}
             {serif(1828.0, foot, 36.0, INK2, Anchor::End, "shorter runs")}
-            {source(&counted, 1.0)}
         </g>))}
         {seen(read[1], || two(mid(some, many), "the map, if it keeps", "few enough rows"))}
         {seen(read[2], || fframes::svgr!(<g>

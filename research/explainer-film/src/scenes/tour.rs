@@ -26,7 +26,7 @@ const CUES: &[Cue] = &[
         from: 0.5,
         to: 4.3,
         text: "Match the letters once more, now only six.",
-        say: "Each word arrives at a letter. Match the letters to the kept rows.",
+        say: "Match the letters once more, now for the kept rows alone.",
     },
     Cue {
         from: 4.8,
@@ -524,11 +524,13 @@ impl Tour {
         let posts: Vec<Svgr<'a>> = stops.filter(|p| p.0 < 1829.0).map(|(x, y)| post(x, y - 20.0, y + 20.0, 1.0)).collect();
         let parts = page.hops.len();
         let whole = format!("the whole walk, from the text’s first word to its last, in `{parts}` parts");
-        let told = format!("Each part starts at a kept row. In the end the parts are put in the text’s order. {TOLD}");
+        let told = format!(
+            "A line is `{}` hops. Each part starts at a kept row. In the end the parts are put in the text’s order. {TOLD}",
+            thousands(page.per as usize)
+        );
         fframes::svgr!(<g opacity={linear(away, 0.35, 0.8)}>
             {tag(BLOCK, 1.0)}
             {rich(92.0, 62.0, 36.0, Anchor::Start, &whole)}
-            {rich(1828.0, FIRST + 48.0, 30.0, Anchor::End, &format!("a line: `{}` hops", thousands(page.per as usize)))}
             {source(&told, 1.0)}
             {lines}<path d={page.filled(page.slot(t))} fill={SLATE} />{posts}
             {walkers(t, &page)}

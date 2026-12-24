@@ -21,13 +21,13 @@ const CUES: &[Cue] = &[
         from: 1.2,
         to: 5.6,
         text: "Six times, `a` is followed by `n`.",
-        say: "The last six rows all end in a. The letter above, the next in the text, is an n.",
+        say: "The last six rows end in a. The letter above, next in the text, is n.",
     },
     Cue {
         from: 8.0,
         to: 12.2,
         text: "One join. Six places in the text.",
-        say: "All six a's moved at once. In the text, that closes six steps, far apart.",
+        say: "Six a's moved at once. That closed six steps across the text.",
     },
     Cue {
         from: 12.6,
@@ -57,7 +57,7 @@ const CUES: &[Cue] = &[
         from: 36.1,
         to: 39.4,
         text: "",
-        say: "Each block carries its word along, and the words grow.",
+        say: "Each block carries its word, and the words grow.",
     },
     Cue {
         from: 39.5,
@@ -75,19 +75,19 @@ const CUES: &[Cue] = &[
         from: 49.6,
         to: 54.9,
         text: "",
-        say: "The rest go the same way. A ribbon is one entry, however many rows it has.",
+        say: "The rest go the same way. A ribbon is one entry, whatever its width.",
     },
     Cue {
         from: 55.2,
         to: 59.7,
-        text: "Six rows or one: each join costs the same.",
-        say: "So each join costs the same. That is why long runs are joined, and short ones kept.",
+        text: "What a join costs does not depend on its rows.",
+        say: "So a long run costs no more than a short one. That is the gain.",
     },
     Cue {
         from: 61.0,
         to: 65.3,
         text: "14 joins make this map: six hops, not 33.",
-        say: "Fourteen joins, and this is the map: six kept rows, each with its word.",
+        say: "Fourteen joins make this map: six kept rows, each with its word.",
     },
 ];
 

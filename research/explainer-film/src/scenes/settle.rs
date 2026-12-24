@@ -21,21 +21,21 @@ const SECONDS: f32 = 24.0;
 const CUES: &[Cue] = &[
     Cue {
         from: 0.4,
-        to: 6.0,
+        to: 6.1,
         text: "A short word takes a 16-byte copy.\nThe next one covers the spare bytes.",
-        say: "A short word is copied as a full sixteen bytes. The next copy covers the spare ones.",
+        say: "A short word is copied as sixteen bytes. The next copy covers the spare ones.",
     },
     Cue {
         from: 6.2,
         to: 11.7,
         text: "The last word is a count: two more of the letter before it.",
-        say: "The last word is a count: two more exclamation marks. It belongs to the letter before it.",
+        say: "The last word is a count for the letter before it: two more exclamation marks.",
     },
     Cue {
         from: 12.0,
         to: 16.0,
         text: "The finished text must have the stored checksum.",
-        say: "A checksum of the finished text must equal the stored one. It does.",
+        say: "The finished text's checksum must equal the stored one. It does.",
     },
     Cue {
         from: 16.4,

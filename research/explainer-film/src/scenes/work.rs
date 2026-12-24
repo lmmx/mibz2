@@ -26,31 +26,31 @@ const CUES: &[Cue] = &[
         from: 0.5,
         to: 5.2,
         text: "A real block: of 899,931 rows, 89,874 are [kept].",
-        say: "In the real block, one row in ten is kept, and the table shrinks with them.",
+        say: "In the real block, one row in ten is kept, and the table shrinks.",
     },
     Cue {
         from: 5.8,
         to: 11.5,
         text: "Most hops write one letter.\n7.5% of them write 86% of the text.",
-        say: "Five hops in six write one letter. But one in thirteen writes a long word: most of the text.",
+        say: "Most hops write one letter. One hop in thirteen writes a long word: most of the text.",
     },
     Cue {
         from: 12.0,
         to: 16.2,
         text: "These 320 letters are written 161 times.",
-        say: "This word of 320 letters is stored once and written 161 times.",
+        say: "This long word is stored once, and written a hundred and sixty-one times.",
     },
     Cue {
         from: 17.2,
         to: 22.4,
         text: "On one thread, building the map cost more than following it.",
-        say: "Building the map took 29 per cent of one thread's time; following it and writing, 26.",
+        say: "Building the map cost this thread more than following it and writing the text.",
     },
     Cue {
         from: 22.6,
         to: 29.6,
         text: "Ten times fewer steps is not ten times faster:\nbuilding the map takes time, and the rest stays.",
-        say: "A tenth of the steps is not a tenth of the time: the map must be built, and unpacking, expanding and checking stay.",
+        say: "A tenth of the steps is not a tenth of the time: the map must be built, and the rest remains.",
     },
 ];
 

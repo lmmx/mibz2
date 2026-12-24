@@ -12,29 +12,24 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Guide(pub Arc<World>);
 
-const SECONDS: f32 = 22.0;
+const SECONDS: f32 = 16.0;
 
-/// The narrator speaks about the row that arrives. Nothing is on screen but the table.
+/// The table is up soon, and stands. The narrator goes through it. Nothing is on screen but the table.
 const CUES: &[Cue] = &[
-    Cue { from: 1.3, to: 4.5, text: "", say: "A pipe, a socket or a file: BzReader parallel." },
-    Cue { from: 4.6, to: 7.8, text: "", say: "The whole file in memory: parallel in memory." },
-    Cue {
-        from: 7.9,
-        to: 13.8,
-        text: "",
-        say: "One result in one piece: decode parallel. Nothing to read until it is done.",
-    },
-    Cue { from: 13.9, to: 15.0, text: "", say: "One thread: BzReader new." },
-    Cue { from: 15.1, to: 21.4, text: "", say: "And if your program pushes the data in: StreamDecoder." },
+    Cue { from: 1.0, to: 3.9, text: "", say: "A pipe or a file: BzReader parallel." },
+    Cue { from: 4.0, to: 6.5, text: "", say: "A file in memory: parallel in memory." },
+    Cue { from: 6.6, to: 10.5, text: "", say: "One result, in one piece: decode parallel, all at the end." },
+    Cue { from: 10.6, to: 12.5, text: "", say: "One thread: BzReader new." },
+    Cue { from: 12.6, to: 15.9, text: "", say: "If your program pushes the data in: StreamDecoder." },
 ];
 
 /// The names come down from the top into their column; at the end the whole table leaves.
-const MOVE: (f32, f32) = (0.25, 1.35);
-const GONE: (f32, f32) = (21.4, 21.9);
+const MOVE: (f32, f32) = (0.1, 1.1);
+const GONE: (f32, f32) = (15.4, 15.9);
 
 /// Where each column starts, and its head.
 const COLUMNS: [(f32, &str); 5] =
-    [(92.0, "you have"), (388.0, "the call"), (990.0, "memory"), (1240.0, "first bytes"), (1628.0, "limited by")];
+    [(92.0, "you have"), (471.0, "the call"), (1044.0, "memory"), (1265.0, "first bytes"), (1626.0, "limited by")];
 
 /// The rule under the heads, and the heights of the large and of the small rows.
 const TOP: f32 = 140.0;
@@ -57,32 +52,34 @@ const ROWS: [Row; 3] = [
         have: "a pipe, a socket,\nor a file",
         memory: "a few blocks\nper thread",
         first: "after 4 MiB of input,\nor at its end",
-        limit: "one reader,\nin order",
-        at: [1.4, 1.9, 2.4, 3.0, 3.6],
+        limit: "one thread,\nin order",
+        at: [1.1, 1.25, 1.4, 1.6, 1.8],
     },
     Row {
-        have: "the whole .bz2\nin memory",
+        have: "a whole .bz2, read\nor mapped to memory",
         memory: "a few blocks\nper thread",
         first: "after a search\nfor block marks",
         limit: "your cores",
-        at: [4.7, 5.2, 5.7, 6.3, 6.9],
+        at: [2.5, 2.65, 2.8, 3.0, 3.2],
     },
     Row {
-        have: "that, and room\nfor the result",
+        have: "the whole .bz2, and\nroom for the result",
         memory: "the whole\nresult",
         first: "when all\nis done",
         limit: "cores and\nnew memory",
-        at: [8.0, 9.0, 10.1, 11.5, 12.8],
+        at: [3.9, 4.05, 4.2, 4.4, 4.6],
     },
 ];
 
 /// The two rows below: what you have, the calls, and when they arrive.
 const OTHERS: [(&str, &str, f32); 2] = [
-    ("one thread", "`BzReader::new`, or `decode`", 14.0),
-    ("data you push in", "`StreamDecoder`, whose `next_block` lends you each block", 15.2),
+    ("one thread", "`BzReader::new`, or `decode`", 5.4),
+    ("data you push in", "`StreamDecoder`, whose `next_block` lends you each block", 6.0),
 ];
 
-const PYTHON: f32 = 16.3;
+/// Where the second and the third call search for blocks; and the calls' names in Python.
+const WHERE: f32 = 3.2;
+const PYTHON: f32 = 6.8;
 
 impl Act for Guide {
     const NAME: &'static str = "Guide";
@@ -108,11 +105,14 @@ impl Act for Guide {
         fframes::svgr!(<g opacity={1.0 - ease(t, GONE.0, GONE.1)}>
             {heads(t)}{rows}{others}
             <g opacity={arrive(t, PYTHON, PYTHON + 0.4)}>
-                {rich(COLUMNS[0].0, 916.0, 36.0, Anchor::Start,
-                    "In Python: `mibz2.open` is the first, `mibz2.decompress` the third.")}
+                {rich(COLUMNS[0].0, 908.0, 36.0, Anchor::Start,
+                    "In Python: `mibz2.open` is the first, `mibz2.decompress` the third. The second is for Rust only.")}
             </g>
-            {source("mibz2 0.5.36. On some machines and thread counts the second and third read in order, like the first.",
-                arrive(t, PYTHON + 0.2, PYTHON + 0.6))}
+            <g opacity={arrive(t, WHERE, WHERE + 0.4)}>
+                {rich(COLUMNS[0].0, 966.0, 32.0, Anchor::Start,
+                    "Only on x86-64 Linux, as a rule with eight or more cores, do the second and third search; elsewhere they read in order, like the first.")}
+            </g>
+            {source("mibz2 0.5.36", arrive(t, WHERE, WHERE + 0.4))}
         </g>)
     }
 }

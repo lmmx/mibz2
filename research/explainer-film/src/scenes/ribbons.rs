@@ -25,7 +25,7 @@ const CUES: &[Cue] = &[
         from: 0.5,
         to: 4.9,
         text: "Six equal letters, side by side, land side by side.",
-        say: "Six n's start side by side. Keeping their order, they land side by side.",
+        say: "Six n's start side by side, and land side by side.",
     },
     Cue {
         from: 5.1,
@@ -37,13 +37,13 @@ const CUES: &[Cue] = &[
         from: 9.7,
         to: 14.1,
         text: "Long runs become ribbons. Rows of short runs are [kept].",
-        say: "Every long run is such a ribbon. The rows of short runs are kept, and so is the text's own row.",
+        say: "Long runs become ribbons. Rows of short runs are kept, and the text's own row.",
     },
     Cue {
         from: 15.2,
         to: 20.7,
         text: "In a real block, 6.7% of the runs hold 90% of the rows.",
-        say: "In a real block, seven runs in a hundred are long, and hold ninety per cent of the rows.",
+        say: "In a real block, about seven per cent of runs hold ninety per cent of the rows.",
     },
     Cue {
         from: 21.6,
