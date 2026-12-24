@@ -4,10 +4,11 @@ screened with E1's shared-L3 occupancy model. MODEL, not measurement: evidence c
 
 Question: W2 makes the Links tail reuse lines the same block already touched, so each worker's distinct
 scratch shrinks by the overlap dW. In E1's model (synth/C/b-seed-sys-output-l3-evict.md section 3,
-scripts/l3evict_sim.py) the shipped arm's induced traffic is steeply super-linear in the per-worker scratch W
-near the calibrated W, because a smaller W shortens every scratch line's reuse distance (10 W + output +
-input + tapes against a 20.97 MB L3). So the relief may exceed the overlap's own lines. Could it lift W2 over
-the 10.58 ms bar?
+scripts/l3evict_sim.py) the shipped arm's induced traffic falls faster than the footprint near the calibrated W
+(the output below shows 1.9-2.5 KB of reads for each KB of footprint), because a smaller W shortens every
+scratch line's reuse distance (10 W + output + input + tapes against a 20.97 MB L3). So the relief may exceed
+the overlap's own lines. Could it lift W2 over the 10.58 ms bar? (The E1 check found this steepness has no
+out-of-sample support: synth/C/b-seed-sys-output-l3-evict--1--check.md:167-178.)
 
 Method: for each policy, the shipped arm at the policy's calibrated W (l3evict_price.json) and at W - dW, with
 dW the mean overlap a block of each exact variant on the 233 x1 blocks (wire_alias_check.py part C; the arena
