@@ -49,3 +49,17 @@ canonical Wikidata and the `ab gen` text corpus.
 
 One rescue is allowed after a failure at 2 or 3, declared here before it is timed. VM timing only;
 this is not i9 evidence and cannot qualify a production change.
+
+## Addendum 1 (after screen 1, before the arms below were timed)
+
+Screen 1 (`results/screen1.txt`) passes stage 1 through `O2` (0.54) and fails stage 2 by a wide
+margin (`P0` 1.47 to 1.54). Before spending the one rescue, price the least any rescue of this
+representation must pay. Diagnostic arms, all given each run's true start and bit length free, with
+no walk, no lookahead and no restart:
+
+- `D1`: `J_1` at every position of the run (rounded up to 128).
+- `D2`: `J_1` and `J_2`. `D4`: all three, as `P0` needs.
+
+If `D4` plus `O2` exceeds 0.92 on Wikidata in either build, no walk, restart or run-end repair can
+rescue four-codeword jumps, and the rescue is not spent on one. `D1` plus `O2` prices every scheme
+that computes a code length at every bit position with these compares.
