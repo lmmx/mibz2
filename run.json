@@ -5,11 +5,11 @@
   "custodian": "1022fdce7bea964d",
   "custody_deadline": "2026-12-24T09:39:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). Peer 1 isolated, self-selected and holding decoder-composition--heavy-tail-huff-tables. Peer 2 scheduled 07:57Z with the identical brief; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 2, both started, no refill; preference: Huffman on difficult codebooks and heterogeneous corpora (after #3475). Separate cloud sessions and branches; self-selected holds decoder-composition--heavy-tail-huff-tables and decoder-composition--run-charged-table-arity; owner-authorised equivalent custody checks; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-24T07:39:58Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T07:54:40Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-24T08:07:40Z"
 }
