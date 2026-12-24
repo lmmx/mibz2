@@ -159,34 +159,30 @@ pub fn spans(code: &[u32], link: &[u32], brk: &[usize], out: &mut Vec<u8>) {
     let m = link.len();
     out.clear();
     out.resize(m, 0);
-    // pair[x]: x and x + 1 lockstep
-    let pair = |x: usize| code[x] == code[x + 1] && link[x + 1] == link[x].wrapping_add(1);
-    let mut run = 0u8;
-    for x in 1..m {
-        run = if pair(x - 1) { (run + 1).min(15) } else { 0 };
-        out[x] = run;
+    // pass 1: pair bit of x (x and x + 1 lockstep) into bit 7 of out[x]
+    for x in 0..m - 1 {
+        let p = (code[x] == code[x + 1]) & (link[x + 1] == link[x].wrapping_add(1));
+        out[x] = u8::from(p) << 7;
     }
-    let mut run = 0u8;
-    for x in (0..m - 1).rev() {
-        run = if pair(x) { (run + 1).min(15) } else { 0 };
-        out[x] |= run << 4;
-    }
-    // a break at anchor a: nothing crosses it, so cap the ranks on either side
     for &a in brk {
-        out[a] = 0;
-        for d in 1..16usize {
-            if a >= d {
-                let r = out[a - d] >> 4;
-                if r as usize >= d {
-                    out[a - d] = (out[a - d] & 15) | (((d - 1) as u8) << 4);
-                }
-            }
-            if a + d < m {
-                let lft = out[a + d] & 15;
-                if lft as usize >= d {
-                    out[a + d] = (out[a + d] & 0xf0) | (d - 1) as u8;
-                }
-            }
+        out[a] &= 0x7f;
+        if a > 0 {
+            out[a - 1] &= 0x7f;
         }
+    }
+    // pass 2: right run, backwards: right[x] = pair[x] ? min(right[x + 1] + 1, 15) : 0
+    let mut run = 0u8;
+    for v in out.iter_mut().rev() {
+        let p = *v >> 7;
+        run = (run + 1).min(15) * p;
+        *v = (*v & 0x80) | run << 3;
+    }
+    // pass 3: left run, forwards, from pair[x - 1]; pack left | right << 4
+    let mut run = 0u8;
+    let mut prev = 0u8;
+    for v in out.iter_mut() {
+        run = (run + 1).min(15) * prev;
+        prev = *v >> 7;
+        *v = run | ((*v >> 3) & 15) << 4;
     }
 }
