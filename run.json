@@ -5,11 +5,11 @@
   "custodian": "e5c7e2720d442b01",
   "custody_deadline": "2026-12-24T09:42:10Z",
   "mode": "swarm",
-  "reason": "pref swarm (Huffman-MTF boundary), owner bound 2, no refill; one-off scheduled tasks. Peer 1 isolated with its own checkout and working GitHub access, reading prior records, no hold yet; peer 2 waits for its self-chosen hold; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm (Huffman-MTF boundary), owner bound 2, no refill; one-off scheduled tasks. Peer 1 isolated, self-selected and holding decoder-composition--flush-bitmap-handoff; peer 2 scheduled for 08:03Z with the identical brief; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:42:10Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-24T07:52:14Z"
+  "updated_at": "2026-12-24T08:00:21Z"
 }
