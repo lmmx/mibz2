@@ -15,6 +15,6 @@ The frozen judge, rerun offline, gives the recorded verdict: `wikidata 8T 1.0182
 
 So this cell runs the same decoder instructions in both arms. What did change is where code sits: 295 functions, `settle` and `Pass::grow_edges` among them, moved by 48 bytes within a 64-byte line. Code placement or chance could each give 1.8%; this run cannot separate them.
 
-**Ways on, for the release holder and the owner:** an owner waiver for exactly this cell and pin, as for 0.5.27 (decisions.md, 14 December), or a different candidate, which needs its own sweep and preflight.
+**Disposition (owner, 24 December, decisions.md):** no waiver and no repeat. The candidate is retired and 0.5.36 is requalified with #3628. If the combined candidate fails too, the mechanism is investigated; the function comparison above is the place to start.
 
 incidents: none

@@ -1,5 +1,5 @@
 id = "release-0-5-36"
-title = "Release 0.5.36: the whole-block pool for low-thread in-memory reads"
+title = "Release 0.5.36: the whole-block pool for low-thread in-memory reads, and one decode for large outputs"
 kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
@@ -11,25 +11,34 @@ owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0536"]
 needs_louis = ""
 question = """
-Release mibz2 0.5.36 by docs/RELEASING.md. The batch is #3910, the only change to the published source since v0.5.35: BzReader::parallel_in_memory decodes on the whole-block pool at 1 to 5 threads pinned one CPU a core, and at 2 or 3 threads on 8 or more unpinned cores.
+Release mibz2 0.5.36 by docs/RELEASING.md, from a new candidate that holds both #3910 and #3628 (owner decision, 24 December 2026, docs/journal/decisions.md).
 
-Scope (owner direction, 23 December 2026): the ordinary release gates apply. #3899 (decode_parallel_into and OutputBuffer) is separate from this release. #3628 (contiguous large output) enters only after passing its own reviewed i9 acceptance; if that lands before the preflight is signalled the holder may supersede the candidate, and otherwise it belongs to the next release. Open infrastructure PRs are not waited for.
+- #3910: BzReader::parallel_in_memory decodes on the whole-block pool at 1 to 5 threads pinned one CPU a core, and at 2 or 3 threads on 8 or more unpinned cores.
+- #3628: decode_parallel decodes outputs past its first reservation once instead of twice. Its i9 acceptance passed at 37026838.
 
-Gates, with their state in the release's delta:
-1. Every check on the candidate completed without failure.
-2. The paired Benchmark run of v0.5.35 against the candidate: run 51454524005.
-3. The research features' retention notes reviewed (RELEASING section 3.3).
-4. The section 5c sweep on the candidate: bench-recalibrate-0535-retuned, unchanged (docs/journal/2026-12-23-recalibration-0536-registration.md). It does not cover the low-thread choice this release changes; the repeat run in par-fused-lowt-0535-queue does, and is read before the chain is armed.
-5. The section 3.5 preflight against v0.5.35, signalled by the release chain. The chain publishes on a pass, so bench/release-chain.toml is armed last.
+State at 07:20 UTC, 24 December:
+- Candidate 06f2cce2 (#3910 alone) is retired: its preflight was a VALID FAIL at Wikidata 8 threads (frontier/deltas/2026-12-24-release-0536-preflight-fail.md). It is not waived and not measured again. candidate_pin still names it until the holder supersedes it.
+- #3628 merges once coord.py checks passes at its reviewed head.
+- #3899 is parked and not in this release.
+
+The holder's next steps:
+1. When #3628 is on master, set candidate_pin to a master commit that holds both changes, and record why 06f2cce2 was superseded. Every check on it must finish without failure: do not push to master in a way that cancels its runs.
+2. Run the paired Benchmark of v0.5.35 (de62367f) against it. The run for 06f2cce2, 51454524005, does not carry over.
+3. Review the research features' retention notes (RELEASING section 3.3).
+4. Register the section 5c sweep at the new pin before its data, then run it. The sweep at 06f2cce2 adopted nothing, but #3628 changes the source, so check with bench/release_inputs.py before relying on any part of it.
+5. Decide from the source diff whether the low-thread repeat at 06f2cce2 carries over: #3628 changes src/placed, not the in-memory reader's pool.
+6. Run the section 3.5 preflight against v0.5.35, one attempt. The queue row on master still names 06f2cce2 and must be replaced first. The release chain publishes on a pass, so arm bench/release-chain.toml only when every other gate has passed.
+
+The release notes disclose #3910's text CPU cost at 4 pinned threads and at 3 unpinned threads (+57% CPU for 11% less wall, frontier/deltas/2026-12-24-release-0536-sweep-and-lowt-readback.md).
 """
 why = """
 On the i9-10900K, one Wikidata copy takes 0.68, 0.63, 0.58 and 0.85 of the stream decoder's time at 1 to 4 pinned threads, and 0.48 and 0.51 at 2 and 3 unpinned (bench-par-fused-lowt-i9, on 0.5.34's kernels).
 """
 stop_test = """
-A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or an admitted low-thread placement failing the repeat's frozen rule. Record it and repair or revert; never re-run to chase a pass.
+A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or an admitted low-thread placement failing the repeat's frozen rule. Record it. If the combined candidate fails, investigate the mechanism (code placement, the changed routes, the machine) and report; do not build candidate after candidate until one passes, and never re-run to chase a pass.
 """
 done_when = """
 0.5.36 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
 """
-premises = ["docs/RELEASING.md", "docs/journal/2026-12-23-recalibration-0536-registration.md", "frontier/deltas/2026-12-23-par-fused-lowt-0535-transfer.md"]
-links = ["https://github.com/lmmx/mibz2/pull/3910"]
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-23-recalibration-0536-registration.md", "frontier/deltas/2026-12-23-par-fused-lowt-0535-transfer.md", "docs/journal/decisions.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3910", "https://github.com/lmmx/mibz2/pull/3628"]
