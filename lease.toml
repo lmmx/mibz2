@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can cold-only one-sided reservation clear a charged donor-store ceiling on unseen blocks, with no tape growth or descriptor bit loss, before implementing any kernel?"
 checkpoint = "research/open-one-side"
 base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
-released = false
+released = true
