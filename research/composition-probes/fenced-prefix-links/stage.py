@@ -16,3 +16,6 @@ for name in sys.argv[2:]:
     unit.with_name(name + ".rs").write_bytes((here / (name + ".rs")).read_bytes())
 if "book" in sys.argv:
     unit.with_name("tables.txt").write_bytes((here / "tables.txt").read_bytes())
+if "paid" in sys.argv:
+    lib = stage / "src/lib.rs"
+    lib.write_text("#![cfg_attr(vector, feature(portable_simd))]\n" + lib.read_text())
