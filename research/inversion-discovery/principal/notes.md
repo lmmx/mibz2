@@ -91,3 +91,51 @@ copies is ~25 ms even with FREE resumes: above the 8.05 ms bar, far below the 69
   0.54 m (k=1) -> 0.73 m (k=8). Every composed/power/cylinder scheme in R- or q-coordinates pays >= 14.35M pieces.
 - Co-travel at offset d <= 15 only (LIMIT 16), mean d=1 run 5.69 visits: strands switch partners every ~6 visits
   even inside long phrases, and each switch needs the interleaving count (Q), i.e. a rank query.
+
+## P7. Twins v2 (per-run co-travel bookkeeping): REJECTED at the cost bound (2026-12-24)
+
+Changed premise vs DE:283 (per-visit probing): pack a co-travel bit into each link (written in wiring, sequential),
+keep a sequential visit log (row, co-bit) and a time[] table so that row x+1, visited after x, copies x's output up
+to the first logged break and resumes at log_row[break] + 1. Saving ceiling: twins leave 0.760 of link reads
+(DE:283), so <= 0.24 x 26.57M x 3.16 ns = 20.2 ms. Charges: a time[] store for every row that can be a twin
+source (co-travel at d=1 is 46% of steps, so >= 0.46 m scattered 4-byte stores; no sheet price, CONDITIONAL
+>= 0.5 ns -> >= 6.1 ms), the log (m x 8 B sequential, ~0.0x ns/B), a time[] read + bit-scan + copy per twin copy
+(~1.1M copies at 5.69 visits each; >= word_copy_long_exit 14.11 ns on mispredicted ends -> >= 15.5 ms).
+Net <= 20.2 - 6.1 - 15.5 = -1.4 ms: below the 8.05 ms bar before any constructor slack. Not sent to a worker.
+
+## P8. Bands by forward simulation of band-start paths (no arena, no Rauzy elimination, no seal) — SURVIVOR
+
+Mechanism. Walk R in row order. At a band start x, simulate x's forward path y_j = psi^j(x) through thick
+rows using a small F-piece table (strip images LF(fragment) and maximal LF(R) blocks, F order), tracking the
+right margin dr = min over steps of (end of y_j's F-piece - y_j - 1), also the R-component end at j = 0 and the
+LF(R)-block end at the last step. Stop at the first j with y_j in LF(R) (w = j + 1). The band is
+[x, x + dr] in row space with word F[y_0..y_{w-1}], successor I-start = I(y_{w-1}); wire it exactly as Open
+(links[D+i] = code | Q_a[I + i]) and continue at x + dr + 1. Literal bands (x in LF(R)) take no step.
+Exactness: rows of one F-piece move rigidly under psi (one translation per piece), so x..x+dr have the same
+piece sequence, word and return time, and their final rows are consecutive in LF(R) (G-consecutive); a row
+beyond the margin is separated at some step. Primary/periodic: R contains p (thick run split at p, as Open);
+periodic blocks follow the R1 Q1 contract. RLE1/CRC downstream unchanged.
+
+Counts (principal/screens/band_sim.py, scan_len.py; oracle sa/isa for counting only):
+
+| block | m | bands (sim) | Open bands | long (sim/Open) | steps sum(w_B-1) | steps/m | Open steps | Open put_bytes | F-pieces |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 47 | 65,112 | 1,307 | 1,314 | 130/130 | 35,858 | 0.551 | 4,335 | 86,822 | 2,338 |
+| 120 | 91,587 | 3,464 | 3,464 | 514/514 | 53,891 | 0.588 | 11,488 | 155,374 | 5,608 |
+| 194 | 96,509 | 3,229 | 3,230 | 376/376 | 42,755 | 0.443 | 10,833 | 137,391 | - |
+| 305 | 102,494 | 3,503 | 3,504 | 399/399 | 50,517 | 0.493 | 10,930 | 143,827 | - |
+| 359 | 80,037 | 3,210 | 3,210 | 468/468 | 57,040 | 0.713 | 11,416 | 173,400 | 5,757 |
+| 367 | 96,705 | 3,578 | 3,578 | 528/528 | 54,245 | 0.561 | 12,323 | 157,794 | - |
+
+Pooled steps = 0.553 m -> x1 ~14.7M dependent steps (8% of the n - m thick rows), fewer bytes than Open's tape
+puts (32.9M x1). The F-piece table is 2.3-5.8K entries per block (L1/L2). Move-structure scan per step (from
+the piece holding the fragment start to the piece holding the row): 0 on 72%, 1 on 11-14%, >= 9 on 4.5-8.6%
+(mean 1.7-3.7, max 116): needs a balanced split or a 2-level index (z >> 8 -> first piece) to stay branchless.
+LIMIT sweep under these prices: lowering LIMIT costs 2.7-4.4 extra steps per visit saved (break-even ~2.2),
+so LIMIT 16 stays near-optimal globally; a class-selective rule is untested.
+
+Price (x1 pf, CONDITIONAL on the step price): replaces arena 8.82 + elimination 29.35 + seal 9.67 = 47.84 ms
+(Strips->Bands budget 39.79). Steps 14.7M x {1.15 (L2 MLP hop), 1.433 (chase stage)} ns = 16.9-21.1 ms; band
+finishes 0.83M x 5.92 (seal floor) = 4.9 ms; F-piece table 0.755M fragments x 7.79 (strip construction floor)
+= 5.9 ms -> 27.7-31.9 ms, saving 15.9-20.1 ms (2.0-2.5 bars). Open-side wiring, chase, spell unchanged.
+Next: independent adversarial check (R3), and the native lane (harness/src/bin/lane.rs, candidate `fsim`).
