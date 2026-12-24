@@ -409,3 +409,36 @@ a small runner. No selection or performance transfer from that number.
 Use the shipped workflow unchanged. It has no standalone arm, and the
 similarly named exploratory-check is a queue validator, only after
 admission. Do not trigger workstation machinery for these VM screens.
+
+## I training and J. Pull back a whole adaptive schedule
+
+I oracle de7f641c0. For eight composed jumps after eight steps, the
+retained shares are 0.6211 (H=8, failed prediction) and 0.3134 (H=32).
+Reachability really shrinks. At H=32, 64 steps leave only 0.1213 n
+rows compared with 0.1168 n probes. But the best paid 1.33 lookup
+path is no restriction or powers at all, 0.98746 ns/B. Stop this
+restriction scheme. Giving all restriction away buys 0.83845 at H=8,
+b=64,j=4. At lookup cost 0.294 the best with restriction charged is
+H=8,b=0,j=4 at 0.80583. No reselection on unseen. To be useful this
+tells us to eliminate lookups between layers.
+
+J before data. For a fixed schedule of four jumps (H=8, W=4) use I's
+adjunction in the opposite direction. Starting at every base cut z,
+walk backwards doing the *same four greedy jumps using reverse width*.
+Stop at a base cut or just before the full reverse schedule ends.
+Conjecture: precisely the required composed cuts. That buys no
+intermediate layers and one LF call per final record. Link the
+surviving paths, share a variable window as in H, compute widths with
+a four-bit left-offset mask per step and find all needed local strides
+with shifts. No multilevel queries. Contrast H which uses generations
+of near-neighbour tests and cannot perform even two resets to rare.
+I's census gives K=0.26748, q=0.04628, one base lookup per key plus
+posting, serial sampling and stores cost 0.74035 before seeds. At
+1.33 ns up to 0.13447 n further probes might fit. First count exact
+seed lengths on the dense oracle. Predict <0.10 n forward probes.
+If forward probes exceed 0.13447 n, stop this schedule. If they fit,
+implement it from the run input, match all training counts, toy
+trajectories and boundary words. Test held and distinct without
+retuning. Stop unless complete <1 ns/B or a separate viable bypass
+of a priced stage emerges. Maximum 30 CPU minutes of J including the
+oracle. No hardware promotion on counts.
