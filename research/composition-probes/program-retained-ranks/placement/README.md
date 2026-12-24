@@ -42,3 +42,13 @@ other reason: 120 rounds of `random` at 1 thread and 60 at 2, `records` dropped.
 - **Unresolved:** anything else, or no EPYC 9V45 drawn. One more dispatch only if none was drawn.
 
 2 threads is reported beside it. **Prediction:** placement, with `head/base` 1.04 to 1.07.
+
+# Corrections (24 December 2026, before any EPYC 9V45 job of the second test has reported), for review 6498257690
+
+1. **A `records` loss was left out of the first test's reading.** The same EPYC 9V45 job has `records` at 1 thread at 1.043 [1.020, 1.067] as built and 1.009
+   [0.999, 1.020] aligned. CI had it at +4.0% [1.8, 6.2] on that CPU. It is inside the policy's 5%, and it is a loss seen twice. The second test
+   dropped `records` for time without saying that it had shown one.
+2. **`mtf_avx2_compact`'s offset does not explain that job.** It is at 0 in both `head` and `head64`, yet `head64/head` is 0.949 [0.943, 0.956] on `random`. It moves from 16 to
+   0 between `base` and `base64`, yet that ratio is 0.982 [0.940, 1.027]. Where something else sits may still be the cause. "Placement" in the
+   rule means any placement, and no function is named.
+3. **The pooled interval treats rounds from different machines as independent**, so it is too narrow where jobs disagree. Every job is reported beside it.
