@@ -1,5 +1,7 @@
 # `bench-call-scratch-i9`: does supplying a call's scratch once shorten `decode_parallel` on the i9?
 
+**Parked by Louis, 24 December 2026: do not queue.** See [the record](../README.md). A revised scope registers its own run.
+
 Frozen before any i9 data, 24 December 2026. The direct route is public only from eight whole cores, so
 no VM run can decide the default. What the VM showed is in [the record](../README.md).
 

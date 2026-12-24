@@ -4,6 +4,9 @@ Investigation `decoder-composition--call-scratch-acquisition`, 24 December 2026,
 (0.5.35 plus #3628). All timings are from a 4-vCPU VM with the direct route forced, one call a process and
 4 KiB pages. Rules were frozen in [PROTOCOL.md](PROTOCOL.md) before their rounds. **No i9 result yet.**
 
+**Parked by Louis, 24 December 2026.** #3987 stays unmerged and its i9 comparison is not to be queued, unless a revised
+scope offers a separately justified material gain. The source and measurements below stand as a record.
+
 ## Result
 
 - **A call touches 47 MB of its own memory at ten workers on Wikidata x1, beside the output,** and 94 MB on
@@ -13,7 +16,7 @@ Investigation `decoder-composition--call-scratch-acquisition`, 24 December 2026,
 - **It shortens small files by about 3%** on 1.5 MB files of blocks not used before: 0.972 [0.961, 0.985] in the
   default build and 0.968 [0.957, 0.979] in the aligned one, with A/A at 1.001 and 0.994.
 - **On 12 MB files and larger no change was resolved.** The first rule, on x1, returned NULL.
-- Whether it ships is for the i9: [`bench-call-scratch-i9`](i9/README.md), registered, not reviewed or queued.
+- Whether it ships is for the i9: [`bench-call-scratch-i9`](i9/README.md), registered, never reviewed or queued, and now parked.
 
 ## Where the memory went
 
