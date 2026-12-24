@@ -1,0 +1,13 @@
+id = "decoder-composition--calling-thread-scratch-zeroing"
+holder = "claude"
+instance = "49a60e929a9a6782"
+session = "ad2f17465dfe"
+claimed_at = "2026-12-24T08:44:00+00:00"
+expires = "2026-12-24T13:44:00+00:00"
+owned_paths = ["research/composition-probes/calling-thread-scratch-zeroing/"]
+mechanisms = ["calling-thread-scratch-length"]
+programmes = ["decoder-composition"]
+question = "How much calling-thread wall time (decode, BzReader::new) goes to zero-filling Scratch::ll again after each small block, on merged production and beneath the settled front of #3994, and does keeping its length remove it?"
+checkpoint = "research/calling-thread-rezero"
+base = "01bde85c7b180c59ad0d1c7457706c69d43055c6"
+released = false
