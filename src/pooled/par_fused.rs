@@ -734,6 +734,8 @@ fn decode_into_inner(
         Ok(stats)
     } else {
         stats.fallback = true;
+        // (its buffers are not held while the other decoder runs)
+        drop(pool);
         stream_fallback(data, threads, k, delivered, sink)?;
         Ok(stats)
     }

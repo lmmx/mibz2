@@ -5,9 +5,10 @@
 //!   late    `decode_parallel` on FILE with one bit of its last block flipped: an error, late
 //! `probe errors THREADS FILE...`: a digest of `decode_parallel`'s results on damaged copies of FILE.
 //! `probe hash NAME < BYTES`: the hash the rows carry.
-//! `LT_SHARED=1` takes the dispatch of an unpinned 10-core machine (a VM only: such a row is void on
-//! the workstation).
-use mibz2::parallel::{with_machine, Machine};
+//! Each says the affinity and quota it found and the route that ran (`route`).
+//! `LT_MACHINE=u` takes the dispatch of an unpinned 10-core machine and `LT_MACHINE=p` that of one
+//! pinned to THREADS of its cores (a VM only: such a row is void on the workstation).
+use mibz2::parallel::{observe_builds, whole_output_workers, with_machine, Machine};
 use std::time::Instant;
 
 #[repr(C)]
@@ -89,15 +90,38 @@ fn damaged(d: &[u8], x: &mut u64) -> Vec<Vec<u8>> {
 }
 
 fn main() {
-    let shared = std::env::var("LT_SHARED").is_ok();
-    if shared {
-        with_machine(Machine::of(10, 2, 20 << 20), || run(true))
-    } else {
-        run(false)
+    let all = Machine::of(10, 2, 20 << 20);
+    match std::env::var("LT_MACHINE").as_deref() {
+        Ok("u") => with_machine(all, || run(true)),
+        Ok("p") => {
+            let n = std::env::args().nth(2).unwrap().parse().unwrap();
+            with_machine(all.pinned(n), || run(true))
+        }
+        _ => run(false),
     }
 }
 
-fn run(shared: bool) {
+/// `f`'s result and the route it took: `stream` if a stream decoder was built on this thread, or
+/// else `direct` where the dispatch admits the direct route, or else `pool`
+fn routed<T>(threads: usize, f: impl FnOnce() -> T) -> (T, &'static str) {
+    let (out, built) = observe_builds(f);
+    let direct = || whole_output_workers(threads, mibz2::Kernels::detect(), &Machine::here()).is_some();
+    let route = if !built.is_empty() {
+        "stream"
+    } else if direct() {
+        "direct"
+    } else {
+        "pool"
+    };
+    (out, route)
+}
+fn found(chosen: bool) -> String {
+    let m = Machine::here();
+    let (phys, logical) = m.target.as_ref().map_or((0, 0), |t| (t.phys, t.logical));
+    format!("\"chosen\":{chosen},\"cores\":{phys},\"cpus\":{logical},\"quota\":\"{:?}\"", m.quota)
+}
+
+fn run(chosen: bool) {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let arm = a[0].as_str();
     if arm == "hash" {
@@ -121,7 +145,9 @@ fn run(shared: bool) {
                 }
             }
         }
-        println!("{{\"cases\":{cases},\"errors\":{errors},\"digest\":\"{:016x}\"}}", hash(said.as_bytes()));
+        let whole = std::fs::read(&a[2]).unwrap();
+        let route = routed(threads, || mibz2::decode_parallel(&whole, threads).unwrap()).1;
+        println!("{{{},\"route\":\"{route}\",\"cases\":{cases},\"errors\":{errors},\"digest\":\"{:016x}\"}}", found(chosen), hash(said.as_bytes()));
         return;
     }
     let laps: usize = a[2].parse().unwrap();
@@ -154,7 +180,7 @@ fn run(shared: bool) {
         for (i, d) in files.iter().enumerate() {
             let u = usage();
             let t = Instant::now();
-            let out = match arm {
+            let (out, route) = routed(threads, || match arm {
                 "api" | "late" => mibz2::decode_parallel(d, threads).map_err(|e| e.to_string()),
                 "reader" => {
                     let mut v = Vec::new();
@@ -164,7 +190,7 @@ fn run(shared: bool) {
                     Ok(v)
                 }
                 _ => panic!("unknown arm {arm}"),
-            };
+            });
             let call = ms(t);
             let v = usage();
             let (n, spare, h) = match &out {
@@ -176,13 +202,14 @@ fn run(shared: bool) {
             drop(out);
             let free = ms(t);
             calls.push(format!(
-                "{{\"lap\":{lap},\"file\":{i},\"out\":{n},\"spare\":{spare},\"hash\":\"{h:016x}\",\"call_ms\":{call:.3},\"free_ms\":{free:.3},\"user_ms\":{:.1},\"sys_ms\":{:.1},\"minflt\":{}}}",
+                "{{\"lap\":{lap},\"route\":\"{route}\",\"file\":{i},\"out\":{n},\"spare\":{spare},\"hash\":\"{h:016x}\",\"call_ms\":{call:.3},\"free_ms\":{free:.3},\"user_ms\":{:.1},\"sys_ms\":{:.1},\"minflt\":{}}}",
                 v.0 - u.0, v.1 - u.1, v.2 - u.2,
             ));
         }
     }
     println!(
-        "{{\"mode\":\"{arm}\",\"threads\":{threads},\"shared\":{shared},\"start_rss_kib\":{start_rss},\"hwm_kib\":{},\"calls\":[{}]}}",
+        "{{\"mode\":\"{arm}\",\"threads\":{threads},{},\"start_rss_kib\":{start_rss},\"hwm_kib\":{},\"calls\":[{}]}}",
+        found(chosen),
         status("VmHWM:"),
         calls.join(","),
     );

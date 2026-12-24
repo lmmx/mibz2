@@ -11,7 +11,7 @@ here=research/composition-probes/decode-parallel-low-thread
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 export RUSTUP_TOOLCHAIN=1.99.1
 unset GLIBC_TUNABLES MALLOC_MMAP_MAX_ MALLOC_MMAP_THRESHOLD_ MALLOC_TRIM_THRESHOLD_ MALLOC_TOP_PAD_ MALLOC_ARENA_MAX
-unset RUSTFLAGS LT_SHARED
+unset RUSTFLAGS LT_MACHINE
 # bench/wikidata.py checks its corpus with lbzip2 too. CI's machine has none, and sudo does not work
 # under its strace: the dry run alone unpacks the distribution's package under target/.
 if [ "$mode" = validate ] && ! command -v lbzip2 > /dev/null; then
@@ -83,7 +83,6 @@ cp "$B/binaries.sha256" "$here/inputs.sha256" "$O/"
 date -u +%FT%TZ > "$O/started.txt"
 python3 -B "$here/run.py" "$O/errors.jsonl" "$B" "$C" errors
 python3 -B "$here/run.py" "$O/rows.jsonl" "$B" "$C" i9 0:12 0.2
-python3 -B "$here/run.py" "$O/rows.jsonl" "$B" "$C" guards 0:24 0.4
 python3 -B "$here/run.py" "$O/rows.jsonl" "$B" "$C" jcc32 0:12 0.2
 date -u +%FT%TZ > "$O/finished.txt"
 python3 -B "$here/score.py" judge "$O/rows.jsonl" "$O/errors.jsonl" "$here/expected.json" | tee "$O/verdict.txt" \

@@ -20,7 +20,7 @@ added or changed.
 
 - **Contract:** a fresh contiguous `Vec`, the same bytes, the same `Error` (kind, block and bit), no
   partial output. Whatever the pool does not accept goes to the stream decoder from the first byte not
-  delivered, so that decoder words every error.
+  delivered, so that decoder words every error. The pool's buffers are freed first.
 - **Memory:** the first reservation is the shipped one, `4 x input` or 1 MiB, then doubling, and the
   rest is given back at the end.
 - **Threads:** pinned one CPU a core, as many cores as threads. On a shared affinity, one more than
@@ -38,10 +38,15 @@ added or changed.
 - **Inputs:** Wikidata; 331 distinct Wikidata blocks (250 MB out); Wikidata x4 from 4 threads; text;
   runs, pattern, one byte, random, records; 32 files of four blocks each.
 - **Damaged inputs:** 546 damaged copies of three small files at every placement in both builds, whose
-  results are compared by digest; and Wikidata with one bit of its last blocks flipped, timed.
-- **Order:** one process at a time, 12 rounds (guards 24), a cell's arms back to back in rotation and
-  reversed in alternate rounds. A process decodes three or six times. Both builds decode Wikidata and
-  text again with branches aligned to 32 bytes.
+  results are compared by digest; and Wikidata with one bit near its end flipped, timed at every
+  placement under test.
+- **Order:** one process at a time, 12 rounds, a cell's arms back to back in rotation and reversed in
+  alternate rounds. A process decodes its input three times on Wikidata, six on the small inputs, and
+  twice on the 32 files and the damaged one. Wikidata, text and every guard run again in builds of both
+  commits with branches aligned to 32 bytes.
+- **Recorded in every row:** the affinity (cores and CPUs) and CPU quota found, and the route each call
+  took: `stream` if a stream decoder was built during the call, else `direct` where the dispatch admits
+  that route, else `pool`.
 - **Reported:** time of the call and of freeing its output, the first call alone, process wall and
   CPU, peak RSS.
 
@@ -54,18 +59,24 @@ process's calls of call plus free. **A placement passes** when all of these hold
    call is not slower beyond its interval.
 2. Text, in both builds: not both slower beyond its interval and above 1.015. Other inputs: the same
    with 1.05.
-3. Peak RSS on every input: not both above 1.10 and more than 16 MiB higher.
-4. The late error takes at most 2.0 times as long. That is two decodes, the most that the pool and
-   then the stream decoder can cost.
+3. Peak RSS on every input, the damaged one included: not both above 1.10 and more than 16 MiB higher.
+4. The late error takes at most 2.0 times as long, by the point estimate. The cost to expect is
+   1 + `pool / shipped`: the pool's decode, then the stream decoder's. So 2.0 is a cost accepted here,
+   not evidence that it is small, and the rule can catch only overhead beyond those two decodes.
 
-**The run:** `VOID` if a row has wrong bytes, a wrong error, a missing arm or a chosen dispatch.
-`HOLD` if any damaged input gives a different result at any placement, if no placement passes, or if a
-route left alone is `SLOWER` (above 1.01 beyond its interval) or `UNCLEAR` (a Wikidata interval
-reaching above 1.02). Otherwise `ADMIT(placements)`.
+**The run:** `VOID` if a row has wrong bytes, a wrong error, a missing arm, a chosen dispatch, a CPU
+quota, an affinity that is not its placement's, or the wrong route: the candidate must take the pool
+at every placement under test and at no guard, and the base nowhere. `HOLD` if any damaged input gives
+a different result at any placement, if nothing is admitted, or if a route left alone is `SLOWER`
+(above 1.01 beyond its interval in both builds) or `UNCLEAR` (a Wikidata interval reaching above 1.02
+in both builds). A loss in one build alone is the code's placement, and is reported. Otherwise
+`ADMIT(placements)`, with the two constants.
 
-**What follows, fixed now.** A placement that fails is removed from the two constants before any
-production proposal. They are upper ends of ranges, so unpinned 4 failing ends the range at 3
-whatever 5 to 7 do, and pinned likewise. `ADMIT` opens the ordinary production acceptance (policy
+**What follows, fixed now.** The constants are upper ends of ranges, so only the unbroken run of
+passing placements from pinned 1, and the one from unpinned 2, are admitted: unpinned 4 failing ends
+that range at 3 whatever 5 to 7 do. They are lowered to that before any production proposal. If a
+guard alone holds the run, the placements' results stand as recorded, nothing is proposed, and the
+loss on that route has to be explained and measured again under its own registration. `ADMIT` opens the ordinary production acceptance (policy
 gates, review at the final head, heavy CI); it merges nothing. The run says nothing about the 10 GB/s
 target, nor about macOS or Windows.
 
@@ -76,8 +87,9 @@ A 4-vCPU VM, six rounds, exploratory, over shipped `decode_parallel`: Wikidata 0
 at the same widths tied with the pool, and it adds an output bound, so it was not chosen.
 The i9 on 0.5.35's kernels, the reader's pool over the *stream reader* (#3958): Wikidata 0.590, 0.548,
 0.519 and 0.851 pinned; 0.411, 0.458, 0.900 and 0.855 unpinned at 2, 3, 4 and 6 (x4 0.940 and 0.903).
-One untimed smoke pass, four threads on four vCPUs, with single late errors at 1.2 to 1.7 times.
-The limit in rule 4 was first drafted as 1.8 and set to 2.0 after that pass, before registration: a
+A smoke pass on four vCPUs, single samples: late errors at 1.2 to 1.7 times, and 14 to 23 MiB more
+memory than the shipped route on the damaged file. The pool's buffers have been freed before the
+fallback since then. The limit in rule 4 was first drafted as 1.8 and set to 2.0 after that pass, before registration: a
 pool that gains 10% makes a late error cost 1.9 by arithmetic alone.
 
 Under `RLIMIT_AS`, Wikidata at 1, 2 and 4 threads: at none of seven limits from 200 to 1200 MiB does
@@ -106,7 +118,15 @@ the reader's.
 - `pool / reader` is 0.96 to 1.04 where the reader has the pool (`p1`-`p4`, `u2`, `u3`).
 - Peak RSS is at or below the shipped route's on Wikidata. CPU on text rises, by up to 1.6 times at
   `u3`; the rule reports it and does not judge it.
-- Late errors take 1.4 to 1.6 times as long at `p1`, `u3` and 1.7 to 1.95 at `p4`, `u6`.
+- Late errors take 1.4 to 1.65 times as long at `p1`-`p3`, `u2` and `u3`, and 1.75 to 1.98 above.
 - Routes left alone: unchanged, 0.99 to 1.01.
 
-About 50 minutes, `expect=60m`. One attempt; a void run is repeated only for a named and fixed cause.
+## Changed after independent review, before any workstation timing
+
+Review 6492656887 found no defect in the source and four gaps here, all closed above: rows did not show
+that the pool ran, `ADMIT` could name a range that no constant expresses, a guard could hold the run
+on code placement alone, and the memory and late-error rules left out cells. The first draft's damaged
+inputs at `p5` had not reached the pool on the 4-core VM; the dispatch is now supplied there, and
+checked.
+
+About 55 minutes, `expect=70m`. One attempt; a void run is repeated only for a named and fixed cause.

@@ -27,7 +27,6 @@ PINNED = [f"p{t}" for t in range(1, 6)]  # one CPU a core, as many as threads
 SHARED = [f"u{t}" for t in range(2, 8)]  # every CPU of the machine
 ADMITTED = PINNED + SHARED
 GUARDS = ["p6", "p10", "u1", "u8", "u10"]  # routes the change leaves alone
-LATE = ["p1", "p4", "u3", "u6"]
 ARMS = {"shipped": ("base", "api"), "pool": ("pool", "api"), "reader": ("base", "reader")}
 
 
@@ -44,11 +43,12 @@ def plan(name: str) -> dict:
     both, three = ["shipped", "pool"], ["shipped", "pool", "reader"]
     cells = {}
     if name == "jcc32":
-        return {
+        cells = {
             (p, c): (both, 3 if c == "wikidata" else 6)
             for p in ADMITTED
             for c in ("wikidata", "text")
         }
+        return cells | plan("guards")
     if name != "guards":
         for p in ADMITTED:
             for c in ["wikidata", "distinct-331", *(["wikidata-x4"] if int(p[1:]) > 3 else [])]:
@@ -57,13 +57,10 @@ def plan(name: str) -> dict:
             for c in ["runs", "pattern", "onebyte", "random", "records"]:
                 cells[p, c] = (both, 6)
             cells[p, "small-32"] = (both, 2)
-        for p in LATE:
-            cells[p, "wikidata, damaged"] = (both, 3)
+            cells[p, "wikidata, damaged"] = (both, 2)
     for p in GUARDS:
         cells[p, "wikidata" if p == "u1" else "wikidata-x4"] = (both, 3)
         cells[p, "text"] = (both, 6)
-    if name == "i9":
-        cells = {k: v for k, v in cells.items() if k[0] not in GUARDS}
     if name == "smoke":
         few = ("p1", "p4", "u3", "u6", "u10")
         cells = {k: (a, 1) for k, (a, _) in cells.items() if k[0] in few}
@@ -93,11 +90,11 @@ def cores() -> list[str]:
 
 def prefix(p: str, on: list[str], vm: bool) -> tuple[list[str], dict]:
     t, env = int(p[1:]), dict(os.environ)
+    if vm:
+        env["LT_MACHINE"] = p[0]
     if p[0] == "p":
         assert vm or len(on) >= t, f"{p} on {len(on)} cores"
         return ["taskset", "-c", ",".join(on[:t])], env
-    if vm:
-        env["LT_SHARED"] = "1"
     return [], env
 
 
