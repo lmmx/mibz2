@@ -5,11 +5,11 @@
   "custodian": "96fcf9714687cc24",
   "custody_deadline": "2026-12-24T03:10:37Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, no refill. 01:17Z: both peers running; one reviewing #3955 at d9989f49; research-ci-scope hold taken over by take-review at 01:14Z for #3933 at eae9d97a, review in progress. No verdicts yet. native archives=0; verified terminal retirements=0; outstanding custody=2; custody deadline 03:10:37Z",
+  "reason": "pref swarm, owner bound 2, no refill. 01:23Z: #3955 reviewed at f2193a60, NOT FIT TO MERGE, two small blockers (review 6489426604), author's to fix. #3933: one blocker found at eae9d97a and repaired by its integrator at 1c811e4f; that delta needs a reviewer other than the integrator, requested between the peers. native archives=0; verified terminal retirements=0; outstanding custody=2; custody deadline 03:10:37Z",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T01:10:37Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T01:17:31Z"
+  "updated_at": "2026-12-24T01:23:55Z"
 }
