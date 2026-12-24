@@ -198,3 +198,33 @@ shelving the opportunity. Choose per direction by least total training
 cost (ties smaller horizon, larger w, prefer merging). Freeze before
 held-out. Cap at 30 CPU minutes for this census, and 40 for related
 paid kernels. Full calls remain the decisive test.
+
+## D continued, F. A variable-length covering relaxation
+
+At stride 8 including all work the paired whole-call ratio is 5.7979,
+0/10 wins. Direct use on 932 blocks per call, same 838,800,784 bytes.
+The reference is a scoped stop. No scalar implementation of eager
+all-row token materialisation is justified by that arm.
+
+F, before new data. Is the E policy the obstacle, or is it building a
+prefix trie in the first place? On a primitive orbit, for a start at text
+position i, let W(i,j) be the width of its labelled translation at
+length j. Even an oracle allowed to divide text into arbitrarily spaced
+segments of lengths up to H must pay at least 1/W(i,j) of a prefix
+extension for each j up to the segment length when using a prefix trie
+with one extension per distinct labelled *source interval and depth*.
+No two occurrences in a primitive traversal use the same row. Also
+charge 1/W(i,k) for the terminal record at length k and one real query.
+Minimise over *all* segmentations by shortest path. Give it the phase,
+all intervals not touched, and the choice of cuts for free. This is a
+relaxation, not a decoder. Direction reversal on a primitive full orbit
+has the same full-window widths but different prefix costs. Separate
+prices for root posting (0.294), terminal (0.294), store (0.10), probe
+(4.45 or 1.33) and non-root extension (4.45 or 1.33), ns. Also test
+8 ns for both dependent operations. H=32,128. Downward fixed-point
+rounding. Scope excludes suffix sharing, jumping an entire unary chain,
+and computations that do not construct every prefix. Predict 4.45
+sustains room under 0.9192 ns/B on training but 8 does not. If so,
+identify a way to share lengths or batch the dependent operations.
+Check toy against exhaustive segmentation. Budget 30 CPU minutes,
+training then unseen, no physical spend.
