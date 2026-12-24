@@ -1,0 +1,13 @@
+id = "decoder-composition--settled-front-ranks"
+holder = "claude-code"
+instance = "f1e6bff3634a2237"
+session = "3717803467bb"
+claimed_at = "2026-12-24T08:14:06+00:00"
+expires = "2026-12-24T14:14:06+00:00"
+owned_paths = ["research/composition-probes/settled-front-ranks/"]
+mechanisms = ["settled-route-first-pass"]
+programmes = ["decoder-composition"]
+question = "On the pooled in-memory and stream-decoder routes, which already run the retained-rank constructor and the settling walk, how much wall does removing the run records and Open Pass 1 (queues and strips written by the MTF front, read-only reuse of the #3940 producer) save, given the serial scanner on the stream route? Excludes decode_parallel fresh output (#3940) and stream-pool (#3923)."
+checkpoint = "research/settled-front-ranks"
+base = "9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab"
+released = false
