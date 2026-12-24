@@ -35,6 +35,8 @@ uncapped pool. The back half is about 85% of a text block. So the cap belongs at
 
 `bench-stream-pool-gate-i9`: `run.sh`, `i9.py`, `validate.py`, with the first run's inputs, binaries' settings and timing: one decode a process,
 arms rotated, 12 rounds and a dropped warm-up, 1.5 s settle. About 50 minutes. Every arm's output is compared on every input first.
+Because each process decodes once, no arm is given output pages an earlier call already touched; that skew needs repeated calls in one process
+(`../../front-written-rank-table/README.md`).
 
 - **Baseline:** `BzReader::parallel` on the same file and threads, in the same binary.
 - **Placements:** 10 unrestricted (both builds), 10 pinned, 8, 20 and 4 unrestricted, 6 pinned. At 20 the pool runs ten threads. At 4 it runs five, the spare
@@ -44,7 +46,8 @@ arms rotated, 12 rounds and a dropped warm-up, 1.5 s settle. About 50 minutes. E
   - no guard's ratio is above 1.05 (text x8, `pattern`, random; zeros too at 10 unrestricted, where text and `pattern` count at the worse build);
   - text is not slower beyond noise, or the better primary's conservative gain is at least three times text's loss.
 - **Choice of C:** the first of 6, 5, 7 that passes at 10 unrestricted, and that C alone is judged at the other wide placements. If none passes there, no wide
-  placement is admitted. At 6 pinned, the first of 5, 4. A C that held a block of a primary input is refused.
+  placement is admitted. At 6 pinned, the first of 5, 4. A C that held a block of a primary input is refused. This is read from every primary
+  decode of the run: the untimed exact pass, which runs caps 7 to 4 on them, and the timed ones.
 - **Outcome:** `ADMIT` with the placements that pass, or `NONE`. ADMIT justifies the adoption change to `BzReader::parallel`'s dispatch at those placements, with its own
   review. The run changes nothing itself.
 - **Reported, not judged:** CPU, peak RSS (in MiB too, for section 2 rule 4), and the in-memory pool with and without C = 6 at 10 threads. That pool ships
@@ -52,3 +55,5 @@ arms rotated, 12 rounds and a dropped warm-up, 1.5 s settle. About 50 minutes. E
 - **Predictions** at C = 6, 10 unrestricted: text 0.90 (0.75 to 1.05), `pattern` 0.95 (0.80 to 1.05), random 0.78 (0.70 to 0.90), text's CPU at most 1.3 of `serial`'s, primaries as
   before (0.72 to 0.80). 6 pinned, C = 5: text 1.05 (0.97 to 1.12). 4 unrestricted on five threads: Wikidata x4 0.95 (0.90 to 1.02). `mem-c6`/`mem` on text 0.7.
   If text's CPU stays above 1.8 of `serial`'s at C = 6 and at C = 5, the back half's concurrency is not the cause and the cap is dropped.
+- **Corrected before any i9 data** (24 December): at 6 pinned the scorer did not apply the refusal of a C that held a primary's block, and cap 4 was never
+  run on the primaries. Both now follow the rule above. No cell, threshold, choice or prediction moved.

@@ -11,11 +11,12 @@ i9 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(i9)
 
 
-def scored(wall=lambda build, place, t, n, arm: 0.76, held=0, drop=False):
+def scored(wall=lambda build, place, t, n, arm: 0.76, held=0, drop=False, arm="pool-c5", timed=""):
+    """The verdict where `arm` held `held` blocks in the exact pass, and `timed` some in a timed decode"""
     with tempfile.TemporaryDirectory() as d:
         out = Path(d)
         (out / "exact.jsonl").write_text(json.dumps(
-            {"input": "wikidata-x4", "arm": "pool-c5", "note": f"Stats {{ held: {held} }}"}) + "\n")
+            {"input": "wikidata-x4", "arm": arm, "note": f"Stats {{ held: {held} }}"}) + "\n")
         with (out / "rows.jsonl").open("w") as o:
             for build, place, t, n, arms in i9.grid():
                 for i in range(i9.ROUNDS):
@@ -24,7 +25,8 @@ def scored(wall=lambda build, place, t, n, arm: 0.76, held=0, drop=False):
                             continue
                         w = 0.1 * (1 if a == "serial" else wall(build, place, t, n, a)) * (1 + 0.002 * ((i * 7 + len(a)) % 5))
                         print(json.dumps({"build": build, "place": place, "threads": t, "input": n, "round": i, "arm": a,
-                                          "wall": w, "cpu": w * 9, "rss": 1000, "bytes": 1}), file=o)
+                                          "wall": w, "cpu": w * 9, "rss": 1000, "bytes": 1,
+                                          "note": f"Stats {{ held: {int(a == timed)} }}"}), file=o)
         with contextlib.redirect_stdout(io.StringIO()):
             i9.score(out)
         return (out / "outcome.txt").read_text().strip().removeprefix("VERDICT ")
@@ -46,7 +48,10 @@ assert scored(lambda b, p, t, n, a: 0.96) == "NONE"
 assert scored(lambda b, p, t, n, a: 1.2 if (b, n) == ("jcc32", "pattern") and a != "pool-c7" else 0.76) == ALL.format(7)
 assert scored(lambda b, p, t, n, a: 1.1 if (p, t, n) == ("all", 8, "random") else 0.76) == ALL.format(6).replace("all_8:c6,", "")
 assert scored(lambda b, p, t, n, a: 0.97 if (b, n) == ("jcc32", "distinct-1200") else 0.76) == "ADMIT pinned_6:c5,all_4:w5"
-assert scored(text(c6=1.2), held=3) == ALL.format(7)
+assert scored(text(c6=1.2), held=3) == ALL.format(7).replace("pinned_6:c5", "pinned_6:c4"), "a cap that held is refused at 6 too"
+assert scored(held=3, arm="pool-c4") == ALL.format(6), "a cap nobody needed"
+assert scored(text(c5=1.2), held=3, arm="pool-c4") == ALL.format(6).replace(",pinned_6:c5", "")
+assert scored(timed="pool-c6") == ALL.format(5), "held in a timed decode"
 try:
     scored(drop=True)
     raise AssertionError("an incomplete grid was scored")

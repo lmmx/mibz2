@@ -57,7 +57,7 @@ def run(out, inputs, bins):
     refs = {}
     with (out / "exact.jsonl").open("w") as o:
         for (build, n), a in arms.items():
-            for arm in dict.fromkeys(["serial", *(caps(CAPS) if n in PRIMARY else []), *a]):
+            for arm in dict.fromkeys(["serial", *(caps([*CAPS, *CAPS_AT_SIX]) if n in PRIMARY else []), *a]):
                 r = first.decode(bins[build], arm, path(n), 10, check=True)
                 print(json.dumps({"input": n, "build": build, "arm": arm, **r}), file=o, flush=True)
                 ref = refs.setdefault(n, (r["bytes"], r["crc"]))
@@ -119,7 +119,7 @@ def verdict(c, held):
         lines.append(f"{place} {t}, cap {cap}: {no or 'passes'}")
         admitted += [] if no else [f"{place}_{t}:c{cap}"]
     for x in CAPS_AT_SIX:
-        no = at("pinned", 6, f"-c{x}", prim="-c5")
+        no = "held a primary's block" if x in held else at("pinned", 6, f"-c{x}", prim="-c5")
         lines.append(f"pinned 6, cap {x}: {no or 'passes'}")
         if not no:
             admitted.append(f"pinned_6:c{x}")
@@ -135,9 +135,9 @@ def score(out):
     for l in (out / "rows.jsonl").open():
         r = json.loads(l)
         rows.setdefault((r["build"], r["place"], r["threads"], r["input"], r["arm"]), {})[r["round"]] = r
-    held = set()
-    for l in (out / "exact.jsonl").open():
-        r = json.loads(l)
+    held = set()  # (in the exact pass, which runs every cap on the primaries, or in a timed decode)
+    exact = [json.loads(l) for l in (out / "exact.jsonl").open()]
+    for r in exact + [r for cell in rows.values() for r in cell.values()]:
         m = re.search(r"held: (\d+)", r["note"])
         if r["input"] in PRIMARY and m and int(m[1]):
             held.add(int(r["arm"].rsplit("-c", 1)[1]))
