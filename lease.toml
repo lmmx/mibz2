@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Which of the 24 December Huffman ceilings agree, which overlap, and what may a successor budget against?"
 checkpoint = "claude/project-thread-rp0car"
 base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
-released = false
+released = true
