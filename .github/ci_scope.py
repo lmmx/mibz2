@@ -13,6 +13,7 @@ path, an empty diff or an unavailable comparison select the full suite.
 
 Use the complete Git diff, not the GitHub paths-filter 300-file list.
 """
+
 import json
 import os
 import re
@@ -43,10 +44,7 @@ def lightweight(path):
         return True
     if path.startswith("frontier/editorial/") and path.endswith(".json"):
         return True
-    return (
-        path.startswith(("frontier/claims/", "frontier/blog/"))
-        and path.endswith(".toml")
-    )
+    return path.startswith(("frontier/claims/", "frontier/blog/")) and path.endswith(".toml")
 
 
 # Each test's suite runs in frontier.yml's check job when frontier/tools/ changes.
@@ -167,40 +165,65 @@ def classify():
 
 
 def self_test():
-    assert not full_suite([
-        "frontier/config.toml", "frontier/limits.toml",
-        "frontier/swarm.toml", "frontier/flags/example.md",
-    ])
-    assert not full_suite([
-        "docs/journal/entry.md",
-        "docs/notebook/2026-11-30-note/README.md",
-        "docs/site/blog/post.md",
-    ])
-    assert not full_suite([
-        "frontier/claims/new.toml", "frontier/surface.tsv", "frontier/ledger.tsv",
-    ])
-    assert not full_suite([
-        "frontier/editorial/12e149b06406ae5d60cf5718.json",
-        "frontier/editorial/config.json",
-        "frontier/atlas/catalog.json",
-        "frontier/model/receipt.json",
-    ])
+    assert not full_suite(
+        [
+            "frontier/config.toml",
+            "frontier/limits.toml",
+            "frontier/swarm.toml",
+            "frontier/flags/example.md",
+        ]
+    )
+    assert not full_suite(
+        [
+            "docs/journal/entry.md",
+            "docs/notebook/2026-11-30-note/README.md",
+            "docs/site/blog/post.md",
+        ]
+    )
+    assert not full_suite(
+        [
+            "frontier/claims/new.toml",
+            "frontier/surface.tsv",
+            "frontier/ledger.tsv",
+        ]
+    )
+    assert not full_suite(
+        [
+            "frontier/editorial/12e149b06406ae5d60cf5718.json",
+            "frontier/editorial/config.json",
+            "frontier/atlas/catalog.json",
+            "frontier/model/receipt.json",
+        ]
+    )
     for path in (
-        "src/lib.rs", "tests/fixtures/induction-prose.txt", "Cargo.toml",
-        "Cargo.lock", "pyproject.toml", "python/mibz2/__init__.py",
-        "examples/probe.rs", "bench/recipe.sh", ".github/workflows/test.yml",
-        ".github/ci_scope.py", ".github/coordination/coord.py",
-        "frontier/tools/sub/x.py", "frontier/tools/run.sh",
-        "tests/test_other.py", "bench/test_dose.py", "bench/bundle.sh",
+        "src/lib.rs",
+        "tests/fixtures/induction-prose.txt",
+        "Cargo.toml",
+        "Cargo.lock",
+        "pyproject.toml",
+        "python/mibz2/__init__.py",
+        "examples/probe.rs",
+        "bench/recipe.sh",
+        ".github/workflows/test.yml",
+        ".github/ci_scope.py",
+        ".github/coordination/coord.py",
+        "frontier/tools/sub/x.py",
+        "frontier/tools/run.sh",
+        "tests/test_other.py",
+        "bench/test_dose.py",
+        "bench/bundle.sh",
         ".just/submit.just",
-        "docs/scripts/build.py", "docs/journal/model.py",
+        "docs/scripts/build.py",
+        "docs/journal/model.py",
         "docs/notebook/2026-11-30-note/verify.py",
         "docs/notebook/2026-11-30-note/mmapdrv.rs",
         "frontier/editorial/tool.py",
         "frontier/convergence/fixtures.json",
         "frontier/flux/replay-03c7dc.json",
         "unknown.file",
-        "README.md", "CHANGELOG.md", "rust-toolchain.toml",
+        "README.md",
+        "CHANGELOG.md",
+        "rust-toolchain.toml",
     ):
         assert full_suite(["docs/journal/entry.md", path]), path
     assert full_suite([f"docs/journal/{n}.md" for n in range(501)] + ["src/open.rs"])
@@ -222,10 +245,18 @@ def self_test():
     assert select(["bench/cooperative/LIFECYCLE.md"]) == (False, True)
     assert select(["bench/cooperativeX.py"]) == (True, True)
     for extra in (
-        "src/lib.rs", "Cargo.toml", "pyproject.toml", "python/mibz2/__init__.py",
-        ".github/ci_scope.py", ".github/workflows/frontier.yml", ".github/workflows/test.yml",
-        "frontier/convergence/fixtures.json", "bench/report.py", "unknown.file",
-        "examples/ab.rs", "bench/coop_decoder.py",
+        "src/lib.rs",
+        "Cargo.toml",
+        "pyproject.toml",
+        "python/mibz2/__init__.py",
+        ".github/ci_scope.py",
+        ".github/workflows/frontier.yml",
+        ".github/workflows/test.yml",
+        "frontier/convergence/fixtures.json",
+        "bench/report.py",
+        "unknown.file",
+        "examples/ab.rs",
+        "bench/coop_decoder.py",
     ):
         assert select(pr_2254 + [extra]) == (True, True), extra
         assert select(workstation + [extra]) == (True, True), extra

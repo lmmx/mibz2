@@ -78,8 +78,20 @@ def _probe_input(work: Path) -> tuple[Path, int]:
 def _probe_rows(driver: str, labels: list[str], path: Path) -> dict:
     out = path.with_name("probe.jsonl")
     argv = [
-        driver, "run", str(out), "--arms", ",".join(labels),
-        "--threads", "1", "--rounds", "1", "--settle", "0", "--max-busy", "64", str(path),
+        driver,
+        "run",
+        str(out),
+        "--arms",
+        ",".join(labels),
+        "--threads",
+        "1",
+        "--rounds",
+        "1",
+        "--settle",
+        "0",
+        "--max-busy",
+        "64",
+        str(path),
     ]
     r = _run(argv)
     rows = []
@@ -120,7 +132,9 @@ def _check_probe(driver: str, new: str, old: str, arm: str, work, *labels: str) 
             raise Refused(f"{label} decoded {row['out']} bytes of the probe, expected {size}")
     hashes = {row["hash"] for row in rows.values()}
     if len(hashes) != 1:
-        raise Refused(f"the two builds disagree on the probe's output hash for arm {arm!r}: {sorted(hashes)}")
+        raise Refused(
+            f"the two builds disagree on the probe's output hash for arm {arm!r}: {sorted(hashes)}"
+        )
 
 
 def plan(new: str, old: str, arm: str, work: Path | None = None) -> tuple[str, str, str, str]:

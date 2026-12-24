@@ -111,9 +111,17 @@ def test_crossover_grid_covers_intermediate_counts_and_guards():
 
 
 def test_crossover_rejects_missing_duplicate_and_failed_rows():
-    rows = [{"arm": arm, "corpus": "text", "t": 3, "round": r,
-             "wall_ns": 100_000_000 if arm == "ship" else 90_000_000}
-            for r in range(8) for arm in s.crossover_arms(3)]
+    rows = [
+        {
+            "arm": arm,
+            "corpus": "text",
+            "t": 3,
+            "round": r,
+            "wall_ns": 100_000_000 if arm == "ship" else 90_000_000,
+        }
+        for r in range(8)
+        for arm in s.crossover_arms(3)
+    ]
     assert s.crossover_cell(rows, "text", 3, 8, "ok")["class"] == "FASTER"
     for broken in (rows[:-1], rows + [rows[0]], []):
         assert s.crossover_cell(broken, "text", 3, 8, "ok")["class"] == "INVALID"

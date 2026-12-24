@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the before/after `git status` identity guard in `bench/await-submit.sh`
 and `bench/run-queue.sh`."""
+
 from __future__ import annotations
 
 import os
@@ -34,8 +35,12 @@ class DirtyCheckoutGuardTest(unittest.TestCase):
         self.bin.mkdir()
         self.state.mkdir()
 
-        subprocess.check_call(["git", "init", "--bare", "-b", "master", str(self.origin)], stdout=subprocess.DEVNULL)
-        subprocess.check_call(["git", "clone", str(self.origin), str(self.dev)], stderr=subprocess.DEVNULL)
+        subprocess.check_call(
+            ["git", "init", "--bare", "-b", "master", str(self.origin)], stdout=subprocess.DEVNULL
+        )
+        subprocess.check_call(
+            ["git", "clone", str(self.origin), str(self.dev)], stderr=subprocess.DEVNULL
+        )
         git(self.dev, "config", "user.name", "Test")
         git(self.dev, "config", "user.email", "test@example.com")
 
@@ -60,7 +65,9 @@ class DirtyCheckoutGuardTest(unittest.TestCase):
             git(self.dev, "tag", f"ready/{r}", self.pin)
         git(self.dev, "push", "origin", "--tags")
 
-        subprocess.check_call(["git", "clone", str(self.origin), str(self.ws)], stderr=subprocess.DEVNULL)
+        subprocess.check_call(
+            ["git", "clone", str(self.origin), str(self.ws)], stderr=subprocess.DEVNULL
+        )
         git(self.ws, "remote", "set-head", "origin", "master")
 
         make_exec(
@@ -86,7 +93,15 @@ esac
         env["XDG_STATE_HOME"] = str(self.state)
         env["XDG_CONFIG_HOME"] = str(self.tmp / "cfg")
         return subprocess.run(
-            ["bash", str(self.ws / "bench" / "await-submit.sh"), recipe, "master", "--no-suspend", "--hours", "0"],
+            [
+                "bash",
+                str(self.ws / "bench" / "await-submit.sh"),
+                recipe,
+                "master",
+                "--no-suspend",
+                "--hours",
+                "0",
+            ],
             cwd=self.ws,
             env=env,
             text=True,

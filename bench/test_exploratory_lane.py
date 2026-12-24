@@ -7,6 +7,7 @@ Hermetic: a scratch origin, a stub `just`, no receipts (`# receipts: none`), no 
 
     python3 bench/test_exploratory_lane.py
 """
+
 from __future__ import annotations
 
 import os
@@ -24,7 +25,9 @@ JUSTFILE = f"{RECIPE}:\n    echo run\n\nvalidate-{RECIPE}:\n    echo v\n\n{PLAIN
 
 
 def git(cwd: Path, *args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=cwd, text=True, stderr=subprocess.DEVNULL).strip()
+    return subprocess.check_output(
+        ["git", *args], cwd=cwd, text=True, stderr=subprocess.DEVNULL
+    ).strip()
 
 
 def make_exec(path: Path, body: str) -> None:
@@ -39,8 +42,12 @@ class Lane(unittest.TestCase):
         self.state, self.bin, self.log = self.tmp / "state", self.tmp / "bin", self.tmp / "just.log"
         self.bin.mkdir()
         self.state.mkdir()
-        subprocess.check_call(["git", "init", "--bare", "-b", "master", str(self.origin)], stdout=subprocess.DEVNULL)
-        subprocess.check_call(["git", "clone", str(self.origin), str(self.dev)], stderr=subprocess.DEVNULL)
+        subprocess.check_call(
+            ["git", "init", "--bare", "-b", "master", str(self.origin)], stdout=subprocess.DEVNULL
+        )
+        subprocess.check_call(
+            ["git", "clone", str(self.origin), str(self.dev)], stderr=subprocess.DEVNULL
+        )
         git(self.dev, "config", "user.name", "Test")
         git(self.dev, "config", "user.email", "test@example.com")
         (self.dev / "src").mkdir()
@@ -118,7 +125,9 @@ exit "${STUB_EXIT:-0}"
             git(self.dev, "push", "-qf", "origin", f"{pin}:refs/tags/exploratory-ok/{recipe}/{pin}")
 
     def checkout(self) -> None:
-        subprocess.check_call(["git", "clone", str(self.origin), str(self.ws)], stderr=subprocess.DEVNULL)
+        subprocess.check_call(
+            ["git", "clone", str(self.origin), str(self.ws)], stderr=subprocess.DEVNULL
+        )
         git(self.ws, "remote", "set-head", "origin", "master")
 
     def dirty(self) -> None:
@@ -132,23 +141,43 @@ exit "${STUB_EXIT:-0}"
 
     def env(self, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
-        env.update(PATH=f"{self.bin}:{env['PATH']}", XDG_STATE_HOME=str(self.state),
-                   XDG_CONFIG_HOME=str(self.tmp / "cfg"), STUB_LOG=str(self.log),
-                   GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
-                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+        env.update(
+            PATH=f"{self.bin}:{env['PATH']}",
+            XDG_STATE_HOME=str(self.state),
+            XDG_CONFIG_HOME=str(self.tmp / "cfg"),
+            STUB_LOG=str(self.log),
+            GIT_AUTHOR_NAME="t",
+            GIT_AUTHOR_EMAIL="t@example.invalid",
+            GIT_COMMITTER_NAME="t",
+            GIT_COMMITTER_EMAIL="t@example.invalid",
+        )
         env.update(extra)
         return env
 
     def waiter(self, recipe: str, branch: str, **env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["bash", str(self.ws / "bench" / "await-submit.sh"), recipe, branch, "--no-suspend", "--hours", "0"],
-            cwd=self.ws, env=self.env(**env), text=True, capture_output=True,
+            [
+                "bash",
+                str(self.ws / "bench" / "await-submit.sh"),
+                recipe,
+                branch,
+                "--no-suspend",
+                "--hours",
+                "0",
+            ],
+            cwd=self.ws,
+            env=self.env(**env),
+            text=True,
+            capture_output=True,
         )
 
     def runner(self, **env: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["bash", str(self.ws / "bench" / "run-queue.sh"), "--no-suspend"],
-            cwd=self.ws, env=self.env(**env), text=True, capture_output=True,
+            cwd=self.ws,
+            env=self.env(**env),
+            text=True,
+            capture_output=True,
         )
 
     def ran(self) -> str:
@@ -199,7 +228,10 @@ exit "${STUB_EXIT:-0}"
         self.assertEqual(git(self.ws, "rev-parse", "HEAD"), pin)
 
     def test_a_diff_touching_src_or_cargo_is_refused_and_consumes_nothing(self) -> None:
-        for name, files in {"src": {"src__lib.rs": "changed\n"}, "cargo": {"Cargo.toml": "[package]\nx=1\n"}}.items():
+        for name, files in {
+            "src": {"src__lib.rs": "changed\n"},
+            "cargo": {"Cargo.toml": "[package]\nx=1\n"},
+        }.items():
             with self.subTest(name):
                 shutil.rmtree(self.ws, ignore_errors=True)
                 self.log.unlink(missing_ok=True)
@@ -211,7 +243,9 @@ exit "${STUB_EXIT:-0}"
                 self.assertIn("exploratory admission failed", out)
                 self.assertIn("production lane", out)
                 self.assertEqual(self.ran(), "")
-                self.assertTrue((self.ws / "stray.txt").exists(), "a refusal must not touch the checkout")
+                self.assertTrue(
+                    (self.ws / "stray.txt").exists(), "a refusal must not touch the checkout"
+                )
                 self.assertEqual(git(self.ws, "rev-parse", "HEAD"), head)
 
     def test_without_the_fast_checks_tag_nothing_runs(self) -> None:
@@ -231,7 +265,13 @@ exit "${STUB_EXIT:-0}"
         self.publish_queue(pin)
         self.checkout()
         self.signal(pin, attested=False)
-        git(self.dev, "push", "-qf", "origin", f"{self.master}:refs/tags/exploratory-ok/{RECIPE}/{pin}")
+        git(
+            self.dev,
+            "push",
+            "-qf",
+            "origin",
+            f"{self.master}:refs/tags/exploratory-ok/{RECIPE}/{pin}",
+        )
         res = self.waiter(RECIPE, "exp/probe")
         self.assertEqual(res.returncode, 5, res.stdout + res.stderr)
         self.assertEqual(self.ran(), "")
@@ -299,7 +339,11 @@ exit "${STUB_EXIT:-0}"
         self.prepared()
         res = self.waiter(RECIPE, "exp/probe")
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        got = {n.rsplit("/", 1)[1]: json.loads(t) for n, t in self.evidence_files().items() if n.startswith("receipts/")}
+        got = {
+            n.rsplit("/", 1)[1]: json.loads(t)
+            for n, t in self.evidence_files().items()
+            if n.startswith("receipts/")
+        }
         self.assertEqual(sorted(got), ["ended.json", "started.json"])
         self.assertEqual({r["lane"] for r in got.values()}, {"exploratory"})
 
@@ -310,7 +354,9 @@ exit "${STUB_EXIT:-0}"
         self.prepared(**{"src__lib.rs": "changed\n"})
         res = self.waiter(RECIPE, "exp/probe")
         self.assertEqual(res.returncode, 5, res.stdout + res.stderr)
-        refusals = [json.loads(t) for n, t in self.evidence_files().items() if n.startswith("refusals/")]
+        refusals = [
+            json.loads(t) for n, t in self.evidence_files().items() if n.startswith("refusals/")
+        ]
         self.assertEqual(len(refusals), 1, refusals)
         self.assertEqual((refusals[0]["lane"], refusals[0]["stage"]), ("exploratory", "admission"))
 

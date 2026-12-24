@@ -7,8 +7,35 @@ The common execution contract is [README.md](README.md). This runbook retains th
 - **Before any merge:** `python3 .github/coordination/coord.py head-sha --pr <n> --sha <sha>` (from the repository root) must pass, and its SHA is the
   merge's expected head. It passes only for the PR's exact 40-character head, never a prefix.
 - **A failed gate stops the merge.** Check the command's exit status directly; never hide failure behind a successful `tail`, `tee` or other pipe stage. If piping output, enable shell `pipefail` first and verify the complete gate succeeds. This applies to both head checks (incident `2026-12-02T033000Z-e41953.md`).
-- **Green means equivalent validation at the exact head.** Check Actions and legacy
-  commit statuses with `python3 .github/coordination/coord.py checks --pr N --sha SHA`.
+- **Heavy checks run when asked for** (Louis, 23 December 2026). A push runs only the light checks:
+  frontier, no-ai-attribution and pre-commit, formatting included. At the head you mean to
+  integrate, pin for the workstation or have reviewed as final, ask for the rest:
+  `python3 .github/coordination/coord.py ready --pr N --sha SHA` adds the `ready` label once GitHub
+  has that head. It is a request, not permission to merge. The next push withdraws it and stops
+  what it left running. Asking again starts every check over, so re-run a failed job alone
+  (CI-INCIDENTS.md). Add no other label to a head pinned for the workstation: it leaves skipped
+  checks there, which admission refuses until the head is asked for again.
+- **The gate decides, not the label or a colour.**
+  `python3 .github/coordination/coord.py checks --pr N --sha SHA` runs master's
+  `.github/ci_gate.py` over every check in `.github/ci_checks.json`, and exits 0 only if each is:
+  - *validated:* it passed, in the newest run at that exact head, since the label now on the PR
+    was added;
+  - *omitted:* the complete diff cannot reach it; or
+  - *excepted:* it did not run, and an exception below says not to wait. That is not evidence, so
+    the squash message names it (the gate prints the lines).
+
+  *Pending*, *never run* and *failed* refuse. So a missing or skipped job, a removed label, a new
+  push, a retargeted base, a run older than seven days, and a workflow or toolchain that has since
+  changed on master all refuse. For that last one merge master and push: a run asked for again
+  still tests the base of the last push. No pass is carried from another head. An answer the gate cannot
+  read is exit 2, never a pass.
+  - A PR that removes a check needs it named with `--retired WORKFLOW/JOB`, after its independent
+    review has named it. One that adds a check adds its row to the table; a test holds the two
+    together.
+  - GitHub starts no run for a path filter it could not match, such as a diff over 300 files. The
+    gate then says *never run*: split the PR.
+- **Green means equivalent validation at the exact head.** The gate also reads every other check
+  and legacy commit status there.
   A successful GitHub Actions `pre-commit (all files)` check at that exact head satisfies
   the pre-commit contract independently of the external `pre-commit.ci - pr` / `- push`
   status. It runs the pinned configured hooks over all files; the configured `ty` exclusion
@@ -17,46 +44,27 @@ The common execution contract is [README.md](README.md). This runbook retains th
   external failure remains unexplained; equivalent validation is not an outage diagnosis.
 - **Run only relevant heavy checks.** The Test and CI workflows classify the complete Git diff using `.github/ci_scope.py`. A prose/frontier-data-only change keeps applicable lightweight checks and site checks but skips the decoder suite and packaging matrix. A change confined to frontier operational tooling (`frontier/tools/*.py`) and its dedicated tests, plus prose, runs frontier.yml's regression suites and skips the same; one confined to the workstation queue and submission tooling runs only Test's `submit` job, and the benchmark workflows ignore it. Unknown or mixed-scope changes, decoder/packaging/fixture, classifier and workflow changes, manual runs and release tags retain the full applicable suites. This is automated scope, not an agent-by-agent waiver.
 
-- **When not to wait for CI** (Louis, 17 November 2026; the third case 18 November 2026). In these
-  cases a PR merges without waiting for some or all of its CI, with the head-sha checks still
-  run before and after:
-  - **A PR that only queues:** its diff touches nothing but `bench/workstation-queue.txt`.
-    The queue file's own test (`python3 bench/test_workstation_queue.py`) passes locally first.
-  - **Content CI has already passed:** the head's tree differs from a commit that went green
-    only in ways no check reads. Examples are a ready tag or queue entry for a recipe whose PR
-    head is green, and a PR re-opened, re-based or re-targeted onto an identical tree. Name
-    the green commit in the merge's delta or squash message, and show that the trees match
-    (`git diff --stat <green> <head>`).
-  - **A job this PR's diff can't reach** (Louis, 18 November 2026: "not to introduce process
-    latency by waiting on CI jobs that cannot possibly change an outcome … we need to keep
-    development velocity up"). A job isn't waited for when its inputs on the head are
-    identical to its inputs on a commit whose result for it is known:
-    - *the merge base:* the PR doesn't touch the job's inputs, so it can't change the job's
-      result;
-    - *an earlier commit of this PR on which the job passed:* only files the job doesn't read
-      have changed since.
-    - *Inputs:* `src/`, tests, `examples/`, `Cargo.*`, `build.rs` and `pyproject.toml` for the
-      rust, fuzz, Miri, wheel and sdist jobs; the bench's inputs for the bench;
-      `docs/site/**` and the site's config for the site build and `look`; every file for
-      pre-commit and `check-commit`; a workflow's own file for its jobs.
-    - *Examples:* a docs, journal or rules PR waits only for pre-commit, `check-commit`
-      and, if it touches the site, the site build and `look`. For blog-only PRs, the standing
-      publishing rule above supersedes waiting for `look`, preview or deploy. A docs-only commit pushed onto
-      a code PR whose code jobs already passed doesn't wait for Miri or the bench again.
-    - *The record:* the merge's delta or squash message names the jobs not waited for, and the commit compared
-      for each, with `git diff --stat <commit> <head>` showing none of their inputs.
-    - *Doubts:* if it's unclear whether a path is among a job's inputs, treat it as one, and
-      wait. A job not waited for that turns out red is checked on master: red there too
-      means it isn't this PR's (`docs/team/CI-INCIDENTS.md`).
+- **When not to wait for CI.** The standing exceptions, which the gate applies and lists as
+  *excepted*, are the two below and GitHub's macOS runners (next bullet). None covers a failure:
+  one at this head stands until the same job passes there in this PR's own run, whatever started
+  the failed one and whatever has been re-run, asked for again or unlabelled since. None applies
+  to workstation admission, which judges an exact pin by its own rules (`bench/run_requests.py`,
+  `bench/ab_recipe_ci.py`). The head-sha checks still run before and after.
+  - **A PR that only queues** (Louis, 17 November 2026): its diff touches nothing but
+    `bench/workstation-queue.txt`. It waits for no CI and needs no label. The queue file's own
+    test (`python3 bench/test_workstation_queue.py`) passes first; the gate runs it too.
+  - **A blog-only PR** does not wait for `look`, preview or deploy (the standing publishing rule).
+    The gate runs `check_prose.py`, which `look` would have.
 
-  Anything else waits for green, as above. Waiting on CI in these cases wastes the
-  workstation's time and the team's.
+  Anything else waits. A job the diff can't reach is omitted by the gate, not by an author's
+  argument, and content that passed at another head is checked again.
   **Release preparation and validation:** apply [RELEASING.md §2b](../docs/RELEASING.md#2b-minimise-ci-latency-on-the-release-critical-path-owner-direction-13-december-2026).
-  Carry forward verified job-specific passes; do not make unrelated release-wide CI a
+  For a pin or a release check, carry forward verified job-specific passes; do not make unrelated release-wide CI a
   prerequisite of an independent workstation check. Applicable merge gates still bind;
   leave pending redundant jobs running, track their results and disposition actual failures.
 - **GitHub's macOS runners never hold a merge** (Louis, 18 November 2026: "Ignore GitHub flakey
   macOS runners! … it's never worth holding back for that").
+  The gate lists such a job as *excepted*, never as validated.
   - *What it covers:* a macOS job that is queued, waiting for a runner, cancelled, timed out or
     failed in setup, before any project step ran. The PR merges once every other check run and
     equivalent pre-commit validation are green on the head.

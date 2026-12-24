@@ -85,7 +85,9 @@ import tomllib
 import urllib.error
 import urllib.request
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # for a caller that loads this file by path
+sys.path.insert(
+    0, str(pathlib.Path(__file__).resolve().parent)
+)  # for a caller that loads this file by path
 import exploratory  # noqa: E402
 
 RECIPE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -377,8 +379,13 @@ class World:
     def watch_record(self):
         """(tip, record) of origin's queue watch, ('', None) when there is none yet."""
         p = _git(
-            self.cwd, "fetch", "-q", "--no-tags", self.remote,
-            f"+{WATCH_REF}:refs/reconcile/watch", check=False,
+            self.cwd,
+            "fetch",
+            "-q",
+            "--no-tags",
+            self.remote,
+            f"+{WATCH_REF}:refs/reconcile/watch",
+            check=False,
         )
         if p.returncode:
             if "couldn't find remote ref" in p.stderr:
@@ -396,8 +403,10 @@ class World:
         forced; a lost race leaves the newer record and is reported, not retried)."""
         text = json.dumps(record, indent=1, sort_keys=True) + "\n"
         env = {
-            "GIT_AUTHOR_DATE": now.isoformat(), "GIT_COMMITTER_DATE": now.isoformat(),
-            "GIT_AUTHOR_NAME": "run-requests", "GIT_AUTHOR_EMAIL": "run-requests@users.noreply.github.com",
+            "GIT_AUTHOR_DATE": now.isoformat(),
+            "GIT_COMMITTER_DATE": now.isoformat(),
+            "GIT_AUTHOR_NAME": "run-requests",
+            "GIT_AUTHOR_EMAIL": "run-requests@users.noreply.github.com",
             "GIT_COMMITTER_NAME": "run-requests",
             "GIT_COMMITTER_EMAIL": "run-requests@users.noreply.github.com",
         }
@@ -407,8 +416,14 @@ class World:
         commit = _git(
             self.cwd, "commit-tree", tree, *parent, "-m", "queue watch", env=env
         ).stdout.strip()
-        _git(self.cwd, "push", "-q", f"--force-with-lease={WATCH_REF}:{tip}", self.remote,
-             f"{commit}:{WATCH_REF}")
+        _git(
+            self.cwd,
+            "push",
+            "-q",
+            f"--force-with-lease={WATCH_REF}:{tip}",
+            self.remote,
+            f"{commit}:{WATCH_REF}",
+        )
         return commit
 
     def resolve_tag(self, name):
@@ -493,8 +508,13 @@ class World:
     def on_branch(self, sha, branch):
         local = f"refs/reconcile/branch/{branch}"
         p = _git(
-            self.cwd, "fetch", "-q", "--no-tags", self.remote,
-            f"+refs/heads/{branch}:{local}", check=False,
+            self.cwd,
+            "fetch",
+            "-q",
+            "--no-tags",
+            self.remote,
+            f"+refs/heads/{branch}:{local}",
+            check=False,
         )
         if p.returncode:
             if "couldn't find remote ref" in p.stderr:
@@ -586,8 +606,13 @@ class World:
 
     def _read_attempts(self):
         p = _git(
-            self.cwd, "fetch", "-q", "--no-tags", self.remote,
-            "+refs/heads/evidence:refs/reconcile/evidence", check=False,
+            self.cwd,
+            "fetch",
+            "-q",
+            "--no-tags",
+            self.remote,
+            "+refs/heads/evidence:refs/reconcile/evidence",
+            check=False,
         )
         if p.returncode:
             if "couldn't find remote ref" in p.stderr:
@@ -845,7 +870,9 @@ def evaluate_investigation(world, req, programme):
     except (lc.LifecycleError, TypeError, ValueError) as e:
         raise Refused(f"{inv}'s spend cannot be read: {e}"[:300]) from None
     if ceiling is not None and limit != ceiling:
-        raise Refused(f"{inv}'s ceiling is {ceiling:.0f}s, recorded by its first attempt; not {limit}")
+        raise Refused(
+            f"{inv}'s ceiling is {ceiling:.0f}s, recorded by its first attempt; not {limit}"
+        )
     if not math.isfinite(spent) or spent < 0 or spent + plan["budget_seconds"] > limit:
         raise Refused(
             f"{inv} has spent {spent:.0f}s of {limit:.0f}s; "
@@ -1077,7 +1104,11 @@ def parse_row(line, number=0):
         return missing(f"only {', '.join(named)} of claim=, pr=, review=")
     if named:
         claim, pr, review = cols["claim"], cols["pr"], cols["review"]
-        if not CLAIM.fullmatch(claim) or not POSITIVE.fullmatch(pr) or not POSITIVE.fullmatch(review):
+        if (
+            not CLAIM.fullmatch(claim)
+            or not POSITIVE.fullmatch(pr)
+            or not POSITIVE.fullmatch(review)
+        ):
             return missing("claim=, pr= or review= is malformed")
         return dataclasses.replace(base, claim=claim, pr=int(pr), review=int(review))
     text = " ".join(parts[i:])
@@ -1118,8 +1149,14 @@ def blame_times(cwd, rev, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     since = (now - BLAME_WINDOW).isoformat()
     p = _git(
-        cwd, "blame", "--line-porcelain", f"--since={since}", rev, "--",
-        "bench/workstation-queue.txt", check=False,
+        cwd,
+        "blame",
+        "--line-porcelain",
+        f"--since={since}",
+        rev,
+        "--",
+        "bench/workstation-queue.txt",
+        check=False,
     )
     if p.returncode:
         raise Unavailable(f"cannot blame the queue: {p.stderr.strip()[:200]}")
@@ -1158,7 +1195,9 @@ def evaluate_row(world, row, rows, now):
         return "done", f"an attempt of {recipe} at {sha[:12]} is on the evidence branch"
     if receipt:
         # signalled once at this pin and since cleared, with no attempt: never again from a row
-        raise Gate("receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before")
+        raise Gate(
+            "receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before"
+        )
     if row.missing:
         raise Gate("row-fields", f"the row is not a run request: {row.missing}")
     if sum(r.recipe == recipe for r in rows) > 1 or world.queue().get(recipe) != row.branch:
@@ -1255,8 +1294,14 @@ def reconcile_rows(world, now, apply=False):
                 d.outcome = "done"
                 if apply:
                     world.push_tags(
-                        [(f"run-receipt/{row.recipe}/{row.pin}", row.pin,
-                          _row_receipt(world, row, now, observed=True), "")],
+                        [
+                            (
+                                f"run-receipt/{row.recipe}/{row.pin}",
+                                row.pin,
+                                _row_receipt(world, row, now, observed=True),
+                                "",
+                            )
+                        ],
                         now,
                     )
                     d.reason += "; receipt recorded"
@@ -1275,7 +1320,11 @@ def reconcile_rows(world, now, apply=False):
         except Refused as e:
             d.outcome, d.reason, d.gate = "refused", str(e), "unavailable"
         except Unavailable as e:
-            d.outcome, d.reason, d.gate = "refused", f"unavailable (retried next time): {e}", "unavailable"
+            d.outcome, d.reason, d.gate = (
+                "refused",
+                f"unavailable (retried next time): {e}",
+                "unavailable",
+            )
         decisions.append((row, d))
     return decisions
 
@@ -1321,16 +1370,21 @@ def record_watch(world, row_decisions, now, apply=False):
             "version": 1,
             "rows": [
                 # an activation is recorded as done: the next pass reads it so
-                {"recipe": r.recipe, "pin": r.pin,
-                 "outcome": "done" if d.outcome == "activated" else d.outcome, "gate": d.gate}
+                {
+                    "recipe": r.recipe,
+                    "pin": r.pin,
+                    "outcome": "done" if d.outcome == "activated" else d.outcome,
+                    "gate": d.gate,
+                }
                 for r, d in row_decisions
             ],
             "blocked": entries,
         }
         # appended only when the decisions change, not on every pass or master commit
-        same = last is not None and {
-            k: v for k, v in last.items() if k not in ("at", "default_head")
-        } == record
+        same = (
+            last is not None
+            and {k: v for k, v in last.items() if k not in ("at", "default_head")} == record
+        )
         if not same:
             world.write_watch(
                 {**record, "at": now.isoformat(), "default_head": world.default_head()}, tip, now
@@ -1351,8 +1405,10 @@ def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None
     rows = queue_rows_of(p.stdout)
     if not rows:
         return []
-    pats = sorted({f"refs/tags/ready/{r.recipe}" for r in rows}
-                  | {f"refs/tags/run-receipt/{r.recipe}/{r.pin}" for r in rows})
+    pats = sorted(
+        {f"refs/tags/ready/{r.recipe}" for r in rows}
+        | {f"refs/tags/run-receipt/{r.recipe}/{r.pin}" for r in rows}
+    )
     ls = _git(cwd, "ls-remote", "--tags", remote, *pats, check=False)
     if ls.returncode:
         return ["- unknown: origin's ready tags are unreadable"]
@@ -1369,8 +1425,15 @@ def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None
     except Unavailable:
         times = {}
     record, at = None, None
-    f = _git(cwd, "fetch", "-q", "--no-tags", remote, f"+{WATCH_REF}:refs/frontier/queue-watch",
-             check=False)
+    f = _git(
+        cwd,
+        "fetch",
+        "-q",
+        "--no-tags",
+        remote,
+        f"+{WATCH_REF}:refs/frontier/queue-watch",
+        check=False,
+    )
     if f.returncode == 0:
         body = _git(cwd, "show", f"refs/frontier/queue-watch:{WATCH_FILE}", check=False)
         try:
@@ -1378,10 +1441,16 @@ def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None
             at = record.get("at") if isinstance(record, dict) else None
         except ValueError:
             record = None
-    blocked = {(b.get("recipe"), b.get("pin")): b for b in (record or {}).get("blocked", [])
-               if isinstance(b, dict)}
-    decided = {(r.get("recipe"), r.get("pin")): r for r in (record or {}).get("rows", [])
-               if isinstance(r, dict)}
+    blocked = {
+        (b.get("recipe"), b.get("pin")): b
+        for b in (record or {}).get("blocked", [])
+        if isinstance(b, dict)
+    }
+    decided = {
+        (r.get("recipe"), r.get("pin")): r
+        for r in (record or {}).get("rows", [])
+        if isinstance(r, dict)
+    }
     out = []
     for row in rows:
         if tags.get(f"ready/{row.recipe}") == row.pin:
@@ -1389,31 +1458,46 @@ def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None
         since = times.get(row.line, "unknown")
         if isinstance(since, dt.datetime) and now - since <= WATCH_AFTER:
             continue
-        age = (f"{int((now - since).total_seconds() // 60)} min" if isinstance(since, dt.datetime)
-               else "over 3 days" if since is None else "unknown time")
+        age = (
+            f"{int((now - since).total_seconds() // 60)} min"
+            if isinstance(since, dt.datetime)
+            else "over 3 days"
+            if since is None
+            else "unknown time"
+        )
         b = blocked.get((row.recipe, row.pin))
         d = decided.get((row.recipe, row.pin), {})
         if b:
-            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
-                       f"{b.get('gate')}: {b.get('reason')}; fix: {b.get('fix')}")
+            out.append(
+                f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                f"{b.get('gate')}: {b.get('reason')}; fix: {b.get('fix')}"
+            )
         elif d.get("outcome") == "done":
             continue  # e.g. its attempt is already on the evidence branch
         elif d.get("outcome") == "refused" and d.get("gate"):
             # refused while younger than 20 minutes: the gate is recorded, the reason follows
             # on the next pass
-            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
-                       f"{d['gate']}; fix: {FIXES.get(d['gate'], '')}")
+            out.append(
+                f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                f"{d['gate']}; fix: {FIXES.get(d['gate'], '')}"
+            )
         elif f"run-receipt/{row.recipe}/{row.pin}" in tags:
-            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
-                       f"receipt: this pin was signalled before; fix: {FIXES['receipt']}")
+            out.append(
+                f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                f"receipt: this pin was signalled before; fix: {FIXES['receipt']}"
+            )
         elif row.missing:
-            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
-                       f"row-fields: {row.missing}; fix: {FIXES['row-fields']}")
+            out.append(
+                f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                f"row-fields: {row.missing}; fix: {FIXES['row-fields']}"
+            )
         else:
-            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate unknown: "
-                       f"no reconciler decision recorded{' since ' + at if at else ''}; fix: check "
-                       "the Run signal workflow's reconcile job (it runs on queue pushes and "
-                       "every 15 minutes)")
+            out.append(
+                f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate unknown: "
+                f"no reconciler decision recorded{' since ' + at if at else ''}; fix: check "
+                "the Run signal workflow's reconcile job (it runs on queue pushes and "
+                "every 15 minutes)"
+            )
     return out
 
 
@@ -1664,7 +1748,8 @@ def main(argv=None):
             if watch:
                 f.write(
                     "\n## Queue rows unsignalled for over 20 minutes\n\n```\n"
-                    + "\n".join(watch) + "\n```\n"
+                    + "\n".join(watch)
+                    + "\n```\n"
                 )
     return 0
 

@@ -1,4 +1,5 @@
 """Outage, validation failure and exact-head fallback regression cases."""
+
 import copy
 from unittest.mock import patch
 import pathlib
@@ -16,13 +17,25 @@ HEAD = "a" * 40
 
 class EquivalentValidation(unittest.TestCase):
     def setUp(self):
-        self.run = dict(name=PRECOMMIT, head_sha=HEAD, app=dict(id=1, slug="github-actions"),
-                        id=2, started_at="2026-12-03", status="completed", conclusion="success")
-        self.status = dict(state="failure", total_count=1, statuses=[dict(context="pre-commit.ci - pr", state="failure")])
+        self.run = dict(
+            name=PRECOMMIT,
+            head_sha=HEAD,
+            app=dict(id=1, slug="github-actions"),
+            id=2,
+            started_at="2026-12-03",
+            status="completed",
+            conclusion="success",
+        )
+        self.status = dict(
+            state="failure",
+            total_count=1,
+            statuses=[dict(context="pre-commit.ci - pr", state="failure")],
+        )
 
     def judge(self, runs=None, status=None, head=HEAD):
-        return summarise_checks([self.run] if runs is None else runs,
-                                self.status if status is None else status, head)[0]
+        return summarise_checks(
+            [self.run] if runs is None else runs, self.status if status is None else status, head
+        )[0]
 
     def test_outage_and_unexplained_external_result_require_equivalence(self):
         for state in ("error", "pending", "failure"):
@@ -37,9 +50,14 @@ class EquivalentValidation(unittest.TestCase):
         self.assertEqual(self.judge(status=dict(state="success", statuses=[])), "failure")
 
     def test_no_stale_spoofed_skipped_or_pending_equivalence(self):
-        for patch in ({"head_sha": "b" * 40}, {"app": {"id": 2, "slug": "other"}},
-                      {"conclusion": "skipped"}, {"conclusion": "neutral"},
-                      {"status": "in_progress"}, {"name": "almost pre-commit"}):
+        for patch in (
+            {"head_sha": "b" * 40},
+            {"app": {"id": 2, "slug": "other"}},
+            {"conclusion": "skipped"},
+            {"conclusion": "neutral"},
+            {"status": "in_progress"},
+            {"name": "almost pre-commit"},
+        ):
             with self.subTest(patch=patch):
                 run = {**self.run, **patch}
                 self.assertNotEqual(self.judge([run]), "success")
@@ -51,8 +69,7 @@ class EquivalentValidation(unittest.TestCase):
         self.assertEqual(self.judge([failed, self.run]), "failure")
 
     def test_newer_queued_attempt_invalidates_old_success(self):
-        queued = {**self.run, "id": 3, "started_at": None,
-                  "status": "queued", "conclusion": None}
+        queued = {**self.run, "id": 3, "started_at": None, "status": "queued", "conclusion": None}
         for runs in ([self.run, queued], [queued, self.run]):
             self.assertEqual(self.judge(runs), "pending")
         queued.pop("id")
@@ -64,14 +81,18 @@ class EquivalentValidation(unittest.TestCase):
             st["statuses"].append(dict(context="other", state=state))
             st["total_count"] = 2
             self.assertNotEqual(self.judge(status=st), "success")
-        self.assertEqual(self.judge([self.run, {**self.run, "name": "typing", "conclusion": "failure"}]), "failure")
+        self.assertEqual(
+            self.judge([self.run, {**self.run, "name": "typing", "conclusion": "failure"}]),
+            "failure",
+        )
 
     def test_unexplained_aggregate_without_contexts_is_not_erased(self):
         self.assertEqual(self.judge(status={"state": "failure", "statuses": []}), "failure")
 
     def test_unexplained_aggregate_without_external_context_is_preserved(self):
-        status = dict(state="failure", total_count=1,
-                      statuses=[dict(context="other", state="success")])
+        status = dict(
+            state="failure", total_count=1, statuses=[dict(context="other", state="success")]
+        )
         self.assertEqual(self.judge(status=status), "failure")
         self.assertEqual(effective_status([self.run], status, HEAD), status)
 
@@ -82,11 +103,18 @@ class EquivalentValidation(unittest.TestCase):
 
     def test_direct_tool_import_does_not_shadow_frontier_package(self):
         root = pathlib.Path(__file__).resolve().parents[1]
-        result = subprocess.run([sys.executable, '-c',
-            "import continuation; print(continuation.summarise_checks([], {'state':'pending'})[0])"],
-            cwd=root / 'frontier/tools', capture_output=True, text=True)
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import continuation; print(continuation.summarise_checks([], {'state':'pending'})[0])",
+            ],
+            cwd=root / "frontier/tools",
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), 'pending')
+        self.assertEqual(result.stdout.strip(), "pending")
 
     def test_truncated_combined_status_cannot_hide_unrelated_failure(self):
         truncated = {**self.status, "total_count": 2}
@@ -94,17 +122,23 @@ class EquivalentValidation(unittest.TestCase):
             self.judge(status=truncated)
         for count in (None, True, -1, "1", 2):
             with self.subTest(count=count), self.assertRaises(ValueError):
-                complete_items({"total_count": count, "statuses": self.status["statuses"]}, "statuses")
+                complete_items(
+                    {"total_count": count, "statuses": self.status["statuses"]}, "statuses"
+                )
         with self.assertRaises(ValueError):
             complete_items({"total_count": 1, "statuses": [None]}, "statuses")
 
     def test_live_reader_refuses_incomplete_status_metadata(self):
         payload = {"check_runs": [self.run], "total_count": 1}
-        for status in ({**self.status, "total_count": 2},
-                       {"state": "failure", "statuses": self.status["statuses"]}):
+        for status in (
+            {**self.status, "total_count": 2},
+            {"state": "failure", "statuses": self.status["statuses"]},
+        ):
             with self.subTest(status=status):
-                with patch.object(continuation, '_repo_name', return_value='owner/repo'), \
-                     patch.object(continuation, '_gh_json', side_effect=[payload, status]):
+                with (
+                    patch.object(continuation, "_repo_name", return_value="owner/repo"),
+                    patch.object(continuation, "_gh_json", side_effect=[payload, status]),
+                ):
                     with self.assertRaises(continuation.ContinuationError):
                         continuation._live_read_checks(HEAD)
 
@@ -120,14 +154,19 @@ class EquivalentValidation(unittest.TestCase):
 
     def test_workflow_preserves_contract(self):
         root = pathlib.Path(__file__).resolve().parents[1]
-        job = (root / '.github/workflows/pre-commit.yml').read_text().split('  pre-commit:\n')[1]
-        for text in ('github.event.pull_request.head.sha || github.sha',
-                     'pre-commit==4.5.1', "config['ci']['skip'] == ['ty']",
-                     "'--all-files'", "'--hook-stage', 'pre-commit'", 'check=True'):
+        job = (root / ".github/workflows/pre-commit.yml").read_text().split("  pre-commit:\n")[1]
+        for text in (
+            "github.event.pull_request.head.sha || github.sha",
+            "pre-commit==4.5.1",
+            "config['ci']['skip'] == ['ty']",
+            "'--all-files'",
+            "'--hook-stage', 'pre-commit'",
+            "check=True",
+        ):
             self.assertIn(text, job)
-        self.assertNotIn('continue-on-error', job)
-        self.assertNotIn('needs: scope', job)
+        self.assertNotIn("continue-on-error", job)
+        self.assertNotIn("needs: scope", job)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

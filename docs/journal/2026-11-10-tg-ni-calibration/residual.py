@@ -15,6 +15,7 @@ pilot's longest menu batch; 10 blocks). On those within-block residuals:
 p-values are simulated under the working null (iid Gaussian cycle noise around an arbitrary
 block-level path), with the same structure, so demeaning bias is accounted for.
 """
+
 import json, math, os, sys
 import numpy as np
 
@@ -38,9 +39,9 @@ def stats(c):
     """c: (..., n) cycle means; returns dict of arrays over the leading axes"""
     n = c.shape[-1]
     k = n // BLK
-    b = c[..., :k * BLK].reshape(*c.shape[:-1], k, BLK)
+    b = c[..., : k * BLK].reshape(*c.shape[:-1], k, BLK)
     r = b - b.mean(-1, keepdims=True)
-    v = (r ** 2).sum((-1, -2))
+    v = (r**2).sum((-1, -2))
     acf = {}
     for L in LAGS:
         acf[L] = (r[..., L:] * r[..., :-L]).sum((-1, -2)) / v
@@ -49,13 +50,13 @@ def stats(c):
     q = 0
     for L in range(1, 6):
         a = (r[..., L:] * r[..., :-L]).sum((-1, -2)) / v
-        q = q + a ** 2 / (nb - k * L)
+        q = q + a**2 / (nb - k * L)
     q = nb * (nb + 2) * q
-    s2 = (r ** 2).sum(-1) / (BLK - 1)
+    s2 = (r**2).sum(-1) / (BLK - 1)
     pooled = s2.mean(-1)
-    bart = (k * (BLK - 1) * np.log(pooled) - (BLK - 1) * np.log(s2).sum(-1))
+    bart = k * (BLK - 1) * np.log(pooled) - (BLK - 1) * np.log(s2).sum(-1)
     flat = r.reshape(*r.shape[:-2], -1)
-    kurt = (flat ** 4).mean(-1) / ((flat ** 2).mean(-1)) ** 2 - 3
+    kurt = (flat**4).mean(-1) / ((flat**2).mean(-1)) ** 2 - 3
     return {"acf": acf, "lb": q, "bartlett": bart, "kurt": kurt}
 
 
@@ -65,7 +66,9 @@ def main():
     null = stats(rng.standard_normal((20000, 150)))
     res = {}
     for sid, (corpus, threads) in SHARDS.items():
-        rows = [json.loads(l) for l in open(os.path.join(root, f"tg-ni-{sid}-a1", sid, "runs.jsonl"))]
+        rows = [
+            json.loads(l) for l in open(os.path.join(root, f"tg-ni-{sid}-a1", sid, "runs.jsonl"))
+        ]
         for t in threads:
             for metric in ("wall", "cpu"):
                 x = series(rows, corpus, t, metric)
@@ -75,18 +78,37 @@ def main():
                 res[f"{corpus}/{t}/{metric}"] = {
                     "acf": {str(L): float(s["acf"][L][0]) for L in LAGS},
                     "acf_null_mean": {str(L): float(null["acf"][L].mean()) for L in LAGS},
-                    "lb": float(s["lb"][0]), "p_lb": p("lb"),
-                    "bartlett": float(s["bartlett"][0]), "p_bartlett": p("bartlett"),
-                    "kurt": float(s["kurt"][0]), "p_kurt": p("kurt")}
+                    "lb": float(s["lb"][0]),
+                    "p_lb": p("lb"),
+                    "bartlett": float(s["bartlett"][0]),
+                    "p_bartlett": p("bartlett"),
+                    "kurt": float(s["kurt"][0]),
+                    "p_kurt": p("kurt"),
+                }
     json.dump(res, open(out, "w"), indent=1)
     v = list(res.values())
     for k in ("p_lb", "p_bartlett", "p_kurt"):
         ps = sorted(x[k] for x in v)
-        print(k, "cells p<0.05:", sum(p < 0.05 for p in ps), " p<0.005/42:", sum(p < 0.005 / 42 for p in ps), " smallest:", ps[:4])
+        print(
+            k,
+            "cells p<0.05:",
+            sum(p < 0.05 for p in ps),
+            " p<0.005/42:",
+            sum(p < 0.005 / 42 for p in ps),
+            " smallest:",
+            ps[:4],
+        )
     a1 = sorted(x["acf"]["1"] for x in v)
-    print("acf1 within-block residual: median %.3f, range %.3f..%.3f, null mean %.3f" % (a1[21], a1[0], a1[-1], v[0]["acf_null_mean"]["1"]))
+    print(
+        "acf1 within-block residual: median %.3f, range %.3f..%.3f, null mean %.3f"
+        % (a1[21], a1[0], a1[-1], v[0]["acf_null_mean"]["1"])
+    )
     for c, x in sorted(res.items(), key=lambda kv: kv[1]["p_lb"])[:6]:
-        print(c, "acf1 %.3f acf2 %.3f p_lb %.4f p_bart %.4f kurt %.2f p_kurt %.4f" % (x["acf"]["1"], x["acf"]["2"], x["p_lb"], x["p_bartlett"], x["kurt"], x["p_kurt"]))
+        print(
+            c,
+            "acf1 %.3f acf2 %.3f p_lb %.4f p_bart %.4f kurt %.2f p_kurt %.4f"
+            % (x["acf"]["1"], x["acf"]["2"], x["p_lb"], x["p_bartlett"], x["kurt"], x["p_kurt"]),
+        )
 
 
 if __name__ == "__main__":

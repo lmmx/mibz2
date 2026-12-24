@@ -4,6 +4,7 @@ Each case comes from the frozen stop test of frontier/claims/research-intent-pre
 The projection attracts one semantic assessment per programme identity from durable inputs;
 it never decides intent, never self-triggers and never treats unknown as settled.
 """
+
 import json
 import pathlib
 import sys
@@ -27,11 +28,25 @@ STOP = "frontier/atlas/constructors/2026-12-02-route-stop.md"
 DELTA = "frontier/deltas/2026-12-02-negative.md"
 
 
-def card(cid, *, status="open", programme=True, question="Find exact products.",
-         premises=(PURPOSE, ATLAS, CATALOG), links=()):
-    c = {"id": cid, "status": status, "question": question, "why": "Lower wall time.",
-         "stop_test": "Frozen.", "done_when": "Reviewed.", "premises": list(premises),
-         "links": list(links)}
+def card(
+    cid,
+    *,
+    status="open",
+    programme=True,
+    question="Find exact products.",
+    premises=(PURPOSE, ATLAS, CATALOG),
+    links=(),
+):
+    c = {
+        "id": cid,
+        "status": status,
+        "question": question,
+        "why": "Lower wall time.",
+        "stop_test": "Frozen.",
+        "done_when": "Reviewed.",
+        "premises": list(premises),
+        "links": list(links),
+    }
     if programme:
         c["programme"] = True
     return c
@@ -54,10 +69,19 @@ class Fixture:
         self.cards = {
             DISC: card("discovery", links=[GOLF, RENEWAL, VALUATIONS]),
             GOLF: card("golf", question="Construct products cheaply.", links=[DISC, STOP]),
-            RENEWAL: card("renewal", status="idea", programme=False,
-                          question="Renew the model.", premises=[MODEL]),
-            OTHER: card("unrelated", programme=False, question="Easier unrelated work.",
-                        premises=["docs/journal/2026-11-01-other.md"]),
+            RENEWAL: card(
+                "renewal",
+                status="idea",
+                programme=False,
+                question="Renew the model.",
+                premises=[MODEL],
+            ),
+            OTHER: card(
+                "unrelated",
+                programme=False,
+                question="Easier unrelated work.",
+                premises=["docs/journal/2026-11-01-other.md"],
+            ),
             LONE: card("lone-programme", premises=["frontier/CAPABILITIES.md"]),
         }
         self.extra = {}
@@ -93,9 +117,15 @@ class Fixture:
 
 
 def receipt(c, disposition, **extra):
-    return {"topic": c["key"], "kind": ri.KIND, "evidence_fingerprint": c["evidence_fingerprint"],
-            "inputs": dict(c["inputs"]), "disposition": disposition,
-            "reason": "Read the programme, evidence and exposition.", **extra}
+    return {
+        "topic": c["key"],
+        "kind": ri.KIND,
+        "evidence_fingerprint": c["evidence_fingerprint"],
+        "inputs": dict(c["inputs"]),
+        "disposition": disposition,
+        "reason": "Read the programme, evidence and exposition.",
+        **extra,
+    }
 
 
 class ProgrammeIdentityTests(unittest.TestCase):
@@ -147,10 +177,17 @@ class AttractionTests(unittest.TestCase):
     def test_editorial_discovery_of_proxy_shift_reopens(self):
         fx = Fixture()
         r = self.settled(fx)
-        fx.extra["frontier/editorial/aaaaaaaaaaaaaaaaaaaaaaaa.json"] = json.dumps({
-            "topic": "aaaaaaaaaaaaaaaaaaaaaaaa", "disposition": "update", "reason": "r",
-            "research_intent": {"programmes": ["golf"],
-                                "observation": "The article now optimises compactness alone."}})
+        fx.extra["frontier/editorial/aaaaaaaaaaaaaaaaaaaaaaaa.json"] = json.dumps(
+            {
+                "topic": "aaaaaaaaaaaaaaaaaaaaaaaa",
+                "disposition": "update",
+                "reason": "r",
+                "research_intent": {
+                    "programmes": ["golf"],
+                    "observation": "The article now optimises compactness alone.",
+                },
+            }
+        )
         state, reason = ri.intent_state(fx.only(), r)
         self.assertEqual(state, "check")
         self.assertIn("observations", reason)
@@ -158,8 +195,9 @@ class AttractionTests(unittest.TestCase):
     def test_editorial_receipt_without_intent_observation_is_ignored(self):
         fx = Fixture()
         r = self.settled(fx)
-        fx.extra["frontier/editorial/bbbbbbbbbbbbbbbbbbbbbbbb.json"] = json.dumps({
-            "topic": "bbbbbbbbbbbbbbbbbbbbbbbb", "disposition": "covered", "reason": "r"})
+        fx.extra["frontier/editorial/bbbbbbbbbbbbbbbbbbbbbbbb.json"] = json.dumps(
+            {"topic": "bbbbbbbbbbbbbbbbbbbbbbbb", "disposition": "covered", "reason": "r"}
+        )
         self.assertEqual(ri.intent_state(fx.only(), r)[0], "settled")
 
     def test_changed_claim_without_article_change_reopens(self):
@@ -226,8 +264,10 @@ class AttractionTests(unittest.TestCase):
         fx = Fixture()
         r = self.settled(fx)
         fx.cards[GOLF] = {**fx.cards[GOLF], "question": "  construct PRODUCTS\n cheaply!! "}
-        fx.cards[DISC] = {**fx.cards[DISC], "links": fx.cards[DISC]["links"] + [
-            "frontier/deltas/2026-12-06-consolidation.md"]}
+        fx.cards[DISC] = {
+            **fx.cards[DISC],
+            "links": fx.cards[DISC]["links"] + ["frontier/deltas/2026-12-06-consolidation.md"],
+        }
         fx.text[PURPOSE] = "# Programme\n\n**Purpose:** lower end-to-end decoder wall-time."
         self.assertEqual(ri.intent_state(fx.only(), r)[0], "settled")
 
@@ -264,7 +304,8 @@ class StaleAndUnknownTests(unittest.TestCase):
             {**good, "reason": "   "},
             {**good, "inputs": "garbage"},
             {k: v for k, v in good.items() if k != "kind"},
-            "not a dict", None,
+            "not a dict",
+            None,
         ):
             self.assertEqual(ri.intent_state(c, bad)[0], "check", bad)
 
@@ -318,10 +359,18 @@ class DischargeTests(unittest.TestCase):
         r = receipt(c, "aligned")
         # The assessment's own receipt, even if it carries an intent observation.
         fx.extra[f"frontier/editorial/{c['key']}.json"] = json.dumps(
-            {**r, "research_intent": {"programmes": ["golf"], "observation": "self"}})
+            {**r, "research_intent": {"programmes": ["golf"], "observation": "self"}}
+        )
         fx.extra["frontier/editorial/cccccccccccccccccccccccc.json"] = json.dumps(
-            {**r, "topic": "cccccccccccccccccccccccc",
-             "research_intent": {"programmes": ["golf"], "observation": "another intent receipt"}})
+            {
+                **r,
+                "topic": "cccccccccccccccccccccccc",
+                "research_intent": {
+                    "programmes": ["golf"],
+                    "observation": "another intent receipt",
+                },
+            }
+        )
         after = fx.only()
         self.assertEqual(after["evidence_fingerprint"], c["evidence_fingerprint"])
         self.assertEqual(ri.intent_state(after, r)[0], "settled")
@@ -336,6 +385,7 @@ class FailClosedTests(unittest.TestCase):
             if path == PURPOSE:
                 raise OSError("object store unavailable")
             return fx.read(path)
+
         with self.assertRaises(OSError):
             ri.build(dict(fx.cards), blobs, broken, fx.posts(blobs))
 

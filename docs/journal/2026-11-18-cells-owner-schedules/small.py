@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Enumerate every ownership tree on small full-period Cells columns."""
+
 import itertools
 from collections import Counter
 
@@ -57,10 +58,12 @@ def main():
         last = measure(g, "last", expected)
         median = measure(g, "median", expected)
         best = tuple(map(min, zip(*scores)))
-        print(f"n={n} ones={ones} primary={primary} trees={len(scores)} "
-              f"copies={last['copies']} bytes={last['copy_bytes']} "
-              f"last={(last['rounds'], last['span_bytes'], last['distance'])} "
-              f"coordinatewise_minima={best} median_distance={median['distance']}")
+        print(
+            f"n={n} ones={ones} primary={primary} trees={len(scores)} "
+            f"copies={last['copies']} bytes={last['copy_bytes']} "
+            f"last={(last['rounds'], last['span_bytes'], last['distance'])} "
+            f"coordinatewise_minima={best} median_distance={median['distance']}"
+        )
         if n == 52:
             assert (last["distance"], median["distance"]) == (51, 34)
         if n == 71:

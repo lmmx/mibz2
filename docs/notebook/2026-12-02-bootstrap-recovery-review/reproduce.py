@@ -11,7 +11,9 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location("bootstrap_review_fixture", ROOT / "tests/test_swarm.py")
+spec = importlib.util.spec_from_file_location(
+    "bootstrap_review_fixture", ROOT / "tests/test_swarm.py"
+)
 fixture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
 case = fixture.BootstrapRecoveryTests
@@ -30,7 +32,11 @@ print("R1: nonexistent all-zero evidence marks the peer retired")
 # terminal peer is intentionally unknown; neither unknown nor unresolved is safe.
 record = x.record()
 record.update(
-    custodian=x.ME, custody_mode="terminal", started=1, archived=0, unarchived=1,
+    custodian=x.ME,
+    custody_mode="terminal",
+    started=1,
+    archived=0,
+    unarchived=1,
     terminal_peers=[{"attempt": 1}],
 )
 assert x.verdict(record=record)["admit"]
@@ -43,15 +49,17 @@ refused = x.m.bootstrap_settle_ledger(
     ledger, tag=x.TAG, attempt=1, outcome="refused", evidence=None, custodian=x.ME
 )
 closed = x.m.bootstrap_close_ledger(
-    refused, tag=x.TAG, reason="deadline", relieved=False, custodian=x.ME,
+    refused,
+    tag=x.TAG,
+    reason="deadline",
+    relieved=False,
+    custodian=x.ME,
     t=x.t + dt.timedelta(hours=3),
 )
 later = x.t + dt.timedelta(hours=3)
 later_record = x.record()
 later_record["custody_deadline"] = x.m.stamp(later + dt.timedelta(hours=1))
-restarted = x.verdict(
-    ledger=closed, tag="20261202T150000Z-abcdef", record=later_record, t=later
-)
+restarted = x.verdict(ledger=closed, tag="20261202T150000Z-abcdef", record=later_record, t=later)
 assert restarted["admit"] and restarted["attempt"] == 1
 print("R3: identical unresolved root restarts at attempt 1 under a new operation tag")
 

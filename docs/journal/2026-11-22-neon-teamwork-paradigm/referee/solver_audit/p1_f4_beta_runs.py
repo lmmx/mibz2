@@ -10,6 +10,7 @@ ROUND 3 PRIORITY 1 (F4): Exact CP-SAT Audit of Beta's Run-Monotonicity (r_next <
 3. Maximum ratio r_next / r achievable on valid BWTs across n = 5..24.
 All counterexamples independently verified outside the solver via plain bwt_forward + Beta's deep_analysis.
 """
+
 import json
 import os
 import sys
@@ -52,9 +53,11 @@ def eval_pair_step_external(T, in_L):
             cp += tk
             rem -= tk
         pos += w
-    rules = [('base', c) for c in uniq]
+    rules = [("base", c) for c in uniq]
     in_L_mapped = [in_L[c] for c in uniq]
-    res = db.full_split_pair_step(runs, s, n, p, 0, [1] * s, list(range(s)), rules, C, br, in_L_mapped)
+    res = db.full_split_pair_step(
+        runs, s, n, p, 0, [1] * s, list(range(s)), rules, C, br, in_L_mapped
+    )
     if res is None:
         return r0, r0, 0, L, p, 0
     out_runs, _, _, del_cnt, _, new_sig = res
@@ -102,7 +105,7 @@ def eval_self_step_external(T):
             cp += tk
             rem -= tk
         pos += w
-    rules = [('base', c) for c in uniq]
+    rules = [("base", c) for c in uniq]
     res = db.self_run_contraction_step(runs, s, n, p, 0, [1] * s, list(range(s)), rules, C, br)
     if res is None or res[6] is not None:
         return r0, r0, 0, L, p
@@ -198,7 +201,9 @@ def add_pair_step_to_cpsat(m, n, sig, F, L, L2, in_L_const, prefix="p"):
                     fb = m.NewBoolVar(f"{prefix}_fb_{i}_{c}_{b}")
                     m.Add(F[i] == b).OnlyEnforceIf(fb)
                     m.Add(F[i] != b).OnlyEnforceIf(fb.Not())
-                    m.Add(sym_id[i] == 1 + sig * sig + sig + c * (len(R_syms) + 1) + blk_tbl[(c, b)]).OnlyEnforceIf([lc, fb])
+                    m.Add(
+                        sym_id[i] == 1 + sig * sig + sig + c * (len(R_syms) + 1) + blk_tbl[(c, b)]
+                    ).OnlyEnforceIf([lc, fb])
                 # if deleted, set sym_id = 0
                 m.Add(sym_id[i] == 0).OnlyEnforceIf([lc, del_v[i]])
 
@@ -281,7 +286,7 @@ def run_f4_minimal_counterexamples():
     min_self = None
     for n in range(2, 9):
         for sig in range(2, min(n + 1, 5)):
-            if sig ** n > 65536:
+            if sig**n > 65536:
                 continue
             for tup in product(range(sig), repeat=n):
                 if len(set(tup)) != sig:
@@ -302,7 +307,9 @@ def run_f4_minimal_counterexamples():
                         # Is it a threshold cut?
                         is_th = False
                         for th in range(1, sig):
-                            if in_L == [c < th for c in range(sig)] or in_L == [c >= th for c in range(sig)]:
+                            if in_L == [c < th for c in range(sig)] or in_L == [
+                                c >= th for c in range(sig)
+                            ]:
                                 is_th = True
                                 break
                         r0, r1, dc, L, p, splits = eval_pair_step_external(T, in_L)
@@ -318,26 +325,47 @@ def run_f4_minimal_counterexamples():
         if min_thresh and min_gen_split and min_self:
             break
 
-    print(f"  (i)  Minimal threshold-cut (kappa=1) counterexample: n={min_thresh[0]}, |S|={min_thresh[1]}, "
-          f"T={min_thresh[2]}, L={min_thresh[3]}, in_L={min_thresh[5]}, r0={min_thresh[6]} -> r1={min_thresh[7]} ({min_thresh[7]/min_thresh[6]:.3f}x), del={min_thresh[8]} [verified]")
-    print(f"  (ii) Minimal bucket-split (kappa>1)  counterexample: n={min_gen_split[0]}, |S|={min_gen_split[1]}, "
-          f"T={min_gen_split[2]}, L={min_gen_split[3]}, in_L={min_gen_split[5]}, splits={min_gen_split[9]}, r0={min_gen_split[6]} -> r1={min_gen_split[7]} ({min_gen_split[7]/min_gen_split[6]:.3f}x), del={min_gen_split[8]} [verified]")
-    print(f"  (iii) Minimal self-run contraction   counterexample: n={min_self[0]}, |S|={min_self[1]}, "
-          f"T={min_self[2]}, L={min_self[3]}, r0={min_self[5]} -> r1={min_self[6]} ({min_self[6]/min_self[5]:.3f}x), del={min_self[7]} [verified]")
+    print(
+        f"  (i)  Minimal threshold-cut (kappa=1) counterexample: n={min_thresh[0]}, |S|={min_thresh[1]}, "
+        f"T={min_thresh[2]}, L={min_thresh[3]}, in_L={min_thresh[5]}, r0={min_thresh[6]} -> r1={min_thresh[7]} ({min_thresh[7] / min_thresh[6]:.3f}x), del={min_thresh[8]} [verified]"
+    )
+    print(
+        f"  (ii) Minimal bucket-split (kappa>1)  counterexample: n={min_gen_split[0]}, |S|={min_gen_split[1]}, "
+        f"T={min_gen_split[2]}, L={min_gen_split[3]}, in_L={min_gen_split[5]}, splits={min_gen_split[9]}, r0={min_gen_split[6]} -> r1={min_gen_split[7]} ({min_gen_split[7] / min_gen_split[6]:.3f}x), del={min_gen_split[8]} [verified]"
+    )
+    print(
+        f"  (iii) Minimal self-run contraction   counterexample: n={min_self[0]}, |S|={min_self[1]}, "
+        f"T={min_self[2]}, L={min_self[3]}, r0={min_self[5]} -> r1={min_self[6]} ({min_self[6] / min_self[5]:.3f}x), del={min_self[7]} [verified]"
+    )
     return {"min_thresh": min_thresh, "min_gen_split": min_gen_split, "min_self": min_self}
 
 
 def run_f4_all_colorings_increase():
-    print("\n=== (F4.2) HARDER QUESTION: Exists valid BWT where EVERY |D|>=n/4 2-coloring strictly increases r_next > r? ===")
+    print(
+        "\n=== (F4.2) HARDER QUESTION: Exists valid BWT where EVERY |D|>=n/4 2-coloring strictly increases r_next > r? ==="
+    )
     found_any = None
-    for (n, sig, no_self, mode_lbl) in [
-        (6, 2, False, "all >=n/4"), (7, 2, False, "all >=n/4"), (8, 2, False, "all >=n/4"),
-        (9, 2, False, "all >=n/4"), (10, 2, False, "all >=n/4"), (12, 2, False, "all >=n/4"),
-        (7, 3, False, "all >=n/4"), (8, 3, False, "all >=n/4"), (9, 3, False, "all >=n/4"),
-        (10, 3, False, "all >=n/4"), (12, 3, False, "all >=n/4"), (14, 3, False, "all >=n/4"),
-        (8, 3, True, "loopless all >=n/4"), (10, 3, True, "loopless all >=n/4"), (12, 3, True, "loopless all >=n/4"),
-        (14, 3, True, "loopless all >=n/4"), (16, 3, True, "loopless all >=n/4"),
-        (8, 4, True, "loopless all >=n/4"), (10, 4, True, "loopless all >=n/4"), (12, 4, True, "loopless all >=n/4"),
+    for n, sig, no_self, mode_lbl in [
+        (6, 2, False, "all >=n/4"),
+        (7, 2, False, "all >=n/4"),
+        (8, 2, False, "all >=n/4"),
+        (9, 2, False, "all >=n/4"),
+        (10, 2, False, "all >=n/4"),
+        (12, 2, False, "all >=n/4"),
+        (7, 3, False, "all >=n/4"),
+        (8, 3, False, "all >=n/4"),
+        (9, 3, False, "all >=n/4"),
+        (10, 3, False, "all >=n/4"),
+        (12, 3, False, "all >=n/4"),
+        (14, 3, False, "all >=n/4"),
+        (8, 3, True, "loopless all >=n/4"),
+        (10, 3, True, "loopless all >=n/4"),
+        (12, 3, True, "loopless all >=n/4"),
+        (14, 3, True, "loopless all >=n/4"),
+        (16, 3, True, "loopless all >=n/4"),
+        (8, 4, True, "loopless all >=n/4"),
+        (10, 4, True, "loopless all >=n/4"),
+        (12, 4, True, "loopless all >=n/4"),
     ]:
         t0 = time.time()
         m = cp_model.CpModel()
@@ -373,8 +401,10 @@ def run_f4_all_colorings_increase():
                     details.append((mask, dc, r1c, sp))
                 if dc > 0 and r1c <= r0c:
                     all_nontriv_inc = False
-            print(f"  SAT WITNESS! n={n:2d}, |S|={sig} ({mode_lbl}): T={T_w}, L={L_ext}, r0={r0_ext} | "
-                  f"qualifying (>=n/4) cuts (mask,del,r1,splits)={details} | ALL_nontriv_inc={all_nontriv_inc} ({el:.2f}s) [verified]")
+            print(
+                f"  SAT WITNESS! n={n:2d}, |S|={sig} ({mode_lbl}): T={T_w}, L={L_ext}, r0={r0_ext} | "
+                f"qualifying (>=n/4) cuts (mask,del,r1,splits)={details} | ALL_nontriv_inc={all_nontriv_inc} ({el:.2f}s) [verified]"
+            )
             if found_any is None:
                 found_any = (n, sig, T_w, L_ext, r0_ext, details, all_nontriv_inc)
         else:
@@ -414,12 +444,27 @@ def run_f4_max_ratio():
                 T_w = [solver.Value(T[i]) for i in range(n)]
                 r0c, r1c, dcc, L_ext, p_ext, sp = eval_pair_step_external(T_w, in_L)
                 if r1c / r0c > best_r[0]:
-                    best_r = (r1c / r0c, (n, sig, mask, in_L, T_w, L_ext, r0c, r1c, dcc, sp, solver.StatusName(st)))
+                    best_r = (
+                        r1c / r0c,
+                        (n, sig, mask, in_L, T_w, L_ext, r0c, r1c, dcc, sp, solver.StatusName(st)),
+                    )
         el = time.time() - t0
         if best_r[1]:
             _, sg, mk, inl, Tw, Le, r0c, r1c, dcc, sp, stn = best_r[1]
-            print(f"  n={n:2d}, |S|={sg}: max r1/r0 = {r1c/r0c:.3f}x ({r0c} -> {r1c}, del={dcc}, splits={sp}, mask={mk}, {stn}, {el:.2f}s) T={Tw} [verified]")
-            best_by_n.append({"n": n, "sig": sg, "ratio": round(r1c / r0c, 4), "r0": r0c, "r1": r1c, "T": Tw, "mask": mk})
+            print(
+                f"  n={n:2d}, |S|={sg}: max r1/r0 = {r1c / r0c:.3f}x ({r0c} -> {r1c}, del={dcc}, splits={sp}, mask={mk}, {stn}, {el:.2f}s) T={Tw} [verified]"
+            )
+            best_by_n.append(
+                {
+                    "n": n,
+                    "sig": sg,
+                    "ratio": round(r1c / r0c, 4),
+                    "r0": r0c,
+                    "r1": r1c,
+                    "T": Tw,
+                    "mask": mk,
+                }
+            )
         else:
             print(f"  n={n:2d}, |S|={sig}: no r1 > r0 found ({el:.2f}s)")
     return best_by_n

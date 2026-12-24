@@ -3,6 +3,7 @@
 The input to streaming_profile is the sequence of maximal-run letters in L.
 The function keeps O(q) registers. Run this script for exhaustive direct checks.
 """
+
 from collections import Counter
 from itertools import groupby, product
 
@@ -49,8 +50,8 @@ def streaming_profile(headers):
 
 def endpoint_cycles(headers):
     r = len(headers)
-    bottom = [0] + sorted(range(1, r + 1), key=lambda j: headers[j-1]) + [r+1]
-    tau = {left: right-1 for left, right in zip(bottom, bottom[1:])}
+    bottom = [0] + sorted(range(1, r + 1), key=lambda j: headers[j - 1]) + [r + 1]
+    tau = {left: right - 1 for left, right in zip(bottom, bottom[1:])}
     labels, degrees = {}, []
     while tau:
         start = vertex = next(iter(tau))
@@ -82,21 +83,21 @@ def verify(column):
     ids, orders = endpoint_cycles(heads)
     assert streaming_profile(heads) == tuple(sorted(orders))
     kappa = len(orders)
-    assert 1 <= kappa <= len(letters)-1 and min(orders) >= 0
+    assert 1 <= kappa <= len(letters) - 1 and min(orders) >= 0
     genus_twice = len(heads) + 1 - kappa
-    assert genus_twice % 2 == 0 and sum(orders) == genus_twice-2
+    assert genus_twice % 2 == 0 and sum(orders) == genus_twice - 2
     # The boundary map on letter-constant weights is an oriented incidence
     # matrix of a single walk through all marked classes in alphabet order.
     visited = {ids[0]}
     previous_end = ids[0]
     for letter in letters:
         places = [i for i, c in enumerate(heads, 1) if c == letter]
-        start, end = places[0]-1, places[-1]
+        start, end = places[0] - 1, places[-1]
         assert ids[start] == previous_end
         incidence = Counter()
         for i in places:
             incidence[ids[i]] += 1
-            incidence[ids[i-1]] -= 1
+            incidence[ids[i - 1]] -= 1
         direct = Counter({ids[end]: 1})
         direct[ids[start]] -= 1
         assert incidence == direct
@@ -109,7 +110,7 @@ def verify(column):
 def main():
     for alphabet_size, limit in ((2, 14), (3, 9), (4, 7)):
         checked = 0
-        for n in range(2, limit+1):
+        for n in range(2, limit + 1):
             for col in product(range(alphabet_size), repeat=n):
                 if len(set(col)) == alphabet_size and is_one_cycle(col):
                     verify(col)
@@ -117,11 +118,10 @@ def main():
         print(f"alphabet {alphabet_size}, length through {limit}: {checked} single-cycle columns")
     for q in range(2, 257):
         sharp = tuple(range(1, q)) + (0,)
-        assert is_one_cycle(sharp) and verify(sharp) == q-1
-        positive = sharp[:1] + tuple(z for a, b in zip(sharp, sharp[1:])
-                                      for z in (b, a, b))
-        assert is_one_cycle(positive) and verify(positive) == q-1
-        assert streaming_profile(positive) == (2,) * (q-1)
+        assert is_one_cycle(sharp) and verify(sharp) == q - 1
+        positive = sharp[:1] + tuple(z for a, b in zip(sharp, sharp[1:]) for z in (b, a, b))
+        assert is_one_cycle(positive) and verify(positive) == q - 1
+        assert streaming_profile(positive) == (2,) * (q - 1)
     print("All direct endpoint, seam-incidence and marked-stratum checks passed.")
 
 

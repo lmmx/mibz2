@@ -137,7 +137,7 @@ def normalise(snapshot):
         # One workstation (its machine lock): a run with no recorded end had ended, at an unknown
         # time, by the next recorded start. Its possible extent is [start, bound).
         if r["end_s"] is None:
-            later = [x["start_s"] for x in ordered[i + 1:] if x["start_s"] > r["start_s"]]
+            later = [x["start_s"] for x in ordered[i + 1 :] if x["start_s"] > r["start_s"]]
             r["bound_s"] = later[0] if later else None
     adm = {}
     for a in _seq(snapshot, "admissions"):
@@ -162,8 +162,12 @@ def normalise(snapshot):
             # The same obligation recorded twice: keep the earliest withdrawal, never drop a block,
             # and resolve deterministically so input order cannot change canonical output.
             ends = [u for u in (prev["until_s"], until) if u is not None]
-            merged = {"recipe": prev["recipe"], "pin": prev["pin"], "at_s": prev["at_s"],
-                      "until_s": min(ends) if ends else None}
+            merged = {
+                "recipe": prev["recipe"],
+                "pin": prev["pin"],
+                "at_s": prev["at_s"],
+                "until_s": min(ends) if ends else None,
+            }
             blocks = sorted({b for b in (prev.get("blocked"), rec.get("blocked")) if b})
             if blocks:
                 merged["blocked"] = "; ".join(blocks)
@@ -175,7 +179,9 @@ def normalise(snapshot):
     avail = []
     for v in _seq(snapshot, "availability"):
         if not isinstance(v, dict) or v.get("state") not in STATES:
-            raise SnapshotError(f"availability state {v.get('state') if isinstance(v, dict) else v!r}")
+            raise SnapshotError(
+                f"availability state {v.get('state') if isinstance(v, dict) else v!r}"
+            )
         f = ts(v.get("from"))
         to = ts(v["to"]) if v.get("to") not in (None, "") else None
         if to is not None and to < f:
@@ -215,8 +221,14 @@ def prefix(snap, t):
         for v in snap["availability"]
         if v["from_s"] <= t
     ]
-    return {"cutoff_s": t, "runs": runs, "admissions": adm, "availability": avail,
-            "undated": snap["undated"], "source": snap["source"]}
+    return {
+        "cutoff_s": t,
+        "runs": runs,
+        "admissions": adm,
+        "availability": avail,
+        "undated": snap["undated"],
+        "source": snap["source"],
+    }
 
 
 # ---------------------------------------------------------------- estimation and supply
@@ -236,7 +248,8 @@ def availability_at(pre, t):
     """'available', 'offline', 'unknown', or 'assumed' when nothing was recorded.
     Overlapping intervals fail closed: offline > unknown > available."""
     active = {
-        v["state"] for v in pre["availability"]
+        v["state"]
+        for v in pre["availability"]
         if v["from_s"] <= t and (v["to_s"] is None or t < v["to_s"])
     }
     if not active:
@@ -263,10 +276,20 @@ def supply(pre, t):
             reasons.append(f"no service history for running {r['recipe']}")
             continue
         if elapsed > est:
-            reasons.append(f"running {r['recipe']} overran its estimate ({elapsed // 60} > {est / 60:.1f} min)")
+            reasons.append(
+                f"running {r['recipe']} overran its estimate ({elapsed // 60} > {est / 60:.1f} min)"
+            )
             continue
-        items.append({"kind": "running", "recipe": r["recipe"], "pin": r["pin"], "arrival": 0.0,
-                      "service": (est - elapsed) / 60, "basis": basis})
+        items.append(
+            {
+                "kind": "running",
+                "recipe": r["recipe"],
+                "pin": r["pin"],
+                "arrival": 0.0,
+                "service": (est - elapsed) / 60,
+                "basis": basis,
+            }
+        )
     latest = {}
     for a in pre["admissions"]:
         # Exact-pin dedup and re-pin supersession across all admissions (including withdrawn ones):
@@ -286,7 +309,8 @@ def supply(pre, t):
         if a["until_s"] is not None or a.get("blocked"):
             continue  # withdrawn, held, owner-blocked or unacquired: no credit
         consumed = any(
-            r["recipe"] == a["recipe"] and r["start_s"] >= a["at_s"]
+            r["recipe"] == a["recipe"]
+            and r["start_s"] >= a["at_s"]
             and (a["pin"] is None or r["pin"] is None or pins_match(a["pin"], r["pin"]))
             for r in pre["runs"]
         )
@@ -296,8 +320,16 @@ def supply(pre, t):
         if est is None:
             reasons.append(f"no service history for queued {recipe}")
             continue
-        items.append({"kind": "pending", "recipe": recipe, "pin": a["pin"], "arrival": 0.0,
-                      "service": est / 60, "basis": basis})
+        items.append(
+            {
+                "kind": "pending",
+                "recipe": recipe,
+                "pin": a["pin"],
+                "arrival": 0.0,
+                "service": est / 60,
+                "basis": basis,
+            }
+        )
     return items, reasons
 
 
@@ -352,7 +384,9 @@ def forecast(snap, t, horizon, candidates=()):
     items, reasons = supply(pre, t)
     avail = availability_at(pre, t)
     out = {
-        "at": iso(t), "horizon": horizon, "availability": avail,
+        "at": iso(t),
+        "horizon": horizon,
+        "availability": avail,
         "supply": [dict(i, service=_r(i["service"]), arrival=_r(i["arrival"])) for i in items],
         "reasons": reasons,
     }
@@ -361,13 +395,17 @@ def forecast(snap, t, horizon, candidates=()):
     elif reasons:
         pending = [i for i in items if i["kind"] == "pending"]
         out.update(
-            state="unknown", gap=None, coverage=None,
+            state="unknown",
+            gap=None,
+            coverage=None,
             reactive=not pending and not any("queued" in r for r in reasons),
         )
     else:
         pending = [i for i in items if i["kind"] == "pending"]
         out.update(
-            state="ok", gap=_r(uncovered(items, horizon)), coverage=_r(coverage(items)),
+            state="ok",
+            gap=_r(uncovered(items, horizon)),
+            coverage=_r(coverage(items)),
             reactive=not pending and not any("queued" in r for r in reasons),
         )
     if out["state"] == "ok":
@@ -439,9 +477,17 @@ def replay(snapshot, since=None, horizons=HORIZONS, threshold=THRESHOLD):
                 counts["censored"] += 1
                 continue
             f = forecast(snap, t, h)
-            row = {"at": f["at"], "recipe": r["recipe"], "H": h, "state": f["state"],
-                   "actual": _r(actual), "coverage_gap": f["gap"], "reactive": f["reactive"],
-                   "reasons": f["reasons"], "supply": [i["recipe"] for i in f["supply"]]}
+            row = {
+                "at": f["at"],
+                "recipe": r["recipe"],
+                "H": h,
+                "state": f["state"],
+                "actual": _r(actual),
+                "coverage_gap": f["gap"],
+                "reactive": f["reactive"],
+                "reasons": f["reasons"],
+                "supply": [i["recipe"] for i in f["supply"]],
+            }
             if f["state"] != "ok":
                 counts[f["state"] if f["state"] in counts else "unknown"] += 1
             else:
@@ -454,16 +500,24 @@ def replay(snapshot, since=None, horizons=HORIZONS, threshold=THRESHOLD):
             res["actual_mean"] = _r(statistics.mean(x["actual"] for x in scored))
             for k in ("one_run_gap", "coverage_gap"):
                 err = [x[k] - x["actual"] for x in scored]
-                res[k] = {"mae": _r(statistics.mean(abs(e) for e in err)),
-                          "bias": _r(statistics.mean(err)),
-                          **_binary([(x[k] >= threshold, x["actual"] >= threshold) for x in scored])}
+                res[k] = {
+                    "mae": _r(statistics.mean(abs(e) for e in err)),
+                    "bias": _r(statistics.mean(err)),
+                    **_binary([(x[k] >= threshold, x["actual"] >= threshold) for x in scored]),
+                }
             res["reactive"] = _binary([(x["reactive"], x["actual"] >= threshold) for x in scored])
             res["constant"] = _binary([(True, x["actual"] >= threshold) for x in scored])
         res["verdict"] = verdict(res)
         summary.append(res)
         points.extend(rows)
-    return {"schema": SCHEMA, "input_sha256": digest(snapshot_canonical(snap)),
-            "since": since, "threshold": threshold, "summary": summary, "points": points}
+    return {
+        "schema": SCHEMA,
+        "input_sha256": digest(snapshot_canonical(snap)),
+        "since": since,
+        "threshold": threshold,
+        "summary": summary,
+        "points": points,
+    }
 
 
 def verdict(res):
@@ -481,13 +535,25 @@ def verdict(res):
 def snapshot_canonical(snap):
     """A normalised snapshot rendered back to schema form, for hashing and freezing."""
     return {
-        "schema": SCHEMA, "cutoff": iso(snap["cutoff_s"]), "source": snap["source"],
-        "runs": [{k: (iso(v) if k in ("start_s", "end_s") and v is not None else v)
-                  for k, v in r.items() if k != "bound_s"} for r in snap["runs"]],
-        "admissions": [{k: (iso(v) if k in ("at_s", "until_s") and v is not None else v)
-                        for k, v in a.items()} for a in snap["admissions"]],
-        "availability": [{k: (iso(v) if k in ("from_s", "to_s") and v is not None else v)
-                          for k, v in x.items()} for x in snap["availability"]],
+        "schema": SCHEMA,
+        "cutoff": iso(snap["cutoff_s"]),
+        "source": snap["source"],
+        "runs": [
+            {
+                k: (iso(v) if k in ("start_s", "end_s") and v is not None else v)
+                for k, v in r.items()
+                if k != "bound_s"
+            }
+            for r in snap["runs"]
+        ],
+        "admissions": [
+            {k: (iso(v) if k in ("at_s", "until_s") and v is not None else v) for k, v in a.items()}
+            for a in snap["admissions"]
+        ],
+        "availability": [
+            {k: (iso(v) if k in ("from_s", "to_s") and v is not None else v) for k, v in x.items()}
+            for x in snap["availability"]
+        ],
         "undated": snap["undated"],
     }
 
@@ -524,7 +590,11 @@ def _attempt_in_window(attempt, lo, hi):
     Unparseable stamps fail closed (treated as in-window)."""
     try:
         stamp = attempt.split("/", 1)[1].split("-", 1)[0]
-        stamp_s = int(dt.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc).timestamp())
+        stamp_s = int(
+            dt.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ")
+            .replace(tzinfo=dt.timezone.utc)
+            .timestamp()
+        )
     except (IndexError, ValueError):
         return True
     return lo <= stamp_s <= hi
@@ -534,8 +604,14 @@ def _is_finite_num(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
-                    master="refs/remotes/origin/master", queue="bench/workstation-queue.txt"):
+def from_repository(
+    cwd,
+    since,
+    cutoff,
+    evidence="refs/remotes/origin/evidence",
+    master="refs/remotes/origin/master",
+    queue="bench/workstation-queue.txt",
+):
     """A snapshot from what the caller has fetched: receipts on `evidence` for runs, and the
     history of the queue file on `master` for admissions. Raises SnapshotError when unreadable."""
     lo, hi = ts(since), ts(cutoff)
@@ -556,23 +632,44 @@ def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
         if "malformed" in st or not start:
             if _attempt_in_window(attempt, lo, hi):
                 undated += 1
-                runs.append({"recipe": recipe, "pin": st.get("pin"), "start": None, "end": None,
-                             "ref": f"receipts/{attempt}"})
+                runs.append(
+                    {
+                        "recipe": recipe,
+                        "pin": st.get("pin"),
+                        "start": None,
+                        "end": None,
+                        "ref": f"receipts/{attempt}",
+                    }
+                )
             continue
         try:
             start_s = ts(start)
         except SnapshotError:
             if _attempt_in_window(attempt, lo, hi):
                 undated += 1
-                runs.append({"recipe": recipe, "pin": st.get("pin"), "start": None, "end": None,
-                             "ref": f"receipts/{attempt}"})
+                runs.append(
+                    {
+                        "recipe": recipe,
+                        "pin": st.get("pin"),
+                        "start": None,
+                        "end": None,
+                        "ref": f"receipts/{attempt}",
+                    }
+                )
             continue
         if not lo <= start_s <= hi:
             continue
         if "malformed" in en or (en and not en.get("ended_at")):
             undated += 1  # corrupt or undated end receipt must fail closed, never look live
-            runs.append({"recipe": recipe, "pin": st.get("pin"), "start": None, "end": None,
-                         "ref": f"receipts/{attempt}"})
+            runs.append(
+                {
+                    "recipe": recipe,
+                    "pin": st.get("pin"),
+                    "start": None,
+                    "end": None,
+                    "ref": f"receipts/{attempt}",
+                }
+            )
             continue
         end = en.get("ended_at")
         if end:
@@ -580,18 +677,37 @@ def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
                 end_s = ts(end)
             except SnapshotError:
                 undated += 1
-                runs.append({"recipe": recipe, "pin": st.get("pin"), "start": None, "end": None,
-                             "ref": f"receipts/{attempt}"})
+                runs.append(
+                    {
+                        "recipe": recipe,
+                        "pin": st.get("pin"),
+                        "start": None,
+                        "end": None,
+                        "ref": f"receipts/{attempt}",
+                    }
+                )
                 continue
             if end_s > hi:
                 end = None
             elif end_s < start_s:
                 undated += 1  # an inconsistent pair is not evidence of anything
-                runs.append({"recipe": recipe, "pin": st.get("pin"), "start": None, "end": None,
-                             "ref": f"receipts/{attempt}"})
+                runs.append(
+                    {
+                        "recipe": recipe,
+                        "pin": st.get("pin"),
+                        "start": None,
+                        "end": None,
+                        "ref": f"receipts/{attempt}",
+                    }
+                )
                 continue
-        rec = {"recipe": recipe, "pin": st.get("pin"),
-               "start": start, "end": end, "ref": f"receipts/{attempt}"}
+        rec = {
+            "recipe": recipe,
+            "pin": st.get("pin"),
+            "start": start,
+            "end": end,
+            "ref": f"receipts/{attempt}",
+        }
         if type(st.get("expect_seconds")) is int and st["expect_seconds"] > 0:
             rec["expect_s"] = st["expect_seconds"]
         out = (ev.get("evidence") or {}).get("outcome") or en.get("outcome")
@@ -600,8 +716,18 @@ def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
         runs.append(rec)
     # Queue history: a row is admitted at the first master commit (committer time) that has it,
     # and withdrawn at the commit that removes it. Pins are not in the queue file (ready tags).
-    rc, log = _git(cwd, "log", "--first-parent", "--reverse", "--format=%H %ct", f"--since={since}",
-                   f"--until={cutoff}", ms_sha, "--", queue)
+    rc, log = _git(
+        cwd,
+        "log",
+        "--first-parent",
+        "--reverse",
+        "--format=%H %ct",
+        f"--since={since}",
+        f"--until={cutoff}",
+        ms_sha,
+        "--",
+        queue,
+    )
     if rc:
         raise SnapshotError("cannot read queue history")
     commits = [line.split() for line in log.splitlines() if line.strip()]
@@ -611,9 +737,14 @@ def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
         for recipe in sorted(_queue_rows(before) if rc == 0 else ()):
             # Its run, if any, may predate the receipts: consumption is unobservable, so it is
             # recorded but never credited (unknown is not available work).
-            present[recipe] = {"recipe": recipe, "pin": None, "at": since, "until": None,
-                               "ref": f"{commits[0][0][:12]}^",
-                               "blocked": "present before the window; consumption unobservable"}
+            present[recipe] = {
+                "recipe": recipe,
+                "pin": None,
+                "at": since,
+                "until": None,
+                "ref": f"{commits[0][0][:12]}^",
+                "blocked": "present before the window; consumption unobservable",
+            }
     for sha, ct in commits:
         rc, body = _git(cwd, "show", f"{sha}:{queue}")
         rows = _queue_rows(body) if rc == 0 else set()
@@ -623,14 +754,24 @@ def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
             a["until"] = at if ts(at) >= ts(a["at"]) else a["at"]
             admissions.append(a)
         for recipe in sorted(rows - set(present)):
-            present[recipe] = {"recipe": recipe, "pin": None, "at": at, "until": None,
-                               "ref": sha[:12]}
+            present[recipe] = {
+                "recipe": recipe,
+                "pin": None,
+                "at": at,
+                "until": None,
+                "ref": sha[:12],
+            }
     admissions.extend(present[k] for k in sorted(present))
-    return {"schema": SCHEMA, "cutoff": cutoff,
-            "source": {"evidence": ev_sha, "master": ms_sha, "queue": queue, "since": since},
-            "runs": runs, "admissions": admissions, "availability": [],
-            "note": "admissions from queue-row presence on master; pins and ready tags unrecorded"
-            + (f"; {undated} receipt attempt(s) undated or inconsistent" if undated else "")}
+    return {
+        "schema": SCHEMA,
+        "cutoff": cutoff,
+        "source": {"evidence": ev_sha, "master": ms_sha, "queue": queue, "since": since},
+        "runs": runs,
+        "admissions": admissions,
+        "availability": [],
+        "note": "admissions from queue-row presence on master; pins and ready tags unrecorded"
+        + (f"; {undated} receipt attempt(s) undated or inconsistent" if undated else ""),
+    }
 
 
 def with_live_supply(snapshot, queue_state):
@@ -668,8 +809,13 @@ def with_live_supply(snapshot, queue_state):
             r["recipe"] == recipe and (r["pin"] is None or pin is None or pins_match(pin, r["pin"]))
             for r in live_runs
         )
-        entry = {"recipe": recipe, "pin": pin, "at": snapshot["cutoff"],
-                 "until": None, "ref": f"ready/{recipe}"}
+        entry = {
+            "recipe": recipe,
+            "pin": pin,
+            "at": snapshot["cutoff"],
+            "until": None,
+            "ref": f"ready/{recipe}",
+        }
         if already_running:
             entry["blocked"] = "already running at cutoff"
         out["admissions"].append(entry)
@@ -691,7 +837,10 @@ def shadow_lines(cwd, now=None, lookback_days=10, horizons=HORIZONS, queue_state
     lines = []
     for h in horizons:
         f = forecast(snap, now_s, h)
-        sup = ", ".join(f"{i['recipe']} {i['kind']} {i['service']:.0f}m" for i in f["supply"]) or "none"
+        sup = (
+            ", ".join(f"{i['recipe']} {i['kind']} {i['service']:.0f}m" for i in f["supply"])
+            or "none"
+        )
         if f["state"] == "ok":
             head = f"forecast uncovered {f['gap']:.0f} of next {h} min (coverage {f['coverage']:.0f} min)"
         else:
@@ -714,9 +863,16 @@ SPACING = 90  # minutes between records scored together (no two scored windows o
 
 def _forecast_row(snap, t, h):
     f = forecast(snap, t, h)
-    row = {"H": h, "state": f["state"], "coverage_gap": f["gap"], "coverage": f["coverage"],
-           "reactive": f["reactive"], "availability": f["availability"], "reasons": f["reasons"],
-           "supply": [[i["recipe"], i["kind"], i["pin"], i["service"]] for i in f["supply"]]}
+    row = {
+        "H": h,
+        "state": f["state"],
+        "coverage_gap": f["gap"],
+        "coverage": f["coverage"],
+        "reactive": f["reactive"],
+        "availability": f["availability"],
+        "reasons": f["reasons"],
+        "supply": [[i["recipe"], i["kind"], i["pin"], i["service"]] for i in f["supply"]],
+    }
     if f["state"] == "ok":
         cur = [i for i in f["supply"] if i["kind"] == "running"]
         row["one_run_gap"] = _r(max(0.0, h - sum(i["service"] for i in cur)))
@@ -735,12 +891,27 @@ def prospective(raw, queue_state, horizons=HORIZONS):
         src = snap["source"]
         sha = digest(snapshot_canonical(snap))
     except SnapshotError as e:
-        rows = [{"H": h, "state": "unknown", "coverage_gap": None, "coverage": None,
-                 "reactive": None, "availability": None, "reasons": [str(e)[:160]], "supply": []}
-                for h in horizons]
+        rows = [
+            {
+                "H": h,
+                "state": "unknown",
+                "coverage_gap": None,
+                "coverage": None,
+                "reactive": None,
+                "availability": None,
+                "reasons": [str(e)[:160]],
+                "supply": [],
+            }
+            for h in horizons
+        ]
         sha = None
-    return {"schema": PROSPECTIVE, "at": raw["cutoff"], "source": src, "input_sha256": sha,
-            "forecasts": rows}
+    return {
+        "schema": PROSPECTIVE,
+        "at": raw["cutoff"],
+        "source": src,
+        "input_sha256": sha,
+        "forecasts": rows,
+    }
 
 
 def readback(record, raw, horizons=None):
@@ -753,7 +924,9 @@ def readback(record, raw, horizons=None):
     snap = normalise(raw)
     raw_since = (snap.get("source") or {}).get("since")
     if raw_since not in (None, "") and ts(raw_since) > t:
-        raise SnapshotError(f"readback snapshot since {raw_since} is after record time {record['at']}")
+        raise SnapshotError(
+            f"readback snapshot since {raw_since} is after record time {record['at']}"
+        )
     rows = []
     for f in _seq(record, "forecasts"):
         if not isinstance(f, dict):
@@ -768,8 +941,13 @@ def readback(record, raw, horizons=None):
             or not isinstance(f.get("reactive"), bool)
         ):
             raise SnapshotError(f"malformed ok forecast row for H={h}: {f!r}")
-        out = {"H": h, "state": state, "coverage_gap": f.get("coverage_gap"),
-               "one_run_gap": f.get("one_run_gap"), "reactive": f.get("reactive")}
+        out = {
+            "H": h,
+            "state": state,
+            "coverage_gap": f.get("coverage_gap"),
+            "one_run_gap": f.get("one_run_gap"),
+            "reactive": f.get("reactive"),
+        }
         if t + (h + READBACK_GRACE) * 60 > snap["cutoff_s"]:
             out["actual"], out["readback"] = None, "pending"
         else:
@@ -777,9 +955,14 @@ def readback(record, raw, horizons=None):
             out["actual"] = _r(actual)
             out["readback"] = "censored" if censored else "observed"
         rows.append(out)
-    return {"schema": PROSPECTIVE + "/readback", "at": record["at"],
-            "record_sha256": digest(record), "source": snap["source"],
-            "read_at": iso(snap["cutoff_s"]), "windows": rows}
+    return {
+        "schema": PROSPECTIVE + "/readback",
+        "at": record["at"],
+        "record_sha256": digest(record),
+        "source": snap["source"],
+        "read_at": iso(snap["cutoff_s"]),
+        "windows": rows,
+    }
 
 
 def score(readbacks, horizons=HORIZONS, threshold=THRESHOLD, spacing=SPACING):
@@ -795,32 +978,48 @@ def score(readbacks, horizons=HORIZONS, threshold=THRESHOLD, spacing=SPACING):
     summary = []
     for h in horizons:
         rows = [w for b in kept for w in b["windows"] if w["H"] == h]
-        counts = {"records": len(ordered), "spaced": len(kept),
-                  "pending": sum(w["readback"] == "pending" for w in rows),
-                  "censored": sum(w["readback"] == "censored" for w in rows)}
+        counts = {
+            "records": len(ordered),
+            "spaced": len(kept),
+            "pending": sum(w["readback"] == "pending" for w in rows),
+            "censored": sum(w["readback"] == "censored" for w in rows),
+        }
         seen = [w for w in rows if w["readback"] == "observed"]
         scored = [w for w in seen if w["state"] == "ok"]
         for w in scored:
-            if (not _is_finite_num(w.get("actual"))
-                    or not _is_finite_num(w.get("coverage_gap"))
-                    or not _is_finite_num(w.get("one_run_gap"))
-                    or not isinstance(w.get("reactive"), bool)):
+            if (
+                not _is_finite_num(w.get("actual"))
+                or not _is_finite_num(w.get("coverage_gap"))
+                or not _is_finite_num(w.get("one_run_gap"))
+                or not isinstance(w.get("reactive"), bool)
+            ):
                 raise SnapshotError(f"malformed observed readback row for H={h}: {w!r}")
-        res = {"H": h, "points": len(seen), "scored": len(scored), **counts,
-               "unknown": len(seen) - len(scored)}
+        res = {
+            "H": h,
+            "points": len(seen),
+            "scored": len(scored),
+            **counts,
+            "unknown": len(seen) - len(scored),
+        }
         if scored:
             res["actual_mean"] = _r(statistics.mean(w["actual"] for w in scored))
             for k in ("one_run_gap", "coverage_gap"):
                 err = [w[k] - w["actual"] for w in scored]
-                res[k] = {"mae": _r(statistics.mean(abs(e) for e in err)),
-                          "bias": _r(statistics.mean(err)),
-                          **_binary([(w[k] >= threshold, w["actual"] >= threshold) for w in scored])}
+                res[k] = {
+                    "mae": _r(statistics.mean(abs(e) for e in err)),
+                    "bias": _r(statistics.mean(err)),
+                    **_binary([(w[k] >= threshold, w["actual"] >= threshold) for w in scored]),
+                }
             res["reactive"] = _binary([(w["reactive"], w["actual"] >= threshold) for w in scored])
             res["constant"] = _binary([(True, w["actual"] >= threshold) for w in scored])
         res["verdict"] = verdict(res) if scored else "INSUFFICIENT"
         summary.append(res)
-    return {"schema": PROSPECTIVE + "/score", "threshold": threshold, "spacing": spacing,
-            "summary": summary}
+    return {
+        "schema": PROSPECTIVE + "/score",
+        "threshold": threshold,
+        "spacing": spacing,
+        "summary": summary,
+    }
 
 
 # ---------------------------------------------------------------- CLI
@@ -878,7 +1077,13 @@ def main(argv=None):
             sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
             import frontier  # noqa: PLC0415 (only the CLI needs the live queue projection)
 
-            print("\n".join(shadow_lines(repo, queue_state=frontier.read_workstation_queue_state(fetch=False))))
+            print(
+                "\n".join(
+                    shadow_lines(
+                        repo, queue_state=frontier.read_workstation_queue_state(fetch=False)
+                    )
+                )
+            )
             return 0
     except SnapshotError as e:
         print(f"refused: {e}", file=sys.stderr)

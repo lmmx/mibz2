@@ -6,6 +6,7 @@ widths and selects a fitting suffix. This deliberately simple implementation
 charges member relabelling at splits and merges. endpoint_packet_check.py
 uses boundary handles to remove those member updates.
 """
+
 from argparse import ArgumentParser
 from collections import Counter, deque
 from pathlib import Path
@@ -46,9 +47,9 @@ def maximal(labels, widths, primary, reference=None, verify=False, partial=False
 
     def merge(left, right):
         assert left.next is right and left.word == right.word
-        count['merges'] += 1
+        count["merges"] += 1
         moved = min(len(left.members), len(right.members))
-        count['members relabelled by merges'] += moved
+        count["members relabelled by merges"] += moved
         if len(left.members) >= len(right.members):
             for band in right.members:
                 owner[band] = left
@@ -119,7 +120,7 @@ def maximal(labels, widths, primary, reference=None, verify=False, partial=False
         selected_mass = group.mass if k else 0
         if partial and not k and isinstance(word, bytes):
             for band in reversed(group.members):
-                count['width probes for partial suffix'] += 1
+                count["width probes for partial suffix"] += 1
                 if selected_mass + width[band] >= a:
                     break
                 selected_mass += width[band]
@@ -134,7 +135,7 @@ def maximal(labels, widths, primary, reference=None, verify=False, partial=False
                     owner[band] = group
                 group.mass = selected_mass
                 old_group.mass -= selected_mass
-                count['members relabelled by splits'] += k
+                count["members relabelled by splits"] += k
                 link(tail.prev, group)
             if reference is not None:
                 remaining = a
@@ -151,9 +152,9 @@ def maximal(labels, widths, primary, reference=None, verify=False, partial=False
             link(px, group)
             group.word = word
             coalesce(group)
-            count['batches'] += 1
-            count['eliminated'] += k - 1
-            count['max batch'] = max(count['max batch'], k)
+            count["batches"] += 1
+            count["eliminated"] += k - 1
+            count["max batch"] = max(count["max batch"], k)
         else:
             if reference is not None:
                 assert reference[0][logical] == (x, v, a, b, u, h)
@@ -189,7 +190,7 @@ def maximal(labels, widths, primary, reference=None, verify=False, partial=False
     if reference is not None:
         assert logical == len(reference[0])
         assert (x, owner[x].word) == reference[1:]
-    count['elementary cuts'] = logical
+    count["elementary cuts"] = logical
     return count
 
 
@@ -206,13 +207,13 @@ def tests():
                 for partial in (False, True):
                     maximal(*args, reference, True, partial)
                     cases += 1
-    print(cases, 'primitive maximal-group/scalar comparisons', flush=True)
+    print(cases, "primitive maximal-group/scalar comparisons", flush=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true')
-    parser.add_argument('paths', nargs='*')
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
     if args.check:
         tests()
@@ -221,4 +222,9 @@ if __name__ == '__main__':
         params = initial(text)
         reference = compare_trace(*params)
         for partial in (False, True):
-            print(Path(path).name, 'partial' if partial else 'whole', dict(maximal(*params, reference, partial=partial)), flush=True)
+            print(
+                Path(path).name,
+                "partial" if partial else "whole",
+                dict(maximal(*params, reference, partial=partial)),
+                flush=True,
+            )

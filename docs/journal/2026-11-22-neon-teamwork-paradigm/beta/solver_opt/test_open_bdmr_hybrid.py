@@ -10,6 +10,7 @@ URGENT USER STEER: Open x BDMR Hybrid (Post-Open Band-Space BDMR on Retained Thi
    rounds, sum(r_t), max_r/r_g, peak_sigma, Q_con, n_res, Q_con+n_res vs Open's m_16,
    and memoized SLP+word expansion cost) on ALL 6 SHA-256-authenticated Wikidata blocks!
 """
+
 import hashlib
 import json
 import os
@@ -17,12 +18,20 @@ import sys
 import time
 
 sys.path.insert(0, "/tmp/teamwork-b")
-from deep_analysis import BLOCKS_DIR, runs_from_seq, ref_inverse_bwt, self_run_contraction_step, full_split_pair_step, greedy_max_cut_coloring
+from deep_analysis import (
+    BLOCKS_DIR,
+    runs_from_seq,
+    ref_inverse_bwt,
+    self_run_contraction_step,
+    full_split_pair_step,
+    greedy_max_cut_coloring,
+)
 
 
 # ---------------------------------------------------------------------------
 # 1. Exact Post-Open Band-Space Construction: (L, p, limit) -> (L_g, p_g, base_words)
 # ---------------------------------------------------------------------------
+
 
 def build_post_open_band_bwt(L, p, limit=16):
     """
@@ -170,7 +179,10 @@ def build_post_open_band_bwt(L, p, limit=16):
 # 2. Run BDMR on Band-Space (L_g, p_g, base_words) with Exact Expansion & Cost Counters
 # ---------------------------------------------------------------------------
 
-def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1, stop_on_q_ge_del=False, verify_ref=None):
+
+def run_bdmr_on_band_space(
+    L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1, stop_on_q_ge_del=False, verify_ref=None
+):
     """
     Execute BDMR (GreedyThresh, HashThresh, or ThreshOnly) on the band-space BWT (L_g, p_g)
     where base symbol `s` expands to Open excursion word `base_words[s]`.
@@ -181,13 +193,15 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
     runs = runs_from_seq(L_g)
     r_g = len(runs)
     sigma = len(base_words)
-    rules = [('word', w) for w in base_words]
+    rules = [("word", w) for w in base_words]
     sym_len = [len(w) for w in base_words]
     sym_to_rule = list(range(sigma))
 
     n = m0
     p = p_g
-    p_offset = 0  # byte offset inside F_g[p] (actually 0 initially because p_g is the exact retained row!)
+    p_offset = (
+        0  # byte offset inside F_g[p] (actually 0 initially because p_g is the exact retained row!)
+    )
 
     rounds = 0
     self_rounds = 0
@@ -242,10 +256,13 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
                 if c == f_sym:
                     self_total += take
                 elif c < f_sym:
-                    diff_asc[c + 1] += take; diff_asc[f_sym + 1] -= take
+                    diff_asc[c + 1] += take
+                    diff_asc[f_sym + 1] -= take
                 else:
-                    diff_desc[f_sym + 1] += take; diff_desc[c + 1] -= take
-                cur += take; rem -= take
+                    diff_desc[f_sym + 1] += take
+                    diff_desc[c + 1] -= take
+                cur += take
+                rem -= take
             pos += w
 
         if self_total == n:
@@ -253,7 +270,9 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
             break
 
         if self_total > 0 and self_total >= 0.05 * n:
-            res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
+            res = self_run_contraction_step(
+                runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
+            )
             if res[6] is not None:
                 single_root = sym_to_rule[res[6]]
                 p_offset = res[2]
@@ -266,36 +285,56 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
 
         # Best threshold
         best_th_cnt = 0
-        best_dir = 'asc'
+        best_dir = "asc"
         best_th = -1
         acc = 0
         for th in range(1, sigma):
             acc += diff_asc[th]
             if acc > best_th_cnt:
-                best_th_cnt = acc; best_dir = 'asc'; best_th = th
+                best_th_cnt = acc
+                best_dir = "asc"
+                best_th = th
         acc = 0
         for th in range(1, sigma):
             acc += diff_desc[th]
             if acc > best_th_cnt:
-                best_th_cnt = acc; best_dir = 'desc'; best_th = th
+                best_th_cnt = acc
+                best_dir = "desc"
+                best_th = th
 
         use_thresh = False
         if mode == "thresh":
             if best_th_cnt == 0:
                 if self_total > 0:
-                    res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
+                    res = self_run_contraction_step(
+                        runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
+                    )
                     if res[6] is not None:
-                        single_root = sym_to_rule[res[6]]; p_offset = res[2]; break
+                        single_root = sym_to_rule[res[6]]
+                        p_offset = res[2]
+                        break
                     runs, p, p_offset, del_cnt, sym_to_rule, sigma, _ = res
-                    n -= del_cnt; rounds += 1; self_rounds += 1; continue
-                single_root = sym_to_rule[p_F]; break
-            in_L = [s < best_th for s in range(sigma)] if best_dir == 'asc' else [s >= best_th for s in range(sigma)]
+                    n -= del_cnt
+                    rounds += 1
+                    self_rounds += 1
+                    continue
+                single_root = sym_to_rule[p_F]
+                break
+            in_L = (
+                [s < best_th for s in range(sigma)]
+                if best_dir == "asc"
+                else [s >= best_th for s in range(sigma)]
+            )
             del_est = best_th_cnt
             use_thresh = True
         elif mode == "greedy":
             in_L_mc, mc_cnt = greedy_max_cut_coloring(bucket_runs, sigma)
             if best_th_cnt >= 0.80 * mc_cnt and best_th_cnt > 0:
-                in_L = [s < best_th for s in range(sigma)] if best_dir == 'asc' else [s >= best_th for s in range(sigma)]
+                in_L = (
+                    [s < best_th for s in range(sigma)]
+                    if best_dir == "asc"
+                    else [s >= best_th for s in range(sigma)]
+                )
                 del_est = best_th_cnt
                 use_thresh = True
             elif mc_cnt > 0:
@@ -303,12 +342,20 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
                 del_est = mc_cnt
             else:
                 if self_total > 0:
-                    res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
+                    res = self_run_contraction_step(
+                        runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
+                    )
                     if res[6] is not None:
-                        single_root = sym_to_rule[res[6]]; p_offset = res[2]; break
+                        single_root = sym_to_rule[res[6]]
+                        p_offset = res[2]
+                        break
                     runs, p, p_offset, del_cnt, sym_to_rule, sigma, _ = res
-                    n -= del_cnt; rounds += 1; self_rounds += 1; continue
-                single_root = sym_to_rule[p_F]; break
+                    n -= del_cnt
+                    rounds += 1
+                    self_rounds += 1
+                    continue
+                single_root = sym_to_rule[p_F]
+                break
         else:
             # HashThresh (O(1)-depth)
             best_gen_cnt, best_inL = 0, None
@@ -324,14 +371,20 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
                         cb = col[b]
                         for a, w in bucket_runs[b]:
                             if a != b and col[a] != cb:
-                                if cb == 1: c01 += w
-                                else: c10 += w
+                                if cb == 1:
+                                    c01 += w
+                                else:
+                                    c10 += w
                     if c01 >= c10 and c01 > best_gen_cnt:
                         best_gen_cnt, best_inL = c01, [x == 0 for x in col]
                     elif c10 > c01 and c10 > best_gen_cnt:
                         best_gen_cnt, best_inL = c10, [x == 1 for x in col]
             if best_th_cnt >= 0.85 * best_gen_cnt and best_th_cnt > 0:
-                in_L = [s < best_th for s in range(sigma)] if best_dir == 'asc' else [s >= best_th for s in range(sigma)]
+                in_L = (
+                    [s < best_th for s in range(sigma)]
+                    if best_dir == "asc"
+                    else [s >= best_th for s in range(sigma)]
+                )
                 del_est = best_th_cnt
                 use_thresh = True
             elif best_gen_cnt > 0:
@@ -339,16 +392,26 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
                 del_est = best_gen_cnt
             else:
                 if self_total > 0:
-                    res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
+                    res = self_run_contraction_step(
+                        runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
+                    )
                     if res[6] is not None:
-                        single_root = sym_to_rule[res[6]]; p_offset = res[2]; break
+                        single_root = sym_to_rule[res[6]]
+                        p_offset = res[2]
+                        break
                     runs, p, p_offset, del_cnt, sym_to_rule, sigma, _ = res
-                    n -= del_cnt; rounds += 1; self_rounds += 1; continue
-                single_root = sym_to_rule[p_F]; break
+                    n -= del_cnt
+                    rounds += 1
+                    self_rounds += 1
+                    continue
+                single_root = sym_to_rule[p_F]
+                break
 
         # Exact Q_con for this round (matching Rust BdmrKernel!)
         if use_thresh:
-            r_scat = sum(1 for b in range(sigma) if not in_L[b] for a, _ in bucket_runs[b] if in_L[a])
+            r_scat = sum(
+                1 for b in range(sigma) if not in_L[b] for a, _ in bucket_runs[b] if in_L[a]
+            )
             r_strm = sum(1 for c, _ in runs if not in_L[c])
         else:
             # Full split: scatter ALL f_runs with l_sym in L (+ greedy adj edges if greedy)
@@ -392,7 +455,8 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
         C = [0] * (sigma + 1)
         tot = 0
         for c in range(sigma):
-            C[c] = tot; tot += counts[c]
+            C[c] = tot
+            tot += counts[c]
         C[sigma] = tot
         F_res = [0] * rn
         for c in range(sigma):
@@ -430,19 +494,19 @@ def run_bdmr_on_band_space(L_g, p_g, base_words, n_orig, mode="greedy", t_cut=1,
                     first_pos[sym] = sp
                 continue
             rl = rules[sym]
-            if rl[0] == 'word':
+            if rl[0] == "word":
                 out.extend(rl[1])
                 exp_word_cpys += 1
                 continue
             fp = first_pos[sym]
             if fp != -1:
                 ln = sym_len[sym]
-                out.extend(out[fp:fp + ln])
+                out.extend(out[fp : fp + ln])
                 exp_copies += 1
                 continue
             exp_visits += 1
             co = len(out)
-            if rl[0] == 'pair':
+            if rl[0] == "pair":
                 stk.append((sym, co))
                 stk.append((rl[2], -1))
                 stk.append((rl[1], -1))
@@ -496,18 +560,23 @@ def verify_exhaustive_small():
         tot = 0
         for base, max_n in [(2, 8), (3, 5)]:
             for n in range(1, max_n + 1):
-                for z in range(base ** n):
+                for z in range(base**n):
                     L, tmp = [], z
                     for _ in range(n):
-                        L.append(tmp % base); tmp //= base
+                        L.append(tmp % base)
+                        tmp //= base
                     for p in range(n):
                         ref = bytes(ref_inverse_bwt(L, p))
                         L_g, p_g, bw, _ = build_post_open_band_bwt(L, p, limit=lim)
-                        st = run_bdmr_on_band_space(L_g, p_g, bw, n, mode="greedy", t_cut=1, verify_ref=ref)
+                        st = run_bdmr_on_band_space(
+                            L_g, p_g, bw, n, mode="greedy", t_cut=1, verify_ref=ref
+                        )
                         assert st["decoded"] == ref
                         tot += 1
         assert tot == 5227
-    print("[VERIFIED] Post-Open Band-Space BDMR: 5,227 / 5,227 x 3 limits (15,681 cases, periodic & multi-cycle) PASSED!")
+    print(
+        "[VERIFIED] Post-Open Band-Space BDMR: 5,227 / 5,227 x 3 limits (15,681 cases, periodic & multi-cycle) PASSED!"
+    )
 
 
 def main():
@@ -517,7 +586,9 @@ def main():
     with open(os.path.join(BLOCKS_DIR, "manifest.json")) as f:
         man = json.load(f)
 
-    print("\n=== POST-OPEN BAND-SPACE STRUCTURE ON ALL 6 AUTHENTICATED WIKIDATA BLOCKS (LIMIT=16) ===")
+    print(
+        "\n=== POST-OPEN BAND-SPACE STRUCTURE ON ALL 6 AUTHENTICATED WIKIDATA BLOCKS (LIMIT=16) ==="
+    )
     loaded = []
     for entry in man["blocks"]:
         L = open(os.path.join(BLOCKS_DIR, entry["file"]), "rb").read()
@@ -526,26 +597,34 @@ def main():
         # Exact reference decode via Open-equivalent FL walk
         n = len(L)
         counts = [0] * 256
-        for b in L: counts[b] += 1
+        for b in L:
+            counts[b] += 1
         C = [0] * 256
         t = 0
-        for c in range(256): C[c] = t; t += counts[c]
+        for c in range(256):
+            C[c] = t
+            t += counts[c]
         F = bytearray(n)
-        for c in range(256): F[C[c]:C[c] + counts[c]] = bytes([c]) * counts[c]
+        for c in range(256):
+            F[C[c] : C[c] + counts[c]] = bytes([c]) * counts[c]
         pos = C[:]
         FL = [0] * n
-        for i, b in enumerate(L): FL[pos[b]] = i; pos[b] += 1
+        for i, b in enumerate(L):
+            FL[pos[b]] = i
+            pos[b] += 1
         ref = bytearray(n)
         cur = p
-        for idx in range(n): ref[idx] = F[cur]; cur = FL[cur]
+        for idx in range(n):
+            ref[idx] = F[cur]
+            cur = FL[cur]
         ref_bytes = bytes(ref)
 
         L_g, p_g, bw, meta = build_post_open_band_bwt(L, p, limit=16)
         loaded.append((entry, L_g, p_g, bw, meta, ref_bytes))
         print(
             f"  {entry['file']:12s}: m16={meta['m']:6d}, n_thick={meta['n_thick']:4d}, r_thin={meta['r_thin']:6d} -> "
-            f"r_g={meta['r_g']:6d} ({meta['r_g']/meta['m']:.3f} m16), sigma_g={meta['sigma_g']:5d} "
-            f"(des={meta['des_fl_k']:5d}, wchg={meta['word_chg']:5d}, uniq_w={meta['distinct_words']:4d}, wbuf={meta['word_bytes_total']//1024:3d} KiB)"
+            f"r_g={meta['r_g']:6d} ({meta['r_g'] / meta['m']:.3f} m16), sigma_g={meta['sigma_g']:5d} "
+            f"(des={meta['des_fl_k']:5d}, wchg={meta['word_chg']:5d}, uniq_w={meta['distinct_words']:4d}, wbuf={meta['word_bytes_total'] // 1024:3d} KiB)"
         )
 
     configs = [
@@ -565,18 +644,27 @@ def main():
         )
         for entry, L_g, p_g, bw, meta, ref_bytes in loaded:
             st = run_bdmr_on_band_space(
-                L_g, p_g, bw, entry["n"], mode=mode, t_cut=t_cut, stop_on_q_ge_del=q_gate, verify_ref=ref_bytes
+                L_g,
+                p_g,
+                bw,
+                entry["n"],
+                mode=mode,
+                t_cut=t_cut,
+                stop_on_q_ge_del=q_gate,
+                verify_ref=ref_bytes,
             )
             m16 = meta["m"]
             print(
                 f"  {entry['file']:12s} | {m16:6d} | {st['rounds']:3d} | {st['n_res']:6d} | "
-                f"{st['sum_r']:7d} ({st['sum_r']/meta['r_g']:4.2f}x) | {st['max_r_ratio']:7.3f}x | "
-                f"{st['max_sigma']:7d} | {st['max_shrink']:7.3f} | {st['q_con']:7d} ({st['q_con']/m16:4.2f}x) | "
-                f"{st['q_con_plus_res']:7d} ({st['q_con_plus_res']/m16:4.2f}x) | "
-                f"{st['exp_total']:6d} ({st['exp_visits']//1000:2d}k+{st['exp_copies']//1000:2d}k+{st['exp_word_cpys']//1000:2d}k)"
+                f"{st['sum_r']:7d} ({st['sum_r'] / meta['r_g']:4.2f}x) | {st['max_r_ratio']:7.3f}x | "
+                f"{st['max_sigma']:7d} | {st['max_shrink']:7.3f} | {st['q_con']:7d} ({st['q_con'] / m16:4.2f}x) | "
+                f"{st['q_con_plus_res']:7d} ({st['q_con_plus_res'] / m16:4.2f}x) | "
+                f"{st['exp_total']:6d} ({st['exp_visits'] // 1000:2d}k+{st['exp_copies'] // 1000:2d}k+{st['exp_word_cpys'] // 1000:2d}k)"
             )
 
-    print(f"\n[EXACT BYTE-FOR-BYTE VERIFIED ON ALL 6 BLOCKS x 5 CONFIGS] Elapsed: {time.time() - t0:.2f}s")
+    print(
+        f"\n[EXACT BYTE-FOR-BYTE VERIFIED ON ALL 6 BLOCKS x 5 CONFIGS] Elapsed: {time.time() - t0:.2f}s"
+    )
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 """bench/in_memory.py's release-run record: ab's four in-memory arms paired by round.
 
-    python3 bench/test_in_memory.py
+python3 bench/test_in_memory.py
 """
+
 import sys
 import unittest
 from pathlib import Path
@@ -17,8 +18,18 @@ def rows(hash_of=lambda arm: "h", spans=True):
     out = []
     for r, n in enumerate(NOISE):
         for arm, f in ARMS.items():
-            row = {"round": r, "corpus": "wikidata", "threads": 10, "arm": arm, "out": 200_000_000,
-                   "wall": 0.2 * f * (1 + n) + 0.01, "cpu": 1.0 * f, "rss_kb": 100_000, "hash": hash_of(arm), "err": ""}
+            row = {
+                "round": r,
+                "corpus": "wikidata",
+                "threads": 10,
+                "arm": arm,
+                "out": 200_000_000,
+                "wall": 0.2 * f * (1 + n) + 0.01,
+                "cpu": 1.0 * f,
+                "rss_kb": 100_000,
+                "hash": hash_of(arm),
+                "err": "",
+            }
             if spans:
                 row["read_s"], row["last_byte_s"] = 0.01, 0.01 + 0.04 * f * (1 + n)
             out.append(row)

@@ -14,8 +14,12 @@ def complete_items(payload, key):
         raise ValueError(f"incomplete {key} metadata")
     items = payload.get(key)
     count = payload.get("total_count")
-    if (not isinstance(items, list) or type(count) is not int
-            or count != len(items) or not all(isinstance(item, dict) for item in items)):
+    if (
+        not isinstance(items, list)
+        or type(count) is not int
+        or count != len(items)
+        or not all(isinstance(item, dict) for item in items)
+    ):
         raise ValueError(f"incomplete {key} metadata")
     return items
 
@@ -41,7 +45,8 @@ def equivalent_precommit(runs, head):
         r.get("name") == PRECOMMIT
         and r.get("head_sha") == head
         and (r.get("app") or {}).get("slug") == "github-actions"
-        and r.get("status") == "completed" and r.get("conclusion") == "success"
+        and r.get("status") == "completed"
+        and r.get("conclusion") == "success"
         for r in latest_runs(runs)
     )
 
@@ -58,8 +63,10 @@ def effective_status(runs, status, head):
         complete_items(status, "statuses")
     if status.get("state") not in {"success", "failure", "error", "pending"}:
         return status
-    if any(s.get("state") not in {"success", "failure", "error", "pending"}
-           for s in status.get("statuses", [])):
+    if any(
+        s.get("state") not in {"success", "failure", "error", "pending"}
+        for s in status.get("statuses", [])
+    ):
         return status
     if not any(s.get("context") in EXTERNAL for s in status.get("statuses", [])):
         return status
@@ -67,6 +74,11 @@ def effective_status(runs, status, head):
         return status
     remaining = [s for s in status.get("statuses", []) if s.get("context") not in EXTERNAL]
     states = {s.get("state") for s in remaining}
-    state = ("failure" if states & {"failure", "error"} else
-             "pending" if states - {"success"} else "success")
+    state = (
+        "failure"
+        if states & {"failure", "error"}
+        else "pending"
+        if states - {"success"}
+        else "success"
+    )
     return {**status, "statuses": remaining, "total_count": len(remaining), "state": state}

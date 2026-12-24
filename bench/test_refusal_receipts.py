@@ -65,8 +65,10 @@ class Scratch(unittest.TestCase):
             **os.environ,
             "HOME": str(self.tmp / "home"),
             "XDG_STATE_HOME": str(self.tmp / "state"),
-            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
-            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
+            "GIT_AUTHOR_NAME": "t",
+            "GIT_AUTHOR_EMAIL": "t@example.invalid",
+            "GIT_COMMITTER_NAME": "t",
+            "GIT_COMMITTER_EMAIL": "t@example.invalid",
             "RECEIPT_RETRY_SECS": "0",
         }
         (self.tmp / "home").mkdir()
@@ -86,9 +88,7 @@ class Scratch(unittest.TestCase):
         (self.dev / ".just").mkdir()
         for f in ("receipt.sh", "await-submit.sh", "ab_recipe_ci.py"):
             shutil.copy(HERE / f, self.dev / "bench" / f)
-        (self.dev / ".just" / "bench.just").write_text(
-            f"validate-{RECIPE} NEW OLD:\n    echo ok\n"
-        )
+        (self.dev / ".just" / "bench.just").write_text(f"validate-{RECIPE} NEW OLD:\n    echo ok\n")
         self.tag_commit = self.queue(OLD_ROW)  # the previous release's rows
         git(self.dev, "tag", f"ready/{RECIPE}", self.tag_commit, env=self.env)
         git(self.dev, "push", "-q", "origin", f"ready/{RECIPE}", env=self.env)
@@ -112,25 +112,59 @@ class Scratch(unittest.TestCase):
 
     def dispatch(self, pin, args=NEW_ARGS, **extra):
         """The queue runner's call for one entry (run-queue.sh run_one)."""
-        env = {**self.env, "WORKSTATION_QUEUE_ARGS": args, "WORKSTATION_EXPECTED_PIN": pin,
-               "AWAIT_SUBMIT_COPY": "1", **extra}
+        env = {
+            **self.env,
+            "WORKSTATION_QUEUE_ARGS": args,
+            "WORKSTATION_EXPECTED_PIN": pin,
+            "AWAIT_SUBMIT_COPY": "1",
+            **extra,
+        }
         git(self.ws, "fetch", "-q", "origin", env=self.env)
         git(self.ws, "checkout", "-q", "--detach", "origin/master", env=self.env)
         done = subprocess.run(
-            ["bash", str(self.ws / "bench" / "await-submit.sh"), RECIPE, "master",
-             "--no-suspend", "--hours", "0", "--args", args],
-            cwd=self.ws, env=env, capture_output=True, text=True, timeout=180, stdin=subprocess.DEVNULL,
+            [
+                "bash",
+                str(self.ws / "bench" / "await-submit.sh"),
+                RECIPE,
+                "master",
+                "--no-suspend",
+                "--hours",
+                "0",
+                "--args",
+                args,
+            ],
+            cwd=self.ws,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            stdin=subprocess.DEVNULL,
         )
         return done
 
     def evidence(self):
-        git(self.ws, "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence",
-            env=self.env, check=False)
+        git(
+            self.ws,
+            "fetch",
+            "-q",
+            "origin",
+            "+refs/heads/evidence:refs/remotes/origin/evidence",
+            env=self.env,
+            check=False,
+        )
 
     def tree(self, prefix):
         self.evidence()
-        return git(self.ws, "ls-tree", "-r", "--name-only", "origin/evidence", prefix,
-                   env=self.env, check=False).splitlines()
+        return git(
+            self.ws,
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "origin/evidence",
+            prefix,
+            env=self.env,
+            check=False,
+        ).splitlines()
 
     def commits(self):
         self.evidence()
@@ -157,7 +191,9 @@ class WrongPin(Scratch):
         mod, found = self.refusals()
         self.assertEqual(len(found), 1)
         r = found[0]
-        self.assertEqual((r["recipe"], r["pin"], r["stage"]), (RECIPE, self.tag_commit, "admission"))
+        self.assertEqual(
+            (r["recipe"], r["pin"], r["stage"]), (RECIPE, self.tag_commit, "admission")
+        )
         # the cause: the proposed pin carries other arguments than the queue row it was asked for
         self.assertIn(NEW_ARGS, r["reason"])
         self.assertIn("no validated queue row carries", r["reason"])
@@ -228,8 +264,19 @@ class Interruption(Scratch):
         git(self.tmp, "clone", "-q", str(self.origin), str(self.ws), env=self.env)
         old_pin = self.tag_commit
         out = subprocess.run(
-            ["bash", str(self.ws / "bench" / "receipt.sh"), "start", RECIPE, old_pin, "master", "log"],
-            cwd=self.ws, env=self.env, capture_output=True, text=True,
+            [
+                "bash",
+                str(self.ws / "bench" / "receipt.sh"),
+                "start",
+                RECIPE,
+                old_pin,
+                "master",
+                "log",
+            ],
+            cwd=self.ws,
+            env=self.env,
+            capture_output=True,
+            text=True,
         )
         self.assertEqual(out.returncode, 0, out.stderr)
         attempt, started = out.stdout.split()[-2:]
@@ -239,7 +286,9 @@ class Interruption(Scratch):
         ok = self.dispatch(row)
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         self.evidence()
-        ended = json.loads(git(self.ws, "show", f"origin/evidence:receipts/{attempt}/ended.json", env=self.env))
+        ended = json.loads(
+            git(self.ws, "show", f"origin/evidence:receipts/{attempt}/ended.json", env=self.env)
+        )
         self.assertEqual(ended["outcome"], "interrupted")
         mod = receipts_module()
         rows = {r["attempt"]: r for r in mod.classify(mod.read(cwd=str(self.ws))[0])}
@@ -248,7 +297,14 @@ class Interruption(Scratch):
         before = self.commits()
         self.dispatch(row)
         self.assertEqual(
-            len([p for p in self.tree("receipts/") if p.endswith(f"{attempt.split('/')[1]}/ended.json")]), 1
+            len(
+                [
+                    p
+                    for p in self.tree("receipts/")
+                    if p.endswith(f"{attempt.split('/')[1]}/ended.json")
+                ]
+            ),
+            1,
         )
         self.assertGreaterEqual(self.commits(), before)
 

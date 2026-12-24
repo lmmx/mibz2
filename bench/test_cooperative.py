@@ -114,8 +114,9 @@ class Cooperative(unittest.TestCase):
                 raise subprocess.CalledProcessError(1, command)
             return real_run(command, **kwargs)
 
-        with patch.object(batch.subprocess, "run", side_effect=fail_publication), patch.object(
-            batch, "archived_batches", return_value=0
+        with (
+            patch.object(batch.subprocess, "run", side_effect=fail_publication),
+            patch.object(batch, "archived_batches", return_value=0),
         ):
             with self.assertRaises(subprocess.CalledProcessError):
                 batch.step(self.plan_path, self.state, self.pin, attempt=self.attempt)
@@ -133,11 +134,16 @@ class Cooperative(unittest.TestCase):
     def test_completeness_record_is_the_shared_one(self):
         lc = batch.lifecycle()
         for i in range(3):
-            self.assertEqual(batch.completeness("a/b", "c" * 64, i, 3), lc.completeness_record("a/b", "c" * 64, i, 3))
+            self.assertEqual(
+                batch.completeness("a/b", "c" * 64, i, 3),
+                lc.completeness_record("a/b", "c" * 64, i, 3),
+            )
 
 
 def git(cwd, *args, check=True):
-    return subprocess.run(["git", *args], cwd=cwd, check=check, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=check, capture_output=True, text=True
+    ).stdout.strip()
 
 
 class EndToEnd(unittest.TestCase):
@@ -164,8 +170,13 @@ class EndToEnd(unittest.TestCase):
         )
         (self.work / ".gitignore").write_text("target/\n")
         self.plan = {
-            "purpose": "protocol-demo", "order": ["a", "b", "b", "a"], "batches": 2,
-            "rounds_per_batch": 1, "warmups": 1, "settle_seconds": 0, "budget_seconds": 120,
+            "purpose": "protocol-demo",
+            "order": ["a", "b", "b", "a"],
+            "batches": 2,
+            "rounds_per_batch": 1,
+            "warmups": 1,
+            "settle_seconds": 0,
+            "budget_seconds": 120,
             "commands": {a: ["python3", "-c", "print('fixture')"] for a in ("a", "b")},
             "stdout_sha256": hashlib.sha256(b"fixture\n").hexdigest(),
         }
@@ -181,7 +192,9 @@ class EndToEnd(unittest.TestCase):
             os.environ.pop(k, None)
 
     def commit_plan(self):
-        (self.work / "bench" / "cooperative" / f"{self.RECIPE}.json").write_text(json.dumps(self.plan))
+        (self.work / "bench" / "cooperative" / f"{self.RECIPE}.json").write_text(
+            json.dumps(self.plan)
+        )
         git(self.work, "add", "-A")
         git(self.work, "commit", "-q", "-m", "plan")
         git(self.work, "push", "-q", "origin", "HEAD:master")
@@ -191,7 +204,10 @@ class EndToEnd(unittest.TestCase):
     def start(self):
         out = subprocess.run(
             ["bash", str(HERE / "receipt.sh"), "start", self.RECIPE, self.pin, "master", "/log"],
-            cwd=self.work, capture_output=True, text=True, check=True,
+            cwd=self.work,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.split()
         return out[-2]
 
@@ -200,10 +216,14 @@ class EndToEnd(unittest.TestCase):
 
     def evidence(self):
         git(self.work, "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence")
-        return git(self.work, "ls-tree", "-r", "--name-only", "refs/remotes/origin/evidence").splitlines()
+        return git(
+            self.work, "ls-tree", "-r", "--name-only", "refs/remotes/origin/evidence"
+        ).splitlines()
 
     def receipt(self, attempt, event):
-        return json.loads(git(self.work, "show", f"refs/remotes/origin/evidence:receipts/{attempt}/{event}.json"))
+        return json.loads(
+            git(self.work, "show", f"refs/remotes/origin/evidence:receipts/{attempt}/{event}.json")
+        )
 
     def attempts(self):
         sys.path.insert(0, str(HERE.parent / "frontier" / "tools"))
@@ -228,8 +248,13 @@ class EndToEnd(unittest.TestCase):
         env.pop("WORKSTATION_ATTEMPT", None)
         if attempt:
             env["WORKSTATION_ATTEMPT"] = attempt
-        return subprocess.run(["bash", str(HERE / "submit.sh"), str(tarball)], cwd=self.work,
-                              env=env, capture_output=True, text=True)
+        return subprocess.run(
+            ["bash", str(HERE / "submit.sh"), str(tarball)],
+            cwd=self.work,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
 
     def test_partial_then_final_evidence_through_receipts(self):
         attempt = self.start()
@@ -259,15 +284,19 @@ class EndToEnd(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)  # a bundle names its own attempt
         self.assertEqual(self.step(attempt), 0)
         final = self.work / "target" / self.RECIPE / f"{stamp}-batch-0001.tar.gz"
-        self.assertTrue({"plan.json", "identity.json", "batch-0000.json", "batch-0001.json"}
-                        <= set(self.members(final)))
+        self.assertTrue(
+            {"plan.json", "identity.json", "batch-0000.json", "batch-0001.json"}
+            <= set(self.members(final))
+        )
         evd = self.receipt(attempt, "evidence")
         self.assertEqual(evd["completeness"], "final")
         self.assertEqual(evd["registration"], batch.registration_digest(self.plan))
         self.assertEqual(evd["roles"], {"candidate": self.pin})
         self.assertEqual(self.receipt(attempt, "batch-0001")["completeness"], "final")
         self.assertEqual(self.lifecycle_state(), "complete")
-        r = self.resubmit(final)  # the final bundle resubmitted keeps its completeness, idempotently
+        r = self.resubmit(
+            final
+        )  # the final bundle resubmitted keeps its completeness, idempotently
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("already published", r.stdout)
 
@@ -284,8 +313,22 @@ class EndToEnd(unittest.TestCase):
         with patch.object(batch.subprocess, "run", side_effect=fail_submit):
             with self.assertRaises(subprocess.CalledProcessError):
                 self.step(attempt)
-        subprocess.run(["bash", str(HERE / "receipt.sh"), "end", attempt, self.RECIPE, self.pin, "1",
-                        "2026-12-03T00:00:00Z", "/log"], cwd=self.work, check=True, capture_output=True)
+        subprocess.run(
+            [
+                "bash",
+                str(HERE / "receipt.sh"),
+                "end",
+                attempt,
+                self.RECIPE,
+                self.pin,
+                "1",
+                "2026-12-03T00:00:00Z",
+                "/log",
+            ],
+            cwd=self.work,
+            check=True,
+            capture_output=True,
+        )
         self.assertEqual(self.lifecycle_state(), "recovery-required")
         final = self.work / "target" / self.RECIPE / f"{attempt.split('/')[1]}-batch-0001.tar.gz"
         r = self.resubmit(final)  # just submit-bundle: no WORKSTATION_ATTEMPT, bundle names it
@@ -311,9 +354,12 @@ class EndToEnd(unittest.TestCase):
             self.step(attempt)  # archived progress beyond local state: no repeated batch 0
         self.assertFalse((self.state / "batch-0000.json").exists())
         self.assertEqual(batch.recover(self.plan_path, self.state, self.pin, attempt), 1)
-        self.assertEqual(json.loads((self.state.parent / "resumable").read_text()),
-                         {"pin": self.pin, "next": 1})
-        rows = batch.records(self.state, self.plan, json.loads((self.state / "identity.json").read_text()))
+        self.assertEqual(
+            json.loads((self.state.parent / "resumable").read_text()), {"pin": self.pin, "next": 1}
+        )
+        rows = batch.records(
+            self.state, self.plan, json.loads((self.state / "identity.json").read_text())
+        )
         self.assertEqual(rows[0]["effort_seconds"], spent)  # not reset
         self.assertEqual(self.step(attempt), 75)  # resumes at batch 1, never repeats batch 0
         self.assertEqual(self.receipt(attempt, "batch-0001")["index"], 1)
@@ -335,22 +381,44 @@ class EndToEnd(unittest.TestCase):
         # a forged receipt for another attempt that names this bundle with a wrong digest
         forged_attempt = f"{self.RECIPE}/{attempt.split('/')[1][:16]}-{'f' * 12}"
         started = self.receipt(attempt, "started")
-        for event, body in (("started", {**started, "attempt": forged_attempt}),
-                            ("batch-0000", {**rec, "attempt": forged_attempt, "sha256": "0" * 64})):
+        for event, body in (
+            ("started", {**started, "attempt": forged_attempt}),
+            ("batch-0000", {**rec, "attempt": forged_attempt, "sha256": "0" * 64}),
+        ):
             f = self.tmp / "r.json"
             f.write_text(json.dumps(body))
-            subprocess.run(["bash", str(HERE / "receipt.sh"), "publish", forged_attempt, event, str(f)],
-                           cwd=self.work, check=True, capture_output=True)
+            subprocess.run(
+                ["bash", str(HERE / "receipt.sh"), "publish", forged_attempt, event, str(f)],
+                cwd=self.work,
+                check=True,
+                capture_output=True,
+            )
         with self.assertRaisesRegex(ValueError, "digest"):
             batch.recover(self.plan_path, self.tmp / "x" / "batches", self.pin, forged_attempt)
 
     def test_failed_attempt_is_recovery_not_waiting(self):
         attempt = self.start()
         self.assertEqual(self.step(attempt), 75)
-        subprocess.run(["bash", str(HERE / "receipt.sh"), "end", attempt, self.RECIPE, self.pin, "1",
-                        "2026-12-03T00:00:00Z", "/log"], cwd=self.work, check=True, capture_output=True)
+        subprocess.run(
+            [
+                "bash",
+                str(HERE / "receipt.sh"),
+                "end",
+                attempt,
+                self.RECIPE,
+                self.pin,
+                "1",
+                "2026-12-03T00:00:00Z",
+                "/log",
+            ],
+            cwd=self.work,
+            check=True,
+            capture_output=True,
+        )
         self.assertEqual(self.lifecycle_state(), "recovery-required")
-        self.assertEqual(batch.lifecycle().continuation_observation("recovery-required")[0], "failed")
+        self.assertEqual(
+            batch.lifecycle().continuation_observation("recovery-required")[0], "failed"
+        )
 
 
 class Schema2(unittest.TestCase):
@@ -384,10 +452,16 @@ def verify_grid(plan, batches):
         self.pin = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         self.state = self.tmp / "attempt" / "batches"
         self.plan = {
-            "schema": 2, "investigation": "decoder-composition--coop-fixture",
-            "purpose": "comparative-development", "batches": 2, "rounds_per_batch": 2,
-            "warmups": 1, "batch_seconds": 300, "budget_seconds": 600,
-            "roles": {"candidate": "a" * 40, "baseline": "b" * 40}, "measure": {"arms": ["a", "b"]},
+            "schema": 2,
+            "investigation": "decoder-composition--coop-fixture",
+            "purpose": "comparative-development",
+            "batches": 2,
+            "rounds_per_batch": 2,
+            "warmups": 1,
+            "batch_seconds": 300,
+            "budget_seconds": 600,
+            "roles": {"candidate": "a" * 40, "baseline": "b" * 40},
+            "measure": {"arms": ["a", "b"]},
         }
         self.plan_path = self.tmp / "bench-coop-measure.json"
         self.plan_path.write_text(json.dumps(self.plan))
@@ -404,14 +478,17 @@ def verify_grid(plan, batches):
     def test_failed_prepare_leaves_the_batch_resumable_at_batch_0_and_later(self):
         fixture = Path(os.environ["COOP_MEASURE_MODULE"])
         flag = self.tmp / "broken"
-        fixture.write_text(self.FIXTURE + f"""
+        fixture.write_text(
+            self.FIXTURE
+            + f"""
 class MeasureError(Exception):
     pass
 
 def prepare_batch(plan):
     if __import__("os").path.exists({str(flag)!r}):
         raise MeasureError("prepare failed (101): broken")
-""")
+"""
+        )
         sys.modules.pop("coop_measure", None)
         for index in (0, 1):
             flag.touch()
@@ -425,13 +502,18 @@ def prepare_batch(plan):
             )
             flag.unlink()
             self.assertEqual(
-                batch.step(self.plan_path, self.state, self.pin, publish=False), 75 if index == 0 else 0
+                batch.step(self.plan_path, self.state, self.pin, publish=False),
+                75 if index == 0 else 0,
             )
 
     def test_registration_refused_before_measurement(self):
-        for bad in ({"purpose": "adoption-qualification"}, {"batch_seconds": 3600},
-                    {"investigation": "a--b--c"}, {"roles": {"baseline": "b" * 40}},
-                    {"commands": {"a": ["x"], "b": ["x"]}}):
+        for bad in (
+            {"purpose": "adoption-qualification"},
+            {"batch_seconds": 3600},
+            {"investigation": "a--b--c"},
+            {"roles": {"baseline": "b" * 40}},
+            {"commands": {"a": ["x"], "b": ["x"]}},
+        ):
             self.plan_path.write_text(json.dumps({**self.plan, **bad}))
             with self.assertRaises(ValueError):
                 batch.step(self.plan_path, self.state, self.pin, publish=False)
@@ -444,11 +526,14 @@ def prepare_batch(plan):
 
         def slow(*a, **k):
             import time
+
             time.sleep(0.05)
             return real(*a, **k)
 
         with patch.object(batch, "measure", side_effect=slow):
-            self.assertEqual(batch.step(self.plan_path, self.state, self.pin, publish=False), batch.OVERRAN)
+            self.assertEqual(
+                batch.step(self.plan_path, self.state, self.pin, publish=False), batch.OVERRAN
+            )
         row = json.loads((self.state / "batch-0000.json").read_text())
         self.assertTrue(row["overran"])
         self.assertFalse((self.state.parent / "resumable").exists())
@@ -472,6 +557,7 @@ def prepare_batch(plan):
 
         def slow(*a, **k):
             import time
+
             time.sleep(0.07)
             return real(*a, **k)
 
@@ -489,13 +575,17 @@ def prepare_batch(plan):
         for row in rows:
             self.assertNotIn("overran", row)
             self.assertEqual(row["allowance"]["others_waiting"], "none")
-            self.assertGreater(row["allowance"]["effort_seconds"], row["allowance"]["batch_seconds"])
+            self.assertGreater(
+                row["allowance"]["effort_seconds"], row["allowance"]["batch_seconds"]
+            )
         self.assertTrue((self.state / "complete").exists())
 
     def test_overrun_while_another_recipe_waits_is_partial(self):
         slow, env = self._overrunning(0, "alpha bench-other " + "c" * 40 + "\n")
         with slow, env:
-            self.assertEqual(batch.step(self.plan_path, self.state, self.pin, publish=False), batch.OVERRAN)
+            self.assertEqual(
+                batch.step(self.plan_path, self.state, self.pin, publish=False), batch.OVERRAN
+            )
         row = json.loads((self.state / "batch-0000.json").read_text())
         self.assertTrue(row["overran"])
         self.assertEqual(row["allowance"]["others_waiting"], "waiting")

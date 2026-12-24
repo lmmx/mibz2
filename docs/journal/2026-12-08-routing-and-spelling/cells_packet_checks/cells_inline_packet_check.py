@@ -4,6 +4,7 @@ Each unmarked product of at most sixteen bytes is inline. Every other product
 keeps a private logical identity. Verification expands a bulk operation into
 its elementary cuts outside the measured algorithm.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -135,12 +136,23 @@ def run(labels, widths, primary, cap, minimum, reference=None, verify_packets=Fa
         winner_width, loser_width = width[winner], width[loser]
         left, right = winner_packet.word, packet.word
         word = join(left, right, logical)
-        if len(packet.members) >= minimum and winner_width > packet.mass and isinstance(word, bytes):
+        if (
+            len(packet.members) >= minimum
+            and winner_width > packet.mass
+            and isinstance(word, bytes)
+        ):
             size = len(packet.members)
             if reference is not None:
                 remaining = winner_width
                 for member in reversed(packet.members):
-                    assert reference[0][logical] == (winner, member, remaining, width[member], left, right)
+                    assert reference[0][logical] == (
+                        winner,
+                        member,
+                        remaining,
+                        width[member],
+                        left,
+                        right,
+                    )
                     remaining -= width[member]
                     logical += 1
             else:
@@ -150,14 +162,21 @@ def run(labels, widths, primary, cap, minimum, reference=None, verify_packets=Fa
             unlink(packet)
             link_after(winner_packet, packet)
             packet.word = word
-            counts['batches'] += 1
-            counts['eliminated'] += size - 1
+            counts["batches"] += 1
+            counts["eliminated"] += size - 1
             if size >= 8:
-                counts['eliminated in packets >=8'] += size - 1
-            counts['max packet'] = max(counts['max packet'], size)
+                counts["eliminated in packets >=8"] += size - 1
+            counts["max packet"] = max(counts["max packet"], size)
         else:
             if reference is not None:
-                assert reference[0][logical] == (winner, loser, winner_width, loser_width, left, right)
+                assert reference[0][logical] == (
+                    winner,
+                    loser,
+                    winner_width,
+                    loser_width,
+                    left,
+                    right,
+                )
             logical += 1
             if winner_width > loser_width:
                 winner_packet.mass -= loser_width
@@ -188,7 +207,7 @@ def run(labels, widths, primary, cap, minimum, reference=None, verify_packets=Fa
         trace, final_band, final_word = reference
         assert logical == len(trace)
         assert (winner, winner_packet.word) == (final_band, final_word)
-    counts['elementary'] = logical
+    counts["elementary"] = logical
     return counts
 
 
@@ -224,7 +243,7 @@ def tests():
                 for cap in (2, 4, 8):
                     run(*args, cap, 2, reference, True)
                     comparisons += 1
-    print(comparisons, 'packet/scalar comparisons', flush=True)
+    print(comparisons, "packet/scalar comparisons", flush=True)
     rng = Random(421)
     for trial in range(400):
         motif = bytes(rng.randrange(5) for _ in range(rng.randint(8, 37)))
@@ -233,13 +252,13 @@ def tests():
         reference = compare_trace(*args)
         check_word_oracle(text, reference)
         run(*args, 8, 2, reference, True)
-    print('400 seeded long-word grammar and trace comparisons', flush=True)
+    print("400 seeded long-word grammar and trace comparisons", flush=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true')
-    parser.add_argument('paths', nargs='*')
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
     if args.check:
         tests()
@@ -250,4 +269,4 @@ if __name__ == '__main__':
         print(path, len(text), flush=True)
         for cap, minimum in ((4, 2), (8, 2), (8, 8), (16, 2), (16, 8), (32, 8), (64, 8)):
             counts = run(*initials, cap, minimum, reference)
-            print(' cap', cap, 'min', minimum, dict(counts), flush=True)
+            print(" cap", cap, "min", minimum, dict(counts), flush=True)

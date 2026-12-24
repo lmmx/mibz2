@@ -59,8 +59,9 @@ X4 = "wikidata-x4"
 REQUIRED_CORPORA = ("wikidata", X4, "text", "records", "random", "pattern", "onebyte", "runs")
 
 
-def completeness(rows: list[dict], arm: str, base_arm: str | None, threads: tuple[int, ...],
-                 rounds: int) -> list[str]:
+def completeness(
+    rows: list[dict], arm: str, base_arm: str | None, threads: tuple[int, ...], rounds: int
+) -> list[str]:
     """Each (corpus, thread count) cell of one API: at least `rounds` rounds in which both the
     candidate and its base ran without an error; a problem line for each cell that falls short."""
     out = []
@@ -68,12 +69,18 @@ def completeness(rows: list[dict], arm: str, base_arm: str | None, threads: tupl
         for t in threads:
             done: dict[object, set] = {}
             for r in rows:
-                if r.get("corpus") == corpus and r.get("threads") == t and not r.get("err") \
-                        and r.get("arm") in (arm, base_arm):
+                if (
+                    r.get("corpus") == corpus
+                    and r.get("threads") == t
+                    and not r.get("err")
+                    and r.get("arm") in (arm, base_arm)
+                ):
                     done.setdefault(r.get("round"), set()).add(r["arm"])
             paired = sum(1 for v in done.values() if v == {arm, base_arm})
             if paired < rounds:
-                out.append(f"{arm}: {corpus} at {t}T has {paired} complete paired round(s) of {rounds}")
+                out.append(
+                    f"{arm}: {corpus} at {t}T has {paired} complete paired round(s) of {rounds}"
+                )
     return out
 
 
@@ -99,8 +106,14 @@ def _base_of(arm: str) -> str:
 
 
 def _medians(rows: list[dict], arm: str, corpus: str, threads: int) -> dict | None:
-    sel = [r for r in rows if r.get("arm") == arm and r.get("corpus") == corpus
-           and r.get("threads") == threads and not r.get("err")]
+    sel = [
+        r
+        for r in rows
+        if r.get("arm") == arm
+        and r.get("corpus") == corpus
+        and r.get("threads") == threads
+        and not r.get("err")
+    ]
     if not sel:
         return None
     wall = statistics.median(r["wall"] for r in sel)
@@ -112,16 +125,26 @@ def _medians(rows: list[dict], arm: str, corpus: str, threads: int) -> dict | No
     }
 
 
-def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
-          require_gain: tuple[str, ...] = ()) -> dict:
+def judge(
+    rows: list[dict],
+    *,
+    threads: int,
+    rounds: int,
+    unreadable: list[int],
+    require_gain: tuple[str, ...] = (),
+) -> dict:
     problems: list[str] = [f"unreadable line {i}" for i in unreadable]
     # byte parity over every run of every arm and build, per corpus
     sigs: dict[str, set] = {}
     for r in rows:
         if r.get("err"):
-            problems.append(f"run error: {r.get('arm')} {r.get('corpus')} round {r.get('round')}: {r['err']}")
+            problems.append(
+                f"run error: {r.get('arm')} {r.get('corpus')} round {r.get('round')}: {r['err']}"
+            )
             continue
-        sigs.setdefault(str(r.get("corpus")), set()).add((r.get("hash"), r.get("out"), r.get("sha256")))
+        sigs.setdefault(str(r.get("corpus")), set()).add(
+            (r.get("hash"), r.get("out"), r.get("sha256"))
+        )
     for corpus, s in sorted(sigs.items()):
         if len(s) != 1:
             problems.append(f"byte parity failure on {corpus}: {len(s)} distinct outputs")
@@ -141,19 +164,30 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
             continue
         gaps = completeness(rows, arm, entry["base_arm"], (threads,), rounds)
         problems.extend(gaps)
-        kw = dict(candidate_arm=arm, base_arm_prefix=f"{arm}@", required_threads=(threads,),
-                  min_rounds=rounds)
+        kw = dict(
+            candidate_arm=arm,
+            base_arm_prefix=f"{arm}@",
+            required_threads=(threads,),
+            min_rounds=rounds,
+        )
         main = release_preflight.judge_runs(
-            [r for r in mine if r.get("corpus") != X4], required_primary=("wikidata", "text"), **kw)
+            [r for r in mine if r.get("corpus") != X4], required_primary=("wikidata", "text"), **kw
+        )
         x4 = release_preflight.judge_runs(
             [dict(r, corpus="wikidata") for r in mine if r.get("corpus") == X4],
-            required_primary=("wikidata",), **kw)
+            required_primary=("wikidata",),
+            **kw,
+        )
         entry["main"], entry["x4"] = main, x4
         entry["valid"] = main["valid"] and x4["valid"] and not gaps
         entry["passed"] = main["pass"] and x4["pass"]
         cells = {}
         for corpus in sorted({str(r.get("corpus")) for r in mine}):
-            src = x4["cells"].get(f"wikidata:{threads}") if corpus == X4 else main["cells"].get(f"{corpus}:{threads}")
+            src = (
+                x4["cells"].get(f"wikidata:{threads}")
+                if corpus == X4
+                else main["cells"].get(f"{corpus}:{threads}")
+            )
             cells[corpus] = {
                 "candidate": _medians(rows, arm, corpus, threads),
                 "base": _medians(rows, entry["base_arm"], corpus, threads),
@@ -176,7 +210,8 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
         elif not r["wall_hi95"] < 1.0:
             gain_failures.append(
                 f"{a['arm']}: Wikidata x4 wall {r['wall_ratio']:.4f} [{r['wall_lo95']:.4f}, "
-                f"{r['wall_hi95']:.4f}] is not a gain beyond noise")
+                f"{r['wall_hi95']:.4f}] is not a gain beyond noise"
+            )
     valid = not problems and all(a.get("valid") for a in apis)
     passed = valid and all(a.get("passed") for a in apis) and not gain_failures
     return {
@@ -209,34 +244,49 @@ def report(res: dict) -> str:
             j = a.get(part) or {}
             for key in ("problems", "regressions", "secondary_failures", "memory_failures"):
                 out += [f"  {part} {key}: {x}" for x in j.get(key, [])]
-            out += [f"  {part} report: {x}" for x in j.get("primary_reports", []) + j.get("memory_reports", [])]
-        out.append("  corpus        candidate ms   GB/s  |  base ms   GB/s  | wall ratio [95%]          rss ratio")
+            out += [
+                f"  {part} report: {x}"
+                for x in j.get("primary_reports", []) + j.get("memory_reports", [])
+            ]
+        out.append(
+            "  corpus        candidate ms   GB/s  |  base ms   GB/s  | wall ratio [95%]          rss ratio"
+        )
         for corpus, c in (a.get("cells") or {}).items():
             cd, bs, r = c["candidate"], c["base"], c["ratio"]
             if not (cd and bs):
                 continue
             out.append(
                 f"  {corpus:12s} {cd['wall_ms']:10.2f} {cd['gbps']:6.2f}  | {bs['wall_ms']:8.2f} {bs['gbps']:6.2f}  | "
-                f"{_fmt_ratio(r):26s} {r['rss_ratio']:.4f}" if r else f"  {corpus:12s} (no paired cell)")
+                f"{_fmt_ratio(r):26s} {r['rss_ratio']:.4f}"
+                if r
+                else f"  {corpus:12s} (no paired cell)"
+            )
     return "\n".join(out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("judge")
     j.add_argument("runs", type=Path)
     j.add_argument("--threads", type=int, default=10)
     j.add_argument("--rounds", type=int, default=12)
     j.add_argument("--json", type=Path)
-    j.add_argument("--require-gain", default="",
-                   help="comma-separated API arms whose Wikidata x4 wall must be a gain beyond noise")
+    j.add_argument(
+        "--require-gain",
+        default="",
+        help="comma-separated API arms whose Wikidata x4 wall must be a gain beyond noise",
+    )
     a = ap.parse_args(argv)
     rows, bad = _rows(a.runs)
     need = tuple(x for x in a.require_gain.split(",") if x)
     res = judge(rows, threads=a.threads, rounds=a.rounds, unreadable=bad, require_gain=need)
     if a.json:
-        a.json.write_text(json.dumps(res, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
+        a.json.write_text(
+            json.dumps(res, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8"
+        )
     print(report(res))
     return {"PASS": 0, "FAIL": 1, "VOID": 2}[res["verdict"]]
 

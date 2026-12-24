@@ -46,7 +46,11 @@ def render(base, rows):
     """Append only. Queue order and every byte of the prior snapshot survive."""
     if not base or not base.endswith(b"\n"):
         refuse("missing or unterminated queue")
-    lines = [s.strip() for s in base.decode().splitlines() if s.strip() and not s.lstrip().startswith("#")]
+    lines = [
+        s.strip()
+        for s in base.decode().splitlines()
+        if s.strip() and not s.lstrip().startswith("#")
+    ]
     additions = []
     for cid, recipe, branch, seconds, pin, pr, review in rows:
         if not f.split_investigation(cid) or not f._RECIPE_RE.fullmatch(recipe):
@@ -55,15 +59,19 @@ def render(base, rows):
             refuse("invalid branch")
         if not re.fullmatch(r"[1-9][0-9]{0,5}[smh]", seconds):
             refuse("invalid duration")
-        if not f._FULL_SHA_RE.fullmatch(pin) or any(type(i) is not int or i <= 0 for i in (pr, review)):
+        if not f._FULL_SHA_RE.fullmatch(pin) or any(
+            type(i) is not int or i <= 0 for i in (pr, review)
+        ):
             refuse("invalid pin or review")
         why = f.queue_row_queue_error(cid, recipe, lines)
         if why:
             refuse(why)
         # pin=, claim=, pr= and review= are the columns the run-signal reconciler reads to
         # treat the merged row as its own run request (bench/run_requests.py, "Queue rows")
-        row = (f"{recipe}    {branch}    expect={seconds}    pin={pin}    claim={cid}    "
-               f"pr={pr}    review={review}    {cid} (#{pr}, review {review})")
+        row = (
+            f"{recipe}    {branch}    expect={seconds}    pin={pin}    claim={cid}    "
+            f"pr={pr}    review={review}    {cid} (#{pr}, review {review})"
+        )
         lines.append(row)
         additions.append(row)
     if not additions:
@@ -74,25 +82,34 @@ def render(base, rows):
 def legacy_row(row):
     """The row as written before the request columns (rows already landed in that shape)."""
     cid, recipe, branch, seconds, pin, pr, review = row
-    return (f"{recipe}    {branch}    expect={seconds}    pin={pin}    "
-            f"{cid} (#{pr}, review {review})").encode()
+    return (
+        f"{recipe}    {branch}    expect={seconds}    pin={pin}    {cid} (#{pr}, review {review})"
+    ).encode()
 
 
 def verify_landed(base, row):
     """Exactly one matching row, still behind every release and recalibration."""
     expected = render(b"#\n", [row]).splitlines()[-1]
-    lines = [line for line in base.splitlines() if line.strip() and not line.lstrip().startswith(b"#")]
+    lines = [
+        line for line in base.splitlines() if line.strip() and not line.lstrip().startswith(b"#")
+    ]
     actual = [line for line in lines if f.queue_row_queue_error(row[0], row[1], [line.decode()])]
     if actual not in ([expected], [legacy_row(row)]):
         refuse(f"{row[1]}: master lacks the unique submitted row")
-    if any(line.split()[0].startswith((b"bench-release-", b"bench-recalibrate-"))
-           for line in lines[lines.index(actual[0]) + 1:]):
+    if any(
+        line.split()[0].startswith((b"bench-release-", b"bench-recalibrate-"))
+        for line in lines[lines.index(actual[0]) + 1 :]
+    ):
         refuse(f"{row[1]}: release priority was lost")
 
 
 def remote_refs():
-    return {ref: sha for sha, ref in (line.split() for line in
-            git("ls-remote", "--refs", "origin").decode().splitlines())}
+    return {
+        ref: sha
+        for sha, ref in (
+            line.split() for line in git("ls-remote", "--refs", "origin").decode().splitlines()
+        )
+    }
 
 
 def check_refs(refs, master, evidence, grants, confirm, epoch, landed=False):
@@ -113,8 +130,10 @@ def check_refs(refs, master, evidence, grants, confirm, epoch, landed=False):
         if landed and ready == pin:
             # the reconciler signals a landed row itself (its receipt names the pin), or a
             # manual dispatch already did: nothing remains to dispatch, only to confirm
-            print(f"{recipe}: ready/{recipe} is at the pin"
-                  + (" (signalled by the reconciler)" if receipt else ""))
+            print(
+                f"{recipe}: ready/{recipe} is at the pin"
+                + (" (signalled by the reconciler)" if receipt else "")
+            )
             continue
         if receipt:
             refuse(f"{recipe}: already signalled by request")
@@ -144,38 +163,65 @@ def green(repo, pin, recipe=None):
             refuse(problem)
     status = get(repo, f"commits/{pin}/status?per_page=100")
     suites = get(repo, f"commits/{pin}/check-suites?per_page=100")
-    actions = [s for s in ci_checks.complete_items(suites, "check_suites")
-               if (s.get("app") or {}).get("slug") == "github-actions"]
+    actions = [
+        s
+        for s in ci_checks.complete_items(suites, "check_suites")
+        if (s.get("app") or {}).get("slug") == "github-actions"
+    ]
     checks = ci_checks.complete_items(runs, "check_runs")
     ci_checks.complete_items(status, "statuses")
     if not checks or any(r.get("head_sha") != pin for r in checks) or status.get("sha") != pin:
         refuse(f"{pin}: absent or mismatched CI")
     # A cancelled duplicate is superseded only by a later success of the same
     # app and name at this very head. Do not suppress real failures.
-    winners = {(r["app"]["id"], r["name"]): r["id"] for r in ci_checks.latest_runs(checks)
-               if r.get("status") == "completed" and r.get("conclusion") == "success"
-               and (r.get("app") or {}).get("id") and type(r.get("id")) is int}
+    winners = {
+        (r["app"]["id"], r["name"]): r["id"]
+        for r in ci_checks.latest_runs(checks)
+        if r.get("status") == "completed"
+        and r.get("conclusion") == "success"
+        and (r.get("app") or {}).get("id")
+        and type(r.get("id")) is int
+    }
     required = {"check-commit", "no-ai-attribution"}
     passed, unstarted, superseded = set(), set(), set()
     for run in checks:
         name = run.get("name", "")
-        if run.get("status") == "completed" and run.get("conclusion") in ("success", "neutral", "skipped"):
+        if run.get("status") == "completed" and run.get("conclusion") in (
+            "success",
+            "neutral",
+            "skipped",
+        ):
             if name in required and run["conclusion"] != "success":
                 refuse(f"{pin}: required check {name} did not succeed")
-            if run["conclusion"] == "success" and (run.get("app") or {}).get("slug") == "github-actions":
+            if (
+                run["conclusion"] == "success"
+                and (run.get("app") or {}).get("slug") == "github-actions"
+            ):
                 passed.add(name)
             continue
-        if (run.get("status") == "completed" and run.get("conclusion") == "cancelled"
-                and type(run.get("id")) is int
-                and winners.get(((run.get("app") or {}).get("id"), name), -1) > run["id"]):
+        if (
+            run.get("status") == "completed"
+            and run.get("conclusion") == "cancelled"
+            and type(run.get("id")) is int
+            and winners.get(((run.get("app") or {}).get("id"), name), -1) > run["id"]
+        ):
             superseded.add(run["id"])
             continue
-        if (run.get("status") == "completed" and run.get("conclusion") == "cancelled" and name.startswith("macos (")
-                and (run.get("app") or {}).get("slug") == "github-actions"):
+        if (
+            run.get("status") == "completed"
+            and run.get("conclusion") == "cancelled"
+            and name.startswith("macos (")
+            and (run.get("app") or {}).get("slug") == "github-actions"
+        ):
             job = get(repo, f"actions/jobs/{run['id']}")
-            if (job.get("id") == run["id"] and job.get("head_sha") == pin and job.get("name") == name
-                    and job.get("conclusion") == "cancelled" and job.get("runner_id") == 0
-                    and job.get("steps") == []):
+            if (
+                job.get("id") == run["id"]
+                and job.get("head_sha") == pin
+                and job.get("name") == name
+                and job.get("conclusion") == "cancelled"
+                and job.get("runner_id") == 0
+                and job.get("steps") == []
+            ):
                 unstarted.add(run["id"])
                 print(f"{pin}: {name}, no runner or steps, OPERATIONS exception {run['id']}")
                 continue
@@ -187,8 +233,13 @@ def green(repo, pin, recipe=None):
     for suite in actions:
         sid = suite.get("id")
         jobs = [r for r in checks if (r.get("check_suite") or {}).get("id") == sid]
-        if (type(sid) is not int or sid in seen or suite.get("head_sha") != pin
-                or suite.get("status") != "completed" or suite.get("latest_check_runs_count") != len(jobs)):
+        if (
+            type(sid) is not int
+            or sid in seen
+            or suite.get("head_sha") != pin
+            or suite.get("status") != "completed"
+            or suite.get("latest_check_runs_count") != len(jobs)
+        ):
             refuse(f"{pin}: incomplete or inconsistent Actions suite {sid}")
         seen.add(sid)
         result = suite.get("conclusion")
@@ -200,15 +251,24 @@ def green(repo, pin, recipe=None):
         if result == "failure" and cancelled and cancelled <= unstarted:
             continue
         refuse(f"{pin}: Actions suite {sid} concluded {result}")
-    if not seen or any((r.get("check_suite") or {}).get("id") not in seen for r in checks
-                       if (r.get("app") or {}).get("slug") == "github-actions"):
+    if not seen or any(
+        (r.get("check_suite") or {}).get("id") not in seen
+        for r in checks
+        if (r.get("app") or {}).get("slug") == "github-actions"
+    ):
         refuse(f"{pin}: missing Actions suite")
     eff = ci_checks.effective_status(checks, status, pin)
-    if (not required <= passed
-            or (not ci_checks.equivalent_precommit(checks, pin) and not any(
+    if (
+        not required <= passed
+        or (
+            not ci_checks.equivalent_precommit(checks, pin)
+            and not any(
                 s.get("context") == "pre-commit.ci - pr" and s.get("state") == "success"
-                for s in status["statuses"]))
-            or (eff.get("statuses") and eff.get("state") != "success")):
+                for s in status["statuses"]
+            )
+        )
+        or (eff.get("statuses") and eff.get("state") != "success")
+    ):
         refuse(f"{pin}: missing checks or failing status")
 
 
@@ -219,8 +279,13 @@ def budget(plan, cid, attempts):
     ceiling = lifecycle.investigation_ceiling(attempts, cid)
     limit = plan.get("investigation_budget_seconds")
     spent = lifecycle.investigation_spend(attempts, cid, strict=True)
-    if (limit is None or ceiling not in (None, limit) or not math.isfinite(spent)
-            or spent < 0 or spent + plan["budget_seconds"] > limit):
+    if (
+        limit is None
+        or ceiling not in (None, limit)
+        or not math.isfinite(spent)
+        or spent < 0
+        or spent + plan["budget_seconds"] > limit
+    ):
         refuse(f"{cid}: changed or exhausted investigation budget")
 
 
@@ -265,8 +330,14 @@ def main():
         group.add_argument("--" + mode, action="store_true")
     parser.add_argument("requests", nargs="+", metavar="INVESTIGATION=20m")
     args = parser.parse_args()
-    git("fetch", "-q", "--no-tags", "origin", "+refs/heads/master:refs/remotes/origin/master",
-        "+refs/heads/evidence:refs/remotes/origin/evidence")
+    git(
+        "fetch",
+        "-q",
+        "--no-tags",
+        "origin",
+        "+refs/heads/master:refs/remotes/origin/master",
+        "+refs/heads/evidence:refs/remotes/origin/evidence",
+    )
     master = git("rev-parse", "origin/master").decode().strip()
     evidence = git("rev-parse", "origin/evidence").decode().strip()
     if git("status", "--porcelain", "--untracked-files=no"):
@@ -292,7 +363,9 @@ def main():
         cid, _, duration = request.partition("=")
         if cid in grants or not f.split_investigation(cid):
             refuse(f"duplicate or invalid investigation {cid}")
-        grants[cid] = verify(cid, duration, snapshot, evidence, claims, landed, args.confirm, attempts)
+        grants[cid] = verify(
+            cid, duration, snapshot, evidence, claims, landed, args.confirm, attempts
+        )
     rows = [row for _, row in grants.values()]
     if landed:
         for row in rows:
@@ -330,7 +403,7 @@ def main():
         finally:
             if os.path.exists(tmp.name):
                 os.unlink(tmp.name)
-    print(proposed[len(base):].decode(), end="")
+    print(proposed[len(base) :].decode(), end="")
 
 
 if __name__ == "__main__":

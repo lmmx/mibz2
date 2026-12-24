@@ -25,8 +25,16 @@ INPUTS = "bench/ab-validation-inputs.json"
 STORE = "ab-validation"
 KEY_VERSION = 1
 # What a validator that builds compiles, hashed whole whenever it builds (err towards too much).
-BUILD_INPUTS = ("src", "benches", "examples", "tests", "Cargo.toml", "Cargo.lock", "build.rs",
-                "rust-toolchain.toml")
+BUILD_INPUTS = (
+    "src",
+    "benches",
+    "examples",
+    "tests",
+    "Cargo.toml",
+    "Cargo.lock",
+    "build.rs",
+    "rust-toolchain.toml",
+)
 # Existing recipe definitions, including the release drivers which accept historical
 # harnesses. Carry these exact definitions forward until their plans change.
 LEGACY_RECIPES = "4d9f74d8508caa282f78a20bf35868e036936a99"
@@ -102,7 +110,9 @@ def parameterised(cwd, pin):
     """Validators that take the queue's arguments: {recipe: number of parameters}."""
     result = _git(cwd, "grep", "-h", "-E", GIT_VALIDATOR, pin, "--", *JUSTFILES)
     if result.returncode not in (0, 1):
-        raise ValueError(f"cannot read benchmark dry-run definitions at {pin}: {result.stderr.strip()}")
+        raise ValueError(
+            f"cannot read benchmark dry-run definitions at {pin}: {result.stderr.strip()}"
+        )
     found = re.findall(VALIDATOR, result.stdout, re.MULTILINE)
     return {name: len(params.split()) for name, params in found if params.strip()}
 
@@ -271,7 +281,11 @@ def signal(pin, recipe, repo):
         raise SystemExit("a ready signal needs the exact commit")
     try:
         problem = ancestry_refusal(Path.cwd(), pin, recipe) or signal_refusal(
-            Path.cwd(), pin, recipe, lambda: _checks(repo, pin), read_manifest=lambda: _manifest(repo, pin)
+            Path.cwd(),
+            pin,
+            recipe,
+            lambda: _checks(repo, pin),
+            read_manifest=lambda: _manifest(repo, pin),
         )
     except (ValueError, OSError, subprocess.SubprocessError) as e:
         raise SystemExit(f"cannot verify benchmark validation: {e}") from None
@@ -294,7 +308,9 @@ def live_rows(cwd, at, recipe):
     return [
         line
         for line in queue.stdout.splitlines()
-        if len(line.split()) >= 2 and line.split()[0] == recipe and not line.lstrip().startswith("#")
+        if len(line.split()) >= 2
+        and line.split()[0] == recipe
+        and not line.lstrip().startswith("#")
     ]
 
 
@@ -340,7 +356,14 @@ def _definition_closure(cwd, pin, name):
 def _preamble(cwd, pin):
     """Settings, imports and variable assignments that every recipe is evaluated under."""
     result = _git(
-        cwd, "grep", "-h", "-E", r"^(set |export |import |mod |[A-Za-z_][A-Za-z0-9_-]* *:=)", pin, "--", *JUSTFILES
+        cwd,
+        "grep",
+        "-h",
+        "-E",
+        r"^(set |export |import |mod |[A-Za-z_][A-Za-z0-9_-]* *:=)",
+        pin,
+        "--",
+        *JUSTFILES,
     )
     return sorted(result.stdout.splitlines())
 
@@ -349,14 +372,19 @@ def _bench_tree(cwd, pin):
     """Hash of every file under bench/ except the queue and the recipes' plans, which the key
     takes per recipe (a queue row or another recipe's plan must not move every key)."""
     listing = _git(cwd, "ls-tree", "-r", pin, "--", "bench").stdout.splitlines()
-    kept = [l for l in listing if not l.endswith(("\t" + QUEUE,)) and "\tbench/cooperative/" not in l]
+    kept = [
+        l for l in listing if not l.endswith(("\t" + QUEUE,)) and "\tbench/cooperative/" not in l
+    ]
     return _sha("\n".join(kept))
 
 
 def static_entry(cwd, pin, name):
     """The default inputs entry: the research directories its definition names, and a build."""
     text = "\n".join(_definition_closure(cwd, pin, name))
-    dirs = {os.path.dirname(m) for m in re.findall(r"\b(research/[A-Za-z0-9_./-]+\.(?:py|sh|json))", text)}
+    dirs = {
+        os.path.dirname(m)
+        for m in re.findall(r"\b(research/[A-Za-z0-9_./-]+\.(?:py|sh|json))", text)
+    }
     return {"paths": sorted(dirs), "builds": True}
 
 
@@ -412,8 +440,13 @@ def _manifest(repo, pin):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("workstation queue does not name a GitHub repository")
     result = subprocess.run(
-        [os.environ.get("GH", "gh"), "api", "-H", "Accept: application/vnd.github.raw",
-         f"repos/{repo}/contents/manifests/{pin}.json?ref={STORE}"],
+        [
+            os.environ.get("GH", "gh"),
+            "api",
+            "-H",
+            "Accept: application/vnd.github.raw",
+            f"repos/{repo}/contents/manifests/{pin}.json?ref={STORE}",
+        ],
         capture_output=True,
         text=True,
         timeout=30,
@@ -427,12 +460,33 @@ def _manifest(repo, pin):
 
 # ---- what a validator actually reads (strace) ---------------------------------------------------
 
-IGNORED = (".git", "target", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".just", "Justfile")
+IGNORED = (
+    ".git",
+    "target",
+    ".venv",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".just",
+    "Justfile",
+)
 # Content reads only: a stat is not counted (`git status` stats the whole tree), and neither is
 # anything the tree-walking git subcommands open (racy index entries make them hash files).
 CONTENT = ("open", "openat", "openat2", "execve", "creat")
-WALKERS = ("status", "diff", "ls-files", "update-index", "rev-parse", "worktree", "fetch", "gc", "stash")
-_LINE = re.compile(r'^(?:(\d+)\s+)?(\w+)\((?:(?:(?:AT_FDCWD|\d+)<([^>]*)>|AT_FDCWD),\s*)?"((?:[^"\\]|\\.)*)"(.*)')
+WALKERS = (
+    "status",
+    "diff",
+    "ls-files",
+    "update-index",
+    "rev-parse",
+    "worktree",
+    "fetch",
+    "gc",
+    "stash",
+)
+_LINE = re.compile(
+    r'^(?:(\d+)\s+)?(\w+)\((?:(?:(?:AT_FDCWD|\d+)<([^>]*)>|AT_FDCWD),\s*)?"((?:[^"\\]|\\.)*)"(.*)'
+)
 
 
 def _strace_reads(log, root):
@@ -469,13 +523,21 @@ def _strace_reads(log, root):
 
 
 def _covered(rel, spec, entry):
-    declared = list(entry["paths"]) + list(spec["shared"]) + (list(BUILD_INPUTS) if entry.get("builds") else [])
+    declared = (
+        list(entry["paths"])
+        + list(spec["shared"])
+        + (list(BUILD_INPUTS) if entry.get("builds") else [])
+    )
     return any(rel == d or rel.startswith(d.rstrip("/") + "/") for d in declared)
 
 
 def uncovered_reads(reads, builds, spec, entry):
     """Reads the key does not hash. A build the entry does not declare is itself one."""
-    missed = sorted(rel for rel in reads if not _covered(rel, spec, entry) and not rel.startswith("bench/cooperative/"))
+    missed = sorted(
+        rel
+        for rel in reads
+        if not _covered(rel, spec, entry) and not rel.startswith("bench/cooperative/")
+    )
     if builds and not entry.get("builds"):
         missed.append("(a rustc build: the entry must declare builds)")
     return missed
@@ -502,7 +564,23 @@ def run_traced(root, name):
     for command in validator_commands(root, name):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp, "strace.log")
-            argv = [tracer, "-f", "-y", "-qq", "-s", "512", "-e", "trace=%file,%process", "-o", str(log), *command] if tracer else command
+            argv = (
+                [
+                    tracer,
+                    "-f",
+                    "-y",
+                    "-qq",
+                    "-s",
+                    "512",
+                    "-e",
+                    "trace=%file,%process",
+                    "-o",
+                    str(log),
+                    *command,
+                ]
+                if tracer
+                else command
+            )
             run = subprocess.run(argv, cwd=root, capture_output=True, text=True)
             tail = (run.stdout + run.stderr)[-4000:]
             sys.stderr.write(tail)
@@ -516,9 +594,17 @@ def run_traced(root, name):
 
 
 def _run_info():
-    run, repo, server = os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-    return {"run_id": run, "run_url": f"{server}/{repo}/actions/runs/{run}" if run and repo else None,
-            "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "event": os.environ.get("GITHUB_EVENT_NAME")}
+    run, repo, server = (
+        os.environ.get("GITHUB_RUN_ID"),
+        os.environ.get("GITHUB_REPOSITORY"),
+        os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+    )
+    return {
+        "run_id": run,
+        "run_url": f"{server}/{repo}/actions/runs/{run}" if run and repo else None,
+        "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        "event": os.environ.get("GITHUB_EVENT_NAME"),
+    }
 
 
 def validate_one(root, name, out):
@@ -529,13 +615,23 @@ def validate_one(root, name, out):
     spec = inputs_spec(root, pin)
     entry = spec.get("recipes", {}).get(name) or static_entry(root, pin, name)
     missed = uncovered_reads(reads, builds, spec, entry) if reads is not None else []
-    missed = [m for m in missed if not (m == "bench" or m.startswith("bench/"))]  # bench/ is hashed whole
+    missed = [
+        m for m in missed if not (m == "bench" or m.startswith("bench/"))
+    ]  # bench/ is hashed whole
     # Reuse is only as good as the key: a PR or push records the miss as a warning, the daily
     # run (no reuse) fails on it and opens the issue that names the input.
     if status == "passed" and missed and os.environ.get("FULL") == "true":
         status = "uncovered"
-    result = {"recipe": name, "key": key, "commit": pin, "status": status, "uncovered": missed,
-              "builds": builds, "tail": tail[-1500:], **_run_info()}
+    result = {
+        "recipe": name,
+        "key": key,
+        "commit": pin,
+        "status": status,
+        "uncovered": missed,
+        "builds": builds,
+        "tail": tail[-1500:],
+        **_run_info(),
+    }
     Path(out).write_text(json.dumps(result, indent=1, sort_keys=True))
     if missed:
         print(f"::warning::{name} read inputs its key does not hash: {', '.join(missed)}")
@@ -548,9 +644,15 @@ def validate_one(root, name, out):
 def fetch_store(root, dest):
     """A checkout of the STORE branch at `dest`, a new orphan one when the branch does not exist."""
     dest = Path(dest)
-    fetched = _git(root, "fetch", "-q", "--no-tags", "origin", f"+{STORE}:refs/remotes/origin/{STORE}")
+    fetched = _git(
+        root, "fetch", "-q", "--no-tags", "origin", f"+{STORE}:refs/remotes/origin/{STORE}"
+    )
     if fetched.returncode == 0:
-        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(dest), f"refs/remotes/origin/{STORE}"], cwd=root, check=True)
+        subprocess.run(
+            ["git", "worktree", "add", "-q", "--detach", str(dest), f"refs/remotes/origin/{STORE}"],
+            cwd=root,
+            check=True,
+        )
     else:
         dest.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "init", "-q", "-b", STORE], cwd=dest, check=True)
@@ -575,25 +677,51 @@ def plan(root, store, full):
             reused[name] = record
         else:
             todo.append(name)
-    return {"commit": pin, "live": live, "todo": todo, "reused": sorted(reused), "skipped": sorted(set(recipes(root, pin)) - set(live))}
+    return {
+        "commit": pin,
+        "live": live,
+        "todo": todo,
+        "reused": sorted(reused),
+        "skipped": sorted(set(recipes(root, pin)) - set(live)),
+    }
 
 
 def stale_report(stale):
     """One issue for a daily run: every recipe that failed where a stored pass said its key was good.
 
     `stale` is a list of (name, key, record, result)."""
-    lines = [f"The daily full validation (no reuse) failed {len(stale)} recipe(s) whose key had passed, so "
-             "the commit-keyed reuse would have called them good. For each, the input the key missed:", ""]
+    lines = [
+        f"The daily full validation (no reuse) failed {len(stale)} recipe(s) whose key had passed, so "
+        "the commit-keyed reuse would have called them good. For each, the input the key missed:",
+        "",
+    ]
     for name, key, record, result in stale:
         missed = result.get("uncovered") or []
         was = f" (passed in {record['run_url']})" if record and record.get("run_url") else ""
-        lines.append(f"- `{name}`, key `{key[:16]}`{was}: " + (
-            "read " + ", ".join(f"`{m}`" for m in missed) + " outside its key"
-            if missed else "no file outside the key was observed; the input is outside the tree "
-            "(a git ref or tag, a pinned commit, the network, the clock or the runner image)"))
-    lines += ["", f"Add each file to the recipe's entry in `{INPUTS}` (or hash it into the key), or fix the recipe.", ""]
+        lines.append(
+            f"- `{name}`, key `{key[:16]}`{was}: "
+            + (
+                "read " + ", ".join(f"`{m}`" for m in missed) + " outside its key"
+                if missed
+                else "no file outside the key was observed; the input is outside the tree "
+                "(a git ref or tag, a pinned commit, the network, the clock or the runner image)"
+            )
+        )
+    lines += [
+        "",
+        f"Add each file to the recipe's entry in `{INPUTS}` (or hash it into the key), or fix the recipe.",
+        "",
+    ]
     for name, key, record, result in stale:
-        lines += [f"<details><summary>{name} log tail</summary>", "", "```", (result.get("tail") or "").strip()[-800:], "```", "</details>", ""]
+        lines += [
+            f"<details><summary>{name} log tail</summary>",
+            "",
+            "```",
+            (result.get("tail") or "").strip()[-800:],
+            "```",
+            "</details>",
+            "",
+        ]
     lines.append(f"Failing run: {stale[0][3].get('run_url')}")
     names = ", ".join(n for n, *_ in stale)
     return f"{CHECK}: the key missed an input ({names})"[:200], "\n".join(lines)
@@ -603,7 +731,20 @@ def open_issue(repo, title, body):
     if os.environ.get("AB_ISSUE_DRY"):
         print(f"ISSUE {title}\n{body}")
         return
-    subprocess.run([os.environ.get("GH", "gh"), "issue", "create", "-R", repo, "--title", title, "--body", body], check=True)
+    subprocess.run(
+        [
+            os.environ.get("GH", "gh"),
+            "issue",
+            "create",
+            "-R",
+            repo,
+            "--title",
+            title,
+            "--body",
+            body,
+        ],
+        check=True,
+    )
 
 
 def _write(path, data):
@@ -622,7 +763,9 @@ def aggregate(root, store, results, full, repo):
     for path in sorted(results.rglob("*.json")) if results.is_dir() else []:
         leg = json.loads(path.read_text())
         found[leg["recipe"]] = leg
-    now = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
+    now = subprocess.run(
+        ["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True
+    ).stdout.strip()
     manifest = {"commit": pin, "full": full, "at": now, "live": [], "recipes": {}, "skipped": []}
     manifest["skipped"] = sorted(set(recipes(root, pin)) - set(live_validators(root, pin)))
     failures, stale = [], []
@@ -631,13 +774,34 @@ def aggregate(root, store, results, full, repo):
         manifest["live"].append(name)
         leg, stored = found.get(name), passed_record(store, name, key)
         if leg and leg["status"] == "passed" and leg["key"] == key and leg["commit"] == pin:
-            record = {"recipe": name, "key": key, "commit": pin, "at": now, "full": full,
-                      "run_id": leg["run_id"], "run_url": leg["run_url"], "components": parts}
+            record = {
+                "recipe": name,
+                "key": key,
+                "commit": pin,
+                "at": now,
+                "full": full,
+                "run_id": leg["run_id"],
+                "run_url": leg["run_url"],
+                "components": parts,
+            }
             if not stored:
                 _write(store / "passed" / name / f"{key}.json", record)
-            manifest["recipes"][name] = {"key": key, "status": "passed", "reused": False, "validated_by": record["run_url"] or record["run_id"], "run_id": leg["run_id"]}
+            manifest["recipes"][name] = {
+                "key": key,
+                "status": "passed",
+                "reused": False,
+                "validated_by": record["run_url"] or record["run_id"],
+                "run_id": leg["run_id"],
+            }
         elif stored and not full and not leg:
-            manifest["recipes"][name] = {"key": key, "status": "passed", "reused": True, "validated_by": stored.get("run_url") or stored.get("run_id"), "run_id": stored.get("run_id"), "validated_at": stored.get("commit")}
+            manifest["recipes"][name] = {
+                "key": key,
+                "status": "passed",
+                "reused": True,
+                "validated_by": stored.get("run_url") or stored.get("run_id"),
+                "run_id": stored.get("run_id"),
+                "validated_at": stored.get("commit"),
+            }
         else:
             failures.append(name)
             manifest["recipes"][name] = {"key": key, "status": "failed" if leg else "missing"}
@@ -651,14 +815,18 @@ def aggregate(root, store, results, full, repo):
         _write(store / "daily" / f"{now[:10]}.json", manifest)
     elif not failures:
         _write(store / "manifests" / f"{pin}.json", manifest)
-    summary = f"{len(manifest['live'])} live, {sum(1 for r in manifest['recipes'].values() if r.get('reused'))} reused, " \
-              f"{sum(1 for r in manifest['recipes'].values() if r['status'] == 'passed' and not r.get('reused'))} validated, {len(failures)} failed, {len(manifest['skipped'])} without a live row"
+    summary = (
+        f"{len(manifest['live'])} live, {sum(1 for r in manifest['recipes'].values() if r.get('reused'))} reused, "
+        f"{sum(1 for r in manifest['recipes'].values() if r['status'] == 'passed' and not r.get('reused'))} validated, {len(failures)} failed, {len(manifest['skipped'])} without a live row"
+    )
     print(summary)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             out.write(f"### {CHECK}\n\n{summary}\n\n| recipe | key | |\n|---|---|---|\n")
             for name, row in sorted(manifest["recipes"].items()):
-                out.write(f"| {name} | `{row['key'][:12]}` | {'reused' if row.get('reused') else row['status']} |\n")
+                out.write(
+                    f"| {name} | `{row['key'][:12]}` | {'reused' if row.get('reused') else row['status']} |\n"
+                )
     if failures:
         print(f"::error::not validated: {', '.join(failures)}")
     return not failures
@@ -670,8 +838,17 @@ def publish_store(store):
     subprocess.run(["git", "add", "-A"], cwd=store, check=True)
     if not _git(store, "status", "--porcelain").stdout.strip():
         return
-    ident = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
-    subprocess.run(["git", *ident, "commit", "-q", "-m", "ab-recipe-validation: passed keys and manifest"], cwd=store, check=True)
+    ident = [
+        "-c",
+        "user.name=github-actions[bot]",
+        "-c",
+        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+    ]
+    subprocess.run(
+        ["git", *ident, "commit", "-q", "-m", "ab-recipe-validation: passed keys and manifest"],
+        cwd=store,
+        check=True,
+    )
     for attempt in range(6):
         pushed = _git(store, "push", "-q", "origin", f"HEAD:refs/heads/{STORE}")
         if pushed.returncode == 0:
@@ -742,7 +919,9 @@ if __name__ == "__main__":
         case ["validate", name, out]:
             sys.exit(0 if validate_one(root, name, out) else 1)
         case ["aggregate", store, results, *flags]:
-            ok = aggregate(root, store, results, "--full" in flags, os.environ.get("GITHUB_REPOSITORY", ""))
+            ok = aggregate(
+                root, store, results, "--full" in flags, os.environ.get("GITHUB_REPOSITORY", "")
+            )
             if "--no-publish" not in flags:
                 publish_store(store)
             sys.exit(0 if ok else 1)

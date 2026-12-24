@@ -5,6 +5,7 @@ GCC 14.2 on Linux x86-64 with AVX2 and BMI2. No tracing of outside
 processes, timers, hardware counters or special privileges. The counter
 and the separate verifier are outside the measured instruction stream.
 """
+
 from pathlib import Path
 import re
 import subprocess as sp
@@ -33,7 +34,7 @@ def rewrite(source, single=False, instrument=True):
             # No red zone. Preserve flags and all general registers.
             result.extend(("\tpushfq", f"\taddq ${len(block)}, ir_count(%rip)"))
             if group is not None:
-                result.append(f"\taddq ${len(block)}, ir_extra+{16*group}(%rip)")
+                result.append(f"\taddq ${len(block)}, ir_extra+{16 * group}(%rip)")
             result.append("\tpopfq")
         result.extend(block)
         block.clear()
@@ -44,11 +45,13 @@ def rewrite(source, single=False, instrument=True):
             flush()
             if s.startswith(".type") and "@function" in s:
                 entry = s.split()[1].rstrip(",") + ":"
-                group = next((j for j, g in enumerate(groups) if str(len(g))+g+"E" in entry), None)
+                group = next(
+                    (j for j, g in enumerate(groups) if str(len(g)) + g + "E" in entry), None
+                )
             if not s.startswith(".p2align"):
                 result.append(line)
             if s == entry and group is not None and instrument:
-                result.extend(("\tpushfq", f"\tincq ir_extra+{16*group+8}(%rip)", "\tpopfq"))
+                result.extend(("\tpushfq", f"\tincq ir_extra+{16 * group + 8}(%rip)", "\tpopfq"))
             continue
         op = s.split()[0]
         assert re.fullmatch("[a-z0-9]+", op) and ";" not in s, s
@@ -71,17 +74,35 @@ def build(tmp, name, source, **kwargs):
     assert undef == ([] if name == "plain" else ["U", "ir_count"] + extra), undef
     dis = sp.check_output(["objdump", "-d", "--no-show-raw-insn", obj], text=True)
     lines = [s for s in dis.splitlines() if re.match(r"^\s*[0-9a-f]+:\s+", s)]
-    assert len(lines) == count + 3*asm.count("\tpushfq") + asm.count(", ir_extra+"), (len(lines), count)
+    assert len(lines) == count + 3 * asm.count("\tpushfq") + asm.count(", ir_extra+"), (
+        len(lines),
+        count,
+    )
     exe = tmp / name
-    sp.run(["g++", "-no-pie", tmp/"driver.o", obj, "-o", exe], check=True)
+    sp.run(["g++", "-no-pie", tmp / "driver.o", obj, "-o", exe], check=True)
     return exe
 
 
 def run(tmp, inputs):
-    sp.run(["g++", *flags, "-S", here/"kernel.cpp", "-o", tmp/"kernel.s"], check=True)
-    sp.run(["g++", "-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", inc,
-            "-c", here/"driver.cpp", "-o", tmp/"driver.o"], check=True)
-    source = (tmp/"kernel.s").read_text()
+    sp.run(["g++", *flags, "-S", here / "kernel.cpp", "-o", tmp / "kernel.s"], check=True)
+    sp.run(
+        [
+            "g++",
+            "-O3",
+            "-std=c++17",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-I",
+            inc,
+            "-c",
+            here / "driver.cpp",
+            "-o",
+            tmp / "driver.o",
+        ],
+        check=True,
+    )
+    source = (tmp / "kernel.s").read_text()
     plain = build(tmp, "plain", source, instrument=False)
     block = build(tmp, "block", source)
     single = build(tmp, "single", source, single=True)
@@ -89,7 +110,9 @@ def run(tmp, inputs):
     b = sp.check_output([block, inputs[0]])
     c = sp.check_output([single, inputs[0]])
     assert b == c
-    assert [s.split(b",")[:7] for s in a.splitlines()] == [s.split(b",")[:7] for s in b.splitlines()]
+    assert [s.split(b",")[:7] for s in a.splitlines()] == [
+        s.split(b",")[:7] for s in b.splitlines()
+    ]
     print("First window matched per instruction and per block", file=sys.stderr)
     if len(inputs) == 1:
         sys.stdout.buffer.write(b)

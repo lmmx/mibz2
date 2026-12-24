@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Literal two-order proofs by finite checks and a local obstruction measured on trace files."""
+
 import argparse
 import itertools
 import json
@@ -45,7 +46,9 @@ def permutations():
                 for s in range(1, wd + 1):
                     widths = dict.fromkeys(top, 1)
                     widths.update({a: wb + s, b: wb, d: wd})
-                    assert formula(top, bot, widths, n) == scalar(*scalar(top, bot, widths, n), n + 1)
+                    assert formula(top, bot, widths, n) == scalar(
+                        *scalar(top, bot, widths, n), n + 1
+                    )
                     count += 1
     return count
 
@@ -69,8 +72,17 @@ def witnesses():
                     if widths[a] > widths[b] and len(bot) >= 2:
                         d = bot[-2]
                         s = widths[a] - widths[b]
-                        info = dict(L="".join(map(str, col)), p=p, step=i, top=top, bottom=bot,
-                                    A=a, B=b, D=d, widths=[widths[k] for k in (a, b, d)])
+                        info = dict(
+                            L="".join(map(str, col)),
+                            p=p,
+                            step=i,
+                            top=top,
+                            bottom=bot,
+                            A=a,
+                            B=b,
+                            D=d,
+                            widths=[widths[k] for k in (a, b, d)],
+                        )
                         if d == a:
                             found.setdefault("alias", info)
                         elif s <= widths[d] and d < r and d not in seen and b < r:
@@ -93,23 +105,45 @@ def screen(rec):
     count, first = Counter(), {}
     for i in range(rec.steps):
         orders._close()
-        if (log["s_type"][i] == irec.TOP_WINS and i + 1 < rec.steps
-                and log["s_fresh"][i + 1] & irec.FRESH_B and log["s_type"][i + 1] != irec.TOP_WINS):
+        if (
+            log["s_type"][i] == irec.TOP_WINS
+            and i + 1 < rec.steps
+            and log["s_fresh"][i + 1] & irec.FRESH_B
+            and log["s_type"][i + 1] != irec.TOP_WINS
+        ):
             a, b = orders.ttail, orders.btail
             d = orders.bp[b]
             assert d == log["s_b"][i + 1] and d < rec.r
             short = log["w_kind"][rec.r + i] == irec.ARENA
-            same = (b < rec.r and log["l_byte"][b] == log["l_byte"][d]
-                    and b != rec.row_letter and d != rec.row_letter)
+            same = (
+                b < rec.r
+                and log["l_byte"][b] == log["l_byte"][d]
+                and b != rec.row_letter
+                and d != rec.row_letter
+            )
             if same and short:
                 # Bottom order after the joint update is Y,X. Can these two
                 # translations be a single band? Only if top also has Y,X.
                 align = orders.tn[d] == b
                 assert d + 1 < b, (i, b, d)  # a distinct initial top site between them
                 count["can_glue" if align else "cannot_glue"] += 1
-                name = ("TE" if log["s_type"][i + 1] == irec.EQUAL else "TB") + ("_glue" if align else "_apart")
-                first.setdefault(name, [i, a, b, d, orders.lam[a], orders.lam[b], orders.lam[d],
-                                        log["l_byte"][d], log["w_len"][rec.r + i]])
+                name = ("TE" if log["s_type"][i + 1] == irec.EQUAL else "TB") + (
+                    "_glue" if align else "_apart"
+                )
+                first.setdefault(
+                    name,
+                    [
+                        i,
+                        a,
+                        b,
+                        d,
+                        orders.lam[a],
+                        orders.lam[b],
+                        orders.lam[d],
+                        log["l_byte"][d],
+                        log["w_len"][rec.r + i],
+                    ],
+                )
         orders.step()
     orders.finish()
     return dict(corpus=rec.corpus, block=rec.block, **count, first=first)

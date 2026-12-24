@@ -16,10 +16,7 @@ def patches(n, mask):
     """Connected components of committed bytes on a circle."""
     if mask == (1 << n) - 1:
         return 1
-    return sum(
-        1 for pos in range(n)
-        if mask & (1 << pos) and not mask & (1 << ((pos - 1) % n))
-    )
+    return sum(1 for pos in range(n) if mask & (1 << pos) and not mask & (1 << ((pos - 1) % n)))
 
 
 def subsets(mask):
@@ -134,8 +131,14 @@ def check_word_schedules(sigma, max_n, tally):
                             count = patches(n, placed)
                             pending = len(arrived) - chosen.bit_count()
                             assert pending >= curve[count], (
-                                data, vocabulary, ends, threshold, chosen,
-                                placed, pending, curve,
+                                data,
+                                vocabulary,
+                                ends,
+                                threshold,
+                                chosen,
+                                placed,
+                                pending,
+                                curve,
                             )
                             tally["whole_word_partial_schedules"] += 1
 

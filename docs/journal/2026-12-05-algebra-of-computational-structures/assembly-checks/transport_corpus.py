@@ -3,6 +3,7 @@
 python3 transport_corpus.py ./rank_transport column_dump_directory --depth 8
 python3 transport_corpus.py ./run_pairs column_dump_directory
 """
+
 import argparse
 from collections import defaultdict
 from pathlib import Path
@@ -16,9 +17,12 @@ def run(program, directory, depth, retained_ranks):
     for block in range(116):
         prefix = directory / str(block)
         nrows += prefix.with_suffix(".L").stat().st_size
-        args = [str(program.resolve()), str(prefix.with_suffix(".L")),
-                prefix.with_suffix(".primary").read_text().strip(),
-                str(prefix.with_suffix(".skip"))]
+        args = [
+            str(program.resolve()),
+            str(prefix.with_suffix(".L")),
+            prefix.with_suffix(".primary").read_text().strip(),
+            str(prefix.with_suffix(".skip")),
+        ]
         if depth is not None:
             args.append(str(depth))
         elif retained_ranks:
@@ -31,8 +35,8 @@ def run(program, directory, depth, retained_ranks):
             key, *counts = map(int, line.split())
             if not totals[key]:
                 totals[key] = [0] * len(counts)
-            totals[key] = [a+b for a,b in zip(totals[key], counts, strict=True)]
-            peaks[key] = max(peaks[key], counts[header.index("records")-1])
+            totals[key] = [a + b for a, b in zip(totals[key], counts, strict=True)]
+            peaks[key] = max(peaks[key], counts[header.index("records") - 1])
     assert nrows == 104398845
     print(*header, "peak_records_per_block")
     for key, counts in sorted(totals.items()):

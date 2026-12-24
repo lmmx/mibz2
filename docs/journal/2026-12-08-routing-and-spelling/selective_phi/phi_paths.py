@@ -3,6 +3,7 @@
 A record's marks arrive on its rightmost lane. The primary can be on any lane.
 No LF lap in the constructor. Only tests use the expanded oracle.
 """
+
 from itertools import product
 import json
 from selective_phi import charts, oracle, runs
@@ -57,6 +58,7 @@ def paths(records, primary, selected=None):
         a, u, _, stop, mx = arrows[x]
         d, v, start, _, my = arrows[y]
         take = min(a, d)
+
         # The selected suffix of each operand ends on its last lane.
         def split(w, dur, m, delta):
             left, moved = [], []
@@ -67,6 +69,7 @@ def paths(records, primary, selected=None):
                 else:
                     moved.append((key, lane - (w - take), t + delta))
             return (w - take, dur, None, None, left), moved
+
         rx, outx = split(a, u, mx, v)
         ry, outy = split(d, v, my, 0)
         joined = (take, u + v, start, stop, outy + outx)
@@ -142,8 +145,10 @@ def place(result, owner, primary, selected):
         t += c + d
     assert t == n and at == first and len(q) == len(selected)
     origin = src[primary]
-    return ({h: (p - origin) % n for h, p in q.items()},
-            {h: (src[(h-1) % n] - origin) % n for h in selected})
+    return (
+        {h: (p - origin) % n for h, p in q.items()},
+        {h: (src[(h - 1) % n] - origin) % n for h in selected},
+    )
 
 
 def tests():
@@ -178,9 +183,18 @@ def tests():
     for _ in range(10):
         a, b = b, a + b
         fib.append((a, b, paths([(1, a), (0, b)], 0)[2]))
-    print(json.dumps(dict(cases=cases, example=paths(runs('1010011100'), 0),
-                          second=paths(runs('yxccaaaabbbbcc'), 0), fib=fib), indent=2))
+    print(
+        json.dumps(
+            dict(
+                cases=cases,
+                example=paths(runs("1010011100"), 0),
+                second=paths(runs("yxccaaaabbbbcc"), 0),
+                fib=fib,
+            ),
+            indent=2,
+        )
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     tests()

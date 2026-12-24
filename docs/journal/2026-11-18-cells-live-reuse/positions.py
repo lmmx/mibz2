@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit destination and copy schedules against externally supplied, already decoded cycle bytes."""
+
 import argparse
 import array
 import csv
@@ -32,11 +33,11 @@ def grammar(byte, marked, sa, sb, kinds, final, small=16):
     rules, cut = [], []
     for a, b, kind in zip(sa, sb, kinds):
         left, right = words[a], words[b]
-        length = (left & 0xffffffff) + (right & 0xffffffff)
+        length = (left & 0xFFFFFFFF) + (right & 0xFFFFFFFF)
         if length <= small:
             at = len(arena)
-            arena.extend(arena[ref(left):ref(left) + size(left)])
-            arena.extend(arena[ref(right):ref(right) + size(right)])
+            arena.extend(arena[ref(left) : ref(left) + size(left)])
+            arena.extend(arena[ref(right) : ref(right) + size(right)])
         else:
             at = BASE + len(rules)
             rules.append((left, right))
@@ -61,6 +62,7 @@ def origin(rules, root):
 
 class Audit:
     """An oracle and a byte-coverage bitmap. No candidate uses them to choose positions."""
+
     def __init__(self, expected):
         self.expected = expected
         self.filled = bytearray(len(expected))
@@ -69,13 +71,13 @@ class Audit:
 
     def occupy(self, d, length):
         assert 0 <= d and 0 < length and d + length <= len(self.expected)
-        assert self.filled.find(b'\1', d, d + length) == -1, "overlapping destinations"
-        self.filled[d:d + length] = b'\1' * length
+        assert self.filled.find(b"\1", d, d + length) == -1, "overlapping destinations"
+        self.filled[d : d + length] = b"\1" * length
 
     def literal(self, arena, w, d):
         length = size(w)
         self.occupy(d, length)
-        assert self.expected[d:d + length] == arena[ref(w):ref(w) + length]
+        assert self.expected[d : d + length] == arena[ref(w) : ref(w) + length]
         if w & MARK:
             assert d == len(self.expected) - 1 and length == 1
         self.counts["literal_edges"] += 1
@@ -86,8 +88,8 @@ class Audit:
         self.occupy(d, length)
         assert 0 <= source and source + length <= len(self.expected)
         assert source + length <= d or d + length <= source
-        assert self.filled.find(b'\0', source, source + length) == -1, "unfinished copy source"
-        assert self.expected[d:d + length] == self.expected[source:source + length]
+        assert self.filled.find(b"\0", source, source + length) == -1, "unfinished copy source"
+        assert self.expected[d : d + length] == self.expected[source : source + length]
         self.counts["copies"] += 1
         self.counts["copy_bytes"] += length
         if source > d:
@@ -96,7 +98,7 @@ class Audit:
                 self.earliest_later_copy = (d, source, length)
 
     def finish(self):
-        assert self.filled.find(b'\0') == -1
+        assert self.filled.find(b"\0") == -1
 
 
 def general(arena, rules, root, qroot, audit, least):
@@ -220,7 +222,9 @@ def check_lf(rec, expected):
 
 def recorded(rec, lf=False, overwrite=False):
     a = rec.a
-    ar, rules, root, cut = grammar(a["l_byte"], rec.row_letter, a["s_a"], a["s_b"], a["s_type"], rec.final)
+    ar, rules, root, cut = grammar(
+        a["l_byte"], rec.row_letter, a["s_a"], a["s_b"], a["s_type"], rec.final
+    )
     # Independent marked location and cyclic bytes from irec/1, rather than the candidate positions.
     word, x, shift = rec.word(rec.final), rec.final, 1
     while x >= rec.r:
@@ -237,8 +241,13 @@ def recorded(rec, lf=False, overwrite=False):
         check_lf(rec, expected)
     audit = check(ar, rules, root, cut, rec.n, expected, check_overwrite=overwrite)
     keys = ("copies", "copy_bytes", "literal_edges", "literal_bytes", "wraps", "from_later")
-    return dict(corpus=rec.corpus, block=rec.block, full=int(rec.n == rec.period),
-                **{k: audit.counts[k] for k in keys}, example=audit.earliest_later_copy)
+    return dict(
+        corpus=rec.corpus,
+        block=rec.block,
+        full=int(rec.n == rec.period),
+        **{k: audit.counts[k] for k in keys},
+        example=audit.earliest_later_copy,
+    )
 
 
 def tiny(column, p, small):
@@ -263,7 +272,13 @@ def tiny(column, p, small):
             top.pop()
             bottom.pop()
             continue
-        t = irec.EQUAL if width[a] == width[b] else irec.TOP_WINS if width[a] > width[b] else irec.BOTTOM_WINS
+        t = (
+            irec.EQUAL
+            if width[a] == width[b]
+            else irec.TOP_WINS
+            if width[a] > width[b]
+            else irec.BOTTOM_WINS
+        )
         x = len(width)
         w = min(width[a], width[b])
         width.append(w)
@@ -323,8 +338,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", nargs="*")
     parser.add_argument("--small", action="store_true")
-    parser.add_argument("--lf", action="store_true", help="also compare to direct stable-sort inversion")
-    parser.add_argument("--overwrite", action="store_true", help="also test universal overwrite on whole orbits")
+    parser.add_argument(
+        "--lf", action="store_true", help="also compare to direct stable-sort inversion"
+    )
+    parser.add_argument(
+        "--overwrite", action="store_true", help="also test universal overwrite on whole orbits"
+    )
     args = parser.parse_args()
     if args.small:
         print(exhaustive())

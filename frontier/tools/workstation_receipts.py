@@ -107,7 +107,10 @@ def read(cwd=None, ref="refs/remotes/origin/evidence", now=None, days=RECENT_DAY
     if not wanted:
         return attempts, None
     p = subprocess.run(
-        ["git", "cat-file", "--batch"], cwd=cwd, capture_output=True, check=False,
+        ["git", "cat-file", "--batch"],
+        cwd=cwd,
+        capture_output=True,
+        check=False,
         input="".join(f"{sha}:{p}\n" for _, p in wanted).encode(),
     )
     if p.returncode != 0:
@@ -170,7 +173,9 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             row["detail"] = res["detail"]
             row["batches_done"] = res["batches_done"]
             if res["state"] == "recovery-required":
-                row["detail"] += f" (recover the retained bundle, never rerun); log {end.get('log') or st.get('log') or '?'}"
+                row["detail"] += (
+                    f" (recover the retained bundle, never rerun); log {end.get('log') or st.get('log') or '?'}"
+                )
         elif bad:
             row["state"], row["detail"] = "malformed", f"malformed receipt(s): {', '.join(bad)}"
         elif row["evidence"]:
@@ -190,7 +195,10 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             )
         elif end:
             if row["exit"] == 0:
-                row["state"], row["detail"] = "ended without evidence", "exit 0, no evidence receipt"
+                row["state"], row["detail"] = (
+                    "ended without evidence",
+                    "exit 0, no evidence receipt",
+                )
             else:
                 row["state"] = "failed"
                 row["detail"] = (
@@ -210,11 +218,18 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             row["detail"] = f"ETA {_hm(row['eta'])}, overdue after {_hm(row['overdue_at'])}"
         elif now - start >= dt.timedelta(hours=unended_hours):
             row["state"] = "unended"
-            row["detail"] = f"no end receipt {_age(now - start)} after its start; no estimate declared"
+            row["detail"] = (
+                f"no end receipt {_age(now - start)} after its start; no estimate declared"
+            )
         else:
-            row["state"], row["detail"] = "running", "no estimate declared (expect= on its queue line)"
+            row["state"], row["detail"] = (
+                "running",
+                "no estimate declared (expect= on its queue line)",
+            )
         if row["lane"]:
-            row["detail"] = f"[{row['lane']} lane: never acceptance or adoption evidence] {row['detail']}"
+            row["detail"] = (
+                f"[{row['lane']} lane: never acceptance or adoption evidence] {row['detail']}"
+            )
         rows.append(row)
     rows.sort(key=lambda r: r["start"], reverse=True)
     # one machine lock: a later start means an earlier unended attempt is not still running
@@ -241,7 +256,9 @@ def lines(rows, error=None, limit=8):
     if error:
         return [f"- unknown: {error} (no receipt can be read; not the same as idle)"]
     if not rows:
-        return [f"- no receipts in the last {RECENT_DAYS} days (receipts start with this migration)"]
+        return [
+            f"- no receipts in the last {RECENT_DAYS} days (receipts start with this migration)"
+        ]
     out = []
     for r in rows[:limit]:
         out.append(
@@ -261,7 +278,8 @@ def brief_lines(rows, error=None, refusals=()):
     act = [
         r
         for r in rows
-        if r["state"] in ("running", "overdue", "unended", "malformed", "yielded", "stalled", "suspended")
+        if r["state"]
+        in ("running", "overdue", "unended", "malformed", "yielded", "stalled", "suspended")
     ]
     recent = [
         r for r in rows if r["state"] in ("failed", "ended without evidence", "recovery-required")
@@ -276,7 +294,9 @@ def brief_lines(rows, error=None, refusals=()):
     return out
 
 
-_REFUSAL = re.compile(r"^refusals/(?P<recipe>[A-Za-z0-9._-]+)/(?P<pin12>[0-9a-f]{12})-(?P<key>[0-9a-f]{8})\.json$")
+_REFUSAL = re.compile(
+    r"^refusals/(?P<recipe>[A-Za-z0-9._-]+)/(?P<pin12>[0-9a-f]{12})-(?P<key>[0-9a-f]{8})\.json$"
+)
 
 
 def read_refusals(cwd=None, ref="refs/remotes/origin/evidence", now=None, days=RECENT_DAYS):
@@ -300,9 +320,16 @@ def read_refusals(cwd=None, ref="refs/remotes/origin/evidence", now=None, days=R
         try:
             rec = json.loads(raw)
             when = _ts(rec["refused_at"])
-            if rc != 0 or not isinstance(rec, dict) or rec.get("event") != "refused" or when is None:
+            if (
+                rc != 0
+                or not isinstance(rec, dict)
+                or rec.get("event") != "refused"
+                or when is None
+            ):
                 continue
-            if rec.get("recipe") != m["recipe"] or not str(rec.get("pin", "")).startswith(m["pin12"]):
+            if rec.get("recipe") != m["recipe"] or not str(rec.get("pin", "")).startswith(
+                m["pin12"]
+            ):
                 continue
         except (ValueError, KeyError, TypeError):
             continue
@@ -331,8 +358,14 @@ def unresolved_refusals(refusals, rows, current=None):
         if recipe in started and started[recipe] >= ref["when"]:
             continue
         pin = (current or {}).get(recipe)
-        out.append((ref, f"superseded: ready/{recipe} now names {pin[:12]}, awaiting its dispatch"
-                    if pin and pin != ref["pin"] else ""))
+        out.append(
+            (
+                ref,
+                f"superseded: ready/{recipe} now names {pin[:12]}, awaiting its dispatch"
+                if pin and pin != ref["pin"]
+                else "",
+            )
+        )
     out.sort(key=lambda p: p[0]["when"], reverse=True)
     return out
 
@@ -340,8 +373,14 @@ def unresolved_refusals(refusals, rows, current=None):
 def refusal_lines(pairs, limit=3):
     out = []
     for ref, note in pairs[:limit]:
-        head = f" ({ref['branch']} head {ref['branch_head'][:12]})" if ref.get("branch_head") else ""
-        tail = f" [{note}]" if note else " [open: nothing ran and nothing was consumed; correct and re-signal]"
+        head = (
+            f" ({ref['branch']} head {ref['branch_head'][:12]})" if ref.get("branch_head") else ""
+        )
+        tail = (
+            f" [{note}]"
+            if note
+            else " [open: nothing ran and nothing was consumed; correct and re-signal]"
+        )
         out.append(
             f"- refused: {ref['recipe']} @ {ref['pin'][:12]} at {ref['stage']}, {_hm(ref['when'])}: "
             f"{ref['reason']}{head} ({ref['path']}){tail}"

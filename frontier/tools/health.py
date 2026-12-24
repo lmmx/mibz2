@@ -1015,11 +1015,13 @@ def assess_flow(obs, now):
     }
     stopped = obs.get("stopped_dispositions")
     if stopped:  # unknown stays absent, never zero
-        metrics.update({
-            "stopped_disposed_runs": stopped.get("disposed_runs"),
-            "stopped_preserved_handles": stopped.get("preserved"),
-            "stopped_outstanding_custody": stopped.get("outstanding_custody"),
-        })
+        metrics.update(
+            {
+                "stopped_disposed_runs": stopped.get("disposed_runs"),
+                "stopped_preserved_handles": stopped.get("preserved"),
+                "stopped_outstanding_custody": stopped.get("outstanding_custody"),
+            }
+        )
     return _settle(
         "flow",
         conds,
@@ -1692,11 +1694,18 @@ def observe_flow(f, pr, swarm, state):
         try:
             views = swarm.stopped_run_views(history)
             valid = [v["facts"] for v in views if v["source"] == "disposition"]
-            stopped = {"disposed_runs": len(valid),
-                       **{k: sum(x[k] for x in valid) for k in
-                          ("handles", "preserved", "retired", "outstanding_custody", "complete")}}
-            issues += [f"stopped-run disposition invalid, snapshot governs: {v['problems'][0][:160]}"
-                       for v in views if v["problems"]]
+            stopped = {
+                "disposed_runs": len(valid),
+                **{
+                    k: sum(x[k] for x in valid)
+                    for k in ("handles", "preserved", "retired", "outstanding_custody", "complete")
+                },
+            }
+            issues += [
+                f"stopped-run disposition invalid, snapshot governs: {v['problems'][0][:160]}"
+                for v in views
+                if v["problems"]
+            ]
         except (RuntimeError, ValueError) as exc:
             issues.append(f"stopped-run dispositions unreadable ({str(exc).splitlines()[0][:120]})")
     try:

@@ -33,11 +33,7 @@ checks = ""
 for kv in sys.argv[1:]:
     k, rev = kv.split("=")
     op = src(rev, "src/open.rs").split("#[cfg(test)]\nmod checks;")[0]
-    mem = (
-        src(rev, "src/open/b5.rs")
-        .split("fn scratch(k:")[1]
-        .split("/// Worst-case scratch")[0]
-    )
+    mem = src(rev, "src/open/b5.rs").split("fn scratch(k:")[1].split("/// Worst-case scratch")[0]
     put(
         k + "/mod.rs",
         op

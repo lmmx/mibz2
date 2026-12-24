@@ -35,7 +35,7 @@ def encode(outgoing, incoming):
     for i, word in enumerate(incoming):
         destinations[word].append(i)
         for d, byte in enumerate(word):
-            sizes[word[:d+1]] += 1
+            sizes[word[: d + 1]] += 1
             children[word[:d]].add(byte)
     mixed = destinations.keys() & children.keys()
     masks = {p: [] for p in mixed}
@@ -49,7 +49,7 @@ def encode(outgoing, incoming):
 
 def decode(i, sizes, children, destinations, masks):
     """Navigate without outgoing words. Python ranks are deliberately scalar."""
-    p = b''
+    p = b""
     while True:
         if p in masks:
             stop = masks[p][i]
@@ -71,7 +71,7 @@ def decode(i, sizes, children, destinations, masks):
 
 def prefixes(incoming, limit):
     """Sorted source-row futures; grow the guaranteed prefix one byte per pass."""
-    current = [b''] * len(incoming)
+    current = [b""] * len(incoming)
     for width in range(1, limit + 1):
         extended = ((word + tail)[:width] for word, tail in zip(incoming, current))
         current = sorted(extended)
@@ -79,7 +79,7 @@ def prefixes(incoming, limit):
 
 
 def necklace_phase(future, bound):
-    period = next(k for k in range(1, bound+1) if future[k:] == future[:-k])
+    period = next(k for k in range(1, bound + 1) if future[k:] == future[:-k])
     start = future[:period]
     rotations = [start[k:] + start[:k] for k in range(period)]
     canonical = min(rotations)
@@ -99,8 +99,7 @@ def recover_links(incoming, future):
     for necklace, queues in queues_by_necklace.items():
         while queues:
             # Each front points to the phase of its immediately preceding anchor.
-            before = {p: (p - len(incoming[q[0]])) % len(necklace)
-                      for p, q in queues.items()}
+            before = {p: (p - len(incoming[q[0]])) % len(necklace) for p, q in queues.items()}
             p = next(iter(before))
             seen = set()
             while p not in seen:
@@ -153,24 +152,28 @@ def main():
                 for mask in range(1, 1 << n):
                     section = [i for i in range(n) if mask & (1 << i)]
                     mixed_nodes, mixed_bits = audit(last, section)
-                    total.update(sections=1, starts=len(section),
-                                 mixed_nodes=mixed_nodes, mixed_bits=mixed_bits)
-    last = b'101' + b'0'*17
+                    total.update(
+                        sections=1,
+                        starts=len(section),
+                        mixed_nodes=mixed_nodes,
+                        mixed_bits=mixed_bits,
+                    )
+    last = b"101" + b"0" * 17
     section = [0, 1, 2, 4]
     out, inc, ends = reference(last, section)
-    assert out == [b'0', b'0'*9+b'1', b'0', b'0'*7+b'1']
+    assert out == [b"0", b"0" * 9 + b"1", b"0", b"0" * 7 + b"1"]
     assert ends == [1, 2, 3, 0]
-    assert encode(out, inc)[3] == {b'0': [True, False, True, False]}
+    assert encode(out, inc)[3] == {b"0": [True, False, True, False]}
     audit(last, section)
     # Equal infinite strings. A stable endpoint-rank tie break loses the row.
-    ties = b'bbaa'
+    ties = b"bbaa"
     cut = [0, 1, 2]
     out_t, inc_t, ends_t = reference(ties, cut)
-    assert out_t == [b'a', b'ab', b'b'] and inc_t == [b'b', b'ab', b'a']
+    assert out_t == [b"a", b"ab", b"b"] and inc_t == [b"b", b"ab", b"a"]
     assert ends_t == [2, 1, 0]
     future = prefixes(inc_t, 12)
     keys = [(word + tail)[:12] for word, tail in zip(inc_t, future)]
-    assert keys[1] == keys[2] == b'ab'*6
+    assert keys[1] == keys[2] == b"ab" * 6
     assert sorted(range(3), key=keys.__getitem__) == [1, 2, 0]
     audit(ties, cut)
     print(dict(total))

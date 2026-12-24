@@ -157,12 +157,18 @@ def validate_measure(plan):
     else:
         prepare = m.get("prepare")
         if prepare is not None and not _prepare_ok(prepare):
-            errs.append("measure.prepare: cargo build --release --example ab [--locked] [--features F]")
-        unpinned = [
-            p for p in _executables(m) if p not in builds and Path(p).parts[:1] == ("target",)
-        ] if isinstance(arms, list) and isinstance(builds, dict) else []
+            errs.append(
+                "measure.prepare: cargo build --release --example ab [--locked] [--features F]"
+            )
+        unpinned = (
+            [p for p in _executables(m) if p not in builds and Path(p).parts[:1] == ("target",)]
+            if isinstance(arms, list) and isinstance(builds, dict)
+            else []
+        )
         if unpinned and prepare is None:
-            errs.append(f"measure.prepare: required to build {', '.join(unpinned)} at the dispatched pin")
+            errs.append(
+                f"measure.prepare: required to build {', '.join(unpinned)} at the dispatched pin"
+            )
     return errs
 
 

@@ -47,8 +47,21 @@ BLOCKS = {"p", "li", "td", "th", "dt", "dd", "figcaption", "summary", "caption"}
 # Elements whose text is not prose: code, maths, drawings, scripts.
 OPAQUE = {"code", "pre", "kbd", "samp", "script", "style", "svg", "math", "textarea"}
 OPAQUE_CLASSES = {"arithmatex", "katex", "highlight", "mermaid"}
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source",
-        "track", "wbr"}
+VOID = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+}
 
 # After a line break only: a paragraph that starts "1. " (bold, or escaped) is deliberate,
 # since Markdown would otherwise have made it a list.
@@ -62,8 +75,13 @@ LEAKS = [
     (re.compile(r"(?:^|\n)[ \t]*(?:!!!|\?\?\?\+?)[ \t]"), "an unrendered admonition"),
     (re.compile(r"\{:[ \t]*[.#\w]"), "an unrendered attribute list ({: ...})"),
     (re.compile(r"\[\^[^\]]+\]"), "an unrendered footnote ([^...])"),
-    (re.compile(r"</?(?:div|span|p|a|img|figure|figcaption|details|summary|table|br|em|strong)"
-                r"\b[^<>]*>"), "an HTML tag shown as text"),
+    (
+        re.compile(
+            r"</?(?:div|span|p|a|img|figure|figcaption|details|summary|table|br|em|strong)"
+            r"\b[^<>]*>"
+        ),
+        "an HTML tag shown as text",
+    ),
 ]
 
 
@@ -147,7 +165,9 @@ def check_page(path, label, problems):
     previous = 1
     for level, text in page.headings:
         if level > previous + 1:
-            problems.append(f"{label}: H{level} '{text[:60]}' follows H{previous} (a level skipped)")
+            problems.append(
+                f"{label}: H{level} '{text[:60]}' follows H{previous} (a level skipped)"
+            )
         previous = level
     for attrs in page.images:
         if not attrs.get("src"):
@@ -187,7 +207,10 @@ def check_source(path, label, problems):
         m = ITEM.match(line)
         if m:
             indent = len(m.group(1))
-            if previous_item_indent is not None and previous_item_indent < indent < previous_item_indent + 4:
+            if (
+                previous_item_indent is not None
+                and previous_item_indent < indent < previous_item_indent + 4
+            ):
                 problems.append(
                     f"{label}:{number}: a nested list item indented {indent - previous_item_indent} "
                     "spaces under its parent renders as a sibling, not nested; indent it by 4"

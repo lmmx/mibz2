@@ -3,6 +3,7 @@
 No network needed. The data is on lmmx/mibz2 branch data/admitted-bwt.
 Checks input SHA-256 against pinned hashes and runs the C++ differential tests.
 """
+
 from pathlib import Path
 import csv
 import hashlib
@@ -20,44 +21,46 @@ BLOCKS = [
     ("block-207.L", 205180, "7343ef019b44f0e838e68abc09e36d9806a0f45249cf2286702a2e482e555099"),
 ]
 
+
 def write_csv(path, rows):
-    with path.open('w', newline='') as f:
+    with path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
+
 def main():
-    source = Path(__file__).resolve().parent / 'weave.cpp'
+    source = Path(__file__).resolve().parent / "weave.cpp"
     directory = Path(sys.argv[1]).resolve()
     target = Path(sys.argv[2]) if len(sys.argv) > 2 else Path.cwd()
     target.mkdir(parents=True, exist_ok=True)
     rows = []
     sums = {}
     with tempfile.TemporaryDirectory() as scratch:
-        exe = Path(scratch) / 'weave'
-        subprocess.run(['g++', '-std=c++17', '-O3', str(source), '-o', str(exe)], check=True)
-        subprocess.run([str(exe), '--self-test'], check=True)
+        exe = Path(scratch) / "weave"
+        subprocess.run(["g++", "-std=c++17", "-O3", str(source), "-o", str(exe)], check=True)
+        subprocess.run([str(exe), "--self-test"], check=True)
         for name, mark, expected in BLOCKS:
             data = directory / name
             if hashlib.sha256(data.read_bytes()).hexdigest() != expected:
-                raise ValueError(f'Wrong SHA-256 for {name}')
+                raise ValueError(f"Wrong SHA-256 for {name}")
             out = subprocess.check_output([str(exe), name, str(mark)], cwd=directory, text=True)
-            print(name, 'verified')
+            print(name, "verified")
             for row in csv.DictReader(io.StringIO(out)):
-                if row['period'] != row['n']:
-                    raise ValueError(f'Expected one cycle in {name}')
+                if row["period"] != row["n"]:
+                    raise ValueError(f"Expected one cycle in {name}")
                 rows.append(row)
-                key = (row['depth'], 'wide')
+                key = (row["depth"], "wide")
                 totals = sums.setdefault(key, dict(depth=key[0], phase=key[1]))
                 for field, value in row.items():
-                    if field not in ('file', 'depth', 'phase', 'period'):
-                        if field == 'longest':
+                    if field not in ("file", "depth", "phase", "period"):
+                        if field == "longest":
                             totals[field] = max(totals.get(field, 0), int(value))
                         else:
                             totals[field] = totals.get(field, 0) + int(value)
-    write_csv(target / 'blocks.csv', rows)
-    write_csv(target / 'pooled.csv', list(sums.values()))
+    write_csv(target / "blocks.csv", rows)
+    write_csv(target / "pooled.csv", list(sums.values()))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()
-

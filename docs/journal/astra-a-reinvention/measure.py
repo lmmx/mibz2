@@ -1,4 +1,5 @@
 """Run the causal model from canonical records; check post-RLE1 SHA-256 against libbz2."""
+
 import argparse
 import csv
 import hashlib
@@ -12,6 +13,7 @@ def unrle(data):
     # Four equal bytes introduce an unsigned repeat count, including zero.
     out, start = bytearray(), 0
     import re
+
     for match in re.finditer(rb"(.)\1\1\1(.)", data, flags=re.DOTALL):
         a = match.start()
         out.extend(data[start:a])
@@ -21,8 +23,10 @@ def unrle(data):
     return out
 
 
-FIELDS = ("block index n primary capped roots phrases literals copies copy_bytes installs whole splits "
-          "new_bounds unit_offers aliases nodes internal_reads max_depth tiles clipped pre_sha256 raw_sha256").split()
+FIELDS = (
+    "block index n primary capped roots phrases literals copies copy_bytes installs whole splits "
+    "new_bounds unit_offers aliases nodes internal_reads max_depth tiles clipped pre_sha256 raw_sha256"
+).split()
 
 
 def main():
@@ -32,13 +36,30 @@ def main():
     ap.add_argument("checksums", type=Path)
     ap.add_argument("output", type=Path)
     ap.add_argument("--traces", type=Path)
-    ap.add_argument("--plain", type=Path, help="directory of independent pinned Plain pre-RLE1 outputs")
+    ap.add_argument(
+        "--plain", type=Path, help="directory of independent pinned Plain pre-RLE1 outputs"
+    )
     ap.add_argument("--whole", action="store_true")
     args = ap.parse_args()
-    fields = FIELDS if not args.whole else [k for k in FIELDS if k not in {
-        "whole", "splits", "new_bounds", "unit_offers", "internal_reads", "max_depth"
-    }] + ["unit_visits", "wide_visits", "retired", "copies_le16", "max_copy",
-           "both_longer_than_one", "certified_extension_area"]
+    fields = (
+        FIELDS
+        if not args.whole
+        else [
+            k
+            for k in FIELDS
+            if k
+            not in {"whole", "splits", "new_bounds", "unit_offers", "internal_reads", "max_depth"}
+        ]
+        + [
+            "unit_visits",
+            "wide_visits",
+            "retired",
+            "copies_le16",
+            "max_copy",
+            "both_longer_than_one",
+            "certified_extension_area",
+        ]
+    )
     reconstruct = whole_reconstruct if args.whole else split_reconstruct
     mode = "whole" if args.whole else "shortcut"
     checks = {int(r["index"]): r for r in csv.DictReader(args.checksums.open())}

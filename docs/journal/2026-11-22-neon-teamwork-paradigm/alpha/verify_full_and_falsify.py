@@ -63,6 +63,7 @@ def bwt_decode_reference(L: bytes, p: int) -> bytes:
 
 class RunNode:
     __slots__ = ("id", "sym", "length", "prev", "next", "alive", "has_p", "p_off")
+
     def __init__(self, nid, sym, length):
         self.id = nid
         self.sym = sym
@@ -135,11 +136,11 @@ def lazard_decode(L: bytes, p: int, mode: str = "both", measure: bool = False):
     rounds = 0
     steps = 0
     fx_runs_tot = 0
-    fx_seq_hops = 0     # hops where next node id == prev node id +/- 1 (contiguous!)
+    fx_seq_hops = 0  # hops where next node id == prev node id +/- 1 (contiguous!)
     fx_nonseq_hops = 0  # irregular pointer hops along L
     ux_runs_tot = 0
-    ux_inplace = 0      # ux run replaced by 1 single run (in-place sym overwrite, no prev/next touch!)
-    ux_multi_splice = 0 # ux run replaced by >=2 runs (needs linked-list splice)
+    ux_inplace = 0  # ux run replaced by 1 single run (in-place sym overwrite, no prev/next touch!)
+    ux_multi_splice = 0  # ux run replaced by >=2 runs (needs linked-list splice)
     spliced_runs_tot = 0
     live_runs = r_init
     max_live_runs = r_init
@@ -198,7 +199,13 @@ def lazard_decode(L: bytes, p: int, mode: str = "both", measure: bool = False):
 
     def elim_min(x):
         nonlocal head, tail, next_sym_id, next_nid, steps, fx_runs_tot, fx_seq_hops, fx_nonseq_hops
-        nonlocal ux_runs_tot, ux_inplace, ux_multi_splice, spliced_runs_tot, live_runs, max_live_runs
+        nonlocal \
+            ux_runs_tot, \
+            ux_inplace, \
+            ux_multi_splice, \
+            spliced_runs_tot, \
+            live_runs, \
+            max_live_runs
         nonlocal p_byte_shift, root_sym, root_mult
         fx = sym_freq[x]
         steps += 1
@@ -388,7 +395,13 @@ def lazard_decode(L: bytes, p: int, mode: str = "both", measure: bool = False):
 
     def elim_max(x):
         nonlocal head, tail, next_sym_id, next_nid, steps, fx_runs_tot, fx_seq_hops, fx_nonseq_hops
-        nonlocal ux_runs_tot, ux_inplace, ux_multi_splice, spliced_runs_tot, live_runs, max_live_runs
+        nonlocal \
+            ux_runs_tot, \
+            ux_inplace, \
+            ux_multi_splice, \
+            spliced_runs_tot, \
+            live_runs, \
+            max_live_runs
         nonlocal p_byte_shift, root_sym, root_mult
         fx = sym_freq[x]
         steps += 1
@@ -428,7 +441,7 @@ def lazard_decode(L: bytes, p: int, mode: str = "both", measure: bool = False):
                 pr_off = -1
                 if node.has_p and node.p_off >= cut:
                     hp = True
-                    pr_off = (node.length - 1 - node.p_off)
+                    pr_off = node.length - 1 - node.p_off
                     node.has_p = False
                     node.p_off = -1
                 fx_runs_rev.append((node.sym, rem, hp, pr_off))
@@ -717,14 +730,14 @@ def lazard_decode(L: bytes, p: int, mode: str = "both", measure: bool = False):
     while stack:
         s, mult = stack.pop()
         if s < 256:
-            buf[pos:pos + mult] = bytes([s]) * mult
+            buf[pos : pos + mult] = bytes([s]) * mult
             pos += mult
             slp_lit_bytes += mult
         elif s in first_pos:
             src = first_pos[s]
             slen = sym_len[s]
             for _ in range(mult):
-                buf[pos:pos + slen] = buf[src:src + slen]
+                buf[pos : pos + slen] = buf[src : src + slen]
                 pos += slen
             slp_cpy += 1
             slp_cpy_bytes += slen * mult
@@ -745,13 +758,26 @@ def lazard_decode(L: bytes, p: int, mode: str = "both", measure: bool = False):
     stats = {}
     if measure:
         stats = {
-            "n": n, "R": R_capped, "r": r_init, "rounds": rounds, "steps": steps,
-            "fx_runs": fx_runs_tot, "fx_seq": fx_seq_hops, "fx_nonseq": fx_nonseq_hops,
-            "ux_runs": ux_runs_tot, "ux_inplace": ux_inplace, "ux_multi": ux_multi_splice,
-            "spliced": spliced_runs_tot, "max_live_r": max_live_runs,
-            "max_syms": max_active_syms, "tot_syms": total_syms_created,
-            "slp_height": sym_height[root_sym], "slp_exp": slp_exp, "slp_cpy": slp_cpy,
-            "slp_cpy_bytes": slp_cpy_bytes, "slp_lit_bytes": slp_lit_bytes,
+            "n": n,
+            "R": R_capped,
+            "r": r_init,
+            "rounds": rounds,
+            "steps": steps,
+            "fx_runs": fx_runs_tot,
+            "fx_seq": fx_seq_hops,
+            "fx_nonseq": fx_nonseq_hops,
+            "ux_runs": ux_runs_tot,
+            "ux_inplace": ux_inplace,
+            "ux_multi": ux_multi_splice,
+            "spliced": spliced_runs_tot,
+            "max_live_r": max_live_runs,
+            "max_syms": max_active_syms,
+            "tot_syms": total_syms_created,
+            "slp_height": sym_height[root_sym],
+            "slp_exp": slp_exp,
+            "slp_cpy": slp_cpy,
+            "slp_cpy_bytes": slp_cpy_bytes,
+            "slp_lit_bytes": slp_lit_bytes,
         }
     return T_out, stats
 
@@ -762,7 +788,7 @@ def run_exhaustive():
         bin_c = 0
         for n in range(1, 9):
             for mask in range(1 << n):
-                T = bytes(((mask >> i) & 1) + ord('a') for i in range(n))
+                T = bytes(((mask >> i) & 1) + ord("a") for i in range(n))
                 L, p = bwt_encode(T)
                 for pt in range(n):
                     ref = bwt_decode_reference(L, pt)
@@ -771,11 +797,11 @@ def run_exhaustive():
                     bin_c += 1
         ter_c = 0
         for n in range(1, 6):
-            for code in range(3 ** n):
+            for code in range(3**n):
                 tmp = code
                 arr = []
                 for _ in range(n):
-                    arr.append((tmp % 3) + ord('a'))
+                    arr.append((tmp % 3) + ord("a"))
                     tmp //= 3
                 T = bytes(arr)
                 L, p = bwt_encode(T)
@@ -787,7 +813,7 @@ def run_exhaustive():
         mc_c = 0
         for n in range(1, 9):
             for mask in range(1 << n):
-                L = bytes(((mask >> i) & 1) + ord('a') for i in range(n))
+                L = bytes(((mask >> i) & 1) + ord("a") for i in range(n))
                 counts = [0] * 256
                 for b in L:
                     counts[b] += 1
@@ -812,15 +838,19 @@ def run_exhaustive():
                     cyc_word = bytes(reversed(cyc))
                     got, _ = lazard_decode(L, pt, mode=mode)
                     if got != cyc_word:
-                        assert len(got) % len(cyc_word) == 0 and got == cyc_word * (len(got) // len(cyc_word)), (
-                            f"{mode} mc FAIL L={L} p={pt}: {cyc_word} vs {got}"
-                        )
+                        assert len(got) % len(cyc_word) == 0 and got == cyc_word * (
+                            len(got) // len(cyc_word)
+                        ), f"{mode} mc FAIL L={L} p={pt}: {cyc_word} vs {got}"
                     mc_c += 1
-        print(f"[verified] mode={mode:4s}: bin={bin_c} + ter={ter_c} + multi-cycle={mc_c} = {bin_c+ter_c+mc_c} cases PASSED")
+        print(
+            f"[verified] mode={mode:4s}: bin={bin_c} + ter={ter_c} + multi-cycle={mc_c} = {bin_c + ter_c + mc_c} cases PASSED"
+        )
 
 
 def run_wikidata():
-    print("\n=== ALL 6 AUTHENTICATED WIKIDATA BLOCKS: EXACTNESS + FULL COST VECTOR (BOTH & MAX) ===")
+    print(
+        "\n=== ALL 6 AUTHENTICATED WIKIDATA BLOCKS: EXACTNESS + FULL COST VECTOR (BOTH & MAX) ==="
+    )
     with open("/tmp/mibz2-blocks/manifest.json") as f:
         manifest = json.load(f)
     for entry in manifest["blocks"]:
@@ -846,11 +876,11 @@ def run_wikidata():
             avg_cpy = st["slp_cpy_bytes"] / st["slp_cpy"] if st["slp_cpy"] else 0.0
             print(
                 f"  [{mode:4s}] EXACT! R={st['R']} | D_rounds={st['rounds']:4d} | steps={st['steps']:5d} | "
-                f"fx={st['fx_runs']} ({st['fx_runs']/r:.2f}r, nonseq={st['fx_nonseq']/r:.2f}r) | "
-                f"ux={st['ux_runs']} ({st['ux_runs']/r:.2f}r, inplace={100*st['ux_inplace']/st['ux_runs']:.1f}%) | "
-                f"tot_syms={st['tot_syms']} ({st['tot_syms']/r:.2f}r) h={st['slp_height']} | "
-                f"emit: exp={st['slp_exp']/r:.2f}r cpy={st['slp_cpy']/r:.2f}r (avg {avg_cpy:.1f}B, {100*st['slp_cpy_bytes']/st['n']:.1f}%) | "
-                f"M_p1={M_phase1/1e6:.2f}MB M_p2={M_phase2/1e6:.2f}MB"
+                f"fx={st['fx_runs']} ({st['fx_runs'] / r:.2f}r, nonseq={st['fx_nonseq'] / r:.2f}r) | "
+                f"ux={st['ux_runs']} ({st['ux_runs'] / r:.2f}r, inplace={100 * st['ux_inplace'] / st['ux_runs']:.1f}%) | "
+                f"tot_syms={st['tot_syms']} ({st['tot_syms'] / r:.2f}r) h={st['slp_height']} | "
+                f"emit: exp={st['slp_exp'] / r:.2f}r cpy={st['slp_cpy'] / r:.2f}r (avg {avg_cpy:.1f}B, {100 * st['slp_cpy_bytes'] / st['n']:.1f}%) | "
+                f"M_p1={M_phase1 / 1e6:.2f}MB M_p2={M_phase2 / 1e6:.2f}MB"
             )
 
 
@@ -863,16 +893,20 @@ def run_falsifier():
     L_fib, p_fib = bwt_encode(b)
     T_got, st = lazard_decode(L_fib, p_fib, mode="both", measure=True)
     assert T_got == b
-    print(f"  Fibonacci F_20 (n={st['n']}, r={st['r']}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs']}, ux={st['ux_runs']}, tot_syms={st['tot_syms']}, h={st['slp_height']}")
+    print(
+        f"  Fibonacci F_20 (n={st['n']}, r={st['r']}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs']}, ux={st['ux_runs']}, tot_syms={st['tot_syms']}, h={st['slp_height']}"
+    )
 
     # 2. Random binary string (n = 50,000)
     rng = random.Random(42)
-    T_rbin = bytes(rng.choice([ord('a'), ord('b')]) for _ in range(50000))
+    T_rbin = bytes(rng.choice([ord("a"), ord("b")]) for _ in range(50000))
     L_rbin, p_rbin = bwt_encode(T_rbin)
     T_got, st = lazard_decode(L_rbin, p_rbin, mode="both", measure=True)
     assert T_got == T_rbin
     r = st["r"]
-    print(f"  Random binary  (n={st['n']}, r={r}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs']/r:.2f}r, ux={st['ux_runs']/r:.2f}r, tot_syms={st['tot_syms']/r:.2f}r, h={st['slp_height']}")
+    print(
+        f"  Random binary  (n={st['n']}, r={r}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs'] / r:.2f}r, ux={st['ux_runs'] / r:.2f}r, tot_syms={st['tot_syms'] / r:.2f}r, h={st['slp_height']}"
+    )
 
     # 3. Random 64-byte alphabet (n = 50,000) — models pure GUID / high-entropy regime!
     T_r64 = bytes(rng.randint(33, 96) for _ in range(50000))
@@ -880,7 +914,9 @@ def run_falsifier():
     T_got, st = lazard_decode(L_r64, p_r64, mode="both", measure=True)
     assert T_got == T_r64
     r = st["r"]
-    print(f"  Random |S|=64  (n={st['n']}, r={r}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs']/r:.2f}r, ux={st['ux_runs']/r:.2f}r, tot_syms={st['tot_syms']/r:.2f}r, h={st['slp_height']}")
+    print(
+        f"  Random |S|=64  (n={st['n']}, r={r}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs'] / r:.2f}r, ux={st['ux_runs'] / r:.2f}r, tot_syms={st['tot_syms'] / r:.2f}r, h={st['slp_height']}"
+    )
 
     # 4. Adversarial sequential chain: 0 1 2 ... 255 (n = 256, r = 256)
     T_chain = bytes(range(256))
@@ -888,7 +924,9 @@ def run_falsifier():
     for mode in ("min", "both"):
         T_got, st = lazard_decode(L_ch, p_ch, mode=mode, measure=True)
         assert T_got == T_chain
-        print(f"  Adv chain 0..255 [{mode:4s}] (n={st['n']}, r={st['r']}): rounds={st['rounds']}, steps={st['steps']}, h={st['slp_height']}")
+        print(
+            f"  Adv chain 0..255 [{mode:4s}] (n={st['n']}, r={st['r']}): rounds={st['rounds']}, steps={st['steps']}, h={st['slp_height']}"
+        )
 
     # 5. Adversarial large chain: binary de Bruijn / long ascending chunks (repeating 0..255 with perturbations)
     # Wait: what about a 50,000-byte worst-case ascending chain?
@@ -898,7 +936,9 @@ def run_falsifier():
     L_np, p_np = bwt_encode(bytes(T_near_per))
     T_got, st = lazard_decode(L_np, p_np, mode="both", measure=True)
     assert T_got == bytes(T_near_per)
-    print(f"  Near-per 0..255 (n={st['n']}, r={st['r']}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs']}, ux={st['ux_runs']}, h={st['slp_height']}")
+    print(
+        f"  Near-per 0..255 (n={st['n']}, r={st['r']}): rounds={st['rounds']}, steps={st['steps']}, fx={st['fx_runs']}, ux={st['ux_runs']}, h={st['slp_height']}"
+    )
 
 
 if __name__ == "__main__":

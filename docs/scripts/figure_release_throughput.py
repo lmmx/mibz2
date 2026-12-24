@@ -25,7 +25,9 @@ MARKS = {
 def series(scaling, history, T):
     g = next(l for l in scaling["lineage"] if l["corpus"] == "wikidata")
     P, k, R = g["per_thread"][T], g["t975"], g["releases"]
-    pos = {r["version"]: r for r in history.get("releases", []) if r["link"] < len(history["links"])}
+    pos = {
+        r["version"]: r for r in history.get("releases", []) if r["link"] < len(history["links"])
+    }
     pts = []
     prev = None
     for i, v in enumerate(R):
@@ -36,9 +38,20 @@ def series(scaling, history, T):
         if prev is not None:
             d = P["x"][prev] - P["x"][i]
             h = k * math.sqrt(P["v"][prev] + P["v"][i])
-            step = [100 * (math.exp(d) - 1), 100 * (math.exp(d - h) - 1), 100 * (math.exp(d + h) - 1)]
-        pts.append({"v": v, "link": pos[v]["link"], "pr": history["links"][pos[v]["link"]]["pr"],
-                    "gb": [mb() / 1000, mb(-k) / 1000, mb(k) / 1000], "step": step})
+            step = [
+                100 * (math.exp(d) - 1),
+                100 * (math.exp(d - h) - 1),
+                100 * (math.exp(d + h) - 1),
+            ]
+        pts.append(
+            {
+                "v": v,
+                "link": pos[v]["link"],
+                "pr": history["links"][pos[v]["link"]]["pr"],
+                "gb": [mb() / 1000, mb(-k) / 1000, mb(k) / 1000],
+                "step": step,
+            }
+        )
         prev = i
     return g, pts
 
@@ -48,8 +61,8 @@ def main(scaling_path, history_path, T="20"):
     g, pts = series(scaling, history, T)
     n_links = len(history["links"])
     W, L, Rm = 720, 64, 24
-    top0, top1 = 40, 260          # throughput panel
-    bot0, bot1 = 300, 400         # change panel
+    top0, top1 = 40, 260  # throughput panel
+    bot0, bot1 = 300, 400  # change panel
     H = 452
     x = lambda link: L + (W - L - Rm) * link / (n_links - 1)
     gmax = math.ceil(max(p["gb"][2] for p in pts) * 2) / 2
@@ -64,32 +77,57 @@ def main(scaling_path, history_path, T="20"):
     # grids and axes
     v = gmin
     while v <= gmax + 1e-9:
-        a(f'<line class="bf-rule" x1="{L}" x2="{W - Rm}" y1="{yt(v):.1f}" y2="{yt(v):.1f}" opacity="0.4"/>')
-        a(f'<text class="bf-tm" style="font-size:13px" x="{L - 6}" y="{yt(v) + 4:.1f}" text-anchor="end">{v:.1f}</text>')
+        a(
+            f'<line class="bf-rule" x1="{L}" x2="{W - Rm}" y1="{yt(v):.1f}" y2="{yt(v):.1f}" opacity="0.4"/>'
+        )
+        a(
+            f'<text class="bf-tm" style="font-size:13px" x="{L - 6}" y="{yt(v) + 4:.1f}" text-anchor="end">{v:.1f}</text>'
+        )
         v += 0.5
-    a(f'<text class="bf-tm" style="font-size:13px" x="{L}" y="{top0 - 22}">GB/s of output, wikidata, {T} threads on one i9-10900K (modelled, 95% intervals)</text>')
+    a(
+        f'<text class="bf-tm" style="font-size:13px" x="{L}" y="{top0 - 22}">GB/s of output, wikidata, {T} threads on one i9-10900K (modelled, 95% intervals)</text>'
+    )
     for c in range(cmin, cmax + 1, 5):
-        a(f'<line class="bf-rule" x1="{L}" x2="{W - Rm}" y1="{yb(c):.1f}" y2="{yb(c):.1f}" opacity="{0.9 if c == 0 else 0.4}"/>')
+        a(
+            f'<line class="bf-rule" x1="{L}" x2="{W - Rm}" y1="{yb(c):.1f}" y2="{yb(c):.1f}" opacity="{0.9 if c == 0 else 0.4}"/>'
+        )
         if c % 10 == 0 or c == cmin:
-            a(f'<text class="bf-tm" style="font-size:13px" x="{L - 6}" y="{yb(c) + 4:.1f}" text-anchor="end">{c:+d}%</text>'.replace("+0%", "0%"))
-    a(f'<text class="bf-tm" style="font-size:13px" x="{L}" y="{bot0 - 10}">each release against the one before it</text>')
+            a(
+                f'<text class="bf-tm" style="font-size:13px" x="{L - 6}" y="{yb(c) + 4:.1f}" text-anchor="end">{c:+d}%</text>'.replace(
+                    "+0%", "0%"
+                )
+            )
+    a(
+        f'<text class="bf-tm" style="font-size:13px" x="{L}" y="{bot0 - 10}">each release against the one before it</text>'
+    )
     # guides for the marked releases
     for p in pts:
         if p["v"] in MARKS:
             gx = x(p["link"])
-            a(f'<line x1="{gx:.1f}" x2="{gx:.1f}" y1="{top0 - 6}" y2="{bot1}" style="stroke:var(--bf-green);stroke-width:1.5;stroke-dasharray:4 3"/>')
+            a(
+                f'<line x1="{gx:.1f}" x2="{gx:.1f}" y1="{top0 - 6}" y2="{bot1}" style="stroke:var(--bf-green);stroke-width:1.5;stroke-dasharray:4 3"/>'
+            )
     # releases: dotted join, whiskers, diamonds
-    a('<polyline points="' + " ".join(f'{x(p["link"]):.1f},{yt(p["gb"][0]):.1f}' for p in pts)
-      + '" style="fill:none;stroke:var(--bf-amber);stroke-width:1.5;stroke-dasharray:2 3"/>')
+    a(
+        '<polyline points="'
+        + " ".join(f"{x(p['link']):.1f},{yt(p['gb'][0]):.1f}" for p in pts)
+        + '" style="fill:none;stroke:var(--bf-amber);stroke-width:1.5;stroke-dasharray:2 3"/>'
+    )
     for p in pts:
         px = x(p["link"])
-        a(f'<line x1="{px:.1f}" x2="{px:.1f}" y1="{yt(p["gb"][1]):.1f}" y2="{yt(p["gb"][2]):.1f}" style="stroke:var(--bf-amber);stroke-width:2;opacity:0.6"/>')
+        a(
+            f'<line x1="{px:.1f}" x2="{px:.1f}" y1="{yt(p["gb"][1]):.1f}" y2="{yt(p["gb"][2]):.1f}" style="stroke:var(--bf-amber);stroke-width:2;opacity:0.6"/>'
+        )
         y0 = yt(p["gb"][0])
         a(f'<path d="M{px:.1f},{y0 - 5:.1f} l5,5 l-5,5 l-5,-5 z" style="fill:var(--bf-amber)"/>')
         if p["step"]:
             s = p["step"]
-            a(f'<line x1="{px:.1f}" x2="{px:.1f}" y1="{yb(s[1]):.1f}" y2="{yb(s[2]):.1f}" style="stroke:var(--bf-amber);stroke-width:2;opacity:0.6"/>')
-            a(f'<path d="M{px:.1f},{yb(s[0]) - 4:.1f} l4,4 l-4,4 l-4,-4 z" style="fill:var(--bf-amber)"/>')
+            a(
+                f'<line x1="{px:.1f}" x2="{px:.1f}" y1="{yb(s[1]):.1f}" y2="{yb(s[2]):.1f}" style="stroke:var(--bf-amber);stroke-width:2;opacity:0.6"/>'
+            )
+            a(
+                f'<path d="M{px:.1f},{yb(s[0]) - 4:.1f} l4,4 l-4,4 l-4,-4 z" style="fill:var(--bf-amber)"/>'
+            )
     # labels for the marked releases, at the top of the panel: the first to the left of its
     # guide, the second to its right, so they never meet
     marked = [p for p in pts if p["v"] in MARKS]
@@ -98,20 +136,32 @@ def main(scaling_path, history_path, T="20"):
         l1, l2 = MARKS[p["v"]]
         side, dx = ("end", -7) if j == 0 else ("start", 7)
         for r, line in enumerate((l1, l2)):
-            a(f'<text class="bf-t-strong" x="{px + dx:.1f}" y="{top0 + 8 + 17 * r:.1f}" text-anchor="{side}" '
-              f'style="font-size:15px;fill:var(--bf-green-ink)">{line}</text>')
+            a(
+                f'<text class="bf-t-strong" x="{px + dx:.1f}" y="{top0 + 8 + 17 * r:.1f}" text-anchor="{side}" '
+                f'style="font-size:15px;fill:var(--bf-green-ink)">{line}</text>'
+            )
     first, last = pts[0], pts[-1]
-    a(f'<text class="bf-t-strong" x="{x(first["link"]) + 8:.1f}" y="{yt(first["gb"][0]) + 18:.1f}" style="font-size:15px">{first["v"]}: {first["gb"][0]:.2f} GB/s</text>')
-    a(f'<text class="bf-t-strong" x="{x(last["link"]) - 8:.1f}" y="{yt(last["gb"][0]) - 10:.1f}" text-anchor="end" style="font-size:15px">{last["v"]}: {last["gb"][0]:.2f} GB/s</text>')
+    a(
+        f'<text class="bf-t-strong" x="{x(first["link"]) + 8:.1f}" y="{yt(first["gb"][0]) + 18:.1f}" style="font-size:15px">{first["v"]}: {first["gb"][0]:.2f} GB/s</text>'
+    )
+    a(
+        f'<text class="bf-t-strong" x="{x(last["link"]) - 8:.1f}" y="{yt(last["gb"][0]) - 10:.1f}" text-anchor="end" style="font-size:15px">{last["v"]}: {last["gb"][0]:.2f} GB/s</text>'
+    )
     # x axis: merges to master, in order, labelled by pull request
     a(f'<line class="bf-axis" x1="{L}" x2="{W - Rm}" y1="{bot1 + 4}" y2="{bot1 + 4}"/>')
     ticks = [0] + [round(f * (n_links - 1)) for f in (0.2, 0.4, 0.6, 0.8)] + [n_links - 1]
     for t in ticks:
-        a(f'<text class="bf-tm" style="font-size:13px" x="{x(t):.1f}" y="{bot1 + 20}" text-anchor="middle">#{history["links"][t]["pr"]}</text>')
-    a(f'<text class="bf-tm" style="font-size:13px" x="{(L + W - Rm) / 2:.1f}" y="{bot1 + 42}" text-anchor="middle">merges to master, in order (pull request number); each release sits at the last merge it contains</text>')
-    aria = (f"Wikidata throughput at {T} threads on an i9-10900K, release by release from {first['v']} "
-            f"({first['gb'][0]:.2f} GB/s) to {last['v']} ({last['gb'][0]:.2f} GB/s), placed by merge to master; "
-            "flat near 1.6 GB/s from 0.2.9 to 0.5.0, rising from 0.5.1, when Cells reached 20 threads.")
+        a(
+            f'<text class="bf-tm" style="font-size:13px" x="{x(t):.1f}" y="{bot1 + 20}" text-anchor="middle">#{history["links"][t]["pr"]}</text>'
+        )
+    a(
+        f'<text class="bf-tm" style="font-size:13px" x="{(L + W - Rm) / 2:.1f}" y="{bot1 + 42}" text-anchor="middle">merges to master, in order (pull request number); each release sits at the last merge it contains</text>'
+    )
+    aria = (
+        f"Wikidata throughput at {T} threads on an i9-10900K, release by release from {first['v']} "
+        f"({first['gb'][0]:.2f} GB/s) to {last['v']} ({last['gb'][0]:.2f} GB/s), placed by merge to master; "
+        "flat near 1.6 GB/s from 0.2.9 to 0.5.0, rising from 0.5.1, when Cells reached 20 threads."
+    )
     svg = f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{aria}">' + "".join(o) + "</svg>"
     print(svg)
 

@@ -4,6 +4,7 @@ The production-like operation uses integral division, one linked walk over disti
 losers and one suffix splice. The optional oracle replays and validates every
 represented cut. Counts are analytical operation counts, not machine timings.
 """
+
 import argparse
 from collections import Counter
 from itertools import product
@@ -56,7 +57,7 @@ class Geometry:
         self.width[winner] -= self.width[loser]
         self.start[other][loser] = self.start[other][winner] + self.width[winner]
         if self.mark == winner:
-            raise AssertionError('singleton marked winner cannot strictly win')
+            raise AssertionError("singleton marked winner cannot strictly win")
         self.order[other].remove(loser)
         self.order[other].insert_after(loser, winner)
         return record
@@ -114,7 +115,9 @@ class Geometry:
         for step in range(k):
             loser = visited[step % len(visited)]
             front = (loser, winner) if winner_side else (winner, loser)
-            pair_width = (self.width[loser], remaining) if winner_side else (remaining, self.width[loser])
+            pair_width = (
+                (self.width[loser], remaining) if winner_side else (remaining, self.width[loser])
+            )
             assert oracle.scalar() == (*front, *pair_width, self.mark)
             remaining -= self.width[loser]
         reduction = laps * ring_mass + partial_mass
@@ -155,55 +158,55 @@ def check(args, exhaustive=False):
             return totals
         if actual.width[x] == actual.width[y] or actual.mark in (x, y):
             assert actual.scalar() == oracle.scalar()
-            totals['ties or marked'] += 1
+            totals["ties or marked"] += 1
             continue
         k, unique, laps, side = actual.phase(oracle)
-        totals['strict unmarked visits'] += k
-        totals['strict unmarked distinct within phase'] += unique
-        totals['strict unmarked phases'] += 1
-        totals['phases with multiple visits to one loser'] += k != unique
-        totals['repeated loser visits'] += k - unique
+        totals["strict unmarked visits"] += k
+        totals["strict unmarked distinct within phase"] += unique
+        totals["strict unmarked phases"] += 1
+        totals["phases with multiple visits to one loser"] += k != unique
+        totals["repeated loser visits"] += k - unique
         if k >= 2:
-            totals['savings at 2'] += k - 1
-            totals['phases at 2'] += 1
+            totals["savings at 2"] += k - 1
+            totals["phases at 2"] += 1
         if k >= 8:
-            totals['savings at 8'] += k - 1
+            totals["savings at 8"] += k - 1
 
 
 def witnesses():
-    for j in range(3,100,2):
+    for j in range(3, 100, 2):
         h = 2 * j
         w = 3 * j + 1
         labels = list(range(2, h + 2)) + [0, 1]
-        assert gcd(3*h, w+1) == 1
+        assert gcd(3 * h, w + 1) == 1
         for altered in (False, True):
             # Ascending index is opposite the phase traversal order.
             a = [3] * h
             if altered:
                 a[-2] += 1
                 a[1] -= 1
-            params = labels, a + [1,w], h
+            params = labels, a + [1, w], h
             model, oracle = Geometry(*params), Geometry(*params)
             k, distinct, _, side = model.phase(oracle)
-            assert k == j-int(altered) and distinct == k and side == 0
+            assert k == j - int(altered) and distinct == k and side == 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('paths', nargs='*')
-    ap.add_argument('--check',action='store_true')
+    ap.add_argument("paths", nargs="*")
+    ap.add_argument("--check", action="store_true")
     opt = ap.parse_args()
     if opt.check:
         witnesses()
         total = Counter()
-        for alphabet, nmax in ((2,10),(3,7)):
-            for length in range(1,nmax+1):
+        for alphabet, nmax in ((2, 10), (3, 7)):
+            for length in range(1, nmax + 1):
                 for w in product(range(alphabet), repeat=length):
                     text = bytes(w)
-                    if (text+text).find(text,1) == length:
-                        total.update(check(initial(text),True))
-                        total['primitive words'] += 1
-        print('exhaustive', dict(total), flush=True)
+                    if (text + text).find(text, 1) == length:
+                        total.update(check(initial(text), True))
+                        total["primitive words"] += 1
+        print("exhaustive", dict(total), flush=True)
     for path in opt.paths:
         raw = Path(path).read_bytes()[:200000]
-        print(Path(path).name,dict(check(initial(rle1(raw)))),flush=True)
+        print(Path(path).name, dict(check(initial(rle1(raw)))), flush=True)

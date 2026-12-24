@@ -80,13 +80,20 @@ def plan(**kw):
 class Registration(unittest.TestCase):
     def test_valid_and_historical_demo(self):
         self.assertEqual(el.validate_registration(plan()), [])
-        demo = {"purpose": "protocol-demo", "batches": 3, "rounds_per_batch": 2, "warmups": 1,
-                "budget_seconds": 120}
+        demo = {
+            "purpose": "protocol-demo",
+            "batches": 3,
+            "rounds_per_batch": 2,
+            "warmups": 1,
+            "budget_seconds": 120,
+        }
         self.assertEqual(el.validate_registration(demo), [])
 
     def test_release_and_adoption_stay_atomic(self):
         for purpose in ("release-validation", "adoption-qualification"):
-            self.assertTrue(any("atomic" in e for e in el.validate_registration(plan(purpose=purpose))))
+            self.assertTrue(
+                any("atomic" in e for e in el.validate_registration(plan(purpose=purpose)))
+            )
 
     def test_batch_bound_investigation_and_roles_required(self):
         self.assertTrue(el.validate_registration(plan(batch_seconds=None)))
@@ -108,18 +115,29 @@ class Lifecycle(unittest.TestCase):
         return el.interpret(events, NOW, ATTEMPT, **kw)["state"]
 
     def test_running_yielded_complete(self):
-        self.assertEqual(self.state({"started": started(started_at=iso(NOW - dt.timedelta(minutes=5)))}), "running")
+        self.assertEqual(
+            self.state({"started": started(started_at=iso(NOW - dt.timedelta(minutes=5)))}),
+            "running",
+        )
         ev = {"started": started(), "batch-0000": batch(0, 20)}
         self.assertEqual(self.state(ev), "yielded")
-        ev.update({"batch-0001": batch(1, 10), "batch-0002": batch(2, 1, completeness="final"),
-                   "evidence": {"completeness": "final", "run": "cooperative/x"},
-                   "ended": {"exit": 0}})
+        ev.update(
+            {
+                "batch-0001": batch(1, 10),
+                "batch-0002": batch(2, 1, completeness="final"),
+                "evidence": {"completeness": "final", "run": "cooperative/x"},
+                "ended": {"exit": 0},
+            }
+        )
         self.assertEqual(self.state(ev), "complete")
 
     def test_premature_completion_refused(self):
         # a partial batch's archive is progress, never final evidence
-        ev = {"started": started(), "batch-0000": batch(0, 20),
-              "evidence": {"run": "cooperative/x"}}
+        ev = {
+            "started": started(),
+            "batch-0000": batch(0, 20),
+            "evidence": {"run": "cooperative/x"},
+        }
         self.assertEqual(self.state(ev), "malformed")
         ev["evidence"]["completeness"] = "final"  # still only 1/3 batches
         self.assertEqual(self.state(ev), "malformed")
@@ -140,7 +158,9 @@ class Lifecycle(unittest.TestCase):
     def test_yield_is_not_superseded_by_later_start(self):
         ev = {"started": started(), "batch-0000": batch(0, 20)}
         self.assertEqual(self.state(ev, later_start="bench-y/..."), "yielded")
-        atomic = {"started": started(cooperative=False, overdue_at=iso(NOW + dt.timedelta(hours=1)))}
+        atomic = {
+            "started": started(cooperative=False, overdue_at=iso(NOW + dt.timedelta(hours=1)))
+        }
         self.assertEqual(self.state(atomic, later_start="bench-y/..."), "superseded")
 
     def test_failure_terminates_evidence_wait(self):
@@ -151,7 +171,13 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(self.state(atomic), "recovery-required")
 
     def test_all_batches_without_publication_is_recovery(self):
-        ev = {"started": started(), **{f"batch-000{i}": batch(i, 30 - i, completeness="final" if i == 2 else "partial") for i in range(3)}}
+        ev = {
+            "started": started(),
+            **{
+                f"batch-000{i}": batch(i, 30 - i, completeness="final" if i == 2 else "partial")
+                for i in range(3)
+            },
+        }
         self.assertEqual(self.state(ev), "recovery-required")
 
     def test_suspension_and_supersession_explicit(self):
@@ -162,8 +188,10 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(el.continuation_observation("superseded")[0], "superseded")
 
     def test_waiting_is_stall_not_overrun(self):
-        ev = {"started": started(started_at=iso(NOW - dt.timedelta(hours=5))),
-              "batch-0000": batch(0, 4 * 60)}
+        ev = {
+            "started": started(started_at=iso(NOW - dt.timedelta(hours=5))),
+            "batch-0000": batch(0, 4 * 60),
+        }
         self.assertEqual(self.state(ev), "stalled")
         self.assertEqual(el.continuation_observation("stalled")[0], "waiting")
         first = {"started": started(started_at=iso(NOW - dt.timedelta(hours=1)))}
@@ -215,9 +243,12 @@ class Evidence(unittest.TestCase):
 class Clocks(unittest.TestCase):
     def test_four_clocks_and_investigation_budget(self):
         ready = NOW - dt.timedelta(minutes=40)
-        ev = {"started": started(), "batch-0000": batch(0, 25, effort=100),
-              "batch-0001": batch(1, 5, effort=100),
-              "evidence": {"published_at": iso(NOW)}}
+        ev = {
+            "started": started(),
+            "batch-0000": batch(0, 25, effort=100),
+            "batch-0001": batch(1, 5, effort=100),
+            "evidence": {"published_at": iso(NOW)},
+        }
         c = el.clocks(ev, ready)
         self.assertEqual(c["queue_delay"], 600)
         self.assertEqual(c["active_execution"], 200)
@@ -226,16 +257,19 @@ class Clocks(unittest.TestCase):
         other = {"started": started(), "batch-0000": batch(0, 3, effort=50)}
         foreign = {"started": started(investigation="explore--other"), "batch-0000": batch(0, 3)}
         atomic = {"started": started(cooperative=False), "ended": {"ended_at": iso(NOW)}}
-        spend = el.investigation_spend({"a": ev, "b": other, "c": foreign, "d": atomic},
-                                       "decoder-composition--pool")
+        spend = el.investigation_spend(
+            {"a": ev, "b": other, "c": foreign, "d": atomic}, "decoder-composition--pool"
+        )
         self.assertEqual(spend, 100 + 100 + 50 + 30 * 60)
 
     def test_strict_spend_never_under_counts(self):
         inv = "decoder-composition--pool"
-        for bad in ({"batch-0000": {"malformed": "not json"}},
-                    {"batch-0000": dict(batch(0, 3), effort_seconds=-5000)},
-                    {"batch-0000": dict(batch(0, 3), effort_seconds=float("nan"))},
-                    {"batch-0000": dict(batch(0, 3), effort_seconds="lots")}):
+        for bad in (
+            {"batch-0000": {"malformed": "not json"}},
+            {"batch-0000": dict(batch(0, 3), effort_seconds=-5000)},
+            {"batch-0000": dict(batch(0, 3), effort_seconds=float("nan"))},
+            {"batch-0000": dict(batch(0, 3), effort_seconds="lots")},
+        ):
             attempts = {"a": {"started": started(), **bad}}
             with self.assertRaises(el.LifecycleError):
                 el.investigation_spend(attempts, inv, strict=True)
@@ -245,17 +279,21 @@ class Clocks(unittest.TestCase):
         inv = "decoder-composition--pool"
         a1 = "bench-x/20261203T100000Z-" + PIN[:12]
         a2 = "bench-y/20261203T110000Z-" + PIN[:12]
-        attempts = {a2: {"started": started(investigation_budget_seconds=9000)},
-                    a1: {"started": started(investigation_budget_seconds=3000)}}
+        attempts = {
+            a2: {"started": started(investigation_budget_seconds=9000)},
+            a1: {"started": started(investigation_budget_seconds=3000)},
+        }
         self.assertEqual(el.investigation_ceiling(attempts, inv), 3000)
         self.assertIsNone(el.investigation_ceiling(attempts, "explore--none"))
 
     def test_non_finite_budgets_never_register(self):
-        for kw in ({"investigation_budget_seconds": float("nan")},
-                   {"investigation_budget_seconds": float("inf")},
-                   {"investigation_budget_seconds": 1e308},
-                   {"budget_seconds": float("nan")},
-                   {"batch_seconds": float("inf")}):
+        for kw in (
+            {"investigation_budget_seconds": float("nan")},
+            {"investigation_budget_seconds": float("inf")},
+            {"investigation_budget_seconds": 1e308},
+            {"budget_seconds": float("nan")},
+            {"batch_seconds": float("inf")},
+        ):
             self.assertTrue(el.validate_registration(plan(**kw)), kw)
         self.assertEqual(el.validate_registration(plan(investigation_budget_seconds=3600)), [])
 
@@ -271,7 +309,11 @@ class EvidenceState(unittest.TestCase):
     OTHER = "bench-y/20261203T175000Z-dddddddddddd"
 
     def final(self):
-        return {"completeness": "final", "run": "x/r-batch-0002", "roles": {"candidate": PIN, "baseline": BASE}}
+        return {
+            "completeness": "final",
+            "run": "x/r-batch-0002",
+            "roles": {"candidate": PIN, "baseline": BASE},
+        }
 
     def test_partial_progress_never_complete(self):
         ev = {"started": started(), "batch-0000": batch(0, 20), "batch-0001": batch(1, 10)}
@@ -280,27 +322,41 @@ class EvidenceState(unittest.TestCase):
         self.assertEqual(el.continuation_observation(st)[0], "waiting")
 
     def test_final_complete_ready_without_archives(self):
-        ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
-              "evidence": self.final()}
+        ev = {
+            "started": started(),
+            **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+            "evidence": self.final(),
+        }
         st, a, evd = el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW)
         self.assertEqual((st, a), ("complete", ATTEMPT))
         self.assertEqual(evd["completeness"], "final")
 
     def test_an_exploratory_attempt_leaves_the_production_run_owed(self):
         for where in ("started", "evidence"):
-            ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
-                  "evidence": self.final()}
+            ev = {
+                "started": started(),
+                **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+                "evidence": self.final(),
+            }
             ev[where] = {**ev[where], "lane": "exploratory"}
-            self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW), (None, None, None), where)
-        plain = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
-                 "evidence": self.final()}
+            self.assertEqual(
+                el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW), (None, None, None), where
+            )
+        plain = {
+            "started": started(),
+            **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+            "evidence": self.final(),
+        }
         labelled = {**plain, "started": {**plain["started"], "lane": "exploratory"}}
         got = el.evidence_state({ATTEMPT: labelled, self.A2: plain}, "bench-x", PIN, NOW)
         self.assertEqual(got[:2], ("complete", self.A2))  # the production attempt still counts
 
     def test_baseline_pin_never_candidate_evidence(self):
-        ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
-              "evidence": self.final()}
+        ev = {
+            "started": started(),
+            **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+            "evidence": self.final(),
+        }
         self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW), (None, None, None))
         st, _, _ = el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW, role="baseline")
         self.assertEqual(st, "complete")
@@ -308,8 +364,12 @@ class EvidenceState(unittest.TestCase):
     def test_recovered_final_publication_after_failed_submit_is_complete(self):
         rows = {f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)}
         rows["batch-0002"]["completeness"] = "final"
-        ev = {"started": started(), **rows, "ended": {"exit": 1},
-              "evidence": {**self.final(), "registration": REG}}
+        ev = {
+            "started": started(),
+            **rows,
+            "ended": {"exit": 1},
+            "evidence": {**self.final(), "registration": REG},
+        }
         res = el.interpret(ev, NOW, ATTEMPT)
         self.assertEqual(res["state"], "complete")
         self.assertIn("recovered after exit 1", res["detail"])
@@ -320,8 +380,11 @@ class EvidenceState(unittest.TestCase):
 
     def test_dispatched_pin_speaks_as_candidate_unless_registered_otherwise(self):
         src = "e" * 40  # the ready pin the plan is frozen in cannot name itself
-        ev = {"started": started(pin=src), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
-              "evidence": self.final()}
+        ev = {
+            "started": started(pin=src),
+            **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+            "evidence": self.final(),
+        }
         for pin in (src, PIN):
             self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", pin, NOW)[0], "complete")
         self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW)[0], None)
@@ -332,8 +395,11 @@ class EvidenceState(unittest.TestCase):
         failed = {"started": started(cooperative=False, roles=None), "ended": {"exit": 1}}
         st, _, _ = el.evidence_state({ATTEMPT: failed}, "bench-x", PIN, NOW)
         self.assertEqual(el.continuation_observation(st)[0], "failed")
-        rerun = {"started": started(cooperative=False, roles=None,
-                                    started_at=iso(NOW - dt.timedelta(minutes=29)))}
+        rerun = {
+            "started": started(
+                cooperative=False, roles=None, started_at=iso(NOW - dt.timedelta(minutes=29))
+            )
+        }
         st, a, _ = el.evidence_state({ATTEMPT: failed, self.A2: rerun}, "bench-x", PIN, NOW)
         self.assertEqual((st, a), ("running", self.A2))
 
@@ -347,11 +413,15 @@ class EvidenceState(unittest.TestCase):
         self.assertEqual(st, "superseded")
 
     def test_unreadable_start_is_malformed_not_absent(self):
-        st, _, _ = el.evidence_state({ATTEMPT: {"started": {"malformed": "x"}}}, "bench-x", PIN, NOW)
+        st, _, _ = el.evidence_state(
+            {ATTEMPT: {"started": {"malformed": "x"}}}, "bench-x", PIN, NOW
+        )
         self.assertEqual(st, "malformed")
 
     def test_investigation_owner(self):
-        self.assertEqual(el.investigation_owner("decoder-composition--pool"), ("decoder-composition", "pool"))
+        self.assertEqual(
+            el.investigation_owner("decoder-composition--pool"), ("decoder-composition", "pool")
+        )
         self.assertEqual(el.investigation_owner("explore"), ("explore", None))
         for bad in ("a--b--c", "a---b", "A--b", ""):
             with self.assertRaises(el.LifecycleError):

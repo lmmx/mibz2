@@ -375,8 +375,12 @@ exit 0
         hook_file = self.tmp / "hook.sh"
         hook_file.write_text(hook)
         r = self.run_queue(
-            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev),
-            FAKE_HOOK=str(hook_file) if hook else "", **env,
+            "--repo",
+            str(self.a.ws),
+            BATCH_LOG=str(log),
+            QUEUE_DEV=str(self.a.dev),
+            FAKE_HOOK=str(hook_file) if hook else "",
+            **env,
         )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return (log.read_text().splitlines() if log.exists() else []), r.stdout
@@ -392,7 +396,9 @@ arrive() {
     def test_fresh_cooperative_arrivals_cannot_starve_pending_work(self):
         # Fifth-assessment counterexample: each fresh arrival yields. Previously every yield
         # restored the fresh allowance (A1 F1 F2 F3 F4 ...); now A advances every other turn.
-        hook = self.ARRIVE + r"""
+        hook = (
+            self.ARRIVE
+            + r"""
 if ((n == 1)); then
   case $recipe in
     coop-a) arrive coop-f1 ;;
@@ -400,9 +406,12 @@ if ((n == 1)); then
   esac
 fi
 """
+        )
         self.coop_queue(["coop-a master long cooperative"], ["coop-a"])
         turns, _ = self.coop_run(hook)
-        self.assertEqual(turns[:7], ["coop-a", "coop-f1", "coop-a", "coop-f2", "coop-f1", "coop-f3", "coop-a"])
+        self.assertEqual(
+            turns[:7], ["coop-a", "coop-f1", "coop-a", "coop-f2", "coop-f1", "coop-f3", "coop-a"]
+        )
         for name in ("coop-a", "coop-f1", "coop-f2", "coop-f3", "coop-f4"):
             self.assertEqual(turns.count(name), 3, turns)
         # between two fresh admissions while work is pending there is always an advancement
@@ -430,7 +439,9 @@ fi
         self.assertEqual(turns, ["coop-a", "short1", "coop-a", "unknown1", "coop-a", "long1"])
 
     def test_legacy_order_without_pending_cooperative_work(self):
-        self.coop_queue(["long1 master expect=60m a", "short1 master expect=1m b"], ["long1", "short1"])
+        self.coop_queue(
+            ["long1 master expect=60m a", "short1 master expect=1m b"], ["long1", "short1"]
+        )
         turns, _ = self.coop_run()
         self.assertEqual(turns, ["long1", "short1"])
 
@@ -455,7 +466,9 @@ fi
 if [[ $recipe == short1 ]]; then git tag hold/coop-a && git push -q origin hold/coop-a; fi
 """
         self.coop_queue(
-            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+            ["coop-a master cooperative", "short1 master short"],
+            ["coop-a", "short1"],
+            receipts=True,
         )
         turns, out = self.coop_run(hook)
         self.assertEqual(turns, ["coop-a", "short1"])
@@ -480,7 +493,9 @@ if [[ $recipe == short1 ]]; then
 fi
 """
         self.coop_queue(
-            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+            ["coop-a master cooperative", "short1 master short"],
+            ["coop-a", "short1"],
+            receipts=True,
         )
         turns, out = self.coop_run(hook)
         self.assertIn("suspended between batches (moved)", out)
@@ -537,24 +552,38 @@ fi
         self.a.ready("a1", "a2")
         probe = lambda current: subprocess.run(
             ["bash", str(HERE / "run-queue.sh"), "--waiting-probe"],
-            cwd=self.tmp, capture_output=True, text=True, timeout=120,
-            env={**self.env, "WORKSTATION_QUEUE_REPOS": f"{self.a.ws}\n",
-                 "WORKSTATION_QUEUE_CURRENT": current},
+            cwd=self.tmp,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env={
+                **self.env,
+                "WORKSTATION_QUEUE_REPOS": f"{self.a.ws}\n",
+                "WORKSTATION_QUEUE_CURRENT": current,
+            },
         )
         r = probe(f"{self.a.ws} a1 {self.a.head}")
-        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [f"alpha a2 {self.a.head}"]), r.stderr)
+        self.assertEqual(
+            (r.returncode, r.stdout.splitlines()), (0, [f"alpha a2 {self.a.head}"]), r.stderr
+        )
         git(self.a.dev, "tag", "hold/a2", env=self.env)
         git(self.a.dev, "push", "-q", "origin", "refs/tags/hold/a2", env=self.env)
         r = probe(f"{self.a.ws} a1 {self.a.head}")
         self.assertEqual((r.returncode, r.stdout), (1, ""), r.stderr)
         # a different pin of the same recipe is not the asking attempt
         r = probe(f"{self.a.ws} a1 {'f' * 40}")
-        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [f"alpha a1 {self.a.head}"]), r.stderr)
+        self.assertEqual(
+            (r.returncode, r.stdout.splitlines()), (0, [f"alpha a1 {self.a.head}"]), r.stderr
+        )
 
     def test_waiting_probe_cannot_tell_without_its_repositories(self):
         r = subprocess.run(
             ["bash", str(HERE / "run-queue.sh"), "--waiting-probe"],
-            cwd=self.tmp, env=self.env, capture_output=True, text=True, timeout=60,
+            cwd=self.tmp,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertEqual(r.stdout, "")
@@ -856,7 +885,6 @@ class IdleDiagnostics(ScratchRepos):
         self.assertNotIn("Could not read from remote repository", out)  # git's own lines, once only
 
 
-
 class OverrunObserver(ScratchRepos):
     """Exact-pin observations on scratch remotes; no workstation execution or dispatch."""
 
@@ -876,8 +904,11 @@ class OverrunObserver(ScratchRepos):
 
     def observe(self, seconds="5"):
         return self.run_queue(
-            "--repo", str(self.a.ws), FAKE_JUST_SLEEP=seconds,
-            AWAIT_SUBMIT_WATCH_POLL="1", WORKSTATION_OVERRUN_FACTOR="2",
+            "--repo",
+            str(self.a.ws),
+            FAKE_JUST_SLEEP=seconds,
+            AWAIT_SUBMIT_WATCH_POLL="1",
+            WORKSTATION_OVERRUN_FACTOR="2",
             AWAIT_SUBMIT_RETRY_SECS="0",
         )
 
@@ -899,11 +930,23 @@ class OverrunObserver(ScratchRepos):
         self.assertIn(f"`a1` at `{self.a.head}`", body)
         self.assertIn("execution or finalisation unresolved", body)
         self.assertIn("observation, not a scientific verdict", body)
-        self.assertEqual(git(self.a.dev, "ls-remote", "origin", "refs/tags/ready/a1").split()[0], self.a.head)
+        self.assertEqual(
+            git(self.a.dev, "ls-remote", "origin", "refs/tags/ready/a1").split()[0], self.a.head
+        )
         local = self.local_reports()[0]
         again = subprocess.run(
-            ["python3", str(self.a.dev / "frontier/tools/swarm.py"), "incidents", "record", str(local)],
-            cwd=self.a.ws, env=self.env, capture_output=True, text=True, timeout=30,
+            [
+                "python3",
+                str(self.a.dev / "frontier/tools/swarm.py"),
+                "incidents",
+                "record",
+                str(local),
+            ],
+            cwd=self.a.ws,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         self.assertEqual(len(self.remote_reports()), 1)
@@ -929,9 +972,9 @@ class OverrunObserver(ScratchRepos):
     def test_observed_wrapper_return_separates_publication_from_execution(self):
         self.prepare()
         (self.a.dev / "bench/receipt.sh").write_text(
-            '#!/bin/bash\nif [[ $1 == start ]]; then\n'
+            "#!/bin/bash\nif [[ $1 == start ]]; then\n"
             ' echo "$2/20261201T191440Z-${3:0:12} 2026-12-01T19:14:40Z"\n'
-            'elif [[ $1 == end ]]; then sleep 5; fi\n'
+            "elif [[ $1 == end ]]; then sleep 5; fi\n"
         )
         queue = self.a.dev / "bench/workstation-queue.txt"
         queue.write_text("# receipts: evidence\n" + queue.read_text())

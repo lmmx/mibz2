@@ -21,6 +21,7 @@ max(0, 1 - sum of misses). A sensitivity doubles every cell's tau.
 
     python -I plan.py links.jsonl menu.json out.json
 """
+
 import json, math, sys
 import numpy as np
 from scipy import stats
@@ -28,7 +29,9 @@ from scipy import stats
 HARNESS = {69, 74, 219, 290, 298, 326}  # neutral links whose merge changed examples/ab.rs
 CORPORA = ("onebyte", "pattern", "random", "records", "runs", "text", "wikidata")
 DELTA = math.log(1.02 / 1.005)
-PER_ROUND_MIN = 963.04 / 2880  # nine shards' measurement minutes a round, at the pilot's pace (§2.9)
+PER_ROUND_MIN = (
+    963.04 / 2880
+)  # nine shards' measurement minutes a round, at the pilot's pace (§2.9)
 SETUP = 15 * 9
 
 
@@ -37,15 +40,22 @@ def dl(y, v):
     w = 1 / v
     mu = (w * y).sum() / w.sum()
     q = (w * (y - mu) ** 2).sum()
-    c = w.sum() - (w ** 2).sum() / w.sum()
+    c = w.sum() - (w**2).sum() / w.sum()
     return max(0.0, (q - (len(y) - 1)) / c), float(np.sqrt(np.var(y, ddof=1)))
 
 
 def main():
     links = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
     menu = json.load(open(sys.argv[2]))["cells"]
-    neutral = [x for x in links if str(x["bench"]).startswith("3.") and x["balanced"] and x["decoder"] is False
-               and x["rounds"] == 10 and x["cores"] == 4]
+    neutral = [
+        x
+        for x in links
+        if str(x["bench"]).startswith("3.")
+        and x["balanced"]
+        and x["decoder"] is False
+        and x["rounds"] == 10
+        and x["cores"] == 4
+    ]
     sets = {"strict": [x for x in neutral if x["pr"] not in HARNESS], "all": neutral}
     out = {"links": {k: [x["pr"] for x in v] for k, v in sets.items()}, "cells": {}, "plan": {}}
     lrv = {c: max(b["lrv"] for b in v["batches"]) for c, v in menu.items()}
@@ -57,8 +67,11 @@ def main():
                     vs = [x["change"][c][t][m][1] ** 2 / 10 for x in S]
                     tau2, sdy = dl(ys, vs)
                     out["cells"].setdefault(f"{c}/{t}/{m}", {})[name] = {
-                        "tau": math.sqrt(tau2), "sd_link_means": sdy, "median_within_se": float(np.median(np.sqrt(vs))),
-                        "n": len(ys)}
+                        "tau": math.sqrt(tau2),
+                        "sd_link_means": sdy,
+                        "median_within_se": float(np.median(np.sqrt(vs))),
+                        "n": len(ys),
+                    }
     for name in list(sets) + ["strict_tau_x2"]:
         base = "strict" if name == "strict_tau_x2" else name
         mult = 2.0 if name == "strict_tau_x2" else 1.0
@@ -72,19 +85,31 @@ def main():
                     miss += 1 - p
                     worst = min(worst, (p, cell))
                 minutes = k * (SETUP + PER_ROUND_MIN * R)
-                out["plan"][f"{name} R{R} k{k}"] = {"lower": max(0.0, 1 - miss), "min": worst[0], "limiting": worst[1],
-                                                    "runner_minutes": minutes}
+                out["plan"][f"{name} R{R} k{k}"] = {
+                    "lower": max(0.0, 1 - miss),
+                    "min": worst[0],
+                    "limiting": worst[1],
+                    "runner_minutes": minutes,
+                }
     json.dump(out, open(sys.argv[3], "w"), indent=1)
     for name in list(sets) + ["strict_tau_x2"]:
         if name in sets:
             taus = sorted((e[name]["tau"], c) for c, e in out["cells"].items())
-            print(f"{name}: {len(sets[name])} links; tau median {taus[21][0]:.4f}, max {taus[-1][0]:.4f} ({taus[-1][1]}); "
-                  f"top: {[(c, round(t, 4)) for t, c in taus[-5:]]}")
+            print(
+                f"{name}: {len(sets[name])} links; tau median {taus[21][0]:.4f}, max {taus[-1][0]:.4f} ({taus[-1][1]}); "
+                f"top: {[(c, round(t, 4)) for t, c in taus[-5:]]}"
+            )
         else:
             print(name + ": the strict set's tau doubled (a sensitivity, not a bound)")
         print("  R \\ k | " + " | ".join(f"k{k}" for k in (4, 6, 8, 12)))
         for R in (240, 480, 960, 1440, 2880):
-            print(f"  R{R} | " + " | ".join(f"{out['plan'][f'{name} R{R} k{k}']['lower']:.3f} ({out['plan'][f'{name} R{R} k{k}']['runner_minutes']:.0f} min)" for k in (4, 6, 8, 12)))
+            print(
+                f"  R{R} | "
+                + " | ".join(
+                    f"{out['plan'][f'{name} R{R} k{k}']['lower']:.3f} ({out['plan'][f'{name} R{R} k{k}']['runner_minutes']:.0f} min)"
+                    for k in (4, 6, 8, 12)
+                )
+            )
 
 
 if __name__ == "__main__":

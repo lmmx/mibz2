@@ -108,7 +108,10 @@ def changed_pages(base):
     """The site paths of the pages whose sources differ from git revision base."""
     names = subprocess.run(
         ["git", "diff", "--name-only", f"{base}...HEAD", "--", "docs/site", "zensical.toml"],
-        cwd=ROOT, capture_output=True, text=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.split()
     pages = set()
     for name in names:
@@ -153,14 +156,25 @@ def look(browser, url, out, viewport, theme):
     # calls api.github.com, which rate-limits and is not the page. A rate-limited call can
     # also come back without CORS headers, so it shows only as a console error and a failed
     # request: those are not the page either.
-    page.on("console", lambda m: m.type == "error" and not m.text.startswith("Failed to load resource")
-            and "api.github.com" not in m.text
-            and problems.append(f"console error: {m.text[:200]}"))
+    page.on(
+        "console",
+        lambda m: m.type == "error"
+        and not m.text.startswith("Failed to load resource")
+        and "api.github.com" not in m.text
+        and problems.append(f"console error: {m.text[:200]}"),
+    )
     page.on("pageerror", lambda e: problems.append(f"uncaught exception: {str(e)[:200]}"))
-    page.on("requestfailed", lambda r: "api.github.com" not in r.url
-            and problems.append(f"request failed: {r.url} ({r.failure})"))
-    page.on("response", lambda r: r.status >= 400 and "api.github.com" not in r.url
-            and problems.append(f"HTTP {r.status}: {r.url}"))
+    page.on(
+        "requestfailed",
+        lambda r: "api.github.com" not in r.url
+        and problems.append(f"request failed: {r.url} ({r.failure})"),
+    )
+    page.on(
+        "response",
+        lambda r: r.status >= 400
+        and "api.github.com" not in r.url
+        and problems.append(f"HTTP {r.status}: {r.url}"),
+    )
     page.goto(url, wait_until="networkidle")
     page.evaluate("document.fonts.ready")
     problems += page.evaluate(CHECKS)
@@ -177,7 +191,8 @@ def look(browser, url, out, viewport, theme):
             part = chr(97 + j) if len(slices) <= 26 else chr(97 + j // 26) + chr(97 + j % 26)
             shot = out / f"{i:02d}{part if end - start > SLICE else ''}-{names[i][:48]}.png"
             page.screenshot(
-                path=shot, full_page=True,
+                path=shot,
+                full_page=True,
                 clip={"x": 0, "y": y, "width": width, "height": min(SLICE, end - y)},
             )
             shots.append(shot)
@@ -218,7 +233,7 @@ def main():
             report.append(f"\n## {path or '/'}\n")
             for viewport in VIEWPORTS:
                 for theme in THEMES:
-                    slug = (path.strip("/").replace("/", "_") or "home")
+                    slug = path.strip("/").replace("/", "_") or "home"
                     problems, shots = look(
                         browser, base + path, out / slug / f"{viewport}-{theme}", viewport, theme
                     )

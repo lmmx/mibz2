@@ -11,13 +11,18 @@ evidence: docs/notebook/2026-12-23-opt-in-heavy-ci/; tests/test_ci_gate.py; .git
 
 **Also repaired:** the site preview, whose action ignores `labeled` and so deployed nothing. And cells-gap.yml had last run on 24 November and failed on master since `just submit` began passing an absolute path. Its test now compares the file, not the spelling.
 
-**Exceptions kept** (owner, 24 December 2026): a macOS job that no project step of ran, a queue-only diff, and a blog-only diff's `look` and preview. The gate shows each as `excepted`, never validated. A failure at the head stands until that job passes, whatever was re-run or unlabelled since. The queue's own test and `check_prose.py` are run by the gate, not taken on trust. Workstation admission reads none of it; tests run its own code on the same heads.
+**Exceptions kept** (owner, 24 December 2026): a macOS job that no project step of ran, a queue-only diff, and a blog-only diff's `look` and preview. The gate shows each as `excepted`, never validated. A failure at the head, whatever started its run, stands until that job passes in the pull request's own run. The queue's own test and `check_prose.py` are run by the gate, not taken on trust. Workstation admission reads none of it; tests run its own code on the same heads.
 
 **Replaced:** jobs argued to be out of reach are omitted by the classifier, and content that CI passed at another head is checked again.
 
-**The runbook:** `frontier/OPERATIONS.md` is on research-ci-scope's lease because that lease was recovered from #3933's diff; its card does not list it. No command drops one path from a review lease. An integrator took it at 01:14 UTC on 24 December, so the edit waits for that lease to be finished or yielded. If yielded, `take-review` lets this session make the edit as the path's owner and yield it back. The exact text is in #3955's description. It leaves #3933's own line alone, and the two merge cleanly in either order.
+**The runbook:** `frontier/OPERATIONS.md` is on research-ci-scope's lease because that lease was recovered from #3933's diff; its card does not list it. No command drops one path from a review lease. #3933's reviewer parked it at 01:27 UTC on 24 December with a repair that needs another reviewer. So this session took it with `take-review` at 01:28, made this edit as the path's owner, and yielded it once pushed. It has not reviewed #3933. #3933's own line is left alone, and the two merge cleanly in either order.
 
-**What's next:** that edit, before this merges. Independent review at the exact head. After landing: relabel pull requests in flight, check one research-only head live, and add the "after" latency to the notebook.
+**First independent review** (6489426604, at f2193a60, not fit; all repaired):
+- `coord.py checks` took `.github` and `frontier/tools` out of master but not `bench`, which #3933's classifier imports. Every research note would have needed the full suite. My own trial of #3933 had run from a whole checkout. A test now classifies from the real extraction.
+- A failure in a dispatched run, or another pull request's, at the same head was in no row.
+- A base changed by deleting the branch below was not seen; and "ask again" was the wrong remedy for a workflow changed on master.
+
+**What's next:** the final exact-head review. After landing: pull requests in flight merge master, push, then ask with the label (their merge refs still hold workflows that do not listen for it), check one research-only head live, and add the "after" latency to the notebook.
 
 **Caveats:**
 - Editing ab-recipe-validation.yml changes every recipe's key once, so each is validated again once.

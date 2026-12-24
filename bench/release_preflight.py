@@ -77,8 +77,14 @@ SEMVER_TAG_RE = re.compile(r"^(?:v|py-)([0-9]+)\.([0-9]+)\.([0-9]+)$")
 # but the rest of parallel.rs is worker implementation.
 WORKER_TRIM_FILE = "src/parallel.rs"
 WORKER_TRIM_CONSTANTS = (
-    "TRIMMED_WORKERS", "TRIMMED_AT_EIGHT", "TRIMMED_AT_SIX", "TRIMMED_AT_FOUR",
-    "UNPINNED_FROM_TEN", "UNPINNED_AT_SIX", "UNPINNED_AT_FOUR", "UNPINNED_LAZY_FROM",
+    "TRIMMED_WORKERS",
+    "TRIMMED_AT_EIGHT",
+    "TRIMMED_AT_SIX",
+    "TRIMMED_AT_FOUR",
+    "UNPINNED_FROM_TEN",
+    "UNPINNED_AT_SIX",
+    "UNPINNED_AT_FOUR",
+    "UNPINNED_LAZY_FROM",
 )
 MEASUREMENT_CONTRACT = "paired-i9-v1"
 
@@ -176,8 +182,16 @@ CHECK_ONLY_WORKFLOWS = release_inputs.CHECK_ONLY_WORKFLOWS
 
 def _changed_paths(repo: Path, before: str, after: str) -> list[str]:
     rc, raw = _git(
-        repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z",
-        before, after, "--", binary=True,
+        repo,
+        "diff",
+        "--name-only",
+        "--no-renames",
+        "--no-ext-diff",
+        "-z",
+        before,
+        after,
+        "--",
+        binary=True,
     )
     if rc or not isinstance(raw, bytes):
         raise PreflightError(f"cannot diff {before[:12]}..{after[:12]}")
@@ -501,8 +515,13 @@ def judge_runs(
 
     # Peak RSS memory policy (PERFORMANCE-POLICY.md §2 rule 4, amended 14 December 2026)
     substantial = sorted(
-        (c for c in cells.values()
-         if c["primary"] and c["wall_hi95"] < 1.0 and 1.0 - c["wall_ratio"] >= RSS_TRADEOFF_MIN_WALL_GAIN),
+        (
+            c
+            for c in cells.values()
+            if c["primary"]
+            and c["wall_hi95"] < 1.0
+            and 1.0 - c["wall_ratio"] >= RSS_TRADEOFF_MIN_WALL_GAIN
+        ),
         key=lambda c: c["wall_ratio"],
     )
     for cell in cells.values():
@@ -523,7 +542,8 @@ def judge_runs(
             )
             continue
         why = (
-            f"above {RSS_TRADEOFF_MAX_MB:.0f} MiB per process" if substantial
+            f"above {RSS_TRADEOFF_MAX_MB:.0f} MiB per process"
+            if substantial
             else f"no primary corpus >= {RSS_TRADEOFF_MIN_WALL_GAIN:.0%} faster beyond noise at any cell"
         )
         memory_failures.append(
@@ -860,7 +880,11 @@ def resolve_previous_release_tag(
 
     def chosen(version, tag, sha):
         if version in conflicts:
-            return None, None, f"release {'.'.join(map(str, version))} has conflicting v/py tag commits"
+            return (
+                None,
+                None,
+                f"release {'.'.join(map(str, version))} has conflicting v/py tag commits",
+            )
         return tag, sha, None
 
     rc_sh, sh_out = _git(repo, "rev-parse", "--is-shallow-repository")
@@ -1051,7 +1075,14 @@ def _parse_receipt_fields(text: str) -> dict[str, str]:
 def find_preflight_receipts(repo: Path, head_ref: str = "HEAD") -> list[dict]:
     """Read committed preflight receipts from `frontier/deltas/*.md` at `head_ref`."""
     rc, listing = _git(
-        repo, "grep", "-l", "-F", "preflight_candidate", head_ref, "--", "frontier/deltas",
+        repo,
+        "grep",
+        "-l",
+        "-F",
+        "preflight_candidate",
+        head_ref,
+        "--",
+        "frontier/deltas",
     )
     if rc == 1:
         return []
@@ -1096,14 +1127,16 @@ def _live_release_needs_louis(repo: Path, head_ref: str = "HEAD") -> list[str]:
     return blocked
 
 
-def _pinned_release_claim(repo: Path, records_ref: str, candidate: str, tag: str, bump: str) -> list[str]:
+def _pinned_release_claim(
+    repo: Path, records_ref: str, candidate: str, tag: str, bump: str
+) -> list[str]:
     """Bind publication to the current release claim and any recorded supersession."""
     match = SEMVER_TAG_RE.fullmatch(tag)
     assert match is not None
     version = list(map(int, match.groups()))
     index = {"major": 0, "minor": 1, "patch": 2}[bump]
     version[index] += 1
-    version[index + 1:] = [0] * (2 - index)
+    version[index + 1 :] = [0] * (2 - index)
     previous_version = ".".join(match.groups())
     for manifest, field in (("Cargo.toml", "package"), ("pyproject.toml", "project")):
         rc, source = _git(repo, "show", f"{candidate}:{manifest}")
@@ -1117,7 +1150,12 @@ def _pinned_release_claim(repo: Path, records_ref: str, candidate: str, tag: str
             return [f"{manifest} at {candidate} must carry the base version {previous_version}"]
     expected = "release-" + "-".join(map(str, version))
     rc, paths = _git(
-        repo, "ls-tree", "-r", "--name-only", records_ref, "--",
+        repo,
+        "ls-tree",
+        "-r",
+        "--name-only",
+        records_ref,
+        "--",
         "frontier/claims",
     )
     if rc or not isinstance(paths, str):
@@ -1126,7 +1164,9 @@ def _pinned_release_claim(repo: Path, records_ref: str, candidate: str, tag: str
     live_claims = []
     for path in paths.splitlines():
         claim = PurePosixPath(path).stem
-        if not path.endswith(".toml") or not (claim == expected or claim.startswith(expected + "-")):
+        if not path.endswith(".toml") or not (
+            claim == expected or claim.startswith(expected + "-")
+        ):
             continue
         rc, body = _git(repo, "show", f"{records_ref}:{path}")
         if rc or not isinstance(body, str):
@@ -1201,7 +1241,9 @@ def _only_trim_parameters_changed(repo: Path, before: str, after: str) -> bool:
     rc_old, old = _git(repo, "show", f"{before}:{WORKER_TRIM_FILE}")
     rc_new, new = _git(repo, "show", f"{after}:{WORKER_TRIM_FILE}")
     return (
-        rc_old == rc_new == 0 and isinstance(old, str) and isinstance(new, str)
+        rc_old == rc_new == 0
+        and isinstance(old, str)
+        and isinstance(new, str)
         and without_trims(old) == without_trims(new)
     )
 
@@ -1372,7 +1414,14 @@ def verify_release(
         )
         if rc_fm != 0:
             problems.append(f"cannot fetch {remote}/master: {fm_out}")
-        rc_ft, ft_out = _git(repo, "fetch", "-q", remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
+        rc_ft, ft_out = _git(
+            repo,
+            "fetch",
+            "-q",
+            remote,
+            "+refs/tags/v*:refs/tags/v*",
+            "+refs/tags/py-*:refs/tags/py-*",
+        )
         if rc_ft != 0:
             problems.append(f"cannot fetch release tags from {remote}: {ft_out}")
 
@@ -1403,7 +1452,9 @@ def verify_release(
 
     # 3. Publish against the current stable release only. A newer release is
     # an eligibility change even when the older physical result is still valid.
-    resolved_tag, base_sha, tag_err = resolve_previous_release_tag(repo, head_sha, base_tag=base_tag)
+    resolved_tag, base_sha, tag_err = resolve_previous_release_tag(
+        repo, head_sha, base_tag=base_tag
+    )
     if tag_err or not resolved_tag or not base_sha:
         problems.append(tag_err or "cannot resolve previous release tag")
     elif candidate is not None:
@@ -1638,7 +1689,9 @@ def verify_release(
         )
 
     recorded_outcome = verdict.get("recorded_outcome")
-    if (verdict.get("measurement_contract") or recorded_outcome) and recorded_outcome != "VALID PASS":
+    if (
+        verdict.get("measurement_contract") or recorded_outcome
+    ) and recorded_outcome != "VALID PASS":
         recal_problems.append(f"archived measurement outcome is {recorded_outcome or 'missing'}")
     all_probs = (
         recal_problems
@@ -1866,7 +1919,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
     if rc_st != 0 or (isinstance(st_out, str) and st_out.strip()):
         raise PreflightError("checkout has uncommitted changes or untracked files")
 
-    _git(repo, "fetch", "-q", args.remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
+    _git(
+        repo,
+        "fetch",
+        "-q",
+        args.remote,
+        "+refs/tags/v*:refs/tags/v*",
+        "+refs/tags/py-*:refs/tags/py-*",
+    )
     rc_runner, runner_commit = _git(repo, "rev-parse", "--verify", "HEAD^{commit}")
     if rc_runner or not isinstance(runner_commit, str) or not SHA40_RE.fullmatch(runner_commit):
         raise PreflightError("cannot resolve the measurement runner checkout")
@@ -1945,7 +2005,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
         corpora_dir.mkdir()
         text_source = generate_corpora(built["candidate"], corpora_dir, out)
 
-        wiki_spec = json.loads((dirs["candidate"] / "bench/wikidata.json").read_text(encoding="utf-8"))
+        wiki_spec = json.loads(
+            (dirs["candidate"] / "bench/wikidata.json").read_text(encoding="utf-8")
+        )
         win_dir = repo / wiki_spec["windows_dir"]
         if not list(win_dir.glob("*.bin")):
             _git(
@@ -2163,7 +2225,17 @@ def check_version_bump(repo: Path, before: str, version: str) -> None:
         "bench/moonshot/Cargo.lock",
         "bench/composition-transfer/driver/Cargo.lock",
     }
-    rc, raw = _git(repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", before, "--", binary=True)
+    rc, raw = _git(
+        repo,
+        "diff",
+        "--name-only",
+        "--no-renames",
+        "--no-ext-diff",
+        "-z",
+        before,
+        "--",
+        binary=True,
+    )
     if rc or not isinstance(raw, bytes):
         raise PreflightError(f"cannot inspect the version bump against {before}")
     changed = {os.fsdecode(path) for path in raw.split(b"\0") if path}
@@ -2184,7 +2256,8 @@ def check_version_bump(repo: Path, before: str, version: str) -> None:
             new[field]["version"] = old[field]["version"]
         else:
             previous_versions = [
-                pkg["version"] for pkg in old["package"]
+                pkg["version"]
+                for pkg in old["package"]
                 if pkg["name"] == "mibz2" and "source" not in pkg
             ]
             for pkg in new["package"]:
@@ -2192,7 +2265,8 @@ def check_version_bump(repo: Path, before: str, version: str) -> None:
                 if pkg["name"] == "mibz2" and local:
                     if path == "uv.lock":
                         previous_versions = [
-                            item["version"] for item in old["package"]
+                            item["version"]
+                            for item in old["package"]
                             if item["name"] == "mibz2" and item.get("source") == pkg.get("source")
                         ]
                     if len(previous_versions) != 1 or pkg.get("version") != version:

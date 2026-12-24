@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Adversarial Referee Audit of Investigator Gamma: Phi_BWT, Hairpin PermPC, and MF-BSE."""
+
 import random
 import sys
 import subprocess
@@ -72,8 +73,12 @@ def audit_phi_bwt():
         for t in [2, 4, 6]:
             M_side = (t + 1) * N
             for b in [2, 3]:
-                L_dig = max(1, (M_side - 1).bit_length()) if b == 2 else (1 if M_side <= b else (2 if M_side <= b*b else 3))
-                while b ** L_dig < M_side:
+                L_dig = (
+                    max(1, (M_side - 1).bit_length())
+                    if b == 2
+                    else (1 if M_side <= b else (2 if M_side <= b * b else 3))
+                )
+                while b**L_dig < M_side:
                     L_dig += 1
                 for K in [1, 2, 3]:
                     ref_C = None
@@ -118,7 +123,9 @@ def audit_phi_bwt():
                         L_bob, L_alice = vp.zero_comm_split_2party(f_A, f_B, b, K, L_dig)
                         assert L_bob + L_alice == L_ref, "L_bob || L_alice != L_ref"
                         assert p_ref == 0, f"p_ref={p_ref} != 0"
-                        assert L_bob[-1] != L_alice[0], f"Boundary run merge! {L_bob[-1]} == {L_alice[0]}"
+                        assert L_bob[-1] != L_alice[0], (
+                            f"Boundary run merge! {L_bob[-1]} == {L_alice[0]}"
+                        )
                         assert runs_of(L_bob) + runs_of(L_alice) == runs_of(L_ref)
                         _, C = vp.compute_LF_int(L_ref, 2 * b + 4)
                         if ref_C is None:
@@ -129,7 +136,9 @@ def audit_phi_bwt():
                         r_cnt = len(runs_of(L_ref))
                         assert r_cnt <= 2 * (L_dig + 1) * M_side + 4
                         hairpin_checked += 1
-    print(f"[PASS] Hairpin-Closed Phi_BWT^(2): {hairpin_checked} adversarial instances PASSED (zero-comm split, zero seam merge, constant C, p=0, exact single cycle).")
+    print(
+        f"[PASS] Hairpin-Closed Phi_BWT^(2): {hairpin_checked} adversarial instances PASSED (zero-comm split, zero seam merge, constant C, p=0, exact single cycle)."
+    )
 
 
 def audit_mfbse():
@@ -163,7 +172,7 @@ def audit_mfbse():
     # Bucket 1 contracts p -> 1 -> 2 into shortcut p -> 2 and sends req to p!
     # ... Bucket K-1 sends req to p! So req_len[K] == K!
     # Let's test if bench_mfbse.c handles multi-cycle AND large req_len[K] AND S=1!
-    c_test = r'''
+    c_test = r"""
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -171,11 +180,11 @@ def audit_mfbse():
 #include <assert.h>
 
 // Include MF-BSE core logic from bench_mfbse.c by extracting lines 18..215
-'''
+"""
     with open("/tmp/teamwork-c/bench_mfbse.c") as f:
         lines = f.readlines()
     core = "".join(lines[17:215])
-    driver = r'''
+    driver = r"""
 int main(void) {
     // Test 1: Multi-cycle permutation: cycle1 = (0 -> 2 -> 0), cycle2 = (1 -> 3 -> 1), p_idx = 0, K = 2 (S = 2)
     // Bucket 0 = {0, 1}, Bucket 1 = {2, 3}.
@@ -257,7 +266,7 @@ int main(void) {
     ws_free(ws4); free(G4); free(W4); free(pos4);
     return 0;
 }
-'''
+"""
     c_path = "/tmp/teamwork-referee/test_mfbse_c.c"
     bin_path = "/tmp/teamwork-referee/test_mfbse_c"
     with open(c_path, "w") as f:

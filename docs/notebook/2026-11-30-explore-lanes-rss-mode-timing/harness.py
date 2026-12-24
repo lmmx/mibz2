@@ -1,4 +1,5 @@
 """Run the four cells of rule.txt: {base, lanes} x {fast, slow drain}, 24 shuffled rounds."""
+
 import json, os, random, subprocess, sys
 
 ab = {"base": sys.argv[1], "lanes": sys.argv[2]}
@@ -14,8 +15,13 @@ with open(out, "a") as f:
             env.pop("AB_SHA256", None)
             if drain == "slow":
                 env["AB_SHA256"] = "1"
-            p = subprocess.run(["taskset", "-c", "1", ab[arm], "child", "mibz2-workers-lazy", "1", x4],
-                               env=env, capture_output=True, text=True, check=True)
+            p = subprocess.run(
+                ["taskset", "-c", "1", ab[arm], "child", "mibz2-workers-lazy", "1", x4],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
             rec = json.loads(p.stdout.strip().splitlines()[-1])
             rec.update(round=r, arm=arm, drain=drain)
             f.write(json.dumps(rec) + "\n")

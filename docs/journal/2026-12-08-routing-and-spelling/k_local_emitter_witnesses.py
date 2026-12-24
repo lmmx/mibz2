@@ -1,4 +1,5 @@
 """Finite, direct oracles for k-local emission. Run with Python 3, standard library only."""
+
 from itertools import groupby, product
 
 
@@ -12,7 +13,7 @@ def local_lengths(text, order, k, *, strict=True, outputs=None):
     n = len(text)
     lengths = [set() for _ in text]
     for x, i in enumerate(order):
-        for j in order[max(0, x - k):x + k + 1]:
+        for j in order[max(0, x - k) : x + k + 1]:
             if j >= i:
                 continue
             end = min(n - i, i - j) if strict else n - i
@@ -20,8 +21,8 @@ def local_lengths(text, order, k, *, strict=True, outputs=None):
                 if text[i + size - 1] != text[j + size - 1]:
                     break
                 if outputs is not None:
-                    left = b"".join(outputs[i:i + size])
-                    right = b"".join(outputs[j:j + size])
+                    left = b"".join(outputs[i : i + size])
+                    right = b"".join(outputs[j : j + size])
                     if left != right:
                         continue
                 lengths[i].add(size)
@@ -64,8 +65,10 @@ def rank_obstruction():
     text += b"".join(u[1:] + bytes([c]) for c in cs)
     # Distinct ordinary symbols preclude RLE1 count packets.
     assert all(len(list(g)) < 4 for _, g in groupby(text))
-    for label, sa in (("linear", sorted(range(len(text)), key=lambda i: text[i:])),
-                      ("cyclic", cyclic_order(text))):
+    for label, sa in (
+        ("linear", sorted(range(len(text)), key=lambda i: text[i:])),
+        ("cyclic", cyclic_order(text)),
+    ):
         lengths = local_lengths(text, sa, k)
         events = greedy(lengths, threshold)
         copied = sum(size for _, size in events)
@@ -74,8 +77,10 @@ def rank_obstruction():
         assert all(not lengths[i] for i in range(target + b + 1, target + b + m))
         assert optimum_bytes - copied == m - d
         assert optimum_bytes - copied > (threshold - 1) * optimum_copies
-        print(f"{label} k={k} L={threshold}: greedy {copied}, optimum {optimum_bytes}, "
-              f"loss {optimum_bytes-copied}, minimum optimum copies {optimum_copies}")
+        print(
+            f"{label} k={k} L={threshold}: greedy {copied}, optimum {optimum_bytes}, "
+            f"loss {optimum_bytes - copied}, minimum optimum copies {optimum_copies}"
+        )
 
 
 def rle_outputs(text):
@@ -112,7 +117,7 @@ def rle_witness():
     assert (greedy(encoded, 2)[0], greedy(decoded, 2)[0]) == ((7, 3), (8, 2))
     column = bytes(text[i - 1] for i in order)
     rank = order.index(8)
-    assert column[rank-1:rank+2] == bytes([1, 1, 1])
+    assert column[rank - 1 : rank + 2] == bytes([1, 1, 1])
     print("RLE1: first encoded copy at 7; first decoded-safe copy at 8, interior rank", rank)
 
 
@@ -122,9 +127,9 @@ def mixed_depth_witness():
     source = [None] * len(text)
     depth = [0] * len(text)
     for x, i in enumerate(sa):
-        p = (i-1) % len(text)
-        if x and text[p] == text[sa[x-1]-1]:
-            source[p] = (sa[x-1]-1) % len(text)
+        p = (i - 1) % len(text)
+        if x and text[p] == text[sa[x - 1] - 1]:
+            source[p] = (sa[x - 1] - 1) % len(text)
             depth[p] = depth[source[p]] + 1
     assert source == [None, 3, 4, 0, None] and depth == [0, 2, 1, 1, 0]
     out = [None] * len(text)
@@ -138,7 +143,7 @@ def mixed_depth_witness():
 def cyclic_profiles():
     seam_example = bytes((0, 1, 0, 1, 1, 1))
     sa = cyclic_order(seam_example)
-    column = bytes(seam_example[i-1] for i in sa)
+    column = bytes(seam_example[i - 1] for i in sa)
     assert sa.index(0) == 0 and sa.index(2) == 1
     assert column[0] == column[1] == column[2]
     assert greedy(local_lengths(seam_example, sa, 1), 2)[0] == (2, 2)
@@ -151,16 +156,17 @@ def cyclic_profiles():
             sa = cyclic_order(text)
             primary = sa.index(0)
             column = [text[i - 1] for i in sa]
-            global_matches = {strict: local_lengths(text, sa, n, strict=strict)
-                              for strict in (False, True)}
+            global_matches = {
+                strict: local_lengths(text, sa, n, strict=strict) for strict in (False, True)
+            }
             for k in (1, 2, 3):
                 lengths = local_lengths(text, sa, k, strict=False)
                 lpf = [max(values, default=0) for values in lengths]
                 for x, p in enumerate(sa):
                     if x < k or x + k >= n or abs(x - primary) <= k:
                         continue
-                    if len(set(column[x-k:x+k+1])) == 1:
-                        assert lpf[p] == max(0, lpf[p-1] - 1)
+                    if len(set(column[x - k : x + k + 1])) == 1:
+                        assert lpf[p] == max(0, lpf[p - 1] - 1)
                         transitions += 1
                 tests += 1
                 for strict, unrestricted in global_matches.items():
@@ -168,9 +174,11 @@ def cyclic_profiles():
                     for threshold in (2, 3):
                         global_bytes, copies = optimum(unrestricted, threshold)
                         local_bytes = sum(w for _, w in greedy(local, threshold))
-                        missing = sum(threshold in a and threshold not in b
-                                      for a, b in zip(unrestricted, local))
-                        assert global_bytes - local_bytes <= (threshold-1)*copies + missing
+                        missing = sum(
+                            threshold in a and threshold not in b
+                            for a, b in zip(unrestricted, local)
+                        )
+                        assert global_bytes - local_bytes <= (threshold - 1) * copies + missing
                         regret_cases += 1
     print(f"{tests} primitive cyclic profiles, {transitions} off-boundary steps checked")
     print(f"{regret_cases} additive bounds versus the unrestricted optimum checked")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check all blocks, job counts and controls. Aggregate dynamic instruction counts."""
+
 from collections import Counter
 import csv
 from pathlib import Path
@@ -36,12 +37,14 @@ def check(file, inline):
                 if name == "live":
                     assert x["pub"] == r["pub"]
                 assert x["publish_calls"] == (0 if inline else x["pub"])
-                assert sum(x[k] for k in ("change", "publish", "jump", "flush", "spill")) <= x["walk"]
-                assert x["feed"]+x["consume"] <= x["assembly"]
+                assert (
+                    sum(x[k] for k in ("change", "publish", "jump", "flush", "spill")) <= x["walk"]
+                )
+                assert x["feed"] + x["consume"] <= x["assembly"]
                 x["common"] = x["walk"] + x["assembly"]
                 x["paid"] = x["common"] + x["setup"] + x["restore"]
                 for k in ("walk", "common", "paid"):
-                    x[k+"_wins"] = int(x[k] < group["plain"][k])
+                    x[k + "_wins"] = int(x[k] < group["plain"][k])
                 t[name].update(x)
             assert group["plain"]["assembly"] == group["book"]["assembly"]
             assert group["tape"]["assembly"] == group["live"]["assembly"]
@@ -51,23 +54,34 @@ def check(file, inline):
     print("Inline" if inline else "Outlined")
     for n in arms:
         x = t[n]
-        print(n, "walk/dispatch", round(x["walk"]/x["dispatch"], 4), dict(x))
+        print(n, "walk/dispatch", round(x["walk"] / x["dispatch"], 4), dict(x))
     for k in ("walk", "common", "paid"):
         # The same accepted control run with and without taking jumps.
-        delta = l[k]-a[k]
-        overhead = b[k]-a[k]
-        gross = b[k]-l[k]
-        print(k, f"live delta {delta:+} ({100*delta/a[k]:+.2f}%), disabled excess {overhead},"
-              f" gross {gross}, half-gross test {2*overhead < gross},"
-              f" cheaper than plain {delta < 0}")
+        delta = l[k] - a[k]
+        overhead = b[k] - a[k]
+        gross = b[k] - l[k]
+        print(
+            k,
+            f"live delta {delta:+} ({100 * delta / a[k]:+.2f}%), disabled excess {overhead},"
+            f" gross {gross}, half-gross test {2 * overhead < gross},"
+            f" cheaper than plain {delta < 0}",
+        )
     d = l["dispatch"]
     print("per live dispatch, cuts and recovery free")
-    print("walk credit", (a["walk"]-o["walk"])/d, "slices", (o["assembly"]-a["assembly"])/d,
-          "net room", (a["common"]-o["common"])/d, "decision cost", (l["walk"]-o["walk"])/d)
+    print(
+        "walk credit",
+        (a["walk"] - o["walk"]) / d,
+        "slices",
+        (o["assembly"] - a["assembly"]) / d,
+        "net room",
+        (a["common"] - o["common"]) / d,
+        "decision cost",
+        (l["walk"] - o["walk"]) / d,
+    )
     for k in ("change", "publish", "jump", "feed", "consume"):
-        calls = l[k+"_calls"]
+        calls = l[k + "_calls"]
         if calls:
-            print(k, "per call", round(l[k]/calls, 4), "per dispatch", round(l[k]/d, 4))
+            print(k, "per call", round(l[k] / calls, 4), "per dispatch", round(l[k] / d, 4))
     return t
 
 

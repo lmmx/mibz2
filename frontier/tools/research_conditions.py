@@ -74,8 +74,15 @@ def _targets(catalog):
 
 
 def _encounter(kind, key, text, standing, evidence="", date=""):
-    return {"kind": kind, "key": key, "text": text, "standing": standing,
-            "evidence": evidence, "date": date, "touched_by": []}
+    return {
+        "kind": kind,
+        "key": key,
+        "text": text,
+        "standing": standing,
+        "evidence": evidence,
+        "date": date,
+        "touched_by": [],
+    }
 
 
 def construction_consumption(catalog):
@@ -88,27 +95,54 @@ def construction_consumption(catalog):
         tid = str(t.get("id", "?"))
         src = _pin(h.get("source"))
         date = _date(src)
-        c, e0, b = _num(h.get("consumer_ms")), _num(h.get("control_consumer_ms")), _num(h.get("offline_build_ms"))
+        c, e0, b = (
+            _num(h.get("consumer_ms")),
+            _num(h.get("control_consumer_ms")),
+            _num(h.get("offline_build_ms")),
+        )
         kib = _num(h.get("representation_kib_per_block"))
-        missing = [k for k, v in (("consumer_ms", c), ("control_consumer_ms", e0),
-                                  ("offline_build_ms", b)) if v is None]
+        missing = [
+            k
+            for k, v in (("consumer_ms", c), ("control_consumer_ms", e0), ("offline_build_ms", b))
+            if v is None
+        ]
         ctx = _clip(h.get("context", ""), 90)
         if missing:
-            out.append(_encounter(CONSTRUCTION, tid, f"{tid}: {', '.join(missing)} unmeasured; the "
-                                  "construction/consumption relation is unknown, not zero",
-                                  "unknown", src, date))
+            out.append(
+                _encounter(
+                    CONSTRUCTION,
+                    tid,
+                    f"{tid}: {', '.join(missing)} unmeasured; the "
+                    "construction/consumption relation is unknown, not zero",
+                    "unknown",
+                    src,
+                    date,
+                )
+            )
             continue
         saving = e0 - c
         size = f"; {kib:g} KiB/block" if kib is not None else ""
         if saving <= 0:
-            text = (f"{tid}: prebuilt consumer {c:g} ms is not faster than its control {e0:g} ms, "
-                    f"yet offline construction costs {b:g} ms{size} ({ctx})")
+            text = (
+                f"{tid}: prebuilt consumer {c:g} ms is not faster than its control {e0:g} ms, "
+                f"yet offline construction costs {b:g} ms{size} ({ctx})"
+            )
         else:
-            text = (f"{tid}: prebuilt consumer {e0:g} -> {c:g} ms saves {saving:.4g} ms, but its "
-                    f"offline construction takes {b:g} ms ({b / saving:.0f}x the saving){size}; how "
-                    f"the gap might close is open ({ctx})")
-        out.append(_encounter(CONSTRUCTION, tid, text,
-                              "observed (historical cell, not current pricing)", src, date))
+            text = (
+                f"{tid}: prebuilt consumer {e0:g} -> {c:g} ms saves {saving:.4g} ms, but its "
+                f"offline construction takes {b:g} ms ({b / saving:.0f}x the saving){size}; how "
+                f"the gap might close is open ({ctx})"
+            )
+        out.append(
+            _encounter(
+                CONSTRUCTION,
+                tid,
+                text,
+                "observed (historical cell, not current pricing)",
+                src,
+                date,
+            )
+        )
     return out
 
 
@@ -127,18 +161,28 @@ def regime_contrasts(surface_rows, model_state=""):
     top1 = max(parsed, key=lambda x: x[1])
     top8 = max(parsed, key=lambda x: x[2])
     if top1[0].get("target") != top8[0].get("target"):
-        out.append(_encounter(
-            REGIME, "regime:" + str(top1[0].get("target")) + "/" + str(top8[0].get("target")),
-            f"largest room at 1 worker is {top1[0].get('target')} ({top1[0].get('part')}, "
-            f"{top1[1]:g}%), at 8 workers {top8[0].get('target')} ({top8[0].get('part')}, "
-            f"{top8[2]:g}%: '{_clip(top8[0].get('room_8w'), 50)}')", standing,
-            "frontier/surface.tsv"))
+        out.append(
+            _encounter(
+                REGIME,
+                "regime:" + str(top1[0].get("target")) + "/" + str(top8[0].get("target")),
+                f"largest room at 1 worker is {top1[0].get('target')} ({top1[0].get('part')}, "
+                f"{top1[1]:g}%), at 8 workers {top8[0].get('target')} ({top8[0].get('part')}, "
+                f"{top8[2]:g}%: '{_clip(top8[0].get('room_8w'), 50)}')",
+                standing,
+                "frontier/surface.tsv",
+            )
+        )
     for r, a, b in sorted(parsed, key=lambda x: (-abs(x[1] - x[2]), str(x[0].get("target")))):
-        out.append(_encounter(
-            REGIME, "surface:" + str(r.get("target")),
-            f"{r.get('target')} ({r.get('part')}): room {a:g}% at 1 worker vs {b:g}% at 8 "
-            f"('{_clip(r.get('room_1w'), 40)}' / '{_clip(r.get('room_8w'), 40)}')",
-            standing, "frontier/surface.tsv"))
+        out.append(
+            _encounter(
+                REGIME,
+                "surface:" + str(r.get("target")),
+                f"{r.get('target')} ({r.get('part')}): room {a:g}% at 1 worker vs {b:g}% at 8 "
+                f"('{_clip(r.get('room_1w'), 40)}' / '{_clip(r.get('room_8w'), 40)}')",
+                standing,
+                "frontier/surface.tsv",
+            )
+        )
     return out
 
 
@@ -149,9 +193,16 @@ def obstructions_and_operations(dead_rows, families):
         if len(row) < 4 or not row[0].strip():
             continue
         claim, verdict, showed, ev = (x.strip() for x in row[:4])
-        obs.append(_encounter(OBSTRUCTION, "dead:" + _clip(claim, 60),
-                              f"{verdict} {_clip(claim, 70)}: {_clip(showed, 150)}",
-                              "observed (scoped verdict)", _clip(ev, 90), _date(ev)))
+        obs.append(
+            _encounter(
+                OBSTRUCTION,
+                "dead:" + _clip(claim, 60),
+                f"{verdict} {_clip(claim, 70)}: {_clip(showed, 150)}",
+                "observed (scoped verdict)",
+                _clip(ev, 90),
+                _date(ev),
+            )
+        )
     for f in families if isinstance(families, list) else []:
         if not isinstance(f, dict):
             continue
@@ -159,11 +210,27 @@ def obstructions_and_operations(dead_rows, families):
         head = note[:90]
         fid = str(f.get("id", "?"))
         if _OPS.search(head):
-            ops.append(_encounter(OPERATION, "family:" + fid, f"{fid}: {_clip(note, 170)}",
-                                  "observed (receipt scope)", src, _date(src)))
+            ops.append(
+                _encounter(
+                    OPERATION,
+                    "family:" + fid,
+                    f"{fid}: {_clip(note, 170)}",
+                    "observed (receipt scope)",
+                    src,
+                    _date(src),
+                )
+            )
         if _STOPS.search(head):
-            obs.append(_encounter(OBSTRUCTION, "family:" + fid, f"{fid}: {_clip(note, 170)}",
-                                  "observed (scoped verdict)", src, _date(src)))
+            obs.append(
+                _encounter(
+                    OBSTRUCTION,
+                    "family:" + fid,
+                    f"{fid}: {_clip(note, 170)}",
+                    "observed (scoped verdict)",
+                    src,
+                    _date(src),
+                )
+            )
     return obs, ops
 
 
@@ -175,9 +242,16 @@ def openings(catalog):
             if not isinstance(lv, dict) or lv.get("state") != "untried":
                 continue
             src = _pin(lv.get("source"))
-            out.append(_encounter(OPENING, f"lever:{t.get('id')}/{lv.get('id')}",
-                                  f"{t.get('id')} / {lv.get('id')}: {_clip(lv.get('note'), 170)}",
-                                  "observed opening (untried)", src, _date(src)))
+            out.append(
+                _encounter(
+                    OPENING,
+                    f"lever:{t.get('id')}/{lv.get('id')}",
+                    f"{t.get('id')} / {lv.get('id')}: {_clip(lv.get('note'), 170)}",
+                    "observed opening (untried)",
+                    src,
+                    _date(src),
+                )
+            )
     return out
 
 
@@ -193,7 +267,9 @@ def parse_findings(text):
         cells += [""] * (4 - len(cells))
         kind = cells[0].strip()
         if kind not in FINDING_KINDS or not cells[1].strip():
-            errs.append(f"line {n}: kind must be one of {', '.join(FINDING_KINDS)} with a statement")
+            errs.append(
+                f"line {n}: kind must be one of {', '.join(FINDING_KINDS)} with a statement"
+            )
             continue
         rows.append({k: cells[i].strip() for i, k in enumerate(FINDING_COLS)})
     return rows, errs
@@ -224,13 +300,22 @@ def circulating(found):
                 standing = "provisional (investigation live)" if is_live else "recorded finding"
                 if cited:
                     partial = (cited.group("event") or "").startswith("batch-")
-                    standing += (f"; physical, partial evidence of {cited.group('attempt')} (not final)"
-                                 if partial else f"; physical, receipts of {cited.group('attempt')}")
+                    standing += (
+                        f"; physical, partial evidence of {cited.group('attempt')} (not final)"
+                        if partial
+                        else f"; physical, receipts of {cited.group('attempt')}"
+                    )
             assume = f"; assumes {_clip(r['assumptions'], 80)}" if r["assumptions"] else ""
-            out.append(_encounter(CIRCULATING, f"finding:{origin}:{i}",
-                                  f"{kind} from {origin}: {_clip(r['statement'], 160)}{assume}",
-                                  standing, f"{where}" + (f" ({_clip(r['evidence'], 60)})"
-                                                          if r["evidence"] else ""), ""))
+            out.append(
+                _encounter(
+                    CIRCULATING,
+                    f"finding:{origin}:{i}",
+                    f"{kind} from {origin}: {_clip(r['statement'], 160)}{assume}",
+                    standing,
+                    f"{where}" + (f" ({_clip(r['evidence'], 60)})" if r["evidence"] else ""),
+                    "",
+                )
+            )
     return out
 
 
@@ -246,9 +331,11 @@ def juxtapose(obstructions, operations):
             continue
         newer = [o for o in dated if o["date"] > ob["date"]]
         if newer:
-            ob["text"] += (f" [since then {len(newer)} exact operation(s) recorded, newest "
-                           f"{newer[-1]['key'].split(':', 1)[-1]}; whether any escapes its "
-                           "assumptions is unknown]")
+            ob["text"] += (
+                f" [since then {len(newer)} exact operation(s) recorded, newest "
+                f"{newer[-1]['key'].split(':', 1)[-1]}; whether any escapes its "
+                "assumptions is unknown]"
+            )
     return obstructions
 
 
@@ -263,7 +350,11 @@ def mark_occupancy(encounters, investigations):
         path = e["evidence"].split(":", 1)[-1].split(" ", 1)[0] if e["evidence"] else ""
         for iid, question, draws in investigations:
             refs = {str(d).split("@", 1)[0] for d in draws or []}
-            if (path and path in refs) or ident in refs or (len(ident) > 3 and ident in (question or "")):
+            if (
+                (path and path in refs)
+                or ident in refs
+                or (len(ident) > 3 and ident in (question or ""))
+            ):
                 e["touched_by"].append(iid)
     return encounters
 
@@ -283,8 +374,11 @@ def select(encounters, seed, per_kind=2):
         group = [e for e in encounters if e["kind"] == kind]
         if not group:
             continue
-        newest = max(group, key=lambda e: (e["date"], e["key"])) if any(e["date"] for e in group) \
+        newest = (
+            max(group, key=lambda e: (e["date"], e["key"]))
+            if any(e["date"] for e in group)
             else None
+        )
         rest = sorted((e for e in group if e is not newest), key=lambda e: _rank(seed, e["key"]))
         # Negative knowledge keeps one more place: scoped refutations limit wasted expenditure.
         n = per_kind + (1 if kind == OBSTRUCTION else 0)
@@ -295,16 +389,27 @@ def select(encounters, seed, per_kind=2):
 def format_lines(encounters, totals=None):
     out = []
     for e in encounters:
-        occ = (f" | already drawn on by live {', '.join(e['touched_by'])}: choose a materially "
-               "different approach" if e["touched_by"] else "")
+        occ = (
+            f" | already drawn on by live {', '.join(e['touched_by'])}: choose a materially "
+            "different approach"
+            if e["touched_by"]
+            else ""
+        )
         ev = f" <{e['evidence']}>" if e["evidence"] else ""
         out.append(f"- [{e['kind']}; {e['standing']}] {e['text']}{ev}{occ}")
     if totals:
         shown = {}
         for e in encounters:
             shown[e["kind"]] = shown.get(e["kind"], 0) + 1
-        more = [f"{k} {totals[k] - shown.get(k, 0)}" for k in ORDER if totals.get(k, 0) > shown.get(k, 0)]
+        more = [
+            f"{k} {totals[k] - shown.get(k, 0)}"
+            for k in ORDER
+            if totals.get(k, 0) > shown.get(k, 0)
+        ]
         if more:
-            out.append("- not shown here (rotated per checkout): " + ", ".join(more)
-                       + "; `frontier.py conditions --all` lists everything")
+            out.append(
+                "- not shown here (rotated per checkout): "
+                + ", ".join(more)
+                + "; `frontier.py conditions --all` lists everything"
+            )
     return out

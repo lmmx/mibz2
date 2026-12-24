@@ -56,8 +56,13 @@ class Receipts(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def sh(self, *args):
-        r = subprocess.run(["bash", str(RECEIPT), *args], cwd=self.work, env=self.env,
-                           capture_output=True, text=True)
+        r = subprocess.run(
+            ["bash", str(RECEIPT), *args],
+            cwd=self.work,
+            env=self.env,
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
 
@@ -80,15 +85,25 @@ class Receipts(unittest.TestCase):
         self.assertEqual(row["eta"], t0 + dt.timedelta(minutes=10))
         self.assertIn("ETA", row["detail"])
         # the threshold itself is overdue (2 x 10 min), a second before is not
-        self.assertEqual(self.rows(t0 + dt.timedelta(minutes=20, seconds=-1))[attempt]["state"], "running")
+        self.assertEqual(
+            self.rows(t0 + dt.timedelta(minutes=20, seconds=-1))[attempt]["state"], "running"
+        )
         over = self.rows(t0 + dt.timedelta(minutes=20))[attempt]
         self.assertEqual(over["state"], "overdue")
         self.assertIn("overdue since", over["detail"])
         self.assertTrue(any("overdue" in line for line in wr.brief_lines([over])))
         # the evidence and the end clear it
-        self.put(attempt, "evidence", {"attempt": attempt, "run": "a/20261202T000000Z",
-                                       "sha256": "f" * 64, "evidence_commit": "e" * 40,
-                                       "outcome": "VALID PASS"})
+        self.put(
+            attempt,
+            "evidence",
+            {
+                "attempt": attempt,
+                "run": "a/20261202T000000Z",
+                "sha256": "f" * 64,
+                "evidence_commit": "e" * 40,
+                "outcome": "VALID PASS",
+            },
+        )
         self.sh("end", attempt, "bench-a", PIN, "0", started, "/log")
         done = self.rows(t0 + dt.timedelta(hours=3))[attempt]
         self.assertEqual((done["state"], done["exit"]), ("evidenced", 0))
@@ -109,9 +124,18 @@ class Receipts(unittest.TestCase):
         running = self.rows(t0 + dt.timedelta(minutes=5))[attempt]
         self.assertEqual((running["state"], running["lane"]), ("running", "exploratory"))
         self.assertIn("exploratory lane: never acceptance or adoption evidence", running["detail"])
-        self.put(attempt, "evidence", {"attempt": attempt, "run": "a/20261202T000000Z", "lane": "exploratory",
-                                       "sha256": "f" * 64, "evidence_commit": "e" * 40,
-                                       "outcome": "VALID PASS"})
+        self.put(
+            attempt,
+            "evidence",
+            {
+                "attempt": attempt,
+                "run": "a/20261202T000000Z",
+                "lane": "exploratory",
+                "sha256": "f" * 64,
+                "evidence_commit": "e" * 40,
+                "outcome": "VALID PASS",
+            },
+        )
         self.sh("end", attempt, "bench-a", PIN, "0", started, "/log")
         done = self.rows(t0 + dt.timedelta(hours=3))[attempt]
         self.assertEqual((done["state"], done["lane"]), ("evidenced", "exploratory"))
@@ -163,13 +187,26 @@ class Receipts(unittest.TestCase):
         now = dt.datetime(2026, 12, 3, 12, tzinfo=UTC)
         a = "bench-g/20261203T100000Z-" + PIN[:12]
         reg = "c" * 64
-        st = {"attempt": a, "pin": PIN, "started_at": "2026-12-03T10:00:00Z", "cooperative": True,
-              "registration": reg, "batches": 2, "batch_seconds": 300,
-              "roles": {"candidate": PIN}}
+        st = {
+            "attempt": a,
+            "pin": PIN,
+            "started_at": "2026-12-03T10:00:00Z",
+            "cooperative": True,
+            "registration": reg,
+            "batches": 2,
+            "batch_seconds": 300,
+            "roles": {"candidate": PIN},
+        }
         self.put(a, "started", st)
-        b0 = {"attempt": a, "index": 0, "registration": reg, "completeness": "partial",
-              "effort_seconds": 200, "active_started_at": "2026-12-03T11:00:00Z",
-              "active_ended_at": "2026-12-03T11:03:20Z"}
+        b0 = {
+            "attempt": a,
+            "index": 0,
+            "registration": reg,
+            "completeness": "partial",
+            "effort_seconds": 200,
+            "active_started_at": "2026-12-03T11:00:00Z",
+            "active_ended_at": "2026-12-03T11:03:20Z",
+        }
         self.put(a, "batch-0000", b0)
         later = "bench-h/20261203T110500Z-" + PIN[:12]
         self.put(later, "started", {"attempt": later, "pin": PIN, "eta": "", "overdue_at": ""})
@@ -184,12 +221,33 @@ class Receipts(unittest.TestCase):
     def test_cooperative_final_evidence_and_recovery(self):
         now = dt.datetime(2026, 12, 3, 12, tzinfo=UTC)
         reg = "d" * 64
+
         def coop(a):
-            self.put(a, "started", {"attempt": a, "pin": PIN, "started_at": "2026-12-03T10:00:00Z",
-                                    "cooperative": True, "registration": reg, "batches": 1,
-                                    "batch_seconds": 300})
-            self.put(a, "batch-0000", {"attempt": a, "index": 0, "registration": reg,
-                                       "completeness": "final", "effort_seconds": 10})
+            self.put(
+                a,
+                "started",
+                {
+                    "attempt": a,
+                    "pin": PIN,
+                    "started_at": "2026-12-03T10:00:00Z",
+                    "cooperative": True,
+                    "registration": reg,
+                    "batches": 1,
+                    "batch_seconds": 300,
+                },
+            )
+            self.put(
+                a,
+                "batch-0000",
+                {
+                    "attempt": a,
+                    "index": 0,
+                    "registration": reg,
+                    "completeness": "final",
+                    "effort_seconds": 10,
+                },
+            )
+
         done = "bench-i/20261203T100000Z-" + PIN[:12]
         coop(done)
         self.put(done, "evidence", {"attempt": done, "completeness": "final", "run": "bench-i/x"})

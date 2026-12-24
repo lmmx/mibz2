@@ -14,6 +14,7 @@ Policies:
 Global job supply: in order, window `win` (blocks issued - blocks read), reader instant.
 A throwaway probe for a design note: no timing of real code.
 """
+
 import sys
 import random
 
@@ -58,8 +59,21 @@ def calib(alone, mixed, outcome, delta=0.0, cw=0.0):
 
 
 class Sim:
-    def __init__(self, alone, f, policy, nblocks=400, win=16, wcap=2, ccap=99,
-                 keep=False, cores=2, jit=0.3, seed=1, buildtok=False):
+    def __init__(
+        self,
+        alone,
+        f,
+        policy,
+        nblocks=400,
+        win=16,
+        wcap=2,
+        ccap=99,
+        keep=False,
+        cores=2,
+        jit=0.3,
+        seed=1,
+        buildtok=False,
+    ):
         self.alone, self.f, self.policy = alone, f, policy
         self.n, self.win, self.wcap, self.ccap, self.keep = nblocks, win, wcap, ccap, keep
         self.cores = cores
@@ -70,11 +84,21 @@ class Sim:
         self.done = set()
         self.taken = 0  # read by the reader
         W = 2 * cores
-        self.w = [dict(i=i, core=i // 2, cur=None, rem=0.0, held=[], parked=False,
-                       jobwait=False) for i in range(W)]
+        self.w = [
+            dict(i=i, core=i // 2, cur=None, rem=0.0, held=[], parked=False, jobwait=False)
+            for i in range(W)
+        ]
         self.token = [None] * cores
-        self.stats = dict(tok_busy=0.0, park=0.0, jobwait=0.0, live=0.0, live_max=0,
-                          pair_ww=0.0, walk_t=0.0, walk_beside_idle=0.0)
+        self.stats = dict(
+            tok_busy=0.0,
+            park=0.0,
+            jobwait=0.0,
+            live=0.0,
+            live_max=0,
+            pair_ww=0.0,
+            walk_t=0.0,
+            walk_beside_idle=0.0,
+        )
         self.order_hold = 0.0
         rng = random.Random(seed)
         self.size = [rng.uniform(1 - jit, 1 + jit) for _ in range(nblocks)]
@@ -160,7 +184,7 @@ class Sim:
     def core_tables(self, core):
         """tables built and waiting, or being built, on a core (not the one walking)"""
         n = 0
-        for w in self.w[2 * core: 2 * core + 2]:
+        for w in self.w[2 * core : 2 * core + 2]:
             for b in w["held"]:
                 if b["st"] == "B" and not (w["cur"] and w["cur"][1] is b):
                     n += 1
@@ -271,26 +295,36 @@ class Sim:
                     self.decide(w)
         s = self.stats
         T = self.t
-        return dict(T=T, per_block=T / self.n,
-                    tok_busy=s["tok_busy"] / (T * self.cores),
-                    park=s["park"] / (T * 2 * self.cores),
-                    jobwait=s["jobwait"] / (T * 2 * self.cores),
-                    live_mean=s["live"] / T, live_max=s["live_max"],
-                    ww=s["pair_ww"] / max(s["walk_t"], 1e-12),
-                    w_idle=s["walk_beside_idle"] / max(s["walk_t"], 1e-12))
+        return dict(
+            T=T,
+            per_block=T / self.n,
+            tok_busy=s["tok_busy"] / (T * self.cores),
+            park=s["park"] / (T * 2 * self.cores),
+            jobwait=s["jobwait"] / (T * 2 * self.cores),
+            live_mean=s["live"] / T,
+            live_max=s["live_max"],
+            ww=s["pair_ww"] / max(s["walk_t"], 1e-12),
+            w_idle=s["walk_beside_idle"] / max(s["walk_t"], 1e-12),
+        )
 
 
 # Observed alone c/B and 4-copy factors (phases runs; census/falsify-walk-smt/factors.py)
 RUNNERS = {
     # 7763: phases 42011789918 (sweep-4bfa)
-    "7763": (dict(S=1.23, M=1.98, B=2.16, W=4.33, R=0.54),
-             dict(S=1.43, M=1.33, B=1.43, W=2.12, R=(0.43 + 0.37) / 0.54)),
+    "7763": (
+        dict(S=1.23, M=1.98, B=2.16, W=4.33, R=0.54),
+        dict(S=1.43, M=1.33, B=1.43, W=2.12, R=(0.43 + 0.37) / 0.54),
+    ),
     # 9V74: phases 42020095581
-    "9V74": (dict(S=1.17, M=2.00, B=1.80, W=4.22, R=0.45),
-             dict(S=1.32, M=1.23, B=1.76, W=2.22, R=(0.35 + 0.35) / 0.45)),
+    "9V74": (
+        dict(S=1.17, M=2.00, B=1.80, W=4.22, R=0.45),
+        dict(S=1.32, M=1.23, B=1.76, W=2.22, R=(0.35 + 0.35) / 0.45),
+    ),
     # 8370C: phases 42008210159 (sweep-b773)
-    "8370C": (dict(S=1.49, M=2.22, B=2.01, W=7.27, R=0.47),
-              dict(S=1.56, M=1.54, B=2.25, W=1.46, R=(0.65 + 0.26) / 0.47)),
+    "8370C": (
+        dict(S=1.49, M=2.22, B=2.01, W=7.27, R=0.47),
+        dict(S=1.56, M=1.54, B=2.25, W=1.46, R=(0.65 + 0.26) / 0.47),
+    ),
 }
 
 
@@ -304,32 +338,42 @@ if __name__ == "__main__":
     for name, (alone, mixed) in RUNNERS.items():
         obs = observed_T4(alone, mixed)
         f0, p = calib(alone, mixed, "C")
-        print(f"== {name}: observed 4-copy {obs:.2f} c/B a worker; shares pW {p['W']:.3f} "
-              f"pH {p['H']:.3f} pL {p['L']:.3f}")
+        print(
+            f"== {name}: observed 4-copy {obs:.2f} c/B a worker; shares pW {p['W']:.3f} "
+            f"pH {p['H']:.3f} pL {p['L']:.3f}"
+        )
         if name != "8370C":
-            cases = [("C", 0.0)] + [("P", d) for d in (0.3, 0.6, 1.0, 1.4)] + \
-                [("M", d) for d in (0.3, 0.6, 1.0)]
+            cases = (
+                [("C", 0.0)]
+                + [("P", d) for d in (0.3, 0.6, 1.0, 1.4)]
+                + [("M", d) for d in (0.3, 0.6, 1.0)]
+            )
         else:
-            cases = [("C", 0.0)] + [("P", d) for d in (0.2, 0.4, 0.6)] + \
-                [("M", d) for d in (0.2, 0.4)]
+            cases = (
+                [("C", 0.0)] + [("P", d) for d in (0.2, 0.4, 0.6)] + [("M", d) for d in (0.2, 0.4)]
+            )
         for oc, d in cases:
             for cw in (0.0, 0.2):
                 f, _ = calib(alone, mixed, oc, d, cw)
                 res = {}
-                for key, kw in (("today", dict(policy="today")),
-                                ("tok", dict(policy="token", wcap=2, keep=True)),
-                                ("tok0", dict(policy="token", wcap=2, keep=False)),
-                                ("tokc1", dict(policy="token", wcap=2, ccap=1, keep=True))):
+                for key, kw in (
+                    ("today", dict(policy="today")),
+                    ("tok", dict(policy="token", wcap=2, keep=True)),
+                    ("tok0", dict(policy="token", wcap=2, keep=False)),
+                    ("tokc1", dict(policy="token", wcap=2, ccap=1, keep=True)),
+                ):
                     pol = kw.pop("policy")
                     rs = [Sim(alone, f, pol, N, seed=sd, **kw).run() for sd in seeds]
                     res[key] = {k: sum(r[k] for r in rs) / len(rs) for k in rs[0]}
                 b = res["today"]
                 g = {k: (res[k]["T"] / b["T"] - 1) * 100 for k in ("tok", "tok0", "tokc1")}
                 t = res["tok"]
-                print(f"  {oc} d={d:.1f} cw={cw:.1f} f(W|C)={f['W']['L']:.2f}/{f['W']['H']:.2f} "
-                      f"f(W|W)={f['W']['W']:.2f} | today {4*b['per_block']:.2f} ww {b['ww']:.2f} "
-                      f"live {b['live_mean']:.2f}/{b['live_max']} | token {g['tok']:+5.1f}% "
-                      f"(keep0 {g['tok0']:+5.1f}%, ccap1 {g['tokc1']:+5.1f}%) tok_busy "
-                      f"{t['tok_busy']:.2f} park {t['park']:.3f} w|idle {t['w_idle']:.2f} "
-                      f"live {t['live_mean']:.2f}/{t['live_max']:.0f} c1-live "
-                      f"{res['tokc1']['live_mean']:.2f}/{res['tokc1']['live_max']:.0f}")
+                print(
+                    f"  {oc} d={d:.1f} cw={cw:.1f} f(W|C)={f['W']['L']:.2f}/{f['W']['H']:.2f} "
+                    f"f(W|W)={f['W']['W']:.2f} | today {4 * b['per_block']:.2f} ww {b['ww']:.2f} "
+                    f"live {b['live_mean']:.2f}/{b['live_max']} | token {g['tok']:+5.1f}% "
+                    f"(keep0 {g['tok0']:+5.1f}%, ccap1 {g['tokc1']:+5.1f}%) tok_busy "
+                    f"{t['tok_busy']:.2f} park {t['park']:.3f} w|idle {t['w_idle']:.2f} "
+                    f"live {t['live_mean']:.2f}/{t['live_max']:.0f} c1-live "
+                    f"{res['tokc1']['live_mean']:.2f}/{res['tokc1']['live_max']:.0f}"
+                )

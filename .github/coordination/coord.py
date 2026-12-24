@@ -39,10 +39,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def get(url, method="GET", body=None):
-    req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body else None,
-                                 headers={"Accept": "application/vnd.github+json",
-                                          "Content-Type": "application/json",
-                                          "User-Agent": "mibz2-merge-check"})
+    req = urllib.request.Request(
+        url,
+        method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "User-Agent": "mibz2-merge-check",
+        },
+    )
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -72,15 +78,33 @@ def head_sha(pr, sha, merged=False):
 
 def gate(pr, sha, retired=()):
     """Judge a head by master's copy of the gate, never this checkout's, which may be old or the PR's."""
+
     def git(*args):
-        return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True).stdout
+        return subprocess.run(
+            ["git", "-C", str(ROOT), *args], check=True, capture_output=True
+        ).stdout
 
     git("fetch", "-q", "--no-tags", "origin", "+refs/heads/master:refs/remotes/origin/master")
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["tar", "-x", "-C", tmp], check=True,
-                       input=git("archive", "refs/remotes/origin/master", ".github", "frontier/tools"))
-        argv = [sys.executable, f"{tmp}/.github/ci_gate.py", "merge", "--pr", str(pr), "--sha", sha,
-                "--repo", str(ROOT)]
+        # bench too: ci_scope.py reads the live recipes through bench/ab_recipe_ci.py
+        subprocess.run(
+            ["tar", "-x", "-C", tmp],
+            check=True,
+            input=git(
+                "archive", "refs/remotes/origin/master", ".github", "frontier/tools", "bench"
+            ),
+        )
+        argv = [
+            sys.executable,
+            f"{tmp}/.github/ci_gate.py",
+            "merge",
+            "--pr",
+            str(pr),
+            "--sha",
+            sha,
+            "--repo",
+            str(ROOT),
+        ]
         return subprocess.run(argv + [f"--retired={name}" for name in retired]).returncode
 
 
@@ -107,21 +131,36 @@ def ready(pr, sha, tries=12, wait=5):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("head-sha"); a.add_argument("--pr", type=int, required=True)
+    a = sub.add_parser("head-sha")
+    a.add_argument("--pr", type=int, required=True)
     a.add_argument("--sha", required=True)
-    a.add_argument("--merged", action="store_true",
-                   help="after the merge: the PR must be merged, at exactly this head")
-    a = sub.add_parser("ready"); a.add_argument("--pr", type=int, required=True)
+    a.add_argument(
+        "--merged",
+        action="store_true",
+        help="after the merge: the PR must be merged, at exactly this head",
+    )
+    a = sub.add_parser("ready")
+    a.add_argument("--pr", type=int, required=True)
     a.add_argument("--sha", required=True)
-    a = sub.add_parser("checks"); a.add_argument("--pr", type=int, required=True)
+    a = sub.add_parser("checks")
+    a.add_argument("--pr", type=int, required=True)
     a.add_argument("--sha", required=True)
-    a.add_argument("--retired", action="append", default=[], metavar="WORKFLOW/JOB",
-                   help="a check this PR removes, once its independent review has named it")
+    a.add_argument(
+        "--retired",
+        action="append",
+        default=[],
+        metavar="WORKFLOW/JOB",
+        help="a check this PR removes, once its independent review has named it",
+    )
     args = p.parse_args(argv)
     try:
         if args.cmd == "checks":
             return gate(args.pr, args.sha, args.retired)
-        out = ready(args.pr, args.sha) if args.cmd == "ready" else head_sha(args.pr, args.sha, args.merged)
+        out = (
+            ready(args.pr, args.sha)
+            if args.cmd == "ready"
+            else head_sha(args.pr, args.sha, args.merged)
+        )
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
         print(json.dumps({"error": str(e)}), file=sys.stderr)
         return 2

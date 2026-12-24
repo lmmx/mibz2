@@ -7,6 +7,7 @@ from collections import Counter
 
 BLOCKS_DIR = "/tmp/mibz2-blocks"
 
+
 def verify_and_inspect():
     with open(os.path.join(BLOCKS_DIR, "manifest.json")) as f:
         manifest = json.load(f)
@@ -69,7 +70,9 @@ def verify_and_inspect():
         # Transitions w1 -> w1
         w1_to_w1 = 0
         w1_from_w1 = 0
-        w1_entries = 0  # w1 row whose FL (predecessor in LF) is not w1, i.e., start of LF-chain in w1
+        w1_entries = (
+            0  # w1 row whose FL (predecessor in LF) is not w1, i.e., start of LF-chain in w1
+        )
         for st, w, _ in runs:
             if w == 1:
                 nxt = LF[st]
@@ -115,11 +118,19 @@ def verify_and_inspect():
         max_chain = max(chain_lens) if chain_lens else 0
 
         print(f"=== {entry['file']} (SHA OK) ===")
-        print(f"  n={n}, p={p}, sigma={sigma}, r={r} ({r/n:.4f})")
-        print(f"  runs: w=1: {w1} ({w1/r:.3f}), w=2: {w2}, w<=4: {w_le4}, w<=16: {w_le16}")
-        print(f"  rows: w<=16: {rows_le16} ({rows_le16/n:.3f}), w>16: {rows_gt16} ({rows_gt16/n:.3f})")
-        print(f"  w1->w1 under LF: {w1_to_w1}/{w1} ({w1_to_w1/w1:.3f}), chains={len(chain_lens)}, avg_len={avg_chain:.2f}, max_len={max_chain}, w1_cycle_nodes={w1_cycle_nodes}")
-        print(f"  pieces of LF^k: " + ", ".join(f"k={k}:{v} ({v/n:.3f})" for k, v in bp_counts.items()))
+        print(f"  n={n}, p={p}, sigma={sigma}, r={r} ({r / n:.4f})")
+        print(f"  runs: w=1: {w1} ({w1 / r:.3f}), w=2: {w2}, w<=4: {w_le4}, w<=16: {w_le16}")
+        print(
+            f"  rows: w<=16: {rows_le16} ({rows_le16 / n:.3f}), w>16: {rows_gt16} ({rows_gt16 / n:.3f})"
+        )
+        print(
+            f"  w1->w1 under LF: {w1_to_w1}/{w1} ({w1_to_w1 / w1:.3f}), chains={len(chain_lens)}, avg_len={avg_chain:.2f}, max_len={max_chain}, w1_cycle_nodes={w1_cycle_nodes}"
+        )
+        print(
+            f"  pieces of LF^k: "
+            + ", ".join(f"k={k}:{v} ({v / n:.3f})" for k, v in bp_counts.items())
+        )
+
 
 if __name__ == "__main__":
     verify_and_inspect()

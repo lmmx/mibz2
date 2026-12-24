@@ -4,6 +4,7 @@ Build Phi charts from labelled run ends and primary seams. Pull the charts
 back once in image order, overlay both directions, and run a text-order scan.
 The explicit rotation array and LCPs supply independent reference answers.
 """
+
 from itertools import product
 
 
@@ -78,8 +79,9 @@ def overlay(left, right):
 
 
 def limit(p, n, pairs, ordinary):
-    return max((min(n - p, h - p, -delta if ordinary else n)
-                for delta, h in pairs if delta < 0), default=0)
+    return max(
+        (min(n - p, h - p, -delta if ordinary else n) for delta, h in pairs if delta < 0), default=0
+    )
 
 
 def scan(charts, n, threshold, ordinary):
@@ -117,7 +119,7 @@ def check(t):
     if len(set(rotations)) != n:
         return (0, 0, 0)
     sa = sorted(range(n), key=rotations.__getitem__)
-    bwt = [t[p-1] for p in sa]
+    bwt = [t[p - 1] for p in sa]
     adjacent = [0] + [cyclic_lcp(rotations[p], rotations[q]) for p, q in zip(sa, sa[1:])]
     charts = []
     for sign in (-1, 1):
@@ -130,7 +132,7 @@ def check(t):
     for ordinary in (False, True):
         truth = [0] * n
         for x, p in enumerate(sa):
-            for q in sa[max(0, x-2):x+3]:
+            for q in sa[max(0, x - 2) : x + 3]:
                 if q < p:
                     h = cyclic_lcp(rotations[p], rotations[q])
                     truth[p] = max(truth[p], min(h, n - p, p - q if ordinary else n))
@@ -139,7 +141,7 @@ def check(t):
         for threshold in range(1, min(n, 8) + 1):
             assert scan(both, n, threshold, ordinary) == reference(truth, threshold)
             greedy_cases += 1
-    return (1, 2*n, greedy_cases)
+    return (1, 2 * n, greedy_cases)
 
 
 if __name__ == "__main__":
@@ -149,5 +151,7 @@ if __name__ == "__main__":
             for t in product(range(alphabet), repeat=n):
                 for i, count in enumerate(check(t)):
                     counts[i] += count
-    print(f"{counts[0]:,} primitive words, {counts[1]:,} pointwise legal extents, "
-          f"{counts[2]:,} greedy plans; all agree")
+    print(
+        f"{counts[0]:,} primitive words, {counts[1]:,} pointwise legal extents, "
+        f"{counts[2]:,} greedy plans; all agree"
+    )

@@ -16,6 +16,7 @@ R2880/B24 is then simulated from the exact covariance of the 24 batch means of 1
     python -I calib2.py menu.json fit-and-size.json calibrated.json
 (Python 3.13, numpy, scipy; seeds 6759371719 and 6759371720.)
 """
+
 import json, math, sys
 import numpy as np
 from scipy import stats
@@ -28,7 +29,9 @@ DELTA = math.log(1.02 / 1.005)
 CUT = stats.t.ppf(1 - 0.01 / 84, 22)
 TQ = stats.t.ppf(0.95, B - 1)
 FGRID = np.round(np.linspace(0, 1, 201), 4)
-SHAPES = [("ar", t) for t in (10, 30, 100, 300, 1000, 3000)] + [("fgn", h) for h in (0.6, 0.7, 0.8, 0.9)]
+SHAPES = [("ar", t) for t in (10, 30, 100, 300, 1000, 3000)] + [
+    ("fgn", h) for h in (0.6, 0.7, 0.8, 0.9)
+]
 
 
 def gamma(shape, k):
@@ -37,7 +40,7 @@ def gamma(shape, k):
     if kind == "ar":
         return np.exp(-k / p)
     h2 = 2 * p
-    return 0.5 * (np.abs(k + 1) ** h2 - 2 * k ** h2 + np.abs(k - 1) ** h2)
+    return 0.5 * (np.abs(k + 1) ** h2 - 2 * k**h2 + np.abs(k - 1) ** h2)
 
 
 def white(k):
@@ -47,7 +50,7 @@ def white(k):
 def batch_cov(g, m, k):
     """covariance of k consecutive batch means of length m, from autocovariance function g"""
     lags = np.arange(-(m - 1), m)
-    w = (m - np.abs(lags)) / m ** 2
+    w = (m - np.abs(lags)) / m**2
     row = np.array([np.sum(w * g(h * m + lags)) for h in range(k)])
     idx = np.abs(np.subtract.outer(np.arange(k), np.arange(k)))
     return row[idx]
@@ -62,8 +65,13 @@ def model_tables():
     """per shape: E[LRV_m] of the white part and of the slow part (unit variance each)"""
     t = {}
     for s in SHAPES:
-        t[s] = {m: (expected_lrv(batch_cov(white, m, n // m), m),
-                    expected_lrv(batch_cov(lambda k: gamma(s, k), m, n // m), m)) for m, n in MENU}
+        t[s] = {
+            m: (
+                expected_lrv(batch_cov(white, m, n // m), m),
+                expected_lrv(batch_cov(lambda k: gamma(s, k), m, n // m), m),
+            )
+            for m, n in MENU
+        }
     return t
 
 
@@ -82,7 +90,7 @@ def fit(obs_logr, tab):
     rho, _ = ratios(tab, FGRID)  # (F, 4)
     lr = np.log(rho)
     d = obs_logr[..., None, :] - lr  # (..., F, 4)
-    loss = (W * d ** 2).sum(-1)
+    loss = (W * d**2).sum(-1)
     return FGRID[np.argmin(loss, axis=-1)]
 
 
@@ -106,7 +114,7 @@ def size_power(cov, crit, n, rng, delta=None, veto=False):
         x = np.arange(B) - (B - 1) / 2
         b = (y - mu[:, None]) @ x / (x @ x)
         res = y - mu[:, None] - b[:, None] * x
-        tt = b / np.sqrt((res ** 2).sum(1) / (B - 2) / (x @ x))
+        tt = b / np.sqrt((res**2).sum(1) / (B - 2) / (x @ x))
         ok &= np.abs(tt) <= CUT
     return ok.mean()
 
@@ -119,12 +127,22 @@ def main():
     for c, v in menu.items():
         l = {b["m"]: b["lrv"] for b in v["batches"]}
         obs[c] = (np.log(np.array([l[m] / l[10] for m, _ in MENU[1:]])), l[10])
-    out = {"seed": SEED, "cut": CUT, "tq": TQ, "growth": {c: {str(m): float(math.exp(o[0][i])) for i, (m, _) in enumerate(MENU[1:])} for c, o in obs.items()}}
+    out = {
+        "seed": SEED,
+        "cut": CUT,
+        "tq": TQ,
+        "growth": {
+            c: {str(m): float(math.exp(o[0][i])) for i, (m, _) in enumerate(MENU[1:])}
+            for c, o in obs.items()
+        },
+    }
     # null check: how often does white noise alone produce growth like the pilot's?
     N = 4000
     wsim = rng.standard_normal((N, 600))
     wl = menu_logr(wsim)
-    out["white_null"] = {"p_growth60_ge_obs": {c: float((wl[:, 3] >= o[0][3]).mean()) for c, o in obs.items()}}
+    out["white_null"] = {
+        "p_growth60_ge_obs": {c: float((wl[:, 3] >= o[0][3]).mean()) for c, o in obs.items()}
+    }
     # per shape: slow draws, f-hat sampling distribution on the f grid, per-cell fit and 95% upper bound
     res = {}
     FB = FGRID[::5]  # bootstrap grid, step 0.025
@@ -150,8 +168,16 @@ def main():
             cov = batch_cov(lambda k: g120(k, f), M, B)
             sz[float(f)] = float(size_power(cov, TQ, 100000, rng))
         res[f"{s[0]}{s[1]}"] = {"cells": cells, "size_by_f": sz}
-        print(s, "max f_hat", max(v["f_hat"] for v in cells.values()), "max f_U", max(v["f_upper95"] for v in cells.values()),
-              "size at max f_U", sz[max(v["f_upper95"] for v in cells.values())], flush=True)
+        print(
+            s,
+            "max f_hat",
+            max(v["f_hat"] for v in cells.values()),
+            "max f_U",
+            max(v["f_upper95"] for v in cells.values()),
+            "size at max f_U",
+            sz[max(v["f_upper95"] for v in cells.values())],
+            flush=True,
+        )
     out["shapes"] = res
     json.dump(out, open(sys.argv[2], "w"), indent=1)
 

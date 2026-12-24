@@ -189,9 +189,7 @@ def check_llms(config, site, problems):
             if not md.exists():
                 problems.append(f"no Markdown copy of {page} at {md.relative_to(site)}")
         expected = {md_copy(site, page) for page in paths}
-        built_mds = {
-            md for md in site.rglob("*.md") if md.relative_to(site).parts[0] != "lean"
-        }
+        built_mds = {md for md in site.rglob("*.md") if md.relative_to(site).parts[0] != "lean"}
         for md in sorted(built_mds - expected):
             page = md.relative_to(site).as_posix()
             problems.append(f"Markdown copy of a page not in the llmstxt sections: {page}")
@@ -294,11 +292,17 @@ def check_kinds(config, problems):
     # blog.css's light colours, which the social cards' bars copy
     css = (ROOT / config["project"]["docs_dir"] / "assets/stylesheets/blog.css").read_text()
     lines = dict(
-        re.findall(r'^\.md-typeset \.post-card\[data-kind="(\w+)"\] \{ --kind-line: (#[0-9a-fA-F]{6}); \}', css, re.M)
+        re.findall(
+            r'^\.md-typeset \.post-card\[data-kind="(\w+)"\] \{ --kind-line: (#[0-9a-fA-F]{6}); \}',
+            css,
+            re.M,
+        )
     )
     for kind in sorted(set(kinds.values())):
         if kind not in lines:
-            problems.append(f"assets/stylesheets/blog.css: no .post-card colour for the kind {kind!r}")
+            problems.append(
+                f"assets/stylesheets/blog.css: no .post-card colour for the kind {kind!r}"
+            )
         elif sc.BARS.get(kind, "").lower() != lines[kind].lower():
             problems.append(
                 f"social_cards.py BARS[{kind!r}] ({sc.BARS.get(kind)}) differs from blog.css ({lines[kind]})"
@@ -338,7 +342,10 @@ def check_companions(config, problems):
                 f"blog/index.md: {companion}'s data-companion-of names {of}, not the card before it ({main})"
             )
         chained |= {main, companion}
-        for post, role, other in ((main, "has-companion", companion), (companion, "companion-of", main)):
+        for post, role, other in (
+            (main, "has-companion", companion),
+            (companion, "companion-of", main),
+        ):
             path = blog / post
             if not path.exists():
                 continue  # check_links reports the missing page
@@ -355,8 +362,14 @@ def check_companions(config, problems):
         if of:
             problems.append(f"blog/index.md: {href} has data-companion-of outside a post-chain")
     for post in sorted(blog.glob("*.md")):
-        if post.name != "index.md" and post.name not in chained and 'class="post-companion"' in post.read_text():
-            problems.append(f"blog/{post.name}: a post-companion panel, but no post-chain on the index")
+        if (
+            post.name != "index.md"
+            and post.name not in chained
+            and 'class="post-companion"' in post.read_text()
+        ):
+            problems.append(
+                f"blog/{post.name}: a post-companion panel, but no post-chain on the index"
+            )
 
 
 def check_cards(config, problems):

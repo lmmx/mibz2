@@ -32,17 +32,19 @@ def verify_and_load_blocks():
         sha = hashlib.sha256(data).hexdigest()
         assert sha == entry["sha256"], f"SHA-256 mismatch for {entry['file']}"
         assert len(data) == entry["n"], f"Length mismatch for {entry['file']}"
-        blocks.append({
-            "name": entry["file"].replace(".L", ""),
-            "file": entry["file"],
-            "n": entry["n"],
-            "p": entry["primary_index"],
-            "r_manifest": entry["r"],
-            "window": entry["provenance"]["window"],
-            "block_in_window": entry["provenance"]["block_in_window"],
-            "block_in_corpus": entry["provenance"]["block_in_corpus"],
-            "L": data,
-        })
+        blocks.append(
+            {
+                "name": entry["file"].replace(".L", ""),
+                "file": entry["file"],
+                "n": entry["n"],
+                "p": entry["primary_index"],
+                "r_manifest": entry["r"],
+                "window": entry["provenance"]["window"],
+                "block_in_window": entry["provenance"]["block_in_window"],
+                "block_in_corpus": entry["provenance"]["block_in_corpus"],
+                "L": data,
+            }
+        )
     # Sort by block_in_corpus for logical ordering
     blocks.sort(key=lambda b: b["block_in_corpus"])
     return blocks
@@ -533,7 +535,9 @@ def classify_text_tokens(text: bytes):
     tokens_by_class = defaultdict(Counter)
 
     # 1. GUIDs: statement IDs like q123$uuid or standard 8-4-4-4-12 hex UUIDs
-    re_guid = re.compile(rb'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+    re_guid = re.compile(
+        rb"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    )
     for m in re_guid.finditer(text):
         tok = m.group(0)
         tokens_by_class["GUID"][tok] += 1
@@ -554,7 +558,7 @@ def classify_text_tokens(text: bytes):
                 token_at[i] = ("sha1", tok)
 
     # 3. Entity IDs: Q/P/L followed by digits
-    re_ent = re.compile(rb'\b([QPL][0-9]{1,10})\b')
+    re_ent = re.compile(rb"\b([QPL][0-9]{1,10})\b")
     for m in re_ent.finditer(text):
         tok = m.group(1)
         s, e = m.span(1)
@@ -675,7 +679,9 @@ def main():
         text, C, counts, LF, row_at_L = decode_bwt_and_row_map(b["L"], b["p"])
         op = run_open_exact(b["L"], b["p"], LIMIT)
         assert op["out"] == text, f"Open output mismatch on {b['name']}!"
-        assert op["runs"] == b["r_manifest"], f"Run count mismatch on {b['name']}: {op['runs']} vs {b['r_manifest']}"
+        assert op["runs"] == b["r_manifest"], (
+            f"Run count mismatch on {b['name']}: {op['runs']} vs {b['r_manifest']}"
+        )
 
         # Compute run width of every original row in L
         row_run_width = [0] * b["n"]
@@ -719,7 +725,7 @@ def main():
         preview = text[:80].decode("latin1").replace("\n", "\\n")
         print(
             f"  {b['name']:9s} ({b['window']} #{b['block_in_window']:2d}, corpus #{b['block_in_corpus']:3d}): "
-            f"n={b['n']}, r={op['runs']}, m16={op['m']} ({100*op['m']/b['n']:.2f}%), "
+            f"n={b['n']}, r={op['runs']}, m16={op['m']} ({100 * op['m'] / b['n']:.2f}%), "
             f"thick={len(op['strips'])}, bands={len(op['bands'])}, words={len(op['words'])}, "
             f"distinct_words={len(set(op['words']))}, spelling={op['spelling_bytes']}B, "
             f"rules={op['num_rules']}, steps={op['steps']}"
@@ -744,7 +750,9 @@ def main():
                 matches_start += 1
             if b0["L"][r_orig] == wb[-1]:
                 matches_end += 1
-    print(f"\n  [Sanity check on block-0 first 1000 retained rows]: L[r_orig]==text[tpos-1]: {matches_start}/1000, L[r_orig]==wb[-1]: {matches_end}/1000")
+    print(
+        f"\n  [Sanity check on block-0 first 1000 retained rows]: L[r_orig]==text[tpos-1]: {matches_start}/1000, L[r_orig]==wb[-1]: {matches_end}/1000"
+    )
 
     # Wait: let's check which row's byte is wb[-1]!
     # In open.rs:
@@ -775,7 +783,9 @@ def main():
             epos = (tpos + len(wb) - 1) % b0["n"]
             if b0["row_at_L"][epos] == r_orig:
                 ok_pos += 1
-    print(f"  [Exact row<->text alignment]: row_at_L[tpos + len(wb) - 1] == orig_row(edges_next[j]): {ok_pos}/{op0['m']}")
+    print(
+        f"  [Exact row<->text alignment]: row_at_L[tpos + len(wb) - 1] == orig_row(edges_next[j]): {ok_pos}/{op0['m']}"
+    )
 
     print("\n=== 2. CROSS-BLOCK OVERLAP: OPEN WORDS, SPELLING, THICK STRIPS & SLP RULES ===")
     # Pairs of primary interest + all pairs + cumulative history
@@ -812,15 +822,29 @@ def main():
         mB = opB["m"]
         lit_rows_B = sum(cnt for w, cnt in opB["word_emit_counts"].items() if len(w) == 1)
         nonlit_rows_B = mB - lit_rows_B
-        nonlit_bytes_B = sum(len(w) * cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2)
+        nonlit_bytes_B = sum(
+            len(w) * cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2
+        )
 
-        shared_nonlit_rows = sum(cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in wordsA_set)
-        shared_nonlit_bytes = sum(len(w) * cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in wordsA_set)
+        shared_nonlit_rows = sum(
+            cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in wordsA_set
+        )
+        shared_nonlit_bytes = sum(
+            len(w) * cnt
+            for w, cnt in opB["word_emit_counts"].items()
+            if len(w) >= 2 and w in wordsA_set
+        )
 
         # Also check: how many non-literal Open words of B appear ANYWHERE as a substring in text_A?
         in_textA_distinct = sum(1 for w in wordsB_set if w in A["text"])
-        in_textA_rows = sum(cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in A["text"])
-        in_textA_bytes = sum(len(w) * cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in A["text"])
+        in_textA_rows = sum(
+            cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in A["text"]
+        )
+        in_textA_bytes = sum(
+            len(w) * cnt
+            for w, cnt in opB["word_emit_counts"].items()
+            if len(w) >= 2 and w in A["text"]
+        )
 
         # SLP rule sub-words overlap
         rulesA = opA["rule_words"]
@@ -833,17 +857,37 @@ def main():
         shared_strip_bw = sum((stripsA & stripsB).values())
 
         print(f"\n  Pair: {label}")
-        print(f"    Distinct non-lit Open words: B={len(wordsB_set)}, in Open(A)={len(shared_distinct)} ({100*len(shared_distinct)/len(wordsB_set):.1f}%), anywhere in text(A)={in_textA_distinct} ({100*in_textA_distinct/len(wordsB_set):.1f}%)")
-        print(f"    Open word table slots (bands>=2): B={len(opB['words'])}, in Open(A)={shared_word_slots} ({100*shared_word_slots/len(opB['words']):.1f}%)")
-        print(f"    Open spelling bytes: B={opB['spelling_bytes']}B, in Open(A)={shared_spelling_bytes}B ({100*shared_spelling_bytes/opB['spelling_bytes']:.1f}%)")
-        print(f"    Retained rows m16={mB} (lit={lit_rows_B} [{100*lit_rows_B/mB:.1f}%], nonlit={nonlit_rows_B} [{100*nonlit_rows_B/mB:.1f}%]):")
-        print(f"      nonlit rows with word in Open(A): {shared_nonlit_rows}/{nonlit_rows_B} ({100*shared_nonlit_rows/nonlit_rows_B:.1f}% of nonlit, {100*shared_nonlit_rows/mB:.1f}% of all m16)")
-        print(f"      nonlit rows with word in text(A): {in_textA_rows}/{nonlit_rows_B} ({100*in_textA_rows/nonlit_rows_B:.1f}% of nonlit, {100*in_textA_rows/mB:.1f}% of all m16)")
+        print(
+            f"    Distinct non-lit Open words: B={len(wordsB_set)}, in Open(A)={len(shared_distinct)} ({100 * len(shared_distinct) / len(wordsB_set):.1f}%), anywhere in text(A)={in_textA_distinct} ({100 * in_textA_distinct / len(wordsB_set):.1f}%)"
+        )
+        print(
+            f"    Open word table slots (bands>=2): B={len(opB['words'])}, in Open(A)={shared_word_slots} ({100 * shared_word_slots / len(opB['words']):.1f}%)"
+        )
+        print(
+            f"    Open spelling bytes: B={opB['spelling_bytes']}B, in Open(A)={shared_spelling_bytes}B ({100 * shared_spelling_bytes / opB['spelling_bytes']:.1f}%)"
+        )
+        print(
+            f"    Retained rows m16={mB} (lit={lit_rows_B} [{100 * lit_rows_B / mB:.1f}%], nonlit={nonlit_rows_B} [{100 * nonlit_rows_B / mB:.1f}%]):"
+        )
+        print(
+            f"      nonlit rows with word in Open(A): {shared_nonlit_rows}/{nonlit_rows_B} ({100 * shared_nonlit_rows / nonlit_rows_B:.1f}% of nonlit, {100 * shared_nonlit_rows / mB:.1f}% of all m16)"
+        )
+        print(
+            f"      nonlit rows with word in text(A): {in_textA_rows}/{nonlit_rows_B} ({100 * in_textA_rows / nonlit_rows_B:.1f}% of nonlit, {100 * in_textA_rows / mB:.1f}% of all m16)"
+        )
         print(f"    Emitted bytes (n={B['n']}, nonlit={nonlit_bytes_B}B):")
-        print(f"      from words in Open(A): {shared_nonlit_bytes}B ({100*shared_nonlit_bytes/B['n']:.1f}% of n, {100*shared_nonlit_bytes/nonlit_bytes_B:.1f}% of nonlit bytes)")
-        print(f"      from words in text(A): {in_textA_bytes}B ({100*in_textA_bytes/B['n']:.1f}% of n, {100*in_textA_bytes/nonlit_bytes_B:.1f}% of nonlit bytes)")
-        print(f"    SLP rule distinct strings: B={len(rulesB)}, shared with A={shared_rules} ({100*shared_rules/max(1,len(rulesB)):.1f}%)")
-        print(f"    Thick strips (byte, width) multiset overlap: {shared_strip_bw}/{len(opB['strips'])} ({100*shared_strip_bw/len(opB['strips']):.1f}%)")
+        print(
+            f"      from words in Open(A): {shared_nonlit_bytes}B ({100 * shared_nonlit_bytes / B['n']:.1f}% of n, {100 * shared_nonlit_bytes / nonlit_bytes_B:.1f}% of nonlit bytes)"
+        )
+        print(
+            f"      from words in text(A): {in_textA_bytes}B ({100 * in_textA_bytes / B['n']:.1f}% of n, {100 * in_textA_bytes / nonlit_bytes_B:.1f}% of nonlit bytes)"
+        )
+        print(
+            f"    SLP rule distinct strings: B={len(rulesB)}, shared with A={shared_rules} ({100 * shared_rules / max(1, len(rulesB)):.1f}%)"
+        )
+        print(
+            f"    Thick strips (byte, width) multiset overlap: {shared_strip_bw}/{len(opB['strips'])} ({100 * shared_strip_bw / len(opB['strips']):.1f}%)"
+        )
 
     # Cumulative history: union of all 5 other blocks -> block B
     print("\n  Cumulative cross-block Open word overlap (union of all OTHER 5 blocks -> B):")
@@ -856,13 +900,19 @@ def main():
         wordsB_set = set(opB["words"])
         sh_dist = len(wordsB_set & union_words)
         sh_spell = sum(len(w) for w in opB["words"] if w in union_words)
-        sh_rows = sum(cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in union_words)
-        sh_bytes = sum(len(w) * cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in union_words)
+        sh_rows = sum(
+            cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in union_words
+        )
+        sh_bytes = sum(
+            len(w) * cnt
+            for w, cnt in opB["word_emit_counts"].items()
+            if len(w) >= 2 and w in union_words
+        )
         print(
-            f"    -> {B['name']:9s}: distinct={sh_dist}/{len(wordsB_set)} ({100*sh_dist/len(wordsB_set):.1f}%), "
-            f"spelling={sh_spell}/{opB['spelling_bytes']}B ({100*sh_spell/opB['spelling_bytes']:.1f}%), "
-            f"m16_nonlit_rows={sh_rows}/{opB['m']} ({100*sh_rows/opB['m']:.1f}% of m16), "
-            f"emitted_bytes={100*sh_bytes/B['n']:.1f}% of n"
+            f"    -> {B['name']:9s}: distinct={sh_dist}/{len(wordsB_set)} ({100 * sh_dist / len(wordsB_set):.1f}%), "
+            f"spelling={sh_spell}/{opB['spelling_bytes']}B ({100 * sh_spell / opB['spelling_bytes']:.1f}%), "
+            f"m16_nonlit_rows={sh_rows}/{opB['m']} ({100 * sh_rows / opB['m']:.1f}% of m16), "
+            f"emitted_bytes={100 * sh_bytes / B['n']:.1f}% of n"
         )
 
     print("\n=== 3. RETAINED-ROW TOKEN CENSUS & CROSS-BLOCK REPETITION (WHO OWNS m_16?) ===")
@@ -916,7 +966,9 @@ def main():
                     cls_ret_w1_in_A[cname] += 1
 
         print(f"\n  Pair: {label} (m16={mB}, width-1 retained={sum(cls_ret_w1.values())})")
-        print(f"    {'Class':10s} | {'ret rows':>9s} {'(%m16)':>6s} | {'tok in A':>9s} {'(%cls)':>6s} | {'uniqB&inA':>9s} | {'w=1 rows':>9s} | {'w=1 in A':>9s}")
+        print(
+            f"    {'Class':10s} | {'ret rows':>9s} {'(%m16)':>6s} | {'tok in A':>9s} {'(%cls)':>6s} | {'uniqB&inA':>9s} | {'w=1 rows':>9s} | {'w=1 in A':>9s}"
+        )
         for cname in ("GUID", "sha1", "entity_id", "json_key", "other"):
             rr = cls_ret[cname]
             ra = cls_ret_in_A[cname]
@@ -925,7 +977,9 @@ def main():
             w1a = cls_ret_w1_in_A[cname]
             pct_m = 100 * rr / mB
             pct_a = 100 * ra / max(1, rr)
-            print(f"    {cname:10s} | {rr:9d} {pct_m:5.1f}% | {ra:9d} {pct_a:5.1f}% | {ru:9d} | {w1:9d} | {w1a:9d}")
+            print(
+                f"    {cname:10s} | {rr:9d} {pct_m:5.1f}% | {ra:9d} {pct_a:5.1f}% | {ru:9d} | {w1:9d} | {w1a:9d}"
+            )
 
         # Exact cross-block substring coverage (LZ77-style k-gram oracle) on retained rows and width-1 rows!
         k_res = cross_block_match_lengths(A["text"], B["text"])
@@ -938,10 +992,10 @@ def main():
             w1_cov = sum(1 for pos, w in zip(ret_tpos, ret_w) if w == 1 and cov[pos])
             all_cov = sum(cov)
             print(
-                f"      k={k:2d}: all_bytes={100*all_cov/B['n']:5.1f}%, "
-                f"ret_covered={ret_cov:6d}/{mB} ({100*ret_cov/mB:5.1f}%), "
-                f"ret_starts={100*ret_starts/mB:5.1f}%, "
-                f"w1_covered={w1_cov:5d}/{w1_total} ({100*w1_cov/max(1,w1_total):5.1f}%)"
+                f"      k={k:2d}: all_bytes={100 * all_cov / B['n']:5.1f}%, "
+                f"ret_covered={ret_cov:6d}/{mB} ({100 * ret_cov / mB:5.1f}%), "
+                f"ret_starts={100 * ret_starts / mB:5.1f}%, "
+                f"w1_covered={w1_cov:5d}/{w1_total} ({100 * w1_cov / max(1, w1_total):5.1f}%)"
             )
 
         # Also check sha1 distinct-token overlap specifically
@@ -951,8 +1005,8 @@ def main():
         occ_sh = sum(shaB[s] for s in sh_sha)
         tot_shaB = sum(shaB.values())
         print(
-            f"    sha1 detail: distinct A={len(shaA)}, B={len(shaB)}, shared={len(sh_sha)} ({100*len(sh_sha)/max(1,len(shaB)):.1f}%); "
-            f"occurrences in B from A={occ_sh}/{tot_shaB} ({100*occ_sh/max(1,tot_shaB):.1f}%)"
+            f"    sha1 detail: distinct A={len(shaA)}, B={len(shaB)}, shared={len(sh_sha)} ({100 * len(sh_sha) / max(1, len(shaB)):.1f}%); "
+            f"occurrences in B from A={occ_sh}/{tot_shaB} ({100 * occ_sh / max(1, tot_shaB):.1f}%)"
         )
         # Check entity_id distinct-token overlap
         entA = A["tok_counts"]["entity_id"]
@@ -961,8 +1015,8 @@ def main():
         occ_ent = sum(entB[s] for s in sh_ent)
         tot_entB = sum(entB.values())
         print(
-            f"    entity_id detail: distinct A={len(entA)}, B={len(entB)}, shared={len(sh_ent)} ({100*len(sh_ent)/max(1,len(entB)):.1f}%); "
-            f"occurrences in B from A={occ_ent}/{tot_entB} ({100*occ_ent/max(1,tot_entB):.1f}%)"
+            f"    entity_id detail: distinct A={len(entA)}, B={len(entB)}, shared={len(sh_ent)} ({100 * len(sh_ent) / max(1, len(entB)):.1f}%); "
+            f"occurrences in B from A={occ_ent}/{tot_entB} ({100 * occ_ent / max(1, tot_entB):.1f}%)"
         )
 
     print("\n=== 4. BWT / LF SIGNATURE STABILITY ACROSS BLOCKS ===")
@@ -972,8 +1026,12 @@ def main():
     ]:
         A, B = blocks[iA], blocks[iB]
         # 4a. Cumulative count drift |C_A[c] - C_B[c]|
-        diffs_C = [abs(A["C"][c] - B["C"][c]) for c in range(256) if A["counts"][c] + B["counts"][c] > 0]
-        l1_freq = sum(abs(A["counts"][c] / A["n"] - B["counts"][c] / B["n"]) for c in range(256)) / 2.0
+        diffs_C = [
+            abs(A["C"][c] - B["C"][c]) for c in range(256) if A["counts"][c] + B["counts"][c] > 0
+        ]
+        l1_freq = (
+            sum(abs(A["counts"][c] / A["n"] - B["counts"][c] / B["n"]) for c in range(256)) / 2.0
+        )
         max_C_diff = max(diffs_C)
         med_C_diff = sorted(diffs_C)[len(diffs_C) // 2]
 
@@ -1016,7 +1074,9 @@ def main():
                     return (l, r)
             return (l, r)
 
-        shared_long = [w for w in (set(A["open"]["words"]) & set(B["open"]["words"])) if len(w) >= 6]
+        shared_long = [
+            w for w in (set(A["open"]["words"]) & set(B["open"]["words"])) if len(w) >= 6
+        ]
         shared_long.sort(key=lambda w: -len(w))
         sample = shared_long[:500]
         row_drifts = []
@@ -1042,15 +1102,17 @@ def main():
         row_drifts.sort()
         lf_shift_drifts.sort()
         print(f"\n  Pair: {label}")
-        print(f"    Symbol freq TV distance: {l1_freq:.4f}; |C_A[c]-C_B[c]| median={med_C_diff}, max={max_C_diff}")
+        print(
+            f"    Symbol freq TV distance: {l1_freq:.4f}; |C_A[c]-C_B[c]| median={med_C_diff}, max={max_C_diff}"
+        )
         print(
             f"    Shared Open words (len>=6, sample={len(row_drifts)}): "
-            f"|l_A(w)-l_B(w)| min={row_drifts[0]}, med={row_drifts[len(row_drifts)//2]}, max={row_drifts[-1]}; "
-            f"exact width match={width_exact}/{len(row_drifts)} ({100*width_exact/len(row_drifts):.1f}%)"
+            f"|l_A(w)-l_B(w)| min={row_drifts[0]}, med={row_drifts[len(row_drifts) // 2]}, max={row_drifts[-1]}; "
+            f"exact width match={width_exact}/{len(row_drifts)} ({100 * width_exact / len(row_drifts):.1f}%)"
         )
         print(
             f"    Local LF shift stability: exact match={lf_shift_exact}/{len(lf_shift_drifts)}; "
-            f"|delta_A - delta_B| min={lf_shift_drifts[0]}, med={lf_shift_drifts[len(lf_shift_drifts)//2]}, max={lf_shift_drifts[-1]}"
+            f"|delta_A - delta_B| min={lf_shift_drifts[0]}, med={lf_shift_drifts[len(lf_shift_drifts) // 2]}, max={lf_shift_drifts[-1]}"
         )
 
     print("\n=== 5. STRICTLY ADJACENT SLICES (delta = 1, 450 KB -> 450 KB WITHIN EACH BLOCK) ===")
@@ -1068,8 +1130,14 @@ def main():
         wordsB_set = set(opB["words"])
         sh_dist = len(wordsA_set & wordsB_set)
         sh_spell = sum(len(w) for w in opB["words"] if w in wordsA_set)
-        sh_rows = sum(cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in wordsA_set)
-        sh_bytes = sum(len(w) * cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in wordsA_set)
+        sh_rows = sum(
+            cnt for w, cnt in opB["word_emit_counts"].items() if len(w) >= 2 and w in wordsA_set
+        )
+        sh_bytes = sum(
+            len(w) * cnt
+            for w, cnt in opB["word_emit_counts"].items()
+            if len(w) >= 2 and w in wordsA_set
+        )
 
         # Token overlap on adjacent 450KB halves
         _, _, tokA = classify_text_tokens(tA)
@@ -1099,14 +1167,14 @@ def main():
                 ret_in_A_tok[cname] += 1
 
         print(
-            f"  Adjacent 450KB split of {b['name']}: m16_B={opB['m']} ({100*opB['m']/len(tB):.1f}%), "
-            f"Open distinct words shared={sh_dist}/{len(wordsB_set)} ({100*sh_dist/len(wordsB_set):.1f}%), "
-            f"spelling shared={100*sh_spell/opB['spelling_bytes']:.1f}%, "
-            f"m16_nonlit_shared={100*sh_rows/opB['m']:.1f}%, emitted_bytes={100*sh_bytes/len(tB):.1f}%"
+            f"  Adjacent 450KB split of {b['name']}: m16_B={opB['m']} ({100 * opB['m'] / len(tB):.1f}%), "
+            f"Open distinct words shared={sh_dist}/{len(wordsB_set)} ({100 * sh_dist / len(wordsB_set):.1f}%), "
+            f"spelling shared={100 * sh_spell / opB['spelling_bytes']:.1f}%, "
+            f"m16_nonlit_shared={100 * sh_rows / opB['m']:.1f}%, emitted_bytes={100 * sh_bytes / len(tB):.1f}%"
         )
         print(
-            f"    Adjacent sha1 overlap: {len(sh_sha)}/{len(shaB)} distinct ({100*len(sh_sha)/max(1,len(shaB)):.1f}%), "
-            f"occ={occ_sh}/{sum(shaB.values())} ({100*occ_sh/max(1,sum(shaB.values())):.1f}%); "
+            f"    Adjacent sha1 overlap: {len(sh_sha)}/{len(shaB)} distinct ({100 * len(sh_sha) / max(1, len(shaB)):.1f}%), "
+            f"occ={occ_sh}/{sum(shaB.values())} ({100 * occ_sh / max(1, sum(shaB.values())):.1f}%); "
             f"ret rows in A: GUID={ret_in_A_tok['GUID']}/{ret_tot_cls['GUID']}, "
             f"sha1={ret_in_A_tok['sha1']}/{ret_tot_cls['sha1']}, "
             f"entity={ret_in_A_tok['entity_id']}/{ret_tot_cls['entity_id']}, "

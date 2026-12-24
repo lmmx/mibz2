@@ -19,13 +19,15 @@ sys.path.insert(0, str(HERE))
 import exploratory as ex  # noqa: E402
 
 RECIPE = "bench-probe"
-JUSTFILE = (
-    f"{RECIPE}:\n    echo run\n\nvalidate-{RECIPE}:\n    echo validate\n"
-)
+JUSTFILE = f"{RECIPE}:\n    echo run\n\nvalidate-{RECIPE}:\n    echo validate\n"
 ENV = dict(
     os.environ,
-    GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
-    GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null",
+    GIT_AUTHOR_NAME="t",
+    GIT_AUTHOR_EMAIL="t@t",
+    GIT_COMMITTER_NAME="t",
+    GIT_COMMITTER_EMAIL="t@t",
+    GIT_CONFIG_GLOBAL="/dev/null",
+    GIT_CONFIG_SYSTEM="/dev/null",
 )
 
 
@@ -79,24 +81,50 @@ class Repo(unittest.TestCase):
 class Forbidden(unittest.TestCase):
     def test_what_the_owner_named_and_what_builds_it(self):
         for path in (
-            "src/lib.rs", "src/a/b/c.rs", "Cargo.toml", "Cargo.lock", "research/lab/Cargo.toml",
-            "fuzz/Cargo.lock", "build.rs", "rust-toolchain.toml", ".cargo/config.toml", "src",
-            "bench/build.rs", "research/lab/rust-toolchain.toml", "research/lab/.cargo/config.toml", "bench/rust-toolchain",
+            "src/lib.rs",
+            "src/a/b/c.rs",
+            "Cargo.toml",
+            "Cargo.lock",
+            "research/lab/Cargo.toml",
+            "fuzz/Cargo.lock",
+            "build.rs",
+            "rust-toolchain.toml",
+            ".cargo/config.toml",
+            "src",
+            "bench/build.rs",
+            "research/lab/rust-toolchain.toml",
+            "research/lab/.cargo/config.toml",
+            "bench/rust-toolchain",
         ):
             self.assertTrue(ex.forbidden(path), path)
 
     def test_research_and_bench_paths_are_not(self):
         for path in (
-            "bench/run_requests.py", "Justfile", "research/lab/notes.md", "research/lab/src/x.rs",
-            "docs/src/a.md", "frontier/deltas/x.md", "bench/cooperative/x.json", "srcs/a.rs",
-            "mysrc/a.rs", "Cargo.toml.bak", "CARGO.TOML", "tests/a.rs", "build.rs.md", "docs/cargo/a.md", "bench/.cargo.md",
+            "bench/run_requests.py",
+            "Justfile",
+            "research/lab/notes.md",
+            "research/lab/src/x.rs",
+            "docs/src/a.md",
+            "frontier/deltas/x.md",
+            "bench/cooperative/x.json",
+            "srcs/a.rs",
+            "mysrc/a.rs",
+            "Cargo.toml.bak",
+            "CARGO.TOML",
+            "tests/a.rs",
+            "build.rs.md",
+            "docs/cargo/a.md",
+            "bench/.cargo.md",
         ):
             self.assertFalse(ex.forbidden(path), path)
 
 
 class Admission(Repo):
     def test_a_recipe_only_diff_is_admitted(self):
-        pin = self.branch("ok", lambda r: (write(r, "bench/probe.py"), write(r, "Justfile", JUSTFILE + "\n# edit\n")))
+        pin = self.branch(
+            "ok",
+            lambda r: (write(r, "bench/probe.py"), write(r, "Justfile", JUSTFILE + "\n# edit\n")),
+        )
         self.assertIsNone(self.refusal(pin))
 
     def test_a_diff_touching_src_is_refused(self):
@@ -128,7 +156,10 @@ class Admission(Repo):
 
     def test_a_pin_carrying_its_own_runner_files_is_refused(self):
         for path in ex.TRUSTED_PATHS:
-            pin = self.branch("own-" + path.replace("/", "-"), lambda r, path=path: write(r, path, "# the branch's own\n"))
+            pin = self.branch(
+                "own-" + path.replace("/", "-"),
+                lambda r, path=path: write(r, path, "# the branch's own\n"),
+            )
             why = self.refusal(pin)
             self.assertIn(path, why or "", path)
             self.assertIn("rebase", why)
@@ -145,7 +176,14 @@ class Admission(Repo):
         git(self.repo, "checkout", "-q", "master")
 
     def test_one_forbidden_path_among_many_allowed_ones_refuses(self):
-        pin = self.branch("mixed", lambda r: (write(r, "bench/a.py"), write(r, "research/b.md"), write(r, "src/lib.rs", "x\n")))
+        pin = self.branch(
+            "mixed",
+            lambda r: (
+                write(r, "bench/a.py"),
+                write(r, "research/b.md"),
+                write(r, "src/lib.rs", "x\n"),
+            ),
+        )
         self.assertIn("src/lib.rs", self.refusal(pin))
 
     def test_moving_a_file_out_of_src_still_touches_src(self):
@@ -208,7 +246,10 @@ class Admission(Repo):
 
     def test_a_parameterised_validator_counts(self):
         pin = self.branch(
-            "param", lambda r: write(r, "Justfile", f"{RECIPE} a b:\n    echo\n\nvalidate-{RECIPE} a b:\n    echo\n")
+            "param",
+            lambda r: write(
+                r, "Justfile", f"{RECIPE} a b:\n    echo\n\nvalidate-{RECIPE} a b:\n    echo\n"
+            ),
         )
         self.assertIsNone(self.refusal(pin))
 
@@ -224,9 +265,22 @@ class Admission(Repo):
 
         def run(pin):
             return subprocess.run(
-                [sys.executable, "-I", str(HERE / "exploratory.py"), "admit", "--pin", pin,
-                 "--recipe", RECIPE, "--base", "master", "--cwd", str(self.repo)],
-                capture_output=True, text=True,
+                [
+                    sys.executable,
+                    "-I",
+                    str(HERE / "exploratory.py"),
+                    "admit",
+                    "--pin",
+                    pin,
+                    "--recipe",
+                    RECIPE,
+                    "--base",
+                    "master",
+                    "--cwd",
+                    str(self.repo),
+                ],
+                capture_output=True,
+                text=True,
             )
 
         self.assertEqual(run(ok).returncode, 0)
@@ -264,7 +318,9 @@ class Lane(unittest.TestCase):
             ex.lane_of(self.ROWS, "bench-e")
 
     def test_the_attestation_tag_names_recipe_and_pin(self):
-        self.assertEqual(ex.attestation_tag("bench-a", "a" * 40), f"exploratory-ok/bench-a/{'a' * 40}")
+        self.assertEqual(
+            ex.attestation_tag("bench-a", "a" * 40), f"exploratory-ok/bench-a/{'a' * 40}"
+        )
 
 
 class FastCheck(unittest.TestCase):
@@ -282,7 +338,9 @@ class FastCheck(unittest.TestCase):
         )
         just.chmod(just.stat().st_mode | stat.S_IXUSR)
         self.old = dict(os.environ)
-        os.environ.update(PATH=f"{self.bin}:{os.environ['PATH']}", JUST_LOG=str(self.log), JUST_FAIL="")
+        os.environ.update(
+            PATH=f"{self.bin}:{os.environ['PATH']}", JUST_LOG=str(self.log), JUST_FAIL=""
+        )
 
     def tearDown(self):
         os.environ.clear()
@@ -356,17 +414,40 @@ class Reset(Repo):
 
     def test_data_inputs_and_the_build_cache_survive(self):
         pin = self.pinned()
-        for keep in ("corpora/wikidata.bz2", "windows/w0", "prefix/p0", "target/probe/20261221.tar.gz"):
+        for keep in (
+            "corpora/wikidata.bz2",
+            "windows/w0",
+            "prefix/p0",
+            "target/probe/20261221.tar.gz",
+        ):
             write(self.repo, keep)
-        write(self.repo, "target/release/bench")  # build cache: an unreviewed recipe may have written it
+        write(
+            self.repo, "target/release/bench"
+        )  # build cache: an unreviewed recipe may have written it
         write(self.repo, "target/probe/scratch.bin")
         ex.reset(self.repo, pin)
-        for keep in ("corpora/wikidata.bz2", "windows/w0", "prefix/p0", "target/probe/20261221.tar.gz"):
+        for keep in (
+            "corpora/wikidata.bz2",
+            "windows/w0",
+            "prefix/p0",
+            "target/probe/20261221.tar.gz",
+        ):
             self.assertTrue((self.repo / keep).exists(), keep)
         for gone in ("target/release/bench", "target/probe/scratch.bin"):
             self.assertFalse((self.repo / gone).exists(), gone)
         # (windows/ and prefix/ are not ignored in this fixture: kept, and not the reset's leftovers)
-        self.assertEqual(git(self.repo, "status", "--porcelain", "--", ".", ":(exclude)windows", ":(exclude)prefix"), "")
+        self.assertEqual(
+            git(
+                self.repo,
+                "status",
+                "--porcelain",
+                "--",
+                ".",
+                ":(exclude)windows",
+                ":(exclude)prefix",
+            ),
+            "",
+        )
 
     def test_symlinked_data_directories_survive(self):
         pin = self.pinned()
@@ -394,7 +475,9 @@ class Reset(Repo):
         git(self.repo, "checkout", "-q", "-b", "right", "master")
         write(self.repo, "clash.txt", "right\n")
         commit(self.repo, "right")
-        merge = subprocess.run(["git", "merge", "left"], cwd=self.repo, env=ENV, capture_output=True)
+        merge = subprocess.run(
+            ["git", "merge", "left"], cwd=self.repo, env=ENV, capture_output=True
+        )
         self.assertNotEqual(merge.returncode, 0)  # conflicted: MERGE_HEAD is set
         ex.reset(self.repo, pin)
         self.assertEqual(self.status(), "")

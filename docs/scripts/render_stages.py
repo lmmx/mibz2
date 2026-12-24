@@ -185,7 +185,9 @@ def verify_i9_json(i9: dict, errors: list[str]) -> None:
         for r in srows:
             st = node["stages"].get(r["stage"])
             if st is None:
-                errors.append(f"i9-stage-counters.json missing stage {build}/{mode}/{role}/{r['stage']}")
+                errors.append(
+                    f"i9-stage-counters.json missing stage {build}/{mode}/{role}/{r['stage']}"
+                )
                 continue
             expected_cyc = int(round(float(r["cycles_med"])))
             if abs(st["cycles_med"] - expected_cyc) > 1:
@@ -336,9 +338,7 @@ def verify_source_lines(meta: dict, errors: list[str]) -> dict[tuple[str, str], 
             lines = file_cache.setdefault(fn["file"], p.read_text().splitlines())
             resolved_ln = resolve_rust_function_line(lines, fn["name"], fn.get("line"))
             if resolved_ln is None:
-                errors.append(
-                    f"{st['id']}: Rust fn {fn['name']} not found in {fn['file']}"
-                )
+                errors.append(f"{st['id']}: Rust fn {fn['name']} not found in {fn['file']}")
             else:
                 resolved_rust[(fn["file"], fn["name"])] = resolved_ln
 
@@ -361,10 +361,30 @@ def stage_i9_entry(i9: dict, build: str, mode: str, i9_stage: str) -> dict[str, 
             "insns_per_byte": r["insns_per_byte"] + c["insns_per_byte"],
             "ipc": insns / cyc if cyc else 0.0,
             "br_misses_per_kb": r["br_misses_per_kb"] + c["br_misses_per_kb"],
-            "retiring_pct": (r["retiring_pct"] * r["cycles_med"] + c["retiring_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
-            "bad_spec_pct": (r["bad_spec_pct"] * r["cycles_med"] + c["bad_spec_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
-            "fe_bound_pct": (r["fe_bound_pct"] * r["cycles_med"] + c["fe_bound_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
-            "be_bound_pct": (r["be_bound_pct"] * r["cycles_med"] + c["be_bound_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
+            "retiring_pct": (
+                r["retiring_pct"] * r["cycles_med"] + c["retiring_pct"] * c["cycles_med"]
+            )
+            / cyc
+            if cyc
+            else 0.0,
+            "bad_spec_pct": (
+                r["bad_spec_pct"] * r["cycles_med"] + c["bad_spec_pct"] * c["cycles_med"]
+            )
+            / cyc
+            if cyc
+            else 0.0,
+            "fe_bound_pct": (
+                r["fe_bound_pct"] * r["cycles_med"] + c["fe_bound_pct"] * c["cycles_med"]
+            )
+            / cyc
+            if cyc
+            else 0.0,
+            "be_bound_pct": (
+                r["be_bound_pct"] * r["cycles_med"] + c["be_bound_pct"] * c["cycles_med"]
+            )
+            / cyc
+            if cyc
+            else 0.0,
         }
     return stages[i9_stage]
 
@@ -387,32 +407,116 @@ def render_overview_stacked_svg(i9: dict) -> str:
                 + st["crc"]["cycle_share_pct"]
             )
             return [
-                ("huffman", "Huffman", st["huffman_scan"]["cycle_share_pct"], "var(--bf-vz-f2)", "var(--bf-vz-f2-ink)"),
-                ("mtf", "MTF", st["mtf_rle2"]["cycle_share_pct"], "var(--bf-vz-f3)", "var(--bf-vz-f3-ink)"),
+                (
+                    "huffman",
+                    "Huffman",
+                    st["huffman_scan"]["cycle_share_pct"],
+                    "var(--bf-vz-f2)",
+                    "var(--bf-vz-f2-ink)",
+                ),
+                (
+                    "mtf",
+                    "MTF",
+                    st["mtf_rle2"]["cycle_share_pct"],
+                    "var(--bf-vz-f3)",
+                    "var(--bf-vz-f3-ink)",
+                ),
                 ("pass1", "Pass 1", st["pass1"]["cycle_share_pct"], "var(--bf-steel)", "#ffffff"),
-                ("induction", "Induction", st["induction"]["cycle_share_pct"], "var(--bf-green)", "#ffffff"),
-                ("wiring", "Wiring", st["wiring"]["cycle_share_pct"], "var(--bf-vz-q3)", "var(--bf-vz-q3-ink)"),
-                ("chase", "Chase", st["chase_or_walk"]["cycle_share_pct"], "var(--bf-ultra)", "var(--bf-vz-4-ink)"),
-                ("spell_settle", "Spell + settle (fused)", spell_settle_pct, "var(--bf-amber)", "var(--bf-vz-2-ink)"),
+                (
+                    "induction",
+                    "Induction",
+                    st["induction"]["cycle_share_pct"],
+                    "var(--bf-green)",
+                    "#ffffff",
+                ),
+                (
+                    "wiring",
+                    "Wiring",
+                    st["wiring"]["cycle_share_pct"],
+                    "var(--bf-vz-q3)",
+                    "var(--bf-vz-q3-ink)",
+                ),
+                (
+                    "chase",
+                    "Chase",
+                    st["chase_or_walk"]["cycle_share_pct"],
+                    "var(--bf-ultra)",
+                    "var(--bf-vz-4-ink)",
+                ),
+                (
+                    "spell_settle",
+                    "Spell + settle (fused)",
+                    spell_settle_pct,
+                    "var(--bf-amber)",
+                    "var(--bf-vz-2-ink)",
+                ),
                 ("other", "Other", other_pct, "var(--bf-track)", "var(--bf-ink)"),
             ]
         settle_pct = st["rle1"]["cycle_share_pct"] + st["crc"]["cycle_share_pct"]
         return [
-            ("huffman", "Huffman", st["huffman_scan"]["cycle_share_pct"], "var(--bf-vz-f2)", "var(--bf-vz-f2-ink)"),
-            ("mtf", "MTF", st["mtf_rle2"]["cycle_share_pct"], "var(--bf-vz-f3)", "var(--bf-vz-f3-ink)"),
+            (
+                "huffman",
+                "Huffman",
+                st["huffman_scan"]["cycle_share_pct"],
+                "var(--bf-vz-f2)",
+                "var(--bf-vz-f2-ink)",
+            ),
+            (
+                "mtf",
+                "MTF",
+                st["mtf_rle2"]["cycle_share_pct"],
+                "var(--bf-vz-f3)",
+                "var(--bf-vz-f3-ink)",
+            ),
             ("pass1", "Pass 1", st["pass1"]["cycle_share_pct"], "var(--bf-steel)", "#ffffff"),
-            ("induction", "Induction", st["induction"]["cycle_share_pct"], "var(--bf-green)", "#ffffff"),
-            ("wiring", "Wiring", st["wiring"]["cycle_share_pct"], "var(--bf-vz-q3)", "var(--bf-vz-q3-ink)"),
-            ("chase", "Chase", st["chase_or_walk"]["cycle_share_pct"], "var(--bf-ultra)", "var(--bf-vz-4-ink)"),
-            ("spelling", "Spelling", st["spelling"]["cycle_share_pct"], "var(--bf-claude)", "#ffffff"),
+            (
+                "induction",
+                "Induction",
+                st["induction"]["cycle_share_pct"],
+                "var(--bf-green)",
+                "#ffffff",
+            ),
+            (
+                "wiring",
+                "Wiring",
+                st["wiring"]["cycle_share_pct"],
+                "var(--bf-vz-q3)",
+                "var(--bf-vz-q3-ink)",
+            ),
+            (
+                "chase",
+                "Chase",
+                st["chase_or_walk"]["cycle_share_pct"],
+                "var(--bf-ultra)",
+                "var(--bf-vz-4-ink)",
+            ),
+            (
+                "spelling",
+                "Spelling",
+                st["spelling"]["cycle_share_pct"],
+                "var(--bf-claude)",
+                "#ffffff",
+            ),
             ("settle", "RLE1 + CRC", settle_pct, "var(--bf-vz-s4)", "var(--bf-vz-s4-ink)"),
             ("other", "Other", other_pct, "var(--bf-track)", "var(--bf-ink)"),
         ]
 
     modes = [
-        ("1t", "1T (decode)", f"{d['1t']['roles']['all']['total_cycles']/1e9:.2f} G cyc · {d['1t']['overall']['wall_ms_med']:.0f} ms · {d['1t']['overall']['gb_s_med']:.2f} GB/s"),
-        ("10t_stream", "10T stream", f"{d['10t_stream']['roles']['all']['total_cycles']/1e9:.2f} G cyc · {d['10t_stream']['overall']['wall_ms_med']:.0f} ms · {d['10t_stream']['overall']['gb_s_med']:.2f} GB/s"),
-        ("10t_direct", "10T direct", f"{d['10t_direct']['roles']['all']['total_cycles']/1e9:.2f} G cyc · {d['10t_direct']['overall']['wall_ms_med']:.0f} ms · {d['10t_direct']['overall']['gb_s_med']:.2f} GB/s"),
+        (
+            "1t",
+            "1T (decode)",
+            f"{d['1t']['roles']['all']['total_cycles'] / 1e9:.2f} G cyc · {d['1t']['overall']['wall_ms_med']:.0f} ms · {d['1t']['overall']['gb_s_med']:.2f} GB/s",
+        ),
+        (
+            "10t_stream",
+            "10T stream",
+            f"{d['10t_stream']['roles']['all']['total_cycles'] / 1e9:.2f} G cyc · {d['10t_stream']['overall']['wall_ms_med']:.0f} ms · {d['10t_stream']['overall']['gb_s_med']:.2f} GB/s",
+        ),
+        (
+            "10t_direct",
+            "10T direct",
+            f"{d['10t_direct']['roles']['all']['total_cycles'] / 1e9:.2f} G cyc · {d['10t_direct']['overall']['wall_ms_med']:.0f} ms · {d['10t_direct']['overall']['gb_s_med']:.2f} GB/s",
+        ),
     ]
 
     bar_x = 12
@@ -427,7 +531,9 @@ def render_overview_stacked_svg(i9: dict) -> str:
     y = 22
     for mode, label, sub in modes:
         parts.append(f'<text x="{bar_x}" y="{y}" class="bf-ts">{label}</text>')
-        parts.append(f'<text x="{bar_x + bar_w:.0f}" y="{y}" text-anchor="end" class="bf-tm">{sub}</text>')
+        parts.append(
+            f'<text x="{bar_x + bar_w:.0f}" y="{y}" text-anchor="end" class="bf-tm">{sub}</text>'
+        )
         by = y + 8
         cur_x = float(bar_x)
         segs = segs_for(mode)
@@ -532,12 +638,16 @@ def render_overview_stage_table(i9: dict, summary: dict, meta: dict) -> str:
     )
     o10s = (
         d["10t_stream"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
-        + d["10t_stream"]["roles"]["all"]["stages"].get("magic_scan", {}).get("cycle_share_pct", 0.0)
+        + d["10t_stream"]["roles"]["all"]["stages"]
+        .get("magic_scan", {})
+        .get("cycle_share_pct", 0.0)
         + d["10t_stream"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
     )
     o10d = (
         d["10t_direct"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
-        + d["10t_direct"]["roles"]["all"]["stages"].get("magic_scan", {}).get("cycle_share_pct", 0.0)
+        + d["10t_direct"]["roles"]["all"]["stages"]
+        .get("magic_scan", {})
+        .get("cycle_share_pct", 0.0)
         + d["10t_direct"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
     )
     lines.append(
@@ -612,7 +722,9 @@ def format_primary_price(st: dict, summary: dict) -> str:
     return "—"
 
 
-def render_overview_counts_table(rows: list[dict[str, float]], stats: dict[str, dict[str, float]]) -> str:
+def render_overview_counts_table(
+    rows: list[dict[str, float]], stats: dict[str, dict[str, float]]
+) -> str:
     """Render the 233-block abstract counts summary table and check Lean conservation laws."""
     spec = [
         ("`n` (`spelled_len`)", "n", "Lean `Cost`", False),
@@ -651,10 +763,13 @@ def render_overview_counts_table(rows: list[dict[str, float]], stats: dict[str, 
 
     # Verify Lean exact conservation identities on all 233 blocks
     max_step_err = max(
-        abs(r["steps"] - (r["self_close"] + r["bot_wins"] + r["top_wins"] + r["equal"])) for r in rows
+        abs(r["steps"] - (r["self_close"] + r["bot_wins"] + r["top_wins"] + r["equal"]))
+        for r in rows
     )
     max_rem_err = max(abs(r["removed_sum"] - r["n"]) for r in rows)
-    max_node_err = max(abs((r["self_close"] + r["equal"]) - (r["init_nodes"] - r["final_nodes"])) for r in rows)
+    max_node_err = max(
+        abs((r["self_close"] + r["equal"]) - (r["init_nodes"] - r["final_nodes"])) for r in rows
+    )
     max_tour_err = max(abs(r["tour_len"] - r["m"]) for r in rows)
     max_spell_err = max(abs(r["spelled_len"] - r["n"]) for r in rows)
     assert max(max_step_err, max_rem_err, max_node_err, max_tour_err, max_spell_err) == 0.0
@@ -695,20 +810,20 @@ def render_overview_headroom_table(floors: dict) -> str:
         lines.append(
             f"| {name} | `{r['unit']}` | "
             f"{r['price_1t_ns']:.2f} / {r['floor_1t_ns']:.2f} ns | "
-            f"**{r['headroom_1t_ms']:.1f} ms** ({r['headroom_1t_share']*100:.1f}%) | "
+            f"**{r['headroom_1t_ms']:.1f} ms** ({r['headroom_1t_share'] * 100:.1f}%) | "
             f"{r['price_10t_ns']:.2f} / {r['floor_10t_ns']:.2f} ns | "
-            f"**{r['headroom_10t_cpu_ms']:.1f} ms** ({r['headroom_10t_cpu_share']*100:.1f}%) |"
+            f"**{r['headroom_10t_cpu_ms']:.1f} ms** ({r['headroom_10t_cpu_share'] * 100:.1f}%) |"
         )
     lines.append(
         f"| **Total (fixed counts)** | — | "
         f"Floor: **{tot['1t_floor_ms']:.1f} ms** ({tot['1t_floor_gb_s']:.2f} GB/s) | "
-        f"**{tot['1t_headroom_ms']:.1f} ms** ({tot['1t_headroom_share']*100:.1f}%) | "
+        f"**{tot['1t_headroom_ms']:.1f} ms** ({tot['1t_headroom_share'] * 100:.1f}%) | "
         f"Floor: **{tot['10t_floor_cpu_ms_with_magic']:.1f} ms** CPU ({tot['10t_floor_gb_s_ideal']:.2f} GB/s ideal) | "
-        f"**{tot['10t_headroom_cpu_ms']:.1f} ms** ({tot['10t_headroom_cpu_share']*100:.1f}%) |"
+        f"**{tot['10t_headroom_cpu_ms']:.1f} ms** ({tot['10t_headroom_cpu_share'] * 100:.1f}%) |"
     )
     lines.append("")
     lines.append(
-        f"Calibrated to `i9-floors.json` (PR #3759, Wikidata x4 = {base['out_bytes']/1e6:.2f} MB; "
+        f"Calibrated to `i9-floors.json` (PR #3759, Wikidata x4 = {base['out_bytes'] / 1e6:.2f} MB; "
         f"10 GB/s target = {base['10gbs_target_wall_ms']:.2f} ms wall). "
         f"In shipped `10t_stream` ({base['10t_stream_wall_ms']:.1f} ms, {base['10t_stream_gb_s']:.2f} GB/s), "
         f"the single scanner takes {base['10t_stream_scanner_ms']:.1f} ms wall; composing parallel scanning "
@@ -770,7 +885,9 @@ def render_stage_summary(
     c_stat = stats[c_key]
     if st["id"] == "spelling":
         share_10s = f"{fmt_pct(d['10t_stream']['roles']['all']['stages']['spell_settle']['cycle_share_pct'])} (fused `spell_settle`)"
-        share_10d = fmt_pct(d["10t_direct"]["roles"]["all"]["stages"]["spelling"]["cycle_share_pct"])
+        share_10d = fmt_pct(
+            d["10t_direct"]["roles"]["all"]["stages"]["spelling"]["cycle_share_pct"]
+        )
     elif st["id"] == "settle":
         sep = (
             d["10t_stream"]["roles"]["all"]["stages"]["rle1"]["cycle_share_pct"]
@@ -778,10 +895,16 @@ def render_stage_summary(
         )
         fused = d["10t_stream"]["roles"]["all"]["stages"]["spell_settle"]["cycle_share_pct"]
         share_10s = f"{fmt_pct(sep)} separate + inside {fmt_pct(fused)} fused `spell_settle`"
-        share_10d = fmt_pct(stage_i9_entry(i9, "default", "10t_direct", "rle1+crc")["cycle_share_pct"])
+        share_10d = fmt_pct(
+            stage_i9_entry(i9, "default", "10t_direct", "rle1+crc")["cycle_share_pct"]
+        )
     else:
-        share_10s = fmt_pct(stage_i9_entry(i9, "default", "10t_stream", st["i9_stage"])["cycle_share_pct"])
-        share_10d = fmt_pct(stage_i9_entry(i9, "default", "10t_direct", st["i9_stage"])["cycle_share_pct"])
+        share_10s = fmt_pct(
+            stage_i9_entry(i9, "default", "10t_stream", st["i9_stage"])["cycle_share_pct"]
+        )
+        share_10d = fmt_pct(
+            stage_i9_entry(i9, "default", "10t_direct", st["i9_stage"])["cycle_share_pct"]
+        )
 
     lines = [
         "| Dimension | Measured value (Wikidata x4 / 233 Open blocks) |",
@@ -828,13 +951,17 @@ def render_stage_cost_table(
     if st["id"] == "spelling":
         lines.append(row_for("1T `decode` (default)", "default", "1t", "spelling"))
         lines.append(row_for("1T `decode` (`jcc32`)", "jcc32", "1t", "spelling"))
-        lines.append(row_for("10T stream (fused `spell_settle`)", "default", "10t_stream", "spell_settle"))
+        lines.append(
+            row_for("10T stream (fused `spell_settle`)", "default", "10t_stream", "spell_settle")
+        )
         lines.append(row_for("10T direct (`spelling`)", "default", "10t_direct", "spelling"))
     elif st["id"] == "settle":
         lines.append(row_for("1T `decode`: `rle1`", "default", "1t", "rle1"))
         lines.append(row_for("1T `decode`: `crc`", "default", "1t", "crc"))
         lines.append(row_for("1T `decode`: `rle1 + crc`", "default", "1t", "rle1+crc"))
-        lines.append(row_for("10T stream (fused `spell_settle`)", "default", "10t_stream", "spell_settle"))
+        lines.append(
+            row_for("10T stream (fused `spell_settle`)", "default", "10t_stream", "spell_settle")
+        )
         lines.append(row_for("10T direct (`rle1 + crc`)", "default", "10t_direct", "rle1+crc"))
     else:
         key = st["i9_stage"]
@@ -905,15 +1032,19 @@ def render_stage_cost_table(
         )
         lines.append(
             f"| {cm_key} ({cm['mean_us']:.1f} µs) | `{model_name}` | **{m['r2']:.4f}** | "
-            f"{m['rmse_us']:.1f} µs ({m['cv_rmse']*100:.1f}%) · {m['intercept_share']*100:+.1f}% | {slopes} |"
+            f"{m['rmse_us']:.1f} µs ({m['cv_rmse'] * 100:.1f}%) · {m['intercept_share'] * 100:+.1f}% | {slopes} |"
         )
 
     # Part C: For induction, add the A / B / V6 / Z lineage table from lineage-233.tsv
     if st["id"] == "induction":
         lines.append("")
-        lines.append("### Elimination lineage: fixed algorithm (`A`, `B`, `V6`) vs algorithmic batching (`Z`)")
+        lines.append(
+            "### Elimination lineage: fixed algorithm (`A`, `B`, `V6`) vs algorithmic batching (`Z`)"
+        )
         lines.append("")
-        lines.append("| Arm | Abstract steps / batches | VM 233-block total | VM vs `A` | VM ns/step | Mechanism |")
+        lines.append(
+            "| Arm | Abstract steps / batches | VM 233-block total | VM vs `A` | VM ns/step | Mechanism |"
+        )
         lines.append("|---|---|---:|---:|---:|---|")
         mechs = {
             "A": "Bounds-checked slices, 32-bit link loads, inlined `put`.",
@@ -990,9 +1121,7 @@ def render_rust_table(
             ln = fn.get("line", 0)
         url = f"{blob_base}/{fn['file']}#L{ln}"
         rel = fn["file"]
-        lines.append(
-            f"| [`{fn['name']}`]({url}) | [{rel}:{ln}]({url}) | {fn['role']} |"
-        )
+        lines.append(f"| [`{fn['name']}`]({url}) | [{rel}:{ln}]({url}) | {fn['role']} |")
     return "\n".join(lines)
 
 
@@ -1035,10 +1164,14 @@ def _catalogue_source_link(entry: dict, blob_base: str) -> str:
     spec_path = "research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py"
     isa = str(entry.get("isa", ""))
     if "scalar" in isa or "portable" in isa:
-        rust_path = "research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs"
+        rust_path = (
+            "research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/reference.rs"
+        )
         rust_label = "ref"
     else:
-        rust_path = "research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs"
+        rust_path = (
+            "research/explorations/primitive-catalogue-synthesis/catalogue-kernels/src/simd.rs"
+        )
         rust_label = "simd"
     lean_path = "research/lean-bwt/LeanBwt/Primitives/Catalogue.lean"
     return (
@@ -1080,7 +1213,9 @@ def render_stage_catalogue_table(slug: str, catalogue: dict, blob_base: str) -> 
         prov = e.get("provenance") or {}
         prov_str = f"{prov.get('project', '—')} ({prov.get('licence', '—')})" if prov else "—"
         def_cell = f"{_fmt_cat_num(e.get('ns_per_unit_default'))} ({_fmt_cat_num(e.get('ms_233_default'), 2)})"
-        jcc_cell = f"{_fmt_cat_num(e.get('ns_per_unit_jcc32'))} ({_fmt_cat_num(e.get('ms_233_jcc32'), 2)})"
+        jcc_cell = (
+            f"{_fmt_cat_num(e.get('ns_per_unit_jcc32'))} ({_fmt_cat_num(e.get('ms_233_jcc32'), 2)})"
+        )
         ratio_cell = _fmt_cat_ratio(e.get("paired_default"), e.get("baseline_arm"))
         lines.append(
             f"| `{e['arm']}` (`{e.get('primitive_id', e['arm'])}`) | `{e.get('isa', '—')}` | "
@@ -1117,13 +1252,18 @@ def render_overview_catalogue_table(catalogue: dict, blob_base: str) -> str:
         lines.append(f"| `{slug}` | {cnt} | [{slug}.md]({slug}.md) |")
 
     fallback_only = [
-        e for e in entries if "fallback-bwt" in (e.get("stages") or []) and not (set(e.get("stages") or []) & stage_set)
+        e
+        for e in entries
+        if "fallback-bwt" in (e.get("stages") or [])
+        and not (set(e.get("stages") or []) & stage_set)
     ]
     if fallback_only:
         lines.append("")
         lines.append("### Fallback-BWT-only catalogue primitives")
         lines.append("")
-        lines.append("| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | vs track base | Source |")
+        lines.append(
+            "| Arm (`primitive_id`) | ISA | Provenance (licence) | Default ns/unit (ms) | `jcc32` ns/unit (ms) | vs track base | Source |"
+        )
         lines.append("|---|---|---|---:|---:|---:|---|")
         for e in fallback_only:
             prov = e.get("provenance") or {}
@@ -1185,13 +1325,16 @@ def build_blocks(
         blocks[f"{slug}-rust-table"] = render_rust_table(st, blob_base, rust_line_map)
         blocks[f"{slug}-levers-table"] = render_levers_table(st)
         if catalogue is not None:
-            blocks[f"{slug}-catalogue-table"] = render_stage_catalogue_table(slug, catalogue, blob_base)
+            blocks[f"{slug}-catalogue-table"] = render_stage_catalogue_table(
+                slug, catalogue, blob_base
+            )
 
     return blocks, errors
 
 
 def apply_blocks(text: str, blocks: dict[str, str], page_name: str, errors: list[str]) -> str:
     """Replace every stages:begin/end marker block in text with its freshly rendered content."""
+
     def repl(match: re.Match[str]) -> str:
         prefix, block_id, _old, suffix = match.groups()
         if block_id not in blocks:
@@ -1232,7 +1375,9 @@ def main() -> int:
     for page in pages:
         old = page.read_text()
         if not BLOCK_RE.search(old):
-            errors.append(f"{page.relative_to(ROOT)}: contains no <!-- stages:begin ... --> markers")
+            errors.append(
+                f"{page.relative_to(ROOT)}: contains no <!-- stages:begin ... --> markers"
+            )
             continue
         new = apply_blocks(old, blocks, str(page.relative_to(ROOT)), errors)
         if new != old:
@@ -1274,7 +1419,9 @@ def main() -> int:
         print(f"Rendered {len(pages)} stage pages ({len(changed)} updated){suffix}.")
         return 0
 
-    print(f"OK: {len(pages)} stage pages match research/cost-map/results/ and named Rust functions resolve.")
+    print(
+        f"OK: {len(pages)} stage pages match research/cost-map/results/ and named Rust functions resolve."
+    )
     return 0
 
 

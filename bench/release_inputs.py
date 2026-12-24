@@ -4,6 +4,7 @@ The release build determines whether a batch needs a new physical gate. The
 measurement inputs determine whether a measurement can transfer to another tree.
 Unknown release inputs count conservatively as build and worker-cost inputs.
 """
+
 from pathlib import PurePosixPath
 
 CHECK_ONLY_WORKFLOWS = (
@@ -55,24 +56,28 @@ NON_PERFORMANCE_EXACT = frozenset(
 # corpora with ab and tests/common, and reads the pinned Wikidata specification.
 # Runner/scorer changes participate in cross-candidate reuse. The verifier can
 # still read archived data for its exact candidate after those tools evolve.
-MEASUREMENT_EXACT = frozenset({
-    ".just/release-preflight.just",
-    "bench/primary_tradeoff.py",
-    "bench/release_preflight.py",
-    "bench/wikidata.json",
-    "examples/ab.rs",
-    "examples/windows.rs",
-})
+MEASUREMENT_EXACT = frozenset(
+    {
+        ".just/release-preflight.just",
+        "bench/primary_tradeoff.py",
+        "bench/release_preflight.py",
+        "bench/wikidata.json",
+        "examples/ab.rs",
+        "examples/windows.rs",
+    }
+)
 MEASUREMENT_PREFIXES = ("tests/common/", "examples/ab/", "examples/windows/")
 
 # These inputs govern separate validation jobs. They remain part of those jobs'
 # equivalence checks. CI.yml enforces full builds for release tags itself.
-SEPARATE_VALIDATION = frozenset({
-    ".github/ci_scope.py",
-    ".github/workflows/test.yml",
-    ".github/workflows/bench.yml",
-    ".just/bench.just",
-})
+SEPARATE_VALIDATION = frozenset(
+    {
+        ".github/ci_scope.py",
+        ".github/workflows/test.yml",
+        ".github/workflows/bench.yml",
+        ".just/bench.just",
+    }
+)
 
 # The publication controller is conservative for build equivalence, but it
 # does not compile the native worker-count sweep.

@@ -36,7 +36,9 @@ def silhouette(chrome, comp_svg, vw, vh, W, H, path):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=chrome)
         pg = b.new_page(viewport={"width": W, "height": H})
-        pg.set_content(f"<html><body style='margin:0;background:transparent'><style>svg{{display:block;width:{W}px;height:{H}px}}</style>{svg}</body></html>")
+        pg.set_content(
+            f"<html><body style='margin:0;background:transparent'><style>svg{{display:block;width:{W}px;height:{H}px}}</style>{svg}</body></html>"
+        )
         pg.locator("svg").screenshot(path=path, omit_background=True)
         b.close()
 
@@ -46,7 +48,8 @@ def to_units(d, tx, ty, s):
     i, axis = 0, 0
     for tok in nums:
         if tok.isalpha():
-            out.append(tok.upper()); axis = 0
+            out.append(tok.upper())
+            axis = 0
         else:
             v = float(tok) + (tx if axis == 0 else ty)
             out.append(f"{v / s:.1f}".rstrip("0").rstrip("."))
@@ -68,31 +71,53 @@ def main(chrome, photo, vw, vh, out_json, *comps):
             silhouette(chrome, comp, vw, vh, W, H, sil)
             a = cv2.imread(sil, cv2.IMREAD_UNCHANGED)[..., 3]
             a = cv2.resize(a, (W, H))
-            m = cv2.morphologyEx((a > 40).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+            m = cv2.morphologyEx(
+                (a > 40).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)
+            )
             m = cv2.dilate(m, np.ones((5, 5), np.uint8)) > 0
             # quantise the masked photo to four tones by lightness, so each traced patch has one role
             L = lab[m]
             q = np.percentile(L, [18, 50, 86])
             tone = np.digitize(lab, q)  # 0 ink, 1 wash2, 2 wash, 3 hi
-            pal = np.array([[11, 16, 25], [60, 60, 160], [120, 160, 220], [214, 243, 255]], np.uint8)  # BGR stand-ins
+            pal = np.array(
+                [[11, 16, 25], [60, 60, 160], [120, 160, 220], [214, 243, 255]], np.uint8
+            )  # BGR stand-ins
             rgba = np.zeros((H, W, 4), np.uint8)
             rgba[..., :3] = pal[tone]
             rgba[..., 3] = np.where(m, 255, 0)
-            src = f"{tmp}/{name}.png"; dst = f"{tmp}/{name}.svg"
+            src = f"{tmp}/{name}.png"
+            dst = f"{tmp}/{name}.svg"
             cv2.imwrite(src, rgba)
-            vtracer.convert_image_to_svg_py(src, dst, colormode="color", hierarchical="stacked", mode="spline",
-                                            filter_speckle=6, color_precision=8, layer_difference=8,
-                                            corner_threshold=60, length_threshold=4.0, splice_threshold=45,
-                                            path_precision=2)
+            vtracer.convert_image_to_svg_py(
+                src,
+                dst,
+                colormode="color",
+                hierarchical="stacked",
+                mode="spline",
+                filter_speckle=6,
+                color_precision=8,
+                layer_difference=8,
+                corner_threshold=60,
+                length_threshold=4.0,
+                splice_threshold=45,
+                path_precision=2,
+            )
             role_of = {tuple(pal[i][::-1]): r for i, r in enumerate(["ink", "wash2", "wash", "hi"])}
             layers = []
-            for pm in re.finditer(r'<path d="([^"]+)" fill="#([0-9A-Fa-f]{6})"(?: transform="translate\(([-\d.]+),([-\d.]+)\)")?', open(dst).read()):
-                rgb = tuple(int(pm.group(2)[k:k + 2], 16) for k in (0, 2, 4))
-                role = min(role_of, key=lambda c: sum((int(x) - int(y)) ** 2 for x, y in zip(c, rgb)))
+            for pm in re.finditer(
+                r'<path d="([^"]+)" fill="#([0-9A-Fa-f]{6})"(?: transform="translate\(([-\d.]+),([-\d.]+)\)")?',
+                open(dst).read(),
+            ):
+                rgb = tuple(int(pm.group(2)[k : k + 2], 16) for k in (0, 2, 4))
+                role = min(
+                    role_of, key=lambda c: sum((int(x) - int(y)) ** 2 for x, y in zip(c, rgb))
+                )
                 tx, ty = float(pm.group(3) or 0), float(pm.group(4) or 0)
                 layers.append({"d": to_units(pm.group(1), tx, ty, s), "role": role_of[role]})
             result[name] = layers
-            print(f"{name}: {len(layers)} paths, {sum(len(l['d']) for l in layers):,} bytes of path data")
+            print(
+                f"{name}: {len(layers)} paths, {sum(len(l['d']) for l in layers):,} bytes of path data"
+            )
     json.dump(result, open(out_json, "w"), separators=(",", ":"))
 
 

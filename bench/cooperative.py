@@ -58,7 +58,10 @@ def others_waiting(timeout=180):
         return "unknown", ["no queue probe: not run by run-queue.sh"]
     try:
         done = subprocess.run(
-            shlex.split(command), capture_output=True, text=True, timeout=timeout,
+            shlex.split(command),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
             stdin=subprocess.DEVNULL,
         )
     except (OSError, ValueError, subprocess.SubprocessError) as e:
@@ -356,7 +359,9 @@ def publish_batch(
         record = {**record, "completeness": "partial", "overran": True}
     (bundle / "completeness.json").write_text(json.dumps(record, sort_keys=True))
     lines = [f"head {identity['pin']}"]
-    lines += [f"{k} {v}" for k, v in sorted(roles(plan, identity["pin"]).items()) if k != "candidate"]
+    lines += [
+        f"{k} {v}" for k, v in sorted(roles(plan, identity["pin"]).items()) if k != "candidate"
+    ]
     rc = roles(plan, identity["pin"]).get("candidate")
     if rc and rc != identity["pin"]:
         lines.append(f"registered-candidate {rc}")
@@ -364,7 +369,11 @@ def publish_batch(
     outcome = (
         "COMPLETE registered grid"
         if final
-        else ("OVERRAN batch_seconds; partial evidence only" if row.get("overran") else "PARTIAL balanced batch")
+        else (
+            "OVERRAN batch_seconds; partial evidence only"
+            if row.get("overran")
+            else "PARTIAL balanced batch"
+        )
     )
     if "allowance" in row and not row.get("overran"):
         outcome += "; this batch ran past batch_seconds with no other recipe waiting, so it stands"
@@ -385,7 +394,10 @@ def publish_batch(
     subprocess.run(["bash", str(HERE / "bundle.sh"), str(bundle)], check=True)
     env = {**os.environ, "WORKSTATION_ATTEMPT": attempt}
     subprocess.run(
-        ["bash", str(HERE / "submit.sh"), f"{bundle.resolve()}.tar.gz"], env=env, check=True, cwd=GIT_CWD
+        ["bash", str(HERE / "submit.sh"), f"{bundle.resolve()}.tar.gz"],
+        env=env,
+        check=True,
+        cwd=GIT_CWD,
     )
 
 
@@ -499,7 +511,9 @@ def step(plan_path, state, pin, publish=True, attempt=None):
         mod = measure_module() if "measure" in plan else kernel_bench_module()
         prepare = getattr(mod, "prepare_batch", None)  # (a fixture may have none)
         if housed is not None:  # the pin's own procedure decides, inside the container
-            prepare = lambda plan: housed.prepare(relative_plan(plan_path), registration_digest(plan))  # noqa: E731
+            prepare = lambda plan: housed.prepare(
+                relative_plan(plan_path), registration_digest(plan)
+            )  # noqa: E731
         if prepare is not None:
             try:
                 prepare(plan)
@@ -555,7 +569,9 @@ def step(plan_path, state, pin, publish=True, attempt=None):
         publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root, housed=housed)
     (state / "inflight").unlink()
     if row.get("overran"):
-        print(f"cooperative: batch {index:04d} overran batch_seconds; attempt ended", file=sys.stderr)
+        print(
+            f"cooperative: batch {index:04d} overran batch_seconds; attempt ended", file=sys.stderr
+        )
         return OVERRAN
     if index + 1 == plan["batches"]:
         verify(state, plan, identity)
@@ -579,7 +595,10 @@ def archived_batches(attempt, ref="refs/remotes/origin/evidence"):
     remote = os.environ.get("EVIDENCE_REMOTE", "origin")
     head = subprocess.run(
         ["git", "ls-remote", remote, "refs/heads/evidence"],
-        capture_output=True, text=True, check=False, cwd=GIT_CWD,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=GIT_CWD,
     )
     if head.returncode:
         raise ValueError(f"cannot read {remote}'s evidence branch; archived progress unknown")
@@ -587,13 +606,18 @@ def archived_batches(attempt, ref="refs/remotes/origin/evidence"):
         return 0
     fetched = subprocess.run(
         ["git", "fetch", "-q", remote, f"+refs/heads/evidence:{ref}"],
-        capture_output=True, check=False, cwd=GIT_CWD,
+        capture_output=True,
+        check=False,
+        cwd=GIT_CWD,
     )
     if fetched.returncode:
         raise ValueError(f"cannot fetch {remote}'s evidence branch; archived progress unknown")
     p = subprocess.run(
         ["git", "ls-tree", "--name-only", ref, f"receipts/{attempt}/"],
-        capture_output=True, text=True, check=False, cwd=GIT_CWD,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=GIT_CWD,
     )
     if p.returncode:
         raise ValueError(f"cannot list {ref}; archived progress unknown")
@@ -603,7 +627,9 @@ def archived_batches(attempt, ref="refs/remotes/origin/evidence"):
 def _git(*args, binary=False):
     p = subprocess.run(["git", *args], capture_output=True, check=False, cwd=GIT_CWD)
     if p.returncode:
-        raise ValueError(f"git {' '.join(args[:2])} failed: {p.stderr.decode(errors='replace').strip()[:200]}")
+        raise ValueError(
+            f"git {' '.join(args[:2])} failed: {p.stderr.decode(errors='replace').strip()[:200]}"
+        )
     return p.stdout if binary else p.stdout.decode()
 
 
@@ -625,12 +651,17 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
     if fetch:
         subprocess.run(
             ["git", "fetch", "-q", "origin", f"+refs/heads/evidence:{ref}"],
-            capture_output=True, check=False, cwd=GIT_CWD,
+            capture_output=True,
+            check=False,
+            cwd=GIT_CWD,
         )
     base = f"receipts/{attempt}"
     names = _git("ls-tree", "--name-only", f"{ref}:{base}").split()
     started = json.loads(_git("show", f"{ref}:{base}/started.json"))
-    if started.get("pin") != pin or started.get("registration") not in (None, identity["registration"]):
+    if started.get("pin") != pin or started.get("registration") not in (
+        None,
+        identity["registration"],
+    ):
         raise ValueError("the attempt names another pin or registration")
     if "evidence.json" in names or "ended.json" in names or "suspended.json" in names:
         raise ValueError("the attempt is not resumable (ended, evidenced or suspended)")
@@ -644,7 +675,11 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
         if name != f"batch-{i:04d}.json":
             raise ValueError(f"missing batch receipt {i:04d}")
         rec = json.loads(_git("show", f"{ref}:{base}/{name}"))
-        if rec.get("index") != i or rec.get("registration") != identity["registration"] or rec.get("overran"):
+        if (
+            rec.get("index") != i
+            or rec.get("registration") != identity["registration"]
+            or rec.get("overran")
+        ):
             raise ValueError(f"batch receipt {i:04d} does not resume this registration")
         raw = _git("cat-file", "blob", f"{ref}:{rec['bundle']}", binary=True)
         if digest(raw) != rec.get("sha256"):
@@ -660,7 +695,11 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
         if data is None or files.get(f"{member}.sha256", b"").decode() != digest(data):
             raise ValueError(f"archived batch {i:04d} is missing or corrupt")
         comp = json.loads(files.get("completeness.json") or b"{}")
-        if comp.get("attempt") != attempt or comp.get("batch") != i or comp.get("completeness") != "partial":
+        if (
+            comp.get("attempt") != attempt
+            or comp.get("batch") != i
+            or comp.get("completeness") != "partial"
+        ):
             raise ValueError(f"archived batch {i:04d} is not a partial batch of {attempt}")
         row = json.loads(data)
         if row.get("identity") != identity:
@@ -680,7 +719,7 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
                 raise ValueError("changed registration or host regime; recovery refused")
         else:
             save(state / name, value, sort_keys=name != "plan.json")
-    for member, data in rows[len(have):]:
+    for member, data in rows[len(have) :]:
         with (state / f"{member}.json").open("xb") as out:
             out.write(data)
         (state / f"{member}.sha256").write_text(digest(data))
@@ -701,7 +740,11 @@ def verify_bundle(tarball):
     with tempfile.TemporaryDirectory() as tmp:
         with tarfile.open(tarball, mode="r:gz") as tf:
             for m in tf.getmembers():
-                if not (m.isfile() or m.isdir()) or m.name.startswith("/") or ".." in Path(m.name).parts:
+                if (
+                    not (m.isfile() or m.isdir())
+                    or m.name.startswith("/")
+                    or ".." in Path(m.name).parts
+                ):
                     raise ValueError(f"unsafe bundle member {m.name!r}")
             try:
                 tf.extractall(tmp, filter="data")
@@ -714,10 +757,16 @@ def verify_bundle(tarball):
         comp = json.loads((root / "completeness.json").read_text())
         plan = json.loads((root / "plan.json").read_text())
         identity = json.loads((root / "identity.json").read_text())
-        if comp.get("completeness") != "final" or comp.get("registration") != registration_digest(plan):
+        if comp.get("completeness") != "final" or comp.get("registration") != registration_digest(
+            plan
+        ):
             raise ValueError("not a final bundle of its registered plan")
         rows = verify(root, plan, identity)
-        return {"batches": len(rows), "registration": identity["registration"], "roles": roles(plan, identity["pin"])}
+        return {
+            "batches": len(rows),
+            "registration": identity["registration"],
+            "roles": roles(plan, identity["pin"]),
+        }
 
 
 def main():

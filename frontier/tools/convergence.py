@@ -37,8 +37,15 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-NO_PRESSURE_STATES = ("dispositioned", "unknown", "immature", "owner-gate", "held", "moving",
-                      "capability-blocked")
+NO_PRESSURE_STATES = (
+    "dispositioned",
+    "unknown",
+    "immature",
+    "owner-gate",
+    "held",
+    "moving",
+    "capability-blocked",
+)
 
 
 def _t(value):
@@ -88,8 +95,11 @@ def _sense_one(ch, now, env, owner):
     obligations = ch.get("obligations") or []
     required = [o for o in obligations if o.get("role", "required") == "required"]
     open_req = [o for o in required if not o.get("resolved") or _t(o["resolved"]) > now]
-    opportunities = sorted(o["id"] for o in obligations
-                           if o.get("role") in ("optional", "independent") and not o.get("resolved"))
+    opportunities = sorted(
+        o["id"]
+        for o in obligations
+        if o.get("role") in ("optional", "independent") and not o.get("resolved")
+    )
     out = {
         "id": ch["id"],
         "kind": ch.get("kind", ""),
@@ -102,7 +112,10 @@ def _sense_one(ch, now, env, owner):
         "required_open": len(open_req),
         "opportunities": opportunities,
         "reasons": [],
-        "metrics": {"mature_hours": _hours(mature_at, now), "next_wait_hours": _hours(eligible, now)},
+        "metrics": {
+            "mature_hours": _hours(mature_at, now),
+            "next_wait_hours": _hours(eligible, now),
+        },
     }
     reasons = out["reasons"]
 
@@ -131,7 +144,9 @@ def _sense_one(ch, now, env, owner):
         out["state"] = "owner-gate"
         decision = nxt.get("owner_decision") or nxt.get("action", "")
         owner.setdefault(decision, set()).add(ch["id"])
-        reasons.append("owner-only gate (decision listed once below; no agent pressure, no polling)")
+        reasons.append(
+            "owner-only gate (decision listed once below; no agent pressure, no polling)"
+        )
         return out
     if nxt.get("held_by"):
         out["state"] = "held"
@@ -153,14 +168,20 @@ def _sense_one(ch, now, env, owner):
     if passed is None:
         reasons.append("pickup history unknown (not zero)")
     elif passed >= 1:
-        signals.append(f"passed over by {passed} acquisitions in {out['metrics']['next_wait_hours']} h "
-                       "since the next action became eligible")
+        signals.append(
+            f"passed over by {passed} acquisitions in {out['metrics']['next_wait_hours']} h "
+            "since the next action became eligible"
+        )
     if mature_at is not None:
         opened = [o for o in required if not o.get("cause") and _t(o["opened"]) > mature_at]
-        resolved = [o for o in required if o.get("resolved") and mature_at < _t(o["resolved"]) <= now]
+        resolved = [
+            o for o in required if o.get("resolved") and mature_at < _t(o["resolved"]) <= now
+        ]
         if len(opened) >= 2 and len(opened) > len(resolved):
-            signals.append(f"obligations accumulating: {len(opened)} opened, {len(resolved)} "
-                           "resolved since the result")
+            signals.append(
+                f"obligations accumulating: {len(opened)} opened, {len(resolved)} "
+                "resolved since the result"
+            )
     pins = sorted(ch.get("pins") or [], key=lambda p: _t(p["at"]))
     moves = pins[1:]
     nonmaterial = sum(1 for p in moves if p.get("material") is False)
@@ -190,13 +211,21 @@ def sense(chains, env):
             continue
         seen.add(ch["id"])
         sensed.append(_sense_one(ch, now, env, owner))
-    sensed.sort(key=lambda c: (not c["pressure"], c["state"] == "dispositioned",
-                               -(c["metrics"]["mature_hours"] or 0.0), c["id"]))
+    sensed.sort(
+        key=lambda c: (
+            not c["pressure"],
+            c["state"] == "dispositioned",
+            -(c["metrics"]["mature_hours"] or 0.0),
+            c["id"],
+        )
+    )
     return {
         "now": env["now"],
         "chains": sensed,
         "duplicates": sorted(dups),
-        "owner_decisions": [{"decision": d, "chains": sorted(ids)} for d, ids in sorted(owner.items())],
+        "owner_decisions": [
+            {"decision": d, "chains": sorted(ids)} for d, ids in sorted(owner.items())
+        ],
     }
 
 
@@ -210,16 +239,23 @@ def format_lines(out, include_dispositioned=False):
         age = c["metrics"]["mature_hours"]
         age_note = f" (mature {age} h)" if age is not None else ""
         why = "; ".join(c["reasons"]) or "converging"
-        opp = f"; independent opportunities: {', '.join(c['opportunities'])}" if c["opportunities"] else ""
+        opp = (
+            f"; independent opportunities: {', '.join(c['opportunities'])}"
+            if c["opportunities"]
+            else ""
+        )
         nxt = c["next"] or "unknown"
         lines.append(f"- **{c['id']}** [{tag}]{age_note}: next {nxt}. {why}{opp}")
     for d in out["owner_decisions"]:
-        lines.append(f"- owner decision (once, not an assignment): {d['decision']} "
-                     f"[{', '.join(d['chains'])}]")
+        lines.append(
+            f"- owner decision (once, not an assignment): {d['decision']} "
+            f"[{', '.join(d['chains'])}]"
+        )
     return lines or ["- none"]
 
 
 # ---- live adapter: shared state -> chain records (read-only) -------------------------------
+
 
 def _frontier():
     spec = importlib.util.spec_from_file_location("frontier", HERE / "frontier.py")
@@ -265,7 +301,7 @@ def _blocker_fields(blockers):
         if b.startswith("held by ") or b.startswith("blocked by live hold "):
             held = held or b.removeprefix("held by ").removeprefix("blocked by live hold ")
         elif b.startswith("capability-blocked (needs "):
-            needs += [x.strip() for x in b[len("capability-blocked (needs "):-1].split(",")]
+            needs += [x.strip() for x in b[len("capability-blocked (needs ") : -1].split(",")]
         elif b.startswith("needs_louis: "):
             owner = b.removeprefix("needs_louis: ")
         elif b in ("open flag", "unverified evidence", "ambiguous recipe join"):
@@ -291,10 +327,21 @@ def chains_from_state(can=None, now=None):
     prs, pr_error = fr.read_open_prs()
     review_lines, pending = fr.review_projection(claims, prs, pr_error)
     queue_state = fr.read_workstation_queue_state(fetch=True)
-    pressure = fr.workstation_pressure(claims, all_holds, flags, prs, pr_error, review_lines,
-                                       pending, queue_state, can=can)
-    r2r = fr.result_to_release(claims, all_holds, flags, prs, pr_error, review_lines, pending,
-                               queue_state, pressure, can=can)
+    pressure = fr.workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=can
+    )
+    r2r = fr.result_to_release(
+        claims,
+        all_holds,
+        flags,
+        prs,
+        pr_error,
+        review_lines,
+        pending,
+        queue_state,
+        pressure,
+        can=can,
+    )
     rc, shallow = fr.git("rev-parse", "--is-shallow-repository")
     history = "complete" if rc == 0 and shallow.strip() == "false" else "incomplete"
     held = {k: v for k, (_, v) in all_holds.items() if fr.live(v)}
@@ -316,15 +363,27 @@ def chains_from_state(can=None, now=None):
         rkind, nkind = STAGE_NEXT.get(stage, ("unknown", "validate"))
         held_by, needs, missing, owner = _blocker_fields(item.get("blockers") or [])
         at = ev_time(item.get("evidence"))
-        chains.append({
-            "id": item["id"], "kind": "adoption",
-            "result": {"kind": rkind, "at": at, "verdict": stage},
-            "accepted": False, "obligations": [], "pins": [], "pins_unrecorded": True,
-            "next": {"action": item.get("action", ""), "kind": "owner" if owner else nkind,
-                     "owner_decision": owner, "eligible_since": at, "held_by": held_by,
-                     "needs": needs or list(c.get("needs") or [])},
-            "history": history, "missing": missing + (["stage unknown"] if stage == "unknown" else []),
-        })
+        chains.append(
+            {
+                "id": item["id"],
+                "kind": "adoption",
+                "result": {"kind": rkind, "at": at, "verdict": stage},
+                "accepted": False,
+                "obligations": [],
+                "pins": [],
+                "pins_unrecorded": True,
+                "next": {
+                    "action": item.get("action", ""),
+                    "kind": "owner" if owner else nkind,
+                    "owner_decision": owner,
+                    "eligible_since": at,
+                    "held_by": held_by,
+                    "needs": needs or list(c.get("needs") or []),
+                },
+                "history": history,
+                "missing": missing + (["stage unknown"] if stage == "unknown" else []),
+            }
+        )
 
     for c in claims:
         if c.get("status") in ("done", "dropped"):
@@ -333,18 +392,29 @@ def chains_from_state(can=None, now=None):
             chains.append(_release_chain(fr, c, queue_state, held, history))
         elif c.get("kind") == "decision" and c.get("needs_louis"):
             opened = _added_time(fr, c["_path"])
-            chains.append({
-                "id": c["id"], "kind": "decision",
-                "result": {"kind": "owner-pending", "at": opened, "verdict": ""},
-                "accepted": False, "obligations": [], "pins": [],
-                "next": {"action": f"owner decision {c['id']}", "kind": "owner",
-                         "owner_decision": f"{c['id']}: {c['needs_louis'][:140]}",
-                         "eligible_since": opened},
-                "history": history,
-            })
-    env = {"now": now or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-           "quiet": _quiet(fr), "can": sorted(can) if can else None,
-           "acquisitions": _acquisitions(fr, has_holds=bool(all_holds))}
+            chains.append(
+                {
+                    "id": c["id"],
+                    "kind": "decision",
+                    "result": {"kind": "owner-pending", "at": opened, "verdict": ""},
+                    "accepted": False,
+                    "obligations": [],
+                    "pins": [],
+                    "next": {
+                        "action": f"owner decision {c['id']}",
+                        "kind": "owner",
+                        "owner_decision": f"{c['id']}: {c['needs_louis'][:140]}",
+                        "eligible_since": opened,
+                    },
+                    "history": history,
+                }
+            )
+    env = {
+        "now": now or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "quiet": _quiet(fr),
+        "can": sorted(can) if can else None,
+        "acquisitions": _acquisitions(fr, has_holds=bool(all_holds)),
+    }
     for ch in chains:
         ch.setdefault("missing", [])
         ch["missing"] = ch["missing"] + missing_all
@@ -365,8 +435,13 @@ def _release_chain(fr, c, queue_state, held, history):
     recipes = [
         r
         for r in (queue_state.get("ready_tags") or {})
-        if r in ("bench-release-preflight", f"bench-recalibrate-{ver}",
-                 "bench-release-scaling", "bench-crossover")
+        if r
+        in (
+            "bench-release-preflight",
+            f"bench-recalibrate-{ver}",
+            "bench-release-scaling",
+            "bench-crossover",
+        )
     ]
     deltas = [(p, h) for p, h in fr._read_delta_records() if h.get("claim") == c["id"]]
     returned = []
@@ -374,28 +449,50 @@ def _release_chain(fr, c, queue_state, held, history):
         pin = queue_state["ready_tags"][recipe]
         ev = fr._inspect_recipe_evidence(recipe, pin, queue_state)
         if ev.get("error"):
-            return {"id": c["id"], "kind": "release", "result": {"kind": "none"}, "next": {},
-                    "history": history, "missing": [ev["error"]]}
+            return {
+                "id": c["id"],
+                "kind": "release",
+                "result": {"kind": "none"},
+                "next": {},
+                "history": history,
+                "missing": [ev["error"]],
+            }
         for b in ev["matched"]:
             if fr._delta_disposes_bundle(deltas, b) is None:
                 returned.append((recipe, b))
     lease = held.get(c["id"])
     if not returned:
-        return {"id": c["id"], "kind": "release", "result": {"kind": "none"},
-                "next": {"action": "next release gate (ship-completion pressure, #1341)",
-                         "kind": "validate"},
-                "history": history,
-                "missing": ["structured next release gate (until #1341 lands)"]}
+        return {
+            "id": c["id"],
+            "kind": "release",
+            "result": {"kind": "none"},
+            "next": {
+                "action": "next release gate (ship-completion pressure, #1341)",
+                "kind": "validate",
+            },
+            "history": history,
+            "missing": ["structured next release gate (until #1341 lands)"],
+        }
     times = [t for t in (_commit_time(fr, b["ev_commit"]) for _, b in returned) if t]
     at = max(times) if times else None
     names = ", ".join(f"{r} ({b['ev_commit'][:8]})" for r, b in returned)
-    return {"id": c["id"], "kind": "release",
-            "result": {"kind": "evidence-returned", "at": at, "verdict": ""},
-            "accepted": False, "obligations": [], "pins": [], "pins_unrecorded": True,
-            "next": {"action": f"read, verify SHA-256 and judge {names}", "kind": "readback",
-                     "eligible_since": at, "held_by": lease.get("holder") if lease else None,
-                     "needs": list(c.get("needs") or [])},
-            "history": history}
+    return {
+        "id": c["id"],
+        "kind": "release",
+        "result": {"kind": "evidence-returned", "at": at, "verdict": ""},
+        "accepted": False,
+        "obligations": [],
+        "pins": [],
+        "pins_unrecorded": True,
+        "next": {
+            "action": f"read, verify SHA-256 and judge {names}",
+            "kind": "readback",
+            "eligible_since": at,
+            "held_by": lease.get("holder") if lease else None,
+            "needs": list(c.get("needs") or []),
+        },
+        "history": history,
+    }
 
 
 def main(argv=None):

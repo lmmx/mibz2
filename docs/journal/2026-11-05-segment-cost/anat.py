@@ -5,10 +5,12 @@ added segment against 512.
 usage: python3 -I anat.py OUTDIR TAG NS512 NS2048 NS16384 NS131072
   (TAG: w2-512K, w0-512K, ...; NS*: the block's segment counts after dedup)
 """
+
 import sys
 from collections import defaultdict
 
 import os
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cgparse import parse  # noqa: E402
 
@@ -75,7 +77,10 @@ def by_phase(path):
             ph = phase_of(f, ln, None)
             for i, x in enumerate(v):
                 out[ph][i] += x
-    bwt_total = [sum(v[i] for (f, _), v in by_line.items() if f and f.endswith("src/bwt.rs")) for i in range(len(events))]
+    bwt_total = [
+        sum(v[i] for (f, _), v in by_line.items() if f and f.endswith("src/bwt.rs"))
+        for i in range(len(events))
+    ]
     # the rest by function
     rest = [t - b for t, b in zip(totals, bwt_total)]
     fn_rest = defaultdict(lambda: [0] * len(events))
@@ -97,11 +102,17 @@ def main():
     print("totals (whole measured call: room_segments + assemble + their callees)")
     for s in segl:
         t = res[s][1]
-        print(f"  segs {s:6d} ns {ns[segl.index(s)]:6d}: " + " ".join(f"{e} {t[i]:,}" for e, i in zip(show, idx)))
+        print(
+            f"  segs {s:6d} ns {ns[segl.index(s)]:6d}: "
+            + " ".join(f"{e} {t[i]:,}" for e, i in zip(show, idx))
+        )
     for s in segl[1:]:
         dn = ns[segl.index(s)] - ns[0]
         t1, t0 = res[s][1], res[512][1]
-        print(f"  per added segment, 512 -> {s}: " + " ".join(f"{e} {(t1[i] - t0[i]) / dn:.2f}" for e, i in zip(show, idx)))
+        print(
+            f"  per added segment, 512 -> {s}: "
+            + " ".join(f"{e} {(t1[i] - t0[i]) / dn:.2f}" for e, i in zip(show, idx))
+        )
     # phases (bwt.rs lines)
     names = sorted(set().union(*[set(res[s][2].keys()) for s in segl]))
     print("\nbwt.rs self cost by phase (per added segment vs 512, then the 512 total)")
@@ -112,7 +123,9 @@ def main():
             a, b = res[s][2].get(nm, [0] * len(events)), res[512][2].get(nm, [0] * len(events))
             row.append(" ".join(f"{(a[i] - b[i]) / dn:7.2f}" for i in idx))
         tot = res[512][2].get(nm, [0] * len(events))
-        print(f"  {nm:12s} | " + " | ".join(row) + " || 512: " + " ".join(f"{tot[i]:,}" for i in idx))
+        print(
+            f"  {nm:12s} | " + " | ".join(row) + " || 512: " + " ".join(f"{tot[i]:,}" for i in idx)
+        )
     # functions other than room_segments' own lines: by function name, top movers
     print("\nfunctions (self cost), per added segment 512 -> 2048 and -> 16384, and the 512 total")
     fns = set(res[512][4].keys()) | set(res[2048][4].keys()) | set(res[16384][4].keys())
@@ -127,7 +140,14 @@ def main():
     for fn, a0, a1, a2 in rows[:14]:
         d1 = ns[1] - ns[0]
         d2 = ns[2] - ns[0]
-        print(f"  {fn[:70]:70s} | " + " ".join(f"{(a1[i] - a0[i]) / d1:7.2f}" for i in idx) + " | " + " ".join(f"{(a2[i] - a0[i]) / d2:7.2f}" for i in idx) + " || " + " ".join(f"{a0[i]:,}" for i in idx))
+        print(
+            f"  {fn[:70]:70s} | "
+            + " ".join(f"{(a1[i] - a0[i]) / d1:7.2f}" for i in idx)
+            + " | "
+            + " ".join(f"{(a2[i] - a0[i]) / d2:7.2f}" for i in idx)
+            + " || "
+            + " ".join(f"{a0[i]:,}" for i in idx)
+        )
     print("columns:", " ".join(show))
 
 

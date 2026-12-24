@@ -3,6 +3,7 @@
 Usage: python3 collect.py BLOCKS_DIR OUTPUT_DIR
 Requires git, tar and rustc on PATH (or set RUSTC). Produce a fresh directory.
 """
+
 import csv
 import os
 import shutil
@@ -23,7 +24,9 @@ def insert(path, line, addition):
 
 
 def main(blocks, output):
-    repo = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=HERE, text=True).strip()
+    repo = subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], cwd=HERE, text=True
+    ).strip()
     blocks, output = blocks.resolve(), output.resolve()
     if output.exists():
         raise ValueError("choose a fresh inventory output directory")
@@ -39,24 +42,51 @@ def main(blocks, output):
             f.write("\npub(crate) mod producer;\n")
         with (work / "src/lib.rs").open("a") as f:
             f.write("\nfn main() { open::producer::run(); }\n")
-        insert(open_rs, "            let f = &mut self.f;",
-               "            producer::retain(f.m, w, c);")
-        insert(end_rs, "        self.a[self.top..self.top + RULE].copy_from_slice(&rule);",
-               "        super::producer::join(id, left, right, len);")
-        insert(end_rs, "        stats.rules = (e.top - e.base) / RULE;",
-               "        super::producer::check_rules(&e.a[e.base..e.top]);")
-        insert(open_rs, "            queue.wire(&mut edges[dst..dst + span], pack);",
-               "            producer::band(dst, span, bcode, a as u8);")
+        insert(
+            open_rs, "            let f = &mut self.f;", "            producer::retain(f.m, w, c);"
+        )
+        insert(
+            end_rs,
+            "        self.a[self.top..self.top + RULE].copy_from_slice(&rule);",
+            "        super::producer::join(id, left, right, len);",
+        )
+        insert(
+            end_rs,
+            "        stats.rules = (e.top - e.base) / RULE;",
+            "        super::producer::check_rules(&e.a[e.base..e.top]);",
+        )
+        insert(
+            open_rs,
+            "            queue.wire(&mut edges[dst..dst + span], pack);",
+            "            producer::band(dst, span, bcode, a as u8);",
+        )
         marker = "        (stats, mark, bits)\n    }"
         source = open_rs.read_text()
         if source.count(marker) != 1:
             raise ValueError("cannot find finish_with return")
-        open_rs.write_text(source.replace(marker,
-            "        assert!(INDUCE && QUEUE && !xor && !wide);\n"
-            "        producer::finish(m, &self.lens, &self.inline16, &self.spelling);\n" + marker))
+        open_rs.write_text(
+            source.replace(
+                marker,
+                "        assert!(INDUCE && QUEUE && !xor && !wide);\n"
+                "        producer::finish(m, &self.lens, &self.inline16, &self.spelling);\n"
+                + marker,
+            )
+        )
         binary = work / "collect"
-        subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-O",
-                        "--crate-name", "mibz2", "src/lib.rs", "-o", binary], cwd=work, check=True)
+        subprocess.run(
+            [
+                os.environ.get("RUSTC", "rustc"),
+                "--edition=2021",
+                "-O",
+                "--crate-name",
+                "mibz2",
+                "src/lib.rs",
+                "-o",
+                binary,
+            ],
+            cwd=work,
+            check=True,
+        )
         # A failure leaves the requested output path unused. Check fresh production
         # admission against the frozen ledger before publishing the inventory.
         with (HERE.parent / "return-word-routing/open-word-counts.tsv").open() as f:

@@ -300,13 +300,14 @@ class Queue(unittest.TestCase):
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
         self.assertEqual(self.calls("just"), [])
 
-
     # ---- receipts (mibz2's queue: "# receipts: evidence", no notice issue) ----
 
     def receipts(self):
         out = subprocess.run(
             ["git", "ls-tree", "-r", "--name-only", "evidence", "receipts/"],
-            cwd=self.origin, capture_output=True, text=True,
+            cwd=self.origin,
+            capture_output=True,
+            text=True,
         ).stdout.split()
         return {p: json.loads(git(self.origin, "show", f"evidence:{p}")) for p in out}
 
@@ -321,11 +322,14 @@ class Queue(unittest.TestCase):
         [ended] = [v for k, v in recs.items() if k.endswith("/ended.json")]
         attempt = started["attempt"]
         self.assertRegex(attempt, rf"^bench-a/\d{{8}}T\d{{6}}Z-{sha[:12]}$")
-        self.assertEqual((started["pin"], started["branch"], started["expect_seconds"]),
-                         (sha, "master", 600))
+        self.assertEqual(
+            (started["pin"], started["branch"], started["expect_seconds"]), (sha, "master", 600)
+        )
         self.assertTrue(started["eta"] and started["overdue_at"])
         self.assertIn(str(self.state / REPO / "workstation" / "logs"), started["log"])
-        self.assertEqual((ended["attempt"], ended["exit"], ended["outcome"]), (attempt, 0, "passed"))
+        self.assertEqual(
+            (ended["attempt"], ended["exit"], ended["outcome"]), (attempt, 0, "passed")
+        )
         # `just submit` ran under that attempt, so its submit.sh links the evidence to it
         self.assertEqual(self.calls("just")[0]["attempt"], attempt)
 
@@ -346,10 +350,19 @@ class Queue(unittest.TestCase):
         self.assertEqual(self.calls("gh"), [], "the retired issue was posted to")
         recs = self.receipts()
         [ev] = [v for k, v in recs.items() if k.endswith("/evidence.json")]
-        side = git(self.origin, "show", "evidence:bench-a/20261202T000000Z.tar.gz.sha256").split()[0]
-        self.assertEqual((ev["run"], ev["sha256"], ev["head"], ev["linked_from"]),
-                         ("bench-a/20261202T000000Z", side, sha, "captured-notice"))
-        git(self.origin, "cat-file", "-e", f"{ev['evidence_commit']}:bench-a/20261202T000000Z.tar.gz")
+        side = git(self.origin, "show", "evidence:bench-a/20261202T000000Z.tar.gz.sha256").split()[
+            0
+        ]
+        self.assertEqual(
+            (ev["run"], ev["sha256"], ev["head"], ev["linked_from"]),
+            ("bench-a/20261202T000000Z", side, sha, "captured-notice"),
+        )
+        git(
+            self.origin,
+            "cat-file",
+            "-e",
+            f"{ev['evidence_commit']}:bench-a/20261202T000000Z.tar.gz",
+        )
 
     def test_receipts_off_publishes_nothing(self):
         sha = self.set_queue("bench-a", receipts=True)
@@ -358,7 +371,6 @@ class Queue(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.receipts(), {})
         self.assertEqual(self.calls("gh"), [])
-
 
 
 class RetireSignal(unittest.TestCase):
@@ -377,16 +389,27 @@ class RetireSignal(unittest.TestCase):
         tools.mkdir(parents=True, exist_ok=True)
         (tools / "frontier.py").write_text(
             "import subprocess, sys\n"
-            + (f"subprocess.run(['git', 'push', '-f', 'origin', '{move_to}:refs/tags/ready/bench-a'], check=True)\n"
-               if move_to else "")
+            + (
+                f"subprocess.run(['git', 'push', '-f', 'origin', '{move_to}:refs/tags/ready/bench-a'], check=True)\n"
+                if move_to
+                else ""
+            )
             + ("" if reject else "[print('allowed ' + p) for p in sys.argv[3:]]\n")
             + f"sys.exit({1 if reject else 0})\n"
         )
         workflow = (HERE.parent / ".github/workflows/run-signal.yml").read_text()
         section = workflow.split("      - name: Retire exact read-back ready tags\n", 1)[1]
-        script = textwrap.dedent(section.split("        run: |\n", 1)[1].split("\n  reconcile:", 1)[0])
-        return subprocess.run(["bash", "-c", script], cwd=self.dev,
-                              env={**self.env, "PAIRS": pair}, capture_output=True, text=True, timeout=30)
+        script = textwrap.dedent(
+            section.split("        run: |\n", 1)[1].split("\n  reconcile:", 1)[0]
+        )
+        return subprocess.run(
+            ["bash", "-c", script],
+            cwd=self.dev,
+            env={**self.env, "PAIRS": pair},
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
 
     def ready_pin(self):
         line = git(self.dev, "ls-remote", "origin", "refs/tags/ready/bench-a", env=self.env)

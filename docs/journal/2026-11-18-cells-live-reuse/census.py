@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Retrospective classifications; the ownership schedule does not have these dictionaries."""
+
 import argparse
 import csv
 import itertools
@@ -23,6 +24,7 @@ def census(rec, examples=None):
     previous_handles = None
     previous_a = previous_b = previous_type = None
     breaks = set(v["c_step"])
+
     # Marked originals cannot be children of an unmarked short word.
     def handle(x):
         return byte[x] if x < r else 256 + x
@@ -94,21 +96,35 @@ def census(rec, examples=None):
                     c["literal_edges"] += 1
                     c["literal_bytes"] += length[child]
         previous_a, previous_b, previous_type = a, b, t
-    fields = ("short digram live_adjacent older_same_front other_literal_pair same_tree_new_handles "
-              "different_tree_same_split different_root_split study575 T B old_literal_T TT BB lookahead_F lookahead_TT "
-              "lookahead_TB live_fresh_TT rules marked_rules long_edges copies copy_bytes literal_edges literal_bytes").split()
+    fields = (
+        "short digram live_adjacent older_same_front other_literal_pair same_tree_new_handles "
+        "different_tree_same_split different_root_split study575 T B old_literal_T TT BB lookahead_F lookahead_TT "
+        "lookahead_TB live_fresh_TT rules marked_rules long_edges copies copy_bytes literal_edges literal_bytes"
+    ).split()
     # Undo the primary split before counting the capped run records in src/runs.rs.
     groups = itertools.groupby(zip(byte, v["l_lam"]), key=lambda item: item[0])
     records = sum((sum(w for _, w in group) + 126) // 127 for _, group in groups)
     eager = 10 * records < rec.n <= 64 * records and rec.steps <= 4 * rec.n // 25
-    return dict(corpus=rec.corpus, block=rec.block, n=rec.n, period=rec.period, r=r,
-                steps=rec.steps, records=records, eager=int(eager), lazy=int(rec.admitted), **{f: c[f] for f in fields})
+    return dict(
+        corpus=rec.corpus,
+        block=rec.block,
+        n=rec.n,
+        period=rec.period,
+        r=r,
+        steps=rec.steps,
+        records=records,
+        eager=int(eager),
+        lazy=int(rec.admitted),
+        **{f: c[f] for f in fields},
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", nargs="+")
-    parser.add_argument("--examples", action="store_true", help="first witness of each class on stderr")
+    parser.add_argument(
+        "--examples", action="store_true", help="first witness of each class on stderr"
+    )
     args = parser.parse_args()
     writer = None
     for path in (p for group in args.records for p in irec.paths(group)):

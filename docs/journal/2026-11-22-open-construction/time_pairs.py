@@ -33,13 +33,7 @@ for r in range(int(rounds)):
             )
             if dataset == "d":
                 env["MIBZ2_ADMITTED_BWT"] = env["DENSE_DIR"]
-            cpu = (
-                "2"
-                if w == 1 and mode not in ("corpus", "cs")
-                else "0-1"
-                if w == 2
-                else "0-3"
-            )
+            cpu = "2" if w == 1 and mode not in ("corpus", "cs") else "0-1" if w == 2 else "0-3"
             cmd = [
                 "taskset",
                 "-c",

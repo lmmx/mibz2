@@ -664,7 +664,9 @@ def by_count(
     def gain_at(cand, t):
         # amended rule 4: a primary corpus at least 5% faster beyond noise at this count
         return [
-            c for c in primary if steps[(cand, t, c)] == "FASTER" and gall[(cand, t, c)] <= TRADE_GAIN
+            c
+            for c in primary
+            if steps[(cand, t, c)] == "FASTER" and gall[(cand, t, c)] <= TRADE_GAIN
         ]
 
     def traded(cand, t, over):
@@ -778,8 +780,11 @@ def by_count(
                 if amended:
                     print(
                         f"  (amended rule 4 does not carry it: "
-                        + (f"primary gain of at least 5% on {gain_at(cand, t)}" if gain_at(cand, t)
-                           else "no primary corpus at least 5% faster beyond noise")
+                        + (
+                            f"primary gain of at least 5% on {gain_at(cand, t)}"
+                            if gain_at(cand, t)
+                            else "no primary corpus at least 5% faster beyond noise"
+                        )
                         + "; "
                         + "; ".join(f"{c} {grow[(cand, t, c)] / 1024:.1f} MiB" for c in over)
                         + ")"

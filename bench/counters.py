@@ -51,6 +51,7 @@ clears. These go in by encoding with a `name=` (`raw`), as perf's symbolic names
 between perf releases. `cores --events snoop` scores them under the rule frozen in
 `docs/journal/2026-11-30-text-walk-snoop/registration.md` (`SNOOP_RULE`).
 """
+
 import argparse
 import json
 import math
@@ -67,7 +68,12 @@ EVENT_SETS = {
     "default": [
         ["cycles", "instructions", "branches", "branch-misses"],
         ["cycles", "L1-dcache-load-misses", "LLC-load-misses", "ld_blocks.store_forward"],
-        ["cycles", "cycle_activity.stalls_total", "cycle_activity.stalls_mem_any", "cycle_activity.stalls_l3_miss"],
+        [
+            "cycles",
+            "cycle_activity.stalls_total",
+            "cycle_activity.stalls_mem_any",
+            "cycle_activity.stalls_l3_miss",
+        ],
     ],
     "l2": [["cycles", "instructions", "l2_rqsts.miss", "l2_rqsts.references"]],
 }
@@ -87,15 +93,34 @@ def raw(name, event, umask, cmask=0):
 # cycles in each and three programmable events a group, so nothing is multiplexed.
 SNOOP_GROUPS = [
     # retired loads by where they hit: the L2, the L3, and the L3 with no snoop needed
-    ["cycles", raw("load_l2_hit", 0xD1, 0x02), raw("load_l3_hit", 0xD1, 0x04), raw("xsnp_none", 0xD2, 0x08)],
+    [
+        "cycles",
+        raw("load_l2_hit", 0xD1, 0x02),
+        raw("load_l3_hit", 0xD1, 0x04),
+        raw("xsnp_none", 0xD2, 0x08),
+    ],
     # retired L3-hit loads that needed a snoop: missed in the other core, hit clean, hit modified
-    ["cycles", raw("xsnp_miss", 0xD2, 0x01), raw("xsnp_hit", 0xD2, 0x02), raw("xsnp_hitm", 0xD2, 0x04)],
+    [
+        "cycles",
+        raw("xsnp_miss", 0xD2, 0x01),
+        raw("xsnp_hit", 0xD2, 0x02),
+        raw("xsnp_hitm", 0xD2, 0x04),
+    ],
     # L2-miss demand data reads: their number, their summed occupancy, and cycles with one outstanding
-    ["cycles", raw("offcore_ddr", 0xB0, 0x01), raw("offcore_ddr_occupancy", 0x60, 0x01),
-     raw("offcore_ddr_cycles", 0x60, 0x01, cmask=1)],
+    [
+        "cycles",
+        raw("offcore_ddr", 0xB0, 0x01),
+        raw("offcore_ddr_occupancy", 0x60, 0x01),
+        raw("offcore_ddr_cycles", 0x60, 0x01, cmask=1),
+    ],
     # L2 misses, L2 RFO (store) misses, and memory-ordering machine clears (a cross-core write
     # to a line a load has speculatively read)
-    ["cycles", raw("l2_miss", 0x24, 0x3F), raw("l2_rfo_miss", 0x24, 0x22), raw("mo_clears", 0xC3, 0x02)],
+    [
+        "cycles",
+        raw("l2_miss", 0x24, 0x3F),
+        raw("l2_rfo_miss", 0x24, 0x22),
+        raw("mo_clears", 0xC3, 0x02),
+    ],
 ]
 EVENT_SETS["snoop"] = EVENT_SETS["walk"] + SNOOP_GROUPS
 GROUPS = EVENT_SETS["default"]
@@ -128,7 +153,9 @@ def harness(ab, arm):
 def spread(t):
     """The first CPU of each of the first t cores, as `ab run --spread`; None past the cores"""
     status = open("/proc/self/status").read()
-    allowed = next(l for l in status.splitlines() if l.startswith("Cpus_allowed_list:")).split(":")[1]
+    allowed = next(l for l in status.splitlines() if l.startswith("Cpus_allowed_list:")).split(":")[
+        1
+    ]
     cpus = []
     for part in allowed.strip().split(","):
         a, _, b = part.partition("-")
@@ -136,7 +163,9 @@ def spread(t):
     cores = []
     for c in cpus:
         try:
-            sib = open(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list").read().strip()
+            sib = (
+                open(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list").read().strip()
+            )
         except OSError:
             sib = str(c)
         core = []
@@ -162,7 +191,7 @@ def parse_perf(path):
         if len(f) > 2 and f[2].startswith("cpu/") and not f[2].endswith("/"):
             end = next((i for i in range(3, len(f)) if f[i].endswith("/")), None)
             if end is not None:
-                f = f[:2] + [",".join(f[2:end + 1])] + f[end + 1:]
+                f = f[:2] + [",".join(f[2 : end + 1])] + f[end + 1 :]
         if len(f) < 5:
             continue
         value, event = f[0], f[2]
@@ -206,7 +235,16 @@ def run(a):
                     for g, events in enumerate(GROUPS):
                         rec = {"arm": arm, "threads": t, "rep": rep, "group": g, "events": events}
                         with tempfile.NamedTemporaryFile("r", suffix=".csv") as tf:
-                            cmd = ["perf", "stat", "-x,", "-o", tf.name, "-e", ",".join(events), "--"]
+                            cmd = [
+                                "perf",
+                                "stat",
+                                "-x,",
+                                "-o",
+                                tf.name,
+                                "-e",
+                                ",".join(events),
+                                "--",
+                            ]
                             cpus = spread(t)
                             if cpus:
                                 cmd += ["taskset", "-c", cpus]
@@ -217,7 +255,9 @@ def run(a):
                             before = resource.getrusage(resource.RUSAGE_CHILDREN)
                             try:
                                 p = subprocess.run(cmd, capture_output=True, text=True)
-                                rec["rusage"] = usage(before, resource.getrusage(resource.RUSAGE_CHILDREN))
+                                rec["rusage"] = usage(
+                                    before, resource.getrusage(resource.RUSAGE_CHILDREN)
+                                )
                             except OSError as e:
                                 rec["err"] = f"perf did not start: {e}"
                                 out.write(json.dumps(rec) + "\n")
@@ -229,8 +269,12 @@ def run(a):
                             else:
                                 try:
                                     child = json.loads(p.stdout.strip().splitlines()[-1])
-                                    rec.update(out=child.get("out"), hash=child.get("sha256") or child.get("hash"),
-                                               wall=child.get("wall"), child_err=child.get("err"))
+                                    rec.update(
+                                        out=child.get("out"),
+                                        hash=child.get("sha256") or child.get("hash"),
+                                        wall=child.get("wall"),
+                                        child_err=child.get("err"),
+                                    )
                                 except (ValueError, IndexError):
                                     rec["err"] = "no child record"
                                 parsed = parse_perf(tf.name)
@@ -239,13 +283,22 @@ def run(a):
                                 if rec["counts_by"] != "name":
                                     rec["perf_names"] = list(parsed)
                         out.write(json.dumps(rec) + "\n")
-                        print(f"  rep {rep} t={t} {arm} group {g}: {rec.get('err') or 'counted'}", flush=True)
+                        print(
+                            f"  rep {rep} t={t} {arm} group {g}: {rec.get('err') or 'counted'}",
+                            flush=True,
+                        )
     return 0
 
 
 def load(runs, arms, threads, reps, need_rusage=False):
     """The registered run's records by (arm, threads, rep, group), and every reason it is VOID"""
-    roster = {(arm, t, r, g) for arm in arms for t in threads for r in range(reps) for g in range(len(GROUPS))}
+    roster = {
+        (arm, t, r, g)
+        for arm in arms
+        for t in threads
+        for r in range(reps)
+        for g in range(len(GROUPS))
+    }
     rows, errors, outputs = {}, [], set()
     if not os.path.exists(runs):
         errors.append(f"{runs}: missing")
@@ -267,7 +320,9 @@ def load(runs, arms, threads, reps, need_rusage=False):
                 continue
             rows[key] = r
             if r.get("err") or r.get("rc") != 0 or r.get("child_err"):
-                errors.append(f"{key}: the run failed: {r.get('err') or r.get('child_err') or r.get('rc')}")
+                errors.append(
+                    f"{key}: the run failed: {r.get('err') or r.get('child_err') or r.get('rc')}"
+                )
                 continue
             outputs.add((r.get("out"), r.get("hash")))
             if not isinstance(r.get("out"), int) or r["out"] <= 0:
@@ -284,7 +339,8 @@ def load(runs, arms, threads, reps, need_rusage=False):
             if need_rusage:
                 u = r.get("rusage")
                 if not isinstance(u, dict) or any(
-                    not isinstance(u.get(k), (int, float)) or u[k] < 0 for k in ("utime", "stime", "nvcsw", "nivcsw")
+                    not isinstance(u.get(k), (int, float)) or u[k] < 0
+                    for k in ("utime", "stime", "nvcsw", "nivcsw")
                 ):
                     errors.append(f"{key}: no resource usage")
     missing = sorted(roster - set(rows))
@@ -302,7 +358,9 @@ def report(a):
     arms = [a.ref, a.cand]
     rows, errors = load(a.runs, arms, threads, a.reps)
     if errors:
-        print(f"VOID: the counters do not make the registered run ({len(errors)} problems); nothing reported")
+        print(
+            f"VOID: the counters do not make the registered run ({len(errors)} problems); nothing reported"
+        )
         for e in errors[:25]:
             print(f"  {e}")
         return 1
@@ -316,28 +374,42 @@ def report(a):
     for ev in GROUPS:
         events += [e for e in ev if e not in events]
     for t in threads:
-        print(f"\n{t} thread{'s' if t > 1 else ''}: the median over {a.reps} reps, a byte of output; "
-              f"{a.cand} over {a.ref} as the median of the reps' paired ratios")
+        print(
+            f"\n{t} thread{'s' if t > 1 else ''}: the median over {a.reps} reps, a byte of output; "
+            f"{a.cand} over {a.ref} as the median of the reps' paired ratios"
+        )
         print(f"  {'event':32s} {a.ref:>22s} {a.cand:>22s}   ratio")
         for e in events:
             ref = [per_byte(a.ref, t, r, e) for r in range(a.reps)]
             cand = [per_byte(a.cand, t, r, e) for r in range(a.reps)]
-            ratio = statistics.median(c / x for c, x in zip(cand, ref) if x > 0) if any(ref) else float("nan")
-            print(f"  {e:32s} {statistics.median(ref):22.6f} {statistics.median(cand):22.6f}   {ratio:.4f}")
+            ratio = (
+                statistics.median(c / x for c, x in zip(cand, ref) if x > 0)
+                if any(ref)
+                else float("nan")
+            )
+            print(
+                f"  {e:32s} {statistics.median(ref):22.6f} {statistics.median(cand):22.6f}   {ratio:.4f}"
+            )
         for arm in arms:
+
             def med(e):
                 return statistics.median(per_byte(arm, t, r, e) for r in range(a.reps))
+
             cyc, ins = med("cycles"), med("instructions")
             if a.events == "l2":
                 refs = med("l2_rqsts.references")
-                print(f"  {arm}: IPC {ins / cyc:.3f}; L2 misses {med('l2_rqsts.miss'):.5f} a byte, "
-                      f"{med('l2_rqsts.miss') / refs:.1%} of L2 references")
+                print(
+                    f"  {arm}: IPC {ins / cyc:.3f}; L2 misses {med('l2_rqsts.miss'):.5f} a byte, "
+                    f"{med('l2_rqsts.miss') / refs:.1%} of L2 references"
+                )
                 continue
             stall = med("cycle_activity.stalls_total")
-            print(f"  {arm}: IPC {ins / cyc:.3f}; branch misses {1000 * med('branch-misses') / ins:.2f} a thousand "
-                  f"instructions; store-forward blocks {1000 * med('ld_blocks.store_forward') / ins:.3f}; stalls "
-                  f"{stall / cyc:.1%} of cycles (memory {med('cycle_activity.stalls_mem_any') / cyc:.1%}, "
-                  f"L3 miss {med('cycle_activity.stalls_l3_miss') / cyc:.1%})")
+            print(
+                f"  {arm}: IPC {ins / cyc:.3f}; branch misses {1000 * med('branch-misses') / ins:.2f} a thousand "
+                f"instructions; store-forward blocks {1000 * med('ld_blocks.store_forward') / ins:.3f}; stalls "
+                f"{stall / cyc:.1%} of cycles (memory {med('cycle_activity.stalls_mem_any') / cyc:.1%}, "
+                f"L3 miss {med('cycle_activity.stalls_l3_miss') / cyc:.1%})"
+            )
     return 0
 
 
@@ -396,6 +468,7 @@ def cell_metrics(rows, arm, t, r):
 
 def snoop_metrics(g, out, clock):
     """The `snoop` groups' figures for one cell (groups 4 to 7), a byte of output unless a ratio"""
+
     def c(i, e):
         return g[i]["counts"][e][0]
 
@@ -434,16 +507,28 @@ def judge(primary, control, reps):
     d_l3 = primary["l3_stall_time"][2] - primary["l3_stall_time"][1]
     explained = d_l3 / d_clock if d_clock > 0 else float("nan")
     checks = [
-        (f"cliff present: task-clock ratio {cliff:.3f} >= {rule['cliff_min']}", cliff >= rule["cliff_min"]),
+        (
+            f"cliff present: task-clock ratio {cliff:.3f} >= {rule['cliff_min']}",
+            cliff >= rule["cliff_min"],
+        ),
         (f"L3-miss stall time ratio {l3:.3f} >= {rule['l3_time_min']}", l3 >= rule["l3_time_min"]),
-        (f"{above} of {reps} reps' L3-miss stall time ratios above 1 (at least "
-         f"{math.ceil(rule['l3_reps_above_one'] * reps)})", above >= math.ceil(rule["l3_reps_above_one"] * reps)),
-        (f"instructions ratio {ins:.4f} within {rule['instructions_band']}",
-         rule["instructions_band"][0] <= ins <= rule["instructions_band"][1]),
-        (f"over the control: {l3:.3f} / {ctl:.3f} = {l3 / ctl:.3f} >= {rule['over_control_min']}",
-         ctl > 0 and l3 / ctl >= rule["over_control_min"]),
-        (f"explained: added L3-miss stall time {explained:.1%} of added task-clock >= {rule['explained_min']:.0%}",
-         explained >= rule["explained_min"]),
+        (
+            f"{above} of {reps} reps' L3-miss stall time ratios above 1 (at least "
+            f"{math.ceil(rule['l3_reps_above_one'] * reps)})",
+            above >= math.ceil(rule["l3_reps_above_one"] * reps),
+        ),
+        (
+            f"instructions ratio {ins:.4f} within {rule['instructions_band']}",
+            rule["instructions_band"][0] <= ins <= rule["instructions_band"][1],
+        ),
+        (
+            f"over the control: {l3:.3f} / {ctl:.3f} = {l3 / ctl:.3f} >= {rule['over_control_min']}",
+            ctl > 0 and l3 / ctl >= rule["over_control_min"],
+        ),
+        (
+            f"explained: added L3-miss stall time {explained:.1%} of added task-clock >= {rule['explained_min']:.0%}",
+            explained >= rule["explained_min"],
+        ),
     ]
     if not checks[0][1]:
         verdict = "NO-CLIFF"
@@ -486,35 +571,64 @@ def snoop_judge(primary, control, reps):
 
     cliff = med(primary, "task-clock")
     repl = med(primary, "non_l3_mem_stall_time")
-    explained = added("offcore_busy_time") / added("task-clock") if added("task-clock") > 0 else float("nan")
+    explained = (
+        added("offcore_busy_time") / added("task-clock")
+        if added("task-clock") > 0
+        else float("nan")
+    )
     snoop, snoop_c = med(primary, "snoop_hits"), med(control, "snoop_hits")
     share = primary["snoop_share"][2]
     lat, lat_c = med(primary, "offcore_latency"), med(control, "offcore_latency")
     traffic = med(primary, "offcore_ddr")
     gates = [
-        (f"cliff present: task-clock ratio {cliff:.3f} >= {rule['cliff_min']}", cliff >= rule["cliff_min"]),
-        (f"replicated: non-L3 memory stall time ratio {repl:.3f} >= {rule['replicated_min']}",
-         repl >= rule["replicated_min"]),
-        (f"offcore-located: added offcore-busy time {explained:.1%} of added task-clock >= "
-         f"{rule['offcore_explained_min']:.0%}", explained >= rule["offcore_explained_min"]),
+        (
+            f"cliff present: task-clock ratio {cliff:.3f} >= {rule['cliff_min']}",
+            cliff >= rule["cliff_min"],
+        ),
+        (
+            f"replicated: non-L3 memory stall time ratio {repl:.3f} >= {rule['replicated_min']}",
+            repl >= rule["replicated_min"],
+        ),
+        (
+            f"offcore-located: added offcore-busy time {explained:.1%} of added task-clock >= "
+            f"{rule['offcore_explained_min']:.0%}",
+            explained >= rule["offcore_explained_min"],
+        ),
     ]
     sharing = [
         (f"snoop hits a byte ratio {snoop:.3f} >= {rule['snoop_min']}", snoop >= rule["snoop_min"]),
-        (f"{above(primary, 'snoop_hits')} of {reps} reps' snoop-hit ratios above 1 (at least {need})",
-         above(primary, "snoop_hits") >= need),
-        (f"over the control: {snoop:.3f} / {snoop_c:.3f} = {snoop / snoop_c if snoop_c else float('nan'):.3f} >= "
-         f"{rule['over_control_snoop_min']}", snoop_c > 0 and snoop / snoop_c >= rule["over_control_snoop_min"]),
-        (f"material: snoop hits {share:.1%} of L3-hit loads at the high count >= {rule['snoop_share_min']:.0%}",
-         share >= rule["snoop_share_min"]),
+        (
+            f"{above(primary, 'snoop_hits')} of {reps} reps' snoop-hit ratios above 1 (at least {need})",
+            above(primary, "snoop_hits") >= need,
+        ),
+        (
+            f"over the control: {snoop:.3f} / {snoop_c:.3f} = {snoop / snoop_c if snoop_c else float('nan'):.3f} >= "
+            f"{rule['over_control_snoop_min']}",
+            snoop_c > 0 and snoop / snoop_c >= rule["over_control_snoop_min"],
+        ),
+        (
+            f"material: snoop hits {share:.1%} of L3-hit loads at the high count >= {rule['snoop_share_min']:.0%}",
+            share >= rule["snoop_share_min"],
+        ),
     ]
     contention = [
-        (f"L2-miss demand-read latency ratio {lat:.3f} >= {rule['latency_min']}", lat >= rule["latency_min"]),
-        (f"{above(primary, 'offcore_latency')} of {reps} reps' latency ratios above 1 (at least {need})",
-         above(primary, "offcore_latency") >= need),
-        (f"over the control: {lat:.3f} / {lat_c:.3f} = {lat / lat_c if lat_c else float('nan'):.3f} >= "
-         f"{rule['over_control_latency_min']}", lat_c > 0 and lat / lat_c >= rule["over_control_latency_min"]),
-        (f"the same traffic: L2-miss demand reads a byte ratio {traffic:.3f} within {rule['traffic_band']}",
-         rule["traffic_band"][0] <= traffic <= rule["traffic_band"][1]),
+        (
+            f"L2-miss demand-read latency ratio {lat:.3f} >= {rule['latency_min']}",
+            lat >= rule["latency_min"],
+        ),
+        (
+            f"{above(primary, 'offcore_latency')} of {reps} reps' latency ratios above 1 (at least {need})",
+            above(primary, "offcore_latency") >= need,
+        ),
+        (
+            f"over the control: {lat:.3f} / {lat_c:.3f} = {lat / lat_c if lat_c else float('nan'):.3f} >= "
+            f"{rule['over_control_latency_min']}",
+            lat_c > 0 and lat / lat_c >= rule["over_control_latency_min"],
+        ),
+        (
+            f"the same traffic: L2-miss demand reads a byte ratio {traffic:.3f} within {rule['traffic_band']}",
+            rule["traffic_band"][0] <= traffic <= rule["traffic_band"][1],
+        ),
     ]
     if not gates[0][1]:
         verdict = "NO-CLIFF"
@@ -529,15 +643,28 @@ def snoop_judge(primary, control, reps):
     else:
         verdict = "UNLOCATED"
     return verdict, gates + [("SHARING: " + t, ok) for t, ok in sharing] + [
-        ("CONTENTION: " + t, ok) for t, ok in contention]
+        ("CONTENTION: " + t, ok) for t, ok in contention
+    ]
 
 
 REGISTRATIONS = {
-    "walk": ("docs/journal/2026-11-30-text-walk-l3/registration.md", lambda p, c, r: judge(p, c, r),
-             ("task-clock", "l3_stall_time", "instructions")),
-    "snoop": ("docs/journal/2026-11-30-text-walk-snoop/registration.md", lambda p, c, r: snoop_judge(p, c, r),
-              ("task-clock", "non_l3_mem_stall_time", "offcore_busy_time", "snoop_hits", "offcore_latency",
-               "offcore_ddr")),
+    "walk": (
+        "docs/journal/2026-11-30-text-walk-l3/registration.md",
+        lambda p, c, r: judge(p, c, r),
+        ("task-clock", "l3_stall_time", "instructions"),
+    ),
+    "snoop": (
+        "docs/journal/2026-11-30-text-walk-snoop/registration.md",
+        lambda p, c, r: snoop_judge(p, c, r),
+        (
+            "task-clock",
+            "non_l3_mem_stall_time",
+            "offcore_busy_time",
+            "snoop_hits",
+            "offcore_latency",
+            "offcore_ddr",
+        ),
+    ),
 }
 
 
@@ -555,11 +682,16 @@ def cores(a):
         for arm in arms:
             for t in threads:
                 for r in range(a.reps):
-                    if not all(rows[(arm, t, r, g)]["counts"]["cycles"][0]
-                               for g in range(len(GROUPS)) if "cycles" in GROUPS[g]):
+                    if not all(
+                        rows[(arm, t, r, g)]["counts"]["cycles"][0]
+                        for g in range(len(GROUPS))
+                        if "cycles" in GROUPS[g]
+                    ):
                         errors.append(f"{(arm, t, r)}: no cycles")
     if errors:
-        print(f"VOID: the counters do not make the registered run ({len(errors)} problems); nothing reported")
+        print(
+            f"VOID: the counters do not make the registered run ({len(errors)} problems); nothing reported"
+        )
         for e in errors[:25]:
             print(f"  {e}")
         return 1
@@ -569,7 +701,9 @@ def cores(a):
         lo = [cell_metrics(rows, arm, a.low, r) for r in range(a.reps)]
         hi = [cell_metrics(rows, arm, a.high, r) for r in range(a.reps)]
         table[arm] = {}
-        print(f"\n{arm}: {a.high} cores over {a.low}, the median of {a.reps} reps' paired ratios [95% bootstrap]")
+        print(
+            f"\n{arm}: {a.high} cores over {a.low}, the median of {a.reps} reps' paired ratios [95% bootstrap]"
+        )
         print(f"  {'metric':24s} {'at ' + str(a.low):>14s} {'at ' + str(a.high):>14s}   ratio")
         for m in names:
             ratios = [h[m] / l_[m] for l_, h in zip(lo, hi) if l_[m] > 0]
@@ -579,14 +713,20 @@ def cores(a):
                 med, lo95, hi95 = bootstrap(ratios)
                 print(f"  {m:24s} {ml:14.6g} {mh:14.6g}   {med:.3f} [{lo95:.3f}, {hi95:.3f}]")
             else:
-                print(f"  {m:24s} {ml:14.6g} {mh:14.6g}   n/a ({a.reps - len(ratios)} reps at zero)")
+                print(
+                    f"  {m:24s} {ml:14.6g} {mh:14.6g}   n/a ({a.reps - len(ratios)} reps at zero)"
+                )
     for m in needed:
         if len(table[a.primary][m][0]) != a.reps or len(table[a.control][m][0]) != a.reps:
             print(f"VOID: {m} is zero in some rep; no verdict")
             return 1
-    if a.events == "snoop" and not all(math.isfinite(cell_metrics(rows, arm, t, r)[m])
-                                       for arm in arms for t in threads for r in range(a.reps)
-                                       for m in ("offcore_latency", "snoop_share")):
+    if a.events == "snoop" and not all(
+        math.isfinite(cell_metrics(rows, arm, t, r)[m])
+        for arm in arms
+        for t in threads
+        for r in range(a.reps)
+        for m in ("offcore_latency", "snoop_share")
+    ):
         print("VOID: no L2-miss demand reads or no L3-hit loads in some cell; no verdict")
         return 1
     verdict, checks = verdict_of(table[a.primary], table[a.control], a.reps)

@@ -57,7 +57,13 @@ JUSTFILES = ("Justfile", ".just")
 # its ancestors, so those are refused at any depth.)
 FORBIDDEN_ROOT_DIRS = ("src/",)
 FORBIDDEN_ROOT_FILES = {"src"}
-FORBIDDEN_ANYWHERE = {"Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml", "rust-toolchain"}
+FORBIDDEN_ANYWHERE = {
+    "Cargo.toml",
+    "Cargo.lock",
+    "build.rs",
+    "rust-toolchain.toml",
+    "rust-toolchain",
+}
 FORBIDDEN_COMPONENTS = {".cargo"}
 
 # What the trusted runner executes or labels from the pin's own checkout (`just submit` is the pin's
@@ -105,9 +111,7 @@ class Refusal(Exception):
 
 
 def git(cwd, *args, check=True, input=None):
-    p = subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True, input=input
-    )
+    p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, input=input)
     if check and p.returncode:
         raise Refusal(f"git {' '.join(args[:2])}: {p.stderr.strip()[:300]}")
     return p
@@ -138,16 +142,32 @@ def changed_paths(cwd, base: str, pin: str) -> list[str]:
     if mb.returncode or not mb.stdout.strip():
         raise Refusal(f"{pin[:12]} has no merge-base with {base}: it shares no history with it")
     out = git(
-        cwd, "diff", "--name-only", "-z", "--no-renames", "--no-ext-diff",
-        mb.stdout.strip(), pin, "--",
+        cwd,
+        "diff",
+        "--name-only",
+        "-z",
+        "--no-renames",
+        "--no-ext-diff",
+        mb.stdout.strip(),
+        pin,
+        "--",
     ).stdout
     return [p for p in out.split("\0") if p]
 
 
 def _validators(cwd, pin, recipe):
     """{parameter count} of `validate-<recipe>` at the pin, read as Git data (never executed)."""
-    g = git(cwd, "grep", "-h", "-E", f"^validate-{re.escape(recipe)}[ :]", pin, "--",
-            *JUSTFILES, check=False)
+    g = git(
+        cwd,
+        "grep",
+        "-h",
+        "-E",
+        f"^validate-{re.escape(recipe)}[ :]",
+        pin,
+        "--",
+        *JUSTFILES,
+        check=False,
+    )
     if g.returncode not in (0, 1):
         raise Refusal(f"cannot read the recipe definitions at {pin[:12]}: {g.stderr.strip()[:200]}")
     found = re.findall(VALIDATOR.format(recipe=re.escape(recipe)), g.stdout, re.MULTILINE)
@@ -167,12 +187,16 @@ def admission_refusal(cwd, pin: str, recipe: str, base: str):
     except Refusal as e:
         return str(e)
     if touched:
-        shown = ", ".join(touched[:5]) + (f" and {len(touched) - 5} more" if len(touched) > 5 else "")
+        shown = ", ".join(touched[:5]) + (
+            f" and {len(touched) - 5} more" if len(touched) > 5 else ""
+        )
         return (
             f"{pin[:12]} touches {shown}: the exploratory lane is for a diff that leaves src/, "
             "Cargo.toml and Cargo.lock (and what builds them) alone; take the production lane"
         )
-    drift = git(cwd, "diff", "--name-only", "--no-renames", base, pin, "--", *TRUSTED_PATHS, check=False)
+    drift = git(
+        cwd, "diff", "--name-only", "--no-renames", base, pin, "--", *TRUSTED_PATHS, check=False
+    )
     if drift.returncode:
         return f"cannot compare the runner's files at {pin[:12]} with {base}: {drift.stderr.strip()[:200]}"
     if drift.stdout.strip():
@@ -180,7 +204,10 @@ def admission_refusal(cwd, pin: str, recipe: str, base: str):
             f"{pin[:12]} carries its own copy of {', '.join(drift.stdout.split())}, which the run "
             f"executes from the checkout: rebase onto {base} so they match it"
         )
-    if git(cwd, "cat-file", "-e", f"{pin}:bench/cooperative/{recipe}.json", check=False).returncode == 0:
+    if (
+        git(cwd, "cat-file", "-e", f"{pin}:bench/cooperative/{recipe}.json", check=False).returncode
+        == 0
+    ):
         return (
             f"{recipe} has a cooperative plan at {pin[:12]}: its batched, budgeted evidence is "
             "not part of the exploratory lane; take the production lane"

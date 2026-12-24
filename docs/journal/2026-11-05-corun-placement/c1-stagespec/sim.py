@@ -10,33 +10,41 @@ with per-core buffer caps (TT T-vectors, LL MTF outputs, OUT walked-unfinished).
 
 Pair factors f(X|Y) = 1 + a[X] * g(X,Y); g is the outcome's pattern, a[X] is fitted so
 the 'today' simulation reproduces the observed mixed 4-copy factors (calibration)."""
+
 import random, sys
 
 MODELS = {
     # alone c/B and mixed 4-copy factor per stage (falsify-walk-smt/factors.py output)
-    "7763":  dict(alone=dict(S=1.23, M=1.98, B=2.16, W=4.33, F=0.54),
-                  mixed=dict(S=1.43, M=1.33, B=1.43, W=2.12, F=1.48)),
-    "9V74":  dict(alone=dict(S=1.17, M=2.00, B=1.80, W=4.22, F=0.45),
-                  mixed=dict(S=1.32, M=1.23, B=1.76, W=2.22, F=1.56)),
-    "8370C": dict(alone=dict(S=1.49, M=2.22, B=2.01, W=7.27, F=0.47),
-                  mixed=dict(S=1.56, M=1.54, B=2.25, W=1.46, F=1.94)),
+    "7763": dict(
+        alone=dict(S=1.23, M=1.98, B=2.16, W=4.33, F=0.54),
+        mixed=dict(S=1.43, M=1.33, B=1.43, W=2.12, F=1.48),
+    ),
+    "9V74": dict(
+        alone=dict(S=1.17, M=2.00, B=1.80, W=4.22, F=0.45),
+        mixed=dict(S=1.32, M=1.23, B=1.76, W=2.22, F=1.56),
+    ),
+    "8370C": dict(
+        alone=dict(S=1.49, M=2.22, B=2.01, W=7.27, F=0.47),
+        mixed=dict(S=1.56, M=1.54, B=2.25, W=1.46, F=1.94),
+    ),
 }
 NONW = "SMBF"
 
 
 def g_pattern(outcome, npat):
     """g(X, Y) for busy Y. outcome: walk's pattern; npat: non-walk stages' pattern."""
+
     def g(x, y):
         if y is None:
             return 0.0
         if x == "W":
             if outcome == "C":
                 return 1.0
-            if outcome == "M":      # only memory-heavy siblings (walk, build) cost
+            if outcome == "M":  # only memory-heavy siblings (walk, build) cost
                 return 1.0 if y in "WB" else 0.1
-            if outcome == "M2":     # only the walk itself is 'memory-heavy'
+            if outcome == "M2":  # only the walk itself is 'memory-heavy'
                 return 1.0 if y == "W" else 0.1
-            if outcome == "P":      # walk beside compute half the excess of walk beside walk
+            if outcome == "P":  # walk beside compute half the excess of walk beside walk
                 return 1.0 if y == "W" else 0.5
             if outcome == "P25":
                 return 1.0 if y == "W" else 0.25
@@ -44,11 +52,12 @@ def g_pattern(outcome, npat):
         # non-walk stage x
         if npat == "flat":
             return 1.0
-        if npat == "prefers_walk":   # compute contends with compute (issue), less with walk
+        if npat == "prefers_walk":  # compute contends with compute (issue), less with walk
             return 0.6 if y == "W" else 1.0
         if npat == "dislikes_walk":
             return 1.0 if y == "W" else 0.6
         raise ValueError(npat)
+
     return g
 
 
@@ -67,18 +76,22 @@ def jit(rng, w, j=0.2):
 def run_today(m, fac, blocks=4000, seed=1):
     rng = random.Random(seed)
     alone = m["alone"]
+
     # per thread: list of (stage, remaining work)
     def new_block():
         return [(s, jit(rng, alone[s])) for s in "SMBWF"]
+
     th = [new_block(), new_block()]
     # random phase offset for thread 1
     off = rng.uniform(0, sum(alone.values()))
     while off > 0 and th[1]:
         s, r = th[1][0]
         if r <= off:
-            off -= r; th[1].pop(0)
+            off -= r
+            th[1].pop(0)
         else:
-            th[1][0] = (s, r - off); off = 0
+            th[1][0] = (s, r - off)
+            off = 0
     if not th[1]:
         th[1] = new_block()
     t = 0.0
@@ -113,18 +126,20 @@ def run_today(m, fac, blocks=4000, seed=1):
     return per_block, mixed
 
 
-def run_staged(m, fac, blocks=4000, seed=1, TT=3, LL=2, OUT=2, overflow=False, wb_only=False, walker_sm=True):
+def run_staged(
+    m, fac, blocks=4000, seed=1, TT=3, LL=2, OUT=2, overflow=False, wb_only=False, walker_sm=True
+):
     """Walker = thread 0, compute = thread 1. Work-conserving except: only thread 0 walks
     (overflow: thread 1 may also walk when it would otherwise idle)."""
     rng = random.Random(seed)
     alone = m["alone"]
-    mtfd = 0      # blocks MTF'd, waiting for a build (hold an ll)
-    built = 0     # T-vectors built, waiting for the walk
-    walked = 0    # assembled, waiting for RLE1+CRC
-    in_sm = 0     # blocks in S/M
+    mtfd = 0  # blocks MTF'd, waiting for a build (hold an ll)
+    built = 0  # T-vectors built, waiting for the walk
+    walked = 0  # assembled, waiting for RLE1+CRC
+    in_sm = 0  # blocks in S/M
     in_b = 0
     in_w = 0
-    cur = [None, None]   # (stage, remaining)
+    cur = [None, None]  # (stage, remaining)
     t = 0.0
     done = 0
     warm = blocks // 10
@@ -139,23 +154,35 @@ def run_staged(m, fac, blocks=4000, seed=1, TT=3, LL=2, OUT=2, overflow=False, w
         ll_used = in_sm + mtfd
         if i == 0:
             if built:
-                built -= 1; in_w += 1; return ["W", jit(rng, alone["W"])]
-            if walked:   # keep the walker's output buffers flowing
-                walked -= 1; return ["F", jit(rng, alone["F"])]
+                built -= 1
+                in_w += 1
+                return ["W", jit(rng, alone["W"])]
+            if walked:  # keep the walker's output buffers flowing
+                walked -= 1
+                return ["F", jit(rng, alone["F"])]
             if mtfd and tt_used < TT:
-                mtfd -= 1; in_b += 1; return ["B", jit(rng, alone["B"])]
+                mtfd -= 1
+                in_b += 1
+                return ["B", jit(rng, alone["B"])]
             if walker_sm and ll_used < LL:
-                in_sm += 1; return ["SM", jit(rng, alone["S"]), jit(rng, alone["M"])]
+                in_sm += 1
+                return ["SM", jit(rng, alone["S"]), jit(rng, alone["M"])]
             return None
         else:
             if (not wb_only) and mtfd and tt_used < TT:
-                mtfd -= 1; in_b += 1; return ["B", jit(rng, alone["B"])]
+                mtfd -= 1
+                in_b += 1
+                return ["B", jit(rng, alone["B"])]
             if ll_used < LL:
-                in_sm += 1; return ["SM", jit(rng, alone["S"]), jit(rng, alone["M"])]
+                in_sm += 1
+                return ["SM", jit(rng, alone["S"]), jit(rng, alone["M"])]
             if walked:
-                walked -= 1; return ["F", jit(rng, alone["F"])]
+                walked -= 1
+                return ["F", jit(rng, alone["F"])]
             if overflow and built:
-                built -= 1; in_w += 1; return ["W", jit(rng, alone["W"])]
+                built -= 1
+                in_w += 1
+                return ["W", jit(rng, alone["W"])]
             return None
 
     def stage_of(c):
@@ -178,7 +205,8 @@ def run_staged(m, fac, blocks=4000, seed=1, TT=3, LL=2, OUT=2, overflow=False, w
         dts = []
         for i in (0, 1):
             if st[i] is None:
-                dts.append(float("inf")); continue
+                dts.append(float("inf"))
+                continue
             rates[i] = 1.0 / fac.f(st[i], st[1 - i])
             rem = cur[i][1] if cur[i][0] != "SM" or cur[i][1] > 0 else cur[i][2]
             dts.append(rem / rates[i])
@@ -210,17 +238,20 @@ def run_staged(m, fac, blocks=4000, seed=1, TT=3, LL=2, OUT=2, overflow=False, w
                 if c[1] <= 1e-12 and c[1] != 0:
                     c[1] = 0.0
                 if c[1] <= 0 and c[2] <= 1e-12:
-                    in_sm -= 1; mtfd += 1; cur[i] = None
+                    in_sm -= 1
+                    mtfd += 1
+                    cur[i] = None
             elif c[1] <= 1e-12:
                 s = c[0]
                 cur[i] = None
                 if s == "B":
-                    in_b -= 1; built += 1
+                    in_b -= 1
+                    built += 1
                 elif s == "W":
                     in_w -= 1
                     if walked < OUT:
                         walked += 1
-                    else:   # no free output buffer: the walker finishes it itself
+                    else:  # no free output buffer: the walker finishes it itself
                         cur[i] = ["F", jit(rng, alone["F"])]
                 elif s == "F":
                     done += 1
@@ -228,8 +259,11 @@ def run_staged(m, fac, blocks=4000, seed=1, TT=3, LL=2, OUT=2, overflow=False, w
                         tw0 = t
     per_block = (t - tw0) / (blocks - warm)
     span = t - tw0
-    return per_block, dict(idle_walker=idle[0] / span, idle_compute=idle[1] / span,
-                           pairs={k: v / span for k, v in pairs.items()})
+    return per_block, dict(
+        idle_walker=idle[0] / span,
+        idle_compute=idle[1] / span,
+        pairs={k: v / span for k, v in pairs.items()},
+    )
 
 
 def calibrate(m, outcome, npat, iters=30):
@@ -259,7 +293,9 @@ if __name__ == "__main__":
                     if not ov:
                         inf0 = info
                 fw = lambda y: fac.f("W", y)
-                print(f"{name:6} N={npat:13} {oc:4} fWW {fw('W'):.2f} fWM {fw('M'):.2f} fWB {fw('B'):.2f} "
-                      f"fMW {fac.f('M','W'):.2f} fMM {fac.f('M','M'):.2f} fBW {fac.f('B','W'):.2f} "
-                      f"| calib W {mixed['W']:.2f} | staged {row[0]:+6.1f}%  +overflow {row[1]:+6.1f}% "
-                      f"| idle wk {inf0['idle_walker']:.2f} cp {inf0['idle_compute']:.2f}")
+                print(
+                    f"{name:6} N={npat:13} {oc:4} fWW {fw('W'):.2f} fWM {fw('M'):.2f} fWB {fw('B'):.2f} "
+                    f"fMW {fac.f('M', 'W'):.2f} fMM {fac.f('M', 'M'):.2f} fBW {fac.f('B', 'W'):.2f} "
+                    f"| calib W {mixed['W']:.2f} | staged {row[0]:+6.1f}%  +overflow {row[1]:+6.1f}% "
+                    f"| idle wk {inf0['idle_walker']:.2f} cp {inf0['idle_compute']:.2f}"
+                )

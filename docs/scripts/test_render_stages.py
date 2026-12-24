@@ -63,8 +63,7 @@ class RenderStagesTests(unittest.TestCase):
         """An unrecognised marker id is reported as an error."""
         blocks, _ = rs.build_blocks()
         sample = (
-            "<!-- stages:begin nonexistent-block -->\nx\n"
-            "<!-- stages:end nonexistent-block -->\n"
+            "<!-- stages:begin nonexistent-block -->\nx\n<!-- stages:end nonexistent-block -->\n"
         )
         check_errors: list[str] = []
         rs.apply_blocks(sample, blocks, "test.md", check_errors)
@@ -211,7 +210,6 @@ class RenderStagesTests(unittest.TestCase):
         self.assertEqual(rs.resolve_rust_function_line(sample, "First::push_slow"), 2)
         self.assertEqual(rs.resolve_rust_function_line(sample, "Second::push_slow"), 5)
         self.assertIsNone(rs.resolve_rust_function_line(sample, "Second::vanished"))
-
 
     def test_catalogue_table_renderers(self) -> None:
         """Catalogue renderers cover all 8 stages plus fallback-bwt-only primitives."""

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Cross-check the replay CSVs against lane_blocks.csv and print totals."""
+
 import csv
 import sys
 from collections import Counter, defaultdict
@@ -53,18 +54,25 @@ for b in range(1, 234):
             assert x["crc"] == ref["crc"] and x["n"] == ref["n"]
             assert x["jobs"] == ref["jumps"] and x["hole_bytes"] == ref["bytes"]
             assert x["earlier"] + ref["later_jobs"] == x["jobs"]
-            assert x["walk_credit"] == ref["base_mixed"] + ref["base_dict"] - ref["mixed"] - ref["dict"]
+            assert (
+                x["walk_credit"]
+                == ref["base_mixed"] + ref["base_dict"] - ref["mixed"] - ref["dict"]
+            )
             assert x["placement"] == x["reads"] + x["alloc"] + x["log"]
             add(p, (arm, mode), x)
     for arm in ("plain", *policies):
         kinds = ["0"] if arm == "plain" else pricing
         for price in kinds:
             y = stream[b, arm, price]
-            assert y["crc"] == plain["crc"] == refs[b, "both"]["crc"] and y["decoded"] == plain["decoded"]
+            assert (
+                y["crc"] == plain["crc"] == refs[b, "both"]["crc"]
+                and y["decoded"] == plain["decoded"]
+            )
             assert y["m"] == plain["m"] and y["n"] == plain["n"]
             assert y["control"] <= 144 and y["chunks"] * 4096 + y["tails"] + y["bytes"] == y["n"]
-            assert y["total"] == sum(y[k] for k in ("edge", "dict", "write", "assemble",
-                                                    "map", "log", "flags", "offers"))
+            assert y["total"] == sum(
+                y[k] for k in ("edge", "dict", "write", "assemble", "map", "log", "flags", "offers")
+            )
             if arm != "plain":
                 r = refs[b, arm]
                 assert all(y[k] == r[k] for k in ("bytes", "pub", "probes"))
@@ -76,19 +84,30 @@ print("Placement    mode       fills     extra   extra_with_scan   moves   piece
 for (arm, mode), x in p.items():
     base = p[arm, "plain"]
     extra = x["placement"] - base["placement"]
-    print(f'{arm:12} {mode:9} {x["placement"]:8} {extra:9} {extra+x["scan"]-base["scan"]:17}'
-          f' {x["moves"]:7} {x["pieces"]:8}')
+    print(
+        f"{arm:12} {mode:9} {x['placement']:8} {extra:9} {extra + x['scan'] - base['scan']:17}"
+        f" {x['moves']:7} {x['pieces']:8}"
+    )
 
 print("\nStream       index      fills     extra    lower   slices     <=16      <=4")
 for (arm, price), x in t.items():
     delta = x["total"] - t["plain", "0"]["total"]
-    print(f'{arm:12} {price:5} {x["total"]:10} {delta:9} {x["blocks_lower"]:8}'
-          f' {x["slices"]:8} {x["short16"]:8} {x["tiny"]:8}')
+    print(
+        f"{arm:12} {price:5} {x['total']:10} {delta:9} {x['blocks_lower']:8}"
+        f" {x['slices']:8} {x['short16']:8} {x['tiny']:8}"
+    )
 
 print("\nSchedule")
-for k in ("cold", "floor", "h0s1", "spread", min(orders, key=a.get),
-          max(orders, key=a.get), "oracle"):
-    print(f"{k:8} {a[k]:9}  {a['h0s1']-a[k]:9} below stock")
+for k in (
+    "cold",
+    "floor",
+    "h0s1",
+    "spread",
+    min(orders, key=a.get),
+    max(orders, key=a.get),
+    "oracle",
+):
+    print(f"{k:8} {a[k]:9}  {a['h0s1'] - a[k]:9} below stock")
 
 layouts = read(sys.argv[4], ["dict_shift", "storage_shift"])
 assert len(layouts) == 233 * 9
@@ -105,5 +124,7 @@ for d in ("0", "341", "683"):
                 assert all(y[k] == base[k] for k in ("edge", "dict", "total"))
             x.update(y)
             x["lower"] += y["total"] < base["total"]
-        print(f'{d:>4} {s:>4}    {x["edge"]:9} {x["dict"]:10} {x["storage"]:10}'
-              f' {x["total"]:9} {x["lower"]:8}')
+        print(
+            f"{d:>4} {s:>4}    {x['edge']:9} {x['dict']:10} {x['storage']:10}"
+            f" {x['total']:9} {x['lower']:8}"
+        )

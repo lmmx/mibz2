@@ -4,6 +4,7 @@ Pass raw input files. The first 200,000 raw bytes of each are RLE1-encoded.
 Use --base64-bz2 for repository files in that transport encoding. NumPy is
 used for cyclic suffix sorting. No prefix contents need to be materialised.
 """
+
 import argparse
 import base64
 import bz2
@@ -37,8 +38,8 @@ def cyclic_sa(t):
         a, b = ranks[order], following[order]
         changed = np.r_[True, (a[1:] != a[:-1]) | (b[1:] != b[:-1])]
         ranks = np.empty(n, dtype=np.int64)
-        ranks[order] = np.cumsum(changed)-1
-        if ranks.max() == n-1:
+        ranks[order] = np.cumsum(changed) - 1
+        if ranks.max() == n - 1:
             return order
         if jump >= n:
             raise ValueError("expected a primitive block")
@@ -47,7 +48,7 @@ def cyclic_sa(t):
 
 class BandList:
     def __init__(self, order):
-        self.prev, self.next = [-1]*len(order), [-1]*len(order)
+        self.prev, self.next = [-1] * len(order), [-1] * len(order)
         for a, b in zip(order, order[1:]):
             self.next[a], self.prev[b] = b, a
         self.last = order[-1]
@@ -81,13 +82,13 @@ class BandList:
 
 
 def rule_lengths(last):
-    starts = np.r_[0, np.nonzero(last[1:] != last[:-1])[0]+1]
+    starts = np.r_[0, np.nonzero(last[1:] != last[:-1])[0] + 1]
     r = len(starts)
-    widths = np.diff(np.r_[starts,len(last)]).tolist()
+    widths = np.diff(np.r_[starts, len(last)]).tolist()
     labels = last[starts].tolist()
     bottom = BandList(list(range(r)))
     top = BandList(sorted(range(r), key=labels.__getitem__))
-    size = [1]*r
+    size = [1] * r
     while top.last != bottom.last:
         a, z = top.last, bottom.last
         left = size[z]
@@ -97,35 +98,35 @@ def rule_lengths(last):
             widths[a] -= widths[z]
             size[z] = both
             bottom.remove(z)
-            bottom.insert_after(z,a)
+            bottom.insert_after(z, a)
         elif widths[a] < widths[z]:
             widths[z] -= widths[a]
             size[a] = both
             top.remove(a)
-            top.insert_after(a,z)
+            top.insert_after(a, z)
         else:
             top.remove(a)
             bottom.remove(z)
-            bottom.replace(a,z)
+            bottom.replace(a, z)
             size[z] = both
     root = top.last
     assert widths[root] == 1 and size[root] == len(last)
 
 
 def price(text, order, caps, word_bytes):
-    last = np.frombuffer(text, np.uint8)[(order-1) % len(text)]
+    last = np.frombuffer(text, np.uint8)[(order - 1) % len(text)]
     r = 1 + np.count_nonzero(last[1:] != last[:-1])
     g = 0
-    terms = {b:[0,0,0] for b in caps}
+    terms = {b: [0, 0, 0] for b in caps}
     for left, length in rule_lengths(last):
         g += 1
         for b, out in terms.items():
-            words = (min(b,length) + word_bytes - 1)//word_bytes
+            words = (min(b, length) + word_bytes - 1) // word_bytes
             out[0] += words
             if left < b:
                 out[1] += words
                 out[2] += 1
-    return int(r),g,terms
+    return int(r), g, terms
 
 
 def main():
@@ -135,17 +136,22 @@ def main():
     p.add_argument("--limit", type=int, default=200_000)
     args = p.parse_args()
     for path in args.raw + args.base64_bz2:
-        with open(path,"rb") as f:
+        with open(path, "rb") as f:
             if path in args.base64_bz2:
-                raw = bz2.BZ2Decompressor().decompress(base64.b64decode(f.read()), max_length=args.limit)
+                raw = bz2.BZ2Decompressor().decompress(
+                    base64.b64decode(f.read()), max_length=args.limit
+                )
             else:
                 raw = f.read(args.limit)
         text = rle1(raw)
-        r,g,terms = price(text,cyclic_sa(text),(15,63),8)
-        print(f"{path}: n={len(text)}, r={r}, g={g}, g/r={g/r:.4f}")
-        for b,(compact,owned,new) in terms.items():
-            print(f"  B={b}: compact={compact} ({compact/len(text):.5f}/n), "
-                  f"nonalias={owned} ({owned/len(text):.5f}/n), nonalias joins={new}")
+        r, g, terms = price(text, cyclic_sa(text), (15, 63), 8)
+        print(f"{path}: n={len(text)}, r={r}, g={g}, g/r={g / r:.4f}")
+        for b, (compact, owned, new) in terms.items():
+            print(
+                f"  B={b}: compact={compact} ({compact / len(text):.5f}/n), "
+                f"nonalias={owned} ({owned / len(text):.5f}/n), nonalias joins={new}"
+            )
+
 
 if __name__ == "__main__":
     main()

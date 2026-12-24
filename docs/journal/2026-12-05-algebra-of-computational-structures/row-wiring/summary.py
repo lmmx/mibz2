@@ -1,4 +1,5 @@
 """Validate both ledgers by identity; print registered sums and rejection counts."""
+
 import csv
 import sys
 from pathlib import Path
@@ -22,15 +23,25 @@ require(len(rows) == len(prior) == 233, "incomplete census")
 require(len({r["block"] for r in rows}) == len(rows), "repeated block")
 for r, p in zip(rows, prior):
     for key, old in [
-        ("block", "block"), ("n", "pre_rle1_bytes"), ("m", "native_terminals"),
-        ("words", "words"), ("compulsory", "forced_terminals"),
-        ("bucket_old_windows", "forced_witnesses16"), ("arrival_old_windows", "forced_witnesses16"),
+        ("block", "block"),
+        ("n", "pre_rle1_bytes"),
+        ("m", "native_terminals"),
+        ("words", "words"),
+        ("compulsory", "forced_terminals"),
+        ("bucket_old_windows", "forced_witnesses16"),
+        ("arrival_old_windows", "forced_witnesses16"),
     ]:
-        require(r[key] == p[old], f'{r["block"]}: {key} differs from prior census')
-    require(int(r["arrival_old_windows_fit"]) <= int(r["arrival_old_chains_fit"])
-            <= int(r["arrival_old_windows"]), "impossible embedding counts")
-    require(int(r["oriented_bad_windows"]) <= int(r["stable_bad_windows"]),
-            "orientation relaxation increased disjoint failures")
+        require(r[key] == p[old], f"{r['block']}: {key} differs from prior census")
+    require(
+        int(r["arrival_old_windows_fit"])
+        <= int(r["arrival_old_chains_fit"])
+        <= int(r["arrival_old_windows"]),
+        "impossible embedding counts",
+    )
+    require(
+        int(r["oriented_bad_windows"]) <= int(r["stable_bad_windows"]),
+        "orientation relaxation increased disjoint failures",
+    )
     require(int(r["first_begin"]) <= int(r["first_end"]) <= int(r["m"]), "invalid witness")
 
 
@@ -64,5 +75,11 @@ for key in ["stable_bad_windows", "oriented_bad_windows"]:
     ]:
         left = sum(evaluate(r) for r in merged[:117])
         right = sum(evaluate(r) for r in merged[117:])
-        print("after_followup_" + key + "_" + suffix, left, right,
-              left + right, 4 * (left + right), sep="\t")
+        print(
+            "after_followup_" + key + "_" + suffix,
+            left,
+            right,
+            left + right,
+            4 * (left + right),
+            sep="\t",
+        )

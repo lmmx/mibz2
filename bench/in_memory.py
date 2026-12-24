@@ -23,6 +23,7 @@ Two sources give the same shape:
 
 Nothing here judges a change; the records are shown, never gated on.
 """
+
 import argparse
 import datetime as dt
 import json
@@ -36,7 +37,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coop_decoder as cd  # noqa: E402
 
 ARMS = ("inmem", "inmem_lent", "mem", "mem_lent")
-AB_ARM = {"mibz2-inmem": "inmem", "mibz2-inmem-lent": "inmem_lent", "mibz2-mem": "mem", "mibz2-mem-lent": "mem_lent"}
+AB_ARM = {
+    "mibz2-inmem": "inmem",
+    "mibz2-inmem-lent": "inmem_lent",
+    "mibz2-mem": "mem",
+    "mibz2-mem-lent": "mem_lent",
+}
 SCREEN_ARM = {"IM": "inmem", "IML": "inmem_lent", "SH": "mem", "SHL": "mem_lent"}
 PAIRS = {"read": ("inmem", "mem"), "lent": ("inmem_lent", "mem_lent")}
 SCREEN_CORPUS = {"x1": "wikidata", "x4": "wikidata-x4", "text": "text"}
@@ -47,7 +53,9 @@ def _pct(r):
 
 
 def _order(cell):
-    return (["wikidata", "wikidata-x4", "text"] + [cell["corpus"]]).index(cell["corpus"]), cell["threads"]
+    return (["wikidata", "wikidata-x4", "text"] + [cell["corpus"]]).index(cell["corpus"]), cell[
+        "threads"
+    ]
 
 
 def import_screen(bundle: Path, out: Path) -> tuple:
@@ -61,13 +69,26 @@ def import_screen(bundle: Path, out: Path) -> tuple:
         corpus = SCREEN_CORPUS[corpus_key]
         nbytes = prov["references"][corpus_key]["out"]
         arms = {SCREEN_ARM[a]: v for a, v in c["arms"].items() if a in SCREEN_ARM}
-        cells.append({
-            "corpus": corpus, "threads": int(t[:-1]), "bytes": nbytes,
-            "mbps": {a: round(nbytes / arms[a]["median_wall_s"] / 1e6, 1) for a in ARMS},
-            "change": {"read": _pct(c["ratios"]["IM/SH"]), "lent": _pct(c["ratios"]["IML/SHL"])},
-            "cpu_ratio": {"read": round(c["cpu_ratio_IM_SH"], 4), "lent": round(c["cpu_ratio_IML_SHL"], 4)},
-            "rss_ratio": {"read": round(c["rss_ratio_IM_SH"], 4), "lent": round(c["rss_ratio_IML_SHL"], 4)},
-        })
+        cells.append(
+            {
+                "corpus": corpus,
+                "threads": int(t[:-1]),
+                "bytes": nbytes,
+                "mbps": {a: round(nbytes / arms[a]["median_wall_s"] / 1e6, 1) for a in ARMS},
+                "change": {
+                    "read": _pct(c["ratios"]["IM/SH"]),
+                    "lent": _pct(c["ratios"]["IML/SHL"]),
+                },
+                "cpu_ratio": {
+                    "read": round(c["cpu_ratio_IM_SH"], 4),
+                    "lent": round(c["cpu_ratio_IML_SHL"], 4),
+                },
+                "rss_ratio": {
+                    "read": round(c["rss_ratio_IM_SH"], 4),
+                    "lent": round(c["rss_ratio_IML_SHL"], 4),
+                },
+            }
+        )
     cells.sort(key=_order)
     return cells, prov, host
 
@@ -92,18 +113,35 @@ def record_runs(rows: list[dict], names: dict[str, str]) -> list[dict]:
         hashes = {r["hash"] for a in ARMS for r in arms[a].values()}
         if len(hashes) != 1:
             raise SystemExit(f"{corpus} {t}T: the arms' outputs differ")
-        cell = {"corpus": corpus, "threads": t, "bytes": nbytes,
-                "mbps": {a: round(statistics.median(r["out"] / span(r) / 1e6 for r in arms[a].values()), 1) for a in ARMS},
-                "change": {}, "cpu_ratio": {}, "rss_ratio": {}}
+        cell = {
+            "corpus": corpus,
+            "threads": t,
+            "bytes": nbytes,
+            "mbps": {
+                a: round(statistics.median(r["out"] / span(r) / 1e6 for r in arms[a].values()), 1)
+                for a in ARMS
+            },
+            "change": {},
+            "cpu_ratio": {},
+            "rss_ratio": {},
+        }
         for name, (a, b) in PAIRS.items():
             rounds = sorted(set(arms[a]) & set(arms[b]))
-            cell["change"][name] = _pct(cd.geo_ci([span(arms[a][k]) / span(arms[b][k]) for k in rounds]))
+            cell["change"][name] = _pct(
+                cd.geo_ci([span(arms[a][k]) / span(arms[b][k]) for k in rounds])
+            )
             if all(arms[x][k].get("cpu") for x in (a, b) for k in rounds):
-                cell["cpu_ratio"][name] = round(statistics.median(arms[a][k]["cpu"] for k in rounds)
-                                                / statistics.median(arms[b][k]["cpu"] for k in rounds), 4)
+                cell["cpu_ratio"][name] = round(
+                    statistics.median(arms[a][k]["cpu"] for k in rounds)
+                    / statistics.median(arms[b][k]["cpu"] for k in rounds),
+                    4,
+                )
             if all(arms[x][k].get("rss_kb") for x in (a, b) for k in rounds):
-                cell["rss_ratio"][name] = round(statistics.median(arms[a][k]["rss_kb"] for k in rounds)
-                                                / statistics.median(arms[b][k]["rss_kb"] for k in rounds), 4)
+                cell["rss_ratio"][name] = round(
+                    statistics.median(arms[a][k]["rss_kb"] for k in rounds)
+                    / statistics.median(arms[b][k]["rss_kb"] for k in rounds),
+                    4,
+                )
         cells.append(cell)
     cells.sort(key=_order)
     return cells
@@ -114,7 +152,9 @@ def _slug(s: str) -> str:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("import-screen")
     s.add_argument("bundle", type=Path)
@@ -135,32 +175,64 @@ def main(argv=None) -> int:
         cells, prov, host = import_screen(a.bundle, a.out)
         outcome = json.loads((a.bundle / "score.json").read_text())["outcome"]
         meta = {
-            "kind": "screen", "release": a.release, "date": a.date,
-            "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz", "cores": host.get("n_cores"), "cpus": host.get("n_cpus"),
-            "rounds": prov["rounds"], "pin": prov["git"]["head"],
-            "method": ("The frozen research screen bench-pool-lent-bzreader at the pin, one production build: each arm "
-                       "times building its reader over input already in memory, decoding and delivering every byte, "
-                       "to the last byte after the reader is dropped; every byte is checked against its SHA-256 "
-                       "outside the clock. Unpinned, a fresh process per run, rounds interleaved."),
-            "source": {"bundle": a.evidence[0], "sha256": a.evidence[1], "evidence_commit": a.evidence[2],
-                       "verdict": outcome.split(";")[0] + "; " + outcome.split(";")[1].strip()},
-            "milestone": {"corpus": "wikidata-x4", "threads": 10, "arm": "inmem_lent",
-                          "text": "6.30 GB/s through a public API (0.5.27)"},
+            "kind": "screen",
+            "release": a.release,
+            "date": a.date,
+            "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+            "cores": host.get("n_cores"),
+            "cpus": host.get("n_cpus"),
+            "rounds": prov["rounds"],
+            "pin": prov["git"]["head"],
+            "method": (
+                "The frozen research screen bench-pool-lent-bzreader at the pin, one production build: each arm "
+                "times building its reader over input already in memory, decoding and delivering every byte, "
+                "to the last byte after the reader is dropped; every byte is checked against its SHA-256 "
+                "outside the clock. Unpinned, a fresh process per run, rounds interleaved."
+            ),
+            "source": {
+                "bundle": a.evidence[0],
+                "sha256": a.evidence[1],
+                "evidence_commit": a.evidence[2],
+                "verdict": outcome.split(";")[0] + "; " + outcome.split(";")[1].strip(),
+            },
+            "milestone": {
+                "corpus": "wikidata-x4",
+                "threads": 10,
+                "arm": "inmem_lent",
+                "text": "6.30 GB/s through a public API (0.5.27)",
+            },
         }
         name = f"{a.date}-{_slug(meta['cpu'])}-{a.release}-screen"
     else:
         rows = [json.loads(line) for line in a.runs.read_text().splitlines() if line.strip()]
-        names = {Path(f.split("=", 1)[1]).name.removesuffix(".bz2"): f.split("=", 1)[0] for f in a.file}
+        names = {
+            Path(f.split("=", 1)[1]).name.removesuffix(".bz2"): f.split("=", 1)[0] for f in a.file
+        }
         cells = record_runs(rows, names)
         env = json.loads(a.env.read_text())
-        cpu = next((line.split(":", 1)[1].strip() for line in a.lscpu.read_text().splitlines()
-                    if line.startswith("Model name:")), "unknown")
-        meta = {"kind": "release", "release": a.release, "date": dt.date.today().isoformat(), "cpu": cpu,
-                "cores": env.get("cores"), "cpus": env.get("cpus"),
-                "rounds": max(r["round"] for r in rows) + 1,
-                "method": a.note or ("One release build, its harness's in-memory arms paired round by round: each "
-                                     "time is the reader's own span, building it over input already in memory and "
-                                     "delivering every byte (ab's last_byte_s - read_s), every byte hashed as delivered.")}
+        cpu = next(
+            (
+                line.split(":", 1)[1].strip()
+                for line in a.lscpu.read_text().splitlines()
+                if line.startswith("Model name:")
+            ),
+            "unknown",
+        )
+        meta = {
+            "kind": "release",
+            "release": a.release,
+            "date": dt.date.today().isoformat(),
+            "cpu": cpu,
+            "cores": env.get("cores"),
+            "cpus": env.get("cpus"),
+            "rounds": max(r["round"] for r in rows) + 1,
+            "method": a.note
+            or (
+                "One release build, its harness's in-memory arms paired round by round: each "
+                "time is the reader's own span, building it over input already in memory and "
+                "delivering every byte (ab's last_byte_s - read_s), every byte hashed as delivered."
+            ),
+        }
         name = f"{meta['date']}-{_slug(cpu)}-{a.release}"
     d = a.out / name
     d.mkdir(parents=True, exist_ok=True)

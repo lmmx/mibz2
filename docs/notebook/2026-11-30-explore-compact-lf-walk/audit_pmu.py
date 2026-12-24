@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Recompute verified PMU summaries and implied L2/DRAM bandwidths from 93df8c47 and 60b963b4."""
+
 import hashlib
 import io
 import json
@@ -34,18 +35,22 @@ for rev, path in BUNDLES:
         wall_med = statistics.median([r["wall"] for rs in g.values() for r in rs])
         l1m = statistics.median([r["counts"]["L1-dcache-load-misses"][0] / out for r in g[1]])
         llcm = statistics.median([r["counts"]["LLC-load-misses"][0] / out for r in g[1]])
-        smem = statistics.median([r["counts"]["cycle_activity.stalls_mem_any"][0] / out for r in g[2]])
-        sl3 = statistics.median([r["counts"]["cycle_activity.stalls_l3_miss"][0] / out for r in g[2]])
-        ghz = statistics.median([
-            r["counts"]["cycles"][0] / (r["counts"]["task-clock"][0] * 1e6) for r in g[3]
-        ])
-        conc = statistics.median([
-            (r["counts"]["task-clock"][0] / 1000.0) / r["wall"] for r in g[3]
-        ])
+        smem = statistics.median(
+            [r["counts"]["cycle_activity.stalls_mem_any"][0] / out for r in g[2]]
+        )
+        sl3 = statistics.median(
+            [r["counts"]["cycle_activity.stalls_l3_miss"][0] / out for r in g[2]]
+        )
+        ghz = statistics.median(
+            [r["counts"]["cycles"][0] / (r["counts"]["task-clock"][0] * 1e6) for r in g[3]]
+        )
+        conc = statistics.median(
+            [(r["counts"]["task-clock"][0] / 1000.0) / r["wall"] for r in g[3]]
+        )
         line = (
-            f"  {key[0]:15s} {key[1]:2d}c | wall={wall_med*1000:5.2f}ms "
+            f"  {key[0]:15s} {key[1]:2d}c | wall={wall_med * 1000:5.2f}ms "
             f"conc={conc:.2f} GHz={ghz:.3f} | L1m={l1m:.3f} LLCm={llcm:.4f} "
-            f"| mem_st={smem:.2f} l3_st={sl3:.2f} non_l3={smem-sl3:.2f}"
+            f"| mem_st={smem:.2f} l3_st={sl3:.2f} non_l3={smem - sl3:.2f}"
         )
         if 7 in g:
             l2m = statistics.median([r["counts"]["l2_miss"][0] / out for r in g[7]])

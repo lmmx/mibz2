@@ -5,6 +5,7 @@ Test the 3-Way Partial Coloring / 'Idle-Thin' Efficiency-Gated BDMR law
 so sigma_t never explodes and Q_con/|D| stays << 1, then resolve the residual permutation!)
 on ALL 6 authenticated Wikidata blocks in /tmp/mibz2-blocks/!
 """
+
 import hashlib
 import json
 import os
@@ -49,7 +50,7 @@ def run_idle_thin_bdmr(L_bytes, p_init, min_count_active=16, max_rounds=12):
     remap = {c: i for i, c in enumerate(uniq)}
     runs = runs_from_seq([remap[b] for b in L_bytes])
     sigma = len(uniq)
-    rules = [('base', c) for c in uniq]
+    rules = [("base", c) for c in uniq]
     sym_len = [1] * sigma
     sym_to_rule = list(range(sigma))
 
@@ -121,24 +122,30 @@ def run_idle_thin_bdmr(L_bytes, p_init, min_count_active=16, max_rounds=12):
         # YES! If we only contract (a, b) with a in active_L, b in active_R, and b not straddled by uncontracted followers of a
         # (using exact contiguity bounds [u_a, v_a]!), it is STILL 100% zero-split AND 100% exact!
         best_th_cnt = 0
-        best_dir = 'asc'
+        best_dir = "asc"
         best_th = -1
         acc = 0
         for th in range(1, sigma):
             acc += diff_asc[th]
             if acc > best_th_cnt:
-                best_th_cnt = acc; best_dir = 'asc'; best_th = th
+                best_th_cnt = acc
+                best_dir = "asc"
+                best_th = th
         acc = 0
         for th in range(1, sigma):
             acc += diff_desc[th]
             if acc > best_th_cnt:
-                best_th_cnt = acc; best_dir = 'desc'; best_th = th
+                best_th_cnt = acc
+                best_dir = "desc"
+                best_th = th
 
         if best_th_cnt == 0:
             break
 
         # Define 3-way roles: in_L (active on L side), in_R (active on R side), Idle (not active)
-        in_L = [active[s] and (s < best_th if best_dir == 'asc' else s >= best_th) for s in range(sigma)]
+        in_L = [
+            active[s] and (s < best_th if best_dir == "asc" else s >= best_th) for s in range(sigma)
+        ]
         in_R = [active[s] and (not in_L[s]) for s in range(sigma)]
 
         # Compute exact contiguity bounds [u[a], v[a]] for uncontracted followers (not in_R[b]) of each a in L!
@@ -148,8 +155,10 @@ def run_idle_thin_bdmr(L_bytes, p_init, min_count_active=16, max_rounds=12):
             if not in_R[b]:
                 for a, _ in bucket_runs[b]:
                     if in_L[a]:
-                        if b < u[a]: u[a] = b
-                        if b > v[a]: v[a] = b
+                        if b < u[a]:
+                            u[a] = b
+                        if b > v[a]:
+                            v[a] = b
 
         # Count exact deletions AND exact Q_con!
         del_cnt = 0
@@ -233,7 +242,8 @@ def run_idle_thin_bdmr(L_bytes, p_init, min_count_active=16, max_rounds=12):
                     rem -= take
                     bo += take
                     if bo == blen:
-                        bi += 1; bo = 0
+                        bi += 1
+                        bo = 0
                 b_idx[c], b_off[c] = bi, bo
             else:
                 # IDLE symbol: NEVER deleted, NEVER split, ZERO bucket reads!!
@@ -257,7 +267,7 @@ def run_idle_thin_bdmr(L_bytes, p_init, min_count_active=16, max_rounds=12):
             else:
                 ra, rb = sym_to_rule[k1], sym_to_rule[k2]
                 rid = len(rules)
-                rules.append(('pair', ra, rb))
+                rules.append(("pair", ra, rb))
                 sym_len.append(sym_len[ra] + sym_len[rb])
                 new_sym_to_rule.append(rid)
         runs = [(key_to_id[k], w) for k, w in out_runs]
@@ -283,12 +293,16 @@ def main():
     with open(os.path.join(BLOCKS_DIR, "manifest.json")) as f:
         man = json.load(f)
 
-    print("=== 3-WAY PARTIAL COLORING ('IDLE-THIN' EFFICIENCY-GATED BDMR) ON ALL 6 AUTHENTICATED WIKIDATA BLOCKS ===")
+    print(
+        "=== 3-WAY PARTIAL COLORING ('IDLE-THIN' EFFICIENCY-GATED BDMR) ON ALL 6 AUTHENTICATED WIKIDATA BLOCKS ==="
+    )
     print("Rule: symbols with count <= tau stay IDLE (Q=0); stop when round Q_con >= del_cnt.\n")
 
     for tau in (16, 64, 256):
         print(f"--- Threshold tau = {tau} (count <= {tau} stays IDLE) ---")
-        print(f"  {'Block':12s} | {'m_16':>7s} | {'rnd':>3s} | {'n_res':>7s} ({'vs m16':>6s}) | {'Q_con':>7s} | {'Q_con+n_res':>11s} ({'vs m16':>6s}) | {'max_sig':>7s} | {'rules':>6s}")
+        print(
+            f"  {'Block':12s} | {'m_16':>7s} | {'rnd':>3s} | {'n_res':>7s} ({'vs m16':>6s}) | {'Q_con':>7s} | {'Q_con+n_res':>11s} ({'vs m16':>6s}) | {'max_sig':>7s} | {'rules':>6s}"
+        )
         for entry in man["blocks"]:
             path = os.path.join(BLOCKS_DIR, entry["file"])
             L = open(path, "rb").read()
@@ -297,8 +311,8 @@ def main():
             st = run_idle_thin_bdmr(L, entry["primary_index"], min_count_active=tau, max_rounds=15)
             print(
                 f"  {entry['file']:12s} | {m16:7d} | {st['rounds']:3d} | "
-                f"{st['n_res']:7d} ({st['n_res']/m16:5.2f}x) | {st['q_con']:7d} | "
-                f"{st['q_total']:11d} ({st['q_total']/m16:5.2f}x) | {st['max_sigma']:7d} | {st['rules']:6d}"
+                f"{st['n_res']:7d} ({st['n_res'] / m16:5.2f}x) | {st['q_con']:7d} | "
+                f"{st['q_total']:11d} ({st['q_total'] / m16:5.2f}x) | {st['max_sigma']:7d} | {st['rules']:6d}"
             )
         print()
 

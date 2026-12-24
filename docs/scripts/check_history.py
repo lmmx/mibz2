@@ -38,24 +38,38 @@ def exercise(browser, url, output, layout, theme):
     picker = hero.get_by_role("combobox", name="Other release comparisons")
     lead = hero.locator(".bh-hero-focus").first
     expect(view_group.get_by_role("radio")).to_have_count(5)
-    inventory = page.evaluate("fetch(document.querySelector('#bench-hero').dataset.ws).then(r => r.json())")
+    inventory = page.evaluate(
+        "fetch(document.querySelector('#bench-hero').dataset.ws).then(r => r.json())"
+    )
     dp_new = inventory["decode_parallel"]["runs"][0]["new"]
-    x4_sample = next(r for r in inventory["decode_parallel_x4"]["runs"] if r["id"].startswith("20261217T022854Z"))
+    x4_sample = next(
+        r for r in inventory["decode_parallel_x4"]["runs"] if r["id"].startswith("20261217T022854Z")
+    )
 
     def select(label, name="View"):
-        hero.get_by_role("radiogroup", name=name, exact=True).get_by_role("radio", name=label, exact=True).click()
+        hero.get_by_role("radiogroup", name=name, exact=True).get_by_role(
+            "radio", name=label, exact=True
+        ).click()
 
     def choice(label, group):
-        expect(hero.get_by_role("radiogroup", name=group, exact=True).get_by_role("radio", name=label, exact=True)
-               ).to_have_attribute("aria-checked", "true")
+        expect(
+            hero.get_by_role("radiogroup", name=group, exact=True).get_by_role(
+                "radio", name=label, exact=True
+            )
+        ).to_have_attribute("aria-checked", "true")
 
     def overflow():
-        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (layout, theme)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (
+            layout,
+            theme,
+        )
 
     def screenshot(name):
         if output:
             page.evaluate("document.fonts.ready")
-            page.evaluate("window.scrollTo(0, Math.max(0, document.querySelector('#bench-hero').offsetTop - 105))")
+            page.evaluate(
+                "window.scrollTo(0, Math.max(0, document.querySelector('#bench-hero').offsetTop - 105))"
+            )
             page.screenshot(path=output / f"{layout}-{theme}-{name}.png")
 
     select("Release scaling")
@@ -88,7 +102,9 @@ def exercise(browser, url, output, layout, theme):
         ticks = plot.locator("text[data-thread]").all_text_contents()
         assert len(ticks) >= 2 and ticks == sorted(ticks, key=int), ticks
         assert len(plot.locator(".bh-dp-series[data-release]").all()) >= 3
-        expect(hero.locator(".bh-scaling-legend").get_by_role("button", name=dp_new)).to_be_visible()
+        expect(
+            hero.locator(".bh-scaling-legend").get_by_role("button", name=dp_new)
+        ).to_be_visible()
         overflow()
     if layout == "ipad-landscape" and theme == "default":
         screenshot("whole-output-relative")

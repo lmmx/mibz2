@@ -14,8 +14,16 @@ def samples(scan=0.95):
         ratio = scan if (kind, corpus) == ("phases", "wikidata") else 1
         wall = (ratio if arm == "head" else 1) * (1 + n / 10000)
         rows.append(
-            dict(kind=kind, corpus=corpus, k=k, round=n, build=arm, wall_s=wall, scan_s=wall,
-                 peak_kib=1000)
+            dict(
+                kind=kind,
+                corpus=corpus,
+                k=k,
+                round=n,
+                build=arm,
+                wall_s=wall,
+                scan_s=wall,
+                peak_kib=1000,
+            )
         )
     return rows
 
@@ -111,9 +119,14 @@ class Verdict(unittest.TestCase):
         self.assertEqual(score(rows)["verdict"], "STOP")
         rows = samples()
         for r in rows:
-            if r["kind"] == "real" and r["build"] == "head" and (r["corpus"], r["k"]) == (
-                "wikidata",
-                9,
+            if (
+                r["kind"] == "real"
+                and r["build"] == "head"
+                and (r["corpus"], r["k"])
+                == (
+                    "wikidata",
+                    9,
+                )
             ):
                 r["wall_s"] *= 1.03
         self.assertEqual(score(rows)["verdict"], "STOP")

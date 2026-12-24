@@ -1,4 +1,5 @@
 """Compare conditional BEST cofactors and least queue certificates to actual rooted words."""
+
 from collections import Counter, defaultdict
 from itertools import combinations, permutations, product
 
@@ -20,11 +21,10 @@ def choices(entries):
 
 def minor(rows, root):
     vertices = sorted(set(rows) - {root})
-    mat = [[sum(rows[v].values()) * int(v == w) - rows[v][w]
-            for w in vertices] for v in vertices]
+    mat = [[sum(rows[v].values()) * int(v == w) - rows[v][w] for w in vertices] for v in vertices]
     total = 0
     for order in permutations(range(len(mat))):
-        inversions = sum(x > y for i, x in enumerate(order) for y in order[i + 1:])
+        inversions = sum(x > y for i, x in enumerate(order) for y in order[i + 1 :])
         term = (-1) ** inversions
         for i, j in enumerate(order):
             term *= mat[i][j]
@@ -34,7 +34,8 @@ def minor(rows, root):
 
 def cofactor(allowed, root):
     return len(allowed[root]) * minor(
-        {v: Counter(q[-1] for q in opts) for v, opts in allowed.items()}, root)
+        {v: Counter(q[-1] for q in opts) for v, opts in allowed.items()}, root
+    )
 
 
 def predicted(queues, possible, root):
@@ -83,13 +84,15 @@ def run():
                 for size in range(1 + len(possible)):
                     for observed in combinations(possible, size):
                         for mode in ("entire", "last", "first"):
-                            groups = Counter(tuple(project(q[v], mode) for v in observed)
-                                             for q in family)
+                            groups = Counter(
+                                tuple(project(q[v], mode) for v in observed) for q in family
+                            )
                             for answers, count in groups.items():
                                 candidates = possible.copy()
                                 for v, val in zip(observed, answers):
-                                    candidates[v] = tuple(s for s in possible[v]
-                                                          if project(s, mode) == val)
+                                    candidates[v] = tuple(
+                                        s for s in possible[v] if project(s, mode) == val
+                                    )
                                 assert cofactor(candidates, root) == count
                                 totals["conditional counts"] += 1
                             if mode == "entire":

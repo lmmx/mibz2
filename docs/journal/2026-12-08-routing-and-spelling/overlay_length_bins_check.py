@@ -5,6 +5,7 @@ number of length bins, separately for each tape entry. All intervals are
 half open. A retained base event is charged once per contiguous fragment.
 The oracle enumerates optional-overlay subsets and prices the resulting plan.
 """
+
 from collections import deque
 from itertools import pairwise
 from random import Random
@@ -15,8 +16,7 @@ def optimum(cells, overlays):
     n = cells[-1][0]
     inf = float("inf")
     jumps = {start: (end, price) for start, end, price in overlays}
-    positions = sorted({0, n, *[e for e, _ in cells],
-                        *[p for a, b, _ in overlays for p in (a, b)]})
+    positions = sorted({0, n, *[e for e, _ in cells], *[p for a, b, _ in overlays for p in (a, b)]})
     boundaries = {p: i for i, p in enumerate(positions)}
     closed = [inf] * len(positions)
     closed[0] = 0
@@ -66,8 +66,9 @@ def oracle(cells, overlays):
             def price(width):
                 if not width:
                     return 0
-                return next(slope * width + setup for lo, hi, slope, setup in bins
-                            if lo <= width <= hi)
+                return next(
+                    slope * width + setup for lo, hi, slope, setup in bins if lo <= width <= hi
+                )
 
             for a, b, _ in used:
                 if a < right and b > left:
@@ -89,8 +90,7 @@ def test():
         cells = []
         for end in ends:
             cuts = sorted({1, n + 1, *rng.sample(range(2, n + 1), rng.randrange(min(5, n)))})
-            bins = [(lo, hi - 1, rng.randrange(6), rng.randrange(12))
-                    for lo, hi in pairwise(cuts)]
+            bins = [(lo, hi - 1, rng.randrange(6), rng.randrange(12)) for lo, hi in pairwise(cuts)]
             cells.append((end, bins))
         overlays = []
         i = 0

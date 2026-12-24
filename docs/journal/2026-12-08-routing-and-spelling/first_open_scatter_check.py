@@ -3,6 +3,7 @@
 Roots form an ordered forest. Every terminal has positive decoded width.
 All counts refer to physical tape events before coalescing adjacent writes.
 """
+
 from itertools import accumulate
 from random import Random
 
@@ -35,8 +36,9 @@ def scatter(rules, roots):
     count = [1] * len(rules)
     for a, children in enumerate(rules):
         if children is not None and first[a] < end:
-            count[a] = sum(count[c] if p == first[c] else 1
-                           for c, p in slots(children, first[a], width))
+            count[a] = sum(
+                count[c] if p == first[c] else 1 for c, p in slots(children, first[a], width)
+            )
     tape = [None] * sum(count[a] if p == first[a] else 1 for a, p in forest)
     base = [None] * len(rules)
 
@@ -120,7 +122,9 @@ def main():
             deleted = sum(any(a < p < b for a, b in overlays) for p in old)
             assert overlay_event_count(tape, overlays) == len(tape) + len(new_ends) - deleted
             seam_cases += 1
-    print(f"3,000 labelled binary DAG forests, {events:,} tape events, {seam_cases:,} overlay seam identities; all agree")
+    print(
+        f"3,000 labelled binary DAG forests, {events:,} tape events, {seam_cases:,} overlay seam identities; all agree"
+    )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Trace the first-output-occurrence walk. Reads a grammar and audits spans, without emitting a block."""
+
 import argparse
 import csv
 import sys
@@ -10,6 +11,7 @@ from schedules import LineCache, irec, measure, path_cost, recorded, study5
 
 class Locality:
     """One shared line cache and two restricted views. All region starts are line aligned."""
+
     def __init__(self, g):
         self.rule = LineCache()
         self.output = LineCache()
@@ -44,10 +46,17 @@ class Locality:
 
     def counts(self):
         assert sum(self.fills.values()) == self.shared.misses
-        return dict(fields=self.fields, rule_misses=self.rule.misses, output_misses=self.output.misses,
-                    combined_misses=self.shared.misses, combined_rule=self.fills["rule"],
-                    combined_output=self.fills["output"], combined_arena=self.fills["arena"],
-                    combined_scratch=self.fills["scratch"], writebacks=self.shared.writebacks())
+        return dict(
+            fields=self.fields,
+            rule_misses=self.rule.misses,
+            output_misses=self.output.misses,
+            combined_misses=self.shared.misses,
+            combined_rule=self.fills["rule"],
+            combined_output=self.fills["output"],
+            combined_arena=self.fills["arena"],
+            combined_scratch=self.fills["scratch"],
+            writebacks=self.shared.writebacks(),
+        )
 
 
 def last_locality(g):
@@ -86,8 +95,11 @@ def last_locality(g):
         cache.out(pos[k], g.length[k])
         cache.out(d, g.length[k], write=True)
     assert cache.fields == 4 * nr + 5 * len(queue)
-    return dict(last_wraps=wraps, last_later_in_word=later_in_word,
-                **{"last_" + k: v for k, v in cache.counts().items()})
+    return dict(
+        last_wraps=wraps,
+        last_later_in_word=later_in_word,
+        **{"last_" + k: v for k, v in cache.counts().items()},
+    )
 
 
 def walk(g, expected=None):
@@ -123,7 +135,7 @@ def walk(g, expected=None):
         else:
             cache.record(j, 0, 8)
             a = work[j][0]
-            if a & 0xffffffff:
+            if a & 0xFFFFFFFF:
                 cache.record(j, 8, 8)
                 b = work[j][1]
                 cache.record(j, 0, 8, write=True)
@@ -165,10 +177,20 @@ def walk(g, expected=None):
     assert cache.fields == 3 * visited + copies + 2 * pushes
     changed = sum(bool(edges) and memo_owner[k] != edges[-1] for k, edges in enumerate(g.incoming))
     assert copies == sum(len(edges) - 1 for edges in g.incoming if edges)
-    row = dict(rules=visited, copies=copies, copy_bytes=amount, literals=literals,
-               pushes=pushes, stack_peak=high, rounds=path_cost(g, memo_owner, False),
-               span_bytes=path_cost(g, memo_owner, True), changed=changed,
-               source_runs=runs, from_later=later, **cache.counts())
+    row = dict(
+        rules=visited,
+        copies=copies,
+        copy_bytes=amount,
+        literals=literals,
+        pushes=pushes,
+        stack_peak=high,
+        rounds=path_cost(g, memo_owner, False),
+        span_bytes=path_cost(g, memo_owner, True),
+        changed=changed,
+        source_runs=runs,
+        from_later=later,
+        **cache.counts(),
+    )
     return row, memo_owner
 
 
@@ -186,8 +208,12 @@ def main():
             # Hold the chosen occurrences fixed and put the original two phases back.
             birth = measure(g, "text", expected, owner)
             assert visit["copies"] == birth["copies"] and visit["copy_bytes"] == birth["copy_bytes"]
-            row = dict(block=rec.block, **visit, **last_locality(g),
-                       text_birth_output_misses=birth["output_misses"])
+            row = dict(
+                block=rec.block,
+                **visit,
+                **last_locality(g),
+                text_birth_output_misses=birth["output_misses"],
+            )
             if writer is None:
                 writer = csv.DictWriter(sys.stdout, fieldnames=row, lineterminator="\n")
                 writer.writeheader()

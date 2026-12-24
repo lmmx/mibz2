@@ -29,6 +29,7 @@ def check(run, pin, digest):
     assert hashlib.sha256(blob).hexdigest() == digest
     prefix = run.split("/")[1]
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as archive:
+
         def read(member):
             return archive.extractfile(f"{prefix}/{member}").read()
 
@@ -47,11 +48,19 @@ def check(run, pin, digest):
         for row in paired:
             child = row["child"]
             assert row["rc"] == 0 and not row["timed_out"] and child["termination"] == "success"
-            assert (child["out"], child["hash"]) == (prov["reference"]["out"], prov["reference"]["sha256"])
+            assert (child["out"], child["hash"]) == (
+                prov["reference"]["out"],
+                prov["reference"]["sha256"],
+            )
             assert child["out"] == 838_800_784 and child["threads"] == 8
             if arm != "real-default":
                 x = child["crossing"]
-                assert (x["record_traced"], x["record_refused"], x["missing"], x["bad"]) == (233, 0, 0, 0)
+                assert (x["record_traced"], x["record_refused"], x["missing"], x["bad"]) == (
+                    233,
+                    0,
+                    0,
+                    0,
+                )
                 assert child["c_timed"]["replay_lanes"] == 932
                 assert child["c_timed"]["replay_fallback"] == 0
                 # Crossing::byte_size includes 216 B per block on this x86-64 target.
@@ -74,11 +83,15 @@ def check(run, pin, digest):
         counters = [row["child"]["c_timed"] for row in paired]
         walk = [c["replay_walk_ns"] / 1e6 for c in counters]
         copy = [c["replay_edge_copy_ns"] / 1e6 for c in counters]
-        print(f"{arm:<14} {med * 1e3:8.2f} {statistics.median(walk):8.2f} {statistics.median(copy):8.2f}  {gap:.4f}")
+        print(
+            f"{arm:<14} {med * 1e3:8.2f} {statistics.median(walk):8.2f} {statistics.median(copy):8.2f}  {gap:.4f}"
+        )
         if arm == "SCMa":
             print("  paired walls (ms)", [round(t * 1e3, 2) for t in walls[arm]])
             for name, values in [("walk", walk), ("copy", copy)]:
-                print(f"  descriptive Pearson r(wall, {name}) = {statistics.correlation(walls[arm], values):.4f}")
+                print(
+                    f"  descriptive Pearson r(wall, {name}) = {statistics.correlation(walls[arm], values):.4f}"
+                )
     if "SCMa" in walls:
         logs = [math.log(a / b) for a, b in zip(walls["SCMa"], walls["SCM"])]
         mean = statistics.fmean(logs)

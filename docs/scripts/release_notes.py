@@ -51,15 +51,26 @@ ASSET = ROOT / "docs" / "site" / "assets" / "release-notes.json"
 OUT = ROOT / "docs" / "generated" / "release-notes.md"
 REPO = "https://github.com/lmmx/mibz2"
 
-VERSION = re.compile(
-    r"^## \[?(\d+\.\d+\.\d+)\]?(?:\(([^)]*)\))?\s*[-–—]\s*(\d{4}-\d{2}-\d{2})\s*$"
-)
-CHANGE_SECTIONS = {"performance": "perf", "bug fixes": "fix", "features": "feat", "breaking": "breaking"}
+VERSION = re.compile(r"^## \[?(\d+\.\d+\.\d+)\]?(?:\(([^)]*)\))?\s*[-–—]\s*(\d{4}-\d{2}-\d{2})\s*$")
+CHANGE_SECTIONS = {
+    "performance": "perf",
+    "bug fixes": "fix",
+    "features": "feat",
+    "breaking": "breaking",
+}
 PR_LINK = re.compile(r"\[#(\d+)\]\((https?://[^)\s]+)\)")
 SCOPE = re.compile(r"^\*\(([^)]*)\)\*\s*")
 # subsections of figures, whose bold labels are not reasons
-MEASUREMENT = ("measured", "measurement", "the cost", "caveats", "who gets what", "packages",
-               "downstream", "benchmarks")
+MEASUREMENT = (
+    "measured",
+    "measurement",
+    "the cost",
+    "caveats",
+    "who gets what",
+    "packages",
+    "downstream",
+    "benchmarks",
+)
 # bold labels of figures and caveats, wherever they are
 LABELS = re.compile(
     r"^(caveats?|the cost|cost|result|method|machine|workload|level|reference|same bytes|"
@@ -90,7 +101,7 @@ def sentences(text: str) -> list[str]:
     out, start = [], 0
     for m in re.finditer(r"[.!?](?=\s+[A-Z0-9`“\"(#§])", text):
         end = m.end()
-        tail = text[max(0, end - 8):end].lower()
+        tail = text[max(0, end - 8) : end].lower()
         if any(tail.endswith(a) for a in ABBREV):
             continue
         out.append(text[start:end].strip())
@@ -129,7 +140,9 @@ def bookkeeping_off(text: str) -> str:
     prev = None
     while prev != text:
         prev = text
-        text = re.sub(r"\s*\(([^()]*)\)", lambda m: "" if BOOKKEEPING.search(m.group(1)) else m.group(0), text)
+        text = re.sub(
+            r"\s*\(([^()]*)\)", lambda m: "" if BOOKKEEPING.search(m.group(1)) else m.group(0), text
+        )
     return text.strip()
 
 
@@ -146,7 +159,9 @@ def scaling_line(whole: str) -> str | None:
     if not items:
         return None
     against = re.search(r"against (\d+\.\d+\.\d+)", whole)
-    parts = [f"{fig} at {t} threads" if k == 0 else f"{fig} at {t}" for k, (t, fig) in enumerate(items)]
+    parts = [
+        f"{fig} at {t} threads" if k == 0 else f"{fig} at {t}" for k, (t, fig) in enumerate(items)
+    ]
     head = f"Release scaling against {against.group(1)}" if against else "Release scaling"
     return f"{head}: {', '.join(parts)}."
 
@@ -197,7 +212,13 @@ def blocks(lines: list[str]):
             continue
         if top_item:
             close()
-            cur = {"kind": "item", "section": section, "first": [line[2:].strip()], "all": [line[2:].strip()], "open": True}
+            cur = {
+                "kind": "item",
+                "section": section,
+                "first": [line[2:].strip()],
+                "all": [line[2:].strip()],
+                "open": True,
+            }
             continue
         if line.startswith(("|", "#", "<")):
             if cur:
@@ -240,7 +261,7 @@ def parse_change(first: str, kind: str) -> dict:
     scope = None
     m = SCOPE.match(first)
     if m:
-        scope, first = m.group(1), first[m.end():]
+        scope, first = m.group(1), first[m.end() :]
     prs = [{"n": int(n), "url": url} for n, url in PR_LINK.findall(first)]
     bold = re.match(r"^\*\*(.+?)\*\*", first)
     if bold:
@@ -278,7 +299,7 @@ def parse(text: str) -> list[dict]:
                 end = j
                 break
         version, compare, day = m.group(1), m.group(2), m.group(3)
-        bl = blocks(lines[i + 1:end])
+        bl = blocks(lines[i + 1 : end])
         lede, plain_lede, why, changes, cited_from = None, None, [], [], []
         other_items = []
         for kind, section, first, whole in bl:
@@ -297,7 +318,10 @@ def parse(text: str) -> list[dict]:
                     other_items.append(first)
                 continue
             if kind == "item" and not is_bold:
-                if section is None or (section or "").strip().lower() not in ("documentation", "other"):
+                if section is None or (section or "").strip().lower() not in (
+                    "documentation",
+                    "other",
+                ):
                     cited_from.append(whole)
                 continue
             cited_from.append(whole)
@@ -315,7 +339,12 @@ def parse(text: str) -> list[dict]:
                     why.append(s)
             elif kind == "para" and section is None and lede is None:
                 lede = first_sentence(first)
-            elif kind == "para" and not measurement(section) and not plain_lede and len(first.split()) >= 30:
+            elif (
+                kind == "para"
+                and not measurement(section)
+                and not plain_lede
+                and len(first.split()) >= 30
+            ):
                 plain_lede = first_sentence(first)
         # no plain paragraph before the first ###: the first long one under any (0.2.6's,
         # under Other), not a closing note ("The step has its row in …")
@@ -328,16 +357,18 @@ def parse(text: str) -> list[dict]:
                 changes.append(c)
                 have |= {p["n"] for p in c["prs"]}
         heading = f"{version} - {day}"
-        out.append({
-            "version": version,
-            "date": day,
-            "anchor": "release-" + version.replace(".", "-"),
-            "compare": compare,
-            "changelog": f"{REPO}/blob/master/CHANGELOG.md#{gh_anchor(heading)}",
-            "lede": lede,
-            "why": why,
-            "changes": changes,
-        })
+        out.append(
+            {
+                "version": version,
+                "date": day,
+                "anchor": "release-" + version.replace(".", "-"),
+                "compare": compare,
+                "changelog": f"{REPO}/blob/master/CHANGELOG.md#{gh_anchor(heading)}",
+                "lede": lede,
+                "why": why,
+                "changes": changes,
+            }
+        )
     return out
 
 
@@ -360,9 +391,13 @@ def post_releases(value: str | None, where: str) -> list[str]:
     try:
         got = json.loads(value)
     except json.JSONDecodeError as e:
-        raise SystemExit(f"{where}: releases must be a list of quoted versions, such as [\"0.5.8\"] ({e})")
-    if not isinstance(got, list) or not all(isinstance(v, str) and re.fullmatch(r"\d+\.\d+\.\d+", v) for v in got):
-        raise SystemExit(f"{where}: releases must be a list of quoted versions, such as [\"0.5.8\"]")
+        raise SystemExit(
+            f'{where}: releases must be a list of quoted versions, such as ["0.5.8"] ({e})'
+        )
+    if not isinstance(got, list) or not all(
+        isinstance(v, str) and re.fullmatch(r"\d+\.\d+\.\d+", v) for v in got
+    ):
+        raise SystemExit(f'{where}: releases must be a list of quoted versions, such as ["0.5.8"]')
     return got
 
 
@@ -375,14 +410,16 @@ def posts(blog: Path) -> list[dict]:
         meta = front_matter(p)
         text = p.read_text()
         prs = {int(n) for n in re.findall(r"github\.com/lmmx/mibz2/pull/(\d+)", text)}
-        out.append({
-            "file": p.name,
-            "title": meta.get("title", "").strip('"'),
-            "path": f"blog/{p.stem}/",
-            "date": p.name[:10],
-            "releases": post_releases(meta.get("releases"), f"blog/{p.name}"),
-            "prs": sorted(prs),
-        })
+        out.append(
+            {
+                "file": p.name,
+                "title": meta.get("title", "").strip('"'),
+                "path": f"blog/{p.stem}/",
+                "date": p.name[:10],
+                "releases": post_releases(meta.get("releases"), f"blog/{p.name}"),
+                "prs": sorted(prs),
+            }
+        )
     return out
 
 
@@ -395,7 +432,9 @@ def attach(notes: list[dict], allposts: list[dict]) -> None:
     for p in allposts:
         for v in p["releases"]:
             if v not in by:
-                bad.append(f"blog/{p['file']}: releases names {v}, which has no section in CHANGELOG.md")
+                bad.append(
+                    f"blog/{p['file']}: releases names {v}, which has no section in CHANGELOG.md"
+                )
                 continue
             by[v]["posts"].append({"title": p["title"], "path": p["path"], "file": p["file"]})
     if bad:
@@ -413,7 +452,9 @@ def candidates(notes: list[dict], allposts: list[dict]) -> list[dict]:
     for p in allposts:
         for n in p["prs"]:
             if n in shipped and shipped[n][0] not in p["releases"]:
-                out.append({"post": p["file"], "release": shipped[n][0], "pr": n, "change": shipped[n][1]})
+                out.append(
+                    {"post": p["file"], "release": shipped[n][0], "pr": n, "change": shipped[n][1]}
+                )
     return out
 
 
@@ -455,13 +496,14 @@ def sync_posts(allposts: list[dict], by: dict, blog: Path, write: bool) -> list[
             if not m:
                 problems.append(f"blog/{p['file']}: tagged with releases but has no post-meta line")
                 continue
-            fixed = fixed[:m.end()] + "\n" + want + fixed[m.end():]
+            fixed = fixed[: m.end()] + "\n" + want + fixed[m.end() :]
         if fixed != text:
             if write:
                 path.write_text(fixed)
             else:
                 problems.append(
-                    f"blog/{p['file']}: its \"Shipped in\" line " + ("is missing or differs from" if want else "has no")
+                    f'blog/{p["file"]}: its "Shipped in" line '
+                    + ("is missing or differs from" if want else "has no")
                     + " its front matter's releases (python3 docs/scripts/release_notes.py --write-posts)"
                 )
         # the card: <a class="post-card" href="FILE"> … </span></a>, the chip last in its text
@@ -470,14 +512,20 @@ def sync_posts(allposts: list[dict], by: dict, blog: Path, write: bool) -> list[
             continue
         card = cm.group(0)
         bare = CHIP.sub("", card)
-        want_card = bare.replace("</span></a>", chip(p["releases"]) + "</span></a>") if p["releases"] else bare
+        want_card = (
+            bare.replace("</span></a>", chip(p["releases"]) + "</span></a>")
+            if p["releases"]
+            else bare
+        )
         if want_card != card:
             new_idx = new_idx.replace(card, want_card)
     if new_idx != idx:
         if write:
             index.write_text(new_idx)
         else:
-            problems.append("blog/index.md: a card's release chip differs from its post's releases (--write-posts)")
+            problems.append(
+                "blog/index.md: a card's release chip differs from its post's releases (--write-posts)"
+            )
     return problems
 
 
@@ -521,8 +569,14 @@ def markdown(notes: list[dict]) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--candidates", action="store_true", help="list posts that link a shipped PR untagged")
-    ap.add_argument("--write-posts", action="store_true", help="rewrite the posts' Shipped in lines and the cards' chips")
+    ap.add_argument(
+        "--candidates", action="store_true", help="list posts that link a shipped PR untagged"
+    )
+    ap.add_argument(
+        "--write-posts",
+        action="store_true",
+        help="rewrite the posts' Shipped in lines and the cards' chips",
+    )
     args = ap.parse_args()
     notes = parse(CHANGELOG.read_text())
     allposts = posts(BLOG)
@@ -534,7 +588,9 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(markdown(notes))
     tagged = sum(1 for p in allposts if p["releases"])
-    print(f"{OUT.relative_to(ROOT)}, {ASSET.relative_to(ROOT)}: {len(notes)} releases, {tagged} tagged posts")
+    print(
+        f"{OUT.relative_to(ROOT)}, {ASSET.relative_to(ROOT)}: {len(notes)} releases, {tagged} tagged posts"
+    )
     if args.candidates:
         for c in candidates(notes, allposts):
             print(f"candidate: {c['post']} -> {c['release']} (#{c['pr']}: {c['change']})")

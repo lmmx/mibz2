@@ -4,6 +4,7 @@ All vertex indices, anchor memberships, words and lengths are synthetic. The
 dense graph is used by the reference path walks only. The event loop uses one
 (u, v, packed word, length) at a time. Run with python3, no third-party modules.
 """
+
 from itertools import permutations
 
 
@@ -13,7 +14,7 @@ def instance(successor, mask, order, row_mode):
     sink = {a: n + i for i, a in enumerate(anchors)}
     # Any value of the old F is legal in row mode. Poison exposes a stale
     # read even for full/short/tagged words. Identity init is charged otherwise.
-    f = [0xffffffff - i for i in range(n)] if row_mode else list(range(n))
+    f = [0xFFFFFFFF - i for i in range(n)] if row_mode else list(range(n))
     tail = [0] * n
     weight = [None] * n
     predecessor = [successor.index(v) for v in range(n)]  # trace generation only
@@ -138,8 +139,13 @@ def witnesses():
     buckets = (1, 0, 0, 1, 0, 0)
     for name, order, pos, a, b in [
         ("row", range(6), 4, (4, 2, 3, 5, 1, 0), (4, 2, 5, 0, 1, 3)),
-        ("two_bucket", sorted(range(6), key=lambda v: (buckets[v], v)), 3,
-         (1, 3, 0, 5, 2, 4), (2, 0, 3, 5, 1, 4)),
+        (
+            "two_bucket",
+            sorted(range(6), key=lambda v: (buckets[v], v)),
+            3,
+            (1, 3, 0, 5, 2, 4),
+            (2, 0, 3, 5, 1, 4),
+        ),
     ]:
         assert one_cycle(a) and one_cycle(b)
         ka, pa = local_view(a, buckets, order, pos)
@@ -150,6 +156,7 @@ def witnesses():
 
 def main():
     from collections import Counter
+
     counts = Counter()
     for n in range(1, 6):
         for successor in permutations(range(n)):

@@ -1,4 +1,5 @@
 """Per-phase payload and memory-operand counts. Q8 sums ceil(size/8) per addressed span."""
+
 import argparse
 import csv
 from pathlib import Path
@@ -12,9 +13,11 @@ class Ledger:
     def __init__(self):
         self.stages = [[0, 0, 0, 0], [0, 0, 0, 0]]
         self.current = self.stages[0]
+
     def at(self, addr, size, write=False, group=None):
         self.current[int(write)] += size
-        self.current[2+int(write)] += (size+7)//8
+        self.current[2 + int(write)] += (size + 7) // 8
+
     def next_phase(self):
         self.current = self.stages[1]
 

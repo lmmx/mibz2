@@ -21,7 +21,10 @@ M = L_eff / alone32
 
 L2_HIT = 14 / F  # ns, A (Zen 4 L2 load-to-use ~14 cycles)
 BW = 32 * F  # GB/s = B/ns, A (L2<-L3 fill bandwidth ~32 B/cycle a core)
-IPC_ALONE, IPC_CORE = 4.0, 6.0  # A: sustained IPC alone; the core's dispatch width, shared under SMT
+IPC_ALONE, IPC_CORE = (
+    4.0,
+    6.0,
+)  # A: sustained IPC alone; the core's dispatch width, shared under SMT
 
 # master, O (callgrind, LL = 1 MB 8-way as the L2): per byte
 m = dict(
@@ -49,9 +52,13 @@ def show(name, ir, occ, lines):
         )
 
 
-print(f"I: L_eff = {L_eff:.1f} ns, M = {M:.1f} misses in flight a core, L2 miss service = {L_MISS:.1f} ns")
-print(f"O: alone {alone32:.3f} ns/B; four copies {min(four32):.2f}-{max(four32):.2f} ns/B a walk "
-      f"({min(four32) / alone32:.2f}-{max(four32) / alone32:.2f}x)")
+print(
+    f"I: L_eff = {L_eff:.1f} ns, M = {M:.1f} misses in flight a core, L2 miss service = {L_MISS:.1f} ns"
+)
+print(
+    f"O: alone {alone32:.3f} ns/B; four copies {min(four32):.2f}-{max(four32):.2f} ns/B a walk "
+    f"({min(four32) / alone32:.2f}-{max(four32) / alone32:.2f}x)"
+)
 print(f"I: latency-bound floor at 32 lanes: {L_eff / 32:.2f} ns/B")
 
 occ_m = 1.0 * L_eff  # every step one L1-missing access, mean service L_eff

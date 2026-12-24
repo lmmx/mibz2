@@ -52,7 +52,7 @@ for path in (p for p in paths if p.endswith(".tar.gz")):
     if sha256(blob).hexdigest() != expected:
         raise ValueError(f"SHA-256 mismatch for {path}")
     with tarfile.open(fileobj=BytesIO(blob), mode="r:gz") as bundle:
-        name, = [m for m in bundle.getnames() if PurePosixPath(m).name == "runs.jsonl"]
+        (name,) = [m for m in bundle.getnames() if PurePosixPath(m).name == "runs.jsonl"]
         rows = [json.loads(line) for line in bundle.extractfile(name)]
     for corpus in ("text", "wikidata"):
         stamp = PurePosixPath(path).name.removesuffix(".tar.gz")

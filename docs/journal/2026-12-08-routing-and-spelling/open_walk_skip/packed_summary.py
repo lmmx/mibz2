@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile packed choices with the existing replays. Check window holdouts."""
+
 import csv
 from collections import Counter
 from pathlib import Path
@@ -49,9 +50,11 @@ for arm in arms:
         sums["fills"] += z["total"]
     print(arm, dict(sums))
     d = sums["dispatch"]
-    print("per dispatch", {k: round(sums[k]/d, 6) for k in
-                           ("gross", "pub", "cuts", "read_records", "jobs")})
-    print("avoided edge demands per dispatch", round((sums["m"] - d)/d, 6))
+    print(
+        "per dispatch",
+        {k: round(sums[k] / d, 6) for k in ("gross", "pub", "cuts", "read_records", "jobs")},
+    )
+    print("avoided edge demands per dispatch", round((sums["m"] - d) / d, 6))
 
 # Counts of complete large blocks in the pinned input windows w00..w11.
 sizes = [22, 15, 21, 24, 14, 22, 24, 12, 23, 23, 13, 20]
@@ -61,8 +64,8 @@ names = [k for k in r[0] if k.startswith("h") or k == "spread"]
 assert len(names) == 129
 offset = excess = 0
 for w, n in enumerate(sizes):
-    train = r[:offset] + r[offset+n:]
-    test = r[offset:offset+n]
+    train = r[:offset] + r[offset + n :]
+    test = r[offset : offset + n]
     best = min(names, key=lambda k: sum(int(t[k]) for t in train))
     delta = sum(int(t[best]) - int(t["h0s1"]) for t in test)
     print(f"hold out w{w:02d}  {best:7}  {delta:+d}")

@@ -71,7 +71,11 @@ def ensure_corpus(repo_root: Path, rel_path: str, expected_sha: str) -> Path:
             check=True,
         )
         subprocess.run(["tar", "-x"], cwd=repo_root, input=arch.stdout, check=True)
-    env = {k: v for k, v in os.environ.items() if k not in ("CARGO_TARGET_DIR", "CARGO_BUILD_TARGET_DIR")}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("CARGO_TARGET_DIR", "CARGO_BUILD_TARGET_DIR")
+    }
     subprocess.run(
         ["cargo", "build", "-q", "--release", "--example", "windows"],
         cwd=repo_root,
@@ -201,11 +205,11 @@ def ensure_elim_dump(
             osf.write_text(txt.replace(anchor, _ELIM_HOOK + "\n" + anchor, 1))
             ex_path = wt / "examples" / "kernel_bench_elim_capture.rs"
             ex_path.write_text(
-                'fn main() {\n'
-                '    let data = std::fs::read(std::env::args().nth(1).unwrap()).unwrap();\n'
-                '    let out = mibz2::decode(&data).unwrap();\n'
+                "fn main() {\n"
+                "    let data = std::fs::read(std::env::args().nth(1).unwrap()).unwrap();\n"
+                "    let out = mibz2::decode(&data).unwrap();\n"
                 '    eprintln!("captured elim: {} decoded bytes", out.len());\n'
-                '}\n'
+                "}\n"
             )
             env = {**_clean_env(), "CARGO_TARGET_DIR": str(td)}
             subprocess.run(
@@ -318,19 +322,27 @@ def _count_prog_blocks(path: Path) -> int:
     d = path.read_bytes()
     i = 0
     n = 0
+
     def u32():
         nonlocal i
         v = int.from_bytes(d[i : i + 4], "little")
         i += 4
         return v
+
     while i < len(d):
         _len = u32()
-        slen = u32(); i += slen
-        nseg = u32(); i += nseg * 6
-        np = u32(); i += np * 2
-        nslots = u32(); i += nslots * 16
-        nw = u32(); i += nw
-        nl = u32(); i += nl
+        slen = u32()
+        i += slen
+        nseg = u32()
+        i += nseg * 6
+        np = u32()
+        i += np * 2
+        nslots = u32()
+        i += nslots * 16
+        nw = u32()
+        i += nw
+        nl = u32()
+        i += nl
         n += 1
     if i != len(d):
         raise DumpError(f"prog.dump truncated/corrupt at {i}/{len(d)}")
@@ -341,19 +353,28 @@ def _count_tour_blocks(path: Path) -> int:
     d = path.read_bytes()
     i = 0
     n = 0
+
     def u32():
         nonlocal i
         v = int.from_bytes(d[i : i + 4], "little")
         i += 4
         return v
+
     while i < len(d):
-        _n = u32(); _st = u32(); _ll = u32()
+        _n = u32()
+        _st = u32()
+        _ll = u32()
         i += 96 * 4 + 96 * 2 * 3
-        np = u32(); i += np * 2
-        tlen = u32(); i += tlen
-        nslots = u32(); i += nslots * 16
-        nw = u32(); i += nw
-        nl = u32(); i += nl
+        np = u32()
+        i += np * 2
+        tlen = u32()
+        i += tlen
+        nslots = u32()
+        i += nslots * 16
+        nw = u32()
+        i += nw
+        nl = u32()
+        i += nl
         n += 1
     if i != len(d):
         raise DumpError(f"tour.dump truncated/corrupt at {i}/{len(d)}")
@@ -402,7 +423,7 @@ def ensure_spell_dumps(
                 lib_rs.read_text()
                 + "\n#[doc(hidden)]\npub fn kernel_bench_capture_prog(data: &[u8]) -> Vec<u8> {\n"
                 + "    placed::contiguous::budget::attempt_budget(data, 4, placed::contiguous::MAX_OUTPUT)\n"
-                + "        .expect(\"contiguous route\").0\n"
+                + '        .expect("contiguous route").0\n'
                 + "}\n"
             )
 
@@ -415,7 +436,9 @@ def ensure_spell_dumps(
 
             tour_rs = wt / "src" / "open" / "out_tail_tour.rs"
             ttxt = tour_rs.read_text()
-            anchor_t = "        let mut d = 0usize;\n        for (idx, &seg) in path.iter().enumerate() {"
+            anchor_t = (
+                "        let mut d = 0usize;\n        for (idx, &seg) in path.iter().enumerate() {"
+            )
             if anchor_t not in ttxt:
                 raise DumpError("cannot find spell_direct_no_settle anchor for tour.dump capture")
             tour_rs.write_text(ttxt.replace(anchor_t, _TOUR_HOOK + "\n" + anchor_t, 1))

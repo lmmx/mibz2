@@ -1,4 +1,5 @@
 """Only initial top runs, n and p leave the archived input adapter."""
+
 import array
 import hashlib
 import itertools

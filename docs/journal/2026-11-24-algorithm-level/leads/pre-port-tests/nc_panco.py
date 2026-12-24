@@ -30,17 +30,14 @@ from panco.fifo.tfaLP import TfaLP
 
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
-DATA_DIR = (
-    REPO_ROOT
-    / "docs/journal/2026-11-24-algorithm-level/math-targets/data/character-stage1"
-)
+DATA_DIR = REPO_ROOT / "docs/journal/2026-11-24-algorithm-level/math-targets/data/character-stage1"
 OUT_DIR = Path(__file__).resolve().parent
 
 N_BLOCKS = 1724
-N_OPEN = 932       # 912 open + 20 open_dense
+N_OPEN = 932  # 912 open + 20 open_dense
 N_OPEN_STD = 912
 N_OPEN_DENSE = 20
-N_TINY = 792       # 600 skipped + 192 column
+N_TINY = 792  # 600 skipped + 192 column
 ROWS_OPEN = 900_000
 
 KS_GATE = [1, 6, 8, 10]
@@ -94,8 +91,7 @@ def load_stage1() -> dict:
         hwm_adm = [float(r["hwm_admitted"]) for r in rows]
         hwm_rdy = [float(r["hwm_ready"]) for r in rows]
         w_c = [
-            float(r["worker_A6a"]) + float(r["worker_A6b"]) + float(r["worker_A6c"])
-            for r in rows
+            float(r["worker_A6a"]) + float(r["worker_A6b"]) + float(r["worker_A6c"]) for r in rows
         ]
         # Total worker busy across all k workers is k * worker_busy_mean
         c_share_of_w = st.median(c / (k * wb) for c, wb in zip(w_c, w_busy))
@@ -155,7 +151,12 @@ def load_stage1() -> dict:
         # report.txt: open_dense at k=1 is 2.7 ns/row * 900_000 = 2.43 ms; at k=10 is 3.4 ns/row * 900_000 = 3.06 ms
         # Note inflation(10) = 1.337 -> 2.43 * 1.337 = 3.25 ms (slightly conservative vs 3.06 ms).
         # Use exact linear interpolation on inflation matching 2.43 ms at k=1 and 3.06 ms at k=10, multiplied by max/med round jitter.
-        s_dense_med = 0.00243 * (1.0 + (3.06 / 2.43 - 1.0) * (inflation - 1.0) / ((10 * extracted[10]["W_med"]) / base_w_total - 1.0))
+        s_dense_med = 0.00243 * (
+            1.0
+            + (3.06 / 2.43 - 1.0)
+            * (inflation - 1.0)
+            / ((10 * extracted[10]["W_med"]) / base_w_total - 1.0)
+        )
         round_jitter = extracted[k]["W_max"] / extracted[k]["W_med"]
         extracted[k]["s_open_dense_med"] = s_dense_med
         extracted[k]["s_open_dense_max"] = s_dense_med * round_jitter
@@ -370,7 +371,10 @@ def main() -> None:
         # Note: only buckets with rho < R_W_med keep the steady-state queue stable;
         # we keep the tightest stable bucket plus higher-rate peak-shaping buckets (valid in Panco!).
         tbs_emp = [
-            TokenBucket(sigma=b_max, rho=min(f * mean_rate_trace, 0.995 * R_W_med) if f == 1.0 else f * mean_rate_trace)
+            TokenBucket(
+                sigma=b_max,
+                rho=min(f * mean_rate_trace, 0.995 * R_W_med) if f == 1.0 else f * mean_rate_trace,
+            )
             for f, _, b_max in d["bursts_issued"]
         ]
         # In Panco, FifoLP checks sum(rho) < R for each server using the MINIMUM rho of the flow's arrival curve
@@ -421,9 +425,9 @@ def main() -> None:
         }
         print(
             f"{k:2d} {d['wall_med']:7.4f} {d['S_max']:7.4f} | "
-            f"{res_emp['plp']*1e3:6.2f}ms {res_emp['sfa']*1e3:6.2f}ms {res_emp['tfa']*1e3:6.2f}ms | "
-            f"{U_plp_emp:7.4f} {U_plp_emp/d['wall_med']:6.3f} | "
-            f"{res_burst['plp']*1e3:10.2f}ms {U_plp_burst/d['wall_med']:10.3f}"
+            f"{res_emp['plp'] * 1e3:6.2f}ms {res_emp['sfa'] * 1e3:6.2f}ms {res_emp['tfa'] * 1e3:6.2f}ms | "
+            f"{U_plp_emp:7.4f} {U_plp_emp / d['wall_med']:6.3f} | "
+            f"{res_burst['plp'] * 1e3:10.2f}ms {U_plp_burst / d['wall_med']:10.3f}"
         )
 
         # Two-flow FIFO in Panco (Flow 0 = 932 Open blocks, Flow 1 = 792 Tiny blocks sharing W_k -> D)
@@ -431,11 +435,21 @@ def main() -> None:
         f_open = N_OPEN / N_BLOCKS
         f_tiny = N_TINY / N_BLOCKS
         tb_open = [
-            TokenBucket(sigma=max(1.0, b_max * f_open), rho=0.99 * f_open * min(mean_rate_trace, R_W_med) if f == 1.0 else f * f_open * mean_rate_trace)
+            TokenBucket(
+                sigma=max(1.0, b_max * f_open),
+                rho=0.99 * f_open * min(mean_rate_trace, R_W_med)
+                if f == 1.0
+                else f * f_open * mean_rate_trace,
+            )
             for f, _, b_max in d["bursts_issued"]
         ]
         tb_tiny = [
-            TokenBucket(sigma=max(1.0, b_max * f_tiny), rho=0.99 * f_tiny * min(mean_rate_trace, R_W_med) if f == 1.0 else f * f_tiny * mean_rate_trace)
+            TokenBucket(
+                sigma=max(1.0, b_max * f_tiny),
+                rho=0.99 * f_tiny * min(mean_rate_trace, R_W_med)
+                if f == 1.0
+                else f * f_tiny * mean_rate_trace,
+            )
             for f, _, b_max in d["bursts_issued"]
         ]
         res_2f = run_panco_two_flow_fifo(
@@ -484,7 +498,9 @@ def main() -> None:
 
     print("\n=== Panco policy separation at k=8 ===")
     for pname, v in panco_results["P3_policy_8w_SC_vs_C"].items():
-        print(f"  {pname:16s}: S={v['S_pol']:.4f} W={v['W_pol']:.4f} d_PLP={v['d_plp']*1e3:6.2f}ms U={v['U_plp']:.4f}s")
+        print(
+            f"  {pname:16s}: S={v['S_pol']:.4f} W={v['W_pol']:.4f} d_PLP={v['d_plp'] * 1e3:6.2f}ms U={v['U_plp']:.4f}s"
+        )
 
     payload = {
         "extracted": ext,

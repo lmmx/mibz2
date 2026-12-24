@@ -1,4 +1,5 @@
 """Print totals for the registered split and its four repetitions."""
+
 import csv
 import sys
 from pathlib import Path

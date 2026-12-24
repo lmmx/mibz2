@@ -92,7 +92,7 @@ def verify(column, k, T, u):
     assert lengths[y] == T + 1
     assert sa[y] == N - T - 1
     assert sa[y - 1] + T + 1 < sa[y]
-    assert text[sa[y - 1]:sa[y - 1] + T + 1] == text[sa[y]:]
+    assert text[sa[y - 1] : sa[y - 1] + T + 1] == text[sa[y] :]
     a, b = y - 1, y
     for i in range(T + k + 1):
         assert (L[psi[a]] == L[psi[b]]) == (i < T + k)
@@ -189,12 +189,16 @@ def trial(k):
         lifted_used.update(diff)
         count += 1
     assert count >= 3 * m // 5 - 2
-    print(f'k={k} N={n0 + 5*T} r={len(base)} primary={u} y={B+5*T} '
-          f'length={T+1} long_heads=4 disjoint_triples={count}')
-    print(f'lifted k={k} N={70*m} r={len(lifted)} primary={70*m-10} '
-          f'y={70*m-9} length={length} jump={70*m-8} disjoint_triples={count}')
+    print(
+        f"k={k} N={n0 + 5 * T} r={len(base)} primary={u} y={B + 5 * T} "
+        f"length={T + 1} long_heads=4 disjoint_triples={count}"
+    )
+    print(
+        f"lifted k={k} N={70 * m} r={len(lifted)} primary={70 * m - 10} "
+        f"y={70 * m - 9} length={length} jump={70 * m - 8} disjoint_triples={count}"
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     for order in (1, 2, 3):
         trial(order)

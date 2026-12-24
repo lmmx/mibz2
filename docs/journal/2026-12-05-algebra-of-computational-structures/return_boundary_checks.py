@@ -26,7 +26,7 @@ def inspect(s, totals):
     doubled = s + s
     if doubled.find(s, 1) < n:
         return {}
-    rotations = [doubled[i:i + n] for i in range(n)]
+    rotations = [doubled[i : i + n] for i in range(n)]
     sa = sorted(range(n), key=rotations.__getitem__)
     rank = {i: r for r, i in enumerate(sa)}
     gaps = [common_prefix(rotations[i], rotations[j]) for i, j in zip(sa, sa[1:])]
@@ -47,14 +47,14 @@ def inspect(s, totals):
         # Lexicographic order of node labels is ordered-trie preorder.
         active = sorted(suffixes)
         j = bisect_left(active, p)
-        neighbors = active[max(0, j - 1):j + 1]
+        neighbors = active[max(0, j - 1) : j + 1]
         assert links[p] == max((common_prefix(p, z) for z in neighbors), key=len, default="")
 
     # Test every repeated context and one representative for each singleton.
     contexts = {p[:length] for p in gaps for length in range(1, len(p) + 1)}
     guarded_gaps = [""] + gaps + [""]
     for r, i in enumerate(sa):
-        unique_length = 1 + max(map(len, guarded_gaps[r:r + 2]))
+        unique_length = 1 + max(map(len, guarded_gaps[r : r + 2]))
         contexts.add(rotations[i][:unique_length])
 
     observed_links = dict.fromkeys(nodes, "")
@@ -75,7 +75,7 @@ def inspect(s, totals):
         words = []
         for j, i in enumerate(starts):
             distance = (starts[(j + 1) % k] - i) % n or n
-            words.append(doubled[i:i + distance])
+            words.append(doubled[i : i + distance])
         dictionary = sorted(set(words), key=lambda word: word + w)
         encode = {word: i for i, word in enumerate(dictionary)}
         codes = [encode[word] for word in words]
@@ -83,7 +83,7 @@ def inspect(s, totals):
         direct = [codes[(j - 1) % k] for j in derived_sa]
 
         lo = min(rank[i] for i in starts)
-        ordered = sa[lo:lo + k]
+        ordered = sa[lo : lo + k]
         assert ordered == [starts[j] for j in derived_sa]
         # Standardisation of a canonical last column recovers LF.
         lf = [None] * k

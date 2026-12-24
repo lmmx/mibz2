@@ -1,4 +1,5 @@
 """Test the fixed-field and lane-width word-length layouts on pinned prior ledgers."""
+
 import csv
 from pathlib import Path
 
@@ -20,7 +21,8 @@ def round_trip(m, rank_bits, code_bits, code, height, *, end_bias):
         word |= height << (2 * rank_bits + code_bits)
         assert word.bit_length() <= 64
         assert (
-            (word & mask) + end_bias, (word >> rank_bits) & mask,
+            (word & mask) + end_bias,
+            (word >> rank_bits) & mask,
             (word >> (2 * rank_bits)) & ((1 << code_bits) - 1),
             word >> (2 * rank_bits + code_bits),
         ) == (end, dst, code, height)
@@ -40,8 +42,19 @@ def main():
             assert block not in mint
             mint[block] = (int(cells[1]), int(cells[3]), int(cells[11]))
     assert len(words) == len(cost) == len(mint) == 233
-    print("block", "m", "bands", "max_native_code", "max_len", "rank_bits",
-          "lane_code_bits", "height_bits", "fixed_fits", "lane_fits", sep="\t")
+    print(
+        "block",
+        "m",
+        "bands",
+        "max_native_code",
+        "max_len",
+        "rank_bits",
+        "lane_code_bits",
+        "height_bits",
+        "fixed_fits",
+        "lane_fits",
+        sep="\t",
+    )
     for a, c in zip(words, cost, strict=True):
         assert a["block"] == c["block"] and a["m"] == c["m"]
         n, codes, bands = mint.pop(int(a["block"]))
@@ -57,8 +70,19 @@ def main():
             round_trip(m, 20, 12, code, height, end_bias=0)
         if lane_fits:
             round_trip(m, b, code_bits, code, height, end_bias=1)
-        print(a["block"], m, bands, code, length, b, code_bits, 33 - b,
-              int(fixed_fits), int(lane_fits), sep="\t")
+        print(
+            a["block"],
+            m,
+            bands,
+            code,
+            length,
+            b,
+            code_bits,
+            33 - b,
+            int(fixed_fits),
+            int(lane_fits),
+            sep="\t",
+        )
     assert not mint
 
 

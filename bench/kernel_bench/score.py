@@ -80,7 +80,9 @@ def render(plan: dict, batches: list[dict]) -> str:
         tr_label = f" (track {track})" if track != "default" else ""
         base = rows[0]["baseline"]
         ex = rows[0]["exact_blocks"]
-        lines.append(f"## `{target}`{tr_label} — build `{build}` (exact on {ex} Open Wikidata blocks)")
+        lines.append(
+            f"## `{target}`{tr_label} — build `{build}` (exact on {ex} Open Wikidata blocks)"
+        )
         lines.append("")
         lines.append(
             f"| Variant | Med ms | Paired vs `{base}` (min..max) | Cycles | Insns | IPC | BrMiss% | Ret% | BadSpec% | FE% | BE% |"
@@ -88,11 +90,7 @@ def render(plan: dict, batches: list[dict]) -> str:
         lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for s in rows:
             p = s.get("paired_vs_baseline") or {}
-            p_str = (
-                f"{p['median']:.4f} ({p['min']:.4f}..{p['max']:.4f})"
-                if "median" in p
-                else "-"
-            )
+            p_str = f"{p['median']:.4f} ({p['min']:.4f}..{p['max']:.4f})" if "median" in p else "-"
             c = s.get("counters") or {}
             td = c.get("topdown") or {}
             lines.append(

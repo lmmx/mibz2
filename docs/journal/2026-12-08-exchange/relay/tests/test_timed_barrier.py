@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Adaptive, timed sync barrier against a temporary bare origin; never touches the live refs."""
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -23,7 +24,9 @@ class TimedBarrier(unittest.TestCase):
         self.origin, clones, self.start = build(Path(self.tmp.name), "HEAD")
         self.a, self.b, self.c = (clones[s] for s in "abc")
         cfg = self.a / EX / "relay/relay.toml"
-        cfg.write_text(cfg.read_text().replace('three_way = ""', f'three_way = "{self.start}"', 1) + """
+        cfg.write_text(
+            cfg.read_text().replace('three_way = ""', f'three_way = "{self.start}"', 1)
+            + """
 [exchange.barrier_timeout]
 enabled = true
 profile = "local-fixture"
@@ -31,7 +34,8 @@ cold_start_seconds = 3600
 repair_seconds = 300
 min_clean_per_seat = 1
 multiplier = 2
-""")
+"""
+        )
         git(self.a, "commit", "-qam", "enable fixture timeout")
         git(self.a, "push", "-q", "origin", "HEAD:master")
         for d in self.b, self.c:
@@ -54,7 +58,9 @@ multiplier = 2
         self.cmd(d, 0, "end", "--seat", seat, "--session", session)
 
     def action(self, d, expected, op, seat, rnd, *args):
-        return self.cmd(d, expected, op, "--seat", seat, "--round-number", str(rnd), *self.auth, *args)
+        return self.cmd(
+            d, expected, op, "--seat", seat, "--round-number", str(rnd), *self.auth, *args
+        )
 
     def start_round(self):
         self.begin(self.a, "seat-a", "a1")
@@ -91,7 +97,9 @@ multiplier = 2
         code, out = pub(self.b, "seat-b", "b1", None)
         self.assertEqual(code, 0, out)
         self.assertEqual(self.round()["done"]["seat-b"], "turn")
-        self.assertTrue(git(self.a, "ls-remote", "origin", "refs/heads/exchange/seat-b/published/1"))
+        self.assertTrue(
+            git(self.a, "ls-remote", "origin", "refs/heads/exchange/seat-b/published/1")
+        )
         self.action(self.a, 8, "skip", "seat-b", 1, "--now", later, "--note", "Too late")
         self.assertEqual(git(self.origin, "rev-parse", "master"), sha)
 
@@ -99,8 +107,20 @@ multiplier = 2
         later = self.prepare_skip()
         sha = self.candidate()
         wake = lease(self.b, "seat-b")["wake"]
-        hook = [sys.executable, str(self.a / EX / "relay/relay.py"), "skip", "--seat", "seat-b",
-                "--round-number", "1", *self.auth, "--now", later, "--note", "Carry the missing bound forward"]
+        hook = [
+            sys.executable,
+            str(self.a / EX / "relay/relay.py"),
+            "skip",
+            "--seat",
+            "seat-b",
+            "--round-number",
+            "1",
+            *self.auth,
+            "--now",
+            later,
+            "--note",
+            "Carry the missing bound forward",
+        ]
         body = """
 import subprocess, sys
 from pathlib import Path
@@ -118,9 +138,24 @@ relay.ok = race
 sys.argv = [script, *args]
 raise SystemExit(relay.main())
 """
-        r = sh(self.b, sys.executable, "-c", body, str(self.b / EX / "relay/relay.py"),
-               str(self.a), shlex.join(hook), "publish", "--seat", "seat-b", "--session", "b1",
-               "--wake", wake, *self.auth, check=False)
+        r = sh(
+            self.b,
+            sys.executable,
+            "-c",
+            body,
+            str(self.b / EX / "relay/relay.py"),
+            str(self.a),
+            shlex.join(hook),
+            "publish",
+            "--seat",
+            "seat-b",
+            "--session",
+            "b1",
+            "--wake",
+            wake,
+            *self.auth,
+            check=False,
+        )
         self.assertEqual(r.returncode, 8, r.stdout + r.stderr)
         self.assertNotEqual(git(self.origin, "rev-parse", "master"), sha)
         self.assertEqual(git(self.b, "rev-parse", "HEAD"), sha)
@@ -128,7 +163,9 @@ raise SystemExit(relay.main())
         self.assertEqual(state["round"], 2)
         self.assertEqual(state["seats"], ["seat-a", "seat-c"])
         self.assertEqual(state["history"][0]["done"]["seat-b"]["kind"], "skip")
-        self.assertEqual(state["skip_handoffs"]["seat-b"]["note"], "Carry the missing bound forward")
+        self.assertEqual(
+            state["skip_handoffs"]["seat-b"]["note"], "Carry the missing bound forward"
+        )
         self.begin(self.a, "seat-a", "a2")
         self.cmd(self.b, 0, "end", "--seat", "seat-b", "--session", "b1")
         seen = git(self.origin, "rev-parse", "master")
@@ -147,14 +184,22 @@ raise SystemExit(relay.main())
         git(self.b, "commit", "-qam", "exchange(open): incomplete draft")
         code, out = pub(self.b, "seat-b", "b1", None)
         self.assertEqual(code, 5, out)
-        self.assertEqual(self.cmd(self.a, 11, "wait", "--seat", "seat-a", "--expires",
-                                  "2000-01-01T00:00:00Z").strip(), "EXPIRED")
+        self.assertEqual(
+            self.cmd(
+                self.a, 11, "wait", "--seat", "seat-a", "--expires", "2000-01-01T00:00:00Z"
+            ).strip(),
+            "EXPIRED",
+        )
         self.action(self.a, 0, "repair", "seat-b", 1)
         self.assertEqual(self.round()["repairs"]["seat-b"]["reason"], "publication-blocked")
 
     def test_next_round_freezes_budget_from_actual_publication_records(self):
         self.start_round()
-        for d, seat, session in [(self.a, "seat-a", "a1"), (self.b, "seat-b", "b1"), (self.c, "seat-c", "c1")]:
+        for d, seat, session in [
+            (self.a, "seat-a", "a1"),
+            (self.b, "seat-b", "b1"),
+            (self.c, "seat-c", "c1"),
+        ]:
             sync(d)
             for f, data in turn(seat, 41).items():
                 (d / f).write_text(data)
@@ -173,16 +218,25 @@ raise SystemExit(relay.main())
         self.assertEqual(record["sample_rounds"], "1")
 
     def test_budget_uses_slowest_clean_turn_from_comparable_roster(self):
-        policy = {"profile": "same", "cold_start_seconds": 7200, "min_clean_per_seat": 2, "multiplier": 2}
+        policy = {
+            "profile": "same",
+            "cold_start_seconds": 7200,
+            "min_clean_per_seat": 2,
+            "multiplier": 2,
+        }
         seats = ["a", "b", "c"]
+
         def sample(rnd, profile, roster, samples):
             return {"round": rnd, "profile": profile, "seats": roster, "samples": samples}
+
         first = [sample(1, "same", seats, {"a": 360, "b": 540, "c": 1620})]
         self.assertEqual(timeout_budget(policy, seats, first)["timeout_seconds"], 7200)
-        history = first + [sample(2, "same", seats, {"a": 90, "b": 1600, "c": 2409}),
-                           sample(3, "same", seats, {"a": 40, "b": 20}),
-                           sample(4, "other", seats, {"a": 9900}),
-                           sample(5, "same", ["a", "b"], {"a": 6700})]
+        history = first + [
+            sample(2, "same", seats, {"a": 90, "b": 1600, "c": 2409}),
+            sample(3, "same", seats, {"a": 40, "b": 20}),
+            sample(4, "other", seats, {"a": 9900}),
+            sample(5, "same", ["a", "b"], {"a": 6700}),
+        ]
         result = timeout_budget(policy, seats, history)
         self.assertEqual(result["timeout_seconds"], 4818)
         self.assertEqual(result["sample_rounds"], "1,2,3")

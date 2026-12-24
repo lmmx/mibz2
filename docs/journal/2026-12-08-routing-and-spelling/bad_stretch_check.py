@@ -4,6 +4,7 @@ Run with Python 3.10+. Exhaustive abstract paths test the graph lemma.
 Seeded transducers test reconstruction from the restricted common text.
 Suffix sorting independently checks the constant-run Fibonacci family.
 """
+
 from bisect import bisect_right
 from itertools import groupby, product
 from random import Random
@@ -54,12 +55,13 @@ def check_partition(path, gains):
     vertices = len(set(path))
     assert len(components) <= vertices and len(exceptions) < vertices
     for i in exceptions:
-        assert set(path[:i + 1]).isdisjoint(path[i + 1:])
+        assert set(path[: i + 1]).isdisjoint(path[i + 1 :])
     return components, exceptions
 
 
 class Grammar:
     """A balanced grammar for one compacted text and its state/length action."""
+
     def __init__(self, word, trans):
         self.nodes = []
         interned = {}
@@ -141,14 +143,14 @@ def check_trace(word, trans, pair):
 def fibonacci_counterexample(u, v):
     """Change one a to $ in the two-run cyclic BWT b^u a^v; use its doubled text."""
     m = u + v
-    ordinary_bwt = 'b' * u + '$' + 'a' * (v - 1)
+    ordinary_bwt = "b" * u + "$" + "a" * (v - 1)
     n_inv = pow(v, -1, m)
     base_sa = [(u - j) * n_inv % m for j in range(m)]
-    decoded = [''] * m
+    decoded = [""] * m
     for j, p in enumerate(base_sa):
         decoded[(p - 1) % m] = ordinary_bwt[j]
-    base = ''.join(decoded)
-    assert base.endswith('$')
+    base = "".join(decoded)
+    assert base.endswith("$")
     assert sorted(range(m), key=lambda i: base[i:]) == base_sa
     segment = base[:-1]
     # Directly disallow fourth powers on the practical checker sizes.
@@ -157,23 +159,24 @@ def fibonacci_counterexample(u, v):
         for i in range(len(segment) - period):
             consecutive = consecutive + 1 if segment[i] == segment[i + period] else 0
             assert consecutive < 3 * period
-    text = segment + '#' + segment + '$'
+    text = segment + "#" + segment + "$"
     # Python orders '#' before '$'; remap so that $ < # < a < b.
-    data = bytes({'$': 0, '#': 1, 'a': 2, 'b': 3}[c] for c in text)
+    data = bytes({"$": 0, "#": 1, "a": 2, "b": 3}[c] for c in text)
     sa = sorted(range(2 * m), key=lambda p: data[p:])
     assert sa == [pos for p in base_sa for pos in (p + m, p)]
-    bwt = ''.join(text[p - 1] for p in sa)
-    assert bwt == 'b' * (2 * u) + '#$' + 'a' * (2 * v - 2)
+    bwt = "".join(text[p - 1] for p in sa)
+    assert bwt == "b" * (2 * u) + "#$" + "a" * (2 * v - 2)
     assert sum(1 for _ in groupby(bwt)) == 4
     offsets = [0]
     seen = False
     for letter in text:
         offsets.append(offsets[-1] + 1 + seen)
-        seen |= letter == '#'
+        seen |= letter == "#"
     for p, actual in enumerate(offsets):
         assert actual == p + max(0, p - m)
-    assert all(offsets[m+i+1]-offsets[m+i]-offsets[i+1]+offsets[i] == 1
-               for i in range(m - 1))
+    assert all(
+        offsets[m + i + 1] - offsets[m + i] - offsets[i + 1] + offsets[i] == 1 for i in range(m - 1)
+    )
     return len(segment)
 
 
@@ -185,8 +188,7 @@ def check_seam(word):
     n = len(word)
     raw = 0
     for length in (4, 5):
-        count = sum(all(word[(p+j) % n] == word[p] for j in range(length))
-                    for p in range(n))
+        count = sum(all(word[(p + j) % n] == word[p] for j in range(length)) for p in range(n))
         raw += count if length == 4 else -count
     if len(set(word)) == 1:
         assert raw == 0
@@ -219,14 +221,13 @@ def cyclic_rle_counts(text):
     assert streak != 4
     bwt = [text[i - 1] for i in sa]
     weighted = [(text[i - 1], weights[i - 1]) for i in sa]
-    return (sum(1 for _ in groupby(bwt)), homopolymers(text),
-            sum(1 for _ in groupby(weighted)))
+    return (sum(1 for _ in groupby(bwt)), homopolymers(text), sum(1 for _ in groupby(weighted)))
 
 
 def main():
     paths = 0
     for n in range(7):
-        for path in product(range(3), repeat=n+1):
+        for path in product(range(3), repeat=n + 1):
             for gains in product((0, 1), repeat=n):
                 check_partition(path, gains)
                 paths += 1
@@ -234,23 +235,24 @@ def main():
     offsets = 0
     for _ in range(1000):
         q = rng.randrange(2, 8)
-        trans = [tuple((rng.randrange(q), rng.randrange(5)) for _ in range(q))
-                 for _ in range(4)]
+        trans = [tuple((rng.randrange(q), rng.randrange(5)) for _ in range(q)) for _ in range(4)]
         word = rng.choices(range(4), k=rng.randrange(1, 61))
         offsets += check_trace(word, trans, tuple(rng.sample(range(q), 2)))
-    lengths = [fibonacci_counterexample(u, v) for u, v in
-               [(3, 5), (8, 13), (21, 34), (89, 144), (233, 377)]]
+    lengths = [
+        fibonacci_counterexample(u, v)
+        for u, v in [(3, 5), (8, 13), (21, 34), (89, 144), (233, 377)]
+    ]
     seams = 0
     for n in range(1, 12):
-        for word in product('ab', repeat=n):
+        for word in product("ab", repeat=n):
             check_seam(word)
             seams += 1
-    assert cyclic_rle_counts([2]*5 + [9, 17]) == (3, 1, 4)
-    assert cyclic_rle_counts([2]*4 + [9, 17, 2]) == (3, 1, 3)
-    print(f'{paths} abstract paths, {offsets} offsets on 1000 weighted traces')
-    print(f'Fibonacci segment lengths {lengths}: r=4, modular SA and affine offsets exact')
-    print(f'{seams} cyclic/linear homopolymer counts verified')
+    assert cyclic_rle_counts([2] * 5 + [9, 17]) == (3, 1, 4)
+    assert cyclic_rle_counts([2] * 4 + [9, 17, 2]) == (3, 1, 3)
+    print(f"{paths} abstract paths, {offsets} offsets on 1000 weighted traces")
+    print(f"Fibonacci segment lengths {lengths}: r=4, modular SA and affine offsets exact")
+    print(f"{seams} cyclic/linear homopolymer counts verified")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

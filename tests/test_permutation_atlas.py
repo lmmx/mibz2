@@ -1,4 +1,5 @@
 """Hermetic atlas controls; no repository or external calls."""
+
 import copy
 import importlib.util
 import json
@@ -12,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("atlas", ROOT / "frontier/tools/permutation_atlas.py")
 a = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a)
-_f_spec = importlib.util.spec_from_file_location("atlas_test_frontier", ROOT / "frontier/tools/frontier.py")
+_f_spec = importlib.util.spec_from_file_location(
+    "atlas_test_frontier", ROOT / "frontier/tools/frontier.py"
+)
 _frontier_mod = importlib.util.module_from_spec(_f_spec)
 _f_spec.loader.exec_module(_frontier_mod)
 FP = "1" * 64
@@ -30,12 +33,32 @@ class AtlasTests(unittest.TestCase):
     def setUp(self):
         self.catalog = json.loads((ROOT / a.CATALOG).read_text())
         self.target = self.catalog["targets"][0]
-        self.price = dict(id="p1", cell="warm-one", baseline=PIN, fingerprint=FP,
-                          source=SOURCE, reviewed=True, control_constructor_ms=100,
-                          control_consumer_ms=80, consumer_ms=30, required_saving_ms=10)
-        self.record = dict(id="r1", price="p1", source=SOURCE, implementation=PIN,
-                           constructor_ms=135, consumer_ms=30, kind="online", exact=True,
-                           reviewed=True, guards=True, peak_bytes=4096, persistent_bytes=2048)
+        self.price = dict(
+            id="p1",
+            cell="warm-one",
+            baseline=PIN,
+            fingerprint=FP,
+            source=SOURCE,
+            reviewed=True,
+            control_constructor_ms=100,
+            control_consumer_ms=80,
+            consumer_ms=30,
+            required_saving_ms=10,
+        )
+        self.record = dict(
+            id="r1",
+            price="p1",
+            source=SOURCE,
+            implementation=PIN,
+            constructor_ms=135,
+            consumer_ms=30,
+            kind="online",
+            exact=True,
+            reviewed=True,
+            guards=True,
+            peak_bytes=4096,
+            persistent_bytes=2048,
+        )
 
     def run_atlas(self, current=FP, read=lambda *_: True):
         return a.evaluate(self.catalog, current, lambda _: FP, read)[0]
@@ -75,15 +98,17 @@ class AtlasTests(unittest.TestCase):
     def test_stale_unknown_no_crossing(self):
         self.target["prices"] = [self.price]
         self.target["records"] = [self.record]
-        for fp, state in [("2"*64, "stale"), (None, "unknown")]:
+        for fp, state in [("2" * 64, "stale"), (None, "unknown")]:
             r = self.run_atlas(fp)
             self.assertEqual(r["state"], state)
             self.assertEqual(r["cells"], [])
 
     def test_offline_and_guard_failure_not_online_records(self):
         self.target["prices"] = [self.price]
-        self.target["records"] = [dict(self.record, kind="offline"),
-                                  dict(self.record, id="r2", guards=False)]
+        self.target["records"] = [
+            dict(self.record, kind="offline"),
+            dict(self.record, id="r2", guards=False),
+        ]
         self.assertIsNone(self.run_atlas()["cells"][0]["best"])
 
     def test_untrusted_source_price_duplicate_cell(self):
@@ -175,7 +200,9 @@ class ShallowCloneAtlasTests(unittest.TestCase):
         _run_git(self.seed, "add", "README.md")
         _run_git(self.seed, "commit", "-m", "separate pre-window baseline commit")
         self.baseline_pin = _run_git(self.seed, "rev-parse", "HEAD")
-        self.baseline_fp = _RepoFrontier(self.seed).performance_input_fingerprint(self.baseline_pin)["full_sha256"]
+        self.baseline_fp = _RepoFrontier(self.seed).performance_input_fingerprint(
+            self.baseline_pin
+        )["full_sha256"]
 
         for i in range(1, 4):
             (self.seed / "README.md").write_text(f"step {i}\n", encoding="utf-8")
@@ -190,7 +217,9 @@ class ShallowCloneAtlasTests(unittest.TestCase):
         """Remove temporary git repositories."""
         self._td.cleanup()
 
-    def _catalog_for(self, commit: str, path: str, baseline: str | None = None, fp: str | None = None) -> dict:
+    def _catalog_for(
+        self, commit: str, path: str, baseline: str | None = None, fp: str | None = None
+    ) -> dict:
         prices = []
         if baseline and fp:
             prices.append(
@@ -281,15 +310,35 @@ class ShallowCloneAtlasTests(unittest.TestCase):
         self.assertEqual(
             shallow_fetches,
             [
-                ("fetch", "-q", "--depth", "1", "--no-tags", "--no-write-fetch-head", "origin", self.old_pin),
-                ("fetch", "-q", "--depth", "1", "--no-tags", "--no-write-fetch-head", "origin", self.baseline_pin),
+                (
+                    "fetch",
+                    "-q",
+                    "--depth",
+                    "1",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    "origin",
+                    self.old_pin,
+                ),
+                (
+                    "fetch",
+                    "-q",
+                    "--depth",
+                    "1",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    "origin",
+                    self.baseline_pin,
+                ),
             ],
         )
         self.assertEqual([c for c in full_proxy.calls if c and c[0] == "fetch"], [])
         self.assertEqual(_run_git(shallow_repo, "rev-parse", "origin/master"), head_before)
         self.assertEqual(_run_git(shallow_repo, "status", "--porcelain"), "")
         self.assertEqual(_run_git(shallow_repo, "rev-parse", "--is-shallow-repository"), "true")
-        self.assertGreaterEqual(int(_run_git(shallow_repo, "rev-list", "--count", "origin/master")), 2)
+        self.assertGreaterEqual(
+            int(_run_git(shallow_repo, "rev-list", "--count", "origin/master")), 2
+        )
 
     def test_shallow_clone_missing_pin_stays_unknown_and_memoised(self):
         """An absent commit on origin fails closed as UNKNOWN after a single memoised attempt."""
@@ -302,7 +351,18 @@ class ShallowCloneAtlasTests(unittest.TestCase):
         fetches = [c for c in proxy.calls if c and c[0] == "fetch"]
         self.assertEqual(
             fetches,
-            [("fetch", "-q", "--depth", "1", "--no-tags", "--no-write-fetch-head", "origin", missing)],
+            [
+                (
+                    "fetch",
+                    "-q",
+                    "--depth",
+                    "1",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    "origin",
+                    missing,
+                )
+            ],
         )
 
     def test_full_clone_missing_pin_never_fetches_shallow(self):

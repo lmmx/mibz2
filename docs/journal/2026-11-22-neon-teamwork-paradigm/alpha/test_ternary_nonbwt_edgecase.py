@@ -11,6 +11,7 @@ Edge-case audit of Lazard-BWT Theorem 2 on ALL arbitrary (non-BWT) ternary L arr
 """
 
 import sys
+
 sys.path.insert(0, "/tmp/teamwork-a")
 from verify_full_and_falsify import lazard_decode
 
@@ -44,11 +45,11 @@ def main():
     failures = []
 
     for n in range(1, 7):
-        for code in range(3 ** n):
+        for code in range(3**n):
             tmp = code
             arr = []
             for _ in range(n):
-                arr.append((tmp % 3) + ord('a'))
+                arr.append((tmp % 3) + ord("a"))
                 tmp //= 3
             L = bytes(arr)
             total_L += 1
@@ -68,7 +69,7 @@ def main():
                 multicycle_L += 1
 
             # Check fixed points in F_min, F_max, and F_mid
-            present = [c for c in (ord('a'), ord('b'), ord('c')) if counts[c] > 0]
+            present = [c for c in (ord("a"), ord("b"), ord("c")) if counts[c] > 0]
             c_min, c_max = present[0], present[-1]
 
             # In F_min = [C[c_min], C[c_min]+counts[c_min]):
@@ -122,14 +123,21 @@ def main():
                         failures.append((mode, L, p, cyc_word, f"EXCEPTION: {ex}"))
                         continue
                     if got != cyc_word:
-                        if not (len(got) % len(cyc_word) == 0 and got == cyc_word * (len(got) // len(cyc_word))):
+                        if not (
+                            len(got) % len(cyc_word) == 0
+                            and got == cyc_word * (len(got) // len(cyc_word))
+                        ):
                             failures.append((mode, L, p, cyc_word, got))
 
-    print(f"Tested ALL arbitrary ternary L arrays n=1..6: {total_L} arrays ({multicycle_L} multi-cycle), {total_cases} (L, p) pairs x 3 modes = {3*total_cases} runs")
+    print(
+        f"Tested ALL arbitrary ternary L arrays n=1..6: {total_L} arrays ({multicycle_L} multi-cycle), {total_cases} (L, p) pairs x 3 modes = {3 * total_cases} runs"
+    )
     print(f"  Fixed points strictly outside prefix of F_min: {min_middle_fixed} (expected: 0)")
     print(f"  Fixed points strictly outside suffix of F_max: {max_middle_fixed} (expected: 0)")
-    print(f"  Fixed points strictly in interior of F_mid:    {mid_middle_fixed} (witness: {mid_fixed_witness})")
-    print(f"  Lazard-BWT decode failures across {3*total_cases} runs: {len(failures)}")
+    print(
+        f"  Fixed points strictly in interior of F_mid:    {mid_middle_fixed} (witness: {mid_fixed_witness})"
+    )
+    print(f"  Lazard-BWT decode failures across {3 * total_cases} runs: {len(failures)}")
     for f in failures[:10]:
         print("   FAIL:", f)
 

@@ -3,6 +3,7 @@
 A leaf is (low, high, displacement, length, literal byte or earlier output offset).
 An internal node has two boundaries and two or three adjacent children.
 """
+
 from collections import Counter
 from itertools import groupby
 
@@ -25,6 +26,7 @@ def read_records(path):
     """Read the pinned frontend's little-endian u16 stream as native Python integers."""
     import array
     import sys
+
     result = array.array("H")
     assert result.itemsize == 2
     result.frombytes(path.read_bytes())
@@ -55,29 +57,31 @@ def initialize(records, n, primary, at, whole=False):
         raise ValueError("expected a nonempty bzip2 block and a valid primary")
     hist = [[0, 0] for _ in range(256)]
     at(HIST, 8 * 256, True)
+
     # Both input scans are sequential. Issue each read at its position in the scan.
     def scan():
         def reads():
             for i, record in enumerate(records):
                 at(RECORD + 2 * i, 2)
                 yield record
+
         return runs(reads())
 
     wide_roots = 0
     for c, width in scan():
         if whole and width > 1:
             wide_roots += 1
-        at(HIST + 8*c, 8)
+        at(HIST + 8 * c, 8)
         hist[c][0] += width
         hist[c][1] += 1
-        at(HIST + 8*c, 8, True)
+        at(HIST + 8 * c, 8, True)
     rows = roots = 0
     for c, (width, count) in enumerate(hist):
-        at(HIST + 8*c, 8)
+        at(HIST + 8 * c, 8)
         hist[c] = [rows, roots]
         rows += width
         roots += count
-        at(HIST + 8*c, 8, True)
+        at(HIST + 8 * c, 8, True)
     assert rows == n
     nt = (n + 63) // 64
     masks, before = [0] * nt, [0] * nt
@@ -87,42 +91,42 @@ def initialize(records, n, primary, at, whole=False):
     at(TILE, 16 * nt, True)
     top = 0
     for c, width in scan():
-        at(HIST + 8*c, 8)
+        at(HIST + 8 * c, 8)
         first, root = hist[c]
         hist[c] = [first + width, root + 1]
-        at(HIST + 8*c, 8, True)
+        at(HIST + 8 * c, 8, True)
         leaf = (first, first + width, top - first, 1, c)
         if whole:
-            at(HEADER + 4*root, 4, True)
+            at(HEADER + 4 * root, 4, True)
             if width == 1:
                 headers[root] = -1 - (top * 256 + c)
             else:
                 headers[root] = next_wide
-                at(NODE + 16*next_wide, 16, True)
+                at(NODE + 16 * next_wide, 16, True)
                 nodes[next_wide] = (*leaf, False)
                 next_wide += 1
         else:
             nodes[root] = leaf
-            at(NODE + 16*root, 16, True)
+            at(NODE + 16 * root, 16, True)
         tile, bit = divmod(first, 64)
-        at(TILE + 16*tile, 8)
+        at(TILE + 16 * tile, 8)
         masks[tile] |= 1 << bit
-        at(TILE + 16*tile, 8, True)
+        at(TILE + 16 * tile, 8, True)
         top += width
     seen = 0
     for t, mask in enumerate(masks):
-        at(TILE + 16*t, 8)
+        at(TILE + 16 * t, 8)
         before[t] = seen
         seen += mask.bit_count()
-        at(TILE + 16*t + 8, 4, True)
+        at(TILE + 16 * t + 8, 4, True)
     assert seen == roots and (not whole or next_wide == wide_roots)
     return masks, before, nodes, headers, roots
 
 
 def root_at(row, masks, before, at):
     t, bit = divmod(row, 64)
-    at(TILE + 16*t, 16)
-    return before[t] + (masks[t] & ((2 << bit)-1)).bit_count() - 1
+    at(TILE + 16 * t, 16)
+    return before[t] + (masks[t] & ((2 << bit) - 1)).bit_count() - 1
 
 
 def reconstruct(records, n, primary, at=ignore, audit=None, begin_walk=None, publish=None):
@@ -136,7 +140,7 @@ def reconstruct(records, n, primary, at=ignore, audit=None, begin_walk=None, pub
         k = root_at(row, masks, before, at)
         depth = 0
         while True:
-            at(NODE + 16*k, 16)
+            at(NODE + 16 * k, 16)
             node = nodes[k]
             if len(node) == 5:
                 break
@@ -154,7 +158,7 @@ def reconstruct(records, n, primary, at=ignore, audit=None, begin_walk=None, pub
         else:
             assert 0 <= src and src + length <= pos
             at(OUT + src, take)
-            out[pos:pos+take] = out[src:src+take]
+            out[pos : pos + take] = out[src : src + take]
             stats["copies"] += 1
             stats["copy_bytes"] += take
         at(OUT + pos, take, True)
@@ -168,14 +172,14 @@ def reconstruct(records, n, primary, at=ignore, audit=None, begin_walk=None, pub
         if previous is not None:
             key, old, start = previous
             a, b, e, m, ref = old
-            lo, hi = max(a, low-e), min(b, high-e)
+            lo, hi = max(a, low - e), min(b, high - e)
             assert lo <= start < hi
             if hi - lo == 1:
                 stats["unit_offers"] += 1
             else:
-                shortcut = (lo, hi, e+shift, m+length, pos-m-length)
+                shortcut = (lo, hi, e + shift, m + length, pos - m - length)
                 if publish is not None:
-                    publish(shortcut, pos-m-length, True)
+                    publish(shortcut, pos - m - length, True)
                 if lo == a and hi == b:
                     nodes[key] = shortcut
                     stats["whole"] += 1
@@ -190,9 +194,9 @@ def reconstruct(records, n, primary, at=ignore, audit=None, begin_walk=None, pub
                     stats["new_bounds"] += len(splits)
                     stats["splits"] += 1
                     # n is a valid upper sentinel. No query falls at n.
-                    nodes[key] = (splits[0], splits[1] if len(splits)==2 else n, children)
-                    at(NODE + 16*children, 16*(len(splits)+1), True)
-                at(NODE + 16*key, 16, True)
+                    nodes[key] = (splits[0], splits[1] if len(splits) == 2 else n, children)
+                    at(NODE + 16 * children, 16 * (len(splits) + 1), True)
+                at(NODE + 16 * key, 16, True)
                 invalid = key == k
                 stats["aliases"] += int(invalid)
         previous = None if invalid else (k, node, row)
