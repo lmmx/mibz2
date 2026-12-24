@@ -705,3 +705,27 @@ count-only passes. Shifted unused train time to the tail within the
 2,000-second cap. Lean 4.37.1 checked positive-horizon cuts and
 prefix transport, forward and reverse stopping, sampled flags and
 non-overlap. No toolchain or production additions.
+
+### L accounting check on the recorded census
+
+Current master 552d93e69 includes #4009's free per-block selector
+and #4011's separate visit and emission bills. Extend only L's
+mathematical accounting to an arbitrary upper horizon, even chosen
+independently per block. No new timing, policy, data collection or
+change of the frozen gates. The gap formula makes K concave in t.
+Interpolate **below** K from the archived dyadic counts. Examine all
+even caps through 256 for [ceil(H/2),H], and grant all larger caps
+free queries with K at least its known lower endpoints. Charge the
+same run and store prices as L, and waive one query for the supplied
+mark. Also show the six preselected clocks scored on both splits.
+
+Allow free refusal on any primary block and free choice in hindsight.
+Assign stock stage costs using exactly the planner's unit counts.
+Reconcile to the aggregate credit in price.py. Reserve first touch
+proportional to Open output and separately give this reservation away
+as a sensitivity. Report wall credit under the original overlap rule.
+Predict less than 5% selectable saving for every roughly regular
+clock at 4.45 per base probe but room at 1.33. Preserve any reversal.
+No target-machine inference or new selector from this calculation.
+Check interpolation against all integer gaps on toy examples. Bound
+this accounting to 60 CPU seconds within L, using only stored counts.
