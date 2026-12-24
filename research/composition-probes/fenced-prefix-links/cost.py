@@ -32,23 +32,28 @@ RATES = [CHASE + SPELL, CHASE + SPELL - 117 / M, CHASE + 0.107 / 0.1979]
 
 
 def need(target):
+    """Compute the minimum x4 net saving per physical row for a wall target."""
     return (WALL - target) / (K * (1 - A) * M)
 
 
 def wall(ns):
+    """Convert an x4 per-row saving to wall ms, applying overlap once."""
     return WALL - K * M * (ns - A * max(0, ns))
 
 
 def budget(d, m, target=WALL * 0.97):
+    """Give the maximum new price per physical row in three sensitivity cases."""
     return [r * d / m - need(target) for r in RATES]
 
 
 def rows(file):
+    """Read one pinned TSV from the planner."""
     with (MAP / "results" / file).open() as f:
         return list(DictReader(f, delimiter="\t"))
 
 
 def census():
+    """Reconcile the structural observations with both planner panels."""
     panel = rows("all-corpora-blocks.tsv")
     active = [r for r in panel if int(r["is_open_10t"])]
     assert Counter(r["corpus"] for r in active) == {"wikidata": 233}
@@ -81,6 +86,7 @@ def census():
 
 
 def align(f, ratio):
+    """Check this independent budget inversion against an actual planner call."""
     # Independent reconstruction via the original planner. Keep m fixed.
     x = P.predict(
         plan.IdeaSpec(
@@ -99,14 +105,17 @@ def align(f, ratio):
 
 
 def splits():
+    """Return the locked training, held and combined slices."""
     return [("train", slice(0, 117)), ("held", slice(117, 233)), ("all", slice(None))]
 
 
 def fmt(xs):
+    """Format numerical observations at a uniform precision."""
     return " ".join(f"{x:.6f}" for x in xs)
 
 
 def timing(path, ref):
+    """Verify timing row identities and price matched median ratios."""
     times = []
     for i, (line, row) in enumerate(zip(path.read_text().splitlines(), ref, strict=True)):
         index, *r = map(int, line.split())
@@ -114,7 +123,7 @@ def timing(path, ref):
         assert len(r) == 31 and min(r[7:]) > 0
         times.append((median(r[7::2]), median(r[8::2])))
     print(
-        "layout split base_ms trial_ms ratio extra_ns/row net_cpu free117_cpu old_pair_cpu wall_ms pct pct294 pct453"
+        "layout split base_ms trial_ms ratio extra_ns/row net_cpu fixed117_cpu old_pair_cpu wall_ms pct pct294 pct453"
     )
     for name, s in splits():
         b, t = [sum(x) / 1e6 for x in zip(*times[s], strict=True)]
