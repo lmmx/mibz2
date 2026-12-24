@@ -11,4 +11,4 @@ question = "Can repeated unedited LONG visits at the same offset modulo a 64-byt
 draws_on = ["research/composition-probes/code-keyed-rle1-crc-census/@b48edda38aa1e0ad51d221862831153ac2708dcf"]
 checkpoint = "research/long-phase-fold"
 base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
-released = false
+released = true
