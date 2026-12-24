@@ -320,3 +320,7 @@ impl Product {
         self.test().0
     }
 }
+
+#[cfg(mask_census)]
+#[path = "maskcounts.rs"]
+pub mod maskcounts;

@@ -11,7 +11,7 @@ rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/
 "$root/target/dag-tests"
 rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib affinecheck.rs -o "$root/target/affine-tests"
 "$root/target/affine-tests"
-for x in fold forests ports ray factor feedback grid halo; do
+for x in fold forests ports ray factor feedback grid halo mask; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done

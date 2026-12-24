@@ -1,0 +1,5 @@
+b'nnbaaa' 3 ([(0, 3, 5, b'a'), (0, 3, 5, b'an'), (0, 3, 5, b'b'), (0, 3, 5, b'na'), (3, 3, 1, b'na')], (2, 3)) b'banana'
+b'cccaaaaabbab' 2 ([(2, 2, 3, b'aa'), (2, 3, 3, b'a'), (5, 1, 5, b'ab'), (5, 1, 5, b'a'), (5, 2, 5, b'b'), (5, 3, 5, b'b'), (5, 3, 5, b'caab'), (2, 2, 3, b'ca')], (1, 2)) b'aacaabcaabbc'
+b'baaaaaaaaa' 5 ([(4, 0, 1, b'aaaaaaaa'), (2, 0, 2, b'aaaa'), (4, 0, 1, b'aaaa'), (4, 2, 1, b'aa'), (4, 1, 1, b'a'), (0, 3, 2, b'b')], (2, 1)) b'aaaabaaaaa'
+b'aba' 1 ([(0, 0, 3, b'a'), (0, 1, 3, b'a'), (0, 3, 3, b'b')], (1, 1)) b'aba'
+118072 comparisons
