@@ -1,15 +1,15 @@
 {
   "archived": 1,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "a1f9cd068d13134c",
   "custody_deadline": "2026-12-24T09:48:03Z",
   "mode": "swarm",
-  "reason": "09:28Z owner ended the swarm: no refill, unstarted retries cancelled. Peer 2 never started, archived. Peer 1 told to integrate #3996 if gates pass, else exact-head review handoff, release hold, depart; #3996 gates pending at c20bb8ad. native archives=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "Stopped 09:52Z on owner end order (09:28Z); custody deadline 09:48Z passed. No refill. Peer 2 never started, archived. Peer 1 not terminal: PR #3996 (STOP record) open at c20bb8ad, ready requested, gates pending; branch on origin, unpushed_work false; hold permutation-constructor-golf--elim-order-expensive-steps live to 16:11Z. After relays and an interrupt it awaits the owner's direct approval in its own session for the review handoff, release and depart (incident 2026-12-24T095200Z-2a641b.md). Left unarchived; no further wakeup. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:03Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-24T09:31:28Z"
+  "updated_at": "2026-12-24T09:51:13Z"
 }
