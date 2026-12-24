@@ -1,7 +1,7 @@
 claim: low-thread-open-unification
 by: claude-code
 outcome: partial
-evidence: PR #3402 at 395fb191 and its review 6496408710; candidate 1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0 on master 371555799c7d587f57388020af37941104d6e313; [registration](../../research/low-thread-worker-only-adopt/ADOPTION.md)
+evidence: PR #4028, which continues PR #3402 at 395fb191 and its review 6496408710; candidate 1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0 on master 371555799c7d587f57388020af37941104d6e313; [registration](../../research/low-thread-worker-only-adopt/ADOPTION.md)
 
 **What was asked:** finish #3402, which moves BzReader::parallel's two and three workers to the Open kernel, by making the corrections its independent review asked for.
 
