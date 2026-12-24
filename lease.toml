@@ -11,4 +11,4 @@ question = "Can a source-ordered promised-slot induction on unchanged Open strip
 draws_on = ["src/cells.rs@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504", "research/permutation-product-probes/schur-strip-complement/COORDINATES.md@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504", "decoder-composition--paired-gap-endpoint@5fc66cab6e9fccaa8c1d83e8ce701d8cf98f420d", "research/cost-map@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504", "src/open/endpoint/out_scratch_flat.rs@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504"]
 checkpoint = "research/one-sided-promises"
 base = "3930efbd0a4510b46a3a2f3afe5f8cee68fbe504"
-released = false
+released = true
