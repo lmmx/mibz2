@@ -30,6 +30,7 @@ owned_paths = [
   "docs/RELEASING.md",
   "docs/STEWARDSHIP.md",
   "docs/team/CI-INCIDENTS.md",
+  "frontier/OPERATIONS.md",
   "frontier/SWARM.md",
   "tests/test_ci_checks.py",
   "tests/test_ci_gate.py",
@@ -48,5 +49,5 @@ On master after an independent exact-head review of the gate change: a research-
 """
 premises = [".github/ci_scope.py", ".github/coordination/coord.py", "frontier/tools/ci_checks.py", "bench/ab_recipe_ci.py", "frontier/claims/research-ci-scope.toml", "frontier/claims/signal-admission-gate.toml"]
 links = ["https://github.com/lmmx/mibz2/pull/3933", "https://github.com/lmmx/mibz2/pull/3937"]
-status = "review"
+status = "open"
 pr = 3955
