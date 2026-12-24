@@ -5,7 +5,7 @@ candidate W2, `AliasedLinks` (Links tail placed over the dead Syms + Runs scratc
 Build-free. Python 3 + numpy on the shared captures, the pinned source as text, block-costs.tsv and the
 i9 stage counters. Nothing is compiled or timed.
 
-    python3 wire_alias_check.py            # parts A-E; about a minute
+    python3 wire_alias_check.py            # parts A-E; a few seconds
 
 A. Source guards. The liveness facts the verdict rests on, asserted against the pinned shipped source
    (/home/user/scratch/pic/base/src, 10ffe9de12b6) and #3940's head 3e28f5db (`git show`). A guard that

@@ -160,7 +160,7 @@ pass 1, 2.6 a cycle in the fill, 0.4 pass-2 mispredicts a LONG, one exit a page 
 | chase `pi` load (0 / 0.10 / 0.25 cycles a visit) | 0 | 0.54 | 1.36 | UNKNOWN slack |
 | capture tables (7 uops a dictionary code) | 0.15 | 0.18 | 0.21 | PRICED |
 | L1 pressure of +7 KB of tables (0.1 cycles a code) | 0 | 0 | 0.54 | UNKNOWN |
-| guard tail on the shipped path (2,444 B a block) | 0.04 | 0.03 | 0.01 | PRICED |
+| guard tail on the shipped path (2,348 B a block beyond the shipped 4,096 B exact tail) | 0.04 | 0.03 | 0.01 | PRICED |
 | **CSP total** | **15.51** | **20.62** | **27.08** | |
 | **shipped in-loop** (24.86 M x 2.98 + 1.708 M x 46.8 cycles) | 31.55 | 31.55 | 31.55 | MEASURED |
 | **saving** (x transfer) | **16.05** | **10.93** | **3.13** | |
@@ -193,7 +193,7 @@ Held-out regime (a corpus of the same output size with the 8 held-out captures' 
 - L245 (uniform 64 B) removed the LONG test but doubled the per-code store work (two YMM stores, about 48% split);
   CSP keeps one 16 B store a code.
 - L212 (T2) lost because unrolling met LONG exits; pass 1 has no exit.
-- L257's ceiling covers only the LONG visits' control flow; CSP's LONG part (about 7.4 ms realistic) equals it, and
+- L257's ceiling covers only the LONG visits' control flow; CSP's LONG part (about 6.7 ms realistic) lies within it, and
   the rest comes from the per-code test the record never priced as removable.
 - L249 and the in-situ excess: the in-loop work is per code and per LONG; at ten workers the transfer is UNKNOWN.
   P6, the last in-loop change, transferred better than predicted (0.949 measured against 0.9771).

@@ -1,0 +1,1 @@
+BWT cases=146724 fails=0 fold_active=32046 absorbed=60048 guard=665 periodic_texts=212 primary_cases=45856 seconds=154.5

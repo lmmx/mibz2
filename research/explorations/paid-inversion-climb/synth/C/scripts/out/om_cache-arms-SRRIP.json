@@ -85,6 +85,32 @@
     ]
    },
    "arm": "affine_4"
+  },
+  {
+   "policy": "SRRIP",
+   "kappa": 1.5,
+   "accesses": 6018020,
+   "induced_read_KB_block": 727.3,
+   "induced_write_KB_block": 581.0,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     290.4,
+     311.0
+    ],
+    "output": [
+     0.0,
+     892.8
+    ],
+    "tape": [
+     436.9,
+     270.0
+    ]
+   },
+   "arm": "affine_4"
   }
  ]
 }

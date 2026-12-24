@@ -579,7 +579,7 @@ def section_d(tag="x1", idx=270, tries=12):
         sh = BC.shipped(B)
         exact = reference_exact(B, sh["bands"])
         row = dict(code=code, word_len=len(w), bands_in_base=len(per_code[code]), occurrences=hits,
-                   natural_rle1=natural, sim_exact_vs_tour=exact, count_bytes=count_bytes(T),
+                   natural_rle1=natural, sim_exact_vs_tour=exact, guards=guards(T),
                    shipped_hits_interior=r["shipped_hits_interior"], cand_hits_interior=r["cand_hits_interior"],
                    shipped_interior_bands=r["shipped_interior_bands"], cand_interior_bands=r["cand_interior_bands"],
                    missing_bands=r["missing_bands"], missing_hits=r["missing_hits"],
@@ -594,23 +594,37 @@ def section_d(tag="x1", idx=270, tries=12):
     return out
 
 
-def count_bytes(T):
-    """RLE1 count bytes of a pre-RLE1 text (the exact decoder automaton): the hits edited_length must find."""
-    n, i, c = len(T), 0, 0
+def guards(T):
+    """RLE1 count bytes of a pre-RLE1 text (the exact decoder automaton) = the hits edited_length must find,
+    and the text-side facts its guards test (interval_rle.rs:597-655): a count byte equal to its letter
+    (Guard B), a next-door quartet starting at a count byte (Guard B), a count byte in the first 4 bytes
+    (Guard A). The shipped edited_length accepts only with all three zero and fewer than 4,096 hits."""
+    n, i = len(T), 0
+    g = dict(count_bytes=0, count_eq_letter=0, next_door=0, in_first4=0)
     while i < n:
         ch, j = T[i], i
         while j < n and j - i < 4 and T[j] == ch:
             j += 1
         if j - i == 4 and j < n:
-            c += 1
+            g["count_bytes"] += 1
+            g["count_eq_letter"] += T[j] == ch
+            g["next_door"] += j + 3 < n and T[j + 1] == T[j] and T[j + 2] == T[j] and T[j + 3] == T[j]
+            g["in_first4"] += j < 4
             j += 1
         i = j
-    return c
+    g["shipped_accepts_if_found"] = (g["count_bytes"] < 4096 and g["count_eq_letter"] == 0
+                                     and g["next_door"] == 0 and g["in_first4"] == 0)
+    return g
 
 
-def section_d2(picks=((10,), (17, 11, 1), (6,))):
+def count_bytes(T):
+    return guards(T)["count_bytes"]
+
+
+def section_d2(picks=((10,), (17, 11, 1), (6,)), indent=2):
     """Natural inputs, nothing planted: the entities of Wikidata x1-b1 re-serialised as a JSON-lines dump
-    (compact, as the dump writes them) with the entities in `pick` pretty-printed (json.dumps indent=4),
+    (compact, as the dump writes them) with the entities in `pick` pretty-printed (json.dumps indent=2;
+    indent=4 reaches 36-space indents whose count byte equals ' ', which Guard B refuses),
     RLE1-encoded as bzip2's front end does, one block (n < 900,000)."""
     import derive as D
     import hashlib
@@ -626,13 +640,13 @@ def section_d2(picks=((10,), (17, 11, 1), (6,))):
                 pass
     rows = []
     for pick in picks:
-        parts = [(json.dumps(o, indent=4, ensure_ascii=False) if i in pick
+        parts = [(json.dumps(o, indent=indent, ensure_ascii=False) if i in pick
                   else json.dumps(o, ensure_ascii=False, separators=(",", ":"))) + ",\n" for i, o in enumerate(objs)]
         T = rle1_encode("".join(parts).encode())[:900_000]
         Bp = derive_from_text(np.frombuffer(T, np.uint8))
         r = seal_block(Bp)
         rows.append(dict(pretty_entities=list(pick), entities=len(objs), n=len(T), sha256=hashlib.sha256(T).hexdigest(),
-                         count_bytes=count_bytes(T), under_4096_cap=count_bytes(T) < 4096,
+                         guards=guards(T),
                          sim_exact_vs_tour=reference_exact(Bp, BC.shipped(Bp)["bands"]),
                          long_hit_flag=r["long_hit_flag"], shipped_interior_bands=r["shipped_interior_bands"],
                          cand_interior_bands=r["cand_interior_bands"], missing_bands=r["missing_bands"],

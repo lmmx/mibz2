@@ -112,7 +112,7 @@ def price(t, tag, case):
     items.append(("L1 pressure of the added tables (pessimistic only)", t["m"] * a["l1"], "UNKNOWN"))
     csp = sum(v for _, v, _ in items)
     # codes in the guard tail of each block (4 * max_adv + 16 B, against the shipped 4,096 B exact tail) keep the
-    # shipped price: deduct their share of the gross saving (max_adv 1,607 B on the captures -> 2,444 B a block)
+    # shipped price: deduct their share of the gross saving (max_adv 1,607 B on the captures -> 2,348 B a block)
     tail = t["blocks"] * max(0, 4 * 1607 + 16 - 4096) / t["n"]
     items.append(("guard tail on the shipped path (share of the gross saving)", (ship - csp) * tail, "PRICED"))
     csp += (ship - csp) * tail
