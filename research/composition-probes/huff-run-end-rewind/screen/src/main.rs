@@ -188,10 +188,15 @@ arms! {
     "W3c" => w3c::kernel,
     "W3o" => w3o::kernel,
     "W3r" => w3r::kernel,
+    "W4" => w4w::kernel,
+    "W4a" => w4a::kernel,
+    "W4b" => w4b::kernel,
+    "W4c" => w4c::kernel,
+    "W4o" => w4o::kernel,
 }
 
 fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
-    if arm == "W3o" {
+    if matches!(arm, "W3o" | "W4o") {
         // (a pointer swap a block; the vector is given back below)
         unsafe {
             variants::w3::ORACLE = std::ptr::read(&b.oracle);

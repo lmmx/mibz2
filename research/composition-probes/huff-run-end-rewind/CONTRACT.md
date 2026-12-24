@@ -64,3 +64,16 @@ more than 15 symbols in about 28%, so lookups a group spread far wider than the 
 Before trying a better predictor, bound every predictor with an oracle: arm **W3o** is W3 given
 each run's exact batch count, free of charge. It is a ceiling, never a candidate. If W3o does not
 reach 0.970 on even Wikidata in both builds, no batch-count predictor can, and the mechanism stops.
+
+## Addendum 3 (after the oracle: W3o is 1.20-1.22 on both corpora, both builds)
+
+A free, exact batch count makes W3 *slower*, so its rewind must be doing harm. Hypothesis: with the
+exit no longer waiting for the chain, the surplus-length loads run early. Their address is the
+run's end (known in advance), while the batch's symbol stores behind them have addresses that
+depend on the chain. Each load that passes such a store and hits its bytes is a memory-ordering
+violation and a pipeline clear. (No counters on this VM, so the test is the timing.)
+
+**W4** (the fourth and last rewind) reads the 16 bytes that *end* at the chain's own write
+position instead, so its loads cannot start before those stores' addresses are known, and sums
+byte lanes. W4 is W1's loop, W4a/b/c the counted loop at a = 0.5/1.0/1.5, W4o the oracle.
+Prediction: W4o at or below 0.92 on both corpora. The oracle rule of addendum 2 now reads on W4o.
