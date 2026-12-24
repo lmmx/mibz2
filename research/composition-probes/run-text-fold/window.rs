@@ -367,3 +367,7 @@ pub use edges::Program;
 #[cfg(addr)]
 #[path = "sparseaddr.rs"]
 mod sparseaddr;
+
+#[cfg(multi)]
+#[path = "multioracle.rs"]
+pub mod multioracle;

@@ -17,7 +17,7 @@ rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/
 "$root/target/window-tests"
 rustc --cfg edge --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib edgecheck.rs -o "$root/target/edge-tests"
 "$root/target/edge-tests"
-for x in fold forests ports ray factor feedback grid halo mask overlap edge; do
+for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done
