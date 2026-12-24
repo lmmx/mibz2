@@ -156,6 +156,22 @@ class Keys(unittest.TestCase):
         self.assertTrue(all(r["reused"] for r in manifest["recipes"].values()))
         self.assertIsNone(ci.manifest_refusal(self.root, squash, "bench-a", lambda: manifest))
 
+    def test_another_recipes_variable_or_recipe_moves_no_key(self):
+        """A recipe added elsewhere in the Justfiles, with a variable of its own, is no input here."""
+        before = self.keys()
+        self.put("Justfile", JUST + "OTHER := 'x'\nunrelated:\n    echo {{OTHER}}\n")
+        self.commit("an unrelated recipe and variable")
+        self.assertEqual(self.keys(), before)
+        # but a variable the validator's own definition references is an input
+        self.put("Justfile", JUST.replace("research/a/validate.py", "{{DIR}}/validate.py") + "DIR := 'research/a'\n")
+        self.commit("a referenced variable")
+        referenced = self.keys()
+        self.assertNotEqual(referenced["bench-a"], before["bench-a"])
+        self.put("Justfile", JUST.replace("research/a/validate.py", "{{DIR}}/validate.py") + "DIR := 'research/other'\n")
+        self.commit("the variable changes")
+        self.assertNotEqual(self.keys()["bench-a"], referenced["bench-a"])
+        self.assertEqual(self.keys()["bench-b"], referenced["bench-b"])
+
     def test_manifest_gate(self):
         pin = self.git("rev-parse", "HEAD")
         key = ci.validation_key(self.root, pin, "bench-a")[0]

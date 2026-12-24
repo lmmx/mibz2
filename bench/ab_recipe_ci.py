@@ -337,12 +337,19 @@ def _definition_closure(cwd, pin, name):
     return sorted(found)
 
 
-def _preamble(cwd, pin):
-    """Settings, imports and variable assignments that every recipe is evaluated under."""
+def _preamble(cwd, pin, closure_text):
+    """What every recipe is evaluated under: settings, imports and modules, and the variable
+    assignments the validator's own definitions reference. Assignments of other recipes' files are
+    not inputs; hashing them moved every key whenever any recipe added a variable."""
     result = _git(
         cwd, "grep", "-h", "-E", r"^(set |export |import |mod |[A-Za-z_][A-Za-z0-9_-]* *:=)", pin, "--", *JUSTFILES
     )
-    return sorted(result.stdout.splitlines())
+    kept = []
+    for line in result.stdout.splitlines():
+        assign = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*) *:=", line)
+        if assign is None or re.search(rf"(?<![A-Za-z0-9_-]){re.escape(assign.group(1))}(?![A-Za-z0-9_-])", closure_text):
+            kept.append(line)
+    return sorted(kept)
 
 
 def _bench_tree(cwd, pin):
@@ -369,10 +376,11 @@ def validation_key(cwd, pin, name):
     recipe with an explicit entry; the daily full run is what catches a missed input."""
     spec = inputs_spec(cwd, pin)
     entry = spec.get("recipes", {}).get(name) or static_entry(cwd, pin, name)
+    closure = _definition_closure(cwd, pin, name)
     parts = {
         "version": KEY_VERSION,
-        "definition": _sha("\n".join(_definition_closure(cwd, pin, name))),
-        "preamble": _sha("\n".join(_preamble(cwd, pin))),
+        "definition": _sha("\n".join(closure)),
+        "preamble": _sha("\n".join(_preamble(cwd, pin, "\n".join(closure)))),
         "plan": _object(cwd, pin, f"bench/cooperative/{name}.json"),
         "queue_rows": _sha("\n".join(live_rows(cwd, pin, name))),
         "entry": _sha(json.dumps(entry, sort_keys=True)),
