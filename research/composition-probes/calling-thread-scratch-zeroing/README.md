@@ -108,3 +108,5 @@ here and is untested there, so a cell that reads the output would be worth addin
 
 `pool.rs` is the driver. The two patches are #3994's `settled-ranks.patch` on `c92ce3b1`, and #3989's `candidate.patch` on its merge with
 `db20935f`, with `settles_ranks` also reading a static switch.
+
+**Later the same day.** #3989's author confirmed the route in the source and corrected that record and its ledger row on its branch.
