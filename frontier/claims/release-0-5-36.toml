@@ -1,0 +1,35 @@
+id = "release-0-5-36"
+title = "Release 0.5.36: the whole-block pool for low-thread in-memory reads"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = "06f2cce2d3761bfaf1ba151aa2fd870a1956e42b"
+previous_release = "de62367f42d7912b58bc93cbffe32e556aa2a11a"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0536"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.36 by docs/RELEASING.md. The batch is #3910, the only change to the published source since v0.5.35: BzReader::parallel_in_memory decodes on the whole-block pool at 1 to 5 threads pinned one CPU a core, and at 2 or 3 threads on 8 or more unpinned cores.
+
+Scope (owner direction, 23 December 2026): the ordinary release gates apply. #3899 (decode_parallel_into and OutputBuffer) is separate from this release. #3628 (contiguous large output) enters only after passing its own reviewed i9 acceptance; if that lands before the preflight is signalled the holder may supersede the candidate, and otherwise it belongs to the next release. Open infrastructure PRs are not waited for.
+
+Gates, with their state in the release's delta:
+1. Every check on the candidate completed without failure.
+2. The paired Benchmark run of v0.5.35 against the candidate: run 51454524005.
+3. The research features' retention notes reviewed (RELEASING section 3.3).
+4. The section 5c sweep on the candidate: bench-recalibrate-0535-retuned, unchanged (docs/journal/2026-12-23-recalibration-0536-registration.md). It does not cover the low-thread choice this release changes; the repeat run in par-fused-lowt-0535-queue does, and is read before the chain is armed.
+5. The section 3.5 preflight against v0.5.35, signalled by the release chain. The chain publishes on a pass, so bench/release-chain.toml is armed last.
+"""
+why = """
+On the i9-10900K, one Wikidata copy takes 0.68, 0.63, 0.58 and 0.85 of the stream decoder's time at 1 to 4 pinned threads, and 0.48 and 0.51 at 2 and 3 unpinned (bench-par-fused-lowt-i9, on 0.5.34's kernels).
+"""
+stop_test = """
+A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or an admitted low-thread placement failing the repeat's frozen rule. Record it and repair or revert; never re-run to chase a pass.
+"""
+done_when = """
+0.5.36 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-23-recalibration-0536-registration.md", "frontier/deltas/2026-12-23-par-fused-lowt-0535-transfer.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3910"]
