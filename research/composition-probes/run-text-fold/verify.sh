@@ -19,7 +19,9 @@ rustc --cfg edge --edition=2021 -C opt-level=2 -C debug-assertions=yes -L depend
 "$root/target/edge-tests"
 rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib tiercheck.rs -o "$root/target/tier-tests"
 "$root/target/tier-tests"
-for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale; do
+rustc --edition=2021 --cfg moving -A dead_code -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib movercheck.rs -o "$root/target/move-tests"
+"$root/target/move-tests"
+for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done

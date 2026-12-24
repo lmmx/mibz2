@@ -120,7 +120,7 @@ impl Wide {
         }
     }
     #[inline(never)]
-    fn build<const B: u32>(&mut self, detail: &Field, n: u32, p: u32) -> bool {
+    fn build<const B: u32, const MOVING: bool>(&mut self, detail: &Field, n: u32, p: u32) -> bool {
         self.f.rows.clear();
         let mut target = 0;
         for mut f in detail.rows.iter().copied() {
@@ -163,6 +163,13 @@ impl Wide {
         } else {
             None
         };
+        if MOVING {
+            self.pieces.push(Word {
+                lo: n,
+                ..Word::default()
+            });
+            return true;
+        }
         self.mask.clear();
         self.mask.resize(n.div_ceil(64) as usize, Mask::default());
         for a in &self.pieces {
@@ -297,7 +304,7 @@ impl<const B: u32, const T: u32> Fold<B, T> {
         ]
     }
     #[inline(never)]
-    pub fn base<const JUMP: bool>(&mut self, r: &[u16], n: u32, p: u32) -> bool {
+    fn gather<const JUMP: bool, const MOVING: bool>(&mut self, r: &[u16], n: u32, p: u32) -> bool {
         if p >= n || n > 900000 || r.len() > n as usize || T < 2 || T > 8 || B < T {
             return false;
         }
@@ -374,12 +381,23 @@ impl<const B: u32, const T: u32> Fold<B, T> {
                 stamp: (r.letter_before & 0xff000000) | (x - y),
             };
         }
-        self.detail.index::<T>(n);
+        if MOVING {
+            self.detail.rows.push(Part {
+                lo: n,
+                hi: n + 1,
+                ..Part::default()
+            });
+        } else {
+            self.detail.index::<T>(n);
+        }
         self.detail.rows[d].stamp = n - self.m;
         true
     }
+    pub fn base<const JUMP: bool>(&mut self, r: &[u16], n: u32, p: u32) -> bool {
+        self.gather::<JUMP, false>(r, n, p)
+    }
     pub fn index<const JUMP: bool>(&mut self, r: &[u16], n: u32, p: u32) -> bool {
-        self.base::<JUMP>(r, n, p) && (!JUMP || self.coarse.build::<B>(&self.detail, n, p))
+        self.base::<JUMP>(r, n, p) && (!JUMP || self.coarse.build::<B, false>(&self.detail, n, p))
     }
     #[inline(never)]
     pub fn trace<const JUMP: bool>(&mut self, r: &[u16], n: u32, p: u32) -> bool {
@@ -427,6 +445,9 @@ impl<const B: u32, const T: u32> Fold<B, T> {
         if !self.trace::<JUMP>(r, n, p) {
             return false;
         }
+        self.publish()
+    }
+    fn publish(&mut self) -> bool {
         self.prog.resize(self.m as usize, 0);
         let mut q = 0;
         for z in &self.equations {
@@ -459,3 +480,11 @@ impl<const B: u32, const T: u32> Fold<B, T> {
         (out, steps)
     }
 }
+
+#[cfg(mov)]
+#[path = "moveoracle.rs"]
+mod moveoracle;
+
+#[cfg(moving)]
+#[path = "mover.rs"]
+pub mod mover;

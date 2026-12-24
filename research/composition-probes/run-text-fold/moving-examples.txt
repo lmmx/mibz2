@@ -1,0 +1,5 @@
+b'nnbaaa' 3 2 2 0 ([(0, 1, 3, b'a', 3, None), (1, 3, 2, b'ana', 3, 1), (4, 6, -4, b'n', 6, None)], [2, 2, 0], [(2, 3, 1, b'anana')], (3, 3, 1, b'')) b'banana'
+b'babaaaa' 0 4 2 1 ([(1, 2, 2, b'a', 5, 1), (2, 3, 2, b'a', 5, 1), (3, 4, 2, b'a', 5, 1), (4, 5, 2, b'a', 5, 1)], [2, 3, 4, 4], [(0, 0, 1, b''), (1, 5, 2, b'aa')], (0, 0, 1, b'')) b'aaabaaa'
+b'baaaaaaaaa' 4 3 2 2 ([(0, 2, 7, b'aaaaaaa', 3, 0), (2, 3, 7, b'aaaaaaa', 3, 0), (7, 9, 1, b'a', 9, None)], [2, 3, 2], [(0, 9, 1, b'aaaaaaaaa')], (4, 9, 1, b'aaaaa')) b'aaaaabaaaa'
+b'aaaa' 2 2 2 1 None b'aaaa'
+118072 sparse move comparisons
