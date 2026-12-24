@@ -1,0 +1,12 @@
+
+running 4 tests
+test cycles ... cycles and widths 135 accepted, 3 checked refusals, 540 walks
+ok
+test exhaustive ... ternary through 8, all primaries, two partitions 147624 walks
+ok
+test invalid_and_reuse ... invalid counts, tilings, widths, primaries, capacity and reuse
+ok
+test overhang ... overhangs 0..126 bytes, two primaries with 256 letters
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.72s

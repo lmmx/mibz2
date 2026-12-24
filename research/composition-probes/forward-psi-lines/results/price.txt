@@ -1,0 +1,35 @@
+text blocks 56 rows 48967240 decoded 48968936
+  base medians {'c': 68.121, 'e': 175.732, 'cw': 68.267, 'ew': 176.345, 'wall': 504.866, 'ce': 243.853, 't': 510} RSS KiB 80400
+  historical medians {'c': 389.718, 'e': 175.214, 'cw': 389.738, 'ew': 180.986, 'wall': 840.592, 'ce': 586.357, 't': 830} RSS KiB 79892
+  historical / stock c 5.7090 [5.2970, 6.1531]
+  historical / stock e 1.0734 [0.8641, 1.3334]
+  historical / stock ce 2.3994 [2.1737, 2.6486]
+  lines span tt reservation saving 31627 64032 0 2349526 0.32826
+  allowance 1.0 E Cmax0 Cmax5 C joint 175.2143 68.6388 43.1388 120.3403 1.2120
+  pressure remaining 38.2984 ms
+  allowance 0.88 E Cmax0 Cmax5 C joint 154.1886 89.6645 64.1645 120.3403 1.1258
+  pressure remaining 59.3241 ms
+  minimum E30 reduction to fit 8.63%
+  span storage joint pressure [True, True, True, True]
+wiki blocks 107 rows 95688265 decoded 97200000
+  base medians {'c': 114.429, 'e': 357.891, 'cw': 116.647, 'ew': 396.495, 'wall': 1029.152, 'ce': 472.32, 't': 950} RSS KiB 141432
+  historical medians {'c': 649.145, 'e': 321.04, 'cw': 651.385, 'ew': 328.725, 'wall': 1459.29, 'ce': 974.258, 't': 1460} RSS KiB 140868
+  historical / stock c 5.5142 [4.5427, 6.6936]
+  historical / stock e 0.9206 [0.6962, 1.2172]
+  historical / stock ce 2.0414 [1.6523, 2.5223]
+  lines span tt reservation saving 31692 66016 376 2354192 0.34188
+  allowance 1.0 E Cmax0 Cmax5 C joint 321.0403 151.2798 103.7798 226.3651 1.1590
+  allowance 0.88 E Cmax0 Cmax5 C joint 282.5155 189.8047 142.3047 226.3651 1.0774
+  minimum E30 reduction to fit 1.32%
+  span storage joint pressure [False, True, True, True]
+pattern blocks 112 rows 100400000 decoded 100400000
+  base medians {'c': 34.56, 'e': 283.594, 'cw': 34.595, 'ew': 284.04, 'wall': 429.608, 'ce': 318.154, 't': 430} RSS KiB 108796
+  historical medians {'c': 41.099, 'e': 256.904, 'cw': 41.085, 'ew': 257.246, 'wall': 420.766, 'ce': 297.623, 't': 420} RSS KiB 108176
+  historical / stock c 1.2559 [0.9118, 1.7299]
+  historical / stock e 0.9240 [0.7407, 1.1527]
+  historical / stock ce 0.9577 [0.7627, 1.2027]
+  lines span tt reservation saving 30673 54496 0 2286562 0.36231
+  allowance 1.0 E Cmax0 Cmax5 C joint 256.9037 61.2501 39.7501 53.4583 0.9755
+  allowance 0.88 E Cmax0 Cmax5 C joint 226.0753 92.0785 70.5785 53.4583 0.8786
+  guard only
+STOP before construction

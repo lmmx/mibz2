@@ -717,7 +717,10 @@ class BlogOnly(unittest.TestCase):
 
 class Classification(unittest.TestCase):
     """ci_scope.py decides, unmodified; the gate only has to put the real diff to it. The paths are
-    the counterexamples found in review of the research and tooling scopes."""
+    the counterexamples found in review of the research and tooling scopes. One needs a live row whose
+    validator names research/cost-map, so the base has that row whatever the queue holds today."""
+
+    ROW = "bench-worker-kernel-stack-i9    master    expect=30m    the row the counterexample was found with\n"
 
     @classmethod
     def setUpClass(cls):
@@ -727,7 +730,11 @@ class Classification(unittest.TestCase):
         cls.git("init", "-q")
         objects = subprocess.check_output(["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"], cwd=ROOT, text=True)
         (cls.repo / ".git/objects/info/alternates").write_text(objects)
-        cls.tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip()
+        cls.git("read-tree", subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip())
+        queue = "bench/workstation-queue.txt"
+        rows = cls.git("cat-file", "-p", f":{queue}") + "\n" + cls.ROW
+        cls.git("update-index", "--cacheinfo", f"100644,{cls.git('hash-object', '-w', '--stdin', stdin=rows)},{queue}")
+        cls.tree = cls.git("write-tree")
         cls.base = cls.commit(cls.tree)
 
     @classmethod
@@ -775,6 +782,12 @@ class Classification(unittest.TestCase):
         for path in ("research/cost-map/plan.py", "research/composition-probes/cycle-tape-emitter-i9/Cargo.toml",
                      "bench/workstation-queue.txt\nsrc/lib.rs"):
             self.assertEqual(self.scope([path]), self.FULL, path)
+
+    def test_only_the_listed_file_of_a_directory_a_live_validator_names_is_left_out(self):
+        page = "research/cost-map/results/stage-pages-data.json"
+        self.assertEqual(self.scope([page]), {"full": False, "submit": False})
+        for path in ("research/cost-map/results/unlisted.json", page + ".bak", "bench/ab-validation-inputs.json"):
+            self.assertEqual(self.scope([page, path]), self.FULL, path)
 
     def test_a_move_counts_at_both_ends(self):
         self.assertEqual(self.scope(move=[("src/lib.rs", "docs/notebook/lib.md")]), self.FULL)
