@@ -14,3 +14,5 @@ unit.write_bytes((here / "observer.rs").read_bytes())
 for name in sys.argv[2:]:
     assert name in {"book", "paid"}
     unit.with_name(name + ".rs").write_bytes((here / (name + ".rs")).read_bytes())
+if "book" in sys.argv:
+    unit.with_name("tables.txt").write_bytes((here / "tables.txt").read_bytes())
