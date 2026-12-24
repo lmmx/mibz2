@@ -1,7 +1,7 @@
 {
- "at": "2026-12-23T22:55:38+00:00",
+ "at": "2026-12-24T00:58:04+00:00",
  "blocked": [],
- "default_head": "3b2a041e64a710b32b90fce4450ea8c9ae9d1a0e",
+ "default_head": "ccd2ea31d56ac5bd2d584c6325c23d8346724087",
  "rows": [
   {
    "gate": "",
@@ -100,20 +100,20 @@
    "recipe": "bench-decode-into-r5-i9"
   },
   {
-   "gate": "claim",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "7e5f5508a724d25fe9828d8067ccd0dd7a322800",
    "recipe": "bench-front-ranks-i9"
   },
   {
-   "gate": "claim",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "37026838bafbb0fde2beec2aa189aace961ba73f",
    "recipe": "bench-contiguous-large-output-i9"
   },
   {
-   "gate": "lease",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "2d864b5a9e87aac31f36efa6333361f2b6b4a94a",
    "recipe": "bench-stream-source-pool-i9"
   }
