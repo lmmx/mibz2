@@ -1,0 +1,14 @@
+# cmd: CSP_STATS=1 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/wikidata.bz2 L 1
+# bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+{"file":"corpora/wikidata.bz2","tier":"L","depth":4,"every":1,"programs":233,"blocks":233,"bytes":209691304,"n":209697662,"records":16320934,"capture_ms":359.9,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":178.2600,"plan_ms":37.0769,"finish_ms":141.1831,"wall_ms":319.6876,"minflt":52737,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":175.7443,"plan_ms":38.6474,"finish_ms":137.0969,"wall_ms":316.3741,"minflt":52470,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":167.5267,"plan_ms":39.9453,"finish_ms":127.5814,"wall_ms":305.2092,"minflt":52406,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":141.8014,"plan_ms":27.9709,"finish_ms":113.8305,"wall_ms":248.7114,"minflt":51196,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":141.0622,"plan_ms":27.4815,"finish_ms":113.5807,"wall_ms":246.3511,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":135.4065,"plan_ms":29.3155,"finish_ms":106.0910,"wall_ms":239.4677,"minflt":51221,"hash":"7f50c5945f078952","bad":0}
+# shipped  timed   141.801 ms (plan    27.971, finish   113.830) median of 1
+# aa       timed   141.062 ms (plan    27.482, finish   113.581) median of 1  ratio 0.9948 [NaN, NaN]  plan 0.9825 [NaN, NaN]  finish 0.9978 [NaN, NaN]
+# cand     timed   135.407 ms (plan    29.316, finish   106.091) median of 1  ratio 0.9549 [NaN, NaN]  plan 1.0481 [NaN, NaN]  finish 0.9320 [NaN, NaN]
+# csp-stats chases 466 by_bits[17..=20] [372, 92, 0, 0] other_bits 2 max_long 535 max_inline 3089 csp 466 shipped 0 (forced 0) finishes 466 portable 0 exact_start 0 guard_fails 466 by_batch_slot [136, 130, 82, 118] by_page_place[first,middle,last] [6, 334, 126] by_tenth [0, 0, 0, 0, 0, 0, 0, 0, 0, 466] tail_codes 3270
+# exit 0

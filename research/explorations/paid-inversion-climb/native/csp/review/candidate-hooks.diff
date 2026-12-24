@@ -1,0 +1,93 @@
+--- cand-csp-final/src/open/hole_replay/candidate.rs
++++ cand-csp-review/src/open/hole_replay/candidate.rs
+@@ -31,6 +31,13 @@
+ use super::{Block, Hole, Shipped, Slot};
+ use crate::{crc, Kernels};
+ 
++// reviewer's test mode (review copy only)
++mod review;
++#[inline(always)]
++fn mutant() -> u32 {
++    review::MUT.load(std::sync::atomic::Ordering::Relaxed)
++}
++
+ // out_tail_tour's and program's constants (private there)
+ const N: usize = 96;
+ const LANES: usize = 8;
+@@ -192,6 +199,12 @@
+ 
+ impl Default for Candidate {
+     fn default() -> Self {
++        if std::env::var_os("CSP_REVIEW_SYNTH").is_some()
++            && !review::STARTED.swap(true, std::sync::atomic::Ordering::SeqCst)
++        {
++            review::synth();
++            std::process::exit(0);
++        }
+         Candidate {
+             inner: Shipped::default(),
+             pi: Pi {
+@@ -207,6 +220,7 @@
+ 
+ impl Drop for Candidate {
+     fn drop(&mut self) {
++        review::report();
+         if self.test.stats {
+             let s = &self.stats;
+             eprintln!(
+@@ -488,6 +502,9 @@
+             emit_csp_portable(s, dst, k, glim, exact, &mut tr)
+         };
+         self.stats.note(&tr, limit);
++        if let Some(n) = review::real_limit() {
++            review::real(s, dst, k, got, n);
++        }
+         got
+     }
+ }
+@@ -680,7 +697,7 @@
+                     // SAFETY: `base` is `dst`'s `limit` bytes; no other access to them is live
+                     let out = unsafe { std::slice::from_raw_parts_mut(base, limit) };
+                     d = exact_codes(s, &page[placed * 2..words * 2], out, d)?;
+-                } else if bt.n == BATCH || d - at >= TILE {
++                } else if bt.n == BATCH || (d - at >= TILE && mutant() != 4) {
+                     // SAFETY: as above
+                     unsafe { fill_batch::<AVX2>(&bt, &tb) };
+                     bt.n = 0;
+@@ -838,7 +855,7 @@
+                 let p3 = p2.wrapping_add(adv(a0, v2));
+                 (p1, p2, p3, p3.wrapping_add(adv(a0, v3)))
+             };
+-            if p4 > gend {
++            if p4 > if mutant() == 2 { gend.wrapping_add(1) } else { gend } {
+                 return (p, j);
+             }
+             // SAFETY: `p <= p1 <= p2 <= p3 <= p4 <= gend`, so each 16 B store ends at or
+@@ -871,7 +888,7 @@
+         // SAFETY: `j` is a multiple of 4 below `cnt <= 256`, so `j + 2 < 256`: inside the page
+         let (v0, w1, w2) = unsafe { (code(t, j), code(t, j + 1), code(t, j + 2)) };
+         // a value past `cnt` (stale) is replaced by the dummy
+-        let v1 = if r > 1 { w1 } else { 0 };
++        let v1 = if r > 1 || mutant() == 5 { w1 } else { 0 };
+         let v2 = if r > 2 { w2 } else { 0 };
+         // SAFETY: `v0` and the kept values are below `cnt` (the precondition), 0 is the dummy
+         let (p1, p2, p3) = unsafe {
+@@ -897,6 +914,9 @@
+ /// The LONG bits of a mask word whose codes start at `lo`, for a page that placed `placed`
+ #[inline(always)]
+ fn keep(placed: usize, lo: usize) -> u64 {
++    if mutant() == 1 {
++        return !0;
++    }
+     let r = placed.saturating_sub(lo);
+     if r >= 64 {
+         !0
+@@ -1088,7 +1108,7 @@
+     // SAFETY (all pieces): each lies in `[0, len)` of both words (`len > 16`)
+     unsafe {
+         if len <= 64 {
+-            let a = len.min(32) - 16;
++            let a = len.min(32) - 16 + usize::from(mutant() == 3);
+             let b = len.min(48) - 16;
+             let c = len - 16;
+             let x = s.add(a).cast::<[u8; 16]>().read_unaligned();

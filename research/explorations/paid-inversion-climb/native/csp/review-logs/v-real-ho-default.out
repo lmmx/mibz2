@@ -1,0 +1,11 @@
+# cmd: CSP_REVIEW_REAL=1001 /home/user/scratch/pic/kernel/cand-csp-review/hole_replay-review corpora/pic-distinct-heldout.bz2 L 1   (round lines dropped)
+# bin sha256: 3f30ea15afaf8b43ef485f4a0d054eedf6c56c48d51b984e45f3190024fb8138 (review mode without the mutant switches; review.rs before MUT was added)
+{"file":"corpora/pic-distinct-heldout.bz2","tier":"L","depth":4,"every":1,"programs":1001,"blocks":1001,"bytes":900896925,"n":900844243,"records":123023162,"capture_ms":2035.2,"vm_pages":false}
+# shipped  timed   973.167 ms (plan   248.387, finish   724.780) median of 1
+# aa       timed   895.117 ms (plan   224.617, finish   670.499) median of 1  ratio 0.9198 [NaN, NaN]  plan 0.9043 [NaN, NaN]  finish 0.9251 [NaN, NaN]
+# cand     timed   884.104 ms (plan   258.020, finish   626.085) median of 1  ratio 0.9085 [NaN, NaN]  plan 1.0388 [NaN, NaN]  finish 0.8638 [NaN, NaN]
+# review real: finishes 2002 checked 1001 (shipped path 0), tables 1001, references 1001, guard sweeps 1001, mutated programs 4004 (10211927393 B), cases 211211, FAILURES 0
+
+real	7m11.771s
+user	6m57.947s
+sys	0m13.209s

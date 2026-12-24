@@ -1,0 +1,14 @@
+# cmd: CSP_STATS=1 CSP_FORCE_GUARD=16 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/pic-distinct-heldout.bz2 L 1
+# bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+{"file":"corpora/pic-distinct-heldout.bz2","tier":"L","depth":4,"every":1,"programs":1001,"blocks":1001,"bytes":900896925,"n":900844243,"records":123023162,"capture_ms":2170.7,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":816.6937,"plan_ms":203.1780,"finish_ms":613.5157,"wall_ms":1479.9103,"minflt":221865,"hash":"eb6d9a315322e51c","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":786.5082,"plan_ms":196.2586,"finish_ms":590.2496,"wall_ms":1433.2394,"minflt":221270,"hash":"eb6d9a315322e51c","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":1384.6683,"plan_ms":229.3131,"finish_ms":1155.3552,"wall_ms":2055.9034,"minflt":221226,"hash":"eb6d9a315322e51c","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":794.8245,"plan_ms":197.1477,"finish_ms":597.6768,"wall_ms":1446.5725,"minflt":219946,"hash":"eb6d9a315322e51c","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":798.9006,"plan_ms":195.8330,"finish_ms":603.0676,"wall_ms":1448.9340,"minflt":219946,"hash":"eb6d9a315322e51c","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":1357.7236,"plan_ms":224.8668,"finish_ms":1132.8567,"wall_ms":2011.1650,"minflt":219946,"hash":"eb6d9a315322e51c","bad":0}
+# shipped  timed   794.825 ms (plan   197.148, finish   597.677) median of 1
+# aa       timed   798.901 ms (plan   195.833, finish   603.068) median of 1  ratio 1.0051 [NaN, NaN]  plan 0.9933 [NaN, NaN]  finish 1.0090 [NaN, NaN]
+# cand     timed  1357.724 ms (plan   224.867, finish  1132.857) median of 1  ratio 1.7082 [NaN, NaN]  plan 1.1406 [NaN, NaN]  finish 1.8954 [NaN, NaN]
+# csp-stats chases 2002 by_bits[17..=20] [28, 1974, 0, 0] other_bits 0 max_long 716 max_inline 3965 csp 2002 shipped 0 (forced 0) finishes 2002 portable 0 exact_start 261 guard_fails 1741 by_batch_slot [688, 373, 361, 319] by_page_place[first,middle,last] [288, 1405, 48] by_tenth [580, 114, 99, 96, 85, 92, 105, 91, 102, 377] tail_codes 250323861
+# exit 0

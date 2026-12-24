@@ -1,0 +1,14 @@
+# cmd: CSP_STATS=1 CSP_FORCE_GENERIC=1 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/pic-distinct-heldout.bz2 L 1
+# bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+{"file":"corpora/pic-distinct-heldout.bz2","tier":"L","depth":4,"every":1,"programs":1001,"blocks":1001,"bytes":900896925,"n":900844243,"records":123023162,"capture_ms":2568.7,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":970.0032,"plan_ms":246.7951,"finish_ms":723.2082,"wall_ms":1745.2667,"minflt":221865,"hash":"eb6d9a315322e51c","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":901.2060,"plan_ms":226.9449,"finish_ms":674.2611,"wall_ms":1597.1080,"minflt":221270,"hash":"eb6d9a315322e51c","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":921.6262,"plan_ms":275.6947,"finish_ms":645.9315,"wall_ms":1630.8589,"minflt":221226,"hash":"eb6d9a315322e51c","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":893.1886,"plan_ms":222.7651,"finish_ms":670.4235,"wall_ms":1583.4528,"minflt":219946,"hash":"eb6d9a315322e51c","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":918.3191,"plan_ms":227.7774,"finish_ms":690.5417,"wall_ms":1614.2405,"minflt":219946,"hash":"eb6d9a315322e51c","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":874.9430,"plan_ms":258.2357,"finish_ms":616.7073,"wall_ms":1562.9981,"minflt":219946,"hash":"eb6d9a315322e51c","bad":0}
+# shipped  timed   893.189 ms (plan   222.765, finish   670.423) median of 1
+# aa       timed   918.319 ms (plan   227.777, finish   690.542) median of 1  ratio 1.0281 [NaN, NaN]  plan 1.0225 [NaN, NaN]  finish 1.0300 [NaN, NaN]
+# cand     timed   874.943 ms (plan   258.236, finish   616.707) median of 1  ratio 0.9796 [NaN, NaN]  plan 1.1592 [NaN, NaN]  finish 0.9199 [NaN, NaN]
+# csp-stats chases 2002 by_bits[17..=20] [28, 1974, 0, 0] other_bits 0 max_long 716 max_inline 3965 csp 2002 shipped 0 (forced 0) finishes 2002 portable 0 exact_start 0 guard_fails 2002 by_batch_slot [602, 502, 490, 408] by_page_place[first,middle,last] [34, 1686, 282] by_tenth [0, 0, 0, 0, 0, 0, 0, 0, 0, 2002] tail_codes 16458
+# exit 0

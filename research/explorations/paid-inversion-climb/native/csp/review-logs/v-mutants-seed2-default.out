@@ -1,0 +1,59 @@
+# cmd: for m in 0 1 2 3 4 5: CSP_REVIEW_MUTANT=$m CSP_REVIEW_SYNTH=2 /home/user/scratch/pic/kernel/cand-csp-review/hole_replay-mutants-default corpora/wikidata.bz2 L 1   (exit 139 = SIGSEGV)
+# bin sha256: d0f13f3e1761196e702a39fc0f9aafcd83ef3c2fd1fc30a13a409e32f44bfa97
+== mutant 0
+synth mixed: programs 300 (refused 0), output 71138521 B, cases 58608, guard failures 52889, exact-path runs 319, FAILURES 0
+synth dense-long: programs 200 (refused 0), output 23850710 B, cases 32470, guard failures 28657, exact-path runs 213, FAILURES 0
+synth zero-heavy: programs 200 (refused 0), output 13652911 B, cases 26288, guard failures 22475, exact-path runs 213, FAILURES 0
+synth tiny: programs 3000 (refused 0), output 626666 B, cases 814920, guard failures 755876, exact-path runs 6000, FAILURES 0
+synth size-limit: programs 12 (refused 0), output 7651732 B, cases 2530, guard failures 2301, exact-path runs 13, FAILURES 0
+synth boundary-groups: programs 300 (refused 0), output 10557212 B, cases 125348, guard failures 119348, exact-path runs 600, FAILURES 0
+class limits: cases 582, FAILURES 0
+pi states: cases 400, FAILURES 0
+synth total (seed 2, avx2 true): cases 1061146, FAILURES 0
+exit 0
+== mutant 1
+exit 139
+== mutant 2
+synth mixed: programs 300 (refused 0), output 71138521 B, cases 58608, guard failures 52889, exact-path runs 319, FAILURES 118
+synth dense-long: programs 200 (refused 0), output 23850710 B, cases 32470, guard failures 28657, exact-path runs 213, FAILURES 0
+synth zero-heavy: programs 200 (refused 0), output 13652911 B, cases 26288, guard failures 22475, exact-path runs 213, FAILURES 253
+synth tiny: programs 3000 (refused 0), output 626666 B, cases 814920, guard failures 755876, exact-path runs 6000, FAILURES 763
+synth size-limit: programs 12 (refused 0), output 7651732 B, cases 2530, guard failures 2301, exact-path runs 13, FAILURES 0
+synth boundary-groups: programs 300 (refused 0), output 10557212 B, cases 125348, guard failures 119348, exact-path runs 600, FAILURES 193
+class limits: cases 582, FAILURES 2
+pi states: cases 400, FAILURES 0
+synth total (seed 2, avx2 true): cases 1061146, FAILURES 1329
+exit 0
+== mutant 3
+synth mixed: programs 300 (refused 0), output 71138521 B, cases 58608, guard failures 52889, exact-path runs 319, FAILURES 52141
+synth dense-long: programs 200 (refused 0), output 23850710 B, cases 32470, guard failures 28657, exact-path runs 213, FAILURES 28230
+synth zero-heavy: programs 200 (refused 0), output 13652911 B, cases 26288, guard failures 22475, exact-path runs 213, FAILURES 22130
+synth tiny: programs 3000 (refused 0), output 626666 B, cases 814920, guard failures 755876, exact-path runs 6000, FAILURES 583639
+synth size-limit: programs 12 (refused 0), output 7651732 B, cases 2530, guard failures 2301, exact-path runs 13, FAILURES 2060
+synth boundary-groups: programs 300 (refused 0), output 10557212 B, cases 125348, guard failures 119348, exact-path runs 600, FAILURES 118900
+class limits: cases 582, FAILURES 450
+pi states: cases 400, FAILURES 0
+synth total (seed 2, avx2 true): cases 1061146, FAILURES 807550
+exit 0
+== mutant 4
+synth mixed: programs 300 (refused 0), output 71138521 B, cases 58608, guard failures 52889, exact-path runs 319, FAILURES 43454
+synth dense-long: programs 200 (refused 0), output 23850710 B, cases 32470, guard failures 28657, exact-path runs 213, FAILURES 18353
+synth zero-heavy: programs 200 (refused 0), output 13652911 B, cases 26288, guard failures 22475, exact-path runs 213, FAILURES 10614
+synth tiny: programs 3000 (refused 0), output 626666 B, cases 814920, guard failures 755876, exact-path runs 6000, FAILURES 0
+synth size-limit: programs 12 (refused 0), output 7651732 B, cases 2530, guard failures 2301, exact-path runs 13, FAILURES 961
+synth boundary-groups: programs 300 (refused 0), output 10557212 B, cases 125348, guard failures 119348, exact-path runs 600, FAILURES 45570
+class limits: cases 582, FAILURES 181
+pi states: cases 400, FAILURES 0
+synth total (seed 2, avx2 true): cases 1061146, FAILURES 119133
+exit 0
+== mutant 5
+synth mixed: programs 300 (refused 0), output 71138521 B, cases 58608, guard failures 52889, exact-path runs 319, FAILURES 26944
+synth dense-long: programs 200 (refused 0), output 23850710 B, cases 32470, guard failures 28657, exact-path runs 213, FAILURES 9230
+synth zero-heavy: programs 200 (refused 0), output 13652911 B, cases 26288, guard failures 22475, exact-path runs 213, FAILURES 6732
+synth tiny: programs 3000 (refused 0), output 626666 B, cases 814920, guard failures 755876, exact-path runs 6000, FAILURES 202955
+synth size-limit: programs 12 (refused 0), output 7651732 B, cases 2530, guard failures 2301, exact-path runs 13, FAILURES 357
+synth boundary-groups: programs 300 (refused 0), output 10557212 B, cases 125348, guard failures 119348, exact-path runs 600, FAILURES 22204
+class limits: cases 582, FAILURES 158
+pi states: cases 400, FAILURES 0
+synth total (seed 2, avx2 true): cases 1061146, FAILURES 268580
+exit 0

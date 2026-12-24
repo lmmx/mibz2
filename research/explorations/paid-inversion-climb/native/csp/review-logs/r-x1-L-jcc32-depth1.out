@@ -1,0 +1,13 @@
+# cmd:  /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-jcc32 corpora/wikidata.bz2 L 1 --depth 1
+# bin sha256: 803f37bc167408464773c5dcf2659796c04687a2feab23b7bcdcc1ed1a186f07
+{"file":"corpora/wikidata.bz2","tier":"L","depth":1,"every":1,"programs":233,"blocks":233,"bytes":209691304,"n":209697662,"records":16320934,"capture_ms":343.4,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":151.7224,"plan_ms":30.0309,"finish_ms":121.6915,"wall_ms":275.4491,"minflt":52018,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":138.3581,"plan_ms":26.9690,"finish_ms":111.3891,"wall_ms":246.2433,"minflt":51956,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":128.5433,"plan_ms":26.7751,"finish_ms":101.7682,"wall_ms":234.1808,"minflt":52056,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":135.1916,"plan_ms":25.6244,"finish_ms":109.5672,"wall_ms":244.0147,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":144.1138,"plan_ms":27.4155,"finish_ms":116.6983,"wall_ms":259.0465,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":137.4023,"plan_ms":29.7075,"finish_ms":107.6949,"wall_ms":249.8084,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+# shipped  timed   135.192 ms (plan    25.624, finish   109.567) median of 1
+# aa       timed   144.114 ms (plan    27.415, finish   116.698) median of 1  ratio 1.0660 [NaN, NaN]  plan 1.0699 [NaN, NaN]  finish 1.0651 [NaN, NaN]
+# cand     timed   137.402 ms (plan    29.707, finish   107.695) median of 1  ratio 1.0164 [NaN, NaN]  plan 1.1593 [NaN, NaN]  finish 0.9829 [NaN, NaN]
+# exit 0

@@ -1,0 +1,14 @@
+# cmd: CSP_REVIEW_SYNTH=3:2 /home/user/scratch/pic/kernel/cand-csp-review/hole_replay-mutants-jcc32 corpora/wikidata.bz2 L 1
+# bin sha256: 9e2593f3f8dd899c5bc0ba445db639a4081bf65f290789f0165d756c82bfb106
+{"file":"corpora/wikidata.bz2","tier":"L","depth":4,"every":1,"programs":233,"blocks":233,"bytes":209691304,"n":209697662,"records":16320934,"capture_ms":357.2,"vm_pages":false}
+# review mutant 0
+# review synth mixed: programs 600 (refused 0), output 129193228 B, cases 109224, guard failures 97786, exact-path runs 638, FAILURES 0
+# review synth dense-long: programs 400 (refused 0), output 44290351 B, cases 61691, guard failures 54065, exact-path runs 426, FAILURES 0
+# review synth zero-heavy: programs 400 (refused 0), output 24492165 B, cases 53287, guard failures 45667, exact-path runs 426, FAILURES 0
+# review synth tiny: programs 6000 (refused 0), output 1276892 B, cases 1648370, guard failures 1530094, exact-path runs 12000, FAILURES 0
+# review synth size-limit: programs 24 (refused 0), output 14545540 B, cases 6120, guard failures 5667, exact-path runs 27, FAILURES 0
+# review synth boundary-groups: programs 600 (refused 0), output 20276981 B, cases 248166, guard failures 236172, exact-path runs 1200, FAILURES 0
+# review class limits: cases 558, FAILURES 0
+# review pi states: cases 400, FAILURES 0
+# review synth total (seed 3, avx2 true): cases 2127816, FAILURES 0
+# exit 0
