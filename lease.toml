@@ -11,4 +11,4 @@ question = "On fallback blocks (r/n >= 0.21), can the MTF front write the backwa
 draws_on = ["research/composition-probes/tiled-lf16@9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab", "2af3efaa93f1501b04a5cd960379ac276a09ebea:research/composition-probes/enwiki-fallback-route/README.md"]
 checkpoint = "claude/project-thread-t21e1v"
 base = "9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab"
-released = false
+released = true
