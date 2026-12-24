@@ -42,3 +42,13 @@ Prior evidence against: an oracle with every length given, but still collecting 
 [0.938, 1.001] and 1.004 [0.971, 1.038] (`local-finish-schedule`).
 
 Budget: this VM, half a day. No i9 run.
+
+## Added after steps 1 and 2 and the rescue, before the tape arm is timed
+
+The byte count shows `Program::record` zero-filling its page tape on 186 of 233 full blocks of
+`wikidata.bz2` (40 MB): a runt decoded into the same buffer truncates it, and the next full block
+grows it again. Arm 5 gives the tape its own vector, so its length survives a runt.
+
+- Go on only if the summed block time falls with a 95% interval wholly below 1 on `wikidata.bz2`,
+  and the held-out chunks, which have few runts, show no resolved loss. 4 workers, 60 rotated pairs.
+- Predicted: 0.992 on `wikidata.bz2` (0.985 to 0.998), 1.000 on held-out chunks.
