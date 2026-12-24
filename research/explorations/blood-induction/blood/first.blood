@@ -1,0 +1,48 @@
+namespace induct
+
+// The port as first written, kept as an arm: a slice arena, checked arithmetic in the join, and
+// the `Tape` value handed whole to the cold path. `v6.blood` is the same loop after reading the
+// machine code.
+
+@cold
+priv fn join_long_first(mut v: [u8], tape: Tape, x: u32, y: u32) -> (u32, Tape) {
+    let m = length_of(v, x)
+    let n = length_of(v, y)
+    let len = m + n
+    let prefix: u32 = if len >= ESCAPE { 4 } else { 0 }
+    let p = tape.stop + prefix
+    if p + len > tape.limit { return (0, Tape { failed: true, ..tape }) }
+    if prefix != 0 {
+        for i in 0u32..4 { v[(tape.stop + i).to_u64()] = (len >> (8 * i)).to_u8() }
+    }
+    v.copy_within(p.to_u64(), (x & OFFSET).to_u64(), m.to_u64())
+    v.copy_within((p + m).to_u64(), (y & OFFSET).to_u64(), n.to_u64())
+    let short = if len < ESCAPE { len } else { ESCAPE }
+    (short << 19 | p, Tape { stop: p + len, ..tape })
+}
+
+@inline(always)
+priv fn join_first(mut v: [u8], mut tape: Tape, x: u32, y: u32) -> u32 {
+    if x == 0 { return y }
+    if y == 0 { return x }
+    let m = x >> 19
+    let n = y >> 19
+    let p = tape.stop
+    let end = p + m + n
+    if m <= 16 && n <= 16 && end <= tape.limit {
+        let a = std.simd.u8x16.load_slice(v, (x & OFFSET).to_u64())
+        let b = std.simd.u8x16.load_slice(v, (y & OFFSET).to_u64())
+        std.simd.u8x16.store_slice(a, mut v, p.to_u64())
+        std.simd.u8x16.store_slice(b, mut v, (p + m).to_u64())
+        tape.stop = end
+        return (m + n) << 19 | p
+    }
+    let (word, after) = join_long_first(mut v, tape, x, y)
+    tape = after
+    word
+}
+
+@inline(never) @overflow(wrap)
+priv fn v6_first(mut a: [Node], mut v: [u8], limit: u32, rows: u32) -> Outcome {
+    induce_v6(mut a, limit, rows, { mut tape, x, y => join_first(mut v, mut tape, x, y) })
+}

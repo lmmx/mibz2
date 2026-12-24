@@ -1,0 +1,5 @@
+Package {
+    name: "induct"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["bl_*"] }
+}

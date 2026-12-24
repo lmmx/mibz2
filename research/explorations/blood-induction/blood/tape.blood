@@ -1,0 +1,93 @@
+namespace induct
+
+priv fn length_of(v: [u8], word: u32) -> u32 {
+    let n = word >> 19
+    if n < ESCAPE { return n }
+    let at = (word & OFFSET).to_u64()
+    v[at - 4].to_u32() | v[at - 3].to_u32() << 8 | v[at - 2].to_u32() << 16 | v[at - 1].to_u32() << 24
+}
+
+/// `len` bytes from `from` to `at`, 32 at a time: the two do not overlap, and there are 32
+/// readable and writable bytes at each even when `len` is less. `std.slice.copy_within` is a
+/// byte loop.
+@overflow(wrap)
+priv fn copy32(mut v: [u8], at: u64, from: u64, len: u64) {
+    let last = if len > 32 { len - 32 } else { 0 }
+    let i: u64 = 0
+    while i < last {
+        std.simd.u8x32.store_slice(std.simd.u8x32.load_slice(v, from + i), mut v, at + i)
+        i += 32
+    }
+    std.simd.u8x32.store_slice(std.simd.u8x32.load_slice(v, from + last), mut v, at + last)
+}
+
+/// Words too long for the inline join, or a tape too full for it: the word and the tape's new
+/// end, or `.None` when it does not fit. Scalars in, so the caller's `Tape` stays in registers.
+@cold @overflow(wrap)
+priv fn join_long(mut v: [u8], stop: u32, limit: u32, x: u32, y: u32) -> Option<(u32, u32)> {
+    let m = length_of(v, x)
+    let n = length_of(v, y)
+    let len = m + n
+    let prefix: u32 = if len >= ESCAPE { 4 } else { 0 }
+    let p = stop + prefix
+    if p + len > limit { return .None }
+    if prefix != 0 {
+        for i in 0u32..4 { v[(stop + i).to_u64()] = (len >> (8 * i)).to_u8() }
+    }
+    copy32(mut v, p.to_u64(), (x & OFFSET).to_u64(), m.to_u64())
+    copy32(mut v, (p + m).to_u64(), (y & OFFSET).to_u64(), n.to_u64())
+    let short = if len < ESCAPE { len } else { ESCAPE }
+    .Some((short << 19 | p, p + len))
+}
+
+/// The word `x` then `y`, written at the tape's end with 16-byte copies.
+@inline(always) @overflow(wrap)
+priv fn join16(mut v: [u8], mut tape: Tape, x: u32, y: u32) -> u32 {
+    if x == 0 { return y }
+    if y == 0 { return x }
+    let m = x >> 19
+    let n = y >> 19
+    let p = tape.stop
+    let end = p + m + n
+    if m <= 16 && n <= 16 && end <= tape.limit {
+        let a = std.simd.u8x16.load_slice(v, (x & OFFSET).to_u64())
+        let b = std.simd.u8x16.load_slice(v, (y & OFFSET).to_u64())
+        std.simd.u8x16.store_slice(a, mut v, p.to_u64())
+        std.simd.u8x16.store_slice(b, mut v, (p + m).to_u64())
+        tape.stop = end
+        return (m + n) << 19 | p
+    }
+    if join_long(mut v, tape.stop, tape.limit, x, y) is .Some(made) {
+        tape.stop = made.1
+        made.0
+    } else {
+        tape.failed = true
+        0
+    }
+}
+
+/// The word `x` then `y`, written at the tape's end with 32-byte copies.
+@inline(always) @overflow(wrap)
+priv fn join32(mut v: [u8], mut tape: Tape, x: u32, y: u32) -> u32 {
+    if x == 0 { return y }
+    if y == 0 { return x }
+    let m = x >> 19
+    let n = y >> 19
+    let p = tape.stop
+    let end = p + m + n
+    if m <= 32 && n <= 32 && end <= tape.limit {
+        let a = std.simd.u8x32.load_slice(v, (x & OFFSET).to_u64())
+        let b = std.simd.u8x32.load_slice(v, (y & OFFSET).to_u64())
+        std.simd.u8x32.store_slice(a, mut v, p.to_u64())
+        std.simd.u8x32.store_slice(b, mut v, (p + m).to_u64())
+        tape.stop = end
+        return (m + n) << 19 | p
+    }
+    if join_long(mut v, tape.stop, tape.limit, x, y) is .Some(made) {
+        tape.stop = made.1
+        made.0
+    } else {
+        tape.failed = true
+        0
+    }
+}

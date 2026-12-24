@@ -1,0 +1,94 @@
+namespace induct
+
+/// The last piece of one order as mibz2's `eliminate_narrow` holds it: a copy of its width and
+/// word, its links still in the arena.
+@derive(Copy)
+struct Held {
+    id: u16
+    width: u32
+    word: u32
+}
+
+@inline(always)
+priv fn hold(a: [Node], id: u16) -> Held {
+    Held { id, width: a[id.to_u64()].width, word: a[id.to_u64()].word }
+}
+
+@inline(always)
+priv fn put_back(mut a: [Node], t: Held) {
+    a[t.id.to_u64()].width = t.width
+    a[t.id.to_u64()].word = t.word
+}
+
+/// Move the last piece of an order, `t`, to right after `at`; what was before `t`, and whether
+/// `t` is last again.
+@inline(always)
+priv fn move_after(mut a: [Node], side: u64, t: u16, at: u16) -> (u16, bool) {
+    let before = a[t.to_u64()].side[side].prev
+    a[before.to_u64()].side[side].next = 0
+    let next = a[at.to_u64()].side[side].next
+    a[t.to_u64()].side[side].prev = at
+    a[t.to_u64()].side[side].next = next
+    a[at.to_u64()].side[side].next = t
+    a[next.to_u64()].side[side].prev = t
+    (before, next == 0)
+}
+
+/// `eliminate_narrow`, statement for statement.
+@inline(always) @overflow(wrap)
+priv fn induce_v6(mut a: [Node], limit: u32, rows: u32, join: (mut Tape, u32, u32) -> u32) -> Outcome {
+    let left = rows
+    let steps: u32 = 0
+    let tape = Tape { stop: TAPE_START, limit, failed: false }
+    let x = hold(a, a[0].side[TOP].prev)
+    let y = hold(a, a[0].side[BOT].prev)
+    while left != 0 && !tape.failed {
+        let w = if x.width < y.width { x.width } else { y.width }
+        if w - 1 >= left { break }
+        left -= w
+        steps += 1
+        if x.id == y.id {
+            let px = a[x.id.to_u64()].side[TOP].prev
+            let py = a[x.id.to_u64()].side[BOT].prev
+            a[px.to_u64()].side[TOP].next = 0
+            a[py.to_u64()].side[BOT].next = 0
+            x = hold(a, px)
+            y = hold(a, py)
+            continue
+        }
+        let word = join(mut tape, x.word, y.word)
+        if x.width < y.width {
+            y.width -= x.width
+            x.word = word
+            let (before, last) = move_after(mut a, TOP, x.id, y.id)
+            put_back(mut a, x)
+            if !last { x = hold(a, before) }
+        } else if x.width > y.width {
+            x.width -= y.width
+            y.word = word
+            let (before, last) = move_after(mut a, BOT, y.id, x.id)
+            put_back(mut a, y)
+            if !last { y = hold(a, before) }
+        } else {
+            let px = a[x.id.to_u64()].side[TOP].prev
+            a[px.to_u64()].side[TOP].next = 0
+            let prev = a[y.id.to_u64()].side[TOP].prev
+            let next = a[y.id.to_u64()].side[TOP].next
+            a[x.id.to_u64()].side[TOP].prev = prev
+            a[x.id.to_u64()].side[TOP].next = next
+            a[prev.to_u64()].side[TOP].next = x.id
+            a[next.to_u64()].side[TOP].prev = x.id
+            let py = a[y.id.to_u64()].side[BOT].prev
+            a[py.to_u64()].side[BOT].next = 0
+            x.word = word
+            put_back(mut a, x)
+            if next != 0 { x = hold(a, px) }
+            y = hold(a, py)
+        }
+    }
+    a[0].side[TOP].prev = x.id
+    a[0].side[BOT].prev = y.id
+    if x.id != 0 { a[x.id.to_u64()].width = x.width }
+    if y.id != 0 { a[y.id.to_u64()].width = y.width }
+    Outcome { left, steps, stop: tape.stop, failed: if tape.failed { 1 } else { 0 } }
+}

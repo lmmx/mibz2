@@ -1,0 +1,125 @@
+namespace induct
+
+/// A thick run of the column: where it starts, how many thin rows of its byte come before it,
+/// and its width over its byte.
+@repr(C) @derive(Copy)
+pub struct Strip {
+    pub start: u32
+    pub thin_before: u32
+    pub width_byte: u32
+}
+
+/// A strip in image order: its rank among the thin rows, and its node.
+@repr(C) @derive(Copy)
+pub struct Image {
+    pub rank: u32
+    pub id: u32
+}
+
+@repr(C) @derive(Copy)
+pub struct Built {
+    pub nodes: u32
+    pub widest: u32
+    pub limit: u32
+}
+
+/// The bottom order as it is appended to: its last piece and the one before, whose links are
+/// written when the next piece arrives.
+@derive(Copy)
+struct Chain {
+    prev: u16
+    tail: u16
+}
+
+@overflow(wrap)
+priv fn starts(counts: [u32]) -> [u32; 256] requires counts.len() == 256 {
+    let at: [u32; 256] = [0; 256]
+    let sum: u32 = 0
+    for c in 0..256 {
+        at[c] = sum
+        sum += counts[c]
+    }
+    at
+}
+
+@inline(always)
+priv fn append(mut a: [Node], mut chain: Chain, id: u16) {
+    a[chain.tail.to_u64()].side[BOT] = Link { prev: chain.prev, next: id }
+    chain = Chain { prev: chain.tail, tail: id }
+}
+
+/// A new node after `last`, the provisional neighbour of `last + 1` in the top order.
+@inline(always) @overflow(wrap)
+priv fn emit(mut a: [Node], mut last: u16, mut widest: u32, width: u32, word: u32) {
+    let id = last + 1
+    a[id.to_u64()] = Node { side: [Link { prev: last, next: id + 1 }, Link { prev: 0, next: 0 }], width, word }
+    if width > widest { widest = width }
+    last = id
+}
+
+/// The exchange of the block's thick strips on retained ranks (mibz2's
+/// `rank_nodes_from_edges`): strips and gaps in column order, then the image's gaps.
+@inline(always) @overflow(wrap)
+priv fn construct(rows: u32, kept: u32, thin: [u32], thick: [u32], strips: [Strip], mut image: [Image], mut a: [Node], mut v: [u8]) -> Built
+    requires thin.len() == 256 && thick.len() == 256
+{
+    assert strips.len() <= 21844 && image.len() == strips.len() && kept > 0 && v.len() >= 4128
+    let limit = std.num.min(v.len() - 32, 524288).to_u32()
+    for b in 0..256 { v[b] = b.to_u8() }
+    let base = starts(thin)
+    let write = starts(thick)
+    let last: u16 = 0
+    let widest: u32 = 0
+    let chain = Chain { prev: 0, tail: 0 }
+    a[0] = Node { side: [Link { prev: 0, next: 0 }, Link { prev: 0, next: 0 }], width: 0, word: 0 }
+    let x: u32 = 0
+    for s in strips {
+        let c = (s.width_byte & 255).to_u64()
+        let width = s.width_byte >> 8
+        assert s.start >= x && width <= rows && s.start <= rows - width
+        if x < s.start {
+            emit(mut a, mut last, mut widest, s.start - x, 0)
+            append(mut a, mut chain, last)
+        }
+        emit(mut a, mut last, mut widest, width, 1 << 19 | c.to_u32())
+        image[write[c].to_u64()] = Image { rank: base[c] + s.thin_before, id: last.to_u32() }
+        write[c] += 1
+        x = s.start + width
+    }
+    if x < rows {
+        emit(mut a, mut last, mut widest, rows - x, 0)
+        append(mut a, mut chain, last)
+    }
+    let domain_end = last
+    x = 0
+    for s in image {
+        assert s.rank >= x && s.rank <= kept
+        if x < s.rank {
+            emit(mut a, mut last, mut widest, s.rank - x, 0)
+            append(mut a, mut chain, last)
+        }
+        assert s.id > 0 && s.id <= domain_end
+        append(mut a, mut chain, s.id.to_u16())
+        x = s.rank
+    }
+    if x < kept {
+        emit(mut a, mut last, mut widest, kept - x, 0)
+        append(mut a, mut chain, last)
+    }
+    assert domain_end > 0 && domain_end < last
+    // the top order is the image's gaps, then the column order
+    let first = domain_end + 1
+    a[0].side[TOP] = Link { prev: domain_end, next: first }
+    a[first.to_u64()].side[TOP].prev = 0
+    a[last.to_u64()].side[TOP].next = 1
+    a[1].side[TOP].prev = last
+    a[domain_end.to_u64()].side[TOP].next = 0
+    a[chain.tail.to_u64()].side[BOT] = Link { prev: chain.prev, next: 0 }
+    a[0].side[BOT].prev = chain.tail
+    Built { nodes: last.to_u32() + 1, widest, limit }
+}
+
+@export("bl_construct")
+pub fn construct_c(rows: u32, kept: u32, thin: [u32], thick: [u32], strips: [Strip], mut image: [Image], mut arena: Arena, mut v: [u8], mut out: Built) {
+    out = construct(rows, kept, thin, thick, strips, mut image, mut arena.node, mut v)
+}
