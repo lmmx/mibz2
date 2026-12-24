@@ -1,0 +1,13 @@
+id = "decoder-composition--enwiki-fallback-route"
+holder = "claude-code"
+instance = "edad981916bf56fe"
+session = "f0ac782084fe"
+claimed_at = "2026-12-24T08:12:00+00:00"
+expires = "2026-12-24T16:12:00+00:00"
+owned_paths = ["research/composition-probes/enwiki-fallback-route/"]
+mechanisms = ["enwiki-segmented-route-stage-cost"]
+programmes = ["decoder-composition"]
+question = "On pinned windows of English Wikipedia articles (secondary target, owner decision 24 December 2026), where do fresh decode_parallel workers spend their time on the fallback route, and which exact change to construction, walk or front end cuts it with Wikidata x4 and breadth unchanged and the retained-row cap untouched?"
+checkpoint = "claude/project-thread-00mibe"
+base = "9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab"
+released = false
