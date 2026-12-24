@@ -8,7 +8,7 @@ verdict: STOP (fast arm fails the fragmented-memory gate; the arm that passes it
 
 **What changed:** the probe, its frozen rules and rows, two scoped dead-end rows. No `src/`, queue or release change.
 
-**What's next:** the i9 decides whether any of this matters, and no run is registered. A successor needs a new frozen rule and fresh rows: P, H and R on the i9, recording free 2 MiB blocks. The never-run `bench-direct-output-hugetlb-i9` tests only the arm that duplicates the zeroing.
+**What's next:** nothing is registered. The owner kept the STOP on 24 December and ruled out i9 time for this design. A distinct repair needs to remove the fragmented-memory loss, pass a new preregistered held-out VM screen including fragmentation, and show a whole-call i9 budget beyond the measured first-touch contention ceiling (2.4 to 3.2 ms of 143.6). The README says why admission without the guard does not have that budget yet.
 
 **Caveats:** VM only. Admission without the guard was not timed. No small files, damaged input or safety review.
 

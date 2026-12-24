@@ -66,8 +66,21 @@ gave up in 59 of them, because an ordinary contended first touch here is close t
 - `bench-direct-output-hugetlb-i9` (#3703), reviewed and never run, tests arm H on v0.5.33. On these rows H
   understates what huge pages can do, so a null there would not settle the question.
 
-**Reopen** with a rule frozen for fresh rows, on the i9 first: P, H and R, with free 2 MiB blocks recorded and
-`thp_fault_alloc` against the fault count as the mechanism check.
+## Owner decision and reopening condition
+
+On 24 December 2026, after this result, the owner kept the STOP and ruled out i9 time for this design as it stands.
+A distinct repair is eligible only if it
+
+1. explains and removes the 16% loss on fragmented memory,
+2. passes a new, preregistered, held-out VM screen that includes fragmentation, and
+3. has a justified whole-call budget on the i9 beyond the measured ceiling on first-touch contention.
+
+Admission by free blocks without the reactive guard is a candidate for 1. It has not been screened, so 2 is open. It does not
+meet 3 today. On the i9 (`docs/journal/2026-12-23-contended-first-touch.md`) contention costs at most 2.4 to 3.2 ms
+of a 143.6 ms call, and all first touch on the critical path 12.5 ms (8.7%). R removed 59% of system CPU on
+x4 here. The same share of 12.5 ms would be 7.4 ms, about 5%, but that carries a VM share over to a machine where two
+such gains did not transfer, and nobody has priced zeroing 2 MiB pages on the i9. That is a projection, not a budget.
+The investigation therefore ends here with no run registered.
 
 ## Reproduce
 
