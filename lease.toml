@@ -1,14 +1,13 @@
-id = "decoder-composition--open-word-slack"
+id = "permutation-product-discovery--schur-strip-complement"
 holder = "codex"
-instance = "ce00153928ac100c"
-session = "9c81682345e6"
-claimed_at = "2026-12-24T07:55:41+00:00"
-expires = "2026-12-24T09:55:41+00:00"
-owned_paths = ["research/composition-probes/open-word-slack/"]
-mechanisms = ["open-bm8-private-word-ends"]
-programmes = ["decoder-composition"]
-question = "Can consumable end capacity on private BM8 return words avoid paying to relocate the losing operand, preserving contiguous flat descriptors through sealing without later expansion, often enough for material whole-decode savings?"
-draws_on = ["research/composition-probes/inline-monoid-flat-elim@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/composition-probes/flat-pair-price@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
-checkpoint = "research/open-word-slack"
+instance = "c4ae446fb8b54748"
+session = "f21b37a74555"
+claimed_at = "2026-12-24T07:57:26+00:00"
+expires = "2026-12-24T15:57:26+00:00"
+owned_paths = ["research/permutation-product-probes/schur-strip-complement/"]
+mechanisms = ["strip-complement-excursion-iet"]
+programmes = ["permutation-product-discovery"]
+question = "Does factoring Open first-return construction via the exact Schur complement Psi_S = Psi_SS + Psi_TS o Psi_TT* o Psi_ST (separating the monotone literal bijection Psi_SS from the strip-only excursion IET on T = [n]\\S) reduce nodes, elimination steps, puts, bands, or total online constructor cost versus Open auxiliary WordIET on the 233 Wikidata Open blocks and distinct Wikidata blocks, and what exact mathematical identities and irreducible bounds govern it?"
+checkpoint = "frontier/schur-strip-complement"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
 released = false
