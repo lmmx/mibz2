@@ -1,0 +1,2 @@
+T=16 12000 wide/capped checks, 1278 accepted
+accepted 29518 exact, fallback 10722; capacity 54900 bytes, final counts [15, 4, 1, 52, 2, 3, 3, 2829, 49, 286]

@@ -443,3 +443,7 @@ impl<const T: u32> Book<T> {
 #[cfg(starts)]
 #[path = "startstats.rs"]
 mod startstats;
+
+#[cfg(stamp)]
+#[path = "stamp.rs"]
+pub mod stamp;
