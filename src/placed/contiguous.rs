@@ -904,13 +904,13 @@ mod pooled_contiguous_tests {
             for count in [0u8, 1, 27, 28, 29, 31, 32, 33, 34, 255] {
                 for tail in 0..=40usize {
                     let mut buf = Buffer::default();
-                    for c in [b'x', b'y'] {
+                    for c in *b"xy" {
                         buf.pre.extend((0..lit).map(|i| (i % 31) as u8));
                         buf.pre.extend_from_slice(&[c, c, c, c, count]);
                     }
                     buf.pre.extend((0..tail).map(|i| 100 + (i % 31) as u8));
                     let mut expected = Vec::new();
-                    for c in [b'x', b'y'] {
+                    for c in *b"xy" {
                         expected.extend((0..lit).map(|i| (i % 31) as u8));
                         expected.resize(expected.len() + 4 + usize::from(count), c);
                     }

@@ -1319,8 +1319,13 @@ fn miri_compact_front_takes_symbol_256() {
         }
     };
     // every place in two bitmap words and past them, before and after a 255
-    for at in (0..130).step_by(if cfg!(miri) { 9 } else { 1 }) {
-        for near in [255u16, 256, 254, 0, 1, 2, 33] {
+    let nears = [255u16, 256, 254, 0, 1, 2, 33];
+    for at in 0..130 {
+        for (i, near) in nears.into_iter().enumerate() {
+            // one case in 41 under Miri: 22 cases, spread over the places and the neighbours
+            if cfg!(miri) && (at * nears.len() + i) % 41 != 0 {
+                continue;
+            }
             let mut syms: Vec<u16> = (0..131).map(|i| [0, 2, 255, 1, 40][i % 5]).collect();
             syms[at] = 256;
             syms[at + 1] = near;

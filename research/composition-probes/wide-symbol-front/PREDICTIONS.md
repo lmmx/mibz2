@@ -80,3 +80,15 @@ upper bound at 1 and 4 threads. `text` and `rust` on the direct route (one worke
 upper bound. Instructions on Wikidata x1 and distinct at most 1.002. No Wikidata cell a loss as
 defined above. 25 rounds. A miss is final for the composition; the parts that pass alone may
 still be proposed alone, and the miss is reported with them.
+
+## The committed code, end to end, with breadth (written before this run)
+
+The composed arm passed every cell of its rule (numbers in the README). Its raw rows were not
+kept, only the medians and intervals. So the committed source is built again and timed again,
+rows kept in `rows.tsv`, with breadth inputs added: `py`, `md`, `mix`, `random`, `runs`, `pattern`.
+Public API only (`decode`, `decode_parallel`), A/A beside it, 25 rounds.
+
+**Rule.** `elf` and `so` again at most 0.85 at the upper bound at 1 (`decode`) and 4 threads, or the
+end-to-end claim is withdrawn. A loss is an interval wholly above 1, both against the base and
+against the A/A arm; a loss on any Wikidata cell stops the change, and one on a breadth cell is
+repaired or stops it. Expected: Wikidata, `random` and `runs` 1.00; `py` and `md` 0.95 to 1.00.
