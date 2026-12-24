@@ -103,3 +103,19 @@ timing. Check both binaries have the 32-byte moves and no such
 call in the hot loop. Preserve all bounds and both original operands.
 This is a matched primitive requirement, without a new layout or
 change to the induction or gate.
+
+## Before the first valid clock
+
+Use the following deliberately generous ceiling for the backward
+alternative. Its orientation change concerns only strict B winners
+(632,144 / 2,668,970 meetings on x1). For the observed forward ratio
+r and their fraction p in each panel, first offer to delete those
+meetings in full at the common average step price scaled by r, with
+no charge for reversal. Also offer to delete **p of the entire new
+constructor**, including setup, mixed steps, word puts and seal.
+If even `r (1−p)` exceeds the optimistic +20% ceiling, stop both.
+The ceiling describes a fixed proportional charge. It cannot exclude
+a disproportionately costly branch or a different representation.
+Keep the original registered criterion on the actual candidate.
+The fixed-array assignment is still subject to bounds checks and a
+temporary stack transfer. Charge them as compiled.
