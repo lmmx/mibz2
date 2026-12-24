@@ -1,0 +1,13 @@
+fresh8 blocks [11, 27, 45, 61, 225, 246, 263, 279] bands==open True law True
+seg/thin 1.00277 (cand 1.00386); straddle/thin 0.00277; seg==thin+strad True; trans/band 0.9672; band_runs/band 0.7353 (cand 0.722)
+candidate central (+8 uops, band 3.76)                                                body  20.44 saving +1.43 ms = 0.18 bar
+lean store (+5 uops, band 3.76)                                                       body  18.75 saving +3.12 ms = 0.39 bar
+lean +5, branchless cursor: +3 uops/seg, band cost -> straddle mispredicts only       body  17.53 saving +4.34 ms = 0.54 bar
+ceiling-style: extra uops free, branchless cursor free except straddle mispredicts    body  13.01 saving +8.86 ms = 1.10 bar
+split-flatq realised share 0.87% wall -> ~2.34 ms x1-equivalent (upper bound on what the MTF-side split adds; overlaps A2 since FlatQ is the Q A removes)
+
+-- branchless 1b: +8..+11 uops/seg (3 store-side, ~5 cursor select/reload, 0-3 always-masked tail); band transitions cost only straddle mispredicts
+pf (wiring 0.2212/row + 3.76/band, prices.md s3)                                 + 8 uops: Open 21.87 body 17.53 saving +4.34 = 0.54 bar
+pf (wiring 0.2212/row + 3.76/band, prices.md s3)                                 +11 uops: Open 21.87 body 19.22 saving +2.65 = 0.33 bar
+i9p wire_row/wire_band 0.214/8.65 (i9p:5075-5082; sums to 12.85 > stage 8.99)    + 8 uops: Open 25.72 body 17.53 saving +8.19 = 1.02 bar
+i9p wire_row/wire_band 0.214/8.65 (i9p:5075-5082; sums to 12.85 > stage 8.99)    +11 uops: Open 25.72 body 19.22 saving +6.49 = 0.81 bar

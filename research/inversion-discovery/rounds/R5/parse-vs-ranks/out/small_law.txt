@@ -1,0 +1,6 @@
+S != H example 010 2 1
+sigma 2 n <= 12: 8030 primitive strings; laws A, N, W, FV (pointwise + sum r - [x_0 singleton]) hold; S == H on 6028; S - H histogram {1: 2002}
+S != H example 010 2 1
+sigma 3 n <= 8: 9702 primitive strings; laws A, N, W, FV (pointwise + sum r - [x_0 singleton]) hold; S == H on 7526; S - H histogram {1: 2176}
+S != H example 010 2 1
+sigma 4 n <= 6: 5352 primitive strings; laws A, N, W, FV (pointwise + sum r - [x_0 singleton]) hold; S == H on 4354; S - H histogram {1: 998}

@@ -1,0 +1,28 @@
+blocks [12, 30, 89, 130, 225, 287, 344, 393]
+n 7199936 runs 430740 records 471878 m 796787 literal_rows 645064 strips(max thick runs) 27872 open_steps 93545 open_bands 28443 final_nodes 28062 maximal_bands 20013
+exactness: MTF law checked 159359 bad 0 | W0 f_s==lf all True | W0 I-rank by per-byte counters all True | LF(R) F-order all True | replay bands == oracle Psi_R all True | return length 1 == literal all True
+rA_id class changes in D order (bucket boundaries only): 80 rows 583204
+
+Fraction of decisions whose deciding content lies within W maximal runs (|run index difference| <= W):
+LIT  literal(x): run of psi(x) [rows of R]   0:0.0000% 1:0.0041% 2:0.0146% 4:0.0280% 8:0.0620% 16:0.1383% 32:0.2870% 64:0.5640% 128:1.0591% 256:2.1003% 1024:7.9544% 4096:24.8291% 16384:62.4953%
+LIT  identifier-class literal rows           0:0.0000% 1:0.0036% 2:0.0144% 4:0.0285% 8:0.0587% 16:0.1300% 32:0.2521% 64:0.4858% 128:0.8988% 256:1.7033% 1024:6.7944% 4096:22.8673% 16384:63.1810%
+PIDX run holding f_s [strips]                0:0.0000% 1:0.0323% 2:0.0430% 4:0.0789% 8:0.1292% 16:0.2906% 32:0.5023% 64:0.8790% 128:1.5715% 256:3.1178% 1024:11.9260% 4096:36.0900% 16384:60.3868%
+PATH whole return path [rows of R]           0:0.0000% 1:0.0041% 2:0.0146% 4:0.0280% 8:0.0615% 16:0.1288% 32:0.2635% 64:0.5297% 128:1.0024% 256:1.9661% 1024:7.4896% 4096:21.9591% 16384:53.1653%
+PATH non-literal rows only                   0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0000% 64:0.0000% 128:0.0013% 256:0.0732% 1024:0.6518% 4096:4.1240% 16384:10.2015%
+BAND Open sealed bands [bands]               0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0070% 64:0.0492% 128:0.2778% 256:0.9950% 1024:6.6554% 4096:22.2199% 16384:42.5447%
+BAND Open sealed, literal bands [bands]      0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0122% 64:0.0856% 128:0.4829% 256:1.6748% 1024:10.8802% 4096:33.8936% 16384:63.0623%
+BAND Open sealed, rows in local bands [rows] 0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0009% 64:0.0162% 128:0.1091% 256:0.5003% 1024:4.8811% 4096:17.3018% 16384:44.0301%
+BAND Open steps of all-local nodes [steps]   0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0021% 64:0.0149% 128:0.0845% 256:0.3079% 1024:2.1070% 4096:7.3954% 16384:14.5844%
+BAND maximal bands [bands]                   0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0000% 64:0.0050% 128:0.0400% 256:0.4347% 1024:4.1973% 4096:16.2095% 16384:33.0136%
+BAND maximal, rows in local bands [rows]     0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0000% 64:0.0001% 128:0.0192% 256:0.2040% 1024:3.3999% 4096:15.4367% 16384:40.9968%
+
+LIT future share (psi(x) in a later run than x): 0.5315; PIDX future share: 0.5406
+LIT same-byte run offset (psi(x)'s run among byte-F[x] runs, relative to x): {'prev1(-1)': 0.00337, 'cur_or_next(0)': 0.02486, 'within+-1': 0.03107, 'within+-2': 0.03446, 'within+-4': 0.03913, 'within+-16': 0.07265}
+LIT_run_dist_q median per block [10400, 10779, 12831, 10241, 10686, 10886, 10715, 11997] runs per block [53894, 53088, 60042, 47958, 49209, 52700, 54137, 59712]
+LIT_samebyte_run_off_q median per block [350, 363, 459, 357, 314, 345, 353, 407] runs per block [53894, 53088, 60042, 47958, 49209, 52700, 54137, 59712]
+PIDX_run_dist_q median per block [9106, 8867, 12855, 8352, 9508, 8319, 9840, 10425] runs per block [53894, 53088, 60042, 47958, 49209, 52700, 54137, 59712]
+PATH_maxdist_q median per block [14058, 13967, 17993, 13123, 14648, 14662, 14688, 16842] runs per block [53894, 53088, 60042, 47958, 49209, 52700, 54137, 59712]
+
+Open replay step classes: empty o empty 15984 (0.1709) | one empty 18920 (0.2023) | steps 93545
+maximal-band breaks 20005 of which at F-bucket changes (window 0) 653
+D-consecutive pairs in one F bucket 796126 | both literal 641604 breaks 4957 | both literal and row-adjacent 628704 breaks 0 | mixed literal/non-literal 5698 breaks 5698

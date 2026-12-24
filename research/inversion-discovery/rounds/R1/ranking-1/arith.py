@@ -14,7 +14,7 @@ rows13 = [json.loads(l) for l in open(f"{R1}/orbit-ruling-sets/r12.jsonl")]
 m13 = sum(r["m"] for r in rows13)
 U13 = sum(r["select"]["lazy"]["8"]["U"] for r in rows13) / m13
 C13 = sum(r["select"]["lazy"]["8"]["claims"] for r in rows13) / m13
-mine = [json.loads(l) for l in open(f"{R1}/ranking-1/recount6.jsonl")]
+mine = [json.loads(l) for l in open(f"{R1}/ranking-1/recount233.jsonl")]   # whole corpus, 233 blocks
 m8 = sum(r["m"] for r in mine)
 g = lambda k: sum(r["lazy"]["8"][k] for r in mine)
 U8, C8 = g("U") / m8, g("claims") / m8
@@ -22,7 +22,7 @@ longsh8 = g("U_long") / g("U")
 mis8 = g("U_mis") / g("U")
 mislong8 = g("U_mis_long") / g("U_mis")
 nest8 = g("U_nested") / g("U")
-print(f"\nlazy L=8: candidate 13-block U/m {U13:.4f} claims/m {C13:.5f}; mine 8-block U/m {U8:.4f} claims/m {C8:.5f}")
+print(f"\nlazy L=8: candidate 13-block U/m {U13:.4f} claims/m {C13:.5f}; mine 233-block U/m {U8:.4f} claims/m {C8:.5f}")
 print(f"  measured long share of lazily skipped visits {longsh8:.4f} (price.py ASSUMED 0.10); nested share {nest8:.3f}; "
       f"pairwise-claim (random greedy MIS) realisation {mis8:.3f}")
 
@@ -33,7 +33,7 @@ def lazy_saving(Uf, Cf, longf, ct, bytes_ms):
 
 cases = [("S0 candidate (13 blk, long 10% assumed)", U13, C13, 0.10),
          ("S1 = S0 with measured long share", U13, C13, longsh8),
-         ("S2 my 8 blocks, measured long share", U8, C8, longsh8),
+         ("S2 whole 233, measured long share", U8, C8, longsh8),
          ("S3 = S2 with pairwise claims (MIS 0.63)", U8 * mis8, C8 * mis8, mislong8)]
 print(f"  {'case':44s} {'c_t=0':>7s} {'0.179':>7s} {'0.359':>7s}  (hot scratch; DRAM scratch -{BYTES_DRAM-BYTES_HOT:.2f})  saving ms x1, bar {BAR}")
 lazy_out = {}
@@ -44,6 +44,22 @@ for name, Uf, Cf, lf in cases:
         vals.append(s)
     lazy_out[name] = vals
     print(f"  {name:44s} " + " ".join(f"{v:7.2f}" for v in vals) + f"   walked {walked/1e6:.2f}M, claims cost {Cf*M1*CLAIM/1e6:.2f} ms")
+
+for L in ("4", "16"):
+    gl = lambda k: sum(r["lazy"][L][k] for r in mine)
+    s0, _ = lazy_saving(gl("U") / m8, gl("claims") / m8, gl("U_long") / gl("U"), 0.0, BYTES_HOT)
+    print(f"  whole 233, L={L}: U/m {gl('U')/m8:.4f} claims/m {gl('claims')/m8:.5f} long {gl('U_long')/gl('U'):.4f}: saving at c_t=0 hot {s0:.2f}")
+s2, w2 = lazy_saving(U8, C8, longsh8, 0.0, BYTES_HOT)
+print(f"  S2 break-even c_t (hot) = {(s2 - BAR) / w2 * 1e6:.3f} ns/walked visit; DRAM scratch at c_t=0: {s2 - (BYTES_DRAM - BYTES_HOT):.2f}")
+
+# ---------------- 1b. composition with skip-wiring (overlap8.jsonl, 8 blocks) ----------------
+ov = [json.loads(l) for l in open(f"{R1}/ranking-1/overlap8.jsonl")]
+mo = sum(r["m"] for r in ov); A_ = sum(r["A"] for r in ov) / mo; B_ = sum(r["B"] for r in ov) / mo; AB_ = sum(r["AB"] for r in ov) / mo
+union = 0.2252 + U8 - AB_ / B_ * U8          # whole-corpus A/m and B/m, 8-block overlap share of B
+gross = union * M1 * (CHASE + SPELL) / 1e6 + (U8 - AB_ / B_ * U8) * M1 * longsh8 * LONGP / 1e6
+costs = 10.36 + C8 * M1 * CLAIM / 1e6 + BYTES_HOT + 0.179 * (1 - union) * M1 / 1e6
+print(f"\ncomposition skip-wiring + lazy (strand-sum, additive costs): 8-blk A {A_:.4f} B {B_:.4f} AB {AB_:.4f}; corpus union ~{union:.4f} m;"
+      f" gross {gross:.2f} - costs {costs:.2f} (cited-opt 10.36 + claims + hot bytes + c_t 0.179) = net {gross - costs:+.2f} ms (bar {BAR})")
 
 # ---------------- 2. literal-streaks skip-wiring K=2 W0=2 sequential ----------------
 DEAD = 5_980_130

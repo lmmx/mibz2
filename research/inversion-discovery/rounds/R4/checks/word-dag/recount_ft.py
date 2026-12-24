@@ -284,6 +284,16 @@ def analyse(bid, limit=16):
         words[pos] = inb_l[lv][curP]
         curP = par_l[lv][curP]
         pos = pos - 1
+    # content suffix trie of band words (= R2/inventor 'content suffix nodes'), from my FT words, no oracle
+    wb = [words[s:s + l].tobytes() for s, l in zip(off, wl)]
+    dist = sorted(set(w[::-1] for w in wb))
+    suf_nodes, prev = 0, b""
+    for x in dist:
+        lc, mx = 0, min(len(x), len(prev))
+        while lc < mx and x[lc] == prev[lc]:
+            lc += 1
+        suf_nodes += len(x) - lc
+        prev = x
     # ---------------- oracle checks ----------------
     sa = b.sa.astype(np.int64)
     T = b.T
@@ -331,6 +341,9 @@ def analyse(bid, limit=16):
                chain_sum=int(chain[fn].sum()), chain_max=int(chain.max()) if ncomp else 0,
                chain_le32=int((chain[fn] <= 32).sum()), span_max_strip=int(span[sidx].max()),
                cutlist_entries=int(span[sidx][~fn[sidx]].sum()), **S)
+    res["content_suffix_nodes"] = suf_nodes
+    res["band_floors"] = int((wl - 1).sum())
+    res["distinct_words"] = len(dist)
     res["bands_eq_open"] = bool(nb == res["open_bands"] and res["bands_long"] == res["open_bands_long"]
                                 and res["bands_short"] == res["open_bands_short"])
     res["ok_words_first_last"] = ok_first and ok_last

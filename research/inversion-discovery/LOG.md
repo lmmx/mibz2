@@ -18,3 +18,4 @@
   principal/notes.md P9. Lesson for later waves: per-word-byte dependent lookups cost >= ~8 ns on this VM;
   elimination's sharing (2.67M node steps vs 12.07M word bytes) is why Open's construction is competitive.
 - 2026-12-24 ~18:25Z: wave 2 complete (5 inventors, 5 checks, 2 rankers; checkpoint 7e5fc649). P10.2 recorded (prb emission decomposition: band control and step latency dominate, not emission). Lane: tower not admitted (P10.3). Wave 6 launched (wf_7ffaa000-285): completeness-audit, mtf-window, identifier-io-bound, a-ind-census, hybrid-regions; ranker computes the structure x floors frontier.
+- 2026-12-24 ~18:50Z: wave 1 complete (34 agents; both R1 rankers: no lane candidate). Seeds recorded in MANIFEST R1 RANKING row. P10.4 (literal fast path, exact, ~1.5 ms) recorded.

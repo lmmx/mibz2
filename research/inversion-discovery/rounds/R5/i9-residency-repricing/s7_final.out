@@ -1,0 +1,31 @@
+P8 residency: W2 0.02..0.35, compulsory table lines 1.06
+prb exposed-miss surcharge MLP: 3.22
+prb exposed-miss surcharge 1T dep: 8.30
+prb exposed-miss surcharge 10T dep: 17.89
+lazy: twin tier -0.64; L3 scratch extra 0.00..2.35; derived latency-bound 0.06 ns/B extra 9.02
+C-thin forest DP, most favourable i9 (K-T M lookup 1.77, MLP DP 2.42): net 7.30 vs bar 8.05 (margin -0.75)
+C-thin forest DP, 16-ary lookup 3.68, MLP DP: net 5.73 vs bar 8.05 (margin -2.32)
+C-thin forest DP, rank row 5.2, dependent DP 10.0: net -1.73 vs bar 8.05 (margin -9.78)
+V5-D direct: 11.21 -> chase-order pre-pass 10.50 (margin -0.08); group-order MLP 6.84..6.06 (margin -3.74..-4.52); group-order dependent -27.74
+V5-D pf: 6.83 -> chase-order pre-pass 6.19 (margin -1.86); group-order MLP 1.94..1.15 (margin -6.11..-6.90); group-order dependent -32.65
+skip-wiring: saving 14.76 (was 15.27); L3 streams +1.74 +1.20; best net 4.40 (L2-tiled) .. 1.46 (L3 streams); margin -3.65 .. -6.59; added cost floor 13.30 vs reopen 7.22
+A_max: 8.83 ns/run; one per-run MLP-L3 access uses 50%; a dependent L3 hop 241%; a 4-lane DRAM line chase (per-row table) 527%
+A_10: 4.76 ns/run; one per-run MLP-L3 access uses 94%; a dependent L3 hop 447%; a 4-lane DRAM line chase (per-row table) 979%
+Open chase residency premium (L3 tier at L2 price): 12.52 ms x1 = 1.55 bars; L3 tier total 17.85
+
+mechanism                                   budget          base       i9 corr     corrected          margin  note
+P8-SIMD K-T F                                39.79         29.85  +0.02..+1.41   29.87-31.26   +9.92.. +8.53  R4 tier + W2/compulsory
+P8-SIMD K-T M                                39.79         40.15  +0.02..+1.41   40.17-41.56   -0.38.. -1.77  R4 tier + W2/compulsory
+P8-SIMD K-T R                                39.79         57.41  +0.02..+1.41   57.43-58.82  -17.64..-19.03  R4 tier + W2/compulsory
+P10 prb scalar                               39.79   63.15-66.98 +3.22..+17.89   66.36-84.87  -26.57..-45.08  paired x Open + exposed misses
+P10-SIMD K-T F                               39.79         22.58  +0.01..+1.21   22.59-23.79  +17.20..+16.00  seeds +0.52
+P10-SIMD K-T M                               39.79         32.29  +0.01..+1.21   32.29-33.49   +7.50.. +6.30  seeds +1.95
+P10-SIMD K-T R                               39.79         52.32  +0.01..+1.21   52.33-53.53  -12.54..-13.74  seeds +9.65
+P10-SIMD K-T M realised band ctl             39.79   34.73-39.75  +0.00..+1.06   34.73-40.81   +5.06.. -1.02  P10.2 band control 11.0-17.1 ns
+P10-SIMD K-T R realised band ctl             39.79   52.77-57.79  +0.00..+1.06   52.77-58.85  -12.98..-19.06  P10.2 band control 11.0-17.1 ns
+R2 tower F                                   39.79         33.86  +0.00..+0.83   33.86-34.69   +5.93.. +5.10  R4 tier + stream residency
+R2 tower M                                   39.79         40.07  +0.00..+0.83   40.07-40.90   -0.28.. -1.11  R4 tier + stream residency
+R2 tower R                                   39.79         46.27  +0.00..+0.83   46.27-47.10   -6.48.. -7.31  R4 tier + stream residency
+R1 lazy claims F (L3 scratch)               margin          5.41  -0.64..-2.99                 +4.77.. +2.42  DRAM scratch void (wall)
+R1 lazy claims M (L3 scratch)               margin          5.41  -4.15..-6.50                 +1.26.. -1.09  DRAM scratch void (wall)
+R1 lazy claims R (L3 scratch)               margin          5.41 -7.68..-10.03                 -2.27.. -4.62  DRAM scratch void (wall)

@@ -1,0 +1,62 @@
+== Q1. Floor for constructions emitting one record per sealed band (Open's table format)
+  stores, bytes at 0.017 ns/B, LONG dedup (records 8B, slots 16B+lens, distinct LONG bytes)    0.336  
+  stores, bytes at 0.017 ns/B, no dedup                                       0.393  
+  stores by copy rows (records bytes + inline word_copy_le16 + LONG le32 + chunk32 bytes)    0.442  
+  control: cheapest catalogue streaming row cmp8_ssse3 per band               0.145  
+  control: 8 uops/band (pack 4, store 1, ptr 1, class cmov 2) static / x1.6    0.340  / 0.544
+  F0 branch-free floor (lo / hi)                                              0.481  / 0.985  = 0.58-1.19 ns/band
+  F1 = F0 + exit mispredicts: class, D order, h8 (lower bound) = 0.142/band    0.909  / 1.414
+  F1 = F0 + exit mispredicts: class, I order (seal order), h8 = 0.222/band    1.153  / 1.657
+  F1 = F0 + exit mispredicts: next exact length, D order, h1 (trip-count exit) = 0.355/band    1.552  / 2.057
+  F1 = F0 + exit mispredicts: one mispredict per band (R4 tier F, P10 1-2) = 1.000/band    3.502  / 4.007
+  serial register chain at seal hard floor 20 cyc/band                        3.393  
+  Open seal floor 5.92 ns/band (i9f) / Open seal stage 11.68 pf               4.901  / 9.669
+  room for lookups under the budget = budget - per-band floor - setup (R4 P8-SIMD setup lines, lookups free):
+    stale tier F: setup  8.86; room (F0 lo)  30.45; room (F0 hi + 1 exit/band)  26.92
+    stale tier M: setup 12.12; room (F0 lo)  27.19; room (F0 hi + 1 exit/band)  23.66
+    stale tier R: setup 19.18; room (F0 lo)  20.13; room (F0 hi + 1 exit/band)  16.60
+    stale no setup: room  39.31 ..  35.78
+    V6    tier F: setup  8.86; room (F0 lo)  25.94; room (F0 hi + 1 exit/band)  22.41
+    V6    tier M: setup 12.12; room (F0 lo)  22.68; room (F0 hi + 1 exit/band)  19.15
+    V6    tier R: setup 19.18; room (F0 lo)  15.62; room (F0 hi + 1 exit/band)  12.09
+    V6    no setup: room  34.80 ..  31.27
+
+== Q2. Fewer records: maximal bands, tau pieces, components
+  ceiling: 229,598 records removed x (Open seal + wiring band_ns 15.44 ns)    3.545  = 0.44 bar
+  ceiling: 229,598 records removed x (Open seal floor + wiring band_ns 9.68 ns)    2.223  = 0.28 bar
+  ceiling: 229,598 records removed x (seal + wire_band row 8.65 20.33 ns)     4.668  = 0.58 bar
+  cost: D-order post-pass merge, 3 u32 fields x cmp32_avx2 per sealed record    0.700  
+  cost: on-the-fly literal coalescing in the segment merge (4 uops x1.6 per literal)    0.151  
+  saving: literal records removed x wiring band_ns (consumer side only)       0.805  
+  tau records (8-blk ratio) 583,630: fewer than maximal by 14,630; saving at seal+wire    0.226  
+    resolution: 3,656,672 visits x wire_row 0.214 (lowest) / x L1 hop 1.024    0.783  / 3.744
+  component records 546,517: fewer than sealed by 281,341; saving at seal+wire    4.344  
+    resolution: 10,273,839 visits x wire_row / x L1 hop                       2.199  / 10.520
+
+== Q3. Batched branch-free band emitter BE for a K=8 forward lane walk (per terminal lane: 62 uops)
+  p8: mispredicts per non-literal band (guard + loop exit at c>=2): ideal h8 0.717, ideal h0 0.912, serial h8 0.815, serial h0 0.972
+  p10: mispredicts per non-literal band (guard + loop exit at c>=2): ideal h8 0.516, ideal h0 0.720, serial h8 0.573, serial h0 0.771
+  BE p8 static      (ideal h8)                                                2.510  = 3.03 ns/band
+  BE p8 realised    (serial h0)                                               3.699  = 4.47 ns/band
+  BE p8 pessimistic (serial h0)                                               7.241  = 8.75 ns/band
+  BE p10 static      (ideal h8)                                               2.240  = 2.71 ns/band
+  BE p10 realised    (serial h0)                                              3.428  = 4.14 ns/band
+  BE p10 pessimistic (serial h0)                                              6.970  = 8.42 ns/band
+  compare: Open seal 9.67 (11.68 ns/band); seal floor 4.90; R4 P8-SIMD per-band lines F 5.30 / M 6.47 / R 11.09
+
+== Family substitution (bodies for Strips->Bands; budget stale 39.79 / V6 35.28)
+  P8-SIMD tier F: non-band  24.55; with BE static/realised/pess  27.06 /  28.25 /  31.79; per-band allowance h* stale  18.41 ns, V6  12.96 ns
+  P8-SIMD tier M: non-band  33.68; with BE static/realised/pess  36.19 /  37.38 /  40.92; per-band allowance h* stale   7.38 ns, V6   1.93 ns
+  P8-SIMD tier R: non-band  46.32; with BE static/realised/pess  48.83 /  50.02 /  53.56; per-band allowance h* stale  -7.89 ns, V6 -13.34 ns
+  P10 extras: start state from path log 6 uops 0.18; fixed 64-B prefix copy 4 uops 0.12; long-prefix loop exits 0.10; full-reuse refill exits 0.19-0.42 ms
+  P10-SIMD projection (INDICATIVE, not a body price: R4 setup + R4 lane-step tiers on P10 own lookups + reuse search):
+    tier F: setup  8.86 lanes  6.08.. 7.97 reuse+extras 2.72..8.27 -> body lo/mid/hi  19.91 /  24.81 /  32.07  (stale 39.79, V6 35.28)
+    tier M: setup 12.12 lanes  8.38..10.98 reuse+extras 2.72..8.27 -> body lo/mid/hi  25.47 /  30.73 /  38.34  (stale 39.79, V6 35.28)
+    tier R: setup 19.18 lanes 10.55..13.81 reuse+extras 2.72..8.27 -> body lo/mid/hi  34.69 /  40.28 /  48.23  (stale 39.79, V6 35.28)
+  break-even price per lane-step (budget - setup - BE - extras) / lane-steps; R4 tiers F 1.33 / M 1.77 / R 1.99 ns:
+    stale setup F: P8  2.23 (BE realised) /  1.94 (BE pess) ns;  P10  5.23 (realised, L1 search) /  2.53 (pess, L2 search, reuse loss) ns
+    stale setup M: P8  1.96 (BE realised) /  1.67 (BE pess) ns;  P10  4.54 (realised, L1 search) /  2.00 (pess, L2 search, reuse loss) ns
+    stale setup R: P8  1.38 (BE realised) /  1.09 (BE pess) ns;  P10  3.05 (realised, L1 search) /  0.87 (pess, L2 search, reuse loss) ns
+    V6    setup F: P8  1.86 (BE realised) /  1.57 (BE pess) ns;  P10  4.28 (realised, L1 search) /  1.80 (pess, L2 search, reuse loss) ns
+    V6    setup M: P8  1.59 (BE realised) /  1.30 (BE pess) ns;  P10  3.59 (realised, L1 search) /  1.28 (pess, L2 search, reuse loss) ns
+    V6    setup R: P8  1.02 (BE realised) /  0.73 (BE pess) ns;  P10  2.10 (realised, L1 search) /  0.14 (pess, L2 search, reuse loss) ns

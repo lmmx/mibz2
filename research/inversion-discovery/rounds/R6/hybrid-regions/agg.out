@@ -1,0 +1,53 @@
+blocks [15, 198, 89, 155, 335, 344, 391, 266] open replay exact on all: True
+n 7,200,000  m 899,956  r 515,426  m/n 0.1250 (x1 0.1267)  scale m 29.521 r 29.377 bands 30.676 steps 30.046 lit_bands 29.921
+
+per class (8 blocks):
+class          runs       records          rows        visits           lit        inline          long         bytes    long_bytes streak_visits     w1_visits lit_rows_by_class
+I           374,349       374,349       606,514       606,514       595,918         9,402         1,194       800,981       181,455       392,359       304,834       595,918
+N1           66,521        66,521        66,521        66,521        24,574        16,232        25,715     2,785,200     2,652,052           759        66,521        24,574
+N2           48,612        48,612       226,921       226,921       122,621        71,872        32,428     3,613,819     3,089,544         7,335             0       122,621
+T            25,944        66,484     6,300,044             0             0             0             0             0             0             0             0             0
+total       515,426       555,966     7,200,000       899,956       743,113        97,506        59,337     7,200,000     5,923,051       400,453       371,355       743,113
+
+identifier reference (literal visits in tour streaks >= 32): 400,453 = 0.4450 m (C233: 0.4316)
+I class: 606,514 visits = 0.6739 m; covers 0.9798 of the reference; false inclusions 0.3531; I literal share 0.9825; I w1 share 0.5026
+I2 (I with both L-neighbour runs thin A_id): 518,119 visits, covers 0.8988, false 0.3053
+
+seam matrix, consecutive VISITS (tour order, from row-class -> to row-class):
+               I         N1         N2          T
+I        549,683     26,615     30,216          0
+N1        13,890     22,190     30,441          0
+N2        42,941     17,716    166,264          0
+T              0          0          0          0
+visit transitions between different thin classes: 161,819 = 0.1798 per visit; I<->other: 113,662
+
+seam matrix, consecutive ROWS (text order):
+I        542,534     25,873     27,511     10,596
+N1         7,839     10,626      6,109     41,947
+N2        18,940      8,971     94,710    104,300
+T         37,201     21,051     98,591  6,143,201
+row transitions thin<->thick: 313,686; I<->T 47,797
+
+Open sealed bands by kind x class of their rows (cols I N1 N2 T mixed):
+  literal     5,936      812    1,749        0    6,843   total 15,340
+  short       1,272    1,280    3,031        0    2,569   total 8,152
+  long          144      703      855        0    1,793   total 3,495
+  bands 26,987; mixed 11,205 (0.415); class cuts strictly inside bands 51,836 (literal 32,609)
+
+Open replay: steps 88,828; gap-gap steps 14,961 = literal-only steps 14,961 = empty final nodes 14,961; literal bands 15,340 = overlay pieces 15,340; maximal literal pieces 8,041
+  gg/steps 0.1684; init nodes 60,791 (gaps 34,847); final nodes 26,601
+  R-blocks 18,005; J intervals 16,842; literal rows 743,113 (= literal visits 743,113)
+
+skip-wiring K=2 W0=2 (literal-streaks definitions), candidate runs restricted to class subsets:
+  IN1N2   dead  206,673 (by class [157463, 0, 49210]) j_rows  347,770 pre_runs  95,113 pre_rows  414,996 cand_runs 118,127 comp2  9,855
+  I       dead  160,473 (by class [160473, 0, 0]) j_rows  261,345 pre_runs  68,155 pre_rows  292,375 cand_runs  69,515 comp2  3,826
+  N1      dead        0 (by class [0, 0, 0]) j_rows        0 pre_runs       0 pre_rows        0 cand_runs       0 comp2      0
+  N2      dead   50,888 (by class [0, 0, 50888]) j_rows   86,425 pre_runs  26,958 pre_rows  122,621 cand_runs  48,612 comp2  6,030
+  IN1     dead  160,473 (by class [160473, 0, 0]) j_rows  261,345 pre_runs  68,155 pre_rows  292,375 cand_runs  69,515 comp2  3,826
+  IN2     dead  206,673 (by class [157463, 0, 49210]) j_rows  347,770 pre_runs  95,113 pre_rows  414,996 cand_runs 118,127 comp2  9,855
+  N1N2    dead   50,888 (by class [0, 0, 50888]) j_rows   86,425 pre_runs  26,958 pre_rows  122,621 cand_runs  48,612 comp2  6,030
+
+strip exclusivity (non-literal band paths, band class = class of the band's rows; col 5 = mixed bands):
+  strips exclusive to one band class: [415, 581, 2752, 0, 7900] ; crossed by >= 2 classes: 14,296; uncrossed 0
+  strip rows exclusive [10122, 12855, 109565, 0, 343610] ; multi 5,823,892 (0.9244 of strip rows)
+  forward-simulation steps by band class: [20305, 67246, 92733, 0, 179091] (total 359,375)

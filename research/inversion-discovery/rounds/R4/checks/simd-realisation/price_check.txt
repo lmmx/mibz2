@@ -1,0 +1,61 @@
+lane-steps x1 11,613,622 (lookups 12,072,613 - literal 458,991); bands 827,858
+fixed-cost sets (ms x1):
+  cand F                         14.15674486384
+  cand M                         18.524971291119996
+  cand R                         30.208226142939992
+  measured-current [V6]          (26.844308323389832, 30.516342221694913)
+  measured-optimised [V6]        (15.093799848813559, 16.9298167979661)
+  measured-current [stale]       (29.462401543728813, 33.51663883186441)
+  measured-optimised [stale]     (16.488842221694917, 18.515960865762715)
+
+1) Candidate's own tiers against the V6 budget 35.28 (replaced 43.33):
+  tier F:  29.85 ms  margin  +5.43  saving +1.67 bars  (stale: margin  +9.94, +2.23 bars)
+  tier M:  40.15 ms  margin  -4.87  saving +0.40 bars  (stale: margin  -0.36, +0.96 bars)
+  tier R:  57.41 ms  margin -22.13  saving -1.75 bars  (stale: margin -17.62, -1.19 bars)
+
+2) Fresh-block drain on the candidate's tiers (same walk prices):
+  tier F [G1 W2 X=256] drain +0.016 -> +0.070:  30.68 ms; V6 margin  +4.60 (+1.57 bars)
+  tier M [G2 W2 X=128] drain +0.052 -> +0.111:  41.36 ms; V6 margin  -6.08 (+0.24 bars)
+  tier R [G1 W1 X=64] drain +0.177 -> +0.136:  56.46 ms; V6 margin -21.18 (-1.63 bars)
+
+3) Walk price x fixed set, fresh config-matched drain (M config +0.111 unless noted), V6 budget:
+  walk S1 one MLP hop 1.33 (cand F) fixed cand F                     total  30.68- 30.68  V6 margin  +4.60.. +4.60  saving +1.57..+1.57 bars
+  walk S1 one MLP hop 1.33 (cand F) fixed cand M                     total  35.69- 35.69  V6 margin  -0.41.. -0.41  saving +0.95..+0.95 bars
+  walk S1 one MLP hop 1.33 (cand F) fixed measured-optimised [V6]    total  32.25- 34.09  V6 margin  +1.19.. +3.03  saving +1.15..+1.38 bars
+  walk S1 one MLP hop 1.33 (cand F) fixed measured-current [V6]      total  44.00- 47.68  V6 margin -12.40.. -8.72  saving -0.54..-0.08 bars
+  walk cand M 1.77                  fixed cand F                     total  36.15- 36.15  V6 margin  -0.87.. -0.87  saving +0.89..+0.89 bars
+  walk cand M 1.77                  fixed cand M                     total  41.36- 41.36  V6 margin  -6.08.. -6.08  saving +0.24..+0.24 bars
+  walk cand M 1.77                  fixed measured-optimised [V6]    total  37.93- 39.77  V6 margin  -4.49.. -2.65  saving +0.44..+0.67 bars
+  walk cand M 1.77                  fixed measured-current [V6]      total  49.68- 53.35  V6 margin -18.07..-14.40  saving -1.25..-0.79 bars
+  walk cand R 1.99                  fixed cand F                     total  38.89- 38.89  V6 margin  -3.61.. -3.61  saving +0.55..+0.55 bars
+  walk cand R 1.99                  fixed cand M                     total  44.20- 44.20  V6 margin  -8.92.. -8.92  saving -0.11..-0.11 bars
+  walk cand R 1.99                  fixed measured-optimised [V6]    total  40.77- 42.61  V6 margin  -7.33.. -5.49  saving +0.09..+0.32 bars
+  walk cand R 1.99                  fixed measured-current [V6]      total  52.52- 56.19  V6 margin -20.91..-17.24  saving -1.60..-1.14 bars
+  walk P9.3 realised 2.85           fixed cand F                     total  49.57- 49.57  V6 margin -14.29..-14.29  saving -0.78..-0.78 bars
+  walk P9.3 realised 2.85           fixed cand M                     total  55.30- 55.30  V6 margin -20.02..-20.02  saving -1.49..-1.49 bars
+  walk P9.3 realised 2.85           fixed measured-optimised [V6]    total  51.87- 53.70  V6 margin -18.42..-16.59  saving -1.29..-1.06 bars
+  walk P9.3 realised 2.85           fixed measured-current [V6]      total  63.62- 67.29  V6 margin -32.01..-28.34  saving -2.98..-2.52 bars
+
+4) Break-even walk price (ns per lane-step) at V6 35.28 and stale 39.79:
+  cand F                     fixed 14.16-14.16: V6 +1.70..+1.70 ns; stale +2.06..+2.06 ns  (P9.3 realised 2.85; MLP row 1.33)
+  cand M                     fixed 18.52-18.52: V6 +1.30..+1.30 ns; stale +1.65..+1.65 ns  (P9.3 realised 2.85; MLP row 1.33)
+  cand R                     fixed 30.21-30.21: V6 +0.38..+0.38 ns; stale +0.73..+0.73 ns  (P9.3 realised 2.85; MLP row 1.33)
+  measured-optimised [V6]    fixed 15.09-16.93: V6 +1.42..+1.56 ns; stale +1.65..+1.81 ns  (P9.3 realised 2.85; MLP row 1.33)
+  measured-current [V6]      fixed 26.84-30.52: V6 +0.37..+0.65 ns; stale +0.49..+0.80 ns  (P9.3 realised 2.85; MLP row 1.33)
+
+5) VM paired-ratio check (reject-only). Criterion: candidate VM all-in <= budget/replaced x Open VM:
+  V6: <= 0.8142 x 236 = 192.2 us/blk
+  stale: <= 0.8317 x 236 = 196.3 us/blk
+  walk16-form measured subset: floor 146-149 (P9.3) + pieces 39 + records/words 17 = 202-205 us/blk = 0.856-0.869 x Open (236); vs Open 262 (most favourable P10 session) 0.771
+    + balancing 15 (lowest estimate)        : 0.919 x Open -> V6 39.84 ms (vs 35.28), stale 43.99 (vs 39.79)
+    + serial refill 34 (P10.2 +8 ms est.)   : 1.000 x Open -> V6 43.33 ms (vs 35.28), stale 47.84 (vs 39.79)
+    + fresh drain 7% of the floor           : 0.900 x Open -> V6 38.98 ms (vs 35.28), stale 43.03 (vs 39.79)
+    all three: 261 us/blk = 1.107 x Open -> V6 47.97 ms, stale 52.97 ms
+  candidate's pairing 50-65 / 48-70 ms (cross-session) = 0.71-1.35; P10 paired Open 55-61 ms gives 0.82-1.18 -> V6 35.5-51.2 ms, stale 39.2-56.5
+
+6) R2 tower realisations vs V6 35.28: Tier B 33.86 (A1-A4) +1.42; scalar M 40.07 -4.79; scalar R 46.27 -10.99; K-R2 static 36.93 -1.65; K-R2 x1.6 48.45 -13.17.
+  events at 2.85 ns (P9.3 realised SIMD event) + setup 12.21 + bands 1.45 = 30.87 ms (V6 margin +4.41), before pushes/search/mispredicts
+  events at 6.22 ns (P9 scalar floor2 7.9 ns VM, paired V6) + setup 12.21 + bands 1.45 = 51.25 ms (V6 margin -15.97), before pushes/search/mispredicts
+  R1 lazy claim: 7 uops x 1.0 realisation = 0.359 ns/walked step exposed; hiding needed hot 23%, DRAM 64%; exposed cost 7.04 ms vs margins 5.41/2.54
+  R1 lazy claim: 7 uops x 1.7 realisation = 0.610 ns/walked step exposed; hiding needed hot 55%, DRAM 79%; exposed cost 11.96 ms vs margins 5.41/2.54
+  R1 lazy claim: 7 uops x 2.0 realisation = 0.718 ns/walked step exposed; hiding needed hot 62%, DRAM 82%; exposed cost 14.07 ms vs margins 5.41/2.54

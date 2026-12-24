@@ -1,0 +1,15 @@
+blocks [3, 67, 132, 186, 223, 289, 357, 411]
+bands 29,680 (Open 29,680); all eq_open True; cover==m True; dl==0 at serial starts True
+literal 16,800 (0.5660) short 9,066 long 3,814; lookups 424,128 (0.5005 m); lane-steps 407,328; steps 394,448 (0.4655 m); m 847,444
+lookups per band 14.290; lane-steps per non-literal band 31.62; max band w 773
+F-pieces 46,498; K3 new 2,919 growth 1.0628; rounds [3, 3, 3, 3, 4, 4, 4, 4]; max-fill rule new 2,189 (1.0471)
+window position over all executed steps: [261116, 83514, 44392, 5426] [66.2, 21.17, 11.25, 1.38]
+restart sub-piece distance (0,1,2,3,>=4): [5800, 3976, 0, 0, 0] max 1
+u16 fits all: True  max orig width 26808  max sub-pieces 6939  max strip piece w 26808  max LF(R) block w 3940
+drain W1 no seeds, 8 lanes: useful 407,328 paid 685,568 waste +0.6831; per-block waste [0.4788, 1.4228, 0.3458, 0.5993, 0.7671, 0.9126, 0.4063, 0.614]; max comp share [0.0926, 0.2972, 0.1223, 0.1946, 0.1374, 0.1919, 0.082, 0.1443]
+drain W1 no seeds, 16 lanes: useful 407,328 paid 884,320 waste +1.1710; per-block waste [0.6777, 2.0018, 0.9576, 1.4813, 0.9986, 1.7957, 0.485, 1.096]; max comp share [0.0926, 0.2972, 0.1223, 0.1946, 0.1374, 0.1919, 0.082, 0.1443]
+seeds X=64: 7,178 seeds, left-margin rule exact True; straddling 7,097; straddle walk lane-steps 69,690 (0.1711 of useful)
+seeds X=256: 781 seeds, left-margin rule exact True; straddling 772; straddle walk lane-steps 10,893 (0.0267 of useful)
+control per band: P(literal) 0.5660 P(last in comp) 0.6706; min-error 0th order lit 0.434 last 0.329; 1st-order Markov lit 0.201 last 0.280
+8 lanes: P(any terminal per group-step) 0.227; terminal events per group-step 0.253; any-terminal exits per band 0.389
+16 lanes: P(any terminal per group-step) 0.402; terminal events per group-step 0.506; any-terminal exits per band 0.345

@@ -77,9 +77,9 @@ def one_sided(sa, lcp):
     return Lp, Ls, Sp, Ss
 
 
-def dp_parse(fH, fT, Rp, Rs, n, lam):
-    """exact min over parses of sum(flags on chosen side) + stepped + lam * copies. fH/fT: lists over positions
-    0..n (index 0 unused = 0). Rp/Rs: reach lists over starts 0..n-1. Returns value and phrase list."""
+def dp_parse(fH, fT, Rp, Rs, n, lam, step=1.0):
+    """exact min over parses of sum(flags on chosen side) + step * stepped + lam * copies. fH/fT: lists over
+    positions 0..n (index 0 unused = 0). Rp/Rs: reach lists over starts 0..n-1. Returns value and phrase list."""
     PH = list(accumulate(fH))
     PT = list(accumulate(fT))
     dp = [0.0] * (n + 1)
@@ -108,7 +108,7 @@ def dp_parse(fH, fT, Rp, Rs, n, lam):
             dqp.popleft()
         while dqs and Rs[dqs[0]] < j:
             dqs.popleft()
-        best = di + 1.0
+        best = di + step
         kind = 0
         src = i
         if dqp:

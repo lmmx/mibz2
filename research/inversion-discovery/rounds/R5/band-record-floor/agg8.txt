@@ -45,6 +45,7 @@ mb2_rows	509567
 mixed_segments	0
 n	7199809
 nl_bands_per_segment_hist_1_2_3_4_8_16plus	[4626, 963, 328, 386, 98, 54]
+nl_segment_first_bands	6455
 nl_wl_hist_2_16_32_64_128_256_more	[8696, 968, 1194, 666, 494, 340]
 nonliteral_segments	6455
 p10_any_bayes_err_h0	5661
@@ -67,8 +68,17 @@ p10_own_nl_bayes_err_h1	7205
 p10_own_nl_hist_0_1_2_4_8_16_32_more	[3830, 0, 4502, 1674, 775, 545, 487, 545]
 p10_own_nl_same_as_prev	3578
 p10_own_nonliteral	151729
+p10_reuse_at_segment_first_nl	47629
+p10_reuse_interior_nl	209238
 p10_reuse_nl_hist_0_1to8_9to32_33to64_65plus	[3452, 5257, 1847, 878, 924]
 p10_reused	256867
+p10_seg_any_bayes_err_h0	6347
+p10_seg_any_bayes_err_h8	3907
+p10_seg_c_hist_0_1_2_3_4plus	[24188, 3167, 1654, 857, 669]
+p10_seg_group_steps	30535
+p10_seg_idle_lane_steps	92551
+p10_seg_max_segment_work	28571
+p10_seg_terminal_groupsteps	6347
 p10_terminal_groupsteps	5661
 p10_zero_work_bands	3830
 p8_any_bayes_err_h0	8735
@@ -85,6 +95,13 @@ p8_group_steps	52882
 p8_idle_lane_steps	10630
 p8_lane_steps	412426
 p8_lookups	427772
+p8_seg_any_bayes_err_h0	10295
+p8_seg_any_bayes_err_h8	8351
+p8_seg_c_hist_0_1_2_3_4plus	[77559, 8575, 1446, 221, 53]
+p8_seg_group_steps	87854
+p8_seg_idle_lane_steps	290406
+p8_seg_max_segment_work	75855
+p8_seg_terminal_groupsteps	10295
 p8_terminal_groupsteps	8735
 p8_zero_work_bands	0
 short	8696

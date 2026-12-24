@@ -418,6 +418,40 @@ def run(i):
     lit = WLd == 1
     useg_l, cnt_l = np.unique(seg[lit], return_counts=True)
     useg_n, cnt_n = np.unique(seg[nl], return_counts=True)
+    assert np.array_equal(pidx[xf], pidx[xl])                # every sealed band lies inside one segment
+    out["literal_iff_Rblock_piece"] = bool(np.array_equal(lab[xf] < 0, WLd == 1))
+    segfirst = np.ones(nb, bool); segfirst[1:] = seg[1:] != seg[:-1]
+    sf_nl = segfirst[1:][nl[1:]]
+    r_nl = reuse[nl[1:]]
+    out["p10_reuse_at_segment_first_nl"] = int(r_nl[sf_nl].sum())
+    out["p10_reuse_interior_nl"] = int(r_nl[~sf_nl].sum())
+    out["nl_segment_first_bands"] = int(sf_nl.sum() + (1 if nl[0] else 0))
+    segl = np.unique(seg[nl])
+    # segment-serial lane model: a lane owns a non-literal segment and walks its bands one after another
+    sid_nl = np.searchsorted(segl, seg[nl])
+    for name, wk in (("p8", WLd[nl]), ("p10", own_all[nl])):
+        heap = [0] * K
+        heapq.heapify(heap)
+        term = []
+        bounds = np.flatnonzero(np.diff(np.concatenate(([-1], sid_nl, [len(segl) + 1]))))
+        wl_ = wk.tolist()
+        for a, z in zip(bounds[:-1], bounds[1:]):
+            t = heapq.heappop(heap)
+            for s_ in wl_[a:z]:
+                if s_ == 0:
+                    term.append(max(t - 1, 0))
+                else:
+                    t += s_; term.append(t - 1)
+            heapq.heappush(heap, t)
+        G = max(heap)
+        c = np.bincount(np.array(term, np.int64), minlength=G)
+        out[f"{name}_seg_group_steps"] = int(G)
+        out[f"{name}_seg_idle_lane_steps"] = int(G * K - int(wk.sum()))
+        out[f"{name}_seg_terminal_groupsteps"] = int((c > 0).sum())
+        out[f"{name}_seg_c_hist_0_1_2_3_4plus"] = np.bincount(np.minimum(c, 4), minlength=5).tolist()
+        out[f"{name}_seg_any_bayes_err_h0"] = bayes_err((c > 0).astype(np.int64), 0, 2)
+        out[f"{name}_seg_any_bayes_err_h8"] = bayes_err((c > 0).astype(np.int64), 8, 2)
+        out[f"{name}_seg_max_segment_work"] = int(max(np.add.reduceat(wk, bounds[:-1]))) if len(wk) else 0
     out.update(literal_segments=int(len(useg_l)), literal_bands_per_segment_max=int(cnt_l.max()),
                nonliteral_segments=int(len(useg_n)),
                nl_bands_per_segment_hist_1_2_3_4_8_16plus=np.histogram(cnt_n, bins=[1, 2, 3, 4, 8, 16, 10**9])[0].tolist(),

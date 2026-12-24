@@ -1,0 +1,12 @@
+blocks [1, 35, 40, 61, 101, 120, 194, 240, 268, 305, 321, 367, 399] m 1498974
+lazy L=4: U/m 0.3047 long share 0.0491 literal share 0.7751
+lazy L=8: U/m 0.2622 long share 0.0507 literal share 0.7735
+lazy L=16: U/m 0.2132 long share 0.0568 literal share 0.7576
+all strand right members: U/m 0.4628 long share 0.0928  (candidate: twin 0.4628, mix 9.3%)
+L= 8 favourable  : margin +7.70 -> +4.45 (long-share corr -3.25); net at c_t=0 12.50; c_t <= 0.227 ns (bar), 0.146 ns (haircut bar 9.63)
+L= 8 honest hot  : margin +5.41 -> +2.16 (long-share corr -3.25); net at c_t=0 10.21; c_t <= 0.110 ns (bar), 0.030 ns (haircut bar 9.63)
+L= 8 honest DRAM : margin +2.54 -> -0.71 (long-share corr -3.25); net at c_t=0  7.34; c_t <= 0.000 ns (bar), 0.000 ns (haircut bar 9.63)
+L=16 honest      : margin +0.32 -> -1.99 (long-share corr -2.31); net at c_t=0  6.06; c_t <= 0.000 ns (bar), 0.000 ns (haircut bar 9.63)
+periodicity Q2 loosest bound 9.04 ms vs bar 8.05 / haircut bar 9.63
+phrase-end forced selects 13.07M x 1.33 = 17.38 ms (ceiling 11.07 -> <= 8.32M = 0.550 r)
+visit-lower-bound 121.6M x (0.9326+0.2151) = 139.6 ms; chase floor alone 113.4

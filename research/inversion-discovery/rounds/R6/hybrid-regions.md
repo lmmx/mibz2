@@ -1,6 +1,6 @@
 # R6 hybrid-regions: run-level routing of BWT regions to the cheapest exact decoder
 
-Status: CHECKPOINT 0 (skeleton), R6 inventor "hybrid-regions", 2026-12-24. Build-free (Python 3 + numpy on
+Status: CHECKPOINT 1 (census running; first identities verified), R6 inventor "hybrid-regions", 2026-12-24. Build-free (Python 3 + numpy on
 captures; core Lean for the seam-composition law). Scripts and raw outputs: `rounds/R6/hybrid-regions/`.
 
 ## Question
@@ -21,7 +21,12 @@ seams, and is it more than identifier-core / literal-streaks re-labelled?
 6. Verdict against the 8.05 ms bar and the reduction test (identifier-core / literal-streaks).
 
 ## Mechanism or bound (exact)
-(pending)
+(in progress) Hybrid = one retained set S (union of per-class rules, p in S) toured by subsetTour_bwt; per-class
+mechanisms differ only in how psi_S / W_S of their rows are built. Early structural facts (8 fresh blocks, exact
+Open replay, `census.py`): every Open elimination step that composes two empty words (gap-gap) feeds only
+empty-word final nodes (literal-only, exact backward DAG pass) and creates exactly one of them
+(gg = lit_only = final_empty on 8/8); Open's literal bands are exactly the overlay pieces R-block x I-gap x
+F-bucket on literal rows (8/8).
 
 ## Exactness
 (pending)

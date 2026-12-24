@@ -1,0 +1,7 @@
+blocks [3, 67, 132, 186, 223, 289, 357, 411] useful 407,328
+X=None: extra seeds ~0 straddle walks 0.000 | G1W1 waste +0.683 (dup 0.000) | G1W2 waste +0.103 (dup 0.000) | G2W1 waste +1.239 (dup 0.000) | G2W2 waste +0.596 (dup 0.000)
+X=256: extra seeds ~781 straddle walks 0.027 | G1W1 waste +0.359 (dup 0.002) | G1W2 waste +0.070 (dup 0.003) | G2W1 waste +0.630 (dup 0.002) | G2W2 waste +0.226 (dup 0.002)
+X=128: extra seeds ~2,434 straddle walks 0.069 | G1W1 waste +0.165 (dup 0.016) | G1W2 waste +0.062 (dup 0.017) | G2W1 waste +0.440 (dup 0.014) | G2W2 waste +0.111 (dup 0.015)
+X=64: extra seeds ~7,178 straddle walks 0.171 | G1W1 waste +0.136 (dup 0.054) | G1W2 waste +0.087 (dup 0.055) | G2W1 waste +0.268 (dup 0.050) | G2W2 waste +0.119 (dup 0.050)
+X=32: extra seeds ~18,778 straddle walks 0.388 | G1W1 waste +0.263 (dup 0.155) | G1W2 waste +0.238 (dup 0.157) | G2W1 waste +0.314 (dup 0.149) | G2W2 waste +0.238 (dup 0.149)
+X=16: extra seeds ~43,825 straddle walks 0.856 | G1W1 waste +0.706 (dup 0.365) | G1W2 waste +0.696 (dup 0.364) | G2W1 waste +0.710 (dup 0.343) | G2W2 waste +0.680 (dup 0.346)
