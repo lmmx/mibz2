@@ -112,3 +112,45 @@ product costs too much, avoid additional generality in the paid screen.
 One bounded training pass per instrument and one reserved confirmation,
 component times diagnostic only. Scalar run-space walking (#ground-up)
 is not a sufficient consumer. Use the jump to get the entire token.
+
+## B. Training readback, then C and D registration
+
+0678386705e3ec3ec6a218773f738814f5d9cfa2. One pass, 13.53 s elapsed,
+13.16 user, 0.31 system. All counts agree. The sparse builder costs 14.57
+and 28.56 ns/B at 16 and 32 against 27.68 and 44.70 for doubling, on
+separate runs. Minimum complete component sum 14.52 ns/B at 8. Stop the
+unconditional token map for performance, retain as the exact reference.
+At 32, only 0.0169 n of 0.2764 n tokens are used. That difference warrants
+a construction using only aligned subqueries. The oracle of touched
+tokens is a structural opportunity, not an executable saving.
+
+C. For a lazy binary decomposition of a 32-step jump count distinct
+labelled subqueries at every level and mandatory leaf calls with perfect
+memoisation. Also measure an oracle of free *top-level* position queries
+versus the actual output writer and a free token table with paid queries.
+Any real lazy split must discover both halves of every first-seen token.
+Test a stronger alternative allowing nonuniform binary splits via a lower
+bound on visited subproblems. A recursive pointer implementation requiring
+at least 0.9192 ns/B just in serial lookups at an optimistic 4.45 ns
+(#3872 serial random price, sensitivity only) will not be pursued. Compare
+also 1.33 ns, diagnose headroom if the serial dependence can be removed.
+One count pass per split, up to two alternate constructions if justified.
+
+D. Paid reference and position oracles in the direct call. Use a disposable
+archive overlay at the base pin. Change only large run blocks after
+front_compact; use the guarded contiguous plan, normal fallback, RLE1
+plan and destination writer with CRC intact. First use T=8 from the
+training screen, plus T=32 testing relative reach. Oracles supply T=32
+tokens and/or sampled indices by input block index (oracle only, never
+paid selection). Precompute only before the timer, retaining distinct
+block tables, never sharing lookups from a prior call for the paid arm.
+A tighter oracle keeps the real constructor and supplies post-edit
+contiguous segment starts in the current topology, testing whether
+eliminating page scheduling, sentinels and the intermediate global tape
+can give positions any value with the current backend. Keep output
+writes and validation real. No timing claim on a supplied arm.
+Freeze ten paired rounds of fresh ×4 vs control on the direct route per
+comparison, including complete byte checks and direct use witness.
+For training-only tuning use a training prefix and reserve the full grid
+for the locked arms. Keep reports of VM timings descriptive. Any mismatch
+voids the instrument, investigate and repair. No physical claims.
