@@ -288,7 +288,10 @@ fn main() {
 mod pruned;
 #[cfg(pruned)]
 fn main() {
-    pruned::bench()
+    #[cfg(not(collapse))]
+    pruned::bench();
+    #[cfg(collapse)]
+    pruned::collapse::bench()
 }
 #[cfg(not(any(overlap, pruned)))]
 fn main() {

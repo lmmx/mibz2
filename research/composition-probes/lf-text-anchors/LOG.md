@@ -385,3 +385,13 @@ passing the normal tariff earns a reference kernel subject to having
 a credible way around H's high constants. Thirty CPU minutes including
 unseen. No new full call unless <1 ns/B. Use generic small-cycle
 identities and the same unseen splits independently.
+
+I implementation detail, before queries. For every b up to 64 count
+intersecting whole keys and also actual covered fragments separately.
+One bitmap update per fragment (two partial words and one full-word
+range as needed), one prefix scan per restriction. Use dynamic programming
+over (b,j) beginning at (0,1). Square at current b, or advance b using
+any already built power ≤ j. Retaining earlier tables is free in this
+oracle. All prices fixed above. Choose on training, replay the winning
+sequence unchanged, no reselection. The independently checked peeling
+histogram is just for pricing and would read n cells in a decoder.
