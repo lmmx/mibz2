@@ -1,0 +1,3548 @@
+{
+ "blocks": 4476,
+ "routes": {
+  "par_fused": {
+   "total_ms_x1": 268.415,
+   "bar_ms_x1": 8.052,
+   "stages": {
+    "scan+huffman": 40.886,
+    "mtf": 32.273,
+    "pass1": 33.408,
+    "arena": 8.823,
+    "eliminate": 29.351,
+    "seal": 9.673,
+    "wire": 8.99,
+    "chase": 38.073,
+    "spell+check": 60.585
+   }
+  },
+  "direct": {
+   "total_ms_x1": 352.677,
+   "bar_ms_x1": 10.58,
+   "stages": {
+    "scan+huffman": 41.586,
+    "mtf": 32.537,
+    "pass1": 34.534,
+    "arena": 9.819,
+    "eliminate": 32.666,
+    "seal": 10.766,
+    "wire": 13.312,
+    "chase": 42.644,
+    "spell+check": 127.829
+   }
+  }
+ },
+ "holes": [
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 254.01,
+   "budget_direct": 335.11,
+   "unit": "syms",
+   "ns_per_unit": 10.17,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 213.12,
+   "budget_direct": 293.53,
+   "unit": "syms",
+   "ns_per_unit": 8.53,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 213.12,
+   "budget_direct": 293.53,
+   "unit": "syms",
+   "ns_per_unit": 8.53,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 193.43,
+   "budget_direct": 207.28,
+   "unit": "syms",
+   "ns_per_unit": 7.75,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 180.85,
+   "budget_direct": 260.99,
+   "unit": "runs",
+   "ns_per_unit": 11.08,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 180.85,
+   "budget_direct": 260.99,
+   "unit": "syms",
+   "ns_per_unit": 7.24,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 180.85,
+   "budget_direct": 260.99,
+   "unit": "syms",
+   "ns_per_unit": 7.24,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 155.35,
+   "budget_direct": 164.64,
+   "unit": "syms",
+   "ns_per_unit": 6.22,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 152.54,
+   "budget_direct": 165.7,
+   "unit": "syms",
+   "ns_per_unit": 6.11,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 152.54,
+   "budget_direct": 165.7,
+   "unit": "syms",
+   "ns_per_unit": 6.11,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "m",
+   "ns_per_unit": 5.55,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "syms",
+   "ns_per_unit": 5.9,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "m",
+   "ns_per_unit": 5.55,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "syms",
+   "ns_per_unit": 5.9,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "m",
+   "ns_per_unit": 5.55,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "runs",
+   "ns_per_unit": 9.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Strips"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "m",
+   "ns_per_unit": 5.55,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 146.36,
+   "budget_direct": 151.33,
+   "unit": "syms",
+   "ns_per_unit": 5.86,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Arena"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 138.62,
+   "budget_direct": 216.64,
+   "unit": "syms",
+   "ns_per_unit": 5.55,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Arena"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 138.62,
+   "budget_direct": 216.64,
+   "unit": "syms",
+   "ns_per_unit": 5.55,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Arena"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 138.62,
+   "budget_direct": 216.64,
+   "unit": "runs",
+   "ns_per_unit": 8.49,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Arena"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 138.62,
+   "budget_direct": 216.64,
+   "unit": "m",
+   "ns_per_unit": 5.22,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 120.27,
+   "budget_direct": 133.16,
+   "unit": "runs",
+   "ns_per_unit": 7.37,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 120.27,
+   "budget_direct": 133.16,
+   "unit": "syms",
+   "ns_per_unit": 4.82,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 120.27,
+   "budget_direct": 133.16,
+   "unit": "syms",
+   "ns_per_unit": 4.82,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 114.47,
+   "budget_direct": 123.05,
+   "unit": "syms",
+   "ns_per_unit": 4.58,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 114.47,
+   "budget_direct": 123.05,
+   "unit": "syms",
+   "ns_per_unit": 4.58,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "syms",
+   "ns_per_unit": 4.38,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "syms",
+   "ns_per_unit": 4.38,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "runs",
+   "ns_per_unit": 6.7,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "m",
+   "ns_per_unit": 4.11,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 107.34,
+   "budget_direct": 107.9,
+   "unit": "syms",
+   "ns_per_unit": 4.3,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 105.48,
+   "budget_direct": 109.74,
+   "unit": "syms",
+   "ns_per_unit": 4.22,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 105.48,
+   "budget_direct": 109.74,
+   "unit": "syms",
+   "ns_per_unit": 4.22,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "syms",
+   "ns_per_unit": 3.99,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "syms",
+   "ns_per_unit": 3.99,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "runs",
+   "ns_per_unit": 6.1,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "m",
+   "ns_per_unit": 3.75,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "ThinQ",
+    "Strips"
+   ],
+   "possible": true,
+   "budget_pf": 98.52,
+   "budget_direct": 98.08,
+   "unit": "syms",
+   "ns_per_unit": 3.95,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Strips",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Arena",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Induced",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Bands",
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 90.61,
+   "budget_direct": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "m",
+   "ns_per_unit": 3.27,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "syms",
+   "ns_per_unit": 3.48,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "m",
+   "ns_per_unit": 3.27,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "syms",
+   "ns_per_unit": 3.48,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "m",
+   "ns_per_unit": 3.27,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "runs",
+   "ns_per_unit": 5.32,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Strips"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "m",
+   "ns_per_unit": 3.27,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 82.19,
+   "budget_direct": 90.52,
+   "unit": "runs",
+   "ns_per_unit": 5.04,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 82.19,
+   "budget_direct": 90.52,
+   "unit": "syms",
+   "ns_per_unit": 3.29,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 82.19,
+   "budget_direct": 90.52,
+   "unit": "syms",
+   "ns_per_unit": 3.29,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Arena"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 78.04,
+   "budget_direct": 88.81,
+   "unit": "syms",
+   "ns_per_unit": 3.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Arena"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 78.04,
+   "budget_direct": 88.81,
+   "unit": "syms",
+   "ns_per_unit": 3.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Arena"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 78.04,
+   "budget_direct": 88.81,
+   "unit": "runs",
+   "ns_per_unit": 4.78,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Arena"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 78.04,
+   "budget_direct": 88.81,
+   "unit": "m",
+   "ns_per_unit": 2.94,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 73.2,
+   "budget_direct": 77.2,
+   "unit": "runs",
+   "ns_per_unit": 4.49,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 73.2,
+   "budget_direct": 77.2,
+   "unit": "syms",
+   "ns_per_unit": 2.93,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 73.2,
+   "budget_direct": 77.2,
+   "unit": "syms",
+   "ns_per_unit": 2.93,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 66.45,
+   "budget_direct": 66.31,
+   "unit": "syms",
+   "ns_per_unit": 2.66,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 66.45,
+   "budget_direct": 66.31,
+   "unit": "syms",
+   "ns_per_unit": 2.66,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Runs"
+   ],
+   "possible": true,
+   "budget_pf": 65.11,
+   "budget_direct": 63.54,
+   "unit": "syms",
+   "ns_per_unit": 2.61,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "ThinQ",
+    "Strips"
+   ],
+   "possible": true,
+   "budget_pf": 57.63,
+   "budget_direct": 56.49,
+   "unit": "syms",
+   "ns_per_unit": 2.31,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "ThinQ",
+    "Strips"
+   ],
+   "possible": true,
+   "budget_pf": 57.63,
+   "budget_direct": 56.49,
+   "unit": "syms",
+   "ns_per_unit": 2.31,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Strips",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Arena",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Induced",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Bands",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Links",
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": true,
+   "budget_pf": 52.53,
+   "budget_direct": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "m",
+   "ns_per_unit": 1.84,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "syms",
+   "ns_per_unit": 1.95,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "m",
+   "ns_per_unit": 1.84,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "syms",
+   "ns_per_unit": 1.95,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "m",
+   "ns_per_unit": 1.84,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "runs",
+   "ns_per_unit": 2.99,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Strips"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "m",
+   "ns_per_unit": 1.84,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "syms",
+   "ns_per_unit": 1.95,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "syms",
+   "ns_per_unit": 1.95,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "runs",
+   "ns_per_unit": 2.98,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "m",
+   "ns_per_unit": 1.83,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Arena"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 39.96,
+   "budget_direct": 46.16,
+   "unit": "syms",
+   "ns_per_unit": 1.6,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Arena"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 39.96,
+   "budget_direct": 46.16,
+   "unit": "syms",
+   "ns_per_unit": 1.6,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Arena"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 39.96,
+   "budget_direct": 46.16,
+   "unit": "runs",
+   "ns_per_unit": 2.45,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Arena"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 39.96,
+   "budget_direct": 46.16,
+   "unit": "m",
+   "ns_per_unit": 1.5,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "runs",
+   "ns_per_unit": 2.44,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "strips",
+   "ns_per_unit": 52.71,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "ThinQ"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "m",
+   "ns_per_unit": 1.5,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "ThinQ"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "m",
+   "ns_per_unit": 1.5,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "ThinQ"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "m",
+   "ns_per_unit": 1.5,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "runs",
+   "ns_per_unit": 2.44,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "runs",
+   "ns_per_unit": 2.44,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Strips"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "m",
+   "ns_per_unit": 1.5,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "syms",
+   "ns_per_unit": 1.56,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "syms",
+   "ns_per_unit": 1.56,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "runs",
+   "ns_per_unit": 2.39,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "m",
+   "ns_per_unit": 1.47,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 34.18,
+   "budget_direct": 33.77,
+   "unit": "runs",
+   "ns_per_unit": 2.09,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 34.18,
+   "budget_direct": 33.77,
+   "unit": "syms",
+   "ns_per_unit": 1.37,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 34.18,
+   "budget_direct": 33.77,
+   "unit": "syms",
+   "ns_per_unit": 1.37,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Syms"
+   ],
+   "possible": true,
+   "budget_pf": 32.83,
+   "budget_direct": 31.01,
+   "unit": "syms",
+   "ns_per_unit": 1.31,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "strips",
+   "ns_per_unit": 41.02,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "syms",
+   "ns_per_unit": 1.24,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Arena"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "syms",
+   "ns_per_unit": 1.24,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "syms",
+   "ns_per_unit": 1.24,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Arena"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "syms",
+   "ns_per_unit": 1.24,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "runs",
+   "ns_per_unit": 1.9,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Arena"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "runs",
+   "ns_per_unit": 1.9,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "m",
+   "ns_per_unit": 1.17,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Strips",
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 30.97,
+   "budget_direct": 32.85,
+   "unit": "strips",
+   "ns_per_unit": 41.02,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "runs",
+   "ns_per_unit": 1.85,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "strips",
+   "ns_per_unit": 39.89,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "ThinQ"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "ThinQ"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "ThinQ"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "runs",
+   "ns_per_unit": 1.85,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Strips"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Strips",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Arena",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Induced",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Bands",
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": true,
+   "budget_pf": 30.02,
+   "budget_direct": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Strips"
+   ],
+   "possible": true,
+   "budget_pf": 25.36,
+   "budget_direct": 23.95,
+   "unit": "runs",
+   "ns_per_unit": 1.55,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Strips"
+   ],
+   "possible": true,
+   "budget_pf": 25.36,
+   "budget_direct": 23.95,
+   "unit": "syms",
+   "ns_per_unit": 1.02,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "ThinQ",
+    "Strips"
+   ],
+   "possible": true,
+   "budget_pf": 25.36,
+   "budget_direct": 23.95,
+   "unit": "syms",
+   "ns_per_unit": 1.02,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Runs"
+   ],
+   "possible": true,
+   "budget_pf": 24.22,
+   "budget_direct": 21.96,
+   "unit": "syms",
+   "ns_per_unit": 0.97,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Runs"
+   ],
+   "possible": true,
+   "budget_pf": 24.22,
+   "budget_direct": 21.96,
+   "unit": "syms",
+   "ns_per_unit": 0.97,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 21.3,
+   "budget_direct": 22.09,
+   "unit": "strips",
+   "ns_per_unit": 28.21,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 21.3,
+   "budget_direct": 22.09,
+   "unit": "syms",
+   "ns_per_unit": 0.85,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 21.3,
+   "budget_direct": 22.09,
+   "unit": "syms",
+   "ns_per_unit": 0.85,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 21.3,
+   "budget_direct": 22.09,
+   "unit": "runs",
+   "ns_per_unit": 1.31,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 21.3,
+   "budget_direct": 22.09,
+   "unit": "m",
+   "ns_per_unit": 0.8,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Strips",
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": true,
+   "budget_pf": 21.3,
+   "budget_direct": 22.09,
+   "unit": "strips",
+   "ns_per_unit": 28.21,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "syms",
+   "ns_per_unit": 0.42,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "syms",
+   "ns_per_unit": 0.42,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "runs",
+   "ns_per_unit": 0.65,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "m",
+   "ns_per_unit": 0.4,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "bands",
+   "ns_per_unit": 1.96,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "syms",
+   "ns_per_unit": 0.06,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Induced"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "syms",
+   "ns_per_unit": 0.06,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "syms",
+   "ns_per_unit": 0.06,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Induced"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "syms",
+   "ns_per_unit": 0.06,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "runs",
+   "ns_per_unit": 0.1,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Induced"
+   ],
+   "writes": [
+    "ThinQ",
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "runs",
+   "ns_per_unit": 0.1,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "m",
+   "ns_per_unit": 0.06,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Strips",
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "bands",
+   "ns_per_unit": 1.96,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Arena",
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": true,
+   "budget_pf": 1.62,
+   "budget_direct": 0.19,
+   "unit": "bands",
+   "ns_per_unit": 1.96,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "syms",
+   "ns_per_unit": 0.04,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "syms",
+   "ns_per_unit": 0.04,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "runs",
+   "ns_per_unit": 0.06,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": true,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "m",
+   "ns_per_unit": 0.04,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "runs",
+   "ns_per_unit": 0.05,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "strips",
+   "ns_per_unit": 1.02,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Syms"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Runs"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "ThinQ"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "m",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "RawRuns",
+    "Strips"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Runs"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "ThinQ"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "m",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Syms",
+    "Strips"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "syms",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "ThinQ"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "m",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "runs",
+   "ns_per_unit": 0.05,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "Runs",
+    "Strips"
+   ],
+   "writes": [
+    "ThinQ",
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "runs",
+   "ns_per_unit": 0.05,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ",
+    "Strips"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": true,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "m",
+   "ns_per_unit": 0.03,
+   "minimal": false
+  },
+  {
+   "reads": [
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "m",
+   "ns_per_unit": 5.55,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 147.44,
+   "budget_direct": 226.46,
+   "unit": "strips",
+   "ns_per_unit": 195.28,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 138.62,
+   "budget_direct": 216.64,
+   "unit": "strips",
+   "ns_per_unit": 183.6,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Arena"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 138.62,
+   "budget_direct": 216.64,
+   "unit": "strips",
+   "ns_per_unit": 183.6,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "bands",
+   "ns_per_unit": 131.99,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "bands",
+   "ns_per_unit": 131.99,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena",
+    "Induced"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 109.27,
+   "budget_direct": 183.97,
+   "unit": "bands",
+   "ns_per_unit": 131.99,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "bands",
+   "ns_per_unit": 120.31,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "bands",
+   "ns_per_unit": 120.31,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "bands",
+   "ns_per_unit": 120.31,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced",
+    "Bands"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "possible": false,
+   "budget_pf": 99.6,
+   "budget_direct": 173.2,
+   "unit": "bands",
+   "ns_per_unit": 120.31,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "m",
+   "ns_per_unit": 3.27,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 86.86,
+   "budget_direct": 98.63,
+   "unit": "strips",
+   "ns_per_unit": 115.04,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 78.04,
+   "budget_direct": 88.81,
+   "unit": "strips",
+   "ns_per_unit": 103.36,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Arena"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 78.04,
+   "budget_direct": 88.81,
+   "unit": "strips",
+   "ns_per_unit": 103.36,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "m",
+   "ns_per_unit": 1.84,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 48.78,
+   "budget_direct": 55.98,
+   "unit": "strips",
+   "ns_per_unit": 64.61,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "bands",
+   "ns_per_unit": 58.81,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "bands",
+   "ns_per_unit": 58.81,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena",
+    "Induced"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 48.68,
+   "budget_direct": 56.14,
+   "unit": "bands",
+   "ns_per_unit": 58.81,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 39.96,
+   "budget_direct": 46.16,
+   "unit": "strips",
+   "ns_per_unit": 52.93,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Arena"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 39.96,
+   "budget_direct": 46.16,
+   "unit": "strips",
+   "ns_per_unit": 52.93,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "ThinQ"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "possible": false,
+   "budget_pf": 39.79,
+   "budget_direct": 42.67,
+   "unit": "m",
+   "ns_per_unit": 1.5,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "bands",
+   "ns_per_unit": 47.12,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "bands",
+   "ns_per_unit": 47.12,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "bands",
+   "ns_per_unit": 47.12,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced",
+    "Bands"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "possible": false,
+   "budget_pf": 39.01,
+   "budget_direct": 45.38,
+   "unit": "bands",
+   "ns_per_unit": 47.12,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "ThinQ"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "possible": false,
+   "budget_pf": 30.12,
+   "budget_direct": 31.9,
+   "unit": "m",
+   "ns_per_unit": 1.13,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "bands",
+   "ns_per_unit": 12.82,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "bands",
+   "ns_per_unit": 12.82,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena",
+    "Induced"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 10.61,
+   "budget_direct": 13.5,
+   "unit": "bands",
+   "ns_per_unit": 12.82,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "bands",
+   "ns_per_unit": 1.13,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Strips",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "bands",
+   "ns_per_unit": 1.13,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Arena",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "bands",
+   "ns_per_unit": 1.13,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "Induced",
+    "Bands"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "possible": false,
+   "budget_pf": 0.94,
+   "budget_direct": 2.73,
+   "unit": "bands",
+   "ns_per_unit": 1.13,
+   "minimal": true
+  },
+  {
+   "reads": [
+    "ThinQ"
+   ],
+   "writes": [
+    "Arena"
+   ],
+   "possible": false,
+   "budget_pf": 0.77,
+   "budget_direct": -0.76,
+   "unit": "m",
+   "ns_per_unit": 0.03,
+   "minimal": true
+  }
+ ],
+ "control_3940": {
+  "possible": true,
+  "budget": 57.63,
+  "body": 45.6,
+  "affordable": true
+ },
+ "control_3993": {
+  "strict_rise": {
+   "budget_ns_per_run": 2.82,
+   "body_ns_per_run": [
+    8.77,
+    10.08
+   ],
+   "rejected": true
+  },
+  "two_range": {
+   "budget_ns_per_run": 2.06,
+   "body_ns_per_run": [
+    6.99,
+    6.78
+   ],
+   "rejected": true
+  }
+ },
+ "nested_composition": {
+  "budget": 39.79,
+  "body_vm_ratio_scaled": 93.38
+ }
+}
