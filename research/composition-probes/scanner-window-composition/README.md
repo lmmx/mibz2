@@ -48,3 +48,8 @@ not separated these causes, and neither number predicts the i9.
    - What it decides: if the pool is admitted at a placement, #4025's gain is claimed there only to the
      extent that this run shows one. Where the pool is refused, #4025's gain stands by itself. A loss
      beyond noise on the pool arms would keep the pool on the old lookahead.
+
+If #3923's dispatch lands first, `BzReader::parallel` may itself take the pool. The serial arms must
+then be `parallel_with(open, threads, 4 * threads, Kernels::detect())`, which stays on the scanner.
+Its author's draft keeps the scanner on machines with fewer than eight shared physical cores, under a
+CPU quota, and wherever the gate refuses the pool. There the window still applies.
