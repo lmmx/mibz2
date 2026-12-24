@@ -65,3 +65,19 @@ this VM has. Those two runs compared the shipped path with itself (4 threads 0.9
 1.037 [0.956, 1.091]). Gate 3 therefore calls the route's own entry, `placed::contiguous::budget::
 attempt_budget`, at 1 and 4 workers and requires 233 packet blocks. Thresholds are unchanged. Units are
 S C C S in one binary; the interval is the order-statistic 95% interval of the median unit.
+
+## Amendment 2 (after arm C's whole-decoder result, before building arm E)
+
+Arm `C` misses gate 3 and stops: 4 workers 1.029 [1.003, 1.045] default, 1.021 [1.006, 1.041] JCC-32B; 1 worker
+null. It spends about 8 ms more *user* CPU a decode at 4 workers with only ~600 more page faults, although the
+isolated chase + spell saves 4%. Hypothesis: the direct route spells a block after others have been decoded, so
+its tape is cold, and a separate `pos` array adds lines at an unrelated address for every 512-byte page. The
+isolated probe spells straight after the chase and cannot see that.
+
+- **Diagnostic (no gate):** the probe's `defer` mode chases 8 blocks, then spells them.
+- **Arm `E`, in-band packets (paid variant 3 of 4):** when a block has at most 4,096 codes, a stop's own `u16`
+  carries the gap to the next stop in its top four bits. Stops are the codes >= 256 and code 0 of every 16, so
+  each gap is at most 15 and is known inside one flush. No added stream, line or allocation; the tape keeps its
+  size. The cost: the cursor now depends on the loaded code (load, shift, add).
+- Gates 2 (now in both immediate and `defer` modes) and 3 apply unchanged. Prediction: isolated 0.97, `defer`
+  0.96, whole decode 0.99-1.00, so it more likely than not misses gate 3.
