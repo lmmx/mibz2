@@ -1,0 +1,25 @@
+H2 train
+open           median   175.50 ms (freq   82.70 quarter   43.88) 175.5 219.49 211.79 173.98 166.07
+windows        median    95.28 ms (freq   44.90 quarter   23.82) 108.88 95.28 94.78 108.9 85.45
+prepare        median   101.18 ms (freq   47.68 quarter   25.29) 106.99 112.99 98.44 101.18 92.58
+publish        median   218.73 ms (freq  103.07 quarter   54.68) 218.73 207.99 217.01 222.17 224.82
+H2 test
+open           median   177.84 ms (freq   83.80 quarter   44.46) 176.06 214.55 177.84 172.06 179.48
+windows        median    94.34 ms (freq   44.45 quarter   23.58) 94.34 113.67 92.69 91.4 148.95
+prepare        median   108.27 ms (freq   51.02 quarter   27.07) 99.05 121.06 108.27 100.15 129.61
+publish        median   264.27 ms (freq  124.53 quarter   66.07) 224.91 238.27 329.02 264.27 279.86
+H2 c00
+open           median   357.79 ms (freq  168.60 quarter   89.45) 489.79 327.1 326.31 357.79 389.76
+windows        median   159.03 ms (freq   74.94 quarter   39.76) 159.03 210.66 97.56 114.79 170.81
+prepare        median   136.24 ms (freq   64.20 quarter   34.06) 136.24 213.63 125.3 126.49 138.04
+publish        median   438.75 ms (freq  206.74 quarter  109.69) 438.75 570.87 464.02 382.06 397.59
+H2 c07
+open           median   295.31 ms (freq  139.16 quarter   73.83) 248.2 291.67 295.31 321.92 381.57
+windows        median   109.47 ms (freq   51.58 quarter   27.37) 98.33 109.47 88.5 109.63 156.7
+prepare        median   161.01 ms (freq   75.87 quarter   40.25) 168.82 190.74 101.83 82.11 161.01
+publish        median   386.84 ms (freq  182.28 quarter   96.71) 386.84 546.51 356.07 353.1 457.64
+H2 primary
+open           median   351.56 ms (freq  165.66 quarter   87.89) 351.56 434.04 389.62 346.04 345.56
+windows        median   203.22 ms (freq   95.76 quarter   50.80) 203.22 208.95 187.48 200.3 234.4
+prepare        median   206.71 ms (freq   97.40 quarter   51.68) 206.04 234.05 206.71 201.33 222.19
+publish        median   486.44 ms (freq  229.22 quarter  121.61) 443.64 446.26 546.03 486.44 504.68

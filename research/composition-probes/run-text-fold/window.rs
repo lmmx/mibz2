@@ -357,3 +357,9 @@ impl<const B: u32> Product<B> {
         (out, v)
     }
 }
+
+#[cfg(edge)]
+#[path = "edge.rs"]
+mod edges;
+#[cfg(edge)]
+pub use edges::Program;
