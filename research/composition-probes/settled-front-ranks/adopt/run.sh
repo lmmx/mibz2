@@ -21,7 +21,7 @@ if [ "$mode" = validate ]; then
   python3 $here/score.py self-test
   builds
   for b in default jcc32; do
-    for d in mibz2 mibz2-workers-lazy; do "$(ab "$b-base")" validate --arms "$(arms "$b" "$d")" | tail -1; done
+    "$(ab "$b-base")" validate --arms "$(arms "$b" mibz2)" | tail -1
   done
   exit 0
 fi

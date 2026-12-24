@@ -1,6 +1,6 @@
 # `bench-settled-front-ranks-adopt-i9`: may `settled-ranks` be a default?
 
-Frozen before any i9 run (24 December 2026; the rule was tightened the same day after review 6497429956 and the one that followed it, still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
+Frozen before any i9 run (24 December 2026; the rule was tightened the same day after reviews 6497429956 and 6498431998, and the cells at 2 and 3 threads were redone for #4028, still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
 that release scaling uses. It replaces the exploratory `bench-settled-front-ranks-i9` of #3994, which never ran.
 
 **Question.** `front-ranks` (#3940) lets the MTF front write Open's first pass itself, on `decode_parallel`'s fresh output only.
@@ -37,6 +37,8 @@ back to the scanner when the walk starts, as shipped. The price is about 1 MB a 
 - **These times predate the last source change,** which stopped the pause skipping blocks it could take: x1 at 1 thread went from 0.950 to 0.927 of
   the base's instructions. A later sitting (15 rounds) at that source read x1 at 0.966 [0.932, 1.001] (1 thread), 0.939 [0.870, 1.014] (2 threads,
   Open workers) and 0.987 [0.944, 1.031] (4 threads). None of these resolves a gain.
+- **The reader itself at 2 and 3 threads,** with #4028's `src/` change in both builds (29 rounds): x1 0.943 [0.910, 0.976] at 2 threads and
+  0.962 [0.938, 0.987] at 3, and c07 0.943 [0.891, 0.997] at 2.
 - Instructions, before that change: one window of x1 0.934, `text` 1.006, `runs` 1.118. **`runs` is a real cost:** 5.2 million instructions, once.
   It and `text` each have one block the front reads whole and the kernel then refuses, the stream's short last one (508,269 and 441,643 rows).
   `max_len` does not say that a block is short.
@@ -53,8 +55,7 @@ decode a process, reading a file, so the reuse of output pages between calls (#4
 - **The contract:** Wikidata x1 through the harness's `mibz2` arm at 1, 2, 3, 4, 6, 8, 10, 12, 16 and 20 threads, placed as
   `bench-release-scaling` places it (one CPU a core, one other CPU held busy up to 10 threads). That arm is `BzReader::new` at one
   thread and `BzReader::parallel` above.
-- **Open workers** at 2 and 3 threads. At those counts production still runs the eager kernel, which this change does not touch, so the reader's own
-  cells there should not move. #3402 proposes the Open kernel there. This arm is what `settled-ranks` would add on top of it.
+  At 2 and 3 threads that is the Open decoder from #4028 on, so this change now reaches the reader there. The base has #4028 too: none of its gain is counted here.
 - **Checks:** x4 and 3,532 distinct blocks, pinned (1, 2, 4, 10) and unrestricted (4, 10); x1 in 100 and 200 kB blocks; `text`;
   `runs`, `pattern`, `records`, `random`; and x1, `text` and `runs` in the aligned layout.
 
@@ -69,26 +70,26 @@ decode a process, reading a file, so the reuse of output pages between calls (#4
 | VOID | an error, a missing round, or outputs that differ |
 
 **Only the shipped reader's gains can excuse a cost.** For `text` and for memory, the gain must be the public reader's on x1, x4 or the distinct blocks.
-Small blocks and the Open workers are measured, and their losses count, but their gains excuse nothing.
+Small blocks are measured, and their losses count, but their gains excuse nothing.
 
 **A gain** on a cell holds for all the Wikidata cells at once (Bonferroni).
 
 **A Wikidata loss** is either of two things:
 - a cell slower by that same corrected interval;
 - a pool of cells wholly above 1 by its plain 95% interval, each round one sample. The pools are x1 at 1 to 6 threads, x1 at 8 to 20, x4 with the
-  distinct blocks at 1 and 4 threads, and the same two at 10.
+  distinct blocks at 1, 2 and 4 threads, and the same two at 10.
 
 A cell above 1 by its own interval alone is printed. In simulation at 2% noise a run, with everything else as predicted below:
 
 | a true loss of | on x1 from 8 threads, caught | on x4 and distinct at 10 threads, caught |
 |---|--:|--:|
 | 2% | 99% | 97% |
-| 1% | 63% | 50% |
+| 1% | 62% | 57% |
 
-With no loss anywhere, a change with the predicted gains is still flagged 6% of the time, and one that does nothing 13%. That is the price of the pools.
+With no loss anywhere, a change with the predicted gains is still flagged 5% of the time, and one that does nothing 11%. That is the price of the pools.
 
-**Predictions.** Contract: 1 thread 0.96 (0.94 to 0.985); 2 and 3 threads 1.00; 4 threads 0.96 (0.94 to 0.98); 6 threads 0.98; 8 and more 1.00 (0.985 to 1.01),
-because the serial scanner is the longest station there. Open workers 0.95 to 0.98. `b1`, `b2` 0.80 to 0.92. `text` 1.00 to 1.01, `runs` 1.01 to 1.04.
+**Predictions.** Contract: 1 thread 0.96 (0.94 to 0.985); 2 and 3 threads 0.96 (0.94 to 0.985); 4 threads 0.96 (0.94 to 0.98); 6 threads 0.98; 8 and more 1.00 (0.985 to 1.01),
+because the serial scanner is the longest station there. `b1`, `b2` 0.80 to 0.92. `text` 1.00 to 1.01, `runs` 1.01 to 1.04.
 Peak RSS up to 1.17 from 8 threads, about 1 MB a worker, so the likeliest good outcome is WEIGH MEMORY and not ACCEPT.
 
 **What this does not claim.** Nothing from 8 threads up while the reader has its serial scanner. #3923's pool has none, so there the same saving could reach
@@ -101,7 +102,7 @@ A first look on the VM (x1, `examples/stream_pool.rs` of #3923 at 51ec555a merge
 | 3 | 0.976 [0.926, 1.029] | 0.532 [0.504, 0.562] | 0.519 [0.498, 0.542] |
 | 4 | 0.956 [0.915, 0.998] | 0.894 [0.859, 0.929] | 0.854 [0.826, 0.883] |
 
-At 2 and 3 threads most of the pool's figure is the Open kernel, which #3402 also brings.
+At 2 and 3 threads most of the pool's figure is the Open kernel, which #4028 also brings.
 
 **After.** ACCEPT: once #3940 has merged, `settled-ranks` joins the defaults. WEIGH MEMORY: the same if the recorded weighing favours it. OWNER OR REPAIR: diagnose the named cell; no re-run to chase a
 pass. NO GAIN: record it and leave the feature off.

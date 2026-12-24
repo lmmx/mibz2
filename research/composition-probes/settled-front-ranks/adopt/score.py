@@ -16,21 +16,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "bench"))
 from primary_tradeoff import assess  # noqa: E402
 
-READER, OPEN = "mibz2", "mibz2-workers-lazy"
+READER = "mibz2"
 SECONDARY = ("runs", "pattern", "records", "random")
 SMALL = ("wikidata-b1", "wikidata-b2")
 BIG = ("wikidata-x4", "wikidata-distinct")
 # (build, placement, decoder, threads, corpora)
 GRID = (
     ("default", "spread", READER, (1, 2, 3, 4, 6, 8, 10, 12, 16, 20), ("wikidata",)),
-    ("default", "spread", OPEN, (2, 3), ("wikidata",)),
-    ("default", "spread", READER, (1, 4, 10), BIG),
-    ("default", "spread", OPEN, (2,), BIG),
+    ("default", "spread", READER, (1, 2, 4, 10), BIG),
     ("default", "unpinned", READER, (4, 10), BIG),
     ("default", "spread", READER, (1, 4), (*SMALL, "text", *SECONDARY)),
-    ("default", "spread", READER, (10,), ("text", "runs")),
-    ("jcc32", "spread", READER, (1, 4, 10), ("wikidata",)),
-    ("jcc32", "spread", OPEN, (2,), ("wikidata",)),
+    ("default", "spread", READER, (2, 10), ("text", "runs")),
+    ("jcc32", "spread", READER, (1, 2, 4, 10), ("wikidata",)),
     ("jcc32", "spread", READER, (1, 4), ("text", "runs")),
 )
 CELLS = [(b, p, d, t, c) for b, p, d, ts, cs in GRID for t in ts for c in cs]
@@ -38,13 +35,13 @@ WIKI = [x for x in CELLS if x[4].startswith("wikidata")]
 # the public reader's cells on the release-scaling corpus and placement
 CONTRACT = [x for x in CELLS if x[:3] == ("default", "spread", READER) and x[4] == "wikidata"]
 # the cells of the reader production uses, on its own corpora: only their gains can excuse a cost
-SHIPPED = [x for x in CELLS if x[2] == READER and x[4] in ("wikidata", *BIG)]
+SHIPPED = [x for x in CELLS if x[4] in ("wikidata", *BIG)]
 # a small loss spread over many cells hides from a test of each: these are also tested as one
 POOLS = {
     "x1, 1 to 6 threads": [x for x in CONTRACT if x[3] <= 6],
     "x1, 8 to 20 threads": [x for x in CONTRACT if x[3] >= 8],
-    # apart, or the gains expected at 1 and 4 threads would hide a loss at 10
-    "x4 and distinct, 1 and 4 threads": [x for x in SHIPPED if x[4] in BIG and x[3] < 10],
+    # apart, or the gains expected at 1 to 4 threads would hide a loss at 10
+    "x4 and distinct, 1 to 4 threads": [x for x in SHIPPED if x[4] in BIG and x[3] < 10],
     "x4 and distinct, 10 threads": [x for x in SHIPPED if x[4] in BIG and x[3] == 10],
 }
 LOSS, RSS, RSS_MIB, SUBSTANTIAL = 1.05, 1.10, 64, 0.95
@@ -71,8 +68,7 @@ def t_quantile(p: float, df: int) -> float:
 
 def name(x: tuple) -> str:
     build, place, decoder, threads, corpus = x
-    kind = "Open workers" if decoder == OPEN else "reader"
-    return f"{corpus}, {kind}, {threads} threads, {place}, {build}"
+    return f"{corpus}, {threads} threads, {place}, {build}"
 
 
 def cells(rows: dict, rounds: int) -> tuple:
@@ -240,8 +236,8 @@ def self_test() -> None:
     cases = [
         (rows(few), "ACCEPT"),
         (rows(lambda x: 1), "NO GAIN"),
-        # a gain only where the public reader does not run
-        (rows(lambda x: 0.9 if x[2] == OPEN else 1), "NO GAIN"),
+        # a gain only in small blocks
+        (rows(lambda x: 0.9 if x[4] in SMALL else 1), "NO GAIN"),
         (rows(but(lambda x: x == CONTRACT[-1], 1.01)), "OWNER OR REPAIR"),
         (
             rows(but(lambda x: x[0] == "jcc32" and x[4] == "wikidata" and x[3] == 10, 1.02)),
@@ -252,12 +248,12 @@ def self_test() -> None:
         (rows(but(lambda x: x[4] == "text", 1.04)), "OWNER OR REPAIR"),
         (rows(but(lambda x: x[4] == "runs", 1.04)), "ACCEPT"),
         (rows(but(lambda x: x[4] == "runs", 1.06)), "OWNER OR REPAIR"),
-        # a gain only in small blocks or in the Open workers excuses nothing
+        # a gain only in small blocks excuses nothing
         (
             rows(lambda x: 1.04 if x[4] == "text" else 0.85 if x[4] in SMALL else few(x)),
             "OWNER OR REPAIR",
         ),
-        (rows(lambda x: 0.85 if x[4] in SMALL or x[2] == OPEN else few(x), rss=116), "WEIGH MEMORY"),
+        (rows(lambda x: 0.85 if x[4] in SMALL else few(x), rss=116), "WEIGH MEMORY"),
         # memory: over 10% is accepted by rule with a gain of 5% somewhere and at most 64 MiB
         (rows(few, rss=111), "WEIGH MEMORY"),
         (rows(lambda x: 1, rss=111), "NO GAIN"),
