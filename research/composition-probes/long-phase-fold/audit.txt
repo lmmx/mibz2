@@ -1,0 +1,15 @@
+dev probes=193952 adjacent=69 marks_in_tile=2972 max_probes=10 max_groups=135 peak_marks=68
+tag_bytes=3146568 record_bytes=12887680 final_table_bytes=300838
+ns gross=1493718 copy=290205 build=1681098 jump=228094 metadata=136291 control=259710
+construction_only gain=-0.15534 ms (-0.1058%)
+all gain=-0.91330 ms (-0.6221%)
+held probes=183647 adjacent=37 marks_in_tile=2950 max_probes=9 max_groups=112 peak_marks=71
+tag_bytes=3065388 record_bytes=12323648 final_table_bytes=298882
+ns gross=1349872 copy=254172 build=1545303 jump=220520 metadata=130807 control=262875
+construction_only gain=-0.16341 ms (-0.1113%)
+all gain=-0.88950 ms (-0.6059%)
+all probes=377599 adjacent=106 marks_in_tile=5922 max_probes=10 max_groups=135 peak_marks=71
+tag_bytes=6211956 record_bytes=25211328 final_table_bytes=599720
+ns gross=2843590 copy=544377 build=3226401 jump=448614 metadata=267098 control=522585
+construction_only gain=-0.15936 ms (-0.1085%)
+all gain=-0.90145 ms (-0.6140%)
