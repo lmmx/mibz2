@@ -614,3 +614,23 @@ passes leaf and aggregate checks. Same counts with 0.28193 n pooled
 bytes. Base 1.416, builder 9.578, sample 2.403, pre-emit 0.385 and
 RLE1+CRC 0.734 ns/B. Stop before integration into a fresh paired
 screen. This licenses the final K13 comparison as recorded above.
+
+### Validation and data repair, frozen before rerunning A
+
+The assertion passes on both reserved inputs measure structure only.
+One overlapping A pass in particular was suspended during block 3428,
+step 32, while protecting the comparison. Its original elapsed field
+(488,330,150,012 ns) is invalid. Preserve the whole original file and
+repeat the same A tail once, same executable, pinned to CPU 3 after
+all comparison jobs. Check id, n, m, t, labelled, plain, singleton,
+queries and bytes on *every* row. Use the repeat only for A's tail
+duration diagnostics. No new selection, performance comparison or
+change in stopping rules. Cap 600 CPU seconds.
+
+Also strengthen correctness at the public boundary using constructed
+large columns with explicitly chosen marks and CRC, including a
+non-closing mark with a valid forward output. Run only the already
+built paid executables in validation mode. No additional paired
+screens or promotion. Check the disassembly of the final modes, the
+single-rank builder and the variable schedules, the independent
+count identities and all stored direct outcomes.
