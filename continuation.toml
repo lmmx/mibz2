@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--open-one-side"
+critical = false
+declared_at = 1798103888
+dep = "pr:4001@3251e19ec368e30e2852bedf4744173177b63c18"
+independent = false
+key = "decoder-composition--open-one-side--integrate"
+next = "Research STOP recorded. CI requested once at 3251e19ec. Check PR 4001 per OPERATIONS at this exact head, repair actual failures, squash under normal gates and verify merge. No kernel or workstation run."
+priority = 2
+state = "waiting"
