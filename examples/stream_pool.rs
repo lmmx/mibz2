@@ -117,15 +117,16 @@ fn main() {
         "route" => {
             let mut sink = sink;
             let (suits, r) = mibz2::pooled::predict::look(open());
+            note = format!("suits the pool: {suits}");
             if suits {
                 let mut p = StreamPool::held(r, workers, mibz2::Kernels::detect(), hold);
                 while let Some(b) = p.next_block().expect("decode") {
                     sink(b);
                 }
+                note = format!("{note} {:?}", p.stats());
             } else {
                 drain(mibz2::BzReader::parallel(r, threads), sink);
             }
-            note = format!("suits the pool: {suits}");
         }
         _ => panic!("arm {arm}"),
     }

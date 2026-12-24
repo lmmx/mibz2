@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# bench-stream-pool-shape-i9 (investigation decoder-composition--stream-source-pool): the
-# whole-block pool over a file, working as the stream decoder does while blocks walk, against BzReader::parallel
+# bench-stream-pool-predict-i9 (investigation decoder-composition--stream-source-pool): the
+# whole-block pool or today's stream decoder, as the first block's header says, against BzReader::parallel
 # over the same file. README.md here holds the cells, rule and predictions. Research only.
 set -euo pipefail
 export RUSTUP_TOOLCHAIN=1.99.1
 ROOT=$PWD
 HERE=$ROOT/research/composition-probes/stream-source-pool
-W=$ROOT/target/stream-pool-shape-i9
+W=$ROOT/target/stream-pool-predict-i9
 O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
 B=$W/build
 I=$W/inputs
@@ -49,7 +49,11 @@ if [ "$(sha256sum < corpora/wikidata.bz2 2> /dev/null | cut -d' ' -f1)" != "$(fi
 fi
 python3 "$HERE/i9.py" inputs "$I" "$B/default/release/examples/cut" "$P/c00.bin" "$P/c01.bin" "$P/c02.bin" > "$O/inputs.sha256" \
   || void "an input is not the pinned one"
+# (two more, reported and not judged: the release-scaling input, and Wikidata followed by text)
+cp corpora/wikidata.bz2 "$I/wikidata-x1.bz2"
+cat corpora/wikidata.bz2 "$I/text-x8.bz2" > "$I/mixed.bz2"
+sha256sum "$I/wikidata-x1.bz2" "$I/mixed.bz2" >> "$O/inputs.sha256"
 
-python3 "$HERE/shape/i9.py" run "$O" "$I" "$B/stream_pool-default" "$B/stream_pool-jcc32"
+python3 "$HERE/predict/i9.py" run "$O" "$I" "$B/stream_pool-default" "$B/stream_pool-jcc32"
 uptime | tee -a "$O/machine.txt"
-python3 "$HERE/shape/i9.py" score "$O"
+python3 "$HERE/predict/i9.py" score "$O"

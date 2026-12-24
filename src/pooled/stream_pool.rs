@@ -848,7 +848,7 @@ mod tests {
             Kernels::detect(),
             chunk,
             (chunk == 65_536).then_some(Hold {
-                share: t % 2 == 1,
+                share: t > 2,
                 from_start: t > 2,
                 fronts: (t > 1).then_some(1),
                 ..Hold::at(1)

@@ -1,5 +1,8 @@
 # Work as the stream decoder does while blocks walk
 
+**Withdrawn before any i9 data, 24 December 2026.** It reacts to blocks that have already walked and still sends text through the pool, and its review found it not fit to queue (6498460151). `../predict/` replaces it.
+The recipe is at 33bf73d0; the code stays behind the feature. The rest of this page is as it was registered.
+
 Same investigation, `decoder-composition--stream-source-pool`. Code: `src/pooled/gate.rs`, feature `stream-pool`, off by default, safe Rust.
 The second i9 run (`../gate/README.md`; `frontier/deltas/2026-12-24-stream-pool-gate-readback.md`) gave NONE. Capping the back halves at six took text at 10 unrestricted
 threads from 1.448 to 1.178 of `BzReader::parallel`'s time, and its CPU from 2.448 to 1.540. That is not enough.

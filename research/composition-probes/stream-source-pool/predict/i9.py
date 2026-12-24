@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bench-stream-pool-shape-i9: `i9.py run OUT INPUTS BIN_default BIN_jcc32`, `i9.py score OUT`.
+"""bench-stream-pool-predict-i9: `i9.py run OUT INPUTS BIN_default BIN_jcc32`, `i9.py score OUT`.
 README.md beside this file holds the cells, the rule and the predictions, frozen before any data.
 The inputs, the decode, the interval, the running order and the rule at a placement are the earlier
 runs' (../i9.py, ../gate/i9.py)."""
@@ -12,20 +12,22 @@ _spec.loader.exec_module(gate)
 first, ROUNDS = gate.first, gate.ROUNDS
 PRIMARY, GUARDS = gate.PRIMARY, gate.GUARDS
 
-NEW, NEW_AT_20 = "pool-c6tsf", "pool-w10-c6tsf"
-STEPS = ["pool-c6", "pool-c6t", "pool-c6tf"]  # (the last run's arm, and one change at a time)
+NEW, NEW_AT_20 = "route", "route-w10"
+AGAIN = "serial-w10"  # (`serial` once more: the option is a pool's, and changes nothing here)
+REPORTED = ["wikidata-x1", "mixed"]  # (never judged)
+TO_POOL = {*PRIMARY, *REPORTED}
 # (build, placement, threads, inputs, arms), read by gate.run and gate.grid
 gate.CELLS = [
-    ("default", "all", 10, PRIMARY, ["serial", NEW]),
+    ("default", "all", 10, PRIMARY + REPORTED, ["serial", "pool", NEW]),
     ("jcc32", "all", 10, PRIMARY, ["serial", NEW]),
-    ("default", "all", 10, GUARDS, ["serial", *STEPS, NEW]),
-    ("default", "all", 10, ["zeros"], ["serial", NEW]),
+    ("default", "all", 10, ["text-x8", "pattern"], ["serial", AGAIN, NEW]),
+    ("default", "all", 10, ["random", "zeros"], ["serial", NEW]),
     ("jcc32", "all", 10, ["text-x8", "pattern"], ["serial", NEW]),
     ("default", "pinned", 10, PRIMARY + GUARDS, ["serial", NEW]),
-    ("default", "all", 8, PRIMARY + GUARDS, ["serial", NEW]),
-    ("default", "all", 20, PRIMARY + GUARDS, ["serial", NEW_AT_20]),
+    ("default", "all", 8, PRIMARY + GUARDS + ["wikidata-x1"], ["serial", NEW]),
+    ("default", "all", 20, PRIMARY + GUARDS + ["wikidata-x1"], ["serial", NEW_AT_20]),
 ]
-gate.CAPS, gate.CAPS_AT_SIX = [], []  # (no cap is chosen: the primaries are timed with the arm judged)
+gate.CAPS, gate.CAPS_AT_SIX = [], []  # (no hold: nothing to choose)
 PLACES = [("all", 10), ("pinned", 10), ("all", 8), ("all", 20)]
 
 
@@ -33,11 +35,20 @@ def verdict(c):
     """`c[(build, place, threads, input, arm)]` = arm/serial wall [ratio, low, high]"""
     lines, admitted = [], []
     for place, t in PLACES:
-        mine = [(k[3], v) for k, v in c.items() if (k[1], k[2]) == (place, t) and k[4] in (NEW, NEW_AT_20)]
+        mine = [(k[3], v) for k, v in c.items()
+                if (k[1], k[2]) == (place, t) and k[4] in (NEW, NEW_AT_20) and k[3] not in REPORTED]
         no = gate.admits([v for n, v in mine if n in PRIMARY], [(n, v) for n, v in mine if n not in PRIMARY])
         lines.append(f"{place} {t}: {no or 'passes'}")
         admitted += [] if no else [f"{place}_{t}"]
-    return lines, "ADMIT " + ",".join(admitted) if admitted else "NONE"
+    # (without 10 unrestricted no placement is admitted)
+    return lines, "ADMIT " + ",".join(admitted) if "all_10" in admitted else "NONE"
+
+
+def sent_right(notes):
+    """Every `route` decode went where README.md says: `notes` of (input, note)"""
+    for n, note in notes:
+        if f"suits the pool: {str(n in TO_POOL).lower()}" not in note or n in TO_POOL and "repaired: 0," not in note:
+            raise SystemExit(f"{n}: not decoded as registered: {note}")
 
 
 def score(out):
@@ -45,6 +56,9 @@ def score(out):
     for l in (out / "rows.jsonl").open():
         r = json.loads(l)
         rows.setdefault((r["build"], r["place"], r["threads"], r["input"], r["arm"]), {})[r["round"]] = r
+    exact = [json.loads(l) for l in (out / "exact.jsonl").open()]
+    sent_right([(r["input"], r["note"]) for r in exact if r["arm"].startswith("route")])
+    sent_right([(k[3], r["note"]) for k, g in rows.items() if k[4].startswith("route") for r in g.values()])
     text, cells = [], {}
     for build, place, t, n, arms in gate.grid():
         got = {a: rows.get((build, place, t, n, a), {}) for a in arms}
