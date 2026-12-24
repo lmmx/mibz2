@@ -11,4 +11,4 @@ question = "Can a ragged codebook with ordinary singleton fallback and independe
 draws_on = ["decoder-composition--fenced-prefix-links@959163d122297dd22cdb3bbc53dcb0d389810374", "decoder-composition--implicit-first-link@d7d7e0e92ef311b37f16e4279e8d9c82dcde58d0", "permutation-constructor-golf--radix-inline-wire@fa9bbc413dcf074905aac7e27640758ddd648cbf", "research/cost-map@552d93e693ba3af6d21c331f1ba16c41e2e50ef6", "research/explorations/long-visit-residual/pmu-i9/readback@552d93e693ba3af6d21c331f1ba16c41e2e50ef6"]
 checkpoint = "research/suffix-quota-links"
 base = "552d93e693ba3af6d21c331f1ba16c41e2e50ef6"
-released = false
+released = true
