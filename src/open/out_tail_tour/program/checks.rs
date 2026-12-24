@@ -145,7 +145,8 @@ fn size_the_tape_independently_of_the_construction_area() {
         assert_eq!(
             scratch.len(),
             if root == 13 {
-                pages * U16_PAGE_BYTES
+                // supplied once, lazily zeroed, at a full block's bound: never grown again
+                FULL_ROWS
             } else {
                 100_019
             }
