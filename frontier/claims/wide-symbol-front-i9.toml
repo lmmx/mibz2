@@ -1,18 +1,20 @@
 id = "wide-symbol-front-i9"
-title = "Register and run the i9 comparison that decides #3992, after 0.5.36"
+title = "Queue and read back the i9 comparison that decides #3992"
 kind = "run"
 zone = "striated"
 needs = ["shell", "repo-write", "rust"]
 priority = 2
-status = "blocked"
-owned_paths = ["research/composition-probes/wide-symbol-front-i9/"]
-mechanisms = ["wide-symbol-front-i9"]
+status = "open"
+owned_paths = ["research/composition-probes/wide-symbol-front-i9/", "bench/workstation-queue.txt"]
+mechanisms = ["wide-symbol-front-i9", "workstation-queue"]
 needs_louis = ""
 question = """
 On the i9, with one decode a process, do executables and libraries still decode faster with #3992, with no loss on Rust source, Wikidata x4, Wikidata x1 or text? The design and rule are in research/composition-probes/wide-symbol-front-i9/README.md.
 """
 why = """
 #3992 changes decode_parallel's default route, and its independent B5 review found no safety objection. Louis accepted binaries and source code as its targets on 24 December 2026 (docs/journal/decisions.md), on condition that this comparison passes. Its gains so far are on binaries and from cloud VMs; its first claim of a gain on Rust source came from binary test fixtures in the input and is withdrawn.
+
+24 December 2026, 12:25 UTC: 0.5.36 is released, and the comparison is registered on #3992's branch (recipe bench-wide-symbol-front-i9). Its independent review found it fit to queue at c0533fe4f2875bef1e845b946b27bbd2c6356eac (review 6496124508). The queue row still needs full CI there; a further push to #3992 needs a new review. It goes behind the 0.5.36 History runs, #3940 and #3923 (owner's priority).
 """
 stop_test = """
 Blocked until 0.5.36 is released: it must not take i9 time from the release. Then fill both commits in the plan, have the registration reviewed by an agent that wrote neither it nor #3992, and run it once by score.py's frozen rule. PRIMARY LOSS allows one repeat; FAIL stops the merge.

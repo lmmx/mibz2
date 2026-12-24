@@ -1,0 +1,23 @@
+Research lazy overlay, producer microtests only
+rustc 1.103.0-nightly (9431e4e32 2026-12-23)
+binary: rustc
+commit-hash: 9431e4e320dee2ca9b1ddc393113a8d41d673ad5
+commit-date: 2026-12-23
+host: x86_64-unknown-linux-gnu
+release: 1.103.0-nightly
+LLVM version: 23.1.8
+miri 0.1.0 (9431e4e320 2026-12-23)
+cargo fingerprint ["atlas-elim-bm8", "atlas-magic-avx2", "atlas-settle-v6", "chase-wide-const-bits", "default", "elim-v6b", "front-ranks", "out-scratch-flat", "par-fused", "program-ranks", "retained-ranks", "spell-inline-long", "wire-branchless", "worker-kernel-stack"] ['-C', 'target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq']
+cargo +nightly-2026-12-24 miri test --lib --locked -j2 -- miri_front_ranks
+warning: method `try_program_ranks` is never used
+warning: method `wire_with` is never used
+warning: constant `ALL` is never used
+warning: fields `wrote` and `pooled` are never read
+warning: function `every_point` is never used
+warning: function `parked` is never used
+warning: Miri does not support optimizations: the opt-level is ignored. The only effect of selecting a Cargo profile that enables optimizations (such as --release) is to apply its remaining settings, such as whether debug assertions and overflow checks are enabled.
+running 2 tests
+test runs::ranks::tests::miri_front_ranks_declines_what_it_cannot_finish ... ok
+test runs::ranks::tests::miri_front_ranks_stays_inside_its_buffers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 298 filtered out; finished in 136.69s
+warning: 7 warnings emitted

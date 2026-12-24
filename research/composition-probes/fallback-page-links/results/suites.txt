@@ -1,0 +1,56 @@
+Excerpts from the isolated builds, cargo test --locked --lib
+Original prototype, five logical CPUs / quota four
+---- parallel::plan_tests::the_policy_here stdout ----
+
+thread 'parallel::plan_tests::the_policy_here' (42809) panicked at src/parallel.rs:7626:13:
+5 cores of 4 CPUs
+
+---- trace::tests::ledger_actual_routes_and_retained_history stdout ----
+
+thread 'trace::tests::ledger_actual_routes_and_retained_history' (77604) panicked at src/trace.rs:1265:13:
+Segmented/simd-slack/scalar: ["sample 0: tt len=0 cap=0 outside 399968..=799932 (previous 0)", "sample 1: tt len=0 cap=0 outside 399968..=799932 (previous 0)"]
+
+---- trace::tests::ledger_cells_route stdout ----
+
+thread 'trace::tests::ledger_cells_route' (77621) panicked at src/trace.rs:1369:9:
+["sample 1: tt len=0 cap=0 outside 2400000..=4800060 (previous 0)", "sample 2: tt len=0 cap=0 outside 2400000..=4800060 (previous 0)", "sample 3: tt len=0 cap=0 outside 2400000..=4800060 (previous 0)"]
+
+
+failures:
+    parallel::plan_tests::the_policy_here
+    trace::tests::ledger_actual_routes_and_retained_history
+    trace::tests::ledger_cells_route
+
+test result: FAILED. 327 passed; 3 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1456.34s
+
+Unmodified release, topology test only, same environment
+5 cores of 4 CPUs
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 336 filtered out; finished in 0.00s
+Unmodified release, same test under taskset -c 0-3
+test parallel::plan_tests::the_policy_here ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 336 filtered out; finished in 0.03s
+Original prototype, taskset -c 0-3
+test parallel::plan_tests::the_policy_here ... ok
+test trace::tests::ledger_actual_routes_and_retained_history ... FAILED
+test trace::tests::ledger_cells_route ... FAILED
+test result: FAILED. 328 passed; 2 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1678.26s
+Separate ledger copy, taskset -c 0-3, targeted ledger tests
+test trace::tests::ledger_at_level_9 ... ok
+test trace::tests::ledger_matches_a_separate_buffer_workers_buffers ... ok
+test trace::tests::ledger_matches_a_workers_buffers ... ok
+test trace::tests::ledger_cells_route ... ok
+test trace::tests::ledger_actual_routes_and_retained_history ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 332 filtered out; finished in 13.05s
+Separate ledger copy, taskset -c 0-3, whole suite
+test parallel::plan_tests::the_policy_here ... ok
+test rle::tests::unrle_capacity_matches_the_ledger ... ok
+test trace::tests::ledger_at_level_9 ... ok
+test trace::tests::ledger_cells_route ... ok
+test trace::tests::ledger_matches_a_separate_buffer_workers_buffers ... ok
+test trace::tests::ledger_actual_routes_and_retained_history ... ok
+test trace::tests::ledger_matches_a_workers_buffers ... ok
+test bwt::tests::room_walk_crafted_permutations ... ok
+test result: ok. 330 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 969.48s
+Original prototype, ignored x4 corpus test enabled on the cached Wikidata stream repeated four times
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 336 filtered out; finished in 14.76s
