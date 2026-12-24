@@ -1,6 +1,6 @@
 # Sequential rank settlement
 
-[Results](RESULTS.md) · [frozen comparison](PLAN.md) · [reader ownership](OWNED.md) · [deferred allocation](LAZY.md)
+[Results](RESULTS.md) · [frozen comparison](PLAN.md) · [reader ownership](OWNED.md) · [deferred allocation](LAZY.md) · [contract and review](CONTRACT.md)
 
 The target is calling-thread `BzReader::new` through 64 KiB `Read`. The
 separate `decode` screen is an append control. No changes to the installed

@@ -1,0 +1,63 @@
+# Reader contract and remaining review
+
+This is an x86-64 release-build experiment, not a portable feature gate or
+an independent B5 review. Nothing is installed in the repository's decoder.
+The reader runs on the calling thread, with the normal detected kernels.
+
+## State and failure paths
+
+* `Seq::fill` first returns any sticky error. It can start scanning only
+  when `at == out.len()` and it has not seen EOF. A live reference to a
+  lent block prevents a second mutable borrow of the reader. Consequently
+  the old initialized length can be kept until the scanner returns a block.
+  A scanner error or EOF leaves the old cursor exhausted. A retry cannot
+  expose any consumed bytes.
+* On a complete block, set the cursor to zero. Compute the stock symbol
+  route exactly once. The proposed writer can decline on CPU features,
+  symbol characteristics, row or strip bounds, or a later failure. The
+  original compact symbols are borrowed immutably throughout. The output
+  is exclusively borrowed as a workspace. A refusal clears the length and
+  replays those symbols with the original route bit. The normal decoder
+  then consumes it. The fallback has to work even if construction and the
+  walk have already overwritten the workspace.
+* On success, clear the route bit. Only a verified block is exposed.
+  A block CRC mismatch clears the buffer, records the original block index
+  and bit, and is sticky. The scanner still verifies member and stream
+  structure. The separate `read_to_end` implementation and the fallback
+  after partial reads are unchanged. The trial does not give a caller
+  ownership of unchecked bytes.
+* In the extra consumer comparison only, plain walk uses `scratch.ll`.
+  Its destination is cleared before `finish`. The existing `finish`
+  truncates an erroneous append to the previous length. Both positions
+  pay for the same fallback and public `Read` copies.
+
+## Lazy storage
+
+Only the proposed rank field changes type. It starts empty, with no
+allocation in `Runs::default`. The first mutable access to the writer's
+strips after the literal check creates a default, fully initialized box.
+There is no take, exchange or reallocation of that box. The producer can
+reuse it on the next block. Partial state from a rejected block is never
+consumed. The writer clears strips and initializes queues before use.
+Immutable access requires the initialized box. That follows the successful
+writer or a previous mutable access in the writer.
+
+The proposal's raw pointers are into the output allocation, the strip
+vector and the link/cut vectors. The writer sizes the destination before
+forming queue pointers. It reserves the strip capacity and calls
+`RankQueues::begin` before its stores. The queue and strip allocations are
+distinct, and no destination growth or exchange occurs between those
+stores and the end of construction. The box is not a new place to keep a
+pointer across calls. Coverage and storage assertions are in
+[the check log](results/lazy-checks.txt).
+
+## Limits
+
+The experimental overlay imports the unsafe writer and existing consumers
+by pin. It changes the storage accessed by that writer. Recheck bounds,
+initialization, pointer lifetimes and aliasing under the new storage
+contract in the independent review. A short differential or Miri test is
+not a proof of safety. A production port needs the normal B5 evidence on
+the exact code, the portable and feature-disabled builds, trace and test
+accounting, the default library CI and independent physical review. The
+VM verdict cannot introduce a default or decide another proposal.

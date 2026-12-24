@@ -69,7 +69,11 @@ worker CPU. This test has tighter guard limits on full API wall.
    survives 18 late refusals in 3,532 blocks and 604 total fallbacks.
    [Audit](results/audit.txt) counts 208,791,323 of 209,700,196 x1 bytes and
    2,635,182,791 of 2,671,200,000 distinct bytes settled from the ranks.
-   The small guards in that file are extra checks only.
+   The small guards in that file are extra checks only. The distinct input is
+   a prefix, useful for stressing fallback. [#3973's wider sampling](../difficult-block-fallback/README.md)
+   subsequently found no full block over the 0.27 n Open cap in 9,849 blocks
+   outside that dense start. A late rank refusal here need not be a cap
+   refusal, and the prefix rate is not a dump-wide estimate.
 
 **Fresh Vec is a different endpoint.** X/B x1 0.867 / 1.114 and distinct
 0.987 / 0.955, all intervals include one. R/B x1 0.935 / 0.925 misses
