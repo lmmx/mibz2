@@ -99,8 +99,7 @@ elif phase in ("train", "held"):
     # Instrument the enclosing safe constructor, outside the shipping raw loop.
     body = cut("    fn induced_out_scratch_flat_with<L:", "    /// Fused `elim -> seal")
     new = body.replace("        let tape = FlatSlice::create", """
-        use crate::study::{ARM,BLOCKS,NS,RETRIES};
-        let started = std::time::Instant::now();
+        use crate::study::{ARM,BLOCKS,RETRIES};
         let tape = FlatSlice::create""")
     new = new.replace("        if spirals {", """
         let selected = !spirals && L::STRIDE==4 && L::BOTTOM==1 && e.avx2 && crate::Kernels::detect().avx2;
@@ -117,13 +116,22 @@ elif phase in ("train", "held"):
                     e.eliminate_plain(&mut remaining, &mut steps);
                 }""" + new[pos+len(call):]
     new = new.replace("tape.get(node_word);","tape.get(node_word & mask);")
-    new = new.replace("        Some(cursors)", """
-        if ARM.get()==3 && selected {
-            println!("seal {} {} {} {} {} {}", bands.len(),lens.len(),spelling.len(),
-                inline16.capacity(),spelling.capacity(),collect_meta as usize);
-        }
+    op = src / "open.rs"
+    caller = op.read_text()
+    before = "        let rank_cursors = if fused_rank_res.is_none() && try_rank {"
+    after = "        stats.bands = self.bands.len();"
+    assert caller.count(before) == 1
+    caller = caller.replace(before, "        let started = std::time::Instant::now();\n" + before)
+    at = caller.index(after, caller.index(before))
+    caller = caller[:at] + """
+        use crate::study::{ARM,NS};
         NS.set(NS.get()+started.elapsed().as_nanos());
-        Some(cursors)""")
+        if ARM.get()==3 && INDUCE {
+            println!("seal {} {} {} {} {} {}", self.bands.len(),self.lens.len(),self.spelling.len(),
+                self.inline16.capacity(),self.spelling.capacity(),self.rle_meta.enabled as usize);
+        }
+""" + caller[at:]
+    op.write_text(caller)
     splice(body,new)
     text += "\nmod ends;\n"
     main = "fn main() { mibz2::study::driver() }"

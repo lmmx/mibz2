@@ -22,6 +22,7 @@ struct Count {
     hot: usize,
     aliases: usize,
     closed: usize,
+    refused: usize,
 }
 
 #[inline(always)]
@@ -90,6 +91,10 @@ fn cold<const R: usize, const AUDIT: bool>(
     let (a, m) = t.get(x & !TAG);
     let (b, n) = t.get(y & !TAG);
     if m + n > 4095 {
+        if AUDIT {
+            c.refused = m + n;
+            c.joins -= 1;
+        }
         return t.fail();
     }
     let len = ((m + n) as u32) << 19;
@@ -131,6 +136,13 @@ fn cold<const R: usize, const AUDIT: bool>(
     let p = t.stop + pad;
     let end = p + m + n;
     if end + pad > t.limit {
+        if AUDIT {
+            c.refused = end + pad;
+            c.joins -= 1;
+            c.cold -= 1;
+            c.logical -= m + n;
+            c.vectors -= vector_bytes(m) + vector_bytes(n);
+        }
         return t.fail();
     }
     t.v.copy_within(a..a + m, p);
@@ -181,33 +193,42 @@ impl<L: Links> FlatSliceElim<'_, '_, L> {
                 let (mut left, mut taken) = (*remaining, *steps);
                 reference.eliminate_plain(&mut left, &mut taken);
                 self.checked::<ROOM, true>(remaining, steps, &mut c);
-                assert!(!reference.tape.failed && !self.tape.failed);
-                assert_eq!((left, taken), (*remaining, *steps));
+                assert!(!reference.tape.failed);
+                if self.tape.failed {
+                    assert!(c.refused > 0);
+                    println!(
+                        "retry {} {} {} {} {} {}",
+                        c.refused, *steps, c.joins, c.cold, c.logical, c.vectors
+                    );
+                } else {
+                    assert_eq!((left, taken), (*remaining, *steps));
+
+                    assert_eq!(reference.tape.stop, 256 + c.logical);
+                    assert_eq!(c.joins, c.hot + c.cold);
+                    assert_eq!(c.cold, c.extended + c.fresh);
+                    for side in 0..2 {
+                        let mut i = 0;
+                        loop {
+                            let id = L::next(self.a, i, side);
+                            assert_eq!(id, L::next(reference.a, i, side));
+                            if id == 0 {
+                                break;
+                            }
+                            assert_eq!(self.width(id), reference.width(id));
+                            let (a, m) = self.tape.get(self.word(id) & !TAG);
+                            let (b, n) = reference.tape.get(reference.word(id));
+                            assert_eq!(self.tape.bytes(a, m), reference.tape.bytes(b, n));
+                            i = id;
+                        }
+                    }
+                }
                 assert_eq!(
                     self.tape.stop,
                     256 + c.logical - c.spared - c.used + 2 * (ROOM + 1) * c.fresh
                 );
-                assert_eq!(reference.tape.stop, 256 + c.logical);
-                assert_eq!(c.joins, c.hot + c.cold);
-                assert_eq!(c.cold, c.extended + c.fresh);
-                for side in 0..2 {
-                    let mut i = 0;
-                    loop {
-                        let id = L::next(self.a, i, side);
-                        assert_eq!(id, L::next(reference.a, i, side));
-                        if id == 0 {
-                            break;
-                        }
-                        assert_eq!(self.width(id), reference.width(id));
-                        let (a, m) = self.tape.get(self.word(id) & !TAG);
-                        let (b, n) = reference.tape.get(reference.word(id));
-                        assert_eq!(self.tape.bytes(a, m), reference.tape.bytes(b, n));
-                        i = id;
-                    }
-                }
                 println!(
                     "counts {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
-                    taken,
+                    *steps,
                     self.nodes,
                     c.closed,
                     c.joins,

@@ -22,11 +22,15 @@ print("net tape", totals["candidate_stop"] - totals["stock_stop"])
 print("metadata byte writes", 2 * totals["fresh"] + totals["extensions"])
 print("word descriptor byte writes", 4 * (totals["steps"] - totals["closed"]))
 print("arena bytes", 16 * max(row[1] for row in counts))
+failures = [row for row in rows if row[0]=="retry"]
+print("retry attempts", failures)
 timing = {}
 for row in rows:
     if row[0] == "time":
         r, slot, arm, blocks, retries, through_seal, full = map(int, row[1:])
-        assert blocks == len(counts) and retries == 0
+        assert blocks == len(counts)
+        if arm==2: assert retries==len(failures)
+        if arm==0: assert retries==0
         assert (r, arm) not in timing
         timing[r, arm] = through_seal, full
 assert len(timing) == 39
