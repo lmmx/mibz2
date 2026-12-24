@@ -6,7 +6,8 @@ use std::hint::black_box;
 use std::time::Instant;
 
 const ABC: &[u8; 16] = b"0123456789-:,.\"/";
-const BASE: u32 = 16 + 256 + 4096;
+const RESCUE: bool = option_env!("RADIX_PAIR").is_some();
+const BASE: u32 = if RESCUE { 9408 } else { 16 + 256 + 4096 };
 const PROTECTED: u32 = u32::MAX - 1;
 
 fn anchors(m: usize, mark: u32) -> impl Iterator<Item = usize> {
@@ -49,7 +50,35 @@ fn wire<const C: usize, const S: usize, const PAIRS: bool>(
             let span = (b.end() - k) as usize;
             let raw = (b.code() + BASE) << bits;
             let mut bounds = None;
-            if let Some(d) = d.filter(|_| b.code() == a as u32) {
+            if RESCUE && b.code() == a as u32 && (32..128).contains(&a) {
+                let prefix = ((a as u32 - 31) * 96) << bits;
+                let single = (a as u32 - 32) << bits;
+                let mut pos = dst;
+                let mut first = 0;
+                let mut last = 0;
+                q.fragments(span, |src, epoch| {
+                    if pos == dst {
+                        first = epoch | u16::from_le_bytes([src[0], src[1]]) as u32;
+                    }
+                    let n = src.len();
+                    last = epoch | u16::from_le_bytes([src[n - 2], src[n - 1]]) as u32;
+                    for bytes in src.chunks_exact(2) {
+                        let v = epoch | u16::from_le_bytes([bytes[0], bytes[1]]) as u32;
+                        let g = edges[v as usize];
+                        let hold = edges[pos] == PROTECTED;
+                        let take = (g < (96 << bits)) & !hold;
+                        let literal = if hold { raw } else { single } | v;
+                        edges[pos] = if take {
+                            g.wrapping_add(prefix)
+                        } else {
+                            literal
+                        };
+                        removed += take as usize;
+                        pos += 1;
+                    }
+                });
+                bounds = Some((first, last));
+            } else if let Some(d) = d.filter(|_| !RESCUE && b.code() == a as u32) {
                 // The slow path pays the ordinary queue crossing and has no shortcut.
                 q.wire_with(edges, dst, span, raw, |e, cur, pack| {
                     let src = &cur[..2 * span];
@@ -110,6 +139,19 @@ fn check(old: &[u32], new: &[u32], bits: u32, mark: u32, removed: usize) -> [usi
             assert_eq!(entry - (BASE << bits), old[i]);
             continue;
         }
+        if RESCUE {
+            let first = if c < 96 { c } else { c / 96 - 1 };
+            assert_eq!(old[i] >> bits, 32 + first);
+            p = (old[i] & mask) as usize;
+            if c >= 96 {
+                assert!(c < 9312);
+                assert_eq!(old[p] >> bits, 32 + c % 96);
+                p = (old[p] & mask) as usize;
+                merged += 1;
+            }
+            assert_eq!(entry & mask, p as u32);
+            continue;
+        }
         if c >= 16 {
             merged += 1;
         }
@@ -132,11 +174,19 @@ fn check(old: &[u32], new: &[u32], bits: u32, mark: u32, removed: usize) -> [usi
         assert!(!seen[u]);
         seen[u] = true;
         let c = new[u] >> bits;
-        let t = match c {
-            0..=15 => 1,
-            16..=271 => 2,
-            272..=4367 => 3,
-            _ => 0,
+        let t = if RESCUE {
+            match c {
+                0..=95 => 1,
+                96..=9311 => 2,
+                _ => 0,
+            }
+        } else {
+            match c {
+                0..=15 => 1,
+                16..=271 => 2,
+                272..=4367 => 3,
+                _ => 0,
+            }
         };
         tally[t] += 1;
         u = (new[u] & mask) as usize;
@@ -169,15 +219,19 @@ pub(super) fn observe<const C: usize, const S: usize>(
     let mut timings = [[0u128; 3]; 12];
     let mut histogram = [[0; 4]; 3];
     for r in 0..13 {
-        for &arm in &[
-            [0, 1, 2],
-            [2, 1, 0],
-            [1, 2, 0],
-            [0, 2, 1],
-            [2, 0, 1],
-            [1, 0, 2],
-        ][r % 6]
-        {
+        let order: &[usize] = if RESCUE {
+            &[[0, 1], [1, 0]][r % 2]
+        } else {
+            &[
+                [0, 1, 2],
+                [2, 1, 0],
+                [1, 2, 0],
+                [0, 2, 1],
+                [2, 0, 1],
+                [1, 0, 2],
+            ][r % 6]
+        };
+        for &arm in order {
             meta.aa_bands.clear();
             let start = Instant::now();
             let removed = match arm {
@@ -239,8 +293,9 @@ pub(super) fn observe<const C: usize, const S: usize>(
         }
     }
     let mut row = vec![old.len(), bands.len(), dict, bits as usize, mark as usize];
-    row.extend(histogram[1..].iter().flatten().copied());
-    row.extend(timings.iter().flatten().map(|&v| v as usize));
+    let arms = if RESCUE { 2 } else { 3 };
+    row.extend(histogram[1..arms].iter().flatten().copied());
+    row.extend(timings.iter().flat_map(|r| &r[..arms]).map(|&v| v as usize));
     println!(
         "{}",
         row.iter()

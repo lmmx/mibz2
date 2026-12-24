@@ -34,3 +34,6 @@ fn main() {
     assert_eq!(mibz2::probe(&b), 209700196);
 }
 """)
+with (stage / "src/open/outq.rs").open("a") as f:
+    f.write('\n#[path = "fragments.rs"] mod fragments;\n')
+(stage / "src/open/fragments.rs").write_bytes((source / "fragments.rs").read_bytes())
