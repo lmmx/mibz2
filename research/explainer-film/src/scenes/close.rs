@@ -34,6 +34,6 @@ impl Act for Close {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;
-        if t < SECONDS / 2.0 { s.line_plain() } else { s.line_plain() }
+        if t < SECONDS / 2.0 { Svgr::empty() } else { s.both() }
     }
 }

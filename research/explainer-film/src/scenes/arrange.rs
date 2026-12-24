@@ -58,6 +58,6 @@ impl Act for Arrange {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;
-        if t < SECONDS / 2.0 { s.line_plain() } else { s.column() }
+        if t < SECONDS / 2.0 { s.typed() } else { s.packed() }
     }
 }

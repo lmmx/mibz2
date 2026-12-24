@@ -101,7 +101,8 @@ impl Weave {
     }
 
     pub fn draw<'a>(&self, rails: &Rails, look: WeaveLook) -> Svgr<'a> {
-        let mut under: Vec<Svgr<'a>> = Vec::new();
+        // The kept rows' lines go over the ribbons, as they do in the exchange
+        let (mut under, mut over): (Vec<Svgr<'a>>, Vec<Svgr<'a>>) = (Vec::new(), Vec::new());
         for row in 0..self.n {
             let kept = self.is_kept(self.psi[row]);
             let (shown, light) = ((look.line)(row).clamp(0.0, 1.0), (look.light)(row).clamp(0.0, 1.0));
@@ -111,14 +112,15 @@ impl Weave {
             }
             let (a, b) = self.ends(rails, row, look.dock);
             if kept && look.gold > 0.0 {
-                under.push(threads(a, b, rails.col, rails.tile_w(), 1, look.gold * light * shown, 0.12));
+                over.push(threads(a, b, rails.col, rails.tile_w(), 1, look.gold * light * shown, 0.12));
             }
             if kept && look.gold >= 1.0 {
                 continue;
             }
             let fill = hue(self.first[row]);
             let plain = if kept { 1.0 - look.gold } else { 1.0 };
-            under.push(if fuse > 0.0 {
+            let pile = if kept { &mut over } else { &mut under };
+            pile.push(if fuse > 0.0 {
                 // The line itself widens, so nothing changes at the first instant
                 let d = outline(|s| curve(a, b, s), rails.col / 2.0 * fuse, 0.0, shown, 30);
                 fframes::svgr!(<path d={d} fill={fill} stroke={fill} stroke-width={3.0 * (1.0 - fuse)} stroke-linejoin="round"
@@ -141,10 +143,10 @@ impl Weave {
             for (k, &row) in self.kept.iter().enumerate() {
                 let from = (rails.slot(k) + rails.col / 2.0, rails.upper_edge());
                 let to = (rails.row(row) + rails.col / 2.0, rails.floor - super::rails::PLATE);
-                under.push(threads(from, to, rails.col, rails.tile_w(), 1, look.dock, 0.12));
+                over.push(threads(from, to, rails.col, rails.tile_w(), 1, look.dock, 0.12));
             }
         }
-        fframes::svgr!(<g>{under}{self.cells(rails, look)}</g>)
+        fframes::svgr!(<g>{under}{over}{self.cells(rails, look)}</g>)
     }
 
     fn cells<'a>(&self, rails: &Rails, look: WeaveLook) -> Svgr<'a> {

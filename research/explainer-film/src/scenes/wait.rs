@@ -15,8 +15,8 @@ const CUES: &[Cue] = &[
     Cue {
         from: 0.3,
         to: 5.7,
-        text: "In memory, each line is one number: the next row, and a letter.",
-        say: "In memory, the diagram is one table. An entry packs the next row's number with a letter.",
+        text: "In memory, each row is one number: the next row, and its letter.",
+        say: "In memory, the diagram is one table. An entry packs the next row's number with this row's letter.",
     },
     Cue {
         from: 6.1,

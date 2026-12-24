@@ -2,7 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
-use crate::kit::stage::World;
+use crate::kit::stage::{World, calls, one_block};
 use fframes::Svgr;
 use std::sync::Arc;
 
@@ -49,10 +49,10 @@ const CUES: &[Cue] = &[
         say: "These are sizes, not thread counts: one, four and eight copies of the same file.",
     },
     Cue {
-        from: 33.3,
-        to: 37.8,
-        text: "Past 1 GiB, 0.5.35 decoded it twice. 0.5.36 does not.",
-        say: "Past one gibibyte, the old version decoded everything twice. The new one does not.",
+        from: 33.1,
+        to: 37.9,
+        text: "Past 1 GiB, 0.5.35 had to start again. 0.5.36 does not.",
+        say: "Past one gibibyte, the old version started again. The new one does not.",
     },
 ];
 
@@ -70,6 +70,6 @@ impl Act for Lanes {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let _ = &self.0;
-        if t < SECONDS / 2.0 { Svgr::empty() } else { Svgr::empty() }
+        if t < SECONDS / 2.0 { one_block() } else { calls([1.0; 3]) }
     }
 }

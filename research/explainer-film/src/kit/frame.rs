@@ -21,6 +21,8 @@ pub fn tag<'a>(text: &str, opacity: f32) -> Svgr<'a> {
 
 pub const MINIATURE: &str = "Miniature: 33 rows. A long run is 3 or more";
 pub const REAL: &str = "A real block: 899,931 rows. A long run is 17 or more";
+/// The same, before the film has said what a long run is.
+pub const BLOCK: &str = "A real block: 899,931 rows";
 
 /// Where a figure on screen comes from: machine, version, corpus.
 pub fn source<'a>(text: &str, opacity: f32) -> Svgr<'a> {

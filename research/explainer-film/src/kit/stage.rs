@@ -3,13 +3,16 @@
 //! A scene that ends on one of these ends on exactly this picture, and the next begins on it, so a
 //! cut between scenes changes nothing on screen.
 
+use super::bits::{BitLook, BitPose, Bits};
 use super::exchange::{Exchange, Moment, Standing};
 use super::frame::{MINIATURE, tag};
 use super::line::{LineLook, LinePose, TextLine};
+use super::look::{Anchor, INK, SLATE, mono};
 use super::rails::{Rails, tile};
 use super::time::{ease, lerp};
 use super::loom::Loom;
 use super::weave::{Weave, WeaveLook};
+use super::whole::{Whole, WholeLook};
 use crate::trace::{Miniature, Trace};
 use fframes::Svgr;
 use std::sync::Arc;
@@ -19,13 +22,16 @@ use std::sync::Arc;
 pub struct World {
     pub trace: Trace,
     pub stage: Stage,
+    /// The same cast for the text that repeats exactly.
+    pub cycle: Stage,
     pub loom: Loom,
 }
 
 impl World {
     pub fn new(trace: Trace) -> Arc<Self> {
-        let (stage, loom) = (Stage::new(&trace.mini), Loom::new(&trace.block));
-        Arc::new(Self { trace, stage, loom })
+        let (stage, cycle) = (Stage::new(&trace.mini), Stage::new(&trace.cycle));
+        let loom = Loom::new(&trace.block);
+        Arc::new(Self { trace, stage, cycle, loom })
     }
 }
 
@@ -34,6 +40,8 @@ pub struct Stage {
     pub text: TextLine,
     pub weave: Weave,
     pub exchange: Exchange,
+    pub bits: Bits,
+    pub whole: Whole,
     pub pose: LinePose,
     /// Rows from margin to margin; the same with the dock open; only the dock, spread out.
     pub plain: Rails,
@@ -47,11 +55,18 @@ impl Stage {
             text: TextLine::new(t),
             weave: Weave::new(t),
             exchange: Exchange::new(t),
+            bits: Bits::new(t),
+            whole: Whole::new(t),
             pose: LinePose::top(t.n),
             plain: Rails::plain(t.n, t.open.m),
             docked: Rails::docked(t.n, t.open.m),
             spread: Rails::spread(t.open.m),
         }
+    }
+
+    /// Opening to Arrange: the 34 letters as they were typed.
+    pub fn typed<'a>(&self) -> Svgr<'a> {
+        self.whole.draw(self.whole.top(), WholeLook::LETTERS)
     }
 
     /// The text with every stop alike, as the ordinary walk leaves it.
@@ -73,6 +88,11 @@ impl Stage {
             ..LineLook::FULL
         };
         self.text.draw(self.pose, look)
+    }
+
+    /// Arrange to Unpack: 66 bits.
+    pub fn packed<'a>(&self) -> Svgr<'a> {
+        self.bits.draw(BitPose::TOP, BitLook::PLAIN)
     }
 
     /// Unpack to Walk: the last column alone, on the lower rail.
@@ -111,7 +131,7 @@ impl Stage {
         tile(at.0, at.1, w, h, lerp(rails.letter(), 38.0, grown), self.text.letters[s.at])
     }
 
-    /// Joins to Expand, Tape to Tour: six words between six stops.
+    /// Joins to Expand to Loop to Tape to Tour: six words between six stops.
     pub fn six<'a>(&self) -> Svgr<'a> {
         let done = self.exchange.steps.len();
         fframes::svgr!(<g>
@@ -120,4 +140,34 @@ impl Stage {
             {self.exchange.draw(&self.spread, done, Moment::default())}
         </g>)
     }
+
+    /// Settle to Work, and in Close: the finished text between its two walks.
+    pub fn both<'a>(&self) -> Svgr<'a> {
+        self.whole.draw(self.whole.middle(), WholeLook::DONE)
+    }
+}
+
+/// Work to Lanes: a whole block, far away. Left edge, top edge, side.
+pub const ONE_BLOCK: (f32, f32, f32) = (92.0, 196.0, 46.0);
+
+pub fn one_block<'a>() -> Svgr<'a> {
+    let (x, y, side) = ONE_BLOCK;
+    fframes::svgr!(<rect x={x} y={y} width={side} height={side} rx="4" fill={SLATE} />)
+}
+
+/// The public calls that the last chapter compares, and where each stands across the top.
+pub const CALLS: [(&str, f32); 3] =
+    [("BzReader::parallel", 92.0), ("BzReader::parallel_in_memory", 720.0), ("decode_parallel", 1540.0)];
+
+/// Lanes to Guide: the three calls. `shown` is each one's opacity.
+pub fn calls<'a>(shown: [f32; 3]) -> Svgr<'a> {
+    let each: Vec<Svgr<'a>> = CALLS
+        .iter()
+        .zip(shown)
+        .map(|(&(name, x), o)| {
+            let name = mono(x, 156.0, 32.0, true, INK, Anchor::Start, name);
+            fframes::svgr!(<g opacity={o}>{name}</g>)
+        })
+        .collect();
+    fframes::svgr!(<g>{each}</g>)
 }

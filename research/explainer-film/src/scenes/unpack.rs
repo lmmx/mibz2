@@ -31,16 +31,16 @@ const CUES: &[Cue] = &[
         say: "Two codes, A and B, are digits of a count: write the front letter again, that many times.",
     },
     Cue {
-        from: 18.6,
-        to: 23.6,
+        from: 18.3,
+        to: 23.3,
         text: "In a real block, the code table can change every 50 codes.",
         say: "A real block has several code tables. A list says which one serves each fifty codes.",
     },
     Cue {
-        from: 23.9,
+        from: 23.5,
         to: 27.9,
-        text: "This is the sorted column, not yet the text.",
-        say: "And here is the sorted column again. It is not the text yet.",
+        text: "This is the last column again, not yet the text.",
+        say: "And here is the last column again. It is not the text yet.",
     },
 ];
 
@@ -58,6 +58,6 @@ impl Act for Unpack {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;
-        if t < SECONDS / 2.0 { s.column() } else { s.column() }
+        if t < SECONDS / 2.0 { s.packed() } else { s.column() }
     }
 }

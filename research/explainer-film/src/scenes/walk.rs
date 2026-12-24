@@ -15,7 +15,7 @@ const CUES: &[Cue] = &[
     Cue {
         from: 0.5,
         to: 5.0,
-        text: "Sort the same letters again. Equal letters keep their order.",
+        text: "Sort these letters. Equal letters keep their order.",
         say: "Sort the column's letters once more and you have the first letter of every row. Equal letters keep their order.",
     },
     Cue {

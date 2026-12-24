@@ -2,7 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
-use crate::kit::stage::World;
+use crate::kit::stage::{World, one_block};
 use fframes::Svgr;
 use std::sync::Arc;
 
@@ -58,6 +58,6 @@ impl Act for Work {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;
-        if t < SECONDS / 2.0 { s.line_kept() } else { Svgr::empty() }
+        if t < SECONDS / 2.0 { s.both() } else { one_block() }
     }
 }

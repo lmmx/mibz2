@@ -4,7 +4,7 @@ use crate::kit::act::Act;
 use crate::kit::caption::Cue;
 use crate::kit::frame::{MINIATURE, heading, tag};
 use crate::kit::line::LineLook;
-use crate::kit::look::{GOLD_PALE, INK};
+use crate::kit::look::{Anchor, GOLD_PALE, INK, rich};
 use crate::kit::rails::Rails;
 use crate::kit::ribbon::stroke;
 use crate::kit::stage::World;
@@ -72,6 +72,7 @@ impl Act for Return {
         fframes::svgr!(<g>
             {heading(t, "First return")}
             {tag(MINIATURE, 1.0)}
+            {for_us(t)}
             {self.words(t)}
             {s.text.draw(s.pose, line)}
             {s.text.tiles(s.pose, 0, steps.floor() as usize, there)}
@@ -81,6 +82,14 @@ impl Act for Return {
             {self.span(t, word)}
         </g>)
     }
+}
+
+/// The decoder has no such line: it is what it is about to find.
+fn for_us<'a>(t: f32) -> Svgr<'a> {
+    let shown = window(t, 5.0, 12.7, 0.4);
+    fframes::svgr!(<g opacity={0.92 * shown}>
+        {rich(92.0, 60.0, 30.0, Anchor::Start, "The text is shown for us. The decoder does not have it yet")}
+    </g>)
 }
 
 impl Return {

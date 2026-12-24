@@ -13,10 +13,10 @@ const SECONDS: f32 = 24.0;
 
 const CUES: &[Cue] = &[
     Cue {
-        from: 0.5,
-        to: 5.7,
-        text: "Every copy writes 16 bytes. The next one covers the spare ones.",
-        say: "Each copy writes sixteen bytes, whatever the word's length. The next copy covers the spare ones.",
+        from: 0.4,
+        to: 6.0,
+        text: "A copy writes 16 bytes. The next one covers the spare ones.",
+        say: "A short word is copied as a full sixteen bytes. The next copy covers the spare ones.",
     },
     Cue {
         from: 6.2,
@@ -52,6 +52,6 @@ impl Act for Settle {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;
-        if t < SECONDS / 2.0 { s.line_kept() } else { s.line_kept() }
+        if t < SECONDS / 2.0 { s.line_kept() } else { s.both() }
     }
 }

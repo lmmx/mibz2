@@ -2,7 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
-use crate::kit::stage::World;
+use crate::kit::stage::{World, calls};
 use fframes::Svgr;
 use std::sync::Arc;
 
@@ -34,6 +34,6 @@ impl Act for Guide {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let _ = &self.0;
-        if t < SECONDS / 2.0 { Svgr::empty() } else { Svgr::empty() }
+        if t < SECONDS / 2.0 { calls([1.0; 3]) } else { Svgr::empty() }
     }
 }

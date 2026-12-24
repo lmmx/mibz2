@@ -1,4 +1,4 @@
-//! A text that repeats exactly, and the blocks that are walked the ordinary way.
+//! A text that repeats exactly: the ribbon that ends where it begins.
 
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
@@ -9,26 +9,20 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Loop(pub Arc<World>);
 
-const SECONDS: f32 = 14.0;
+const SECONDS: f32 = 10.0;
 
 const CUES: &[Cue] = &[
     Cue {
-        from: 0.5,
-        to: 5.2,
+        from: 0.8,
+        to: 5.5,
         text: "If a text repeats exactly, one ribbon ends where it began.",
         say: "In a text that repeats exactly, a ribbon can land just where it started.",
     },
     Cue {
-        from: 5.5,
-        to: 9.2,
+        from: 5.7,
+        to: 9.4,
         text: "No walk ever enters it. It is dropped.",
         say: "Nothing leads into it, so it goes. One word remains, written three times.",
-    },
-    Cue {
-        from: 9.5,
-        to: 13.9,
-        text: "Too few long runs, and mibz2 takes the ordinary walk.",
-        say: "With too few long runs, as in most prose, mibz2 walks the ordinary table.",
     },
 ];
 
