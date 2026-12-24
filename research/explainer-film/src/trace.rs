@@ -214,6 +214,8 @@ pub struct Runs {
     pub thin_rows: usize,
     pub thick_rows: usize,
     pub longest: usize,
+    /// Run records as the decoder counts them: one for every 127 rows of a run.
+    pub records: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]

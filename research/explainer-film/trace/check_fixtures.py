@@ -229,7 +229,7 @@ def genuine(corpus: Path | None) -> None:
         "steps": o["steps"], "self_close": o["loop"], "bot_wins": o["cut_out"], "top_wins": o["cut_in"],
         "equal": o["equal"], "removed_sum": d["n"], "removed_med": o["removed_median"],
         "removed_max": o["removed_max"], "puts": o["copies"], "put_bytes": o["tape_bytes"], "bands": o["bands"],
-        "tour_len": o["hops"], "long_spells": d["codes"]["long"],
+        "tour_len": o["hops"], "long_spells": d["codes"]["long"], "mtf_runs": d["runs"]["records"],
     }  # fmt: skip
     for k, v in same.items():
         ok(int(row[k]) == v, f"cost map: {k} is {row[k]}, the fixture says {v}")

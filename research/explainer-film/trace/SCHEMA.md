@@ -56,7 +56,7 @@ Counts, samples, and the whole first exchange, so that the film can replay all 1
 |---|---|
 | `corpus*`, `index`, `first_bit`, `crc`, `primary`, `n`, `out_bytes` | which block this is |
 | `codebooks`, `selectors*`, `symbol_count`, `symbols` | the six code tables, 1,795 selectors (first 64), and 30 symbols from number 36 on, across the first change of table |
-| `runs`, `open`, `codes`, `code_bytes` | counts. `letter`, `short` (2 to 16 letters) and `long` (17 or more) are the three kinds of word |
+| `runs`, `open`, `codes`, `code_bytes` | counts. `records` counts a long run once for every 127 rows, as the decoder does. `letter`, `short` (2 to 16 letters) and `long` (17 or more) are the three kinds of word |
 | `walk_first`, `walk_new_line`, `walk_new_page` | the ordinary walk's first 240 rows; how often its next 4-byte entry is on another 64-byte line or 4 KiB page |
 | `left` | rows left after 0 to 400 four-hundredths of the joins |
 | `strips`, `strip_from`, `exchange` | each long run as (row, width, letter), the first row it comes from, and the exchange before the first join |
@@ -71,7 +71,7 @@ Counts, samples, and the whole first exchange, so that the film can replay all 1
 - the rotations, sorted by brute force, with `first`, `last`, `primary` and `psi`;
 - **after every join, every column's word and landing place with the first return found by walking** `psi`;
 - the bands, links and tour with the block's bytes;
-- the block's 18 counts with its row in `research/cost-map/results/block-costs.tsv`, which the repository published
+- the block's 19 counts with its row in `research/cost-map/results/block-costs.tsv`, which the repository published
   from the instrumented decoder, and its bytes and words with libbzip2's output for the corpus.
 
 `tests/film.rs` then checks that the film's own replays of the traces end in the recorded states.

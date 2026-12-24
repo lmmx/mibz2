@@ -283,6 +283,8 @@ def genuine(corpus: Path, index: int = 1) -> None:
                 "thin_rows": sum(r[1] for r in runs if r[1] <= o.limit),
                 "thick_rows": sum(r[1] for r in runs if r[1] > o.limit),
                 "longest": max(r[1] for r in runs),
+                # The decoder's run records hold at most 127 rows each (`CAP`, src/runs.rs)
+                "records": sum(-(-r[1] // 127) for r in runs),
             },
             "open": {
                 "limit": o.limit,

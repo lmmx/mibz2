@@ -55,7 +55,8 @@
     "thick": 3448,
     "thin_rows": 89874,
     "thick_rows": 810057,
-    "longest": 26407
+    "longest": 26407,
+    "records": 56386
   },
   "open": {
     "limit": 16,
