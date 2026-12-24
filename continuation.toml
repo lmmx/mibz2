@@ -1,0 +1,11 @@
+action = "integrate"
+by = "claude-code"
+claim = "decoder-composition--selector-shuffle-front"
+critical = false
+declared_at = 1798103138
+dep = "pr:3984@eac2d8292874db1ce230625fd7649f997fe2d520"
+independent = false
+key = "decoder-composition--selector-shuffle-front--integrate"
+next = "merge the research record (STOP, no src change) once coord.py checks passes at this exact head; heavy checks were requested with ready at it. head-sha before and after, squash with an explicit title and message. If frontier/dead-ends.tsv conflicts, merge master, keep every row, request ready again"
+priority = 2
+state = "waiting"
