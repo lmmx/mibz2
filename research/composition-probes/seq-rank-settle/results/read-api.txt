@@ -1,0 +1,23 @@
+2041 read-api cases in 180 s (seed 39403628, forward_lanes=false), 0 failures
+patterns: read_to_end=518, prepop=527, partial+drain=485, fill_buf+drain=511; read_to_string_cases=1020, short_reader_cases=680
+      562  both decode, same bytes
+      207  both fail (BadBlockMagic)
+      164  both fail (BadCodeLength)
+       49  both fail (BadGroups)
+       86  both fail (BadHuffmanCode)
+       58  both fail (BadOrigPtr)
+       98  both fail (BadSelector)
+        1  both fail (BadSelectors)
+      253  both fail (BlockCrc)
+       35  both fail (BlockTooLong)
+        7  both fail (Empty)
+        3  both fail (NoSymbols)
+      126  both fail (NotBz2)
+       18  both fail (Randomised)
+        5  both fail (RunTooLong)
+        5  both fail (RunUnfinished)
+       57  both fail (SelectorOverrun)
+       42  both fail (StreamCrc)
+        2  both fail (TrailingData)
+      261  both fail (Truncated)
+        2  libbzip2 decodes, this refuses (Randomised)

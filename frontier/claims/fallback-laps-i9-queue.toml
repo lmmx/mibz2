@@ -1,0 +1,23 @@
+id = "fallback-laps-i9-queue"
+title = "Check translated LF laps on the i9 at six and ten workers"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt", ".just/fallback-laps-i9.just", "Justfile"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does bench-fallback-laps-i9 confirm the pattern-only gain from decoder-composition--fallback-page-links, with the reader and counts unchanged between arms, on both the 251-byte pattern and the phase-shifted 238-byte control?
+"""
+why = """
+The bounded exact copy uses 19 versus 170 median CPU ticks on the ten-worker pattern in a four-CPU VM. It is absent on the primary controls. The i9 can decide whether this is a useful companion for a future primary improvement. This run cannot qualify an adoption.
+"""
+stop_test = """
+After normal admission and acquisition, follow the exploratory lane on the research pin only, behind release work. Import i9/laps.just as .just/fallback-laps-i9.just as in REPLAY.md, verify the frozen source, run the validator and use a separate queue-only PR. One attempt, expect=15m, no retry or change to the rule. Retire if superseded. No alteration to any other row, production source, or the stream-pool gate.
+"""
+done_when = """
+Verify the queue and signal, read and hash the exact exploratory receipt and bundle, rescore offline with report.py, audit routes and code, and record the outcome under PRESSURE.md's rule. Retire the row by the ordinary procedure. A primary improvement and a new reviewed production comparison would still be required for adoption.
+"""
+premises = ["research/composition-probes/fallback-page-links/README.md", "research/composition-probes/fallback-page-links/PRESSURE.md", "frontier/OPERATIONS.md", "docs/team/PERFORMANCE-POLICY.md"]

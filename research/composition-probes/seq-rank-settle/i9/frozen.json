@@ -1,0 +1,97 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--seq-rank-settle",
+  "investigation_budget_seconds": 2700,
+  "roles": {
+    "baseline": "db20935fbd58a85f7134feb48366f389027abe8d",
+    "candidate": "6c93dcc68ac1206793631b3987c0877320c3ee1f",
+    "reference": "c92ce3b1f27f572753a54b6eeae244112be843b9"
+  },
+  "fork": "db4638be15ee5cee4122905204b29fad7bcfbc4f",
+  "question": "Does same-buffer settlement from front-written ranks shorten the production reader benchmark on one physical core, after charging the producer, rejection, checks, deliveries and hashing?",
+  "decision_rule": "Full grid and all hashes required. LOSS on a Wikidata cell wholly above one, REVIEW COST on a resolved guard over 1.015 or median peak above 1.05, TRANSFER on x1 and distinct wholly below one in both builds, otherwise UNCLEAR. Paired medians, two-sided percentile 95 percent bootstrap. No production decision.",
+  "note": "See research/composition-probes/seq-rank-settle/i9/README.md. Standard ab mibz2 via BzReader::new, one thread, in two matched release layouts. Baseline is merged production. Candidate identifies the research overlay, reference is the proposed constructor. The pinned descriptors give exact scale-16 and distinct inputs. Each batch archives executable digests, disassembly checks, input hashes and host facts. Requires independent review at the actual run pin. This cannot decide a production change.",
+  "overlay": [
+    "overlay.py",
+    "owned.rs.in",
+    "lazy.rs.in",
+    "storage.rs.in",
+    "probe.rs",
+    "machine.py"
+  ],
+  "sources": {
+    "research/composition-probes/seq-rank-settle/overlay.py": "08d46289e3906a52d504d7f671985df903b422ba1a956087ee146c7780073b94",
+    "research/composition-probes/seq-rank-settle/owned.rs.in": "88f3389d32894086886f81e6c679a352fbafe5f9d6831f7b2d9188d3d296f9a9",
+    "research/composition-probes/seq-rank-settle/lazy.rs.in": "4a462341d3b0c1208f5e6710be173a966de0f5436e8b512a87e46088479382fa",
+    "research/composition-probes/seq-rank-settle/storage.rs.in": "6a15aa985a21b8add87b80614ef3ec5e172834bc229bf3852999552bc5ab9c05",
+    "research/composition-probes/seq-rank-settle/probe.rs": "3ea0865ec2f5159da1c3b6165e47139f76c38a8f2121c06fb19130f40404b3b2",
+    "research/composition-probes/seq-rank-settle/machine.py": "08e9f2766b0b88773613d3a29c4a657be0b3f082d3567700375238da7541c64e",
+    "research/composition-probes/seq-rank-settle/score.py": "5af3d8e5a1f09bd9677153920ad42d6d1d802d3672f3c4d75cdd3437e6bdff8f",
+    "research/composition-probes/seq-rank-settle/results/inputs.sha256": "146899becfa9c07ef99a3313afc046f33e259a447d7dda36c130754efc492572",
+    "research/composition-probes/seq-rank-settle/i9/driver.py": "5467988813e50d8ab507231b8f00aca76414c53f339a4e4bb39a6b20a3cf4aff",
+    "research/composition-probes/seq-rank-settle/i9/prepare.py": "d7c8828030c3083d73665669eb81f32f44fec66457ebd9aace69a8091021e60f",
+    "research/composition-probes/seq-rank-settle/i9/child.sh": "b232bef521691d15b505879e08a17917d77703cd4cefce2d36957867dc7c4946",
+    "research/composition-probes/seq-rank-settle/i9/readback.py": "54b68055bdff6014277f3fe8285da21b4fc7ae8c7e2c8c4bf8d93233f05c0a5b",
+    "research/composition-probes/seq-rank-settle/i9/validate.py": "072908e8d6d50b2438fea1195ea413b10f9fd8614b6147b20c395257a21c924e",
+    "bench/wikidata_distinct.py": "7a3a586f1c9830c19a0e29494a9da6615b0a1d91c6a12bf041eb3ebaf13d9bbc",
+    "bench/wikidata-distinct.json": "97ca206fcbdd5fb99f7c8e5037355893f782755ff51d6f8cce050ca3d14dc1b6"
+  },
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1800,
+  "budget_seconds": 2700,
+  "measure": {
+    "ab": "research/composition-probes/seq-rank-settle/i9/driver.py",
+    "builds": {
+      "research/composition-probes/seq-rank-settle/i9/driver.py": "5467988813e50d8ab507231b8f00aca76414c53f339a4e4bb39a6b20a3cf4aff",
+      "research/composition-probes/seq-rank-settle/i9/child.sh": "b232bef521691d15b505879e08a17917d77703cd4cefce2d36957867dc7c4946"
+    },
+    "arms": [
+      "base@research/composition-probes/seq-rank-settle/i9/child.sh",
+      "direct@research/composition-probes/seq-rank-settle/i9/child.sh",
+      "base32@research/composition-probes/seq-rank-settle/i9/child.sh",
+      "direct32@research/composition-probes/seq-rank-settle/i9/child.sh"
+    ],
+    "threads": [
+      1
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/seq-rank-settle/i9/inputs/distinct.sha256": "3014e38ae21b0db37aa3797982403d8069a01bd51c7657707337492baabdbe05",
+      "research/composition-probes/seq-rank-settle/i9/inputs/text.sha256": "87150c68771be57f4228f73ada094d7aacafcb4fcb37ef5a0043e645db24e201",
+      "research/composition-probes/seq-rank-settle/i9/inputs/records.sha256": "c555ddc25f549fd0aead7a734ce72d2ec9f4a373f938fba307786f1e068c4387",
+      "research/composition-probes/seq-rank-settle/i9/inputs/random.sha256": "5de2eb844e28dd34e240b34bcba46b5caf283d7959bc6dd66270d9c3b54796ae",
+      "research/composition-probes/seq-rank-settle/i9/inputs/runs.sha256": "1292a594c1ff3286f6b792d04e5e141a815278467d10fe61a5c87ce615d98d65",
+      "research/composition-probes/seq-rank-settle/i9/inputs/onebyte.sha256": "474f44ffb7195af9ad2972fbd7aec3dd9ef279e24855a9962a9ac844546e4264",
+      "research/composition-probes/seq-rank-settle/i9/inputs/pattern.sha256": "dacf24c045b07ff7ad3ac5a28d24b0ab2c81c1efafa2a5e0637692b03d35c0ff"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo",
+        "env.sequential_reader"
+      ]
+    }
+  }
+}
