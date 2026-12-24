@@ -5,11 +5,11 @@
   "custodian": "5c3300b132fc55eb",
   "custody_deadline": "2026-12-24T09:10:13Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; peer 1 of 3 running with its own hold; peers 2-3 not admitted: preflight has not established an independent preservation check or native retirement for project-thread sessions (incident 2026-12-24T072300Z-a7b291.md); native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 3, all started, launch task disabled, no refill; peers 2-3 carry the owner's updated preference of 07:32Z; owner accepted raw git status and depart output plus origin, hold and idle one-shot checks as preservation for this runtime (2026-12-24T073308Z-a7b291.md); native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-24T07:10:13Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T07:23:05Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-24T07:33:13Z"
 }
