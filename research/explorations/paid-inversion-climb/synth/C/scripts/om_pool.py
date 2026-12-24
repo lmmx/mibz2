@@ -190,7 +190,7 @@ def simulate(B, policy, copies=COPIES):
             pool.ready[i] = True
         else:
             pool.free.append(b)
-        waiting.append(w)
+        done = [w]
         # drain all events at the same instant first (notify_all after each state change)
         while events and events[0][0] == t:
             t2, w2, (k2, i2, b2) = heapq.heappop(events)
@@ -198,7 +198,10 @@ def simulate(B, policy, copies=COPIES):
                 pool.ready[i2] = True
             else:
                 pool.free.append(b2)
-            waiting.append(w2)
+            done.append(w2)
+        # the running worker re-takes before woken waiters do (it holds no futex wait); shipped
+        # contiguous.rs: the planner stores its plan, notifies, and calls take() at once
+        waiting[:0] = done
         dispatch(t)
     assert pool.front == pool.N, (policy, pool.front, pool.N)
     J = np.array([(a, b_, c, d, e, f) for a, b_, c, d, e, f in jobs],

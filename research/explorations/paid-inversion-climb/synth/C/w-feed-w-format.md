@@ -116,8 +116,8 @@ direct route, saving(B) < 10.58 ms x1 on Wikidata x4.
   bit means the code holds a quartet whose count byte lies inside the code. It is produced by one batched AVX2
   pass after the seal and consumed by `edited_length` in place of `interior_bands`.
 - **Replaces:** the per-band in-loop `swar_u128_has_interior_quartet` (interval_rle.rs:97-111, called at
-  out_scratch_flat.rs:766) and the interior scan of `scan_long_word_flags` (interval_rle.rs:114-153, 13-byte
-  u128 stride, called at :804 and :821). The suffix-band check and `raw_mass` stay.
+  out_scratch_flat.rs:767) and the interior scan of `scan_long_word_flags` (interval_rle.rs:114-153, 13-byte
+  u128 stride, called at :805 and :823). The suffix-band check and `raw_mass` stay.
 - **Fact that makes it cheaper:**
   - New inline codes are 16-byte lanes of the contiguous `inline16` array, in the band order of the new-code
     bands. One 256-bit vector therefore tests two codes, and the in-lane byte shift (vpsrldq per 128-bit lane)

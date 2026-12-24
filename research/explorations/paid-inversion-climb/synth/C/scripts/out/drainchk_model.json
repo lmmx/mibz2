@@ -211,6 +211,19 @@
    "compact_share_of_chase": 0.013326693330428333,
    "nsym": 92727,
    "seconds": 7.8
+  },
+  "x1-b270": {
+   "useful": 199189,
+   "chase_alone": 1103502,
+   "compact_alone": 1097075,
+   "batches": 7360,
+   "fused": 1282143,
+   "huff_alone": 299420,
+   "saving_cycles": 120779,
+   "saving_share_of_chase": 0.10945063987197123,
+   "compact_share_of_chase": 0.005824185184983806,
+   "nsym": 199450,
+   "seconds": 18.0
   }
  }
 }
