@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "a1f9cd068d13134c",
   "custody_deadline": "2026-12-24T09:48:03Z",
   "mode": "swarm",
-  "reason": "08:43Z: peer 1 opened research PR #3996 (exact elimination schedules for Open's induction, STOP verdict) at b383d677, awaiting CI; still running. Peer 2 pending (single restart spent); native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "09:28Z owner ended the swarm: no refill, unstarted retries cancelled. Peer 2 never started, archived. Peer 1 told to integrate #3996 if gates pass, else exact-head review handoff, release hold, depart; #3996 gates pending at c20bb8ad. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:03Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-24T08:43:34Z"
+  "state": "draining",
+  "unarchived": 1,
+  "updated_at": "2026-12-24T09:31:28Z"
 }
