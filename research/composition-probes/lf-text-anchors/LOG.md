@@ -228,3 +228,41 @@ sustains room under 0.9192 ns/B on training but 8 does not. If so,
 identify a way to share lengths or batch the dependent operations.
 Check toy against exhaustive segmentation. Budget 30 CPU minutes,
 training then unseen, no physical spend.
+
+## D final and G. Overlap support and direct addressing
+
+The fully charged 32 arm finishes at 10.7372× control, zero wins.
+The same direct branch executed 932 substitutions per call. Machine
+code audit in data/code.txt. Both arms enter the same attempt_budget,
+shared front and checked output. Current default generic x86-64 does
+not select hardware POPCNT for Rust count_ones. Neither scalar
+candidate nor control has a special compiler target. Program::emit
+and independent call the same AVX2-dispatched spell_program_page and
+CLMUL CRC. The supplied-only controls are for opportunity, not a
+time subtraction. Peak RSS includes the expected output and all
+untimed supplied tables. A true optimizing effort must remove both
+the serial rank cost of 3 and the setup of 2.
+
+G freeze. The full entry word volume at 32 is 8.846 n bytes on
+training. The existence of a continuous word path in B suggests a new
+representation: save each newly born row only once in short gap lists,
+chain them by the base cut reached, and slide the t-byte window into
+one shared path. A component of k starts needs k+t−1 bytes. Training
+therefore predicts 0.4184 n bytes at 32. One gap pass plus tail
+initialisation should replace B's two passes of K rank probes. Keep
+the tape exactly t−1 bytes longer per seed, including wrap on cycles.
+Unlike derived-column-move-structure this is the full marked column
+and token addresses are not first-return band IDs. Test two consumers,
+rank by cuts, then direct dense addressing of only the jump and tape
+offset, charging its n stores and no input row walk. Test 8 and 32
+under the same sparse output contract. Include an explicitly tagged
+matched POPCNT compilation if the generic software count dominates.
+Oracle admission: 32 needs ~0.423 n random base probes, 0.276 n record
+posts and 0.03125 n queries. At 1.33, 0.294 and 4.45 ns respectively,
+plus 0.10 for output this is ~0.883 ns/B, little room even before base
+setup. 8 is close to the boundary too. Predict product shrinkage and
+failure on paid time. Stop direct density if its construction outweighs
+query savings. Same 117 training and two unseen sets. At most 20 CPU
+minutes, one paired 10-round subset on training for timing parity, no
+claims on hardware from it. Only advance a sub-1 ns/B result to another
+whole-call grid.
