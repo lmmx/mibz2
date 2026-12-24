@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "BzReader::parallel to EOF on Wikidata at 4 pinned threads (3 workers, one scanner): the scanner sleeps whenever its window is full, leaving about 12% of the i9 core time idle (0.5.35 release-scaling: 255 ms CPU in 4 x 72.5 ms). If the scanner takes the oldest queued block and decodes it instead of sleeping, and keeps draining after the input ends, does the call approach total CPU over cores without loss on text, random and run inputs or more than 10% peak memory, and where else (4 to 7 unpinned, 6 pinned) does it pay?"
 checkpoint = "claude/project-thread-v1ozob"
 base = "371555799c7d587f57388020af37941104d6e313"
-released = false
+released = true
