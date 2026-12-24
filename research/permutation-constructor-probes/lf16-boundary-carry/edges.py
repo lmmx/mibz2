@@ -23,16 +23,16 @@ pub fn tested(p: &mut Pages, n: usize, c: &[u32;256], r: &[u16]) -> bool {
 }
 pub use tested as checked;
 """
-elif kind == "carry":
+elif kind in ("carry", "cuts"):
     code += """
 pub const SMALL: bool = true;
 pub fn tested(p: &mut Pages, n: usize, c: &[u32;256], r: &[u16]) -> bool {
-    p.carry::<false>(n,c,r)
+    p.CANDIDATE::<false>(n,c,r)
 }
 pub fn checked(p: &mut Pages, n: usize, c: &[u32;256], r: &[u16]) -> bool {
-    n>=131072 && p.carry::<true>(n,c,r)
+    n>=131072 && p.CANDIDATE::<true>(n,c,r)
 }
-"""
+""".replace("CANDIDATE", kind)
 else:
     raise ValueError(kind)
 (target / "pages.rs").write_text(code)

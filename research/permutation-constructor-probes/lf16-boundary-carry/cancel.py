@@ -12,7 +12,7 @@ from build import harness, once
 
 root = Path(sys.argv[1]).resolve()
 # Use a fresh untimed copy so that neither experimental binary is touched.
-dest = root / "cancellation"
+dest = root / "cancellation-joined"
 shutil.copytree(root / "copy-carry-check", dest)
 source = once(
     harness("errors.rs"),
@@ -25,6 +25,18 @@ source = once(
     "attempts += 1;",
     """eprintln!("FAILED {done} {:?}", err.kind());
                         attempts += 1;""",
+)
+# Drop cancels. A feeder can still own an Arc. Join before attributing the
+# next file, after the final observed result, strictly outside the timed code.
+source = once(
+    source,
+    """                assert!(done < 30_000_000);
+            }""",
+    """                assert!(done < 30_000_000);
+            }
+            if let Some(dec) = r.parallel_decoder() {
+                dec.join();
+            }""",
 )
 (dest / "examples/observe.rs").write_text(source)
 sp.run(

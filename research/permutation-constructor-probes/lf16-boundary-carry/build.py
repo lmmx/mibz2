@@ -92,8 +92,8 @@ impl Runs {
         s = once(s, "pub struct Segmented {", "pub struct Segmented {\n    pages: pages::Pages,")
         (src / "bwt").mkdir(exist_ok=True)
         code = previous()
-        if kind == "carry":
-            code += (HERE / "carry.rs").read_text()
+        if kind in ("carry", "cuts"):
+            code += (HERE / (kind + ".rs")).read_text()
         elif kind != "dynamic":
             raise ValueError(kind)
         (src / "bwt/pages.rs").write_text(code)
@@ -107,8 +107,8 @@ impl Runs {
     make = """                assert!(self.pages.construct(n, _counts, pages::Input::Runs(r.records())));
 """
     walk = "                pages::paged_walk(&mut self.pages, orig_ptr, out, &mut self.seg);\n"
-    if kind == "carry":
-        make = "                assert!(self.pages.carry::<false>(n,_counts,r.records()));\n"
+    if kind in ("carry", "cuts"):
+        make = f"                assert!(self.pages.{kind}::<false>(n,_counts,r.records()));\n"
     extra = "0"
     if kind == "base":
         make = "                assert!(crate::runs::fill(r,n,&mut self.tt,k));\n"
