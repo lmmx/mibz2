@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-low-thread-worker-only-i9/20261224T164423Z-79c7d5587375",
+ "batch_seconds": 600,
+ "batches": 4,
+ "branch": "claude/project-thread-xl934h",
+ "budget_seconds": 1800,
+ "cooperative": true,
+ "eta": "2026-12-24T17:09:23Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "low-thread-open-unification",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-low-thread-worker-only-i9-20261224T164411Z.log",
+ "overdue_at": "2026-12-24T17:34:23Z",
+ "overrun_factor": 2,
+ "pin": "79c7d5587375e935f5a33a41297c9b1825e9d239",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-low-thread-worker-only-i9",
+ "registration": "d6a4c10326e9ea1e058e4eec41e622d1585f027b898541958b33448821b7904a",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "371555799c7d587f57388020af37941104d6e313",
+  "candidate": "1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0"
+ },
+ "schema": 1,
+ "started_at": "2026-12-24T16:44:23Z"
+}
