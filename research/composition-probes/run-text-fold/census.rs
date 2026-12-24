@@ -2,6 +2,7 @@
 mod external;
 mod forest;
 mod quotient;
+mod rays;
 use mibz2::{
     bits::Bits,
     block::{read_item, Item, BLOCK_MAGIC},
@@ -35,6 +36,14 @@ fn control(l: &[u8], p: usize, expected: u32, k: Kernels) -> (usize, usize) {
         row = lf[row] as usize;
         if row == p && period == 0 {
             period = i + 1
+        }
+    }
+    // Plain repeats the forward period, even for non-dividing cycles.
+    if period < l.len() && l.len() % period != 0 {
+        let n = buf.len();
+        buf.copy_within(n - period.., 0);
+        for i in period..n {
+            buf[i] = buf[i - period]
         }
     }
     let mut out = Vec::new();
@@ -171,7 +180,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "external") {
+    if args.get(3).is_some_and(|x| x == "rays") {
+        println!("id,n,r,u,bands,H,fwd,rev,fmarks,rmarks,fholes,rholes,fmax,rmax,middle,best,count,dual,long,area")
+    } else if args.get(3).is_some_and(|x| x == "external") {
         println!("id,open,n,r,u,ok,rounds,arcs,chains,groups,peaks,overlay,material,exits,long,area,plain,mass,peak_live,remaining")
     } else if args.get(3).is_some_and(|x| x == "forest") {
         println!("id,open,round,n,r,q,peaks,mixed,mixed_area,mixed_both,valleys,lanes,overlays,over16,area16,material,depth,fwd,rev");
@@ -232,6 +243,8 @@ fn main() {
         {
             if args.get(3).is_some_and(|x| x == "external") {
                 external::stats(&r, id, open)
+            } else if args.get(3).is_some_and(|x| x == "rays") {
+                rays::stats(&r, id, open)
             } else if args.get(3).is_some_and(|x| x == "forest") {
                 forest::profile(&r, id, open)
             } else if quotient {

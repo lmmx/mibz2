@@ -132,20 +132,18 @@ def expand(nodes, root, n, cost):
         else:
             stack.extend([op[1], op[0]])
     cycle = buf[off:] + buf[:off]
-    return bytes((cycle*((n+len(cycle)-1)//len(cycle)))[:n][::-1])
+    return bytes((cycle[::-1]*((n+len(cycle)-1)//len(cycle)))[:n])
 
 
 def plain(L, p):
     if not 0 <= p < len(L):
         raise ValueError('origPtr')
     out = bytearray()
-    lf = [0]*len(L)
-    for i, j in enumerate(sorted(range(len(L)), key=L.__getitem__)):
-        lf[j] = i
+    psi = sorted(range(len(L)), key=L.__getitem__)
     for _ in L:
+        p = psi[p]
         out.append(L[p])
-        p = lf[p]
-    return bytes(out[::-1])
+    return bytes(out)
 
 
 def settle(data, crc=None):
@@ -175,6 +173,7 @@ if __name__ == '__main__':
         for share in (False, True):
             g = fold(runs(L), p, share)
             print(L, p, share, expand(*g), g)
+    assert plain(b"aba",1)==b"aba"
     tests = 0
     for alphabet, bound in [(2, 9), (3, 7)]:
         for size in range(1, bound+1):

@@ -202,7 +202,8 @@ def decode(R,p,verbose=False):
     n,unit,send,eq,(kind,i,off),cost=g
     starts=[x.s for x in eq]
     buf=bytearray()
-    while len(buf)<n:
+    origin=kind,i
+    while True:
         if kind=='U':
             buf.append(unit[i][0])
             i=send[i]
@@ -210,11 +211,13 @@ def decode(R,p,verbose=False):
         else:
             x=eq[bisect_right(starts,n+i)-1]
             assert 0<=n+i-x.s<x.w
-            buf+=x.code[off:]
+            buf+=x.code
             i+=x.t-x.s
-            off=0
             kind='U'
-    return bytes(buf[:n][::-1]),False
+        if (kind,i)==origin:
+            break
+    cycle=(buf[off:]+buf[:off])[::-1]
+    return bytes((cycle*((n+len(cycle)-1)//len(cycle)))[:n]),False
 
 
 if __name__=='__main__':

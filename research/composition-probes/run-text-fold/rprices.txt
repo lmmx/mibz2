@@ -1,0 +1,22 @@
+train 117 {'id': 12365, 'n': 105298817, 'r': 7632909, 'u': 5547955, 'bands': 1901446, 'H': 62456886, 'fwd': 49034814, 'rev': 33720092, 'fmarks': 817202, 'rmarks': 825745, 'fholes': 989851, 'rholes': 1086068, 'fmax': 573, 'rmax': 768, 'middle': 20298020, 'best': 22831620, 'count': 722328, 'dual': 65599, 'long': 523478, 'area': 97617579}
+test 116 {'id': 37651, 'n': 104398845, 'r': 7508693, 'u': 5303785, 'bands': 1834801, 'H': 62511091, 'fwd': 48739532, 'rev': 35531510, 'fmarks': 781339, 'rmarks': 790242, 'fholes': 983242, 'rholes': 1070052, 'fmax': 579, 'rmax': 759, 'middle': 21759951, 'best': 24511090, 'count': 693094, 'dual': 60255, 'long': 515827, 'area': 97059186}
+c00 89 {'id': 5966, 'n': 80096753, 'r': 11216055, 'u': 8084300, 'bands': 3113034, 'H': 49463021, 'fwd': 40181963, 'rev': 30041236, 'fmarks': 1430731, 'rmarks': 1427955, 'fholes': 1721109, 'rholes': 1870584, 'fmax': 443, 'rmax': 647, 'middle': 20760178, 'best': 22200664, 'count': 1250658, 'dual': 126609, 'long': 872276, 'area': 66860943}
+c07 100 {'id': 5232, 'n': 89994844, 'r': 12289713, 'u': 8706597, 'bands': 3489402, 'H': 57131347, 'fwd': 46845055, 'rev': 34936543, 'fmarks': 1569821, 'rmarks': 1559279, 'fholes': 1983406, 'rholes': 2151673, 'fmax': 478, 'rmax': 733, 'middle': 24650251, 'best': 26293975, 'count': 1375031, 'dual': 129393, 'long': 955392, 'area': 76386757}
+primary {'id': 50016, 'n': 209697662, 'r': 15141602, 'u': 10851740, 'bands': 3736247, 'H': 124967977, 'fwd': 97774346, 'rev': 69251602, 'fmarks': 1598541, 'rmarks': 1615987, 'fholes': 1973093, 'rholes': 2156120, 'fmax': 1152, 'rmax': 1527, 'middle': 42057971, 'best': 47342710, 'count': 1415422, 'dual': 125854, 'long': 1039305, 'area': 194676765}
+init 9.3324964 emit 32.645431555
+H ns/search to save 20 ms, locate only 0.888836966570732
+H 1.33                       C=  180.51 E=   32.65 wall=  146.56 save=    0.24 shifted138=  137.76
+H 4.45                       C=  582.07 E=   32.65 wall=  313.67 save= -166.86 shifted138=  304.86
+fwd ns/search to save 20 ms, locate only 1.1269471359013734
+fwd 1.33                     C=  144.34 E=   32.65 wall=  133.98 save=   12.83 shifted138=  125.17
+fwd 4.45                     C=  461.05 E=   32.65 wall=  263.30 save= -116.49 shifted138=  254.49
+rev ns/search to save 20 ms, locate only 1.5673440663390423
+rev 1.33                     C=  106.41 E=   32.65 wall=  120.78 save=   26.03 shifted138=  111.97
+rev 4.45                     C=  334.13 E=   32.65 wall=  210.46 save=  -63.66 shifted138=  201.66
+best ns/search to save 20 ms, locate only 2.2396125285995954
+best 1.33                    C=   77.27 E=   32.65 wall=  110.64 save=   36.17 shifted138=  101.83
+best 4.45                    C=  236.63 E=   32.65 wall=  169.88 save=  -23.07 shifted138=  161.07
+middle ns/search to save 20 ms, locate only 2.498068032191313
+middle 1.33                  C=   70.24 E=   32.65 wall=  108.19 save=   38.61 shifted138=   99.39
+middle 4.45                  C=  213.12 E=   32.65 wall=  160.09 save=  -13.28 shifted138=  151.28
+rescue event cap 8026109

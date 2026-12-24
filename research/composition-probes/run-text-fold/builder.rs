@@ -545,7 +545,7 @@ impl Builder {
     /// Differential checker only. A binary search per occurrence is not the
     /// proposed consumer. No text-position trace is part of the constructor.
     pub fn check(&mut self, n: usize) -> Vec<u8> {
-        let (mut terminal, mut i, mut off) = self.start.unwrap();
+        let (mut terminal, mut i, off) = self.start.unwrap();
         self.eqs.sort_unstable_by_key(|x| x.src);
         let mut mass = self.terms.len();
         let mut start = 0;
@@ -557,7 +557,8 @@ impl Builder {
         assert_eq!(mass, n);
         assert_eq!(start as usize, self.terms.len());
         let mut buf = Vec::with_capacity(n);
-        while buf.len() < n {
+        let origin = (terminal, i);
+        loop {
             if terminal {
                 let t = self.terms[i as usize];
                 buf.push(t as u8);
@@ -568,14 +569,19 @@ impl Builder {
                 assert!(i - x.src < x.w);
                 i = x.dst + (i - x.src);
                 buf.extend_from_slice(
-                    &self.tape[(x.text.pos + off) as usize..(x.text.pos + x.text.len) as usize],
+                    &self.tape[x.text.pos as usize..(x.text.pos + x.text.len) as usize],
                 );
-                off = 0
             }
             terminal = !terminal;
+            if (terminal, i) == origin {
+                break;
+            }
         }
-        buf.truncate(n);
+        buf.rotate_left(off as usize);
         buf.reverse();
+        while buf.len() < n {
+            buf.extend_from_within(..buf.len().min(n - buf.len()))
+        }
         buf
     }
 }
