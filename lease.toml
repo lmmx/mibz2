@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--lf16-boundary-carry"
+holder = "codex"
+instance = "658d2b79336f7202"
+session = "97bc867f56ff"
+claimed_at = "2026-12-24T13:38:46+00:00"
+expires = "2026-12-25T08:38:46+00:00"
+owned_paths = ["research/permutation-constructor-probes/lf16-boundary-carry/", "frontier/atlas/constructors/2026-12-24-lf16-boundary-carry.md"]
+mechanisms = ["source-slab-histogram-seam-recode"]
+programmes = ["permutation-constructor-golf"]
+question = "Can whole-record histograms and recoding just the source-tile overhang construct the existing 16-bit LF product from trusted Runs more cheaply than #3513 dynamic spills, including the distance walk and full output on text and Wikipedia? No front, scheduler or root code changes."
+draws_on = ["research/composition-probes/tiled-lf16@371555799c7d587f57388020af37941104d6e313", "f59ba1cd8f469e4831de0a7a4b8edf6bff66d4d1:research/composition-probes/fallback-page-links"]
+checkpoint = "research/lf16-boundary-carry"
+base = "371555799c7d587f57388020af37941104d6e313"
+released = false
