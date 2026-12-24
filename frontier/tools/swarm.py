@@ -1997,6 +1997,9 @@ def _verify_peer_disposition(path, instance, evidence):
     checked = subprocess.run([sys.executable, __file__, "depart", "--repo", str(path)], check=False)
     if checked.returncode:
         raise RuntimeError("peer checkout preservation unknown or incomplete")
+    # `depart` fetches only when it has to; the evidence below is read from the tracking refs.
+    if git("-C", str(path), "fetch", "-q", "--no-tags", "--prune", "origin")[0]:
+        raise RuntimeError("the peer's origin could not be fetched")
     when = _evidence_on_live_origin(path, evidence)
     if when is None:
         raise RuntimeError("retirement evidence is not reachable from the peer's fetched origin")
@@ -3084,57 +3087,115 @@ def _fields(text):
     return out
 
 
+# A clone with any of these set fetches a missing object when a command first reads it.
+PROMISOR_KEYS = r"^(remote\..*\.(promisor|partialclonefilter)|extensions\.partialclone)$"
+
+
+def _live_heads():
+    """The tips of the branches on origin now, or None if it cannot be listed."""
+    rc, out = git("ls-remote", "--heads", "origin")
+    return None if rc else {line.split()[0] for line in out.splitlines() if line.strip()}
+
+
+def _rev_list(*args, revs):
+    """One `rev-list` over any number of revisions: its output lines, or None if git failed."""
+    rc, out = git("rev-list", *args, "--stdin", inp="".join(f"{rev}\n" for rev in revs))
+    return out.splitlines() if rc == 0 else None
+
+
+def _commits_here(shas):
+    """Those of `shas` that are commits in this clone, asked of one process.
+
+    `--missing` stops a partial clone fetching each absent one by itself. If the batch fails, ask
+    one at a time, so that a single unreadable object costs only its own answer.
+    """
+    found = _rev_list("--no-walk", "--missing=allow-any", "--ignore-missing", revs=sorted(shas))
+    if found is None:
+        local = {"GIT_NO_LAZY_FETCH": "1"}
+        return {sha for sha in shas if not git("cat-file", "-e", f"{sha}^{{commit}}", env=local)[0]}
+    return shas & set(found)
+
+
+def _unique_commits(tips, present):
+    """{tip: how many commits it reaches that no commit in `present` reaches}, or None if unreadable.
+
+    One walk lists those commits for all the tips together. Everything on a path from a tip to a
+    listed commit is listed too, so following listed parents gives each tip's own count, and a tip
+    is reachable from `present` exactly when it is not listed.
+    """
+    walk = _rev_list("--parents", revs=[*sorted(tips), *(f"^{sha}" for sha in sorted(present))])
+    if walk is None:  # one unreadable tip must not hide the others' answers
+        return {
+            tip: _unique_commits({tip}, present)[tip] if len(tips) > 1 else None for tip in tips
+        }
+    parents = {sha: rest for sha, *rest in map(str.split, walk)}
+    counts = {}
+    for tip in tips:
+        seen, todo = set(), [tip]
+        while todo:
+            sha = todo.pop()
+            if sha in parents and sha not in seen:
+                seen.add(sha)
+                todo += parents[sha]
+        counts[tip] = len(seen)
+    return counts
+
+
 def depart(prune=False):
     """custody-recovery (#1435): is every piece of intended work in this checkout preserved?
 
-    Read-only by default. After a fresh fetch, the live origin branches are read with ls-remote; a
-    local branch is *redundant* only if its tip is reachable from one of them (a cached tracking
-    ref or a squash merge proves nothing). Anything else on a local branch, on a detached HEAD, in
-    a stash or uncommitted is unpreserved and is reported, never removed. `--prune` removes
-    redundant branches, except the checked-out one, and only with a clean worktree, no stash and a
-    single worktree; each deletion is compare-and-swap on the tip just verified. Output is counts
-    and ref names only. Exit 0 only when all intended work is preserved.
+    Read-only by default. The live origin branches are read with ls-remote; a local branch is
+    *redundant* only if its tip is reachable from one of them (a cached tracking ref or a squash
+    merge proves nothing). The live branches whose commits are already here are asked first; if they
+    leave anything unsettled, origin is fetched and listed again before the answer. Anything else on
+    a local branch, on a detached HEAD, in a stash or uncommitted is unpreserved and is reported,
+    never removed. `--prune` removes redundant branches, except the checked-out one, and only with a
+    clean worktree, no stash and a single worktree; each deletion is compare-and-swap on the tip
+    just verified. Output is counts and ref names only. Exit 0 only when all intended work is
+    preserved.
     """
-    rc_f, out_f = git("fetch", "-q", "--no-tags", "--prune", "origin")
-    rc_l, live_out = git("ls-remote", "--heads", "origin")
-    if rc_f or rc_l:
-        print("departure: UNKNOWN (origin could not be fetched or listed; nothing changed)")
+    live = _live_heads()
+    if live is None:
+        print("departure: UNKNOWN (origin could not be listed; nothing changed)")
         return 1
-    live = {line.split()[0] for line in live_out.splitlines() if line.strip()}
-    present = {sha for sha in live if git("cat-file", "-e", f"{sha}^{{commit}}")[0] == 0}
-
-    def unique_count(sha):
-        """Commits reachable from sha and from no live origin branch (one rev-list call)."""
-        rc, n = (
-            git("rev-list", "--count", sha, "--not", *present)
-            if present
-            else git("rev-list", "--count", sha)
-        )
-        return int(n) if rc == 0 and n.isdigit() else None
-
-    def preserved(sha):
-        return unique_count(sha) == 0
-
     rc, refs = git("for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads")
     if rc:
         print("departure: UNKNOWN (local refs unreadable)")
         return 1
+    heads = dict(line.rsplit(" ", 1) for line in filter(None, refs.splitlines()))
     rc_h, current = git("symbolic-ref", "-q", "--short", "HEAD")
     current = current if rc_h == 0 else None
-    redundant, local_only = {}, {}
-    for line in filter(None, refs.splitlines()):
-        name, sha = line.rsplit(" ", 1)
-        if preserved(sha):
-            redundant[name] = sha
-        else:
-            local_only[name] = unique_count(sha)
-    detached = None
+    head = None
     if current is None:
         rc, head = git("rev-parse", "HEAD")
         if rc or rc_h != 1:
             print("departure: UNKNOWN (HEAD unreadable)")
             return 1
-        detached = unique_count(head)
+    tips = {*heads.values(), *([head] if head else [])}
+    present = _commits_here(live)
+    unique = _unique_commits(tips, present)
+    if set(unique.values()) - {0}:
+        # A live branch not yet here could hold the rest. Fetching everything costs minutes in a
+        # clone that never has, so it waits until the answer depends on it.
+        rc = git("fetch", "-q", "--no-tags", "--prune", "origin")[0]
+        live = _live_heads()
+        if rc or live is None:
+            print("departure: UNKNOWN (origin could not be fetched or listed; nothing changed)")
+            return 1
+        present = _commits_here(live)
+        absent = live - present
+        if absent and git("config", "--get-regexp", PROMISOR_KEYS)[0] == 0:
+            # A partial clone would fetch each of these by itself when it was read. Ask once.
+            wanted = "".join(f"{sha}\n" for sha in sorted(absent))
+            quiet = ("-q", "--no-tags", "--no-write-fetch-head")
+            git("fetch", *quiet, "--stdin", "origin", inp=wanted)
+            present = _commits_here(live)
+        unique = _unique_commits(tips, present)
+    redundant = {name: sha for name, sha in heads.items() if unique[sha] == 0}
+    local_only = {name: unique[sha] for name, sha in heads.items() if unique[sha] != 0}
+    detached = None
+    if head:
+        detached = unique[head]
         if detached is None:
             print("departure: UNKNOWN (detached history unreadable)")
             return 1
@@ -3166,6 +3227,7 @@ def depart(prune=False):
         if refusal:
             print("prune refused: " + ", ".join(refusal) + " (nothing changed)")
         else:
+            # One process each: a batched transaction would let one moved branch keep all the others.
             for name, sha in redundant.items():
                 if name == current:
                     continue
