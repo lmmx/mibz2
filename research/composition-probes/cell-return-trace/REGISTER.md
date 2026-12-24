@@ -169,3 +169,32 @@ construction, no extra admission check on the panel. Compare entire
 stock products before any timing. One measurement per toolchain
 layout. Reject if either misses the held threshold, with the same
 optimistic free downstream conversion.
+
+## Arm C registration after B
+
+[B](b/scores) removes all 1,700,864 index repairs. The panel has
+156,246 explicit middle-gap hits and zero promotions. It still costs
+2.520631 and 2.480965 of its paired stock on held blocks, despite
+conditional moves in both builds. Changing the indexing density or
+its bit layout again has no supporting evidence.
+
+One different assumption remains. A has a load-to-address chain
+down the whole path. It would require a speedup exceeding 2.63 in
+one build and 2.53 in the other to qualify. Four independent
+chains permit up to four first reads to issue together. Use exactly
+four scalar lanes on the original 8-byte chart, with one current
+row per lane. Use sorted chunks of 16 successive **root intervals**
+as the unit of reassignment. Record a lane and a pair of band
+positions per chunk. Split no root. As soon as any lane runs out
+of assigned and unclaimed work, drain surviving lanes. Record
+saturated ticks and remaining scalar actions to test the premise,
+including the exact ceiling from imbalance alone. A tick advances
+one action and stores one pending byte in each full lane, starting
+with its original root byte. Each lane stores assigned chunks
+with each word reversed. Pay for materialising the roots, columns,
+chart, schedule, draining, all repairs, all output bytes, lane
+bookkeeping, reversal, offsets and reassembly of the identical
+product. Retain the dense checks, pre-timing protocol and identical
+0.762307 held gate from A. Reassembly counts even if a future
+dictionary might have fused part of it. No further variants in
+this experiment.
