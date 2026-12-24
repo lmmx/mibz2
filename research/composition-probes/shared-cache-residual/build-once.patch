@@ -1,0 +1,274 @@
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..e4c25a22f0 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -3572,8 +3572,22 @@ mod direct_spell_tests;
+ #[cfg(all(test, feature = "out-scratch-flat"))]
+ pub(crate) use out_tail_tour::program::witness;
+ #[cfg(feature = "out-scratch-flat")]
++use out_tail_tour::program::Capture;
++#[cfg(feature = "out-scratch-flat")]
+ pub(crate) use out_tail_tour::program::Program;
+ 
++/// `OpenCells::try_program`'s outcome.
++#[cfg(feature = "out-scratch-flat")]
++pub(crate) enum Planned {
++    /// The block's program is captured; its final length.
++    Program(usize),
++    /// The capture was declined and the same construction walked: the block's `n` bytes,
++    /// RLE1 still coded, are in the scratch buffer.
++    Walked,
++    /// Nothing was handed over: the caller inverts the block from its run records.
++    Declined,
++}
++
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
+     #[allow(clippy::too_many_arguments)]
+@@ -3586,14 +3600,16 @@ impl OpenCellsOf<false> {
+         scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
+-    ) -> Option<usize> {
++    ) -> Planned {
+         let recs = runs.records();
+-        let cap = Self::cap(recs.len(), n, p)?;
++        let Some(cap) = Self::cap(recs.len(), n, p) else {
++            return Planned::Declined;
++        };
+         if cap.m != u32::MAX
+             && !crate::cells::lazy_counts_admit(recs.len(), n)
+             && !within_cap(recs, p, LIMIT, cap)
+         {
+-            return None;
++            return Planned::Declined;
+         }
+         // The page tape goes to `scratch`; construction uses `work`.
+         self.open.rle_meta.enabled = true;
+@@ -3608,12 +3624,24 @@ impl OpenCellsOf<false> {
+             k.avx2,
+         );
+         self.open.rle_meta.enabled = false;
+-        let (stats, root, bits) = built?;
+-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+-        if captured.is_some() {
+-            kernel_hit!(ProgramCaptured);
++        let Some((stats, root, bits)) = built else {
++            return Planned::Declined;
++        };
++        match plan.capture(&mut self.open, n, stats.retained, root, bits, scratch) {
++            Capture::Taken(len) => {
++                kernel_hit!(ProgramCaptured);
++                Planned::Program(len)
++            }
++            Capture::Intact => {
++                // The permutation is built: walk it, as `invert_runs` would after building
++                // the same one again.
++                self.open.walk(n, stats.retained, root, bits, scratch);
++                #[cfg(test)]
++                witness::WALKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++                Planned::Walked
++            }
++            Capture::Spent => Planned::Declined,
+         }
+-        captured
+     }
+ }
+ 
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 7faa67c9fc..6e930acfd4 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -18,6 +18,8 @@ const TILE: usize = 32 << 10;
+ pub(crate) mod witness {
+     use std::sync::atomic::{AtomicBool, AtomicUsize};
+     pub(crate) static ACCEPTED: AtomicUsize = AtomicUsize::new(0);
++    /// Captures declined with the construction intact, each walked instead of rebuilt.
++    pub(crate) static WALKED: AtomicUsize = AtomicUsize::new(0);
+     pub(crate) static BYPASS: AtomicBool = AtomicBool::new(false);
+     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+ }
+@@ -34,14 +36,26 @@ pub(crate) struct Program {
+     long: Vec<u8>,
+ }
+ 
++/// What `Program::capture` left in the kernel.
++pub(in crate::open) enum Capture {
++    /// The program owns the dictionary; the block's final length.
++    Taken(usize),
++    /// Declined with the links and dictionary as construction left them: the kernel can
++    /// still walk the block.
++    Intact,
++    /// Declined after the dictionary edits: only the run records can rebuild the block.
++    Spent,
++}
++
+ impl Program {
+     pub(crate) fn reset(&mut self) {
+         self.len = 0;
+     }
+ 
+     /// The BWT calculation edits the dictionary. Keep the edited suffix
+-    /// alive until the destination becomes available. The caller can
+-    /// rebuild the block from its unchanged run records on any refusal.
++    /// alive until the destination becomes available. On `Intact` the caller
++    /// can walk the construction it has; on any refusal it can rebuild the
++    /// block from its unchanged run records.
+     #[allow(clippy::too_many_arguments)]
+     pub(in crate::open) fn capture(
+         &mut self,
+@@ -51,13 +65,13 @@ impl Program {
+         root: u32,
+         bits: u32,
+         scratch: &mut Vec<u8>,
+-    ) -> Option<usize> {
++    ) -> Capture {
+         #[cfg(test)]
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+-            return None;
++            return Capture::Spent;
+         }
+         if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
+-            return None;
++            return Capture::Intact;
+         }
+         let pages = m / PAGE_CODES + N + 2;
+         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+@@ -66,18 +80,23 @@ impl Program {
+             || pages * U16_PAGE_BYTES > n
+             || o.lens.len() > stop as usize
+         {
+-            return None;
++            return Capture::Intact;
+         }
+         let (codes, spelled) = (o.lens.len(), o.spelling.len());
+         let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+             // a refusal leaves the dictionary as it found it (the documented postcondition)
+             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+-            return None;
++            return Capture::Intact;
+         };
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+-            return None;
++            return Capture::Spent;
++        }
++        if self
++            .record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)
++            .is_none()
++        {
++            return Capture::Spent;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+@@ -85,7 +104,7 @@ impl Program {
+         self.len = end;
+         #[cfg(test)]
+         witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+-        Some(end)
++        Capture::Taken(end)
+     }
+ 
+     #[allow(clippy::too_many_arguments)]
+diff --git a/src/parallel.rs b/src/parallel.rs
+index 39c54f9b9f..578b3f4a37 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -5468,6 +5468,55 @@ mod plan_tests {
+         }
+     }
+ 
++    /// Two shapes the capture declines before any edit: a run whose RLE1 count byte is its own
++    /// letter (101 `a`s: `aaaa` then 97), and more than 4,096 runs to edit. The construction is
++    /// then walked, not built again: same bytes, and the same as rebuilding.
++    /// Damage inside such a block refuses the attempt or gives production's bytes.
++    #[test]
++    #[cfg(all(feature = "out-scratch-flat", not(miri)))]
++    fn a_declined_capture_walks_the_construction_it_has() {
++        use crate::placed::contiguous::budget::attempt_budget;
++        use std::sync::atomic::Ordering::Relaxed;
++        let _lock = crate::open::witness::LOCK
++            .lock()
++            .unwrap_or_else(|e| e.into_inner());
++        let words: Vec<Vec<u8>> = (0..8)
++            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
++            .collect();
++        let mut x = 0x2545f4914f6cdd1du64;
++        for (every, run) in [(256, vec![b'a'; 4 + 97]), (2, vec![b'c'; 6])] {
++            let mut raw = Vec::new();
++            while raw.len() < 600_000 {
++                x ^= x << 13;
++                x ^= x >> 7;
++                x ^= x << 17;
++                raw.extend_from_slice(&words[(x % 8) as usize]);
++                if (x >> 32) % every == 0 {
++                    raw.extend_from_slice(&run);
++                }
++            }
++            let enc = crate::placed::tests::bzip2(&raw, "-1");
++            let before = crate::open::witness::WALKED.load(Relaxed);
++            let (out, _) = attempt_budget(&enc, 2, usize::MAX).expect("direct attempt");
++            assert_eq!(out, raw);
++            assert!(
++                crate::open::witness::WALKED.load(Relaxed) > before,
++                "no capture was declined intact"
++            );
++            crate::open::witness::BYPASS.store(true, Relaxed);
++            let rebuilt = attempt_budget(&enc, 2, usize::MAX).map(|(o, _)| o);
++            crate::open::witness::BYPASS.store(false, Relaxed);
++            assert_eq!(rebuilt.as_ref(), Some(&raw));
++            for at in (40..enc.len() - 10).step_by(enc.len() / 40) {
++                let mut bad = enc.clone();
++                bad[at] ^= 0x04;
++                if let Some((o, _)) = attempt_budget(&bad, 2, usize::MAX) {
++                    assert_eq!(Ok(o), crate::decode(&bad).map_err(|e| e.to_string()));
++                }
++            }
++        }
++    }
++
+     /// (Miri-sized) the deferred interval tour end to end on a checked-in 400 KB stream (19 KB compressed) of word
+     /// text with runs of many lengths: capture, edited dictionary, tape recording through
+     /// `chase_pages`, spelling with tile CRCs, a reused `Program`, and the forced bypass, all at
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 89525c8f50..a765e6b431 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -12,6 +12,8 @@ use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
+ use crate::bits::Bits;
+ use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
+ use crate::bwt::{InverseBwt, OpenCells};
++#[cfg(feature = "out-scratch-flat")]
++use crate::open::Planned;
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
+@@ -146,10 +148,23 @@ impl Decoder {
+             #[cfg(feature = "out-scratch-flat")]
+             if n >= 65_536 {
+                 let program = buf.program.get_or_insert_with(Box::default);
+-                if let Some(len) =
+-                    s.inverse
+-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+-                {
++                let len = match s.inverse.try_program(
++                    &s.runs,
++                    n,
++                    ptr,
++                    &mut s.rle,
++                    &mut buf.pre,
++                    program,
++                    k,
++                ) {
++                    Planned::Program(len) => Some(len),
++                    // Inverted by the construction the capture declined: only RLE1 is left.
++                    Planned::Walked if buf.pre.len() == n => {
++                        Some(rle::plan(&buf.pre, &mut buf.runs, k).ok()?)
++                    }
++                    Planned::Walked | Planned::Declined => None,
++                };
++                if let Some(len) = len {
+                     self.syms = b.syms;
+                     return Some(Plan {
+                         end: br.bit_pos(),

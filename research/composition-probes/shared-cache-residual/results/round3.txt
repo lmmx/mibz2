@@ -1,0 +1,42 @@
+dropped lock
+dropped pkg
+dropped toml
+dropped txt
+cap 30: added 20 median 0.542 worst 1.20 sum 95.2->63.9
+     0.48 syslog  blk   9 m/n 0.276 -> program
+     0.49 syslog  blk   4 m/n 0.275 -> program
+     0.50 syslog  blk   0 m/n 0.273 -> program
+     0.50 syslog  blk  11 m/n 0.274 -> program
+     0.51 syslog  blk   7 m/n 0.275 -> program
+     0.51 syslog  blk   2 m/n 0.274 -> program
+     0.51 syslog  blk   6 m/n 0.275 -> program
+     0.52 syslog  blk   5 m/n 0.273 -> program
+     0.52 syslog  blk   3 m/n 0.274 -> program
+     0.54 syslog  blk   8 m/n 0.273 -> program
+     0.55 syslog  blk   1 m/n 0.276 -> program
+     0.57 syslog  blk  10 m/n 0.274 -> program
+     0.59 jsonl   blk  13 m/n 0.282 -> program
+     0.67 po      blk  12 m/n 0.279 -> program
+     0.71 po      blk   9 m/n 0.279 -> program
+     0.75 json    blk   0 m/n 0.291 -> settled
+     0.89 map     blk   5 m/n 0.280 -> settled
+     1.16 po      blk   8 m/n 0.293 -> rleplan
+     1.18 map     blk  10 m/n 0.292 -> rleplan
+     1.20 rs      blk   7 m/n 0.296 -> rleplan
+     corpus totals: max 1.055 sums  min 0.527 syslog
+cap 33: added 6 median 1.192 worst 1.84 sum 25.3->30.6
+     0.67 jsonl   blk   8 m/n 0.301 -> program
+     1.00 rs      blk  13 m/n 0.281 -> settled
+     1.10 git     blk   0 m/n 0.305 -> rleplan
+     1.29 hdr     blk  14 m/n 0.076 -> settled
+     1.36 rs      blk   6 m/n 0.306 -> rleplan
+     1.84 rs      blk   4 m/n 0.316 -> rleplan
+     corpus totals: max 1.104 rs  min 0.571 syslog
+cap 36: added 1 median 1.597 worst 1.60 sum 5.1->8.2
+     1.60 c       blk  13 m/n 0.349 -> rleplan
+     corpus totals: max 1.115 rs  min 0.565 syslog
+cap 40: added 3 median 1.719 worst 1.81 sum 13.7->21.0
+     1.31 rs      blk   0 m/n 0.370 -> rleplan
+     1.72 dts     blk  14 m/n 0.194 -> settled
+     1.81 hdr     blk  12 m/n 0.379 -> rleplan
+     corpus totals: max 1.162 rs  min 0.563 syslog

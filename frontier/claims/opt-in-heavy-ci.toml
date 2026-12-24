@@ -1,0 +1,52 @@
+id = "opt-in-heavy-ci"
+title = "Run heavy CI on request, behind a merge gate that only validation passes"
+kind = "ops"
+priority = 1
+zone = "striated"
+needs = ["shell", "repo-write"]
+owned_paths = [
+  ".github/ci_gate.py",
+  ".github/ci_checks.json",
+  ".github/coordination",
+  ".github/workflows/CI.yml",
+  ".github/workflows/aarch64.yml",
+  ".github/workflows/ab-recipe-validation.yml",
+  ".github/workflows/bench.yml",
+  ".github/workflows/cells-gap.yml",
+  ".github/workflows/fingerprint.yml",
+  ".github/workflows/general-dispatch.yml",
+  ".github/workflows/miri.yml",
+  ".github/workflows/no-ai-attribution.yml",
+  ".github/workflows/occupancy.yml",
+  ".github/workflows/pmu.yml",
+  ".github/workflows/pre-commit.yml",
+  ".github/workflows/ready.yml",
+  ".github/workflows/site.yml",
+  ".github/workflows/test.yml",
+  ".github/workflows/walk-stats.yml",
+  "bench/cells-gap/live/test_driver.py",
+  "bench/release_inputs.py",
+  "bench/test_release_plan_validate.py",
+  "docs/RELEASING.md",
+  "docs/STEWARDSHIP.md",
+  "docs/team/CI-INCIDENTS.md",
+  "frontier/SWARM.md",
+  "tests/test_ci_checks.py",
+  "tests/test_ci_gate.py",
+]
+question = """
+Owner sign-off, 23 December 2026: can heavy CI be opt-in, so that its cost follows work heading for integration, without weakening any check? Every pull request push runs only the light checks (frontier, attribution, pre-commit with formatting). A `ready` label requests every applicable check for that exact head. It is a request, never permission. A separate gate, run from master's copy, reports each check as pending, never run, omitted as irrelevant, validated by a matching attestation, or failed, and only validated or proven irrelevant passes.
+"""
+why = """
+On 23 December 74 to 117 queued Actions runs starved the i9's signals. Every pull request push starts about 24 jobs, mostly for heads that nobody would merge. PR #3933 narrows what a research diff selects; this decides when the selected checks run, and what a merge may take as proof that they did.
+"""
+stop_test = """
+Refuse it if any of these passes the gate: a missing job, a skipped applicable job, a removed label, a new push, a stale or superseded attestation, a cancelled or pending job on any platform, or an unreadable answer. Refuse it if a check that applies today no longer runs before integration, or moves to a schedule. No general cache of earlier passes unless the measured workload after opt-in shows a need. No CI on the workstation, no coordinator and no batch integration.
+"""
+done_when = """
+On master after an independent exact-head review of the gate change: a research-only pull request runs light checks only until labelled; a labelled one runs exactly the applicable checks on its head; adversarial tests show the gate refusing every case in the stop test; queue latency before and after is compared from real Actions timestamps; OPERATIONS.md and SWARM.md describe the flow, folding the text they replace. The research-ci-scope lease owns OPERATIONS.md and .github/ci_scope.py. The second is not edited here. The first is edited only once that lease has ended, or while this session holds it (owner, 24 December 2026: a narrow ownership handoff, rather than waiting for all of #3933).
+"""
+premises = [".github/ci_scope.py", ".github/coordination/coord.py", "frontier/tools/ci_checks.py", "bench/ab_recipe_ci.py", "frontier/claims/research-ci-scope.toml", "frontier/claims/signal-admission-gate.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/3933", "https://github.com/lmmx/mibz2/pull/3937"]
+status = "review"
+pr = 3955
