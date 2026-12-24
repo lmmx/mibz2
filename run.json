@@ -5,11 +5,11 @@
   "custodian": "dc7885f2f43ac91b",
   "custody_deadline": "2026-12-24T14:38:54Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; preference: streaming BzReader::parallel to EOF on real Wikidata; peer 1 started, first-peer preflight in progress; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 3, no refill; preference: streaming BzReader::parallel to EOF on real Wikidata; 3 of 3 started after first-peer preflight, launch task disabled; owner's preservation and retirement rule of 07:32Z applies; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-24T12:38:54Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T12:39:15Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-24T12:40:25Z"
 }
