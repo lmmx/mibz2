@@ -1,0 +1,14 @@
+id = "decoder-composition--lf-text-anchors"
+holder = "codex"
+instance = "ef25d7ebfd19c48b"
+session = "b290fa6226a6"
+claimed_at = "2026-12-24T09:33:55+00:00"
+expires = "2026-12-25T09:21:55+00:00"
+owned_paths = ["research/composition-probes/lf-text-anchors/"]
+mechanisms = ["cyclic-lf-spaced-text-anchors"]
+programmes = ["decoder-composition"]
+question = "Can sparse LF interval jumps acquire spaced text coordinates directly from runs cheaply enough for independent contiguous output with RLE1 and CRC on the fresh whole call?"
+draws_on = ["ecaa416b42f140911c8e5e1849ad7215b77502ec:research/explorations/reimagined-decoder", "research/cost-map@b48edda38aa1e0ad51d221862831153ac2708dcf"]
+checkpoint = "research/lf-text-anchors"
+base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
+released = false
