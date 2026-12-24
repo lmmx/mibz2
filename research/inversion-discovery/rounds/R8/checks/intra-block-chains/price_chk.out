@@ -1,0 +1,20 @@
+## candidate (nearest decoded row, unrealisable hint)
+  floor: loads 1.156 select excl misses 2.443 ns (kill 2.5) all-in 2.969; B2 44.95 + cross 0.00 + other 17.10 = 62.05 ms; residual +9.96 ms = +1.69 ns/phrase
+  central: loads 1.363 select excl misses 2.958 ns (kill 2.5) all-in 3.823; B2 57.88 + cross 5.61 + other 31.82 = 95.31 ms; residual -23.30 ms = -3.94 ns/phrase
+  pess: loads 1.570 select excl misses 3.491 ns (kill 2.5) all-in 4.882; B2 73.92 + cross 26.76 + other 52.12 = 152.80 ms; residual -80.79 ms = -13.68 ns/phrase
+## actual-source hint + 27 KiB dir64, directory load FREE (CA)
+  floor: loads 1.308 select excl misses 2.758 ns (kill 2.5) all-in 3.283; B2 49.71 + cross 0.00 + other 17.10 = 66.81 ms; residual +5.20 ms = +0.88 ns/phrase
+  central: loads 1.308 select excl misses 2.841 ns (kill 2.5) all-in 3.695; B2 55.95 + cross 5.43 + other 31.82 = 93.19 ms; residual -21.18 ms = -3.59 ns/phrase
+  pess: loads 1.308 select excl misses 2.925 ns (kill 2.5) all-in 4.261; B2 64.52 + cross 23.36 + other 52.12 = 139.99 ms; residual -67.98 ms = -11.51 ns/phrase
+## actual-source hint + dir64, directory load = 1 lane-step
+  floor: loads 1.749 select excl misses 3.670 ns (kill 2.5) all-in 4.196; B2 63.54 + cross 0.00 + other 17.10 = 80.64 ms; residual -8.63 ms = -1.46 ns/phrase
+  central: loads 1.749 select excl misses 3.774 ns (kill 2.5) all-in 4.718; B2 71.44 + cross 6.93 + other 31.82 = 110.19 ms; residual -38.18 ms = -6.46 ns/phrase
+  pess: loads 1.749 select excl misses 3.878 ns (kill 2.5) all-in 5.306; B2 80.35 + cross 29.09 + other 52.12 = 161.55 ms; residual -89.54 ms = -15.16 ns/phrase
+## actual-source hint + 3.4 KiB dir512 (candidate tier-2)
+  floor: loads 2.622 select excl misses 5.478 ns (kill 2.5) all-in 6.003; B2 90.90 + cross 0.00 + other 17.10 = 108.00 ms; residual -35.99 ms = -6.09 ns/phrase
+  central: loads 2.622 select excl misses 5.621 ns (kill 2.5) all-in 6.744; B2 102.12 + cross 9.91 + other 31.82 = 143.85 ms; residual -71.84 ms = -12.16 ns/phrase
+  pess: loads 2.622 select excl misses 5.764 ns (kill 2.5) all-in 7.376; B2 111.68 + cross 40.43 + other 52.12 = 204.22 ms; residual -132.21 ms = -22.38 ns/phrase
+## actual-source hint only (candidate mechanism as stated)
+  floor: loads 5.278 select excl misses 10.975 ns (kill 2.5) all-in 11.501; B2 174.14 + cross 0.00 + other 17.10 = 191.24 ms; residual -119.23 ms = -20.19 ns/phrase
+  central: loads 5.278 select excl misses 11.238 ns (kill 2.5) all-in 12.909; B2 195.46 + cross 18.96 + other 31.82 = 246.23 ms; residual -174.22 ms = -29.49 ns/phrase
+  pess: loads 5.278 select excl misses 11.500 ns (kill 2.5) all-in 13.671; B2 207.00 + cross 74.93 + other 52.12 = 334.05 ms; residual -262.04 ms = -44.36 ns/phrase
