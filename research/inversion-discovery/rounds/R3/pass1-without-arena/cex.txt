@@ -1,0 +1,4 @@
+LF single cycle: True
+strip b pos 0 w 40: image F-rows [40,80)
+strip a pos 41 w 40: image F-rows [0,40)
+F-row 0 (start of the b strip, swept first) lies in the image of strip at pos 41 (a-run) -> later in L: True

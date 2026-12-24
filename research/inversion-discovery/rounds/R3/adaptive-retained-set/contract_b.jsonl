@@ -1,0 +1,15 @@
+{"block": 240, "mode": "full", "net_ns": -51806, "rounds": 21, "moves": 3114, "created": 5319, "new_words": 3417, "new_word_bytes": 202878, "d_m": -26077, "d_long": -2408, "d_bands": 1300}
+{"block": 240, "mode": "nonsplit", "net_ns": -10507, "rounds": 11, "moves": 527, "created": 729, "new_words": 586, "new_word_bytes": 21789, "d_m": -4242, "d_long": -368, "d_bands": -144}
+{"block": 240, "mode": "aligned", "net_ns": -1681, "rounds": 3, "moves": 80, "created": 80, "new_words": 80, "new_word_bytes": 2254, "d_m": -626, "d_long": -25, "d_bands": -80}
+{"block": 297, "mode": "full", "net_ns": -77209, "rounds": 22, "moves": 4594, "created": 7854, "new_words": 5060, "new_word_bytes": 323508, "d_m": -40427, "d_long": -3050, "d_bands": 1769}
+{"block": 297, "mode": "nonsplit", "net_ns": -12315, "rounds": 15, "moves": 605, "created": 808, "new_words": 648, "new_word_bytes": 44287, "d_m": -5123, "d_long": -378, "d_bands": -192}
+{"block": 297, "mode": "aligned", "net_ns": -1691, "rounds": 5, "moves": 105, "created": 105, "new_words": 105, "new_word_bytes": 3805, "d_m": -722, "d_long": -9, "d_bands": -105}
+{"block": 351, "mode": "full", "net_ns": -53484, "rounds": 23, "moves": 3132, "created": 5434, "new_words": 3475, "new_word_bytes": 211478, "d_m": -26313, "d_long": -2651, "d_bands": 1402}
+{"block": 351, "mode": "nonsplit", "net_ns": -9159, "rounds": 10, "moves": 471, "created": 645, "new_words": 518, "new_word_bytes": 21014, "d_m": -3681, "d_long": -328, "d_bands": -146}
+{"block": 351, "mode": "aligned", "net_ns": -1430, "rounds": 3, "moves": 86, "created": 86, "new_words": 86, "new_word_bytes": 2479, "d_m": -476, "d_long": -45, "d_bands": -86}
+{"block": 413, "mode": "full", "net_ns": -67059, "rounds": 21, "moves": 4256, "created": 7205, "new_words": 4639, "new_word_bytes": 306447, "d_m": -35558, "d_long": -2867, "d_bands": 1627}
+{"block": 413, "mode": "nonsplit", "net_ns": -12620, "rounds": 11, "moves": 628, "created": 848, "new_words": 676, "new_word_bytes": 30893, "d_m": -5048, "d_long": -448, "d_bands": -163}
+{"block": 413, "mode": "aligned", "net_ns": -1783, "rounds": 4, "moves": 101, "created": 101, "new_words": 101, "new_word_bytes": 3034, "d_m": -705, "d_long": -21, "d_bands": -101}
+{"TOTAL": "full", "x1_ms": -17.85, "dm_pct": -34.56, "moves": 15096, "created": 25812, "new_words": 16591, "new_word_bytes": 1044311, "d_long": -10976, "d_bands": 6098, "bands0": 14229, "m": 371422}
+{"TOTAL": "nonsplit", "x1_ms": -3.19, "dm_pct": -4.87, "moves": 2231, "created": 3030, "new_words": 2428, "new_word_bytes": 117983, "d_long": -1522, "d_bands": -645, "bands0": 14229, "m": 371422}
+{"TOTAL": "aligned", "x1_ms": -0.47, "dm_pct": -0.68, "moves": 372, "created": 372, "new_words": 372, "new_word_bytes": 11572, "d_long": -100, "d_bands": -372, "bands0": 14229, "m": 371422}

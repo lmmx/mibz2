@@ -265,6 +265,63 @@ def analyse(bid):
     res["walk_cross_union"] = union_len(pc[q], q)
     send = np.minimum(cs + cl, n - 1)
     res["walk_full_union"] = union_len(pc[cs], send)
+    # Links-frame walks: retained visits (times t with x_t retained) inside the walked sets; pi_R hops land
+    # only on retained times, so |U & R| lower-bounds the hops of a Links (pi_R) walk over U.
+    rt = retained[isa[np.arange(n)]]
+    def union_mask(lo, hi):
+        dif = np.zeros(n + 2, np.int64)
+        np.add.at(dif, lo, 1)
+        np.add.at(dif, hi + 1, -1)
+        return np.cumsum(dif)[:n] > 0
+    Uf = union_mask(pc[q], q)
+    res["walk_cross_union_R"] = int((Uf & rt).sum())
+    res["walk_full_union_R"] = int((union_mask(pc[cs], send) & rt).sum())
+    # pure source-interval union |U [s, s + l]|: rows a decoder-side crossing detector must know (no approach walk)
+    res["src_interval_union"] = union_len(cs, send)
+    # two-sided minimum cover (psi forward from the cut a, LF backward from the next cut b): per cut gap
+    # [a, b) holding crossing source points, cost = (b - a + 1) - max spacing of a-1 < q_1 <= ... <= q_k < b
+    cutpos = np.flatnonzero(iscut)
+    qs = np.unique(q)
+    gi = np.searchsorted(cutpos, qs, side="right") - 1  # gap index: cutpos[gi] <= q < cutpos[gi+1]
+    a = cutpos[gi]
+    bnext = cutpos[np.minimum(gi + 1, len(cutpos) - 1)]
+    first = np.r_[True, gi[1:] != gi[:-1]]
+    last = np.r_[gi[1:] != gi[:-1], True]
+    prev = np.where(first, a - 1, np.r_[0, qs[:-1]])
+    sp_before = qs - prev  # spacing before each point
+    sp_after_last = bnext - qs  # spacing after the last point of its gap
+    # per gap: max over spacings before each point and after the last point
+    gid = np.cumsum(first) - 1
+    ng = int(gid[-1]) + 1 if len(gid) else 0
+    mx = np.zeros(ng, np.int64)
+    np.maximum.at(mx, gid, sp_before)
+    np.maximum.at(mx, gid[last], sp_after_last[last])
+    ga = a[first]
+    gb = bnext[first]
+    res["walk_cross_2sided"] = int(((gb - ga + 1) - mx).sum())
+    # its retained visits: rebuild the cover intervals (forward [a, q_i*], backward [q_{i*+1}, b - 1])
+    best_before = np.full(ng, -1, np.int64)  # index of point whose preceding spacing is the max (split before it)
+    is_mx_before = sp_before == mx[gid]
+    idx = np.flatnonzero(is_mx_before)
+    best_before[gid[idx][::-1]] = idx[::-1]  # first such point per gap
+    split_after_last = (sp_after_last == mx[gid]) & last
+    lo_f, hi_f, lo_b, hi_b = [], [], [], []
+    starts = np.flatnonzero(first)
+    ends = np.flatnonzero(last)
+    for g in range(ng):
+        s0, e0 = starts[g], ends[g]
+        if best_before[g] >= 0:
+            k = best_before[g]  # backward covers [qs[k], b-1], forward covers [a, qs[k-1]] if k > s0
+            if k > s0:
+                lo_f.append(ga[g]); hi_f.append(qs[k - 1])
+            lo_b.append(qs[k]); hi_b.append(gb[g] - 1)
+        else:  # split after the last point: forward only
+            lo_f.append(ga[g]); hi_f.append(qs[e0])
+    lo = np.array(lo_f + lo_b, np.int64)
+    hi = np.array(hi_f + hi_b, np.int64)
+    m2 = union_mask(lo, np.minimum(hi, n - 1)) if len(lo) else np.zeros(n, bool)
+    res["walk_cross_2sided_check"] = int(m2.sum())
+    res["walk_cross_2sided_R"] = int((m2 & rt).sum())
     res["copies"] = int(nc)
     res["copy_bytes"] = int(cl.sum())
     res["law"] = dict(G1_monotone=G1, G2_cross_iff_diff_run=G2, X_head_tail_force_cross=X_ok, J_below=J_below,

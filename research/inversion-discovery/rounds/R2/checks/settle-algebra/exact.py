@@ -84,6 +84,17 @@ def xpow(k: int) -> int:
     return r
 
 
+_KC = {}
+
+
+def kconst(e: int) -> int:
+    """K[e] = x^(32 - 8e) mod P via the two-level tables (x^32 * Bn[e & 255] * An[e >> 8]), cached"""
+    v = _KC.get(e)
+    if v is None:
+        v = _KC[e] = gmm(gmm(xpow(32), xpow(-8 * (e & 255))), xpow(-2048 * (e >> 8))) if e >= 0 else xpow(32 - 8 * e)
+    return v
+
+
 class RunUnfinished(Exception):
     pass
 
@@ -271,7 +282,7 @@ def construction_w(visits, dic, LAM, TILE, chunk=True, stats=None):
                     el = c * 16 + 16 - sa0
                     for vv, ee in ((vh, eh), (vl, el)):
                         if vv:
-                            acc ^= gmul(vv, xpow(32 - 8 * ee))
+                            acc ^= gmul(vv, kconst(ee))
             else:
                 j = s0
                 while j < s1:
@@ -460,7 +471,34 @@ def run_D(rnd, stats, quick):
         compare(visits, dic, 16, TILE, True, stats)
 
 
+# ---------------------------------------------------------------- (E) captured blocks, LAM 16, 8 KiB tiles
+def run_E(ids, stats):
+    sys.path.insert(0, "/home/user/mibz2/research/inversion-discovery/tools")
+    import blocks as BL
+    for i in ids:
+        b = BL.load(i)
+        rows, t, lens = b.tour(b.open_retained(16))
+        Tb = b.T.tobytes()
+        dic, visits = {}, []
+        for a, l in zip(t.tolist(), lens.tolist()):
+            w = Tb[a:a + l]
+            visits.append(dic.setdefault(w, len(dic)))
+        dic = {v: k for k, v in dic.items()}
+        st = {}
+        crc, fr, N = construction_w(visits, dic, 16, 8192, True, st)
+        assert crc == b.crc, (i, hex(crc), hex(b.crc))
+        out, fr_ref = unrle_ref(Tb)
+        assert fr == fr_ref and N == len(out)
+        stats[i] = dict(crc=hex(crc), frames=len(fr), kept=st["kept"], skip_chunks=st["skip_chunks"])
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "blocks":
+        t0 = time.time()
+        st = {}
+        run_E([int(x) for x in sys.argv[2:]], st)
+        print(f"E captured blocks (construction W, chunk mode, LAM 16, 8 KiB tiles) == stored CRC: {st} ({time.time()-t0:.1f}s)")
+        sys.exit(0)
     quick = len(sys.argv) > 1 and sys.argv[1] == "quick"
     rnd = random.Random(20261224)
     for nm, f in (("A every-origPtr BWT blocks", lambda s: run_A(rnd, s, quick)),

@@ -1,0 +1,4 @@
+words [b'aa\x01\x01', b'a\x01\x01\x01', b'aa', b'a', b'\x01', b'\x01\x01\x01', b'a\x01\x01\x01', b'a', b'a'] reference crc 0x332fbf35 frames [(11, 97)]
+LAM 3 TILE 8192: flip-skip-map crc 0x2122dd52 MISMATCH
+LAM 3 TILE 5: flip-skip-map crc 0x332fbf35 match
+LAM 16 TILE 8192: flip-skip-map crc 0x332fbf35 match

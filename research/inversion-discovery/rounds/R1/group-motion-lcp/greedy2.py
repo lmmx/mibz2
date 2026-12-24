@@ -12,7 +12,8 @@ afterwards their own piece is moved by one link read per retained level (no spel
 
 Exact per-non-leader accounting against Open's cost model (holes.py weights; see greedy2_price.py):
   V        visits of Open inside [s, s+l)
-  chase_sv rigid visits except the last visit (its link read gives the resume row)
+  chase_sv rigid visits minus one (the last rigid visit's link is read: it gives the resume row or the first
+           post-break visit of the non-leader's own piece)
   spell_sv V - 1 (the last visit's word crosses the phrase end and is still spelled from its offset)
   long_sv  long spells (> 16 B words) among the visits except the last
 Costs: every taken phrase (leader or not) one jump hop + one detection mispredict; every non-leader one word copy
@@ -119,7 +120,9 @@ def run(i, L0s=(16, 64)):
             rec.update({
                 "nonleaders": int(len(s_)), "nonleader_bytes": int(l_.sum()),
                 "V": int(V.sum()), "rigid_visits": int(rig.sum()),
-                "chase_sv": int((rig - r_last).sum()), "spell_sv": int(np.maximum(V - 1, 0).sum()),
+                "chase_sv": int(np.where(has & (rig >= 1), rig - 1, 0).sum()),  # last rigid visit's link is always read
+                "chase_sv_old": int((rig - r_last).sum()),
+                "spell_sv": int(np.maximum(V - 1, 0).sum()),
                 "long_sv": int((LSc[e_] - LSc[s_] - long_last).sum()),
                 "long_in": int((LSc[e_] - LSc[s_]).sum()),
                 "leaders": len(LD_s), "leader_bytes": int(sum(LD_l)),

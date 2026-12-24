@@ -1,6 +1,6 @@
 # R1 / group-motion-lcp — Group motion law and LCP-interval sharing with monotone resume
 
-Status: CHECKPOINT 3 (C233 law checks + LZ77-group counts final; LZ77-induced variants STOP; group-aligned parse found CONDITIONAL on S12, exact corpus pricing running). 2026-12-24. Build-free.
+Status: CHECKPOINT 4 (C233 law checks + LZ77-group counts final; LZ77-induced variants STOP; group-aligned parse V5 priced on C233: +12.21 ms pf / +18.10 ms direct at >= 64 B with FREE parse, leader start and break levels; constructor allowance 4.30 / 7.78 ns per taken phrase; pricing of the free items in progress). 2026-12-24. Build-free.
 Raw outputs and scripts: `rounds/R1/group-motion-lcp/`.
 
 ## Question
@@ -75,9 +75,12 @@ Per block (>= 64 B): PS_band/vis 1.34-3.75 (every block > 1); PS_band_served/vis
 groups the pre-pass (V2) nets +0.32 ms pf / +1.71 ms direct at >= 64 B before detection, and the optimised V2
 (multi-served groups only, leader writes output directly) +3.19 / +4.66 ms: below the bars 8.05 / 10.58 in every
 threshold. psi-level motion (V1) needs <= 0.405 ns per lookup (served-only, 0.904 lookups/B) vs 0.450 fastest
-measured: STOP. Group-aligned greedy parse (S12, `greedy.py`, `g12.price.txt`): at >= 64 B non-leader visits
-0.243 m, generous value +14.68 ms pf (+6.63 over the bar) under a FREE-parse conditional allowance; exact
-pricing (long spells, partial end word) on C233 pending.
+measured: STOP. Group-aligned greedy parse V5 (`greedy2.py`, `greedy2_price.py`, C233 `g2.price.txt`): at >= 64 B 47,601
+groups, 966,101 taken phrases, 918,500 non-leaders (0.674 n bytes, 0.2417 m visits, rigid 0.2051 m).
+Exact value (chase 4,843,541 x h + spell 5,741,223 x 1.1225 + long 793,715 x 9.428) 20.87 ms pf; minus
+jumps/detection/copies 5.90 and bytes 2.77 = +12.21 ms pf (margin +4.16 over 8.05), +18.10 ms direct (margin
++7.52 over 10.58); fit +11.53 / held +12.86 pf. At >= 16 B negative (-8.32 pf). CONDITIONAL on FREE: parse,
+group intervals, leader start state, break levels sp; pricing of those items follows.
 
 ## Verdict
 (pending)

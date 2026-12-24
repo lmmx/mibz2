@@ -1,6 +1,6 @@
 # R3 forward-band-sim: P8 formalised (Strips -> Bands by forward simulation of band-start paths)
 
-Status: CHECKPOINT 1 (2026-12-24 ~17:00Z): exactness established on the 6 P8 blocks; recount and variants next. Build-free; Python+numpy on captures; oracles sa/isa/T for counting only.
+Status: CHECKPOINT 2 (2026-12-24 ~17:20Z): exact on 40/40 blocks + 6,000 synthetic columns; x1 counts and kernel design done; pricing next. Build-free; Python+numpy on captures; oracles sa/isa/T for counting only.
 Raw outputs and scripts: research/inversion-discovery/rounds/R3/forward-band-sim/.
 
 ## Question
@@ -28,7 +28,13 @@ screen artefact (band_sim.py's merge test does not check the F-bucket at the las
 Rigid-chain precomposition cuts dependent steps from 0.44-0.71 m to 0.21-0.32 m on these blocks.
 
 ## Counts
-(pending)
+(in progress; 40 blocks: P8's 6 + fresh fit 200,176,7,126,160,40,11,29,75,108,139,145,166,214 + held-out
+339,254,289,309,375,268,221,263,274,303,365,379,407,421 + primary-in-thick-run 54,63,101,216,231,415)
+- band lists equal Open's on 40/40; sum(w_B - 1) = 1,943,404 on n = 36.0M; x1 exact (R2 all-233 census) 11,244,755.
+- rigid steps 55.85%; rigid-chain super-steps 0.4495 x steps -> 5.055M x1; branching scans 4.965M x1.
+- scan from idx7 (n/128 entries, 14 KB) + one 8-wide compare: 99.971% resolved (>= 8: 0.029%); idx6: 100%.
+- fragments 0.755M, rigid 76.6%; F-pieces 1.268M x1 (<= 8,802/block, u16 ok); segments 0.645M (literal 0.452M = literal bands).
+- suffix sharing: perfect memo saves 18.4% of steps, single-slot memo 8.2% (not worth a per-step memo write).
 
 ## Charged budget
 (pending)

@@ -7,7 +7,17 @@ exact on 47, 359). 8 fresh blocks (fit 13,75,136,202; held 240,297,351,413; m = 
   step 1.433, no pass1 charge: -266.7K ns = **-9.21 ms x1** (24.0% of visits removed, 0.21 steps/saved visit);
   step 1.15: -9.68 ms; WITH pass1 thick-strip residual (+11.24 ns/converted run): -3.04 ms.
 - global LIMIT at P8 prices: LIMIT 14 -1.46 ms, LIMIT 15 -0.72, best LIMIT per block (oracle) -1.78 ms.
-Next: characterise the oracle set; local rules; acquisition cost of the selection.
+- oracle set: removes 79%/70%/35%/3.7%/0.3% of runs of width 13-16/9-12/5-8/2-4/1 (greedy_feats_s1433_p0.txt).
+- LOCAL rules, exact joint recomputation (rules_r1.txt): best simple rule w>=9 & F-image touches a thin run:
+  -1.45 ms x1 (s1.433), -2.19 (s1.15), +2.56 with pass1 charge; pure width rules (= LIMIT) lose or ~0.
+  Fitted linear local score (fit 13,75,136,202 -> held 240,297,351,413; fit_rule_s1433_p0.txt): held-out
+  -2.59..-2.95 ms x1 at theta 0.7-0.8 (10-15% of visits) = ~30% of the oracle. Far below the 8.05 ms bar.
+- band-informed classes (restricted.py, exact): aligned tunnels iterated -0.53 ms (0.77% of visits; no chains form);
+  non-splitting moves only -2.51 ms; the oracle's moves by d_bands: -1: -3.96 ms, 0: -2.58, +1: -2.26, >=2: -0.38.
+- richer oracle (ceiling2.py, blocks 13,75,240,413): whole-component removals add ~0; ADDING ~70 thick runs
+  (w 17-32) per block adds 19-42% (P8 re-simulates shared suffixes): bidirectional ceiling -13.1 ms x1 on those 4
+  blocks (removal-only on the same 4: -10.1).
+Next: model (ii) post-P8 band contraction (selection from P8's band table, no second simulation).
 Raw outputs: rounds/R3/adaptive-retained-set/.
 
 ## Question

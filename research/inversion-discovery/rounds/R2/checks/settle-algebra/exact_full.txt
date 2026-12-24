@@ -1,0 +1,4 @@
+A every-origPtr BWT blocks: ALL MATCH  {'A_short_cycle': 1968, 'cases': 190971, 'unfinished': 30618, 'A_pairs': 21219, 'skip_chunks': 0, 'folded_chunks': 714468, 'kept': 1923, 'demoted_count_byte': 198, 'terms': 1923, 'scanned': 3752097, 'ok': 160353}  (40.9s)
+B periodic / Q1 seam: ALL MATCH  {'skip_chunks': 1605, 'folded_chunks': 68268, 'kept': 18759, 'demoted_count_byte': 2079, 'terms': 18759, 'scanned': 350205, 'cases': 8262, 'ok': 8046, 'unfinished': 216}  (2.8s)
+C adversarial word sequences: ALL MATCH  {'skip_chunks': 1222, 'folded_chunks': 433885, 'kept': 19458, 'demoted_count_byte': 8184, 'terms': 19458, 'scanned': 4047649, 'cases': 20000, 'ok': 17635, 'unfinished': 2365}  (33.5s)
+D LAM-16 kernel geometry (flip skip map asserted): ALL MATCH  {'skip_chunks': 152497, 'folded_chunks': 281845, 'kept': 79122, 'demoted_count_byte': 28175, 'terms': 79122, 'scanned': 2535785, 'cases': 8000, 'ok': 7468, 'unfinished': 532}  (11.0s)

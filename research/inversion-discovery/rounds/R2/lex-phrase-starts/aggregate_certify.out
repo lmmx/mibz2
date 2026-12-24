@@ -1,0 +1,42 @@
+## all: 233 blocks
+  n                           209,697,662
+  r                            15,141,602
+  lb_exact                      3,076,665
+  needed                        5,754,226
+  closure                      10,027,896
+  heads_demanded               15,140,823
+  heads_demand_gt_free          6,311,052
+  runs_w2                       4,289,862
+  interior_obligations          3,532,198
+  interior_cert_fail                    0
+  range_runs_closure          762,307,341
+  closure/r 0.6623 (min per block 0.6086); closure/needed 1.743; interior obligations/r 0.2333; free bound exact at heads 0.2032; max closure rounds 11
+  lambda gathers >= (closure + interior) x 1.33 ns = 18.03 ms  [closure only 13.34]
+## fit: 117 blocks
+  n                           105,298,817
+  r                             7,632,909
+  lb_exact                      1,512,123
+  needed                        2,882,300
+  closure                       5,086,955
+  heads_demanded                7,632,502
+  heads_demand_gt_free          3,251,349
+  runs_w2                       2,084,954
+  interior_obligations          1,716,956
+  interior_cert_fail                    0
+  range_runs_closure          384,572,401
+  closure/r 0.6665 (min per block 0.6174); closure/needed 1.765; interior obligations/r 0.2249; free bound exact at heads 0.1981; max closure rounds 11
+  lambda gathers >= (closure + interior) x 1.33 ns = 9.05 ms  [closure only 6.77]
+## held: 116 blocks
+  n                           104,398,845
+  r                             7,508,693
+  lb_exact                      1,564,542
+  needed                        2,871,926
+  closure                       4,940,941
+  heads_demanded                7,508,321
+  heads_demand_gt_free          3,059,703
+  runs_w2                       2,204,908
+  interior_obligations          1,815,242
+  interior_cert_fail                    0
+  range_runs_closure          377,734,940
+  closure/r 0.6580 (min per block 0.6086); closure/needed 1.720; interior obligations/r 0.2418; free bound exact at heads 0.2084; max closure rounds 10
+  lambda gathers >= (closure + interior) x 1.33 ns = 8.99 ms  [closure only 6.57]

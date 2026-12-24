@@ -1,0 +1,6 @@
+c=1.5 lat=6.0: effective ns/super-step 2.054  penalty 36.9%  (blocks [47, 120, 194, 305, 359, 367, 200, 176])
+c=1.5 lat=9.0: effective ns/super-step 2.478  penalty 65.2%  (blocks [47, 120, 194, 305, 359, 367, 200, 176])
+c=2.2 lat=6.0: effective ns/super-step 2.643  penalty 20.2%  (blocks [47, 120, 194, 305, 359, 367, 200, 176])
+c=2.2 lat=9.0: effective ns/super-step 3.041  penalty 38.2%  (blocks [47, 120, 194, 305, 359, 367, 200, 176])
+c=3.19 lat=6.0: effective ns/super-step 3.506  penalty 9.9%  (blocks [47, 120, 194, 305, 359, 367, 200, 176])
+c=3.19 lat=9.0: effective ns/super-step 3.870  penalty 21.3%  (blocks [47, 120, 194, 305, 359, 367, 200, 176])

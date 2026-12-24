@@ -1,0 +1,24 @@
+out_8a 200 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 2868 2870
+out_8a 24 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3669 3672
+out_8a 106 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3904 3904
+out_8a 164 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3465 3466
+out_8a 339 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 2995 2995
+out_8a 421 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3706 3707
+out_8a 319 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3534 3535
+out_8a 379 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 6148 6148
+out_8b 79 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3931 3931
+out_8b 20 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3679 3683
+out_8b 35 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 4168 4168
+out_8b 56 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3924 3924
+out_8b 346 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3589 3590
+out_8b 244 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3281 3281
+out_8b 405 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3890 3890
+out_8b 278 p_in_thick False oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3570 3570
+out_ptick7 54 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 4337 4338
+out_ptick7 63 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3340 3340
+out_ptick7 101 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3701 3701
+out_ptick7 216 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 2733 2733
+out_ptick7 231 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 3371 3372
+out_ptick7 303 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 2994 2994
+out_ptick7 415 p_in_thick True oracle checks True strips/m/init_nodes/records == block-costs (True, True, True, True) bands sim/Open 4332 4332
+ALL OK True

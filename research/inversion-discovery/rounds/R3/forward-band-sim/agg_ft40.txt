@@ -1,0 +1,7 @@
+blocks 40 [47, 120, 194, 305, 359, 367, 200, 176, 7, 126, 160, 40, 11, 29, 75, 108, 139, 145, 166, 214, 339, 254, 289, 309, 375, 268, 221, 263, 274, 303, 365, 379, 407, 421, 54, 63, 101, 216, 231, 415]
+all equal Open: True  bands 142867  m 4429149
+serial steps 1943404  serial super-steps 873601  tower interval steps 961947 (0.4950 of steps)  tower events 441230 (0.5051 of super, 0.2270 of steps)
+splits 20471 (0.0213 of interval steps, 0.0464 of events); extra children 30025; leaves(non-literal bands) 63797
+x1 projection (ratio to exact steps 11,244,755): tower interval steps 5.566M, events 2.553M, splits 0.118M, extra children 0.174M
+per-block events/serial-super min 0.260 max 0.599; events/m min 0.0412 max 0.1603; x1 via m (26,567,581): 2.647M
+max depth (plain steps) 8692  longest segment events 4833

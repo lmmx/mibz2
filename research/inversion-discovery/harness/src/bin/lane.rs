@@ -1,4 +1,4 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 //! Narrow native lane: a survivor's constructor/replay beside Open, on the same blocks.
 //! `check CORPUS [CAND]`: candidate output == Open's invert_runs, byte for byte, then RLE1 + CRC.
 //! `time CORPUS [CAND] [ROUNDS]`: paired, alternating order, first round discarded, median ratio.
@@ -117,8 +117,20 @@ struct Fsim {
     lanes: usize,
     mv: bool,
     starts: Vec<(u32, u32)>,
+    starts3: Vec<(u32, u32, u32)>,
+    simd_floor: bool,
+    simd_ns: u64,
+    simd_out: simd::Out,
+    simd_ref: [u64; 4],
     ftgt: Vec<u32>,
+    scanh: Vec<u64>,
     ms: bool,
+    bal: bool,
+    mends: Vec<u32>,
+    bal_ns: u64,
+    bal_rounds: u64,
+    bal_pieces0: u64,
+    bal_pieces1: u64,
     lw: Vec<Vec<u8>>,
     floor_ns: u64,
     floor_steps: u64,
@@ -434,6 +446,12 @@ impl Fsim {
 
     fn run(&mut self, n: usize, p: usize, out: &mut Vec<u8>) {
         let (m, dp) = self.build(n, p);
+        self.mends.clear();
+        if self.bal {
+            let tb = Instant::now();
+            self.bal_rounds += self.balance();
+            self.bal_ns += tb.elapsed().as_nanos() as u64;
+        }
         if self.ms {
             self.simulate_ms();
         } else if self.mv {
@@ -453,6 +471,12 @@ impl Fsim {
         self.recs.clear();
         self.recs.extend_from_slice(recs);
         let (m, dp) = self.build(n, p);
+        self.mends.clear();
+        if self.bal {
+            let tb = Instant::now();
+            self.bal_rounds += self.balance();
+            self.bal_ns += tb.elapsed().as_nanos() as u64;
+        }
         let t1 = Instant::now();
         if self.ms {
             self.simulate_ms();
@@ -761,7 +785,12 @@ impl Fsim {
         if self.lw.len() < k {
             self.lw.resize_with(k, || Vec::with_capacity(4096));
         }
+        if self.mends.len() != self.pieces.len() {
+            self.mends.clear();
+            self.mends.extend(self.pieces.iter().map(|p| p.end));
+        }
         let pieces = &self.pieces;
+        let mends = &self.mends;
         let comps = &self.comps;
         let (mut steps, mut scans, mut longb) = (0u64, 0u64, 0u64);
         let mut x = vec![0u32; k];
@@ -807,6 +836,7 @@ impl Fsim {
         }
         let lw = &mut self.lw;
         self.starts.clear();
+        self.starts3.clear();
         while nlive > 0 {
             for l in 0..k {
                 if !live[l] {
@@ -815,14 +845,19 @@ impl Fsim {
                 let yl = y[l];
                 let pc = pieces[pi[l] as usize];
                 lw[l].push(pc.byte);
-                dr[l] = dr[l].min(pc.end - yl - 1);
+                dr[l] = dr[l].min(mends[pi[l] as usize] - yl - 1);
                 if !pc.lfr {
                     let y2 = yl.wrapping_add(pc.add);
                     let mut t = pc.target as usize;
+                    let t0 = t;
                     while pieces[t].end <= y2 {
                         t += 1;
                         scans += 1;
                     }
+                    if self.scanh.len() < 64 {
+                        self.scanh.resize(64, 0);
+                    }
+                    self.scanh[(t - t0).min(63)] += 1;
                     y[l] = y2;
                     pi[l] = t as u32;
                     steps += 1;
@@ -831,6 +866,7 @@ impl Fsim {
                 // band done: rows x..=x+dr, successor I-start y + add
                 let h = dr[l] + 1;
                 self.starts.push((x[l], i0[l]));
+                self.starts3.push((x[l], i0[l], ce[l] - x[l] - 1));
                 let w = &mut lw[l];
                 let ts = self.tape.len() as u32;
                 self.tape.extend_from_slice(w);
@@ -857,6 +893,34 @@ impl Fsim {
                     nlive -= 1;
                 }
             }
+        }
+        if self.simd_floor {
+            let np = self.pieces.len();
+            let mut ends: Vec<u32> = self.pieces.iter().map(|p| p.end).collect();
+            let mut mend = self.mends.clone();
+            let mut add: Vec<u32> = self.pieces.iter().map(|p| p.add).collect();
+            let mut tb: Vec<u32> = self.pieces.iter().map(|p| if p.lfr { simd::TT | u32::from(p.byte) << 24 } else { p.target | u32::from(p.byte) << 24 }).collect();
+            assert!(np < simd::TT as usize);
+            // dummy terminal piece at index np
+            ends.push(u32::MAX);
+            mend.push(u32::MAX);
+            add.push(0);
+            tb.push(simd::TT);
+            ends.extend_from_slice(&[u32::MAX; 3]);
+            let tabs = simd::Tables { ends: &ends, mend: &mend, add: &add, tb: &tb, dummy: np as u32 };
+            let t = Instant::now();
+            let o = simd::walk16(&tabs, &self.starts3);
+            self.simd_ns += t.elapsed().as_nanos() as u64;
+            self.simd_out.lookups += o.lookups;
+            self.simd_out.bands += o.bands;
+            self.simd_out.sum_dr += o.sum_dr;
+            self.simd_out.sum_is += o.sum_is;
+            self.simd_out.sum_b += o.sum_b;
+            // scalar reference sums from this block's bands
+            self.simd_ref[0] += self.bh.iter().map(|&h| u64::from(h - 1)).sum::<u64>();
+            self.simd_ref[1] += self.bisucc.iter().map(|&v| u64::from(v)).sum::<u64>();
+            self.simd_ref[2] += self.tape.iter().map(|&v| u64::from(v)).sum::<u64>();
+            self.simd_ref[3] += self.tape.len() as u64;
         }
         if self.floor_k > 0 {
             let ends: Vec<u32> = self.pieces.iter().map(|p| p.end).collect();
@@ -931,6 +995,266 @@ fn floor2(ends: &[u32], info: &[(u32, u32, u32)], starts: &[(u32, u32)], k: usiz
     }
     black_box(acc);
     steps
+}
+
+
+impl Fsim {
+    /// Balance the move structure (source splits, Nishimoto-Tabei style): every fragment piece's image
+    /// [q, q+len) may contain at most 3 piece starts in its interior; an image with k >= 4 interior starts
+    /// u_1 < .. < u_k is cut at u_3, u_6, .. (sub-images keep <= 2), repeated until no image violates.
+    /// Sub-pieces keep the parent's translation, byte and ORIGINAL end (mends) for the band margin, so
+    /// bands and words are unchanged; targets are recomputed. Returns rounds.
+    fn balance(&mut self) -> u64 {
+        // (start, end, add, byte, lfr, mend)
+        let mut pcs: Vec<(u32, u32, u32, u8, bool, u32)> = Vec::with_capacity(self.pieces.len() * 2);
+        let mut st = 0u32;
+        for p in &self.pieces {
+            pcs.push((st, p.end, p.add, p.byte, p.lfr, p.end));
+            st = p.end;
+        }
+        self.stats_bal_pieces(pcs.len(), true);
+        let mut rounds = 0u64;
+        let mut imgs: Vec<(u32, u32, u32)> = Vec::new();
+        let mut cuts: Vec<(u32, u32)> = Vec::new(); // (piece idx, offset within piece)
+        loop {
+            imgs.clear();
+            for (i, pc) in pcs.iter().enumerate() {
+                if !pc.4 {
+                    let q = pc.0.wrapping_add(pc.2);
+                    imgs.push((q, q + (pc.1 - pc.0), i as u32));
+                }
+            }
+            imgs.sort_unstable_by_key(|v| v.0);
+            cuts.clear();
+            let mut j = 1usize; // pcs[j].0 are the starts, ascending
+            for &(q, qe, i) in &imgs {
+                while j < pcs.len() && pcs[j].0 <= q {
+                    j += 1;
+                }
+                let mut k = 0u32;
+                let mut jj = j;
+                while jj < pcs.len() && pcs[jj].0 < qe {
+                    k += 1;
+                    if k % 3 == 0 {
+                        // cut the image at this start (it becomes a sub-image's left end)
+                        cuts.push((i, pcs[jj].0 - q));
+                    }
+                    jj += 1;
+                }
+                if k < 4 {
+                    // undo cuts recorded for this image (balanced already)
+                    while let Some(&(ci, _)) = cuts.last() {
+                        if ci == i {
+                            cuts.pop();
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+            if cuts.is_empty() {
+                break;
+            }
+            rounds += 1;
+            cuts.sort_unstable();
+            let mut out = Vec::with_capacity(pcs.len() + cuts.len());
+            let mut c = 0usize;
+            for (i, pc) in pcs.iter().enumerate() {
+                let mut s0 = pc.0;
+                while c < cuts.len() && cuts[c].0 as usize == i {
+                    let at = pc.0 + cuts[c].1;
+                    if at > s0 && at < pc.1 {
+                        out.push((s0, at, pc.2, pc.3, pc.4, pc.5));
+                        s0 = at;
+                    }
+                    c += 1;
+                }
+                out.push((s0, pc.1, pc.2, pc.3, pc.4, pc.5));
+            }
+            pcs = out;
+            assert!(rounds < 64, "balancing did not converge");
+        }
+        // rebuild pieces, mends, targets (piece containing q for each fragment piece)
+        self.pieces.clear();
+        self.mends.clear();
+        for pc in &pcs {
+            self.pieces.push(Piece { end: pc.1, add: pc.2, target: TERM, byte: pc.3, lfr: pc.4 });
+            self.mends.push(pc.5);
+        }
+        imgs.clear();
+        for (i, pc) in pcs.iter().enumerate() {
+            if !pc.4 {
+                imgs.push((pc.0.wrapping_add(pc.2), 0, i as u32));
+            }
+        }
+        imgs.sort_unstable_by_key(|v| v.0);
+        let mut t = 0usize;
+        for &(q, _, i) in &imgs {
+            while self.pieces[t].end <= q {
+                t += 1;
+            }
+            self.pieces[i as usize].target = t as u32;
+        }
+        self.stats_bal_pieces(pcs.len(), false);
+        rounds
+    }
+
+    fn stats_bal_pieces(&mut self, n: usize, before: bool) {
+        if before {
+            self.bal_pieces0 += n as u64;
+        } else {
+            self.bal_pieces1 += n as u64;
+        }
+    }
+}
+
+
+/// Research-only AVX2 kernel for the balanced move structure (the i9 target ISA; no AVX-512). The only
+/// unsafe code in the harness: gathers on index vectors whose bounds are established by the caller.
+#[allow(unsafe_code)]
+mod simd {
+    use std::arch::x86_64::*;
+    pub const TT: u32 = 0x00FF_FFFF;
+
+    #[derive(Default, Debug, Clone, Copy)]
+    pub struct Out {
+        pub lookups: u64,
+        pub bands: u64,
+        pub sum_dr: u64,
+        pub sum_is: u64,
+        pub sum_b: u64,
+    }
+
+    /// Tables, all indexed by balanced piece (plus one dummy terminal piece at index `dummy`):
+    /// `ends` sub-piece ends padded with 3 trailing u32::MAX; `mend` original ends (margins); `add`
+    /// translation; `tb` target | byte << 24 (target TT = terminal LF(R) piece). Starts: (x, piece, margin).
+    pub struct Tables<'a> {
+        pub ends: &'a [u32],
+        pub mend: &'a [u32],
+        pub add: &'a [u32],
+        pub tb: &'a [u32],
+        pub dummy: u32,
+    }
+
+    pub fn walk16(t: &Tables, starts: &[(u32, u32, u32)]) -> Out {
+        assert!(is_x86_feature_detected!("avx2"));
+        let n = t.mend.len();
+        assert!(t.add.len() == n && t.tb.len() == n && t.ends.len() == n + 3 && (t.dummy as usize) < n);
+        for &v in t.tb {
+            let tg = v & TT;
+            assert!(tg == TT || (tg as usize) + 2 < t.ends.len());
+        }
+        for &(_, i, _) in starts {
+            assert!((i as usize) < n);
+        }
+        // SAFETY: avx2 checked above; every gather index is a piece index < n (starts checked, targets
+        // checked, scanned targets stay <= target + 3 <= ends.len() - 1 for `ends`, and lanes whose
+        // target is TT are masked to index 0), so all gathers read inside their slices.
+        unsafe { walk16_avx2(t, starts) }
+    }
+
+    #[target_feature(enable = "avx2")]
+    unsafe fn walk16_avx2(t: &Tables, starts: &[(u32, u32, u32)]) -> Out {
+        let mut y = [0u32; 16];
+        let mut pi = [t.dummy; 16];
+        let mut dr = [0u32; 16];
+        let mut o = Out::default();
+        let mut next = 0usize;
+        let mut live: u32 = 0;
+        // literal fast path: take the next non-literal start, finishing literal bands on the way
+        macro_rules! take {
+            () => {{
+                let mut got = None;
+                while next < starts.len() {
+                    let (x, i, d) = starts[next];
+                    next += 1;
+                    let tbv = t.tb[i as usize];
+                    if tbv & TT == TT {
+                        let m = t.mend[i as usize] - x - 1;
+                        o.bands += 1;
+                        o.lookups += 1;
+                        o.sum_dr += u64::from(d.min(m));
+                        o.sum_is += u64::from(x.wrapping_add(t.add[i as usize]));
+                        o.sum_b += u64::from(tbv >> 24);
+                    } else {
+                        got = Some((x, i, d));
+                        break;
+                    }
+                }
+                got
+            }};
+        }
+        for l in 0..16 {
+            if let Some((x, i, d)) = take!() {
+                y[l] = x;
+                pi[l] = i;
+                dr[l] = d;
+                live |= 1 << l;
+            }
+        }
+        let one = _mm256_set1_epi32(1);
+        let ttv = _mm256_set1_epi32(TT as i32);
+        let mut accb = _mm256_setzero_si256();
+        while live != 0 {
+            for h in 0..2usize {
+                let off = h * 8;
+                let lm = (live >> off) & 0xFF;
+                if lm == 0 {
+                    continue;
+                }
+                let yv = _mm256_loadu_si256(y.as_ptr().add(off) as *const __m256i);
+                let pv = _mm256_loadu_si256(pi.as_ptr().add(off) as *const __m256i);
+                let dv = _mm256_loadu_si256(dr.as_ptr().add(off) as *const __m256i);
+                let me = _mm256_i32gather_epi32::<4>(t.mend.as_ptr() as *const i32, pv);
+                let ad = _mm256_i32gather_epi32::<4>(t.add.as_ptr() as *const i32, pv);
+                let tbv = _mm256_i32gather_epi32::<4>(t.tb.as_ptr() as *const i32, pv);
+                let mg = _mm256_sub_epi32(_mm256_sub_epi32(me, yv), one);
+                let dv2 = _mm256_min_epu32(dv, mg);
+                let tg = _mm256_and_si256(tbv, ttv);
+                let term = _mm256_cmpeq_epi32(tg, ttv);
+                let ts = _mm256_andnot_si256(term, tg);
+                let y2 = _mm256_add_epi32(yv, ad);
+                let e0 = _mm256_i32gather_epi32::<4>(t.ends.as_ptr() as *const i32, ts);
+                let e1 = _mm256_i32gather_epi32::<4>(t.ends.as_ptr().add(1) as *const i32, ts);
+                let e2 = _mm256_i32gather_epi32::<4>(t.ends.as_ptr().add(2) as *const i32, ts);
+                let c0 = _mm256_cmpeq_epi32(_mm256_max_epu32(e0, y2), y2);
+                let c1 = _mm256_cmpeq_epi32(_mm256_max_epu32(e1, y2), y2);
+                let c2 = _mm256_cmpeq_epi32(_mm256_max_epu32(e2, y2), y2);
+                let t2 = _mm256_sub_epi32(_mm256_sub_epi32(_mm256_sub_epi32(ts, c0), c1), c2);
+                // terminal (and idle dummy) lanes keep their piece: idle lanes must stay on the dummy
+                let t2 = _mm256_blendv_epi8(t2, pv, term);
+                // live-lane byte sum (idle lanes sit on the dummy piece, byte 0)
+                accb = _mm256_add_epi32(accb, _mm256_srli_epi32(tbv, 24));
+                _mm256_storeu_si256(y.as_mut_ptr().add(off) as *mut __m256i, y2);
+                _mm256_storeu_si256(pi.as_mut_ptr().add(off) as *mut __m256i, t2);
+                _mm256_storeu_si256(dr.as_mut_ptr().add(off) as *mut __m256i, dv2);
+                o.lookups += u64::from(lm.count_ones());
+                let tm = (_mm256_movemask_ps(_mm256_castsi256_ps(term)) as u32) & lm;
+                let mut bits = tm;
+                while bits != 0 {
+                    let l = off + bits.trailing_zeros() as usize;
+                    bits &= bits - 1;
+                    o.bands += 1;
+                    o.sum_dr += u64::from(dr[l]);
+                    o.sum_is += u64::from(y[l]);
+                    if let Some((x, i, d)) = take!() {
+                        y[l] = x;
+                        pi[l] = i;
+                        dr[l] = d;
+                    } else {
+                        live &= !(1 << l);
+                        pi[l] = t.dummy;
+                        y[l] = 0;
+                        dr[l] = 0;
+                    }
+                }
+            }
+        }
+        let mut lanes = [0u32; 8];
+        _mm256_storeu_si256(lanes.as_mut_ptr() as *mut __m256i, accb);
+        o.sum_b += lanes.iter().map(|&v| u64::from(v)).sum::<u64>();
+        o
+    }
 }
 
 impl Cand for Fsim {
@@ -1014,6 +1338,8 @@ fn cand(name: &str) -> Box<dyn Cand> {
         "ms1" => Box::new(Fsim { lanes: 1, ms: true, ..Fsim::default() }),
         "ms8" => Box::new(Fsim { lanes: 8, ms: true, ..Fsim::default() }),
         "ms32" => Box::new(Fsim { lanes: 32, ms: true, ..Fsim::default() }),
+        "bal1" => Box::new(Fsim { lanes: 1, ms: true, bal: true, ..Fsim::default() }),
+        "bal8" => Box::new(Fsim { lanes: 8, ms: true, bal: true, ..Fsim::default() }),
         other => panic!("unknown candidate {other}"),
     }
 }
@@ -1078,13 +1404,14 @@ fn time(path: &str, costs: &str, name: &str, rounds: usize) {
 /// against Open's own construct_capped (C0: Pass 1 + arena + elimination + seal + wiring) and walk (E0),
 /// measured by mibz2's ideal-construction counters on the same blocks, paired and alternating.
 fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
-    let (mv, ms) = (kind == "mv", kind == "ms");
+    let (mv, ms, bal) = (kind == "mv", kind == "ms" || kind == "bal", kind == "bal");
     use mibz2::ideal::construction as ic;
     let k = Kernels::detect();
     let blocks = load(path, costs, k);
     let mut open = OpenCells::default();
     let floor_k: usize = std::env::var("FLOOR_K").ok().map_or(0, |v| v.parse().unwrap());
-    let mut f = Fsim { lanes, mv, ms, floor_k, ..Fsim::default() };
+    let simd_floor = std::env::var("FLOOR_SIMD").is_ok();
+    let mut f = Fsim { lanes, mv, ms, bal, floor_k, simd_floor, ..Fsim::default() };
     let (mut a, mut b) = (Vec::new(), Vec::new());
     println!("round,blocks,open_c0_ns,open_e0_ns,fsim_a_ns,fsim_b_ns,fsim_c_ns,fsim_d_ns,steps,bands,long_bands,scans,m,abc_over_c0,b_ns_per_step");
     for round in 0..rounds {
@@ -1108,6 +1435,34 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
         let st = ic::take_phase_stats();
         let s = f.stats;
         eprintln!("A sub-stages ns: pass1 {} pass2 {} sort+pieces {} idx {} | recs {} | per rec pass1 {:.2} pass2 {:.2}", s.sub[0], s.sub[1], s.sub[2], s.sub[3], s.recs, s.sub[0] as f64 / s.recs as f64, s.sub[1] as f64 / s.recs as f64);
+        if f.simd_floor {
+            let o = f.simd_out;
+            let ok = o.sum_dr == f.simd_ref[0] && o.sum_is == f.simd_ref[1] && o.sum_b == f.simd_ref[2] && o.lookups == f.simd_ref[3];
+            eprintln!("simd16 floor: {} lookups in {} ns = {:.3} ns/lookup; bands {}; sums match scalar: {} (dr {} vs {}, is {} vs {}, bytes {} vs {}, lookups vs words {} vs {})", o.lookups, f.simd_ns, f.simd_ns as f64 / o.lookups.max(1) as f64, o.bands, ok, o.sum_dr, f.simd_ref[0], o.sum_is, f.simd_ref[1], o.sum_b, f.simd_ref[2], o.lookups, f.simd_ref[3]);
+            f.simd_out = simd::Out::default();
+            f.simd_ref = [0; 4];
+            f.simd_ns = 0;
+        }
+        if f.bal {
+            eprintln!("balance: {} ns total, rounds {}, pieces {} -> {} ({:.3}x)", f.bal_ns, f.bal_rounds, f.bal_pieces0, f.bal_pieces1, f.bal_pieces1 as f64 / f.bal_pieces0.max(1) as f64);
+            f.bal_ns = 0;
+            f.bal_rounds = 0;
+            f.bal_pieces0 = 0;
+            f.bal_pieces1 = 0;
+        }
+        if f.ms {
+            let tot: u64 = f.scanh.iter().sum();
+            let mut cum = 0u64;
+            let mut line = String::from("scan hist (cum frac):");
+            for (i, &c) in f.scanh.iter().enumerate() {
+                cum += c;
+                if [0usize, 1, 2, 3, 4, 7, 15, 31, 63].contains(&i) {
+                    line += &format!(" <={i}:{:.4}", cum as f64 / tot.max(1) as f64);
+                }
+            }
+            eprintln!("{line}");
+            f.scanh.iter_mut().for_each(|c| *c = 0);
+        }
         if f.floor_k > 0 {
             eprintln!("floor K={}: {} steps in {} ns = {:.3} ns/step", f.floor_k, f.floor_steps, f.floor_ns, f.floor_ns as f64 / f.floor_steps.max(1) as f64);
             f.floor_ns = 0;
@@ -1123,6 +1478,43 @@ fn stage(path: &str, costs: &str, rounds: usize, lanes: usize, kind: &str) {
     }
 }
 
+
+/// `hop`: VM calibration of the MLP random hop (rand_hop_mlp_open_l2 analogue): K independent pointer
+/// chases over one random cyclic permutation of S u32 entries (S*4 bytes), ns per hop.
+fn hop() {
+    for &bytes in &[32usize << 10, 128 << 10, 256 << 10, 1 << 20, 4 << 20] {
+        let s = bytes / 4;
+        // random cyclic permutation (Sattolo) with a fixed LCG
+        let mut perm: Vec<u32> = (0..s as u32).collect();
+        let mut st = 0x9E3779B97F4A7C15u64;
+        for i in (1..s).rev() {
+            st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let j = ((st >> 33) as usize) % i;
+            perm.swap(i, j);
+        }
+        let mut next = vec![0u32; s];
+        for i in 0..s {
+            next[perm[i] as usize] = perm[(i + 1) % s];
+        }
+        let mut line = String::new();
+        for &k in &[1usize, 4, 8, 12, 16, 32] {
+            let hops = 8_000_000usize;
+            let per = hops / k;
+            let mut cur: Vec<u32> = (0..k).map(|l| ((l * s) / k) as u32).collect();
+            let t = Instant::now();
+            for _ in 0..per {
+                for c in cur.iter_mut() {
+                    *c = next[*c as usize];
+                }
+            }
+            let ns = t.elapsed().as_nanos() as f64 / (per * k) as f64;
+            black_box(&cur);
+            line += &format!(" K={k}:{ns:.2}");
+        }
+        println!("table {} KiB:{}", bytes >> 10, line);
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     let costs = env::var("BLOCK_COSTS").unwrap_or_else(|_| "../../cost-map/results/block-costs.tsv".into());
@@ -1130,6 +1522,7 @@ fn main() {
     match args.get(1).map(|s| s.as_str()) {
         Some("check") => check(&args[2], &costs, name, args.get(4).map_or(usize::MAX, |s| s.parse().unwrap())),
         Some("time") => time(&args[2], &costs, name, args.get(4).map_or(11, |s| s.parse().unwrap())),
+        Some("hop") => hop(),
         Some("stage") => stage(&args[2], &costs, args.get(3).map_or(5, |s| s.parse().unwrap()), args.get(4).map_or(1, |s| s.parse().unwrap()), args.get(5).map_or("idx", |s| s.as_str())),
         _ => eprintln!("usage: check CORPUS [CAND] [LIMIT] | time CORPUS [CAND] [ROUNDS] | stage CORPUS [ROUNDS]"),
     }

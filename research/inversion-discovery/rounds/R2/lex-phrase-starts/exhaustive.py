@@ -9,7 +9,8 @@ Lex parse (census-text section 1): at i copy min(lcp[isa[i]], n-i) bytes from ro
 literal when that is 0; next phrase at i + max(1, that).
 
 Laws checked (all T over alphabets {2: n<=14, 3: n<=9, 4: n<=7}; every rotation = every primary row):
- L1  PLCP[i] >= PLCP[i-1] - 1 (cyclic), with equality iff isa[i] is not a head  (KMP 2009 / census L2)
+ L1  PLCP[i] >= PLCP[i-1] - 1 (cyclic), with equality whenever isa[i] is not a head (a head may also attain
+     equality: exactly when lam(isa[i]) = lcp[isa[i]], see L3)  (KMP 2009 / census L2)
  L2  reach E(i) = i + PLCP[i] is non-decreasing on [0,n) and constant on each Phi-stretch
      (stretch = maximal text interval [h, h') with isa[h] a head and no head row inside); hence the row
      map rho(x) = psi^lcp[x](x) is constant on stretches (one value per run head)

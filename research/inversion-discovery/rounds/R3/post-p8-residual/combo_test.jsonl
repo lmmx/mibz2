@@ -1,0 +1,2 @@
+{"block": 22, "n": 900000, "m": 86381, "bands": 3152, "steps": 55045, "chain_cc": 16827, "reuse": 20844, "reuse_cc": 6558, "rigid_frac": 0.6981560389259996, "pieces": 5513, "ratio_cc": 0.30569534017621947, "ratio_reuse": 0.378671995639931, "ratio_both": 0.11913888636570079}
+{"block": 270, "n": 900000, "m": 199189, "bands": 1072, "steps": 31202, "chain_cc": 9609, "reuse": 5818, "reuse_cc": 1962, "rigid_frac": 0.7005836831059811, "pieces": 988, "ratio_cc": 0.3079610281392218, "ratio_reuse": 0.18646240625600924, "ratio_both": 0.06288058457791167}

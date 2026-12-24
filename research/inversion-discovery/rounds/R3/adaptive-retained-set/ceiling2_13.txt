@@ -1,0 +1,1 @@
+{"block": 13, "m": 105524, "greedy_ns": -32774, "after_components_ns": -32780, "comp_accepted": 3, "comp_tested": 600, "after_thick_adds_ns": -41821, "adds_accepted": 64, "adds_tested": 600, "final_ns": -42370, "d_m": -24983, "d_long": -363, "d_bands": 1335, "d_steps": -3275, "d_frags": 2849, "sec": 7.5}

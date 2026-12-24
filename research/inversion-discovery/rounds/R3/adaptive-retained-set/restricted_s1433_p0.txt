@@ -1,0 +1,4 @@
+{"mode": "full", "step": 1.433, "pass1": false, "x1_ms": -9.21, "dm_pct": -24.04, "d_m": -185031, "d_bands": 6385, "d_steps": 38302, "d_long": -2907, "d_frags": 20255}
+{"mode": "nonsplit", "step": 1.433, "pass1": false, "x1_ms": -2.51, "dm_pct": -4.35, "d_m": -33472, "d_bands": -1631, "d_steps": 10580, "d_long": -1276, "d_frags": 4207}
+{"mode": "aligned", "step": 1.433, "pass1": false, "x1_ms": -0.53, "dm_pct": -0.77, "d_m": -5903, "d_bands": -1144, "d_steps": 1144, "d_long": 163, "d_frags": 1144}
+# full greedy: saving by the move's d_bands (sum of predicted nets at pick time = realized, independent picks)

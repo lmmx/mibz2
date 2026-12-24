@@ -1,0 +1,31 @@
+pass1 stage pf (2.046 ns x records; stale, plan.py:354)                   33.39
+pass1 stage 10T floor (1.065 ns x records)                                17.38
+bottom-up: thin runs x pass1_thin_run 0.86                                12.37
+bottom-up: strips x pass1_thick_strip 12.1 (residual, incl. merge + misses)     9.14
+bottom-up: zero-fill 7.81 MB x 0.045 (pass1_out_zero_byte, 10t_par_fused)     0.35
+bottom-up total (shipped Pass 1 = P8 contract)                            21.86
+  unattributed vs stale stage (pricing inconsistency, not workload)       11.53
+mispredicts modelled (thin->thick + merge exit + push_slow), M x1          0.75
+  priced at branch_miss 3.65 (inside pass1_thick_strip)                    2.75
+  measured BrMiss/kB 6.44 -> ~1.35M x1, priced                             4.93
+arena-specific work inside Pass 1 (source audit)                           0.00
+one-sweep F-piece emission: uops (12/strip x 0.039 DERIVED)                0.35
+one-sweep F-piece emission: stores (28 B/strip x word_copy_chunk32 0.017)     0.36
+one-sweep F-piece emission: final per-byte gaps (256 x 233)                0.01
+one-sweep F-piece emission: total (additive upper)                         0.73
+second sweep over strips only (counting_sort_strips_rank + gather_img_gaps_abs, VM x 0.430 DERIVED)     2.13
+principal P8 F-piece charge (0.755M x elim_construct 10T floor 7.79)       5.88
+move pointers by merge: steps M x1 (L-tiling + F-pieces)                   2.57
+  priced at filter_thin_runs 2.74 VM x 0.389 (DERIVED proxy)               2.74
+directory idx>>6: cells M x1                                               3.28
+directory idx>>6: F-pieces M x1                                            1.27
+  branchless per-piece fill (10 uops/piece + 2 B/cell stores) DERIVED      0.61
+  branchy per-cell scan (0.3 miss/cell x 3.65) upper                       4.20
+P8 tables total (emission + pointers/directory) low                        0.97
+P8 tables total high                                                       3.47
+P8-side saving vs principal 5.88 ms charge, low                            2.41
+P8-side saving vs principal 5.88 ms charge, high                           4.91
+generic: thin path at 15 uops (vs 22) -> saving                            3.94
+generic: thick at 1.0-1.8 miss + 25 uops + 1.56 cont x 4 uops -> saving low     3.25
+generic: thick ... saving high                                             5.46
+bar (8.05 ms pf)                                                           8.05

@@ -1,0 +1,11 @@
+blocks 233  n 209,697,662  m 26,567,581  (x1 projection not needed: full corpus)
+
+>= 16 B: groups used 58,825; taken phrases 3,176,063; non-leaders 3,117,238 (0.678 of n, mean 45.6 B); covered 0.704 of n
+   non-leader visits 5,470,571 = 0.2059 m (rigid 0.1688 m); long spells inside 1,280,139; saved: chase 3,192,571, spell 4,036,996, long 482,879; leader visits 0.0487 m
+   pf    : value  13.66 - jumps/detect/copies 19.38 - bytes  2.60 =  -8.32 ms x1 (without detection  +3.27); bar 8.05; margin -16.37; constructor allowance per taken phrase -5.16 ns
+   direct: value  17.88 - jumps/detect/copies 19.93 - bytes  2.60 =  -4.65 ms x1 (without detection  +6.95); bar 10.58; margin -15.23; constructor allowance per taken phrase -4.79 ns
+
+>= 64 B: groups used 47,601; taken phrases 966,101; non-leaders 918,500 (0.674 of n, mean 153.8 B); covered 0.725 of n
+   non-leader visits 6,421,948 = 0.2417 m (rigid 0.2051 m); long spells inside 1,079,045; saved: chase 4,843,541, spell 5,741,223, long 793,715; leader visits 0.0592 m
+   pf    : value  20.87 - jumps/detect/copies  5.90 - bytes  2.77 = +12.21 ms x1 (without detection +15.73); bar 8.05; margin +4.16; constructor allowance per taken phrase 4.30 ns
+   direct: value  26.93 - jumps/detect/copies  6.06 - bytes  2.77 = +18.10 ms x1 (without detection +21.63); bar 10.58; margin +7.52; constructor allowance per taken phrase 7.78 ns

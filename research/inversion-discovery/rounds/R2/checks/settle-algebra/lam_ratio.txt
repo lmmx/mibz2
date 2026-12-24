@@ -1,0 +1,5 @@
+{"lam": 16, "entries": 5473, "entry_bytes": 511957, "content": 3259, "content_bytes": 337760, "r_entries": 1.6793, "r_bytes": 1.5157}
+{"lam": 24, "entries": 4379, "entry_bytes": 489343, "content": 2649, "content_bytes": 325228, "r_entries": 1.6531, "r_bytes": 1.5046}
+{"lam": 32, "entries": 3921, "entry_bytes": 475973, "content": 2372, "content_bytes": 317271, "r_entries": 1.653, "r_bytes": 1.5002}
+{"lam": 48, "entries": 2874, "entry_bytes": 434719, "content": 1828, "content_bytes": 295957, "r_entries": 1.5722, "r_bytes": 1.4689}
+{"lam": 64, "entries": 2005, "entry_bytes": 385206, "content": 1424, "content_bytes": 273059, "r_entries": 1.408, "r_bytes": 1.4107}

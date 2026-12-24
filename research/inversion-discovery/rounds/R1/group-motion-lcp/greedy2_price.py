@@ -8,7 +8,7 @@ Open per-unit prices (map/census-text.md section E notes; cost map 0.5.35 via ho
   direct: chase 1.6051 ns/visit; spelling 111.45 ms split m 0.4846 / long 0.1445 / out_bytes_all 0.3709
           -> spell m-part 2.0330 ns/visit; long part 9.428 ns
   copy:   word_copy_le64_avx2 1.02 ns per copy, word_copy_chunk32_byte 0.017 ns/B (10T; i9p:4996-5004, 4989)
-  jump:   one dependent load = chase hop (1.4331 / 1.6051)
+  jump:   one dependent load = chase hop (1.4331 / 1.6051); leaders and non-leaders both copy from the dictionary
   detection: one mispredict per taken phrase, branch_miss 3.65 ns (10T, i9p:5146)
   bar:    8.05 ms pf / 10.58 ms direct (holes.json)
 Counts are summed over the file's blocks; x1 projection scales visit-like counts by m and bytes by n.
@@ -35,8 +35,8 @@ for L0 in (16, 64):
           f" saved: chase {s['chase_sv']:,}, spell {s['spell_sv']:,}, long {s['long_sv']:,}; leader visits {s['leader_visits']/m:.4f} m")
     for mode, p in PR.items():
         val = s["chase_sv"] * p["h"] + s["spell_sv"] * p["sm"] + s["long_sv"] * p["lg"]
-        c_visit = taken * (p["h"] + 3.65) + s["nonleaders"] * 1.02
-        c_byte = s["nonleader_bytes"] * 0.017
+        c_visit = taken * (p["h"] + 3.65 + 1.02)  # every taken phrase (leaders too) jumps, detects and copies
+        c_byte = (s["nonleader_bytes"] + 2 * s["leader_bytes"]) * 0.017  # leaders: dictionary write + copy out
         scale_v = 1.0 if full else M_X1 / m
         scale_b = 1.0 if full else N_X1 / n
         net = ((val - c_visit) * scale_v - c_byte * scale_b) / 1e6

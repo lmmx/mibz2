@@ -1,0 +1,26 @@
+v 5,754,608  closure 10,027,896  interior 3,532,198
+B2 (|R|, floor ms, direct-price ms): {'B2_S': (5754608, 20.87, 59.17), 'B2_Ssrc': (5734300, 20.82, 59.04), 'B2_SuSsrc': (9502003, 22.45, 60.65), 'B2_H': (15141611, 32.16, 81.51), 'B2_HuSsrc': (17330813, 35.35, 88.85), 'B2_HuTails': (19431471, 33.86, 83.1), 'B2_HuTailsuS': (20396281, 36.49, 89.9)}
+
+ROUTE I (tour R = H u Tails u {p} + L3 lambda with certification + text-order orbit merge):
+  tour nav floor     V 19,431,471 x 1.1477 + P_rl_unl 2,622,542 x 5.9209     =   37.829
+  time bookkeeping   V x 0.2151                                      =    4.180
+  lambda gathers     (closure 10,027,896 + interior 3,532,198) x 1.33  =   18.035
+  orbit merge        r x 8 B x 0.006                                 =    0.727
+  schedule write     v x 12 B x 0.017                               =    1.174
+  run-level prep     2 r x 8 B x 0.006                               =    1.454
+  TOTAL floors 63.40 ms  (11.02 ns/phrase)  pf budget 57.67: EXCLUDED by 5.73;  direct 82.87: fits by 19.47
+  lower-bound form: B2(H u S') 35.35 + bookkeeping |H u S'| 3.73 + rest 21.39 = 60.47  (pf EXCLUDED by 2.80)
+  + Open arena law (k-1 strips, CONDITIONAL) 20.93 -> 84.33 (direct EXCLUDED by 1.46)
+  tour at pf stage prices 65.06 (+rest 86.45); at direct stage prices 124.15 (+rest 145.54); B2(H u Tails) at direct prices 83.10
+  lambda at L3 gathers instead: +42.31
+  per-sample view: tour+bookkeeping 2.162 ns/boundary sample; pf room for the samples 1.867 ns (H u Tails), 2.093 ns (H u S'); direct room 3.164
+  tour of H alone: nav 45.18 + bookkeeping 3.26
+
+WINDOW (no tour, no walk): acquisition of the same positions
+  IET induction, floor order 1.2203 r steps x 4.91 = 90.72 (+rest 112.11); right end 1.812 r: 134.71
+  Kempa Thm 5.1 sampling 22.8 n ops at >= 1 ns: 4781
+  ROUTE II / walk: n moves x chase floor 195.56; at the plain-walk price 73.39 + table 451
+  pair walks over needed heads: >= sum lcp at start-stretch heads 243,513,189 moves = 227.1 ms
+  L8 fixed point: >= n row values x 1.33 = 278.9; Jacobi rounds = max lcp + 1
+
+oracle-R reference (R presupposes the parse): B2(S) 20.87, B2(S u S') 22.45

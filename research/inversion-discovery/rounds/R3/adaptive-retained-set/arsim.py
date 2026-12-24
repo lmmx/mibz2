@@ -191,6 +191,9 @@ def marginals(c, R=None):
     d_steps = bs_new * (ell_new - 1) - bs[Y] * (ell[Y] - 1)
     L16 = LONG
     d_long = (ell_new > L16).astype(np.int64) - (ell[Y] > L16)
+    # bands of R' that need a NEW record (start moved or word changed) and a NEW word (word changed)
+    created = bs_new & (~bs[Y] | (ell_new != ell[Y]))
+    neww = bs_new & (ell_new != ell[Y])
     cls_old = np.where(ell[Y] == 1, 0, np.where(ell[Y] <= L16, 1, 2))
     cls_new = np.where(ell_new == 1, 0, np.where(ell_new <= L16, 1, 2))
     nr = c.nruns
@@ -198,6 +201,9 @@ def marginals(c, R=None):
     res['d_bands'] = np.bincount(K, d_bands, nr)
     res['d_steps'] = np.bincount(K, d_steps, nr)
     res['d_long'] = np.bincount(K, d_long, nr)
+    res['created'] = np.bincount(K, created.astype(np.int64), nr)
+    res['new_words'] = np.bincount(K, neww.astype(np.int64), nr)
+    res['new_word_bytes'] = np.bincount(K, np.where(neww, ell_new, 0), nr)
     for k, nm in enumerate(('lit', 'short', 'long')):
         res['d_vis_' + nm] = np.bincount(K, (cls_new == k).astype(np.int64) - (cls_old == k), nr)
         res['d_bands_' + nm] = np.bincount(K, (bs_new & (cls_new == k)).astype(np.int64) - (bs[Y] & (cls_old == k)), nr)
@@ -245,3 +251,15 @@ def price(d, step=1.433, pass1=False):
 def delta_totals(a, b):
     """b - a for analyse() dicts"""
     return {('d_' + k if k != 'm' else 'd_m'): b[k] - a[k] for k in a if not k.startswith('_')}
+
+
+# ---- model (ii): post-P8 band contraction (no new simulation, no F-table change, no pass1 change) ----
+REC = 5.92                                    # new band record = P8 band finish (elim_seal floor 10T), conservative
+WCOPY = 1.02                                  # word_copy_le64_avx2 10T per new word (prices.md s4, i9p:5004)
+WBYTE = 0.017                                 # word_copy_chunk32_byte 10T per new word byte (i9p:4989)
+
+
+def price_contract(d):
+    """removal priced as band-table surgery after P8 on Open's R (detection charged separately)"""
+    return (VISIT * d['d_m'] + SP_L * d['d_long'] + WI_B * d['d_bands'] + REC * d['created']
+            + WCOPY * d['new_words'] + WBYTE * d['new_word_bytes'])

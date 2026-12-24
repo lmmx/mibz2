@@ -189,3 +189,66 @@ lookups below ~5M without node splitting.
 Reusable: the harness (exact P8 constructor, Open-paired stage timer, step floors), the counts above, and the
 measured fact that a dependent F-piece step costs >= ~8 ns (17 cycles) on this VM, which prices any future
 per-row simulation.
+
+### P9 addendum: VM hop calibration and corrected scope
+
+`lane hop` (pure pointer chase over one random cyclic permutation, K independent lanes; VM Xeon model 207,
+AVX-512 present but i9 target is AVX2-only):
+
+| table | K=1 | K=4 | K=8 | K=12 | K=16 | K=32 (ns/hop) |
+|---|---:|---:|---:|---:|---:|---:|
+| 32 KiB | 3.29-3.49 | 0.79-0.81 | 0.41-0.43 | 0.36-0.41 | 0.40-0.42 | 0.35-0.37 |
+| 128 KiB | 5.37-5.56 | 1.35-1.39 | 0.72-0.74 | 0.53-0.68 | 0.47-0.48 | 0.41 |
+| 256 KiB | 6.04-6.69 | 1.63-1.84 | 0.84-0.86 | 0.58-0.63 | 0.49-0.50 | 0.42-0.50 |
+| 1 MiB | 7.88 | 2.22 | 1.25 | 0.95 | 0.72 | 0.56 |
+| 4 MiB | 45.68 | 11.22 | 5.99 | 4.30 | 3.51 | 2.44 |
+
+So the VM's MLP hop at L2 is 0.5-0.9 ns, below the i9 row rand_hop_mlp_open_l2 (1.15/1.33). The P8 floor2 step
+(7.9-9.8 ns) is **10-16x the memory-level limit**: the scalar step is instruction-throughput-bound (~30
+instructions: piece info, margin, window compares, lane state), which is also why more lanes do not help.
+
+Unbalanced move-structure scan lengths (native, x1): <=0 67.66%, <=1 80.93%, <=2 85.55%, <=3 87.50%, <=7 90.65%,
+<=15 93.80%, <=31 96.12%; mean 4.12. A branchless fixed window therefore needs a balanced move structure
+(Nishimoto-Tabei style source splitting, margins kept on original piece ends so bands stay Open's), costed
+at about 3 cascade rounds of merge + radix sort over ~1.5M starts.
+
+**Corrected scope of the P9 STOP.** STOP for scalar per-word-byte kernels (all measured; VM-rejected).
+CONDITIONAL, not refuted: an AVX2 8-lane gather kernel over a balanced move structure. Its i9 ceiling is
+about 47.84 - (5.9 piece table + ~4-8 balancing + 12.07M x s + 5 band records) ms, i.e. ~13 ms at s = 1.33
+and ~0-8 ms at a realistic s = 2-3 ns (gathers: 7 per 8 lane-steps plus byte extraction). Expected value is
+at most about one bar, a constant-factor construction change rather than a structural one. It is parked
+behind any structural lead and not taken further in the lane now.
+
+**Campaign-wide price fact.** Allowances of the form "one MLP hop per event" for interval-walk events (tower
+pieces, simulation steps, cut propagation) were realised here at 10-16x that hop in scalar code. They need
+either a measured SIMD realisation or a 5-15x realisation factor (compare #282's 2.57x loss on mispredicts).
+This bears directly on R2 cut-orbit-bands allowances A1/A4 (1.33 ns per compressed event).
+
+### P9.3 Balanced move structure + exact AVX2 gather floor (measured, VM)
+
+- **Balancing** (`Fsim::balance`, Cand `bal1`/`bal8`): every fragment piece's image may hold at most 3 interior
+  piece starts; an image with k >= 4 is cut at u_3, u_6, .. and the rounds repeat; sub-pieces keep the
+  parent's translation, byte and ORIGINAL end for margins. Exact: `lane check ... bal1` gives 233/233 equal
+  to Open and CRC-checked. Pieces 1,272,957 -> 1,355,411 (1.065x); 766 cascade rounds over 233 blocks
+  (3.3 per block). After balancing, scans are <= 3 for 100% of steps (<= 2 for 98.49%), so a fixed 4-window
+  is exact and branchless. The naive balancer (re-sorting all images every round) costs 191 ms x1 (822
+  us/block): an implementation artefact. An L-order merge in round 1 plus incremental cascade handling is
+  estimated at about 3-8 ms x1 (not measured).
+- **AVX2 floor** (`simd::walk16`, `FLOOR_SIMD=1 lane stage CORPUS R 8 bal`; the harness's only unsafe code,
+  bounds asserted before the gathers): 2 x 8 lanes. Per half-step: gathers mend/add/target|byte at the piece
+  and ends at target+0..2; unsigned window compare; blend keeps idle and terminal lanes in place; literal
+  bands finish in the scalar refill path without entering a lane. It reproduces the scalar kernel's sums
+  exactly: margins 25,739,723, successors 52,098,602,939, word bytes 977,553,463 and lookups 12,072,613
+  (bands 827,858). **2.82-2.88 ns per lookup, 34.0-34.7 ms x1 (146-149 us/block)**, against Open's arena +
+  elimination + seal at about 205-300 us/block on this VM. The realised SIMD interval-walk price is
+  therefore about 3.5-6x the pure MLP hop (0.5-0.8 ns), against 10-16x for scalar code.
+- **Full P8-SIMD estimate (VM, not yet built).** Floor 34 ms, plus word stores, band-end word copies and band
+  records (~+11 ms), plus pieces table 9 ms measured (possibly a Pass-1 by-product as in Open's arena input),
+  plus efficient balancing ~3-8 ms: **about 50-65 ms**, against Open's replaced stages at about 48-70 ms on the
+  same VM. Break-even to about one bar. Not a structural lever; parked as a ~1-bar CONDITIONAL. Decision
+  rule: build the full kernel only if a ranker or check finds a reason to expect pieces to come free from
+  Pass 1.
+- **Price fact for all interval-walk constructions** (P8, R2 cut-orbit-bands tower events, cut propagation):
+  use ~2.85 ns per event (VM, exact AVX2, L1/L2 tables) as the realised price, not one MLP hop. At that price
+  the R2 tower's 6.04M events come to ~17 ms before its 12 ms setup and band records, which is about Open's
+  construction too. Interval-walk constructions all land near Open's elimination cost.
