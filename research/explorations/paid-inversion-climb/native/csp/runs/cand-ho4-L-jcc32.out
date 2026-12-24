@@ -1,0 +1,68 @@
+# cmd: taskset -c 3 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-jcc32 corpora/pic-distinct-heldout.bz2 L 18 --every 4
+# bin sha256: 803f37bc167408464773c5dcf2659796c04687a2feab23b7bcdcc1ed1a186f07
+# start 2026-12-24T20:46:20Z loadavg 0.76 0.36 0.44 1/154 11772 waited_s 0 core 3
+# stat start cpu  1577660 57050 90067 7039556 5523 0 10020 7109 0 0
+{"file":"corpora/pic-distinct-heldout.bz2","tier":"L","depth":4,"every":4,"programs":1001,"blocks":251,"bytes":225899463,"n":225886018,"records":30849667,"capture_ms":2196.7,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":224.8374,"plan_ms":58.6829,"finish_ms":166.1545,"wall_ms":402.0227,"minflt":56882,"hash":"8c303b0732373310","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":224.1812,"plan_ms":58.4576,"finish_ms":165.7237,"wall_ms":400.6823,"minflt":56351,"hash":"8c303b0732373310","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":214.0387,"plan_ms":63.7306,"finish_ms":150.3082,"wall_ms":390.5301,"minflt":56643,"hash":"8c303b0732373310","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":215.7358,"plan_ms":54.3157,"finish_ms":161.4201,"wall_ms":388.5971,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":218.2094,"plan_ms":55.6178,"finish_ms":162.5916,"wall_ms":390.8919,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":215.8308,"plan_ms":63.4412,"finish_ms":152.3896,"wall_ms":390.3630,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":1,"arm":"aa","warmup":false,"timed_ms":220.7761,"plan_ms":56.4280,"finish_ms":164.3482,"wall_ms":395.4310,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":1,"arm":"cand","warmup":false,"timed_ms":213.6149,"plan_ms":62.3991,"finish_ms":151.2158,"wall_ms":389.0980,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":1,"arm":"shipped","warmup":false,"timed_ms":221.8725,"plan_ms":56.3306,"finish_ms":165.5419,"wall_ms":397.2950,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":2,"arm":"cand","warmup":false,"timed_ms":216.0861,"plan_ms":63.5956,"finish_ms":152.4905,"wall_ms":391.1816,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":2,"arm":"shipped","warmup":false,"timed_ms":221.0253,"plan_ms":55.3362,"finish_ms":165.6891,"wall_ms":395.9616,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":2,"arm":"aa","warmup":false,"timed_ms":222.6743,"plan_ms":57.2076,"finish_ms":165.4668,"wall_ms":396.8674,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":3,"arm":"cand","warmup":false,"timed_ms":214.6088,"plan_ms":62.1467,"finish_ms":152.4621,"wall_ms":389.4079,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":3,"arm":"aa","warmup":false,"timed_ms":220.3631,"plan_ms":56.6339,"finish_ms":163.7292,"wall_ms":392.9330,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":3,"arm":"shipped","warmup":false,"timed_ms":296.7069,"plan_ms":98.7172,"finish_ms":197.9897,"wall_ms":511.2482,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":4,"arm":"shipped","warmup":false,"timed_ms":221.7976,"plan_ms":55.7840,"finish_ms":166.0136,"wall_ms":396.7585,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":4,"arm":"cand","warmup":false,"timed_ms":215.3162,"plan_ms":62.4207,"finish_ms":152.8955,"wall_ms":389.3564,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":4,"arm":"aa","warmup":false,"timed_ms":232.9572,"plan_ms":61.1706,"finish_ms":171.7866,"wall_ms":407.6586,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":5,"arm":"aa","warmup":false,"timed_ms":227.1803,"plan_ms":58.5510,"finish_ms":168.6293,"wall_ms":402.0638,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":5,"arm":"shipped","warmup":false,"timed_ms":219.8759,"plan_ms":54.9924,"finish_ms":164.8835,"wall_ms":394.5556,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":5,"arm":"cand","warmup":false,"timed_ms":211.8799,"plan_ms":61.1954,"finish_ms":150.6845,"wall_ms":384.9563,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":6,"arm":"shipped","warmup":false,"timed_ms":216.8641,"plan_ms":53.9082,"finish_ms":162.9559,"wall_ms":388.5610,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":6,"arm":"aa","warmup":false,"timed_ms":217.5037,"plan_ms":55.2481,"finish_ms":162.2556,"wall_ms":389.4342,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":6,"arm":"cand","warmup":false,"timed_ms":210.9196,"plan_ms":61.0058,"finish_ms":149.9137,"wall_ms":383.5837,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":7,"arm":"aa","warmup":false,"timed_ms":221.1686,"plan_ms":56.9266,"finish_ms":164.2420,"wall_ms":393.2853,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":7,"arm":"cand","warmup":false,"timed_ms":217.0880,"plan_ms":63.7571,"finish_ms":153.3309,"wall_ms":390.0936,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":7,"arm":"shipped","warmup":false,"timed_ms":250.5189,"plan_ms":67.8070,"finish_ms":182.7119,"wall_ms":445.2840,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":8,"arm":"cand","warmup":false,"timed_ms":213.2621,"plan_ms":61.1671,"finish_ms":152.0949,"wall_ms":389.7892,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":8,"arm":"shipped","warmup":false,"timed_ms":220.4109,"plan_ms":55.3397,"finish_ms":165.0711,"wall_ms":394.1240,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":8,"arm":"aa","warmup":false,"timed_ms":224.4271,"plan_ms":57.5800,"finish_ms":166.8472,"wall_ms":400.1625,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":9,"arm":"cand","warmup":false,"timed_ms":220.2176,"plan_ms":65.5639,"finish_ms":154.6538,"wall_ms":396.2068,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":9,"arm":"aa","warmup":false,"timed_ms":219.5606,"plan_ms":55.8257,"finish_ms":163.7349,"wall_ms":392.2284,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":9,"arm":"shipped","warmup":false,"timed_ms":216.8864,"plan_ms":54.7891,"finish_ms":162.0973,"wall_ms":389.4822,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":10,"arm":"shipped","warmup":false,"timed_ms":218.7945,"plan_ms":55.0520,"finish_ms":163.7425,"wall_ms":392.5350,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":10,"arm":"cand","warmup":false,"timed_ms":214.7988,"plan_ms":62.7266,"finish_ms":152.0722,"wall_ms":389.2648,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":10,"arm":"aa","warmup":false,"timed_ms":218.6888,"plan_ms":55.2769,"finish_ms":163.4120,"wall_ms":390.8816,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":11,"arm":"aa","warmup":false,"timed_ms":219.2371,"plan_ms":55.6826,"finish_ms":163.5545,"wall_ms":391.8502,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":11,"arm":"shipped","warmup":false,"timed_ms":221.7123,"plan_ms":55.1939,"finish_ms":166.5184,"wall_ms":396.0247,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":11,"arm":"cand","warmup":false,"timed_ms":214.1254,"plan_ms":61.4153,"finish_ms":152.7101,"wall_ms":389.1336,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":12,"arm":"shipped","warmup":false,"timed_ms":217.3480,"plan_ms":54.9873,"finish_ms":162.3607,"wall_ms":390.0063,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":12,"arm":"aa","warmup":false,"timed_ms":220.1807,"plan_ms":55.5885,"finish_ms":164.5922,"wall_ms":392.3877,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":12,"arm":"cand","warmup":false,"timed_ms":213.2895,"plan_ms":62.0047,"finish_ms":151.2849,"wall_ms":387.1175,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":13,"arm":"aa","warmup":false,"timed_ms":219.8172,"plan_ms":56.0870,"finish_ms":163.7302,"wall_ms":392.3970,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":13,"arm":"cand","warmup":false,"timed_ms":214.0132,"plan_ms":62.1604,"finish_ms":151.8528,"wall_ms":388.0702,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":13,"arm":"shipped","warmup":false,"timed_ms":219.5052,"plan_ms":55.2843,"finish_ms":164.2208,"wall_ms":393.2712,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":14,"arm":"cand","warmup":false,"timed_ms":217.4027,"plan_ms":63.1378,"finish_ms":154.2649,"wall_ms":393.2843,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":14,"arm":"shipped","warmup":false,"timed_ms":222.3298,"plan_ms":56.3414,"finish_ms":165.9884,"wall_ms":397.0023,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":14,"arm":"aa","warmup":false,"timed_ms":222.3483,"plan_ms":56.9463,"finish_ms":165.4019,"wall_ms":397.4455,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":15,"arm":"cand","warmup":false,"timed_ms":213.5149,"plan_ms":61.8299,"finish_ms":151.6850,"wall_ms":387.1637,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":15,"arm":"aa","warmup":false,"timed_ms":220.7960,"plan_ms":55.6535,"finish_ms":165.1425,"wall_ms":393.9549,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":15,"arm":"shipped","warmup":false,"timed_ms":222.3434,"plan_ms":55.7316,"finish_ms":166.6117,"wall_ms":397.8793,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":16,"arm":"shipped","warmup":false,"timed_ms":222.4683,"plan_ms":56.4160,"finish_ms":166.0523,"wall_ms":398.4354,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":16,"arm":"cand","warmup":false,"timed_ms":218.4652,"plan_ms":64.1635,"finish_ms":154.3017,"wall_ms":394.2943,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":16,"arm":"aa","warmup":false,"timed_ms":220.8121,"plan_ms":56.2643,"finish_ms":164.5479,"wall_ms":394.3967,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":17,"arm":"aa","warmup":false,"timed_ms":220.7133,"plan_ms":55.5267,"finish_ms":165.1866,"wall_ms":395.3792,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":17,"arm":"shipped","warmup":false,"timed_ms":216.9739,"plan_ms":54.5097,"finish_ms":162.4642,"wall_ms":390.2335,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":17,"arm":"cand","warmup":false,"timed_ms":214.1627,"plan_ms":61.9190,"finish_ms":152.2437,"wall_ms":388.1258,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+# shipped  timed   220.718 ms (plan    55.310, finish   165.307) median of 18
+# aa       timed   220.745 ms (plan    56.176, finish   164.448) median of 18  ratio 0.9841 [0.9465, 1.0232]  plan 0.9796 [0.9122, 1.0520]  finish 0.9868 [0.9613, 1.0130]
+# cand     timed   214.386 ms (plan    62.280, finish   152.317) median of 18  ratio 0.9549 [0.9194, 0.9917]  plan 1.0835 [1.0088, 1.1637]  finish 0.9115 [0.8894, 0.9342]
+# stat end cpu  1579853 57050 90579 7047622 5523 0 10020 7110 0 0
+# end 2026-12-24T20:46:47Z loadavg 0.86 0.42 0.46 1/152 11780
+# exit 0

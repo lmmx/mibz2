@@ -1,0 +1,138 @@
+== research/explorations/paid-inversion-climb/native/csp/runs/aa-ref-x1-L-default.out
+   corpus corpora/wikidata.bz2 every 1 depth 4: 233 of 233 programs, 209,691,304 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/ref/hole_replay-default corpora/wikidata.bz2 L 18 
+   # bin sha256: 3decb6775d02d8fe7cd669a44f741833353196a9a2833555e194f4df51ce9a4e
+   # start 2026-12-24T20:38:46Z loadavg 0.06 0.32 0.54 1/157 11200 waited_s 0 core 3
+   # end 2026-12-24T20:39:05Z loadavg 0.33 0.36 0.55 1/160 11237
+   # exit 0
+   bad 0  hashes ['7f50c5945f078952']  minflt [51195, 51196, 51221, 51256]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  165.655  chase(plan)  33.396  finish  132.333 ms
+   median aa       timed  158.673  chase(plan)  32.563  finish  126.336 ms
+   median cand     timed  159.031  chase(plan)  32.294  finish  127.067 ms
+   aa  /shipped  timed 0.9750 [0.9514, 0.9991] sd 4.92%  plan 0.9750 [0.9432, 1.0078] sd 6.66%  finish 0.9750 [0.9533, 0.9972] sd 4.53%
+   cand/shipped  timed 0.9769 [0.9502, 1.0044] sd 5.58%  plan 0.9741 [0.9355, 1.0143] sd 8.13%  finish 0.9777 [0.9535, 1.0024] sd 5.02%
+   A/A valid (4.5 window 0.985-1.015): False   (pending v2 window 0.98-1.02: False)
+   VM kernel ms a pass: median diff +6.624; (1 - gm) x shipped median +3.824 (+16.41 us a block)
+   projected charged x1 ms at transfer 0.4: +1.57 [-0.30, +3.40] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +2.91 [-0.56, +6.28] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9768; saving chase +1.10, spell+check +2.85 model ms at transfer 1
+== research/explorations/paid-inversion-climb/native/csp/runs/aa-ref-x1-L-default-retry.out
+   corpus corpora/wikidata.bz2 every 1 depth 4: 233 of 233 programs, 209,691,304 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/ref/hole_replay-default corpora/wikidata.bz2 L 18 
+   # bin sha256: 3decb6775d02d8fe7cd669a44f741833353196a9a2833555e194f4df51ce9a4e
+   # start 2026-12-24T20:44:43Z loadavg 0.00 0.13 0.39 1/153 11665 waited_s 0 core 3
+   # stat start cpu  1571271 57050 88261 7008857 5521 0 10012 7100 0 0
+   # stat end cpu  1572622 57050 88696 7014168 5521 0 10012 7101 0 0
+   # end 2026-12-24T20:45:00Z loadavg 0.29 0.19 0.40 1/153 11674
+   # exit 0
+   bad 0  hashes ['7f50c5945f078952']  minflt [51195, 51196, 51221, 51256]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  157.782  chase(plan)  31.202  finish  126.438 ms
+   median aa       timed  158.700  chase(plan)  31.509  finish  127.160 ms
+   median cand     timed  158.147  chase(plan)  31.291  finish  126.804 ms
+   aa  /shipped  timed 1.0030 [0.9884, 1.0177] sd 2.94%  plan 1.0025 [0.9769, 1.0289] sd 5.22%  finish 1.0031 [0.9909, 1.0155] sd 2.47%
+   cand/shipped  timed 0.9969 [0.9829, 1.0111] sd 2.84%  plan 0.9910 [0.9663, 1.0164] sd 5.08%  finish 0.9984 [0.9867, 1.0102] sd 2.37%
+   A/A valid (4.5 window 0.985-1.015): True   (pending v2 window 0.98-1.02: True)
+   VM kernel ms a pass: median diff -0.365; (1 - gm) x shipped median +0.491 (+2.11 us a block)
+   projected charged x1 ms at transfer 0.4: +0.21 [-0.76, +1.17] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +0.39 [-1.40, +2.16] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9966; saving chase +0.38, spell+check +0.20 model ms at transfer 1
+== research/explorations/paid-inversion-climb/native/csp/runs/cand-x1-L-default.out
+   corpus corpora/wikidata.bz2 every 1 depth 4: 233 of 233 programs, 209,691,304 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/wikidata.bz2 L 18 
+   # bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+   # start 2026-12-24T20:45:05Z loadavg 0.29 0.19 0.40 1/154 11692 waited_s 0 core 3
+   # stat start cpu  1572632 57050 88701 7015962 5523 0 10015 7101 0 0
+   # stat end cpu  1574015 57050 89144 7021390 5523 0 10015 7102 0 0
+   # end 2026-12-24T20:45:23Z loadavg 0.49 0.24 0.41 1/156 11700
+   # exit 0
+   bad 0  hashes ['7f50c5945f078952']  minflt [51195, 51196, 51221]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  159.296  chase(plan)  31.517  finish  127.864 ms
+   median aa       timed  161.047  chase(plan)  32.276  finish  128.735 ms
+   median cand     timed  156.841  chase(plan)  33.509  finish  123.671 ms
+   aa  /shipped  timed 1.0002 [0.9778, 1.0232] sd 4.57%  plan 1.0136 [0.9817, 1.0464] sd 6.42%  finish 0.9969 [0.9766, 1.0177] sd 4.15%
+   cand/shipped  timed 0.9717 [0.9483, 0.9957] sd 4.91%  plan 1.0454 [1.0126, 1.0794] sd 6.42%  finish 0.9535 [0.9321, 0.9754] sd 4.56%
+   A/A valid (4.5 window 0.985-1.015): True   (pending v2 window 0.98-1.02: True)
+   VM kernel ms a pass: median diff +2.455; (1 - gm) x shipped median +4.501 (+19.32 us a block)
+   projected charged x1 ms at transfer 0.4: +1.93 [+0.29, +3.52] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +3.56 [+0.54, +6.52] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9765; saving chase -1.94, spell+check +5.94 model ms at transfer 1
+== research/explorations/paid-inversion-climb/native/csp/runs/cand-x1-L-jcc32.out
+   corpus corpora/wikidata.bz2 every 1 depth 4: 233 of 233 programs, 209,691,304 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-jcc32 corpora/wikidata.bz2 L 18 
+   # bin sha256: 803f37bc167408464773c5dcf2659796c04687a2feab23b7bcdcc1ed1a186f07
+   # start 2026-12-24T20:45:27Z loadavg 0.45 0.24 0.41 1/157 11718 waited_s 0 core 3
+   # stat start cpu  1574025 57050 89148 7022999 5523 0 10016 7102 0 0
+   # stat end cpu  1575407 57050 89571 7028366 5523 0 10017 7103 0 0
+   # end 2026-12-24T20:45:45Z loadavg 0.57 0.28 0.42 1/152 11723
+   # exit 0
+   bad 0  hashes ['7f50c5945f078952']  minflt [51195, 51196, 51221]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  154.183  chase(plan)  30.460  finish  123.640 ms
+   median aa       timed  152.213  chase(plan)  30.204  finish  122.308 ms
+   median cand     timed  151.469  chase(plan)  32.347  finish  119.139 ms
+   aa  /shipped  timed 0.9935 [0.9789, 1.0083] sd 2.97%  plan 0.9979 [0.9742, 1.0222] sd 4.84%  finish 0.9924 [0.9796, 1.0054] sd 2.62%
+   cand/shipped  timed 0.9847 [0.9659, 1.0040] sd 3.89%  plan 1.0708 [1.0381, 1.1046] sd 6.24%  finish 0.9634 [0.9476, 0.9795] sd 3.33%
+   A/A valid (4.5 window 0.985-1.015): True   (pending v2 window 0.98-1.02: True)
+   VM kernel ms a pass: median diff +2.714; (1 - gm) x shipped median +2.356 (+10.11 us a block)
+   projected charged x1 ms at transfer 0.4: +1.04 [-0.27, +2.33] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +1.93 [-0.50, +4.31] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9903; saving chase -3.02, spell+check +4.67 model ms at transfer 1
+== research/explorations/paid-inversion-climb/native/csp/runs/cand-ho4-L-default.out
+   corpus corpora/pic-distinct-heldout.bz2 every 4 depth 4: 251 of 1001 programs, 225,899,463 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/pic-distinct-heldout.bz2 L 18 --every 4
+   # bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+   # start 2026-12-24T20:45:49Z loadavg 0.61 0.29 0.42 1/157 11745 waited_s 0 core 3
+   # stat start cpu  1575419 57050 89575 7029784 5523 0 10018 7104 0 0
+   # stat end cpu  1577651 57050 90063 7037891 5523 0 10020 7109 0 0
+   # end 2026-12-24T20:46:16Z loadavg 0.76 0.36 0.44 1/152 11753
+   # exit 0
+   bad 0  hashes ['8c303b0732373310']  minflt [55152]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  211.244  chase(plan)  53.690  finish  157.554 ms
+   median aa       timed  212.543  chase(plan)  54.278  finish  158.266 ms
+   median cand     timed  203.255  chase(plan)  60.322  finish  142.933 ms
+   aa  /shipped  timed 0.9972 [0.9651, 1.0304] sd 6.58%  plan 1.0013 [0.9646, 1.0393] sd 7.50%  finish 0.9958 [0.9650, 1.0275] sd 6.30%
+   cand/shipped  timed 0.9719 [0.9440, 1.0006] sd 5.85%  plan 1.1329 [1.0882, 1.1794] sd 8.09%  finish 0.9170 [0.8941, 0.9404] sd 5.08%
+   A/A valid (4.5 window 0.985-1.015): True   (pending v2 window 0.98-1.02: True)
+   VM kernel ms a pass: median diff +7.989; (1 - gm) x shipped median +5.934 (+23.64 us a block)
+   projected charged x1 ms at transfer 0.4: +1.91 [-0.04, +3.81] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +3.54 [-0.08, +7.06] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9709; saving chase -5.66, spell+check +10.61 model ms at transfer 1
+== research/explorations/paid-inversion-climb/native/csp/runs/cand-ho4-L-jcc32.out
+   corpus corpora/pic-distinct-heldout.bz2 every 4 depth 4: 251 of 1001 programs, 225,899,463 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-jcc32 corpora/pic-distinct-heldout.bz2 L 18 --every 4
+   # bin sha256: 803f37bc167408464773c5dcf2659796c04687a2feab23b7bcdcc1ed1a186f07
+   # start 2026-12-24T20:46:20Z loadavg 0.76 0.36 0.44 1/154 11772 waited_s 0 core 3
+   # stat start cpu  1577660 57050 90067 7039556 5523 0 10020 7109 0 0
+   # stat end cpu  1579853 57050 90579 7047622 5523 0 10020 7110 0 0
+   # end 2026-12-24T20:46:47Z loadavg 0.86 0.42 0.46 1/152 11780
+   # exit 0
+   bad 0  hashes ['8c303b0732373310']  minflt [55152]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  220.718  chase(plan)  55.310  finish  165.306 ms
+   median aa       timed  220.745  chase(plan)  56.176  finish  164.448 ms
+   median cand     timed  214.386  chase(plan)  62.280  finish  152.317 ms
+   aa  /shipped  timed 0.9841 [0.9465, 1.0232] sd 7.83%  plan 0.9796 [0.9122, 1.0520] sd 14.33%  finish 0.9868 [0.9613, 1.0130] sd 5.27%
+   cand/shipped  timed 0.9549 [0.9194, 0.9917] sd 7.61%  plan 1.0835 [1.0088, 1.1637] sd 14.37%  finish 0.9115 [0.8894, 0.9342] sd 4.95%
+   A/A valid (4.5 window 0.985-1.015): False   (pending v2 window 0.98-1.02: True)
+   VM kernel ms a pass: median diff +6.332; (1 - gm) x shipped median +9.959 (+39.68 us a block)
+   projected charged x1 ms at transfer 0.4: +3.08 [+0.56, +5.49] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +5.69 [+1.04, +10.16] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9545; saving chase -3.56, spell+check +11.31 model ms at transfer 1
+== research/explorations/paid-inversion-climb/native/csp/runs/cand-ho4-L-jcc32-retry.out
+   corpus corpora/pic-distinct-heldout.bz2 every 4 depth 4: 251 of 1001 programs, 225,899,463 B; 18 timed rounds + 3 warm-up passes
+   # cmd: taskset -c 3 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-jcc32 corpora/pic-distinct-heldout.bz2 L 18 --every 4
+   # bin sha256: 803f37bc167408464773c5dcf2659796c04687a2feab23b7bcdcc1ed1a186f07
+   # start 2026-12-24T20:51:55Z loadavg 0.01 0.15 0.33 1/158 11835 waited_s 0 core 3
+   # stat start cpu  1579960 57050 90659 7170481 5525 0 10024 7117 0 0
+   # stat end cpu  1582090 57050 91144 7178260 5526 0 10024 7120 0 0
+   # end 2026-12-24T20:52:21Z loadavg 0.40 0.24 0.35 1/152 11840
+   # exit 0
+   bad 0  hashes ['8c303b0732373310']  minflt [55152]  replay summary match {'aa': True, 'cand': True}
+   median shipped  timed  205.124  chase(plan)  51.148  finish  153.948 ms
+   median aa       timed  207.100  chase(plan)  52.457  finish  154.643 ms
+   median cand     timed  200.083  chase(plan)  58.432  finish  142.141 ms
+   aa  /shipped  timed 1.0098 [0.9953, 1.0246] sd 2.92%  plan 1.0259 [1.0051, 1.0472] sd 4.12%  finish 1.0045 [0.9918, 1.0173] sd 2.55%
+   cand/shipped  timed 0.9794 [0.9646, 0.9945] sd 3.08%  plan 1.1483 [1.1249, 1.1722] sd 4.14%  finish 0.9232 [0.9107, 0.9360] sd 2.75%
+   A/A valid (4.5 window 0.985-1.015): True   (pending v2 window 0.98-1.02: True)
+   VM kernel ms a pass: median diff +5.041; (1 - gm) x shipped median +4.219 (+16.81 us a block)
+   projected charged x1 ms at transfer 0.4: +1.40 [+0.37, +2.42] (bar 10.58: VM ratio <= 0.845; point clears False, upper clears False)
+   projected charged x1 ms at transfer 0.74: +2.59 [+0.69, +4.47] (bar 10.58: VM ratio <= 0.916; point clears False, upper clears False)
+   information only: stage points reweighted by model ms (chase 42.6, spell+check 127.8): ratio 0.9795; saving chase -6.32, spell+check +9.81 model ms at transfer 1
