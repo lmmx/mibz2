@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-par-fused-lowt-i9/20261224T032220Z-06f2cce2d376",
+ "branch": "master",
+ "eta": "2026-12-24T03:47:20Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-par-fused-lowt-i9-20261224T032209Z.log",
+ "overdue_at": "2026-12-24T04:12:20Z",
+ "overrun_factor": 2,
+ "pin": "06f2cce2d3761bfaf1ba151aa2fd870a1956e42b",
+ "recipe": "bench-par-fused-lowt-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-24T03:22:20Z"
+}
