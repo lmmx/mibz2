@@ -29,3 +29,27 @@ matter. Does any operation that does not exist yet, exact and buildable online, 
    at measured prices is inside the budget. Constructor first. At most three bodies, one rescue each.
 5. If every body fails, record the budgets and the reasons, and stop. No i9 run is asked for on a paper pass
    alone. Local timings are VM forecasts and are labelled so.
+
+## Body 1, frozen before it is timed: nested strip composition
+
+**Hole:** `strips + byte counts -> bands + dictionary`. Today it is the arena, right-end elimination and seal.
+
+**Body.** A node is an interval of rows and a displacement. A strip whose image lies in one strip is composed
+with it. One that straddles is cut into child nodes, composed in the same way. An image gap then follows
+composed nodes and is cut only where its rows part.
+
+**Nearest records.** `open-strip-chain-precollapse` (17 December) found the same 272,487 exact chains and
+stopped: finding them cost 85.3 ms on x4 against 71.6 ms saved, and elimination still ran. The memoised
+strip-interval DFS in `2026-12-17-neon-moonshots.md` copied exit slices up each chain. This body composes on
+containment (83.2% of strips), runs no elimination, and stores one displacement a node.
+
+**Counted first** (exact on 233 of 233 blocks): 858,878 nodes, 1,052,020 compositions, 446,349 hops, against
+1,802,974 arena nodes and 2,668,970 steps.
+
+**Gate.** Same worker, same strips, same block, paired and rotated, VM. Shipped = node build + elimination +
+seal into bands and dictionary; body = everything from the strip list to the same bands and dictionary.
+The shipped span is 47.9 of 268 ms on the i9 at x1, so 3% of the route needs a ratio of at most 0.832.
+- CONTINUE: ratio at most 0.80 on Wikidata and at most 0.90 on held-out distinct blocks, default and JCC-32B.
+- STOP: above 0.832 on Wikidata after one rescue.
+- Exact: the same first-return map and words on every block, checked in the same run.
+- A VM ratio decides only whether an i9 kernel run is worth asking for.
