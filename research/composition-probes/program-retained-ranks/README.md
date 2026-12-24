@@ -188,3 +188,11 @@ timing, since 300 falls just under the limit and 700 is only partly over it. Wik
 **First rounds** (`results/many-strips-vm.txt`): `fixed3`/`once` 0.835 [0.812, 0.859] at 300 templates, 1.009 [0.985, 1.032] at 450 (1.137 [1.108, 1.167] before) and
 0.980 [0.961, 0.999] at 700; x1 1.011 [0.983, 1.040] of the head before. 450 and x1 miss their bounds by the width of the interval, on a noisier
 machine than earlier in the day. One extension, fixed before it ran: 100 fresh rounds of each. Those rounds alone decide those two cells.
+
+**The extension fails both** (`results/many-strips-vm.txt`): 450 templates 1.040 [1.027, 1.053], x1 1.008 [0.997, 1.019]. On x1 the check itself cost little; compiled
+inside the loop's function it made that loop 1.3% longer. So the attempt is now three functions (bitmaps, the checks, the loop), and
+a block is counted only if its run symbols could make that many strips.
+
+**Same limits, frozen before these timings:** 100 fresh rounds each of `fixed5` over `once` at 450 templates and over the reviewed head's front (`fixed2`) on
+x1, and 24 at 300 and 700. On x1 the front must also run no more instructions than `fixed2`'s, 598.2 M. If 450 alone fails, the repair stays and its
+remaining loss is stated: it is then a smaller loss on a rare input, at no cost elsewhere. If x1 fails, the repair is dropped.
