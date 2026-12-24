@@ -996,3 +996,7 @@ fn main() {
     println!("  Implied ns per removed empty_both step: {:.2} ns (VM)",
         (best_o_elim as f64 - best_s_elim as f64) / o_tot.empty_both.max(1) as f64);
 }
+
+#[cfg(test)]
+#[path = "../coordinates.rs"]
+mod coordinates;
