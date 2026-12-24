@@ -102,3 +102,37 @@ sequence. It supplements the fixed edit transcripts. Reproduce with
     taskset -c 0-3 "$work/lazy-default/release/examples/fuzz" 180 39403628 "$work/read-fail" read-api
 )
 ```
+
+## Checks after independent review
+
+[Review 6496139119 at c8bd0071](https://github.com/lmmx/mibz2/pull/4012#pullrequestreview-6496139119)
+raised no B5 objection to the reader storage as a research overlay. The
+reviewer found an important blind spot in the damaged-file harness.
+`Seq::read` checks the sticky error first. `BzReader::fill_buf` can return
+any remaining bytes without asking `Seq::fill`, so the length on a CRC
+failure matters even if every `Read` result is correct.
+
+[bufcheck.rs](bufcheck.rs) checks a bad block CRC and a bad stream CRC,
+both immediately and following a verified member. It consumes at most
+4,093 bytes at a time. After the error it interleaves two further reads
+and two further buffer requests, checking the error kind, values, block
+and bit. A final valid member remains unreachable. At levels 2 and 9,
+[all eight cases](results/bufcheck.txt) matched stock in both layouts
+for both versions of the producer. No change to the measured reader.
+
+The [negative control](bufnegative.py) generates U in a temporary
+directory and deletes only the clear on the rank CRC mismatch. A
+level-1 member with a damaged block CRC now exposes 99,000 unchecked
+bytes on the next buffer request. [The check rejects it](results/bufnegative.txt).
+Run `bash "$d/bufcheck.sh" "$w"` after the [compatibility build](SMALL_RESULTS.md#reproduce-this-comparison-only)
+and `python3 -B "$d/bufnegative.py" "$inputs/wikidata.bz2"` from the
+repository root.
+
+**Panic boundary.** The ordinary error paths above are distinct from
+resuming a reader after a caught internal decoder panic. The measured
+reader resets `at` before construction. An unwind at that point could
+leave its workspace visible. We know of no input that triggers that
+panic. Discard the reader after a panic. A production port should
+isolate unpublished workspace until success, including during unwind,
+and add a forced-panic check. Merely retaining the old offset is
+insufficient when resizing can grow the vector beyond it.

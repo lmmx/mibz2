@@ -1,5 +1,10 @@
 # What the two old limits buy now
 
+**Scope.** All tests on this page use the proposed writer at c92ce3b1.
+The [separate compatibility check](SMALL_RESULTS.md) found a large
+regression on a level-2 stream absent here and priced the replacement at
+3e28f5db. The old transfer registration was withdrawn before dispatch.
+
 [Plan](PLAN.md) at 69aba5f74, input correction 14fe970a1 before any wall
 samples. Branch experiment on db20935f with the queue writer from c92ce3b1.
 See [implementation and replay](README.md). Single caller, Xeon 8573C KVM,

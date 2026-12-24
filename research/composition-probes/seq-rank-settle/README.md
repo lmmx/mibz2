@@ -11,37 +11,48 @@ one-thread plain-walk `decode` control. This probe asks whether *settling
 into the reader's consumed block* pays, including all refusals and delivery.
 It neither advances that control nor tests parallel dispatch.
 
-### Decision in one table
+### Decision after the upstream change
+
+[Short-block results](SMALL_RESULTS.md). The old writer (c92ce3b1)
+loses about 20% on level-2 Wikidata and the [physical comparison](i9/README.md)
+has been withdrawn. The same reader with #3940's updated writer
+(3e28f5db) takes **12.6% / 11.0% less time** on level 2 than merged
+stock. On standard x1 its point savings are 4.7% / 1.8%, with both
+intervals spanning a tie. It does not clear the [follow-up rule](SMALL.md).
+These results are specific to the producer and workload shown. No
+workstation request or default change.
+
+### Two original prices
 
 | Old STOP at the source pin | Changed price | Executable discriminator |
 |---|---|---|
 | [Fold batch](https://github.com/lmmx/mibz2/blob/db20935fbd58a85f7134feb48366f389027abe8d/frontier/dead-ends.tsv#L59) paid 1.4743 on text and up to 1.3193 on runs against 1.02. | The proposed front can refuse before queueing. Only one of 52 text blocks queues. The current text guard allows about 2.15 / 2.26 ms in the screen. | [R vs B](results/bounds.tsv) changes only the producer. It misses default text. [Coverage](COVERAGE.md) separates bitmap, queue and replay. |
 | [Fused finish](https://github.com/lmmx/mibz2/blob/db20935fbd58a85f7134feb48366f389027abe8d/frontier/dead-ends.tsv#L243) needed at most 0.97. The reader swap got 0.9806 / 0.9695. | With the first pass moved into the front, the saving needed over the swap on this VM is 19.40 / 17.11 ms per x1. A block already consumed by the reader can hold the ranks and final bytes. | [X vs S and X vs R](RESULTS.md) expose both costs. Swapping before eligibility loses up to 32% on onebyte. The [last overlay](LAZY.md) eliminates that swap and the eager allocation. |
 
-On the final separately linked **one-thread** comparison with stock,
+On the original separately linked **one-thread** comparison at c92ce3b1,
 Wikidata x1 took **8.6% / 8.4% less elapsed time**. Peak RSS rose
 about 1.4%. The local nomination missed on one of 12 guard cells
 (aligned pattern 1.01563, limit 1.015, interval includes one).
 The distinct default interval includes a tie too. The matched finish-only
 benefit is unresolved. [Read the intervals and scope](RESULTS.md) before
-using the result. The [physical registration](i9/README.md) is separate.
+using the result. That comparison lacked a short-block guard.
 
 ### Try the reader
 
-With the source commits below present, use a fresh directory and a trusted
+With the source commits below plus 3e28f5dbf0f0127ffd45c5b5cc27a22079e0b9ad present, use a fresh directory and a trusted
 test stream on Linux x86-64. This builds a private copy, leaving production
 unchanged. No Miri or test result here replaces independent safety review.
 
 ```sh
 d=research/composition-probes/seq-rank-settle
 trial=$(mktemp -d)
-python3 "$d/overlay.py" "$trial/lazy" lazy
-cp "$d/seqcat.rs" "$trial/lazy/examples/"
-(cd "$trial/lazy" && cargo build --release --locked --example seqcat)
-"$trial/lazy/target/release/examples/seqcat" < sample.bz2 > sample.out
+python3 -B "$d/upstream.py" --reader "$trial/upstream"
+cp "$d/seqcat.rs" "$trial/upstream/examples/"
+(cd "$trial/upstream" && cargo build --release --locked --example seqcat)
+"$trial/upstream/target/release/examples/seqcat" < sample.bz2 > sample.out
 ```
 
-The optional pipe example [matched bzip2](results/seqcat.txt) on x1 and the
+The original pipe example on c92ce3b1 [matched bzip2](results/seqcat.txt) on x1 and the
 mixed-member input. Removing four bytes from the mixed stream produced the
 same prefix and error as the unmodified decoder. This example was added
 after the comparisons and contributes no timed data.
@@ -108,6 +119,16 @@ second decode over 1 GiB. That gives **zero** credit here, even on a 2.49 GiB
 stream. Neither the 6-worker scanner ceiling nor the pooled thread plan
 prices a caller doing its own scan.
 
+The low-thread continuations show why a route price needs a placement.
+The #3910 comparison had actually used 0.5.34. Bounding its transfer by
+the measured 0.906 pinned-four stream ratio kept only part of the grid
+and the unpinned four-to-seven range stayed on the stream decoder.
+In the later [#4014 i9 readback](https://github.com/lmmx/mibz2/blob/371555799c7d587f57388020af37941104d6e313/frontier/deltas/2026-12-24-decode-parallel-low-thread-i9-readback.md),
+pinned-one fresh `decode_parallel` took 0.650 of stock on Wikidata but
+1.076 [1.061, 1.091] on runs. Its rule admitted only unpinned two. The
+readback merged, with no decoder change in that commit. These gains
+belong to different paths and do not enter the one-thread reader budget.
+
 **Proposed.** [#3940 at c92ce3b1](https://github.com/lmmx/mibz2/blob/c92ce3b1f27f572753a54b6eeae244112be843b9/research/composition-probes/program-retained-ranks/README.md)
 puts a different constructor on fresh direct output. Its earlier i9 result
 at 7e5f5508 was SMALL GAIN, x4 0.960 and distinct 0.987, whole process.
@@ -166,10 +187,33 @@ savings reported there require a kept destination and are excluded here.
 Run `python3 research/composition-probes/seq-rank-settle/verify.py` with Python
 3.10+ and the checked-in TSV files. It checks complete cells, recomputes the
 intervals and signed budgets, and lists the independent guard misses without
-timing anything. The raw results, script, and interpreter's statistics functions
+timing anything. This includes the [short-block comparison](SMALL_RESULTS.md),
+the censored RSS diagnosis and a [conditional store estimate](clearing.py).
+The raw results, scripts, and interpreter's statistics functions
 are sufficient.
 
 ## Reproduction
+
+To inspect just one old inequality, the following are the two individual
+contrasts inside the archived [four-arm comparison](PLAN.md). Build the
+screen and prepare its pinned inputs as below. The complete design uses
+`0123` in the same binary on each input. Run one contrast only for
+diagnosis, never to replace a frozen four-arm score.
+
+```sh
+for layout in default jcc; do
+    exe="$work/screen-$layout/release/examples/seqprobe"
+    taskset -c 3 "$exe" "$work/data/text.bz2" read 16 02
+    taskset -c 3 "$exe" "$work/data/wikidata.bz2" read 16 13
+done
+```
+
+The first contrasts B and R on paid refusals. The second contrasts S
+and X on the new constructor, including their different coverage. Both
+print input, API, round, arm, nanoseconds and decoded length. Round zero
+is warm-up. For the actual inequalities, `python3 "$d/reprice.py" "$d/results/screen.tsv"`
+uses all four arms and B as the denominator. The [short-block experiment](SMALL_RESULTS.md#reproduce-this-comparison-only)
+is independent and does not require a screen run.
 
 Linux x86-64, pinned Rust toolchain, Python 3, bzip2 and lbzip2. Fetch the
 proposed commit and bench-data if absent. The benchmark input script checks the
@@ -286,5 +330,6 @@ process instruction counts and active SIMD symbols are archived.
 
 ## Physical transfer
 
-[One-thread registration](i9/README.md). A separate decision with the
-standard reader, file input and output hash. No automatic adoption.
+[Withdrawn before dispatch](i9/README.md). The initial registration, dry
+preflight and independent review belong to the older producer. No
+workstation data. The proposal's own parallel acceptance is separate.

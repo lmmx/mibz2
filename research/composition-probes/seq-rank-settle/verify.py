@@ -93,7 +93,8 @@ def replay(scorer, data, summary):
     with raw.open() as f:
         for r in csv.DictReader(f, delimiter="\t"):
             n = int(r["bytes"])
-            assert n == sizes.setdefault(r["corpus"], n) and n > 0
+            name = r["input"] if data == "small" else r["corpus"]
+            assert n == sizes.setdefault(name, n) and n > 0
             assert int(r["ns"]) > 0 and int(r["peak_kib"]) > 0
     artifact = RESULTS / f"{summary}.tsv"
     got = subprocess.check_output([sys.executable, HERE / f"{scorer}.py", raw])
@@ -101,6 +102,87 @@ def replay(scorer, data, summary):
         raise ValueError(f"drift in {artifact}")
     with artifact.open() as f:
         return list(csv.DictReader(f, delimiter="\t"))
+
+
+def compatibility():
+    """Check the changed external producer without rescoring the earlier screen."""
+
+    def records(stem):
+        with (RESULTS / f"small-{stem}.txt").open() as f:
+            return list(csv.DictReader(f, delimiter=" "))
+
+    rows = records("coverage")
+    audit = {(r["variant"], r["corpus"]): r for r in rows}
+    assert len(rows) == len(audit) == 6
+    for a in "PU":
+        for name in ("b2", "wikidata", "text"):
+            r = audit[a, name]
+            assert int(r["output_bytes"]) == sizes[name]
+            assert int(r["settled"]) + int(r["exhausted"]) <= int(r["queued"])
+            assert 0 <= int(r["queued"]) <= int(r["bitmap"]) <= int(r["blocks"])
+            assert all(r[k] == audit["P", name][k] for k in ("blocks", "bitmap", "queued"))
+    assert sizes["b2"] == sizes["wikidata"]
+    p, u = (audit[a, "wikidata"] for a in "PU")
+    extra = int(u["resized_bytes"]) - int(p["resized_bytes"])
+    assert extra == int(u["queued"]) * 512 * 1024
+    print("x1 additional initialized bytes", extra)
+    stages = records("stages")
+    assert [r["variant"] for r in stages] == ["P", "U"]
+    for row in stages:
+        a = row["variant"]
+        assert sum(int(v) for k, v in row.items() if k not in ("variant", "queued")) == int(
+            row["queued"]
+        )
+        assert all(row[k] == audit[a, "b2"][k] for k in ("queued", "exhausted", "settled"))
+
+    # The timing binaries for B and P must be exactly the original ones.
+    def digests(stem):
+        lines = (RESULTS / f"{stem}.txt").read_text().splitlines()
+        return [line for line in lines if line.startswith(("base ", "lazy "))]
+
+    original = digests("machine")
+    assert len(original) == 4 and original == digests("small-machine")
+    checks = (RESULTS / "small-checks.txt").read_text()
+    assert (
+        checks.count("exact B P U") == 6
+        and checks.count("1024 edits and source fault matched B P U") == 4
+    )
+
+    scores = replay("small", "small", "small-summary")
+    with (RESULTS / "small.tsv").open() as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    assert len(rows) == 864 and {r["peak_kib"] for r in rows} == {"35904"}
+    print(
+        "Compatibility RSS censored. Steal ticks B P U",
+        *[sum(int(r["steal_ticks"]) for r in rows if r["arm"] == a) for a in "BPU"],
+    )
+    for a in "PU":
+        r = audit[a, "b2"]
+        vs = [x for x in scores if x["ratio"] == a + "/B"]
+        assert len(vs) == 6
+        loss = any(x["input"] == "b2" and float(x["lo"]) > 1 for x in vs)
+        exhausted = 2 * int(r["exhausted"]) > int(r["queued"])
+        print(a, "b2 direct exhaustion over half", exhausted, "resolved loss", loss)
+        if a == "U":
+            time_ok = not exhausted and all(
+                (float(x["lo"]) <= 1 if x["input"] == "text" else float(x["hi"]) < 1) for x in vs
+            )
+            print("U clears timing conditions for further consideration", time_ok)
+    # Separate diagnostics. No substitution for the recorded time or memory samples.
+    peak = subprocess.check_output(
+        [sys.executable, "-B", HERE / "small_rss.py", RESULTS / "small-peak.tsv"]
+    )
+    assert peak == (RESULTS / "small-peak.txt").read_bytes()
+    exe = (RESULTS / "small-peak-exes.txt").read_text().splitlines()
+    assert [row.split(" ", 1)[1] for row in exe] == [
+        r
+        for r in (RESULTS / "small-machine.txt").read_text().splitlines()
+        if r.startswith(("base ", "lazy ", "upstream "))
+    ]
+    print("Peak-only U/B ratios", *[r.split()[-1] for r in peak.decode().splitlines()])
+    price = subprocess.check_output([sys.executable, "-B", HERE / "clearing.py"])
+    assert price == (RESULTS / "small-clearing.txt").read_bytes()
+    print("Reproduced the 45 GB/s sensitivity check")
 
 
 if __name__ == "__main__":
@@ -133,3 +215,5 @@ if __name__ == "__main__":
     coverage()
     for row in matched:
         print("settlement", row["corpus"], row["layout"], row["verdict"])
+    sizes["b2"] = sizes["wikidata"]
+    compatibility()

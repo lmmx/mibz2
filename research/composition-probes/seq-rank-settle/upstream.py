@@ -58,6 +58,11 @@ def populate(dest):
 
 
 if __name__ == "__main__":
-    root = Path(sys.argv[1]).resolve()
-    files(root / "input")
-    populate(root / "upstream")
+    if len(sys.argv) == 3 and sys.argv[1] == "--reader":
+        populate(Path(sys.argv[2]).resolve())
+    elif len(sys.argv) == 2:
+        root = Path(sys.argv[1]).resolve()
+        files(root / "input")
+        populate(root / "upstream")
+    else:
+        sys.exit("upstream.py WORK | --reader DEST")
