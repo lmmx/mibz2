@@ -1,0 +1,5 @@
+b'nnbaaa' 3 ([(98, 0)], [(0, 0, 1, b'anana')], (False, 0, 0), Counter({'literal': 5, 'insert': 5}))
+b'baaaaaaa' 4 ([(98, 0)], [(0, 0, 1, b'aaaaaaa')], (False, 0, 3), Counter({'literal': 7, 'insert': 7}))
+b'aabbca' 1 None
+b'cccaaaaabbab' 2 ([(97, 0), (98, 1)], [(0, 1, 1, b'ac'), (1, 0, 1, b'baacbaac')], (False, 0, 1), Counter({'insert': 10, 'checks': 8, 'literal': 4, 'copy': 4}))
+59036 comparisons

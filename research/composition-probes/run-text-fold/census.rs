@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 mod external;
 mod forest;
+mod lpf;
 mod quotient;
 mod rays;
 use mibz2::{
@@ -180,7 +181,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "rays") {
+    if args.get(3).is_some_and(|x| x == "lpf") {
+        println!("id,bands,nonempty,pairs,H,lf,lf_lit,lf_multi,lf_long,lf_self,lf_slit,lf_smulti,lf_slong,psi,psi_lit,psi_multi,psi_long,psi_self,psi_slit,psi_smulti,psi_slong")
+    } else if args.get(3).is_some_and(|x| x == "rays") {
         println!("id,n,r,u,bands,H,fwd,rev,fmarks,rmarks,fholes,rholes,fmax,rmax,middle,best,count,dual,long,area")
     } else if args.get(3).is_some_and(|x| x == "external") {
         println!("id,open,n,r,u,ok,rounds,arcs,chains,groups,peaks,overlay,material,exits,long,area,plain,mass,peak_live,remaining")
@@ -245,6 +248,8 @@ fn main() {
                 external::stats(&r, id, open)
             } else if args.get(3).is_some_and(|x| x == "rays") {
                 rays::stats(&r, id, open)
+            } else if args.get(3).is_some_and(|x| x == "lpf") {
+                lpf::stats(&r, id, open)
             } else if args.get(3).is_some_and(|x| x == "forest") {
                 forest::profile(&r, id, open)
             } else if quotient {
