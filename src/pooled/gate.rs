@@ -12,22 +12,57 @@
 //! thread holds one while it waits for anything. So a waiting thread always gets one.
 use std::sync::{Condvar, Mutex, MutexGuard};
 
+use crate::bwt::OpenCells;
+use crate::Scratch;
+
 /// The least output that says anything of the route: a shorter block's table fits a core's cache
 const COUNTED_FROM: usize = 256 << 10;
 /// The blocks remembered, a bit each, and how many of them walked for the next to be held
 const RECENT: u32 = 0b1111;
 const WALKED: u32 = 3;
 
+/// How back halves are held
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Hold {
+    /// The most of them at once while blocks walk (at least one)
+    pub cap: usize,
+    /// While blocks walk, the back halves share `cap` sets of buffers, the last one used first.
+    /// Otherwise each thread keeps its own, so that the permits, passing from thread to thread,
+    /// bring every thread's tables through the cache though only `cap` are in use.
+    pub share: bool,
+    /// Hold from the first block on, until blocks are seen not to walk
+    pub from_start: bool,
+    /// Once `RECENT` blocks in a row have walked, hand the rest of the input to the stream decoder that
+    /// `BzReader::parallel` runs at this many threads
+    pub hand_over: Option<usize>,
+}
+
+impl Hold {
+    pub fn at(cap: usize) -> Self {
+        Hold {
+            cap,
+            share: false,
+            from_start: false,
+            hand_over: None,
+        }
+    }
+}
+
 #[derive(Default)]
 struct State {
     active: usize,
     waiting: usize,
     recent: u32,
+    /// the blocks `recent` has had
+    seen: u64,
     held: u64,
+    /// the sets of buffers between two blocks that share them, the last used at the end
+    spare: Vec<Scratch<OpenCells>>,
 }
 
 pub(crate) struct Gate {
     cap: usize,
+    share: bool,
     state: Mutex<State>,
     cv: Condvar,
 }
@@ -35,20 +70,29 @@ pub(crate) struct Gate {
 pub(crate) struct Permit<'a> {
     gate: &'a Gate,
     walked: Option<bool>,
+    /// the shared buffers it decodes in, if not its thread's own
+    pub(crate) shared: Option<Scratch<OpenCells>>,
 }
 
 impl State {
+    fn walking(&self) -> bool {
+        (self.recent & RECENT).count_ones() >= WALKED
+    }
+
     fn full(&self, cap: usize) -> bool {
-        self.active >= cap && (self.recent & RECENT).count_ones() >= WALKED
+        self.active >= cap && self.walking()
     }
 }
 
 impl Gate {
-    /// At most `cap` (at least one) blocks past their symbols while blocks walk
-    pub(crate) fn new(cap: usize) -> Self {
+    pub(crate) fn new(hold: Hold) -> Self {
         Gate {
-            cap: cap.max(1),
-            state: Mutex::default(),
+            cap: hold.cap.max(1),
+            share: hold.share,
+            state: Mutex::new(State {
+                recent: if hold.from_start { RECENT } else { 0 },
+                ..State::default()
+            }),
             cv: Condvar::new(),
         }
     }
@@ -66,10 +110,18 @@ impl Gate {
             st.waiting -= 1;
         }
         st.active += 1;
+        let shared = (self.share && st.walking()).then(|| st.spare.pop().unwrap_or_default());
         Permit {
             gate: self,
             walked: None,
+            shared,
         }
+    }
+
+    /// Whether the last blocks remembered, all of them seen, all walked
+    pub(crate) fn only_walks(&self) -> bool {
+        let st = self.lock();
+        st.recent & RECENT == RECENT && st.seen >= u64::from(RECENT.count_ones())
     }
 
     /// The blocks that waited
@@ -89,8 +141,18 @@ impl Drop for Permit<'_> {
     fn drop(&mut self) {
         let mut st = self.gate.lock();
         st.active -= 1;
+        // (a panic leaves the buffers in no known state)
+        let spent = self.shared.take();
+        let spent = match spent {
+            Some(s) if !std::thread::panicking() && st.spare.len() < self.gate.cap => {
+                st.spare.push(s);
+                None
+            }
+            s => s,
+        };
         if let Some(w) = self.walked {
             st.recent = st.recent << 1 | u32::from(w);
+            st.seen += 1;
         }
         let wake = st.waiting > 0 && !st.full(self.gate.cap);
         drop(st);
@@ -98,6 +160,7 @@ impl Drop for Permit<'_> {
             // (all: once blocks stop walking, nobody is held)
             self.gate.cv.notify_all();
         }
+        drop(spent);
     }
 }
 
@@ -134,7 +197,7 @@ mod tests {
     /// Walking blocks are held at the cap, the others never, and both end, panics and all
     #[test]
     fn holds_only_what_walks() {
-        let gate = Gate::new(3);
+        let gate = Gate::new(Hold::at(3));
         run(&gate, 20, false, 900_000);
         run(&gate, 20, true, 1000);
         assert_eq!(gate.held(), 0);

@@ -2753,9 +2753,17 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         }
     }
     fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
+        #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
+        {
+            self.took = false;
+        }
         self.fallback.invert(l, c, p, out);
     }
     fn invert_in_place(&mut self, l: &mut Vec<u8>, c: &[u32; 256], p: u32) -> bool {
+        #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
+        {
+            self.took = false;
+        }
         self.fallback.invert_in_place(l, c, p)
     }
     fn wants_checkpoints(&self) -> bool {
@@ -2769,6 +2777,10 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         p: u32,
         out: &mut Vec<u8>,
     ) {
+        #[cfg(any(test, feature = "trace", feature = "stream-pool"))]
+        {
+            self.took = false;
+        }
         self.fallback.invert_checkpointed(l, c, checkpoints, p, out);
     }
 

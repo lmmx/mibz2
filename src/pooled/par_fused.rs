@@ -771,7 +771,7 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
     pub(crate) fn held(
         data: D,
         workers: usize,
-        #[cfg(feature = "stream-pool")] hold: Option<usize>,
+        #[cfg(feature = "stream-pool")] hold: Option<super::gate::Hold>,
     ) -> Self {
         let k = Kernels::detect();
         let total_cores = workers.saturating_add(1);
@@ -790,7 +790,7 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
         };
         #[cfg(feature = "stream-pool")]
         let pool = Pool {
-            gate: hold.map(|n| Arc::new(super::gate::Gate::new(n))),
+            gate: hold.map(|h| Arc::new(super::gate::Gate::new(h))),
             ..pool
         };
         let pool = Arc::new(pool);

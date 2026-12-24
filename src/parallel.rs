@@ -926,9 +926,30 @@ impl StreamDecoder {
         W: Fn(&Shared, &Jobs) + Clone + Send + 'static,
     {
         let threads = threads.max(1);
+        let (in_tx, in_rx) = sync_channel::<Vec<u8>>(INPUT_QUEUE);
+        let scan = move |shared: &Shared, jobs| scanner(shared, in_rx, jobs);
+        Self::launch_scan(threads, slots, cap, 0, work, Some(in_tx), scan)
+    }
+
+    /// `launch`, with the scanner's thread running `scan`, whose first block is number `first`
+    fn launch_scan<W>(
+        threads: usize,
+        slots: usize,
+        cap: Option<Cap>,
+        first: u64,
+        work: W,
+        input: Option<SyncSender<Vec<u8>>>,
+        scan: impl FnOnce(&Shared, JobsTx) + Send + 'static,
+    ) -> StreamDecoder
+    where
+        W: Fn(&Shared, &Jobs) + Clone + Send + 'static,
+    {
         let slots = slots.max(threads) as u64;
         let shared = Arc::new(Shared::new(slots, cap));
-        let (in_tx, in_rx) = sync_channel::<Vec<u8>>(INPUT_QUEUE);
+        {
+            let mut st = shared.lock();
+            (st.issued, st.taken) = (first, first);
+        }
         let job_rx = Arc::new(Jobs::default());
         let job_tx = JobsTx(job_rx.clone());
         let mut handles = Vec::with_capacity(threads + 1);
@@ -945,11 +966,11 @@ impl StreamDecoder {
         handles.push(
             std::thread::Builder::new()
                 .name("mibz2-scan".into())
-                .spawn(move || scanner(&sh, in_rx, job_tx))
+                .spawn(move || scan(&sh, job_tx))
                 .expect("spawn the bz2 scanner"),
         );
         StreamDecoder {
-            input: Mutex::new(Some(in_tx)),
+            input: Mutex::new(input),
             shared,
             handles: Mutex::new(handles),
             reader: Mutex::default(),
@@ -958,6 +979,40 @@ impl StreamDecoder {
             kernel: "",
             hub: None,
         }
+    }
+
+    /// The decoder `new(threads, ..)` plans, taking over a chain part way: it scans from
+    /// where `sc` is, and its first block is `sc`'s next. (The open kernel's workers at every
+    /// count, where `new` has teams.) `spare` are output buffers to begin with.
+    #[cfg(feature = "stream-pool")]
+    pub(crate) fn over<S: Source + Send + 'static>(
+        sc: Scanner<S>,
+        threads: usize,
+        k: Kernels,
+        spare: Vec<Vec<u8>>,
+    ) -> StreamDecoder {
+        let threads = threads.max(1);
+        let slots = SLOTS_PER_THREAD * threads;
+        let cell = trimmed_here(threads, Plan::for_threads(threads), k);
+        let n = cell.map_or(threads, |(n, _)| n);
+        let slots = window(Plan::Workers(n), threads, slots, cell.is_some());
+        let cap = Cap {
+            bytes: READY_BYTES,
+            floor: n as u64 + 2,
+        };
+        let dec = Self::launch_scan(
+            n,
+            slots,
+            Some(cap),
+            sc.index(),
+            move |shared, jobs| worker::<super::bwt::OpenCells>(shared, jobs, k),
+            None,
+            move |shared, jobs| scan(shared, sc, jobs),
+        );
+        for v in spare {
+            dec.recycle(v);
+        }
+        dec
     }
 
     /// The threads decoding blocks: the workers, or the teams' threads in all
@@ -1291,8 +1346,6 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             return replay_scanner(shared, rx, jobs);
         }
     }
-    #[cfg(feature = "scan-oracle")]
-    let recording = crate::scan_oracle::mode() == crate::scan_oracle::Mode::Record;
     let src = ChannelSource {
         rx,
         buf: Vec::new(),
@@ -1301,7 +1354,13 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
         eof: false,
         shared,
     };
-    let mut sc = Scanner::new(src);
+    scan(shared, Scanner::new(src), jobs)
+}
+
+/// `scanner`'s loop, from wherever `sc` is
+fn scan<S: Source>(shared: &Shared, mut sc: Scanner<S>, jobs: impl JobSink) {
+    #[cfg(feature = "scan-oracle")]
+    let recording = crate::scan_oracle::mode() == crate::scan_oracle::Mode::Record;
     let finish = |res: Option<Error>| {
         let mut st = shared.lock();
         let at = st.issued;

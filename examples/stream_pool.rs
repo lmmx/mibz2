@@ -6,9 +6,10 @@
 //! Arms: `serial` (production's `BzReader::parallel` over the file), `pool` (`StreamPool` over
 //! the file), `mem` (the file read whole, then the in-memory pool on the same threads). A pool's
 //! arm may end in `-wN` (N decoding threads in place of THREADS, the caller among them) and
-//! `-cN` (at most N of them past a block's symbols while blocks walk, src/pooled/gate.rs).
+//! `-cN` (at most N of them past a block's symbols while blocks walk, src/pooled/gate.rs), the
+//! latter as `-cNt` (they share N sets of buffers), `-cNs` (held from the first block) or `-cNts`.
 
-use mibz2::pooled::stream_pool::StreamPool;
+use mibz2::pooled::stream_pool::{Hold, StreamPool};
 use std::io::{BufRead, Read};
 use std::time::Instant;
 
@@ -83,7 +84,15 @@ fn main() {
     for p in parts {
         match p.split_at(1) {
             ("w", n) => workers = n.parse().expect("the threads"),
-            ("c", n) => hold = Some(n.parse().expect("the cap")),
+            ("c", n) => {
+                let n: String = n.into();
+                let digits = n.trim_end_matches(['t', 's', 'h']);
+                let mut h = Hold::at(digits.parse().expect("the cap"));
+                h.share = n.contains('t');
+                h.from_start = n.contains('s');
+                h.hand_over = n.contains('h').then_some(threads);
+                hold = Some(h);
+            }
             _ => panic!("arm option {p}"),
         }
     }

@@ -225,7 +225,7 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
         data: T,
         threads: usize,
         workers: usize,
-        hold: Option<usize>,
+        hold: Option<crate::pooled::stream_pool::Hold>,
     ) -> Self {
         BzReader {
             inner: Inner::Pool(Box::new(PoolRead {
