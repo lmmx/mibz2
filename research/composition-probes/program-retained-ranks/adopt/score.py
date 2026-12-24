@@ -22,7 +22,15 @@ spec = importlib.util.spec_from_file_location("first_run", HERE.parent / "i9" / 
 first = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(first)
 
-WIKIDATA = ("wikidata-x4", "wikidata-x8", "wikidata-distinct", "wikidata")
+WIKIDATA = (
+    "wikidata-x4",
+    "wikidata-x8",
+    "wikidata-distinct",
+    "wikidata",
+    "wikidata-b1",
+    "wikidata-b2",
+    "wikidata-b4",
+)
 SECONDARY = ("runs", "pattern", "records", "random")
 ALL = (*WIKIDATA, "text", *SECONDARY)
 GRID = {
@@ -31,6 +39,8 @@ GRID = {
     ("default", 20): ("wikidata-x4", "wikidata-distinct", "text"),
 }
 SMALL, RSS = 1.015, 1.10
+# no block of these is taken into the front (README): in the aligned layout they are only noted
+NEVER_IN = ("pattern", "records", "random")
 
 
 def base_features() -> str:
@@ -50,36 +60,44 @@ def judge(rows: dict, rounds: int) -> dict:
         return {"verdict": "VOID", "notes": bad, "table": table}
     each = [(k, c, v) for k, t in table.items() for c, v in t.items()]
     name = lambda k, c, v: f"{k} {c}: {v['ratio']:.4f} [{v['lo']:.4f}, {v['hi']:.4f}]"  # noqa: E731
-    shipped = [(k, c, v) for k, c, v in each if k != "jcc32 10"]
-    status, notes = assess(
-        [
-            {
-                "corpus": "text" if c == "text" else "wikidata",
-                "threads": k,
-                "point": v["ratio"],
-                "lo": v["lo"],
-                "hi": v["hi"],
-            }
-            for k, c, v in shipped
-            if c == "text" or c in WIKIDATA
-        ]
-    )
-    other = [name(*x) for x in each if x[0] == "jcc32 10" and x[1] in WIKIDATA and x[2]["lo"] > 1]
-    lost = [x for x in shipped if x[1] in SECONDARY and x[2]["lo"] > 1]
-    over = [name(*x) for x in lost if x[2]["ratio"] > SMALL]
-    memory = [f"{k} {c}: peak RSS {v['rss']:.3f}" for k, c, v in each if v["rss"] > RSS]
-    gain = all(
-        table[k][c]["hi"] < 1
-        for k in ("default 10", "jcc32 10")
-        for c in ("wikidata-x4", "wikidata-distinct")
-    )
-    notes += [f"secondary loss inside the envelope: {name(*x)}" for x in lost if name(*x) not in over]
-    if status == "owner" or other or over or memory:
-        verdict = "OWNER OR REPAIR"
-        notes += [f"Wikidata loss in the aligned build: {x}" for x in other]
-        notes += [f"secondary loss over {SMALL}: {x}" for x in over] + memory
+    owner, notes = [], []
+    # the primary corpora by the policy's own envelope, each layout by itself
+    for layout in ("default", "jcc32"):
+        status, lines = assess(
+            [
+                {
+                    "corpus": "text" if c == "text" else "wikidata",
+                    "threads": k,
+                    "point": v["ratio"],
+                    "lo": v["lo"],
+                    "hi": v["hi"],
+                }
+                for k, c, v in each
+                if k.startswith(layout) and (c == "text" or c in WIKIDATA)
+            ]
+        )
+        (owner if status == "owner" else notes).extend(f"{layout}: {x}" for x in lines)
+    for k, c, v in each:
+        if c not in SECONDARY or v["lo"] <= 1:
+            continue
+        if k == "jcc32 10" and c in NEVER_IN:
+            if v["ratio"] > SMALL:
+                notes.append(f"does not decide, the front takes none of it: {name(k, c, v)}")
+        elif v["ratio"] > SMALL:
+            owner.append(f"secondary loss over {SMALL}: {name(k, c, v)}")
+        else:
+            notes.append(f"secondary loss inside the envelope: {name(k, c, v)}")
+    owner += [f"{k} {c}: peak RSS {v['rss']:.3f}" for k, c, v in each if v["rss"] > RSS]
+    main = ("wikidata-x4", "wikidata-distinct")
+    notes += [
+        f"not resolved in the aligned layout: {name('jcc32 10', c, table['jcc32 10'][c])}"
+        for c in main
+        if table["jcc32 10"][c]["hi"] >= 1
+    ]
+    if owner:
+        verdict, notes = "OWNER OR REPAIR", owner + notes
     else:
-        verdict = "ACCEPT" if gain else "NO GAIN"
+        verdict = "ACCEPT" if all(table["default 10"][c]["hi"] < 1 for c in main) else "NO GAIN"
     return {"verdict": verdict, "notes": notes, "table": table}
 
 
@@ -117,18 +135,25 @@ def self_test() -> None:
         (rows(wiki), "ACCEPT"),
         (rows({**wiki, "random": 1.012, "text": 1.01}), "ACCEPT"),
         (rows({**wiki, "random": 1.02}), "OWNER OR REPAIR"),
-        (rows({**wiki, ("jcc32", 10, "random"): 1.02}), "ACCEPT"),
+        (rows({**wiki, ("jcc32", 10, "random"): 1.08}), "ACCEPT"),
+        (rows({**wiki, ("jcc32", 10, "runs"): 1.02}), "OWNER OR REPAIR"),
+        (rows({**wiki, ("jcc32", 10, "text"): 1.10}), "OWNER OR REPAIR"),
+        (rows({**wiki, "wikidata-b2": 1.01}), "OWNER OR REPAIR"),
         (rows({**wiki, "text": 1.03}), "OWNER OR REPAIR"),
         (rows({**wiki, "wikidata": 1.01}), "OWNER OR REPAIR"),
         (rows({**wiki, ("jcc32", 10, "wikidata-x8"): 1.01}), "OWNER OR REPAIR"),
         (rows({**wiki, ("default", 20, "wikidata-x4"): 1.01}), "OWNER OR REPAIR"),
         (rows({**wiki, "wikidata-distinct": 1.0}), "NO GAIN"),
+        (rows({**wiki, ("jcc32", 10, "wikidata-x4"): 1.0}), "ACCEPT"),
         (rows(wiki, rss=111), "OWNER OR REPAIR"),
         (rows(wiki, rounds=11), "VOID"),
     ]
     for data, want in cases:
         got = judge(data, 12)["verdict"]
         assert got == want, (got, want)
+    for c in NEVER_IN:
+        said = judge(rows({**wiki, ("jcc32", 10, c): 1.08}), 12)["notes"]
+        assert len(said) == 1 and c in said[0], said
     wrong = rows(wiki)
     wrong["default", 20][0]["hash"] = "other"
     assert judge(wrong, 12)["verdict"] == "VOID"

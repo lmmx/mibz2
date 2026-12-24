@@ -57,10 +57,19 @@ mkdir "$C"
 python3 bench/wikidata.py build bench/wikidata.json "$dir" "$PWD/target/release/examples/windows" "$C/wikidata.bz2" > "$O/windows.txt"
 cat "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" > "$C/wikidata-x4.bz2"
 cat "$C/wikidata-x4.bz2" "$C/wikidata-x4.bz2" > "$C/wikidata-x8.bz2"
+# the same data in small blocks (libbzip2 through Python, so the bytes are the same everywhere)
+for l in 1 2 4; do
+  python3 - "$C/wikidata.bz2" "$C/wikidata-b$l.bz2" "$l" <<'PY' &
+import bz2, sys
+data = bz2.decompress(open(sys.argv[1], "rb").read())
+open(sys.argv[2], "wb").write(bz2.compress(data, int(sys.argv[3])))
+PY
+done
+wait
 python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$ddir" "$PWD/target/release/examples/cut" "$C/wikidata-distinct.bz2"
 "$(ab default-base)" gen "$C" 16 > "$O/gen.txt"
 files=()
-for c in wikidata-x4 wikidata-x8 wikidata-distinct wikidata text runs pattern records random; do files+=("$C/$c.bz2"); done
+for c in wikidata-x4 wikidata-x8 wikidata-distinct wikidata wikidata-b1 wikidata-b2 wikidata-b4 text runs pattern records random; do files+=("$C/$c.bz2"); done
 sha256sum "${files[@]}" > "$O/inputs.sha256"
 "$(ab default-base)" env > "$O/env.json"
 lscpu > "$O/lscpu.txt"

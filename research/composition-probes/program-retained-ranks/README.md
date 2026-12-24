@@ -168,3 +168,6 @@ The front reserves its strip list by each block's symbol count, so a longer bloc
 **Second repair, frozen before timing.** Reserve by the block's bound instead, `max_len / 17 + 4` strips: the same for every block of a file, and
 never more than before at full size. The same limits apply, on 24 fresh rounds at each level and 40 on x1. If `-4` fails again, the front declines
 blocks bounded under 500,000 rows. If the limits hold, the recipe gains recompressed Wikidata at `-1`, `-2` and `-4`.
+
+**Read back: passes** (`results/small-blocks-vm.txt`, all outputs agree). Over the base: `-1` 0.684 [0.678, 0.689], `-2` 0.686 [0.674, 0.699], `-3` 0.878
+[0.866, 0.890], `-4` 0.910 [0.898, 0.922]. Over the unrepaired front, x1 1.005 [0.996, 1.014]. The files that lost now gain the most.
