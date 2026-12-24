@@ -58,10 +58,6 @@ const FIRST_LOOKAHEAD: usize = 128 << 10;
 const MIN_LOOKAHEAD: usize = 64 << 10;
 const LOOKAHEAD: usize = 1 << 20;
 const MAX_ITEM: usize = 64 << 20;
-/// An adaptive scanner's first ask, before any block's length is known, and the least it asks
-/// for after (`Scanner::adaptive`)
-const FIRST_LOOKAHEAD: usize = 128 << 10;
-const MIN_LOOKAHEAD: usize = 64 << 10;
 
 pub struct Scanner<S> {
     src: S,

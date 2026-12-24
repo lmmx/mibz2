@@ -1358,12 +1358,6 @@ impl Source for ChannelSource<'_> {
                     self.buf.capacity()
                 );
             }
-            mark!(
-                Window,
-                crate::trace::NONE,
-                self.base + self.buf.len() as u64 - self.released,
-                self.buf.capacity() + self.seam.capacity() + self.next.capacity()
-            );
         }
         let i = (from - self.base) as usize;
         Ok((self.buf.get(i..).unwrap_or(&[]), self.eof))
