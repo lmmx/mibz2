@@ -6,7 +6,7 @@ from collections import defaultdict
 from statistics import median
 import sys
 
-from cost import (C1,HERE,P,PRICE,MODE,BASE_MS,PASS_OTHER,GOAL,WALL,
+from cost import (C1,HERE,P,MODE,BASE_MS,PASS_OTHER,
                   plan,post_edit,price,read,totals,wall,ns)
 
 
@@ -62,14 +62,17 @@ def breadth():
 
 
 def main(folder):
-    lock=(HERE/"LOCK").read_text().strip().split(",")
-    ref=post_edit([r for split in ("train","hold") for r in read(HERE/(split+".tsv")) if r["arm"] in lock])
+    arm={"A":"a+","B":"d+"}[folder]
+    src=HERE if folder=="A" else HERE/folder
+    valid=read(HERE/"train.tsv")+read(src/"hold.tsv")
+    ref=post_edit([r for r in valid if r["arm"] in ("id",arm)],
+                  HERE/"edits.tsv" if folder=="A" else src/"visits.tsv")
     for mode in ("default","jcc32"):
         times=read(HERE/folder/(mode+".tsv"))
         for part in ("train","hold","all"):
             def selected(r):
                 return part=="all" or r["split"]==part
-            score(folder+"/"+mode+"/"+part,list(filter(selected,ref)),list(filter(selected,times)))
+            score(folder+"/"+mode+"/"+part,list(filter(selected,ref)),list(filter(selected,times)),arm)
     breadth()
 
 

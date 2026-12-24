@@ -15,6 +15,7 @@ use std::{hint::black_box, time::Instant};
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let path = &args[1];
+    let choice = if args[2] == "zipper" { 1 } else { 7 };
     let data = std::fs::read(path).unwrap();
     let k = Kernels::detect();
     let mut scanner = Scanner::new(SliceSource(&data));
@@ -39,7 +40,8 @@ fn main() {
                 syms = b.syms;
                 continue;
             }
-            let reference = construct(recs, p as usize, ARMS[1]);
+            let reference = construct(recs, p as usize, ARMS[choice]);
+            assert!(reference.work.largest > 0 && ARMS[choice].arm.ends_with('+'));
             let counts = r.phrase_counts();
             assert_eq!(counts.iter().sum::<u32>() as usize, n);
             probe.setup(recs, n);

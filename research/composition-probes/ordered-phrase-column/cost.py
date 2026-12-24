@@ -157,8 +157,8 @@ def price(base, arm, events=None):
     )
 
 
-def post_edit(rows):
-    edits={(r["block"],r["arm"]):r for r in read(HERE/"edits.tsv")}
+def post_edit(rows, path=HERE/"edits.tsv"):
+    edits={(r["block"],r["arm"]):r for r in read(path)}
     def edit(r):
         if not r["route"].startswith("open_"):
             return r

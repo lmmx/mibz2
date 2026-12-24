@@ -1,5 +1,7 @@
 //! Standalone reference and cost interpreter. See replay.py.
 #![forbid(unsafe_code)]
+#[cfg(test)]
+mod direct;
 mod eliminate;
 mod oracle;
 mod phrase;

@@ -8,7 +8,12 @@ mkdir -p target
 work="$(mktemp -d "$PWD/target/zip.XXXXXXXX")"
 pin=1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b
 git archive "$pin" Cargo.toml Cargo.lock src examples benches tests | tar -x -C "$work"
-cp "$here/zipper.rs" "$work/src/zipper.rs"
+case "${1:-A}" in
+    A) kernel=zipper ;;
+    B) kernel=direct ;;
+    *) exit 2 ;;
+esac
+cp "$here/$kernel.rs" "$work/src/zipper.rs"
 cat "$here/slot.rs" >> "$work/src/open.rs"
 echo 'pub use open::PassProbe; pub mod zipper;' >> "$work/src/lib.rs"
 echo 'impl Runs {pub fn phrase_counts(&self)->&[u32;256]{&self.counts}}' >> "$work/src/runs.rs"
@@ -23,6 +28,6 @@ for mode in default jcc32; do
     (cd "$work" && cargo rustc --locked --release --lib --features moonshot -- "${flags[@]}")
     rustc -O --edition=2021 "$here/time.rs" --extern "mibz2=$CARGO_TARGET_DIR/release/libmibz2.rlib" \
         -L "dependency=$CARGO_TARGET_DIR/release/deps" -o "$work/probe"
-    taskset -c "${CPU:-2}" "$work/probe" corpora/wikidata.bz2 >"$work/$mode.tsv"
+    taskset -c "${CPU:-2}" "$work/probe" corpora/wikidata.bz2 "$kernel" >"$work/$mode.tsv"
     test "$(wc -l <"$work/$mode.tsv")" -eq 2797
 done

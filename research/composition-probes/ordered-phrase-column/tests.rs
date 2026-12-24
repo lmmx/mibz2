@@ -43,6 +43,28 @@ fn audit_column(l: &[u8], p: usize, parse: Parse) -> phrase::Column {
         });
         assert_eq!((idx, offset), (u.runs.len(), 0));
     }
+    if parse.arm == "d+" {
+        let mut z = crate::direct::Zipper::default();
+        let mut counts = [0u32; 256];
+        for &a in l {
+            counts[usize::from(a)] += 1;
+        }
+        z.build(&r, &counts, p as u32);
+        assert!(z.occupied()[0] <= l.len());
+        let mut idx = 0;
+        let mut offset = 0;
+        z.check(u.p, u.skip, |word, width| {
+            let run = u.runs[idx];
+            assert_eq!(word, u.words[run.id]);
+            offset += width;
+            assert!(offset <= run.width);
+            if offset == run.width {
+                offset = 0;
+                idx += 1;
+            }
+        });
+        assert_eq!((idx, offset), (u.runs.len(), 0));
+    }
     measure(&u);
     u
 }

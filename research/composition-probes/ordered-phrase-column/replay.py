@@ -98,8 +98,23 @@ def fixture():
     return path
 
 
+def rescue(binary,folder,arm):
+    rows=[]
+    for name in ("hold","guard","visits"):
+        pairs = CORPORA[1:] if name=="guard" else CORPORA[:1]
+        path=OUT/(folder+"-"+name+".tsv")
+        with path.open("wb") as f:
+            run(binary,"id,"+arm,name,*(x for pair in pairs for x in pair),stdout=f)
+        if name!="visits":
+            rows.extend(read(path))
+        assert path.read_bytes()==(HERE/folder/(name+".tsv")).read_bytes(),path
+    assert len(crosscheck(rows))==235
+
+
 def main(parts):
     os.environ.pop("QUICK", None)
+    if "B" in parts:
+        rescue(build(),"B","d+")
     if "test" in parts:
         test = build(True)
         run(test, "--nocapture", env=dict(os.environ,PHRASE_FIXTURE=str(fixture())))
