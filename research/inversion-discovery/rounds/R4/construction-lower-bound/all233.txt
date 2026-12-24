@@ -1,0 +1,17 @@
+blocks 233
+x1 sums: d2(R2 atoms) 1843064  steps 2668970  eq 986872  init 1802974  final 816102  bands 827858  strips 755021
+census r2E x1 1,831,217 -> bucket-spanning I-gap splits implied: 11847
+steps / d2(R2): pooled 1.4481  min 1.3148 p10 1.3866 med 1.4397 p90 1.5452 max 2.0314
+steps / r2E(census x1): pooled 1.4575
+pieces/steps 3.660 floors/steps 3.466 p8/steps 4.213
+d2/strips 2.441 d2/(strips+bands) 1.164  bands/d2 0.449
+lowest ratio blocks [(153, 1.3148), (190, 1.3413), (47, 1.3496), (157, 1.3566), (196, 1.3575)]
+highest ratio blocks [(56, 1.6597), (171, 1.6623), (52, 1.6807), (275, 1.7399), (270, 2.0314)]
+check 7 d_r2[0] own 8601 R2 record 8601 match | r2E own 8548 steps 12403
+check 57 d_r2[0] own 5715 R2 record 5715 match | r2E own 5650 steps 8783
+check 103 d_r2[0] own 8244 R2 record 8244 match | r2E own 8209 steps 11566
+check 160 d_r2[0] own 4301 R2 record 4301 match | r2E own 4241 steps 6254
+check 240 d_r2[0] own 8204 R2 record 8204 match | r2E own 8156 steps 11383
+check 277 d_r2[0] own 10979 R2 record 10979 match | r2E own 10909 steps 17182
+check 323 d_r2[0] own 7450 R2 record 7450 match | r2E own 7406 steps 10673
+check 405 d_r2[0] own 7649 R2 record 7649 match | r2E own 7593 steps 11217

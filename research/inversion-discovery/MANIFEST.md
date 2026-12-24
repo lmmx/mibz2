@@ -17,7 +17,7 @@ SHA-256 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915; Rust 1
 | R1 | cylinder-copies | rounds/R1/cylinder-copies.md | completed + checked | STOP sound (107.9 ms); real obstruction is source discovery/registration | file Replay |
 | R1 | compressed-permutation-ops | rounds/R1/compressed-permutation-ops.md | completed + checked | IMPOSSIBILITY confirmed in scope (116.31 ms) | file Replay |
 | R1 | literal-streaks; cut-orbit-copy-lengths | rounds/R1/*.md | completed + checked | literal-streaks STOP (parked by price); cut-orbit-copy-lengths STOP confirmed | file Replay |
-| R1 | phrase-end-ranks, group-motion-lcp | rounds/R1/*.md | running | - | wf_e449f4f1-b7f |
+| R1 | phrase-end-ranks; group-motion-lcp | rounds/R1/*.md | completed (+ phrase-end check) | phrase-end-ranks IMPOSSIBILITY scoped (forced selects 17.4 > 11.07 for 10 GB/s; check: STOP sound, direct-mode exclusion weak); group-motion-lcp CONDITIONAL V5-D direct only under A1 (check running) | file Replay |
 | R2 | cut-orbit-bands | rounds/R2/cut-orbit-bands.md | completed, check running | CONDITIONAL: exact backward tower (9.77M pieces, 6.04M events), Tier B 33.86 vs 39.79 only under A1-A4; P9 realisation evidence weighs against A1/A4 | file Replay |
 | R2 | identifier-core | rounds/R2/identifier-core.md | completed | STOP (class decomposition; D2 two-phase nets -6.42 opt / +9.59 meas vs -8.05 bar; ceiling <= 15.9-22.8 ms) | file Replay |
 | R2 | settle-algebra | rounds/R2/settle-algebra.md | completed + checked | check: exactness confirmed (LAM >= 15), two uncharged items -> STOP on par_fused | checks/settle-algebra.md |
@@ -25,6 +25,7 @@ SHA-256 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915; Rust 1
 | R2 | lex-phrase-starts | rounds/R2/lex-phrase-starts.md | running | - | wf_67d523ed-81e |
 | R3 | forward-band-sim (P8 formalised + variants), pass1-without-arena, adaptive-retained-set, post-p8-residual | rounds/R3/*.md | running | - | wf_53b7efce-388 |
 | R4 | construction-lower-bound, offset-rule-visits, lyndon-thin-predictor, simd-realisation, word-dag, feasibility-envelope | rounds/R4/*.md | running | - | wf_ee2d5776-86d |
+| R5 | qfree-consumer (inverse-G wiring / Q-free chase), two-coordinate-induction (G,Q), parse-vs-ranks, i9-residency-repricing, band-record-floor | rounds/R5/*.md | running | - | wf_eac867c2-b87 |
 | P | P1-P3 Open breakdown, row-space copy bound (r-bounded), v ~ z | principal/notes.md | completed | bounds (read-only analysis) | notes |
 | P | P4 W2-a rule-only LIMIT knee | principal/notes.md | completed | REJECTED at cost bound (LIMIT 4 +5.7 ms, LIMIT 2 +31 ms at Rauzy prices) | notes |
 | P | P5 locality duality; P6 identifier floor | principal/notes.md | completed | bounds: copy prize <= ~25 ms net (>= 64 B phrases); identifier floor constant-factor | notes |

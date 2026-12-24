@@ -222,6 +222,14 @@ def analyse(i, do_sa=True):
     h2 = np.zeros(nb, np.uint64)
     np.add.at(h1, bi, (wbytes.astype(np.uint64) + np.uint64(1)) * (np.uint64(1000003) ** off.astype(np.uint64)))
     np.add.at(h2, bi, (wbytes.astype(np.uint64) + np.uint64(7)) * (np.uint64(998244353) ** off.astype(np.uint64)))
+    MULT = np.uint64(0x9E3779B97F4A7C15)
+    maxk = int(wl.max())
+    powM = np.ones(maxk + 1, np.uint64)
+    with np.errstate(over="ignore"):
+        for e in range(1, maxk + 1):
+            powM[e] = powM[e - 1] * MULT
+    hT = np.zeros(nb, np.uint64)
+    np.add.at(hT, bi, (wbytes.astype(np.uint64) + np.uint64(1)) * powM[(wl[bi] - 1 - off)])
     keyC = bands[:, 3] * (1 << 32) + band_cid
     _, invC = np.unique(keyC, return_inverse=True)
     keyH = np.stack([wl.astype(np.uint64), h1, h2], 1)
@@ -391,6 +399,8 @@ def analyse(i, do_sa=True):
         fst[kk_] = 0
     qS = np.full(len(qa), -1, np.int64)  # component (strip) holding the piece rows; -1 at step 0
     qparent_fn = np.zeros(len(qa), bool)
+    qh = np.zeros(len(qa), np.uint64)
+    fhash = []
     lv_par, lv_bands, lv_ev, lv_srch = [], [], [], []
     fst["fwd_sync_intervals"] = 0
     while len(qa):
@@ -398,11 +408,14 @@ def analyse(i, do_sa=True):
         fst["fwd_pieces"] += k
         if fstep > 0:
             fst["fwd_floors"] += k
+            fst["fwd_floor_width_sum"] = fst.get("fwd_floor_width_sum", 0) + int(qw.sum())
             qS = np.searchsorted(cstart, qa, side="right") - 1
             nst = fn_c[qS]
             fst["fwd_nested_pieces"] += int(nst.sum())
             fst["fwd_searches"] += int((~nst).sum())
             sp_ = fspan_c[qS[~nst]]
+            fst["fwd_walk_searches"] = fst.get("fwd_walk_searches", 0) + int((~nst).sum())
+            fst["fwd_span_gt16"] = fst.get("fwd_span_gt16", 0) + int((sp_ > 16).sum())
             fst["fwd_log2"] += int(np.ceil(np.log2(np.maximum(sp_, 1))).sum())
             fst["fwd_log16"] += int(np.ceil(np.log2(np.maximum(sp_, 1)) / 4).sum())
             fst["fwd_jumps"] += int((nst & ~qparent_fn).sum())
@@ -434,15 +447,29 @@ def analyse(i, do_sa=True):
         kc, nk = level_ids(key)
         fst["fwd_content_nodes"] += nk
         fst["fwd_content_intervals"] += merge_count(kc, os_, oe_ - os_)
+        hh = qh[rep] * MULT + (byte_now.astype(np.uint64) + np.uint64(1))
         isroot = seg_isroot[sg]
         Dsub = qD[rep] + (os_ - qa[rep])
         bR = np.flatnonzero(isroot)
+        fhash.append(hh[bR])
         fbands.append(np.stack([Dsub[bR], seg_tgt[sg[bR]] + (os_[bR] - seg_a[sg[bR]]),
                                 oe_[bR] - os_[bR], np.full(len(bR), fstep, np.int64)], 1))
         if fstep == 0:
             fst["fwd_rblock_overlaps"] += tot
         lv_bands.append(np.bincount(rep[bR], minlength=k))
         cS = np.flatnonzero(~isroot)
+        # lane accounting: a lane start = child entering a lane from an R-block (step 0) or a pushed sibling
+        nstripc = np.bincount(rep[cS], minlength=k)
+        if fstep == 0:
+            fst["lane_starts"] = fst.get("lane_starts", 0) + len(cS)
+        else:
+            fst["lane_starts"] = fst.get("lane_starts", 0) + int(np.maximum(nstripc - 1, 0).sum())
+            single_root = (cnt == 1) & seg_isroot[first]
+            fst["fwd_walk_multi"] = fst.get("fwd_walk_multi", 0) + int((cnt > 1).sum())
+            fst["fwd_walk_overlaps_multi"] = fst.get("fwd_walk_overlaps_multi", 0) + int(cnt[cnt > 1].sum())
+            fst["lane_band_exits"] = fst.get("lane_band_exits", 0) + int(single_root.sum())
+            fst["scalar_root_overlaps"] = fst.get("scalar_root_overlaps", 0) + int(
+                (np.bincount(rep[bR], minlength=k) * (cnt > 1)).sum())
         lv_par.append(rep[cS])
         sgS = sg[cS]
         par_fn = fn_c[qS[rep[cS]]] if fstep > 0 else np.zeros(len(cS), bool)
@@ -450,11 +477,16 @@ def analyse(i, do_sa=True):
         qw = oe_[cS] - os_[cS]
         qD = Dsub[cS]
         qc = kc[cS]
+        qh = hh[cS]
         qparent_fn = par_fn
         fstep += 1
     fbands = np.concatenate(fbands)
+    fhash = np.concatenate(fhash)
     o = np.argsort(fbands[:, 0], kind="stable")
     fbands = fbands[o]
+    fhash = fhash[o]
+    fst["fwd_words_ok"] = bool(len(fhash) == nb and (fhash == hT).all())
+    fst["fwd_floor_widths_eq_thick"] = bool(fst.get("fwd_floor_width_sum", 0) == n - m)
     fst["fwd_bands"] = len(fbands)
     fst["fwd_eq_bwd_bands"] = bool(len(fbands) == nb and (fbands == bands).all())
     fst["fwd_max_step"] = fstep - 1

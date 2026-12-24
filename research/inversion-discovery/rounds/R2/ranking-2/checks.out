@@ -1,0 +1,39 @@
+== A. Open at its own 10T floors (prices.md s3 floor column, i9f:80-264) vs 10 GB/s caps (prices.md s2)
+  pass1           17.38
+  arena            5.88
+  elim            14.23
+  seal             4.90
+  wire             5.71
+  chase           24.79
+  spell_settle    31.46
+  Runs->Output at floors 104.35 vs cap 119.16 (stage 188.90)  headroom +14.81
+  ThinQ+Strips->Output   86.96 vs cap 85.76  headroom -1.20
+  ThinQ+Bands->Output    61.96 vs cap 37.91  headroom -24.05
+  Links->Output          56.24 vs cap 28.92  headroom -27.32
+== B. Links->Output 10 GB/s floor for ANY body that keeps Open's frame
+  D1 13.85 + identifier visits x rand_hop_mlp_open_l2 1T 1.15 (i9p:4961) = 27.04 vs cap 28.92 -> room +1.88 ms for 15.1M other visits
+  D1 13.85 + identifier visits x 10T 1.33 = 29.10 vs cap 28.92 -> room -0.18 ms for 15.1M other visits
+  oracle-price-list row 1c: free LZ77 oracle in Open's frame A_10 = -5.17 (never 10 GB/s)
+== C. Shipped-elimination repricing (elim_step_l2_prod 6.19 vs elim_step_l2_v6 4.5, 10T excl. put; i9p:5012-5019)
+  stage elim 29.351: prod steps 16.52 + implied puts 12.83 (7.79 ns/put)
+  shipped V6b estimate 24.84 ms  (delta -4.51)
+  Strips->Bands replaced: stale 47.84 / V6-repriced 43.33; bar budget 39.79 / 35.28
+== D. cut-orbit-bands bodies (x1 ms pf)
+  candidate Tier B (A1-A4)                  33.86  vs stale budget 39.79:  +5.93 | vs V6 budget 35.28:  +1.42 | saving vs V6-repriced Open  +9.47
+  check fused+C4 central                    38.59  vs stale budget 39.79:  +1.20 | vs V6 budget 35.28:  -3.31 | saving vs V6-repriced Open  +4.74
+  check range high                          42.74  vs stale budget 39.79:  -2.95 | vs V6 budget 35.28:  -7.46 | saving vs V6-repriced Open  +0.59
+  P9.3 2.85 ns/RS event (+C1,C2,C3) lo      38.54  vs stale budget 39.79:  +1.25 | vs V6 budget 35.28:  -3.26 | saving vs V6-repriced Open  +4.79
+  P9.3 hi                                   40.04  vs stale budget 39.79:  -0.25 | vs V6 budget 35.28:  -4.76 | saving vs V6-repriced Open  +3.29
+  check central + 2nd per-band exit         41.61  vs stale budget 39.79:  -1.82 | vs V6 budget 35.28:  -6.33 | saving vs V6-repriced Open  +1.72
+  P9.3 hi + 2nd per-band exit               43.06  vs stale budget 39.79:  -3.27 | vs V6 budget 35.28:  -7.78 | saving vs V6-repriced Open  +0.27
+  Open at its floors (arena+elim+seal) 25.01
+== E. literal-streaks re-credit (literal spell 0.48 word_copy_le16 i9p:4975 / 0.67 C6 VM+icpt, reject-only)
+  spell 0.48: saved 11.44 - construction 10.36 = net +1.08 (bar 8.05)
+  spell 0.67: saved 12.58 - construction 10.36 = net +2.22 (bar 8.05)
+  spell 1.121: saved 15.27 - construction 10.36 = net +4.91 (bar 8.05)
+== F. lyndon C-thin removed-visit credit (class mix measured by cthin_class.py: lit .801 inl .166 long .033)
+  low: credit 2.43 ns/removed visit (vs 3.38 average)
+  high: credit 2.96 ns/removed visit (vs 3.38 average)
+== G. Sum of R1/R2 levers that survive any check (upper ends; tower and arena fusion are exclusive)
+  upper ends: {'tower': 15.030000000000001, 'settle': 7.44, 'identifier_D2': 6.89, 'literal_streaks': 4.91, 'lyndon_cthin_oracle': 9.75, 'orbit_lazy': 13.5, 'group_motion_pf': 7.59} sum 65.11 vs 69.74
+  skeptical centrals: {'tower': 4.74, 'settle': 3.43, 'identifier_D2': 2.18, 'literal_streaks': 1.08} sum 11.43

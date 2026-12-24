@@ -11,9 +11,9 @@ core Lean. Raw outputs and scripts are in `rounds/R3/forward-band-sim/`.
 - The forward interval tower (FT) is a new variant: depth-first splitting of whole domain gaps at F-piece ends,
   with rigid chains precomposed. It is exact on 40/40 blocks and on 9,000 synthetic columns, 5,530 of which have
   R-free cycles.
-- FT needs 2.55M events x1 below its roots: 0.95x Open's elimination steps and 0.42x R2's backward-tower events.
-  With root events (0.52M) and split remainders re-looked-up (0.30M), its kernel runs 3.37M events, 1.26x Open's
-  steps.
+- FT needs 2.55M events x1 below its roots, 0.95x Open's elimination steps. With root events (0.52M) and split
+  remainders re-looked-up (0.30M), its kernel runs 3.37M events. That is 1.26x Open's steps and 0.56x R2's
+  backward-tower events (6.04M, roots included).
 - FT has no arena, no Rauzy elimination, no word puts and no seal.
 - At the conditional event price A-ev (one Open elimination step excluding put, 6.19 ns), Tier B is 37.64 ms
   against the 39.79 budget. The margin is 2.15 ms (0.27 bar) and the saving against Open is 10.20 ms.
@@ -205,11 +205,13 @@ marked exact.
 | FT leaves = non-literal bands | 63,797 | 368,867 (262,001 short + 106,866 long; exact) |
 | F-pieces / R-blocks / rigid fragments | 221,720 / 89,650 / 101,150 of 132,070 (76.6%) | 1,299,633 / 544,612 (exact) / 0.578M |
 | max pending stack / max depth / longest root | 26 nodes / 8,692 B / 4,833 events | |
+| lookup window (V0 branching lookups, 40 blocks) | idx6 (n/64): scan 0 78.4%, >= 8 0.000%; idx7: >= 8 0.029%; idx8: >= 8 1.46%; move-structure scan from first[f]: >= 9 on 19.75% | idx6 needs no balancing |
 | suffix memo (V0) | perfect memo saves 18.4% of steps, single-slot 8.2% | rejected: a memo write per step |
 | distinct long words / long bands | 0.611 | dedup is a memory saving only |
 
 **Sharing.** FT shares 50.5% of the per-band spelling steps: 5.57M internal nodes against 11.24M steps. R2's
-backward tower shares 17.7% (9.25M floors), and its compressed events number 6.04M against FT's 2.55M + 0.52M.
+backward tower shares 17.7% (9.25M floors), and its compressed events (roots included) number 6.04M against FT's
+3.37M kernel events (2.55M below the roots).
 Prefix sharing from the domain side is about 3x suffix sharing from the image side (`prefix8.jsonl`: -48%
 against V1 on 16 blocks).
 

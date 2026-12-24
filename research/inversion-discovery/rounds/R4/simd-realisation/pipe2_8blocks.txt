@@ -1,0 +1,6 @@
+groups 1 (lanes 8) window 1: useful 423,681 paid 819,024 waste 0.9331
+groups 1 (lanes 8) window 2: useful 423,681 paid 558,672 waste 0.3186
+groups 1 (lanes 8) window 3: useful 423,681 paid 486,992 waste 0.1494
+groups 2 (lanes 16) window 1: useful 423,681 paid 1,102,936 waste 1.6032
+groups 2 (lanes 16) window 2: useful 423,681 paid 861,576 waste 1.0335
+groups 2 (lanes 16) window 3: useful 423,681 paid 679,992 waste 0.6050

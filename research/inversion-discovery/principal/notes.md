@@ -311,3 +311,16 @@ simulation only):
 - Open's emission walk already runs 4 lanes from 16 tagged rows of the retained cycle (`src/open/lanes.rs`), so
   "parallel list decomposition with sparse anchors" for the chase is already shipped. A new visit-side
   mechanism must change the visit count or the per-visit work, not add MLP.
+
+**P10 addendum: does the VM verdict transfer to the i9's 256 KiB L2?** Cachegrind with I1/D1 32 KiB 8-way and LL =
+L2 256 KiB 4-way (i9-10900K-like), `lane check CORPUS prb 12` (12 blocks, Open + prb in one run):
+
+| stage | D1 misses (rd+wr) | L2 misses (rd+wr) |
+|---|---:|---:|
+| Open elimination + seal (`finish_with`, `induced_out_scratch_flat`) | 262,422 | 65,603 |
+| `simulate_prb` | 186,119 | 76,619 |
+
+The window table is 186 KB/block; the naive balancer's sorts show 187,584 L2 misses and are an artefact.
+Prefix reuse has no hidden L2 advantage on the i9: about the same number of L2 misses as Open's replaced
+construction. The VM-relative STOP transfers. Raw output: scratch cachegrind file (not kept); replay with
+`valgrind --tool=cachegrind --cache-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,4,64 ./target/release/lane check CORPUS prb 12`.

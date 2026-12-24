@@ -1,6 +1,15 @@
 # R4 construction-lower-bound: a lower bound on band-construction events across all construction orders
 
-Status: SKELETON (2026-12-24, worker R4 "construction-lower-bound"). Build-free.
+Status: IN PROGRESS (2026-12-24, worker R4 "construction-lower-bound"). Build-free.
+
+Checkpoint 1 (counts landed): junction bound d_2 = r2E (rauzy-census formula) = Open's distinct junctions on 8/8 fresh
+blocks (7, 57, 103, 160 fit; 240, 277, 323, 405 held-out); Open steps / bound = 1.396-1.575 (pooled 1.4735); Open's
+excess = duplicate junction creations exactly; delta-bound max_k d_k/(k-1) peaks at k = 2 on every block;
+simulation subclass (forward trie) >= 1.92x Open steps, tower 3.45x, P8 4.16x. Raw: construction-lower-bound/fresh8.jsonl.
+Checkpoint 2: all 233 blocks from existing records (R2 overlay = d_2 with bucket-split roots; block-costs steps):
+steps/d_2 min 1.315, median 1.440, p90 1.545, max 2.031 (block 270), pooled 1.448 (1.4575 vs census r2E 1,831,217).
+Private-junction refinement (root of each final word must sit on a junction no other final word uses, else a
+duplicate): LB = d_2 + ceil(B0/2), B0 = 2,545 of 28,616 final nodes on fresh 8 -> +2.1%; steps/LB 1.443.
 
 ## Question
 

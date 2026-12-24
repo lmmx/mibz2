@@ -19,14 +19,17 @@ keys = ["open_steps", "band_floors", "band_word_bytes", "bands", "n_strips", "n_
         "strips_nested_fwd", "strips_nested_fwd_root", "strips_nested_bwd", "fwd_cutlist_entries",
         "bwd_cutlist_entries", "distinct_words", "distinct_word_bytes", "suffix_maximal_bytes",
         "distinct_long_bytes", "open_put_bytes", "open_puts", "sa_rows_total", "z_rows_total", "sa_exact_nodes",
-        "sa_nodes", "max_depth"]
+        "sa_nodes", "max_depth", "fwd_overlaps_multi", "fwd_chain_len_sum", "fwd_chain_len_max", "fwd_chain_len_le16",
+        "fwd_chain_len_le32", "unary_pieces", "fwd_walk_searches", "fwd_span_gt16", "fwd_walk_multi",
+        "fwd_walk_overlaps_multi", "lane_starts", "lane_band_exits", "scalar_root_overlaps", "bands_literal"]
 print("blocks:", [d["id"] for d in rows])
-flags = all(d["fwd_eq_bwd_bands"] and d["bands_eq_open"] and d["content_eq_word_partition"] for d in rows)
+flags = all(d["fwd_eq_bwd_bands"] and d["bands_eq_open"] and d["content_eq_word_partition"] and d.get("fwd_ok_map", False)
+            and d.get("fwd_ok_len", False) and d.get("fwd_ok_tile", False) for d in rows)
 print("exact flags (fwd bands == bwd bands, bands == Open count, content partition == word partition):", flags)
 tot = {}
 for k in keys:
     v = [d[k] for d in rows if k in d]
-    tot[k] = sum(v) if k != "max_depth" else max(v)
+    tot[k] = sum(v) if k not in ("max_depth", "fwd_chain_len_max") else max(v)
     n_ = len(v)
     print(f"{k:28s} {tot[k]:>12,}  (blocks {n_})")
 den = tot["band_floors"]
@@ -50,8 +53,16 @@ for k, anchor in [("fwd_pieces", "pieces"), ("fwd_floors", "floors"), ("fwd_even
                   ("fwd_content_nodes", "band_floors"), ("content_compacted", "bands"), ("fwd_rblock_overlaps", "n_rblocks"),
                   ("fwd_sync_intervals", "floors"), ("fwd_cutlist_entries", "n_strips"), ("strips_nested_fwd", "n_strips"),
                   ("distinct_word_bytes", "band_word_bytes"), ("suffix_maximal_bytes", "band_word_bytes"),
-                  ("content_intervals", "pieces")]:
+                  ("content_intervals", "pieces"), ("fwd_overlaps_multi", "pieces"), ("fwd_chain_len_sum", "n_strips"),
+                  ("fwd_walk_searches", "open_steps"), ("fwd_span_gt16", "open_steps"), ("fwd_walk_multi", "bands"),
+                  ("fwd_walk_overlaps_multi", "bands"), ("lane_starts", "bands"), ("lane_band_exits", "bands"),
+                  ("scalar_root_overlaps", "bands")]:
     v = tot[k] / tot[anchor] * R2X1[anchor]
     proj[k] = v
     print(f"{k:24s} ~ {v:>14,.0f}   ({tot[k]:,} x {R2X1[anchor]:,}/{tot[anchor]:,})")
+proj["fwd_split_children"] = proj["fwd_overlaps_multi"] - proj["fwd_multi"]
+print(f"{'fwd_split_children':24s} ~ {proj['fwd_split_children']:>14,.0f}   (overlaps in multi-overlap pieces - multi pieces)")
+proj["overlay_pieces"] = proj["fwd_rblock_overlaps"] + proj["strips_nested_fwd"] + proj["fwd_cutlist_entries"]
+print(f"{'overlay_pieces':24s} ~ {proj['overlay_pieces']:>14,.0f}   (R-block x F-segment + fn strips + non-fn cut entries)")
+out = sys.argv[0].replace("agg.py", "agg.json") if len(sys.argv) > 1 else "agg.json"
 json.dump(dict(blocks=[d["id"] for d in rows], totals=tot, x1=proj), open("agg.json", "w"), indent=1)

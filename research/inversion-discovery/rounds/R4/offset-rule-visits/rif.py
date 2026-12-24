@@ -124,7 +124,7 @@ def analyse(i, replay=True):
         rem_t = np.flatnonzero(~keep_t)
         r["removed_near4096"] = round(float((gap_all[rem_t] <= 4096).mean()), 4) if len(rem_t) else None
         # distinct composite words by content (dictionary dedup potential)
-        if replay and wmin in (2, 4):
+        if replay and wmin in (2, 4, 8):
             H = C.Hasher(b.T)
             tf = Tr.t[a_k[fused]]
             hk = H.seg(tf, ell_s[fused])

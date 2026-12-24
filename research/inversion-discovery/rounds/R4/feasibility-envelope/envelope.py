@@ -162,7 +162,16 @@ for name, nav, tour in classes:
     print(f"  {name}: nav {nav} + consumer {K} + front {front if tour else 0:.2f} = {tot:.2f} -> {'EXCLUDED' if tot > CAP else 'not excluded'}"
           f" (margin {CAP - tot:+.2f}; pessimistic consumer {totp:.2f})")
     cl.append(dict(cls=name, nav=nav, total=tot, total_pess=totp, excluded=tot > CAP))
-res["F2"] = dict(A10=A10, A10p=A10p, A10_di=A10_di, LB_F=LB_F2, LB_F_l3=LB_F2_l3, front=front, classes=cl)
+# floor-priced consumer: settle at the CRC floor instead of the fused 14.66; front at the pass1 hard floor 3.97 cyc/run
+K_floor = K_copy + D1_crc + D1_reads
+front_floor = thin * 3.97 / GHZ10 / 1e6
+print(f"floor-priced variant: consumer {K_floor:.2f} (copies {K_copy} at measured primitives + CRC floor + reads), front {front_floor:.2f} (pass1 hard floor 3.97 cyc/run)")
+for c, (name, nav, tour) in zip(cl, classes):
+    tf = nav + K_floor + (front_floor if tour else 0.0)
+    c["total_floor"] = tf
+    print(f"  {name}: {tf:.2f} -> {'EXCLUDED' if tf > CAP else 'not excluded'} (margin {CAP - tf:+.2f})")
+res["F2"] = dict(A10=A10, A10p=A10p, A10_di=A10_di, LB_F=LB_F2, LB_F_l3=LB_F2_l3, front=front, front_floor=front_floor,
+                 K_floor=K_floor, classes=cl)
 
 # Open-frame hybrid (Links->Output frame, OPL row 1c) at stage prices and at floors
 hdr("F2 hybrid in Open's frame (pass1..wire kept)")

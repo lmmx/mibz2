@@ -21,6 +21,7 @@ from bound import prep  # noqa: E402
 VV, KC, C0 = 3.38, 9.4, 23.4
 GATE_NS = 0.175
 LOOKUP = 2.85
+MERGE = 0.282
 INF = 10 ** 9
 ARMPC = {'lf1.43': 1.43, 'lf2.85': 2.85, 'lf7.9': 7.9, 'bs': None}
 ORACLE_KEY = {'lf1.43': 'lf1.43', 'lf2.85': 'lf2.85', 'lf7.9': 'lf7.9', 'bs': 'bs5.7'}
@@ -66,7 +67,9 @@ def run(z, pol, arm, st):
     fr = (w - 1) / w
     gated = (w >= WLO) & ~z['pin']
     if arm == 'bs':
-        walk = LOOKUP * (2 * kst + np.where(abandoned, 0, 1))
+        # first band step: I-order merge against sealed bands (0.282 ns, map/prices.md s5 cmp32_avx2) + D->run
+        # lookup; later band steps 2 lookups; a natural end costs one more lookup (split seen); kret = 0: merge only
+        walk = np.where(kst >= 1, MERGE + LOOKUP * (2 * kst - 1 + np.where(abandoned, 0, 1)), MERGE)
     else:
         walk = ARMPC[arm] * sstar
     walk_ns = float(walk[gated].sum())

@@ -19,7 +19,8 @@ from core import M_X1  # noqa: E402
 
 MERGE_NS = 0.282
 # arm key, PCMIN (cheapest rejection of a gated non-oracle group)
-ARMS = {'lf1.43': 1.43, 'lf2.85': 2.85, 'lf5.4': 5.4, 'lf7.9': 7.9, 'bs5.7': 2.85}
+ARMS = {'lf1.43': 1.43, 'lf2.85': 2.85, 'lf5.4': 5.4, 'lf7.9': 7.9, 'bs5.7': 2.85,
+        'lf1.43p': 1.43, 'lf2.85p': 2.85, 'lf5.4p': 5.4, 'lf7.9p': 7.9}
 
 
 def s1(z):
@@ -33,9 +34,9 @@ FAM = {
     'w x nb': (lambda z: z['w'] * 4 + cls_nb(z), None, None),
     'w x dprev': (lambda z: z['w'] * 8 + cls_dprev(z['dprev']), None, None),
     'w x byte x dprev': (lambda z: (z['w'] * 256 + z['c']) * 8 + cls_dprev(z['dprev']), None, None),
-    'w x step1 (paid PC)': (lambda z: z['w'] * 4 + s1(z), 'PC', ('lf1.43', 'lf2.85', 'lf5.4', 'lf7.9')),
+    'w x step1 (paid PC)': (lambda z: z['w'] * 4 + s1(z), 'PC', ('lf1.43', 'lf2.85', 'lf5.4', 'lf7.9', 'lf1.43p', 'lf2.85p', 'lf5.4p', 'lf7.9p')),
     'w x byte x step1 (paid PC)': (lambda z: (z['w'] * 256 + z['c']) * 4 + s1(z), 'PC',
-                                   ('lf1.43', 'lf2.85', 'lf5.4', 'lf7.9')),
+                                   ('lf1.43', 'lf2.85', 'lf5.4', 'lf7.9', 'lf1.43p', 'lf2.85p', 'lf5.4p', 'lf7.9p')),
     'w x bs1 (paid merge)': (lambda z: z['w'] * 4 + (z['kret'] >= 1).astype(int), MERGE_NS, ('bs5.7',)),
     'w x byte x bs1 (paid merge)': (lambda z: (z['w'] * 256 + z['c']) * 4 + (z['kret'] >= 1).astype(int),
                                     MERGE_NS, ('bs5.7',)),

@@ -1,0 +1,1 @@
+{"sigma": 3, "n": [1, 8], "limits": [1, 2], "cases": 147624, "multi_cycle": 128214, "p_in_thick": 51396, "reused": 23730, "steps": 224988, "term": 1152, "own": 201258, "bands": 463016, "fail": 0, "sec": 45.3}

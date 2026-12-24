@@ -18,7 +18,9 @@ import sys
 import numpy as np
 
 sys.path.insert(0, '/home/user/mibz2/research/inversion-discovery/rounds/R4/lyndon-thin-predictor')
-from core import greedy, B, M_X1  # noqa: E402
+from core import greedy, prefix_oracle, B, M_X1  # noqa: E402
+import os
+PREFIX = os.environ.get('PREFIX', '1') == '1'
 
 VV, KC = 3.38, 9.4
 GATE_NS = 0.175      # map/prices.md s5 cmp8_ssse3 0.175 ns/run, one fused compare per thin run (w 2-16)
@@ -50,6 +52,10 @@ def prep(d, i):
         cv = np.zeros(len(w))
         cv[acc] = con
         z['contrib'][kind + str(pc)] = cv
+        if PREFIX:
+            z['contrib'][kind + str(pc) + 'p'] = prefix_oracle(int(z['n']), z['cand'], w, z['ell'], z['kret'],
+                                                               z['pin'], z['GG'], z['RR'], z['TT'], kind, pc,
+                                                               VV, KC, 23.4)
     return z
 
 

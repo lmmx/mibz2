@@ -1,0 +1,4 @@
+fit [22, 75, 160, 186, 9, 63, 143, 202] -> held [240, 280, 333, 411, 252, 297, 369, 421]: chosen widths [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], cells 67
+UB (band-space first-step information, perfect discrimination after ONE more band step): fit 4.86, held 4.04 ms x233 (bar 8.05); held oracle 14.58
+two-stage (merge info, then first-landing info; perfect discrimination after one more band step): fit 5.31, held 3.78 (in-sample held 6.20) ms x233; stage-1 cells 36, stage-2 cells 55
+perfect discrimination right after the first landing lookup (no further step): fit 8.40, held 8.57 ms x233

@@ -112,64 +112,76 @@ class Col:
         return bisect.bisect_right(self.pstart, y) - 1
 
 
-def simulate(col: Col, reuse=False, term_reuse=False, seg_starts=None, record_path=False):
+def simulate(col: Col, reuse=False, term_reuse=False, seg_starts=None, per_band=False):
     """Return (bands, counters). bands: list of (x, dr, word(bytes), byte_a, Istart).
-    seg_starts: optional sorted list of rows at which the cache is dropped (lane = row segment)."""
+    reuse: candidate's prefix reuse over strip steps. term_reuse: also reuse the terminal LFR lookup when the whole
+    cached path is reused (principal's native variant). seg_starts: sorted rows where a new lane segment begins
+    (cache dropped at the first band starting at or after each)."""
     pieces = col.pieces
     pstart = col.pstart
     bands = []
     ctr = dict(bands=0, steps=0, own=0, reused=0, lookups=0, bands_reuse=0, bands_full=0, term_reused=0,
-               scan_entries=0, adj_reused=0, gap_reused=0, cache_writes=0, word_bytes=0)
-    # cache of previous band (relative to its LAST row): lists P (rows), MU (margins), BY (bytes at y_{i-1}..)
+               scan_entries=0, adj_reused=0, gap_reused=0, cache_new=0, cache_shift=0, word_bytes=0,
+               reuse_r_hist={}, fresh_lane=0)
+    pb = [] if per_band else None
     cP, cMU, cBY = [], [], []
-    c_last = None          # xl of the cached band
-    c_term = None          # (lfr margin rel. to xl, byte, Istart rel) of cached terminal
-    c_w = 0
-    seg_set = set(seg_starts) if seg_starts else set()
+    c_last = None          # last row xl of the cached band
+    c_w = 0                # cached band's word length
+    c_term = None          # (terminal margin rel. to xl, byte, successor I-start of xl)
+    segs = list(seg_starts) if seg_starts else []
+    si = 0
     for (cs, ce) in col.comps:
         x = cs
         while x <= ce:
-            if x in seg_set:
-                cP, cMU, cBY, c_last, c_term, c_w = [], [], [], None, None, 0
+            while si < len(segs) and x >= segs[si]:
+                cP, cMU, cBY, c_last, c_w, c_term = [], [], [], None, 0, None
+                si += 1
+                ctr['fresh_lane'] += 1
+            lk0 = ctr['lookups']
             word = []
-            margins = []          # margins at steps i = 1.. (rel. to this band's x)
+            margins = []               # margins at steps i = 1.. (relative to this band's first row x)
             path = [x]
             dmin = ce - x
             r = 0
             done = False
-            if reuse and c_last is not None and c_w >= 1:
+            tmargin = None
+            I = None
+            a = None
+            if reuse and c_last is not None:
                 g = x - c_last
-                # j* scan over cached margins mu_1..mu_{w_B-1}
-                jstar = c_w            # default: no failing entry among cached steps
+                jstar = c_w
                 scanned = 0
                 for i in range(1, c_w):
                     scanned += 1
                     if cMU[i - 1] < g:
                         jstar = i
                         break
-                ctr['scan_entries'] += scanned + 1
                 r = jstar - 1
+                ctr['scan_entries'] += scanned
+                h = ctr['reuse_r_hist']
+                key = 'full' if (r == c_w - 1 and c_w > 1) else ('0' if r == 0 else 'part')
+                h[key] = h.get(key, 0) + 1
                 if r > 0:
                     ctr['bands_reuse'] += 1
                     ctr['reused'] += r
-                    if g == 1:
-                        ctr['adj_reused'] += r
-                    else:
-                        ctr['gap_reused'] += r
-                    word = cBY[:r]
+                    ctr['adj_reused' if g == 1 else 'gap_reused'] += r
+                    word = list(cBY[:r])
                     for i in range(1, r + 1):
                         margins.append(cMU[i - 1] - g)
                         path.append(cP[i - 1] + g)
                         dmin = min(dmin, cMU[i - 1] - g)
                     if r == c_w - 1:
                         ctr['bands_full'] += 1
-                        if term_reuse and c_term is not None and c_term[0] - g >= 0:
-                            # terminal in the same LFR block: same word, successor shifted by g
-                            ctr['term_reused'] += 1
-                            dmin = min(dmin, c_term[0] - g)
-                            word = word + [c_term[1]]
-                            a, I = c_term[1], c_term[2] + g
-                            done = True
+                if term_reuse and r == c_w - 1 and c_term is not None:
+                    ctr['scan_entries'] += 1
+                    if c_term[0] - g >= 0:
+                        ctr['term_reused'] += 1
+                        tmargin = c_term[0] - g
+                        dmin = min(dmin, tmargin)
+                        a = c_term[1]
+                        word.append(a)
+                        I = c_term[2] + g
+                        done = True
             y = path[-1]
             if not done:
                 while True:
@@ -180,8 +192,8 @@ def simulate(col: Col, reuse=False, term_reuse=False, seg_starts=None, record_pa
                         a, ib = d
                         word.append(a)
                         I = ib + (y - f0)
-                        dmin = min(dmin, f1 - y)
-                        term_margin_abs = f1 - y
+                        tmargin = f1 - y
+                        dmin = min(dmin, tmargin)
                         break
                     s, c = d
                     word.append(c)
@@ -196,24 +208,21 @@ def simulate(col: Col, reuse=False, term_reuse=False, seg_starts=None, record_pa
             ctr['bands'] += 1
             ctr['word_bytes'] += w
             bands.append((x, dmin, bytes(word), a, I))
-            # new cache, relative to xl = x + dmin
+            if pb is not None:
+                pb.append((x, w, r, ctr['lookups'] - lk0, int(done)))
             xl = x + dmin
             if reuse:
                 cP = [path[i] + dmin for i in range(1, w)]
                 cMU = [margins[i - 1] - dmin for i in range(1, w)]
-                cBY = list(word[:w - 1]) if w >= 1 else []
-                ctr['cache_writes'] += (w - 1) - r
+                cBY = list(word[:w - 1])
+                ctr['cache_new'] += (w - 1) - r
+                ctr['cache_shift'] += r
                 c_last = xl
                 c_w = w
-                if done:
-                    tm = c_term[0] - g - dmin
-                    c_term = (tm, word[-1], I - (x - (xl - dmin)) + dmin if False else I + dmin)
-                    # successor I of row xl = I + dmin; store relative so that shift by g' adds g'
-                    c_term = (tm, word[-1], I + dmin)
-                else:
-                    c_term = (term_margin_abs - dmin, word[-1], I + dmin)
+                c_term = (tmargin - dmin, a, I + dmin)
             x = xl + 1
-            # skip to next retained row inside the component (component rows are contiguous R rows)
+    if pb is not None:
+        ctr['per_band'] = pb
     return bands, ctr
 
 

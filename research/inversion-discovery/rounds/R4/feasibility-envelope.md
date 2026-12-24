@@ -2,7 +2,7 @@
 
 Status: **FINAL (2026-12-24), build-free.** Verdict: **CONDITIONAL (scoped), with IMPOSSIBILITY sub-results.** Plain
 traversal, Rauzy/BWT-derived grammars, Open's events on `direct`, every sub-hole that keeps either half of Open at
-stage prices, and every known copy-constructor class are excluded at the cap. Two families remain open. Family 1
+stage prices, and every decoder-realisable copy-constructor class are excluded at the cap. Two families remain open. Family 1
 (Open's events) needs every stage at <= 1.141x its i9 10T floor on average; today the ratio is 1.809. Family 2 (a copy
 parse acquired from runs alone) needs the acquisition at <= 85.07 ms all-in, which is 5.62 ns or 27.4 cycles per
 maximal run, and no constructor for it is known. Scripts and raw outputs: `rounds/R4/feasibility-envelope/`.
@@ -270,9 +270,16 @@ The pessimistic consumer reduces these limits to 0.58x.
   - stepping with bookkeeping: 147.4 (S_A) / 138.6 (S_B). Excluded.
   - **bookkeeping-free stepping (free sources): 134.5 (S_A) / 127.9 (S_B). Excluded.** The R1 check had left S_B
     UNDECIDED at the bar. At the cap it is excluded by 8.7 ms.
+- **Floor-priced variant, so that exclusions do not rest on the consumer's price.** The consumer is set to copies 19.43
+  + CRC floor 10.09 + reads = 29.71, and the front to the pass1 hard floor of 3.97 cyc/run = 11.70.
+  - Every class above stays excluded. The margins are 50.1 (S_A tour), 16.8 (S_B tour), 23.2 / 14.4 (stepping with
+    bookkeeping), 10.3 (S_A free sources) and **3.7 (S_B free sources)**.
+  - The S_B margin is thin, and it already assumes free sources. The R(L) tour's own band construction (B2: >= k(R)
+    components at the seal floor) is also uncharged, so the bound is conservative. The copy-loop primitives
+    (word_copy_le16, long visit) are the cheapest on the sheet; no floor below them is cited.
   - Offset-rule oracle classes a0 / a1 (block-tailored, not decoders) are excluded under the arena law (143.8 /
-    136.1). Without it they are not excluded (114.8 / 104.9; a1 without bookkeeping 102.7), so they remain
-    UNDECIDED.
+    136.1; floor-priced 138.7 / 131.0). Without it they are not excluded (114.8 / 104.9; a1 without bookkeeping
+    102.7; floor-priced 97.6-109.7), so they remain UNDECIDED.
   - Walks: excluded by F4. This covers every published RLBWT->LZ77 route, which is Theta(n) LF/Phi steps.
   - Kempa fixed-power sampling: needs <= 1.90 ns per probe (kempa-lz). Excluded at measured probe prices.
 
@@ -287,7 +294,9 @@ per structured phrase.
   - The cap allows g <= 26.96M even with free acquisition.
   - At g = z the acquisition may cost 66.69 ms (11.45 ns per rule, 4.40 ns/run); at g = 2z, 48.32 ms.
   - Induction-derived grammars need <= 2.46 ns (12.0 cyc, <= 48 / 21 uops) per Rauzy step including its rule.
-    Measured kernels: elimination V3 at 36.4 cyc; the llvm-mca floor is 26 cyc.
+    Measured kernels: elimination V3 at 36.4 cyc; the llvm-mca floor is 26 cyc. Even the V6 kernel's mispredict-free
+    llvm-mca RThroughput (13 cyc = 2.66 ns) is above the budget, and that kernel's arena is L2-sized, while psi's is
+    not.
 - **Plain traversal.**
   - With free construction, <= 0.502 ns (2.45 cyc, <= 10 / 4 uops) per step.
   - The cheapest applicable random-load price is the L3 MLP hop at 4.45 (10T), because the tables exceed L2 on every
@@ -321,8 +330,11 @@ cheapest applicable floors, and the free allowances are labelled.
 3. **Open's event shape on direct** (145.84 at floors against 90.72), and **every sub-hole that keeps pass1..seal,
    pass1..wire, pass1, spell or chase+spell at stage prices**. So 10 GB/s needs pass1, elimination and spell_settle
    all to improve; the pass1 part rests on the stale price.
-4. **Copies in Open's frame at stage prices**, even with a free oracle (A_10 = -5.16). **Every known copy-constructor
-   class** is also excluded, including bookkeeping-free S_B stepping, which was undecided at the bar.
+4. **Copies in Open's frame at stage prices**, even with a free oracle (A_10 = -5.16). **Every decoder-realisable
+   copy-constructor class** is also excluded: per-run local tours, stepping with or without bookkeeping, walks and
+   fixed-power sampling. That includes bookkeeping-free S_B stepping, which was undecided at the bar. Its margin is
+   8.7 ms at cited prices and 3.7 ms with a floor-priced consumer and front, so it is the weakest exclusion here.
+   Block-tailored offset-rule oracles remain undecided without the arena law.
 
 **Not excluded, with exact conditions:**
 - **F1, Open's events.** The whole Runs->Output must run at <= 1.1406x the i9 10T floors on the floor-weighted

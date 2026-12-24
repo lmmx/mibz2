@@ -1,0 +1,8 @@
+{"id": 7, "bands_nonempty": 19838, "P8_steps": 801618, "trie_strip_nodes": 19235, "rowlcp_own_steps": 19235, "trie_eq_rowlcp": true, "trie_over_P8": 0.024, "levels": 864, "secs": 0.0}
+{"id": 57, "bands_nonempty": 22287, "P8_steps": 790077, "trie_strip_nodes": 9455, "rowlcp_own_steps": 9455, "trie_eq_rowlcp": true, "trie_over_P8": 0.012, "levels": 1526, "secs": 0.0}
+{"id": 103, "bands_nonempty": 19824, "P8_steps": 800126, "trie_strip_nodes": 17550, "rowlcp_own_steps": 17550, "trie_eq_rowlcp": true, "trie_over_P8": 0.0219, "levels": 519, "secs": 0.0}
+{"id": 160, "bands_nonempty": 20940, "P8_steps": 754849, "trie_strip_nodes": 9321, "rowlcp_own_steps": 9321, "trie_eq_rowlcp": true, "trie_over_P8": 0.0123, "levels": 340, "secs": 0.0}
+{"id": 240, "bands_nonempty": 15590, "P8_steps": 815327, "trie_strip_nodes": 19514, "rowlcp_own_steps": 19514, "trie_eq_rowlcp": true, "trie_over_P8": 0.0239, "levels": 898, "secs": 0.0}
+{"id": 277, "bands_nonempty": 39722, "P8_steps": 706707, "trie_strip_nodes": 20849, "rowlcp_own_steps": 20849, "trie_eq_rowlcp": true, "trie_over_P8": 0.0295, "levels": 1638, "secs": 0.0}
+{"id": 323, "bands_nonempty": 23956, "P8_steps": 783278, "trie_strip_nodes": 16160, "rowlcp_own_steps": 16160, "trie_eq_rowlcp": true, "trie_over_P8": 0.0206, "levels": 927, "secs": 0.0}
+{"id": 405, "bands_nonempty": 26096, "P8_steps": 767371, "trie_strip_nodes": 16450, "rowlcp_own_steps": 16450, "trie_eq_rowlcp": true, "trie_over_P8": 0.0214, "levels": 538, "secs": 0.0}

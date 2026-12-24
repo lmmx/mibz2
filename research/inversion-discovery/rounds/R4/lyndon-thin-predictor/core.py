@@ -150,3 +150,45 @@ def greedy(n, cand, rem, fr, w, walkcost, GG, RR, VV=3.38, KC=9.4, C0=23.4, orde
     if return_contrib:
         return acc, nr, cov, np.array(contrib, float)
     return acc, nr, cov
+
+
+def prefix_oracle(n, cand, w, ell, kret, pin, GG, RR, TT, kind, pc, VV=3.38, KC=9.4, C0=23.4):
+    """Greedy oracle with OPTIMAL PREFIX excision (T5 with G_k for G_l, exact for any k <= l): each candidate's
+    prefix k* maximises VV*fr*rem(k) - walk(k) (walk(k) = pc*k for 'lf', pc*kret(k) for 'bs'); then the check's
+    union-aware greedy over those prefixes.  Returns per-group contribution array (0 for unselected)."""
+    fr = (w - 1) / w
+    lo = np.searchsorted(GG, cand, 'left')
+    hi = np.searchsorted(GG, cand, 'right')
+    kbest = np.zeros(len(cand), np.int64)
+    rbest = np.zeros(len(cand), np.int64)
+    vbest = np.full(len(cand), -np.inf)
+    for j, (g, a, b) in enumerate(zip(cand.tolist(), lo.tolist(), hi.tolist())):
+        t = TT[a:b]
+        if not len(t):
+            continue
+        ut, cnt = np.unique(t, return_counts=True)
+        cr = np.cumsum(cnt)
+        if kind == 'lf':
+            wk = pc * ut
+        else:
+            wk = pc * np.arange(1, len(ut) + 1)
+        v = VV * fr[g] * cr - wk
+        i = int(np.argmax(v))
+        kbest[j], rbest[j], vbest[j] = ut[i], cr[i], v[i]
+    thr = C0 + KC * (w[cand] - 1)
+    ok = (vbest > thr) & ~pin[cand]
+    order = np.argsort(-(vbest - thr), kind='stable')
+    cov = np.zeros(n, bool)
+    contrib = np.zeros(len(w))
+    for j in order.tolist():
+        if not ok[j]:
+            continue
+        g = int(cand[j])
+        rr = RR[lo[j]:lo[j] + rbest[j]]
+        new = rr[~cov[rr]]
+        walkc = vbest[j] - VV * fr[g] * rbest[j]   # = -walk(k*)
+        val = VV * fr[g] * len(new) + walkc - thr[j]
+        if val > 0:
+            cov[new] = True
+            contrib[g] = val
+    return contrib

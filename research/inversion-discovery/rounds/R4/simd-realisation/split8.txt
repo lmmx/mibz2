@@ -1,0 +1,15 @@
+blocks [45, 97, 122, 170, 249, 333, 383, 388] useful lane-steps 423,681 longest single band 1608
+X=None dup: seeds 0 dup steps 0 (0.000%) | G1W1 waste 0.933 | G1W2 waste 0.319 | G2W1 waste 1.738 | G2W2 waste 0.865
+X=256 dup: seeds 1,169 dup steps 9,743 (2.300%) | G1W1 waste 0.327 | G1W2 waste 0.035 | G2W1 waste 0.774 | G2W2 waste 0.195
+X=64 dup: seeds 9,350 dup steps 68,925 (16.268%) | G1W1 waste 0.278 | G1W2 waste 0.166 | G2W1 waste 0.456 | G2W2 waste 0.197
+X=32 dup: seeds 22,994 dup steps 161,921 (38.218%) | G1W1 waste 0.434 | G1W2 waste 0.385 | G2W1 waste 0.550 | G2W2 waste 0.387
+X=16 dup: seeds 52,011 dup steps 344,688 (81.356%) | G1W1 waste 0.838 | G1W2 waste 0.816 | G2W1 waste 0.882 | G2W2 waste 0.818
+X=256 published-start (no dup): seeds 1,169 dup steps 0 (0.000%) | G1W1 waste 0.315 | G1W2 waste 0.013 | G2W1 waste 0.848 | G2W2 waste 0.214
+X=64 published-start (no dup): seeds 9,350 dup steps 0 (0.000%) | G1W1 waste 0.110 | G1W2 waste 0.004 | G2W1 waste 0.288 | G2W2 waste 0.044
+X=32 published-start (no dup): seeds 22,994 dup steps 0 (0.000%) | G1W1 waste 0.058 | G1W2 waste 0.003 | G2W1 waste 0.170 | G2W2 waste 0.005
+X=16 published-start (no dup): seeds 52,011 dup steps 0 (0.000%) | G1W1 waste 0.017 | G1W2 waste 0.002 | G2W1 waste 0.082 | G2W2 waste 0.004
+X=8 published-start (no dup): seeds 111,704 dup steps 0 (0.000%) | G1W1 waste 0.019 | G1W2 waste 0.000 | G2W1 waste 0.069 | G2W2 waste 0.002
+
+real	0m6.047s
+user	0m6.327s
+sys	0m0.065s

@@ -1,0 +1,12 @@
+fwd_searches / open_steps          min 0.831  median 1.094  max 1.297
+fwd_events / open_steps            min 1.242  median 1.615  max 1.989
+fwd_pieces / pieces (bwd)          min 0.478  median 0.591  max 0.719
+fwd_events / bwd_events            min 0.551  median 0.709  max 0.826
+fwd_searches / unshared_searches   min 0.399  median 0.510  max 0.586
+fwd_floors / band_floors (P8)      min 0.374  median 0.471  max 0.564
+content_nodes / band_floors        min 0.356  median 0.549  max 0.622
+content_intervals / pieces         min 0.790  median 0.927  max 0.965
+content_intervals_I / pieces       min 0.988  median 0.996  max 1.000
+fwd_sync_intervals / fwd_floors    min 0.938  median 0.974  max 0.993
+SA(u) rows / Z_u rows (8 blocks)   min 4.715  median 5.928  max 6.570
+nodes with Z_u = SA(u) (8 blocks)  min 0.177  median 0.316  max 0.500

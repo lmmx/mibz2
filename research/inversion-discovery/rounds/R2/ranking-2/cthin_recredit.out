@@ -1,0 +1,8 @@
+== VV 2.43
+s=0.0: greedy groups 1049, removed 205918.67231934733 = 0.1981 m, net (chain charged) 0.277 ms(8blk) -> x233 7.08 ms (bar 8.05); sum l selected 96645 (0.47 steps/removed visit), sum w 6465
+s=5.5: greedy groups 869, removed 196939.0377955378 = 0.1895 m, net (chain charged) 0.262 ms(8blk) -> x233 6.69 ms (bar 8.05); sum l selected 89434 (0.45 steps/removed visit), sum w 5607
+s=11.0: greedy groups 762, removed 190380.83855311357 = 0.1832 m, net (chain charged) 0.248 ms(8blk) -> x233 6.33 ms (bar 8.05); sum l selected 84914 (0.45 steps/removed visit), sum w 5073
+== VV 2.95
+s=0.0: greedy groups 1374, removed 222685.3891303141 = 0.2143 m, net (chain charged) 0.382 ms(8blk) -> x233 9.75 ms (bar 8.05); sum l selected 116677 (0.52 steps/removed visit), sum w 8128
+s=5.5: greedy groups 1061, removed 210838.65262237762 = 0.2029 m, net (chain charged) 0.363 ms(8blk) -> x233 9.28 ms (bar 8.05); sum l selected 107318 (0.51 steps/removed visit), sum w 6518
+s=11.0: greedy groups 918, removed 204240.32643190143 = 0.1965 m, net (chain charged) 0.346 ms(8blk) -> x233 8.85 ms (bar 8.05); sum l selected 102216 (0.50 steps/removed visit), sum w 5824

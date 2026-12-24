@@ -1,0 +1,7 @@
+block 143: groups checked 300
+block 297: groups checked 300
+prefix excision law: 600 (group, k) cases, 0 failures
+
+real	0m0.673s
+user	0m1.017s
+sys	0m0.036s

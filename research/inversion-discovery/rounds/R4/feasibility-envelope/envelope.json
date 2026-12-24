@@ -162,83 +162,96 @@
   "LB_F": 33.3120029304,
   "LB_F_l3": 54.0120029304,
   "front": 12.372464820000001,
+  "front_floor": 11.701444456054087,
+  "K_floor": 29.712002930399997,
   "classes": [
    {
     "cls": "tour of any per-run local R >= S_A (VLB)",
     "nav": 139.5,
     "total": 173.59,
     "total_pess": 209.5,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 169.2120029304
    },
    {
     "cls": "tour of per-run local R >= S_B",
     "nav": 106.2,
     "total": 140.29000000000002,
     "total_pess": 176.2,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 135.9120029304
    },
    {
     "cls": "stepping + bookkeeping, S_A best L=255",
     "nav": 100.9,
     "total": 147.36246482,
     "total_pess": 183.27246482,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 142.31344738645407
    },
    {
     "cls": "stepping + bookkeeping, S_B best L=128",
     "nav": 92.1,
     "total": 138.56246482,
     "total_pess": 174.47246482,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 133.51344738645406
    },
    {
     "cls": "stepping, NO bookkeeping (free sources), S_A",
     "nav": 88.0,
     "total": 134.46246482,
     "total_pess": 170.37246482,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 129.41344738645407
    },
    {
     "cls": "stepping, NO bookkeeping (free sources), S_B (R1 check: UNDECIDED at bar)",
     "nav": 81.4,
     "total": 127.86246482000001,
     "total_pess": 163.77246482,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 122.81344738645409
    },
    {
     "cls": "offset rule a0 + bookkeeping, no arena law",
     "nav": 68.3,
     "total": 114.76246482,
     "total_pess": 150.67246482000002,
-    "excluded": false
+    "excluded": false,
+    "total_floor": 109.71344738645409
    },
    {
     "cls": "offset rule a1 + bookkeeping, no arena law",
     "nav": 58.4,
     "total": 104.86246482000001,
     "total_pess": 140.77246482,
-    "excluded": false
+    "excluded": false,
+    "total_floor": 99.81344738645409
    },
    {
     "cls": "offset rule a1, no bookkeeping, no arena law",
     "nav": 56.2,
     "total": 102.66246482000001,
     "total_pess": 138.57246482,
-    "excluded": false
+    "excluded": false,
+    "total_floor": 97.6134473864541
    },
    {
     "cls": "offset rule a0 + arena law (strip floor)",
     "nav": 97.3,
     "total": 143.76246482,
     "total_pess": 179.67246482000002,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 138.71344738645408
    },
    {
     "cls": "offset rule a1 + arena law (strip floor)",
     "nav": 89.6,
     "total": 136.06246482,
     "total_pess": 171.97246482,
-    "excluded": true
+    "excluded": true,
+    "total_floor": 131.01344738645406
    }
   ]
  },

@@ -27,4 +27,12 @@ hole budget? Also: is the post-P8 ledger (166.8-168.0 ms, literal 91.6 ms) corre
   the candidate's own fine-fragment model (0.2991), vs forward-band-sim 0.4495 and the principal's native 0.696.
   Native P8 lanes take R-components round-robin (lane.rs mv kernel), not row segments; a native single-lane
   prefix-reuse mode (`simulate_pr`, includes terminal-lookup reuse) already exists in the principal's lane (read only).
-- next: independent runs-only replay (no sa/isa), exhaustive small blocks x every p, fresh-block recount.
+- checkpoint 2 (exactness): runs-only replay `p8ref.py` (no sa/isa/T; F-piece table + LFR blocks + Q successors).
+  Exhaustive: every L in {0,1}^1..12 and {0,1,2}^1..8, EVERY primary row, LIMIT 1 and 2: 326,568 cases (291,306 with a
+  multi-cycle psi, 153,156 with p inside a thick run), plain P8 == reuse == reuse+terminal == segmented lanes == oracle
+  co-travel bands, and the Open-shaped chase over the band data == blocks.plain_inverse: **0 failures**
+  (`ex_bin_7_12.jsonl`, `ex_ter_1_8.jsonl`). Random real BWTs (lz/runs/periodic u^k/Fibonacci, n <= 2000, LIMIT 1-16,
+  every p for n <= 120): 123,730 cases, 42,070 periodic, 0 failures (`rand_s7.jsonl`).
+  Real blocks (fresh: fit 1, 52, 97; held-out 229, 233, 287, 301, 319; plus 415 = p inside a 7,515-row thick run):
+  m, bands, long bands = block-costs.tsv; chase output == captured T on all 9 (`recount_[abc].jsonl`).
+- next: chain-compression model, charging and VM screen recomputation.

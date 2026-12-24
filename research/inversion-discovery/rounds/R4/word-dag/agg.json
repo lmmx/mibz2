@@ -71,7 +71,20 @@
   "z_rows_total": 7199887,
   "sa_exact_nodes": 57378,
   "sa_nodes": 175044,
-  "max_depth": 981
+  "max_depth": 981,
+  "fwd_overlaps_multi": 28969,
+  "fwd_chain_len_sum": 118515,
+  "fwd_chain_len_max": 44,
+  "fwd_chain_len_le16": 38264,
+  "fwd_chain_len_le32": 38968,
+  "fwd_walk_searches": 151021,
+  "fwd_span_gt16": 32062,
+  "fwd_walk_multi": 6928,
+  "fwd_walk_overlaps_multi": 17179,
+  "lane_starts": 16271,
+  "lane_band_exits": 16262,
+  "scalar_root_overlaps": 6181,
+  "bands_literal": 30281
  },
  "x1": {
   "fwd_pieces": 5927382.128573495,
@@ -91,6 +104,17 @@
   "strips_nested_fwd": 585687.6085798346,
   "distinct_word_bytes": 7686565.900307118,
   "suffix_maximal_bytes": 6306005.7493634755,
-  "content_intervals": 8963336.385018138
+  "content_intervals": 8963336.385018138,
+  "fwd_overlaps_multi": 449611.7726851639,
+  "fwd_chain_len_sum": 1778811.1047829199,
+  "fwd_walk_searches": 2367493.5881516812,
+  "fwd_span_gt16": 502622.67779526813,
+  "fwd_walk_multi": 108781.58379485623,
+  "fwd_walk_overlaps_multi": 269740.01559062285,
+  "lane_starts": 255482.84496623927,
+  "lane_band_exits": 255341.52939837644,
+  "scalar_root_overlaps": 97052.3916622411,
+  "fwd_split_children": 266299.79618668376,
+  "overlay_pieces": 1814712.8374045515
  }
 }
