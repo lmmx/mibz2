@@ -18,6 +18,7 @@ column L and the primary row p only:
     python3 bands_ppl_cf_check.py small        # exhaustive small blocks (all L, all p, several LIMITs)
     python3 bands_ppl_cf_check.py periodic     # periodic / multi-cycle / constant blocks, larger n
     python3 bands_ppl_cf_check.py screen       # gshare proxy of node-build decisions; arena bounds
+    python3 bands_ppl_cf_check.py price        # re-price from out/*.captures.txt and out/*.screen.txt
 """
 import itertools
 import random
@@ -479,6 +480,92 @@ def screen():
         print("TOTAL", t, " ".join(f"{k}={v}" for k, v in d.items()), flush=True)
 
 
+def price():
+    """Re-price the candidate from the TOTAL lines of out/*.captures.txt and *.screen.txt (run those first).
+    x1 totals: research/cost-map/results/block-costs.tsv (233 Open blocks); all-block fold counts:
+    research/composition-probes/open-strip-chain-precollapse/README.md section 1 (census, 233 blocks)."""
+    def totals(path):
+        out = {}
+        for line in (HERE / "out" / path).read_text().splitlines():
+            if line.startswith("TOTAL"):
+                f = line.split()
+                out[f[1]] = {k: int(v) for k, v in (x.split("=") for x in f[2:])}
+        return out
+    T = totals("bands_ppl_cf_check.captures.txt")
+    Sc = totals("bands_ppl_cf_check.screen.txt")
+    X = dict(steps=2_668_970, puts=1_647_746, strips=755_021, nodes=1_802_974, gaps=1_047_953, final=816_102,
+             bands=827_858)
+    REC = dict(steps=2_123_725, puts=1_285_185, strips=482_534, nodes=1_133_943)   # fold alone, all blocks
+    # prices (vocab/prices.md, ns at 10t)
+    step_r, step_c, put_in, put_cold = 6.19, 7.93, 5.55, 13.8
+    strip_node, gap_node = 7.29, 4.12
+    bottom_r, bottom_c = 1.8, 1.8 * 0.45 / 0.30   # the inventor's S4 pair (0.30 / 0.45)
+    seal_r, seal_c, wire_r, wire_c = 5.0, 9.3, 3.75, 4.0
+    miss = 3.65
+    for tag in ("x1", "dev"):
+        t = T[tag]; s = Sc[tag]
+        f_steps = 1 - t["cfppl_steps"] / t["ship_steps"]
+        f_puts = 1 - t["cfppl_puts"] / t["ship_puts"]
+        rem_puts = t["ship_puts"] - t["cfppl_puts"]
+        cold_share = (t["ship_cold16"] - t["cfppl_cold16"]) / rem_puts
+        put_p = put_in * (1 - cold_share) + put_cold * cold_share
+        f_strips = 1 - t["cfppl_strips"] / t["ship_strips"]
+        ship_gaps = t["ship_init"] - t["ship_strips"]
+        cf_pieces = t["cfppl_init"] - t["cfppl_strips"]
+        f_gaps = 1 - cf_pieces / ship_gaps
+        f_final = 1 - t["cfppl_final"] / t["ship_final"]
+        f_litb = (t["ship_b_lit"] - t["cfppl_b_lit"]) / t["ship_bands"]
+        absorbed_x1 = t["cfppl_absorbed"] / t["ship_strips"] * X["strips"]
+        chains_x1 = t["cfppl_chains"] / t["ship_strips"] * X["strips"]
+        pieces_x1 = cf_pieces / ship_gaps * X["gaps"]
+        wire_c_tag = wire_c if tag == "x1" else 8.06        # release-prices.json band_vm distinct_ns
+        wire_r_tag = wire_r if tag == "x1" else 8.06
+        cls_rate = s["cls_miss"] / s["pieces"]
+        for basis in (("captures-scaled", None), ("all-block fold counts", REC)) if tag == "x1" else \
+                (("captures-scaled", None),):
+            name, rec = basis
+            if rec:
+                cf_fold = 1 - t["cf_steps"] / t["ship_steps"]
+                ppl_inc = t["cf_steps"] / t["ship_steps"] * (1 - t["cfppl_steps"] / t["cf_steps"])
+                steps_rm = X["steps"] - rec["steps"] * (t["cfppl_steps"] / t["cf_steps"])
+                puts_rm = X["puts"] - rec["puts"]
+                strips_rm = X["strips"] - rec["strips"]
+                nodes_after = rec["nodes"] * (t["cfppl_init"] / t["cf_init"])
+                gaps_rm = (X["nodes"] - nodes_after) - strips_rm
+                absorbed = strips_rm
+                chains = 482_534 - 368_788                          # census log2 histogram, chains >= 2
+                del cf_fold, ppl_inc
+            else:
+                steps_rm = f_steps * X["steps"]; puts_rm = f_puts * X["puts"]
+                strips_rm = f_strips * X["strips"]; gaps_rm = f_gaps * X["gaps"]
+                absorbed = absorbed_x1; chains = chains_x1
+            bands_rm = f_litb * X["bands"]
+            for fk, fkname in ((1.0, "stale 0.5.33 eliminate"), (0.686, "BM8 in-context (0.78 x 0.88)"),
+                               (0.766, "pf_v6b whole-call point"), (0.61, "BM8 vs stage 12.24 ns/step")):
+                S1r = steps_rm * step_r * fk / 1e6; S1c = steps_rm * step_c * fk / 1e6
+                S2 = puts_rm * put_p * fk / 1e6
+                S3c = (strips_rm * strip_node + gaps_rm * gap_node) / 1e6; S3r = 0.6 * S3c
+                S4r = f_final * X["final"] * bottom_r / 1e6; S4c = f_final * X["final"] * bottom_c / 1e6
+                S5r = bands_rm * seal_r / 1e6; S5c = bands_rm * seal_c / 1e6
+                S6r = bands_rm * wire_r_tag / 1e6; S6c = bands_rm * wire_c_tag / 1e6
+                K1r, K1f = 2 * X["strips"] * 1.5 / 1e6, 2 * X["strips"] * 0.5 / 1e6
+                K2r_inv = pieces_x1 * 0.3 * miss / 1e6
+                K2r = pieces_x1 * cls_rate * miss / 1e6
+                K3r, K3f = 1.2 * absorbed / 241_870, 0.4 * absorbed / 241_870
+                K4r, K4f = chains * put_in / 1e6, chains * 1.0 / 1e6
+                gross_r = S1r + S2 + S3r + S4r + S5r + S6r
+                gross_c = S1c + S2 + S3c + S4c + S5c + S6c
+                book_r = K1r + K2r + K3r + K4r
+                book_f = K1f + K3f + K4f
+                print(f"PRICE {tag} [{name}; {fkname} x{fk}] removed steps={steps_rm:.0f} puts={puts_rm:.0f} "
+                      f"strips={strips_rm:.0f} gaps={gaps_rm:.0f} lit_bands={bands_rm:.0f} | "
+                      f"S1 {S1r:.2f}/{S1c:.2f} S2 {S2:.2f} S3 {S3r:.2f}/{S3c:.2f} S4 {S4r:.2f}/{S4c:.2f} "
+                      f"S5 {S5r:.2f}/{S5c:.2f} S6 {S6r:.2f}/{S6c:.2f} gross {gross_r:.2f}/{gross_c:.2f} | "
+                      f"K1 {K1r:.2f}/{K1f:.2f} K2 {K2r:.2f} (inv 0.3/piece {K2r_inv:.2f}; screen {cls_rate:.3f}/piece) "
+                      f"K3 {K3r:.2f}/{K3f:.2f} K4 {K4r:.2f}/{K4f:.2f} book {book_r:.2f}/{book_f:.2f} | "
+                      f"REALISTIC {gross_r - book_r:.2f} CEILING {gross_c - book_f:.2f}", flush=True)
+
+
 # ------------------------------------------------------------------ drivers
 def captures():
     from load import blocks, load
@@ -597,4 +684,4 @@ def periodic():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "captures"
-    {"captures": captures, "small": small, "periodic": periodic, "screen": screen}[mode]()
+    {"captures": captures, "small": small, "periodic": periodic, "screen": screen, "price": price}[mode]()

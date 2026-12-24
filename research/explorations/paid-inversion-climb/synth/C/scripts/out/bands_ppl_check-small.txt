@@ -1,6 +1,6 @@
 SMALL blocks=5976 same_final=5976 steps_identity=5976 rows_s=5976 rows_p=5976 lit=6618 max_ratio=1.2666666666666666 over_bound=6 worst_node_ratio= ('col172', 4, 19, 14, 15)
 COUNTEREXAMPLES 0
 
-real	0m1.214s
-user	0m1.548s
-sys	0m0.012s
+real	0m1.710s
+user	0m2.035s
+sys	0m0.020s

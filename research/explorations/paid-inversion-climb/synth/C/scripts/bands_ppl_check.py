@@ -444,6 +444,86 @@ def captures():
 
 
 def small():
+    suite = small_suite()
+    bad = []
+    agg = dict(blocks=0, same_final=0, steps_identity=0, rows_s=0, rows_p=0, lit=0, max_ratio=0.0,
+               over_bound=0)
+    worst = None
+    for col, p, lim, name in suite:
+        L = np.array(col, dtype=np.int64)
+        r = run_block(L, p, lim)
+        agg["blocks"] += 1
+        for k in ("same_final", "steps_identity", "rows_s", "rows_p"):
+            agg[k] += int(r[k])
+        agg["lit"] += r["lit"]
+        ratio = r["nodes_p"] / r["bound"]
+        if ratio > agg["max_ratio"]:
+            agg["max_ratio"], worst = ratio, (name, r["ns"], r["nodes_p"], r["nodes_s"], r["bound"])
+        agg["over_bound"] += int(r["nodes_p"] > r["bound"])
+        if not (r["same_final"] and r["steps_identity"] and r["rows_p"] and r["rows_s"]):
+            bad.append((name, col, p, lim, {k: r[k] for k in ("same_final", "steps_identity", "rows_s",
+                                                             "rows_p", "lit", "steps_s", "steps_p")}))
+    print("SMALL", " ".join(f"{k}={v}" for k, v in agg.items()), "worst_node_ratio=", worst)
+    print("COUNTEREXAMPLES", len(bad))
+    for x in bad[:10]:
+        print("  ", x)
+
+
+def edges():
+    """Coverage of the edge cases the check must exercise, over the same small suite (which contains the
+    whole exhaustive set T.possible uses) and the 16 captures: blocks without strips, literal runs at row 0,
+    at row n-1, containing the primary row, of width 1, a single literal run spanning the block, blocks
+    whose LF has more than one cycle, and the LIMIT values present."""
+    def cycles(LF):
+        seen = np.zeros(len(LF), bool)
+        c = 0
+        for s in range(len(LF)):
+            if not seen[s]:
+                c += 1
+                x = s
+                while not seen[x]:
+                    seen[x] = True
+                    x = LF[x]
+        return c
+    agg = dict(blocks=0, no_strips=0, lit_at_0=0, lit_at_end=0, lit_has_primary=0, lit_w1=0,
+               lit_whole=0, multi_cycle=0, multi_cycle_with_lit=0, lit_blocks=0)
+    limits = {}
+    for col, p, lim, _name in small_suite():
+        L = np.array(col, dtype=np.int64)
+        n = len(L)
+        st, LF = strips_of(L, p, lim)
+        runs, _ = sweep(n, st)
+        lit = runs["L"]
+        agg["blocks"] += 1
+        limits[lim] = limits.get(lim, 0) + 1
+        agg["no_strips"] += int(not st)
+        agg["lit_blocks"] += int(bool(lit))
+        agg["lit_at_0"] += int(any(a == 0 for a, _b in lit))
+        agg["lit_at_end"] += int(any(b == n for _a, b in lit))
+        agg["lit_has_primary"] += int(any(a <= p < b for a, b in lit))
+        agg["lit_w1"] += sum(1 for a, b in lit if b - a == 1)
+        agg["lit_whole"] += int(lit == [(0, n)])
+        c = cycles(LF)
+        agg["multi_cycle"] += int(c > 1)
+        agg["multi_cycle_with_lit"] += int(c > 1 and bool(lit))
+    print("EDGES small", " ".join(f"{k}={v}" for k, v in agg.items()), "limits=", dict(sorted(limits.items())))
+    from load import blocks, load
+    cap = dict(blocks=0, lit_at_0=0, lit_at_end=0, lit_has_primary=0, lit_w1=0, lit_runs=0)
+    for b in blocks():
+        B = load(b)
+        n = B.n
+        st, _ = strips_of(np.asarray(B.L), B.p, 16)
+        lit = sweep(n, st)[0]["L"]
+        cap["blocks"] += 1
+        cap["lit_runs"] += len(lit)
+        cap["lit_at_0"] += int(any(a == 0 for a, _b in lit))
+        cap["lit_at_end"] += int(any(b2 == n for _a, b2 in lit))
+        cap["lit_has_primary"] += int(any(a <= B.p < b2 for a, b2 in lit))
+        cap["lit_w1"] += sum(1 for a, b2 in lit if b2 - a == 1)
+    print("EDGES captures", " ".join(f"{k}={v}" for k, v in cap.items()))
+
+
+def small_suite():
     import blocks as BB
     suite = [(bi.col, bi.primary, bi.limit, bi.name) for bi in BB.exhaustive_suite() + BB.fixed_suite()]
     rng = random.Random(20261224)
@@ -473,28 +553,7 @@ def small():
             col += [rng.randrange(q)] * rng.choice([1, 1, 2, 3, 5, 9, 17, 25])
         col = tuple(col[:n])
         suite.append((col, rng.randrange(n), rng.choice([1, 2, 3, 16]), f"col{trial}"))
-    bad = []
-    agg = dict(blocks=0, same_final=0, steps_identity=0, rows_s=0, rows_p=0, lit=0, max_ratio=0.0,
-               over_bound=0)
-    worst = None
-    for col, p, lim, name in suite:
-        L = np.array(col, dtype=np.int64)
-        r = run_block(L, p, lim)
-        agg["blocks"] += 1
-        for k in ("same_final", "steps_identity", "rows_s", "rows_p"):
-            agg[k] += int(r[k])
-        agg["lit"] += r["lit"]
-        ratio = r["nodes_p"] / r["bound"]
-        if ratio > agg["max_ratio"]:
-            agg["max_ratio"], worst = ratio, (name, r["ns"], r["nodes_p"], r["nodes_s"], r["bound"])
-        agg["over_bound"] += int(r["nodes_p"] > r["bound"])
-        if not (r["same_final"] and r["steps_identity"] and r["rows_p"] and r["rows_s"]):
-            bad.append((name, col, p, lim, {k: r[k] for k in ("same_final", "steps_identity", "rows_s",
-                                                             "rows_p", "lit", "steps_s", "steps_p")}))
-    print("SMALL", " ".join(f"{k}={v}" for k, v in agg.items()), "worst_node_ratio=", worst)
-    print("COUNTEREXAMPLES", len(bad))
-    for x in bad[:10]:
-        print("  ", x)
+    return suite
 
 
 if __name__ == "__main__":
@@ -503,6 +562,8 @@ if __name__ == "__main__":
         small()
     if what in ("captures", "all"):
         captures()
+    if what in ("edges", "all"):
+        edges()
 
 
 # ---------------------------------------------------------------- node-build branch screens (ratios only)
