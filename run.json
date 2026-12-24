@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "03acc4a7bcc91e88",
   "custody_deadline": "2026-12-24T08:32:11Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 3, no refill; preference: harvest measured gains around #3628, #3940, #3923; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": null,
+  "started": 3,
   "started_at": "2026-12-24T06:32:11Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-24T06:32:11Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-24T06:32:39Z"
 }
