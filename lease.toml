@@ -10,4 +10,4 @@ programmes = ["permutation-constructor-golf"]
 question = "Can a fixed radix recurrence during actual OutQ wiring replace several literal visits with a single 4-byte link and save at least 3 percent of the fresh direct wall without a compaction pass or wider links?"
 checkpoint = "research/radix-inline-wire"
 base = "89bf5174b7d688baa31b74cc22eb6cfae4620adb"
-released = false
+released = true
