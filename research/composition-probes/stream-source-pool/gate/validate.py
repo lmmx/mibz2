@@ -11,7 +11,8 @@ i9 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(i9)
 
 
-def scored(wall=lambda build, place, t, n, arm: 0.76, held=0, drop=False, arm="pool-c5", timed=""):
+def scored(wall=lambda build, place, t, n, arm: 0.76, held=0, drop=False, arm="pool-c5", timed="",
+           cpu=lambda build, place, t, n, arm: 1.2, spread={}):
     """The verdict where `arm` held `held` blocks in the exact pass, and `timed` some in a timed decode"""
     with tempfile.TemporaryDirectory() as d:
         out = Path(d)
@@ -23,9 +24,11 @@ def scored(wall=lambda build, place, t, n, arm: 0.76, held=0, drop=False, arm="p
                     for a in arms:
                         if drop and (i, a, n) == (3, "mem", "random"):
                             continue
-                        w = 0.1 * (1 if a == "serial" else wall(build, place, t, n, a)) * (1 + 0.002 * ((i * 7 + len(a)) % 5))
+                        w = 0.1 * (1 if a == "serial" else wall(build, place, t, n, a)) * (
+                            1 + (0.002 if a == "serial" else spread.get((build, place, t, n), 0.002)) * ((i * 7 + len(a)) % 5 - 2))
                         print(json.dumps({"build": build, "place": place, "threads": t, "input": n, "round": i, "arm": a,
-                                          "wall": w, "cpu": w * 9, "rss": 1000, "bytes": 1,
+                                          "wall": w,
+                                          "cpu": 1 if a == "serial" else cpu(build, place, t, n, a), "rss": 1000, "bytes": 1,
                                           "note": f"Stats {{ held: {int(a == timed)} }}"}), file=o)
         with contextlib.redirect_stdout(io.StringIO()):
             i9.score(out)
@@ -52,6 +55,28 @@ assert scored(text(c6=1.2), held=3) == ALL.format(7).replace("pinned_6:c5", "pin
 assert scored(held=3, arm="pool-c4") == ALL.format(6), "a cap nobody needed"
 assert scored(text(c5=1.2), held=3, arm="pool-c4") == ALL.format(6).replace(",pinned_6:c5", "")
 assert scored(timed="pool-c6") == ALL.format(5), "held in a timed decode"
+
+
+
+def burns(*arms):
+    """Text at 1.95 of the CPU in these arms, at 10 unrestricted in the default build only"""
+    return lambda b, p, t, n, a: 1.95 if (b, p, t, n) == ("default", "all", 10, "text-x8") and a in arms else 1.2
+
+
+near = lambda b, p, t, n, a: 0.97 if n == "text-x8" else 0.76
+assert scored(near, cpu=burns("pool-c6", "pool-c5")) == "ADMIT all_4:w5", "every cap dropped, the uncapped placement judged alone"
+assert scored(text(c6=1.2, c5=1.2), cpu=burns("pool-c6", "pool-c5")) == "ADMIT all_4:w5", "cap 7 too"
+assert scored(near, cpu=burns("pool-c6")) == scored(near, cpu=burns("pool-c5", "pool-c7")) == ALL.format(6), "one cap alone drops nothing"
+
+
+def noisy(b, p, t, n, a):
+    """Text 1.04 but unresolved in one build, 1.03 and resolved in the other, beside a gain of 7%"""
+    return 0.93 if n != "text-x8" else 1.03 if b == "jcc32" else 1.04
+
+
+wide = {("default", "all", 10, "text-x8"): 0.4}
+assert "all_10" not in scored(noisy, spread=wide), "each build is tested for a loss beyond noise"
+assert "all_10" in scored(lambda *k: 1.0 if k[0] == "jcc32" and k[3] == "text-x8" else noisy(*k), spread=wide)
 try:
     scored(drop=True)
     raise AssertionError("an incomplete grid was scored")
