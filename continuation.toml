@@ -1,0 +1,11 @@
+action = "integrate"
+by = "claude-code"
+claim = "explore--selector-boundary-price"
+critical = false
+declared_at = 1798104011
+dep = "pr:3976@f3237c2778f7ef9648af172f6e8048f100c5e2f4"
+independent = false
+key = "explore--selector-boundary-price--integrate"
+next = "Squash-merge #3976 (research records only, no src/ change, no i9 needed) under the ordinary gates: coord.py checks and head-sha at this exact head, explicit title and message, then head-sha --merged. Checks were requested with coord.py ready at this head and some were still queued at handoff; hold already released. If master conflicts in frontier/dead-ends.tsv keep both sides, push and ask ready again."
+priority = 3
+state = "waiting"
