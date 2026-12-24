@@ -1,0 +1,5 @@
+text 0 relay checked 56 48967240 delivered 48968936 refusals 0 keys 6aa801613498b634d2d93314ab510018e7156f95542b3dcc7adec7a693289d6e
+wiki 0 relay checked 107 95688265 delivered 97200000 refusals 0 keys 70bb9ddafe45839d5cf3d7d129b3e6f01e7599306920aea81857eb93b8ceaeaa
+pattern 0 relay checked 112 100400000 delivered 100400000 refusals 0 keys 499b0c5aa6853519167e2ebae43b8d46d946bbebcdcdca2a7d34165bf978b843
+base-clock streams 150 delivered transcript 195127494 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123 validated calls 0
+relay-check streams 150 delivered transcript 195127494 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123 validated calls 189
