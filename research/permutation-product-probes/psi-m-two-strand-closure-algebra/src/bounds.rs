@@ -155,7 +155,7 @@ pub(super) fn run() {
     let mut bc = BandCompStats::default();
     let mut qs = QuotientStats::default();
     let mut l2 = LruCache::new(256 * 1024, 4);
-    let mut tables = vec![Splits::default(), Splits::default()];
+    let mut tables = [Splits::default(), Splits::default()];
     let mut idx = 0usize;
     let mut open = 0usize;
     let mut shaped = 0usize;

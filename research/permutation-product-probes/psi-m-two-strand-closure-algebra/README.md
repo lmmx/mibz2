@@ -1,5 +1,31 @@
 # Two-Strand & Terminating-L-Rank Algebra of $\Psi_m$
 
+## 24 December correction and final disposition
+
+**[Read the proved lower bound, scope and corrected evidence](BOUND.md).**
+For q output queues and d ordinary consecutive pieces in g,
+representing f and f∘g in one order requires at least
+`q + max(q,d)` pieces in total. This is sharp when queue
+membership is free. For the first and second returns, even the
+best common chart at the observed queue counts costs 216.173
+core-ms per x4 at the model band price. The paired walker can
+afford 120.565 for 3%. The scoped STOP stands.
+
+[Lean proof](Crossing.lean) · [replay](replay.sh) ·
+[exact records](audit/price.txt) · [new reference](src/bounds.rs).
+The old two-chunk command counted c00 alone. The old word filter
+also missed equal concatenations with different cuts. The corrected
+joined stream has 1,446 direct captures, 1,209 passing the old
+shape predicate. The old 229-block results below describe the
+c00 sample only. The corrected adjacent equal totals for x1 and
+that sample are 74,019,076 and 122,417,620. The code now compares
+the bytes of the marked quotient including a literal primary row.
+The 23 December records are retained for comparison. Their
+execution notes, uncompiled proof status, sample interpretation,
+word counts and price estimates are superseded by the linked audit.
+
+## Original investigation of 23 December
+
 **Claim:** `permutation-product-discovery--psi-m-two-strand-closure-algebra`
 **Mechanism:** `two-strand-band-composition-and-nonlit-quotient`
 **Date:** 23 December 2026
@@ -97,10 +123,7 @@ Raw outputs: `results-wikidata.txt` (SHA-256 `82f65ace0731962d04443bbda4cebfdccd
 
 ## Reproduce
 
-```sh
-python3 research/permutation-product-probes/psi-m-two-strand-closure-algebra/verify_theorems.py
-cargo build --release --manifest-path research/permutation-product-probes/psi-m-two-strand-closure-algebra/Cargo.toml
-# Requires corpora/wikidata.bz2 (SHA-256 82f65ace...) and bench-data c00.bin, c01.bin:
-research/permutation-product-probes/psi-m-two-strand-closure-algebra/target/release/psi-m-two-strand-closure-algebra wikidata <wikidata.bz2> research/cost-map/results/block-costs.tsv
-MAX_BLOCKS=500 research/permutation-product-probes/psi-m-two-strand-closure-algebra/target/release/psi-m-two-strand-closure-algebra distinct <c00.bin> <c01.bin>
-```
+From this directory use `bash replay.sh` for the proof and frozen
+evidence or `bash replay.sh --live` for the clean export and both
+corpora. `bash archive.sh` reproduces the input issue at the earlier
+head. See [inputs and commands](BOUND.md#reproduction-and-corrections-to-the-earlier-record).

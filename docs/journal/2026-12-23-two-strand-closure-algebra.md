@@ -1,5 +1,17 @@
 # 23 December 2026: Two-strand & terminating-L-rank algebra of $\Psi_m$ — why closure decay happens, and what survives on distinct Wikidata blocks
 
+> **Correction, 24 December.** [The sharp common-order bound and
+> checked replay](../../research/permutation-product-probes/psi-m-two-strand-closure-algebra/BOUND.md) supersede the sample, equality,
+> Lean status and price notes below. The former distinct result
+> came from c00 alone. The joined c00..c03 stream yields 1,446
+> direct captures. On the original 233 + 229 blocks there are
+> 196,436,696 equal adjacent word pairs across the four powers,
+> with no reversals. The original STOPs stand within their scope.
+> At the observed queue counts, two separately charged full maps
+> require at least 14,373,214 intervals on Wikidata x1.
+
+## Historical record
+
 **Claim:** `permutation-product-discovery--psi-m-two-strand-closure-algebra` (`two-strand-band-composition-and-nonlit-quotient`).
 **Scope:** mathematical discovery, exact census on 462 real blocks (233 benchmark Open Wikidata + 229 distinct Open-shaped Wikidata), and constructor-first obstruction pricing. Zero `src/` edits, zero i9 queue usage. Full proofs, counterexamples, and raw outputs: [`research/permutation-product-probes/psi-m-two-strand-closure-algebra/`](../../research/permutation-product-probes/psi-m-two-strand-closure-algebra/). Atlas receipt: [`frontier/atlas/products/2026-12-23-two-strand-closure-algebra.md`](../../frontier/atlas/products/2026-12-23-two-strand-closure-algebra.md).
 

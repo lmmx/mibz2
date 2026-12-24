@@ -1,5 +1,17 @@
 # Two-strand & terminating-L-rank algebra of $\Psi_m$: equal-word monotonicity, chart-crossing closure decay, and non-literal quotient obstruction
 
+> **Correction, 24 December.** [The sharp common-order bound and
+> checked replay](../../../research/permutation-product-probes/psi-m-two-strand-closure-algebra/BOUND.md) supersede the sample, equality,
+> Lean status and price notes below. The former distinct result
+> came from c00 alone. The joined c00..c03 stream yields 1,446
+> direct captures. On the original 233 + 229 blocks there are
+> 196,436,696 equal adjacent word pairs across the four powers,
+> with no reversals. The original STOPs stand within their scope.
+> At the observed queue counts, two separately charged full maps
+> require at least 14,373,214 intervals on Wikidata x1.
+
+## Historical record
+
 **Operation:** proved structural laws and exact census (`verify_theorems.py`, `#![forbid(unsafe_code)]` Rust harness) — **no** production code, **no** decoder speed claim. **Disposition:** **STOP** on band-space literal composition, full non-literal quotient $\Psi_{S_{\mathrm{nl}}}$, and direct `FlatQ` chase for `S_lit`. Extends [closure decay](2026-12-22-closure-decay.md).
 
 **Claim:** `permutation-product-discovery--psi-m-two-strand-closure-algebra`. **Mechanism:** `two-strand-band-composition-and-nonlit-quotient`. **Evidence:** [`research/permutation-product-probes/psi-m-two-strand-closure-algebra/`](../../../research/permutation-product-probes/psi-m-two-strand-closure-algebra/) (`PLAN.md`, `PROOFS.md`, `EqualWordMonotone.lean.txt` [uncompiled draft — no Lean toolchain on VM], `verify_theorems.py`, `src/main.rs`, `results-wikidata.txt`, `results-distinct.txt`).

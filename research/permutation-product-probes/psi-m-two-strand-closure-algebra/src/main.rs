@@ -70,9 +70,7 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
             j += 1;
         }
         if (j - i) as u32 <= PROD_LIMIT {
-            for r in i..j {
-                is_kept[r] = true;
-            }
+            is_kept[i..j].fill(true);
             m_est += j - i;
         }
         i = j;
@@ -91,9 +89,9 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
 
     let mut base = [0u32; 256];
     let mut acc = 0u32;
-    for c in 0..256 {
-        base[c] = acc;
-        acc += b.counts[c];
+    for (v, &size) in base.iter_mut().zip(&b.counts) {
+        *v = acc;
+        acc += size;
     }
     assert_eq!(acc as usize, n);
     let mut psi = vec![0u32; n];
@@ -105,9 +103,9 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
 
     let mut f_end = [0u32; 256];
     let mut sum = 0u32;
-    for c in 0..256 {
-        sum += b.counts[c];
-        f_end[c] = sum;
+    for (end, &size) in f_end.iter_mut().zip(&b.counts) {
+        sum += size;
+        *end = sum;
     }
     let mut row_to_k = vec![u32::MAX; n];
     let mut full_row = Vec::with_capacity(m_est);
@@ -194,10 +192,8 @@ fn build_open_state(b: &BlockRaw) -> Option<OpenState> {
     let mut fq_lit_pos = [0u32; 256];
     let mut fq_lit_end = [0u32; 256];
     // Walk through flatq sequentially per bucket
-    for a in 0..256 {
-        fq_lit_pos[a] = flatq_off[a];
-        fq_lit_end[a] = flatq_off[a + 1];
-    }
+    fq_lit_pos.copy_from_slice(&flatq_off[..256]);
+    fq_lit_end.copy_from_slice(&flatq_off[1..]);
     for k in 0..m {
         if is_lit[k] {
             let a = f_s[k] as usize;
@@ -423,7 +419,7 @@ impl LruCache {
     }
 }
 
-fn word_slice<'a>(st: &'a OpenState, k: usize) -> &'a [u8] {
+fn word_slice(st: &OpenState, k: usize) -> &[u8] {
     &st.word_bytes[st.word_off[k] as usize..st.word_off[k + 1] as usize]
 }
 
@@ -476,10 +472,8 @@ fn first_divergence_step(st: &OpenState, t: usize, mut a: usize, mut b: usize) -
         if st.is_lit[a] != st.is_lit[b] {
             return (s, 1);
         }
-        if !st.is_lit[a] && !st.is_lit[b] {
-            if word_slice(st, a) != word_slice(st, b) {
-                return (s, 2);
-            }
+        if !st.is_lit[a] && !st.is_lit[b] && word_slice(st, a) != word_slice(st, b) {
+            return (s, 2);
         }
         a = st.psi_m[a] as usize;
         b = st.psi_m[b] as usize;
@@ -646,9 +640,7 @@ fn analyze_band_comp(st: &OpenState, bands: &[Band], out: &mut BandCompStats) {
     // Map row y -> band index
     let mut row_to_band = vec![0u32; m];
     for (bi, b) in bands.iter().enumerate() {
-        for r in b.dst as usize..(b.dst + b.span) as usize {
-            row_to_band[r] = bi as u32;
-        }
+        row_to_band[b.dst as usize..(b.dst + b.span) as usize].fill(bi as u32);
     }
     for b in bands {
         if !b.is_lit {
@@ -844,9 +836,9 @@ fn analyze_quotient(st: &OpenState, out: &mut QuotientStats, l2: &mut LruCache) 
     // Build S_nl nodes (include start_k even if start_k is lit so quotient is exact!)
     let mut nl_nodes = Vec::new();
     let mut k_to_nl = vec![u32::MAX; m];
-    for k in 0..m {
+    for (k, id) in k_to_nl.iter_mut().enumerate() {
         if !st.is_lit[k] || k == st.start_k {
-            k_to_nl[k] = nl_nodes.len() as u32;
+            *id = nl_nodes.len() as u32;
             nl_nodes.push(k as u32);
         }
     }
@@ -1014,8 +1006,8 @@ fn process_block(
     let mut perm = st.psi_m.clone();
     let mut wlen_cur = st.wlen.clone();
     let mut whash_cur = vec![0u64; m];
-    for k in 0..m {
-        whash_cur[k] = fnv1a_word(word_slice(st, k));
+    for (k, h) in whash_cur.iter_mut().enumerate() {
+        *h = fnv1a_word(word_slice(st, k));
     }
     analyze_power(st, 1, &perm, &wlen_cur, &whash_cur, &mut p_stats[0]);
 

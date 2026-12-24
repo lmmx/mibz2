@@ -9,15 +9,15 @@ Verifies:
 2. Non-Literal Band Monotonicity Corollary:
    Same F-bucket + same return word (even when both rows are non-literal, tau >= 2)
    implies strict monotonicity.
-3. Counterexamples proving every hypothesis is necessary:
+3. Counterexamples to relaxing word equality:
    - Same F-bucket, same thick strip (tau >= 2), same terminating L-byte, DIFFERENT return word
      -> CAN descend!
    - Same F-bucket, mixed lit/nl -> CAN descend!
    - Same word prefix (strict prefix, different lengths) -> CAN descend!
 4. Exact FlatQ direct-lookup identity:
    For every k in S_lit with a = F_S(k):
-   Psi_m(k) == FlatQ[a][rank_{F}(k) - nl_before_F(k)],
-   where FlatQ[a] lists all rows y in S with L_S(y) == a in increasing order.
+   Psi_m(k) == FlatQ_lit[a][rank_{F}(k) - nl_before_F(k)],
+   where FlatQ_lit[a] keeps the ordered backward-literal rows with L_S(y) == a.
 5. Non-literal quotient Psi_{S_nl} exactness (including periodic & multi-cycle columns):
    Contracting all maximal S_lit chains preserves cycle-walk output byte-for-byte
    whenever the starting row lies in S_nl (or with the initial literal prefix handled).
@@ -28,6 +28,7 @@ import json
 
 
 def build_lf_psi(L):
+    """Build LF and its stable inverse on the supplied last column."""
     n = len(L)
     # Stable LF: sort indices by (L[i], i)
     order = sorted(range(n), key=lambda i: (L[i], i))
@@ -61,13 +62,14 @@ def build_first_return(L, S):
             steps += 1
         psi_m[k] = row_to_k[r]
         words[k] = tuple(w)
-        is_lit[k] = (steps == 1)
+        is_lit[k] = steps == 1
         assert w[0] == F_S[k]
         assert w[-1] == L_S[psi_m[k]]
     return psi_m, words, F_S, L_S, is_lit, full_row
 
 
 def build_flatq(L_S):
+    """Group sorted row identities by last byte."""
     fq = {}
     for y, b in enumerate(L_S):
         fq.setdefault(b, []).append(y)
@@ -75,6 +77,7 @@ def build_flatq(L_S):
 
 
 def compose_power(psi_m, words, j):
+    """Concatenate j return words and compute the matching permutation."""
     m = len(psi_m)
     p = list(range(m))
     acc_w = [() for _ in range(m)]
@@ -90,22 +93,27 @@ def compose_power(psi_m, words, j):
 
 
 def all_subsets(n):
+    """Enumerate nonempty subsets in mask order."""
     for mask in range(1, 1 << n):
         yield [i for i in range(n) if (mask >> i) & 1]
 
 
 def d1_pieces(p):
+    """Count forward unit increments broken in ordinary row order."""
     return 1 + sum(1 for k in range(len(p) - 1) if p[k + 1] != p[k] + 1)
 
 
 def d2_pieces(p, L_S, q_of):
+    """Count maximal pieces with increasing rank in a single queue."""
     return 1 + sum(
-        1 for k in range(len(p) - 1)
+        1
+        for k in range(len(p) - 1)
         if L_S[p[k + 1]] != L_S[p[k]] or q_of[p[k + 1]] != q_of[p[k]] + 1
     )
 
 
 def verify_exhaustive(alpha_size, max_n):
+    """Replay equal-word and quotient claims on all bounded inputs."""
     total_cols = 0
     total_pairs_checked = {1: 0, 2: 0, 3: 0, 4: 0}
     total_nl_same_word_pairs = 0
@@ -140,11 +148,11 @@ def verify_exhaustive(alpha_size, max_n):
                     if d2_j > (j - 1) * d1_1 + d2_1 - (j - 1):
                         violations += 1
                         print("SUBADD D2 VIOLATION", L, S, j, d2_j, d1_1, d2_1)
-                        return
+                        raise AssertionError("see violation above")
                     if d1_j > j * d1_1 - (j - 1):
                         violations += 1
                         print("SUBADD D1 VIOLATION", L, S, j, d1_j, d1_1)
-                        return
+                        raise AssertionError("see violation above")
                     total_subadd_checks += 1
                     for x in range(m):
                         for y in range(x + 1, m):
@@ -155,7 +163,7 @@ def verify_exhaustive(alpha_size, max_n):
                                 if not (pj[x] < pj[y]):
                                     violations += 1
                                     print("VIOLATION", L, S, j, x, y, wj[x], pj[x], pj[y])
-                                    return
+                                    raise AssertionError("see violation above")
 
                 # 2. Verify exact FlatQ_lit bijection: S_lit ∩ F^-1(a)  <->  S_bl ∩ L^-1(a)
                 # (FlatQ[a] contains BOTH backward-literal S_bl and backward-non-literal S_bnl!)
@@ -173,7 +181,7 @@ def verify_exhaustive(alpha_size, max_n):
                         if fq_lit[a][q] != psi_m[k]:
                             violations += 1
                             print("FLATQ_LIT VIOLATION", L, S, k, a, q, fq_lit[a][q], psi_m[k])
-                            return
+                            raise AssertionError("see violation above")
                         total_flatq_checks += 1
                     else:
                         nl_before[a] = nb + 1
@@ -229,7 +237,7 @@ def verify_exhaustive(alpha_size, max_n):
                             if q_out != o_out:
                                 violations += 1
                                 print("QUOTIENT VIOLATION", L, S, i, q_out, o_out)
-                                return
+                                raise AssertionError("see violation above")
                             total_quotient_checks += 1
 
     print(
@@ -243,6 +251,7 @@ def verify_exhaustive(alpha_size, max_n):
 
 
 def find_counterexamples():
+    """Report the witnesses to the hypotheses that fail."""
     results = {}
     # 1. Same F-bucket, both non-literal, SAME terminating L-byte, DIFFERENT return word -> descent!
     found = None
@@ -264,7 +273,9 @@ def find_counterexamples():
                     ):
                         found = {
                             "kind": "same_F_both_nl_same_term_L_diff_word_descent",
-                            "L": list(L), "S": S, "k": k,
+                            "L": list(L),
+                            "S": S,
+                            "k": k,
                             "rows": [full_row[k], full_row[k + 1]],
                             "F": F_S[k],
                             "term_L": L_S[psi_m[k]],
@@ -313,7 +324,9 @@ def find_counterexamples():
                     ):
                         found2 = {
                             "kind": "same_F_same_first_strip_descent",
-                            "L": list(L), "S": S, "k": k,
+                            "L": list(L),
+                            "S": S,
+                            "k": k,
                             "rows": [full_row[k], full_row[k + 1]],
                             "F": F_S[k],
                             "first_targets": [psi[full_row[k]], psi[full_row[k + 1]]],
@@ -344,12 +357,14 @@ def find_counterexamples():
                     if (
                         F_S[k] == F_S[k + 1]
                         and len(w1) != len(w2)
-                        and (w1[:len(w2)] == w2 or w2[:len(w1)] == w1)
+                        and (w1[: len(w2)] == w2 or w2[: len(w1)] == w1)
                         and psi_m[k + 1] < psi_m[k]
                     ):
                         found3 = {
                             "kind": "strict_prefix_word_descent",
-                            "L": list(L), "S": S, "k": k,
+                            "L": list(L),
+                            "S": S,
+                            "k": k,
                             "rows": [full_row[k], full_row[k + 1]],
                             "F": F_S[k],
                             "words": [list(w1), list(w2)],
@@ -386,8 +401,11 @@ def find_counterexamples():
             S = list(cycs[0]) + [cycs[1][0]]
             psi_m, words, F_S, L_S, is_lit, full_row = build_first_return(L_cand, S)
             results["multicycle_pure_lit_witness"] = {
-                "L": list(L_cand), "cycles": cycs, "S": sorted(S),
-                "is_lit": is_lit, "psi_m": psi_m,
+                "L": list(L_cand),
+                "cycles": cycs,
+                "S": sorted(S),
+                "is_lit": is_lit,
+                "psi_m": psi_m,
                 "words": [list(w) for w in words],
             }
             break
