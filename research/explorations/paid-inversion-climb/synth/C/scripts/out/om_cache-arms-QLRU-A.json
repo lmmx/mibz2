@@ -111,6 +111,58 @@
     ]
    },
    "arm": "affine_4_0_24"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.25,
+   "accesses": 5516920,
+   "induced_read_KB_block": 655.6,
+   "induced_write_KB_block": 643.3,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     394.6,
+     413.7
+    ],
+    "tape": [
+     261.0,
+     229.6
+    ],
+    "output": [
+     0.0,
+     889.0
+    ]
+   },
+   "arm": "affine_4_0_24-late"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.3,
+   "accesses": 5617168,
+   "induced_read_KB_block": 700.0,
+   "induced_write_KB_block": 684.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     431.7,
+     451.7
+    ],
+    "tape": [
+     268.3,
+     233.2
+    ],
+    "output": [
+     0.0,
+     889.0
+    ]
+   },
+   "arm": "affine_4_0_24-late"
   }
  ]
 }

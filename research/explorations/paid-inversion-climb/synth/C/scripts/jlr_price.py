@@ -46,9 +46,10 @@ SHIPPED_ASM = dict(
     cold_body=115, # put_cold_bm8 inclusive Ir a cold join (callgrind 93389/805, 55803/484, 65981/583 = 116.0/115.3/113.2)
 )
 # V4 in-loop sequence (written out in the check file): 2 word loads, m/n decode 4, s 1, s_eff (xor, mov,
-# test/cmovz x2) 6, escape test 2, h 3, fwd 2, word select 2, log slot 3 (pack + one 8 B store; never an 8 B reload
-# of the two spilled 4 B halves, which would block store forwarding), cnt 2, stop 1, failed 2 = 30, plus the 3
-# existing spills; tight = BMI2 shrx and no new spill, loose = 4 new spills for the log base and cnt
+# test/cmovz x2) 6, escape test 2, h 3, fwd 2, word select 2, log slot 2 (two 4 B stores; packing into one 8 B store
+# costs 2 more instructions; never an 8 B reload of the two spilled 4 B halves, which blocks store forwarding),
+# cnt 2 (cmp/sbb), stop 1, failed 2 = 29, plus the 3 existing spills = 32; tight = 30 with BMI2 shrx and no new
+# spill, central 33 (one new spill/reload for the log base or cnt), loose 37 (four)
 V4_LOOP = dict(tight=30, central=33, loose=37)
 # replay a log entry: inline = load 1, split 2, decode 4 (2 with BMI2), pa/pb 4, two class tests 4, end 2,
 # 2 loads + 2 stores + lea 5, stop 1, loop 3 (the end>limit test is redundant after a successful loop); cold = the

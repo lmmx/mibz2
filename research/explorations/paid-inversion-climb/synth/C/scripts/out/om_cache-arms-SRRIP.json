@@ -1,0 +1,90 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "SRRIP",
+   "kappa": 1.45,
+   "accesses": 5917792,
+   "induced_read_KB_block": 576.6,
+   "induced_write_KB_block": 539.7,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     315.9,
+     336.3
+    ],
+    "tape": [
+     260.7,
+     203.4
+    ],
+    "output": [
+     0.0,
+     892.3
+    ]
+   },
+   "arm": "affine_4_0_24-late"
+  },
+  {
+   "policy": "SRRIP",
+   "kappa": 1.5,
+   "accesses": 6018020,
+   "induced_read_KB_block": 613.3,
+   "induced_write_KB_block": 572.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     343.0,
+     364.3
+    ],
+    "tape": [
+     270.3,
+     208.6
+    ],
+    "output": [
+     0.0,
+     892.5
+    ]
+   },
+   "arm": "affine_4_0_24-late"
+  },
+  {
+   "policy": "SRRIP",
+   "kappa": 1.45,
+   "accesses": 5917792,
+   "induced_read_KB_block": 695.7,
+   "induced_write_KB_block": 556.5,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     271.3,
+     291.1
+    ],
+    "output": [
+     0.0,
+     892.6
+    ],
+    "tape": [
+     424.4,
+     265.4
+    ]
+   },
+   "arm": "affine_4"
+  }
+ ]
+}

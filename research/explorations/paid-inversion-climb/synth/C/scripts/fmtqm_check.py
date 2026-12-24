@@ -579,7 +579,8 @@ def section_d(tag="x1", idx=270, tries=12):
         sh = BC.shipped(B)
         exact = reference_exact(B, sh["bands"])
         row = dict(code=code, word_len=len(w), bands_in_base=len(per_code[code]), occurrences=hits,
-                   natural_rle1=natural, sim_exact_vs_tour=exact,
+                   natural_rle1=natural, sim_exact_vs_tour=exact, count_bytes=count_bytes(T),
+                   shipped_hits_interior=r["shipped_hits_interior"], cand_hits_interior=r["cand_hits_interior"],
                    shipped_interior_bands=r["shipped_interior_bands"], cand_interior_bands=r["cand_interior_bands"],
                    missing_bands=r["missing_bands"], missing_hits=r["missing_hits"],
                    long_hit_flag=r["long_hit_flag"], fixed_equal=r["fixed_equal"],
@@ -591,6 +592,53 @@ def section_d(tag="x1", idx=270, tries=12):
             out["plant"] = dict(offset_in_word=j, byte=cbyte, count=cnt, word_hex=w.hex())
             break
     return out
+
+
+def count_bytes(T):
+    """RLE1 count bytes of a pre-RLE1 text (the exact decoder automaton): the hits edited_length must find."""
+    n, i, c = len(T), 0, 0
+    while i < n:
+        ch, j = T[i], i
+        while j < n and j - i < 4 and T[j] == ch:
+            j += 1
+        if j - i == 4 and j < n:
+            c += 1
+            j += 1
+        i = j
+    return c
+
+
+def section_d2(picks=((10,), (17, 11, 1), (6,))):
+    """Natural inputs, nothing planted: the entities of Wikidata x1-b1 re-serialised as a JSON-lines dump
+    (compact, as the dump writes them) with the entities in `pick` pretty-printed (json.dumps indent=4),
+    RLE1-encoded as bzip2's front end does, one block (n < 900,000)."""
+    import derive as D
+    import hashlib
+    B = load(("x1", 1))
+    raw = D.unrle1(bytes(np.asarray(B.text)))
+    objs = []
+    for line in raw.split(b"\n"):
+        t = line.strip().rstrip(b",")
+        if t.startswith(b"{"):
+            try:
+                objs.append(json.loads(t))
+            except ValueError:
+                pass
+    rows = []
+    for pick in picks:
+        parts = [(json.dumps(o, indent=4, ensure_ascii=False) if i in pick
+                  else json.dumps(o, ensure_ascii=False, separators=(",", ":"))) + ",\n" for i, o in enumerate(objs)]
+        T = rle1_encode("".join(parts).encode())[:900_000]
+        Bp = derive_from_text(np.frombuffer(T, np.uint8))
+        r = seal_block(Bp)
+        rows.append(dict(pretty_entities=list(pick), entities=len(objs), n=len(T), sha256=hashlib.sha256(T).hexdigest(),
+                         count_bytes=count_bytes(T), under_4096_cap=count_bytes(T) < 4096,
+                         sim_exact_vs_tour=reference_exact(Bp, BC.shipped(Bp)["bands"]),
+                         long_hit_flag=r["long_hit_flag"], shipped_interior_bands=r["shipped_interior_bands"],
+                         cand_interior_bands=r["cand_interior_bands"], missing_bands=r["missing_bands"],
+                         shipped_hits_interior=r["shipped_hits_interior"], cand_hits_interior=r["cand_hits_interior"],
+                         missing_hits=r["missing_hits"], fixed_equal=r["fixed_equal"]))
+    return rows
 
 
 def main():
@@ -631,6 +679,9 @@ def main():
     print("D", json.dumps({k: v for k, v in res["D"].items() if k != "tried"}))
     for t in res["D"]["tried"]:
         print("D try", json.dumps({k: v for k, v in t.items() if k != "examples"}))
+    res["D2"] = section_d2()
+    for t in res["D2"]:
+        print("D2", json.dumps(t))
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     with open(os.path.join(HERE, "out", "fmtqm_check.json"), "w") as f:
         json.dump(res, f, indent=1, default=str)

@@ -30,6 +30,7 @@ the same jobs under LateBuffer (the Buffer popped from the LIFO free list at the
 
 Usage (repository root):
   python3 -I research/explorations/paid-inversion-climb/synth/C/scripts/om_pool.py [--policies shipped,sticky:3,...]
+  OM_REGIME=heldout python3 -I .../om_pool.py      # the held-out shape (writes om_pool-h-*.npz, om_pool-h.json)
 """
 import csv
 import heapq
@@ -52,6 +53,19 @@ VMCOL = dict(huffman="huffman_scan_med_us", mtf="mtf_rle2_med_us", pass1="pass1_
              induction="induction_med_us", wiring="wiring_med_us", chase="chase_or_walk_med_us")
 
 
+# Held-out regime (OM_REGIME=heldout): the distinct-prefix shape, m/n 0.2247 against x1's 0.1267 (4.45 B a
+# visit against 7.89). Counts proportional to m (codes, links, ranks, word tape, bands, pages) scale by the m
+# ratio 1.773; symbols and run records by 1.3 (assumed); Plan stages by their dependence on m (huffman, mtf,
+# pass1 1.3; induction 1.5; wiring, chase 1.773); Finish by 1.3 (first touch and CRC are per byte, spelling
+# per code). An assumed shape, not a capture: used only as a sensitivity of the job-order effect.
+REGIME = os.environ.get("OM_REGIME", "x1")
+MR = 0.2247 / (26_567_581 / 209_697_662)
+HSCALE = dict(huffman=1.3, mtf=1.3, pass1=1.3, induction=1.5, wiring=MR, chase=MR, finish=1.3)
+HCOUNT = dict(huff_syms=1.3, mtf_runs=1.3, m=MR, strips=1.3, init_nodes=1.3, put_bytes=MR, bands=MR,
+              bands_long=MR, num_pages=MR)
+TAG = "" if REGIME == "x1" else "h-"
+
+
 def blocks():
     cost = list(csv.DictReader(open(os.path.join(RES, "block-costs.tsv")), delimiter="\t"))
     vm = {r["block"]: r for r in csv.DictReader(open(os.path.join(RES, "stage-times-vm.tsv")), delimiter="\t")}
@@ -62,13 +76,17 @@ def blocks():
     fin_vm = lambda r: float(vm[r["block"]]["spelling_med_us"]) + float(vm[r["block"]]["crc_med_us"]) + \
         float(vm[r["block"]]["rle1_med_us"])
     scale["finish"] = DIRECT["finish"] * 1e3 / sum(fin_vm(r) for r in op)
+    hs = HSCALE if REGIME == "heldout" else {}
     B = []
     for r in cost:
         v = vm[r["block"]]
-        P = sum(float(v[col]) * scale[st] for st, col in VMCOL.items())
-        F = fin_vm(r) * scale["finish"]
+        P = sum(float(v[col]) * scale[st] * hs.get(st, 1.0) for st, col in VMCOL.items())
+        F = fin_vm(r) * scale["finish"] * hs.get("finish", 1.0)
         g = {k: float(r[k]) for k in ("n", "out_bytes", "huff_syms", "mtf_runs", "m", "strips", "init_nodes",
                                        "put_bytes", "bands", "bands_long", "num_pages")}
+        if REGIME == "heldout" and r["is_open"] == "1":
+            for k, f in HCOUNT.items():
+                g[k] *= f
         g.update(P=max(P, 1.0), F=max(F, 1.0), open=r["is_open"] == "1", idx=int(r["block"]))
         B.append(g)
     return B, scale
@@ -345,12 +363,12 @@ def main():
         J, mk, busy, nbuf = simulate(B, p)
         s = stats(J, mk, busy, nbuf, seq)
         res["policies"][p] = s
-        np.savez_compressed(os.path.join(OUT, f"om_pool-{p.replace(':', '_')}.npz"), jobs=J)
+        np.savez_compressed(os.path.join(OUT, f"om_pool-{TAG}{p.replace(':', '_')}.npz"), jobs=J)
         J2, nb2 = late_bind(J)
         s["late_bind_buffers"] = nb2
-        np.savez_compressed(os.path.join(OUT, f"om_pool-{p.replace(':', '_')}-late.npz"), jobs=J2)
+        np.savez_compressed(os.path.join(OUT, f"om_pool-{TAG}{p.replace(':', '_')}-late.npz"), jobs=J2)
         print(p, json.dumps(s), flush=True)
-    with open(os.path.join(OUT, "om_pool.json"), "w") as f:
+    with open(os.path.join(OUT, f"om_pool{'-h' if TAG else ''}.json"), "w") as f:
         json.dump(res, f, indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "policies"}, indent=1))
 

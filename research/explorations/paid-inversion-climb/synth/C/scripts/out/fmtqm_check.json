@@ -1113,6 +1113,9 @@
     "occurrences": 2045,
     "natural_rle1": true,
     "sim_exact_vs_tour": true,
+    "count_bytes": 2065,
+    "shipped_hits_interior": 2045,
+    "cand_hits_interior": 60,
     "shipped_interior_bands": 95,
     "cand_interior_bands": 4,
     "missing_bands": 91,
@@ -1156,6 +1159,9 @@
    "occurrences": 2045,
    "natural_rle1": true,
    "sim_exact_vs_tour": true,
+   "count_bytes": 2065,
+   "shipped_hits_interior": 2045,
+   "cand_hits_interior": 60,
    "shipped_interior_bands": 95,
    "cand_interior_bands": 4,
    "missing_bands": 91,
@@ -1198,5 +1204,66 @@
    "count": 3,
    "word_hex": "222c2274797065223a22737472696e67227d2c226461746174797065223a22737472696e67227d2c2274797065223a2273746174656d656e74222c227175616c696669657273223a7b225031353435223a5b7b22736e616b74797065223a2276616c7565222c2270726f7065727479223a225031353435222c2268617368223a22"
   }
- }
+ },
+ "D2": [
+  {
+   "pretty_entities": [
+    10
+   ],
+   "entities": 21,
+   "n": 770110,
+   "sha256": "be31a76548142dd72f59a2e69183dd62bfb6b24b0ade32c8610fbc071d4ae63a",
+   "count_bytes": 2221,
+   "under_4096_cap": true,
+   "sim_exact_vs_tour": true,
+   "long_hit_flag": 2,
+   "shipped_interior_bands": 69,
+   "cand_interior_bands": 67,
+   "missing_bands": 2,
+   "shipped_hits_interior": 2161,
+   "cand_hits_interior": 2122,
+   "missing_hits": 39,
+   "fixed_equal": true
+  },
+  {
+   "pretty_entities": [
+    17,
+    11,
+    1
+   ],
+   "entities": 21,
+   "n": 774708,
+   "sha256": "8fd4ab22d9c4c09385d4a73dbca43708209988736223a46ca9f01f5ac18cfff3",
+   "count_bytes": 2906,
+   "under_4096_cap": true,
+   "sim_exact_vs_tour": true,
+   "long_hit_flag": 16,
+   "shipped_interior_bands": 104,
+   "cand_interior_bands": 88,
+   "missing_bands": 16,
+   "shipped_hits_interior": 2868,
+   "cand_hits_interior": 2547,
+   "missing_hits": 321,
+   "fixed_equal": true
+  },
+  {
+   "pretty_entities": [
+    6
+   ],
+   "entities": 21,
+   "n": 768139,
+   "sha256": "1816e031a321f14a6687f200e64c594735b7c121a893a6d23be93b7115a3c1be",
+   "count_bytes": 1924,
+   "under_4096_cap": true,
+   "sim_exact_vs_tour": true,
+   "long_hit_flag": 1,
+   "shipped_interior_bands": 58,
+   "cand_interior_bands": 57,
+   "missing_bands": 1,
+   "shipped_hits_interior": 1873,
+   "cand_hits_interior": 1843,
+   "missing_hits": 30,
+   "fixed_equal": true
+  }
+ ]
 }

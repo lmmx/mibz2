@@ -1013,6 +1013,7 @@ def check_block(L, p, limit, tdir, shift=None):
     thin_cnt = np.bincount(L[thin], minlength=256)
     ref = reference_rows(L, thin, lf)
     out = {}
+    bl = {}
     for arm in ("stock", "fold"):
         try:
             if arm == "stock":
@@ -1021,11 +1022,28 @@ def check_block(L, p, limit, tdir, shift=None):
                 A, info, _ = build_fold(st, n, tdir)
             el = eliminate(A, info["interior"])
             bands, sc = seal(A, m, thin_cnt)
+            bl[arm] = bands
             out[arm] = (rows_equal(band_rows(bands), ref), info, el, sc)
         except Exception as e:  # noqa: BLE001 - parity of failures is part of the check
             out[arm] = (f"error:{type(e).__name__}", None, None, None)
     links = sum(1 for s_ in exact_links(st) if s_ != NONE)
-    return dict(stock=out["stock"][0], fold=out["fold"][0], links=links,
+    rle_ok = part_ok = True
+    if len(bl) == 2:
+        rs, _first = ret_start_ref(L, thin)
+        trank = np.cumsum(thin) - 1
+        queues = {a: [] for a in range(256)}
+        for r in np.flatnonzero(thin).tolist():
+            queues[int(L[r])].append(int(trank[r]))
+        aa_s, aa_f = aa_bands(bl["stock"], queues, rs.tolist()), aa_bands(bl["fold"], queues, rs.tolist())
+        q_s, q_f = aa_hit_sequence(aa_s, rs.tolist()), aa_hit_sequence(aa_f, rs.tolist())
+        rle_ok = all(q_s.get(a, []) == q_f.get(a, []) for a in range(256))
+        for a in range(256):
+            inside = any(rs[a] <= y < rs[a + 1] for y in queues[a])
+            if inside and (a not in aa_s or a not in aa_f):
+                rle_ok = False
+        pc = band_partition_check(bl["stock"], bl["fold"])
+        part_ok = pc["nonlit_identical"] and pc["lit_union_ok"]
+    return dict(stock=out["stock"][0], fold=out["fold"][0], links=links, rle_ok=rle_ok, part_ok=part_ok,
                 guard=bool(out["fold"][1] and out["fold"][1]["guard"]),
                 absorbed=(out["fold"][1] or {}).get("absorbed", 0), ns=len(st),
                 fold_steps=(out["fold"][2] or {}).get("steps"), stock_steps=(out["stock"][2] or {}).get("steps"))
@@ -1061,9 +1079,9 @@ def cmd_small():
                 stats["fails"] += 1
                 fails.append((tag, ok_s, ok_f))
             return
-        if not (ok_s and ok_f):
+        if not (ok_s and ok_f and r["rle_ok"] and r["part_ok"]):
             stats["fails"] += 1
-            fails.append((tag, ok_s, ok_f))
+            fails.append((tag, ok_s, ok_f, r["rle_ok"], r["part_ok"]))
         stats["with_links"] += int(r["links"] > 0)
         stats["guard"] += int(r["guard"])
         stats["absorbed"] += r["absorbed"]
@@ -1147,7 +1165,7 @@ def cmd_bwt():
                             continue
                         st["cases"] += 1
                         st["primary_cases"] += int(p == p0)
-                        if r["stock"] is not True or r["fold"] is not True:
+                        if r["stock"] is not True or r["fold"] is not True or not r["rle_ok"] or not r["part_ok"]:
                             st["fails"] += 1
                             fails.append((t, p, limit, r))
                         st["guard"] += int(r["guard"])

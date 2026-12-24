@@ -5,7 +5,7 @@ candidate W2, `AliasedLinks` (Links tail placed over the dead Syms + Runs scratc
 Build-free. Python 3 + numpy on the shared captures, the pinned source as text, block-costs.tsv and the
 i9 stage counters. Nothing is compiled or timed.
 
-    python3 wire_alias_check.py            # parts A-D; about a minute
+    python3 wire_alias_check.py            # parts A-E; about a minute
 
 A. Source guards. The liveness facts the verdict rests on, asserted against the pinned shipped source
    (/home/user/scratch/pic/base/src, 10ffe9de12b6) and #3940's head 3e28f5db (`git show`). A guard that
@@ -18,6 +18,9 @@ C. Coverage of the true Links tail for each variant (stated; Syms only; Syms + R
    rescue; #3940 as it stands; #3940 with the rescue), on the 233 x1 Open blocks of block-costs.tsv (the
    objective's population), on the 8 x1 captures and on the 8 distinct captures, with the best fixed X.
 D. Prices: the inventor's credit model (covered share of the wiring backend excess) on each variant.
+E. The stated body on a post-wiring refusal: what `runs::fill` -> `fill_avx2_trusted` (runs.rs:1853,
+   1967-1994) reads when Links words have overwritten the records and `trusted` is still set; its store
+   cursor is the running sum of the records' len fields, bounded below from the captures' tour.
 """
 import csv
 import json

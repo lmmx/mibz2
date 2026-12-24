@@ -130,7 +130,7 @@ def main():
     kappas = [float(x) for x in arg("--kappas", "0.6,0.8,1.0,1.2").split(",")]
     arms = arg("--arms", "shipped,affine4").split(",")
     tag = arg("--tag", "")
-    B, _ = P.blocks()
+    B, _ = P.blocks()          # OM_REGIME=heldout gives the held-out shape (arms then named h-<policy>)
     seq = [g for _ in range(P.COPIES) for g in B]
     res = []
     name = "om_cache" + (f"-{tag}" if tag else "") + ".json"
