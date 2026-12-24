@@ -1,13 +1,14 @@
-id = "decoder-composition--unit-price-drift"
-holder = "claude-code"
-instance = "4a62014921992535"
-session = "c6bf69eaac65"
-claimed_at = "2026-12-24T10:09:40+00:00"
-expires = "2026-12-24T13:09:40+00:00"
-owned_paths = ["research/composition-probes/unit-price-drift/"]
-mechanisms = ["per-unit-control-flow-price-by-block-structure"]
-programmes = ["decoder-composition"]
-question = "Record only: land the unit-price-drift result, not adopted, from closed #3928."
-checkpoint = "research/unit-price-drift-record"
-base = "10abc9b6024bd846b1c45326c0abba6b8b6815f6"
+id = "permutation-product-discovery--alphabet-dag-literal-contraction"
+holder = "codex"
+instance = "9c193c0d297f552c"
+session = "3e4b5b5fe5eb"
+claimed_at = "2026-12-24T10:18:59+00:00"
+expires = "2026-12-24T18:18:59+00:00"
+owned_paths = ["research/permutation-product-probes/alphabet-dag-literal-contraction/"]
+mechanisms = ["alphabet-dag-literal-chain-contraction"]
+programmes = ["permutation-product-discovery"]
+question = "Generalizing bipartite1Elim (19.8% cut) to an alphabet-DAG order pi on bytes (deleting forward-literal v != mark with L(v) <_pi F(v), collapsing chains in one descending-pi pull pass) and proving the co-lexicographic reverse-word monotonicity law for Psi_m: how much of m (unconstrained and length-bounded, lit-in vs all-in) is removable on all 233 Open Wikidata blocks and distinct Wikidata blocks, does it surpass oracleAltElim (38.1%), and what is the constructor cost (pull-form wiring and upstream) versus chase+spelling+wiring savings?"
+draws_on = ["frontier/atlas/products/2026-12-22-closure-decay.md@b137aeb4e602f7e5d408836a40babaec6f2441d2", "frontier/atlas/constructors/2026-12-22-pull-form-literal-pair.md@b137aeb4e602f7e5d408836a40babaec6f2441d2"]
+checkpoint = "research/alphabet-dag-literal-contraction"
+base = "b137aeb4e602f7e5d408836a40babaec6f2441d2"
 released = false
