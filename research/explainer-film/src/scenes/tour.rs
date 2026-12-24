@@ -8,7 +8,7 @@ use crate::kit::lane::waits;
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, hue, letter, mono, rich};
 use crate::kit::rails::{PLATE, Rails, post};
-use crate::kit::ribbon::{Point, curve, threads};
+use crate::kit::ribbon::{Point, curve, stroke, threads};
 use crate::kit::stage::World;
 use crate::kit::time::{arrive, ease, lerp, linear, window};
 use crate::trace::Parts;
@@ -190,11 +190,8 @@ impl Tour {
             let landed = (0..h.letters).map(|i| linear(h.flight(i, t), 0.6, 1.0)).sum::<f32>();
             let long = h.letters as f32;
             let deep = (13.0 + 4.6 * long).min(35.0);
-            for i in 0..=(landed * 6.0).ceil() as usize {
-                let x = (i as f32 / 6.0).min(landed);
-                let y = s.pose.y + 42.0 + 4.0 * x / long * (1.0 - x / long) * deep;
-                let _ = write!(d, "{}{:.1} {y:.1}", if i == 0 { 'M' } else { 'L' }, s.pose.at(h.at) + x * s.pose.col);
-            }
+            let arc = |x: f32| (s.pose.at(h.at) + x * s.pose.col, s.pose.y + 42.0 + 4.0 * x / long * (1.0 - x / long) * deep);
+            d.push_str(&stroke(arc, 0.0, landed, &[]));
         }
         fframes::svgr!(<g>
             {s.text.draw(s.pose, look)}
@@ -325,13 +322,10 @@ impl Tour {
     fn trail<'a>(&'a self, t: f32, rails: &Rails) -> Svgr<'a> {
         let mut d = String::new();
         for h in self.hops().iter().filter(|h| t > h.start) {
-            let end = h.part(t);
-            for i in 0..=(end * 40.0).ceil() as usize {
-                let u = (i as f32 / 40.0).min(end);
-                if u <= 1.0 || u >= 2.0 {
-                    let (x, y) = self.route(rails, h, u);
-                    let _ = write!(d, "{}{x:.1} {y:.1}", if i == 0 || i == 80 { 'M' } else { 'L' });
-                }
+            let (end, route) = (h.part(t), |u: f32| self.route(rails, h, u));
+            d.push_str(&stroke(route, 0.0, end.min(1.0), &[]));
+            if end > 2.0 {
+                d.push_str(&stroke(route, 2.0, end, &[3.0, 3.85]));
             }
         }
         if d.is_empty() {

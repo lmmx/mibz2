@@ -35,7 +35,7 @@ recomputes each figure from the raw runs on the repository's `evidence` branch a
 
 | figure | version | what is timed | bundle |
 |---|---|---|---|
-| both readers at 1 to 10 threads, their memory and busy cores | 0.5.36 | from building the reader to its last byte, on 4 copies of the corpus already in memory; blocks lent, every byte hashed | `release-scaling/in-memory-20261224T140039Z` |
+| both readers at 1 to 10 threads, the workers they start, their memory and busy cores | 0.5.36 | from building the reader to its last byte, on 4 copies of the corpus already in memory; blocks lent, every byte hashed | `release-scaling/in-memory-20261224T140039Z` |
 | `decode_parallel` on 1, 4 and 8 copies, before and after | 0.5.35; the commit whose `src/placed` became 0.5.36's | **the call alone** | `bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb-batch-0000` |
 | peak memory of `decode_parallel` | 0.5.36 | the process, compressed input included | `release-scaling/decode-parallel-20261224T142615Z` |
 | in-memory reader at 1 to 4 threads, new against old | 0.5.36's and 0.5.35's routes | from building the reader to the last block lent | `par-fused-lowt-i9/run-20261224T032225Z` |
@@ -70,4 +70,12 @@ counts and checksums are outside the proofs. The film does not say otherwise.
 | each join finds its two ribbons at a glance | two queues for each letter, in one buffer that is reused |
 | the text line at the top | not there: the decoder has no text until the tour. Return says so |
 | the ordinary walk's step waits for memory | in the miniature nothing would: the wait belongs to a real block's 3.6 MB table |
-| Lanes: a queue with one reader and equal blocks | a simulation with the measured ratio 1 : 5.5. The real file also has 198 very small blocks in each copy |
+| Tour: twelve walkers fill 96 parts, which lie in the order of the text | that order is known only when the last part is done (`trace_cycle`). The walkers write numbers of words, two bytes each; the words themselves are written afterwards (`src/open/out_tail_tour.rs`) |
+| Tour: twelve walkers | twelve where the number of a kept row takes 17 or 18 bits, as in this block; eight otherwise |
+| Tour: a walker that is done waits for the round to end | it does, and its turns still load: 118,656 turns for 89,874 hops. After the first two turns the picture runs faster than it could be followed, and is no measurement |
+| Settle: words are copied, then the counts opened, then the checksum taken | the parallel decoder does all three on 8 KiB at a time, on the same core (`PageSettlement`). A word of 17 bytes or more is copied at its own length |
+| Settle: 33 steps end together with 14 joins and six hops | counts, not times. Every wait is drawn equally long, and the joins as high as they have rows |
+| Lanes: a queue with one reader and equal blocks | a simulation with the measured ratio 1 : 5.5. The real file also has 198 very small blocks in each copy. Handing over costs nothing here, and the threads that read the file and take the text are not drawn; nor, in memory, is the search for the marks between blocks |
+| Lanes: "0.5.36: unchanged", beside a curve | measured on one copy read from a file, ten threads: 0.9994 of the old time. The curve is of four copies in memory. That reader's code did not change |
+| Lanes: new pages, 204,786 and a few thousand | counted in two runs over four copies: ten threads for the large result, four for the reader |
+| Lanes: both versions at eight copies, on one clock | the two total times are measured. When 0.5.35 reached its limit is not; it is drawn as if it had kept its pace of four copies |

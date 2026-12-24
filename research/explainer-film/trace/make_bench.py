@@ -137,6 +137,10 @@ def make() -> dict:
         workers.add(len(ticks["mibz2"]))
     (crew,) = workers
 
+    def stream_workers(threads):  # the threads named for work, beside the scanner's
+        (count,) = {len(re.findall(r"\bmibz2-\d+=", r["thread_cpu"])) for r in b["wikidata-x4", threads, "mibz2-mem-lent"]}
+        return count
+
     def busy(arm):
         v = b["wikidata-x4", 10, arm]
         cpu, read, span = (st.median(map(f, v)) for f in (lambda r: r["cpu"], lambda r: r["read_s"], drained))
@@ -166,11 +170,15 @@ def make() -> dict:
 
     pool = collections.defaultdict(list)
     pool4 = []
+    streams = pick(a, "wikidata", 10, "mibz2"), pick(a, "wikidata", 10, "mibz2@")
+    compared = {r["out"] for v in streams for r in v}
     for r in runs(bundle("pool"), "ab.jsonl"):
         if r["build"] == "default" and r["corpus"] == "wikidata":
             pool[r["placement"], r["mode"]].append(r)
+            compared.add(r["out_bytes"])
         if (r["build"], r["corpus"], r["placement"], r["mode"]) == ("default", "wikidata_x4", "4c_4t", "par_fused_inmem"):
             pool4.append(r)
+    (compared,) = compared
     calls = [r["result"] for r in runs(bundle("touch"), "counts.jsonl") if "result" in r]
     calls = [r for r in calls if r["mode"] == "insitu" and r["threads"] == 10]
     assert {r["len"] for r in calls} == {4 * COPY}
@@ -195,6 +203,7 @@ def make() -> dict:
             "copies": 4,
             "threads": THREADS,
             "stream": [rate(b["wikidata-x4", t, "mibz2-mem-lent"], drained) for t in THREADS],
+            "stream_workers": [stream_workers(t) for t in THREADS],
             "in_memory": [rate(b["wikidata-x4", t, "mibz2-inmem-lent"], drained) for t in THREADS],
             "in_memory_read_10": rate(b["wikidata-x4", 10, "mibz2-inmem"], drained),
             "stream_megabytes": megabytes(b["wikidata-x4", 10, "mibz2-mem-lent"]),
@@ -212,8 +221,10 @@ def make() -> dict:
         },
         "whole": {"threads": 10, "limit_bytes": 1 << 30, "sizes": sizes, "megabytes_x4": megabytes(d["wikidata-x4", 10, "mibz2-whole"])},
         "changed": {
-            # New time over old, 0.5.36 over 0.5.35: the stream at ten threads, the pool at one to four
-            "stream_10": ratio(pick(a, "wikidata", 10, "mibz2"), pick(a, "wikidata", 10, "mibz2@"), lambda r: r["wall"]),
+            # New time over old, 0.5.36 over 0.5.35, on fewer copies than the curves above: the stream at ten
+            # threads, read from a file and hashed; the pool at one to four, in memory, its blocks lent
+            "copies": compared // COPY,
+            "stream_10": ratio(*streams, lambda r: r["wall"]),
             "in_memory": [
                 ratio(pool[f"{t}c_{t}t", "par_fused_inmem"], pool[f"{t}c_{t}t", "inmem_default"], lambda r: r["wall_s"])
                 for t in (1, 2, 3, 4)

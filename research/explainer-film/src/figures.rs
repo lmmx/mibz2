@@ -231,8 +231,8 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line(real_long.clone(), "block: n, open.limit");
     f.line(format!("{} runs", grouped(block.runs.all)), "block: runs.all");
     f.line(format!("{rows} rows"), "block: n");
-    f.line(format!("{thick:.1}% long"), "block: runs.thick / runs.all");
-    f.line(format!("{thick_rows:.0}% of the rows are in long runs"), "block: runs.thick_rows / n");
+    f.line(format!("{thick:.1}% are long"), "block: runs.thick / runs.all");
+    f.line(format!("{thick_rows:.0}% are in long runs"), "block: runs.thick_rows / n");
     f.line(format!("In a real block, {thick:.1}% of the runs hold {thick_rows:.0}% of the rows."), "block: runs");
 
     f.scene = "Return";
@@ -272,6 +272,22 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line(format!("{} single letters", copied[0]), "mini: open.tape");
     f.add(Shown::Numbers(copied), "mini: open.steps[].tape, where each copy starts");
     f.line(format!("{real} go in {} joins.", grouped(block.open.steps)), "block: n, open.steps");
+    f.line(real_long.clone(), "block: n, open.limit");
+    f.fact("length 0", "mini: open.bands, the words of one letter", mini.open.bands.iter().any(|b| b.word.len() == 1));
+    for band in mini.open.bands.iter().filter(|b| b.word.len() > 1) {
+        let made = mini.open.steps.iter().rev().filter(|s| s.joined == band.word[..band.word.len() - 1]).find_map(|s| s.tape);
+        f.line(format!("{},", made.expect("a join that made it").0), "mini: open.bands; open.steps[].tape of the join that made it");
+    }
+    f.count(0, block.open.steps, "join", "joins", "block: open.steps, counted as they go");
+    f.count(block.n, 0, "row left", "rows left", "block: n, less the rows of every join so far");
+    f.fact("0 letters written", "the map is made before the first hop: src/open.rs", true);
+    f.line(format!("{} runs", grouped(block.runs.all)), "block: runs.all");
+    f.line(format!("{rows} rows"), "block: n");
+    f.line(format!("the largest takes {} rows at once", grouped(block.open.removed_max)), "block: open.removed_max");
+    f.line(format!("this block: {:.1} runs for every 100 rows", percent(block.runs.records, block.n)), "block: runs.records / n");
+    f.line("1.6", "src/open.rs:2287, one in 64; 10 and 21 are OPEN_OUTRIGHT and OPEN_BAND, src/open.rs:2213-2214");
+    f.line("in 32 places at once", "src/bwt.rs:864, FLAGGED_LANES");
+    f.line(format!("mibz2 {RELEASE}, src/open.rs. A run counts once for every 127 rows."), "src/open.rs:2276-2292; src/runs.rs:30, CAP");
 
     f.scene = "Tour";
     f.line(format!("{} hops", capital(m)), "mini: open.tour");
@@ -348,11 +364,14 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.fact("Three ways to call it", "a name, not a measurement", true);
     f.fact("One decoder, three calls. Each waits for something else.", "src/read.rs, src/parallel.rs, src/lib.rs", true);
     f.add(Shown::Numbers((1..=40).collect()), "numbers of blocks, and of threads on the axis");
-    f.fact("three workers", "a diagram: one reader and the workers of four threads", true);
-    f.fact("seven workers", "bench: scanner.workers", bench.scanner.workers == 7);
+    for k in [2, 4] {
+        let r = &bench.readers;
+        let crew = format!("{} threads: {} workers", word(r.threads[k]), word(r.stream_workers[k]));
+        f.line(crew, "bench: readers.threads, readers.stream_workers");
+    }
     f.line("8 GB/s", "the axis");
     assert_eq!(bench.readers.copies, 4);
-    let measured = format!("four copies in memory, blocks lent, pinned threads, {machine}");
+    let measured = format!("{} copies in memory, blocks lent, pinned threads, {machine}", word(bench.readers.copies));
     f.line(&measured, "bench: readers");
     let measured = format!("{measured}; the reader’s limit: {}", &bench.scanner.version[1..]);
     f.line(&measured, "bench: readers; scanner");
@@ -367,7 +386,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     let times = format!("{:.1} to {:.1} times", faster(0), faster(2));
     f.line(format!("{RELEASE}: {times} as fast"), "bench: changed.in_memory");
     f.fact("at one to three threads", "bench: changed.in_memory, its first three", true);
-    f.line(format!("{measured}; {times}: one copy"), "bench: readers; scanner; changed.in_memory");
+    f.line(format!("{measured}; {times}: {} copy", word(bench.changed.copies)), "bench: readers; scanner; changed");
     f.line(format!("{} copies, 4 KiB a page, {machine}", word(bench.touch.copies)), "bench: touch");
     f.count(0, bench.touch.output_pages, "new page", "new pages", "bench: touch.output_pages");
     f.line(format!("the call alone, {} threads, {machine}", word(bench.whole.threads)), "bench: whole");

@@ -169,7 +169,7 @@ impl Walk {
             let ((x, y), drawn) = climb(r, (top, foot), p);
             let byte = w.first[row];
             if p < 1.0 && drawn > 0.0 {
-                let d = stroke(|q| curve(top, foot, q), 1.0 - drawn, 1.0, 30);
+                let d = stroke(|q| curve(top, foot, q), 1.0 - drawn, 1.0, &[]);
                 lines.push(fframes::svgr!(<path d={d} fill="none" stroke={hue(byte)} stroke-width="3" />));
             }
             if p >= 1.0 {
@@ -417,7 +417,7 @@ impl Walk {
         let from = Standing { at: k, slot: s.plain.slots + row, high: 0, rank: 0 };
         let copy = s.copied(&s.plain, &from, linear(t, a, b));
         let near = linear(t, b - 0.35 * (b - a), b);
-        let arc = stroke(|u| s.text.above_at(s.pose, k as f32 + u * 0.9999), 0.0, linear(near, 0.0, 0.7).max(0.001), 12);
+        let arc = stroke(|u| s.text.above_at(s.pose, k as f32 + u * 0.9999), 0.0, linear(near, 0.0, 0.7).max(0.001), &[]);
         let stop = (k + 1 < s.text.len() && near > 0.7).then(|| {
             let half = (25.0 * linear(near, 0.7, 1.0)).max(0.5);
             fframes::svgr!(<rect x={s.pose.at(k + 1) - 1.5} y={s.pose.y - half} width="3" height={2.0 * half} fill={INK2} />)
@@ -444,8 +444,8 @@ impl Walk {
             let x = r.row(row) + r.col / 2.0;
             let (left, wide, top) = (r.row(row) - 3.0, r.col + 6.0, r.top - r.head / 2.0);
             each.push(fframes::svgr!(<g opacity={cell}>
-                <rect x={x - 26.0} y={top - 42.0} width="52" height="38" fill={PAPER} />
-                {mono(x, top - 13.0, 34.0, true, INK, Anchor::Middle, row.to_string())}
+                <rect x={x - 26.0} y={top - 46.0} width="52" height="40" fill={PAPER} />
+                {mono(x, r.above(), 34.0, true, INK, Anchor::Middle, row.to_string())}
                 <rect x={left} y={top - 5.0} width={wide} height={r.head + 10.0} rx="7" fill="none" stroke={RED}
                     stroke-width="5" />
             </g>));

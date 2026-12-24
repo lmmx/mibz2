@@ -4,10 +4,10 @@
 use super::line::LinePose;
 use super::look::{INK, INK2, PAPER, hue, letter};
 use super::rails::post;
+use super::ribbon::stroke;
 use super::time::lerp;
 use crate::trace::Miniature;
 use fframes::Svgr;
-use std::fmt::Write;
 
 #[derive(Debug)]
 pub struct Whole {
@@ -106,11 +106,9 @@ fn arcs(pose: LinePose, stops: &[usize], done: f32, side: f32) -> (String, (f32,
         let (a, b) = (pose.at(w[0]), pose.at(w[1]));
         let depth = (16.0 + 7.0 * (w[1] - w[0]) as f32).min(96.0);
         let part = (done - k as f32).min(1.0);
-        for i in 0..=24 {
-            let u = part * i as f32 / 24.0;
-            head = (lerp(a, b, u), pose.y + side * (42.0 + 4.0 * u * (1.0 - u) * depth));
-            let _ = write!(d, "{}{:.1} {:.1}", if i == 0 { 'M' } else { 'L' }, head.0, head.1);
-        }
+        let arc = |u: f32| (lerp(a, b, u), pose.y + side * (42.0 + 4.0 * u * (1.0 - u) * depth));
+        d.push_str(&stroke(arc, 0.0, part, &[]));
+        head = arc(part);
     }
     (d, head)
 }

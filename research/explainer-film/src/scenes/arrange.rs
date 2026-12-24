@@ -160,11 +160,27 @@ impl Plate {
     }
 }
 
+/// The way from one end of a row to the other: straight out of it, round a corner, and along.
+const OUT: f32 = 1.3;
+const BEND: f32 = 0.6;
+
+/// Its two straight ends and its corners, and all of it, `across` columns wide.
+fn lengths(across: f32) -> (f32, f32, f32) {
+    let (straight, corner) = (OUT - BEND, BEND * FRAC_PI_2);
+    (straight, corner, 2.0 * (straight + corner - BEND) + across)
+}
+
+/// Where it bends, as parts of the way.
+fn bends(across: f32) -> [f32; 5] {
+    let (straight, corner, total) = lengths(across);
+    let (a, b) = (straight / total, (straight + corner) / total);
+    [a, b, 0.5, 1.0 - b, 1.0 - a]
+}
+
 /// From one end of a row to the other, `v` of the way: out of the row, along it, and in again.
 fn around(across: f32, v: f32) -> Point {
-    let (out, r) = (1.3, 0.6);
-    let (straight, corner) = (out - r, r * FRAC_PI_2);
-    let total = 2.0 * (straight + corner - r) + across;
+    let (out, r) = (OUT, BEND);
+    let (straight, corner, total) = lengths(across);
     let near = (v * total).min(total - v * total);
     let (x, y) = if near < straight {
         (0.0, near)
@@ -335,7 +351,7 @@ impl Arrange {
             let (v, marked) = (steady(gone, 0.0, 1.0), window(gone, 0.0, 1.0, 0.08));
             let (x, y) = place(v);
             let trail = |v: f32| plate.mid(place(v).0, place(v).1);
-            let d = stroke(trail, 0.0, v, 160);
+            let d = stroke(trail, 0.0, v, &bends((n - 1) as f32));
             way = Some(fframes::svgr!(<path d={d} fill="none" stroke={RED} stroke-width="3" opacity={marked} />));
             going = Some(fframes::svgr!(<g>
                 {plate.cells(std::iter::once(((x, y), self.rotation(k, 0))), 1.0)}{plate.frame(x..x + 1.0, y..y + 1.0, marked)}
@@ -421,7 +437,7 @@ impl Arrange {
         let own = shown * (1.0 - back);
         // On the rails the numbers stand above. It goes up first, clear of the falling column
         let (up, across) = (ease(t, FALL.0 + 0.55, FALL.0 + 1.2), ease(t, FALL.0 + 0.6, FALL.0 + 1.35));
-        let over = (rails.row(m.primary) + rails.col / 2.0, rails.top - rails.head / 2.0 - 13.0);
+        let over = (rails.row(m.primary) + rails.col / 2.0, rails.above());
         let at = (lerp(x + 24.0, over.0, across), lerp(y + 13.0, over.1, up));
         let size = lerp(36.0, 30.0, across);
         fframes::svgr!(<g>

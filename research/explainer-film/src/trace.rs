@@ -289,6 +289,8 @@ pub struct Readers {
     pub copies: usize,
     pub threads: Vec<usize>,
     pub stream: Vec<f32>,
+    /// Workers behind the stream's one reader.
+    pub stream_workers: Vec<usize>,
     pub in_memory: Vec<f32>,
     pub in_memory_read_10: f32,
     pub stream_megabytes: usize,
@@ -329,6 +331,7 @@ pub struct Size {
 /// v0.5.36's time over v0.5.35's.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Changed {
+    pub copies: usize,
     pub stream_10: f32,
     pub in_memory: Vec<f32>,
 }

@@ -6,6 +6,7 @@
 
 use super::look::{Anchor, GOLD, GOLD_INK, INK, INK2, PAPER, RED, hue, letter, mono};
 use super::rails::{post, tile};
+use super::ribbon::stroke;
 use super::time::lerp;
 use crate::trace::Miniature;
 use fframes::Svgr;
@@ -141,7 +142,7 @@ impl TextLine {
                 } else {
                     let p = presence[k].max((look.again)(self.rows[k]));
                     let half = 25.0 * p;
-                    let label = mono(x, y - 55.0, 26.0, false, INK2, Anchor::Middle, self.rows[k].to_string());
+                    let label = mono(x, y - 55.0, 28.0, false, INK2, Anchor::Middle, self.rows[k].to_string());
                     let hot = (look.mark)(self.rows[k]).clamp(0.0, 1.0);
                     let (w, reach) = (3.0 + 3.0 * hot, half + 8.0 * hot * p);
                     fframes::svgr!(<g opacity={p}>
@@ -179,12 +180,8 @@ impl TextLine {
         if to <= from || opacity <= 0.0 {
             return Svgr::empty();
         }
-        let pieces = ((to - from) * 12.0).ceil().max(1.0) as usize;
-        let mut d = String::new();
-        for i in 0..=pieces {
-            let (x, y) = self.above_at(pose, lerp(from, to, i as f32 / pieces as f32));
-            let _ = write!(d, "{}{x:.1} {y:.1}", if i == 0 { 'M' } else { 'L' });
-        }
+        let stops: Vec<f32> = (from.ceil() as usize..=to as usize).map(|k| k as f32).collect();
+        let d = stroke(|s| self.above_at(pose, s), from, to, &stops);
         let (x, y) = self.above_at(pose, to);
         fframes::svgr!(<g opacity={opacity}>
             <path d={d} fill="none" stroke={INK} stroke-width="4.5" stroke-linejoin="round" />
@@ -237,12 +234,9 @@ impl TextLine {
             let mut ends = vec![a];
             ends.extend(&soft);
             ends.push(b);
-            let pieces = 10 * (b - a);
-            for i in 0..=pieces {
-                let x = a as f32 + i as f32 / 10.0;
-                let part = ends.windows(2).find(|w| x <= w[1] as f32).expect("inside the segment");
-                let deep = lerp(sag(a, b, x), sag(part[0], part[1], x), p);
-                let _ = write!(d, "{}{:.1} {:.1}", if i == 0 { 'M' } else { 'L' }, pose.x + x * pose.col, base + deep);
+            for part in ends.windows(2) {
+                let arc = |x: f32| (pose.x + x * pose.col, base + lerp(sag(a, b, x), sag(part[0], part[1], x), p));
+                d.push_str(&stroke(arc, part[0] as f32, part[1] as f32, &[]));
             }
         }
         d

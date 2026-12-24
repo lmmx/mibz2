@@ -199,6 +199,8 @@ const LONG: f32 = PITCH * (FILE - 1) as f32 + SIDE;
 /// The decoder is one line across the page, the same for all three calls. Under it, what comes out.
 const DECODER: f32 = 430.0;
 const OUT: f32 = 640.0;
+/// Between two of the calls: the names of the line's two sides.
+const SIDES: f32 = 490.0;
 
 /// Under each name, what the call is given, above the decoder; and what it gives back, below.
 fn given<'a>(t: f32) -> Svgr<'a> {
@@ -215,6 +217,8 @@ fn given<'a>(t: f32) -> Svgr<'a> {
             {file(memory, arrive(t, ARRIVES[1] + 0.1, ARRIVES[1] + 0.4))}{in_order}
             {file(whole, arrive(t, ARRIVES[2] + 0.1, ARRIVES[2] + 0.4))}{as_one(whole, linear(t, AS_ONE, AS_ONE + FALLS))}
             {slab(X0, lerp(X0, 1828.0, ease(t, 0.3, 1.1)), DECODER - 2.0, 4.0, INK)}
+            {at(ease(t, 0.7, 1.1), || rich(SIDES, DECODER - 18.0, 34.0, Anchor::Middle, "compressed"))}
+            {at(ease(t, 0.9, 1.3), || rich(SIDES, DECODER + 42.0, 34.0, Anchor::Middle, "decoded"))}
         </g>)
     })
 }
@@ -476,10 +480,13 @@ impl Lanes {
         let title = |y: f32, from: f32, to: f32, text: String| {
             at(window(t, from, to, 0.3), || rich(X0, y, 36.0, Anchor::Start, &text))
         };
+        // How many threads were asked for, and how many workers the decoder starts for them
+        let r = &bench.readers;
+        let behind = |k: usize| format!("{} threads: {} workers", COUNT[r.threads[k]], COUNT[r.stream_workers[k]]);
         fframes::svgr!(<g>
             {title(262.0, LIE_DOWN.1 - 0.1, FALL.0 + 0.05, "one reader".to_owned())}
-            {title(396.0, HAND_OVER.1, MORE.0 + 0.2, format!("{} workers", COUNT[FEW]))}
-            {title(396.0, MORE.0 + 0.2, FALL.0 + 0.05, format!("{} workers", COUNT[bench.scanner.workers]))}
+            {title(396.0, HAND_OVER.1, MORE.0 + 0.2, behind(2))}
+            {title(396.0, MORE.0 + 0.2, FALL.0 + 0.05, behind(4))}
             {title(262.0, OWN.1 - 0.2, SECONDS, format!("{} threads", COUNT[bench.whole.threads]))}
         </g>)
     }
@@ -568,6 +575,8 @@ impl Lanes {
             let (most, last) = (stream[stream.len() - 1], memory[memory.len() - 1]);
             let far = lerp(lerp(1.0, 4.0, linear(t, CLIMB.0, CLIMB.1)), most.0, linear(t, FLAT.0, FLAT.1));
             let second = lerp(1.0, last.0, linear(t, RUNS[2].0, RUNS[2].1));
+            // The stream's curve steps back for the other's; its name less, to stay readable
+            let behind = ease(t, FALL.0, FALL.0 + 0.5);
             let name = |(threads, rate): (f32, f32), text: &str| {
                 let (x, y) = plot(threads, rate);
                 rich(x + 24.0, y + 12.0, 32.0, Anchor::Start, text)
@@ -575,13 +584,13 @@ impl Lanes {
             fframes::svgr!(<g>
                 {axes(&r.threads)}
                 {self.ceiling(t)}
-                <g opacity={lerp(1.0, 0.42, ease(t, FALL.0, FALL.0 + 0.5))}>
+                <g opacity={lerp(1.0, 0.42, behind)}>
                     {at(ease(t, CLIMB.0 - 0.15, CLIMB.0), || line(&stream, far))}
-                    {at(ease(t, UNCHANGED, UNCHANGED + 0.3), || name(most, "a stream"))}
                     {at(window(t, UNCHANGED, FALL.0 + 0.3, 0.3), || {
                         rich(1828.0, plot(most.0, most.1).1 + 52.0, 32.0, Anchor::End, "0.5.36: unchanged")
                     })}
                 </g>
+                {at(ease(t, UNCHANGED, UNCHANGED + 0.3) * lerp(1.0, 0.72, behind), || name(most, "a stream"))}
                 {at(ease(t, RUNS[2].0 - 0.15, RUNS[2].0), || line(&memory, second))}
                 {at(ease(t, RUNS[2].1 + 0.1, RUNS[2].1 + 0.4), || name(last, "in memory"))}
                 {at(ease(t, FASTER, FASTER + 0.3), || self.faster())}
@@ -1024,7 +1033,7 @@ impl Lanes {
         let curves = format!("{} copies in memory, blocks lent, pinned threads, {on}", COUNT[b.readers.copies]);
         let limit = format!("{curves}; the reader’s limit: {}", b.scanner.version.trim_start_matches('v'));
         // The curves are of four copies; at one to three threads both versions were timed on one copy alone
-        let faster = format!("{limit}; {}: one copy", self.times());
+        let faster = format!("{limit}; {}: {} copy", self.times(), COUNT[b.changed.copies]);
         let pages = format!("{} copies, 4 KiB a page, {on}", COUNT[b.touch.copies]);
         let call = format!("the call alone, {} threads, {on}", COUNT[b.whole.threads]);
         let line = |text: &str, shown: f32| (shown > 0.0).then(|| source(text, shown));
@@ -1072,6 +1081,7 @@ mod tests {
     fn the_queue_gives_the_measured_rates() {
         let s = scene();
         let (b, blocks) = (&s.0.trace.bench, s.written().blocks);
+        assert_eq!((b.readers.stream_workers[2], b.readers.stream_workers[4]), (FEW, b.scanner.workers));
         let rate = |workers: usize| {
             let last = *stream(workers, blocks, s.work()).last().expect("blocks");
             b.scanner.ceiling * blocks as f32 / (last.work + s.work())

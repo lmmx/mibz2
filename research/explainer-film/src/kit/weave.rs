@@ -3,11 +3,10 @@
 
 use super::look::{GOLD, INK, hue};
 use super::rails::Rails;
-use super::ribbon::{Point, band, curve, outline, stroke, threads};
+use super::ribbon::{Point, band, curve, follow, outline, stroke, threads};
 use super::time::{ease, lerp};
 use crate::trace::Miniature;
 use fframes::Svgr;
-use std::fmt::Write;
 
 #[derive(Debug)]
 pub struct Weave {
@@ -122,11 +121,11 @@ impl Weave {
             let pile = if kept { &mut over } else { &mut under };
             pile.push(if fuse > 0.0 {
                 // The line itself widens, so nothing changes at the first instant
-                let d = outline(|s| curve(a, b, s), rails.col / 2.0 * fuse, 0.0, shown, 30);
+                let d = outline(|s| curve(a, b, s), rails.col / 2.0 * fuse, 0.0, shown);
                 fframes::svgr!(<path d={d} fill={fill} stroke={fill} stroke-width={3.0 * (1.0 - fuse)} stroke-linejoin="round"
                     opacity={lerp(1.0, 0.46, fuse) * light} />)
             } else {
-                let d = stroke(|s| curve(a, b, s), 0.0, shown, 30);
+                let d = stroke(|s| curve(a, b, s), 0.0, shown, &[]);
                 fframes::svgr!(<path d={d} fill="none" stroke={fill} stroke-width="3" opacity={light * plain} />)
             });
         }
@@ -185,10 +184,6 @@ impl Weave {
     pub fn walked(&self, rails: &Rails, from: f32, hops: f32) -> (String, Point) {
         let mut d = String::new();
         let mut head = (0.0, 0.0);
-        let mut to = |p: Point, d: &mut String| {
-            let _ = write!(d, "{}{:.1} {:.1}", if d.is_empty() { 'M' } else { 'L' }, p.0, p.1);
-            head = p;
-        };
         for hop in from.floor() as usize..hops.ceil() as usize {
             let row = self.walk[hop % self.n];
             let (a, b) = self.ends(rails, row, 0.0);
@@ -196,9 +191,8 @@ impl Weave {
             let skip = (from - hop as f32).max(0.0);
             // Three quarters of a hop go down the line, the rest up the column
             let point = |u: f32| if u < 0.75 { curve(a, b, u / 0.75) } else { (b.0, lerp(b.1, a.1, (u - 0.75) / 0.25)) };
-            for i in 0..=32 {
-                to(point(lerp(skip, done, i as f32 / 32.0)), &mut d);
-            }
+            follow(&mut d, point, skip, done, &[0.75]);
+            head = point(done);
         }
         (d, head)
     }

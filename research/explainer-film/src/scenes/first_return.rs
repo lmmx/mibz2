@@ -103,7 +103,7 @@ impl Return {
         let (x0, x1, y) = (p.at(0), p.at(word), p.y + 42.0);
         // The same sag that the present walk will have over these letters
         let arc = |s: f32| (lerp(x0, x1, s), y + 160.0 * s * (1.0 - s));
-        fframes::svgr!(<path d={stroke(arc, 0.0, a, 40)} fill="none" stroke={INK} stroke-width="4" opacity={b} />)
+        fframes::svgr!(<path d={stroke(arc, 0.0, a, &[])} fill="none" stroke={INK} stroke-width="4" opacity={b} />)
     }
 
     /// A wash behind each of the six words, one after another.

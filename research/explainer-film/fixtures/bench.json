@@ -61,6 +61,13 @@
    5.6285,
    5.694
   ],
+  "stream_workers": [
+   0,
+   2,
+   3,
+   6,
+   7
+  ],
   "in_memory": [
    1.0116,
    1.9616,
@@ -111,6 +118,7 @@
   "megabytes_x4": 945
  },
  "changed": {
+  "copies": 1,
   "stream_10": 0.9994,
   "in_memory": [
    0.5899,

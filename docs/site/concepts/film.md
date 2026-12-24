@@ -70,7 +70,7 @@ A join costs the same for one row as for thousands, which is why long runs are j
 
 In a text that repeats exactly, one ribbon can land just where it began. Nothing leads into it, so it is dropped, and the word that is left is written as often as the text repeats.
 
-The decoder stores no stacks of letters. A join copies both words to the end of a tape, and a word is then only a start and a length. On the real block, 11,215 joins do for 899,931 rows. This map is not free, though. When a block has too few long runs, as prose does, mibz2 does not build it and walks the ordinary table instead.
+The decoder stores no stacks of letters. A join copies both words to the end of a tape, and a word is then only a start and a length. On the real block, 11,215 joins do for 899,931 rows. This map is not free, though. Where it would not pay, as in prose, whose runs are short, mibz2 does not build it and walks the ordinary table instead.
 
 ## Six hops {#six-hops}
 
@@ -201,7 +201,7 @@ Every number, letter and line in the film is computed from recorded traces, and 
 | 4:15 | A word is then two numbers, a start and a length, and rows can share it. | Then a word is only a start and a length. |
 | 4:20 | On the real block, eleven thousand joins do for nine hundred thousand rows. | A real block: 899,931 rows go in 11,215 joins. |
 | 4:25 | Their number follows the runs. One join can move thousands of rows. | Joins follow the runs, not the rows. |
-| 4:28 | Building this map is not free. With too few long runs, as in prose, mibz2 walks the ordinary table. | This map is not free. With too few long runs, mibz2 takes the ordinary walk. |
+| 4:28 | Building this map is not free. Where it would not pay, as in prose, mibz2 walks the ordinary table. | This map is not free. Where it would not pay, mibz2 takes the ordinary walk. |
 
 **Six hops**
 

@@ -76,7 +76,7 @@ Written by `cargo run --release --bin words script`; a test compares the two.
 | 4:15 | A word is then two numbers, a start and a length, and rows can share it. | Then a word is only a start and a length. |
 | 4:20 | On the real block, eleven thousand joins do for nine hundred thousand rows. | A real block: 899,931 rows go in 11,215 joins. |
 | 4:25 | Their number follows the runs. One join can move thousands of rows. | Joins follow the runs, not the rows. |
-| 4:28 | Building this map is not free. With too few long runs, as in prose, mibz2 walks the ordinary table. | This map is not free. With too few long runs, mibz2 takes the ordinary walk. |
+| 4:28 | Building this map is not free. Where it would not pay, as in prose, mibz2 walks the ordinary table. | This map is not free. Where it would not pay, mibz2 takes the ordinary walk. |
 
 ## 6. Six hops (4:36 to 5:22)
 

@@ -243,7 +243,7 @@ impl Wait {
         let to = (r.row(self.0.stage.weave.walk[k + 1]) + r.col / 2.0, joined(r) - r.head / 2.0 - 48.0);
         let (x, y) = curve(from, to, p);
         fframes::svgr!(<g opacity={if stays { 1.0 } else { left }}>
-            <path d={stroke(|q| curve(from, to, q), 0.0, p, 40)} fill="none" stroke={INK} stroke-width="4" />
+            <path d={stroke(|q| curve(from, to, q), 0.0, p, &[])} fill="none" stroke={INK} stroke-width="4" />
             <circle cx={x} cy={y} r="11" fill={INK} stroke="#FFFFFF" stroke-width="3" />
         </g>)
     }
@@ -317,7 +317,7 @@ impl Wait {
         let reach = 12.0 * hot;
         // Dots need some length to lie on
         let answer = (slow && back > 0.01 && t < end + 0.3).then(|| {
-            let (d, left) = (stroke(|q| curve(top, next, q), 0.0, back, 60), 1.0 - ease(t, end, end + 0.3));
+            let (d, left) = (stroke(|q| curve(top, next, q), 0.0, back, &[]), 1.0 - ease(t, end, end + 0.3));
             fframes::svgr!(<path d={d} stroke-dasharray="3 7" opacity={left} />)
         });
         let walker = (slow && t < end).then(|| {
@@ -327,7 +327,7 @@ impl Wait {
         let high = TABLE_PARTS.0 + TABLE_PARTS.1;
         fframes::svgr!(<g>
             <g fill="none" stroke={INK} stroke-width="2.6">
-                <path d={stroke(|q| curve(foot, top, q), 0.0, go.max(0.001), 60)} opacity="0.8" />
+                <path d={stroke(|q| curve(foot, top, q), 0.0, go.max(0.001), &[])} opacity="0.8" />
                 {answer}
             </g>
             <g opacity={landed}>

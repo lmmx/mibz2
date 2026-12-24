@@ -77,6 +77,8 @@ pub struct Exchange {
 
 /// Opacity of a ribbon at rest.
 const SASH: f32 = 0.46;
+/// The part of the way onward that goes up the rows.
+const UP: f32 = 0.42;
 
 /// How much of a join is shown. All zero is the state before it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -278,15 +280,15 @@ impl Exchange {
         (across * ease(go, 0.14, 0.84), y)
     }
 
-    /// Up the rows that go and down the ribbon that leaves them, for the block's column `j`.
-    pub fn onward(&self, rails: &Rails, k: usize, j: usize) -> impl Fn(f32) -> Point + use<> {
+    /// Up the rows that go and, from `UP` on, down the ribbon that leaves them, for the block's column `j`.
+    fn onward(&self, rails: &Rails, k: usize, j: usize) -> impl Fn(f32) -> Point + use<> {
         let c = self.splice(k);
         let half = rails.col / 2.0;
         let start = (rails.column(c.rows + j) + half, rails.lower_edge(c.block));
         let up = (start.0, rails.upper_edge());
         let down = (rails.column(c.to + j) + half, rails.lower_edge(c.under));
         move |s: f32| {
-            if s < 0.42 { (start.0, lerp(start.1, up.1, s / 0.42)) } else { curve(up, down, (s - 0.42) / 0.58) }
+            if s < UP { (start.0, lerp(start.1, up.1, s / UP)) } else { curve(up, down, (s - UP) / (1.0 - UP)) }
         }
     }
 
@@ -366,7 +368,7 @@ impl Exchange {
                 (true, true) => linear(now.guide, 0.0, 0.42),
                 (true, false) => linear(now.guide, 0.62, 1.0),
             };
-            let lines: String = (0..s.rows).map(|j| stroke(self.onward(rails, k, j), 0.0, shown(j), 60)).collect();
+            let lines: String = (0..s.rows).map(|j| stroke(self.onward(rails, k, j), 0.0, shown(j), &[UP])).collect();
             let gone = 1.0 - ease(now.go, 0.0, 0.5);
             // The one that leads is heavier until the others join it
             let lead = if now.lead { 1.0 - linear(now.guide, 0.62, 0.8) } else { 0.0 };
@@ -441,7 +443,7 @@ impl Exchange {
         let to = (rails.column(r.down + left), foot);
         let floor = rails.floor + 14.0;
         let line = move |t: f32| if t < 0.75 { curve(from, to, t / 0.75) } else { (to.0, lerp(foot, floor, (t - 0.75) / 0.25)) };
-        let d = stroke(line, 0.0, now.cut, 50);
+        let d = stroke(line, 0.0, now.cut, &[0.75]);
         fframes::svgr!(<g opacity={1.0 - ease(now.go, 0.0, 0.4)}>
             <path d={d.clone()} fill="none" stroke={PAPER} stroke-width="7" />
             <path d={d} fill="none" stroke={RED} stroke-width="3.4" />

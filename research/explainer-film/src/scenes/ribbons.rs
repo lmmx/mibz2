@@ -120,7 +120,7 @@ impl Ribbons {
         let slide = ease(t, 5.5, 7.1);
         let ghost = window(t, 5.1, 8.7, 0.35);
         let x = lerp(from, to, slide);
-        let line = stroke(|s| curve((from + width / 2.0, r.upper_edge()), (to + width / 2.0, r.lower_edge(1)), s), 0.0, seen, 40);
+        let line = stroke(|s| curve((from + width / 2.0, r.upper_edge()), (to + width / 2.0, r.lower_edge(1)), s), 0.0, seen, &[]);
         let (y, tail, tip) = (r.floor + 36.0, from + width / 2.0, x + width / 2.0);
         let arrow = format!("M{tail:.1} {y}H{tip:.1}M{:.1} {:.1}L{tip:.1} {y}L{:.1} {:.1}", tip + 14.0, y - 9.0, tip + 14.0, y + 9.0);
         let (label, middle) = (ease(t, 6.9, 7.4), (from + to + width) / 2.0);
@@ -160,7 +160,7 @@ impl Ribbons {
                 {tag(REAL, 1.0)}
                 {rich(388.0, 147.0, 36.0, Anchor::End, &format!("`{}` runs", thousands(b.runs.all)))}
                 {runs.draw(&parts(long), grown.0)}
-                {rich(runs.x + 1416.0 * long + 16.0, 147.0, 36.0, Anchor::Start, &format!("{:.1}% long", long * 100.0))}
+                {rich(runs.x, runs.y - 13.0, 36.0, Anchor::Start, &format!("{:.1}% are long", long * 100.0))}
                 <g opacity={ease(t, a + 1.4, a + 1.8)}>
                     {rich(388.0, 241.0, 36.0, Anchor::End, &format!("`{}` rows", thousands(b.n)))}
                     {rows.draw(&parts(held), grown.1)}
@@ -172,7 +172,7 @@ impl Ribbons {
 }
 
 fn rows_label<'a>(bar: Bar, held: f32) -> Svgr<'a> {
-    let words = format!("{:.0}% of the rows are in long runs", held * 100.0);
+    let words = format!("{:.0}% are in long runs", held * 100.0);
     fframes::svgr!(<g>
         <text x={bar.x + bar.width * held / 2.0} y={bar.y + 34.0} font-family={crate::kit::look::SERIF} font-size="36" font-weight="600"
             fill="#FFFFFF" text-anchor="middle">{words}</text>

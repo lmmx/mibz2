@@ -130,9 +130,14 @@ impl Rails {
         </g>)
     }
 
+    /// Where the row numbers stand, clear of an outline around the cells below them.
+    pub fn above(&self) -> f32 {
+        self.top - self.head / 2.0 - 17.0
+    }
+
     /// Row number `r`, above the column whose centre is `x`.
     pub fn number<'a>(&self, x: f32, r: usize, kept: bool) -> Svgr<'a> {
-        number(x, self.top - self.head / 2.0 - 13.0, 26.0, r, kept, 1.0)
+        number(x, self.above(), 28.0, r, kept, 1.0)
     }
 }
 

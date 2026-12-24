@@ -34,7 +34,7 @@ pub fn bracket<'a>(x0: f32, x1: f32, y: f32, label: &str, opacity: f32) -> Svgr<
     let d = format!("M{x0:.1} {:.1}V{y:.1}H{x1:.1}V{:.1}", y + 12.0, y + 12.0);
     fframes::svgr!(<g opacity={opacity}>
         <path d={d} fill="none" stroke={INK} stroke-width="3" />
-        {rich((x0 + x1) / 2.0, y - 12.0, 36.0, Anchor::Middle, label)}
+        {rich((x0 + x1) / 2.0, y - 16.0, 36.0, Anchor::Middle, label)}
     </g>)
 }
 

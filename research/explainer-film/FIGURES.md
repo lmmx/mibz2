@@ -81,8 +81,8 @@ release that is shown.
 | Ribbons | A real block: 899,931 rows. A long run is 17 or more | block: n, open.limit |
 | Ribbons | 51,184 runs | block: runs.all |
 | Ribbons | 899,931 rows | block: n |
-| Ribbons | 6.7% long | block: runs.thick / runs.all |
-| Ribbons | 90% of the rows are in long runs | block: runs.thick_rows / n |
+| Ribbons | 6.7% are long | block: runs.thick / runs.all |
+| Ribbons | 90% are in long runs | block: runs.thick_rows / n |
 | Ribbons | In a real block, 6.7% of the runs hold 90% of the rows. | block: runs |
 | Return | mibz2 finds all six words without this walk. | mini: open.links |
 | Joins | 0 to 14 joins, counted | mini: open.steps |
@@ -103,6 +103,20 @@ release that is shown.
 | Tape | 256 single letters | mini: open.tape |
 | Tape | 256, 258, 260, 264, 270, 277, 285, 294, 304, 312 | mini: open.steps[].tape, where each copy starts |
 | Tape | A real block: 899,931 rows go in 11,215 joins. | block: n, open.steps |
+| Tape | A real block: 899,931 rows. A long run is 17 or more | block: n, open.limit |
+| Tape | length 0 | mini: open.bands, the words of one letter |
+| Tape | 312, | mini: open.bands; open.steps[].tape of the join that made it |
+| Tape | 304, | mini: open.bands; open.steps[].tape of the join that made it |
+| Tape | 0 to 11,215 joins, counted | block: open.steps, counted as they go |
+| Tape | 899,931 to 0 rows left, counted | block: n, less the rows of every join so far |
+| Tape | 0 letters written | the map is made before the first hop: src/open.rs |
+| Tape | 51,184 runs | block: runs.all |
+| Tape | 899,931 rows | block: n |
+| Tape | the largest takes 11,904 rows at once | block: open.removed_max |
+| Tape | this block: 6.3 runs for every 100 rows | block: runs.records / n |
+| Tape | 1.6 | src/open.rs:2287, one in 64; 10 and 21 are OPEN_OUTRIGHT and OPEN_BAND, src/open.rs:2213-2214 |
+| Tape | in 32 places at once | src/bwt.rs:864, FLAGGED_LANES |
+| Tape | mibz2 0.5.36, src/open.rs. A run counts once for every 127 rows. | src/open.rs:2276-2292; src/runs.rs:30, CAP |
 | Tour | Six hops | mini: open.tour |
 | Tour | Match the letters once more, now only six. | mini: open.links |
 | Tour | Six hops instead of 33 steps. | mini: open.tour, walk |
@@ -153,8 +167,8 @@ release that is shown.
 | Lanes | Three ways to call it | a name, not a measurement |
 | Lanes | One decoder, three calls. Each waits for something else. | src/read.rs, src/parallel.rs, src/lib.rs |
 | Lanes | 1 to 40, as labels | numbers of blocks, and of threads on the axis |
-| Lanes | three workers | a diagram: one reader and the workers of four threads |
-| Lanes | seven workers | bench: scanner.workers |
+| Lanes | four threads: three workers | bench: readers.threads, readers.stream_workers |
+| Lanes | ten threads: seven workers | bench: readers.threads, readers.stream_workers |
 | Lanes | 8 GB/s | the axis |
 | Lanes | four copies in memory, blocks lent, pinned threads, i9-10900K | bench: readers |
 | Lanes | four copies in memory, blocks lent, pinned threads, i9-10900K; the reader’s limit: 0.5.33 | bench: readers; scanner |
@@ -164,7 +178,7 @@ release that is shown.
 | Lanes | ten threads | bench: whole.threads, readers.threads |
 | Lanes | 0.5.36: 1.7 to 1.9 times as fast | bench: changed.in_memory |
 | Lanes | at one to three threads | bench: changed.in_memory, its first three |
-| Lanes | four copies in memory, blocks lent, pinned threads, i9-10900K; the reader’s limit: 0.5.33; 1.7 to 1.9 times: one copy | bench: readers; scanner; changed.in_memory |
+| Lanes | four copies in memory, blocks lent, pinned threads, i9-10900K; the reader’s limit: 0.5.33; 1.7 to 1.9 times: one copy | bench: readers; scanner; changed |
 | Lanes | four copies, 4 KiB a page, i9-10900K | bench: touch |
 | Lanes | 0 to 204,786 new pages, counted | bench: touch.output_pages |
 | Lanes | the call alone, ten threads, i9-10900K | bench: whole |

@@ -8,7 +8,7 @@ use crate::kit::bar::{Bar, Part};
 use crate::kit::caption::Cue;
 use crate::kit::frame::{BLOCK, REAL, counter, heading, source, tag, thousands};
 use crate::kit::look::{Anchor, CELL, GOLD, HAIR, INK, PAPER, RED, SLATE, mono, rich};
-use crate::kit::ribbon::{curve, stroke};
+use crate::kit::ribbon::{curve, follow, stroke};
 use crate::kit::stage::{ONE_BLOCK, World, one_block};
 use crate::kit::time::{ease, lerp, linear, window};
 use crate::trace::{Bench, Block};
@@ -247,7 +247,7 @@ impl Work {
             let (way, high) = (linear(sent(k), 0.0, 0.85), ALL.height * linear(sent(k), 0.85, 1.0));
             let (x, wide) = (ALL.x + at as f32 * scale, w.bytes as f32 * scale);
             let from = (plate.x + plate.width * (k as f32 + 0.5) / w.links as f32, plate.y + plate.height);
-            strands.push_str(&stroke(|s| curve(from, (x + wide / 2.0, ALL.y), s), 0.0, way, 24));
+            strands.push_str(&stroke(|s| curve(from, (x + wide / 2.0, ALL.y), s), 0.0, way, &[]));
             if high > 0.0 {
                 let _ = write!(places, "M{x:.2} {}h{wide:.3}v{high:.1}h-{wide:.3}Z", ALL.y);
             }
@@ -636,13 +636,9 @@ fn fan<'a>(from: ((f32, f32), f32), to: ((f32, f32), f32), shown: f32, opacity: 
     if shown <= 0.0 {
         return Svgr::empty();
     }
-    let edge = |a: f32, b: f32, i: usize| curve((a, from.1), (b, to.1), shown * i as f32 / 40.0);
-    let left = (0..=40).map(|i| edge(from.0.0, to.0.0, i));
-    let right = (0..=40).rev().map(|i| edge(from.0.1, to.0.1, i));
     let mut d = String::new();
-    for (x, y) in left.chain(right) {
-        let _ = write!(d, "{}{x:.1} {y:.1}", if d.is_empty() { 'M' } else { 'L' });
-    }
+    follow(&mut d, |s| curve((from.0.0, from.1), (to.0.0, to.1), s), 0.0, shown, &[]);
+    follow(&mut d, |s| curve((from.0.1, from.1), (to.0.1, to.1), s), shown, 0.0, &[]);
     d.push('Z');
     fframes::svgr!(<path d={d} fill={SLATE} fill-opacity={opacity} stroke={PAPER} stroke-width="2" />)
 }
