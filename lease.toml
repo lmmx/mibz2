@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Is bench-stream-pool-gate-i9 at 51ec555a (#3923) fit to queue after the CPU condition was added to its scorer?"
 checkpoint = "claude/project-thread-ca9zp3"
 base = "552d93e693ba3af6d21c331f1ba16c41e2e50ef6"
-released = false
+released = true
