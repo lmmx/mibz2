@@ -1,15 +1,15 @@
 {
   "archived": 1,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "df0c87851acfa067",
   "custody_deadline": "2026-12-24T09:46:44Z",
   "mode": "swarm",
-  "reason": "09:33Z: peer 2 completed and archived; hold decoder-composition--settled-front-ranks released, unpushed_work false. Independently takeable: PR 3994 (1e897a96) and card 3995 (e5af2901), both need the ready label, 3995 also a new commit. Peer 1 idle, waiting on rerun checks for PR 3998 at 7c81d6c0; hold decoder-composition--calling-thread-scratch-zeroing until 13:44Z. pref swarm, owner bound 2, no refill; native archives=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "Custody deadline 09:46Z reached. 2 requested, 2 started after start refusals (incident 2026-12-24T074700Z-ea5ce4.md). Peer 2 archived; its PR 3994 (1e897a96) and card 3995 (e5af2901) are open and independently takeable, both need the ready label, 3995 also a new commit. Unresolved exception: peer 1 idle and unarchived, unpushed_work false, hold decoder-composition--calling-thread-scratch-zeroing live until 13:44Z while PR 3998 (7c81d6c0) waits on CI; it merges and releases itself. No refill, successor or wakeup. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:46:44Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-24T09:32:18Z"
+  "updated_at": "2026-12-24T09:46:38Z"
 }
