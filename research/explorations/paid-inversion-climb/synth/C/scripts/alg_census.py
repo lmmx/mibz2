@@ -2,7 +2,9 @@
 """alg_census.py (feed-w-algebra, climb w): exact counts that price five alternative inversion algebras.
 
 Build-free: Python 3 + numpy on the 16 shared captures (captures/MANIFEST.json); nothing is compiled.
-Writes out/alg_census.json (per block and pooled by tag). Counts only; prices live in alg_price.py.
+Writes out/alg_census.json (per block and pooled by tag) and the per-piece level-2 arrays
+$ALG_SCRATCH/alg_level2_<tag>-b<idx>.npy (default /home/user/scratch/pic/alg-feed-w, outside the
+repository). Counts only; prices live in alg_price.py.
 
 Per block:
   cycle      psi is one n-cycle (walk visits every row once and ends at p): the Lyndon/bijective and
@@ -24,12 +26,15 @@ Per block:
              (streak length 33-64, map definition), hex share of their bytes.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+# per-piece level-2 arrays are large (3-11 MB a block): kept outside the repository
+SCR = Path(os.environ.get("ALG_SCRATCH", "/home/user/scratch/pic/alg-feed-w"))
 sys.path.insert(0, str(HERE.parents[2] / "captures"))
 from load import blocks, load  # noqa: E402
 
@@ -143,7 +148,8 @@ def census(b):
         pby = sum(x / pair_count[pp] for pp, x in pairs.items())
         pieces.append((l, len(pairs), p16, pgt, pby, long_cross, nb))
     P = np.array(pieces, np.float64).reshape(-1, 7)
-    np.save(HERE / "out" / f"alg_level2_{b[0]}-b{b[1]}.npy", P)
+    SCR.mkdir(parents=True, exist_ok=True)
+    np.save(SCR / f"alg_level2_{b[0]}-b{b[1]}.npy", P)
     r["level2_pieces"] = int(len(P))
 
     # types along the tour (factorisation family)

@@ -1,1 +1,6 @@
 true Links tail x1 65.3 MB = 1.02 M lines; non-wiring induced read lines 3.65 M; average stall a non-wiring line 4.80 ns (17.50 ms x1)
+LRU    calibrated W 998 KB: shipped induced R/W  1301.2 /  1135.3 KB a block (3 seeds)
+QLRU-A calibrated W 1081 KB: shipped induced R/W  1349.3 /  1188.9 KB a block (3 seeds)
+SRRIP  calibrated W 1456 KB: shipped induced R/W  1236.2 /  1008.8 KB a block (3 seeds)
+
+V0 stated: Syms + Runs, no rescue: dW = 181.0 KB a block (X 256 KiB); direct ceiling 4.92

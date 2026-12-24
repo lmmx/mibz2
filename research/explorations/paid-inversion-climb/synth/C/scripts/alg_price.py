@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """alg_price.py (feed-w-algebra, climb w): charged ceilings and realistic savings of five alternative exact
 inversion algebras against the shipped stages they replace. Reads out/alg_census.json and
-out/alg_level2_*.npy (run alg_census.py first) and, for the identifier ascent count, the captures.
+$ALG_SCRATCH/alg_level2_*.npy (run alg_census.py first) and, for the identifier ascent count, the captures.
 Prices: synth/tools.py T.atlas() (i9 ten-thread ns), T.N, T.STAGE_MS, corrections in vocab/prices.md:97-104.
 Units: x1 CPU ms over the 233 Open blocks, route 10t_direct, release 0.5.35. No wall time anywhere.
 
@@ -11,12 +11,14 @@ Evidence classes: every number printed is PRICED (counts x prices) unless marked
 check) or UNKNOWN.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+SCR = Path(os.environ.get("ALG_SCRATCH", "/home/user/scratch/pic/alg-feed-w"))
 SYNTH = HERE.parents[1]
 sys.path[:0] = [str(SYNTH), str(SYNTH.parent / "captures")]
 import tools as T  # noqa: E402
@@ -94,7 +96,7 @@ def main():
                            "realistic": replaced - cost}
 
         # F4 S-adic level 2, one elimination step per labelled piece of Psi_S
-        L2 = np.concatenate([np.load(HERE / "out" / f"alg_level2_{b['tag']}-b{b['idx']}.npy")
+        L2 = np.concatenate([np.load(SCR / f"alg_level2_{b['tag']}-b{b['idx']}.npy")
                              for b in blks if b["tag"] == tag])
         l, newp, p16, pgt, pbytes, lcross, nb = (L2[:, i].astype(float) for i in range(7))
         ident_floor = m * SCAN_FLOOR        # identification of pieces on the whole set (bookkeeping rule)
