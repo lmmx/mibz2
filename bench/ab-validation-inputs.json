@@ -34,6 +34,12 @@
    ],
    "builds": true
   },
+  "bench-scanner-input-window-i9": {
+   "paths": [
+    "research/composition-probes/scanner-input-window"
+   ],
+   "builds": true
+  },
   "bench-width-queue-i9": {
    "paths": [
     "research/retained-rank-transfer",
