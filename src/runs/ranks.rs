@@ -81,6 +81,25 @@ pub(crate) fn try_front(
     (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
 }
 
+/// Runs of more than `LIMIT` rows, a few of the last left out: never more than there are.
+///
+/// `lit` marks the literals and `one` every symbol but `RUNA`. A literal and the run symbols after
+/// it stand for one row and `d_0 + 2 d_1 + 4 d_2 + ..`, with `RUNA` 1 and `RUNB` 2. So three run symbols
+/// give at most 15 rows, four give 16 if all are `RUNA` and more if not, and five at least 32.
+/// Symbols past the last read as run symbols, which can only add the last literal's run: it is
+/// taken off. (The run before the first literal is not counted.)
+fn strip_runs(lit: &[u64], one: &[u64]) -> usize {
+    const { assert!(LIMIT == 16) };
+    let mut n = 0;
+    for (l, o) in lit.windows(2).zip(one.windows(2)) {
+        let at = |w: &[u64], k: u32| w[0] >> k | w[1] << (64 - k);
+        let four = !(at(l, 1) | at(l, 2) | at(l, 3) | at(l, 4));
+        let more = !at(l, 5) | at(o, 1) | at(o, 2) | at(o, 3) | at(o, 4);
+        n += (l[0] & four & more).count_ones() as usize;
+    }
+    n.saturating_sub(1)
+}
+
 /// `runs::front_avx2_u8`'s two passes, each run queued or listed. Returns the records the
 /// shipped front would have written, which the open kernel's admission reads.
 ///
@@ -191,6 +210,15 @@ unsafe fn front(
 
     let literals: usize = f.lit.iter().map(|w| w.count_ones() as usize).sum();
     if literals * 100 > b.max_len * MAX_LITERALS {
+        return None;
+    }
+    // more strips than any construction here takes: known now, or at the end of the pass
+    let most = if literals * open::DENSE_FROM >= b.max_len {
+        open::DENSE_STRIPS
+    } else {
+        open::NARROW_STRIPS
+    };
+    if literals > most && strip_runs(&f.lit, &f.one) > most {
         return None;
     }
     if dst.len() < b.max_len + 16 + SPARE {
@@ -682,6 +710,68 @@ mod tests {
         assert!(
             unsafe { front(&b, &b.syms.bytes, &mut Runs::default(), &mut Vec::new()) }.is_none()
         );
+    }
+
+    /// The strips counted from the bitmaps against the runs themselves, and a block just over and
+    /// just at the limit
+    #[test]
+    fn miri_front_ranks_counts_strips_before_it_reads_the_runs() {
+        let mut seed = 0xA076_1D64_78BD_642Fu64;
+        let mut next = move |k: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            ((seed >> 20) % k) as u32
+        };
+        for case in 0..if cfg!(miri) { 8 } else { 400 } {
+            let mut c = 0;
+            let runs: Vec<(u8, u32)> = (0..1 + next(400))
+                .map(|_| {
+                    c = (c + 1 + next(200)) % 250;
+                    let w = [1 + next(18), 14 + next(5), 1 + next(70), 1 + next(5000)];
+                    (c as u8, w[next(4) as usize])
+                })
+                .collect();
+            let b = symbols(&runs, 0, N9);
+            let words = b.syms.bytes.len() / 64 + 3;
+            let (mut lit, mut one) = (vec![0u64; words], vec![0u64; words]);
+            for (i, &s) in b.syms.bytes.iter().enumerate() {
+                lit[i / 64] |= u64::from(s > 1) << (i % 64);
+                one[i / 64] |= u64::from(s != 0) << (i % 64);
+            }
+            one[b.syms.bytes.len() / 64] |= 1 << (b.syms.bytes.len() % 64);
+            let strips = runs.iter().filter(|r| r.1 > LIMIT).count();
+            let got = strip_runs(&lit, &one);
+            // short of the truth by the first run and the last at most, never over it
+            assert!(
+                got <= strips && strips <= got + 2,
+                "case {case}: {got}, {strips}"
+            );
+        }
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_declines_only_what_the_constructor_would() {
+        if !on() {
+            return;
+        }
+        // (strips of 20 rows and thin runs of one: outright by its records, then dense by them)
+        for (most, thin, max_len) in [
+            (open::NARROW_STRIPS, 0, N9),
+            (open::DENSE_STRIPS, 40_000, 400_000),
+        ] {
+            for (strips, taken) in [(most, true), (most + 3, false)] {
+                let mut runs: Vec<(u8, u32)> =
+                    (0..strips).map(|i| ((i % 2) as u8 + 1, 20)).collect();
+                runs.extend((0..thin).map(|i| ((i % 2) as u8 + 3, 1)));
+                let b = symbols(&runs, 0, max_len);
+                // SAFETY: `on` has checked the CPU's features
+                let got =
+                    unsafe { front(&b, &b.syms.bytes, &mut Runs::default(), &mut Vec::new()) };
+                assert_eq!(got.is_some(), taken, "{strips} strips, {thin} thin");
+            }
+        }
     }
 
     /// Symbols no encoder writes: whenever this front finishes, so does the shipped one, with the

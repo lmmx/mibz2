@@ -182,4 +182,5 @@ front counts that from its two bitmaps, before the runs are read, and declines a
 dense cap's 16,384 where the literals alone put the block in that tier.
 
 **Rule.** Log lines from 700 and from 300 templates, 40 MB each, 4 workers, 24 paired rounds: `fixed3` over `once` at most 1.02 (upper 95% bound).
-Wikidata x1, 40 rounds: over the head before this repair, at most 1.015. Outputs agree.
+450 templates are held to the same bound: added before
+timing, since 300 falls just under the limit and 700 is only partly over it. Wikidata x1, 40 rounds: over the head before this repair, at most 1.015. Outputs agree.
