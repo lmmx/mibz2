@@ -158,6 +158,7 @@ impl Default for Huff {
             sym_len: [0; 256],
             min_len: 1,
             multi: false,
+            rate: 0,
             alpha: 0,
             eob: 0,
         }
@@ -958,6 +959,7 @@ impl Huff {
         h.multi = rd(1)[0] != 0;
         h.alpha = i32::from_le_bytes(rd(4).try_into().unwrap());
         h.eob = u16::from_le_bytes(rd(2).try_into().unwrap());
+        h.rate = h.lut.iter().map(|&e| (e >> CNT_SH).max(1)).sum();
         h
     }
 }

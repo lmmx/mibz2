@@ -37,3 +37,22 @@ random <= 1.020. Otherwise STOP for this mechanism. At most four variants of the
 **Then, for a keeper.** The same kernel in `src/huff.rs`, its tests, and a whole-decode pair on
 this VM; Huffman is about 12% of i9 one-thread time, so the ceiling is about 3% of a Wikidata
 decode and the expected gain about 0.5-1%. The i9 decides production value.
+
+## Addendum 1 (after W1/W2 were timed on the even blocks, before W3)
+
+W1 and W2 are exact and not faster (even Wikidata 1.007 / 1.026 default). W1 does cut
+mispredictions from 4.0 to 2.4 a run, but it pays them back: the exit still resolves only when
+the bit-buffer chain reaches the run's end, the last batch wastes about two lookups, and the
+rewind adds about 33 cycles of latency that nothing overlaps.
+
+**W3 changes the mechanism, not the threshold.** The number of batches of a run is fixed *before*
+the run from its symbol count and its table's expected symbols a lookup (mean of the table's entry
+counts, a prefix code's own model), plus a margin of `a` standard deviations. The loop branch then
+depends on a counter, not on the chain: a misprediction resolves while the chain is still
+draining, so it is hidden, and the run's end becomes data (the rewind) instead of control. A
+shortfall continues with W1's loop; a surplus over 15 symbols rewinds in a loop. Runs longer than
+8 groups use W1's loop.
+`a` is one of 0.5, 1.0, 1.5, chosen on the even blocks; the decision rule above is unchanged and
+the table statistic's construction is charged.
+
+Predictions: 25 ns or less a run (from 42), Wikidata 0.90-0.95, text 0.85-0.95.

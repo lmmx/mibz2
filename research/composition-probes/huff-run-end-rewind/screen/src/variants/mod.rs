@@ -11,3 +11,7 @@ pub mod a {
 pub mod v6;
 pub mod w1;
 pub mod w2;
+pub mod w3;
+pub mod w3a { pub use super::w3::kernel_a05 as kernel; }
+pub mod w3b { pub use super::w3::kernel_a10 as kernel; }
+pub mod w3c { pub use super::w3::kernel_a15 as kernel; }

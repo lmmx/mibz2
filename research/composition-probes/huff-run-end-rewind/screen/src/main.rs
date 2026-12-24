@@ -181,6 +181,9 @@ arms! {
     "V6" => v6::kernel,
     "W1" => w1::kernel,
     "W2" => w2::kernel,
+    "W3a" => w3a::kernel,
+    "W3b" => w3b::kernel,
+    "W3c" => w3c::kernel,
 }
 
 use run_arm_gen as run_arm;
