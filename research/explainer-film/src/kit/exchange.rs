@@ -203,15 +203,7 @@ impl Exchange {
         }
         let mut arrivals: Vec<u8> = o.retained.iter().map(|&r| t.last[r]).collect();
         arrivals.sort_unstable();
-        Self {
-            n: t.n,
-            m: o.m,
-            first: t.first.clone(),
-            kept: o.retained.clone(),
-            arrivals,
-            states,
-            steps: o.steps.clone(),
-        }
+        Self { n: t.n, m: o.m, first: t.first.clone(), kept: o.retained.clone(), arrivals, states, steps: o.steps.clone() }
     }
 
     pub fn is_kept(&self, row: usize) -> bool {
@@ -307,8 +299,7 @@ impl Exchange {
         let others = || q.ribbons.iter().filter(|r| r.id != x.id && r.id != y.id);
         let towers: Vec<Svgr<'a>> = others().map(|r| self.block(rails, r, 0..r.width)).collect();
         // Every ribbon with its identity, so that the order they are painted in never changes
-        let mut flows: Vec<(usize, Svgr<'a>)> =
-            others().map(|r| (r.id, self.flow(rails, r, 0..r.width, quiet, 1.0))).collect();
+        let mut flows: Vec<(usize, Svgr<'a>)> = others().map(|r| (r.id, self.flow(rails, r, 0..r.width, quiet, 1.0))).collect();
         let mut blocks: Vec<Svgr<'a>> = Vec::new();
         let strong = lerp(1.0, 1.7, now.focus);
         if x.id == y.id {
@@ -346,7 +337,13 @@ impl Exchange {
             let from = (rails.mid(c.from, s.rows), rails.upper_edge());
             let to = (mid, self.landing(rails, x) + dy);
             let becomes_gold = x.up < self.m || c.to < self.m;
-            let gold = if x.up < self.m { 1.0 } else if becomes_gold { ease(now.go, 0.5, 1.0) } else { 0.0 };
+            let gold = if x.up < self.m {
+                1.0
+            } else if becomes_gold {
+                ease(now.go, 0.5, 1.0)
+            } else {
+                0.0
+            };
             if gold < 1.0 {
                 let hue = x.word.first().copied();
                 flows.push((x.id, self.sash(rails, from, to, s.rows, hue, strength(x) * (1.0 - gold), edge(x))));

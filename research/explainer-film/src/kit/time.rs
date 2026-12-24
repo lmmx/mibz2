@@ -6,9 +6,8 @@ use std::sync::LazyLock;
 static IN: LazyLock<AnimationRuntime> = LazyLock::new(|| AnimationRuntime::new(1.0, &Easing::EaseIn));
 static OUT: LazyLock<AnimationRuntime> = LazyLock::new(|| AnimationRuntime::new(1.0, &Easing::EaseOut));
 static BOTH: LazyLock<AnimationRuntime> = LazyLock::new(|| AnimationRuntime::new(1.0, &Easing::EaseInOut));
-static SPRING: LazyLock<AnimationRuntime> = LazyLock::new(|| {
-    AnimationRuntime::new(3.0, &Easing::Spring { mass: 1.0, stiffness: 190.0, damping: 21.0 })
-});
+static SPRING: LazyLock<AnimationRuntime> =
+    LazyLock::new(|| AnimationRuntime::new(3.0, &Easing::Spring { mass: 1.0, stiffness: 190.0, damping: 21.0 }));
 
 fn unit(t: f32, a: f32, b: f32) -> f32 {
     if b <= a { f32::from(t >= a) } else { ((t - a) / (b - a)).clamp(0.0, 1.0) }

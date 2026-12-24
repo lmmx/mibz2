@@ -79,13 +79,8 @@ impl Act for Expand {
             let open = if k < word { self.opened(t, row, word) } else { linear(steps, k as f32 - 1.0, k as f32) };
             open * back
         };
-        let look = LineLook {
-            stop: &|row| x.stop(done, Moment::default(), row),
-            below: 1.0,
-            small_numbers: 1.0,
-            again: &again,
-            ..LineLook::FULL
-        };
+        let look =
+            LineLook { stop: &|row| x.stop(done, Moment::default(), row), below: 1.0, small_numbers: 1.0, again: &again, ..LineLook::FULL };
         let copies: Vec<Svgr<'a>> = letters.iter().filter_map(|q| self.copy(t, q, word)).collect();
         fframes::svgr!(<g>
             {tag(MINIATURE, 1.0)}

@@ -23,12 +23,7 @@ const CUES: &[Cue] = &[
         text: "Read until you return to a kept row: one _return word_.",
         say: "Read from a kept row until you return to one: a return word.",
     },
-    Cue {
-        from: 5.4,
-        to: 9.1,
-        text: "The decoder does not have this text yet.",
-        say: "But the decoder does not have this text yet.",
-    },
+    Cue { from: 5.4, to: 9.1, text: "The decoder does not have this text yet.", say: "But the decoder does not have this text yet." },
     Cue {
         from: 9.4,
         to: 13.1,
@@ -76,12 +71,8 @@ impl Act for Return {
         let open = ease(t, OPEN.0, OPEN.1);
         let rails = Rails::between(s.plain, s.docked, open);
         let light = |_: usize| 1.0 - 0.6 * ease(t, 0.3, 0.9) * (1.0 - ease(t, 5.1, 5.7));
-        let look = WeaveLook {
-            light: &light,
-            dock: ease(t, ARRIVE.0, ARRIVE.1),
-            starts: linear(t, START.0, START.1),
-            ..WeaveLook::RIBBONS
-        };
+        let look =
+            WeaveLook { light: &light, dock: ease(t, ARRIVE.0, ARRIVE.1), starts: linear(t, START.0, START.1), ..WeaveLook::RIBBONS };
         let dock = (open > 0.0).then(|| s.exchange.heads(&rails, 0..s.exchange.m));
         let line = LineLook { below: ease(t, START.0, START.1 + 0.3), ..LineLook::FULL };
         let known = 1.0 - 0.8 * ease(t, UNKNOWN.0, UNKNOWN.0 + 0.7) * (1.0 - ease(t, UNKNOWN.1 - 0.6, UNKNOWN.1));

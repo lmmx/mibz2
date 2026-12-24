@@ -66,11 +66,14 @@ impl Bits {
             .map(|k| {
                 let (a, b) = self.span(pose, k);
                 let s = &self.symbols[k];
-                code_cell(a, b, pose.y, &s.code, s.byte, CodeLook {
-                    tint: (look.tint)(k),
-                    now: (look.now)(k),
-                    opacity: (look.shown)(k) * (1.0 - 0.66 * (look.read)(k)),
-                })
+                code_cell(
+                    a,
+                    b,
+                    pose.y,
+                    &s.code,
+                    s.byte,
+                    CodeLook { tint: (look.tint)(k), now: (look.now)(k), opacity: (look.shown)(k) * (1.0 - 0.66 * (look.read)(k)) },
+                )
             })
             .collect();
         fframes::svgr!(<g>{each}</g>)

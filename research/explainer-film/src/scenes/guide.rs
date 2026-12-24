@@ -120,15 +120,13 @@ impl Act for Guide {
 /// The names of the columns, over the first rule.
 fn heads<'a>(t: f32) -> Svgr<'a> {
     let shown = arrive(t, MOVE.1 - 0.4, MOVE.1);
-    let names: Vec<Svgr<'a>> =
-        COLUMNS.iter().map(|&(x, name)| serif(x, TOP - 24.0, 34.0, INK2, Anchor::Start, name)).collect();
+    let names: Vec<Svgr<'a>> = COLUMNS.iter().map(|&(x, name)| serif(x, TOP - 24.0, 34.0, INK2, Anchor::Start, name)).collect();
     fframes::svgr!(<g><g opacity={shown}>{names}</g>{rule(TOP, arrive(t, MOVE.1 - 0.5, MOVE.1 + 0.2), 1.0)}</g>)
 }
 
 /// A hairline from margin to margin, drawn from the left.
 fn rule<'a>(y: f32, grown: f32, strength: f32) -> Option<Svgr<'a>> {
-    (grown > 0.0)
-        .then(|| fframes::svgr!(<rect x="92" y={y} width={1736.0 * grown} height="1.6" fill={INK2} opacity={strength} />))
+    (grown > 0.0).then(|| fframes::svgr!(<rect x="92" y={y} width={1736.0 * grown} height="1.6" fill={INK2} opacity={strength} />))
 }
 
 /// One call's row: its name comes down from the top, the other cells appear beside it from left to right.
@@ -155,8 +153,7 @@ fn row<'a>(t: f32, i: usize) -> Svgr<'a> {
 fn cell<'a>(x: f32, y: f32, text: &str, shown: f32) -> Svgr<'a> {
     let lines: Vec<&str> = text.split('\n').collect();
     let first = y + 12.0 - 24.0 * (lines.len() - 1) as f32;
-    let set: Vec<Svgr<'a>> =
-        lines.iter().enumerate().map(|(k, l)| rich(x, first + 48.0 * k as f32, 38.0, Anchor::Start, l)).collect();
+    let set: Vec<Svgr<'a>> = lines.iter().enumerate().map(|(k, l)| rich(x, first + 48.0 * k as f32, 38.0, Anchor::Start, l)).collect();
     fframes::svgr!(<g opacity={shown}>{set}</g>)
 }
 

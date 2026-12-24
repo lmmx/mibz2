@@ -39,12 +39,7 @@ const CUES: &[Cue] = &[
         text: "Codes `A` and `B` count repeats of the front letter.",
         say: "A and B are digits: they count repeats of the front letter.",
     },
-    Cue {
-        from: 15.6,
-        to: 19.0,
-        text: "",
-        say: "The second digit counts double: this B means four.",
-    },
+    Cue { from: 15.6, to: 19.0, text: "", say: "The second digit counts double: this B means four." },
     Cue {
         from: 19.3,
         to: 24.3,
@@ -469,7 +464,8 @@ impl Unpack {
         let symbols = self.symbols();
         let k = (1..symbols.len()).find(|&k| symbols[k - 1].symbol < 2 && symbols[k].symbol < 2).expect("a run of two digits");
         let left = 1.0 - ease(t, CUES[4].from - 0.25, CUES[4].from);
-        let (first, second) = (ease(t, turns[k - 1].write.1, turns[k - 1].write.1 + 0.25), ease(t, turns[k].write.1, turns[k].write.1 + 0.25));
+        let (first, second) =
+            (ease(t, turns[k - 1].write.1, turns[k - 1].write.1 + 0.25), ease(t, turns[k].write.1, turns[k].write.1 + 0.25));
         if first * left <= 0.0 {
             return Svgr::empty();
         }

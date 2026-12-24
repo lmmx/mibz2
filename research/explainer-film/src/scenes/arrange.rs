@@ -602,8 +602,7 @@ impl Arrange {
                 </g>));
             }
         }
-        let numbers: Vec<Svgr<'a>> =
-            (0..m.n).filter(|&q| q != m.primary).map(|q| r.number(r.row(q) + r.col / 2.0, q, false)).collect();
+        let numbers: Vec<Svgr<'a>> = (0..m.n).filter(|&q| q != m.primary).map(|q| r.number(r.row(q) + r.col / 2.0, q, false)).collect();
         let words = format!(", headers and tables: {} bytes", m.stream.len() / 2);
         fframes::svgr!(<g>
             <g opacity={1.0 - ease(t, PACK, PACK + 0.35)}>{numbers}</g>

@@ -225,9 +225,7 @@ impl Wait {
     fn word<'a>(&'a self, row: usize, p: f32, letter: bool) -> Svgr<'a> {
         let (w, r) = (&self.0.stage.weave, &self.0.stage.plain);
         let x = r.row(row) + r.col / 2.0;
-        let part = |y: f32, h: f32, to: f32, wide: f32| {
-            (lerp(x, to, p), lerp(y, WORD.1, p), lerp(r.tile_w(), wide, p), lerp(h, 120.0, p))
-        };
+        let part = |y: f32, h: f32, to: f32, wide: f32| (lerp(x, to, p), lerp(y, WORD.1, p), lerp(r.tile_w(), wide, p), lerp(h, 120.0, p));
         let (nx, ny, nw, nh) = part(joined(r), r.head, WORD.0 + PARTS.0 / 2.0, PARTS.0);
         let (lx, ly, lw, lh) = part(r.floor - r.tile / 2.0, r.tile - 2.0, WORD.0 + PARTS.0 + PARTS.1 / 2.0, PARTS.1);
         let pale = if letter { 1.0 } else { lerp(1.0, 0.3, p) };

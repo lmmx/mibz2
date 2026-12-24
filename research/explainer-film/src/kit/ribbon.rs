@@ -13,10 +13,7 @@ pub fn curve(from: Point, to: Point, s: f32) -> Point {
     let h = (to.1 - from.1) * 0.5;
     let u = 1.0 - s;
     let (b0, b1, b2, b3) = (u * u * u, 3.0 * u * u * s, 3.0 * u * s * s, s * s * s);
-    (
-        (b0 + b1) * from.0 + (b2 + b3) * to.0,
-        b0 * from.1 + b1 * (from.1 + h) + b2 * (to.1 - h) + b3 * to.1,
-    )
+    ((b0 + b1) * from.0 + (b2 + b3) * to.0, b0 * from.1 + b1 * (from.1 + h) + b2 * (to.1 - h) + b3 * to.1)
 }
 
 /// Adds the part `s0..s1` of a line to a path: from where the path ends, or as its start. Between

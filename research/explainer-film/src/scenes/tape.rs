@@ -357,7 +357,11 @@ fn tape<'a>(t: f32, reel: &Reel, entries: &[Entry]) -> Svgr<'a> {
             for j in 0..length {
                 let to = reel.place(at + j);
                 let drawn = laid(if p < 1.0 { carried(reel.place(from + j), to, p) } else { to }, reel.byte(at + j));
-                if p >= 1.0 { letters.push(drawn) } else if p > 0.0 { now.push(drawn) }
+                if p >= 1.0 {
+                    letters.push(drawn)
+                } else if p > 0.0 {
+                    now.push(drawn)
+                }
             }
             at += length;
             now.push(outline(reel.span((from, length)), window(t, start, start + long, fade)));
@@ -632,9 +636,7 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), [runs, small]: [f32; 2], 
         let label = mono(x(u), y + tall + 46.0, 32.0, true, INK, Anchor::Middle, text);
         seen(o, || fframes::svgr!(<g><rect x={x(u) - 1.5} y={y + tall} width="3" height="13" fill={INK} />{label}</g>))
     };
-    let two = |x: f32, a: &str, b: &str| {
-        fframes::svgr!(<g>{rich(x, y + 46.0, 38.0, Anchor::Middle, a)}{rich(x, y + 87.0, 38.0, Anchor::Middle, b)}</g>)
-    };
+    let two = |x: f32, a: &str, b: &str| fframes::svgr!(<g>{rich(x, y + 46.0, 38.0, Anchor::Middle, a)}{rich(x, y + 87.0, 38.0, Anchor::Middle, b)}</g>);
     let foot = y + tall + 100.0;
     let here = format!("this block: `{runs:.1}` runs for every 100 rows");
     let there = format!("the miniature: `{small:.1}`");

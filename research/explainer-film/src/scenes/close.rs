@@ -16,14 +16,12 @@ pub struct Close(pub Arc<World>);
 
 const SECONDS: f32 = 7.0;
 
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 7.0,
-        text: "A _return word_ is the text from one kept row to the next.",
-        say: "A return word: the text from one kept row to the next.",
-    },
-];
+const CUES: &[Cue] = &[Cue {
+    from: 0.5,
+    to: 7.0,
+    text: "A _return word_ is the text from one kept row to the next.",
+    say: "A return word: the text from one kept row to the next.",
+}];
 
 /// The letters come in, and both walks run over them once more, faster than in the opening: two steps a frame.
 const LETTERS: (f32, f32) = (0.05, 0.4);
@@ -68,9 +66,8 @@ impl Close {
         let p = w.middle();
         let gone = 0.74 * ease(t, WORD.0, WORD.1);
         let from = p.at(w.hops[1]) + 4.5;
-        (gone > 0.0).then(|| {
-            fframes::svgr!(<rect x={from} y={p.y - 140.0} width={1920.0 - from} height="280" fill={PAPER} opacity={gone} />)
-        })
+        (gone > 0.0)
+            .then(|| fframes::svgr!(<rect x={from} y={p.y - 140.0} width={1920.0 - from} height="280" fill={PAPER} opacity={gone} />))
     }
 }
 

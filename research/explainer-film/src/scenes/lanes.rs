@@ -293,8 +293,7 @@ fn as_one<'a>(x: f32, p: f32) -> Svgr<'a> {
     }
     let p = ease(p, 0.0, 1.0);
     let part = (LONG - 8.0) / FILE as f32;
-    let parts: Vec<Svgr<'a>> =
-        (0..FILE).map(|k| falling(x + PITCH * k as f32, (x + 4.0 + part * k as f32, part), p)).collect();
+    let parts: Vec<Svgr<'a>> = (0..FILE).map(|k| falling(x + PITCH * k as f32, (x + 4.0 + part * k as f32, part), p)).collect();
     fframes::svgr!(<g>
         {at(linear(p, 0.6, 1.0), || buffer(x, OUT, LONG, SIDE))}{parts}
         {(p >= 1.0).then(|| slab(x + 4.0, x + LONG - 4.0, OUT + 4.0, SIDE - 8.0, TEAL))}
@@ -424,7 +423,13 @@ impl Lanes {
     fn crew(&self, t: f32) -> (usize, Vec<Turn>) {
         let bench = &self.0.trace.bench;
         let (many, threads, work) = (bench.scanner.workers, bench.whole.threads, self.work());
-        let lanes = if t < MORE.0 { FEW } else if t < OWN.0 { many } else { threads };
+        let lanes = if t < MORE.0 {
+            FEW
+        } else if t < OWN.0 {
+            many
+        } else {
+            threads
+        };
         // The blocks are given out anew while time stands at nought
         let turns = if t < MORE.1 {
             stream(FEW, BLOCKS, work)
@@ -524,9 +529,7 @@ impl Lanes {
     /// Who the lanes belong to.
     fn titles<'a>(&'a self, t: f32) -> Svgr<'a> {
         let bench = &self.0.trace.bench;
-        let title = |y: f32, from: f32, to: f32, text: String| {
-            at(window(t, from, to, 0.3), || rich(X0, y, 36.0, Anchor::Start, &text))
-        };
+        let title = |y: f32, from: f32, to: f32, text: String| at(window(t, from, to, 0.3), || rich(X0, y, 36.0, Anchor::Start, &text));
         // How many threads were asked for, and how many workers the decoder starts for them
         let r = &bench.readers;
         let (few, many) = ((COUNT[r.threads[2]], COUNT[r.stream_workers[2]]), (COUNT[r.threads[4]], COUNT[r.stream_workers[4]]));
@@ -545,9 +548,8 @@ impl Lanes {
         let runs = [(RUNS[0].0, RUNS[0].1), (MORE.0, RUNS[1].1), RUNS[2]];
         let shown = runs.iter().map(|&(a, b)| window(t, a - 0.1, b + 0.25, 0.2)).fold(0.0, f32::max);
         let x = x_at(clock(t));
-        let cut = |top: f32, bottom: f32| {
-            fframes::svgr!(<rect x={x - 1.8} y={top - 9.0} width="3.6" height={bottom - top + 18.0} fill={RED} />)
-        };
+        let cut =
+            |top: f32, bottom: f32| fframes::svgr!(<rect x={x - 1.8} y={top - 9.0} width="3.6" height={bottom - top + 18.0} fill={RED} />);
         let (lanes, _) = self.crew(t);
         let (first, last) = (self.lane(0, t), self.lane(lanes - 1, t));
         let slide = ease(t, HAND_OVER.0, HAND_OVER.1);
@@ -642,9 +644,7 @@ impl Lanes {
     fn chart<'a>(&'a self, t: f32) -> Svgr<'a> {
         at(ease(t, CHART, CHART + 0.3) * (1.0 - ease(t, HAND_IN.0 - 0.15, HAND_IN.0 + 0.15)), || {
             let r = &self.0.trace.bench.readers;
-            let points = |rates: &[f32]| -> Vec<(f32, f32)> {
-                r.threads.iter().zip(rates).map(|(&n, &rate)| (n as f32, rate)).collect()
-            };
+            let points = |rates: &[f32]| -> Vec<(f32, f32)> { r.threads.iter().zip(rates).map(|(&n, &rate)| (n as f32, rate)).collect() };
             let (stream, memory) = (points(&r.stream), points(&r.in_memory));
             let (most, last) = (stream[stream.len() - 1], memory[memory.len() - 1]);
             let far = lerp(lerp(1.0, 4.0, linear(t, CLIMB.0, CLIMB.1)), most.0, linear(t, FLAT.0, FLAT.1));
@@ -683,14 +683,16 @@ impl Lanes {
         let (from, y) = plot(0.3, rate);
         let end = plot(20.0, rate).0 + 8.0;
         let to = lerp(from, end, ease(t, CEILING, CEILING + 0.4));
-        at(ease(t, CEILING, CEILING + 0.1), || fframes::svgr!(<g>
+        at(ease(t, CEILING, CEILING + 0.1), || {
+            fframes::svgr!(<g>
             <path d={format!("M{from:.1} {y:.1}H{to:.1}")} fill="none" stroke={SLATE} stroke-width="2.6"
                 stroke-dasharray="11 8" />
             {at(window(t, CEILING + 0.2, CLEAR.1, 0.3), || fframes::svgr!(<g>
                 {rich(end, y - 60.0, 34.0, Anchor::End, "one thread reads:")}
                 {rich(end, y - 22.0, 34.0, Anchor::End, &format!("at most {rate:.1} GB/s"))}
             </g>))}
-        </g>))
+        </g>)
+        })
     }
 }
 
@@ -1198,9 +1200,7 @@ mod tests {
     fn seven_workers_wait_and_ten_threads_in_memory_do_not() {
         let s = scene();
         let (b, work) = (&s.0.trace.bench, s.work());
-        let first = |turns: &[Turn], lane: usize| {
-            gaps(turns, lane, work).into_iter().find(|g| g.0 > 0.0).map(|(from, to)| to - from)
-        };
+        let first = |turns: &[Turn], lane: usize| gaps(turns, lane, work).into_iter().find(|g| g.0 > 0.0).map(|(from, to)| to - from);
         let (many, threads) = (b.scanner.workers, b.whole.threads);
         let (few, more) = (stream(FEW, BLOCKS, work), stream(many, BLOCKS, work));
         assert!((0..FEW).all(|i| first(&few, i).is_none()));

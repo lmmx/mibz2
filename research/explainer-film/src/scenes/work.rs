@@ -667,7 +667,8 @@ mod tests {
         assert!((tasks(&b).iter().map(|k| k.share).sum::<f32>() - 100.0).abs() < 0.05);
         assert_eq!(measured(&b), "mibz2 0.5.33, one thread, i9-10900K. Shares of its time, rounded");
         assert_eq!((b.costs.copies, CORPUS), (4, "The whole Wikidata file, four times over"));
-        assert!(CUES[3].say.contains("29 per cent") && CUES[3].say.ends_with("26."));
-        assert_eq!(tasks(&b).map(|k| k.share.round() as usize), [21, 29, 26, 20, 3]);
+        let [_, map, follow, ..] = tasks(&b).map(|k| k.share);
+        assert!(map > follow && CUES[3].say.contains("cost this thread more than following it and writing"));
+        assert_eq!(tasks(&b).map(|k| format!("{:.0}", k.share)), ["21", "29", "26", "20", "3"]);
     }
 }

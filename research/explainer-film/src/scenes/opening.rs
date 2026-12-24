@@ -54,9 +54,7 @@ impl Act for Opening {
         let (from, to, up) = (w.middle(), w.top(), ease(t, UP.0, UP.1));
         let pose = LinePose { x: lerp(from.x, to.x, up), col: lerp(from.col, to.col, up), y: lerp(from.y, to.y, up) };
         let there = 1.0 - ease(t, GONE.0, GONE.1);
-        let around = (there > 0.0).then(|| {
-            fframes::svgr!(<g opacity={there}>{title()}{WALKS.draw(w, from, t)}{counts(w, from, t)}</g>)
-        });
+        let around = (there > 0.0).then(|| fframes::svgr!(<g opacity={there}>{title()}{WALKS.draw(w, from, t)}{counts(w, from, t)}</g>));
         fframes::svgr!(<g>{around}{w.draw(pose, WholeLook::LETTERS)}</g>)
     }
 }

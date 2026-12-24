@@ -32,17 +32,7 @@ pub struct Rails {
 impl Rails {
     /// `n` rows from margin to margin, no dock.
     pub fn plain(n: usize, slots: usize) -> Self {
-        Self {
-            x: 92.0,
-            col: 1736.0 / n as f32,
-            slots,
-            open: 0.0,
-            gap: 26.0,
-            top: 350.0,
-            head: 46.0,
-            floor: 866.0,
-            tile: 56.0,
-        }
+        Self { x: 92.0, col: 1736.0 / n as f32, slots, open: 0.0, gap: 26.0, top: 350.0, head: 46.0, floor: 866.0, tile: 56.0 }
     }
 
     /// The same rows with `slots` dock places before them.

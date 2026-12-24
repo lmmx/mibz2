@@ -213,9 +213,8 @@ impl TextLine {
         if shown <= 0.0 {
             return Svgr::empty();
         }
-        let each: Vec<Svgr<'a>> = (from..to)
-            .map(|k| tile(pose.at(k) + pose.col / 2.0, pose.y, pose.col - 7.0, 54.0, 38.0, self.letters[k]))
-            .collect();
+        let each: Vec<Svgr<'a>> =
+            (from..to).map(|k| tile(pose.at(k) + pose.col / 2.0, pose.y, pose.col - 7.0, 54.0, 38.0, self.letters[k])).collect();
         fframes::svgr!(<g opacity={shown}>{each}</g>)
     }
 

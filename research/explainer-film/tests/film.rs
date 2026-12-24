@@ -5,7 +5,7 @@ use mibz2_film::kit::caption::{FADE, plain};
 use mibz2_film::kit::exchange::{Exchange, Moment};
 use mibz2_film::kit::loom::{Loom, Tally};
 use mibz2_film::trace::{Miniature, Trace};
-use mibz2_film::words::script;
+use mibz2_film::words::{script, srt};
 
 fn words(text: &str) -> usize {
     text.split_whitespace().count()
@@ -91,7 +91,8 @@ fn the_real_block_replays_to_its_counts() {
 
 #[test]
 fn the_written_script_is_the_films() {
-    let now = script(&Film::new(Trace::load()).entries());
-    let kept = include_str!("../SCRIPT.md");
-    assert!(now == kept, "SCRIPT.md is out of date: cargo run --release --bin words script > SCRIPT.md");
+    let entries = Film::new(Trace::load()).entries();
+    let again = "is out of date: cargo run --release --bin words";
+    assert!(script(&entries) == include_str!("../SCRIPT.md"), "SCRIPT.md {again} script > SCRIPT.md");
+    assert!(srt(&entries) == include_str!("../narration.srt"), "narration.srt {again} srt > narration.srt");
 }

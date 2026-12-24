@@ -29,12 +29,7 @@ const CUES: &[Cue] = &[
         text: "One join. Six places in the text.",
         say: "Six a's moved at once. That closed six steps across the text.",
     },
-    Cue {
-        from: 12.6,
-        to: 17.0,
-        text: "",
-        say: "Again: this space is always followed by b.",
-    },
+    Cue { from: 12.6, to: 17.0, text: "", say: "Again: this space is always followed by b." },
     Cue {
         from: 18.2,
         to: 21.9,
@@ -47,36 +42,16 @@ const CUES: &[Cue] = &[
         text: "Three of the six `an` follow a `b`, and three follow an `n`.",
         say: "The text gives the reason: three of the an's come after a b, and three after an n.",
     },
-    Cue {
-        from: 32.4,
-        to: 36.0,
-        text: "Equal widths: nothing is left over.",
-        say: "When the widths agree, both are used up.",
-    },
-    Cue {
-        from: 36.1,
-        to: 39.4,
-        text: "",
-        say: "Each block carries its word, and the words grow.",
-    },
-    Cue {
-        from: 39.5,
-        to: 42.4,
-        text: "",
-        say: "These three rows are kept, so their steps stay.",
-    },
+    Cue { from: 32.4, to: 36.0, text: "Equal widths: nothing is left over.", say: "When the widths agree, both are used up." },
+    Cue { from: 36.1, to: 39.4, text: "", say: "Each block carries its word, and the words grow." },
+    Cue { from: 39.5, to: 42.4, text: "", say: "These three rows are kept, so their steps stay." },
     Cue {
         from: 43.2,
         to: 48.2,
         text: "Two bananas are followed by a comma, one by an exclamation mark.",
         say: "Now the block is wider. Two bananas are followed by a comma, one by an exclamation mark.",
     },
-    Cue {
-        from: 49.6,
-        to: 54.9,
-        text: "",
-        say: "The rest go the same way. A ribbon is one entry, whatever its width.",
-    },
+    Cue { from: 49.6, to: 54.9, text: "", say: "The rest go the same way. A ribbon is one entry, whatever its width." },
     Cue {
         from: 55.2,
         to: 59.7,
@@ -268,9 +243,7 @@ impl Joins {
                 </g>)
             })
             .collect();
-        let name = |y: f32, words: &str, shown: f32| {
-            fframes::svgr!(<g opacity={shown}>{rich(x0 - 16.0, y, 38.0, Anchor::End, words)}</g>)
-        };
+        let name = |y: f32, words: &str, shown: f32| fframes::svgr!(<g opacity={shown}>{rich(x0 - 16.0, y, 38.0, Anchor::End, words)}</g>);
         fframes::svgr!(<g opacity={shown}>
             {name(floor - 10.0, "rows moved", 1.0)}
             {name(floor + 48.0, "cost", ease(t, COST - 0.2, COST + 0.2))}

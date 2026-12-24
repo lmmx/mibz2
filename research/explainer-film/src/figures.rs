@@ -4,7 +4,7 @@
 //! and compares: a line with a number in it that is not in the table fails, and so does an entry that never appears.
 //! A sentence that states a number is held against the data here. `words figures` prints the table for the evidence ledger.
 
-use crate::trace::{Miniature, Trace};
+use crate::trace::Trace;
 
 /// The release that is shown.
 pub const RELEASE: &str = "0.5.36";
@@ -35,7 +35,10 @@ impl Figure {
             Shown::Line(l) => l == line,
             Shown::Count { from, end, one, many } => line.split_once(' ').is_some_and(|(number, unit)| {
                 let all = *from.min(end)..=*from.max(end);
-                number.replace(',', "").parse().is_ok_and(|k| all.contains(&k) && grouped(k) == number && unit == if k == 1 { *one } else { *many })
+                number
+                    .replace(',', "")
+                    .parse()
+                    .is_ok_and(|k| all.contains(&k) && grouped(k) == number && unit == if k == 1 { *one } else { *many })
             }),
             Shown::Numbers(all) => line.parse().is_ok_and(|k| all.contains(&k)),
             Shown::Values { all, .. } => all.iter().any(|v| v == line),
@@ -112,12 +115,13 @@ fn capital(n: usize) -> String {
     w[..1].to_uppercase() + &w[1..]
 }
 
-fn percent(part: usize, whole: usize) -> f64 {
-    100.0 * part as f64 / whole as f64
+/// A version as the film writes it, without the letter of its tag.
+fn bare(version: &str) -> &str {
+    version.trim_start_matches('v')
 }
 
-fn tag(name: &str, m: &Miniature) -> String {
-    format!("{name}: {} rows. A long run is {} or more", m.n, m.open.limit + 1)
+fn percent(part: usize, whole: usize) -> f64 {
+    100.0 * part as f64 / whole as f64
 }
 
 /// The table as it is built, a scene at a time.
@@ -150,8 +154,8 @@ impl Rows {
 /// Rows of the miniature are numbered in these.
 const NUMBERED: [&str; 12] =
     ["Arrange", "Unpack", "Walk", "Wait", "Ribbons", "Return", "Joins", "Expand", "Loop", "Tape", "Tour", "Settle"];
-/// And these say which text it is.
-const TAGGED: [&str; 7] = ["Ribbons", "Return", "Joins", "Expand", "Loop", "Tape", "Tour"];
+/// And these say which text it is, and what counts as long in it.
+const TAGGED: [&str; 6] = ["Return", "Joins", "Expand", "Loop", "Tape", "Tour"];
 
 pub fn figures(t: &Trace) -> Vec<Figure> {
     let (mini, cycle, block, bench) = (&t.mini, &t.cycle, &t.block, &t.bench);
@@ -161,19 +165,26 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     let six = word(m);
     let text = mini.text.as_str();
     let (rows, kept, hops) = (grouped(block.n), block.open.m, block.open.hops);
+    let small = format!("Miniature: {n} rows");
     let real = format!("A real block: {rows} rows");
     let real_long = format!("{real}. A long run is {} or more", block.open.limit + 1);
     let machine = "i9-10900K";
     assert!(bench.machine.contains(machine));
     let megabytes = |bytes: usize| bytes as f64 / 1e6;
-    let hop = "src/open/out_tail_tour.rs:1609-1722";
+    let hop = "src/open/out_tail_tour.rs:495-520; src/open.rs:3015-3017";
 
     for scene in NUMBERED {
         f.scene = scene;
         f.line(format!("+{}", mini.rle1[0].count), "mini: rle1, the count byte");
         f.add(Shown::Numbers((0..n).collect()), "mini: rows, in order");
+        let long = format!(". A long run is {} or more", mini.open.limit + 1);
         if TAGGED.contains(&scene) {
-            f.line(tag("Miniature", mini), "mini: n, open.limit");
+            f.line(format!("{small}{long}"), "mini: n, open.limit");
+        } else {
+            f.line(small.clone(), "mini: n");
+        }
+        if scene == "Ribbons" {
+            f.line(long, "mini: open.limit");
         }
     }
 
@@ -181,7 +192,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.count(1, mini.walk.len(), "step", "steps", "mini: walk");
     f.count(1, mini.open.tour.len(), "hop", "hops", "mini: open.tour");
     f.line(format!("An ordinary decoder walks this text in {n} steps."), "mini: walk");
-    f.line(format!("mibz2 crosses it in {six} hops. This is how."), "mini: open.tour");
+    f.line(format!("mibz2's method joins steps first, then makes {six} hops."), "mini: open.steps, open.tour");
 
     f.scene = "Arrange";
     let run = &mini.rle1[0];
@@ -190,9 +201,9 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.count(run.length, copies, "time", "times", "mini: rle1; the bracket lets go of the letters that become a count");
     f.line(format!("First, long repeats: {} equal letters, then a count.", word(copies)), "mini: rle1; bzip2 1.0.8, bzlib.c:215-247");
     f.line(format!("{n} bytes, with the count"), "mini: block");
-    f.line(format!("with headers and tables, the file is {} bytes", mini.stream.len() / 2), "mini: stream");
-    f.line(format!("Keep only the last column, and row number {}.", mini.primary), "mini: primary");
-    f.line(format!("Its runs pack into {} bits.", mini.payload_bits), "mini: payload_bits");
+    f.line(format!(", headers and tables: {} bytes", mini.stream.len() / 2), "mini: stream");
+    f.line(format!("Store only the last column, and the number {}.", mini.primary), "mini: primary");
+    f.line(format!("Runs of equal letters pack into {} bits.", mini.payload_bits), "mini: payload_bits");
 
     f.scene = "Unpack";
     for place in 1..mini.alphabet.len() {
@@ -200,15 +211,18 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     }
     f.fact("once more", "mini: symbols", true);
     f.fact("twice more", "mini: symbols", true);
+    f.line("2×2", "a count's second digit, B: bzip2 1.0.8, decompress.c:385-402");
     f.line(real.clone(), "block: n");
-    f.line(format!("… {} in all", grouped(block.selectors)), "block: selectors");
+    let tables = block.codebooks.len();
+    f.line(format!("… {} in all, from {tables} tables", grouped(block.selectors)), "block: selectors, codebooks");
     let group = block.symbol_count.div_ceil(block.selectors);
+    f.line(format!("Table for each {group} codes"), "block: symbol_count, selectors");
     f.line(format!("In a real block, the code table can change every {group} codes."), "block: symbol_count, selectors");
 
     f.scene = "Walk";
     f.add(Shown::Numbers((1..=n).collect()), "mini: walk, the steps taken");
     f.line(format!("Start at row {}. Follow the line down, and write the letter.", mini.primary), "mini: primary");
-    f.line(format!("{n} steps write the {n} letters, in order."), "mini: walk, block");
+    f.line(format!("{n} steps write all {n} bytes, in order."), "mini: walk, block");
 
     f.scene = "Wait";
     let entry = "bzip2 1.0.8, decompress.c:565-572; lbzip2 2.5, decode.c:924";
@@ -216,8 +230,9 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line("letter, 8 bits", entry);
     f.line(real.clone(), "block: n");
     f.line(format!("the table: {:.1} MB", megabytes(4 * block.n)), "block: n, at four bytes a row");
-    f.line(format!("each wait: about {:.0} cycles", bench.load.cycles), "bench: load.cycles");
-    f.line(format!("{machine}: random reads over {} MiB", bench.load.bytes >> 20), "bench: load.bytes, machine");
+    f.line(format!("one wait: about {:.0} cycles", bench.load.cycles), "bench: load.cycles");
+    let probe = format!("a memory probe, random reads over {} MiB, {machine}", bench.load.bytes >> 20);
+    f.line(format!("Rows: this block's own walk. Cycles: {probe}"), "block: walk_first; bench: load.bytes, machine");
     for k in 1..=5 {
         f.line(format!("block {k}"), "a name, not a measurement");
     }
@@ -226,7 +241,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.scene = "Ribbons";
     let long = &mini.open.strips[3];
     f.fact("Six equal letters, side by side, land side by side.", "mini: open.strips[3]", long.width == 6 && long.byte == b'n');
-    f.line(format!("{} places to the left", long.from - long.row), "mini: open.strips[3]");
+    f.line(format!("One shift moves them all: {} places to the left.", long.from - long.row), "mini: open.strips[3]");
     let (thick, thick_rows) = (percent(block.runs.thick, block.runs.all), percent(block.runs.thick_rows, block.n));
     f.line(real_long.clone(), "block: n, open.limit");
     f.line(format!("{} runs", grouped(block.runs.all)), "block: runs.all");
@@ -237,23 +252,25 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
 
     f.scene = "Return";
     f.line(format!("mibz2 finds all {six} words without this walk."), "mini: open.links");
+    f.line(format!("{} places open, one for each kept row.", capital(m)), "mini: open.m");
 
     f.scene = "Joins";
     let step = |k: usize| &mini.open.steps[k - 1];
     let followed = |by: &str| text.matches(by).count();
     f.count(0, joins, "join", "joins", "mini: open.steps");
-    f.count(n, m, "stop left", "stops left", "mini: n, less the rows of each of open.steps");
-    f.line(format!("{n} letters"), "mini: block");
+    f.count(n, m, "step left", "steps left", "mini: n, less the rows of each of open.steps");
+    f.line(format!("{n} bytes, none lost"), "mini: block; tests/film.rs, replay");
     f.fact("Six times, a is followed by n.", "mini: text; open.steps[0]", followed("an") == 6 && step(1).rows == 6);
     f.fact("One join. Six places in the text.", "mini: open.steps[0].rows", step(1).rows == 6);
     let split = step(3);
     f.line(format!("{} rows", split.rows), "mini: open.steps[2].rows");
     f.line(format!("a ribbon of {}", split.out_width), "mini: open.steps[2].out_width");
     f.line(format!("{} rows meet a ribbon of {}.", capital(split.rows), word(split.out_width)), "mini: open.steps[2]");
-    f.fact("Three of these follow a b, and three follow an n.", "mini: text", followed("ban") == 3 && followed("nan") == 3);
+    let halves = followed("ban") == 3 && followed("nan") == 3;
+    f.fact("Three of the six an follow a b, and three follow an n.", "mini: text", halves);
     let commas = followed("banana,") == 2 && followed("banana!") == 1 && (step(7).into_width, step(7).rows) == (3, 2);
-    f.fact("Two are followed by a comma, one by an exclamation mark.", "mini: text; open.steps[6]", commas);
-    f.line(format!("{joins} joins, and {n} steps have become {six}."), "mini: open.steps, n, open.m");
+    f.fact("Two bananas are followed by a comma, one by an exclamation mark.", "mini: text; open.steps[6]", commas);
+    f.line(format!("{joins} joins make this map: {six} hops, not {n}."), "mini: open.steps, n, open.m");
 
     f.scene = "Expand";
     // The kept row's own letter comes after its ribbon's word
@@ -261,7 +278,8 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.fact("Nine steps, one word, no kept row between.", "mini: open.final_leaves, final_word", nine);
 
     f.scene = "Loop";
-    f.line(tag("Another miniature", cycle), "loop: n, open.limit");
+    let another = format!("Another miniature: {} rows. A long run is {} or more", cycle.n, cycle.open.limit + 1);
+    f.line(another, "loop: n, open.limit");
     let last = cycle.open.steps.last().expect("a join");
     let ends = format!("rows {} and {}", last.first_row, last.first_row as usize + last.rows - 1);
     f.line(format!("lands on {ends}"), "loop: open.steps, the last");
@@ -269,9 +287,16 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
 
     f.scene = "Tape";
     let copied: Vec<usize> = mini.open.steps.iter().filter_map(|s| s.tape).map(|(at, _)| at).collect();
-    f.line(format!("{} single letters", copied[0]), "mini: open.tape");
+    f.line(format!("0 to {}: single letters", copied[0] - 1), "mini: open.tape");
     f.add(Shown::Numbers(copied), "mini: open.steps[].tape, where each copy starts");
-    f.line(format!("{real} go in {} joins.", grouped(block.open.steps)), "block: n, open.steps");
+    f.fact(
+        "Joining two words copies both to the end of a tape.",
+        "mini: open.steps[].tape",
+        mini.open.steps.iter().all(|s| s.tape.is_some() != (s.into_word.is_empty() || s.out_word.is_empty())),
+    );
+    f.fact("one copy, for six rows", "mini: open.steps[].tape, rows", mini.open.steps.iter().any(|s| s.tape.is_some() && s.rows == 6));
+    let turned = format!("Here {} joins turn {rows} steps into {} hops.", grouped(block.open.steps), grouped(hops));
+    f.line(turned, "block: open.steps, n, open.hops");
     f.line(real_long.clone(), "block: n, open.limit");
     f.fact("length 0", "mini: open.bands, the words of one letter", mini.open.bands.iter().any(|b| b.word.len() == 1));
     for band in mini.open.bands.iter().filter(|b| b.word.len() > 1) {
@@ -279,31 +304,44 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
         f.line(format!("{},", made.expect("a join that made it").0), "mini: open.bands; open.steps[].tape of the join that made it");
     }
     f.count(0, block.open.steps, "join", "joins", "block: open.steps, counted as they go");
-    f.count(block.n, 0, "row left", "rows left", "block: n, less the rows of every join so far");
-    f.fact("0 letters of the text written", "the map is made before the first hop: src/open.rs", true);
-    f.line(format!("{} runs", grouped(block.runs.all)), "block: runs.all");
+    f.count(block.n, hops, "step left", "steps left", "block: n, less the rows of every join so far");
+    let runs = &block.runs;
+    f.line(format!("{} runs, {} of them long", grouped(runs.all), grouped(runs.thick)), "block: runs.all, runs.thick");
     f.line(format!("{rows} rows"), "block: n");
     f.line(format!("the largest takes {} rows at once", grouped(block.open.removed_max)), "block: open.removed_max");
     f.line(format!("this block: {:.1} runs for every 100 rows", percent(block.runs.records, block.n)), "block: runs.records / n");
     f.line("1.6", "src/open.rs:2287, one in 64; 10 and 21 are OPEN_OUTRIGHT and OPEN_BAND, src/open.rs:2213-2214");
     f.line("in 32 places at once", "src/bwt.rs:864, FLAGGED_LANES");
-    f.line(format!("mibz2 {RELEASE}, src/open.rs. A run counts once for every 127 rows."), "src/open.rs:2276-2292; src/runs.rs:30, CAP");
+    let equal = mini.runs.len();
+    f.line(format!("the miniature: {:.1}", percent(equal, n)), "mini: runs / n");
+    let counted = format!("{} here, not {}", grouped(runs.records), grouped(runs.all));
+    let gate = "src/open.rs:2272-2292; src/runs.rs:30, CAP; block: runs.records, runs.all";
+    f.line(format!("mibz2 {RELEASE}, src/open.rs. A run counts once for every 127 rows: {counted}"), gate);
 
     f.scene = "Tour";
     f.line(format!("{} hops", capital(m)), "mini: open.tour");
     f.line(format!("Match the letters once more, now only {six}."), "mini: open.links");
     f.line(format!("{} hops instead of {n} steps.", capital(m)), "mini: open.tour, walk");
-    f.line(real_long.clone(), "block: n, open.limit");
-    f.line(format!("the whole walk, in {} parts", block.parts.hops.len()), "block: parts.hops");
+    f.line(real.clone(), "block: n");
+    let whole = format!("the whole walk, from the text’s first word to its last, in {} parts", block.parts.hops.len());
+    f.line(whole, "block: parts.hops, parts.order");
+    let order = "Each part starts at a kept row. In the end the parts are put in the text’s order.";
+    let told = format!("A line is {} hops. {order} mibz2 {RELEASE}, src/open/out_tail_tour.rs", grouped(hops / 8));
+    f.line(told, "block: open.hops, over the eight lines of the picture; src/open/out_tail_tour.rs");
     f.line("1 waits, the others go", "the first walker's number");
     f.count(0, hops, "hop", "hops", "block: parts.hops, open.hops");
-    f.line(format!("On the real block, {} hops: twelve walkers take turns on one thread.", grouped(hops)), "block: open.hops; src/open/out_tail_tour.rs");
+    f.line(
+        format!("On the real block, {} hops: twelve walkers take turns on one thread.", grouped(hops)),
+        "block: open.hops; src/open/out_tail_tour.rs",
+    );
 
     f.scene = "Settle";
-    f.line("A copy writes 16 bytes. The next one covers the spare ones.", hop);
+    f.line("A short word takes a 16-byte copy. The next one covers the spare bytes.", hop);
     f.line("16 bytes", hop);
     let first = (1..n).find(|&k| mini.open.retained.contains(&mini.walk[k])).expect("a second kept row");
     f.line(format!("{} spare", 16 - first), "mini: walk, open.retained; 16 less the first word");
+    let more = word(run.count as usize);
+    f.line(format!("The last word is a count: {more} more of the letter before it."), "mini: rle1; open.links");
     f.line(format!("{n} bytes of the block"), "mini: block");
     f.line(format!("{} letters of the text", text.len()), "mini: text");
     let sums: Vec<String> = (0..=text.len()).map(|k| checksum(&text.as_bytes()[..k])).collect();
@@ -311,9 +349,11 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.add(Shown::Values { what: "the checksum of the letters so far", all: sums }, "mini: text; crc, as stored");
     f.line(format!("{n} steps, one after another"), "mini: walk");
     f.line(format!("{joins} joins, then {} hops", mini.open.tour.len()), "mini: open.steps, open.tour");
-    f.line(format!("The same bytes, by another path: {joins} joins and {six} hops, not {n} steps that wait."), "mini: open.steps, open.tour, walk");
+    let waits = format!("The same bytes, by another path: {joins} joins, then {six} waits instead of {n}.");
+    f.line(waits, "mini: open.steps, open.tour, walk");
 
     f.scene = "Work";
+    f.line(small, "mini: n");
     f.line(real_long, "block: n, open.limit");
     f.line(real.clone(), "block: n");
     f.line(format!("A real block: of {rows} rows, {} are kept.", grouped(kept)), "block: n, open.m");
@@ -334,7 +374,11 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
         f.line(format!("{:.1}%", percent(part, whole)), source);
     }
     assert!(codes.letter > hops / 2);
-    let most = format!("Most hops write one letter. {:.1}% of them write {:.0}% of the text.", percent(codes.long, hops), percent(bytes.long, block.n));
+    let most = format!(
+        "Most hops write one letter. {:.1}% of them write {:.0}% of the text.",
+        percent(codes.long, hops),
+        percent(bytes.long, block.n)
+    );
     f.line(most, "block: codes, code_bytes");
     let often = &block.words[0];
     f.line(format!("These {} letters are written {} times.", often.bytes, often.links), "block: words[0]");
@@ -345,75 +389,98 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     }
     let c = &bench.costs;
     assert_eq!((c.threads, c.copies), (1, 4));
-    f.line(format!("One thread, four copies, {machine}, {}", c.version), "bench: costs");
+    f.line("The whole Wikidata file, four times over", "bench: costs.copies");
+    let shares = format!("mibz2 {}, one thread, {machine}. Shares of its time, rounded", bare(&c.version));
+    f.line(shares, "bench: costs");
     let s = &c.share;
+    let (unpack, settle) = (s.huffman + s.mtf, s.settle);
     let (map, follow) = (s.pass1 + s.induction + s.wiring, s.chase + s.spelling);
     for (share, source) in [
-        (s.huffman + s.mtf, "bench: costs.share, huffman + mtf"),
+        (unpack, "bench: costs.share, huffman + mtf"),
         (map, "bench: costs.share, pass1 + induction + wiring"),
         (follow, "bench: costs.share, chase + spelling"),
-        (s.settle, "bench: costs.share.settle, rle1 + crc"),
-        (s.other, "bench: costs.share.other"),
+        (settle, "bench: costs.share.settle, rle1 + crc"),
     ] {
-        f.line(format!("{share:.1}%"), source);
+        f.line(format!("{share:.0}%"), source);
     }
+    f.line(format!("{:.0}% the same, whatever the walk", unpack + settle), "bench: costs.share, huffman + mtf + settle");
+    f.line(format!("{:.0}% the map, its hops and their words", map + follow), "bench: costs.share, the other five");
     let tenth = (9.5..10.5).contains(&(block.n as f64 / hops as f64));
-    f.fact("a map, and a tenth of the steps", "block: open.hops / n", tenth);
-    f.fact("Ten times fewer steps is not ten times faster: every byte is still unpacked, written and checked.", "block: open.hops / n", tenth);
+    f.fact(
+        "Ten times fewer steps is not ten times faster: building the map takes time, and the rest stays.",
+        "block: open.hops / n",
+        tenth,
+    );
 
     f.scene = "Lanes";
     f.fact("Three ways to call it", "a name, not a measurement", true);
-    f.fact("One decoder, three calls. Each waits for something else.", "src/read.rs, src/parallel.rs, src/lib.rs", true);
+    f.fact("One decoder, three calls. Each waits for something different.", "src/read.rs, src/parallel.rs, src/lib.rs", true);
     f.add(Shown::Numbers((1..=40).collect()), "numbers of blocks, and of threads on the axis");
-    for k in [2, 4] {
-        let r = &bench.readers;
-        let crew = format!("{} threads: {} workers", word(r.threads[k]), word(r.stream_workers[k]));
-        f.line(crew, "bench: readers.threads, readers.stream_workers");
+    let packed = bench.copy_bytes as f64 / bench.copy_compressed as f64;
+    f.line(format!("Speeds: Wikidata JSON, packed {packed:.0} to 1"), "bench: copy_bytes / copy_compressed");
+    let r = &bench.readers;
+    for (k, workers) in [(2, "three workers"), (4, "mibz2 starts seven workers")] {
+        assert!(workers.contains(word(r.stream_workers[k])), "{workers}: the data say {}", r.stream_workers[k]);
+        f.line(format!("{} threads asked for: {workers}", word(r.threads[k])), "bench: readers.threads, readers.stream_workers");
     }
     f.line("8 GB/s", "the axis");
-    assert_eq!(bench.readers.copies, 4);
-    let measured = format!("{} copies in memory, blocks lent, pinned threads, {machine}", word(bench.readers.copies));
-    f.line(&measured, "bench: readers");
-    let measured = format!("{measured}; the reader’s limit: {}", &bench.scanner.version[1..]);
-    f.line(&measured, "bench: readers; scanner");
+    let (copies, pinned) = (word(r.copies), word(r.pinned));
+    let curves = format!("{copies} copies in memory, blocks lent, {machine}, pinned up to {pinned} threads");
+    let model = format!("Lanes: a model, every block alike. Curves: {curves}");
+    f.line(&model, "bench: readers");
+    f.line(format!("{model}. One thread’s limit: {}", bare(&bench.scanner.version)), "bench: readers; scanner");
     f.line(format!("at most {:.1} GB/s", bench.scanner.ceiling), "bench: scanner.ceiling");
-    let (r, unchanged) = (&bench.readers, (bench.changed.stream_10 - 1.0).abs() < 0.005);
     let flat = r.threads[3] == 8 && r.stream[4] / r.stream[3] < 1.02 && r.stream[3] / r.stream[2] > 1.5;
-    f.fact("From eight threads on, the workers wait for it.", "bench: readers.stream; scanner.ceiling", flat);
-    f.fact("0.5.36: unchanged", "bench: changed.stream_10", unchanged);
-    f.line(format!("{} threads", word(bench.whole.threads)), "bench: whole.threads, readers.threads");
+    f.fact("From eight threads on, the workers wait for that one thread.", "bench: readers.stream; scanner.ceiling", flat);
+    f.fact("0.5.36: unchanged", "bench: changed.stream_10", (bench.changed.stream_10 - 1.0).abs() < 0.005);
+    f.line("up to three threads:", "src/parallel.rs:700-742, 3209-3211: the map from four threads on");
+    f.line(format!("{} threads", word(r.threads[4])), "bench: readers.threads");
+    let level = r.in_memory[4..].iter().all(|v| (v / r.in_memory[4] - 1.0).abs() < 0.02);
+    f.fact("all ten cores busy", "bench: readers.in_memory, readers.in_memory_cores_busy", level && r.in_memory_cores_busy > 9.5);
+    f.fact("With few threads, 0.5.35 still took the stream’s way.", "CHANGELOG.md", BEFORE == "0.5.35");
     let faster = |k: usize| 1.0 / bench.changed.in_memory[k];
     assert!(faster(0) < faster(1) && faster(1) < faster(2));
     let times = format!("{:.1} to {:.1} times", faster(0), faster(2));
     f.line(format!("{RELEASE}: {times} as fast"), "bench: changed.in_memory");
-    f.fact("at one to three threads", "bench: changed.in_memory, its first three", true);
-    f.line(format!("{measured}; {times}: {} copy", word(bench.changed.copies)), "bench: readers; scanner; changed");
-    f.line(format!("{} copies, 4 KiB a page, {machine}", word(bench.touch.copies)), "bench: touch");
-    f.count(0, bench.touch.output_pages, "new page", "new pages", "bench: touch.output_pages");
-    f.line(format!("the call alone, {} threads, {machine}", word(bench.whole.threads)), "bench: whole");
-    for size in &bench.whole.sizes {
+    f.line(format!("as {BEFORE}, up to three threads"), "bench: changed.in_memory, its first three");
+    f.line(format!("{model}. {times}: {} copy", word(bench.changed.copies)), "bench: readers; changed");
+    f.fact("the first two calls:", "src/read.rs, src/parallel.rs", true);
+    let ten = (bench.whole.threads, "new page, by ten threads", "new pages, by ten threads");
+    assert_eq!(word(ten.0), "ten");
+    f.count(0, bench.touch.output_pages, ten.1, ten.2, "bench: touch.output_pages");
+    let pages = format!("{} copies, 4 KiB a page, {machine}", capital(bench.touch.copies));
+    f.line(format!("{pages}. The small buffers with four threads"), "bench: touch");
+    let sizes = &bench.whole.sizes;
+    let thrice: Vec<usize> = sizes.iter().map(|s| s.copies).collect();
+    f.fact("×1, ×4, ×8: one file of Wikidata JSON, once, four and eight times over.", "bench: whole.sizes, copies", thrice == [1, 4, 8]);
+    for (k, size) in sizes.iter().enumerate() {
         f.line(format!("×{}", size.copies), "bench: whole.sizes, copies of the corpus");
         let mb = megabytes(size.bytes);
-        f.line(if mb < 1000.0 { format!("{mb:.0} MB") } else { format!("{:.2} GB", mb / 1000.0) }, "bench: whole.sizes, bytes");
-        f.line(format!("{:.1} →", size.before), "bench: whole.sizes, before");
-        f.line(format!("{:.1} GB/s", size.after), "bench: whole.sizes, after");
+        let bytes = if mb < 1000.0 { format!("{mb:.0} MB") } else { format!("{:.2} GB", mb / 1000.0) };
+        f.line(if k == 0 { format!("{bytes} decoded") } else { bytes }, "bench: whole.sizes, bytes");
+        if (size.after / size.before - 1.0).abs() < 0.02 {
+            f.line(format!("{:.1} GB/s, as before", size.after), "bench: whole.sizes, before and after");
+        } else {
+            f.line(format!("{:.1} GB/s", size.before), "bench: whole.sizes, before");
+            f.line(format!("{:.1} GB/s", size.after), "bench: whole.sizes, after");
+        }
     }
-    let sizes: Vec<usize> = bench.whole.sizes.iter().map(|s| s.copies).collect();
-    f.fact("×1, ×4, ×8: the same file, once, four and eight times over.", "bench: whole.sizes, copies", sizes == [1, 4, 8]);
+    let alone = format!("The call alone, {} threads, not pinned, {machine}. Not the clock of the curves", word(bench.whole.threads));
+    f.line(alone, "bench: whole");
     let limit = bench.whole.limit_bytes >> 30;
-    f.line(format!("{limit} GiB"), "bench: whole.limit_bytes; src/placed");
+    f.line(format!("{limit} GiB of result"), "bench: whole.limit_bytes; src/placed");
     f.line(BEFORE, "CHANGELOG.md");
-    f.line(format!("{BEFORE} →"), "CHANGELOG.md");
     f.line(RELEASE, "CHANGELOG.md");
-    f.line(format!("Past {limit} GiB, {BEFORE} had to start again. {RELEASE} does not."), "bench: whole; CHANGELOG.md");
+    f.line(format!("Past {limit} GiB of result, {BEFORE} had to start again. {RELEASE} does not."), "bench: whole; CHANGELOG.md");
 
     f.scene = "Guide";
     f.line("after 4 MiB of input,", "src/read.rs:14, CHUNK");
-    let some = format!("mibz2 {RELEASE}. On some machines and thread counts the second and third read in order, like the first.");
-    f.line(some, "src/parallel.rs:3673, 3716; src/lib.rs:1262");
+    let search = "Only on x86-64 Linux, as a rule with eight or more cores, do the second and third search; elsewhere they read in order, like the first.";
+    f.line(search, "src/parallel.rs:3565-3747; src/lib.rs:1262");
+    f.line(format!("mibz2 {RELEASE}"), "Cargo.toml of the release");
 
     f.scene = "Close";
-    f.fact("A return word is the text between two kept rows.", "research/lean-bwt/LeanBwt/FirstReturn.lean:116", true);
-    f.line(format!("mibz2 {RELEASE}. Every diagram is drawn from recorded data."), "Cargo.toml of the release");
+    let recorded = "Texts, counts and speeds come from recorded runs. The lanes are a model.";
+    f.line(format!("mibz2 {RELEASE}. {recorded}"), "Cargo.toml of the release; fixtures/");
     f.all
 }

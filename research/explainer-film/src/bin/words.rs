@@ -1,7 +1,7 @@
 //! The film's words and times, from the same cues that the pictures use.
 //!
-//! `words script` prints the narration script, `words chapters` the chapter list as FFmpeg reads it,
-//! and `words json` both for a web page. `words seen` lists every line on screen with its times, read off
+//! `words script` prints the narration script, `words srt` its lines as subtitles, `words chapters` the chapter list
+//! as FFmpeg reads it, and `words json` chapters and lines for a web page. `words seen` lists every line on screen with its times, read off
 //! the pictures, and `words figures` where each figure among them comes from.
 
 use mibz2_film::Film;
@@ -10,7 +10,7 @@ use mibz2_film::kit::act::Entry;
 use mibz2_film::kit::caption::plain;
 use mibz2_film::seen::said;
 use mibz2_film::trace::Trace;
-use mibz2_film::words::{TITLE, chapters, script};
+use mibz2_film::words::{TITLE, chapters, script, srt};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -19,6 +19,7 @@ fn main() -> ExitCode {
     let kind = std::env::args().nth(1).unwrap_or_default();
     match kind.as_str() {
         "script" => print!("{}", script(&entries)),
+        "srt" => print!("{}", srt(&entries)),
         "chapters" => print!("{}", metadata(&entries)),
         "json" => println!("{}", json(&entries)),
         "figures" => print!("{}", table(&Trace::load())),
@@ -32,7 +33,7 @@ fn main() -> ExitCode {
             }
         }
         _ => {
-            eprintln!("usage: words script|chapters|json|seen|figures");
+            eprintln!("usage: words script|srt|chapters|json|seen|figures");
             return ExitCode::FAILURE;
         }
     }

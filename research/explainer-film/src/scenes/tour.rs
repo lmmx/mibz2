@@ -34,12 +34,7 @@ const CUES: &[Cue] = &[
         text: "Then take the same walk, word by word.",
         say: "Then the walk is the old one: down, write, straight up, and on.",
     },
-    Cue {
-        from: 10.0,
-        to: 13.4,
-        text: "Six hops instead of 33 steps.",
-        say: "Six hops, and the text is whole.",
-    },
+    Cue { from: 10.0, to: 13.4, text: "Six hops instead of 33 steps.", say: "Six hops, and the text is whole." },
     Cue {
         from: 14.2,
         to: 21.2,
@@ -239,9 +234,7 @@ impl Tour {
             if h > 1 {
                 // Whatever passes a tall word passes behind it
                 let left = x - w / 2.0 - 7.0;
-                let rim = |o: f32| {
-                    fframes::svgr!(<rect x={left} y={top - 5.0} width={w + 14.0} height={rails.floor - top + 5.0} fill={PAPER} opacity={o} />)
-                };
+                let rim = |o: f32| fframes::svgr!(<rect x={left} y={top - 5.0} width={w + 14.0} height={rails.floor - top + 5.0} fill={PAPER} opacity={o} />);
                 tall.push(fframes::svgr!(<g>{rim(1.0)}{line}</g>));
                 words.push(fframes::svgr!(<g>{rim(f32::from(u < 1.0))}{tower}</g>));
             } else {
@@ -285,12 +278,9 @@ impl Tour {
                 stroke-width="4.5" />)
         };
         let m = self.0.stage.exchange.m;
-        let feet: Vec<Svgr<'a>> = (0..m)
-            .filter(|&k| foot(k) == b)
-            .map(|k| frame(self.place(rails, u, k), rails.floor - rails.tile / 2.0))
-            .collect();
-        let rows: Vec<Svgr<'a>> =
-            (0..m).filter(|&k| self.last(k) == b).map(|k| frame(rails.mid(k, 1), rails.floor + BELOW)).collect();
+        let feet: Vec<Svgr<'a>> =
+            (0..m).filter(|&k| foot(k) == b).map(|k| frame(self.place(rails, u, k), rails.floor - rails.tile / 2.0)).collect();
+        let rows: Vec<Svgr<'a>> = (0..m).filter(|&k| self.last(k) == b).map(|k| frame(rails.mid(k, 1), rails.floor + BELOW)).collect();
         fframes::svgr!(<g opacity={shown}>{feet}{rows}</g>)
     }
 

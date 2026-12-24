@@ -25,11 +25,8 @@ pub fn captions<'a>(cues: &[Cue], t: f32, stays: bool) -> Svgr<'a> {
         .map(|c| {
             let lines: Vec<&str> = c.text.split('\n').collect();
             let first = 964.0 - (lines.len() - 1) as f32 * 36.0;
-            let set: Vec<Svgr<'a>> = lines
-                .iter()
-                .enumerate()
-                .map(|(i, l)| rich(960.0, first + i as f32 * 60.0, CAPTION, Anchor::Middle, l))
-                .collect();
+            let set: Vec<Svgr<'a>> =
+                lines.iter().enumerate().map(|(i, l)| rich(960.0, first + i as f32 * 60.0, CAPTION, Anchor::Middle, l)).collect();
             let shown = if stays && c.from >= last { arrive(t, c.from, c.from + FADE) } else { window(t, c.from, c.to, FADE) };
             fframes::svgr!(<g opacity={shown}>{set}</g>)
         })

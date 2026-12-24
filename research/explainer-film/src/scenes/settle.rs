@@ -103,9 +103,9 @@ impl Act for Settle {
 
 /// bzip2's CRC-32: most significant bit first, all ones at the start, inverted at the end.
 fn crc32(text: &[u8]) -> u32 {
-    !text.iter().fold(!0, |sum, &b| {
-        (0..8).fold(sum ^ (u32::from(b) << 24), |s: u32, _| if s >> 31 == 1 { (s << 1) ^ 0x04C1_1DB7 } else { s << 1 })
-    })
+    !text
+        .iter()
+        .fold(!0, |sum, &b| (0..8).fold(sum ^ (u32::from(b) << 24), |s: u32, _| if s >> 31 == 1 { (s << 1) ^ 0x04C1_1DB7 } else { s << 1 }))
 }
 
 /// A checksum as the trace writes it.

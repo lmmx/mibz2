@@ -77,21 +77,13 @@ impl Whole {
     }
 
     pub fn draw<'a>(&self, pose: LinePose, look: WholeLook) -> Svgr<'a> {
-        let letters: Vec<Svgr<'a>> = self
-            .letters
-            .iter()
-            .enumerate()
-            .map(|(k, &b)| letter(pose.at(k) + pose.col / 2.0, pose.y, 40.0, hue(b), b))
-            .collect();
-        let ticks: Vec<Svgr<'a>> = self.hops[..self.hops.len() - 1]
-            .iter()
-            .map(|&k| post(pose.at(k), pose.y - 36.0, pose.y + 36.0, look.posts))
-            .collect();
+        let letters: Vec<Svgr<'a>> =
+            self.letters.iter().enumerate().map(|(k, &b)| letter(pose.at(k) + pose.col / 2.0, pose.y, 40.0, hue(b), b)).collect();
+        let ticks: Vec<Svgr<'a>> =
+            self.hops[..self.hops.len() - 1].iter().map(|&k| post(pose.at(k), pose.y - 36.0, pose.y + 36.0, look.posts)).collect();
         let (above, head) = arcs(pose, &self.steps, look.above, -1.0);
         let (below, foot) = arcs(pose, &self.hops, look.below, 1.0);
-        let dot = |(x, y): (f32, f32), r: f32, on: f32| {
-            fframes::svgr!(<circle cx={x} cy={y} r={r} fill={INK} stroke={PAPER} stroke-width="3" opacity={on} />)
-        };
+        let dot = |(x, y): (f32, f32), r: f32, on: f32| fframes::svgr!(<circle cx={x} cy={y} r={r} fill={INK} stroke={PAPER} stroke-width="3" opacity={on} />);
         fframes::svgr!(<g>
             <path d={above} fill="none" stroke={INK2} stroke-width="3" stroke-linejoin="round" />
             <path d={below} fill="none" stroke={INK} stroke-width="5" stroke-linejoin="round" />

@@ -210,10 +210,7 @@ fn sash(d: &mut String, f: Frame, scale: f32, up: f32, down: f32, width: f32) {
     let (b0, b1) = (f.x + down * scale, f.x + (down + width) * scale);
     let (t, b) = (f.top, f.bottom);
     let m = (t + b) / 2.0;
-    let _ = write!(
-        d,
-        "M{a0:.2} {t}C{a0:.2} {m} {b0:.2} {m} {b0:.2} {b}L{b1:.2} {b}C{b1:.2} {m} {a1:.2} {m} {a1:.2} {t}Z"
-    );
+    let _ = write!(d, "M{a0:.2} {t}C{a0:.2} {m} {b0:.2} {m} {b0:.2} {b}L{b1:.2} {b}C{b1:.2} {m} {a1:.2} {m} {a1:.2} {t}Z");
 }
 
 fn fills<'a>(paths: BTreeMap<&'static str, String>, opacity: f32) -> Vec<Svgr<'a>> {

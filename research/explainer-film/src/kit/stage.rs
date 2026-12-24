@@ -8,9 +8,9 @@ use super::exchange::{Exchange, Moment, Standing};
 use super::frame::{MINIATURE, tag};
 use super::line::{LineLook, LinePose, TextLine};
 use super::look::{Anchor, INK, SLATE, mono};
+use super::loom::Loom;
 use super::rails::{Rails, tile};
 use super::time::{ease, lerp};
-use super::loom::Loom;
 use super::weave::{Weave, WeaveLook};
 use super::whole::{Whole, WholeLook};
 use crate::trace::{Miniature, Trace};
@@ -156,8 +156,7 @@ pub fn one_block<'a>() -> Svgr<'a> {
 }
 
 /// The public calls that the last chapter compares, and where each stands across the top.
-pub const CALLS: [(&str, f32); 3] =
-    [("BzReader::parallel", 92.0), ("BzReader::parallel_in_memory", 720.0), ("decode_parallel", 1540.0)];
+pub const CALLS: [(&str, f32); 3] = [("BzReader::parallel", 92.0), ("BzReader::parallel_in_memory", 720.0), ("decode_parallel", 1540.0)];
 
 /// Lanes to Guide: the three calls. `shown` is each one's opacity.
 pub fn calls<'a>(shown: [f32; 3]) -> Svgr<'a> {

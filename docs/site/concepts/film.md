@@ -21,12 +21,12 @@ The film shows both walks on one small text, with every state exact, and then wh
 <ol class="film-chapters">
 <li><a href="#two-ways" data-film-time="0">0:00 Two ways through a text</a></li>
 <li><a href="#arranging" data-film-time="9">0:09 How bzip2 arranges a text</a></li>
-<li><a href="#ordinary" data-film-time="63">1:03 The ordinary way back</a></li>
-<li><a href="#ribbons" data-film-time="117">1:57 Rows that travel together</a></li>
-<li><a href="#first-return" data-film-time="142">2:22 First return</a></li>
-<li><a href="#six-hops" data-film-time="276">4:36 Six hops</a></li>
-<li><a href="#work" data-film-time="322">5:22 Where the work goes</a></li>
-<li><a href="#three-ways" data-film-time="352">5:52 Three ways to call it</a></li>
+<li><a href="#ordinary" data-film-time="65">1:05 The ordinary way back</a></li>
+<li><a href="#ribbons" data-film-time="121.5">2:01 Rows that travel together</a></li>
+<li><a href="#first-return" data-film-time="147.5">2:27 First return</a></li>
+<li><a href="#six-hops" data-film-time="286.4">4:46 Six hops</a></li>
+<li><a href="#work" data-film-time="332.4">5:32 Where the work goes</a></li>
+<li><a href="#three-ways" data-film-time="362.4">6:02 Three ways to call it</a></li>
 </ol>
 <!-- film:end chapters -->
 
@@ -132,117 +132,123 @@ Every number, letter and line in the film is computed from recorded traces, and 
 
 | time | narrator | on screen |
 |---|---|---|
-| 0:00 | Undoing bzip2's sort is a walk through the text, step by step. | An ordinary decoder walks this text in 33 steps. |
-| 0:04 | mibz2 makes the same journey in six hops. Here is how. | mibz2 crosses it in six hops. This is how. |
+| 0:00 | Undoing bzip2's sort means walking the text, step by step. | An ordinary decoder walks this text in 33 steps. |
+| 0:04 | mibz2's method joins steps first, then makes the journey in six hops. | mibz2's method joins steps first, then makes six hops. |
 
 **How bzip2 arranges a text**
 
 | time | narrator | on screen |
 |---|---|---|
-| 0:09 | bzip2 shortens long repeats first: six exclamation marks become four, and a count. | First, long repeats: four equal letters, then a count. |
-| 0:14 | Then it writes out every rotation of the text and sorts them, like words in a dictionary. | Write out every rotation, then sort them. |
-| 0:21 | Rows that begin alike stand together. These six begin with n, and each follows an a. | Rows that begin alike often have the same letter before them. |
-| 0:26 | Only the last column is kept, and the number of the text's own row: fourteen. | Keep only the last column, and row number 14. |
-| 0:31 | Its runs are cheap to write: sixty-six bits in all. | Its runs pack into 66 bits. |
-| 0:35 | Decoding begins with those bits. A table says where each code ends. | To decode, read one code at a time. |
-| 0:40 | Most codes name a place in a list. Its letter is written, and moves to the front. | A code picks a letter from the list. The letter moves to the front. |
-| 0:45 | Two codes, A and B, are digits of a count: write the front letter again, that many times. | Codes A and B count repeats of the front letter. |
-| 0:53 | A real block has several code tables. A list says which one serves each fifty codes. | In a real block, the code table can change every 50 codes. |
-| 0:58 | And here is the last column again. It is not the text yet. | This is the last column again, not yet the text. |
+| 0:09 | First, bzip2 shortens repeats: six exclamation marks become four, and a count. | First, long repeats: four equal letters, then a count. |
+| 0:14 | Then it sorts every rotation of the text like words in a dictionary, without writing them out. | Take every rotation, and sort them. |
+| 0:21 | These six begin with n, and all end in a, the letter before. | Rows that begin alike often end in the same letter. |
+| 0:26 | It stores only the last column, and the text's own row: fourteen. | Store only the last column, and the number 14. |
+| 0:31 | Runs of equal letters are cheap: sixty-six bits. The fourteen goes into the header. | Runs of equal letters pack into 66 bits. |
+| 0:36 | Decoding begins with those bits. A table says where each code ends. | To decode, read one code at a time. |
+| 0:41 | Most codes name places in a list. The letter is written, and moves to the front. | A code picks a letter from the list. The letter moves to the front. |
+| 0:46 | A and B are digits: they count repeats of the front letter. | Codes A and B count repeats of the front letter. |
+| 0:51 | The second digit counts double: this B means four. |  |
+| 0:55 | A real block has several code tables, and may change every fifty codes. | In a real block, the code table can change every 50 codes. |
+| 1:00 | And here is the last column again. It is not the text yet. | This is the last column again, not yet the text. |
 
 **The ordinary way back**
 
 | time | narrator | on screen |
 |---|---|---|
-| 1:03 | Sort the column's letters once more and you have the first letter of every row. Equal letters keep their order. | Sort these letters. Equal letters keep their order. |
-| 1:10 | These three rows end in b and are in order. Move the b to the front: they still are. | Move each b to the front: the rows are still in order. |
-| 1:16 | Start at row fourteen, the text's own row. Follow its line down to the same letter. | Start at row 14. Follow the line down, and write the letter. |
-| 1:21 | That letter belongs to the next row. Go straight up, and follow the next line. Every step writes one letter. | Then straight up, and down the next line. |
-| 1:31 | Thirty-three steps visit every row once, and write the text in reading order. | 33 steps write the 33 letters, in order. |
-| 1:36 | In memory, the diagram is one table. An entry packs the next row's number with this row's letter. | In memory, each row is one number: the next row, and a letter. |
-| 1:42 | The walk jumps all over the table, and each load has to wait for the last. | The next address is inside the answer, so each step waits. |
-| 1:47 | lbzip2 expands counts and updates the checksum during that wait, and decodes a block on every thread. | lbzip2 works during the wait, and decodes many blocks at once. |
-| 1:52 | But within each block, every row still gets a visit of its own. | Still, every row gets a visit of its own. |
+| 1:05 | Sorting this column gives every row's first letter. Equal letters keep their order. | Sort these letters. Equal letters keep their order. |
+| 1:11 | These three end in b. Their first difference decides their order. | These rows end in b, and are in order. |
+| 1:15 | Put the b in front, and the same letters decide: they stay in order. | Put b in front: the same letters still decide. |
+| 1:20 | Start at row fourteen, the text's own. Follow its line down to the letter. | Start at row 14. Follow the line down, and write the letter. |
+| 1:26 | Above each letter stands the one that follows it in the text. Go straight up, and down the next line. Every step writes one letter. | Straight above stands the next letter of the text. |
+| 1:36 | Thirty-three steps visit every row, and write the text in order. | 33 steps write all 33 bytes, in order. |
+| 1:40 | In memory, this is a table: the next row's number, packed with this row's letter. | In memory, each row holds the next row's number and a letter. |
+| 1:46 | It jumps all over the table, and each load waits for the last. | Each entry names the next row, so every step must wait. |
+| 1:51 | bzip2 uses that wait to expand counts and update the checksum; lbzip2, on every thread. | bzip2 works during the wait; the parallel lbzip2, on many blocks. |
+| 1:57 | But in each block, every row still gets its own visit. | Still, every row gets a visit of its own. |
 
 **Rows that travel together**
 
 | time | narrator | on screen |
 |---|---|---|
-| 1:57 | Six n's start side by side. Keeping their order, they land side by side. | Six equal letters, side by side, land side by side. |
-| 2:02 | One shift moves all six rows: one ribbon, not six lines. | One shift moves them all. |
-| 2:05 | Every long run is such a ribbon. The rows of short runs are kept as they are. | Long runs become ribbons. Short runs are kept. |
-| 2:11 | In a real block, seven runs in a hundred are long, and hold ninety per cent of the rows. | In a real block, 6.7% of the runs hold 90% of the rows. |
-| 2:17 | Can we work out where whole ribbons lead, without walking a single row? | Can whole ribbons be joined, without walking the rows? |
+| 2:02 | Six n's start side by side, and land side by side. | Six equal letters, side by side, land side by side. |
+| 2:06 | One shift moves all six rows: one ribbon, not six lines. | One shift moves them all: 12 places to the left. |
+| 2:11 | Long runs become ribbons. Rows of short runs are kept, and the text's own row. | Long runs become ribbons. Rows of short runs are kept. |
+| 2:16 | In a real block, about seven per cent of runs hold ninety per cent of the rows. | In a real block, 6.7% of the runs hold 90% of the rows. |
+| 2:23 | Can we work out where whole ribbons lead, without walking a single row? | Can whole ribbons be joined, without walking the rows? |
 
 **First return**
 
 | time | narrator | on screen |
 |---|---|---|
-| 2:22 | Read from one kept row until the next. What you read is its return word. | From one kept row to the next: a return word. |
-| 2:27 | Six kept rows, six words. mibz2 finds them all without this walk. | mibz2 finds all six words without this walk. |
-| 2:31 | They will be collected here, one place for each kept row. | They will be collected here. |
-| 2:36 | The last six rows all end in a. The letter above, the next in the text, is an n. | Six times, a is followed by n. |
-| 2:43 | All six a's moved at once. In the text, that closes six steps, far apart. | One join. Six places in the text. |
-| 2:47 | Again: this space is always followed by b. |  |
-| 2:53 | Now three rows meet a ribbon of six. Only half of it is theirs, so it is cut. | Three rows meet a ribbon of six. |
-| 3:00 | The text gives the reason: three of these an's come after a b, and three after an n. | Three of these follow a b, and three follow an n. |
-| 3:07 | When the widths agree, both are used up. | Equal widths: nothing is left over. |
-| 3:11 | Each block carries its word along, and the words grow. |  |
-| 3:18 | Now the block is wider. Two bananas are followed by a comma, one by an exclamation mark. | Two are followed by a comma, one by an exclamation mark. |
-| 3:24 | A join costs the same for one row as for thousands. That is why long runs are joined, and short ones kept. | A join costs the same for one row or for many. |
-| 3:34 | Fourteen joins, and six kept rows are left, each with its whole word. | 14 joins, and 33 steps have become six. |
-| 3:39 | Is it really the same walk? Open one word, and put it back into the text. | Open one word, and check it. |
-| 3:46 | The original walk took nine steps here, past eight rows that were not kept. | Nine steps, one word, no kept row between. |
-| 3:51 | The other words fill the rest: every letter once, in its own place. | Every letter is back, once, in its place. |
-| 3:55 | It is called first-return induction. Each join is proved, in Lean, to change no return. | This is first-return induction. |
-| 4:00 | In a text that repeats exactly, a ribbon can land just where it started. | If a text repeats exactly, one ribbon ends where it began. |
-| 4:05 | Nothing leads into it, so it goes. One word remains, written three times. | No walk ever enters it. It is dropped. |
-| 4:10 | The decoder stores no towers. A join copies both words to the end of a tape. | A join copies both words to the end of a tape. |
-| 4:15 | A word is then two numbers, a start and a length, and rows can share it. | Then a word is only a start and a length. |
-| 4:20 | On the real block, eleven thousand joins do for nine hundred thousand rows. | A real block: 899,931 rows go in 11,215 joins. |
-| 4:25 | Their number follows the runs. One join can move thousands of rows. | Joins follow the runs, not the rows. |
-| 4:28 | Building this map is not free. Where it would not pay, as in prose, mibz2 walks the ordinary table. | This map is not free. Where it would not pay, mibz2 takes the ordinary walk. |
+| 2:27 | Read from a kept row until you return to one: a return word. | Read until you return to a kept row: one return word. |
+| 2:32 | But the decoder does not have this text yet. | The decoder does not have this text yet. |
+| 2:36 | mibz2 finds all six words without taking this walk. | mibz2 finds all six words without this walk. |
+| 2:40 | They will be collected here, one place for each kept row. | Six places open, one for each kept row. |
+| 2:45 | The last six rows end in a. The letter above, next in the text, is n. | Six times, a is followed by n. |
+| 2:52 | Six a's moved at once. That closed six steps across the text. | One join. Six places in the text. |
+| 2:57 | Again: this space is always followed by b. |  |
+| 3:02 | Now three rows meet a ribbon of six. Only half of it is theirs, so it is cut. | Three rows meet a ribbon of six. |
+| 3:09 | The text gives the reason: three of the an's come after a b, and three after an n. | Three of the six an follow a b, and three follow an n. |
+| 3:16 | When the widths agree, both are used up. | Equal widths: nothing is left over. |
+| 3:20 | Each block carries its word, and the words grow. |  |
+| 3:24 | These three rows are kept, so their steps stay. |  |
+| 3:27 | Now the block is wider. Two bananas are followed by a comma, one by an exclamation mark. | Two bananas are followed by a comma, one by an exclamation mark. |
+| 3:34 | The rest go the same way. A ribbon is one entry, whatever its width. |  |
+| 3:39 | So a long run costs no more than a short one. That is the gain. | What a join costs does not depend on its rows. |
+| 3:45 | Fourteen joins make this map: six kept rows, each with its word. | 14 joins make this map: six hops, not 33. |
+| 3:50 | Is it really the same walk? Open one word, and put it back into the text. | Open one word, and check it. |
+| 3:57 | The original walk took nine steps here, past eight rows not kept. | Nine steps, one word, no kept row between. |
+| 4:02 | The other words fill the rest: every letter once, in place. | Every letter is back, once, in its place. |
+| 4:06 | This is first-return induction. A model of it is proved in Lean. | This method is called first-return induction. |
+| 4:10 | If a text repeats exactly, a ribbon can land where it started. | If a text repeats, a ribbon can end where it began. |
+| 4:15 | No walk enters, so it goes. One word stays, written three times. | The loop is dropped. One word stays. |
+| 4:20 | In memory, joining two words copies both to the end of a tape. | Joining two words copies both to the end of a tape. |
+| 4:25 | A word is then two numbers and a letter. Rows can share it. | Each word is a start, a length and one letter. |
+| 4:30 | In a real block, eleven thousand joins leave one step in ten. | Here 11,215 joins turn 899,931 steps into 89,874 hops. |
+| 4:35 | A long run takes about three joins, whatever its length. | Joins depend on long runs, not on rows. |
+| 4:38 | This map is not free. Where runs are short, as in prose, mibz2 visits every row, in thirty-two places at once. | This map is not free. With short runs, as in prose, mibz2 visits every row instead. |
 
 **Six hops**
 
 | time | narrator | on screen |
 |---|---|---|
-| 4:36 | Each word arrives at a letter. Match the letters to the kept rows. | Match the letters once more, now only six. |
-| 4:40 | Then the walk is the old one: down, write, straight up, and on. | Then take the same walk, word by word. |
-| 4:46 | Six hops, and the text is whole. | Six hops instead of 33 steps. |
-| 4:50 | The real block takes almost ninety thousand hops. They still wait, so twelve walkers take turns on one thread. | On the real block, 89,874 hops: twelve walkers take turns on one thread. |
-| 4:58 | A short word is copied as a full sixteen bytes. The next copy covers the spare ones. | A copy writes 16 bytes. The next one covers the spare ones. |
-| 5:04 | The last word is a count, two more of the same. The run crosses a seam. | The last word is a count: the run goes on across the seam. |
-| 5:10 | The stored checksum is that of the finished text. It matches. | The checksum covers the finished text, and it matches. |
-| 5:14 | Both decoders give the same bytes. One took 33 steps, each waiting for the last; the other, fourteen joins and six hops. | The same bytes, by another path: 14 joins and six hops, not 33 steps that wait. |
+| 4:46 | Match the letters once more, now for the kept rows alone. | Match the letters once more, now only six. |
+| 4:51 | Then the walk is the old one: down, write, straight up, and on. | Then take the same walk, word by word. |
+| 4:56 | Six hops, and the text is whole. | Six hops instead of 33 steps. |
+| 5:00 | The real block takes almost ninety thousand hops. They still wait, so twelve walkers take turns on one thread. | On the real block, 89,874 hops: twelve walkers take turns on one thread. |
+| 5:08 | A short word is copied as sixteen bytes. The next copy covers the spare ones. | A short word takes a 16-byte copy. The next one covers the spare bytes. |
+| 5:14 | The last word is a count for the letter before it: two more exclamation marks. | The last word is a count: two more of the letter before it. |
+| 5:20 | The finished text's checksum must equal the stored one. It does. | The finished text must have the stored checksum. |
+| 5:24 | Both decoders give the same bytes. One waited thirty-three times. The other made fourteen joins, and waited six times. | The same bytes, by another path: 14 joins, then six waits instead of 33. |
 
 **Where the work goes**
 
 | time | narrator | on screen |
 |---|---|---|
-| 5:22 | In the real block, one row in ten is kept, and the table shrinks with them. | A real block: of 899,931 rows, 89,874 are kept. |
-| 5:27 | Five hops in six write one letter. But one in thirteen writes a long word: most of the text. | Most hops write one letter. 7.5% of them write 86% of the text. |
-| 5:34 | This word of 320 letters is stored once and written 161 times. | These 320 letters are written 161 times. |
-| 5:39 | Building the map takes 29 per cent of one thread's time; following it and writing, 26. | On one thread, building the map costs more than following it. |
-| 5:44 | A tenth of the steps is not a tenth of the time. Every byte is still unpacked, written and checked. | Ten times fewer steps is not ten times faster: every byte is still unpacked, written and checked. |
+| 5:32 | In the real block, one row in ten is kept, and the table shrinks. | A real block: of 899,931 rows, 89,874 are kept. |
+| 5:38 | Most hops write one letter. One hop in thirteen writes a long word: most of the text. | Most hops write one letter. 7.5% of them write 86% of the text. |
+| 5:44 | This long word is stored once, and written a hundred and sixty-one times. | These 320 letters are written 161 times. |
+| 5:49 | Building the map cost this thread more than following it and writing the text. | On one thread, building the map cost more than following it. |
+| 5:55 | A tenth of the steps is not a tenth of the time: the map must be built, and the rest remains. | Ten times fewer steps is not ten times faster: building the map takes time, and the rest stays. |
 
 **Three ways to call it**
 
 | time | narrator | on screen |
 |---|---|---|
-| 5:52 | The same decoder can be called in three ways. Each has its own wait. | One decoder, three calls. Each waits for something else. |
-| 5:57 | In a stream, one thread reads the codes in order: nothing says where the next block starts. | A stream has one reader: it must find every block in order. |
-| 6:02 | The workers catch up with it, and the curve goes flat. Version 0.5.36 left that reader alone. | From eight threads on, the workers wait for it. |
-| 6:08 | If the whole file is in memory, every thread searches for its own block, and the curve climbs. | In memory, every thread can look for a block of its own. |
-| 6:14 | One large result needs new memory, touched page by page. A reader reuses a few small buffers. | One large result also needs new memory, page by page. |
-| 6:19 | These are sizes, not thread counts: one, four and eight copies of the same file. | ×1, ×4, ×8: the same file, once, four and eight times over. |
-| 6:25 | Past one gibibyte, the old version started again. The new one does not. | Past 1 GiB, 0.5.35 had to start again. 0.5.36 does not. |
-| 6:31 | A pipe, a socket or a file: BzReader parallel. |  |
-| 6:34 | The whole file in memory: parallel in memory. |  |
-| 6:37 | One result in one piece: decode parallel. Nothing to read until it is done. |  |
-| 6:43 | One thread: BzReader new. |  |
-| 6:45 | And if your program pushes the data in: StreamDecoder. |  |
-| 6:52 | A return word: the text between two kept rows. | A return word is the text between two kept rows. |
+| 6:02 | The same decoder has three calls, and each has its own wait. | One decoder, three calls. Each waits for something different. |
+| 6:07 | Here one thread reads the codes in order, to find where each block ends. | In this call, one thread finds every block, in order. |
+| 6:13 | The workers catch up, and the curve goes flat. This release changed nothing there. | From eight threads on, the workers wait for that one thread. |
+| 6:18 | All threads first search the file for the blocks' marks; then each takes its own. | In memory, the threads first find every block; then each takes its own. |
+| 6:24 | With few threads, the previous release still read memory as a stream. | With few threads, 0.5.35 still took the stream’s way. |
+| 6:28 | One large result needs new memory. The first two calls reuse small buffers. | One large result also needs new memory, page by page. |
+| 6:33 | These are sizes, not thread counts: one, four and eight copies of the same file. | ×1, ×4, ×8: one file of Wikidata JSON, once, four and eight times over. |
+| 6:39 | Past one gibibyte, the old version started again: three gigabytes a second in all. The new one does six. | Past 1 GiB of result, 0.5.35 had to start again. 0.5.36 does not. |
+| 6:47 | A pipe or a file: BzReader parallel. |  |
+| 6:50 | A file in memory: parallel in memory. |  |
+| 6:53 | One result, in one piece: decode parallel, all at the end. |  |
+| 6:57 | One thread: BzReader new. |  |
+| 6:59 | If your program pushes the data in: StreamDecoder. |  |
+| 7:03 | A return word: the text from one kept row to the next. | A return word is the text from one kept row to the next. |
 
 </details>
 <!-- film:end transcript -->
