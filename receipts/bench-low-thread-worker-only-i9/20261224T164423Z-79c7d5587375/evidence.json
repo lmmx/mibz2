@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-low-thread-worker-only-i9/20261224T164423Z-79c7d5587375",
+ "batches": 4,
+ "bundle": "bench-low-thread-worker-only-i9/20261224T164423Z-79c7d5587375-batch-0003.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "416fcbff79914a95768652133973922def4a2a99",
+ "head": "79c7d5587375e935f5a33a41297c9b1825e9d239",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-24T16:54:59Z",
+ "registration": "d6a4c10326e9ea1e058e4eec41e622d1585f027b898541958b33448821b7904a",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "371555799c7d587f57388020af37941104d6e313",
+  "candidate": "1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0"
+ },
+ "run": "bench-low-thread-worker-only-i9/20261224T164423Z-79c7d5587375-batch-0003",
+ "schema": 1,
+ "sha256": "fde7efb9d9376503d61b4272946842d6368420c5119f46ff3b4873409127741f",
+ "size": 28455
+}
