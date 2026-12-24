@@ -1,0 +1,36 @@
+E2 train
+open           median   147.50 ms (freq   69.50 quarter   36.88) 179.65 146.63 148.42 142.73 147.5
+prepare        median   144.74 ms (freq   68.21 quarter   36.19) 141.79 166.9 161.61 144.74 142.71
+geometry       median   410.12 ms (freq  193.25 quarter  102.53) 400.53 390.55 480.95 421.84 410.12
+sparse         median   426.82 ms (freq  201.12 quarter  106.71) 436.85 423.42 516.34 426.82 425.4
+E2 test
+open           median   153.70 ms (freq   72.43 quarter   38.43) 174.7 144.13 151.44 178.79 153.7
+prepare        median   144.88 ms (freq   68.27 quarter   36.22) 144.88 145.39 178.65 144.81 143.07
+geometry       median   390.28 ms (freq  183.91 quarter   97.57) 441.45 395.5 390.28 387.25 387.84
+sparse         median   438.03 ms (freq  206.41 quarter  109.51) 438.03 432.65 540.02 422.44 447.47
+E2 c00
+open           median   186.10 ms (freq   87.69 quarter   46.53) 179.47 186.55 185.05 186.1 191.89
+prepare        median   223.37 ms (freq  105.25 quarter   55.84) 223.37 222.3 218.73 227.37 226.16
+geometry       median   773.07 ms (freq  364.28 quarter  193.27) 788.5 762.67 862.32 773.07 760.3
+sparse         median   803.01 ms (freq  378.39 quarter  200.75) 799.98 803.01 835.46 794.28 1107.74
+E2 c07
+open           median   244.05 ms (freq  115.00 quarter   61.01) 195.12 262.3 303.74 203.57 244.05
+prepare        median   282.11 ms (freq  132.93 quarter   70.53) 249.88 253.97 282.11 302.41 282.22
+geometry       median   917.68 ms (freq  432.43 quarter  229.42) 1036.21 919.56 851.65 897.19 917.68
+sparse         median   973.21 ms (freq  458.59 quarter  243.30) 967.55 973.21 1080.43 1073.31 955.21
+E2 primary
+open           median   301.21 ms (freq  141.93 quarter   75.30) 354.35 290.76 299.86 321.52 301.21
+prepare        median   289.56 ms (freq  136.44 quarter   72.39) 286.67 312.29 340.26 289.56 285.78
+geometry       median   809.09 ms (freq  381.26 quarter  202.27) 841.98 786.05 871.24 809.09 797.95
+sparse         median   872.87 ms (freq  411.31 quarter  218.22) 874.88 856.08 1056.36 849.26 872.87
+train {'id': 12365, 'n': 105298817, 'wide': 2084957, 'intervals': 3171031, 'units': 5547962, 'bands': 1901452, 'H': 62456879, 'factors': 3610082, 'copies': 1389609, 'long': 442777, 'inspected': 7936865, 'descend': 768831, 'advanced': 5778425, 'max_probes': 6707, 'space': 8042064}
+test {'id': 37651, 'n': 104398845, 'wide': 2204911, 'intervals': 3274966, 'units': 5303788, 'bands': 1834804, 'H': 62511088, 'factors': 3742558, 'copies': 1399333, 'long': 446677, 'inspected': 8268079, 'descend': 802913, 'advanced': 6065833, 'max_probes': 7223, 'space': 8129640}
+c00 {'id': 5966, 'n': 80096753, 'wide': 3131757, 'intervals': 5002343, 'units': 8084303, 'bands': 3113036, 'H': 49463018, 'factors': 6020204, 'copies': 2768569, 'long': 579818, 'inspected': 13245070, 'descend': 2565803, 'advanced': 7910698, 'max_probes': 3396, 'space': 8805624}
+c07 {'id': 5232, 'n': 89994844, 'wide': 3583117, 'intervals': 5734791, 'units': 8706598, 'bands': 3489404, 'H': 57131784, 'factors': 6705225, 'copies': 2978669, 'long': 682418, 'inspected': 13834217, 'descend': 2235410, 'advanced': 8620138, 'max_probes': 4818, 'space': 8148464}
+primary {'n': 209697662, 'wide': 4289868, 'intervals': 6445997, 'units': 10851750, 'bands': 3736256, 'H': 124967967, 'factors': 7352640, 'copies': 2788942, 'long': 889454, 'inspected': 16204944, 'descend': 1571744, 'advanced': 11844258}
+rank+field @1.33, clip @1.33 C=   81.78 E=   32.65 wall=  112.21 save=   34.60 shifted138=  103.40
+rank+field @1.33, clip @4.45 C=  132.34 E=   32.65 wall=  129.80 save=   17.00 shifted138=  121.00
+rank+field @4.45, clip @1.33 C=  150.98 E=   32.65 wall=  136.29 save=   10.52 shifted138=  127.48
+rank+field @4.45, clip @4.45 C=  201.54 E=   32.65 wall=  155.27 save=   -8.46 shifted138=  146.46
+GB payload, decimal, model, counts complete records including newly populated records, index revisited for installs, copy read, queries. Omits RLE records, headers, exits from clips, cache lines, allocator, resets and terms reused later.
+1.4780392515
