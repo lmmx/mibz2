@@ -9,7 +9,7 @@ Checker: independent adversarial check, climb C, task feed-w-format. Inventor fi
   streams, the 16 captured symbol streams and the shipped binary's own dispatch on three blocks all
   confirm.
 - It cannot reach the bar. On master the charged ceiling is 1.51 ms x1, 14% of 10.58, and the
-  realistic saving is 1.05 ms.
+  realistic saving is 1.04 ms.
 - It is also not new. It is PR #3925's M2, the same line at the same call site (`9fb819ee:src/open.rs:3673`),
   whose callgrind delta of -22.1M Ir x1 was measured on wikidata.bz2. That PR sits inside the live
   `program-retained-ranks` hold's composition (map/live.md:347, :556, the "do not duplicate" list).
@@ -36,7 +36,7 @@ Search effort (about 84 s of Python) is never charged to the decoder. No wall ti
 | removed work x1 | 18.36M Ir (1.125 Ir a record) | **21.43M Ir** (1.313 Ir a record; 21 instructions a 16-record iteration); #3925 measured **-22.1M** | PRICED (SCREEN ratio x exact count) |
 | added work | <= 0.12 ms | **~0**: `is_injective()` is already set by the front, twice on the AVX2 path | PROVED (source) |
 | ceiling x1 (master) | 1.25 | **1.51** (IPC 3 on #3925's 22.1M Ir) | PRICED |
-| realistic x1 (master) | 0.9 | **1.05** (4-wide issue floor: 5.0 cycles a 16 records) | PRICED |
+| realistic x1 (master) | 0.9 | **1.04** (4-wide issue floor: 5.0 cycles a 16 records = 1.045) | PRICED |
 | held-out regime (x1 n) | 1.3-1.7 | **1.87-2.71** (records/n 0.1396 against the x1 population's 0.0778, not the captures' 0.1009) | PRICED |
 | on #3940 head 3e28f5db | 0 on `try_program_ranks`; 0.9-1.25 on fallback | 0 (no records check on its route); fallback only | PROVED (source) |
 | on the composed acceptance stack | not considered | **0** (the piece is #3925 M2) | PROVED (source + hold record) |
@@ -64,12 +64,14 @@ short-circuit evaluates the old predicate, so the old behaviour is kept.
   - A literal outputs `seq_to_unseq[list[nn]]` with nn >= 1, and the previous output byte is
     `seq_to_unseq[list[0]]`. The two indices differ and are both below `n_in_use`, where the map is
     injective, so the byte changes.
-  - Zero runs extend the open record (runs.rs:1053-1062), and records close CAP-first (runs.rs:1015-1021).
+  - Zero runs extend the open record (runs.rs:1059, :1085), and records close CAP-first (runs.rs:1015-1021).
   - So adjacent records share a byte only across a 127 split whose first record has width 127. That is
     `records_injective` (open.rs:446-452).
   - The AVX2 front (runs.rs:1121-1360) uses the same list semantics on the byte list f0/f1/tail. Its
-    `emit!`/`long!` fuse each literal with its following zero run and split CAP-first. The shipped test
-    runs.rs tests.rs:1420-1428 asserts that its records equal the scalar front's across kernels.
+    `emit!`/`long!` fuse each literal with its following zero run and split CAP-first. Two shipped tests chain
+    its records to the scalar front's: src/runs/tests.rs:1211-1220 checks each kernel's u16 `front` against
+    `front_scalar` record for record, and :1420-1428 checks the compact u8 `front_compact` against the
+    u16 `front` under the same kernel.
 - **No stale flag.** Each front clears `injective` on entry (runs.rs:971, :1025, :1130) and sets it only on
   completion (:977, :1095, :1359). `records_mut()` clears it (runs.rs:290-295). `plan()` returns before
   `try_program` when the front errs (`front_compact(..).ok()?`, placed/contiguous.rs:151).
@@ -143,7 +145,7 @@ Time (i9-10900K, Skylake-class, 4-wide, 4.881 GHz):
 Savings:
 - **Ceiling 1.51 ms x1.** The shipped loop at IPC 3 on the measured Ir, with the added cost at its floor
   of 0.
-- **Realistic 1.05 ms x1.** The issue floor of the removed loop.
+- **Realistic 1.04 ms x1.** The issue floor of the removed loop (1.045).
 - Held-out regime: the per-record work is the same. Records/n is 0.1396 on the distinct-dev captures
   against 0.0778 for the x1 population (16,320,934 / 209,697,662), 1.79x. The inventor scaled by 1.38
   against the 8 x1 captures, which over-represent records (0.1009). This gives **1.87-2.71 ms** at x1 n.
@@ -200,12 +202,12 @@ Savings:
 ## 6. Judgement
 
 - **Plausibility** that a body of this shape saves >= 10.58 ms x1 on x1 and held-out: **0.0**. The removed
-  loop cannot cost more than about 2 ms x1 even at IPC 2, and it is 0 on the held stack.
+  loop cannot cost more than about 2.3 ms x1 even at IPC 2 (22.1M Ir), and it is 0 on the held stack.
 - **Uncertainty: 0.05.** The instruction count is exact and the issue model is tight. Only Pass 1's
   prefetch interaction and layout are UNKNOWN, and both are sub-millisecond.
 - **Refine hint:** none as a candidate. Drop `fmt-injective-cert` from the composition pool. Any
   master-only composition that omits #3940 should credit PR #3925 M2's measured -22.1M Ir, which is
-  1.05-1.51 ms x1, rather than carry this piece as new.
+  1.04-1.51 ms x1, rather than carry this piece as new.
 
 ## 7. Witness
 
