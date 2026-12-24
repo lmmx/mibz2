@@ -44,6 +44,8 @@ on:
       - "!bench/podman/**"
       - "!bench/test_podman_housing.py"
       - "!bench/test_podman_containment.py"
+      # The release chain's declaration, which no benchmark reads
+      - "!bench/release-chain.toml"
       - ".github/workflows/bench.yml"
   workflow_dispatch:
 
