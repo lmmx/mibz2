@@ -1,0 +1,9 @@
+corpus blocks bitmap queued admitted settled bytes fallback late_refusal
+wikidata 431 233 232 232 232 208791323 199 0
+distinct 3532 2968 2946 2928 2928 2635182791 604 18
+text 15 1 0 0 0 0 15 0
+runs 1 1 1 0 0 0 1 1
+records 3 0 0 0 0 0 3 0
+random 3 0 0 0 0 0 3 0
+onebyte 1 0 0 0 0 0 1 0
+pattern 22 0 0 0 0 0 22 0
