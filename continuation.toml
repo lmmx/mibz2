@@ -1,0 +1,11 @@
+action = "integrate-terminal-coordinates"
+by = "codex"
+claim = "permutation-product-discovery--schur-strip-complement"
+critical = false
+declared_at = 1798095368
+dep = "pr:3918@b23fd2498a08c38a895506cfb8c8a19123856d3b"
+independent = false
+key = "permutation-product-discovery--schur-strip-complement--integrate-terminal-coordinates"
+next = "The final head was asked for once via coord.py ready on 24 Dec. Reacquire the released strip-complement-excursion-iet investigation with checkpoint frontier/schur-strip-complement. Verify ownership. Inspect the constructor STOPs and raw replay. Resolve any failed checks, then run exact-head coord.py head-sha and checks on #3918, squash with the expected head and explicit title/body, verify head-sha --merged, record disposition and release. Preserve the earlier Schur-T and peel STOPs. No i9 request or production work."
+priority = 2
+state = "waiting"
