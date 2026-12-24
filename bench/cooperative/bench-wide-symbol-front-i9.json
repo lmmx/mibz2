@@ -4,7 +4,7 @@
   "investigation": "wide-symbol-front-i9",
   "investigation_budget_seconds": 9600,
   "roles": {
-    "candidate": "597289110c476373922a52e01ef48d04d9278808",
+    "candidate": "0d75dda100850ba381e1632c67f10287967ed0f1",
     "baseline": "fbc959009975b558292b758d7c287ce168fe9512"
   },
   "note": "Registered before any i9 data, 24 December 2026: research/composition-probes/wide-symbol-front-i9/README.md (owner decision of 24 December 2026, docs/journal/decisions.md; claim wide-symbol-front-i9, #3992). decode_parallel at #3992 on master at fbc95900 (the pin's ab, mibz2-whole) against that master's own ab (built by child.sh), one decode a process, at 4, 10 and 20 threads unpinned. Executables and libraries must gain; Wikidata x4, Wikidata x1, text, Rust source, runs, random and records are guards. Judged on api_s by that directory's score.py. The investigation's budget covers one repeat, which only a PRIMARY LOSS allows. Dispatch only at a pin where validate-bench-wide-symbol-front-i9 passes.",

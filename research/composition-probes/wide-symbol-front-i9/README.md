@@ -4,11 +4,14 @@
 review of the registration (#3992, review 6496009320) then asked for four changes, made here, still
 before any i9 data: the last section lists them. The baseline was then v0.5.36. #4028 has since changed
 the streaming reader (`src/parallel.rs`) on master, so both commits moved onto it, again before any i9
-data, and nothing else in the registration changed.
+data. Last, CI began to refuse a validation whose git commands could read the whole tree (#4023), so
+`inputs.py` now archives v0.5.35 whole and picks its `.rs` files itself, and the recipe compares the
+frozen paths by name. The candidate moved to the commit with that change; its source, the made inputs'
+digests and the rest of the registration are the same.
 
 | role | commit |
 |---|---|
-| candidate | `597289110c476373922a52e01ef48d04d9278808`: #3992 on that master. Its four files are the code the B5 review passed at 27a820d6 |
+| candidate | `0d75dda100850ba381e1632c67f10287967ed0f1`: #3992 on that master. Its four files are the code the B5 review passed at 27a820d6 |
 | baseline | `fbc959009975b558292b758d7c287ce168fe9512`: master after #4028, the 0.5.37 candidate |
 
 The two differ only in `src/placed/contiguous.rs`, `src/rle.rs`, `src/runs.rs` and `src/runs/tests.rs`.
