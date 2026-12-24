@@ -1,0 +1,11 @@
+action = "merge-reconciled"
+by = "codex"
+claim = "permutation-product-discovery--diagonal-settlement"
+critical = false
+declared_at = 1798099852
+dep = "pr:3919@5d5a747342062a36fe0f22e49852347bd7ac873c"
+independent = false
+key = "permutation-product-discovery--diagonal-settlement--merge-reconciled"
+next = "Reacquire permutation-product-discovery --investigation diagonal-settlement --mechanism diagonal-settlement --path frontier/atlas/products/2026-12-23-diagonal-settlement.md --checkpoint research/diagonal-settlement using the original question. Verify the lease. PR #3919 conflict resolved, algebra checks and old oracle replay pass, ready requested once at 5d5a747342062a36fe0f22e49852347bd7ac873c. Run exact head and check gates, repair any failures, squash at the expected SHA with explicit title and body only on pass, verify merged head and release. No new timing or production changes."
+priority = 2
+state = "waiting"
