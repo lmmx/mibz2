@@ -1,0 +1,17 @@
+mode=10t_direct wall=146.807118 ms k=0.104066 row=2.032810 long=9.430547 crc=0.060810 copy=0.017000
+
+dev blocks=117 built_groups=431953 edited_long=2202 edits=6370 eligible=172066 entry0=321 entry1=786267 entry2=44451 entry3=2448 entry4=0 gap0=264923 gap16_63=306769 gap1_15=216483 gap64_up=45195 gap_bytes=19808856 hit_bytes=17070881 hit_groups=211178 hit_short_gaps=5490 hits=58608 len128_191=60981 len17_63=504993 len192_255=56803 len256_up=84697 len64_127=126013 long=833487 long_bytes=85482885 misses=113458 n=105298817 out=105295270 pages=56821 peak_marks=4902 relaxed_groups=211304 relaxed_hits=58642 repeat=802890 repeat_bytes=82158867 rows=13042101 seed_excluded=100 seeds=3161 state_hits=15447 state_keys=142602 tails=300838 tiles=3161
+ignoring seed: raw=1.23904 ms (0.8440%), adjusted=1.03571 ms (0.7055%)
+CRC only: raw=0.68134 ms (0.4641%), adjusted=0.68134 ms (0.4641%)
+optimistic: raw=1.23831 ms (0.8435%), adjusted=1.03510 ms (0.7051%)
+
+held blocks=116 built_groups=397061 edited_long=2113 edits=5095 eligible=164226 entry0=386 entry1=824012 entry2=42779 entry3=3154 entry4=0 gap0=261993 gap16_63=314514 gap1_15=245144 gap64_up=48564 gap_bytes=20935200 hit_bytes=14951282 hit_groups=179949 hit_short_gaps=5392 hits=56662 len128_191=71583 len17_63=534417 len192_255=53994 len256_up=68365 len64_127=141972 long=870331 long_bytes=83456126 misses=107564 n=104398845 out=104396034 pages=58561 peak_marks=5011 relaxed_groups=180089 relaxed_hits=56694 repeat=836814 repeat_bytes=79988613 rows=13525480 seed_excluded=100 seeds=3130 state_hits=15815 state_keys=147647 tails=298882 tiles=3130
+ignoring seed: raw=1.12946 ms (0.7693%), adjusted=0.94412 ms (0.6431%)
+CRC only: raw=0.58559 ms (0.3989%), adjusted=0.58559 ms (0.3989%)
+optimistic: raw=1.12870 ms (0.7688%), adjusted=0.94348 ms (0.6427%)
+STOP before native implementation
+
+all blocks=233 built_groups=829014 edited_long=4315 edits=11465 eligible=336292 entry0=707 entry1=1610279 entry2=87230 entry3=5602 entry4=0 gap0=526916 gap16_63=621283 gap1_15=461627 gap64_up=93759 gap_bytes=40744056 hit_bytes=32022163 hit_groups=391127 hit_short_gaps=10882 hits=115270 len128_191=132564 len17_63=1039410 len192_255=110797 len256_up=153062 len64_127=267985 long=1703818 long_bytes=168939011 misses=221022 n=209697662 out=209691304 pages=115382 peak_marks=9913 relaxed_groups=391393 relaxed_hits=115336 repeat=1639704 repeat_bytes=162147480 rows=26567581 seed_excluded=200 seeds=6291 state_hits=31262 state_keys=290249 tails=599720 tiles=6291
+ignoring seed: raw=1.18448 ms (0.8068%), adjusted=0.99011 ms (0.6744%)
+CRC only: raw=0.63367 ms (0.4316%), adjusted=0.63367 ms (0.4316%)
+optimistic: raw=1.18374 ms (0.8063%), adjusted=0.98949 ms (0.6740%)
