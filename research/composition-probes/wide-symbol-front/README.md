@@ -66,7 +66,7 @@ threads had an upper bound of 0.879 against 0.85, and `text` ran 1.0026 of the i
 - `cargo test`, the library without default features, clippy with warnings denied. The AArch64 build is type-checked only: the NEON change has **not been run** here and rests on CI.
 - Miri with AVX2 on: the front's tests, with the new one for symbol 256, and `find_runs`'s edges.
 - 2,400 damaged copies of three full-alphabet streams, through `decode`, `decode_parallel` and the direct route: the same bytes, or the same error, block and bit, as the base (`damaged.rs`).
-- Eight deliberate faults in the new code: `mutants.tsv`.
+- Eight deliberate faults in the new code: the tests caught all eight (`mutants.tsv`).
 - The new front adds one possible index: `s - 33` reaches 223 in a table of 224.
 
 ## Files

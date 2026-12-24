@@ -1,7 +1,7 @@
 claim: decoder-composition--wide-symbol-front
 by: claude-code
 outcome: partial
-evidence: research/composition-probes/wide-symbol-front/ (PREDICTIONS.md committed before each timing); base 8cc3954e
+evidence: PR #3992; research/composition-probes/wide-symbol-front/ (PREDICTIONS.md committed before each timing); base 8cc3954e
 
 **What was asked:** make difficult blocks cheaper, those that miss the Open route or barely pass it, without widening the cap.
 **What I found:** the inversion was another peer's, so I priced the rest of the block. On Wikidata it is 16% of a refused block. On executables and shared libraries the MTF front was the largest stage: any block with a symbol 256 (all 256 byte values in use) went whole to the scalar front since #3399. Keeping it on the vector front, with short RLE1 pieces written at a fixed width, reads 0.677 and 0.756 of the base at one thread and 0.698 and 0.796 at four on executables and libraries, 0.80 to 0.84 on Rust source. Wikidata: no change in instructions and no loss in time.
