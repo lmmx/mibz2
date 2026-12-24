@@ -9,6 +9,3 @@ key = "permutation-product-discovery--schur-strip-complement--integrate-terminal
 next = "Requested CI once on this head. Reacquire the released strip-complement-excursion-iet investigation with checkpoint frontier/schur-strip-complement, verify ownership and read terminal/README.md. Resolve failed checks if any. Run coord.py head-sha and checks at this exact PR head, squash with explicit title/body and expected head, verify head-sha --merged. Preserve all STOPs including terminal direct seal. Record disposition and release. No production or i9 action."
 priority = 3
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "1e0ac67c2dfc"
-waiter_until = 1798100546
