@@ -84,6 +84,14 @@ can move unchanged paths. That is why the test retains the same-binary
 controls, both layouts and separately linked master. The 11–25% repeat-call
 savings reported there require a kept destination and are excluded here.
 
+## Verify the archived numbers
+
+Run `python3 research/composition-probes/seq-rank-settle/verify.py` with Python
+3.10+ and the checked-in TSV files. It checks complete cells, recomputes the
+intervals and signed budgets, and lists the independent guard misses without
+timing anything. The raw results, script, and interpreter's statistics functions
+are sufficient.
+
 ## Reproduction
 
 Linux x86-64, pinned Rust toolchain, Python 3, bzip2 and lbzip2. Fetch the
@@ -99,7 +107,9 @@ git fetch origin refs/pull/3940/head refs/heads/bench-data
 git cat-file -e c92ce3b1f27f572753a54b6eeae244112be843b9^{commit}
 git cat-file -e 21f17ee6f953542e4b5af5fb3642739f47c90245^{commit}
 bash "$d/inputs.sh" "$work/data"
+bash "$d/build.sh" "$work" base
 bash "$d/build.sh" "$work"
+python3 "$d/machine.py" "$work" screen
 bash "$d/check.sh" "$work" "$work/data"
 (cd "$work/screen" && taskset -c 0-3 cargo test --lib --locked)
 python3 "$d/audit.py" "$work/audit" "$work/data"
@@ -137,8 +147,8 @@ with a prefix, and repeated EOF. Use a four-CPU affinity on a five-CPU VM
 with a four-CPU cgroup quota for the library topology test.
 
 ```sh
-bash "$d/build.sh" "$work" base
 bash "$d/build.sh" "$work" owned
+python3 "$d/machine.py" "$work" owned
 bash "$d/owned_check.sh" "$work" "$work/data"
 (cd "$work/owned" && taskset -c 0-3 cargo test --lib --locked)
 python3 "$d/owned.py" "$work" "$work/data" "$work/owned.tsv"
@@ -159,6 +169,7 @@ constructed only when metadata collection is enabled.
 
 ```sh
 bash "$d/build.sh" "$work" lazy
+python3 "$d/machine.py" "$work" lazy
 bash "$d/owned_check.sh" "$work" "$work/data" lazy
 (cd "$work/lazy" && SEQ_VERIFY_DIR="$work/data" taskset -c 0-3 cargo test --locked --lib)
 python3 "$d/owned.py" "$work" "$work/data" "$work/lazy.tsv"

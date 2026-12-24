@@ -6,6 +6,24 @@ See [implementation and replay](README.md). Single caller, Xeon 8573C KVM,
 Rust 1.99.1. Ratios are paired times, below one is faster. The layouts are
 release default and release with branches within 32 B. No physical acceptance.
 
+### Which binary ran
+
+[Disassembly check](results/machine.txt) of all eight timed binaries with
+[machine.py](machine.py). In each layout the compiler, target, profile,
+Rust flags, common features and the chase, long-spell and stock CRC
+mnemonic sequences match. The stock front retains AVX2, BMI and BMI2
+in every build. Its aligned mnemonic count varies by one. The three
+experimental builds also contain the AVX2 queue writer, settling walk
+and fused carry-less multiply CRC. Exact instruction counts and addresses
+are recorded per symbol. The producer source stays fixed, but changing
+the backing storage changes generated instructions. Presence in the
+binary alone does not establish coverage. See the route counts below.
+
+This audit used the original binaries after the screen and during the last
+VM comparison (CPU 0 at low priority, reader on CPU 4). No recompilation
+or dropped pairs. Earlier preliminary results preceded the audit. All VM
+measurements are indicative.
+
 ## Screen 1. STOP for the swap and for rank construction alone
 
 The [complete table](results/screen-summary.tsv) comes from
