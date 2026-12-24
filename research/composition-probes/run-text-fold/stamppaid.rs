@@ -25,7 +25,7 @@ fn main() {
         assert!(b.starts(r, n, p));
         assert!(ordinary.build(r, n, p));
         b.verify(&ordinary);
-        assert_eq!(b.census(), a[2..]);
+        assert_eq!(ordinary.census(), a[2..]);
         assert_eq!([z.id, z.n], [a[0], a[1]]);
         let (test, v) = b.test_starts();
         let (old, m, _, _) = ordinary.test();

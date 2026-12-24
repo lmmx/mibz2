@@ -294,3 +294,5 @@ M2 freeze. T16 Ψ stack, all origins, 15 padding slots per byte bucket whether o
 ### M2 paid registration
 
 14,347,558 terminal runs, 859,727 labelled segments and 798,333 simultaneous starts in primary. Only 61,394 extra writes for misaligned text starts but 922.17 MB of logical schedule stores (x1), 685,263 compulsory unprewarmed lines in the 256 KiB sensitivity and 4,754,856 nonliteral lookups with even the last copy clipped. All 422 compact bounds clear. 88,554 Python comparisons. [startprices.txt](startprices.txt) leaves 327.64 ms on the VM at quarter scale including code and cold prices. At the observed book price this gives 7.534 ns per start for the entire remaining schedule construction. Earns M2 paid constructor, fixed at 16 item overwrites with 15 guards. Compare complete M2 vs M1, book only, and full Open control. Same paired procedure.
+
+M2 first check stopped before timing. The M1 counter expects *logical* F slots and was called directly on the padded schedule. Corrected the call to the unpadded M1 reference after the address-by-address equality test. The M2 interpreter uses transported slots. See M2/validation-first.log.
