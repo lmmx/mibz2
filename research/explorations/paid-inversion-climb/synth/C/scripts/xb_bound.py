@@ -234,6 +234,18 @@ def main():
     print(f"  ceiling of any placement (DRAM-resident baseline -> planner-L2): {best:.2f}; "
           f"(L3 baseline -> L2): {l3:.2f}; the chase (links 445 KiB + tape 248 KiB) evicts the dictionary "
           f"from the planner's L2 before any Finish, so the reachable target is L3, not L2")
+    # MLP-aware: the speller's widths/slots loads depend only on the code (sequential tape), not on the
+    # output offset chain d += widths[c], so ~22 codes in a 224-entry ROB overlap their dictionary misses
+    # (12 fill buffers: MLP ~10); a tape page head is issued ~22 codes (~33 ns) before use.
+    MLP, LEAD = 10, 33.0
+    dram_mlp = dict_lines * P["rand_hop_dram_64m"] / MLP * 1e-6 + pages * max(0.0, P["rand_hop_dram_64m"] - LEAD) * 1e-6
+    l3_mlp = dict_lines * P["rand_hop_l3_4m"] / MLP * 1e-6 + pages * max(0.0, P["rand_hop_l3_4m"] - LEAD) * 1e-6
+    noml = (dict_lines + pages) * (P["rand_hop_dram_64m"] - P["rand_hop_l3_4m"]) * 1e-6
+    print(f"  with MLP {MLP} on dictionary loads and a {LEAD:.0f} ns tape-head lead: all-DRAM {dram_mlp:.2f}, "
+          f"all-L3 {l3_mlp:.2f}; placement ceiling (DRAM -> L3) {dram_mlp - l3_mlp:.2f} at a cross-worker share of 1")
+    for share in (0.311, 0.5, 1.0):
+        print(f"  cross-worker share {share:.3f} (0.311 = 290/932, VM, 4 workers): no-MLP {share * noml:6.2f}, "
+              f"MLP {share * (dram_mlp - l3_mlp):5.2f} ms x1")
     print("bar 10.58")
 
 

@@ -9,8 +9,10 @@ core (vocab/prices.md:115-116 already says "a 4-wide core").
 Shipped side (measured, deterministic): callgrind per-line Ir and Bc of eliminate_narrow_bm8_avx2
 (out_scratch_flat.rs:2060-2245, NarrowArena accessors inlined) on the three calibration blocks
 (/home/user/scratch/pic/calib/cg-b{1,51,379}.out, via ind_cgsplit.parse). Fused-domain uops of the hot
-step = Ir - Bc (every conditional branch is macro-fused with its cmp/test on Skylake; an upper bound on
-BM8's uops, so it favours PES-W). The cold join (put_cold_bm8 + copy, :2640-2760) is identical in both.
+step = Ir - Bc (every conditional branch macro-fused with its cmp/test on Skylake; this equals
+BM8's uops only if no instruction is multi-uop; the PES-W listings are made on the same basis, every
+cmp/test + jcc macro-fused and every store, load and load-op one fused uop, so unlamination rules move
+both sides alike). The cold join (put_cold_bm8 + copy, :2640-2760) is identical in both.
 
 PES-W side (listed, PRICED): one D = 2 step as specified (unified side-s move with hoisted anchors and the
 DUMMY unlink, branch-free join, TailWindow with refill) plus the two repairs the check found necessary
@@ -21,11 +23,62 @@ GPRs, so the floor is optimistic). PLAIN listing adds the spill traffic that pre
 
     python3 ind_pesw_uops.py
 """
+import os
+import re
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ind_cgsplit import BLOCKS, parse  # noqa: E402
+from ind_cgsplit import BLOCKS, CAL  # noqa: E402
+
+UNIDENTIFIED = {}
+
+
+def parse(block):
+    """Per-(file, line) self cost (Ir, Bc, Bcm). A corrected copy of ind_cgsplit.parse: that parser credits
+    each file's '<counts for unidentified lines in FILE>' row to the file's last annotated line
+    (out_scratch_flat.rs:2738, inside the cold range 2640-2760), and, when callgrind_annotate's hash order
+    puts the 'files could not be found' list after that file, the list's rows as well (seen: +48,054 Bcm on
+    line 2738 in one of six runs). Here the file context ends at every separator, unidentified rows are
+    kept apart, and Perl's hash order is pinned."""
+    env = dict(os.environ, PERL_HASH_SEED="0", PERL_PERTURB_KEYS="0")
+    out = subprocess.run(["callgrind_annotate", "--auto=yes", "--context=0", "--show=Ir,Bc,Bcm",
+                          f"{CAL}/cg-{block}.out"], capture_output=True, text=True, env=env).stdout
+    cur, line, acc = None, None, {}
+    num = r"([\d,]+|\.)"
+    pat = re.compile(r"^\s*" + num + r"(?:\s+\([^)]*\))?\s+" + num + r"(?:\s+\([^)]*\))?\s+" + num +
+                     r"(?:\s+\([^)]*\))?\s(.*)$")
+    unid = {}
+    for t in out.splitlines():
+        m = re.match(r"-- Auto-annotated source: (.*)", t)
+        if m:
+            cur, line = m.group(1).rsplit("/", 1)[-1], None
+            continue
+        if t.startswith("The following files"):
+            cur, line = None, None
+            continue
+        if t.startswith("-----"):
+            line = None                       # a separator ends the line context (rows need a new marker)
+            continue
+        m = re.match(r"-- line (\d+) -", t)
+        if m:
+            line = int(m.group(1))
+            continue
+        m = pat.match(t)
+        if m and cur and line is not None:
+            rest = m.group(4).strip()
+            v = [0 if g == "." else int(g.replace(",", "")) for g in m.groups()[:3]]
+            if rest.startswith("<counts for unidentified lines"):
+                unid[cur] = v
+                continue
+            if rest.startswith("=>"):
+                continue                      # inclusive cost of a call: not self cost
+            a = acc.setdefault((cur, line), [0, 0, 0])
+            for i in range(3):
+                a[i] += v[i]
+    UNIDENTIFIED[block] = unid
+    return acc
 
 STEPS_X1 = 2_668_970          # elimination steps over the 233 Open blocks (map/prices.md:52)
 GHZ = 4.881                   # ten-thread all-core clock (vocab/prices.md rand_hop_l1_32k)
@@ -111,7 +164,10 @@ def bm8_hot():
         ir = sum(v[0] for (f, l), v in acc.items() if f == "out_scratch_flat.rs" and 2060 <= l <= 2245)
         bc = sum(v[1] for (f, l), v in acc.items() if f == "out_scratch_flat.rs" and 2060 <= l <= 2245)
         cold = sum(v[0] for (f, l), v in acc.items() if f == "out_scratch_flat.rs" and 2640 <= l <= 2760)
-        out[b] = dict(ir=ir / st, bc=bc / st, uops=(ir - bc) / st, cold=cold / st)
+        coldbc = sum(v[1] for (f, l), v in acc.items() if f == "out_scratch_flat.rs" and 2640 <= l <= 2760)
+        un = UNIDENTIFIED[b].get("out_scratch_flat.rs", [0, 0, 0])
+        out[b] = dict(ir=ir / st, bc=bc / st, uops=(ir - bc) / st, cold=cold / st, coldbc=coldbc / st,
+                      unid=un[0] / st)
     return out
 
 
@@ -133,8 +189,9 @@ def main():
     hot = bm8_hot()
     print("BM8 hot step (callgrind, lines 2060-2245):")
     for b, h in hot.items():
-        print(f"   {b}: Ir {h['ir']:.2f}/step, cond. branches {h['bc']:.2f}/step, fused uops <= {h['uops']:.2f}/step;"
-              f" cold join path (identical in PES-W) {h['cold']:.2f} Ir/step")
+        print(f"   {b}: Ir {h['ir']:.2f}/step, cond. branches {h['bc']:.2f}/step, fused uops ~ {h['uops']:.2f}/step;"
+              f" cold join path (identical in PES-W) {h['cold']:.2f} Ir/step; out_scratch_flat.rs counts with no"
+              f" line ('unidentified', location unknown) {h['unid']:.2f} Ir/step")
     bm8_uops = max(h["uops"] for h in hot.values())          # the most favourable to PES-W
     floor = sum(u for _i, u in PESW_FLOOR)
     plain = floor + sum(u for _i, u in SPILLS)
@@ -144,7 +201,7 @@ def main():
     for item, u in SPILLS:
         print(f"   {u:3d}  {item}")
     d_floor, d_plain = floor - bm8_uops, plain - bm8_uops
-    print(f"\nadded uops a step over BM8 (BM8 taken at its most favourable {bm8_uops:.2f}): "
+    print(f"\nadded uops a step over BM8 (BM8 taken at its largest block value {bm8_uops:.2f}, the most favourable to PES-W): "
           f"floor +{d_floor:.1f}, plain +{d_plain:.1f} (inventor: +25 floor / +35 realistic instructions)")
 
     rm_ceil = REMOVED["b51"] * MISS_NS * STEPS_X1 / 1e6
@@ -189,12 +246,14 @@ def main():
         print(f"   with the {name} pool {r:.3f}/step = {pool:.2f} ms: CEILING (TIGHT, IPC 4) "
               f"{net(pool, d_tight, 4):+.2f}; realistic (FLOOR, IPC 3.6) {net(pool, d_floor, 3.6):+.2f}")
     # non-additive bound: shipped step time minus PES-W's issue-floor time (no latency, no stall, IPC 4)
-    cold_uops = min(h["cold"] for h in hot.values()) - 1.11   # cold Ir minus its branches (largest Bc)
-    t_floor = (tight + cold_uops) / 4 / GHZ
-    for lab, t_bm8 in (("kernel-bench / lower corrected (vocab/prices.md:124)", 6.8),
-                       ("upper corrected", 9.2)):
-        print(f"   non-additive bound, BM8 at {t_bm8} ns a step ({lab}): PES-W issue floor {t_floor:.2f} ns a step "
-              f"-> at most {(t_bm8 - t_floor) * STEPS_X1 / 1e6:+.2f} ms x1")
+    cold_uops = min(h["cold"] - h["coldbc"] for h in hot.values())        # cold Ir minus its branches
+    unid = min(h["unid"] for h in hot.values())
+    for lab_c, extra in (("cold path only", 0.0), ("cold path + every unidentified count", unid)):
+        t_floor = (tight + cold_uops + extra) / 4 / GHZ
+        for lab, t_bm8 in (("kernel-bench / lower corrected (vocab/prices.md:124)", 6.8),
+                           ("upper corrected", 9.2)):
+            print(f"   non-additive bound ({lab_c}), BM8 at {t_bm8} ns a step ({lab}): PES-W issue floor "
+                  f"{t_floor:.2f} ns a step -> at most {(t_bm8 - t_floor) * STEPS_X1 / 1e6:+.2f} ms x1")
     bcm = bm8_bcm()
     worst = max(bcm.values())
     print("   whole elimination kernel Bcm a step (hot + cold): " + ", ".join(f"{b} {v:.3f}" for b, v in bcm.items()) +

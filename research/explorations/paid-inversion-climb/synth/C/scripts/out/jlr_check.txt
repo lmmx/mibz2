@@ -1,0 +1,41 @@
+x1-b1: steps 11215 joins 7334 (inline 6529 cold 805) exact ok replay True prod {} | age1 32 age<=4 107 | blocked<=1 105 <=4 177 <=8 235
+x1-b51: steps 12079 joins 6713 (inline 6229 cold 484) exact ok replay True prod {} | age1 5 age<=4 42 | blocked<=1 45 <=4 77 <=8 126
+x1-b106: steps 12719 joins 7896 (inline 7054 cold 842) exact ok replay True prod {} | age1 22 age<=4 92 | blocked<=1 100 <=4 167 <=8 218
+x1-b160: steps 6254 joins 3276 (inline 2898 cold 378) exact ok replay True prod {} | age1 13 age<=4 37 | blocked<=1 50 <=4 77 <=8 104
+x1-b216: steps 9774 joins 6387 (inline 5724 cold 663) exact ok replay True prod {} | age1 30 age<=4 107 | blocked<=1 99 <=4 178 <=8 260
+x1-b270: steps 3557 joins 2366 (inline 1774 cold 592) exact ok replay True prod {} | age1 3 age<=4 14 | blocked<=1 27 <=4 40 <=8 55
+x1-b325: steps 10408 joins 6104 (inline 5469 cold 635) exact ok replay True prod {} | age1 20 age<=4 81 | blocked<=1 77 <=4 139 <=8 216
+x1-b379: steps 18482 joins 10600 (inline 10017 cold 583) exact ok replay True prod {} | age1 18 age<=4 80 | blocked<=1 77 <=4 142 <=8 208
+dev-b25: steps 12229 joins 6776 (inline 6197 cold 579) exact ok replay True prod - | age1 13 age<=4 52 | blocked<=1 67 <=4 93 <=8 134
+dev-b75: steps 16009 joins 8417 (inline 8003 cold 414) exact ok replay True prod - | age1 10 age<=4 45 | blocked<=1 45 <=4 74 <=8 112
+dev-b175: steps 10665 joins 5773 (inline 5302 cold 471) exact ok replay True prod - | age1 18 age<=4 50 | blocked<=1 70 <=4 94 <=8 128
+dev-b225: steps 14370 joins 7702 (inline 7118 cold 584) exact ok replay True prod - | age1 11 age<=4 45 | blocked<=1 52 <=4 91 <=8 132
+dev-b275: steps 14127 joins 7355 (inline 6857 cold 498) exact ok replay True prod - | age1 10 age<=4 46 | blocked<=1 55 <=4 86 <=8 111
+dev-b325: steps 15719 joins 8402 (inline 7988 cold 414) exact ok replay True prod - | age1 13 age<=4 35 | blocked<=1 40 <=4 59 <=8 88
+dev-b375: steps 11585 joins 6557 (inline 5838 cold 719) exact ok replay True prod - | age1 23 age<=4 73 | blocked<=1 77 <=4 123 <=8 196
+dev-b126: steps 16054 joins 8654 (inline 8265 cold 389) exact ok replay True prod - | age1 8 age<=4 28 | blocked<=1 47 <=4 66 <=8 102
+stress: {"results": {"text_ok": 324, "text_slow_ok_replayed": 0, "text_side_reads_replayed": 0, "text_no_strips": 6, "rand_ok": 400, "rand_slow_ok_replayed": 6, "rand_side_reads_replayed": 6, "rand_pre_reads_replayed": 6, "esc_ok": 400, "esc_slow_ok_replayed": 240, "esc_side_reads_replayed": 208, "esc_failed": 30}, "escaped_cases": 149, "failure_cases": 396, "mismatches": []}
+[x1] steps 84488 joins 50676 inline 45694 cold 4982 cold_bytes 563716 put_bytes 948218 empty 33812 exact {'ok': 8}
+   operand age 1 (previous join): 143 (0.003); age 1-4: 560 (0.011)
+   hazards (joins with a blocked load whose youngest writer is <= K joins back): K=0 5 (0.000), K=1 580 (0.011), K=2 733 (0.014), K=4 997 (0.020), K=8 1422 (0.028), K=16 2073 (0.041), K=32 3302 (0.065); loads 114649
+   gshare14: shipped 56971 (0.674/step; fwd 15871 = 0.188/step) | v4 44546 (0.527/step) | net removed 12425 (0.147/step)
+      shipped by branch {'b_eq': 40, 'b_gt': 11, 'c_mesc': 4, 'cpa_le32': 470, 'cpa_loop': 1371, 'cpb_le32': 568, 'cpb_loop': 1312, 'done': 24, 'eq': 16711, 'fail': 21, 'fx': 9374, 'fy': 6497, 'jm': 1322, 'jn': 1438, 'lt': 17806, 'self': 2}
+      v4 by branch      {'b_eq': 37, 'c_chk': 16, 'c_end': 3, 'c_nesc': 8, 'cpa_le32': 277, 'cpa_loop': 1825, 'cpb_le32': 164, 'cpb_loop': 1318, 'done': 8, 'eq': 18231, 'lt': 19069, 'r_jm': 1424, 'r_jn': 1459, 'r_loop': 707}
+   gshare16: shipped 54950 (0.650/step; fwd 13648 = 0.162/step) | v4 44741 (0.530/step) | net removed 10209 (0.121/step)
+      shipped by branch {'b_eq': 40, 'b_gt': 7, 'c_mesc': 3, 'cpa_le32': 369, 'cpa_loop': 1529, 'cpb_le32': 494, 'cpb_loop': 1332, 'done': 9, 'eq': 16684, 'fail': 4, 'fx': 7528, 'fy': 6120, 'jm': 1365, 'jn': 1541, 'lt': 17925}
+      v4 by branch      {'b_eq': 37, 'c_chk': 14, 'c_end': 2, 'cpa_le32': 265, 'cpa_loop': 1967, 'cpb_le32': 242, 'cpb_loop': 1387, 'done': 8, 'eq': 17945, 'lt': 18924, 'r_jm': 1442, 'r_jn': 1531, 'r_loop': 977}
+   tage_lite: shipped 59533 (0.705/step; fwd 15604 = 0.185/step) | v4 44227 (0.523/step) | net removed 15306 (0.181/step)
+      shipped by branch {'b_eq': 182, 'b_gt': 19, 'b_lt': 12, 'c_chk': 11, 'c_end': 8, 'c_mesc': 10, 'c_nesc': 9, 'c_pfx': 14, 'cpa_le32': 360, 'cpa_loop': 1618, 'cpb_le32': 524, 'cpb_loop': 1332, 'done': 33, 'eq': 17193, 'fail': 32, 'fx': 8666, 'fy': 6938, 'je': 19, 'jm': 1498, 'jn': 1655, 'lt': 19339, 'range': 28, 'self': 33}
+      v4 by branch      {'b_eq': 81, 'b_gt': 12, 'b_lt': 11, 'c_chk': 9, 'c_end': 12, 'c_mesc': 15, 'c_nesc': 12, 'c_pfx': 11, 'cpa_le32': 300, 'cpa_loop': 1711, 'cpb_le32': 269, 'cpb_loop': 1297, 'done': 36, 'eq': 17761, 'fail': 42, 'lt': 19529, 'r_je': 11, 'r_jm': 1555, 'r_jn': 1457, 'r_loop': 11, 'range': 20, 'self': 42, 'v_esc': 23}
+[dev] steps 110758 joins 59636 inline 55568 cold 4068 cold_bytes 443327 put_bytes 905840 empty 51122 exact {'ok': 8}
+   operand age 1 (previous join): 106 (0.002); age 1-4: 374 (0.006)
+   hazards (joins with a blocked load whose youngest writer is <= K joins back): K=0 1 (0.000), K=1 453 (0.008), K=2 533 (0.009), K=4 686 (0.012), K=8 1003 (0.017), K=16 1520 (0.025), K=32 2767 (0.046); loads 129880
+   gshare14: shipped 68979 (0.623/step; fwd 18827 = 0.170/step) | v4 55831 (0.504/step) | net removed 13148 (0.119/step)
+      shipped by branch {'b_eq': 21, 'b_gt': 17, 'b_lt': 2, 'c_mesc': 1, 'cpa_le32': 353, 'cpa_loop': 1086, 'cpb_le32': 488, 'cpb_loop': 1105, 'done': 15, 'eq': 17596, 'fail': 18, 'fx': 10312, 'fy': 8515, 'je': 1, 'jm': 1109, 'jn': 1392, 'lt': 26942, 'self': 6}
+      v4 by branch      {'b_eq': 20, 'c_chk': 8, 'c_end': 1, 'c_mesc': 1, 'c_nesc': 13, 'cpa_le32': 231, 'cpa_loop': 1346, 'cpb_le32': 166, 'cpb_loop': 1190, 'done': 8, 'eq': 20024, 'lt': 29520, 'r_jm': 1301, 'r_jn': 1358, 'r_loop': 644}
+   gshare16: shipped 65681 (0.593/step; fwd 15066 = 0.136/step) | v4 55330 (0.500/step) | net removed 10351 (0.093/step)
+      shipped by branch {'b_eq': 22, 'b_gt': 7, 'c_mesc': 1, 'cpa_le32': 340, 'cpa_loop': 1184, 'cpb_le32': 417, 'cpb_loop': 1133, 'done': 8, 'eq': 17668, 'fail': 4, 'fx': 7209, 'fy': 7857, 'jm': 1151, 'jn': 1492, 'lt': 27188}
+      v4 by branch      {'b_eq': 20, 'c_chk': 3, 'c_end': 1, 'cpa_le32': 203, 'cpa_loop': 1418, 'cpb_le32': 228, 'cpb_loop': 1233, 'done': 8, 'eq': 19409, 'lt': 29175, 'r_jm': 1326, 'r_jn': 1420, 'r_loop': 886}
+   tage_lite: shipped 71385 (0.645/step; fwd 17469 = 0.158/step) | v4 55062 (0.497/step) | net removed 16323 (0.147/step)
+      shipped by branch {'b_eq': 142, 'b_gt': 28, 'b_lt': 24, 'c_chk': 12, 'c_end': 12, 'c_mesc': 8, 'c_nesc': 8, 'c_pfx': 11, 'cpa_le32': 394, 'cpa_loop': 1243, 'cpb_le32': 406, 'cpb_loop': 1135, 'done': 49, 'eq': 18471, 'fail': 58, 'fx': 8644, 'fy': 8825, 'je': 26, 'jm': 1250, 'jn': 1558, 'lt': 28988, 'range': 46, 'self': 47}
+      v4 by branch      {'b_eq': 55, 'b_gt': 12, 'b_lt': 21, 'c_chk': 8, 'c_end': 11, 'c_mesc': 10, 'c_nesc': 10, 'c_pfx': 8, 'cpa_le32': 253, 'cpa_loop': 1304, 'cpb_le32': 243, 'cpb_loop': 1161, 'done': 39, 'eq': 19258, 'fail': 45, 'lt': 29680, 'r_je': 11, 'r_jm': 1408, 'r_jn': 1384, 'r_loop': 17, 'range': 41, 'self': 50, 'v_esc': 33}

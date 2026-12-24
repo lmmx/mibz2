@@ -434,6 +434,64 @@
     ]
    },
    "live_tapes_mean": 14.62
+  },
+  {
+   "policy": "QLRU-A",
+   "W_KB": 1081.0,
+   "evict": false,
+   "workers": 10,
+   "lag": 1,
+   "out": "reused",
+   "induced_read_KB_block": 1390.5,
+   "induced_write_KB_block": 1185.2,
+   "by_kind_KB_block": {
+    "input": [
+     48.8,
+     0.0
+    ],
+    "scratch": [
+     899.1,
+     919.5
+    ],
+    "tape": [
+     491.4,
+     265.6
+    ],
+    "output": [
+     300.1,
+     274.9
+    ]
+   },
+   "live_tapes_mean": 15.9
+  },
+  {
+   "policy": "QLRU-A",
+   "W_KB": 1081.0,
+   "evict": false,
+   "workers": 8,
+   "lag": 1,
+   "out": "reused",
+   "induced_read_KB_block": 634.4,
+   "induced_write_KB_block": 533.2,
+   "by_kind_KB_block": {
+    "input": [
+     48.9,
+     0.0
+    ],
+    "scratch": [
+     387.2,
+     394.4
+    ],
+    "tape": [
+     247.2,
+     138.8
+    ],
+    "output": [
+     45.1,
+     42.3
+    ]
+   },
+   "live_tapes_mean": 12.73
   }
  ],
  "lag0_calibration": {

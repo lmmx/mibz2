@@ -32,6 +32,7 @@ limit 1 and 2, several primaries), plus seeded random, periodic and multi-cycle 
     python3 ind_pesw_check.py            # everything, about 2-4 minutes
     python3 ind_pesw_check.py captures   # captures only
     python3 ind_pesw_check.py small      # small suites only
+    python3 ind_pesw_check.py cex        # the smallest and the first capture counterexample to the spec rule
 """
 import random
 import sys
@@ -831,8 +832,59 @@ def run_captures(D_list=(1, 2, 3, 4)):
     return agg
 
 
+# ------------------------------------------------------------------------------- counterexamples
+def bands(A, v):
+    """Final pieces in side-0 order: (width, spelled word bytes)."""
+    out, i, seen = [], A.pv[0][0], 0
+    while i != 0 and seen <= len(A.wd):
+        p, ln = tget(v, A.wo[i]) if A.wo[i] else (0, 0)
+        out.append((A.wd[i], list(v[p:p + ln])))
+        i, seen = A.pv[0][i], seen + 1
+    return out[::-1]
+
+
+def run_cex():
+    """The smallest spec-rule counterexample (exhaustive small suite) and the first capture one."""
+    for L, p, lim in (((1, 0, 0), 0, 1), ((0, 1, 0, 0), 0, 1)):
+        st = strips_lim(list(L), p, lim)
+        n = len(L)
+        prev, nxt, width, word = arena_of(SimpleNamespace(strips=st, n=n))
+        res = {}
+        for rule in ("bm8", "spec", "spec_c2", "fixed"):
+            A = Arena(prev, nxt, width, word)
+            v = tape_new(4096)
+            c = new_census()
+            r = bm8(A, v, 4096, n) if rule == "bm8" else pesw(A, v, 4096, n, 2, rule, c)
+            res[rule] = (bands(A, v), c.get("first_c2_eq"))
+        print(f"L={L} p={p} LIMIT={lim} strips (from, to, w, byte) {st.tolist()}")
+        print(f"   first eq step with x == prev(y,1): {res['spec'][1]}")
+        for rule in ("bm8", "spec", "spec_c2", "fixed"):
+            print(f"   {rule:8s} bands (width, word): {res[rule][0]}")
+    B = load(("dev", 25))
+    prev, nxt, width, word = arena_of(B)
+    res = {}
+    for rule in ("bm8", "spec"):
+        A = Arena(prev, nxt, width, word)
+        v = tape_new(FLAT_SPACE)
+        c = new_census()
+        r = bm8(A, v, FLAT_SPACE, B.n) if rule == "bm8" else pesw(A, v, FLAT_SPACE, B.n, 2, rule, c)
+        res[rule] = (bands(A, v), c.get("first_c2_eq"))
+    b0, b1 = res["bm8"][0], res["spec"][0]
+    diff = [i for i, (a, b) in enumerate(zip(b0, b1)) if a != b]
+    mass = lambda bs: sum(w * (len(wd) + 1) for w, wd in bs)
+    print(f"dev-b25 D=2: first eq step with x == prev(y,1): {res['spec'][1]}")
+    print(f"   bands shipped {len(b0)} spec {len(b1)}, differing {len(diff)}; output mass sum w*(len+1): "
+          f"shipped {mass(b0)} (n {B.n}), spec {mass(b1)}")
+    if diff:
+        i = diff[0]
+        print(f"   first differing band {i}: shipped width {b0[i][0]} word length {len(b0[i][1])}; "
+              f"spec width {b1[i][0]} word length {len(b1[i][1])}")
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if what == "cex":
+        run_cex()
     if what in ("all", "captures"):
         run_captures()
     if what in ("all", "small"):

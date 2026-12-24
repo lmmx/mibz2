@@ -62,4 +62,8 @@ dictionary per block ~45.5 KiB (256 literal + 1124 inline slots of 16 B, 22.3 Ki
   every hand-off line a fully exposed L3   miss:   9.55 ms x1
   every hand-off line a fully exposed DRAM miss:  25.03 ms x1
   ceiling of any placement (DRAM-resident baseline -> planner-L2): 23.92; (L3 baseline -> L2): 8.43; the chase (links 445 KiB + tape 248 KiB) evicts the dictionary from the planner's L2 before any Finish, so the reachable target is L3, not L2
+  with MLP 10 on dictionary loads and a 33 ns tape-head lead: all-DRAM 7.82, all-L3 0.63; placement ceiling (DRAM -> L3) 7.19 at a cross-worker share of 1
+  cross-worker share 0.311 (0.311 = 290/932, VM, 4 workers): no-MLP   4.82, MLP  2.24 ms x1
+  cross-worker share 0.500 (0.311 = 290/932, VM, 4 workers): no-MLP   7.74, MLP  3.60 ms x1
+  cross-worker share 1.000 (0.311 = 290/932, VM, 4 workers): no-MLP  15.48, MLP  7.19 ms x1
 bar 10.58
