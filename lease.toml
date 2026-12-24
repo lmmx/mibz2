@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Fresh decode_parallel acquires and frees 38-67 MB of worker scratch a call at 10 workers (i9: keeping it is worth 6-8 ms of 138). By exact per-buffer residency, which of those pages are never needed (zero-filled but unread, grown past need, or duplicated between queue buffers), and does deleting them survive a whole fresh call on Wikidata, held-out distinct blocks and small files?"
 checkpoint = "claude/project-thread-pioo0h"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
