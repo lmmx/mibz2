@@ -1,0 +1,41 @@
+['train']
+8 book | direct | sparse | both capacities 2321620 3476164 3777780 4932324 maxcodes 5698
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 57.71 175.415 197.003 289.667 25.941 38.941 25.941 13.0 0.417
+16 book | direct | sparse | both capacities 1635196 3102508 3159580 4626892 maxcodes 3609
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 50.145 108.45 129.04 197.833 32.464 49.448 32.464 16.983 0.995
+['test']
+8 book | direct | sparse | both capacities 2361164 3858788 4281324 5778948 maxcodes 6183
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 63.011 188.798 215.834 282.087 25.966 38.879 25.966 12.913 0.422
+16 book | direct | sparse | both capacities 1758648 2789260 3775608 4806220 maxcodes 4058
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 49.985 110.642 132.316 202.563 33.538 51.059 33.538 17.521 1.087
+['c00']
+8 book | direct | sparse | both capacities 2329396 3793048 4132308 5595960 maxcodes 8742
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 72.261 172.838 218.469 333.239 38.017 58.693 38.017 20.676 1.894
+16 book | direct | sparse | both capacities 1711040 3276390 3551936 5117286 maxcodes 5169
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 56.356 105.443 156.669 275.102 43.339 68.243 43.339 24.904 2.514
+['c07']
+8 book | direct | sparse | both capacities 2215816 3751256 4089912 5625352 maxcodes 6989
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 85.797 209.433 259.278 376.05 42.628 65.463 42.628 22.835 2.07
+16 book | direct | sparse | both capacities 1625036 3386380 3550956 5312300 maxcodes 3861
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 68.1 125.447 173.217 318.965 48.331 75.491 48.331 27.16 2.704
+['train', 'test']
+8 book | direct | sparse | both capacities 2361164 3858788 4281324 5778948 maxcodes 6183
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 126.577 361.529 417.025 562.392 51.907 77.82 51.906 25.913 0.839
+{'book': 2361164, 'direct': 3858788, 'index': 4281324, 'both': 5778948, 'maxcodes': 6183, 'outside': 268852, 'blocks': 233, 'id': 50016, 't': 1864, 'n': 209697662, 'm': 19483440, 'k': 1399300, 'raw': 13742302, 'steps': 10373665, 'push': 1355017, 'leaves': 1235851, 'eq': 1316420, 'tape': 24601291, 'seed': 32746, 'codes': 632205, 'visits': 19483214, 'long': 1433191, 'area': 181923448}
+M 8 sparse min               C=  104.26 E=   77.82 wall=  135.75 save=   11.06 shifted138=  126.94
+M 8 sparse 2 L3              C=  104.26 E=  199.40 wall=  184.19 save=  -37.38 shifted138=  175.38
+M 8 direct min               C=  140.60 E=   51.91 wall=  139.38 save=    7.43 shifted138=  130.57
+M 8 compulsory               C=  140.60 E=   52.75 wall=  139.67 save=    7.14 shifted138=  130.86
+M 8 one code                 C=  140.60 E=   77.82 wall=  148.71 save=   -1.90 shifted138=  139.90
+M 8 min freq                 C=  265.01 E=   51.91 wall=  189.71 save=  -42.90 shifted138=  180.90
+direct VM room 417.874 sparse VM room 314.221
+16 book | direct | sparse | both capacities 1758648 3102508 3775608 4806220 maxcodes 4058
+gather book indexed direct Eprev Esparse-min Edirect +code +compulsory 104.422 219.093 261.356 402.288 66.003 100.507 66.002 34.504 2.082
+{'book': 1758648, 'direct': 3102508, 'index': 3775608, 'both': 4806220, 'maxcodes': 4058, 'outside': 667210, 'blocks': 233, 'id': 50016, 't': 3728, 'n': 209697662, 'm': 25943110, 'k': 794044, 'raw': 14347558, 'steps': 4474148, 'push': 860703, 'leaves': 792137, 'eq': 848176, 'tape': 11810602, 'seed': 28223, 'codes': 441592, 'visits': 25942884, 'long': 1693716, 'area': 171573124}
+M 16 sparse min              C=   65.34 E=  100.51 wall=  130.10 save=   16.70 shifted138=  121.30
+M 16 sparse 2 L3             C=   65.34 E=  262.39 wall=  194.21 save=  -47.40 shifted138=  185.40
+M 16 direct min              C=  100.57 E=   66.00 wall=  130.36 save=   16.45 shifted138=  121.55
+M 16 compulsory              C=  100.57 E=   68.08 wall=  131.08 save=   15.73 shifted138=  122.27
+M 16 one code                C=  100.57 E=  100.51 wall=  142.36 save=    4.45 shifted138=  133.55
+M 16 min freq                C=  189.56 E=   66.00 wall=  164.17 save=  -17.36 shifted138=  155.36
+direct VM room 361.491 sparse VM room 223.472

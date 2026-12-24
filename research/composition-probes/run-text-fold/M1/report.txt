@@ -1,0 +1,50 @@
+M1 train
+open           median   164.58 ms (freq   77.55 quarter   41.15) 166.1 173.82 164.58 151.48 151.16
+gather8        median    57.71 ms (freq   27.19 quarter   14.43) 68.02 54.37 63.57 56.66 57.71
+book8          median   175.42 ms (freq   82.66 quarter   43.85) 164.68 182.65 168.65 175.42 177.85
+index8         median   197.00 ms (freq   92.83 quarter   49.25) 197.0 205.46 194.56 196.35 201.19
+direct8        median   289.67 ms (freq  136.50 quarter   72.42) 290.93 289.67 261.83 314.56 263.27
+gather16       median    50.14 ms (freq   23.63 quarter   12.54) 47.48 66.95 52.19 49.68 50.14
+book16         median   108.45 ms (freq   51.10 quarter   27.11) 99.91 109.31 111.86 108.45 105.53
+index16        median   129.04 ms (freq   60.81 quarter   32.26) 124.42 129.04 125.34 130.14 147.98
+direct16       median   197.83 ms (freq   93.22 quarter   49.46) 193.19 196.98 200.78 213.47 197.83
+M1 test
+open           median   156.99 ms (freq   73.98 quarter   39.25) 160.69 160.15 151.81 152.35 156.99
+gather8        median    63.01 ms (freq   29.69 quarter   15.75) 63.69 62.86 63.01 60.09 68.92
+book8          median   188.80 ms (freq   88.96 quarter   47.20) 188.8 184.3 190.29 189.21 183.67
+index8         median   215.83 ms (freq  101.70 quarter   53.96) 215.92 212.51 215.1 270.3 215.83
+direct8        median   282.09 ms (freq  132.92 quarter   70.52) 282.09 272.72 277.74 293.75 285.39
+gather16       median    49.98 ms (freq   23.55 quarter   12.50) 49.98 49.98 52.23 59.86 47.86
+book16         median   110.64 ms (freq   52.14 quarter   27.66) 101.93 116.79 116.79 110.64 109.04
+index16        median   132.32 ms (freq   62.35 quarter   33.08) 130.35 132.32 124.99 134.84 139.26
+direct16       median   202.56 ms (freq   95.45 quarter   50.64) 207.84 205.31 202.56 198.61 202.28
+M1 c00
+open           median   219.13 ms (freq  103.26 quarter   54.78) 194.54 219.13 233.67 271.45 187.31
+gather8        median    72.26 ms (freq   34.05 quarter   18.07) 72.66 71.55 70.2 88.51 72.26
+book8          median   172.84 ms (freq   81.44 quarter   43.21) 172.69 175.32 172.84 172.1 176.91
+index8         median   218.47 ms (freq  102.95 quarter   54.62) 221.53 204.99 217.81 322.34 218.47
+direct8        median   333.24 ms (freq  157.03 quarter   83.31) 333.24 321.46 321.98 351.49 355.57
+gather16       median    56.36 ms (freq   26.56 quarter   14.09) 55.21 76.62 56.36 55.07 59.05
+book16         median   105.44 ms (freq   49.69 quarter   26.36) 116.03 113.66 105.44 101.34 102.11
+index16        median   156.67 ms (freq   73.82 quarter   39.17) 139.2 161.44 145.95 156.67 160.91
+direct16       median   275.10 ms (freq  129.63 quarter   68.78) 275.1 354.99 274.26 275.02 291.8
+M1 c07
+open           median   214.31 ms (freq  100.99 quarter   53.58) 252.49 207.5 218.12 212.9 214.31
+gather8        median    85.80 ms (freq   40.43 quarter   21.45) 78.98 85.66 148.13 85.8 103.62
+book8          median   209.43 ms (freq   98.69 quarter   52.36) 219.94 209.43 199.46 194.3 212.71
+index8         median   259.28 ms (freq  122.18 quarter   64.82) 336.9 260.37 259.28 249.72 240.68
+direct8        median   376.05 ms (freq  177.20 quarter   94.01) 408.96 368.54 376.05 422.91 374.62
+gather16       median    68.10 ms (freq   32.09 quarter   17.02) 69.38 68.1 89.01 67.62 62.14
+book16         median   125.45 ms (freq   59.11 quarter   31.36) 147.24 125.45 152.75 118.81 120.97
+index16        median   173.22 ms (freq   81.62 quarter   43.30) 175.95 176.25 169.49 167.84 173.22
+direct16       median   318.97 ms (freq  150.30 quarter   79.74) 320.61 318.35 460.3 298.92 318.97
+M1 primary
+open           median   316.39 ms (freq  149.09 quarter   79.10) 326.79 333.97 316.39 303.84 308.15
+gather8        median   126.58 ms (freq   59.64 quarter   31.64) 131.71 117.23 126.58 116.75 126.63
+book8          median   361.53 ms (freq  170.36 quarter   90.38) 353.48 366.95 358.95 364.62 361.53
+index8         median   417.02 ms (freq  196.51 quarter  104.26) 412.93 417.97 409.66 466.65 417.02
+direct8        median   562.39 ms (freq  265.01 quarter  140.60) 573.02 562.39 539.57 608.31 548.66
+gather16       median   104.42 ms (freq   49.21 quarter   26.11) 97.46 116.92 104.42 109.55 98.0
+book16         median   219.09 ms (freq  103.24 quarter   54.77) 201.85 226.1 228.65 219.09 214.57
+index16        median   261.36 ms (freq  123.15 quarter   65.34) 254.77 261.36 250.33 264.98 287.24
+direct16       median   402.29 ms (freq  189.56 quarter  100.57) 401.02 402.29 403.34 412.08 400.11
