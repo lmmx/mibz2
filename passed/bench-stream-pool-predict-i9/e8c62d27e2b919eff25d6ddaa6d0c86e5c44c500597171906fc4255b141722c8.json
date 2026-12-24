@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-24T19:25:51Z",
+ "commit": "5b0a6b6660b567a527fd03c69cd34afed60cdee7",
+ "components": {
+  "bench": "73bf92488bd5647cd567990de9e497c2b00cee12b0e059d6612434274f7eaf73",
+  "build": {
+   "Cargo.lock": "8197f25b363934745a158670505ef2e63fd54d2a",
+   "Cargo.toml": "ee34d1713816799b2394001361428b0551de8e26",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "2fb1af17b3530063a14c5d6dde10b2780b8f9957",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "b202a65a25b9d9ea4f1402336245cd78cc990411",
+   "tests": "a626c736f9206aa05c2b77c5fc2e0b52cd1ea73d"
+  },
+  "definition": "73113d508640c95af818af96d1be5607657d46f9e747a21278ee873f81b6254f",
+  "entry": "f3a2aff1e1dbd1257fefba72ff1911a4762507c768106d37516a164c22bb1a6a",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/stream-source-pool/predict": "76c3c34d7518ce201d3077a8144b74f74862d410"
+  },
+  "plan": "absent",
+  "preamble": "d17843310df31c3d86c5d2c509caa3582a70bfef138c916e30024a237eb7a5c1",
+  "queue_rows": "36bc4983881789b366899519f6a5bc26234bff8d0af94da98c269279282217ce",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "8197f25b363934745a158670505ef2e63fd54d2a",
+   "Cargo.toml": "ee34d1713816799b2394001361428b0551de8e26",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "e8c62d27e2b919eff25d6ddaa6d0c86e5c44c500597171906fc4255b141722c8",
+ "recipe": "bench-stream-pool-predict-i9",
+ "run_id": "51650349661",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51650349661"
+}
