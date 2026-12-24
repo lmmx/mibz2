@@ -7,4 +7,4 @@ expires = "2026-12-24T23:44:04+00:00"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0536"]
 base = "da34a725533dab85bdb3caee06fa2ec4cfa25889"
-released = false
+released = true
