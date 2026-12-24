@@ -1,0 +1,22 @@
+id = "signal-admission-gate"
+title = "Refuse to signal a workstation pin that the workstation itself would refuse"
+kind = "ops"
+priority = 1
+zone = "striated"
+needs = ["shell", "repo-write"]
+owned_paths = ["bench/run_requests.py", "bench/test_run_requests.py"]
+question = """
+Can the reconciler make the workstation's own admission check (bench/ab_recipe_ci.py refusal, run by bench/await-submit.sh) before it sets a ready tag, with the arguments that bench/run-queue.sh would pass for every row it can run? A signal is spent once per pin, so one that the workstation refuses leaves the row behind its own receipt.
+"""
+why = """
+On 23 December bench-contended-first-touch-i9 was queued at a pin that did not carry its own row. Only an unrelated cancelled macOS job stopped the reconciler from signalling it. The implementation is PR #3937. Its first independent review (6478979681, instance a43243b404a69b56, at 401e42e9) found arguments read differently from the runner; the repaired head awaits a fresh exact-head review.
+"""
+stop_test = """
+Refuse it if it admits a pin the workstation would refuse, refuses one it would accept, removes or weakens an existing gate, or changes the exploratory lane or the manual dispatch.
+"""
+done_when = """
+PR #3937, or a repaired successor, is on master after an independent exact-head review of the gate change, with regression cases on the row and request paths showing that no tag is written on refusal.
+"""
+premises = ["frontier/claims/queue-row-signal.toml", "bench/run_requests.py", "bench/ab_recipe_ci.py", "bench/run-queue.sh"]
+links = ["https://github.com/lmmx/mibz2/pull/3937"]
+status = "open"

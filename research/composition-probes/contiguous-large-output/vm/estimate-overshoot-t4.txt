@@ -1,0 +1,29 @@
+# Exploratory (RULES C5), 23 December 2026. VM, 4 vCPU Xeon 2.10 GHz, 4 threads, one process a decode,
+# arms rotated each round after one warmup, outputs hashed and equal in every run. Medians in ms, peak RSS
+# in MiB, paired geometric-mean wall ratios [95% t interval].
+# base: v0.5.35 (de62367f), its attempt_budget then decode_parallel_shaped on refusal, the dispatch bypassed.
+# now: the registered candidate. stream: decode_parallel's stream route alone. twice: base decoded twice.
+# corpora: ab gen 4 (CI's bytes); xN is ab gen 8's file repeated N times; "i9" are the recipe's guards.
+corpus         out_bytes    n twice   base_ms base_MiB    now_ms  now_MiB   now/base                 now/stream
+pattern         19600000   12   yes     42.89     57.0     28.65     52.0   0.702 [0.648, 0.761]     0.939 [0.821, 1.073]
+runs            10000235   12   yes     18.31     25.2      6.58     15.1   0.369 [0.342, 0.398]     0.513 [0.453, 0.582]
+onebyte         20000000   12   yes     25.16     44.5      9.16     25.8   0.386 [0.354, 0.421]     0.465 [0.422, 0.512]
+text            15875364   12   yes     67.63     76.9     33.44     56.1   0.488 [0.459, 0.518]     0.862 [0.820, 0.907]
+i9 text          7937675   12    no     21.56     44.8     22.62     45.0   1.055 [0.960, 1.159]     0.839 [0.790, 0.890]
+i9 pattern       4900000   12   yes     24.42     33.4     14.22     34.7   0.583 [0.524, 0.649]     0.945 [0.862, 1.036]
+i9 runs          2500444   12   yes      6.95      9.1      2.39      6.0   0.327 [0.285, 0.376]     0.446 [0.402, 0.495]
+pattern-x8     313600000    8   yes    260.92    339.1    222.56    336.0   0.838 [0.761, 0.923]     0.930 [0.873, 0.991]
+runs-x8        160003000    8   yes     91.16    255.6     33.17    176.2   0.357 [0.331, 0.384]     0.382 [0.341, 0.428]
+text-x8        254005936    8   yes    775.81    357.9    356.54    328.6   0.456 [0.437, 0.475]     0.866 [0.838, 0.895]
+wikidata       209700196    8    no    111.96    234.0    111.48    234.3   1.014 [0.942, 1.093]     0.779 [0.709, 0.855]
+pattern-x25    980000000    6   yes    754.29    976.7    677.81    969.6   0.861 [0.745, 0.995]     0.906 [0.829, 0.991]
+onebyte-x25   1000000000    6   yes    364.65   1141.2    140.94    987.0   0.384 [0.355, 0.416]     0.408 [0.350, 0.475]
+pattern-x40   1568000000    6   yes   1376.61   1537.8   1238.30   1538.0   0.878 [0.823, 0.936]     0.974 [0.885, 1.072]
+wikidata-x4    838800784    6    no    435.95    872.0    475.46    871.5   1.076 [0.964, 1.201]     0.839 [0.771, 0.913]
+wikidata-x4    838800784   16    no    451.27    871.8    447.76    871.9   0.991 [0.948, 1.035]     -
+wikidata-x8   1677601568    8   yes   1628.21   1736.5    882.97   1718.3   0.543 [0.518, 0.569]     -
+# (the x4 control was run twice, both reported: 6 rounds with the stream arm, then 16 with base and now alone)
+#
+# Superseded growth rules, against the same base (they are why the rule is what it is):
+#   700981fb, by half each time:                 pattern-x8 1.168 [1.031, 1.322] (6 rounds)
+#   19e17200, projected only if nothing written: pattern-x25 1.231 [1.073, 1.413] (5 rounds)

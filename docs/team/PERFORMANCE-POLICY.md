@@ -28,6 +28,11 @@ A change merges or becomes a default only with all of these:
 | **primary** | `wikidata` (objective), `text` (guardrail with delegated envelope) |
 | **secondary** | `records`, `random`, `pattern`, `onebyte`, `runs` (guardrails) |
 
+**Secondary target (owner decision, 24 December 2026):** English Wikipedia articles, for the fallback-heavy route,
+on representative pinned windows (`research/composition-probes/enwiki-fallback-route/results/windows.tsv`) and
+reported separately. It is not a primary corpus: a gain there does not meet rule 1 below, and no Wikidata guardrail
+is relaxed for it ([decisions.md](../journal/decisions.md)).
+
 **Use the cost model asymmetrically (owner direction, 20 December 2026).** Paper pricing (`research/cost-map/plan.py`) may kill a candidate **only on the Wikidata objective**, where the model is calibrated against the i9. On guardrail corpora the model only flags a risk, which the i9 breadth run decides. Never kill a viable idea on an uncalibrated guardrail prediction.
 
 A performance change is **accepted** on its CI paired bench when all of these hold:

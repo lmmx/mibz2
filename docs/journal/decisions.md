@@ -942,3 +942,36 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** #3899 proceeds to acceptance: independent B5 review at its new head, then `bench-decode-into-r5-i9`. Neither merge nor release follows from a pass; the API design and version recommendation return to the owner.
 - **Applies:** `whole-output-provisioning` arm (c), `decode-into-r5-i9-queue`, #3899.
+
+## 2026-12-24: `decode_parallel_into` (#3899) is parked, and is not part of 0.5.36
+
+- **Source:** Louis, in direct session on 24 December 2026 (RULES A4, D), answering `whole-output-provisioning`'s `needs_louis`: may `decode_parallel_into` and `OutputBuffer` be merged on all supported systems and shipped as 0.5.36?
+- **Observed:** 2026-12-24, about 06:35 UTC.
+- **Owner's words, verbatim (the part that decides this):**
+
+> #3899 is parked, not approved for integration and not part of 0.5.36. Record that as the owner decision through the normal claim procedure.
+
+- **Decision:** #3899 does not merge, and 0.5.36 ships without it. The 23 December direction to take it to production acceptance has run its course: its i9 confirmation is read back (#3946), and the merge and release it reserved to the owner are not approved. The measurements and reviews stand as recorded. No reason or reopening date was given; only a new owner decision reopens it.
+- **Applies:** `whole-output-provisioning` (now `blocked`, with its question to the owner cleared), #3899. `release-0-5-36` already excludes it, so its scope does not change.
+
+## 2026-12-24: 0.5.36 is requalified with #3628; no waiver and no repeat of the failed candidate
+
+- **Source:** Louis, in direct session on 24 December 2026 (RULES D), after the section 3.5 preflight of candidate `06f2cce2` returned VALID FAIL on Wikidata at 8 threads, 1.0182 [1.0078, 1.0287] (`frontier/deltas/2026-12-24-release-0536-preflight-fail.md`).
+- **Observed:** 2026-12-24, 07:17 UTC.
+- **Owner's words, verbatim:**
+
+> Yes: proceed with #3628 integration under its existing reviewed exact-head gates, and qualify a new 0.5.36 candidate including both #3910 and #3628. Keep the original VALID FAIL and binary-layout evidence intact; no waiver or repeat of the unchanged candidate. The release holder should perform the required sweep and final preflight against v0.5.35. If the combined candidate still fails, investigate the mechanism rather than cycling builds until one passes. Publish only after the normal release gates pass. Use durable repository state, not inter-session coordination messages.
+
+- **Decision:** (1) #3628 merges once its gates pass at its reviewed head. (2) Candidate `06f2cce2` is retired with its verdict; it is neither waived nor measured again. (3) The holder of `release-0-5-36` pins a master commit holding both #3910 and #3628, and runs the section 5c sweep and the section 3.5 preflight against v0.5.35 on it. (4) A further failure starts an investigation of the mechanism, not another candidate built to pass. (5) Publication follows only a pass of every ordinary gate.
+- **Applies:** `release-0-5-36`, `contiguous-large-output`, #3628. This replaces the statements in #3628 and its records that the change goes to the release after 0.5.36.
+
+## 2026-12-24: English Wikipedia articles are a secondary target; Open's cap is not widened
+
+- **Source:** Louis, in the project chat on 24 December 2026 (RULES A4, D), answering whether English Wikipedia articles should count as a target after #3973 found the fallback route is 99% of their block time.
+- **Observed:** 2026-12-24, 08:10 UTC.
+- **Owner's words, verbatim:**
+
+> Yes, use English Wikipedia articles as a secondary performance target for the fallback-heavy route, with representative pinned windows and explicit separate measurements. Wikidata ×4 fresh decode_parallel remains the primary 10 GB/s objective; do not weaken its guardrails or conflate the two. Preserve the all-256-byte vectorised front candidate and pursue validation if the binary gain transfers end to end with no Wikidata or breadth regression. Don't spend release-critical i9 time on it before the existing candidates. No cap widening on the evidence from #3973. Work under the existing acceptance rules and keep the current STOPs closed.
+
+- **Decision:** (1) English Wikipedia articles are a secondary target, measured on pinned windows and reported apart from Wikidata. The acceptance rules do not change: a gain there is not a primary gain. (2) The front for blocks that use all 256 byte values is kept, and validated if its gain on binaries holds end to end with no Wikidata or breadth loss; its i9 time comes after the existing candidates. (3) Open's 0.27 n cap is not widened on #3973's evidence. (4) Existing STOPs stay closed.
+- **Applies:** `PERFORMANCE-POLICY.md` section 2, `CAPABILITIES.md`, `open-build-once` (its cap arm), #3935 (its cap commit), `decoder-composition--enwiki-fallback-route`.
