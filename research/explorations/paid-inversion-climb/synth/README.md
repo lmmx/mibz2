@@ -94,3 +94,14 @@ kernel replay harness (`../map/harness-kit`, staged at `/home/user/scratch/pic/k
 Read `state.json` and the latest `../rounds/Rnn/MANIFEST.md` on the dev branch, then relaunch the
 synthesis workflow with `args.state` set to `state.json` and `args.wave_start` to the next wave.
 Pins: decoder origin/master `10ffe9de12b6`; captures per [../captures/MANIFEST.json](../captures/MANIFEST.json).
+
+## Round 2 (from 2026-12-24T19:20Z)
+
+Round 1 (instances a, b, w; synth/MANIFEST.md) left two live bodies above the bar: class-split page spelling (native
+lane, native/README.md) and role-affine job order (in check). Its lessons are vocab/lessons-R1.md. Round 2 is
+synth/workflow/pic-round2.js (run wf_5a0d7185-71a): seven build-free planner lenses (generalise-winners,
+invert-failures, delete-intermediates, theory, microarch, whole-call, literature) write synth/R02/plan-<lens>.md;
+one selector challenges, merges and ranks them into synth/R02/PLAN.md; a nested climb instance r2 (tag r2, round
+R02, no map cells, no feeder) then runs Invent -> Check -> Refine on the selected cells, writing
+synth/C/r2-<task>.md, synth/pool-r2.jsonl, synth/RANK-r2.md and LEDGER rows `climb-r2`. Resume with the Workflow
+resumeFromRunId of that run; a fresh session can rebuild state from pool-r2.jsonl and queue-r2.json.
