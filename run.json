@@ -5,11 +5,11 @@
   "custodian": "b0b8663923eedb0e",
   "custody_deadline": "2026-12-24T09:48:12Z",
   "mode": "swarm",
-  "reason": "10:10Z post-deadline resolution (owner: resolve now): peer 1 woken 10:04Z for integrate-release-depart only; acknowledged; PR #3985 head c6dc606b (re-merged master 09:54Z after test.yml changed on master), checks running (1 success, 1 in progress, 9 queued, 1 skipped, 0 failed); its gate loop merges on pass. native archives=1; verified terminal retirements=0; outstanding custody=1",
+  "reason": "10:28Z: PR #3985 gate validated at c6dc606b but squash refused HTTP 405 (dead-ends.tsv append conflict after master moved; incidents 2026-12-24T102326Z-49ce43, 2026-12-24T102338Z-9221d5). Peer 1 released hold and departed cleanly (work preserved). Custody's earlier no-push restriction caused the stop; peer 1 asked to re-acquire, merge master keeping both rows, re-gate and merge (one retry), then release and depart. native archives=1; verified terminal retirements=0; outstanding custody=1",
   "requested": 2,
   "started": 1,
   "started_at": "2026-12-24T07:48:12Z",
   "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-24T10:10:53Z"
+  "updated_at": "2026-12-24T10:28:32Z"
 }
