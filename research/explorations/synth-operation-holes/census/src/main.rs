@@ -6,59 +6,18 @@
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
 
-const LIMIT: u32 = 16;
-
-pub struct Strip {
-    pub from: u32,
-    pub to: u32,
-    pub w: u32,
-    pub byte: u8,
-}
-
-pub fn strips(l: &[u8], p: u32) -> Vec<Strip> {
-    let mut at = [0u32; 256];
-    for &b in l {
-        at[b as usize] += 1;
-    }
-    let mut acc = 0;
-    for a in at.iter_mut() {
-        let c = *a;
-        *a = acc;
-        acc += c;
-    }
-    let mut v = Vec::new();
-    let mut i = 0;
-    while i < l.len() {
-        let c = l[i];
-        let mut j = i + 1;
-        while j < l.len() && l[j] == c {
-            j += 1;
-        }
-        let (from, w) = (i as u32, (j - i) as u32);
-        let to = at[c as usize];
-        at[c as usize] += w;
-        if w > LIMIT {
-            if (from..from + w).contains(&p) {
-                let k = p - from;
-                if k > 0 {
-                    v.push(Strip { from, to, w: k, byte: c });
-                }
-                if k + 1 < w {
-                    v.push(Strip { from: p + 1, to: to + k + 1, w: w - k - 1, byte: c });
-                }
-            } else {
-                v.push(Strip { from, to, w, byte: c });
-            }
-        }
-        i = j;
-    }
-    v
-}
+use synth_holes_census::strips;
 
 fn main() {
-    let path = std::env::args().nth(1).unwrap_or_else(|| "corpora/wikidata.bz2".into());
+    let path = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "corpora/wikidata.bz2".into());
     let tsv = std::fs::read_to_string("research/cost-map/results/block-costs.tsv").unwrap();
-    let open: Vec<bool> = tsv.lines().skip(1).map(|r| r.split('\t').nth(1) == Some("1")).collect();
+    let open: Vec<bool> = tsv
+        .lines()
+        .skip(1)
+        .map(|r| r.split('\t').nth(1) == Some("1"))
+        .collect();
     let data = std::fs::read(path).unwrap();
     let k = Kernels::detect();
     let mut sc = Scanner::new(SliceSource(&data));
@@ -124,7 +83,18 @@ fn main() {
         syms = b.syms;
     }
     println!("blocks {blocks} strips {total}");
-    for (n, c) in ["exact", "within_left", "within_right", "strictly_inside", "no_strip", "one_partial", "several"].iter().zip(t) {
+    for (n, c) in [
+        "exact",
+        "within_left",
+        "within_right",
+        "strictly_inside",
+        "no_strip",
+        "one_partial",
+        "several",
+    ]
+    .iter()
+    .zip(t)
+    {
         println!("{n}\t{c}\t{:.4}", c as f64 / total as f64);
     }
     println!("chains (incl. singletons) {chains}\tlongest {longest}\tstrips on pure cycles {cyc}\tchain length log2 histogram {hist:?}");

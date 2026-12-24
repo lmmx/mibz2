@@ -120,7 +120,9 @@ def price(ms):
 
 class Route:
     def __init__(self, mode):
-        st = CostPlanner(release="0.5.35").predict(IdeaSpec(name="null"), mode)["stages"]
+        self.mode, self.planner = mode, CostPlanner(release="0.5.35")
+        st = self.planner.predict(IdeaSpec(name="null"), mode)["stages"]
+        self.stage = {k: v["base_ms"] / 4 for k, v in st.items()}
         self.ms = {k: sum(st[s]["base_ms"] for s in v if s in st) / 4 for k, v in STAGES.items()}
         self.total = sum(s["base_ms"] for s in st.values()) / 4
         self.bar = BAR * self.total
@@ -138,6 +140,47 @@ class Route:
             return {w: full[w] for w in writes}
         hole = op("HOLE", reads, writes, fn)
         return self.base - self.best({**OPS, "HOLE": hole}, {**self.ms, "HOLE": 0.0})
+
+
+ROOT = HERE.parents[2]
+ATLAS = json.loads((ROOT / "research/cost-map/results/i9-prices.json").read_text())["atlas_primitives"]
+RELEASE = json.loads((ROOT / "research/cost-map/results/release-prices.json").read_text())
+
+
+def ns(name):
+    return ATLAS[name]["ns_10t"]
+
+
+def floors(r):
+    """ms x1 every body that writes the output pays: first touch (fresh route), CRC, byte stores"""
+    ft = RELEASE["first_touch"]
+    touch = 0.0
+    if r.mode == "10t_direct":
+        pages = N["n"] / ft["page_bytes"]
+        touch = pages * (ft["kernel_cycles_per_page"] + ft["user_cycles_per_page"]) / r.planner.ghz_10t / 1e6
+    return {"first_touch": touch, "crc": 0.0481 * N["n"] / 1e6, "stores": ns("word_copy_chunk32_byte") * N["n"] / 1e6}
+
+
+SPELL = {"10t_direct": "spelling", "10t_par_fused": "spell_settle"}
+
+
+def copies(r, chased, spelled, n_copies, copied_bytes, absorbed, oracle=False):
+    """Net ms x1 saved on links -> output by decoding with copies, at the cost map's stage weights"""
+    tbl = r.planner._base_stage_table(r.mode)
+    sp = SPELL[r.mode]
+    w = tbl[sp].get("weights", {"m": 1.0})
+    row_w = w.get("m", 0.0) + w.get("long_spells", 0.0)
+    m = N["m"]
+    saved = r.stage["chase_or_walk"] * (1 - chased / m) + r.stage[sp] * row_w * (1 - spelled / m)
+    hop = r.stage["chase_or_walk"] * 1e6 / m  # one more chase hop, at the chase's own price
+    if oracle:
+        hops = n_copies  # the source of each phrase, independent of the others
+        added = (hops * hop + n_copies * ns("word_copy_le64_avx2") + copied_bytes * ns("word_copy_chunk32_byte")) / 1e6
+    else:
+        added = (chased * ns("wire_row") + n_copies * (3 * hop + ns("word_copy_le64_avx2"))
+                 + absorbed * (8 * ns("seq_read_l1l2_byte") + ns("wire_row"))
+                 + copied_bytes * ns("word_copy_chunk32_byte")) / 1e6
+    return round(saved, 2), round(added, 2), round(saved - added, 2)
 
 
 def possible(reads, writes, envs):
@@ -196,6 +239,40 @@ def main():
     out["control_3993"] = c
     p = next(r for r in rows if r["reads"] == ("Strips",) and r["writes"] == ("Bands",))
     out["nested_composition"] = dict(budget=p["budget_pf"], body_vm_ratio_scaled=round(1.9517 * sum(pf.ms[k] for k in ("arena", "eliminate", "seal")), 2))
+    # Part 2 (PLAN.md): links -> output, floors charged; counts from results/links-adjacent-copies.txt
+    # and links/copy_parse_bound.py (LZ77 42.5 bytes a phrase on 12 pieces)
+    lo = next(x for x in rows if x["reads"] == ("Links",) and x["writes"] == ("Output",))
+    part2 = {}
+    m = N["m"]
+    cand = {"A_adjacent_written": dict(chased=18_229_503, spelled=16_564_478, n_copies=1_665_025, copied_bytes=72_149_513),
+            "A_twelve_lanes": dict(chased=18_447_273, spelled=16_797_788, n_copies=1_649_485, copied_bytes=70_711_691),
+            # the copies a decoder can follow (census/src/bin/twins.rs): ranks x, x + 1 with one word and
+            # consecutive links at every step; A and B follow full rows, which Open does not hold
+            "T_twin_text": dict(chased=18_915_237, spelled=18_416_491, n_copies=498_746, copied_bytes=53_533_163),
+            "T_twin_lanes": dict(chased=20_188_594, spelled=19_771_306, n_copies=417_288, copied_bytes=44_441_545),
+            "B_adjacent_either_side": dict(chased=13_674_354, spelled=10_881_903, n_copies=2_792_451, copied_bytes=114_002_115),
+            "C_lz77_oracle": dict(chased=0, spelled=0, n_copies=round(N["n"] / 42.5), copied_bytes=N["n"], oracle=True)}
+    for name, r in (("par_fused", pf), ("direct", di)):
+        f = floors(r)
+        budget = (lo["budget_pf"] if name == "par_fused" else lo["budget_direct"]) - sum(f.values())
+        row = {"floors": {k: round(v, 2) for k, v in f.items()}, "budget_after_floors": round(budget, 2), "bar": round(r.bar, 2)}
+        for cn, a in cand.items():
+            absorbed = m - a["chased"]
+            saved, added, net = copies(r, absorbed=absorbed, **a)
+            row[cn] = dict(saved=saved, added=added, net=net, clears_bar=net > r.bar)
+        # beyond the frozen scheme, for the twins: every twin test (failed ones too) at an L1 gather, a
+        # twin bit and a rank-to-visit scatter per row in wiring, and each copy as a variable long copy
+        # from L3 rather than a hot 64-byte one
+        tests = {"T_twin_text": 25_108_919, "T_twin_lanes": 17_782_360}
+        for cn, t in tests.items():
+            a = cand[cn]
+            extra = (t * ns("rand_hop_mlp_open_l1") - (m - a["chased"]) * 8 * ns("seq_read_l1l2_byte")
+                     + 2 * m * ns("wire_row")
+                     + a["n_copies"] * (ns("word_copy_long_exit") + ns("rand_hop_mlp_open_l3") - ns("word_copy_le64_avx2"))) / 1e6
+            row[cn]["full_charge_net"] = round(row[cn]["net"] - extra, 2)
+        part2[name] = row
+    out["part2_links_output"] = part2
+    out["part2_passes"] = [c for c in cand if c.startswith("T") and part2["direct"][c]["clears_bar"]]
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results/holes.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "holes"}, indent=1))

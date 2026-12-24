@@ -4,6 +4,10 @@
 with fewer than half the shipped nodes and no elimination, and takes about twice as long. The rule was
 frozen in [PLAN.md](PLAN.md) before timing. No `src/` change; no i9 run is asked for.
 
+**STOP for twin copies (part 2, links to output).** Copying output from an adjacent rank's strand is exact
+and keeps the tour's state, but leaves 76% of link reads. The bookkeeping that makes it exact triples the chase,
+3.21 times on the VM, 71.7 ms projected against 17.6 allowed.
+
 ## The pricer
 
 `python3 holes.py` (3 s) gives the existing enumerator the whole span, from bits to checked output, at the cost
@@ -73,7 +77,69 @@ v2 cut the word bytes written from 59.2 to 12.9 MB and was slower, so copying wa
 The hole is still worth 39.8 ms. A body must cut work without adding data-dependent branches, so price
 mispredictions beside steps before writing one.
 
+## Part 2: links to output, copies in place of visits
+
+`Links -> Output` is the largest hole: 159.9 ms on `10t_direct` and 90.6 ms on `10t_par_fused`. The fresh-output floors are
+charged before any body is credited:
+- first touch, 41.3 ms, on `10t_direct` only;
+- CRC, 10.1 ms;
+- byte stores, 3.6 ms.
+
+That leaves 104.9 and 77.0 ms. Most of what remains is per visit:
+- the chase, 1.6 ns a row;
+- spelling, about 2.6 ns a row, besides its per-byte part.
+
+So the operation sought is one that removes visits. It must not encode the same chase another way.
+
+**Copies.** A copy of earlier output replaces every visit it covers. LZ77 phrases on Wikidata average 42.5 bytes
+against Open's 7.89 bytes a visit (`links/copy_parse_bound.py`, 12 pieces of 900,000 bytes, three corpus positions).
+Given free, as an oracle, an LZ77 parse would be worth 96.2 ms net on `10t_direct`. No decoder can have it:
+- the parse needs suffix positions and LCPs;
+- every resumed phrase needs the tour's state, a rank, at its end.
+
+Both are the chase's output.
+
+**The copy a decoder can follow.** At rank x, the strand on x - 1 or x + 1 spells the same text for as long as
+every step is a twin: two adjacent ranks with one word and consecutive links. The decoder can test that from
+its own links and codes, and it keeps the tour's state, because the target's rank is the source's plus or minus
+one. Every copy in the census (`census/src/bin/twins.rs`, all 233 blocks) is asserted exact.
+
+| copies (233 blocks) | link reads left | spellings left | copies | bytes copied |
+|---|---:|---:|---:|---:|
+| full-row adjacency, source earlier (not followable) | 0.686 | 0.624 | 1.67 M | 34.4% |
+| twins, source earlier in the text | 0.712 | 0.693 | 0.50 M | 25.5% |
+| twins, source already stepped by the twelve lanes | 0.760 | 0.744 | 0.42 M | 21.2% |
+
+Twins are much rarer than bands suggest. 16.5 M adjacent pairs of the 26.6 M break, against 0.83 M bands,
+so bands are not runs of twins.
+
+**Price, then screen.** The frozen pricing scheme passes the lane-timed twins at 19.0 ms on `10t_direct`, against a
+bar of 10.6 ms. That scheme leaves out what every chased visit must then do:
+- log its rank;
+- scatter it to its visit;
+- probe both neighbours wherever a twin bit allows a copy.
+
+The screen frozen next (PLAN.md) times exactly that work, on the real links of all 233 blocks:
+
+| VM, one worker, 10 paired rounds | per pass | ratio |
+|---|---:|---:|
+| plain twelve-lane chase | 167.6 ms | 1 |
+| plus twin bits, rank log, scatter and probes, no copies | 540.0 ms | **3.213** [3.160, 3.328] |
+
+The projected cost added to the chased visits is 71.7 ms. The rule stopped at 17.6, the saving less the bar. **STOP:**
+the bookkeeping that keeps a copy exact costs about 2.5 times what the copies save. Under callgrind (14 blocks) the probe runs 2.79 times the instructions and 2.04 times
+the simulated conditional mispredictions of the plain chase.
+
+**What this leaves.** A copy can skip visits only if the decoder knows where the copy ends in the tour. Twins
+keep that state, but they are short, and the decoder pays for them at every visit, copied or not. Long copies
+need state at each phrase end, about one rank per 42 bytes. That needs a construction that produces ranks at
+phrase ends without the chase, and this ledger has none. Such a constructor must cost under 85.7 ms
+(the oracle's 96.2 ms less the bar), with output, first touch and CRC already charged. Prior records:
+- `packed-pair-walk-l3` found that a doubled map's build dominates;
+- `word-capped-labelled-doubling` found that a constructor must be sublinear in m or fused into the constructor.
+
 ## Files
 
-`census/` counts and exactness; `body/` both versions, the paired timer and `stage.py`, which stages them into a
+`census/` counts and exactness (`src/bin/adjacent.rs` and `twins.rs` for part 2, `twinscreen.rs` its screen);
+`links/` the copy-parse bound; `body/` both versions, the paired timer and `stage.py`, which stages them into a
 copy of the decoder; `results/` outputs.
