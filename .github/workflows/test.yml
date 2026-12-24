@@ -10,9 +10,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # (the label's name: adding another label must not cancel a requested run)
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.label.name }}
-  cancel-in-progress: true
+  # (master's commits each finish their own run: a release candidate needs its checks complete,
+  # and a later push cancelled them. The label's name: adding another label must not cancel a
+  # requested run)
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event.label.name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changelog-policy:
