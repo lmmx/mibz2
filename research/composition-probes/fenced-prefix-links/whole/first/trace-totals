@@ -1,0 +1,17 @@
+distinct edit 900000 212010 4 16370 16383 16383 52
+distinct refused 900000 212010 168762
+distinct edit 899993 187746 4 16373 16383 16383 68
+distinct refused 899993 187746 148442
+distinct edit 899987 186434 4 16329 16383 16383 56
+distinct refused 899987 186434 146363
+case edited merged internal pairs triples fours wired captured attempts accepted
+wikidata 11465 0 0 0 0 0 233 233 233 233
+distinct 226816 0 0 0 0 0 2931 2928 2936 2933
+active 34 0 0 0 0 0 1 1 1 1
+mut-active 408 0 0 0 0 0 130 12 135 12
+absorbed 394 0 0 0 0 0 1 1 1 1
+mut-absorbed 9456 0 0 0 0 0 36 24 36 24
+collision 0 0 0 0 0 0 1 0 1 0
+mut-collision 0 0 0 0 0 0 35 0 35 0
+zero 395 0 0 0 0 0 1 1 1 1
+mut-zero 9480 0 0 0 0 0 31 24 33 24

@@ -964,3 +964,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** (1) #3628 merges once its gates pass at its reviewed head. (2) Candidate `06f2cce2` is retired with its verdict; it is neither waived nor measured again. (3) The holder of `release-0-5-36` pins a master commit holding both #3910 and #3628, and runs the section 5c sweep and the section 3.5 preflight against v0.5.35 on it. (4) A further failure starts an investigation of the mechanism, not another candidate built to pass. (5) Publication follows only a pass of every ordinary gate.
 - **Applies:** `release-0-5-36`, `contiguous-large-output`, #3628. This replaces the statements in #3628 and its records that the change goes to the release after 0.5.36.
+
+## 2026-12-24: English Wikipedia articles are a secondary target; Open's cap is not widened
+
+- **Source:** Louis, in the project chat on 24 December 2026 (RULES A4, D), answering whether English Wikipedia articles should count as a target after #3973 found the fallback route is 99% of their block time.
+- **Observed:** 2026-12-24, 08:10 UTC.
+- **Owner's words, verbatim:**
+
+> Yes, use English Wikipedia articles as a secondary performance target for the fallback-heavy route, with representative pinned windows and explicit separate measurements. Wikidata ×4 fresh decode_parallel remains the primary 10 GB/s objective; do not weaken its guardrails or conflate the two. Preserve the all-256-byte vectorised front candidate and pursue validation if the binary gain transfers end to end with no Wikidata or breadth regression. Don't spend release-critical i9 time on it before the existing candidates. No cap widening on the evidence from #3973. Work under the existing acceptance rules and keep the current STOPs closed.
+
+- **Decision:** (1) English Wikipedia articles are a secondary target, measured on pinned windows and reported apart from Wikidata. The acceptance rules do not change: a gain there is not a primary gain. (2) The front for blocks that use all 256 byte values is kept, and validated if its gain on binaries holds end to end with no Wikidata or breadth loss; its i9 time comes after the existing candidates. (3) Open's 0.27 n cap is not widened on #3973's evidence. (4) Existing STOPs stay closed.
+- **Applies:** `PERFORMANCE-POLICY.md` section 2, `CAPABILITIES.md`, `open-build-once` (its cap arm), #3935 (its cap commit), `decoder-composition--enwiki-fallback-route`.
