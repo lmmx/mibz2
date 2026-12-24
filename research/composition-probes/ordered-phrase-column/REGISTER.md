@@ -196,3 +196,10 @@ small arbitrary marked columns, raw and post-edit LONG. On the
 same direct profile stop if a free translation misses 3%, or test
 the cheapest specialized constructor under a further timing freeze.
 No further rescue or selector in this investigation.
+### C lock
+
+The one-histogram training maximum is byte 52 (digit 4) with
+726,256 exterior thin rows plus 117 marks among 13,042,101
+retained. Freeze byte 52 for all blocks, including unseen,
+fallback audits and any future timing. This is at most 5.57%
+retained savings in training even before induced splits.
