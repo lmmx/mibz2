@@ -38,8 +38,13 @@ MUTANTS = {
         "rust": ("(x.word, y.word);", "(y.word, x.word);")},
 }
 
+HUNG = -99  # a broken list can be a cycle
+
 def run(cmd, cwd, **env):
-    return subprocess.run(cmd, cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True)
+    try:
+        return subprocess.run(cmd, cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, HUNG, "", "")
 
 def first_error(r):
     lines = (r.stdout + r.stderr).splitlines()
@@ -70,7 +75,8 @@ def main():
                     assert b.returncode == 0, b.stderr
                     warn = " (with a warning)" if "warning: " in b.stderr else ""
                     exe = d / "target/release/blood-induction"
-                    found = [n for n, a in (("verify", [capture]), ("fuzz", ["2000"])) if run([exe, n, *a], d).returncode != 0]
+                    codes = [(n, run([exe, n, *a], d).returncode) for n, a in (("verify", [capture]), ("fuzz", ["2000"]))]
+                    found = [n + " (it never ends)" * (c == HUNG) for n, c in codes if c]
                     verdict = f"compiles{warn}; " + ("found by " + ", ".join(found) if found else "NOT FOUND")
                 else:
                     if lang == "rust":

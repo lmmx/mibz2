@@ -1,0 +1,23 @@
+shipped arm's interquartile range over its median: 0.020 0.018 0.018
+1  blood-v6-32 / rust-bm8: 1.036 [1.027, 1.043]  1.035 [1.027, 1.044]  1.036 [1.028, 1.042]  -> slower
+2  blood-owned32 / blood-v6-32: 1.025 [1.019, 1.033]  1.025 [1.018, 1.031]  1.024 [1.014, 1.029]  -> slower
+2  rust-owned32 / rust-v6: 0.973 [0.970, 0.979]  0.978 [0.972, 0.987]  0.984 [0.975, 0.988]  -> not separated
+3  blood-owned32 / rust-owned32: 1.038 [1.030, 1.046]  1.038 [1.034, 1.043]  1.037 [1.032, 1.042]  -> slower
+3  blood-owned-sized / rust-owned-sized: 1.039 [1.034, 1.045]  1.040 [1.035, 1.048]  1.042 [1.035, 1.049]  -> slower
+4  blood-v6-32 / blood-v6-sized: 1.007 [1.000, 1.011]  1.005 [1.001, 1.012]  1.008 [1.001, 1.014]  -> level
+5  blood-v6-first / blood-v6-32: 1.301 [1.293, 1.307]  1.296 [1.291, 1.307]  1.295 [1.284, 1.303]  -> slower
+
+every arm against the shipped kernel (median of each process)
+rust-general       1.237 1.230 1.228
+rust-v6            1.047 1.044 1.040
+rust-bm8           1.000 1.000 1.000
+rust-owned16       1.059 1.059 1.057
+rust-owned32       1.021 1.022 1.020
+rust-owned-sized   0.971 0.970 0.970
+blood-v6-first     1.344 1.344 1.342
+blood-v6-16        1.079 1.076 1.074
+blood-v6-32        1.036 1.035 1.036
+blood-owned16      1.113 1.109 1.112
+blood-owned32      1.062 1.060 1.060
+blood-v6-sized     1.029 1.026 1.027
+blood-owned-sized  1.011 1.006 1.012
