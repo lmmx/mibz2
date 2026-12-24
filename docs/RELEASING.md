@@ -94,8 +94,9 @@ A release never requires the maintainer to keep reminding the swarm to finish it
 **Validation is mandatory; repeated waiting is not.** Minimise elapsed time to a safely
 published release, not the number of CI status transitions. The steps in §3 are obligations
 that must all be satisfied before §4, not a requirement to complete each independent check
-before starting the next. Apply OPERATIONS.md's existing "When not to wait for CI" rule to
-every release preparation, integration, candidate pin and workstation signal.
+before starting the next. This applies to every candidate pin, release check and workstation
+signal. A merge is decided by OPERATIONS.md's gate, its standing exceptions included. That gate
+omits the checks its diff cannot reach and carries no pass forward from another head.
 
 - **Reuse evidence, check by check.** A completed passing check on an earlier exact commit
   satisfies the same check on the new pin when its complete relevant inputs and execution
@@ -110,9 +111,8 @@ every release preparation, integration, candidate pin and workstation signal.
   validation is not reusable; resolve it under the applicable standing rule.
 - **Remove artificial serial dependencies.** Prepare the release pin, queue rows, frozen
   recipes, review, independent CI dispatches and package checks concurrently wherever their
-  actual inputs permit. Once a preparation PR meets its applicable merge gates, including
-  verified carried-forward passes or an existing OPERATIONS.md exception, merge it at the
-  exact checked head without waiting for redundant or irrelevant jobs. Leave already-started
+  actual inputs permit. Ask for a preparation PR's heavy checks as soon as its head is final,
+  and merge it at that exact head once the gate passes. Leave already-started
   checks running and track their outcomes; do not rerun them simply to get another green
   status. A pending release-wide CI check does not by itself block an independent §5c
   recalibration or §3.5 physical validation. Signal the exact frozen, reviewed recipe as soon

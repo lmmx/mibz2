@@ -14,6 +14,7 @@ name: aarch64
 
 on:
   pull_request:
+    types: [labeled] # `ready` asks for it (frontier/OPERATIONS.md, "The merge gates")
     paths:
       - "src/lib.rs"
       - "src/crc.rs"
@@ -28,7 +29,7 @@ on:
         required: false
 
 concurrency:
-  group: aarch64-${{ github.event.pull_request.number || github.sha }}
+  group: aarch64-${{ github.event.pull_request.number || github.sha }}-${{ github.event.label.name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -41,6 +42,7 @@ env:
 
 jobs:
   tests:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready'
     strategy:
       fail-fast: false
       matrix:
@@ -73,6 +75,7 @@ jobs:
   # lengths and alignments, RLE1, and the public and compact MTF and runs fronts, each
   # against the scalar kernel
   miri:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

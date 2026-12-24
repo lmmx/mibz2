@@ -18,7 +18,7 @@ name: General dispatch
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [labeled] # `ready` asks for it (frontier/OPERATIONS.md, "The merge gates")
     paths:
       - ".github/workflows/general-dispatch.yml"
       - "bench/general_dispatch.py"
@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: general-dispatch-${{ github.ref }}
+  group: general-dispatch-${{ github.ref }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 env:
@@ -43,6 +43,7 @@ env:
 
 jobs:
   compare:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready'
     strategy:
       fail-fast: false
       matrix:
