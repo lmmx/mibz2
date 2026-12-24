@@ -5,11 +5,11 @@
   "custodian": "8637616e33717320",
   "custody_deadline": "2026-12-24T09:49:19Z",
   "mode": "swarm",
-  "reason": "Preference for removing Open induction return-word construction work. native archives=0; verified terminal retirements=1; outstanding custody=1. PR 3918 preserved at b7b8bcba9, handoff verified. PR 3982 in progress.",
+  "reason": "Preference for removing Open induction return-word construction work. native archives=0; verified terminal retirements=2; outstanding custody=0. Both STOP. PRs 3982 at a2ebc873e and 3918 at b7b8bcba9 handed off, both holds released and both clones verified preserved.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:49:19Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:11:23Z"
+  "updated_at": "2026-12-24T08:13:53Z"
 }
