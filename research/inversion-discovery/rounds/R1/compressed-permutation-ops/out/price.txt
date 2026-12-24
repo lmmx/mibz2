@@ -1,0 +1,34 @@
+self-check T_twin_text pf {'saved': 25.06, 'added': 9.62, 'net': 15.44, 'extra': 36.57, 'full_net': -21.13, 'bar': 8.05}
+
+[A] pointwise compressed evaluation over the n-cycle (RLBWT / Barbay-Navarro / move structure)
+  n x 1.33 (mlp_l2 (optimistic: structure >= 2r words > 256 KiB L2)) + CRC+stores = 292.5 ms vs Runs->Output pf 180.85 -> STOP
+  n x 0.933 (i9 10T chase floor) + CRC+stores = 209.3 ms vs Runs->Output pf 180.85 -> STOP
+  n x 4.45 (mlp_l3) + CRC+stores = 946.8 ms vs Runs->Output pf 180.85 -> STOP
+
+[C] psiR by its ascending runs (select on the derived label string), per tour step vs Open link+wire
+  m x (rank512 5.07 - (hop 1.433 + wire 0.338)) = +87.6 ms added -> STOP
+
+[E2] head tours (exact elimination replay, out/elim_*233.jsonl)
+  thinheads: visits 14,386,596 (-12,180,985); +steps 15,647,565 +strips 3,534,847 +bands 5,123,516; long visits -497,906
+    saving <= 39.9 ms; added >= 292.6 ms at pf stage prices, >= 141.3 ms at i9 10T floors -> STOP (x3.5 at floors)
+  allheads: visits 15,141,611 (-11,425,970); +steps 16,500,231 +strips 3,534,847 +bands 5,677,481; long visits -486,820
+    saving <= 37.7 ms; added >= 310.5 ms at pf stage prices, >= 149.1 ms at i9 10T floors -> STOP (x4.0 at floors)
+
+[F] lockstep run-level walk (all arcs advanced together; S12 ratios scaled to C233)
+  best schedule lock_psi_HE: 1.000 m interval ops; body >= ops x hop 1.433 (38.1) + n arc appends x mlp_l1 0.67 (140.5) + stitch 1.284 r x 1.433 (27.9) + floors 13.65 = 220.1 ms vs 180.85 -> STOP
+
+[G1] translated-copy LZ of the n-cycle (S12 ratios)
+  lits 0.607 m, copies 0.223 r, coverage 0.9196 n; n row->time writes x 4.45 (L3 (3.6 MB/block row->time table)) + lits x 1.33 + copies x (3 hops + le64) + floors = 986.2 ms vs 180.85 (run decoding/pass1 uncharged) -> STOP
+  lits 0.607 m, copies 0.223 r, coverage 0.9196 n; n row->time writes x 0.67 (L1 (inadmissible lower bound)) + lits x 1.33 + copies x (3 hops + le64) + floors = 193.5 ms vs 180.85 (run decoding/pass1 uncharged) -> STOP
+
+[G2] translated-copy LZ of the tour (C233, |d| <= 16), holes.py copies() model
+  counts {'copies': 2183459, 'lits': 14352463, 'copied': 12215118, 'copied_bytes': 125949937, 'tests_bits': 22949339, 'tests_valid': 5984558, 'long_copies': 701897}
+  pf full charge (holes.py): {'saved': 38.62, 'added': 20.03, 'net': 18.59, 'extra': 64.46, 'full_net': -45.87, 'bar': 8.05}  -> STOP
+  pf refined copy charge (measured source distance, long-visit price): {'saved': 38.62, 'added': 20.03, 'net': 18.59, 'extra': 36.24, 'full_net': -17.65, 'bar': 8.05}  -> STOP
+  pf refined + oracle tests (only valid partners gathered): {'saved': 38.62, 'added': 20.03, 'net': 18.59, 'extra': 24.88, 'full_net': -6.28, 'bar': 8.05}  -> STOP
+  di full charge (holes.py): {'saved': 51.89, 'added': 21.15, 'net': 30.73, 'extra': 64.46, 'full_net': -33.72, 'bar': 10.58}  -> STOP
+  di refined copy charge (measured source distance, long-visit price): {'saved': 51.89, 'added': 21.15, 'net': 30.73, 'extra': 36.24, 'full_net': -5.51, 'bar': 10.58}  -> STOP
+  di refined + oracle tests (only valid partners gathered): {'saved': 51.89, 'added': 21.15, 'net': 30.73, 'extra': 24.88, 'full_net': 5.86, 'bar': 10.58}  -> STOP
+  refined per-copy extra = 4.617 ns (sources <= 32 KiB 0.400, <= 256 KiB 0.728)
+
+[E1] head-time recurrence from one seed: >= r - 1 head ops = 1.000 ops per run-start sample vs DE:134 c* = 0.424 -> STOP

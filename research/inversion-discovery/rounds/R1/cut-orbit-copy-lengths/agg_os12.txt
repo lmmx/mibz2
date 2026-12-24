@@ -1,0 +1,40 @@
+blocks 12 ids [1, 34, 69, 110, 148, 184, 218, 255, 291, 332, 369, 399]
+n 10,799,783 m 1,245,663 m/n 0.1153 r 682,107 thin_runs 642,283 sealed_bands 43,325 maximal_bands 30,783 long_visits 83,138
+cut points of pi_R in R-order (P_1) 640,417 = 0.5141 m = 14.8 x sealed bands = 0.9971 x thin runs
+twin pairs 605,246 (0.4859 m); row-adjacent (same thin run) 605,212 (0.9999)
+strands 96,267; strand steps 605,246; mean lam 6.287 visits; mean bytes (block-weighted by strands) 68.2
+strand length log2 hist [1],[2-3],[4-7],...: [54973, 19432, 11407, 2944, 1409, 5053, 829, 132, 43, 33, 9, 3, 0, 0]
+
+backward-orbit work W(D) (pair-steps) and resolved twin pairs, vs depth D:
+     D       W(D)     W/m   resolved res/twins
+     1    640,417  0.5141     96,267    0.1591
+     2    736,684  0.5914    137,561    0.2273
+     4    805,992  0.6470    187,437    0.3097
+     8    870,024  0.6984    240,062    0.3966
+    16    940,775  0.7552    307,869    0.5087
+    32  1,047,743  0.8411    413,428    0.6831
+    64  1,162,477  0.9332    523,109    0.8643
+   128  1,193,345  0.9580    553,148    0.9139
+   256  1,209,662  0.9711    569,333    0.9407
+   inf  1,245,663  1.0000    605,246    1.0000
+forward strand-walk steps sum(lam_s+1) 701,513 = 0.5632 m
+
+ideal consumer (copy from either R-neighbour visited earlier, pair lam <= D, per-row records):
+     D    copies     saved  saved/m       bytes  bytes/n  B/copy vis/copy long_saved  long%
+     1    88,922    88,922   0.0714   1,572,010   0.1456    17.7     1.00     12,518  0.151
+     2    87,226   123,501   0.0991   2,417,223   0.2238    27.7     1.42     18,954  0.228
+     4    85,176   164,278   0.1319   3,218,843   0.2980    37.8     1.93     24,651  0.297
+     8    83,275   206,243   0.1656   3,955,820   0.3663    47.5     2.48     31,176  0.375
+    16    81,739   260,129   0.2088   4,383,477   0.4059    53.6     3.18     34,627  0.417
+    32    80,074   344,187   0.2763   4,624,125   0.4282    57.7     4.30     36,277  0.436
+    64    77,796   432,053   0.3468   4,988,766   0.4619    64.1     5.55     40,858  0.491
+   128    76,727   455,616   0.3658   5,080,150   0.4704    66.2     5.94     41,761  0.502
+   256    76,377   467,080   0.3750   5,133,526   0.4753    67.2     6.12     42,240  0.508
+   inf    75,548   494,603   0.3971   5,235,421   0.4848    69.3     6.55     43,179  0.519
+
+starts-only consumer (records at chased strand-orbit entries, full depth): copies 67,408 saved 395,730 (0.3177 m) bytes 4,206,436 (0.3895 n) B/copy 62.4 vis/copy 5.87 long_saved 34,821 (0.419); record writes 91,438; start events 175,796 (0.1411 m)
+ideal(inf) copy source distance log2 bytes hist: [0, 8, 26, 462, 3443, 674, 569, 503, 395, 1665, 3507, 3435, 3552, 4030, 4500, 5587, 7740, 11814, 15463, 8175, 0, 0, 0, 0]
+  share <32KiB: 0.354
+  share <256KiB: 0.687
+  share <1MiB: 1.000
+ideal(inf) copy length log2 visits hist: [43226, 14910, 9113, 2244, 1083, 4036, 751, 113, 30, 30, 9, 3, 0, 0]

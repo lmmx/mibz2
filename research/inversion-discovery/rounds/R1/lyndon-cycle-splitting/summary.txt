@@ -1,0 +1,23 @@
+E1 (8 blocks: fit 1,47,120,41; held-out 218,305,387,399)
+| family | selection | K moved rows (min-max) | cycles (min-max) | largest cycle / n (min-max) | cycles <= 64 B (bytes) | dedup bytes | duplicate cycles | T1 law |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| F1_all | blind | 39,410-113,800 | 14-29 | 0.401-0.945 | 79 (983 B) | 0 | 0 | all hold |
+| F1_f0.001 | blind (random subset) | 28-104 | 2-11 | 0.317-0.926 | 0 (0 B) | 0 | 0 | all hold |
+| F1_f0.01 | blind (random subset) | 400-1,056 | 5-19 | 0.351-0.886 | 15 (424 B) | 0 | 0 | all hold |
+| F1_f0.1 | blind (random subset) | 3,926-11,582 | 12-48 | 0.286-0.987 | 110 (2836 B) | 0 | 0 | all hold |
+| F1_thick | blind | 560-2,414 | 9-18 | 0.344-0.905 | 56 (1298 B) | 0 | 0 | all hold |
+| F1_thin | blind | 35,870-106,602 | 14-35 | 0.347-0.937 | 116 (1976 B) | 0 | 0 | all hold |
+| F1_lcp32 | ORACLE | 4,404-12,634 | 9-32 | 0.406-0.935 | 6 (313 B) | 0 | 0 | all hold |
+| F1_per | ORACLE | 0-10 | 1-6 | 1.000-1.000 | 19 (101 B) | 0 | 0 | all hold |
+| N1_head | blind (non-standard) | 2,826-6,896 | 20-90 | 0.282-0.886 | 66 (2289 B) | 0 | 0 | all hold |
+
+all-family totals: configurations 72 dedup bytes 0 duplicate cycles 0
+uniform random permutation n=900000: E[cycles] = H_n = 14.29; E[largest]/n = 0.6243 (Golomb-Dickman)
+F1_all cycles mean 20.25 largest/n mean 0.5501882778432631
+
+E3 Fb: transpositions [88, 83, 85, 95, 87, 86, 95, 88] cycles [8, 11, 11, 8, 5, 5, 6, 11] max_frac [0.674, 0.483, 0.595, 0.338, 0.432, 0.645, 0.688, 0.353] dedup 0
+E3 T5: strips 1461 cycles==pred True dup 126331 >= pred 125716 dedup 2617283 excised rows 2645145 excised retained (Open visits) 51790 cuts 254354 all checks True p_in_copy blocks 3
+   excised rows already unvisited by Open: 0.9804; cuts per removed visit 4.91
+
+E4 thin2-16: groups 105469, chain steps 37868780 = 5.26 n (per block 0.41-28.57 n), cuts 955396, removable visits 539373 = 0.5190 m (per block 0.238-0.596); tunnels: groups 8353, removable 39293 = 0.0378 m
+E4 thick>16: groups 18908, chain steps 977979 = 0.14 n (per block 0.04-0.19 n), cuts 7894788, removable visits 140669 = 0.1354 m (per block 0.088-0.160); tunnels: groups 825, removable 19473 = 0.0187 m

@@ -1,0 +1,23 @@
+replaced (pass1+arena+eliminate+seal) = 81.255 ms pf x1; bar 8.052; budget 73.2; 10 GB/s needs 69.74
+online_closed  steps x1.1162 (+310,137 x1)  puts x1.2349  put_bytes x1.3230  nodes x1.0165  in-stream 0.9905  removed 0.145 ms
+    measured   added  5.289 {'d_steps': 3.412, 'x_puts': 1.085, 'x_put_bytes': 0.647, 'd_nodes': 0.146}  net saving -5.144 ms  body 86.4 ms  clears bar: False
+    floor      added  1.749 {'d_steps': 1.652, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.097}  net saving -1.604 ms  body 82.86 ms  clears bar: False
+    hard_floor added  0.903 {'d_steps': 0.826, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.077}  net saving -0.758 ms  body 82.01 ms  clears bar: False
+online         steps x1.1158 (+308,999 x1)  puts x1.2349  put_bytes x1.3230  nodes x1.0165  in-stream 0.9938  removed 0.145 ms
+    measured   added  5.282 {'d_steps': 3.399, 'x_puts': 1.089, 'x_put_bytes': 0.648, 'd_nodes': 0.146}  net saving -5.137 ms  body 86.39 ms  clears bar: False
+    floor      added  1.743 {'d_steps': 1.646, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.097}  net saving -1.598 ms  body 82.85 ms  clears bar: False
+    hard_floor added  0.900 {'d_steps': 0.823, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.077}  net saving -0.755 ms  body 82.01 ms  clears bar: False
+online_fifo    steps x1.2512 (+670,551 x1)  puts x1.4187  put_bytes x1.4998  nodes x1.0165  in-stream 0.9944  removed 0.145 ms
+    measured   added  9.830 {'d_steps': 7.376, 'x_puts': 1.531, 'x_put_bytes': 0.777, 'd_nodes': 0.146}  net saving -9.685 ms  body 90.94 ms  clears bar: False
+    floor      added  3.669 {'d_steps': 3.572, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.097}  net saving -3.524 ms  body 84.78 ms  clears bar: False
+    hard_floor added  1.863 {'d_steps': 1.786, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.077}  net saving -1.718 ms  body 82.97 ms  clears bar: False
+offline        steps x1.0517 (+137,955 x1)  puts x1.1249  put_bytes x1.1404  nodes x1.0165  in-stream 0.0000  removed 0.145 ms
+    measured   added  2.610 {'d_steps': 1.518, 'x_puts': 0.669, 'x_put_bytes': 0.277, 'd_nodes': 0.146}  net saving -2.465 ms  body 83.72 ms  clears bar: False
+    floor      added  0.832 {'d_steps': 0.735, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.097}  net saving -0.687 ms  body 81.94 ms  clears bar: False
+    hard_floor added  0.444 {'d_steps': 0.367, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.077}  net saving -0.299 ms  body 81.55 ms  clears bar: False
+single         steps x1.0747 (+199,462 x1)  puts x1.1704  put_bytes x1.1266  nodes x1.0089  in-stream 0.0000  removed 0.145 ms
+    measured   added  3.310 {'d_steps': 2.194, 'x_puts': 0.875, 'x_put_bytes': 0.162, 'd_nodes': 0.079}  net saving -3.165 ms  body 84.42 ms  clears bar: False
+    floor      added  1.115 {'d_steps': 1.062, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.052}  net saving -0.970 ms  body 82.22 ms  clears bar: False
+    hard_floor added  0.573 {'d_steps': 0.531, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.041}  net saving -0.428 ms  body 81.68 ms  clears bar: False
+over-generous allowance (stage headroom above floors credited to fusion; not a fusion prize): {'plausible': {'stage_headroom_ms': 7.72, 'minus_extra_steps': 1.65, 'net': 6.06, 'clears_bar': False}, 'hard': {'stage_headroom_ms': 10.46, 'minus_extra_steps': 0.83, 'net': 9.64, 'clears_bar': True}}
+seal walk skipped -> wiring needs one random queue read per band: 3.24 ms (>= the walk it replaces)

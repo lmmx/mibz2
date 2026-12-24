@@ -1,0 +1,3308 @@
+[
+ {
+  "mode": "pir",
+  "cp": 0,
+  "W_over_m": 0.5,
+  "W_x1": 13283183,
+  "steps_x1": 7429823,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 29030
+  },
+  "par_fused": {
+   "body": 128.0,
+   "budget": 90.61,
+   "margin": -37.4,
+   "step_ms": 33.4,
+   "nonstep_ms": 94.6,
+   "breakeven_step_ns": -0.53,
+   "parts": {
+    "elim_step_l2_v6": 33.4,
+    "word_copy_chunk32_byte": 9.3,
+    "rand_hop_mlp_open_l2": 28.0,
+    "word_copy_le16": 9.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 19.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 173.5,
+   "budget": 159.89,
+   "margin": -13.6,
+   "step_ms": 33.4,
+   "nonstep_ms": 140.1,
+   "breakeven_step_ns": 2.67,
+   "parts": {
+    "elim_step_l2_v6": 33.4,
+    "word_copy_chunk32_byte": 9.3,
+    "rand_hop_mlp_open_l2": 28.0,
+    "word_copy_le16": 9.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 21.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 0,
+  "W_over_m": 0.5,
+  "W_x1": 13283183,
+  "steps_x1": 7429823,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 29030
+  },
+  "par_fused": {
+   "body": 128.0,
+   "budget": 99.6,
+   "margin": -28.4,
+   "step_ms": 33.4,
+   "nonstep_ms": 94.6,
+   "breakeven_step_ns": 0.68,
+   "parts": {
+    "elim_step_l2_v6": 33.4,
+    "word_copy_chunk32_byte": 9.3,
+    "rand_hop_mlp_open_l2": 28.0,
+    "word_copy_le16": 9.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 19.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 173.5,
+   "budget": 173.2,
+   "margin": -0.3,
+   "step_ms": 33.4,
+   "nonstep_ms": 140.1,
+   "breakeven_step_ns": 4.46,
+   "parts": {
+    "elim_step_l2_v6": 33.4,
+    "word_copy_chunk32_byte": 9.3,
+    "rand_hop_mlp_open_l2": 28.0,
+    "word_copy_le16": 9.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 21.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 0,
+  "W_over_m": 0.5,
+  "W_x1": 13283183,
+  "steps_x1": 7429823,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 29030
+  },
+  "par_fused": {
+   "body": 300.1,
+   "budget": 90.61,
+   "margin": -209.5,
+   "step_ms": 133.7,
+   "nonstep_ms": 166.4,
+   "breakeven_step_ns": -10.19,
+   "parts": {
+    "elim_step_l3_v4d": 133.7,
+    "word_copy_le16": 13.7,
+    "rand_hop_mlp_open_l3": 96.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 7.8,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 19.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 345.6,
+   "budget": 159.89,
+   "margin": -185.7,
+   "step_ms": 133.7,
+   "nonstep_ms": 211.9,
+   "breakeven_step_ns": -6.99,
+   "parts": {
+    "elim_step_l3_v4d": 133.7,
+    "word_copy_le16": 13.7,
+    "rand_hop_mlp_open_l3": 96.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 7.8,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 21.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 0,
+  "W_over_m": 0.5,
+  "W_x1": 13283183,
+  "steps_x1": 7429823,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 29030
+  },
+  "par_fused": {
+   "body": 300.1,
+   "budget": 99.6,
+   "margin": -200.5,
+   "step_ms": 133.7,
+   "nonstep_ms": 166.4,
+   "breakeven_step_ns": -8.98,
+   "parts": {
+    "elim_step_l3_v4d": 133.7,
+    "word_copy_le16": 13.7,
+    "rand_hop_mlp_open_l3": 96.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 7.8,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 19.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 345.6,
+   "budget": 173.2,
+   "margin": -172.4,
+   "step_ms": 133.7,
+   "nonstep_ms": 211.9,
+   "breakeven_step_ns": -5.2,
+   "parts": {
+    "elim_step_l3_v4d": 133.7,
+    "word_copy_le16": 13.7,
+    "rand_hop_mlp_open_l3": 96.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 7.8,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.8,
+    "custom:residual chase W x chase_or_walk/hop": 21.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 1,
+  "W_over_m": 0.25,
+  "W_x1": 6641431,
+  "steps_x1": 12017490,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 46955
+  },
+  "par_fused": {
+   "body": 143.8,
+   "budget": 90.61,
+   "margin": -53.2,
+   "step_ms": 54.1,
+   "nonstep_ms": 89.7,
+   "breakeven_step_ns": 0.07,
+   "parts": {
+    "elim_step_l2_v6": 54.1,
+    "word_copy_chunk32_byte": 9.4,
+    "rand_hop_mlp_open_l2": 34.1,
+    "word_copy_le16": 8.7,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 9.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 188.2,
+   "budget": 159.89,
+   "margin": -28.3,
+   "step_ms": 54.1,
+   "nonstep_ms": 134.1,
+   "breakeven_step_ns": 2.15,
+   "parts": {
+    "elim_step_l2_v6": 54.1,
+    "word_copy_chunk32_byte": 9.4,
+    "rand_hop_mlp_open_l2": 34.1,
+    "word_copy_le16": 8.7,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 10.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 1,
+  "W_over_m": 0.25,
+  "W_x1": 6641431,
+  "steps_x1": 12017490,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 46955
+  },
+  "par_fused": {
+   "body": 143.8,
+   "budget": 99.6,
+   "margin": -44.2,
+   "step_ms": 54.1,
+   "nonstep_ms": 89.7,
+   "breakeven_step_ns": 0.82,
+   "parts": {
+    "elim_step_l2_v6": 54.1,
+    "word_copy_chunk32_byte": 9.4,
+    "rand_hop_mlp_open_l2": 34.1,
+    "word_copy_le16": 8.7,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 9.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 188.2,
+   "budget": 173.2,
+   "margin": -15.0,
+   "step_ms": 54.1,
+   "nonstep_ms": 134.1,
+   "breakeven_step_ns": 3.25,
+   "parts": {
+    "elim_step_l2_v6": 54.1,
+    "word_copy_chunk32_byte": 9.4,
+    "rand_hop_mlp_open_l2": 34.1,
+    "word_copy_le16": 8.7,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 10.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 1,
+  "W_over_m": 0.25,
+  "W_x1": 6641431,
+  "steps_x1": 12017490,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 46955
+  },
+  "par_fused": {
+   "body": 393.0,
+   "budget": 90.61,
+   "margin": -302.4,
+   "step_ms": 216.3,
+   "nonstep_ms": 176.7,
+   "breakeven_step_ns": -7.17,
+   "parts": {
+    "elim_step_l3_v4d": 216.3,
+    "word_copy_le16": 15.0,
+    "rand_hop_mlp_open_l3": 116.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 7.0,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 9.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 437.4,
+   "budget": 159.89,
+   "margin": -277.5,
+   "step_ms": 216.3,
+   "nonstep_ms": 221.1,
+   "breakeven_step_ns": -5.09,
+   "parts": {
+    "elim_step_l3_v4d": 216.3,
+    "word_copy_le16": 15.0,
+    "rand_hop_mlp_open_l3": 116.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 7.0,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 10.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 1,
+  "W_over_m": 0.25,
+  "W_x1": 6641431,
+  "steps_x1": 12017490,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 46955
+  },
+  "par_fused": {
+   "body": 393.0,
+   "budget": 99.6,
+   "margin": -293.4,
+   "step_ms": 216.3,
+   "nonstep_ms": 176.7,
+   "breakeven_step_ns": -6.42,
+   "parts": {
+    "elim_step_l3_v4d": 216.3,
+    "word_copy_le16": 15.0,
+    "rand_hop_mlp_open_l3": 116.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 7.0,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 9.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 437.4,
+   "budget": 173.2,
+   "margin": -264.2,
+   "step_ms": 216.3,
+   "nonstep_ms": 221.1,
+   "breakeven_step_ns": -3.98,
+   "parts": {
+    "elim_step_l3_v4d": 216.3,
+    "word_copy_le16": 15.0,
+    "rand_hop_mlp_open_l3": 116.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 7.0,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.3,
+    "custom:residual chase W x chase_or_walk/hop": 10.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 2,
+  "W_over_m": 0.125,
+  "W_x1": 3320822,
+  "steps_x1": 14714424,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 57492
+  },
+  "par_fused": {
+   "body": 154.3,
+   "budget": 90.61,
+   "margin": -63.7,
+   "step_ms": 66.2,
+   "nonstep_ms": 88.1,
+   "breakeven_step_ns": 0.17,
+   "parts": {
+    "elim_step_l2_v6": 66.2,
+    "word_copy_chunk32_byte": 9.6,
+    "rand_hop_mlp_open_l2": 37.7,
+    "word_copy_le16": 8.4,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 4.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 198.1,
+   "budget": 159.89,
+   "margin": -38.2,
+   "step_ms": 66.2,
+   "nonstep_ms": 131.9,
+   "breakeven_step_ns": 1.9,
+   "parts": {
+    "elim_step_l2_v6": 66.2,
+    "word_copy_chunk32_byte": 9.6,
+    "rand_hop_mlp_open_l2": 37.7,
+    "word_copy_le16": 8.4,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 5.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 2,
+  "W_over_m": 0.125,
+  "W_x1": 3320822,
+  "steps_x1": 14714424,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 57492
+  },
+  "par_fused": {
+   "body": 154.3,
+   "budget": 99.6,
+   "margin": -54.7,
+   "step_ms": 66.2,
+   "nonstep_ms": 88.1,
+   "breakeven_step_ns": 0.78,
+   "parts": {
+    "elim_step_l2_v6": 66.2,
+    "word_copy_chunk32_byte": 9.6,
+    "rand_hop_mlp_open_l2": 37.7,
+    "word_copy_le16": 8.4,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 4.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 198.1,
+   "budget": 173.2,
+   "margin": -24.9,
+   "step_ms": 66.2,
+   "nonstep_ms": 131.9,
+   "breakeven_step_ns": 2.81,
+   "parts": {
+    "elim_step_l2_v6": 66.2,
+    "word_copy_chunk32_byte": 9.6,
+    "rand_hop_mlp_open_l2": 37.7,
+    "word_copy_le16": 8.4,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 5.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 2,
+  "W_over_m": 0.125,
+  "W_x1": 3320822,
+  "steps_x1": 14714424,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 57492
+  },
+  "par_fused": {
+   "body": 448.8,
+   "budget": 90.61,
+   "margin": -358.2,
+   "step_ms": 264.9,
+   "nonstep_ms": 183.9,
+   "breakeven_step_ns": -6.34,
+   "parts": {
+    "elim_step_l3_v4d": 264.9,
+    "word_copy_le16": 16.1,
+    "rand_hop_mlp_open_l3": 128.5,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.6,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 4.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 492.6,
+   "budget": 159.89,
+   "margin": -332.7,
+   "step_ms": 264.9,
+   "nonstep_ms": 227.7,
+   "breakeven_step_ns": -4.61,
+   "parts": {
+    "elim_step_l3_v4d": 264.9,
+    "word_copy_le16": 16.1,
+    "rand_hop_mlp_open_l3": 128.5,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.6,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 5.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 2,
+  "W_over_m": 0.125,
+  "W_x1": 3320822,
+  "steps_x1": 14714424,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 57492
+  },
+  "par_fused": {
+   "body": 448.8,
+   "budget": 99.6,
+   "margin": -349.2,
+   "step_ms": 264.9,
+   "nonstep_ms": 183.9,
+   "breakeven_step_ns": -5.73,
+   "parts": {
+    "elim_step_l3_v4d": 264.9,
+    "word_copy_le16": 16.1,
+    "rand_hop_mlp_open_l3": 128.5,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.6,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 4.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 492.6,
+   "budget": 173.2,
+   "margin": -319.4,
+   "step_ms": 264.9,
+   "nonstep_ms": 227.7,
+   "breakeven_step_ns": -3.7,
+   "parts": {
+    "elim_step_l3_v4d": 264.9,
+    "word_copy_le16": 16.1,
+    "rand_hop_mlp_open_l3": 128.5,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.6,
+    "rand_hop_mlp_open_l2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.9,
+    "custom:residual chase W x chase_or_walk/hop": 5.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 3,
+  "W_over_m": 0.0625,
+  "W_x1": 1660305,
+  "steps_x1": 15854857,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 61948
+  },
+  "par_fused": {
+   "body": 157.2,
+   "budget": 90.61,
+   "margin": -66.6,
+   "step_ms": 71.3,
+   "nonstep_ms": 85.9,
+   "breakeven_step_ns": 0.3,
+   "parts": {
+    "elim_step_l2_v6": 71.3,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 39.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 200.7,
+   "budget": 159.89,
+   "margin": -40.8,
+   "step_ms": 71.3,
+   "nonstep_ms": 129.4,
+   "breakeven_step_ns": 1.93,
+   "parts": {
+    "elim_step_l2_v6": 71.3,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 39.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 3,
+  "W_over_m": 0.0625,
+  "W_x1": 1660305,
+  "steps_x1": 15854857,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 61948
+  },
+  "par_fused": {
+   "body": 157.2,
+   "budget": 99.6,
+   "margin": -57.6,
+   "step_ms": 71.3,
+   "nonstep_ms": 85.9,
+   "breakeven_step_ns": 0.87,
+   "parts": {
+    "elim_step_l2_v6": 71.3,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 39.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 200.7,
+   "budget": 173.2,
+   "margin": -27.5,
+   "step_ms": 71.3,
+   "nonstep_ms": 129.4,
+   "breakeven_step_ns": 2.77,
+   "parts": {
+    "elim_step_l2_v6": 71.3,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 39.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 3,
+  "W_over_m": 0.0625,
+  "W_x1": 1660305,
+  "steps_x1": 15854857,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 61948
+  },
+  "par_fused": {
+   "body": 470.3,
+   "budget": 90.61,
+   "margin": -379.7,
+   "step_ms": 285.4,
+   "nonstep_ms": 185.0,
+   "breakeven_step_ns": -5.95,
+   "parts": {
+    "elim_step_l3_v4d": 285.4,
+    "word_copy_le16": 16.5,
+    "rand_hop_mlp_open_l3": 133.0,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 513.9,
+   "budget": 159.89,
+   "margin": -354.0,
+   "step_ms": 285.4,
+   "nonstep_ms": 228.5,
+   "breakeven_step_ns": -4.33,
+   "parts": {
+    "elim_step_l3_v4d": 285.4,
+    "word_copy_le16": 16.5,
+    "rand_hop_mlp_open_l3": 133.0,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 3,
+  "W_over_m": 0.0625,
+  "W_x1": 1660305,
+  "steps_x1": 15854857,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 61948
+  },
+  "par_fused": {
+   "body": 470.3,
+   "budget": 99.6,
+   "margin": -370.7,
+   "step_ms": 285.4,
+   "nonstep_ms": 185.0,
+   "breakeven_step_ns": -5.38,
+   "parts": {
+    "elim_step_l3_v4d": 285.4,
+    "word_copy_le16": 16.5,
+    "rand_hop_mlp_open_l3": 133.0,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 513.9,
+   "budget": 173.2,
+   "margin": -340.7,
+   "step_ms": 285.4,
+   "nonstep_ms": 228.5,
+   "breakeven_step_ns": -3.49,
+   "parts": {
+    "elim_step_l3_v4d": 285.4,
+    "word_copy_le16": 16.5,
+    "rand_hop_mlp_open_l3": 133.0,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 2.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 4,
+  "W_over_m": 0.0312,
+  "W_x1": 830067,
+  "steps_x1": 16631092,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 64981
+  },
+  "par_fused": {
+   "body": 160.5,
+   "budget": 90.61,
+   "margin": -69.9,
+   "step_ms": 74.8,
+   "nonstep_ms": 85.7,
+   "breakeven_step_ns": 0.3,
+   "parts": {
+    "elim_step_l2_v6": 74.8,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 203.9,
+   "budget": 159.89,
+   "margin": -44.0,
+   "step_ms": 74.8,
+   "nonstep_ms": 129.1,
+   "breakeven_step_ns": 1.85,
+   "parts": {
+    "elim_step_l2_v6": 74.8,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 4,
+  "W_over_m": 0.0312,
+  "W_x1": 830067,
+  "steps_x1": 16631092,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 64981
+  },
+  "par_fused": {
+   "body": 160.5,
+   "budget": 99.6,
+   "margin": -60.9,
+   "step_ms": 74.8,
+   "nonstep_ms": 85.7,
+   "breakeven_step_ns": 0.84,
+   "parts": {
+    "elim_step_l2_v6": 74.8,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 203.9,
+   "budget": 173.2,
+   "margin": -30.7,
+   "step_ms": 74.8,
+   "nonstep_ms": 129.1,
+   "breakeven_step_ns": 2.65,
+   "parts": {
+    "elim_step_l2_v6": 74.8,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.3,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 4,
+  "W_over_m": 0.0312,
+  "W_x1": 830067,
+  "steps_x1": 16631092,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 64981
+  },
+  "par_fused": {
+   "body": 486.7,
+   "budget": 90.61,
+   "margin": -396.1,
+   "step_ms": 299.4,
+   "nonstep_ms": 187.4,
+   "breakeven_step_ns": -5.82,
+   "parts": {
+    "elim_step_l3_v4d": 299.4,
+    "word_copy_le16": 16.9,
+    "rand_hop_mlp_open_l3": 136.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 530.1,
+   "budget": 159.89,
+   "margin": -370.2,
+   "step_ms": 299.4,
+   "nonstep_ms": 230.7,
+   "breakeven_step_ns": -4.26,
+   "parts": {
+    "elim_step_l3_v4d": 299.4,
+    "word_copy_le16": 16.9,
+    "rand_hop_mlp_open_l3": 136.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 4,
+  "W_over_m": 0.0312,
+  "W_x1": 830067,
+  "steps_x1": 16631092,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 64981
+  },
+  "par_fused": {
+   "body": 486.7,
+   "budget": 99.6,
+   "margin": -387.1,
+   "step_ms": 299.4,
+   "nonstep_ms": 187.4,
+   "breakeven_step_ns": -5.28,
+   "parts": {
+    "elim_step_l3_v4d": 299.4,
+    "word_copy_le16": 16.9,
+    "rand_hop_mlp_open_l3": 136.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 530.1,
+   "budget": 173.2,
+   "margin": -356.9,
+   "step_ms": 299.4,
+   "nonstep_ms": 230.7,
+   "breakeven_step_ns": -3.46,
+   "parts": {
+    "elim_step_l3_v4d": 299.4,
+    "word_copy_le16": 16.9,
+    "rand_hop_mlp_open_l3": 136.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 1.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 5,
+  "W_over_m": 0.0156,
+  "W_x1": 414959,
+  "steps_x1": 16944891,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 66207
+  },
+  "par_fused": {
+   "body": 161.7,
+   "budget": 90.61,
+   "margin": -71.1,
+   "step_ms": 76.3,
+   "nonstep_ms": 85.5,
+   "breakeven_step_ns": 0.3,
+   "parts": {
+    "elim_step_l2_v6": 76.3,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.7,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.6,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 205.0,
+   "budget": 159.89,
+   "margin": -45.1,
+   "step_ms": 76.3,
+   "nonstep_ms": 128.8,
+   "breakeven_step_ns": 1.84,
+   "parts": {
+    "elim_step_l2_v6": 76.3,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.7,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 5,
+  "W_over_m": 0.0156,
+  "W_x1": 414959,
+  "steps_x1": 16944891,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 66207
+  },
+  "par_fused": {
+   "body": 161.7,
+   "budget": 99.6,
+   "margin": -62.1,
+   "step_ms": 76.3,
+   "nonstep_ms": 85.5,
+   "breakeven_step_ns": 0.83,
+   "parts": {
+    "elim_step_l2_v6": 76.3,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.7,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.6,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 205.0,
+   "budget": 173.2,
+   "margin": -31.8,
+   "step_ms": 76.3,
+   "nonstep_ms": 128.8,
+   "breakeven_step_ns": 2.62,
+   "parts": {
+    "elim_step_l2_v6": 76.3,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 40.7,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 5,
+  "W_over_m": 0.0156,
+  "W_x1": 414959,
+  "steps_x1": 16944891,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 66207
+  },
+  "par_fused": {
+   "body": 493.1,
+   "budget": 90.61,
+   "margin": -402.5,
+   "step_ms": 305.0,
+   "nonstep_ms": 188.1,
+   "breakeven_step_ns": -5.75,
+   "parts": {
+    "elim_step_l3_v4d": 305.0,
+    "word_copy_le16": 17.0,
+    "rand_hop_mlp_open_l3": 137.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.6,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 536.4,
+   "budget": 159.89,
+   "margin": -376.5,
+   "step_ms": 305.0,
+   "nonstep_ms": 231.4,
+   "breakeven_step_ns": -4.22,
+   "parts": {
+    "elim_step_l3_v4d": 305.0,
+    "word_copy_le16": 17.0,
+    "rand_hop_mlp_open_l3": 137.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 5,
+  "W_over_m": 0.0156,
+  "W_x1": 414959,
+  "steps_x1": 16944891,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 66207
+  },
+  "par_fused": {
+   "body": 493.1,
+   "budget": 99.6,
+   "margin": -393.5,
+   "step_ms": 305.0,
+   "nonstep_ms": 188.1,
+   "breakeven_step_ns": -5.22,
+   "parts": {
+    "elim_step_l3_v4d": 305.0,
+    "word_copy_le16": 17.0,
+    "rand_hop_mlp_open_l3": 137.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.6,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 536.4,
+   "budget": 173.2,
+   "margin": -363.2,
+   "step_ms": 305.0,
+   "nonstep_ms": 231.4,
+   "breakeven_step_ns": -3.43,
+   "parts": {
+    "elim_step_l3_v4d": 305.0,
+    "word_copy_le16": 17.0,
+    "rand_hop_mlp_open_l3": 137.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.5,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 6,
+  "W_over_m": 0.0,
+  "W_x1": 256,
+  "steps_x1": 17276735,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 67504
+  },
+  "par_fused": {
+   "body": 163.1,
+   "budget": 90.61,
+   "margin": -72.4,
+   "step_ms": 77.7,
+   "nonstep_ms": 85.3,
+   "breakeven_step_ns": 0.31,
+   "parts": {
+    "elim_step_l2_v6": 77.7,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 41.1,
+    "word_copy_le16": 8.1,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 206.3,
+   "budget": 159.89,
+   "margin": -46.4,
+   "step_ms": 77.7,
+   "nonstep_ms": 128.5,
+   "breakeven_step_ns": 1.82,
+   "parts": {
+    "elim_step_l2_v6": 77.7,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 41.1,
+    "word_copy_le16": 8.1,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 6,
+  "W_over_m": 0.0,
+  "W_x1": 256,
+  "steps_x1": 17276735,
+  "prices": "LB",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 67504
+  },
+  "par_fused": {
+   "body": 163.1,
+   "budget": 99.6,
+   "margin": -63.5,
+   "step_ms": 77.7,
+   "nonstep_ms": 85.3,
+   "breakeven_step_ns": 0.83,
+   "parts": {
+    "elim_step_l2_v6": 77.7,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 41.1,
+    "word_copy_le16": 8.1,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 206.3,
+   "budget": 173.2,
+   "margin": -33.1,
+   "step_ms": 77.7,
+   "nonstep_ms": 128.5,
+   "breakeven_step_ns": 2.59,
+   "parts": {
+    "elim_step_l2_v6": 77.7,
+    "word_copy_chunk32_byte": 9.9,
+    "rand_hop_mlp_open_l2": 41.1,
+    "word_copy_le16": 8.1,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 6,
+  "W_over_m": 0.0,
+  "W_x1": 256,
+  "steps_x1": 17276735,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 67504
+  },
+  "par_fused": {
+   "body": 499.8,
+   "budget": 90.61,
+   "margin": -409.2,
+   "step_ms": 311.0,
+   "nonstep_ms": 188.9,
+   "breakeven_step_ns": -5.69,
+   "parts": {
+    "elim_step_l3_v4d": 311.0,
+    "word_copy_le16": 17.1,
+    "rand_hop_mlp_open_l3": 138.9,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 543.1,
+   "budget": 159.89,
+   "margin": -383.2,
+   "step_ms": 311.0,
+   "nonstep_ms": 232.1,
+   "breakeven_step_ns": -4.18,
+   "parts": {
+    "elim_step_l3_v4d": 311.0,
+    "word_copy_le16": 17.1,
+    "rand_hop_mlp_open_l3": 138.9,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pir",
+  "cp": 6,
+  "W_over_m": 0.0,
+  "W_x1": 256,
+  "steps_x1": 17276735,
+  "prices": "REAL",
+  "hole": "ThinQ+Bands->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53368,
+   "per_block_rules": 67504
+  },
+  "par_fused": {
+   "body": 499.8,
+   "budget": 99.6,
+   "margin": -400.2,
+   "step_ms": 311.0,
+   "nonstep_ms": 188.9,
+   "breakeven_step_ns": -5.17,
+   "parts": {
+    "elim_step_l3_v4d": 311.0,
+    "word_copy_le16": 17.1,
+    "rand_hop_mlp_open_l3": 138.9,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 543.1,
+   "budget": 173.2,
+   "margin": -369.9,
+   "step_ms": 311.0,
+   "nonstep_ms": 232.1,
+   "breakeven_step_ns": -3.41,
+   "parts": {
+    "elim_step_l3_v4d": 311.0,
+    "word_copy_le16": 17.1,
+    "rand_hop_mlp_open_l3": 138.9,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 10.5,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 0,
+  "W_over_m": 0.5,
+  "W_x1": 13283033,
+  "steps_x1": 7560778,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 29542
+  },
+  "par_fused": {
+   "body": 128.6,
+   "budget": 90.61,
+   "margin": -38.0,
+   "step_ms": 34.0,
+   "nonstep_ms": 94.6,
+   "breakeven_step_ns": -0.53,
+   "parts": {
+    "elim_step_l2_v6": 34.0,
+    "word_copy_chunk32_byte": 9.4,
+    "rand_hop_mlp_open_l2": 28.3,
+    "word_copy_le16": 9.9,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.4,
+    "custom:residual chase W x chase_or_walk/hop": 19.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 174.1,
+   "budget": 159.89,
+   "margin": -14.2,
+   "step_ms": 34.0,
+   "nonstep_ms": 140.1,
+   "breakeven_step_ns": 2.62,
+   "parts": {
+    "elim_step_l2_v6": 34.0,
+    "word_copy_chunk32_byte": 9.4,
+    "rand_hop_mlp_open_l2": 28.3,
+    "word_copy_le16": 9.9,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.4,
+    "custom:residual chase W x chase_or_walk/hop": 21.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 0,
+  "W_over_m": 0.5,
+  "W_x1": 13283033,
+  "steps_x1": 7560778,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 29542
+  },
+  "par_fused": {
+   "body": 302.8,
+   "budget": 90.61,
+   "margin": -212.2,
+   "step_ms": 136.1,
+   "nonstep_ms": 166.7,
+   "breakeven_step_ns": -10.07,
+   "parts": {
+    "elim_step_l3_v4d": 136.1,
+    "word_copy_le16": 13.8,
+    "rand_hop_mlp_open_l3": 97.5,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 7.8,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.4,
+    "custom:residual chase W x chase_or_walk/hop": 19.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 348.3,
+   "budget": 159.89,
+   "margin": -188.4,
+   "step_ms": 136.1,
+   "nonstep_ms": 212.2,
+   "breakeven_step_ns": -6.92,
+   "parts": {
+    "elim_step_l3_v4d": 136.1,
+    "word_copy_le16": 13.8,
+    "rand_hop_mlp_open_l3": 97.5,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 7.8,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 12.4,
+    "custom:residual chase W x chase_or_walk/hop": 21.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 1,
+  "W_over_m": 0.25,
+  "W_x1": 6641474,
+  "steps_x1": 12087425,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 47228
+  },
+  "par_fused": {
+   "body": 144.0,
+   "budget": 90.61,
+   "margin": -53.4,
+   "step_ms": 54.4,
+   "nonstep_ms": 89.6,
+   "breakeven_step_ns": 0.09,
+   "parts": {
+    "elim_step_l2_v6": 54.4,
+    "word_copy_chunk32_byte": 9.5,
+    "rand_hop_mlp_open_l2": 34.3,
+    "word_copy_le16": 8.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.8,
+    "custom:residual chase W x chase_or_walk/hop": 9.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 188.3,
+   "budget": 159.89,
+   "margin": -28.4,
+   "step_ms": 54.4,
+   "nonstep_ms": 133.9,
+   "breakeven_step_ns": 2.15,
+   "parts": {
+    "elim_step_l2_v6": 54.4,
+    "word_copy_chunk32_byte": 9.5,
+    "rand_hop_mlp_open_l2": 34.3,
+    "word_copy_le16": 8.8,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.8,
+    "custom:residual chase W x chase_or_walk/hop": 10.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 1,
+  "W_over_m": 0.25,
+  "W_x1": 6641474,
+  "steps_x1": 12087425,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 47228
+  },
+  "par_fused": {
+   "body": 394.5,
+   "budget": 90.61,
+   "margin": -303.9,
+   "step_ms": 217.6,
+   "nonstep_ms": 177.0,
+   "breakeven_step_ns": -7.14,
+   "parts": {
+    "elim_step_l3_v4d": 217.6,
+    "word_copy_le16": 15.1,
+    "rand_hop_mlp_open_l3": 117.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 7.0,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.8,
+    "custom:residual chase W x chase_or_walk/hop": 9.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 438.9,
+   "budget": 159.89,
+   "margin": -279.0,
+   "step_ms": 217.6,
+   "nonstep_ms": 221.3,
+   "breakeven_step_ns": -5.08,
+   "parts": {
+    "elim_step_l3_v4d": 217.6,
+    "word_copy_le16": 15.1,
+    "rand_hop_mlp_open_l3": 117.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 7.0,
+    "rand_hop_mlp_open_l2": 0.6,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.8,
+    "custom:residual chase W x chase_or_walk/hop": 10.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 2,
+  "W_over_m": 0.125,
+  "W_x1": 3320566,
+  "steps_x1": 14466037,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 56522
+  },
+  "par_fused": {
+   "body": 152.6,
+   "budget": 90.61,
+   "margin": -62.0,
+   "step_ms": 65.1,
+   "nonstep_ms": 87.5,
+   "breakeven_step_ns": 0.22,
+   "parts": {
+    "elim_step_l2_v6": 65.1,
+    "word_copy_chunk32_byte": 9.6,
+    "rand_hop_mlp_open_l2": 37.5,
+    "word_copy_le16": 8.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 4.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 196.4,
+   "budget": 159.89,
+   "margin": -36.5,
+   "step_ms": 65.1,
+   "nonstep_ms": 131.3,
+   "breakeven_step_ns": 1.98,
+   "parts": {
+    "elim_step_l2_v6": 65.1,
+    "word_copy_chunk32_byte": 9.6,
+    "rand_hop_mlp_open_l2": 37.5,
+    "word_copy_le16": 8.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 5.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 2,
+  "W_over_m": 0.125,
+  "W_x1": 3320566,
+  "steps_x1": 14466037,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 56522
+  },
+  "par_fused": {
+   "body": 442.6,
+   "budget": 90.61,
+   "margin": -352.0,
+   "step_ms": 260.4,
+   "nonstep_ms": 182.2,
+   "breakeven_step_ns": -6.33,
+   "parts": {
+    "elim_step_l3_v4d": 260.4,
+    "word_copy_le16": 15.8,
+    "rand_hop_mlp_open_l3": 127.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.7,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 4.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 486.4,
+   "budget": 159.89,
+   "margin": -326.5,
+   "step_ms": 260.4,
+   "nonstep_ms": 226.0,
+   "breakeven_step_ns": -4.57,
+   "parts": {
+    "elim_step_l3_v4d": 260.4,
+    "word_copy_le16": 15.8,
+    "rand_hop_mlp_open_l3": 127.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.7,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 5.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 3,
+  "W_over_m": 0.0625,
+  "W_x1": 1660369,
+  "steps_x1": 15933088,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 62254
+  },
+  "par_fused": {
+   "body": 158.7,
+   "budget": 90.61,
+   "margin": -68.1,
+   "step_ms": 71.7,
+   "nonstep_ms": 87.0,
+   "breakeven_step_ns": 0.23,
+   "parts": {
+    "elim_step_l2_v6": 71.7,
+    "word_copy_chunk32_byte": 9.7,
+    "rand_hop_mlp_open_l2": 39.4,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 2.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 202.2,
+   "budget": 159.89,
+   "margin": -42.3,
+   "step_ms": 71.7,
+   "nonstep_ms": 130.5,
+   "breakeven_step_ns": 1.84,
+   "parts": {
+    "elim_step_l2_v6": 71.7,
+    "word_copy_chunk32_byte": 9.7,
+    "rand_hop_mlp_open_l2": 39.4,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 2.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 3,
+  "W_over_m": 0.0625,
+  "W_x1": 1660369,
+  "steps_x1": 15933088,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 62254
+  },
+  "par_fused": {
+   "body": 473.4,
+   "budget": 90.61,
+   "margin": -382.8,
+   "step_ms": 286.8,
+   "nonstep_ms": 186.6,
+   "breakeven_step_ns": -6.02,
+   "parts": {
+    "elim_step_l3_v4d": 286.8,
+    "word_copy_le16": 16.5,
+    "rand_hop_mlp_open_l3": 133.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 2.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 516.9,
+   "budget": 159.89,
+   "margin": -357.0,
+   "step_ms": 286.8,
+   "nonstep_ms": 230.1,
+   "breakeven_step_ns": -4.4,
+   "parts": {
+    "elim_step_l3_v4d": 286.8,
+    "word_copy_le16": 16.5,
+    "rand_hop_mlp_open_l3": 133.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 2.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 4,
+  "W_over_m": 0.0312,
+  "W_x1": 830131,
+  "steps_x1": 16662764,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 65105
+  },
+  "par_fused": {
+   "body": 161.8,
+   "budget": 90.61,
+   "margin": -71.2,
+   "step_ms": 75.0,
+   "nonstep_ms": 86.8,
+   "breakeven_step_ns": 0.23,
+   "parts": {
+    "elim_step_l2_v6": 75.0,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 40.4,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 205.1,
+   "budget": 159.89,
+   "margin": -45.2,
+   "step_ms": 75.0,
+   "nonstep_ms": 130.1,
+   "breakeven_step_ns": 1.79,
+   "parts": {
+    "elim_step_l2_v6": 75.0,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 40.4,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 1.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 4,
+  "W_over_m": 0.0312,
+  "W_x1": 830131,
+  "steps_x1": 16662764,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 65105
+  },
+  "par_fused": {
+   "body": 488.5,
+   "budget": 90.61,
+   "margin": -397.9,
+   "step_ms": 299.9,
+   "nonstep_ms": 188.6,
+   "breakeven_step_ns": -5.88,
+   "parts": {
+    "elim_step_l3_v4d": 299.9,
+    "word_copy_le16": 16.9,
+    "rand_hop_mlp_open_l3": 136.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 531.9,
+   "budget": 159.89,
+   "margin": -372.0,
+   "step_ms": 299.9,
+   "nonstep_ms": 232.0,
+   "breakeven_step_ns": -4.33,
+   "parts": {
+    "elim_step_l3_v4d": 299.9,
+    "word_copy_le16": 16.9,
+    "rand_hop_mlp_open_l3": 136.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.4,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 1.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 5,
+  "W_over_m": 0.0156,
+  "W_x1": 414852,
+  "steps_x1": 17045986,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 66602
+  },
+  "par_fused": {
+   "body": 163.4,
+   "budget": 90.61,
+   "margin": -72.8,
+   "step_ms": 76.7,
+   "nonstep_ms": 86.7,
+   "breakeven_step_ns": 0.23,
+   "parts": {
+    "elim_step_l2_v6": 76.7,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 40.9,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.6,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 206.7,
+   "budget": 159.89,
+   "margin": -46.8,
+   "step_ms": 76.7,
+   "nonstep_ms": 130.0,
+   "breakeven_step_ns": 1.75,
+   "parts": {
+    "elim_step_l2_v6": 76.7,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 40.9,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 5,
+  "W_over_m": 0.0156,
+  "W_x1": 414852,
+  "steps_x1": 17045986,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 66602
+  },
+  "par_fused": {
+   "body": 496.6,
+   "budget": 90.61,
+   "margin": -406.0,
+   "step_ms": 306.8,
+   "nonstep_ms": 189.8,
+   "breakeven_step_ns": -5.82,
+   "parts": {
+    "elim_step_l3_v4d": 306.8,
+    "word_copy_le16": 17.1,
+    "rand_hop_mlp_open_l3": 138.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 6.3,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.6,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 539.9,
+   "budget": 159.89,
+   "margin": -380.0,
+   "step_ms": 306.8,
+   "nonstep_ms": 233.1,
+   "breakeven_step_ns": -4.29,
+   "parts": {
+    "elim_step_l3_v4d": 306.8,
+    "word_copy_le16": 17.1,
+    "rand_hop_mlp_open_l3": 138.3,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 6.3,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.7,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 6,
+  "W_over_m": 0.0,
+  "W_x1": 256,
+  "steps_x1": 17383482,
+  "prices": "LB",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 67921
+  },
+  "par_fused": {
+   "body": 164.8,
+   "budget": 90.61,
+   "margin": -74.2,
+   "step_ms": 78.2,
+   "nonstep_ms": 86.6,
+   "breakeven_step_ns": 0.23,
+   "parts": {
+    "elim_step_l2_v6": 78.2,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 41.4,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 208.0,
+   "budget": 159.89,
+   "margin": -48.1,
+   "step_ms": 78.2,
+   "nonstep_ms": 129.8,
+   "breakeven_step_ns": 1.73,
+   "parts": {
+    "elim_step_l2_v6": 78.2,
+    "word_copy_chunk32_byte": 9.8,
+    "rand_hop_mlp_open_l2": 41.4,
+    "word_copy_le16": 8.2,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "pii",
+  "cp": 6,
+  "W_over_m": 0.0,
+  "W_x1": 256,
+  "steps_x1": 17383482,
+  "prices": "REAL",
+  "hole": "Links->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 53636,
+   "per_block_rules": 67921
+  },
+  "par_fused": {
+   "body": 503.5,
+   "budget": 90.61,
+   "margin": -412.9,
+   "step_ms": 312.9,
+   "nonstep_ms": 190.6,
+   "breakeven_step_ns": -5.75,
+   "parts": {
+    "elim_step_l3_v4d": 312.9,
+    "word_copy_le16": 17.2,
+    "rand_hop_mlp_open_l3": 139.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 6.3,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 546.7,
+   "budget": 159.89,
+   "margin": -386.8,
+   "step_ms": 312.9,
+   "nonstep_ms": 233.8,
+   "breakeven_step_ns": -4.25,
+   "parts": {
+    "elim_step_l3_v4d": 312.9,
+    "word_copy_le16": 17.2,
+    "rand_hop_mlp_open_l3": 139.6,
+    "word_copy_le32_avx2": 0.1,
+    "word_copy_le64_avx2": 0.3,
+    "word_copy_chunk32_byte": 6.3,
+    "rand_hop_mlp_open_l2": 0.3,
+    "seq_read_l1l2_byte": 0.6,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 11.6,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 0,
+  "W_over_m": 4.3234,
+  "W_x1": 119550056,
+  "steps_x1": 2869638,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": true,
+   "per_block_pieces": 56842,
+   "per_block_rules": 10773
+  },
+  "par_fused": {
+   "body": 296.1,
+   "budget": 180.85,
+   "margin": -115.2,
+   "step_ms": 12.9,
+   "nonstep_ms": 283.2,
+   "breakeven_step_ns": -35.65,
+   "parts": {
+    "elim_step_l2_v6": 12.9,
+    "word_copy_chunk32_byte": 16.8,
+    "rand_hop_mlp_open_l2": 3.8,
+    "word_copy_le16": 63.7,
+    "word_copy_le32_avx2": 0.0,
+    "word_copy_le64_avx2": 0.0,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 171.3,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 359.9,
+   "budget": 260.99,
+   "margin": -98.9,
+   "step_ms": 12.9,
+   "nonstep_ms": 346.9,
+   "breakeven_step_ns": -29.95,
+   "parts": {
+    "elim_step_l2_v6": 12.9,
+    "word_copy_chunk32_byte": 16.8,
+    "rand_hop_mlp_open_l2": 3.8,
+    "word_copy_le16": 63.7,
+    "word_copy_le32_avx2": 0.0,
+    "word_copy_le64_avx2": 0.0,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 191.9,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 0,
+  "W_over_m": 4.3234,
+  "W_x1": 119550056,
+  "steps_x1": 2869638,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": true,
+   "per_block_pieces": 56842,
+   "per_block_rules": 10773
+  },
+  "par_fused": {
+   "body": 460.3,
+   "budget": 180.85,
+   "margin": -279.5,
+   "step_ms": 51.7,
+   "nonstep_ms": 408.7,
+   "breakeven_step_ns": -79.39,
+   "parts": {
+    "elim_step_l3_v4d": 51.7,
+    "word_copy_le16": 65.1,
+    "rand_hop_mlp_open_l2": 14.9,
+    "word_copy_le32_avx2": 0.0,
+    "word_copy_le64_avx2": 0.0,
+    "word_copy_chunk32_byte": 16.3,
+    "rand_hop_mlp_open_l3": 93.2,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 171.3,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 525.2,
+   "budget": 260.99,
+   "margin": -264.2,
+   "step_ms": 51.7,
+   "nonstep_ms": 473.6,
+   "breakeven_step_ns": -74.08,
+   "parts": {
+    "elim_step_l3_v4d": 51.7,
+    "word_copy_le16": 65.1,
+    "rand_hop_mlp_open_l2": 14.9,
+    "word_copy_le32_avx2": 0.0,
+    "word_copy_le64_avx2": 0.0,
+    "word_copy_chunk32_byte": 16.3,
+    "rand_hop_mlp_open_l3": 93.2,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 191.9,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 1,
+  "W_over_m": 0.9974,
+  "W_x1": 27580541,
+  "steps_x1": 20388387,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 76539
+  },
+  "par_fused": {
+   "body": 219.4,
+   "budget": 180.85,
+   "margin": -38.6,
+   "step_ms": 91.7,
+   "nonstep_ms": 127.7,
+   "breakeven_step_ns": 2.61,
+   "parts": {
+    "elim_step_l2_v6": 91.7,
+    "word_copy_chunk32_byte": 7.9,
+    "rand_hop_mlp_open_l2": 27.1,
+    "word_copy_le16": 23.9,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 0.7,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 39.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 267.4,
+   "budget": 260.99,
+   "margin": -6.4,
+   "step_ms": 91.7,
+   "nonstep_ms": 175.6,
+   "breakeven_step_ns": 4.19,
+   "parts": {
+    "elim_step_l2_v6": 91.7,
+    "word_copy_chunk32_byte": 7.9,
+    "rand_hop_mlp_open_l2": 27.1,
+    "word_copy_le16": 23.9,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 0.7,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 44.3,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 1,
+  "W_over_m": 0.9974,
+  "W_x1": 27580541,
+  "steps_x1": 20388387,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 76539
+  },
+  "par_fused": {
+   "body": 676.9,
+   "budget": 180.85,
+   "margin": -496.1,
+   "step_ms": 367.0,
+   "nonstep_ms": 309.9,
+   "breakeven_step_ns": -6.33,
+   "parts": {
+    "elim_step_l3_v4d": 367.0,
+    "word_copy_le16": 34.5,
+    "rand_hop_mlp_open_l3": 172.5,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 0.7,
+    "word_copy_chunk32_byte": 3.8,
+    "rand_hop_mlp_open_l2": 10.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 39.5,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 726.0,
+   "budget": 260.99,
+   "margin": -465.0,
+   "step_ms": 367.0,
+   "nonstep_ms": 359.0,
+   "breakeven_step_ns": -4.81,
+   "parts": {
+    "elim_step_l3_v4d": 367.0,
+    "word_copy_le16": 34.5,
+    "rand_hop_mlp_open_l3": 172.5,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 0.7,
+    "word_copy_chunk32_byte": 3.8,
+    "rand_hop_mlp_open_l2": 10.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 44.3,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 2,
+  "W_over_m": 0.499,
+  "W_x1": 13799450,
+  "steps_x1": 22151996,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 83160
+  },
+  "par_fused": {
+   "body": 202.9,
+   "budget": 180.85,
+   "margin": -22.0,
+   "step_ms": 99.7,
+   "nonstep_ms": 103.2,
+   "breakeven_step_ns": 3.51,
+   "parts": {
+    "elim_step_l2_v6": 99.7,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 29.5,
+    "word_copy_le16": 16.5,
+    "word_copy_le32_avx2": 2.0,
+    "word_copy_le64_avx2": 1.5,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 19.8,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 248.5,
+   "budget": 260.99,
+   "margin": 12.5,
+   "step_ms": 99.7,
+   "nonstep_ms": 148.8,
+   "breakeven_step_ns": 5.07,
+   "parts": {
+    "elim_step_l2_v6": 99.7,
+    "word_copy_chunk32_byte": 6.4,
+    "rand_hop_mlp_open_l2": 29.5,
+    "word_copy_le16": 16.5,
+    "word_copy_le32_avx2": 2.0,
+    "word_copy_le64_avx2": 1.5,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 22.1,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 2,
+  "W_over_m": 0.499,
+  "W_x1": 13799450,
+  "steps_x1": 22151996,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 83160
+  },
+  "par_fused": {
+   "body": 648.7,
+   "budget": 180.85,
+   "margin": -467.8,
+   "step_ms": 398.7,
+   "nonstep_ms": 249.9,
+   "breakeven_step_ns": -3.12,
+   "parts": {
+    "elim_step_l3_v4d": 398.7,
+    "word_copy_le16": 28.0,
+    "rand_hop_mlp_open_l3": 142.9,
+    "word_copy_le32_avx2": 2.0,
+    "word_copy_le64_avx2": 1.5,
+    "word_copy_chunk32_byte": 1.9,
+    "rand_hop_mlp_open_l2": 6.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 19.8,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 695.4,
+   "budget": 260.99,
+   "margin": -434.4,
+   "step_ms": 398.7,
+   "nonstep_ms": 296.7,
+   "breakeven_step_ns": -1.61,
+   "parts": {
+    "elim_step_l3_v4d": 398.7,
+    "word_copy_le16": 28.0,
+    "rand_hop_mlp_open_l3": 142.9,
+    "word_copy_le32_avx2": 2.0,
+    "word_copy_le64_avx2": 1.5,
+    "word_copy_chunk32_byte": 1.9,
+    "rand_hop_mlp_open_l2": 6.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 22.1,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 3,
+  "W_over_m": 0.2494,
+  "W_x1": 6895474,
+  "steps_x1": 23749873,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 89158
+  },
+  "par_fused": {
+   "body": 199.5,
+   "budget": 180.85,
+   "margin": -18.7,
+   "step_ms": 106.9,
+   "nonstep_ms": 92.6,
+   "breakeven_step_ns": 3.71,
+   "parts": {
+    "elim_step_l2_v6": 106.9,
+    "word_copy_chunk32_byte": 6.3,
+    "rand_hop_mlp_open_l2": 31.6,
+    "word_copy_le16": 13.9,
+    "word_copy_le32_avx2": 1.4,
+    "word_copy_le64_avx2": 2.1,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 9.9,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 243.9,
+   "budget": 260.99,
+   "margin": 17.1,
+   "step_ms": 106.9,
+   "nonstep_ms": 137.1,
+   "breakeven_step_ns": 5.22,
+   "parts": {
+    "elim_step_l2_v6": 106.9,
+    "word_copy_chunk32_byte": 6.3,
+    "rand_hop_mlp_open_l2": 31.6,
+    "word_copy_le16": 13.9,
+    "word_copy_le32_avx2": 1.4,
+    "word_copy_le64_avx2": 2.1,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 11.1,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 3,
+  "W_over_m": 0.2494,
+  "W_x1": 6895474,
+  "steps_x1": 23749873,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 89158
+  },
+  "par_fused": {
+   "body": 654.2,
+   "budget": 180.85,
+   "margin": -473.3,
+   "step_ms": 427.5,
+   "nonstep_ms": 226.7,
+   "breakeven_step_ns": -1.93,
+   "parts": {
+    "elim_step_l3_v4d": 427.5,
+    "word_copy_le16": 26.2,
+    "rand_hop_mlp_open_l3": 133.6,
+    "word_copy_le32_avx2": 1.4,
+    "word_copy_le64_avx2": 2.1,
+    "word_copy_chunk32_byte": 1.5,
+    "rand_hop_mlp_open_l2": 4.2,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 9.9,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 699.7,
+   "budget": 260.99,
+   "margin": -438.7,
+   "step_ms": 427.5,
+   "nonstep_ms": 272.2,
+   "breakeven_step_ns": -0.47,
+   "parts": {
+    "elim_step_l3_v4d": 427.5,
+    "word_copy_le16": 26.2,
+    "rand_hop_mlp_open_l3": 133.6,
+    "word_copy_le32_avx2": 1.4,
+    "word_copy_le64_avx2": 2.1,
+    "word_copy_chunk32_byte": 1.5,
+    "rand_hop_mlp_open_l2": 4.2,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 11.1,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 4,
+  "W_over_m": 0.1249,
+  "W_x1": 3454496,
+  "steps_x1": 25128430,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 94333
+  },
+  "par_fused": {
+   "body": 201.6,
+   "budget": 180.85,
+   "margin": -20.7,
+   "step_ms": 113.1,
+   "nonstep_ms": 88.5,
+   "breakeven_step_ns": 3.68,
+   "parts": {
+    "elim_step_l2_v6": 113.1,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 33.4,
+    "word_copy_le16": 13.2,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.9,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 5.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 245.4,
+   "budget": 260.99,
+   "margin": 15.6,
+   "step_ms": 113.1,
+   "nonstep_ms": 132.3,
+   "breakeven_step_ns": 5.12,
+   "parts": {
+    "elim_step_l2_v6": 113.1,
+    "word_copy_chunk32_byte": 6.5,
+    "rand_hop_mlp_open_l2": 33.4,
+    "word_copy_le16": 13.2,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.9,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 5.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 4,
+  "W_over_m": 0.1249,
+  "W_x1": 3454496,
+  "steps_x1": 25128430,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 94333
+  },
+  "par_fused": {
+   "body": 672.6,
+   "budget": 180.85,
+   "margin": -491.8,
+   "step_ms": 452.3,
+   "nonstep_ms": 220.3,
+   "breakeven_step_ns": -1.57,
+   "parts": {
+    "elim_step_l3_v4d": 452.3,
+    "word_copy_le16": 26.2,
+    "rand_hop_mlp_open_l3": 133.5,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.9,
+    "word_copy_chunk32_byte": 1.4,
+    "rand_hop_mlp_open_l2": 3.5,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 5.0,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 717.6,
+   "budget": 260.99,
+   "margin": -456.6,
+   "step_ms": 452.3,
+   "nonstep_ms": 265.3,
+   "breakeven_step_ns": -0.17,
+   "parts": {
+    "elim_step_l3_v4d": 452.3,
+    "word_copy_le16": 26.2,
+    "rand_hop_mlp_open_l3": 133.5,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.9,
+    "word_copy_chunk32_byte": 1.4,
+    "rand_hop_mlp_open_l2": 3.5,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 5.5,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 5,
+  "W_over_m": 0.0625,
+  "W_x1": 1727781,
+  "steps_x1": 26518287,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 99551
+  },
+  "par_fused": {
+   "body": 207.1,
+   "budget": 180.85,
+   "margin": -26.3,
+   "step_ms": 119.3,
+   "nonstep_ms": 87.8,
+   "breakeven_step_ns": 3.51,
+   "parts": {
+    "elim_step_l2_v6": 119.3,
+    "word_copy_chunk32_byte": 6.8,
+    "rand_hop_mlp_open_l2": 35.3,
+    "word_copy_le16": 13.2,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.7,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 2.5,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 250.7,
+   "budget": 260.99,
+   "margin": 10.3,
+   "step_ms": 119.3,
+   "nonstep_ms": 131.3,
+   "breakeven_step_ns": 4.89,
+   "parts": {
+    "elim_step_l2_v6": 119.3,
+    "word_copy_chunk32_byte": 6.8,
+    "rand_hop_mlp_open_l2": 35.3,
+    "word_copy_le16": 13.2,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.7,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 2.8,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 5,
+  "W_over_m": 0.0625,
+  "W_x1": 1727781,
+  "steps_x1": 26518287,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 99551
+  },
+  "par_fused": {
+   "body": 700.7,
+   "budget": 180.85,
+   "margin": -519.8,
+   "step_ms": 477.3,
+   "nonstep_ms": 223.4,
+   "breakeven_step_ns": -1.6,
+   "parts": {
+    "elim_step_l3_v4d": 477.3,
+    "word_copy_le16": 26.9,
+    "rand_hop_mlp_open_l3": 138.7,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.7,
+    "word_copy_chunk32_byte": 1.4,
+    "rand_hop_mlp_open_l2": 3.3,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 2.5,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 745.3,
+   "budget": 260.99,
+   "margin": -484.3,
+   "step_ms": 477.3,
+   "nonstep_ms": 268.0,
+   "breakeven_step_ns": -0.26,
+   "parts": {
+    "elim_step_l3_v4d": 477.3,
+    "word_copy_le16": 26.9,
+    "rand_hop_mlp_open_l3": 138.7,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.7,
+    "word_copy_chunk32_byte": 1.4,
+    "rand_hop_mlp_open_l2": 3.3,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 2.8,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 6,
+  "W_over_m": 0.0312,
+  "W_x1": 863913,
+  "steps_x1": 27208587,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 102142
+  },
+  "par_fused": {
+   "body": 209.9,
+   "budget": 180.85,
+   "margin": -29.0,
+   "step_ms": 122.4,
+   "nonstep_ms": 87.5,
+   "breakeven_step_ns": 3.43,
+   "parts": {
+    "elim_step_l2_v6": 122.4,
+    "word_copy_chunk32_byte": 6.8,
+    "rand_hop_mlp_open_l2": 36.2,
+    "word_copy_le16": 13.1,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.7,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 253.3,
+   "budget": 260.99,
+   "margin": 7.7,
+   "step_ms": 122.4,
+   "nonstep_ms": 130.8,
+   "breakeven_step_ns": 4.78,
+   "parts": {
+    "elim_step_l2_v6": 122.4,
+    "word_copy_chunk32_byte": 6.8,
+    "rand_hop_mlp_open_l2": 36.2,
+    "word_copy_le16": 13.1,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.7,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 1.4,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 6,
+  "W_over_m": 0.0312,
+  "W_x1": 863913,
+  "steps_x1": 27208587,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 102142
+  },
+  "par_fused": {
+   "body": 714.7,
+   "budget": 180.85,
+   "margin": -533.8,
+   "step_ms": 489.8,
+   "nonstep_ms": 224.9,
+   "breakeven_step_ns": -1.62,
+   "parts": {
+    "elim_step_l3_v4d": 489.8,
+    "word_copy_le16": 27.2,
+    "rand_hop_mlp_open_l3": 141.4,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.7,
+    "word_copy_chunk32_byte": 1.3,
+    "rand_hop_mlp_open_l2": 3.3,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 1.2,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 759.2,
+   "budget": 260.99,
+   "margin": -498.2,
+   "step_ms": 489.8,
+   "nonstep_ms": 269.4,
+   "breakeven_step_ns": -0.31,
+   "parts": {
+    "elim_step_l3_v4d": 489.8,
+    "word_copy_le16": 27.2,
+    "rand_hop_mlp_open_l3": 141.4,
+    "word_copy_le32_avx2": 1.0,
+    "word_copy_le64_avx2": 1.7,
+    "word_copy_chunk32_byte": 1.3,
+    "rand_hop_mlp_open_l2": 3.3,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 1.4,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 7,
+  "W_over_m": 0.0,
+  "W_x1": 266,
+  "steps_x1": 27805476,
+  "prices": "LB",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 104383
+  },
+  "par_fused": {
+   "body": 212.1,
+   "budget": 180.85,
+   "margin": -31.2,
+   "step_ms": 125.1,
+   "nonstep_ms": 86.9,
+   "breakeven_step_ns": 3.38,
+   "parts": {
+    "elim_step_l2_v6": 125.1,
+    "word_copy_chunk32_byte": 6.9,
+    "rand_hop_mlp_open_l2": 37.0,
+    "word_copy_le16": 13.0,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.6,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 255.3,
+   "budget": 260.99,
+   "margin": 5.7,
+   "step_ms": 125.1,
+   "nonstep_ms": 130.2,
+   "breakeven_step_ns": 4.71,
+   "parts": {
+    "elim_step_l2_v6": 125.1,
+    "word_copy_chunk32_byte": 6.9,
+    "rand_hop_mlp_open_l2": 37.0,
+    "word_copy_le16": 13.0,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.6,
+    "pass1_thin_run": 13.0,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ },
+ {
+  "mode": "psi",
+  "cp": 7,
+  "W_over_m": 0.0,
+  "W_x1": 266,
+  "steps_x1": 27805476,
+  "prices": "REAL",
+  "hole": "Runs->Output",
+  "info": {
+   "arena_l2": false,
+   "rules_l2": false,
+   "per_block_pieces": 56842,
+   "per_block_rules": 104383
+  },
+  "par_fused": {
+   "body": 725.6,
+   "budget": 180.85,
+   "margin": -544.7,
+   "step_ms": 500.5,
+   "nonstep_ms": 225.1,
+   "breakeven_step_ns": -1.59,
+   "parts": {
+    "elim_step_l3_v4d": 500.5,
+    "word_copy_le16": 27.4,
+    "rand_hop_mlp_open_l3": 142.5,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.6,
+    "word_copy_chunk32_byte": 1.3,
+    "rand_hop_mlp_open_l2": 3.4,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 33.4,
+    "custom:settle_rle1_crc_fused (0.24 x spell_settle 60.427)": 14.5
+   }
+  },
+  "direct": {
+   "body": 769.9,
+   "budget": 260.99,
+   "margin": -508.9,
+   "step_ms": 500.5,
+   "nonstep_ms": 269.4,
+   "breakeven_step_ns": -0.3,
+   "parts": {
+    "elim_step_l3_v4d": 500.5,
+    "word_copy_le16": 27.4,
+    "rand_hop_mlp_open_l3": 142.5,
+    "word_copy_le32_avx2": 0.9,
+    "word_copy_le64_avx2": 1.6,
+    "word_copy_chunk32_byte": 1.3,
+    "rand_hop_mlp_open_l2": 3.4,
+    "custom:terminal long leaves x long visit 9.43 ns (release-prices.json:43)": 0.0,
+    "custom:residual chase W x chase_or_walk/hop": 0.0,
+    "custom:acquisition = pass1 stage (per-run class + per-byte order)": 34.5,
+    "custom:settle rle1 3.628 + crc 12.752 (direct stages)": 16.4,
+    "custom:first_touch_floor": 41.3
+   }
+  }
+ }
+]

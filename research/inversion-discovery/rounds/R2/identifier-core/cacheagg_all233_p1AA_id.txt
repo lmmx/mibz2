@@ -1,0 +1,15 @@
+blocks 233 rule p1AA_id  m 26,567,581  K 17,409,699  line accesses/row 2.316
+| layout | class | visits | load miss 32K | load miss 256K | access miss 32K | access miss 256K | model ns/hop (10T) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| open | K | 17,409,699 | 0.899 | 0.336 | 0.388 | 0.145 | 1.379 |
+| open | N | 9,157,882 | 0.848 | 0.313 | 0.366 | 0.135 | 1.334 |
+| open | all | 26,567,581 | 0.881 | 0.328 | 0.380 | 0.142 | 1.364 |
+| split4 | K | 17,409,699 | 0.898 | 0.335 | 0.388 | 0.145 | 1.378 |
+| split4 | N | 9,157,882 | 0.846 | 0.314 | 0.365 | 0.135 | 1.334 |
+| split4 | all | 26,567,581 | 0.880 | 0.328 | 0.380 | 0.142 | 1.362 |
+| split3 | K | 17,409,699 | 0.871 | 0.215 | 0.376 | 0.093 | 1.208 |
+| split3 | N | 9,157,882 | 0.844 | 0.273 | 0.365 | 0.118 | 1.278 |
+| split3 | all | 26,567,581 | 0.862 | 0.235 | 0.372 | 0.101 | 1.232 |
+projector (same blocks): access miss 32K 0.376, 256K 0.150 -> 1.386 ns/hop; cost map chase stage 1.390 (10T), pf 1.433
+delta split4 - open: -0.0012 ns/visit -> -0.031 ms on these blocks; x1-scaled by m: -0.03 ms
+delta split3 - open: -0.1313 ns/visit -> -3.487 ms on these blocks; x1-scaled by m: -3.49 ms

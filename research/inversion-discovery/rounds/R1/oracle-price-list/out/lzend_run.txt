@@ -1,0 +1,5 @@
+47 z_end 16348 copies 16313 bad 0 secs 29.89
+5 z_end 20129 copies 20093 bad 0 secs 5.45
+41 z_end 42318 copies 42281 bad 0 secs 4.63
+387 z_end 40511 copies 40468 bad 0 secs 4.9
+359 z_end 16812 copies 16769 bad 0 secs 4.35

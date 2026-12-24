@@ -1,0 +1,2 @@
+reuse_W2_S12.txt: dead 2.3376 ns  all 2.5691 ns  factor 0.9099
+reuse_W2_H12.txt: dead 2.1740 ns  all 2.4511 ns  factor 0.8870

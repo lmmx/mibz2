@@ -1,0 +1,2 @@
+TOTAL {"m": 1429907, "visits": 1056810, "dead": 373097, "j_rows": 622156, "run_events": 152408, "runs_touched": 151312, "comp_words": 19427, "comp_words_2B": 13510, "base_codes": 22420, "code_cap": 196608, "code_over": 0, "cand_runs": 195330}
+dead / m = 0.2609 ; j_rows / m = 0.4351 ; run_events = 152408 ; worst code use [(0.2548828125, 5), (0.575439453125, 387), (0.636962890625, 41)]

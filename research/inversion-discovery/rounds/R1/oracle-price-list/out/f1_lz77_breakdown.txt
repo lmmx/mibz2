@@ -1,0 +1,10 @@
+LZ77 copies by length class (<=16, 17-32, 33-64, >64) x source class (L1<=32K, L2<=256K, L3):
+  <=16   [2562406, 1687523, 545552] 82.3% of phrases
+  17-32  [104957, 57705, 21046] 3.2% of phrases
+  33-64  [129173, 82898, 31928] 4.2% of phrases
+  >64    [340660, 182655, 57118] 10.0% of phrases
+  source class shares [54.1, 34.6, 11.3] literals 20533 z 5824154 long excess bytes 122736776
+K_class copies ms 19.43 = ns/phrase 3.336 = ns/byte 0.0927
+K_pessimistic (all L3 + a mispredict per copy) ms 55.34
+pf pessimistic consumer 70.0 V 118.9 A_max 110.85 A_10 49.16
+di pessimistic consumer 113.05 V 158.52 A_max 147.94 A_10 -22.33

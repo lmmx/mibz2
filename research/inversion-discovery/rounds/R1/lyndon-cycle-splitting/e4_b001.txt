@@ -1,0 +1,3 @@
+id	class	groups_l>=2	sum_w	mean_l	p50_l	p90_l	chain_steps	cuts	removable_visits	m	removable_pct_m	tunnel_groups	tunnel_removable	sec
+1	thin2-16	9349	44204	92.72	49	173	866879	88408	49431	89874	55.00	1191	4424	0.2
+1	thick>16	2930	508863	57.54	24	155	168591	1017726	12222	89874	13.60	129	2249	0.3

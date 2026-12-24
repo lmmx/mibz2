@@ -1,0 +1,15 @@
+{"closed": true, "exact": true, "walked": 57277, "skipped": 32597, "id": 1, "fam": "F_top1", "U": 32597, "K": 32597, "m": 89874, "walked_ok": true, "rulers": 8144}
+{"closed": true, "exact": true, "walked": 47544, "skipped": 42330, "id": 1, "fam": "strand_starts", "U": 42330, "K": 42330, "m": 89874, "walked_ok": true, "rulers": 6965}
+{"closed": true, "exact": true, "walked": 65801, "skipped": 24073, "id": 1, "fam": "sel_ell17", "U": 24073, "K": 24073, "m": 89874, "walked_ok": true, "rulers": 1975}
+{"closed": true, "exact": true, "walked": 61805, "skipped": 28069, "id": 1, "fam": "stride_8", "U": 28069, "K": 28069, "m": 89874, "walked_ok": true, "rulers": 11235}
+{"closed": true, "exact": true, "walked": 72436, "skipped": 17438, "id": 1, "fam": "L_top1", "U": 17438, "K": 17438, "m": 89874, "walked_ok": true, "rulers": 5463}
+{"closed": true, "exact": true, "walked": 55389, "skipped": 29284, "id": 240, "fam": "F_top1", "U": 29284, "K": 29284, "m": 84673, "walked_ok": true, "rulers": 8203}
+{"closed": true, "exact": true, "walked": 46190, "skipped": 38483, "id": 240, "fam": "strand_starts", "U": 38483, "K": 38483, "m": 84673, "walked_ok": true, "rulers": 7103}
+{"closed": true, "exact": true, "walked": 63359, "skipped": 21314, "id": 240, "fam": "sel_ell17", "U": 21314, "K": 21314, "m": 84673, "walked_ok": true, "rulers": 2146}
+{"closed": true, "exact": true, "walked": 60110, "skipped": 24563, "id": 240, "fam": "stride_8", "U": 24563, "K": 24563, "m": 84673, "walked_ok": true, "rulers": 10586}
+{"closed": true, "exact": true, "walked": 70357, "skipped": 14316, "id": 240, "fam": "L_top1", "U": 14316, "K": 14316, "m": 84673, "walked_ok": true, "rulers": 5183}
+{"closed": true, "exact": true, "walked": 126007, "skipped": 70834, "id": 268, "fam": "F_top1", "U": 70834, "K": 70834, "m": 196841, "walked_ok": true, "rulers": 23152}
+{"closed": true, "exact": true, "walked": 103102, "skipped": 93739, "id": 268, "fam": "strand_starts", "U": 93739, "K": 93739, "m": 196841, "walked_ok": true, "rulers": 16517}
+{"closed": true, "exact": true, "walked": 164281, "skipped": 32560, "id": 268, "fam": "sel_ell17", "U": 32560, "K": 32560, "m": 196841, "walked_ok": true, "rulers": 2890}
+{"closed": true, "exact": true, "walked": 134742, "skipped": 62099, "id": 268, "fam": "stride_8", "U": 62099, "K": 62099, "m": 196841, "walked_ok": true, "rulers": 24606}
+{"closed": true, "exact": true, "walked": 149625, "skipped": 47216, "id": 268, "fam": "L_top1", "U": 47216, "K": 47216, "m": 196841, "walked_ok": true, "rulers": 12126}

@@ -1,0 +1,11 @@
+1 89874 groups 9349 rem_g sum 696611 p50 30 p90 212
+47 65112 groups 3405 rem_g sum 45878 p50 8 p90 28
+120 91587 groups 9073 rem_g sum 797134 p50 26 p90 268
+41 231600 groups 28146 rem_g sum 22175366 p50 25 p90 2912
+218 124013 groups 11677 rem_g sum 2138053 p50 33 p90 315
+305 102494 groups 9940 rem_g sum 1145671 p50 45 p90 288
+387 204281 groups 20438 rem_g sum 4739085 p50 24 p90 350
+399 130337 groups 13441 rem_g sum 1840207 p50 44 p90 326
+s=0.0: selected 82679 groups, union removed 496515 = 0.4777 m, net -0.256 ms(8blk) -> x233 -6.56 ms
+s=5.5: selected 67095 groups, union removed 452919 = 0.4358 m, net -1.272 ms(8blk) -> x233 -32.51 ms
+s=11.0: selected 61578 groups, union removed 436726 = 0.4202 m, net -2.227 ms(8blk) -> x233 -56.93 ms

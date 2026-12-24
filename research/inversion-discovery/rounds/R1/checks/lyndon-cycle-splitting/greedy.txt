@@ -1,0 +1,11 @@
+1 done
+47 done
+120 done
+41 done
+218 done
+305 done
+387 done
+399 done
+s=0.0: greedy groups 9406, removed 475401 = 0.4574 m, net saving 1.387 ms(8blk) -> x233 35.45 ms (bar 8.05)
+s=5.5: greedy groups 4642, removed 432366 = 0.4160 m, net saving 1.268 ms(8blk) -> x233 32.40 ms (bar 8.05)
+s=11.0: greedy groups 3700, removed 418883 = 0.4030 m, net saving 1.193 ms(8blk) -> x233 30.50 ms (bar 8.05)

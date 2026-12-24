@@ -1,0 +1,15 @@
+{"id": 1, "m": 89874, "twins": 42330, "removable": 42383, "long_m": 6762, "long_removable": 4571}
+{"id": 61, "m": 69780, "twins": 17031, "removable": 17077, "long_m": 4110, "long_removable": 2401}
+{"id": 120, "m": 91587, "twins": 42054, "removable": 42111, "long_m": 6515, "long_removable": 4144}
+{"id": 194, "m": 96509, "twins": 39902, "removable": 39938, "long_m": 6681, "long_removable": 4206}
+{"id": 101, "m": 101863, "twins": 40585, "removable": 40625, "long_m": 7089, "long_removable": 4095}
+{"id": 35, "m": 113332, "twins": 52248, "removable": 52339, "long_m": 7546, "long_removable": 5227}
+{"id": 40, "m": 214284, "twins": 99640, "removable": 99951, "long_m": 11109, "long_removable": 7625}
+{"id": 240, "m": 84673, "twins": 38483, "removable": 38562, "long_m": 7122, "long_removable": 4498}
+{"id": 367, "m": 96705, "twins": 49002, "removable": 49049, "long_m": 7308, "long_removable": 5016}
+{"id": 305, "m": 102494, "twins": 52787, "removable": 52825, "long_m": 6527, "long_removable": 4491}
+{"id": 321, "m": 110695, "twins": 58689, "removable": 58750, "long_m": 6834, "long_removable": 4910}
+{"id": 399, "m": 130337, "twins": 67175, "removable": 67226, "long_m": 7929, "long_removable": 5487}
+{"id": 268, "m": 196841, "twins": 93739, "removable": 94005, "long_m": 11842, "long_removable": 8252}
+AGG {"m": 1498974, "twins": 693665, "removable": 694841, "long_m": 97374, "long_removable": 64923}
+twins 0.4628 m; any-shift translation removable <= 0.4635 m; long removable 0.667 of long visits

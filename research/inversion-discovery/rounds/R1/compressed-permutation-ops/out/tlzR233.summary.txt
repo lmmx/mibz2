@@ -1,0 +1,5 @@
+233 blocks; n 209,697,662 m 26,567,581
+D1 copies=1,698,501(0.0639m) lits=16,516,528(0.6217m) copied=10,051,053(0.3783m) copied_bytes=101,964,577(3.8379m) tests_bits=10,556,332(0.3973m) tests_valid=1,890,840(0.0712m) starts=18,215,029(0.6856m) long_copies=541,450(0.0204m)
+   copied bytes/n 0.4862  mean copy 60.0 B 5.92 visits;  phrases 18,215,029 0.6856 m
+D16 copies=2,183,459(0.0822m) lits=14,352,463(0.5402m) copied=12,215,118(0.4598m) copied_bytes=125,949,937(4.7407m) tests_bits=22,949,339(0.8638m) tests_valid=5,984,558(0.2253m) starts=16,535,922(0.6224m) long_copies=701,897(0.0264m)
+   copied bytes/n 0.6006  mean copy 57.7 B 5.59 visits;  phrases 16,535,922 0.6224 m

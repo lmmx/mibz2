@@ -1,0 +1,2 @@
+pir: full steps/m min 0.5835 median 0.6476 max 0.7391; P0/m min 0.4551 max 0.5888; zorich/steps 0.895-0.922; batch mean 1.084-1.117
+psi: full steps/r min 1.7645 median 1.8289 max 1.9019; P0/r min 1.0000 max 1.0000; zorich/steps 0.621-0.665; batch mean 1.503-1.611

@@ -1,0 +1,36 @@
+PC V K = 1.43 3.38 9.4
+1 [np.float64(0.053), np.float64(0.051), np.float64(0.049)]
+47 [np.float64(0.054), np.float64(0.051), np.float64(0.049)]
+120 [np.float64(0.106), np.float64(0.101), np.float64(0.098)]
+41 [np.float64(0.175), np.float64(0.165), np.float64(0.158)]
+218 [np.float64(0.26), np.float64(0.248), np.float64(0.238)]
+305 [np.float64(0.331), np.float64(0.316), np.float64(0.303)]
+387 [np.float64(0.386), np.float64(0.367), np.float64(0.352)]
+399 [np.float64(0.47), np.float64(0.448), np.float64(0.429)]
+s=0.0: greedy groups 1596, removed 235784.2977217227 = 0.2269 m, net (chain charged) 0.470 ms(8blk) -> x233 12.02 ms (bar 8.05); sum l selected 140579 (0.60 steps/removed visit), sum w 9416
+s=5.5: greedy groups 1269, removed 225292.55145965144 = 0.2168 m, net (chain charged) 0.448 ms(8blk) -> x233 11.45 ms (bar 8.05); sum l selected 131753 (0.58 steps/removed visit), sum w 7682
+s=11.0: greedy groups 1066, removed 217166.65384060383 = 0.2090 m, net (chain charged) 0.429 ms(8blk) -> x233 10.97 ms (bar 8.05); sum l selected 124807 (0.57 steps/removed visit), sum w 6625
+PC V K = 1.43 1.65 9.4
+1 [np.float64(0.016), np.float64(0.015), np.float64(0.014)]
+47 [np.float64(0.016), np.float64(0.015), np.float64(0.014)]
+120 [np.float64(0.033), np.float64(0.03), np.float64(0.028)]
+41 [np.float64(0.05), np.float64(0.046), np.float64(0.042)]
+218 [np.float64(0.076), np.float64(0.07), np.float64(0.065)]
+305 [np.float64(0.096), np.float64(0.089), np.float64(0.082)]
+387 [np.float64(0.11), np.float64(0.101), np.float64(0.094)]
+399 [np.float64(0.135), np.float64(0.125), np.float64(0.116)]
+s=0.0: greedy groups 637, removed 171875.33249250747 = 0.1654 m, net (chain charged) 0.135 ms(8blk) -> x233 3.45 ms (bar 8.05); sum l selected 63998 (0.37 steps/removed visit), sum w 4480
+s=5.5: greedy groups 559, removed 165984.89915917415 = 0.1597 m, net (chain charged) 0.125 ms(8blk) -> x233 3.20 ms (bar 8.05); sum l selected 60986 (0.37 steps/removed visit), sum w 4056
+s=11.0: greedy groups 503, removed 159898.8356671107 = 0.1539 m, net (chain charged) 0.116 ms(8blk) -> x233 2.96 ms (bar 8.05); sum l selected 57444 (0.36 steps/removed visit), sum w 3774
+PC V K = 1.43 1.65 0
+1 [np.float64(0.023), np.float64(0.021), np.float64(0.019)]
+47 [np.float64(0.024), np.float64(0.021), np.float64(0.019)]
+120 [np.float64(0.047), np.float64(0.042), np.float64(0.038)]
+41 [np.float64(0.075), np.float64(0.064), np.float64(0.057)]
+218 [np.float64(0.11), np.float64(0.096), np.float64(0.087)]
+305 [np.float64(0.14), np.float64(0.123), np.float64(0.111)]
+387 [np.float64(0.16), np.float64(0.14), np.float64(0.126)]
+399 [np.float64(0.198), np.float64(0.173), np.float64(0.157)]
+s=0.0: greedy groups 1789, removed 215392.54338855587 = 0.2072 m, net (chain charged) 0.198 ms(8blk) -> x233 5.05 ms (bar 8.05); sum l selected 81050 (0.38 steps/removed visit), sum w 15016
+s=5.5: greedy groups 1043, removed 192484.98409368412 = 0.1852 m, net (chain charged) 0.173 ms(8blk) -> x233 4.43 ms (bar 8.05); sum l selected 70520 (0.37 steps/removed visit), sum w 8849
+s=11.0: greedy groups 748, removed 179073.34201631704 = 0.1723 m, net (chain charged) 0.157 ms(8blk) -> x233 4.02 ms (bar 8.05); sum l selected 65317 (0.36 steps/removed visit), sum w 6122

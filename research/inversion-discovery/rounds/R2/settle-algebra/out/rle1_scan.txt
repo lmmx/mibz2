@@ -1,0 +1,7 @@
+adversarial random word sequences: 20000 OK
+block 47: frames exact, demotions exact; bytes scanned 98,395 of 900,000 (0.1093)
+block 41: frames exact, demotions exact; bytes scanned 404,175 of 900,000 (0.4491)
+block 387: frames exact, demotions exact; bytes scanned 345,619 of 899,959 (0.3840)
+block 5: frames exact, demotions exact; bytes scanned 221,516 of 900,000 (0.2461)
+block 429: frames exact, demotions exact; bytes scanned 211,046 of 900,000 (0.2345)
+block 425: frames exact, demotions exact; bytes scanned 219,538 of 900,000 (0.2439)

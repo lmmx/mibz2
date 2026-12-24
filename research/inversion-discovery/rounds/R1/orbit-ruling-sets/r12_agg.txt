@@ -1,0 +1,186 @@
+== fit: blocks [1, 61, 120, 194, 101, 35, 40]  n 6299913 m 777229 twins 333790 (0.429 m) strands 66556 (0.0856 m) mean lambda 5.02 maxbands 18397 twinsQ 0.427 m lit 0.810 long 0.0641
+   strands lambda>=  1:   66556 (1.000)  mass   333790 (1.000 of twins, 0.429 m)
+   strands lambda>=  2:   27596 (0.415)  mass   294830 (0.883 of twins, 0.379 m)
+   strands lambda>=  4:   13829 (0.208)  mass   262744 (0.787 of twins, 0.338 m)
+   strands lambda>=  8:    5643 (0.085)  mass   221726 (0.664 of twins, 0.285 m)
+   strands lambda>= 16:    3499 (0.053)  mass   199133 (0.597 of twins, 0.256 m)
+   strands lambda>= 32:    2548 (0.038)  mass   179082 (0.537 of twins, 0.230 m)
+   strands lambda>= 64:     626 (0.009)  mass    88963 (0.267 of twins, 0.114 m)
+   strands lambda>=128:     110 (0.002)  mass    45799 (0.137 of twins, 0.059 m)
+   family               S/m   segV    segB  cls/S cpSeg/S  cpV/m  cpB/n    U/m   net/m    U/S skLit/U skLong/U  skB/n
+   all_R             1.0000   1.00     8.1  0.008   0.992  0.992  0.964  0.429  -0.571   0.43   0.696    0.096  0.581
+   F_top1            0.1052   9.51    77.1  0.266   0.734  0.321  0.666  0.315   0.210   3.00   0.654    0.119  0.515
+   F_top4            0.2668   3.75    30.4  0.259   0.741  0.484  0.805  0.358   0.091   1.34   0.670    0.106  0.526
+   F_near1_8         0.1052   9.51    77.1  0.266   0.734  0.321  0.666  0.315   0.210   3.00   0.654    0.119  0.515
+   F_near1_32        0.0293  34.18   277.0  0.682   0.318  0.093  0.037  0.151   0.122   5.16   0.748    0.054  0.128
+   L_top1            0.0631  15.86   128.5  0.684   0.316  0.154  0.132  0.179   0.116   2.83   0.728    0.068  0.179
+   L_top4            0.2322   4.31    34.9  0.323   0.677  0.407  0.412  0.268   0.036   1.15   0.728    0.079  0.307
+   stride_2          0.5000   2.00    16.2  0.213   0.787  0.608  0.521  0.373  -0.127   0.75   0.716    0.078  0.416
+   stride_4          0.2500   4.00    32.4  0.539   0.461  0.233  0.181  0.321   0.071   1.28   0.734    0.067  0.308
+   stride_8          0.1250   8.00    64.8  0.807   0.193  0.052  0.033  0.271   0.146   2.17   0.745    0.060  0.236
+   stride_16         0.0625  16.00   129.7  0.939   0.061  0.005  0.002  0.221   0.158   3.53   0.743    0.058  0.187
+   stride_32         0.0313  31.99   259.3  0.981   0.019  0.001  0.000  0.169   0.138   5.41   0.729    0.058  0.144
+   run_heads         0.5718   1.75    14.2  0.062   0.938  0.706  0.675  0.422  -0.149   0.74   0.694    0.097  0.577
+   band_starts       0.0237  42.25   342.4  0.913   0.087  0.003  0.003  0.000  -0.024   0.00   0.853    0.044  0.000
+   strand_starts     0.0856  11.68    94.6  0.836   0.164  0.111  0.269  0.429   0.344   5.01   0.696    0.096  0.581
+   ORACLE_time_2     0.5000   2.00    16.2  0.073   0.927  0.927  0.796  0.387  -0.113   0.77   0.711    0.080  0.436
+   ORACLE_time_4     0.2500   4.00    32.4  0.704   0.296  0.296  0.340  0.342   0.092   1.37   0.732    0.066  0.322
+   ORACLE_time_8     0.1250   8.00    64.8  0.911   0.089  0.089  0.076  0.296   0.171   2.37   0.748    0.058  0.250
+   ORACLE_time_16    0.0625  16.00   129.7  0.962   0.038  0.038  0.025  0.252   0.189   4.03   0.754    0.054  0.204
+   selection (strand-start rulers chosen by a chase-free feature at the start; lcp is an ORACLE):
+     ell        >=    2: rulers 0.0381 m  U 0.305 m  net 0.266 m  U/S   7.99  skip lit 0.637 long 0.122  skipB/n 0.518
+     ell        >=    4: rulers 0.0314 m  U 0.244 m  net 0.212 m  U/S   7.75  skip lit 0.625 long 0.147  skipB/n 0.494
+     ell        >=    8: rulers 0.0254 m  U 0.218 m  net 0.192 m  U/S   8.56  skip lit 0.647 long 0.159  skipB/n 0.474
+     ell        >=   17: rulers 0.0202 m  U 0.188 m  net 0.168 m  U/S   9.31  skip lit 0.663 long 0.178  skipB/n 0.452
+     ell        >=   32: rulers 0.0141 m  U 0.158 m  net 0.143 m  U/S  11.18  skip lit 0.705 long 0.165  skipB/n 0.418
+     ell        >=   64: rulers 0.0070 m  U 0.029 m  net 0.022 m  U/S   4.16  skip lit 0.459 long 0.355  skipB/n 0.260
+     ell        >=  256: rulers 0.0026 m  U 0.008 m  net 0.005 m  U/S   3.03  skip lit 0.328 long 0.520  skipB/n 0.165
+     gw         >=    2: rulers 0.0856 m  U 0.429 m  net 0.344 m  U/S   5.01  skip lit 0.696 long 0.096  skipB/n 0.581
+     gw         >=    4: rulers 0.0450 m  U 0.313 m  net 0.269 m  U/S   6.97  skip lit 0.673 long 0.101  skipB/n 0.437
+     gw         >=    8: rulers 0.0249 m  U 0.206 m  net 0.181 m  U/S   8.26  skip lit 0.672 long 0.101  skipB/n 0.283
+     gw         >=   17: rulers 0.0009 m  U 0.008 m  net 0.007 m  U/S   8.58  skip lit 0.695 long 0.106  skipB/n 0.010
+     gw         >=   32: rulers 0.0001 m  U 0.002 m  net 0.002 m  U/S  21.99  skip lit 0.758 long 0.111  skipB/n 0.003
+     band       >=    2: rulers 0.0856 m  U 0.429 m  net 0.344 m  U/S   5.01  skip lit 0.696 long 0.096  skipB/n 0.581
+     band       >=    4: rulers 0.0849 m  U 0.425 m  net 0.340 m  U/S   5.00  skip lit 0.696 long 0.096  skipB/n 0.576
+     band       >=    8: rulers 0.0829 m  U 0.409 m  net 0.326 m  U/S   4.93  skip lit 0.696 long 0.096  skipB/n 0.558
+     band       >=   17: rulers 0.0760 m  U 0.339 m  net 0.263 m  U/S   4.45  skip lit 0.698 long 0.098  skipB/n 0.468
+     band       >=   32: rulers 0.0628 m  U 0.233 m  net 0.171 m  U/S   3.72  skip lit 0.716 long 0.088  skipB/n 0.276
+     band       >=   64: rulers 0.0508 m  U 0.154 m  net 0.104 m  U/S   3.04  skip lit 0.732 long 0.081  skipB/n 0.150
+     band       >=  256: rulers 0.0297 m  U 0.057 m  net 0.027 m  U/S   1.91  skip lit 0.802 long 0.077  skipB/n 0.039
+     lcp_ORACLE >=    2: rulers 0.0856 m  U 0.429 m  net 0.344 m  U/S   5.02  skip lit 0.696 long 0.096  skipB/n 0.581
+     lcp_ORACLE >=    4: rulers 0.0792 m  U 0.423 m  net 0.344 m  U/S   5.34  skip lit 0.691 long 0.097  skipB/n 0.580
+     lcp_ORACLE >=    8: rulers 0.0487 m  U 0.385 m  net 0.336 m  U/S   7.91  skip lit 0.666 long 0.107  skipB/n 0.575
+     lcp_ORACLE >=   17: rulers 0.0385 m  U 0.357 m  net 0.319 m  U/S   9.27  skip lit 0.659 long 0.115  skipB/n 0.569
+     lcp_ORACLE >=   32: rulers 0.0309 m  U 0.337 m  net 0.306 m  U/S  10.93  skip lit 0.666 long 0.118  skipB/n 0.557
+     lcp_ORACLE >=   64: rulers 0.0213 m  U 0.299 m  net 0.278 m  U/S  14.04  skip lit 0.681 long 0.116  skipB/n 0.529
+     lcp_ORACLE >=  256: rulers 0.0085 m  U 0.205 m  net 0.197 m  U/S  24.05  skip lit 0.708 long 0.103  skipB/n 0.418
+     lazy claim after L= 1: claims 0.0355 m  U 0.344 m  U/claim   9.68
+     lazy claim after L= 2: claims 0.0236 m  U 0.308 m  U/claim  13.04
+     lazy claim after L= 4: claims 0.0138 m  U 0.267 m  U/claim  19.31
+     lazy claim after L= 8: claims 0.0066 m  U 0.227 m  U/claim  34.43
+     lazy claim after L=16: claims 0.0043 m  U 0.184 m  U/claim  42.71
+     lazy claim after L=32: claims 0.0033 m  U 0.126 m  U/claim  38.59
+== held: blocks [240, 367, 305, 321, 399, 268]  n 5399869 m 721745 twins 359875 (0.499 m) strands 55408 (0.0768 m) mean lambda 6.50 maxbands 18154 twinsQ 0.496 m lit 0.800 long 0.0659
+   strands lambda>=  1:   55408 (1.000)  mass   359875 (1.000 of twins, 0.499 m)
+   strands lambda>=  2:   24731 (0.446)  mass   329198 (0.915 of twins, 0.456 m)
+   strands lambda>=  4:   13278 (0.240)  mass   302365 (0.840 of twins, 0.419 m)
+   strands lambda>=  8:    6471 (0.117)  mass   268181 (0.745 of twins, 0.372 m)
+   strands lambda>= 16:    4297 (0.078)  mass   245202 (0.681 of twins, 0.340 m)
+   strands lambda>= 32:    3267 (0.059)  mass   223127 (0.620 of twins, 0.309 m)
+   strands lambda>= 64:     577 (0.010)  mass    95793 (0.266 of twins, 0.133 m)
+   strands lambda>=128:     142 (0.003)  mass    59277 (0.165 of twins, 0.082 m)
+   family               S/m   segV    segB  cls/S cpSeg/S  cpV/m  cpB/n    U/m   net/m    U/S skLit/U skLong/U  skB/n
+   all_R             1.0000   1.00     7.5  0.008   0.992  0.992  0.962  0.499  -0.501   0.50   0.713    0.090  0.641
+   F_top1            0.1026   9.75    72.9  0.253   0.747  0.395  0.646  0.396   0.293   3.86   0.688    0.103  0.541
+   F_top4            0.2577   3.88    29.0  0.236   0.764  0.532  0.776  0.431   0.173   1.67   0.700    0.095  0.552
+   F_near1_8         0.1026   9.75    72.9  0.253   0.747  0.395  0.646  0.396   0.293   3.86   0.688    0.103  0.541
+   F_near1_32        0.0303  32.99   246.8  0.615   0.385  0.097  0.041  0.149   0.119   4.93   0.748    0.052  0.136
+   L_top1            0.0602  16.62   124.3  0.603   0.397  0.193  0.170  0.241   0.181   4.00   0.738    0.071  0.259
+   L_top4            0.2220   4.51    33.7  0.315   0.685  0.445  0.458  0.345   0.123   1.55   0.748    0.075  0.390
+   stride_2          0.5000   2.00    15.0  0.205   0.795  0.629  0.553  0.446  -0.054   0.89   0.733    0.075  0.493
+   stride_4          0.2500   4.00    29.9  0.529   0.471  0.253  0.205  0.396   0.145   1.58   0.750    0.066  0.391
+   stride_8          0.1250   8.00    59.8  0.804   0.196  0.057  0.036  0.342   0.217   2.74   0.757    0.062  0.323
+   stride_16         0.0625  16.00   119.7  0.939   0.061  0.005  0.002  0.283   0.220   4.52   0.753    0.062  0.271
+   stride_32         0.0313  31.99   239.3  0.981   0.019  0.001  0.000  0.219   0.188   7.02   0.739    0.063  0.211
+   run_heads         0.5027   1.99    14.9  0.070   0.930  0.653  0.619  0.489  -0.014   0.97   0.712    0.091  0.635
+   band_starts       0.0252  39.76   297.4  0.907   0.093  0.003  0.004  0.000  -0.025   0.00   0.000    0.000  0.000
+   strand_starts     0.0768  13.02    97.4  0.837   0.163  0.119  0.279  0.499   0.422   6.49   0.713    0.090  0.641
+   ORACLE_time_2     0.5000   2.00    15.0  0.077   0.923  0.923  0.794  0.460  -0.040   0.92   0.728    0.077  0.514
+   ORACLE_time_4     0.2500   4.00    29.9  0.673   0.327  0.327  0.361  0.418   0.168   1.67   0.747    0.066  0.407
+   ORACLE_time_8     0.1250   8.00    59.9  0.878   0.122  0.122  0.106  0.372   0.247   2.98   0.761    0.060  0.336
+   ORACLE_time_16    0.0625  16.00   119.7  0.944   0.056  0.056  0.040  0.323   0.261   5.17   0.766    0.058  0.290
+   selection (strand-start rulers chosen by a chase-free feature at the start; lcp is an ORACLE):
+     ell        >=    2: rulers 0.0359 m  U 0.381 m  net 0.345 m  U/S  10.63  skip lit 0.673 long 0.106  skipB/n 0.573
+     ell        >=    4: rulers 0.0296 m  U 0.317 m  net 0.288 m  U/S  10.73  skip lit 0.671 long 0.123  skipB/n 0.548
+     ell        >=    8: rulers 0.0238 m  U 0.282 m  net 0.258 m  U/S  11.84  skip lit 0.691 long 0.133  skipB/n 0.523
+     ell        >=   17: rulers 0.0190 m  U 0.244 m  net 0.225 m  U/S  12.81  skip lit 0.705 long 0.146  skipB/n 0.494
+     ell        >=   32: rulers 0.0138 m  U 0.209 m  net 0.195 m  U/S  15.12  skip lit 0.741 long 0.134  skipB/n 0.456
+     ell        >=   64: rulers 0.0063 m  U 0.045 m  net 0.039 m  U/S   7.16  skip lit 0.588 long 0.222  skipB/n 0.234
+     ell        >=  256: rulers 0.0017 m  U 0.005 m  net 0.004 m  U/S   3.12  skip lit 0.301 long 0.538  skipB/n 0.118
+     gw         >=    2: rulers 0.0768 m  U 0.499 m  net 0.422 m  U/S   6.49  skip lit 0.713 long 0.090  skipB/n 0.641
+     gw         >=    4: rulers 0.0440 m  U 0.383 m  net 0.339 m  U/S   8.71  skip lit 0.696 long 0.094  skipB/n 0.510
+     gw         >=    8: rulers 0.0259 m  U 0.259 m  net 0.234 m  U/S  10.03  skip lit 0.698 long 0.096  skipB/n 0.341
+     gw         >=   17: rulers 0.0012 m  U 0.014 m  net 0.013 m  U/S  11.87  skip lit 0.705 long 0.083  skipB/n 0.016
+     gw         >=   32: rulers 0.0001 m  U 0.002 m  net 0.002 m  U/S  33.90  skip lit 0.849 long 0.067  skipB/n 0.003
+     band       >=    2: rulers 0.0768 m  U 0.499 m  net 0.422 m  U/S   6.49  skip lit 0.713 long 0.090  skipB/n 0.641
+     band       >=    4: rulers 0.0762 m  U 0.493 m  net 0.417 m  U/S   6.48  skip lit 0.713 long 0.090  skipB/n 0.634
+     band       >=    8: rulers 0.0743 m  U 0.470 m  net 0.396 m  U/S   6.33  skip lit 0.712 long 0.091  skipB/n 0.609
+     band       >=   17: rulers 0.0672 m  U 0.386 m  net 0.319 m  U/S   5.75  skip lit 0.711 long 0.091  skipB/n 0.496
+     band       >=   32: rulers 0.0532 m  U 0.236 m  net 0.183 m  U/S   4.44  skip lit 0.731 long 0.082  skipB/n 0.260
+     band       >=   64: rulers 0.0421 m  U 0.156 m  net 0.114 m  U/S   3.69  skip lit 0.751 long 0.076  skipB/n 0.134
+     band       >=  256: rulers 0.0219 m  U 0.042 m  net 0.020 m  U/S   1.90  skip lit 0.854 long 0.058  skipB/n 0.026
+     lcp_ORACLE >=    2: rulers 0.0767 m  U 0.499 m  net 0.422 m  U/S   6.50  skip lit 0.713 long 0.090  skipB/n 0.641
+     lcp_ORACLE >=    4: rulers 0.0707 m  U 0.492 m  net 0.422 m  U/S   6.96  skip lit 0.710 long 0.091  skipB/n 0.640
+     lcp_ORACLE >=    8: rulers 0.0455 m  U 0.461 m  net 0.416 m  U/S  10.13  skip lit 0.694 long 0.097  skipB/n 0.636
+     lcp_ORACLE >=   17: rulers 0.0360 m  U 0.435 m  net 0.399 m  U/S  12.10  skip lit 0.691 long 0.103  skipB/n 0.629
+     lcp_ORACLE >=   32: rulers 0.0293 m  U 0.414 m  net 0.384 m  U/S  14.13  skip lit 0.695 long 0.107  skipB/n 0.618
+     lcp_ORACLE >=   64: rulers 0.0210 m  U 0.378 m  net 0.357 m  U/S  18.02  skip lit 0.706 long 0.105  skipB/n 0.591
+     lcp_ORACLE >=  256: rulers 0.0086 m  U 0.284 m  net 0.275 m  U/S  33.03  skip lit 0.736 long 0.093  skipB/n 0.475
+     lazy claim after L= 1: claims 0.0343 m  U 0.422 m  U/claim  12.31
+     lazy claim after L= 2: claims 0.0238 m  U 0.388 m  U/claim  16.26
+     lazy claim after L= 4: claims 0.0148 m  U 0.345 m  U/claim  23.33
+     lazy claim after L= 8: claims 0.0082 m  U 0.300 m  U/claim  36.61
+     lazy claim after L=16: claims 0.0058 m  U 0.244 m  U/claim  42.25
+     lazy claim after L=32: claims 0.0045 m  U 0.164 m  U/claim  36.60
+== all: blocks [1, 61, 120, 194, 101, 35, 40, 240, 367, 305, 321, 399, 268]  n 11699782 m 1498974 twins 693665 (0.463 m) strands 121964 (0.0814 m) mean lambda 5.69 maxbands 36551 twinsQ 0.460 m lit 0.805 long 0.0650
+   strands lambda>=  1:  121964 (1.000)  mass   693665 (1.000 of twins, 0.463 m)
+   strands lambda>=  2:   52327 (0.429)  mass   624028 (0.900 of twins, 0.416 m)
+   strands lambda>=  4:   27107 (0.222)  mass   565109 (0.815 of twins, 0.377 m)
+   strands lambda>=  8:   12114 (0.099)  mass   489907 (0.706 of twins, 0.327 m)
+   strands lambda>= 16:    7796 (0.064)  mass   444335 (0.641 of twins, 0.296 m)
+   strands lambda>= 32:    5815 (0.048)  mass   402209 (0.580 of twins, 0.268 m)
+   strands lambda>= 64:    1203 (0.010)  mass   184756 (0.266 of twins, 0.123 m)
+   strands lambda>=128:     252 (0.002)  mass   105076 (0.151 of twins, 0.070 m)
+   family               S/m   segV    segB  cls/S cpSeg/S  cpV/m  cpB/n    U/m   net/m    U/S skLit/U skLong/U  skB/n
+   all_R             1.0000   1.00     7.8  0.008   0.992  0.992  0.963  0.463  -0.537   0.46   0.705    0.093  0.609
+   F_top1            0.1039   9.62    75.1  0.260   0.740  0.357  0.657  0.354   0.250   3.41   0.672    0.110  0.527
+   F_top4            0.2624   3.81    29.7  0.248   0.752  0.508  0.792  0.393   0.131   1.50   0.686    0.100  0.538
+   F_near1_8         0.1039   9.62    75.1  0.260   0.740  0.357  0.657  0.354   0.250   3.41   0.672    0.110  0.527
+   F_near1_32        0.0298  33.59   262.2  0.649   0.351  0.095  0.039  0.150   0.120   5.04   0.748    0.053  0.132
+   L_top1            0.0617  16.21   126.6  0.646   0.354  0.173  0.150  0.209   0.147   3.38   0.734    0.069  0.216
+   L_top4            0.2273   4.40    34.3  0.319   0.681  0.425  0.434  0.305   0.077   1.34   0.739    0.077  0.345
+   stride_2          0.5000   2.00    15.6  0.209   0.791  0.618  0.535  0.408  -0.092   0.82   0.725    0.077  0.451
+   stride_4          0.2500   4.00    31.2  0.534   0.466  0.242  0.192  0.357   0.107   1.43   0.742    0.066  0.346
+   stride_8          0.1250   8.00    62.4  0.805   0.195  0.054  0.035  0.305   0.180   2.44   0.751    0.061  0.276
+   stride_16         0.0625  16.00   124.9  0.939   0.061  0.005  0.002  0.251   0.188   4.01   0.749    0.060  0.226
+   stride_32         0.0313  31.99   249.7  0.981   0.019  0.001  0.000  0.193   0.162   6.19   0.735    0.061  0.175
+   run_heads         0.5385   1.86    14.5  0.065   0.935  0.680  0.649  0.454  -0.084   0.84   0.704    0.094  0.604
+   band_starts       0.0244  41.01   320.1  0.910   0.090  0.003  0.003  0.000  -0.024   0.00   0.853    0.044  0.000
+   strand_starts     0.0814  12.29    95.9  0.836   0.164  0.115  0.274  0.463   0.381   5.69   0.705    0.093  0.609
+   ORACLE_time_2     0.5000   2.00    15.6  0.074   0.926  0.926  0.795  0.422  -0.078   0.84   0.720    0.079  0.472
+   ORACLE_time_4     0.2500   4.00    31.2  0.689   0.311  0.311  0.350  0.379   0.129   1.51   0.740    0.066  0.361
+   ORACLE_time_8     0.1250   8.00    62.4  0.895   0.105  0.105  0.090  0.333   0.208   2.66   0.755    0.059  0.289
+   ORACLE_time_16    0.0625  16.00   124.9  0.954   0.046  0.046  0.032  0.286   0.224   4.58   0.761    0.056  0.244
+   selection (strand-start rulers chosen by a chase-free feature at the start; lcp is an ORACLE):
+     ell        >=    2: rulers 0.0370 m  U 0.341 m  net 0.304 m  U/S   9.22  skip lit 0.656 long 0.113  skipB/n 0.543
+     ell        >=    4: rulers 0.0305 m  U 0.279 m  net 0.248 m  U/S   9.14  skip lit 0.650 long 0.134  skipB/n 0.519
+     ell        >=    8: rulers 0.0247 m  U 0.249 m  net 0.224 m  U/S  10.09  skip lit 0.671 long 0.145  skipB/n 0.497
+     ell        >=   17: rulers 0.0196 m  U 0.215 m  net 0.195 m  U/S  10.94  skip lit 0.686 long 0.160  skipB/n 0.471
+     ell        >=   32: rulers 0.0140 m  U 0.182 m  net 0.168 m  U/S  13.06  skip lit 0.725 long 0.148  skipB/n 0.435
+     ell        >=   64: rulers 0.0067 m  U 0.037 m  net 0.030 m  U/S   5.52  skip lit 0.535 long 0.277  skipB/n 0.248
+     ell        >=  256: rulers 0.0022 m  U 0.007 m  net 0.004 m  U/S   3.06  skip lit 0.317 long 0.527  skipB/n 0.143
+     gw         >=    2: rulers 0.0814 m  U 0.463 m  net 0.381 m  U/S   5.69  skip lit 0.705 long 0.093  skipB/n 0.609
+     gw         >=    4: rulers 0.0445 m  U 0.347 m  net 0.303 m  U/S   7.80  skip lit 0.685 long 0.098  skipB/n 0.471
+     gw         >=    8: rulers 0.0254 m  U 0.232 m  net 0.206 m  U/S   9.13  skip lit 0.686 long 0.098  skipB/n 0.310
+     gw         >=   17: rulers 0.0010 m  U 0.011 m  net 0.010 m  U/S  10.34  skip lit 0.701 long 0.092  skipB/n 0.013
+     gw         >=   32: rulers 0.0001 m  U 0.002 m  net 0.002 m  U/S  26.45  skip lit 0.802 long 0.090  skipB/n 0.003
+     band       >=    2: rulers 0.0814 m  U 0.463 m  net 0.381 m  U/S   5.69  skip lit 0.705 long 0.093  skipB/n 0.609
+     band       >=    4: rulers 0.0807 m  U 0.458 m  net 0.377 m  U/S   5.67  skip lit 0.705 long 0.093  skipB/n 0.603
+     band       >=    8: rulers 0.0788 m  U 0.438 m  net 0.359 m  U/S   5.56  skip lit 0.704 long 0.094  skipB/n 0.581
+     band       >=   17: rulers 0.0718 m  U 0.361 m  net 0.290 m  U/S   5.04  skip lit 0.705 long 0.094  skipB/n 0.481
+     band       >=   32: rulers 0.0581 m  U 0.235 m  net 0.176 m  U/S   4.04  skip lit 0.723 long 0.085  skipB/n 0.269
+     band       >=   64: rulers 0.0466 m  U 0.155 m  net 0.108 m  U/S   3.33  skip lit 0.741 long 0.079  skipB/n 0.142
+     band       >=  256: rulers 0.0259 m  U 0.049 m  net 0.024 m  U/S   1.91  skip lit 0.823 long 0.069  skipB/n 0.033
+     lcp_ORACLE >=    2: rulers 0.0813 m  U 0.463 m  net 0.381 m  U/S   5.69  skip lit 0.705 long 0.093  skipB/n 0.609
+     lcp_ORACLE >=    4: rulers 0.0751 m  U 0.456 m  net 0.381 m  U/S   6.08  skip lit 0.701 long 0.094  skipB/n 0.608
+     lcp_ORACLE >=    8: rulers 0.0472 m  U 0.422 m  net 0.375 m  U/S   8.94  skip lit 0.681 long 0.102  skipB/n 0.603
+     lcp_ORACLE >=   17: rulers 0.0373 m  U 0.395 m  net 0.358 m  U/S  10.58  skip lit 0.676 long 0.109  skipB/n 0.597
+     lcp_ORACLE >=   32: rulers 0.0301 m  U 0.374 m  net 0.344 m  U/S  12.43  skip lit 0.682 long 0.112  skipB/n 0.585
+     lcp_ORACLE >=   64: rulers 0.0212 m  U 0.337 m  net 0.316 m  U/S  15.94  skip lit 0.694 long 0.110  skipB/n 0.558
+     lcp_ORACLE >=  256: rulers 0.0086 m  U 0.243 m  net 0.235 m  U/S  28.39  skip lit 0.724 long 0.098  skipB/n 0.444
+     lazy claim after L= 1: claims 0.0349 m  U 0.381 m  U/claim  10.93
+     lazy claim after L= 2: claims 0.0237 m  U 0.346 m  U/claim  14.59
+     lazy claim after L= 4: claims 0.0143 m  U 0.305 m  U/claim  21.31
+     lazy claim after L= 8: claims 0.0074 m  U 0.262 m  U/claim  35.60
+     lazy claim after L=16: claims 0.0050 m  U 0.213 m  U/claim  42.45
+     lazy claim after L=32: claims 0.0038 m  U 0.144 m  U/claim  37.47

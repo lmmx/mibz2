@@ -1,0 +1,19 @@
+17 blocks: n 15299890 r 1112139 (n/r 13.76) m 1966173 z 425911 (n/z 35.92) v 420683; lcs verify bad total 0; lcs_max 13733
+residual walk lengths, mean per item (forward = Psi from floor sample; backward = LF from ceil sample):
+ tau  2: lz fwd 0.500 bwd 0.500 | lex fwd 0.500 bwd 0.500 | lex-source SA 0.501 | run-head SA 0.500 | (tau-1)/2 = 0.5
+ tau  4: lz fwd 1.501 bwd 1.499 | lex fwd 1.501 bwd 1.502 | lex-source SA 1.500 | run-head SA 1.499 | (tau-1)/2 = 1.5
+ tau  8: lz fwd 3.501 bwd 3.498 | lex fwd 3.502 bwd 3.501 | lex-source SA 3.501 | run-head SA 3.501 | (tau-1)/2 = 3.5
+ tau 16: lz fwd 7.509 bwd 7.483 | lex fwd 7.502 bwd 7.497 | lex-source SA 7.517 | run-head SA 7.505 | (tau-1)/2 = 7.5
+ tau 32: lz fwd 15.500 bwd 15.482 | lex fwd 15.502 bwd 15.493 | lex-source SA 15.511 | run-head SA 15.515 | (tau-1)/2 = 15.5
+ tau 64: lz fwd 31.511 bwd 31.474 | lex fwd 31.523 bwd 31.472 | lex-source SA 31.495 | run-head SA 31.539 | (tau-1)/2 = 31.5
+h(x) = LF steps to a run head: mean over rows (weighted by n) 235.6
+ s7.3 beta  4: n/beta blocks 3824971, mean block LF-distance 126.9, zero-distance share 0.117, rows within beta-1 of a run head (SA queries for boundary-window minima) 0.1410 n
+ s7.3 beta  8: n/beta blocks 1912485, mean block LF-distance 94.2, zero-distance share 0.148, rows within beta-1 of a run head (SA queries for boundary-window minima) 0.1817 n
+ s7.3 beta 16: n/beta blocks 956242, mean block LF-distance 71.8, zero-distance share 0.185, rows within beta-1 of a run head (SA queries for boundary-window minima) 0.2259 n
+ s7.3 beta 32: n/beta blocks 478120, mean block LF-distance 56.7, zero-distance share 0.228, rows within beta-1 of a run head (SA queries for boundary-window minima) 0.2761 n
+ s7.3 beta 64: n/beta blocks 239052, mean block LF-distance 42.3, zero-distance share 0.278, rows within beta-1 of a run head (SA queries for boundary-window minima) 0.3394 n
+ sync tau  4: |S|/n 0.3968 (2/(tau+1) = 0.4000), |S|/m 3.088, F-side classes d_2tau/n 0.0855 d_3tau/n 0.1054, periodic positions 446
+ sync tau  8: |S|/n 0.2192 (2/(tau+1) = 0.2222), |S|/m 1.706, F-side classes d_2tau/n 0.1227 d_3tau/n 0.1541, periodic positions 0
+ sync tau 16: |S|/n 0.1180 (2/(tau+1) = 0.1176), |S|/m 0.918, F-side classes d_2tau/n 0.1818 d_3tau/n 0.2317, periodic positions 0
+ sync tau 32: |S|/n 0.0607 (2/(tau+1) = 0.0606), |S|/m 0.473, F-side classes d_2tau/n 0.2744 d_3tau/n 0.3494, periodic positions 0
+Qsum/K (Kempa own R_tau construction Psi queries / |R_tau|): {'2': 0.819, '4': 0.911, '8': 0.947, '16': 0.97, '32': 0.983, '64': 0.992}

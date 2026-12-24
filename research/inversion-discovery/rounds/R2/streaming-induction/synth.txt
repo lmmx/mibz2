@@ -1,0 +1,2 @@
+{'bad': 0, 'cases': 3000, 'selfclose_cases': 9475, 'multi_cycle': 1895}
+{'bad': 0, 'cases': 600, 'selfclose_cases': 1890, 'multi_cycle': 378}

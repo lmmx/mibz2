@@ -1,0 +1,54 @@
+LZ77 fact, most-recent src (233 exact)
+  pf Runs->Output         K   34.09  V  154.81  A_max  146.76 ( 25.2 ns/LZ phrase,  9.69 ns/run)  A_10 85.07
+  pf ThinQ+Bands->Output  K   34.09  V   73.56  A_max   65.51 ( 11.2 ns/LZ phrase,  4.33 ns/run)  A_10 3.82
+  pf Links->Output        K   34.09  V   64.57  A_max   56.52 (  9.7 ns/LZ phrase,  3.73 ns/run)  A_10 -5.17
+  pf Tour->Output         K   34.09  V   26.49  A_max   18.44 (  3.2 ns/LZ phrase,  1.22 ns/run)  A_10 None
+  di Runs->Output         K   77.15  V  194.42  A_max  183.84 ( 31.6 ns/LZ phrase, 12.14 ns/run)  A_10 13.57
+  di ThinQ+Bands->Output  K   77.15  V  106.63  A_max   96.05 ( 16.5 ns/LZ phrase,  6.34 ns/run)  A_10 -74.21
+  di Links->Output        K   77.15  V   93.32  A_max   82.74 ( 14.2 ns/LZ phrase,  5.46 ns/run)  A_10 None
+  di Tour->Output         K   77.15  V   50.68  A_max   40.10 (  6.9 ns/LZ phrase,  2.65 ns/run)  A_10 None
+LZ77 fact, pessimistic (all L3 + miss/copy)
+  pf Runs->Output         K   70.00  V  118.90  A_max  110.85 ( 19.0 ns/LZ phrase,  7.32 ns/run)  A_10 49.16
+  pf ThinQ+Bands->Output  K   70.00  V   37.65  A_max   29.60 (  5.1 ns/LZ phrase,  1.95 ns/run)  A_10 -32.09
+  pf Links->Output        K   70.00  V   28.66  A_max   20.61 (  3.5 ns/LZ phrase,  1.36 ns/run)  A_10 -41.08
+  pf Tour->Output         K   70.00  V   -9.42  A_max  -17.47 ( -3.0 ns/LZ phrase, -1.15 ns/run)  A_10 None
+  di Runs->Output         K  113.05  V  158.52  A_max  147.94 ( 25.4 ns/LZ phrase,  9.77 ns/run)  A_10 -22.33
+  di ThinQ+Bands->Output  K  113.05  V   70.73  A_max   60.15 ( 10.3 ns/LZ phrase,  3.97 ns/run)  A_10 -110.11
+  di Links->Output        K  113.05  V   57.42  A_max   46.84 (  8.0 ns/LZ phrase,  3.09 ns/run)  A_10 None
+  di Tour->Output         K  113.05  V   14.78  A_max    4.20 (  0.7 ns/LZ phrase,  0.28 ns/run)  A_10 None
+LZ77 with trailing byte (12-sample delta -2.59)
+  pf Runs->Output         K   31.50  V  157.40  A_max  149.35 ( 25.6 ns/LZ phrase,  9.86 ns/run)  A_10 87.66
+  pf ThinQ+Bands->Output  K   31.50  V   76.15  A_max   68.10 ( 11.7 ns/LZ phrase,  4.50 ns/run)  A_10 6.41
+  pf Links->Output        K   31.50  V   67.16  A_max   59.11 ( 10.1 ns/LZ phrase,  3.90 ns/run)  A_10 -2.58
+  pf Tour->Output         K   31.50  V   29.08  A_max   21.03 (  3.6 ns/LZ phrase,  1.39 ns/run)  A_10 None
+  di Runs->Output         K   74.55  V  197.02  A_max  186.44 ( 32.0 ns/LZ phrase, 12.31 ns/run)  A_10 16.17
+  di ThinQ+Bands->Output  K   74.55  V  109.23  A_max   98.65 ( 16.9 ns/LZ phrase,  6.52 ns/run)  A_10 -71.61
+  di Links->Output        K   74.55  V   95.92  A_max   85.34 ( 14.7 ns/LZ phrase,  5.64 ns/run)  A_10 None
+  di Tour->Output         K   74.55  V   53.28  A_max   42.70 (  7.3 ns/LZ phrase,  2.82 ns/run)  A_10 None
+LZ-End (5-sample delta +0.44 vs fact)
+  pf Runs->Output         K   34.53  V  154.37  A_max  146.32 ( 25.1 ns/LZ phrase,  9.66 ns/run)  A_10 84.63
+  pf ThinQ+Bands->Output  K   34.53  V   73.12  A_max   65.07 ( 11.2 ns/LZ phrase,  4.30 ns/run)  A_10 3.38
+  pf Links->Output        K   34.53  V   64.13  A_max   56.08 (  9.6 ns/LZ phrase,  3.70 ns/run)  A_10 -5.61
+  pf Tour->Output         K   34.53  V   26.05  A_max   18.00 (  3.1 ns/LZ phrase,  1.19 ns/run)  A_10 None
+  di Runs->Output         K   77.60  V  193.97  A_max  183.39 ( 31.5 ns/LZ phrase, 12.11 ns/run)  A_10 13.12
+  di ThinQ+Bands->Output  K   77.60  V  106.18  A_max   95.60 ( 16.4 ns/LZ phrase,  6.31 ns/run)  A_10 -74.66
+  di Links->Output        K   77.60  V   92.87  A_max   82.29 ( 14.1 ns/LZ phrase,  5.43 ns/run)  A_10 None
+  di Tour->Output         K   77.60  V   50.23  A_max   39.65 (  6.8 ns/LZ phrase,  2.62 ns/run)  A_10 None
+lex resolved one-pass (12-sample, resolution free)
+  pf Runs->Output         K   60.69  V  128.21  A_max  120.16 ( 20.6 ns/LZ phrase,  7.94 ns/run)  A_10 58.47
+  pf ThinQ+Bands->Output  K   60.69  V   46.96  A_max   38.91 (  6.7 ns/LZ phrase,  2.57 ns/run)  A_10 -22.78
+  pf Links->Output        K   60.69  V   37.97  A_max   29.92 (  5.1 ns/LZ phrase,  1.98 ns/run)  A_10 -31.77
+  pf Tour->Output         K   60.69  V   -0.11  A_max   -8.16 ( -1.4 ns/LZ phrase, -0.54 ns/run)  A_10 None
+  di Runs->Output         K  103.75  V  167.82  A_max  157.24 ( 27.0 ns/LZ phrase, 10.38 ns/run)  A_10 -13.03
+  di ThinQ+Bands->Output  K  103.75  V   80.03  A_max   69.45 ( 11.9 ns/LZ phrase,  4.59 ns/run)  A_10 -100.81
+  di Links->Output        K  103.75  V   66.72  A_max   56.14 (  9.6 ns/LZ phrase,  3.71 ns/run)  A_10 None
+  di Tour->Output         K  103.75  V   24.08  A_max   13.50 (  2.3 ns/LZ phrase,  0.89 ns/run)  A_10 None
+Phi resolved one-pass (12-sample, resolution free)
+  pf Runs->Output         K   75.57  V  113.33  A_max  105.28 ( 18.1 ns/LZ phrase,  6.95 ns/run)  A_10 43.59
+  pf ThinQ+Bands->Output  K   75.57  V   32.08  A_max   24.03 (  4.1 ns/LZ phrase,  1.59 ns/run)  A_10 -37.66
+  pf Links->Output        K   75.57  V   23.09  A_max   15.04 (  2.6 ns/LZ phrase,  0.99 ns/run)  A_10 -46.65
+  pf Tour->Output         K   75.57  V  -14.99  A_max  -23.04 ( -4.0 ns/LZ phrase, -1.52 ns/run)  A_10 None
+  di Runs->Output         K  118.62  V  152.95  A_max  142.37 ( 24.4 ns/LZ phrase,  9.40 ns/run)  A_10 -27.9
+  di ThinQ+Bands->Output  K  118.62  V   65.16  A_max   54.58 (  9.4 ns/LZ phrase,  3.60 ns/run)  A_10 -115.68
+  di Links->Output        K  118.62  V   51.85  A_max   41.27 (  7.1 ns/LZ phrase,  2.73 ns/run)  A_10 None
+  di Tour->Output         K  118.62  V    9.21  A_max   -1.37 ( -0.2 ns/LZ phrase, -0.09 ns/run)  A_10 None

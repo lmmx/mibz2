@@ -1,0 +1,152 @@
+
+== A exact towers (W0=2)
+  run-start bitmap B_L, all maximal runs (psum_avx2)           15,141,602 x  0.30.. 0.30 ns =   4.48..  4.48 ms
+  exact LF test per candidate (B_L window, L2)                  3,534,847 x  1.33.. 1.33 ns =   4.70..  4.70 ms
+  nxt scatter per exact link                                    1,354,886 x  1.33.. 1.33 ns =   1.80..  1.80 ms
+  chain walk per step (MLP L2 .. serial dependent l2 3.91)      1,135,694 x  1.33.. 3.91 ns =   1.51..  4.44 ms
+  tower code (put_inline_le16)                                    245,179 x  5.55.. 5.55 ns =   1.36..  1.36 ms
+  entry rewire: 2 random link lines per tower (L3)                490,358 x  4.45.. 4.45 ns =   2.18..  2.18 ms
+  entry rewire per row (wire_row)                               1,115,078 x  0.21.. 0.21 ns =   0.24..  0.24 ms
+  long entry visits (9.43 - 1.729)                                 48,065 x  7.70.. 8.31 ns =   0.37..  0.40 ms
+  added cost  16.65 (optimistic) ..  19.61 (pessimistic) ms
+  saving      11.64 (2.554 ns/row) ..  10.90 (2.392 ns/row) ms
+  NET        best  -5.00  worst  -8.70 ms   (bar 8.05: fails at best)
+  hole body  112.65 (best) .. 116.35 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +3.59 ms (optimistic saving) /  +2.85 ms (pessimistic)
+
+== H uniform-run chains (W0=2)
+  run-start bitmap B_L, all maximal runs (psum_avx2)           15,141,602 x  0.30.. 0.30 ns =   4.48..  4.48 ms
+  LF-side test per candidate (B_L window, L2)                   3,534,845 x  1.33.. 1.33 ns =   4.70..  4.70 ms
+  psi-side uniform-literal merge: candidates + image gaps       4,582,798 x  0.70.. 0.70 ns =   3.20..  3.20 ms
+  independence lookup H[R-] per H run (L2)                      1,627,799 x  1.33.. 1.33 ns =   2.16..  2.16 ms
+  nxt scatter + chain step per exact link (2 x L2)              1,212,630 x  2.66.. 2.66 ns =   3.23..  3.23 ms
+  chain code (put_inline_le16)                                    554,752 x  5.55.. 5.55 ns =   3.08..  3.08 ms
+  rewire: 2 random link lines per chain (L3)                    1,109,504 x  4.45.. 4.45 ns =   4.94..  4.94 ms
+  rewire per row: read top link + write (2 x wire_row)          2,264,425 x  0.43.. 0.43 ns =   0.97..  0.97 ms
+  long chain words (9.43 - spell)                                  56,357 x  7.70.. 8.31 ns =   0.43..  0.47 ms
+  added cost  27.19 (optimistic) ..  27.23 (pessimistic) ms
+  saving      17.70 (2.554 ns/row) ..  16.58 (2.392 ns/row) ms
+  NET        best  -9.50  worst -10.65 ms   (bar 8.05: fails at best)
+  hole body  117.15 (best) .. 118.30 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +9.65 ms (optimistic saving) /  +8.53 ms (pessimistic)
+
+== skip-wiring K=2 (W0=2)
+  per-byte candidate record in Pass 1 (psum .. pass1_thin_run 0.86)    3,534,847 x  0.30.. 0.86 ns =   1.05..  3.04 ms
+  merge candidates + image gaps -> literal flag, successor slot    4,582,800 x  0.70.. 0.70 ns =   3.20..  3.20 ms
+  per run event: successor Q line (L2 .. L3)                    2,768,358 x  1.33.. 4.45 ns =   3.68.. 12.32 ms
+  per run event: composite code lookup (L1 .. L2)               2,768,358 x  0.67.. 1.33 ns =   1.85..  3.68 ms
+  per J row: second queue read + compose (wire_row)            11,635,837 x  0.21.. 0.21 ns =   2.49..  2.49 ms
+  composite code allocation (put_inline_le16)                     375,549 x  5.55.. 5.55 ns =   2.08..  2.08 ms
+  added cost  14.36 (optimistic) ..  26.82 (pessimistic) ms
+  saving      17.77 (2.554 ns/row) ..  16.65 (2.392 ns/row) ms
+  NET        best  +3.42  worst -10.17 ms   (bar 8.05: fails at best)
+  hole body  104.23 (best) .. 117.82 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +9.72 ms (optimistic saving) /  +8.60 ms (pessimistic)
+
+== skip-wiring K=2 (W0=4)
+  per-byte candidate record in Pass 1 (psum .. pass1_thin_run 0.86)    1,441,825 x  0.30.. 0.86 ns =   0.43..  1.24 ms
+  merge candidates + image gaps -> literal flag, successor slot    2,489,778 x  0.70.. 0.70 ns =   1.74..  1.74 ms
+  per run event: successor Q line (L2 .. L3)                    1,074,685 x  1.33.. 4.45 ns =   1.43..  4.78 ms
+  per run event: composite code lookup (L1 .. L2)               1,074,685 x  0.67.. 1.33 ns =   0.72..  1.43 ms
+  per J row: second queue read + compose (wire_row)             7,897,283 x  0.21.. 0.21 ns =   1.69..  1.69 ms
+  composite code allocation (put_inline_le16)                     252,848 x  5.55.. 5.55 ns =   1.40..  1.40 ms
+  added cost   7.41 (optimistic) ..  12.28 (pessimistic) ms
+  saving      11.87 (2.554 ns/row) ..  11.11 (2.392 ns/row) ms
+  NET        best  +4.46  worst  -1.17 ms   (bar 8.05: fails at best)
+  hole body  103.19 (best) .. 108.82 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +3.82 ms (optimistic saving) /  +3.06 ms (pessimistic)
+
+== skip-wiring K=2 (W0=6)
+  per-byte candidate record in Pass 1 (psum .. pass1_thin_run 0.86)      892,741 x  0.30.. 0.86 ns =   0.26..  0.77 ms
+  merge candidates + image gaps -> literal flag, successor slot    1,940,694 x  0.70.. 0.70 ns =   1.36..  1.36 ms
+  per run event: successor Q line (L2 .. L3)                      650,327 x  1.33.. 4.45 ns =   0.86..  2.89 ms
+  per run event: composite code lookup (L1 .. L2)                 650,327 x  0.67.. 1.33 ns =   0.44..  0.86 ms
+  per J row: second queue read + compose (wire_row)             6,097,056 x  0.21.. 0.21 ns =   1.30..  1.30 ms
+  composite code allocation (put_inline_le16)                     192,083 x  5.55.. 5.55 ns =   1.07..  1.07 ms
+  added cost   5.29 (optimistic) ..   8.25 (pessimistic) ms
+  saving       9.32 (2.554 ns/row) ..   8.73 (2.392 ns/row) ms
+  NET        best  +4.03  worst  +0.48 ms   (bar 8.05: fails at best)
+  hole body  103.62 (best) .. 107.17 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +1.27 ms (optimistic saving) /  +0.68 ms (pessimistic)
+
+== skip-wiring K=2, sequential pre-pass (W0=2, x literal)
+  Pass-1 candidate record (psum 0.296 .. pass1_thin_run 0.86)    3,534,847 x  0.30.. 0.86 ns =   1.05..  3.04 ms
+  merge candidates + strips in F order (segscan 0.70)           4,289,868 x  0.70.. 0.70 ns =   3.00..  3.00 ms
+  pre-pass per run: J_side stream setup (psum..pass1) + code (L1..L2)    2,823,618 x  0.97.. 2.19 ns =   2.73..  6.18 ms
+  pre-pass per row: Q sweep 2 B + J_side write 4 B (0.006..0.06 ns/B)   12,099,848 x  0.04.. 0.36 ns =   0.44..  4.36 ms
+  wiring per literal-band row: valid bit test .. J_side read   21,672,913 x  0.02.. 0.24 ns =   0.43..  5.20 ms
+  wiring per J row: select + write (wire_row/2 .. wire_row)     9,986,118 x  0.11.. 0.21 ns =   1.07..  2.14 ms
+  composite code allocation (put_inline_le16)                     293,014 x  5.55.. 5.55 ns =   1.63..  1.63 ms
+  validity bitmap: clear m bits + set per pre-row (0.006/8 .. put_byte 0.095)   12,099,848 x  0.00.. 0.10 ns =   0.01..  1.15 ms
+  validity bitmap clear, m bits = m/8 B (0.006 .. 0.06 ns/B)    3,320,947 x  0.01.. 0.06 ns =   0.02..  0.20 ms
+  added cost  10.36 (optimistic) ..  26.89 (pessimistic) ms
+  saving      15.27 (2.554 ns/row) ..  14.30 (2.392 ns/row) ms
+  NET        best  +4.91  worst -12.58 ms   (bar 8.05: fails at best)
+  hole body  102.74 (best) .. 120.23 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +7.22 ms (optimistic saving) /  +6.25 ms (pessimistic)
+
+== skip-wiring K=2, sequential pre-pass (W0=3, x literal)
+  Pass-1 candidate record (psum 0.296 .. pass1_thin_run 0.86)    1,933,181 x  0.30.. 0.86 ns =   0.57..  1.66 ms
+  merge candidates + strips in F order (segscan 0.70)           2,688,202 x  0.70.. 0.70 ns =   1.88..  1.88 ms
+  pre-pass per run: J_side stream setup (psum..pass1) + code (L1..L2)    1,489,414 x  0.97.. 2.19 ns =   1.44..  3.26 ms
+  pre-pass per row: Q sweep 2 B + J_side write 4 B (0.006..0.06 ns/B)    9,433,633 x  0.04.. 0.36 ns =   0.34..  3.40 ms
+  wiring per literal-band row: valid bit test .. J_side read   21,672,913 x  0.02.. 0.24 ns =   0.43..  5.20 ms
+  wiring per J row: select + write (wire_row/2 .. wire_row)     7,516,214 x  0.11.. 0.21 ns =   0.80..  1.61 ms
+  composite code allocation (put_inline_le16)                     203,090 x  5.55.. 5.55 ns =   1.13..  1.13 ms
+  validity bitmap: clear m bits + set per pre-row (0.006/8 .. put_byte 0.095)    9,433,633 x  0.00.. 0.10 ns =   0.01..  0.90 ms
+  validity bitmap clear, m bits = m/8 B (0.006 .. 0.06 ns/B)    3,320,947 x  0.01.. 0.06 ns =   0.02..  0.20 ms
+  added cost   6.62 (optimistic) ..  19.23 (pessimistic) ms
+  saving      11.22 (2.554 ns/row) ..  10.50 (2.392 ns/row) ms
+  NET        best  +4.60  worst  -8.73 ms   (bar 8.05: fails at best)
+  hole body  103.05 (best) .. 116.38 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +3.17 ms (optimistic saving) /  +2.45 ms (pessimistic)
+
+== skip-wiring K=2, sequential pre-pass (W0=4, x literal)
+  Pass-1 candidate record (psum 0.296 .. pass1_thin_run 0.86)    1,441,825 x  0.30.. 0.86 ns =   0.43..  1.24 ms
+  merge candidates + strips in F order (segscan 0.70)           2,196,846 x  0.70.. 0.70 ns =   1.53..  1.53 ms
+  pre-pass per run: J_side stream setup (psum..pass1) + code (L1..L2)    1,105,740 x  0.97.. 2.19 ns =   1.07..  2.42 ms
+  pre-pass per row: Q sweep 2 B + J_side write 4 B (0.006..0.06 ns/B)    8,284,516 x  0.04.. 0.36 ns =   0.30..  2.98 ms
+  wiring per literal-band row: valid bit test .. J_side read   21,672,913 x  0.02.. 0.24 ns =   0.43..  5.20 ms
+  wiring per J row: select + write (wire_row/2 .. wire_row)     6,512,254 x  0.11.. 0.21 ns =   0.70..  1.39 ms
+  composite code allocation (put_inline_le16)                     168,762 x  5.55.. 5.55 ns =   0.94..  0.94 ms
+  validity bitmap: clear m bits + set per pre-row (0.006/8 .. put_byte 0.095)    8,284,516 x  0.00.. 0.10 ns =   0.01..  0.79 ms
+  validity bitmap clear, m bits = m/8 B (0.006 .. 0.06 ns/B)    3,320,947 x  0.01.. 0.06 ns =   0.02..  0.20 ms
+  added cost   5.42 (optimistic) ..  16.70 (pessimistic) ms
+  saving       9.67 (2.554 ns/row) ..   9.05 (2.392 ns/row) ms
+  NET        best  +4.25  worst  -7.64 ms   (bar 8.05: fails at best)
+  hole body  103.40 (best) .. 115.29 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  +1.62 ms (optimistic saving) /  +1.00 ms (pessimistic)
+
+== skip-wiring K=2, sequential pre-pass (W0=6, x literal)
+  Pass-1 candidate record (psum 0.296 .. pass1_thin_run 0.86)      892,741 x  0.30.. 0.86 ns =   0.26..  0.77 ms
+  merge candidates + strips in F order (segscan 0.70)           1,647,762 x  0.70.. 0.70 ns =   1.15..  1.15 ms
+  pre-pass per run: J_side stream setup (psum..pass1) + code (L1..L2)      672,935 x  0.97.. 2.19 ns =   0.65..  1.47 ms
+  pre-pass per row: Q sweep 2 B + J_side write 4 B (0.006..0.06 ns/B)    6,431,978 x  0.04.. 0.36 ns =   0.23..  2.32 ms
+  wiring per literal-band row: valid bit test .. J_side read   21,672,913 x  0.02.. 0.24 ns =   0.43..  5.20 ms
+  wiring per J row: select + write (wire_row/2 .. wire_row)     4,925,698 x  0.11.. 0.21 ns =   0.53..  1.05 ms
+  composite code allocation (put_inline_le16)                     125,974 x  5.55.. 5.55 ns =   0.70..  0.70 ms
+  validity bitmap: clear m bits + set per pre-row (0.006/8 .. put_byte 0.095)    6,431,978 x  0.00.. 0.10 ns =   0.00..  0.61 ms
+  validity bitmap clear, m bits = m/8 B (0.006 .. 0.06 ns/B)    3,320,947 x  0.01.. 0.06 ns =   0.02..  0.20 ms
+  added cost   3.98 (optimistic) ..  13.47 (pessimistic) ms
+  saving       7.41 (2.554 ns/row) ..   6.94 (2.392 ns/row) ms
+  NET        best  +3.43  worst  -6.53 ms   (bar 8.05: fails at best)
+  hole body  104.22 (best) .. 114.18 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar:  -0.64 ms (optimistic saving) /  -1.11 ms (pessimistic)
+
+== skip-wiring K=3 (two sequential rounds, W0=2)
+  K=2 sequential design (Q2 items, optimistic..pessimistic)             1 x 10360000.00..26890000.00 ns =  10.36.. 26.89 ms
+  round 2 per run: stream setup + 3-byte code (psum+L1 .. pass1+L2)    2,823,612 x  0.97.. 2.19 ns =   2.73..  6.18 ms
+  round 2 per row: J1 forward read 4 B + J2 write 4 B (0.006..0.06 ns/B)   12,089,670 x  0.05.. 0.48 ns =   0.58..  5.80 ms
+  wiring: J2 stream read per literal-band row                  21,672,913 x  0.02.. 0.24 ns =   0.43..  5.20 ms
+  wiring per J2 row: select (wire_row/2 .. wire_row)            7,216,164 x  0.11.. 0.21 ns =   0.77..  1.54 ms
+  3-byte composite code allocation (put_inline_le16)            1,099,594 x  5.55.. 5.55 ns =   6.10..  6.10 ms
+  added cost  20.98 (optimistic) ..  51.73 (pessimistic) ms
+  saving      19.60 (2.554 ns/row) ..  18.36 (2.392 ns/row) ms
+  NET        best  -1.38  worst -33.37 ms   (bar 8.05: fails at best)
+  hole body  109.03 (best) .. 141.02 (worst) vs ThinQ+Bands->Output budget 99.6
+  max construction that clears the bar: +11.55 ms (optimistic saving) / +10.31 ms (pessimistic)
+  code space: 43 of 233 blocks overflow 2^(31-bits) (worst use 1.603)
+
+long-spell share excluded from the per-row saving: 0.607 ns/row
+family ceiling, every literal visit removed at zero cost: 55.35 .. 51.84 ms (10 GB/s needs 69.74)
+run-amortised ceiling, literal visits in w>=2 thin runs: 30.90 .. 28.94 ms

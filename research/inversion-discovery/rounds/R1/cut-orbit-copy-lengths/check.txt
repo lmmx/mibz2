@@ -1,0 +1,6 @@
+block 47 m 65112 strands 6868 copies 5195 saved 11000 (0.1689 m) output==T True
+block 5 m 118570 strands 8228 copies 5605 saved 41140 (0.3470 m) output==T True
+block 1 m 89874 strands 6964 copies 4916 saved 27827 (0.3096 m) output==T True
+block 387 m 204281 strands 18357 copies 12346 saved 53607 (0.2624 m) output==T True
+block 47 m 65112 strands 6868 copies 904 saved 5809 (0.0892 m) output==T True
+ALL EXACT

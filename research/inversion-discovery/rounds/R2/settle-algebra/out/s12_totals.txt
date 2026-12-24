@@ -1,0 +1,59 @@
+blocks 12  crc_ok 12  verify_crc 12
+n 10,799,959  out_bytes N 10,799,782  m 1,429,907  frames 303  frame_extra 126  tiles 1,306  tiles_with_frame 158
+literal 1,164,614  inline 175,201 (958,880 B)  long 90,092 (8,676,465 B = 0.8034 n)
+long visits by length: {'17_32': '26,137 / 576,186 B', '33_64': '31,556 / 1,513,143 B', '65_128': '12,764 / 1,157,688 B', '129_512': '17,680 / 4,196,638 B', '513p': '1,955 / 1,232,810 B'}
+
+== LAM 16 (word > 16 B is a term)
+  long 90,092 (8,676,465 B)  demoted non-inert 17  demoted frame-touch 0
+  kept 90,075 visits, 8,670,532 B = 0.8028 N ; mean kept len 96.3
+  distinct kept words (per block, summed) 3,259, 337,760 B = 0.0390 of kept bytes; visits per distinct 27.6
+  kept->kept adjacent seams 27,700  gaps 62,378  gap bytes 2,129,250 (mean 34.1)
+  gap length hist: {'1_7': '14,611', '8_15': '10,284', '16_31': '10,463', '32_63': '21,861', '64_255': '4,703', '256p': '456'}
+  g= 8: chunks 1,349,979  aligned-skippable 1,029,263 (0.7624; 0.7624 N bytes)  aligned-folded 320,716  unaligned per-gap chunks 289,579 (0.2145 N)
+  g=16: chunks 674,993  aligned-skippable 483,474 (0.7163; 0.7163 N bytes)  aligned-folded 191,519  unaligned per-gap chunks 167,264 (0.2478 N)
+  g=32: chunks 337,498  aligned-skippable 214,173 (0.6346; 0.6346 N bytes)  aligned-folded 123,325  unaligned per-gap chunks 102,459 (0.3036 N)
+  g=64: chunks 168,754  aligned-skippable 86,240 (0.5110; 0.5111 N bytes)  aligned-folded 82,514  unaligned per-gap chunks 70,876 (0.4200 N)
+
+== LAM 24 (word > 24 B is a term)
+  long 69,396 (8,260,217 B)  demoted non-inert 17  demoted frame-touch 0
+  kept 69,379 visits, 8,254,284 B = 0.7643 N ; mean kept len 119.0
+  distinct kept words (per block, summed) 2,649, 325,228 B = 0.0394 of kept bytes; visits per distinct 26.2
+  kept->kept adjacent seams 16,895  gaps 52,487  gap bytes 2,545,498 (mean 48.5)
+  gap length hist: {'1_7': '9,798', '8_15': '7,028', '16_31': '9,316', '32_63': '12,970', '64_255': '12,427', '256p': '948'}
+  g= 8: chunks 1,349,979  aligned-skippable 985,947 (0.7303; 0.7303 N bytes)  aligned-folded 364,032  unaligned per-gap chunks 340,700 (0.2524 N)
+  g=16: chunks 674,993  aligned-skippable 466,775 (0.6915; 0.6915 N bytes)  aligned-folded 208,218  unaligned per-gap chunks 185,637 (0.2750 N)
+  g=32: chunks 337,498  aligned-skippable 207,351 (0.6144; 0.6144 N bytes)  aligned-folded 130,147  unaligned per-gap chunks 110,932 (0.3287 N)
+  g=64: chunks 168,754  aligned-skippable 84,313 (0.4996; 0.4996 N bytes)  aligned-folded 84,441  unaligned per-gap chunks 74,093 (0.4391 N)
+
+== LAM 32 (word > 32 B is a term)
+  long 63,955 (8,100,279 B)  demoted non-inert 17  demoted frame-touch 0
+  kept 63,938 visits, 8,094,346 B = 0.7495 N ; mean kept len 126.6
+  distinct kept words (per block, summed) 2,372, 317,271 B = 0.0392 of kept bytes; visits per distinct 27.0
+  kept->kept adjacent seams 14,929  gaps 49,012  gap bytes 2,705,436 (mean 55.2)
+  gap length hist: {'1_7': '8,728', '8_15': '5,679', '16_31': '8,696', '32_63': '11,858', '64_255': '12,968', '256p': '1,083'}
+  g= 8: chunks 1,349,979  aligned-skippable 969,009 (0.7178; 0.7178 N bytes)  aligned-folded 380,970  unaligned per-gap chunks 358,976 (0.2659 N)
+  g=16: chunks 674,993  aligned-skippable 460,002 (0.6815; 0.6815 N bytes)  aligned-folded 214,991  unaligned per-gap chunks 193,517 (0.2867 N)
+  g=32: chunks 337,498  aligned-skippable 205,538 (0.6090; 0.6090 N bytes)  aligned-folded 131,960  unaligned per-gap chunks 113,599 (0.3366 N)
+  g=64: chunks 168,754  aligned-skippable 83,619 (0.4955; 0.4955 N bytes)  aligned-folded 85,135  unaligned per-gap chunks 74,106 (0.4392 N)
+
+== LAM 48 (word > 48 B is a term)
+  long 48,218 (7,486,252 B)  demoted non-inert 17  demoted frame-touch 0
+  kept 48,201 visits, 7,480,319 B = 0.6926 N ; mean kept len 155.2
+  distinct kept words (per block, summed) 1,828, 295,957 B = 0.0396 of kept bytes; visits per distinct 26.4
+  kept->kept adjacent seams 11,446  gaps 36,762  gap bytes 3,319,463 (mean 90.3)
+  gap length hist: {'1_7': '6,237', '8_15': '4,261', '16_31': '6,318', '32_63': '4,745', '64_255': '13,508', '256p': '1,693'}
+  g= 8: chunks 1,349,979  aligned-skippable 902,978 (0.6689; 0.6689 N bytes)  aligned-folded 447,001  unaligned per-gap chunks 430,885 (0.3192 N)
+  g=16: chunks 674,993  aligned-skippable 433,120 (0.6417; 0.6417 N bytes)  aligned-folded 241,873  unaligned per-gap chunks 226,478 (0.3355 N)
+  g=32: chunks 337,498  aligned-skippable 198,286 (0.5875; 0.5875 N bytes)  aligned-folded 139,212  unaligned per-gap chunks 124,043 (0.3675 N)
+  g=64: chunks 168,754  aligned-skippable 81,843 (0.4850; 0.4850 N bytes)  aligned-folded 86,911  unaligned per-gap chunks 76,304 (0.4522 N)
+
+== LAM 64 (word > 64 B is a term)
+  long 32,399 (6,587,136 B)  demoted non-inert 17  demoted frame-touch 0
+  kept 32,382 visits, 6,581,203 B = 0.6094 N ; mean kept len 203.2
+  distinct kept words (per block, summed) 1,424, 273,059 B = 0.0415 of kept bytes; visits per distinct 22.7
+  kept->kept adjacent seams 6,817  gaps 25,572  gap bytes 4,218,579 (mean 165.0)
+  gap length hist: {'1_7': '2,855', '8_15': '2,414', '16_31': '1,265', '32_63': '2,766', '64_255': '12,802', '256p': '3,470'}
+  g= 8: chunks 1,349,979  aligned-skippable 800,401 (0.5929; 0.5929 N bytes)  aligned-folded 549,578  unaligned per-gap chunks 538,665 (0.3990 N)
+  g=16: chunks 674,993  aligned-skippable 387,321 (0.5738; 0.5738 N bytes)  aligned-folded 287,672  unaligned per-gap chunks 277,521 (0.4112 N)
+  g=32: chunks 337,498  aligned-skippable 180,933 (0.5361; 0.5361 N bytes)  aligned-folded 156,565  unaligned per-gap chunks 146,867 (0.4352 N)
+  g=64: chunks 168,754  aligned-skippable 77,683 (0.4603; 0.4604 N bytes)  aligned-folded 91,071  unaligned per-gap chunks 82,682 (0.4900 N)

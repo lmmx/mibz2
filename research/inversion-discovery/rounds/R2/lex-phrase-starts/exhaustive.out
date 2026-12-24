@@ -1,0 +1,4 @@
+totals {'primitive_classes': 9335, 'primitive_(T,p)': 83564, 'periodic_classes': 126}
+non-vacuity counters {'L3_heads': 52372, 'L3_with_lam': 25998, 'L5_cases': 83564, 'L5_transient_rows': 102621, 'L5_nontrivial': 30485, 'L8_cases': 9335, 'L6_sources': 277597, 'L6_head_starts': 224167, 'L5_ctrl_detects': 30485}
+failures none
+ALL CHECKS PASSED

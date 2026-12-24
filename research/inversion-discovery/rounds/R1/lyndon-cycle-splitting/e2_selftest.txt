@@ -1,0 +1,1 @@
+duval self-test: 3000 strings, 0 mismatches

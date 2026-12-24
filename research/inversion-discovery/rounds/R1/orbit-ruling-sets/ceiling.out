@@ -1,0 +1,4 @@
+per-visit 2.554 ns, per long 9.45 ns
+ceiling (measured long share): 41.93 ms x1; with every long visit removable: 47.33 ms x1
+any-shift translation ceiling (0.4635 m removable, 0.667 of long): 42.22 ms x1
+10 GB/s from par_fused needs >= 69.74 ms x1 net (58.29 before the 0.1641 overlap haircut): ceiling < both

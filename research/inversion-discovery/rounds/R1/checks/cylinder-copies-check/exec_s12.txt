@@ -1,0 +1,19 @@
+47
+120
+194
+85
+5
+41
+359
+367
+305
+321
+399
+387
+ANY_k1   copies     49145 visits/m 0.4066 bytes/n 0.4847 chased 848456
+LANE_k1  copies     34573 visits/m 0.2811 bytes/n 0.3206 chased 1027967
+EXEC_k1  copies     49249 visits/m 0.4065 bytes/n 0.4844 chased 848673
+ANY_k4   copies     31408 visits/m 0.3507 bytes/n 0.3021 chased 928424
+LANE_k4  copies     23536 visits/m 0.2421 bytes/n 0.2130 chased 1083713
+EXEC_k4  copies     31552 visits/m 0.3507 bytes/n 0.3022 chased 928411
+m 1429907 n 10799959

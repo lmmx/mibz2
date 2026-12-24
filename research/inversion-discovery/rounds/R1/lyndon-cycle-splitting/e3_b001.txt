@@ -1,0 +1,2 @@
+1	Fb	transpositions=88	cycles=8	max_len=606975	max_frac=0.674	cyc_le64=1	D=899931	dedup=0	dup_cycles=0	3.5s
+1	T5-excision	strips=200	cycles=20880	pred_cycles=20880	dup=20755	pred_dup=20679	dedup=403148	pred_dedup=401912	excised=406969	excised_retained=6020	cuts=41758	res_rows_ok=True	res_order_ok=True	first_return_ok=True	mean_w=104.395	mean_ell=25.285	3.4s

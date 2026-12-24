@@ -1,0 +1,125 @@
+blocks 233 (fit 117, held 116)
+laws hold on every block: {'L4_lcp0_all_starts': True, 'L5_tail_agrees': True, 'L3_ok': True, 'L3_whole_runs': True, 'L6_ok': True, 'head_start_source_is_tail': True}
+
+## all: 233 blocks
+  n                                   209,697,662
+  r                                    15,141,602
+  v                                     5,754,608
+  lcp0_rows                                20,533
+  transient_bytes                       1,816,013
+  transient_phrases                        52,461
+  L5_symdiff_rows                             158
+  starts_head                           4,428,642
+  starts_offset_gt0                     1,325,966
+  starts_offset_sum                    33,835,470
+  distinct_start_stretches              5,754,226
+  start_stretch_d1                      3,921,756
+  sum_lcp_stretch_heads               243,513,189
+  copies                                5,734,075
+  copy_head_starts                      4,409,596
+  distinct_tail_samples                 4,409,596
+  source_rows_distinct                  5,734,075
+  source_is_start                       1,986,680
+  source_stretch_has_start              3,393,697
+  source_is_head                        3,544,873
+  source_offset_sum                   456,232,736
+  source_dist_prev_start_sum          490,874,500
+  L3_heads                             15,141,602
+  L3_with_lam                          15,121,069
+  lam_eq_head_min                      14,635,586
+  L3_rmq_range_rows                13,665,862,473
+  L3_runs_inside_ranges             1,105,451,458
+  ratios: v/r 0.3801  n/v 36.44  head starts 0.7696  start in d=1 stretch 0.6815  distinct start stretches/v 0.99993
+  sum lcp at start-stretch heads / n 1.1613;  sum start offsets / n 0.1614;  transient phrases/v 0.0091;  L5 symdiff rows 158
+  copies 5,734,075: head starts 0.7690; tail samples/r 0.2912; source is a start 0.3465; source stretch holds a start 0.5918; source row is a head 0.6182
+  source offset in its stretch: mean 79.6 (sum/n 2.176); source distance to previous phrase start: mean 85.6
+  lam attained at a head row: 0.9679 (485,483 counterexamples); RMQ range rows / n 65.2; whole runs inside a range: mean 73.1
+  B2_S          |R>=|  5,754,608  k   3,763,278  floor_seal   20.87 ms  +strip floor   29.42  direct prices   59.17
+  B2_Ssrc       |R>=|  5,734,300  k   3,755,124  floor_seal   20.82 ms  +strip floor   29.35  direct prices   59.04
+  B2_SuSsrc     |R>=|  9,502,003  k   2,802,029  floor_seal   22.45 ms  +strip floor   30.36  direct prices   60.65
+  B2_H          |R>=| 15,141,611  k   4,289,911  floor_seal   32.16 ms  +strip floor   41.41  direct prices   81.51
+  B2_HuSsrc     |R>=| 17,330,813  k   4,353,733  floor_seal   35.35 ms  +strip floor   45.19  direct prices   88.85
+  B2_HuTails    |R>=| 19,431,471  k   2,688,435  floor_seal   33.86 ms  +strip floor   42.43  direct prices   83.10
+  B2_HuTailsuS  |R>=| 20,396,281  k   3,135,759  floor_seal   36.49 ms  +strip floor   45.87  direct prices   89.90
+
+## fit: 117 blocks
+  n                                   105,298,817
+  r                                     7,632,909
+  v                                     2,882,480
+  lcp0_rows                                10,274
+  transient_bytes                         792,632
+  transient_phrases                        22,824
+  L5_symdiff_rows                              62
+  starts_head                           2,226,201
+  starts_offset_gt0                       656,279
+  starts_offset_sum                    17,280,992
+  distinct_start_stretches              2,882,300
+  start_stretch_d1                      1,975,532
+  sum_lcp_stretch_heads               122,569,644
+  copies                                2,872,206
+  copy_head_starts                      2,216,651
+  distinct_tail_samples                 2,216,651
+  source_rows_distinct                  2,872,206
+  source_is_start                       1,003,931
+  source_stretch_has_start              1,674,902
+  source_is_head                        1,807,310
+  source_offset_sum                   232,563,293
+  source_dist_prev_start_sum          251,963,322
+  L3_heads                              7,632,909
+  L3_with_lam                           7,622,635
+  lam_eq_head_min                       7,375,014
+  L3_rmq_range_rows                 6,726,415,570
+  L3_runs_inside_ranges               553,105,258
+  ratios: v/r 0.3776  n/v 36.53  head starts 0.7723  start in d=1 stretch 0.6854  distinct start stretches/v 0.99994
+  sum lcp at start-stretch heads / n 1.1640;  sum start offsets / n 0.1641;  transient phrases/v 0.0079;  L5 symdiff rows 62
+  copies 2,872,206: head starts 0.7718; tail samples/r 0.2904; source is a start 0.3495; source stretch holds a start 0.5831; source row is a head 0.6292
+  source offset in its stretch: mean 81.0 (sum/n 2.209); source distance to previous phrase start: mean 87.7
+  lam attained at a head row: 0.9675 (247,621 counterexamples); RMQ range rows / n 63.9; whole runs inside a range: mean 72.6
+  B2_S          |R>=|  2,882,480  k   1,876,243  floor_seal   10.39 ms  +strip floor   14.58  direct prices   29.29
+  B2_Ssrc       |R>=|  2,872,318  k   1,872,144  floor_seal   10.37 ms  +strip floor   14.54  direct prices   29.22
+  B2_SuSsrc     |R>=|  4,750,755  k   1,395,118  floor_seal   11.17 ms  +strip floor   15.04  direct prices   30.02
+  B2_H          |R>=|  7,632,915  k   2,084,981  floor_seal   15.93 ms  +strip floor   20.42  direct prices   40.18
+  B2_HuSsrc     |R>=|  8,697,811  k   2,121,869  floor_seal   17.48 ms  +strip floor   22.25  direct prices   43.74
+  B2_HuTails    |R>=|  9,717,867  k   1,311,893  floor_seal   16.75 ms  +strip floor   20.92  direct prices   40.97
+  B2_HuTailsuS  |R>=| 10,190,790  k   1,528,963  floor_seal   18.03 ms  +strip floor   22.58  direct prices   44.26
+
+## held: 116 blocks
+  n                                   104,398,845
+  r                                     7,508,693
+  v                                     2,872,128
+  lcp0_rows                                10,259
+  transient_bytes                       1,023,381
+  transient_phrases                        29,637
+  L5_symdiff_rows                              96
+  starts_head                           2,202,441
+  starts_offset_gt0                       669,687
+  starts_offset_sum                    16,554,478
+  distinct_start_stretches              2,871,926
+  start_stretch_d1                      1,946,224
+  sum_lcp_stretch_heads               120,943,545
+  copies                                2,861,869
+  copy_head_starts                      2,192,945
+  distinct_tail_samples                 2,192,945
+  source_rows_distinct                  2,861,869
+  source_is_start                         982,749
+  source_stretch_has_start              1,718,795
+  source_is_head                        1,737,563
+  source_offset_sum                   223,669,443
+  source_dist_prev_start_sum          238,911,178
+  L3_heads                              7,508,693
+  L3_with_lam                           7,498,434
+  lam_eq_head_min                       7,260,572
+  L3_rmq_range_rows                 6,939,446,903
+  L3_runs_inside_ranges               552,346,200
+  ratios: v/r 0.3825  n/v 36.35  head starts 0.7668  start in d=1 stretch 0.6776  distinct start stretches/v 0.99993
+  sum lcp at start-stretch heads / n 1.1585;  sum start offsets / n 0.1586;  transient phrases/v 0.0103;  L5 symdiff rows 96
+  copies 2,861,869: head starts 0.7663; tail samples/r 0.2921; source is a start 0.3434; source stretch holds a start 0.6006; source row is a head 0.6071
+  source offset in its stretch: mean 78.2 (sum/n 2.142); source distance to previous phrase start: mean 83.5
+  lam attained at a head row: 0.9683 (237,862 counterexamples); RMQ range rows / n 66.5; whole runs inside a range: mean 73.7
+  B2_S          |R>=|  2,872,128  k   1,887,035  floor_seal   10.48 ms  +strip floor   14.84  direct prices   29.88
+  B2_Ssrc       |R>=|  2,861,982  k   1,882,980  floor_seal   10.46 ms  +strip floor   14.81  direct prices   29.82
+  B2_SuSsrc     |R>=|  4,751,248  k   1,406,911  floor_seal   11.29 ms  +strip floor   15.32  direct prices   30.64
+  B2_H          |R>=|  7,508,696  k   2,204,930  floor_seal   16.22 ms  +strip floor   21.00  direct prices   41.33
+  B2_HuSsrc     |R>=|  8,633,002  k   2,231,864  floor_seal   17.87 ms  +strip floor   22.94  direct prices   45.11
+  B2_HuTails    |R>=|  9,713,604  k   1,376,542  floor_seal   17.11 ms  +strip floor   21.52  direct prices   42.13
+  B2_HuTailsuS  |R>=| 10,205,491  k   1,606,796  floor_seal   18.46 ms  +strip floor   23.29  direct prices   45.64

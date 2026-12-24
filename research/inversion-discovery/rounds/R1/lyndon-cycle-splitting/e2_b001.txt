@@ -1,0 +1,2 @@
+id	n	k_factors	distinct	longest	shortest	repeated_factor_bytes	lyndon_rot_offset(p-row isa)	lens_head
+1	899931	16	16	311300	1	0	610362	[1, 5, 1, 3, 97, 18, 386, 295]

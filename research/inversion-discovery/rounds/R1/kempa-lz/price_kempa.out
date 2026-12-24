@@ -1,0 +1,71 @@
+233 blocks: n 209,697,662 r 15,141,602 m 26,567,581 z 5,824,154 (n/z 36.00); prices ns_10t {"rand_hop_mlp_open_l1": 0.67, "rand_hop_mlp_open_l2": 1.33, "rand_hop_mlp_open_l3": 4.45, "rand_hop_l2_128k": 3.91, "rand_hop_l3_1m": 21.27, "radix_pass_4b": 2.9, "pass1_thin_run": 0.86, "word_copy_le16": 0.52, "word_copy_chunk32_byte": 0.017}
+
+A. Kempa Thm 7.4 as written, tau1 = 16, beta = 8, tau3 = 16 (unit = one probe/item; counts x1, / n):
+     0.190 n  S1a R_tau by Psi from run starts (0.97 K_16, measured Qsum/K)
+     0.391 n  S1a sort R_tau (2 radix passes per cut)
+     3.131 n  S1b LF^tau at each tau-run start (tau LF each; Kempa: tau^2 r)
+     1.089 n  S1c walk n/tau LF^tau, binary search over K_tau each (log2 K/block)
+     0.125 n  S1c sort samples L_SA (2 radix passes)
+     2.907 n  S2 SA at rows near run heads (boundary-window minima)
+     3.408 n  S2 LF-distance per block (<= tau2 = 16 LF + RMQ per step, zero share 14.8%)
+     0.469 n  S2 s6.2 ISA pairs at irreducible positions every tau2 (n/tau2 ISA queries)
+     6.262 n  S3 tau3-run names: tau3 LF per tau3-run + LSD sort tau3 passes
+     5.666 n  S4 per phrase: ISA + PSV/NSV (beta SA queries, RMQ) + 2 LCE (2 ISA, names, tau3 Psi)
+    23.638 n  TOTAL = 67x #4007's one-pass 0.351 probes/row; at the impossible L2-MLP price 6,592 ms x1 vs Runs->Output 180.85 pf
+
+B. F1 floor: ranks at LZ77 phrase starts = previous phrase ends (unlabelled LF^tau + walk + residuals);
+   sources and lengths NOT charged (the ceiling 83.32 direct / 58.10 pf also had to pay them).
+   tau | probes/n = KT + n/tau + z(tau-1)/2 | per phrase end | ms @L2-MLP 1.33 (inadmissible) | ms @ admissible (stream 2.90 discovery, L3-dep 21.27 walk, L3-MLP 4.45 residual) | WS KiB/block
+    2 | 0.6020 |  21.67 |   167.9 |  2296.7 |    303
+    3 | 0.4602 |  16.57 |   128.3 |  1572.9 |    328
+    4 | 0.4004 |  14.42 |   111.7 |  1220.1 |    349
+    6 | 0.3623 |  13.04 |   101.0 |   884.9 |    387
+    8 | 0.3635 |  13.09 |   101.4 |   734.2 |    420
+   12 | 0.4036 |  14.53 |   112.6 |   616.1 |    478
+   16 | 0.4617 |  16.62 |   128.8 |   589.3 |    529
+   24 | 0.5936 |  21.37 |   165.6 |   625.3 |    621
+   32 | 0.7322 |  26.36 |   204.2 |   705.6 |    704
+   48 | 1.0077 |  36.28 |   281.0 |   905.2 |    844
+   64 | 1.2771 |  45.98 |   356.2 |  1121.2 |    959
+  min probes at tau = 6: 0.3623 n = 13.04 probes per phrase end; break-even price 1.097 ns (direct) / 0.765 ns (pf) per probe < L2-MLP 1.33 < L3-MLP 4.45
+  best admissible: 589.3 ms vs ceiling 83.32 direct -> 7.07x
+
+C. F2 floor: labelled LF^tau walk decoder (= decoder-relevant Kempa core = #4007 family), Runs -> Output pf.
+   ops: base per run + discovery K_tau + walk n/tau + word per query + label per record + stores + settle
+   tau | KiB/blk | OPT (all 1.33, base 0.296 1T, records/labels free) | MLP (stream 2.90, walk L3-MLP 4.45, CONDITIONAL) | DEP (stream 2.90, walk L3-dep 21.27) | DEP-1T-latency (walk 10.32)
+    2 |    303 |   182.2 |   615.4 |  2378.9 |  1230.8
+    3 |    328 |   138.7 |   449.5 |  1625.2 |   859.8
+    4 |    349 |   118.2 |   369.7 |  1251.4 |   677.4
+    6 |    387 |    99.9 |   295.6 |   883.5 |   500.8
+    8 |    420 |    92.7 |   263.4 |   704.3 |   417.2
+   12 |    478 |    88.9 |   240.1 |   534.0 |   342.6
+   16 |    529 |    90.1 |   236.6 |   457.0 |   313.5
+   24 |    621 |    96.4 |   272.0 |   419.0 |   323.3
+   32 |    704 |   104.3 |   293.0 |   403.3 |   331.5
+   48 |    844 |   119.4 |   372.8 |   446.2 |   398.4
+   64 |    959 |   132.9 |   460.7 |   515.9 |   480.0
+  opt  : min   88.9 ms at tau 12  (bar 180.85, 10 GB/s cap 119.16)
+  mlp  : min  236.6 ms at tau 16  (bar 180.85, 10 GB/s cap 119.16)
+  dep  : min  403.3 ms at tau 32  (bar 180.85, 10 GB/s cap 119.16)
+  dep1t: min  313.5 ms at tau 16  (bar 180.85, 10 GB/s cap 119.16)
+  break-even uniform probe price for F2 (pf bar, floors only): 3.06 ns; for the 10 GB/s cap: 1.90 ns
+  L2 residency (plain layout: n-bit cut bitmap + 20 bits/piece): > 256 KiB for every tau >= 2 (tau 2: 303 KiB, tau 4: 349 KiB)
+  L2-gated scenario (entropy-coded structure with FREE decoding; walk at L2-dependent 3.91 if it fits 256 KiB, else L3-dependent 21.27; discovery at L2-MLP 1.33 / stream 2.90; floors only):
+    tau   2: entropy WS    191 KiB fits L2 ->   452.7 ms
+    tau   3: entropy WS    215 KiB fits L2 ->   319.1 ms
+    tau   4: entropy WS    236 KiB fits L2 ->   253.5 ms
+    tau   6: entropy WS    274 KiB L3     ->   838.5 ms
+    tau   8: entropy WS    307 KiB L3     ->   662.2 ms
+    tau  12: entropy WS    365 KiB L3     ->   493.4 ms
+    tau  16: entropy WS    416 KiB L3     ->   415.9 ms
+    tau  24: entropy WS    507 KiB L3     ->   349.3 ms
+    tau  32: entropy WS    589 KiB L3     ->   326.4 ms
+    tau  48: entropy WS    727 KiB L3     ->   319.1 ms
+    tau  64: entropy WS    842 KiB L3     ->   328.5 ms
+    min 253.5 ms at tau 4 vs bar 180.85 / 10 GB/s cap 119.16
+
+D. shared verdict, most favourable F2 body (tau 16, walk at L3-MLP: CONDITIONAL on >= 3-way cross-block interleave):
+  par_fused: body 236.56 ms vs budget 180.85 (margin -55.71), wall x4 126.17 ms, 6.65 GB/s, 10 GB/s cap 119.16
+  direct: body 279.78 ms vs budget 260.99 (margin -18.79), wall x4 150.22 ms, 5.58 GB/s, 10 GB/s cap 90.72
+
+E. comparison: #4007 one-pass 16-step 0.35136 probes/row + 0.54704 rank ops/row (LTA README); floor here (K_16 + n/16)/n = 0.2582, min over tau (K + n/tau)/n = 0.2536; K_12/bands = 43.1x, K_12/m = 1.344

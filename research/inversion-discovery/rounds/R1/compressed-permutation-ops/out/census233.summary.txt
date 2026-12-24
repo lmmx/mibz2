@@ -1,0 +1,47 @@
+blocks 233  n 209,697,662  r 15,141,602  m 26,567,581  n/r 13.849  m/r 1.755
+  LF_strict                      15,141,598  = 1.0000 r
+  LF_asc                          7,573,058  = 0.5001 r
+  psi_strict                     15,141,598  = 1.0000 r
+  psi_asc                            19,844  = 0.0013 r
+  sigma                              20,533  = 0.0014 r
+  isa_asc                       106,182,295  = 0.5064 n
+  isa_strict                    209,697,580  = 1.0000 n
+  isa_arith                     209,697,274  = 1.0000 n
+  sa_asc                         82,778,565  = 0.3948 n
+  sa_strict                     209,697,580  = 1.0000 n
+  tR_asc                         12,071,430  = 0.4544 m
+  tR_strict                      26,567,478  = 1.0000 m
+  tR_arith                       26,460,005  = 0.9960 m
+  psiR_asc                          211,944  = 0.0080 m
+  psiR_strict                    14,353,190  = 0.5403 m
+  P1                             14,353,363  = 0.5403 m
+  word_breaks                       404,913  = 0.0152 m
+  psiR_desc_in_equal_word                 0  = 0.0000 m
+  tourR_asc                      13,217,530  = 0.4975 m
+  tourR_strict                   26,567,385  = 1.0000 m
+  tourR_arith                    26,567,022  = 1.0000 m
+  Q_asc                              19,416  = 0.0007 m
+  Q_strict                       14,291,360  = 0.5379 m
+  Qinv_strict                    14,291,360  = 0.5379 m
+  G_asc                             191,756  = 0.0072 m
+  G_strict                          584,367  = 0.0220 m
+  LFH_asc                         7,545,395  = 0.4983 r
+  LFH_strict                     15,141,275  = 1.0000 r
+  psiH_asc                        1,697,831  = 0.1121 r
+  psiH_strict                    15,141,275  = 1.0000 r
+  tauH_asc                        7,364,547  = 0.4864 r
+  tauH_strict                    15,141,439  = 1.0000 r
+  J_eq1                          11,805,503  = 0.7797 r
+  LFhead_is_head                 11,805,503  = 0.7797 r
+  thin_runs                      14,386,587  = 0.9501 r
+  thin_runs_w_ge2                 3,534,847  = 0.2335 r
+  thin_nonhead_rows              12,180,987  = 0.4585 m
+  width1_runs                    10,851,740  = 0.7167 r
+  boundary_rows                  19,431,464  = 1.2833 r
+  J_mean (per block mean of n/r-weighted)  13.849
+  max psiR_asc per block 1823  max G_strict 5353  max Q_asc 96  max psi_asc 96
+  per-block psiR_asc/m range 0.0016 0.0107
+  per-block isa_asc/n range 0.4914 0.5149
+  per-block tourR_asc/m range 0.4874 0.5099
+  blocks with psiR_desc_in_equal_word > 0: 0
+  blocks with isa_strict < n: 67  total +1 steps in isa: 82

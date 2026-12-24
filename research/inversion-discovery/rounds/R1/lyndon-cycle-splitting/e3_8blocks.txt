@@ -1,0 +1,20 @@
+1	Fb	transpositions=88	cycles=8	max_len=606975	max_frac=0.674	cyc_le64=1	D=899931	dedup=0	dup_cycles=0	0.9s
+1	T5-excision	strips=200	cycles=20880	pred_cycles=20880	dup=20755	pred_dup=20679	dedup=403148	pred_dedup=401912	excised=406969	excised_retained=6020	cuts=41758	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=False	mean_w=104.395	mean_ell=25.285	1.9s
+47	Fb	transpositions=83	cycles=11	max_len=434980	max_frac=0.483	cyc_le64=2	D=900000	dedup=0	dup_cycles=0	0.8s
+47	T5-excision	strips=61	cycles=9711	pred_cycles=9711	dup=9659	pred_dup=9649	dedup=433795	pred_dedup=433755	excised=438100	excised_retained=3457	cuts=19420	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=True	mean_w=159.18032786885246	mean_ell=71.22950819672131	7.8s
+120	Fb	transpositions=85	cycles=11	max_len=535322	max_frac=0.595	cyc_le64=0	D=900000	dedup=0	dup_cycles=0	0.8s
+120	T5-excision	strips=200	cycles=17372	pred_cycles=17372	dup=17242	pred_dup=17171	dedup=401206	pred_dedup=400106	excised=405039	excised_retained=5800	cuts=34742	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=False	mean_w=86.855	mean_ell=24.665	2.0s
+41	Fb	transpositions=95	cycles=8	max_len=304504	max_frac=0.338	cyc_le64=1	D=900000	dedup=0	dup_cycles=0	0.9s
+41	T5-excision	strips=200	cycles=16558	pred_cycles=16558	dup=16477	pred_dup=16357	dedup=161333	pred_dedup=159647	excised=162784	excised_retained=8175	cuts=33114	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=False	mean_w=82.785	mean_ell=15.685	1.7s
+218	Fb	transpositions=87	cycles=5	max_len=389229	max_frac=0.432	cyc_le64=0	D=900000	dedup=0	dup_cycles=0	0.9s
+218	T5-excision	strips=200	cycles=15734	pred_cycles=15734	dup=15621	pred_dup=15533	dedup=371720	pred_dedup=370465	excised=376187	excised_retained=7343	cuts=31466	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=True	mean_w=78.665	mean_ell=28.61	1.9s
+305	Fb	transpositions=86	cycles=5	max_len=580389	max_frac=0.645	cyc_le64=1	D=900000	dedup=0	dup_cycles=0	0.8s
+305	T5-excision	strips=200	cycles=16325	pred_cycles=16325	dup=16201	pred_dup=16124	dedup=361394	pred_dedup=360671	excised=365795	excised_retained=7604	cuts=32648	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=False	mean_w=81.62	mean_ell=25.62	2.0s
+387	Fb	transpositions=95	cycles=6	max_len=618922	max_frac=0.688	cyc_le64=0	D=899959	dedup=0	dup_cycles=0	0.7s
+387	T5-excision	strips=200	cycles=17468	pred_cycles=17468	dup=17344	pred_dup=17267	dedup=206631	pred_dedup=205690	excised=209153	excised_retained=6749	cuts=34934	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=False	mean_w=87.335	mean_ell=17.315	1.5s
+399	Fb	transpositions=88	cycles=11	max_len=317581	max_frac=0.353	cyc_le64=0	D=900000	dedup=0	dup_cycles=0	0.8s
+399	T5-excision	strips=200	cycles=13137	pred_cycles=13137	dup=13032	pred_dup=12936	dedup=278056	pred_dedup=276568	excised=281118	excised_retained=6642	cuts=26272	res_rows_ok=True	res_order_ok=True	first_return_ok=True	p_in_copy=True	mean_w=65.68	mean_ell=22.75	1.7s
+
+real	0m27.276s
+user	0m26.091s
+sys	0m1.485s

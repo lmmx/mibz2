@@ -1,0 +1,19 @@
+case                                   S/m    U/m | pf body  margin  GB/s | di body  margin | c_t break-even pf/di (ns/walked step)
+OPEN_self_check (S=0,U=0)           0.0000  0.000 |   98.66   -8.05  7.83 |  170.57  -10.68 | -0.303 / -0.402
+static F_top1                       0.1039  0.354 |  139.80  -49.19  6.79 |  201.49  -41.60 | -2.866 / -2.424
+static L_top1                       0.0617  0.209 |  126.80  -36.19  7.09 |  192.70  -32.81 | -1.721 / -1.560
+static stride_8                     0.1250  0.305 |  162.73  -72.12  6.32 |  225.84  -65.95 | -3.907 / -3.573
+static strand_starts (all)          0.0814  0.463 |  115.95  -25.34  7.35 |  174.50  -14.61 | -1.775 / -1.024
+static strand starts ell>=2         0.0370  0.341 |   94.77   -4.16  7.92 |  156.83    3.06 | -0.238 /  0.175
+static strand starts ell>=17        0.0196  0.215 |   92.49   -1.88  7.98 |  158.20    1.69 | -0.090 /  0.081
+static strand starts ell>=32        0.0140  0.182 |   92.67   -2.06  7.98 |  159.32    0.57 | -0.095 /  0.026
+DYNAMIC lazy claim L=4              0.0143  0.305 |   83.72    6.89  8.21 |  146.84   13.05 |  0.373 /  0.706
+DYNAMIC lazy claim L=8              0.0074  0.262 |   82.91    7.70  8.23 |  147.26   12.63 |  0.393 /  0.644
+DYNAMIC lazy claim L=16             0.0050  0.213 |   85.85    4.76  8.15 |  151.61    8.28 |  0.228 /  0.396
+HONEST static strand starts ell>=2  0.0370  0.341 |  101.73  -11.12       |  163.78   -3.89 | -0.636 / -0.222
+HONEST static strand starts ell>=17  0.0196  0.215 |   97.53   -6.92       |  163.24   -3.35 | -0.332 / -0.161
+HONEST static strand starts ell>=32  0.0140  0.182 |   97.08   -6.47       |  163.73   -3.84 | -0.298 / -0.177
+HONEST lazy claim L=8               0.0074  0.262 |   88.07    2.54       |  152.42    7.47 |  0.130 /  0.381
+HONEST lazy claim L=16              0.0050  0.213 |   90.29    0.32       |  156.05    3.84 |  0.015 /  0.184
+HONEST-hot lazy claim L=8 (hot scratch)  0.0074  0.262 |   85.20    5.41       |  149.55   10.34 |  0.276 /  0.528
+ORACLE per-strand optimum (c_r 25.9): selects 0.0095 m strands, U 0.333 m; saving <= 21.20 ms pf before probes and before the walked-byte share of the scratch pass (<= 3.56 ms); Links->Output replaced 98.66, bar budget 90.61, 10 GB/s cap 28.92 => needs saving >= 69.74; best possible body >= 77.46 ms
