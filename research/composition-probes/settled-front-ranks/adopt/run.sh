@@ -56,14 +56,17 @@ mkdir "$C"
 python3 bench/wikidata.py build bench/wikidata.json "$dir" "$PWD/target/release/examples/windows" "$C/wikidata.bz2" > "$O/windows.txt"
 cat "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" > "$C/wikidata-x4.bz2"
 # the same data in small blocks (libbzip2 through Python, so the bytes are the same everywhere)
+# wait on each by its pid: a bare `wait` also waits for the console's tee, which never ends
+small=()
 for l in 1 2; do
   python3 - "$C/wikidata.bz2" "$C/wikidata-b$l.bz2" "$l" <<'PY' &
 import bz2, sys
 data = bz2.decompress(open(sys.argv[1], "rb").read())
 open(sys.argv[2], "wb").write(bz2.compress(data, int(sys.argv[3])))
 PY
+  small+=($!)
 done
-wait
+for p in "${small[@]}"; do wait "$p"; done
 python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$ddir" "$PWD/target/release/examples/cut" "$C/wikidata-distinct.bz2"
 "$(ab default-base)" gen "$C" > "$O/gen.txt"
 sha256sum "$C"/*.bz2 > "$O/inputs.sha256"
