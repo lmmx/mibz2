@@ -11,4 +11,4 @@ question = "Open's shipped 12-lane chase starts 96 segments and refills a finish
 draws_on = ["research/explorations/wide-lane-chase@db20935fbd58a85f7134feb48366f389027abe8d", "docs/journal/2026-12-08-exchange/2026-12-10-anchor-cost-claude.md@db20935fbd58a85f7134feb48366f389027abe8d"]
 checkpoint = "claude/project-thread-fo7hzv"
 base = "db20935fbd58a85f7134feb48366f389027abe8d"
-released = false
+released = true
