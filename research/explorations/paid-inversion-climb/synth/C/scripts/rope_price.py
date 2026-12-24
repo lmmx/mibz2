@@ -200,15 +200,20 @@ def main():
         reg["bodies"]["V3_plus_branchfree_log"] = dict(ceiling=v3["ceiling"] + fwd_hi - log_lb,
                                                        est=v3["est_half_miss"] + fwd_mid - 2 * log_lb)
         # V4 flat tape through a branch-free join log, replayed in creation order before the seal
-        replay_lb = (puts * (2 * STORE + 2 * UOP * 2 + 6 * UOP) + a["cold_bytes"] * sp * P["chunk_byte"]) / 1e6
+        # floor of the replay: per join one sequential log load and two source loads (half a cycle each on
+        # two load ports), two 32-byte stores (one store-port cycle each), about 6 uops of handle decode;
+        # cold joins also move their bytes at the chunk price
+        replay_lb = (puts * (2 * STORE + 3 * 2 * UOP + 6 * UOP) + a["cold_bytes"] * sp * P["chunk_byte"]) / 1e6
+        # floor of the in-loop log: one 8-byte store on EVERY step (unconditional) plus select/advance uops
+        log4_lb = (steps * STORE + steps * 2 * UOP) / 1e6
         # realistic replay: an inline join is two 32-byte slot copies (2 x word_copy_le32_avx2) plus about
         # 0.5 ns of log load and handle decode; a cold join two <= 64-byte copies plus 1 ns and its bytes
         replay_est = (a["inline_puts"] * sp * (2 * P["copy32"] + 0.5) + a["cold_puts"] * sp * (2 * P["copy64"] + 1.0)
                       + a["cold_bytes"] * sp * P["chunk_byte"]) / 1e6
         log_est = (steps * (STORE + 4 * UOP)) / 1e6
         reg["bodies"]["V4_join_log_replay"] = dict(
-            removed_copy_ceiling=Gc, removed_fwd_ceiling=fwd_hi, replay_floor=replay_lb, log_floor=log_lb,
-            ceiling=Gc + fwd_hi - replay_lb - log_lb,
+            removed_copy_ceiling=Gc, removed_fwd_ceiling=fwd_hi, replay_floor=replay_lb, log_floor=log4_lb,
+            ceiling=Gc + fwd_hi - replay_lb - log4_lb,
             est=0.5 * Gc + fwd_mid - replay_est - log_est,
             est_range=[0.3 * Gc + fwd_lo - replay_est - 2 * log_est, 0.7 * Gc + fwd_hi - replay_est - log_est],
             replay_est=replay_est, log_est=log_est)

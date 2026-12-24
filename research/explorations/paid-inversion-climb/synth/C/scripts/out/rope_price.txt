@@ -16,7 +16,7 @@ A. shipped BM8 join work, x1 (stale eliminate stage 32.666 ms)
    V2_hybrid_ops64: {'rope_nodes': 74622.643, 'rope_root_bands': 31734.303, 'leaves': 140342.221, 'internal_visits': 108607.918, 'removed': 1.248, 'added_floor': 0.117, 'ceiling': 1.132}
    V3_memo_seal: {'visits': 1647746.0, 'visits_per_put': 1.0, 'checks': 2169941.926, 'atoms': 1125550.074, 'copies': 855380.338, 'frames': 1647746.0, 'mispredicts': 1527244.25, 'mispredicts_per_join': 0.927, 'max_depth': 26, 'added_floor': 2.185, 'ceiling': 5.494, 'added_est_nomiss': 5.34, 'added_est': 10.914, 'est': -3.236, 'est_half_miss': -0.449}
    V3_plus_branchfree_log: {'ceiling': 8.457, 'est': 0.457}
-   V4_join_log_replay: {'removed_copy_ceiling': 7.441, 'removed_fwd_ceiling': 3.447, 'replay_floor': 1.831, 'log_floor': 0.483, 'ceiling': 8.574, 'est': 0.812, 'est_range': [-2.5530675832775827, 3.8752981684255885], 'replay_est': 3.686, 'log_est': 1.094}
+   V4_join_log_replay: {'removed_copy_ceiling': 7.441, 'removed_fwd_ceiling': 3.447, 'replay_floor': 2.0, 'log_floor': 0.82, 'ceiling': 8.068, 'est': 0.812, 'est_range': [-2.5530675832775827, 3.8752981684255885], 'replay_est': 3.686, 'log_est': 1.094}
 [dev] G_copy 7.18  forwarding 1.09 / 2.00 / 4.17 (oracle-h20 / gshare14 / callgrind)  seal credit 0.24
    bound zero_cost_rope: 7.18
    bound zero_cost_rope_plus_fwd: 11.34
@@ -30,4 +30,4 @@ A. shipped BM8 join work, x1 (stale eliminate stage 32.666 ms)
    V2_hybrid_ops64: {'rope_nodes': 49891.125, 'rope_root_bands': 22717.5, 'leaves': 96782.375, 'internal_visits': 74064.875, 'removed': 0.829, 'added_floor': 0.08, 'ceiling': 0.749}
    V3_memo_seal: {'visits': 1736898.5, 'visits_per_put': 1.0, 'checks': 2207034.25, 'atoms': 1266762.75, 'copies': 1000997.125, 'frames': 1736898.5, 'mispredicts': 1652639.875, 'mispredicts_per_join': 0.951, 'max_depth': 23, 'added_floor': 2.34, 'ceiling': 5.074, 'added_est_nomiss': 5.673, 'added_est': 11.705, 'est': -4.29, 'est_half_miss': -1.274}
    V3_plus_branchfree_log: {'ceiling': 8.604, 'est': -0.545}
-   V4_join_log_replay: {'removed_copy_ceiling': 7.176, 'removed_fwd_ceiling': 4.166, 'replay_floor': 1.821, 'log_floor': 0.635, 'ceiling': 8.886, 'est': 0.548, 'est_range': [-3.1232905322663687, 4.147907104205936], 'replay_est': 3.719, 'log_est': 1.322}
+   V4_join_log_replay: {'removed_copy_ceiling': 7.176, 'removed_fwd_ceiling': 4.166, 'replay_floor': 1.999, 'log_floor': 0.991, 'ceiling': 8.352, 'est': 0.548, 'est_range': [-3.1232905322663687, 4.147907104205936], 'replay_est': 3.719, 'log_est': 1.322}

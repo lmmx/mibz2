@@ -567,3 +567,56 @@ def walks():
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "walks":
     walks()
+
+
+# ---------------------------------------------------------------- charged prices (x1 CPU ms, 10t_direct)
+def price():
+    """Checker's own charge sheet. Counts: captures (this script) and the 233-block census of the Schur-T
+    record (docs/journal/2026-12-23-schur-strip-complement.md: 1,920.1 removed empty_both steps a block).
+    Prices: vocab/prices.md, map/prices.md:52-53, INV1/induction.md (corrected eliminate 18.2-24.6),
+    PR #3996 README (BM8 (1,1) step removal 9.9 ns VM against a 13.2 ns VM mean), Schur-T timing table
+    (sweep_contig 32.10, build delta +11.26, elim-only win -26.73 us a block, VM)."""
+    steps_x1, puts_x1, strips_x1, gaps_x1 = 2_668_970, 1_647_746, 755_021, 1_802_974 - 755_021
+    rem_cap = 13_534 / 84_488 * steps_x1          # captures fraction (inventor)
+    rem_233 = 1_920.1 * 233                       # Schur-T census, all 233 Open blocks
+    stale_nonput = (32.666 - puts_x1 * 6.99e-6) / steps_x1 * 1e6
+    lo, hi = 18.2, 24.6
+    per = dict(kernelA_bm8=(6.19 * 0.5558, 6.19 * 0.6116), corrected_share=(stale_nonput * lo / 32.666,
+               stale_nonput * hi / 32.666), bm8_11_removal=(9.9 / 13.2 * lo / steps_x1 * 1e6,
+               9.9 / 13.2 * hi / steps_x1 * 1e6))
+    print(f"removed steps x1: captures {rem_cap:,.0f} ({rem_cap / steps_x1:.2%}), 233-block {rem_233:,.0f} "
+          f"({rem_233 / steps_x1:.2%})")
+    print(f"stale stage non-put share {stale_nonput:.2f} ns a step")
+    for k, (a, b) in per.items():
+        print(f"  per removed step {k}: {a:.2f}-{b:.2f} ns")
+    s1_real, s1_lo, s1_hi, s1_cap = (rem_233 * x * 1e-6 for x in (4.5, 3.4, 6.0, stale_nonput))
+    s2_real, s2_cap = (gaps_x1 - gaps_x1 * 29_220 / 31_627) * 4.12e-6 * 0.6, \
+        (gaps_x1 - gaps_x1 * 29_220 / 31_627) * 4.12e-6
+    vm_i9_build = 9.819 / (86.62 * 233 / 1000)    # i9 arena x1 ms over the Schur-T harness's Open build
+    sweep_contig = 32.10 * 233 / 1000 * vm_i9_build
+    sweep_gather = 81.97 * 233 / 1000 * vm_i9_build
+    build_delta = 11.26 * 233 / 1000 * vm_i9_build
+    k_inv = 2 * strips_x1 * 1.5e-6 + gaps_x1 * 29_220 / 31_627 * 0.3 * 3.65e-6
+    k_branchy = strips_x1 * 0.914 * 3.65e-6 + 2 * strips_x1 * 1.0e-6
+    k_floor = 2 * strips_x1 * 0.5e-6
+    print(f"S1 removed steps: realistic {s1_real:.2f} (range {s1_lo:.2f}-{s1_hi:.2f}), ceiling {s1_cap:.2f}")
+    print(f"S2 fewer gap-type nodes: realistic {s2_real:.2f}, ceiling {s2_cap:.2f}")
+    print(f"K identification: inventor fused branch-free {k_inv:.2f}; branchy gshare screen {k_branchy:.2f}; "
+          f"Schur-T sweep_contig scaled {sweep_contig:.2f} (with image gather {sweep_gather:.2f}); "
+          f"build delta {build_delta:.2f}; floor {k_floor:.2f}")
+    k_real = 3.6
+    print(f"NET master x1: realistic {s1_real + s2_real - k_real:.2f} "
+          f"(range {s1_lo + s2_real - 4.5:.2f} .. {s1_hi + s2_real - 3.3:.2f}), "
+          f"ceiling {s1_cap + s2_cap - k_floor:.2f}")
+    k3 = (strips_x1 * 0.5e-6, strips_x1 * 1.0e-6)
+    k4 = (1_802_974 * 0.25e-6, 1_802_974 * 0.5e-6)
+    print(f"#3940 head extra: absolute image starts {k3[0]:.2f}-{k3[1]:.2f}, explicit top links "
+          f"{k4[0]:.2f}-{k4[1]:.2f}; S2 x0.56")
+    print(f"NET #3940 x1: realistic {s1_real + 0.56 * s2_real - sweep_contig - sum(k3) / 2 - sum(k4) / 2:.2f}, "
+          f"ceiling {s1_cap + 0.56 * s2_cap - k_floor - k3[0] - k4[0]:.2f}")
+    print(f"Schur-T same-harness ratios: sweep/elim-win {32.10 / 26.73:.3f}, (sweep+build)/elim-win "
+          f"{(32.10 + 11.26) / 26.73:.3f}; distinct {43.87 / 31.90:.3f}, {(43.87 + 40.90) / 31.90:.3f}")
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "price":
+    price()

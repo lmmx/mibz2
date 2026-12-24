@@ -1,0 +1,12 @@
+removed steps x1: captures 427,538 (16.02%), 233-block 447,383 (16.76%)
+stale stage non-put share 7.92 ns a step
+  per removed step kernelA_bm8: 3.44-3.79 ns
+  per removed step corrected_share: 4.41-5.97 ns
+  per removed step bm8_11_removal: 5.11-6.91 ns
+S1 removed steps: realistic 2.01 (range 1.52-2.68), ceiling 3.54
+S2 fewer gap-type nodes: realistic 0.20, ceiling 0.33
+K identification: inventor fused branch-free 3.33; branchy gshare screen 4.03; Schur-T sweep_contig scaled 3.64 (with image gather 9.29); build delta 1.28; floor 0.76
+NET master x1: realistic -1.39 (range -2.78 .. -0.42), ceiling 3.12
+#3940 head extra: absolute image starts 0.38-0.76, explicit top links 0.45-0.90; S2 x0.56
+NET #3940 x1: realistic -2.76, ceiling 2.15
+Schur-T same-harness ratios: sweep/elim-win 1.201, (sweep+build)/elim-win 1.622; distinct 1.375, 2.657

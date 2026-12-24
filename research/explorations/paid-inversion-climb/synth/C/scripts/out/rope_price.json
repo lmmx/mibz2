@@ -153,9 +153,9 @@
     "V4_join_log_replay": {
      "removed_copy_ceiling": 7.441166723402106,
      "removed_fwd_ceiling": 3.4465150192698384,
-     "replay_floor": 1.8307264502114282,
-     "log_floor": 0.4826283548453186,
-     "ceiling": 8.574326937615197,
+     "replay_floor": 1.9995182961446387,
+     "log_floor": 0.8202120467117394,
+     "ceiling": 8.067951399815565,
      "est": 0.8116908521270672,
      "est_range": [
       -2.5530675832775827,
@@ -252,9 +252,9 @@
     "V4_join_log_replay": {
      "removed_copy_ceiling": 7.1764438827460095,
      "removed_fwd_ceiling": 4.165599592141317,
-     "replay_floor": 1.8208223484840964,
-     "log_floor": 0.6354930598238067,
-     "ceiling": 8.885728066579423,
+     "replay_floor": 1.9987468004406628,
+     "log_floor": 0.9913419637369393,
+     "ceiling": 8.351954710709723,
      "est": 0.5477023605154192,
      "est_range": [
       -3.1232905322663687,

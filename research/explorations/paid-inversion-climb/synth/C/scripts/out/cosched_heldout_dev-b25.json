@@ -1,0 +1,51 @@
+{
+ "block": "dev-b25",
+ "L3": 61,
+ "useful": 204729,
+ "executed": 263808,
+ "steps": 21984,
+ "syms": 180031,
+ "chase_alone": 1214017,
+ "chase_ns_per_useful": 1.2148889877858722,
+ "rows": [
+  {
+   "rate": 0.975,
+   "drain_only": false,
+   "spill": 0,
+   "batches": 21434,
+   "fused": 1495894,
+   "huff_alone": 716695,
+   "saving_per_batch": 20.28636745357843,
+   "saving_share_of_chase": 0.35816467149965775,
+   "saving_share_of_huff": 0.6066988049309678,
+   "lut_l1": 0.6602710646636185,
+   "chase_l3": 0.585642483478159
+  },
+  {
+   "rate": 0.975,
+   "drain_only": false,
+   "spill": 24,
+   "batches": 21434,
+   "fused": 1560162,
+   "huff_alone": 716695,
+   "saving_per_batch": 17.28795371839134,
+   "saving_share_of_chase": 0.3052263683292738,
+   "saving_share_of_huff": 0.5170260710623068,
+   "lut_l1": 0.6602710646636185,
+   "chase_l3": 0.585642483478159
+  },
+  {
+   "rate": 2.0,
+   "drain_only": true,
+   "spill": 0,
+   "batches": 13696,
+   "fused": 1456996,
+   "huff_alone": 458648,
+   "saving_per_batch": 15.746860397196262,
+   "saving_share_of_chase": 0.1776490774017168,
+   "saving_share_of_huff": 0.4702277127557517,
+   "lut_l1": 0.8775007301401869,
+   "chase_l3": 0.5615374470641677
+  }
+ ]
+}
