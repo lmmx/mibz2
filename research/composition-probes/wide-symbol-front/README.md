@@ -55,6 +55,20 @@ intervals kept, rows not): `text` 0.941 [0.916, 0.954], Rust 0.815 [0.755, 0.835
 0.719 [0.709, 0.764], executables 0.671 [0.646, 0.688], Wikidata 0.988 [0.964, 1.022]. `text` gains
 there and not above, because its public single-thread call takes another route and four threads are noisier.
 
+### Fresh calls only
+
+Some cells above keep the best of two or three calls in one process, and a later call may be given
+memory that is already mapped (#4004 found that skewing a paired run). Each build here had its own
+process, but the check is cheap: the same design with **one call a process** (`rows-fresh.tsv`,
+`summary-fresh.txt`, run after the review asked). The gains hold.
+
+| input | 1 thread | 4 threads |
+|---|--:|--:|
+| executables | 0.660 [0.622, 0.733] | 0.735 [0.710, 0.786] |
+| shared libraries | 0.784 [0.730, 0.792] | 0.800 [0.761, 0.847] |
+| Rust source | 0.830 [0.759, 0.885] | 0.850 [0.824, 0.908] |
+| `text` | 1.014 [0.972, 1.080] | 0.992 [0.962, 1.042] |
+
 ## What stopped on the way
 
 The front as first built, one compilation for both kinds of block, **failed its rule**: libraries at 4
@@ -63,7 +77,7 @@ threads had an upper bound of 0.879 against 0.85, and `text` ran 1.0026 of the i
 
 ## Exactness
 
-- `cargo test`, the library without default features, clippy with warnings denied. The AArch64 build is type-checked only: the NEON change has **not been run** here and rests on CI.
+- `cargo test`, the library without default features, clippy with warnings denied. The AArch64 build was only type-checked here; CI's AArch64 job then ran the NEON change, natively and under Miri, and passed at `27a820d6`.
 - Miri with AVX2 on: the front's tests, with the new one for symbol 256, and `find_runs`'s edges.
 - 2,400 damaged copies of three full-alphabet streams, through `decode`, `decode_parallel` and the direct route: the same bytes, or the same error, block and bit, as the base (`damaged.rs`).
 - Eight deliberate faults in the new code: the tests caught all eight (`mutants.tsv`).

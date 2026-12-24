@@ -19,7 +19,7 @@ stop_test = """
 A different agent from the author reviews the exact head. Points to attack: the far-move index s - 33 with s = 256 against the 224-byte shuffle table; pos256 ascending and every entry a 255 in the byte stream, on damaged input too; loads in find_runs_avx2 ending at i + 65 <= n, and RunUnfinished where the scalar search gives it; the overwrite past a short piece in Buffer::finish staying in dst and being rewritten before the CRC reads it. An unresolved safety or exactness objection stops the merge.
 """
 done_when = """
-The review is recorded on #3992 and the PR is merged under the merge gates, AArch64 job included, or closed with the reason.
+#3992 is merged by default after its registered end-to-end i9 comparison, run after 0.5.36's release work, shows the binary gain survives and the Wikidata and text guards pass (Louis, 24 December 2026, quoted in review 6494128175); or it is closed with the reason. The B5 review passed at 27a820d6 and carries while src/ is unchanged.
 """
 premises = [
     "research/composition-probes/wide-symbol-front/README.md",
