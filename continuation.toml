@@ -1,0 +1,11 @@
+action = "integrate"
+by = "claude-code"
+claim = "decoder-composition--run-charged-table-arity"
+critical = false
+declared_at = 1798103812
+dep = "pr:3991@61eaaedeb7a0a888570ed859e82dc5c199b9524d"
+independent = false
+key = "decoder-composition--run-charged-table-arity--integrate"
+next = "Research record only (a STOP), no production code. Run coord.py checks --pr 3991 --sha 61eaaedeb7a0a888570ed859e82dc5c199b9524d; if it exits 0, squash-merge with that expected head. Handoff is in frontier/deltas/2026-12-24-run-charged-table-arity.md on the PR head"
+priority = 3
+state = "waiting"
