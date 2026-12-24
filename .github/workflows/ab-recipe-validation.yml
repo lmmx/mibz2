@@ -22,6 +22,7 @@ on:
   push:
     branches: [main, master]
   pull_request:
+    types: [labeled] # `ready`: asked for, for that exact head (OPERATIONS.md, "The merge gates")
   workflow_dispatch:
     inputs:
       full:
@@ -32,7 +33,7 @@ on:
     - cron: "41 3 * * *"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}-${{ github.event_name == 'schedule' && 'daily' || 'commit' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}-${{ github.event_name == 'schedule' && 'daily' || 'commit' }}-${{ github.event.label.name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -41,6 +42,7 @@ env:
 
 jobs:
   plan:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready'
     runs-on: ubuntu-latest
     permissions:
       contents: read
