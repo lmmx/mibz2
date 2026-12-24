@@ -11,4 +11,4 @@ question = "The selector list is bzip2's own unary-coded move-to-front stream ov
 draws_on = ["docs/notebook/2026-11-28-explore-post-a3-u8-scanner.md@89bf5174b7d688baa31b74cc22eb6cfae4620adb"]
 checkpoint = "claude/project-thread-tbzmzj"
 base = "89bf5174b7d688baa31b74cc22eb6cfae4620adb"
-released = false
+released = true
