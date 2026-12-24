@@ -91,7 +91,7 @@ impl Book<16> {
             }
         }
     }
-    fn entry(&self) -> (u32, u8) {
+    pub(super) fn entry(&self) -> (u32, u8) {
         let q = self.initial.y;
         let c = self.group.partition_point(|&a| a <= q) - 1;
         (q + GUARD * c as u32, c as u8)

@@ -1,0 +1,2 @@
+exhaustive 4 cuts, builder decline / short cycle / limit / exact [0, 25224, 136, 4158]
+full 32 cuts, builder decline / short cycle / limit / exact [2075, 3580, 231, 172]

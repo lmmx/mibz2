@@ -1,0 +1,3 @@
+arcs {0: (3, b'ac'), 1: (4, b'af'), 2: (1, b'a'), 3: (2, b'ab'), 4: (5, b'ah'), 5: (0, b'a')} cuts [4, 5, 1, 2] pieces {4: (5, b'ah'), 5: (2, b'aacab'), 1: (4, b'af'), 2: (1, b'a')}
+spelling b'afahaacabaaf' clipped b'afahaacaba'
+[80506, 8048] fallback / exact

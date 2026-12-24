@@ -447,3 +447,7 @@ mod startstats;
 #[cfg(stamp)]
 #[path = "stamp.rs"]
 pub mod stamp;
+
+#[cfg(play)]
+#[path = "playback.rs"]
+pub mod playback;

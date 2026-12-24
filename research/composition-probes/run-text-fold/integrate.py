@@ -44,7 +44,7 @@ GUARD='''                if !FORCED && n>=65536 && (cap.m==u32::MAX || within_ca
 def replace_once(text,old,new):
     assert text.count(old)==1,old
     return text.replace(old,new)
-def prepare(name,base):
+def prepare(name,base,trial=None):
     target=base/name
     target.mkdir(exist_ok=True,parents=True)
     assert target.resolve().parent==base
@@ -53,8 +53,9 @@ def prepare(name,base):
     assert p.wait()==0
     src=target/'src'
     lib=src/'lib.rs'
-    lib.write_text(lib.read_text()+BOTH+(CANDIDATE if name=='candidate' else ''))
-    if name=='candidate':
+    candidate = trial.CANDIDATE if trial else CANDIDATE
+    lib.write_text(lib.read_text()+BOTH+(candidate if name=='candidate' else ''))
+    if name=='candidate' and not trial:
         for f in ['reader.rs','mover.rs']:
             shutil.copyfile(HOME/f,src/f)
         # This library includes the two paid constructors' common types.
@@ -62,22 +63,27 @@ def prepare(name,base):
         s=(HOME/'tier.rs').read_text().split('#[cfg(mov)]')[0]
         s+='\n#[path="mover.rs"] pub mod mover;\n#[path="reader.rs"] mod reader;\n'
         (src/'tier.rs').write_text(s)
+    if name=='candidate':
+        if trial: trial.install(src)
+        method=trial.TYPE if trial else 'crate::tier::mover::Machine<128,8>'
+        guard=trial.GUARD if trial else GUARD
         mod=src/'open.rs'
         code=mod.read_text()
         key='pub struct OpenCellsOf<const FORCED: bool> {'
-        code=replace_once(code,key,key+'\n    research:Option<Box<crate::tier::mover::Machine<128,8>>>,')
+        code=replace_once(code,key,key+'\n    research:Option<Box<'+method+'>>,')
         key='                let inj = r.is_injective() || records_injective(recs);\n                if let Some((_stats, settled))'
-        code=replace_once(code,key,GUARD+key)
-        # Direct planner: let the ordinary raw-inversion interface call J3
+        code=replace_once(code,key,guard+key)
+        # Direct planner: let the ordinary raw-inversion interface call the trial
         # on the same admission. Finite caps remain in force.
         key='        // The page tape goes to `scratch`; construction uses `work`.'
         code=replace_once(code,key,'        if n>=65536 && (cap.m==u32::MAX || within_cap(recs,p,LIMIT,cap)) {return None;}\n'+key)
         mod.write_text(code)
     return target
-def build(name,base):
-    target=prepare(name,base)
+def build(name,base,trial=None):
+    target=prepare(name,base,trial)
+    tag=trial.TAG if trial else 'j3'
     env=dict(os.environ,CARGO_TARGET_DIR=str(target/'target'),RUSTFLAGS='--cfg trial_'+name)
-    subprocess.run(['cargo','rustc','--locked','--release','--lib','--crate-type','rlib','--','-Cmetadata=j3_'+name],cwd=target,env=env,check=True)
+    subprocess.run(['cargo','rustc','--locked','--release','--lib','--crate-type','rlib','--','-Cmetadata='+tag+'_'+name],cwd=target,env=env,check=True)
 
 if __name__=='__main__':
     base=Path(sys.argv[1]).resolve()

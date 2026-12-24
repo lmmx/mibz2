@@ -29,7 +29,9 @@ rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/
 "$root/target/fringe-tests"
 rustc --edition=2021 --cfg stamp -A dead_code -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib stampcheck.rs -o "$root/target/stamp-tests"
 "$root/target/stamp-tests"
-for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped subsets fringe starts; do
+rustc --edition=2021 --cfg stamp --cfg play -A dead_code -C opt-level=2 -C debug-assertions=yes -C overflow-checks=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib playcheck.rs -o "$root/target/play-tests"
+"$root/target/play-tests"
+for x in fold forests ports ray factor feedback grid halo mask overlap edge multiscale moving gapped subsets fringe starts quads; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done
