@@ -11,4 +11,4 @@ question = "Can one precompiled action per coordinate cell and width-certified r
 draws_on = ["research/cost-map@ca8cd9383933bdc5c45777b50ae23f7c89fc890a", "docs/journal/2026-11-18-open-return@ca8cd9383933bdc5c45777b50ae23f7c89fc890a", "research/permutation-product-probes/schur-strip-complement@ca8cd9383933bdc5c45777b50ae23f7c89fc890a", "research/lean-bwt/LeanBwt/Cost.lean@ca8cd9383933bdc5c45777b50ae23f7c89fc890a"]
 checkpoint = "research/cell-return-trace"
 base = "ca8cd9383933bdc5c45777b50ae23f7c89fc890a"
-released = false
+released = true
