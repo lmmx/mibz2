@@ -11,4 +11,4 @@ question = "Why does the registered i9 run of the whole-block pool over any Read
 draws_on = ["2d864b5a9e87aac31f36efa6333361f2b6b4a94a:research/composition-probes/stream-source-pool/README.md"]
 checkpoint = "research/stream-source-pool"
 base = "db4638be15ee5cee4122905204b29fad7bcfbc4f"
-released = false
+released = true
