@@ -116,3 +116,25 @@ CRC, validation or bypassed inputs.
    Keep the original reach, memory bounds or explicit guarded fallback,
    exact page and length checks, CRC, errors and full caller cost. A
    change to an unsafe function would need B5. Keep this probe safe.
+
+### Registration detail before timing
+
+The executable planner combines the three terms under one top-level
+stage. A check against its API caught that it applies no overlap
+adjustment to this *isolated* replacement. The direct model permits
+0.801312 of stock (3.534496 ns/action). The pre-registered test still
+reserves overlap for a future joint composition, once, and requires
+0.762307 of stock (3.362447 ns/action). [cost.py](cost.py) checks the
+isolated result and then separately invokes the planner's overlap
+function. Both use exactly the same primitive prices and traffic.
+
+Use the actual sorted header with the initial bucket coordinates
+already paid, just before `induced_out_scratch_flat` in the ordinary
+Program path with RLE metadata enabled. The non-Program route's
+retained-rank input does not supply the same coordinates. Do not charge
+this constructor to that route. Compare the candidate ordered map of
+(start/end rank, destination, complete word) including all terminal
+visits against the entire method, leaving all candidate conversions
+and RLE metadata for a survivor. Include the warm pair in the raw
+observations for audit, omit it in scoring. Use alternating wall time
+within one pinned thread for this kernel.
