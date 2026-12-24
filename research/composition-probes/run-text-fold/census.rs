@@ -10,6 +10,7 @@ mod lpf;
 mod overlap;
 mod quotient;
 mod rays;
+mod subsets;
 use mibz2::{
     bits::Bits,
     block::{read_item, Item, BLOCK_MAGIC},
@@ -187,7 +188,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "gapped") {
+    if args.get(3).is_some_and(|x| x == "subsets") {
+        subsets::header()
+    } else if args.get(3).is_some_and(|x| x == "gapped") {
         gapped::header()
     } else if args.get(3).is_some_and(|x| x == "overlap") {
         overlap::header()
@@ -262,7 +265,9 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            if args.get(3).is_some_and(|x| x == "gapped") {
+            if args.get(3).is_some_and(|x| x == "subsets") {
+                subsets::stats(&r, id, open, mark)
+            } else if args.get(3).is_some_and(|x| x == "gapped") {
                 gapped::stats(&r, id, open, mark)
             } else if args.get(3).is_some_and(|x| x == "overlap") {
                 overlap::stats(&r, id, open, mark)
