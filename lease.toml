@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Is bench-stream-pool-shape-i9 at 33bf73d0 (#3923) fit to queue: switching safety, scorer against the frozen rule, placements?"
 checkpoint = "claude/project-thread-ca9zp3"
 base = "aba251c42dc1f6c302fb1d3d2343805aca3df4a6"
-released = false
+released = true
