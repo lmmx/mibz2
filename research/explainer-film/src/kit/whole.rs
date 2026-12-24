@@ -66,6 +66,11 @@ impl Whole {
         LinePose { x: 960.0 - col * self.letters.len() as f32 / 2.0, col, y: 540.0 }
     }
 
+    /// Higher, with room below for what each walk took.
+    pub fn raised(&self) -> LinePose {
+        LinePose { y: 430.0, ..self.middle() }
+    }
+
     /// At the top, margin to margin.
     pub fn top(&self) -> LinePose {
         LinePose { x: 92.0, col: 1736.0 / self.letters.len() as f32, y: 156.0 }

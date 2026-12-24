@@ -23,7 +23,7 @@ The other decoders were read as source: libbzip2 1.0.8 and lbzip2 2.5.
 Blocks are counted from 0; block 0 of the corpus holds 13 bytes. The corner of the picture always names the block.
 No speed, share or saving is ever quoted from the miniature.
 
-`trace/check_fixtures.py` does not import the code that wrote the traces. Among its 1,743 comparisons: after **every** join,
+`trace/check_fixtures.py` does not import the code that wrote the traces. Among its 1,747 comparisons: after **every** join,
 every column's word and landing place equal the first return found by walking the ordinary table; texts and
 checksums equal libbzip2's; the block's 19 counts equal its row in `research/cost-map/results/block-costs.tsv`, which
 came from the instrumented decoder.
@@ -70,6 +70,13 @@ counts and checksums are outside the proofs. The film does not say otherwise.
 | each join finds its two ribbons at a glance | two queues for each letter, in one buffer that is reused |
 | the text line at the top | not there: the decoder has no text until the tour. Return says so |
 | the ordinary walk's step waits for memory | in the miniature nothing would: the wait belongs to a real block's 3.6 MB table |
+| Loop: the ribbon that ends where it began is dropped | so it is, as a step of its own that copies nothing. The real block has none |
+| Tape: a strip of its own | the unused end of the block's output buffer, at most 512 KiB. If the words do not fit, the same map is built with the same joins in another way (`src/open/endpoint/out_scratch_flat.rs`) |
+| Tape: ten copies | the miniature has 14 joins. In the other four a word is empty, and nothing is copied |
+| Tape: a word is a start and a length on the tape | until the words are sealed, each with its row's own letter. Then one of up to 16 bytes gets a slot of 16, and a longer one goes into a buffer of its own, where equal ones are shared |
+| Tape: the real block shrinks | all 11,215 joins are replayed; the picture shows 240 of the states between them |
+| Tape: the choice by runs for every 100 rows | the decoder's rule, with two conditions left out: no block of more than 900,000 rows, and, between 10 and 21, no more than 16,384 long runs. "Few enough" rows are at most 27 in 100, and at most 256,000. The block has 5.7 runs for every 100 rows, and 6.3 as the decoder counts them, a run once for every 127 rows |
+| Work: 320 letters, "stored once" | its 161 kept rows are neighbours, so they share one word from the start. Other long words are shared through a table of 1,024 places, which can miss one |
 | Tour: twelve walkers fill 96 parts, which lie in the order of the text | that order is known only when the last part is done (`trace_cycle`). The walkers write numbers of words, two bytes each; the words themselves are written afterwards (`src/open/out_tail_tour.rs`) |
 | Tour: twelve walkers | twelve where the number of a kept row takes 17 or 18 bits, as in this block; eight otherwise |
 | Tour: a walker that is done waits for the round to end | it does, and its turns still load: 118,656 turns for 89,874 hops. After the first two turns the picture runs faster than it could be followed, and is no measurement |

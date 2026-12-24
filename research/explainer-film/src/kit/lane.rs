@@ -3,7 +3,7 @@
 //! Waiting is what the film is about, so it looks the same everywhere: one load behind another, a
 //! worker without a block, a caller without bytes.
 
-use super::look::{Anchor, CELL, HAIR, INK2, mono};
+use super::look::{Anchor, CELL, INK2, mono};
 use fframes::Svgr;
 use std::fmt::Write;
 
@@ -34,7 +34,7 @@ pub fn waits<'a>(x0: f32, x1: f32, y: f32, height: f32) -> Svgr<'a> {
         foot += 11.0;
     }
     fframes::svgr!(<g>
-        <rect x={x0} y={y} width={x1 - x0} height={height} rx="3" fill={CELL} stroke={HAIR} stroke-width="1.5" />
-        <path d={d} fill="none" stroke={INK2} stroke-width="1.6" stroke-opacity="0.75" />
+        <rect x={x0} y={y} width={x1 - x0} height={height} rx="3" fill={CELL} stroke={INK2} stroke-width="1.5" stroke-opacity="0.6" />
+        <path d={d} fill="none" stroke={INK2} stroke-width="2.2" />
     </g>)
 }

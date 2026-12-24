@@ -280,7 +280,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     }
     f.count(0, block.open.steps, "join", "joins", "block: open.steps, counted as they go");
     f.count(block.n, 0, "row left", "rows left", "block: n, less the rows of every join so far");
-    f.fact("0 letters written", "the map is made before the first hop: src/open.rs", true);
+    f.fact("0 letters of the text written", "the map is made before the first hop: src/open.rs", true);
     f.line(format!("{} runs", grouped(block.runs.all)), "block: runs.all");
     f.line(format!("{rows} rows"), "block: n");
     f.line(format!("the largest takes {} rows at once", grouped(block.open.removed_max)), "block: open.removed_max");
@@ -339,6 +339,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     let often = &block.words[0];
     f.line(format!("These {} letters are written {} times.", often.bytes, often.links), "block: words[0]");
     f.count(0, often.links, "place", "places", "block: words[0].at");
+    f.fact("stored once", "block: words[0].bands", often.bands.len() == 1);
     for start in (0..often.text.len()).step_by(64) {
         f.line(&often.text[start..(start + 64).min(often.text.len())], "block: words[0].text");
     }

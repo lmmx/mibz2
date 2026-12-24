@@ -328,6 +328,7 @@ def genuine(corpus: Path, index: int = 1) -> None:
                     "links": len(landed[q.word]),
                     "bytes": len(q.word),
                     "text": q.word.decode("latin1"),
+                    "bands": [b.width for b in bands if b.word == q.word],
                     "at": landed[q.word],
                 }
                 for q in pick

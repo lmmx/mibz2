@@ -161,15 +161,16 @@ impl Work {
         if seen <= 0.0 {
             return Svgr::empty();
         }
-        let y = self.0.stage.whole.middle().y;
+        let from = self.0.stage.whole.raised();
+        let y = from.y;
         let small = 0.02_f32.powf(away);
         let transform = format!("translate({x} {:.2}) scale({small:.5}) translate(-{x} -{y})", y + self.sunk(away), x = ALL.x);
-        fframes::svgr!(<g opacity={seen} transform={transform}>{self.0.stage.both()}</g>)
+        fframes::svgr!(<g opacity={seen} transform={transform}>{self.0.stage.both(from)}</g>)
     }
 
     /// How far the line has gone down on its way from the miniature's place to the block's bar.
     fn sunk(&self, away: f32) -> f32 {
-        away * (ALL.y + ALL.height / 2.0 - self.0.stage.whole.middle().y)
+        away * (ALL.y + ALL.height / 2.0 - self.0.stage.whole.raised().y)
     }
 
     /// The table with a place for every row and the one with a place for every kept row, to one scale.

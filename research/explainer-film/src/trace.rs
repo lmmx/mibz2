@@ -262,6 +262,8 @@ pub struct Word {
     pub links: usize,
     pub bytes: usize,
     pub text: String,
+    /// The bands of neighbouring kept rows that have this word: each is stored as one.
+    pub bands: Vec<usize>,
     /// Where each copy starts, in the block's bytes.
     pub at: Vec<usize>,
 }

@@ -109,7 +109,7 @@ release that is shown.
 | Tape | 304, | mini: open.bands; open.steps[].tape of the join that made it |
 | Tape | 0 to 11,215 joins, counted | block: open.steps, counted as they go |
 | Tape | 899,931 to 0 rows left, counted | block: n, less the rows of every join so far |
-| Tape | 0 letters written | the map is made before the first hop: src/open.rs |
+| Tape | 0 letters of the text written | the map is made before the first hop: src/open.rs |
 | Tape | 51,184 runs | block: runs.all |
 | Tape | 899,931 rows | block: n |
 | Tape | the largest takes 11,904 rows at once | block: open.removed_max |
@@ -151,6 +151,7 @@ release that is shown.
 | Work | Most hops write one letter. 7.5% of them write 86% of the text. | block: codes, code_bytes |
 | Work | These 320 letters are written 161 times. | block: words[0] |
 | Work | 0 to 161 places, counted | block: words[0].at |
+| Work | stored once | block: words[0].bands |
 | Work | ","type":"string"},"datatype":"external-id"}],"P813":[{"snaktype | block: words[0].text |
 | Work | ":"value","property":"P813","datavalue":{"value":{"time":"+2017- | block: words[0].text |
 | Work | 09-04T00:00:00Z","timezone":0,"before":0,"after":0,"precision":1 | block: words[0].text |

@@ -48,7 +48,7 @@ impl Act for Close {
         let s = &self.0.stage;
         let w = &s.whole;
         let text = if t >= WORD.0 {
-            s.both()
+            s.both(w.middle())
         } else {
             let letters = WholeLook { letters: arrive(t, LETTERS.0, LETTERS.1), ..WholeLook::LETTERS };
             fframes::svgr!(<g>{WALKS.draw(w, w.middle(), t)}{w.draw(w.middle(), letters)}</g>)

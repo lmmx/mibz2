@@ -523,7 +523,7 @@ impl Tape {
             {seen(linear(away, 0.3, 0.75), || widened(40.0_f32.powf(1.0 - away), drawn))}
             {count(x + wait(b.open.steps, joins), y, joins, "joins", [INK, INK2], own)}
             {count(737.0 + wait(b.n, left), 270.0, left, "rows left", [INK, INK2], others)}
-            {count(1350.0, 270.0, 0, "letters written", [INK, INK2], others)}
+            {count(1350.0, 270.0, 0, "letters of the text written", [INK, INK2], others)}
         </g>)
     }
 

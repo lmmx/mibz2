@@ -142,8 +142,8 @@ impl Stage {
     }
 
     /// Settle to Work, and in Close: the finished text between its two walks.
-    pub fn both<'a>(&self) -> Svgr<'a> {
-        self.whole.draw(self.whole.middle(), WholeLook::DONE)
+    pub fn both<'a>(&self, pose: LinePose) -> Svgr<'a> {
+        self.whole.draw(pose, WholeLook::DONE)
     }
 }
 

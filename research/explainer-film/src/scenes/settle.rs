@@ -59,6 +59,8 @@ const OPENS: (f32, f32) = (9.5, 10.35);
 /// The checksum runs along the letters; then the tiles become text again.
 const SUM: (f32, f32) = (12.6, 15.1);
 const SET: (f32, f32) = (16.1, 16.7);
+/// The text goes up, to make room for what each walk took.
+const RISE: (f32, f32) = (16.2, 17.0);
 /// Both walks, once more: they start and end together. The joins are done `JOINED` of the way.
 const WALKS: (f32, f32) = (17.0, 21.5);
 const JOINED: f32 = 0.37;
@@ -277,7 +279,7 @@ impl Settle {
     /// The finished text: as tiles while the count opens and the checksum runs, then as letters between both walks.
     fn text<'a>(&'a self, t: f32) -> Svgr<'a> {
         let w = &self.0.stage.whole;
-        let p = w.middle();
+        let p = LinePose { y: lerp(w.middle().y, w.raised().y, ease(t, RISE.0, RISE.1)), ..w.middle() };
         let middle = |k: usize| p.at(k) + p.col / 2.0;
         let run = &self.0.trace.mini.rle1[0];
         let count = run.block_at + 4;
@@ -348,7 +350,7 @@ impl Settle {
             return Svgr::empty();
         }
         let w = &self.0.stage.whole;
-        let p = w.middle();
+        let p = w.raised();
         // A wait of one length for each step and each hop, where it sets out
         let boxes = |stops: &[usize], over: f32, y: f32| -> Vec<Svgr<'a>> {
             let each = stops[..stops.len() - 1].iter().enumerate();
@@ -356,7 +358,7 @@ impl Settle {
         };
         let joins = &self.0.trace.mini.open.steps;
         let joined = joins.len() as f32 * linear(t, WALKS.0, lerp(WALKS.0, WALKS.1, JOINED));
-        let floor = 846.0;
+        let floor = p.y + 306.0;
         let marks: Vec<Svgr<'a>> = joins
             .iter()
             .enumerate()
@@ -373,8 +375,8 @@ impl Settle {
         let above = format!("`{}` steps, one after another", w.steps.len() - 1);
         let below = format!("`{}` joins, then `{}` hops", joins.len(), w.hops.len() - 1);
         fframes::svgr!(<g opacity={shown}>
-            {boxes(&w.steps, self.steps(t).1, 424.0)}{boxes(&w.hops, self.hops(t).1, 688.0)}{marks}
-            {rich(p.x, 402.0, 38.0, Anchor::Start, &above)}
+            {boxes(&w.steps, self.steps(t).1, p.y - 116.0)}{boxes(&w.hops, self.hops(t).1, p.y + 148.0)}{marks}
+            {rich(p.x, p.y - 138.0, 38.0, Anchor::Start, &above)}
             {rich(p.at(joins.len()) + 24.0, floor + 2.0, 38.0, Anchor::Start, &below)}
         </g>)
     }

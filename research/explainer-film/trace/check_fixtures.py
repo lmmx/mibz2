@@ -253,6 +253,7 @@ def genuine(corpus: Path | None) -> None:
         for w in d["words"]:
             word = w["text"].encode("latin1")
             ok(len(word) == w["bytes"] and len(w["at"]) == w["links"], "a word's length and uses")
+            ok(sum(w["bands"]) == w["links"], "its kept rows are the bands'")
             for at in w["at"]:
                 ok(coded[at : at + len(word)] == word, "a word shown lands on its own text")
         print("block.json: agrees with libbzip2's output for the corpus")

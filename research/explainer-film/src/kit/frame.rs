@@ -26,7 +26,7 @@ pub const BLOCK: &str = "A real block: 899,931 rows";
 
 /// Where a figure on screen comes from: machine, version, corpus.
 pub fn source<'a>(text: &str, opacity: f32) -> Svgr<'a> {
-    fframes::svgr!(<g opacity={0.8 * opacity}>{rich(960.0, 1046.0, 28.0, Anchor::Middle, text)}</g>)
+    fframes::svgr!(<g opacity={0.8 * opacity}>{rich(960.0, 1050.0, 28.0, Anchor::Middle, text)}</g>)
 }
 
 /// A bracket over `x0..x1` that opens downwards, with its label above.

@@ -60,7 +60,7 @@ Counts, samples, and the whole first exchange, so that the film can replay all 1
 | `walk_first`, `walk_new_line`, `walk_new_page` | the ordinary walk's first 240 rows; how often its next 4-byte entry is on another 64-byte line or 4 KiB page |
 | `left` | rows left after 0 to 400 four-hundredths of the joins |
 | `strips`, `strip_from`, `exchange` | each long run as (row, width, letter), the first row it comes from, and the exchange before the first join |
-| `words[]` | four words that are used often, with every place they are written to |
+| `words[]` | four words that are used often: every place they are written to, and how many neighbouring kept rows share them (`bands`, each stored as one word) |
 | `parts` | the tour in the shipped decoder's 96 parts: hops of each, and the order in which they are written |
 
 ## What the checks compare

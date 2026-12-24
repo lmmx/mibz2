@@ -384,8 +384,8 @@ impl Unpack {
         </g>)
     }
 
-    /// The words of a line go up to the row of numbers and along it, until they stand over the place
-    /// they name. They leave when its letter does.
+    /// The words of a line leave the table to the right, go up to the row of numbers and along it, until
+    /// they stand over the place they name. They leave when its letter does.
     fn told<'a>(&'a self, t: f32, s: &Symbol, u: &Turn) -> Option<Told<'a>> {
         let leave = if u.front.1 > u.front.0 { u.front.0 } else { u.done };
         let shown = f32::from(t >= u.tell.0) * (1.0 - ease(t, leave, leave + 0.25));
@@ -398,7 +398,7 @@ impl Unpack {
         let p = along(t, u.tell);
         let to = LIST.0 + LIST.1 * s.symbol.saturating_sub(1) as f32 - half;
         let x = lerp(words_at(name), to, ease(p, 0.0, 1.0));
-        let y = lerp(TABLE.1 + i as f32 * TABLE.2 + 12.0, PLACES, ease(p, 0.0, 0.5));
+        let y = lerp(TABLE.1 + i as f32 * TABLE.2 + 12.0, PLACES, ease(p, 0.28, 0.62));
         let words = rich(x, y, 38.0, Anchor::Start, &words);
         Some(Told { middle: x + half, y, half, shown, words: fframes::svgr!(<g opacity={shown}>{words}</g>) })
     }

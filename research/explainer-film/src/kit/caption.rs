@@ -23,7 +23,7 @@ pub fn captions<'a>(cues: &[Cue], t: f32) -> Svgr<'a> {
         .filter(|c| !c.text.is_empty() && t >= c.from && t < c.to)
         .map(|c| {
             let lines: Vec<&str> = c.text.split('\n').collect();
-            let first = 964.0 - (lines.len() - 1) as f32 * 30.0;
+            let first = 964.0 - (lines.len() - 1) as f32 * 36.0;
             let set: Vec<Svgr<'a>> = lines
                 .iter()
                 .enumerate()

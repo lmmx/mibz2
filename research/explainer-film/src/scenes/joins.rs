@@ -124,9 +124,9 @@ impl Act for Joins {
         fframes::svgr!(<g>
             {tag(MINIATURE, 1.0)}
             {s.line_during(k, now)}
-            {counter(336.0, 270.0, &done.to_string(), joins, shown)}
-            {counter(856.0, 270.0, &x.stops(k, now).to_string(), "stops left", shown)}
-            {counter(1454.0, 270.0, &x.n.to_string(), "letters", shown)}
+            {counter(156.0, 61.0, &done.to_string(), joins, shown)}
+            {counter(424.0, 61.0, &x.stops(k, now).to_string(), "stops left", shown)}
+            {counter(712.0, 61.0, &x.n.to_string(), "letters", shown)}
             {x.draw(&rails, k, now)}
             {self.places(t)}{self.widths(t)}{self.reason(t)}{self.followed(t)}{self.tally(t)}
         </g>)
