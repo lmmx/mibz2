@@ -23,6 +23,16 @@ pub fn tested(p: &mut Pages, n: usize, c: &[u32;256], r: &[u16]) -> bool {
 }
 pub use tested as checked;
 """
+elif kind == "carry":
+    code += """
+pub const SMALL: bool = true;
+pub fn tested(p: &mut Pages, n: usize, c: &[u32;256], r: &[u16]) -> bool {
+    p.carry::<false>(n,c,r)
+}
+pub fn checked(p: &mut Pages, n: usize, c: &[u32;256], r: &[u16]) -> bool {
+    n>=131072 && p.carry::<true>(n,c,r)
+}
+"""
 else:
     raise ValueError(kind)
 (target / "pages.rs").write_text(code)
