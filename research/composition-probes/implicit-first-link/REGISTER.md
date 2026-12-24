@@ -81,3 +81,34 @@ at the original target width. A refusal incurs the unchanged path.
 Budget 190 minutes from acquisition (through 13:43 UTC) for experiments.
 Allow later verification and integration. Record a falsifiable STOP or
 a scoped implementation and review handoff.
+
+## Training freeze, before held-out
+
+`fit.rs` consumes just the first 117 enabled blocks in production
+order. Seeds, move order and 32 starts per objective are fixed.
+A maximises E+J. B and C maximise 32E+14J minus 4Q+H or 6Q+3H
+respectively. Here H in a formula counts side heads. The selection
+score is 32E+14J−5Q−2H. This discounts chase-only savings and
+penalises gathers and side writes. It is a search heuristic.
+
+|Table|Early layer sizes|Slots|E|J|Q|H|Selection|
+|---|---|---:|---:|---:|---:|---:|---:|
+|A|12, 14, 19|3,920|1,820,307|2,922,075|9,277,404|4,092,382|44,587,090|
+|B|6, 6, 7, 9|4,010|3,260,159|1,127,574|8,129,334|1,440,105|76,584,244|
+|C|5, 6, 8, 9|3,880|3,223,321|857,368|7,583,276|950,331|75,332,382|
+
+Freeze **B** for paid work. The other two calibrate the possible
+confusion between visits and spelling. B saves 33.64% of visits but
+only 25.00% of emitted commands on training. Predict 32–35% and
+24–26% respectively on held-out, charging around 62% indirect reads
+and 11% u16 side writes per m. Expect around 0.57 ns/m left for *all*
+new costs after reserving 3%, giving a constructor hurdle near 2.49×
+the original queue wire at the common marginal rate.
+
+Use `F = slots + original_dictionary_size`, `L = F + 1`. Early
+codes are in [0,F). A side head uses L plus its suffix code or L+F
+for no suffix. Require L+F strictly below the stop code. Reject a
+non-fitting book. Protect pins after every earlier layer, including
+zero. The side code is the original unshifted command. Never assume
+the current letter is recoverable from the ending letter of a queue.
+
