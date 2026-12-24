@@ -53,6 +53,8 @@ if __name__=='__main__':
         report(['train','test'])
         a=aggregate(['train','test'])[selector]
         print('locked',selector,dict(a))
+        all_data=aggregate(['train','test'])
+        print('minimum with .86/scan contact + 1.33/per nonempty class incidence', min((round(model(z)[2]+(.86*z['precontacts']+1.33*z['pregroups'])/1e6,3),k) for k,z in all_data.items()))
         c,e,t,*_=model(a)
         screen(a,'O1 free classifier',c,e)
         screen(a,'O1 repeated scan',c+.294*a['precontacts']/1e6,e)
