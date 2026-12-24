@@ -34,3 +34,15 @@ and bit-flipped inputs, before timing counts.
 
 **Budget.** At most eight hours, this VM only, at most ten arms, no workstation run without a
 kept kernel.
+
+## Addendum: outcome and later diagnostics (written after the runs)
+
+Rule 1 failed for every arm (`results/ceiling-default.txt`), so the verdict is STOP and rule 2 was
+not run. Ten arms were built, the budget's limit. The synthetic runs that follow it are diagnostics
+of the cause and carry no keep rule:
+
+- `no-failure-ceiling.txt` was meant to have no failed cells. Its census
+  (`census-synthetic-6bit.txt`) shows 1.9% to 8.2% of cells did fail, because one-bit codes hit the
+  three-symbol cap. It is kept, and does not support a claim about failure-free cells.
+- `failure-free.txt` and `failure-free-real-runs.txt` add `SYNMIN=2` (no one-bit codes), and their
+  censuses show 0.2% or less.

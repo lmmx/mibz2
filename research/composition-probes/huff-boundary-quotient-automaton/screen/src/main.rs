@@ -234,54 +234,56 @@ fn main() {
         load(p, &mut v);
         corpora.push((p.clone(), v));
     }
-    // SYN=maxlen: replace each block's data by one endless run of its first multi table, codewords
-    // of at most `maxlen` bits drawn at their dyadic rates: the cell loop alone, no failures
-    if let Some(ml) = std::env::var("SYN").ok().and_then(|x| x.parse::<u8>().ok()) {
+    // SYN=maxlen [SYNMIN=minlen] [SYNRUNS=1]: redraw every block's symbols from its own tables as
+    // codewords of at most `maxlen` bits at their dyadic rates. By default one endless run of the
+    // first table (the cell loop alone); with SYNRUNS the block's real runs and tables. Blocks
+    // using a table the automaton does not take, or a shorter code than `minlen`, are left out.
+    if let Some(ml) = std::env::var("SYN").ok().and_then(|x| x.parse::<u32>().ok()) {
+        let mn = std::env::var("SYNMIN").map_or(1, |x| x.parse::<u32>().unwrap());
+        let real_runs = std::env::var_os("SYNRUNS").is_some();
         let mut z = 0x9e3779b97f4a7c15u64;
         let mut rnd = || { z ^= z << 13; z ^= z >> 7; z ^= z << 17; z };
         for (_, blocks) in corpora.iter_mut() {
-            blocks.retain(|b| b.tables[b.runs[0].0 as usize].au.ok);
-            blocks.truncate(40);
+            blocks.retain(|b| b.runs.iter().take(if real_runs { usize::MAX } else { 1 })
+                .all(|r| { let t = &b.tables[r.0 as usize]; t.au.ok && t.min_len >= mn }));
+            if !real_runs { blocks.truncate(40); }
             for b in blocks.iter_mut() {
-                let g = b.runs[0].0;
-                let t = &b.tables[g as usize];
+                if !real_runs { b.runs = vec![(b.runs[0].0, 1000)]; }
                 let (mut acc, mut nb) = (0u64, 0u32);
                 let mut out = vec![0u8; 8];
-                let n = 1000 * 50;
-                let mut k = 0;
-                while k < n + 1 {
-                    let mut w = (rnd() >> 44) as u32;
-                    // the end symbol closes the block
-                    let mut l = 0;
-                    let want_end = k == n;
-                    if want_end {
-                        l = (1..=20u32).find(|&l| (0..1u32 << l).any(|c| l >= t.min_len && c as i32 <= t.limit[l as usize]
-                            && (l == t.min_len || (c >> 1) as i32 > t.limit[l as usize - 1]) && t.symbol(l, c as i32) == Some(t.eob))).unwrap();
-                        w = (0..1u32 << l).find(|&c| c as i32 <= t.limit[l as usize] && (l == t.min_len || (c >> 1) as i32 > t.limit[l as usize - 1]) && t.symbol(l, c as i32) == Some(t.eob)).unwrap();
-                    } else {
-                        for q in t.min_len..=ml as u32 {
-                            if (w >> (20 - q)) as i32 <= t.limit[q as usize] { l = q; break; }
-                        }
-                        if l == 0 || t.symbol(l, (w >> (20 - l)) as i32) == Some(t.eob) { continue; }
-                        w >>= 20 - l;
+                let code_of = |t: &Huff, w: u32, top: u32| (t.min_len..=top)
+                    .find(|&q| (w >> (20 - q)) as i32 <= t.limit[q as usize]).map(|q| (q, w >> (20 - q)));
+                for (ri, &(g, n)) in b.runs.iter().enumerate() {
+                    let t = &b.tables[g as usize];
+                    let n = n as usize * 50;
+                    for k in 0..n {
+                        let end = ri + 1 == b.runs.len() && k + 1 == n;
+                        let (l, w) = if end {
+                            // the end symbol, wherever its codeword is
+                            (0..1u32 << 20).find_map(|w| code_of(t, w, 20).filter(|&(l, c)| t.symbol(l, c as i32) == Some(t.eob))).unwrap()
+                        } else {
+                            loop {
+                                if let Some((l, c)) = code_of(t, (rnd() >> 44) as u32, ml) {
+                                    if t.symbol(l, c as i32).is_some_and(|s| s != t.eob && s < 256) { break (l, c); }
+                                }
+                            }
+                        };
+                        acc = acc << l | w as u64;
+                        nb += l;
+                        while nb >= 8 { out.push((acc >> (nb - 8)) as u8); nb -= 8; }
                     }
-                    acc = acc << l | w as u64;
-                    nb += l;
-                    while nb >= 8 { out.push((acc >> (nb - 8)) as u8); nb -= 8; }
-                    k += 1;
                 }
                 out.push((acc << (8 - nb)) as u8);
-                let bits = (out.len() - 1) * 8 + nb as usize;
-                out.resize(out.len() + 200_000, 0);
+                out.resize(out.len() + 2_300_000, 0);
                 b.data = out;
-                b.runs = vec![(g, 1001)];
                 b.r0 = Reg { pos: 8, buf: 0, live: 0 };
-                let _ = bits;
                 let mut c = Box::new([0u8; CHUNK_LEN]);
                 let (res, r) = run_arm("A", b, &mut c, &mut Default::default(), &mut Default::default());
+                b.data.truncate(r.pos + 200_000);
                 b.end = r;
                 b.ok = res.is_ok();
             }
+            blocks.retain(|b| b.ok);
         }
     }
     // MUT=n: n truncated or bit-flipped blocks, every arm against A
