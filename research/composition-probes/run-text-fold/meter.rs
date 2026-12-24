@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 mod acquire;
+mod implicit;
 use acquire::A;
 use mibz2::{
     bits::Bits,
@@ -76,6 +77,7 @@ fn main() {
     let k = Kernels::detect();
     let blocks = load(&args[1], &args[2], k);
     let mut a = A::default();
+    let mut lazy = implicit::B::default();
     let mut open = OpenCells::default();
     let mut buf = Vec::new();
     let mut out = Vec::new();
@@ -85,6 +87,12 @@ fn main() {
         a.align();
         assert!(a.pull());
         a.check(r, b.p);
+        assert!(r
+            .windows(2)
+            .all(|w| w[0] >> 8 != w[1] >> 8 || w[0] & 255 == 127));
+        lazy.scatter(r, b.p);
+        lazy.zip();
+        lazy.check(&a);
         assert_eq!(a.runs.len(), b.expected[3]);
         assert_eq!(a.chains.len(), b.expected[4]);
         assert_eq!(a.groups.len(), b.expected[5]);
@@ -95,6 +103,7 @@ fn main() {
         assert_eq!(crc::crc32(&out, k), b.crc);
     }
     eprintln!("{}: {} Open blocks, chain coverage, labels, marks and Open CRC OK; max A capacity {} bytes",args[2],blocks.len(),a.memory());
+    eprintln!("lazy expressions exact, capacity {} bytes", lazy.memory());
     println!("group,rep,id,arm,ns");
     let mut rows = Vec::new();
     for rep in 0..5 {
@@ -111,22 +120,21 @@ fn main() {
                         "open"
                     }
                     1 => {
-                        a.scatter(r, b.p);
-                        black_box(&a);
-                        "scatter"
+                        lazy.scatter(r, b.p);
+                        black_box(&lazy);
+                        "bins"
                     }
                     2 => {
-                        a.scatter(r, b.p);
-                        a.align();
-                        black_box(&a);
-                        "aligned"
+                        lazy.scatter(r, b.p);
+                        lazy.zip();
+                        black_box(&lazy);
+                        "ports"
                     }
                     _ => {
-                        a.scatter(r, b.p);
-                        a.align();
-                        assert!(a.pull());
-                        black_box(&a);
-                        "chains"
+                        lazy.scatter(r, b.p);
+                        lazy.zip();
+                        black_box(lazy.touch());
+                        "touch"
                     }
                 };
                 rows.push((rep, b.id, name, start.elapsed().as_nanos()))
