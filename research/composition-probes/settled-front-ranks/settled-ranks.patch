@@ -1,0 +1,621 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 0967936b37..d7ff6ecb9b 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -108,6 +108,9 @@ program-ranks = ["retained-ranks"]
+ # 2026-12-23-front-writes-the-first-pass.md. Turning both off (the other defaults kept) builds the
+ # 0.5.35 route
+ front-ranks = ["program-ranks"]
++# Research (settled-front-ranks): the same front ahead of the settling walk and the calling-thread
++# route. Never a default
++settled-ranks = ["front-ranks"]
+ # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
+ # shows which construction, elimination, settle and magic-scan kernels each public decode API
+ # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing
+diff --git a/examples/settled_ab.rs b/examples/settled_ab.rs
+new file mode 100644
+index 0000000000..ce68d5f1d5
+--- /dev/null
++++ b/examples/settled_ab.rs
+@@ -0,0 +1,171 @@
++//! settled_ab FILE ROUTE THREADS ROUNDS DOSE_NS [verify]: arms off / on / off+dose, one binary
++use mibz2::runs::ranks::settled::{COUNTS, DOSE_NS, ON, SCAN_NS};
++use mibz2::{bwt::OpenCells, BzReader};
++use std::io::{BufRead, Cursor};
++use std::sync::atomic::Ordering::Relaxed;
++use std::sync::Arc;
++use std::time::Instant;
++fn cpu() -> f64 {
++    // utime + stime of the whole process, exited threads included (10 ms ticks: summed over rounds)
++
++    let st = std::fs::read_to_string("/proc/self/stat").unwrap();
++    let f: Vec<&str> = st[st.rfind(')').unwrap() + 2..].split(' ').collect();
++    (f[11].parse::<f64>().unwrap() + f[12].parse::<f64>().unwrap()) / 100.0
++}
++fn drain<R: BufRead>(mut r: R, hash: bool) -> Result<(usize, u64), String> {
++    let (mut n, mut h) = (0usize, 0xcbf29ce484222325u64);
++    loop {
++        let b = r.fill_buf().map_err(|e| format!("{e}"))?;
++        if b.is_empty() {
++            return Ok((n, h));
++        }
++        if hash {
++            for &x in b {
++                h = (h ^ x as u64).wrapping_mul(0x100000001b3);
++            }
++        }
++        let l = b.len();
++        n += l;
++        r.consume(l);
++    }
++}
++fn run(route: &str, d: &Arc<[u8]>, t: usize, hash: bool) -> Result<(usize, u64), String> {
++    match route {
++        "pool" => drain(
++            BzReader::parallel_in_memory_as(d.clone(), t, Some(t - 1)),
++            hash,
++        ),
++        "stream" => drain(
++            BzReader::parallel_workers_with::<OpenCells>(
++                Cursor::new(d.clone()),
++                t,
++                4 * t,
++                mibz2::Kernels::detect(),
++            ),
++            hash,
++        ),
++        "stream-default" => drain(BzReader::parallel(Cursor::new(d.clone()), t), hash),
++        "reader1" => drain(BzReader::new(Cursor::new(d.clone())), hash),
++        "decode" => mibz2::decode(d).map_err(|e| format!("{e}")).and_then(|v| {
++            if hash {
++                drain(Cursor::new(v), true)
++            } else {
++                Ok((v.len(), 0))
++            }
++        }),
++        "whole" => mibz2::decode_parallel(d, t)
++            .map_err(|e| format!("{e}"))
++            .and_then(|v| {
++                if hash {
++                    drain(Cursor::new(v), true)
++                } else {
++                    Ok((v.len(), 0))
++                }
++            }),
++        _ => panic!("route"),
++    }
++}
++fn set(arm: usize, dose: u64) {
++    ON.store(usize::from(arm == 1), Relaxed);
++    DOSE_NS.store(if arm == 2 { dose } else { 0 }, Relaxed);
++}
++fn stats(x: &[f64]) -> (f64, f64, f64) {
++    let n = x.len() as f64;
++    let l: Vec<f64> = x.iter().map(|v| v.ln()).collect();
++    let m = l.iter().sum::<f64>() / n;
++    let sd = (l.iter().map(|v| (v - m).powi(2)).sum::<f64>() / (n - 1.0)).sqrt();
++    let t = if n < 10.0 {
++        2.4
++    } else if n < 16.0 {
++        2.2
++    } else {
++        2.09
++    };
++    let h = t * sd / n.sqrt();
++    (m.exp(), (m - h).exp(), (m + h).exp())
++}
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let d: Arc<[u8]> = std::fs::read(&a[1]).unwrap().into();
++    let (route, t, rounds, dose) = (
++        a[2].as_str(),
++        a[3].parse::<usize>().unwrap(),
++        a[4].parse::<usize>().unwrap(),
++        a[5].parse::<u64>().unwrap(),
++    );
++    if let Ok(s) = std::env::var("SCAN_NS") {
++        SCAN_NS.store(s.parse().unwrap(), Relaxed);
++    }
++    if let Ok(s) = std::env::var("ONLY") {
++        set(s.parse().unwrap(), 0);
++        println!("{:?}", run(route, &d, t, false));
++        return;
++    }
++    if a.get(6).is_some() {
++        set(0, 0);
++        let x = run(route, &d, t, true);
++        set(1, 0);
++        let y = run(route, &d, t, true);
++        assert_eq!(x, y);
++        println!(
++            "VERIFY {route} t={t} {x:?} counts[taken,front,ctor,retry]={:?}",
++            COUNTS.iter().map(|c| c.load(Relaxed)).collect::<Vec<_>>()
++        );
++        return;
++    }
++    let settle: u64 = std::env::var("SETTLE_MS").map_or(0, |s| s.parse().unwrap());
++    let rows = std::env::var("ROWS").is_ok();
++    let arms = if dose > 0 { 3 } else { 2 };
++    let (mut w, mut c) = (vec![vec![]; 3], [0f64; 3]);
++    for arm in 0..arms {
++        set(arm, dose);
++        run(route, &d, t, false).unwrap();
++    }
++    for r in 0..rounds {
++        for j in 0..arms {
++            let arm = if r % 2 == 0 {
++                (j + r / 2) % arms
++            } else {
++                (arms - 1 - j + r / 2) % arms
++            };
++            set(arm, dose);
++            std::thread::sleep(std::time::Duration::from_millis(settle));
++            let c0 = cpu();
++            let s = Instant::now();
++            run(route, &d, t, false).unwrap();
++            w[arm].push(s.elapsed().as_secs_f64());
++            c[arm] += cpu() - c0;
++            if rows {
++                println!("row {route} {t} {r} {arm} {:.6}", w[arm][r]);
++            }
++        }
++    }
++    let med = |v: &Vec<f64>| {
++        let mut v = v.clone();
++        v.sort_by(|a, b| a.total_cmp(b));
++        v[v.len() / 2]
++    };
++    let ratio = |i: usize| {
++        stats(
++            &w[i]
++                .iter()
++                .zip(&w[0])
++                .map(|(a, b)| a / b)
++                .collect::<Vec<_>>(),
++        )
++    };
++    let (g, lo, hi) = ratio(1);
++    print!(
++        "{route:14} t={t} off {:.1} ms on/off wall {g:.4} [{lo:.4}, {hi:.4}] cpu {:.4}",
++        med(&w[0]) * 1e3,
++        c[1] / c[0]
++    );
++    if arms == 3 {
++        let (g, lo, hi) = ratio(2);
++        print!(
++            " | dose wall {g:.4} [{lo:.4}, {hi:.4}] cpu {:.4}",
++            c[2] / c[0]
++        );
++    }
++    println!();
++}
+diff --git a/examples/settled_damage.rs b/examples/settled_damage.rs
+new file mode 100644
+index 0000000000..bb2e661955
+--- /dev/null
++++ b/examples/settled_damage.rs
+@@ -0,0 +1,88 @@
++//! settled_damage FILE CASES SEED: damaged copies, both arms, the same bytes or the same error
++use mibz2::runs::ranks::settled::{COUNTS, ON};
++use mibz2::{bwt::OpenCells, BzReader, Kernels};
++use std::io::{Cursor, Read};
++use std::sync::atomic::Ordering::Relaxed;
++fn read<R: Read>(mut r: R) -> (Vec<u8>, String) {
++    let mut v = Vec::new();
++    let e = r
++        .read_to_end(&mut v)
++        .map(|_| String::new())
++        .unwrap_or_else(|e| format!("{e:?}"));
++    (v, e)
++}
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let d = std::fs::read(&a[1]).unwrap();
++    let mut x = a[3]
++        .parse::<u64>()
++        .unwrap()
++        .wrapping_mul(0x9e37_79b9_7f4a_7c15)
++        | 1;
++    let (mut ok, mut bad) = (0, 0);
++    let mut kinds = std::collections::BTreeMap::<String, usize>::new();
++    for i in 0..a[2].parse::<usize>().unwrap() {
++        let mut next = || {
++            x ^= x << 13;
++            x ^= x >> 7;
++            x ^= x << 17;
++            x as usize
++        };
++        let mut b = d.clone();
++        match i % 4 {
++            0 => {
++                let n = b.len();
++                b.truncate(4 + next() % (n - 4));
++            }
++            1 => {
++                let at = 4 + next() % (b.len() - 4);
++                b[at] ^= 1 << (next() % 8);
++            }
++            2 => {
++                let at = 4 + next() % (b.len() - 40);
++                for j in 0..32 {
++                    b[at + j] = next() as u8;
++                }
++            }
++            _ => {
++                let at = 4 + next() % (b.len() - 8);
++                b[at] = b[at].wrapping_add(1);
++            }
++        }
++        let all = |on| {
++            ON.store(on, Relaxed);
++            let k = Kernels::detect();
++            (
++                format!("{:?}", mibz2::decode(&b).as_ref().map(|v| v.len())),
++                read(BzReader::new(Cursor::new(b.clone()))),
++                read(BzReader::parallel_in_memory_as(b.clone(), 2, Some(1))),
++                read(BzReader::parallel_workers_with::<OpenCells>(
++                    Cursor::new(b.clone()),
++                    2,
++                    8,
++                    k,
++                )),
++            )
++        };
++        let (p, q) = (all(0), all(1));
++        assert!(p == q, "case {i}: arms differ: {} / {}", p.0, q.0);
++        if p.0.starts_with("Ok") {
++            ok += 1
++        } else {
++            bad += 1;
++            *kinds
++                .entry(
++                    p.0.split(|c: char| c == '{' || c == ',')
++                        .nth(1)
++                        .unwrap_or("")
++                        .trim()
++                        .into(),
++                )
++                .or_default() += 1;
++        }
++    }
++    println!(
++        "same on every route: {ok} decoded, {bad} refused {kinds:?} counts {:?}",
++        COUNTS.iter().map(|c| c.load(Relaxed)).collect::<Vec<_>>()
++    );
++}
+diff --git a/src/bwt.rs b/src/bwt.rs
+index 584ca90467..835c360b03 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -163,6 +163,25 @@ pub trait InverseBwt: Default + Send {
+         false
+     }
+ 
++    /// Research (`settled-ranks`): whether `invert_ranks` may be tried on the next block
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn takes_ranks(&self) -> bool {
++        false
++    }
++    /// Research (`settled-ranks`): invert from the queues the front left in `out`
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn invert_ranks(
++        &mut self,
++        r: &crate::runs::Runs,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: crate::Kernels,
++        settle: bool,
++    ) -> RunsInvertResult {
++        let _ = (r, out, rle_runs, k, settle);
++        RunsInvertResult::NotHandled
++    }
++
+     /// Research (`split-flatq`): invert and optionally RLE1-settle directly from `Runs::split`.
+     #[cfg(feature = "split-flatq")]
+     fn invert_and_unrle_split(
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f..4b151dbb7a 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -645,6 +645,27 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+     out: &mut Vec<u8>,
+ ) -> Result<u32, ErrorKind> {
+     let cooperative = s.inverse.wants_checkpoints();
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    if runs::takes_runs_compact(b) {
++        runs::ranks::settled::dose();
++        if runs::ranks::settled::on() && s.inverse.takes_ranks() && runs::ranks::wants(b, k) {
++            match runs::ranks::try_front(b, &mut s.runs, &mut s.ll, k) {
++                Some(n) if n >= 65_536 => {
++                    match s
++                        .inverse
++                        .invert_ranks(&s.runs, &mut s.ll, &mut s.rle_runs, k, false)
++                    {
++                        bwt::RunsInvertResult::Inverted => {
++                            runs::ranks::settled::count(0);
++                            return finish(&s.ll, b.crc, k, out);
++                        }
++                        _ => runs::ranks::settled::count(2),
++                    }
++                }
++                _ => runs::ranks::settled::count(1),
++            }
++        }
++    }
+     if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
+         let n = runs::front_compact(b, &mut s.runs, k)?;
+         if b.orig_ptr as usize >= n {
+@@ -802,6 +823,66 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+         take.expect("not taken: the fold handed nothing over")
+     };
+     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
++    // The output buffer is taken by the block's bound, before its rows are known, and the
++    // symbols stay in `b` (the callers give them back after the block), since a refusal
++    // anywhere below decodes the block again from them.
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    let take = {
++        let mut take = Some(take);
++        let mut early = None;
++        if runs::takes_runs_compact(b) {
++            runs::ranks::settled::dose();
++        }
++        if runs::ranks::settled::on()
++            && s.inverse.takes_ranks()
++            && runs::takes_runs_compact(b)
++            && runs::ranks::wants(b, k)
++        {
++            let mut out = (take.take().expect("once"))(b.max_len, block::SymBuf::default());
++            let got = match runs::ranks::try_front(b, &mut s.runs, &mut out, k) {
++                Some(n) if n >= 65_536 => {
++                    match s
++                        .inverse
++                        .invert_ranks(&s.runs, &mut out, &mut s.rle_runs, k, true)
++                    {
++                        bwt::RunsInvertResult::FinishedCrc(c) => Some(c),
++                        bwt::RunsInvertResult::Inverted => Some(rle::unrle_in_place(
++                            &mut out,
++                            &mut s.rle_runs,
++                            &mut s.ll,
++                            k,
++                        )?),
++                        bwt::RunsInvertResult::NotHandled => {
++                            runs::ranks::settled::count(2);
++                            None
++                        }
++                    }
++                }
++                _ => {
++                    runs::ranks::settled::count(1);
++                    None
++                }
++            };
++            if let Some(computed) = got {
++                runs::ranks::settled::count(0);
++                if computed != crc {
++                    return Err(ErrorKind::BlockCrc {
++                        stored: crc,
++                        computed,
++                    });
++                }
++                return Ok(out);
++            }
++            early = Some(out);
++        }
++        move |n: usize, syms: block::SymBuf| match early {
++            Some(out) => {
++                drop(syms);
++                out
++            }
++            None => (take.expect("not taken"))(n, syms),
++        }
++    };
+     #[cfg(all(
+         feature = "split-flatq",
+         feature = "out-scratch-flat",
+diff --git a/src/open.rs b/src/open.rs
+index 0c4c870f70..7c05fc938a 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -807,6 +807,49 @@ impl Kernel {
+         Some((stats, r.mark, bits))
+     }
+ 
++    /// `settled-ranks`: a block from the front's queues in `out`, by the settling walk
++    /// (`settle`) or the plain one. `None`: nothing usable is in `out` and the caller decodes
++    /// the block again from its symbols.
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn run_ranks(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++        settle: bool,
++    ) -> Option<Option<u32>> {
++        let n = r.n;
++        // the queues must end inside the rows' buffer, as the shipped pass's do
++        if r.queues.heads.as_ref()?.free_offset(STRIDE) > n + INLINE {
++            return None;
++        }
++        out.truncate(n + INLINE);
++        self.rle_meta.reset();
++        let (stats, mark, bits) = self.construct_ranks(r, &mut out[..], k.avx2)?;
++        if settle {
++            match self.tour.try_walk_settle(
++                &mut self.edges[..stats.retained],
++                self.predecessor.is_none() && self.extra.is_empty(),
++                mark,
++                bits,
++                &self.inline16,
++                &self.lens,
++                &self.spelling,
++                n,
++                out,
++                rle_runs,
++                k,
++            ) {
++                out_tail_tour::SettleOutcome::Finished(crc) => return Some(Some(crc)),
++                out_tail_tour::SettleOutcome::RetryFromRuns => return None,
++                out_tail_tour::SettleOutcome::NotApplied => {}
++            }
++        }
++        self.walk(n, stats.retained, mark, bits, out);
++        Some(None)
++    }
++
+     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
+     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
+     /// and with no cap; everything after the first pass is the shipped construction
+@@ -2665,6 +2708,34 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
+ }
+ 
+ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn takes_ranks(&self) -> bool {
++        !FORCED
++    }
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn invert_ranks(
++        &mut self,
++        r: &Runs,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++        settle: bool,
++    ) -> crate::bwt::RunsInvertResult {
++        let res = match self.open.run_ranks(&r.ranks, out, rle_runs, k, settle) {
++            Some(Some(crc)) => crate::bwt::RunsInvertResult::FinishedCrc(crc),
++            Some(None) => crate::bwt::RunsInvertResult::Inverted,
++            None => return crate::bwt::RunsInvertResult::NotHandled,
++        };
++        #[cfg(any(test, feature = "trace"))]
++        {
++            self.took = true;
++        }
++        #[cfg(test)]
++        {
++            self.opened += 1;
++        }
++        res
++    }
+     #[cfg(any(test, feature = "trace"))]
+     fn buffers(&self) -> Vec<crate::trace::Buffer> {
+         // The worker ledger validates the fallback T-vector and segmented scratch.
+@@ -2975,6 +3046,33 @@ impl SeqRouted {
+ }
+ 
+ impl InverseBwt for SeqRouted {
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn takes_ranks(&self) -> bool {
++        self.sym_open
++    }
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    fn invert_ranks(
++        &mut self,
++        r: &Runs,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++        settle: bool,
++    ) -> crate::bwt::RunsInvertResult {
++        let res = self.open.invert_ranks(r, out, rle_runs, k, settle);
++        if !matches!(res, crate::bwt::RunsInvertResult::NotHandled) {
++            self.sym_open = false;
++            #[cfg(any(test, feature = "trace"))]
++            {
++                self.last_cells = false;
++            }
++            #[cfg(test)]
++            {
++                self.open_blocks += 1;
++            }
++        }
++        res
++    }
+     fn reads_runs(&self) -> bool {
+         true
+     }
+diff --git a/src/parallel.rs b/src/parallel.rs
+index dedf766e3a..e9e1014d84 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -1337,6 +1337,8 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+             st.free_syms.pop().unwrap_or_default()
+         };
+         mark!(SlotGot);
++        #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++        crate::runs::ranks::settled::scan_dose();
+         let next = catch_unwind(AssertUnwindSafe(|| sc.next_compact(syms)))
+             .unwrap_or_else(|p| Err(Error::new(ErrorKind::Internal(panic_message(p)))));
+         match next {
+diff --git a/src/runs.rs b/src/runs.rs
+index 92867fd2c9..261be7a1c6 100644
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -2262,7 +2262,7 @@ unsafe fn fill_share_avx2(
+ pub mod fold;
+ 
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+-pub(crate) mod ranks;
++pub mod ranks;
+ #[cfg(feature = "split-flatq")]
+ pub(crate) mod split16;
+ 
+diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
+index b0ef70bf45..949c7b4559 100644
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
+@@ -51,6 +51,53 @@ impl Default for Table {
+     }
+ }
+ 
++/// Research (`settled-ranks`): the run-time arm (0 off, 1 on), a delay for each run-route block
++/// (ns), and the counts [taken, declined by the front, declined by the constructor, retried]
++#[cfg(feature = "settled-ranks")]
++pub mod settled {
++    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
++    /// (built with SETTLED_ON set, for the test suites, the arm starts on)
++    pub static ON: AtomicUsize = AtomicUsize::new(option_env!("SETTLED_ON").is_some() as usize);
++    pub static DOSE_NS: AtomicU64 = AtomicU64::new(0);
++    pub static COUNTS: [AtomicU64; 4] = [const { AtomicU64::new(0) }; 4];
++    #[inline]
++    pub(crate) fn on() -> bool {
++        ON.load(Relaxed) == 1
++    }
++    pub(crate) fn count(i: usize) {
++        COUNTS[i].fetch_add(1, Relaxed);
++    }
++    /// a delay for each block the serial scanner reads (ns)
++    pub static SCAN_NS: AtomicU64 = AtomicU64::new(0);
++    #[inline]
++    pub(crate) fn dose() {
++        spin(DOSE_NS.load(Relaxed));
++    }
++    #[inline]
++    pub(crate) fn scan_dose() {
++        spin(SCAN_NS.load(Relaxed));
++    }
++    fn spin(ns: u64) {
++        if ns > 0 {
++            let t = std::time::Instant::now();
++            while (t.elapsed().as_nanos() as u64) < ns {
++                std::hint::spin_loop();
++            }
++        }
++    }
++}
++
++/// `try_front`'s tests that read only the header and the symbol count, for a caller that must
++/// take its output buffer first
++#[cfg(feature = "settled-ranks")]
++pub(crate) fn wants(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
++    k.avx2
++        && (65_536..=900_000).contains(&b.max_len)
++        && b.syms.bytes.len().saturating_mul(MIN_SHARE) >= b.max_len
++        && b.syms.pos256.is_empty()
++        && open::sym_open_compact(b)
++}
++
+ /// The block's rows once its queues are in `out` and `r.ranks` is filled, or `None`: the
+ /// shipped front decides
+ pub(crate) fn try_front(

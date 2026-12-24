@@ -1,0 +1,41 @@
+# 4 vCPU Xeon 2.1 GHz VM, one binary, arms alternating; ratio = on / off, whole call, 95% t interval
+# "dose" = 60 us added to each run-route block. CPU column is from 10 ms ticks summed over the rounds
+# --- x1 (431 blocks), default layout
+x1 decode         t=1 off 362.0 ms on/off wall 0.9457 [0.8841, 1.0115] cpu 0.9524 | dose wall 1.0559 [1.0201, 1.0930] cpu 1.0559
+x1 reader1        t=1 off 324.0 ms on/off wall 0.9483 [0.8733, 1.0297] cpu 0.9478 | dose wall 1.0841 [0.9926, 1.1841] cpu 1.0870
+x1 pool           t=4 off 84.1 ms on/off wall 0.9251 [0.8942, 0.9570] cpu 0.9269 | dose wall 1.0727 [1.0328, 1.1141] cpu 1.0827
+x1 pool           t=2 off 162.1 ms on/off wall 0.8818 [0.8059, 0.9649] cpu 0.8673 | dose wall 1.0726 [1.0156, 1.1328] cpu 1.0755
+x1 stream         t=1 off 254.4 ms on/off wall 0.9477 [0.8511, 1.0553] cpu 0.9635 | dose wall 1.1719 [1.0402, 1.3202] cpu 1.1484
+x1 stream         t=3 off 98.8 ms on/off wall 0.9398 [0.8977, 0.9839] cpu 0.9223 | dose wall 1.0884 [1.0485, 1.1298] cpu 1.0708
+x1 stream-default t=4 off 99.2 ms on/off wall 0.9262 [0.8862, 0.9681] cpu 0.9150 | dose wall 1.0590 [1.0121, 1.1082] cpu 1.0499
+# --- held-out c07 (372 distinct blocks) and x4, default layout
+c07 pool           t=4 off 201.4 ms on/off wall 0.9177 [0.8847, 0.9519] cpu 0.9174
+c07 stream         t=3 off 216.6 ms on/off wall 0.9022 [0.8519, 0.9555] cpu 0.9110
+c07 decode         t=1 off 902.0 ms on/off wall 0.9064 [0.8493, 0.9674] cpu 0.9060
+x4 pool           t=4 off 350.4 ms on/off wall 0.9194 [0.8879, 0.9521] cpu 0.9231
+x4 stream-default t=4 off 401.8 ms on/off wall 0.9101 [0.8889, 0.9318] cpu 0.9209
+# --- c07, branches aligned to 32 bytes
+c07 pool           t=4 off 220.2 ms on/off wall 0.9045 [0.8813, 0.9283] cpu 0.9027
+c07 stream-default t=4 off 256.7 ms on/off wall 0.9368 [0.9022, 0.9727] cpu 0.9469
+c07 decode         t=1 off 1033.5 ms on/off wall 0.9288 [0.9212, 0.9364] cpu 0.9285
+c07 reader1        t=1 off 957.3 ms on/off wall 0.9339 [0.9253, 0.9426] cpu 0.9324
+# --- the serial scanner slowed by a fixed time a block, x1, 3 workers
+scan+0us   off 100.1 ms on/off wall 0.9136 [0.8837, 0.9445] cpu 0.9341 | dose wall 1.0487 [1.0029, 1.0966] cpu 1.0572
+scan+350us off 213.0 ms on/off wall 0.9911 [0.9703, 1.0123] cpu 0.9419 | dose wall 1.0065 [0.9815, 1.0321] cpu 1.0406
+scan+600us off 330.9 ms on/off wall 0.9828 [0.9652, 1.0008] cpu 0.9447 | dose wall 0.9939 [0.9738, 1.0145] cpu 1.0250
+scan+800us off 409.8 ms on/off wall 0.9999 [0.9862, 1.0139] cpu 0.9679 | dose wall 0.9996 [0.9869, 1.0125] cpu 1.0337
+# --- guards
+text    pool   t=4 on/off wall 1.0141 [0.9777, 1.0520]
+runs    pool   t=4 on/off wall 0.9955 [0.9327, 1.0625]
+pattern pool   t=4 on/off wall 0.9611 [0.9238, 1.0000]
+text    decode t=1 on/off wall 1.0306 [1.0073, 1.0545]
+runs    decode t=1 on/off wall 0.9971 [0.9774, 1.0172]
+# --- callgrind instructions, window w03 (47 blocks) and text
+w03 decode 254756658 -> 235554708 (0.925)    w03 pool t=2 238294915 -> 218743570 (0.918)
+text decode 195436020 -> 199637118 (1.021)
+# --- peak RSS, MB, three processes each, c07: off | on
+pool t=4 66 66 66 | 66 66 66    stream-default t=4 77 80 82 | 76 76 83    reader1 66 66 66 | 66 66 66
+# --- blocks: taken, refused by the front, refused by the constructor, retried
+x1 232 1 0 0 (every route)   c07 358 0 0 0   text 0 1 0 0   runs 0 0 0 0   pattern 0 0 0 0
+# --- damaged inputs (examples/settled_damage.rs in the patch), four routes each, on against off
+w03: 200 files, same bytes and same error on every route    text: 200 files, the same

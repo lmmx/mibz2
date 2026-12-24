@@ -1,0 +1,12 @@
+# Read from evidence recalibrate-0535/run-20261222T041351Z (0.5.35 kernels, i9-10900K), Wikidata x4, OpenCells workers.
+# mean of 12 rounds: wall, the scanner thread's CPU, one worker's mean CPU (10 ms ticks), ms
+pinned    8 threads  5 workers  wall 157.9  scan 130.8  worker 140.0
+pinned    8 threads  6 workers  wall 148.7  scan 130.8  worker 118.5
+pinned   10 threads  6 workers  wall 153.4  scan 132.5  worker 117.6
+pinned   10 threads  7 workers  wall 153.8  scan 131.7  worker 101.1
+pinned   10 threads 10 workers  wall 157.5  scan 135.8  worker  71.8
+unpinned  4 threads  3 workers  wall 261.4  scan 133.3  worker 240.8
+unpinned  4 threads  4 workers  wall 201.0  scan 131.7  worker 179.8
+unpinned  6 threads  5 workers  wall 164.8  scan 132.5  worker 142.0
+unpinned  6 threads  6 workers  wall 157.2  scan 135.0  worker 115.7
+unpinned 10 threads  6 workers  wall 157.5  scan 135.8  worker 118.3
