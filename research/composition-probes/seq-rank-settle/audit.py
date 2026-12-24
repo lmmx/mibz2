@@ -29,7 +29,16 @@ patch("lib.rs", "Some(Some(computed)) => {", 'eprintln!("settled {}", s.ll.len()
 patch("lib.rs", "s.inverse.route_block_compact(b);", 'eprintln!("replay");')
 subprocess.run(["cargo", "build", "--locked", "--example", "seqprobe", "-j2"], cwd=work, check=True)
 print("corpus blocks bitmap queued admitted settled bytes fallback late_refusal")
-for name in ["wikidata", "distinct", "text", "runs", "records", "random", "onebyte", "pattern"]:
+for name in sys.argv[3:] or [
+    "wikidata",
+    "distinct",
+    "text",
+    "runs",
+    "records",
+    "random",
+    "onebyte",
+    "pattern",
+]:
     p = subprocess.run(
         [work / "target/debug/examples/seqprobe", corpus / (name + ".bz2"), "read", "0", "3"],
         text=True,

@@ -53,3 +53,15 @@ repairs with new freezes. Inspect separate shipped vs candidate binaries before
 any nomination. No i9 or production claims from this screen. Malformed parity
 on at least 1000 deterministic edits, concatenations, truncation, CRC, short reads
 and library tests. Stop immediately for incorrectness and repair before timing.
+
+## Input clarification before wall samples
+
+The small guard files already tracked in research are useful for byte checks
+but are **not** the scale-16 files of the original swap screen. The text there
+is 15,875,364 bytes versus 55,563,809. Use `ab gen DIR 16` (pinned v0.5.22)
+for all timed guard cells and their byte checks. Keep the small-file hashes
+under small.sha256 and label their diagnostics separately. Both Wikidata inputs,
+all thresholds, comparison counts and arms are unchanged. Use one process per
+separate-binary sample, including initialization and scratch disposal in-call.
+As a safeguard, flag any separate-build primary above 0.97, any guard above its
+screen limit, or a primary peak ratio over 1.05. No rescue by selecting a layout.
