@@ -9,7 +9,22 @@ Search effort, charged CPU and wall time are kept apart: no body in this note ha
 
 ## 1. Decision
 
-[[DECISION]]
+**No examined body clears the frozen bar, and the campaign ends without a production change or an acceptance
+handoff.** 55 candidate bodies were priced build-free (synth/MANIFEST.md); every one its inventor kept above the bar
+was independently checked; none was shortlisted. The one body admitted to the native lane, class-split page
+spelling (CSP), built exact and memory-safe and passed an independent review, then **failed the frozen screen
+(STOP)**: tier-L kernel ratio 0.9717 [0.9483, 0.9957] (default layout) and 0.9847 [0.9659, 1.0040] (jcc32) on x1,
+held-out points 0.9719 and 0.9794, against at most 0.845-0.916 needed. That projects to 1.0-3.6 ms x1 at the recorded
+VM-to-i9 transfers (at most 8.81 at full transfer and the favourable interval end), below 10.58. The cause is
+measured: the finish is 3.7-4.7% faster on x1 (7.7-8.3% held-out), but the per-hop class-table load and the
+capture-time class tables make the chase 4.5-7.1% slower on x1 (13-15% held-out), +1.9-2.0 VM ms a pass against
+the 0.72 ms x1 the check priced, taking back 42-48% of the finish saving (native/csp/SCREEN.md s6).
+
+The route-level conclusion stands after every outstanding check: 10 GB/s on 10t_direct at ten workers with fresh
+contiguous output is not reachable by any stack of the examined bodies at measured prices (section 5, first row,
+verified by three independent lenses). The last checks that bore on it (ClaimDead CD1 and CD2, role-affine order)
+are STOPs and leave it unchanged; CD2 bears only on the traffic floor, through an unmeasured premise (handoff H1).
+Fresh contiguous output semantics were kept throughout; reused output is an owner decision, not assumed.
 
 What the campaign does **not** show: that 10 GB/s is impossible for an exact bzip2 decoder with fresh contiguous
 output. Every STOP below is scoped to the bodies examined (45 round-1 candidates in 14 cells and seed mechanisms,
@@ -55,7 +70,24 @@ outcome. Files: synth/CAL/.
 
 ## 4. Surviving ideas
 
-[[SURVIVORS]]
+No body survives as a standalone claim. What remains useful, each with its evidence class:
+
+- **Measured, exact, sub-bar: CSP** (native/csp/). Patch `cand_kernel.py` (sha256 e8fa2dbd...), binaries
+  98bdbd3f... / 803f37bc..., exact on all 233 x1 and 1,001 held-out blocks and on every forced fallback; projected
+  1.0-3.6 ms x1. Worth keeping only as a measured composition element, or as the base for a cheaper class lookup
+  (the screen does not separate the 128 KiB `pi` table from the capture-time tables; REVIEW.md N1).
+- **Checked, exact, sub-bar composition elements** (each below the bar alone; the smaller of inventor and checker):
+  pre-paired literals on the chain fold 10.4 / 2.6; one-YMM MTF recency head (lane swap) 3.81 / 1.5; S2 class tape
+  in the shipped loop 3.0 / 1.2 (its check: 4.53 / 2.49); OM2 late page-tape buffer 1.66 / 1.09 (unchecked, below
+  the bar by its inventor's ceiling); the exact-chain fold's count cut (-20% elimination steps, -18% bands), whose
+  free-fold value 9.06-9.79 is the ceiling of any fold body. None has a measured composition factor on 10t_direct.
+- **Structural facts for the next vocabulary** (each with a reproducible witness): 95% of the per-worker scratch
+  (about 1.51 MB a block) is stored before it is read (feed-feed-scratch-residency.md); the resume-offset
+  recurrence of section 6 (40,000 / 40,000 steps); 81.8% of exact-tower levels lie beyond 32 KiB of links from
+  the level before; held-out blocks never repeat a code-length vector (0 / 1,962).
+- **Corrected prices and calibration** (sections 2-3, vocab/prices.md): the durable product of the campaign. One new
+  pricing error from the native screen is recorded in vocab/lessons-R1.md: capture-time tables and a per-hop table
+  load were priced at 0.72 ms x1 and measured at +1.9-2.0 VM ms a pass on x1 (+6.6-7.3 held-out).
 
 ## 5. Scoped STOPs (binding cost; what would reopen it)
 
@@ -157,7 +189,12 @@ Recorded for an eligible later session; none was requested, and every i9 item ne
   output memory, which changes the fresh objective; (d) the fresh output's page size (16-64 KiB folios PRICED
   27.9-47.9 ms x1; 2 MiB owned 17.9-34.9; the i9 runs mTHP never under the 4 KiB contract #3906) and first-touch
   helpers on the idle SMT siblings (PRICED 42.0-53.5 ms x1). Neither (d) lever reopens 10 GB/s alone.
-[[CSP_HANDOFF]]
+- **Class-split page spelling: no acceptance handoff.** It failed the frozen screen (native/csp/SCREEN.md s6), so
+  nothing goes to the exploratory or adoption gates. Its patch, binary hashes, logs and exact replay commands
+  (SCREEN.md s3, BUILD.md, REVIEW.md) stay in native/csp/ for any later composition experiment. A production port
+  would still need B5 review of the 27 new unsafe sites BUILD.md lists. Harness hazard for any later native lane:
+  trees sharing one cargo target directory can silently produce the other tree's binary; touch the sources, require
+  the `Compiling` line and check that the binary hash differs from ref's (REVIEW.md H1).
 
 ## 8. Reproduction
 
@@ -169,7 +206,7 @@ Recorded for an eligible later session; none was requested, and every i9 item ne
 - Calibration: `synth/CAL/`. Route verification: `synth/C/w-route-stop--verify-*.md`.
 - Workflows (resumable, build-free): `synth/workflow/pic-climb.js`, `pic-route-stop-verify.js`,
   `pic-native.js`, `pic-round2.js` (round 2 was cancelled at launch: `synth/R02/CANCELLED.md`).
-- Native lane: `native/README.md`, `native/csp/`.
+- Native lane: `native/README.md`, `native/csp/` (BUILD.md, REVIEW.md, SCREEN.md; rerun the screen with SCREEN.md s3).
 
 ## 9. Cancelled and unfinished work
 
@@ -183,3 +220,4 @@ Recorded for an eligible later session; none was requested, and every i9 item ne
   unchecked by design). The ClaimDead checks it had started were rerun to completion separately
   (synth/workflow/pic-claimdead-checks.js).
 - Not attempted: native builds of any other body (none earned one), whole-call screens, i9 runs.
+- Workflows of this conclusion: `synth/workflow/pic-claimdead-checks.js`, `pic-open-premise.js`, `pic-native.js`.

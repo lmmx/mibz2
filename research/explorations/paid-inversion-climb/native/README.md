@@ -11,4 +11,4 @@ decisions are paired tier ratios.
 
 | key | body | tier | run | admitted on | status |
 |---|---|---|---|---|---|
-| csp | S1 class-split page spelling (synth/INV1/spelling.md s2) | L | wf_5b9581d1-ba6 | inventor 16.05 / 10.93; check (synth/INV1/spelling--1--check.md) marginal, exact, checked 15.15 / 7.7 (band 6.6-10.3) | build; screen gated on the check (ceiling >= bar, so it runs) |
+| csp | S1 class-split page spelling (synth/INV1/spelling.md s2) | L | wf_5b9581d1-ba6 | inventor 16.05 / 10.93; check (synth/INV1/spelling--1--check.md) marginal, exact, checked 15.15 / 7.7 (band 6.6-10.3) | **STOP** (exact, reviewed; timed x1 0.9717 [0.9483, 0.9957] default, 0.9847 [0.9659, 1.0040] jcc32; projected 1.0-3.6 ms x1; chase +1.9-2.0 VM ms for the class tables and pi load): SCREEN.md s6 |

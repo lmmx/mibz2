@@ -69,3 +69,13 @@ blocks, route 10t_direct, release 0.5.35; bar 10.58.
 
 The route to 10 GB/s at ten workers on 10t_direct with fresh output is STOPped (verified); the bar stays the
 materiality test because each body still moves the call toward the 8.2 GB/s DRAM cap (E2).
+
+## Native screen correction (class-split page spelling, 2026-12-24T20:55Z)
+
+- **Chase-side cost of a finish body.** CSP's per-hop class-table load and capture-time class tables were priced at
+  0.72 ms x1 (pi band 0-1.36) and measured at +1.9-2.0 VM ms a pass on x1, +6.6-7.3 held-out (chase ratio
+  1.045-1.071 x1, 1.133-1.148 held-out): they took back 42-48% of the finish saving on x1. Price any table a
+  finish body needs at chase or capture time with its own measured cost, never as a fraction of a hop.
+- **Finish-side realisation.** The finish was 3.7-4.7% faster on x1 (5.9 / 4.7 model ms at full transfer), below
+  the check's spelling-side 9.97 before tax. A checked "realistic" figure (7.7) remained about 2-7x optimistic
+  against the projected whole-tier saving (1.0-3.6 at the recorded transfers).
