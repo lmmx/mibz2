@@ -11,4 +11,4 @@ question = "Can consumable end capacity on private BM8 return words avoid paying
 draws_on = ["research/composition-probes/inline-monoid-flat-elim@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/composition-probes/flat-pair-price@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
 checkpoint = "research/open-word-slack"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
