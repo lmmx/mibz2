@@ -1,0 +1,16 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+staged-clock 231a7332fcb0ff5299e0ea81f7c7b151b4a687a9a8633e81b0a7116d2bfc0dc3
+0000000000041ef0 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     42c58 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000054510 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006f4a0 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 311 {'movzbl': 2}
+000000000008c360 <<mibz2::bwt::paired::Table>::build>: 275 {'shr': 7, 'movzwl': 1, 'movzbl': 1}
+000000000008c800 <mibz2::bwt::paired::walk>: 1260 {'shr': 47, 'movzbl': 11, 'cmovb': 1, 'prefetcht0': 9, 'bsr': 1}
+   movzbl 0x18(%rbp,%rdi,1),%ecx | mov    %cl,-0x180(%r9) | mov    %esi,0x130(%rsp,%rax,4) | lea    (%rsi,%rsi,4),%ecx | shr    $1,%ecx | prefetcht0 (%r11,%rcx,1) | mov    0x134(%rsp,%rax,4),%r8d

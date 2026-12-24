@@ -29,3 +29,13 @@ The first packed-cursor differential check caught a missing low nibble on an eve
 One final different mechanism. Separate short-record expansion and packing. Stage bounded, uncompressed runs in a small hot buffer before packing adjacent pairs in a regular pass. Eliminate per-record varying-width shifts, crossing branches and carries in the inner fill. Charge the extra round trip and 8.5 KiB staging. Keep the original 256-row consumer. The first consumer's median 214 ms left roughly 64 ms of the original 278 ms text budget and the e median 424 ms left 122 ms of 546.5 ms. At shipped fill cost this just fits. The matched 1.25 test and 5% scenario floor still apply. Stop dense work after this design. No held inputs seen.
 
 Sparse candidate frozen at the first guarded build. Timed training pattern wall ratios 0.286 serial, 0.421 at request 4. Six paired fresh process rounds. No other improvements creditable to it unless the guard actually fires. Held decision on the first ten paired rounds of phase, source, h, random and Wikidata at 0 and 4. No fitting to these controls.
+
+## End of the page-link budget
+
+The staged transfer improved to 1.457/1.414 of shipped C+E at 35.09/34.61% less table storage. It still fails both 1.25 limits. Four dense designs tested. No more packed variants, no selection on held controls and no hardware request for them.
+
+The remaining sparse controls will also be measured with the existing block-worker reader explicitly set to six and ten, plus the default planner at ten. Only training inputs enter this additional local diagnostic. This VM's four CPU quota oversubscribes it, so even a large effect cannot establish a physical concurrency result. Same process pairing and A/A control, six rounds per input, no change to the hold-out decision.
+
+### Check the direct streaming alternative
+
+The five-pair text C+E interval for the last version is especially wide at [0.936, 2.268]. Preserve its C+E failure. Close PLAN's direct 5% alternative on the unchanged staged design using the same new reader harness on training only, 6 paired fresh calls plus A/A at explicit six and ten workers on text and e. Require 0.95 or lower on both inputs at ten for this route. Do not combine it with a result under the different original stage predicate. No refit.
