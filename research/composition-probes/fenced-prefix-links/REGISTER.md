@@ -78,3 +78,31 @@ or changing the retained set. No new unsafe code.
 Bound this investigation to two hours from acquisition, including
 repairs. Leave a reproducible obstruction or a scoped handoff for a
 surviving implementation. Evidence and integration may follow.
+## Training freeze before the held blocks
+
+`fit.rs` takes only the matrix from the first 117 admitted blocks, ordered
+as in `block-costs.tsv`. Repeated steepest-ascent byte swaps with a fixed
+integer seed. Equal occupancy constraints, not an optimum certificate.
+A and B maximise successful contractions. C maximises eight times
+contractions minus lookups. The exact outputs are in `tables.txt`.
+
+| Table | Layer sizes | Slots | Train cuts | Train lookups |
+|---|---|---:|---:|---:|
+| A | 96, 96 | 9,409 | 2,611,275 | 5,413,139 |
+| B | 18, 19, 29 | 11,430 | 3,419,526 | 6,876,825 |
+| C | 8, 8, 10, 12 | 11,739 | 3,560,059 | 6,956,829 |
+
+The control is a check on the older two-colour result. B and C both
+extend it. Select C only for construction. Expect 26–28% fewer visits
+and 51–55% of m indirect reads, an optimistic allowance around 0.50
+ns/m at 3% and around 0.21 with the fixed residual. A or B winning
+on held-out would not switch the selection.
+
+Use at most a safe 8-lane gather implementation and a safe unrolled
+scalar one. The former may use a pinned nightly in a disposable VM
+export solely for `std::simd`, with the same compiler on its control.
+Use the repository's 1.99.1 for stable work. No new decoder dependency.
+Check each output against the standalone reference for the selected
+table and preserve every AA boundary. Compare one paired aggregate
+ratio times each row price. A failure of both leaves no paid-implementation
+claim for the product.
