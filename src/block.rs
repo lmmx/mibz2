@@ -5,7 +5,7 @@
 //! the same way, in the same terms, so a stream libbzip2 refuses is refused here too.
 
 use super::bits::{Bits, Reg};
-use super::huff::{Huff, Patches, SymSink, CHUNK_LEN, GROUP, MAX_ALPHA};
+use super::huff::{Huff, Patches, SymSink, CHUNK_LEN, GROUP, MAX_ALPHA, WIDE_BITS};
 use super::ErrorKind;
 use std::cell::RefCell;
 
@@ -23,6 +23,9 @@ const PAIR_GATE_SEL: usize = 64;
 /// Skip the 3-symbol table pass on blocks with fewer than this many selectors: on Wikidata
 /// these are 46% of blocks but under 0.05% of symbols, too few to repay the pass.
 const TRIPLE_GATE_SEL: usize = 1024;
+/// The fewest selectors (of 50 symbols) a table must decode to be given a wide root: about
+/// twice the symbols whose shorter decode repays filling 1,024 more entries.
+const WIDE_GATE_SEL: usize = 256;
 
 /// Compact 1-byte-per-symbol buffer (`0..=255`) plus a sparse `u32` side-list for literal
 /// symbol `256` (`n_in_use == 256` only; empty and zero-allocated for every `n_in_use <= 255`
@@ -156,6 +159,8 @@ pub struct ScanScratch {
     tables: Box<[Huff; MAX_GROUPS]>,
     chunk: Box<[u8; CHUNK_LEN]>,
     patches: Box<Patches>,
+    /// whether any table of the last header read has a wide root
+    wide: bool,
 }
 
 impl Default for ScanScratch {
@@ -165,6 +170,7 @@ impl Default for ScanScratch {
             tables: Box::new(std::array::from_fn(|_| Huff::default())),
             chunk: Box::new([0u8; CHUNK_LEN]),
             patches: Box::default(),
+            wide: false,
         }
     }
 }
@@ -204,7 +210,7 @@ pub(crate) fn read_item_compact(
 /// Decode all coalesced same-selector runs of a block into `syms`, preserving exact per-group
 /// `Truncated` / `bit_pos` parity whenever input overrun is reachable.
 #[inline(always)]
-fn decode_runs_inner<S: SymSink>(
+fn decode_runs_inner<const WIDE: bool, S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     mut r: Reg,
@@ -234,7 +240,8 @@ fn decode_runs_inner<S: SymSink>(
                     (1, true)
                 }
             };
-            match t.decode_run(&mut r, data, chunk, patches, &mut ck, syms, take * GROUP) {
+            match t.decode_run::<WIDE, S>(&mut r, data, chunk, patches, &mut ck, syms, take * GROUP)
+            {
                 Ok(true) => return (Ok(()), r),
                 Ok(false) => {}
                 Err(err) => return (Err(err), r),
@@ -253,7 +260,7 @@ fn decode_runs_inner<S: SymSink>(
 /// `vzeroupper` and zero unsafe operations in the body (`#![deny(unsafe_op_in_unsafe_fn)]`).
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2<S: SymSink>(
+unsafe fn decode_runs_bmi2<const WIDE: bool, S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -262,10 +269,10 @@ unsafe fn decode_runs_bmi2<S: SymSink>(
     patches: &mut Patches,
     syms: &mut S,
 ) -> (Result<(), ErrorKind>, Reg) {
-    decode_runs_inner(tables, runs, r, data, chunk, patches, syms)
+    decode_runs_inner::<WIDE, S>(tables, runs, r, data, chunk, patches, syms)
 }
 
-fn decode_runs_scalar<S: SymSink>(
+fn decode_runs_scalar<const WIDE: bool, S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -274,10 +281,30 @@ fn decode_runs_scalar<S: SymSink>(
     patches: &mut Patches,
     syms: &mut S,
 ) -> (Result<(), ErrorKind>, Reg) {
-    decode_runs_inner(tables, runs, r, data, chunk, patches, syms)
+    decode_runs_inner::<WIDE, S>(tables, runs, r, data, chunk, patches, syms)
 }
 
+/// Decode a block's runs; `wide`: whether any of its tables has a wide root (a block of
+/// narrow tables runs a loop with no test for one).
+#[allow(clippy::too_many_arguments)]
 fn decode_runs<S: SymSink>(
+    wide: bool,
+    tables: &[Huff; MAX_GROUPS],
+    runs: &[(u8, u16)],
+    r: Reg,
+    data: &[u8],
+    chunk: &mut [u8; CHUNK_LEN],
+    patches: &mut Patches,
+    syms: &mut S,
+) -> (Result<(), ErrorKind>, Reg) {
+    if wide {
+        decode_runs_at::<true, S>(tables, runs, r, data, chunk, patches, syms)
+    } else {
+        decode_runs_at::<false, S>(tables, runs, r, data, chunk, patches, syms)
+    }
+}
+
+fn decode_runs_at<const WIDE: bool, S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -291,9 +318,9 @@ fn decode_runs<S: SymSink>(
         // SAFETY: `std::is_x86_feature_detected!("bmi2")` guarantees the CPU executes BMI2
         // instructions (`shlx`/`shrx`). `decode_runs_bmi2` executes only safe Rust under
         // `#![deny(unsafe_op_in_unsafe_fn)]`.
-        return unsafe { decode_runs_bmi2(tables, runs, r, data, chunk, patches, syms) };
+        return unsafe { decode_runs_bmi2::<WIDE, S>(tables, runs, r, data, chunk, patches, syms) };
     }
-    decode_runs_scalar(tables, runs, r, data, chunk, patches, syms)
+    decode_runs_scalar::<WIDE, S>(tables, runs, r, data, chunk, patches, syms)
 }
 
 /// `LOW_MASK[j]`: the MTF list's bytes below position `j`
@@ -625,6 +652,7 @@ fn read_block_header(
 
     let build_pairs = n_sel >= PAIR_GATE_SEL;
     let build_triples = n_sel >= TRIPLE_GATE_SEL;
+    scratch.wide = false;
     let mut lens = [0u8; MAX_ALPHA];
     for g in 0..n_groups {
         if let Err(k) = read_lengths(&mut r, data, &mut lens[..alpha]) {
@@ -632,7 +660,18 @@ fn read_block_header(
             return Err(k);
         }
         if (used_groups >> g) & 1 != 0 {
-            scratch.tables[g].build_into(&lens[..alpha], build_pairs, build_triples);
+            let runs = &scratch.runs[..n_runs];
+            // (stops at the first runs that reach the gate)
+            let busy = || {
+                let mut n = 0usize;
+                runs.iter().any(|&(h, m)| {
+                    n += if h as usize == g { m as usize } else { 0 };
+                    n >= WIDE_GATE_SEL
+                })
+            };
+            let t = &mut scratch.tables[g];
+            t.build_rooted(&lens[..alpha], build_pairs, build_triples, busy);
+            scratch.wide |= t.bits == WIDE_BITS;
         }
     }
 
@@ -682,6 +721,7 @@ pub fn read_item_with_scratch(
     }
     let data = br.parts().0;
     let (res, r) = decode_runs(
+        scratch.wide,
         &scratch.tables,
         &scratch.runs[..n_runs],
         r,
@@ -733,6 +773,7 @@ pub(crate) fn read_item_compact_with_scratch(
     }
     let data = br.parts().0;
     let (res, r) = decode_runs(
+        scratch.wide,
         &scratch.tables,
         &scratch.runs[..n_runs],
         r,
@@ -847,7 +888,7 @@ mod tests {
     /// The table's way: a whole entry taken where at least its symbols are still wanted
     fn by_table(h: &Huff, br: &mut Bits, want: usize, out: &mut Vec<u16>) -> Option<ErrorKind> {
         while out.len() < want {
-            let e = h.lut[br.peek(LUT_BITS) as usize];
+            let e = h.lut[br.peek(h.bits) as usize];
             let c = (e >> CNT_SH) as usize;
             if c >= 2 && want - out.len() >= c {
                 br.skip_short(e & 15);
@@ -1097,6 +1138,7 @@ mod tests {
     #[test]
     fn table_decodes_as_libbzip2() {
         let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+        let mut wide = 0usize;
         for case in 0..3000 {
             let lens = if case % 20 == 0 {
                 lengths_of(&mut rng, MAX_ALPHA)
@@ -1105,7 +1147,8 @@ mod tests {
             };
             let mut h = Huff::default();
             let (pairs, triples) = (case % 4 != 0, case % 3 != 0);
-            h.build_into(&lens, pairs, triples);
+            h.build_rooted(&lens, pairs, triples, || case % 2 == 0);
+            wide += (h.bits == WIDE_BITS) as usize;
             let k_max = if !pairs {
                 1
             } else if triples {
@@ -1135,15 +1178,15 @@ mod tests {
             if err.is_none() {
                 assert_eq!(a.bit_pos(), b.bit_pos(), "case {case}");
             }
-            for (w, &e) in h.lut.iter().enumerate() {
+            for (w, &e) in h.lut[..1 << h.bits].iter().enumerate() {
                 // each entry's first symbol, as libbzip2's loop gives for its prefix (the
                 // table's former, entry by entry, build)
                 let mut zn = h.min_len;
                 let want = loop {
-                    if zn > LUT_BITS {
+                    if zn > h.bits {
                         break 0;
                     }
-                    let zvec = (w as u32 >> (LUT_BITS - zn)) as i32;
+                    let zvec = (w as u32 >> (h.bits - zn)) as i32;
                     if zvec <= h.limit[zn as usize] {
                         break match h.symbol(zn, zvec) {
                             Some(s) if s == eob => EOB_FAST | zn,
@@ -1159,8 +1202,8 @@ mod tests {
                     (1 << CNT_SH) | (s << SYM1) | h.sym_len[s as usize] as u32
                 } else if (e & SUB_PTR) != 0 {
                     0
-                } else if e == BAD && lens.iter().copied().max().unwrap_or(0) as u32 <= LUT_BITS {
-                    // when max_l <= LUT_BITS, prefixes past limit[max_l] mark BAD directly (0 bits consumed, matching decode_slow)
+                } else if e == BAD && lens.iter().copied().max().unwrap_or(0) as u32 <= h.bits {
+                    // when max_l <= h.bits, prefixes past limit[max_l] mark BAD directly (0 bits consumed, matching decode_slow)
                     if want == 0 {
                         0
                     } else {
@@ -1171,7 +1214,7 @@ mod tests {
                 };
                 assert_eq!(first, want, "case {case}: entry {w}");
                 if (e >> CNT_SH) != 0 {
-                    // a fast entry is exactly the greedy decode of its 10 bits: as many whole
+                    // a fast entry is exactly the greedy decode of its root's bits: as many whole
                     // codes as fit, up to `k_max`, stopping before the end, `256`, an invalid
                     // prefix or a code past the root
                     assert_eq!(
@@ -1180,10 +1223,11 @@ mod tests {
                         "case {case}: {w}"
                     );
                     // fast entries keep bits 4..5 zero for skip_short_shl_low4
-                    assert!(e & 0x30 == 0 && (e & 15) <= LUT_BITS);
+                    assert!(e & 0x30 == 0 && (e & 15) <= h.bits);
                 }
             }
         }
+        assert!(wide >= 100, "{wide} wide tables");
     }
 
     /// The fast entry libbzip2's bit-by-bit loop gives for root index `w`, taking up to `k`
@@ -1191,8 +1235,8 @@ mod tests {
     fn greedy_entry(h: &Huff, w: u32, k: usize, eob: u16) -> u32 {
         let (mut used, mut syms) = (0u32, Vec::new());
         'codes: while syms.len() < k {
-            for zn in h.min_len..=LUT_BITS - used {
-                let zvec = ((w << used) & ((1 << LUT_BITS) - 1)) >> (LUT_BITS - zn);
+            for zn in h.min_len..=h.bits - used {
+                let zvec = ((w << used) & ((1 << h.bits) - 1)) >> (h.bits - zn);
                 if zvec as i32 <= h.limit[zn as usize] {
                     match h.symbol(zn, zvec as i32) {
                         Some(s) if s != eob && s < 256 => {
@@ -1253,7 +1297,7 @@ mod tests {
             let t = &tables[g as usize];
             let mut left = GROUP;
             while left > 0 {
-                let e = t.lut[br.peek(LUT_BITS) as usize];
+                let e = t.lut[br.peek(t.bits) as usize];
                 let c = (e >> CNT_SH) as usize;
                 if c >= 2 && left >= c {
                     br.skip_short(e & 15);
@@ -1620,6 +1664,93 @@ mod tests {
         assert_eq!(a257.bit_pos(), ref257.bit_pos());
     }
 
+    /// The same runs on wide and narrow roots: the same symbols, `256` positions, error and
+    /// end bit, with the input ending anywhere
+    fn wide_matches_narrow(seed: u64, cases: usize, min_wide: usize) {
+        let mut rng = Rng(seed);
+        let (mut a, mut b) = (ScanScratch::default(), ScanScratch::default());
+        let mut wide = 0usize;
+        for case in 0..cases {
+            let alpha = if case % 4 == 0 {
+                MAX_ALPHA
+            } else {
+                3 + rng.below(256) as usize
+            };
+            let lens: Vec<Vec<u8>> = (0..3).map(|_| lengths_of(&mut rng, alpha)).collect();
+            for (g, l) in lens.iter().enumerate() {
+                a.tables[g].build_into(l, true, true);
+                // (one group left narrow: a wide block may mix both)
+                b.tables[g].build_rooted(l, true, true, || g != 1);
+                wide += (b.tables[g].bits == WIDE_BITS) as usize;
+            }
+            let sel: Vec<u8> = (0..1 + rng.below(60)).map(|_| rng.below(3) as u8).collect();
+            let runs = runs_of(&sel);
+            let data: Vec<u8> = (0..rng.below(3000)).map(|_| rng.next() as u8).collect();
+            let start = rng.below(16);
+            let r = Bits::at(&data, start).parts().1;
+            let (mut sa, mut sb) = (SymBuf::default(), SymBuf::default());
+            let (ra, ea) = decode_runs_scalar::<false, _>(
+                &a.tables,
+                &runs,
+                r,
+                &data,
+                &mut a.chunk,
+                &mut a.patches,
+                &mut sa,
+            );
+            let (rb, eb) = decode_runs_scalar::<true, _>(
+                &b.tables,
+                &runs,
+                r,
+                &data,
+                &mut b.chunk,
+                &mut b.patches,
+                &mut sb,
+            );
+            assert_eq!(ra, rb, "case {case}");
+            assert_eq!(
+                Bits::of(&data, ea).bit_pos(),
+                Bits::of(&data, eb).bit_pos(),
+                "case {case}"
+            );
+            assert_eq!(sa.bytes, sb.bytes, "case {case}");
+            assert_eq!(sa.pos256, sb.pos256, "case {case}");
+        }
+        assert!(wide >= min_wide, "{wide} wide tables");
+    }
+
+    #[test]
+    fn wide_roots_decode_as_narrow() {
+        wide_matches_narrow(0x3c6e_f372_fe94_f82b, 4000, 1000);
+    }
+
+    #[test]
+    fn miri_wide_roots_decode_as_narrow() {
+        wide_matches_narrow(0xa54f_f53a_5f1d_36f1, 6, 1);
+    }
+
+    /// A wide root goes to a table with 4% of its mass past 10 bits that is busy, and to no
+    /// other
+    #[test]
+    fn wide_root_takes_a_heavy_tail() {
+        // 15 codes of 4 bits and 64 of 10: nothing past the root. Then the last 1/16 as 1/2^11s
+        let light: Vec<u8> = [vec![4u8; 15], vec![10; 64]].concat();
+        let heavy: Vec<u8> = [vec![4u8; 15], vec![11; 128]].concat();
+        // half of it: 32 of 1,024 entries, below the gate
+        let under: Vec<u8> = [vec![4u8; 15], vec![10; 32], vec![11; 64]].concat();
+        let mut h = Huff::default();
+        for (lens, busy, triples, want) in [
+            (&light, true, true, LUT_BITS),
+            (&under, true, true, LUT_BITS),
+            (&heavy, true, true, WIDE_BITS),
+            (&heavy, false, true, LUT_BITS),
+            (&heavy, true, false, LUT_BITS),
+        ] {
+            h.build_rooted(lens, true, triples, || busy);
+            assert_eq!(h.bits, want);
+        }
+    }
+
     #[test]
     fn bmi2_and_scalar_decode_runs_match_exactly() {
         let mut rng = Rng(0x517c_c1b7_2722_0a95);
@@ -1639,8 +1770,8 @@ mod tests {
             let build_triples = case % 5 != 0;
             let lens: Vec<Vec<u8>> = (0..n_groups).map(|_| lengths_of(&mut rng, alpha)).collect();
             for (g, l) in lens.iter().enumerate() {
-                sc_a.tables[g].build_into(l, build_pairs, build_triples);
-                sc_b.tables[g].build_into(l, build_pairs, build_triples);
+                sc_a.tables[g].build_rooted(l, build_pairs, build_triples, || case % 2 == 0);
+                sc_b.tables[g].build_rooted(l, build_pairs, build_triples, || case % 2 == 0);
             }
             let n_sel = 1 + rng.below(80) as usize;
             let mut selectors = Vec::with_capacity(n_sel);
@@ -1661,7 +1792,7 @@ mod tests {
             syms_a.clear();
             syms_b.clear();
 
-            let (res_a, ra) = decode_runs_scalar(
+            let (res_a, ra) = decode_runs_scalar::<true, _>(
                 &sc_a.tables,
                 &runs,
                 ra,
@@ -1674,12 +1805,13 @@ mod tests {
             #[cfg(target_arch = "x86_64")]
             let (res_b, rb) = if std::is_x86_feature_detected!("bmi2") {
                 // SAFETY: guarded immediately by `is_x86_feature_detected!("bmi2")`.
-                unsafe { decode_runs_bmi2(tb, &runs, rb, &data, cb, pb, &mut syms_b) }
+                unsafe { decode_runs_bmi2::<true, _>(tb, &runs, rb, &data, cb, pb, &mut syms_b) }
             } else {
-                decode_runs_scalar(tb, &runs, rb, &data, cb, pb, &mut syms_b)
+                decode_runs_scalar::<true, _>(tb, &runs, rb, &data, cb, pb, &mut syms_b)
             };
             #[cfg(not(target_arch = "x86_64"))]
-            let (res_b, rb) = decode_runs_scalar(tb, &runs, rb, &data, cb, pb, &mut syms_b);
+            let (res_b, rb) =
+                decode_runs_scalar::<true, _>(tb, &runs, rb, &data, cb, pb, &mut syms_b);
 
             assert_eq!(res_a, res_b, "case {case}");
             assert_eq!(ra.bit_pos(), rb.bit_pos(), "case {case}");
