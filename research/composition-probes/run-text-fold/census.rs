@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod forest;
 mod quotient;
 use mibz2::{
     bits::Bits,
@@ -169,7 +170,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if quotient {
+    if args.get(3).is_some_and(|x| x == "forest") {
+        println!("id,open,round,n,r,q,peaks,mixed,mixed_area,mixed_both,valleys,lanes,overlays,over16,area16,material,depth,fwd,rev");
+    } else if quotient {
         println!("id,open,n,r,q,groups,pure,area,intersections,unit,width2,thick,solo,long,longest,r_unit,r_wide,area_long,cycle_runs,covered");
     } else {
         println!("id,open,n,out,period,records,r,m,p,u,b,j,bytes,self");
@@ -224,7 +227,9 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            if quotient {
+            if args.get(3).is_some_and(|x| x == "forest") {
+                forest::profile(&r, id, open)
+            } else if quotient {
                 println!(
                     "{id},{},{n},{},{}",
                     u8::from(open),

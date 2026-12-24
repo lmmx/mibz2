@@ -1,0 +1,12 @@
+arcs [Path(s=0, t=4, w=2, code=0, length=1, mark=None), Path(s=2, t=3, w=1, code=1, length=1, mark=None), Path(s=3, t=0, w=3, code=2, length=1, mark=(0, 0))] chains [Path(s=0, t=4, w=2, code=0, length=1, mark=None), Path(s=2, t=3, w=1, code=1, length=1, mark=None), Path(s=3, t=0, w=3, code=2, length=1, mark=(0, 0))] inc [[2], [1, 0]] out [[0, 1], [2]]
+peaks [(1, 0, (2, 1, (0, 0)))] valleys {0: 0, 1: 2} size 3
+b'nnbaaa' 3 b'banana' ([(110,), (98,), (97,), (0, 2, 1), (1, 2, 1), (3, 3, 1), (5, 4, 1)], (6, 5), 6, Counter({'dispatch': 11, 'nodes': 7, 'arcs': 6, 'chains': 3, 'lanes': 3, 'overlays': 3, 'rounds': 2, 'valleys': 2, 'peaks': 1}))
+b'bbbbaaaa' 2 b'abababab' ([(98,), (97,), (0, 1, 1)], (2, 0), 8, Counter({'nodes': 3, 'dispatch': 3, 'arcs': 2, 'rounds': 1, 'chains': 0}))
+arcs [Path(s=0, t=7, w=1, code=0, length=1, mark=None), Path(s=1, t=0, w=7, code=1, length=1, mark=(3, 0))] chains [Path(s=0, t=7, w=1, code=0, length=1, mark=None), Path(s=1, t=0, w=7, code=1, length=1, mark=(3, 0))] inc [[1, 0]] out [[0, 1]]
+peaks [(0, 0, (None, 0, None))] valleys {0: 0, 1: 1} size 8
+b'baaaaaaa' 4 b'aaabaaaa' ([(98,), (97,), (1, 1, 1), (2, 1, 1), (3, 1, 1), (4, 0, 1), (5, 1, 1), (6, 1, 1), (7, 1, 1)], (8, 0), 8, Counter({'dispatch': 15, 'nodes': 9, 'lanes': 8, 'residual': 8, 'overlays': 3, 'arcs': 2, 'chains': 2, 'valleys': 2, 'rounds': 1, 'peaks': 1}))
+b'abca' 2 b'cbac' ([(97,), (98,), (99,), (97,), (1, 2, 1), (4, 3, 1)], (5, 1), 4, Counter({'nodes': 6, 'dispatch': 5, 'arcs': 4, 'rounds': 1, 'chains': 0}))
+arcs [Path(s=0, t=6, w=2, code=0, length=1, mark=(1, 0)), Path(s=2, t=3, w=3, code=1, length=1, mark=None), Path(s=5, t=0, w=3, code=2, length=1, mark=None)] chains [Path(s=0, t=6, w=2, code=0, length=1, mark=(1, 0)), Path(s=2, t=3, w=3, code=1, length=1, mark=None), Path(s=5, t=0, w=3, code=2, length=1, mark=None)] inc [[2, 1, 0]] out [[0, 1, 2]]
+peaks [(0, 0, (None, 0, None))] valleys {0: 0, 1: 2, 2: 5} size 8
+b'ccbbbaaa' 1 b'acabbbac' ([(99,), (98,), (97,), (0, 2, 1), (3, 1, 1), (4, 1, 1), (5, 1, 1), (6, 2, 1), (7, 0, 1), (8, 2, 1)], (9, 0), 8, Counter({'dispatch': 15, 'nodes': 10, 'lanes': 8, 'residual': 8, 'overlays': 5, 'arcs': 3, 'chains': 3, 'valleys': 3, 'rounds': 1, 'peaks': 1}))
+exact 59036
