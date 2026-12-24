@@ -2,7 +2,7 @@
 //! L1d-resident canonical Huffman decode table (`4 KiB` 10-bit root LUT of up to three
 //! symbols an entry + `2 KiB` `O(1)` `SubLut` for `11..=20`-bit codes + runt-gated
 //! template-clone pair and triple builders + chunked coalesced-run decoder staging symbols
-//! as bytes).
+//! as bytes). A busy table with many codes past 10 bits gets an 11-bit root instead.
 
 use super::bits::{Bits, Reg};
 use super::ErrorKind;
@@ -13,6 +13,13 @@ pub(crate) const GROUP: usize = 50;
 
 pub(crate) const LUT_BITS: u32 = 10;
 const LUT_LEN: usize = 1 << LUT_BITS;
+/// The root width of a table whose long codes hold much of its Kraft mass
+/// ([`Huff::build_rooted`]): `8 KiB`, so only where it saves enough sub-table lookups
+pub(crate) const WIDE_BITS: u32 = 11;
+const WIDE_LEN: usize = 1 << WIDE_BITS;
+/// The least Kraft mass past [`LUT_BITS`], in entries of the narrow root (4%), that takes a
+/// wide root
+const WIDE_TAIL: i32 = 41;
 const SUB_CAP: usize = 1024;
 const SUB_BAD_U16: u16 = 0xffff;
 
@@ -25,7 +32,7 @@ const SUB_BAD_U16: u16 = 0xffff;
 ///     32-bit store writes all of them; bytes past `cnt` are overwritten by the next step)
 ///   - bits `4..5`: zero, so `e & 63` is the total bits a shift by `e` consumes (no `and`
 ///     on the shift chain; [`Reg::skip_short_shl_low4`])
-///   - bits `0..3`: total bits consumed (`1..=10`); the 1st symbol's own length is
+///   - bits `0..3`: total bits consumed (`1..=10`, `1..=11` in a wide root); the 1st symbol's own length is
 ///     [`Huff::sym_len`]
 /// - when `cnt == 0`:
 ///   - bit `29` (`EOB_FAST`): `<= 10`-bit EOB sentinel (low 6 bits = `zn`)
@@ -53,6 +60,9 @@ const SINGLE_STEPS: usize = 5;
 const _: () = assert!(56 - LUT_BITS as usize >= LUT_BITS as usize * (PRE_STEPS + 1));
 const _: () = assert!(PRE_STEPS == 3 && SINGLE_STEPS == 5);
 const _: () = assert!(56 >= LUT_BITS as usize * SINGLE_STEPS);
+// the same with a wide root: 45 bits at a batch's start, 12 before its last step
+const _: () = assert!(56 - WIDE_BITS as usize >= WIDE_BITS as usize * (PRE_STEPS + 1));
+const _: () = assert!(56 >= WIDE_BITS as usize * SINGLE_STEPS);
 
 /// Fixed L1d-hot byte chunk (`1 KiB`) for [`Huff::decode_run`]: `ck` persists across
 /// coalesced runs and flushes to `syms` (widened to `u16`) only once `ck > CHUNK_STOP` or on
@@ -132,7 +142,10 @@ impl SymSink for Vec<u16> {
 }
 
 pub(crate) struct Huff {
-    pub(crate) lut: [u32; LUT_LEN],
+    /// the root: its first `1 << bits` entries (the rest are stale)
+    pub(crate) lut: [u32; WIDE_LEN],
+    /// the root's width, `LUT_BITS` or `WIDE_BITS`
+    pub(crate) bits: u32,
     sub_lut: [u16; SUB_CAP],
     pub(crate) limit: [i32; MAX_CODE_LEN],
     pub(crate) base: [i32; MAX_CODE_LEN],
@@ -150,7 +163,8 @@ pub(crate) struct Huff {
 impl Default for Huff {
     fn default() -> Self {
         Self {
-            lut: [0; LUT_LEN],
+            lut: [0; WIDE_LEN],
+            bits: LUT_BITS,
             sub_lut: [0; SUB_CAP],
             limit: [0; MAX_CODE_LEN],
             base: [0; MAX_CODE_LEN],
@@ -225,6 +239,7 @@ impl Huff {
         }
         self.limit = limit;
         self.base = base;
+        self.bits = LUT_BITS;
         self.min_len = min_l as u32;
         self.alpha = alpha as i32;
         self.eob = eob;
@@ -258,9 +273,9 @@ impl Huff {
 
         if filled_to < LUT_LEN {
             if max_l <= LUT_BITS as usize {
-                self.lut[filled_to..].fill(BAD);
+                self.lut[filled_to..LUT_LEN].fill(BAD);
             } else {
-                self.lut[filled_to..].fill(0);
+                self.lut[filled_to..LUT_LEN].fill(0);
                 let mut ranges = [(0u32, 0i64, -1i64); 10];
                 let mut d_arr = [0u8; LUT_LEN];
                 let mut max_root_w = filled_to;
@@ -371,7 +386,25 @@ impl Huff {
 
     /// Build the table for `lens`: `K=2` pairs if `build_pairs`, then `K=3` triples too if
     /// `build_triples` (which needs `build_pairs`: triples are built from pair entries).
+    /// Always a `LUT_BITS` root.
+    #[cfg(test)]
     pub(crate) fn build_into(&mut self, lens: &[u8], build_pairs: bool, build_triples: bool) {
+        self.build_rooted(lens, build_pairs, build_triples, || false);
+    }
+
+    /// `build_into`, with a `WIDE_BITS` root where at least `WIDE_TAIL` of the table's Kraft
+    /// mass lies in codes past `LUT_BITS`, triples are built, and `busy` (asked last) says
+    /// the table decodes enough symbols to repay the longer build. The mass is known from
+    /// the length counts before anything is filled. Each lookup that lands past the root is
+    /// a mispredicted branch and a second table, so on such tables (executables, object
+    /// files) the wide root repays its larger footprint; on others it does not.
+    pub(crate) fn build_rooted(
+        &mut self,
+        lens: &[u8],
+        build_pairs: bool,
+        build_triples: bool,
+        busy: impl FnOnce() -> bool,
+    ) {
         let alpha = lens.len();
         let eob = (alpha - 1) as u16;
         let n = alpha.min(256);
@@ -420,46 +453,60 @@ impl Huff {
         self.eob = eob;
 
         self.multi = build_pairs && 2 * min_l <= LUT_BITS as usize;
-        self.fill_lut(min_l as u32, max_l, build_pairs);
-        if build_pairs && build_triples {
-            self.fill_triples(min_l as u32);
+        let root = max_l.min(LUT_BITS as usize);
+        let covered = if min_l > root {
+            0
+        } else {
+            (limit[root] + 1) << (LUT_BITS as usize - root)
+        };
+        let tail = LUT_LEN as i32 - covered;
+        if build_pairs && build_triples && tail >= WIDE_TAIL && busy() {
+            self.bits = WIDE_BITS;
+            self.fill_lut::<WIDE_BITS>(min_l as u32, max_l, true);
+            self.fill_triples::<WIDE_BITS>(min_l as u32);
+        } else {
+            self.bits = LUT_BITS;
+            self.fill_lut::<LUT_BITS>(min_l as u32, max_l, build_pairs);
+            if build_pairs && build_triples {
+                self.fill_triples::<LUT_BITS>(min_l as u32);
+            }
         }
     }
 
     /// Upgrade pair entries in place to `K=3` where a third whole code fits in the root's
-    /// 10 bits. For a first symbol of length `zn`, the rest of an entry's bits (`u`, the
-    /// next `10 - zn`) are the root index `u << zn`, whose (pair or already upgraded) entry
+    /// `B` bits. For a first symbol of length `zn`, the rest of an entry's bits (`u`, the
+    /// next `B - zn`) are the root index `u << zn`, whose (pair or already upgraded) entry
     /// gives the 2nd and 3rd symbols; the indices `u` sharing those two codes are one
     /// aligned run, filled at once. The first code of each length builds its span and the
     /// rest clone it with a `SYM1` delta, as in `fill_lut`. Fast entries are never the end
     /// or `256`, so neither is ever part of a triple.
-    fn fill_triples(&mut self, min_len: u32) {
-        if min_len * 3 > LUT_BITS {
+    fn fill_triples<const B: u32>(&mut self, min_len: u32) {
+        if min_len * 3 > B {
             return;
         }
-        let mut zn_ranges = [(0i64, -1i64); 11];
-        let mut end_at_len = [0usize; 11];
+        let mut zn_ranges = [(0i64, -1i64); WIDE_BITS as usize + 1];
+        let mut end_at_len = [0usize; WIDE_BITS as usize + 1];
         let mut a = 0i64;
         let mut filled_to = 0usize;
-        for zn in min_len..=LUT_BITS {
+        for zn in min_len..=B {
             let top = (1i64 << zn) - 1;
             let hi = (self.limit[zn as usize] as i64).min(top);
             zn_ranges[zn as usize] = (a, hi);
             if hi >= a {
-                filled_to = ((hi + 1) << (LUT_BITS - zn)) as usize;
+                filled_to = ((hi + 1) << (B - zn)) as usize;
             }
             end_at_len[zn as usize] = filled_to;
             a = 2 * a.max(hi + 1);
         }
-        let mask = LUT_LEN - 1;
-        for zn in min_len..=LUT_BITS - 2 * min_len {
+        let mask = (1usize << B) - 1;
+        for zn in min_len..=B - 2 * min_len {
             let (lo_p, hi_p) = zn_ranges[zn as usize];
             if lo_p > hi_p {
                 continue;
             }
-            let sh = (LUT_BITS - zn) as usize;
+            let sh = (B - zn) as usize;
             // the suffixes whose first code is short enough to leave room for another
-            let max_l2 = (LUT_BITS - zn - min_len) as usize;
+            let max_l2 = (B - zn - min_len) as usize;
             let u_lim = end_at_len[max_l2] >> zn;
             if u_lim == 0 {
                 continue;
@@ -497,13 +544,13 @@ impl Huff {
                         (self.sym_len[s2 as usize] + self.sym_len[s3 as usize]) as u32
                     };
                     let tot = zn + l23;
-                    if tot > LUT_BITS {
+                    if tot > B {
                         u += 1;
                         continue;
                     }
                     // `u` starts its run: the previous `u` visited was outside it, or the
                     // previous run ended here
-                    let end_u = (u + (1usize << (LUT_BITS - tot))).min(u_lim);
+                    let end_u = (u + (1usize << (B - tot))).min(u_lim);
                     let entry = (3u32 << CNT_SH) | (s3 << SYM3) | (s2 << SYM2) | (s1 << SYM1) | tot;
                     self.lut[off_p + u..off_p + end_u].fill(entry);
                     u = end_u;
@@ -516,26 +563,27 @@ impl Huff {
     /// The root LUT and `SubLut` from `limit`/`base`/`perm`, every root entry written once:
     /// a pairable first symbol's span gets its `K=2` pairs and `K=1` remainder directly
     /// (the first literal of each length builds it, the rest clone it with a symbol delta),
-    /// and only the `1024 - filled_to` tail past the `<= 10`-bit codes is touched by the
-    /// long-code `SubLut` pass. Bit-identical to [`Huff::build_into_reference`].
-    fn fill_lut(&mut self, min_len: u32, max_l: usize, build_pairs: bool) {
+    /// and only the `(1 << B) - filled_to` tail past the `<= B`-bit codes is touched by the
+    /// long-code `SubLut` pass. At `LUT_BITS`, bit-identical to
+    /// [`Huff::build_into_reference`].
+    fn fill_lut<const B: u32>(&mut self, min_len: u32, max_l: usize, build_pairs: bool) {
         let alpha = self.alpha;
         let eob = self.eob;
         let max_pair_l1 = if build_pairs {
-            LUT_BITS.saturating_sub(min_len)
+            B.saturating_sub(min_len)
         } else {
             0
         };
-        // canonical code ranges `[lo, hi]` of each length `<= 10`, and where they end
-        let mut zn_ranges = [(0i64, -1i64); 11];
+        // canonical code ranges `[lo, hi]` of each length `<= B`, and where they end
+        let mut zn_ranges = [(0i64, -1i64); WIDE_BITS as usize + 1];
         let mut a = 0i64;
         let mut filled_to = 0usize;
-        for zn in min_len..=LUT_BITS {
+        for zn in min_len..=B {
             let top = (1i64 << zn) - 1;
             let hi = (self.limit[zn as usize] as i64).min(top);
             zn_ranges[zn as usize] = (a, hi);
             if hi >= a {
-                filled_to = ((hi + 1) << (LUT_BITS - zn)) as usize;
+                filled_to = ((hi + 1) << (B - zn)) as usize;
             }
             a = 2 * a.max(hi + 1);
         }
@@ -547,16 +595,16 @@ impl Huff {
                 None => BAD,
             }
         };
-        for zn in min_len..=LUT_BITS {
+        for zn in min_len..=B {
             let (lo_p, hi_p) = zn_ranges[zn as usize];
             if lo_p > hi_p {
                 continue;
             }
-            let sh = (LUT_BITS - zn) as usize;
+            let sh = (B - zn) as usize;
             let span = 1usize << sh;
             let base_zn = self.base[zn as usize];
             let pairable = zn <= max_pair_l1;
-            let max_l2 = LUT_BITS - zn;
+            let max_l2 = B - zn;
             let mut tpl: Option<(usize, u32)> = None;
             for p in lo_p..=hi_p {
                 let off_p = (p as usize) << sh;
@@ -608,14 +656,14 @@ impl Huff {
             }
         }
 
-        if filled_to >= LUT_LEN {
+        if filled_to >= 1usize << B {
             return;
         }
-        if max_l <= LUT_BITS as usize {
-            self.lut[filled_to..].fill(BAD);
+        if max_l <= B as usize {
+            self.lut[filled_to..1 << B].fill(BAD);
             return;
         }
-        self.lut[filled_to..].fill(0);
+        self.lut[filled_to..1 << B].fill(0);
         // Each root index `w` past `filled_to` gets a `SubLut` of `2^d` entries, `d` the
         // widest overhang of the long codes under it. The roots each length covers ascend
         // and meet only at one shared boundary root (where the longer length wins), so the
@@ -623,22 +671,22 @@ impl Huff {
         let mut ranges = [(0u32, 0i64, -1i64); 10];
         let mut sub_used = 0usize;
         let mut pending: Option<(usize, u32)> = None;
-        let mut assign = |lut: &mut [u32; LUT_LEN], w: usize, d_w: u32| {
+        let mut assign = |lut: &mut [u32; WIDE_LEN], w: usize, d_w: u32| {
             if w >= filled_to && sub_used + (1usize << d_w) <= SUB_CAP {
                 lut[w] = SUB_PTR | (d_w << 16) | (sub_used as u32);
                 sub_used += 1usize << d_w;
             }
         };
-        let start_zn = (LUT_BITS + 1).max(min_len);
+        let start_zn = (B + 1).max(min_len);
         let mut a_hi = a;
         for zn in start_zn..=(max_l as u32) {
             let top = (1i64 << zn) - 1;
             let hi = (self.limit[zn as usize] as i64).min(top);
             ranges[(zn - 11) as usize] = (zn, a_hi, hi);
             if hi >= a_hi {
-                let sh = zn - LUT_BITS;
+                let sh = zn - B;
                 let w_lo = (a_hi >> sh) as usize;
-                let w_hi = ((hi >> sh) as usize).min(LUT_LEN - 1);
+                let w_hi = ((hi >> sh) as usize).min((1usize << B) - 1);
                 for w in w_lo..=w_hi {
                     match pending {
                         Some((pw, _)) if pw == w => {}
@@ -661,7 +709,7 @@ impl Huff {
             if zn == 0 || lo_c > hi_c {
                 continue;
             }
-            let sh = zn - LUT_BITS;
+            let sh = zn - B;
             for p in lo_c..=hi_c {
                 let e_root = self.lut[(p >> sh) as usize];
                 if (e_root & SUB_PTR) == 0 {
@@ -685,7 +733,8 @@ impl Huff {
     /// Every field equal, bit for bit (the `SubLut` whole, stale entries included)
     #[cfg(test)]
     pub(crate) fn identical(&self, o: &Huff) -> bool {
-        self.lut == o.lut
+        self.bits == o.bits
+            && self.lut[..1 << self.bits] == o.lut[..1 << o.bits]
             && self.sub_lut == o.sub_lut
             && self.limit == o.limit
             && self.base == o.base
@@ -705,7 +754,7 @@ impl Huff {
     /// One symbol (the tests' single-symbol view of the table)
     #[cfg(test)]
     pub(crate) fn decode(&self, r: &mut Reg, data: &[u8]) -> Result<u16, ErrorKind> {
-        let e = self.lut[r.peek(data, LUT_BITS) as usize];
+        let e = self.lut[r.peek(data, self.bits) as usize];
         if (e >> CNT_SH) != 0 {
             let s = ((e >> SYM1) & 0xff) as usize;
             r.skip_short(self.sym_len[s] as u32);
@@ -730,9 +779,33 @@ impl Huff {
     /// and a refill never changes the live bits. A table whose entries are all single
     /// symbols (no pairs, as on near-uniform byte distributions) gains nothing from the
     /// short pipelined batch and takes `SINGLE_STEPS` lookups a refill instead.
+    ///
+    /// `WIDE`: whether any table of the block may have a `WIDE_BITS` root (a block of narrow
+    /// tables pays no test for one).
     #[allow(clippy::too_many_arguments)]
     #[inline(always)]
-    pub(crate) fn decode_run<S: SymSink>(
+    pub(crate) fn decode_run<const WIDE: bool, S: SymSink>(
+        &self,
+        r_out: &mut Reg,
+        data: &[u8],
+        chunk: &mut [u8; CHUNK_LEN],
+        patches: &mut Patches,
+        ck_out: &mut usize,
+        syms: &mut S,
+        target: usize,
+    ) -> Result<bool, ErrorKind> {
+        debug_assert!(WIDE || self.bits == LUT_BITS);
+        if WIDE && self.bits == WIDE_BITS {
+            self.decode_run_at::<WIDE_BITS, S>(r_out, data, chunk, patches, ck_out, syms, target)
+        } else {
+            self.decode_run_at::<LUT_BITS, S>(r_out, data, chunk, patches, ck_out, syms, target)
+        }
+    }
+
+    /// [`Huff::decode_run`] on a root of `B` bits
+    #[allow(clippy::too_many_arguments)]
+    #[inline(always)]
+    fn decode_run_at<const B: u32, S: SymSink>(
         &self,
         r_out: &mut Reg,
         data: &[u8],
@@ -793,7 +866,7 @@ impl Huff {
         // which never splits a cache line).
         macro_rules! step {
             ($batch:ident, $bk:ident, $refill:expr, $wide:expr) => {{
-                let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                let e = self.lut[r.peek_live(B) as usize];
                 if $refill {
                     r.refill(data);
                 }
@@ -809,7 +882,24 @@ impl Huff {
                     $bk += c;
                 } else {
                     cold();
-                    slow!(e, ck + $bk, $batch[$bk & 15]);
+                    // a code past the root, here: a call would pass the reader through
+                    // memory. (`refill` first: at most 20 bits are read, and it leaves 56.)
+                    let mut se = SUB_BAD_U16;
+                    if (e & SUB_PTR) != 0 {
+                        r.refill(data);
+                        let d_w = (e >> 16) & 15;
+                        let i = ((r.buf >> (64 - B - d_w)) as usize) & ((1usize << d_w) - 1);
+                        se = self.sub_lut[((e & 0xffff) as usize + i) & (SUB_CAP - 1)];
+                    }
+                    // (an invalid code's entry reads as symbol 1023: left to the slow path)
+                    let s = se >> 6;
+                    if s < 256 && s != eob {
+                        r.skip_short((se & 31) as u32);
+                        r.refill(data);
+                        $batch[$bk & 15] = s as u8;
+                    } else {
+                        slow!(e, ck + $bk, $batch[$bk & 15]);
+                    }
                     $bk += 1;
                 }
             }};
@@ -860,10 +950,10 @@ impl Huff {
         // the run's last few symbols: whole entries while 3 or more remain, then
         // one symbol a lookup
         while rem_syms >= 3 {
-            if r.live < LUT_BITS {
+            if r.live < B {
                 r.refill(data);
             }
-            let e = self.lut[r.peek_live(LUT_BITS) as usize];
+            let e = self.lut[r.peek_live(B) as usize];
             let c = (e >> CNT_SH) as usize;
             if c != 0 {
                 r.skip_short_shl_low4(e);
@@ -878,7 +968,7 @@ impl Huff {
             }
         }
         while rem_syms > 0 {
-            let e = self.lut[r.peek(data, LUT_BITS) as usize];
+            let e = self.lut[r.peek(data, B) as usize];
             if (e >> CNT_SH) != 0 {
                 let s = (e >> SYM1) as u8;
                 r.skip_short(self.sym_len[s as usize] as u32);
@@ -905,7 +995,7 @@ impl Huff {
             let _ = r.peek(data, 20);
             let sub_off = (e & 0xffff) as usize;
             let d_w = (e >> 16) & 15;
-            let idx = ((r.buf >> (54 - d_w)) as usize) & ((1usize << d_w) - 1);
+            let idx = ((r.buf >> (64 - self.bits - d_w)) as usize) & ((1usize << d_w) - 1);
             let se = self.sub_lut[sub_off + idx];
             if se != SUB_BAD_U16 {
                 r.skip_short((se & 31) as u32);

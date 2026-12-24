@@ -68,3 +68,85 @@ by path rule in `heldout.sh`. Scan time, paired, default and JCC-aligned builds:
 
 Passing licenses a source port, whole-decoder runs, CI's benchmark and an i9 recipe. It does
 not adopt anything.
+
+## Held-out result (attempt 1)
+
+Medians of 15 paired rounds, arm `tabl` (per-table root, long codes resolved in the loop);
+raw tables in `results/heldout-*.txt`. Every output, sparse position and end bit matched.
+
+| input | default | JCC-aligned |
+|---|---:|---:|
+| cc1 | 0.897 | 0.907 |
+| static archives | 0.902 | 0.907 |
+| shared libraries | 0.917 | 0.923 |
+| rlibs | 0.946 | 0.950 |
+| librustc_driver | 0.949 | 0.950 |
+| node | 0.979 | 0.982 |
+| Perl library | 0.973 | 0.979 |
+| documentation | 1.002 | 1.007 |
+| Wikidata | 0.996 | 0.998 |
+| text | **1.0054** | 1.0046 |
+| random | 0.998 | 0.994 |
+| records | 1.005 | 1.001 |
+
+**Clause 3 fails**, by 0.0004, on `text` in the default build. No `text` table is wide, so the
+cost was the machinery's: a block decided whether any table was wide by scanning its selector
+runs. Clause 2 was worded loosely. The median over the six executable and library inputs
+passes (0.931 and 0.937), but read file by file node fails it, and librustc_driver sits on the
+0.95 line in the JCC build. I report the stricter reading as a miss for node.
+
+## Repair and port (attempt 2)
+
+The header now records whether any table is wide, so a narrow block pays one test. That is the
+source in this branch. Same files, 15 paired rounds (`results/port-*.txt`):
+
+| input | default | JCC-aligned |
+|---|---:|---:|
+| cc1 | 0.890 | 0.906 |
+| static archives | 0.898 | 0.905 |
+| shared libraries | 0.926 | 0.923 |
+| rlibs | 0.957 | 0.958 |
+| librustc_driver | 0.955 | 0.951 |
+| node | 0.980 | 0.980 |
+| Perl library | 0.973 | 0.976 |
+| documentation | 0.992 | 1.001 |
+| Wikidata | 1.000 | 0.997 |
+| text | 0.996 | 0.997 |
+| random | 0.999 | 0.995 |
+| records | 1.004 | 1.001 |
+
+Three executables first read after the port, 11 rounds: cargo 0.919 / 0.922, clippy-driver
+0.945 / 0.941, rustfmt 0.918 / 0.923.
+
+**Whole decoder, this VM.** Unresolved, as the budget says it should be: 12 paired rounds at 1
+and 4 threads on cc1, gdb, libraries and rlibs gave CPU ratios of 0.97 to 1.02 with intervals
+of several percent. All outputs matched. Four cores cannot reach the worker count at which the
+scanner limits these files.
+
+**Memory.** Each scanner scratch grows by 24 KiB, resident: six root tables of 8 KiB instead
+of 4. There is one scratch per scanning thread.
+
+## i9 registration (frozen before any i9 data)
+
+`bench-heavy-tail-huff-i9`: whole decodes of two executables of the pinned Rust toolchain
+(cargo repeated 3 times, clippy-driver 6 times: 108 and 98 MB), Wikidata and text, against the
+base commit, 16 paired rounds at 1 and 10 threads. `score.py` holds the rule. PASS needs an
+executable faster beyond noise at 10 threads and no cell slower beyond noise.
+
+Predictions. The scan is 13.3% of cargo's one-thread decode, so 8 to 9 workers are about where
+it starts to limit the wall. At 10 threads I expect the executables at 0.95 to 0.99, less than
+the VM's scan gain because of the smaller L1 cache; at 1 thread 0.99 to 1.00; Wikidata and text
+level. An executable slower beyond noise would mean the cache cost wins on the i9, and the wide
+root should then be dropped or gated on the observed L1 size.
+
+**What a PASS would not settle.** PERFORMANCE-POLICY §2 accepts a speed change on a primary
+gain, on Wikidata or text. This change is level there by design and gains on files outside the
+benchmark. Adopting it on a PASS is therefore Louis's decision, not the scorer's.
+
+## Reproduce
+
+`harness/` holds the screen's drivers, a one-crate binary depending on this repository by path
+(edition 2021, `lto = "fat"`, one codegen unit). Copy `src/{bits,huff,block}.rs` of the base into
+`src/base`, apply the arm scripts, and run `ab FILES` (`R` sets the rounds). `heldout.sh`
+builds the held-out inputs from the machine's own files, so only the toolchain executables are
+byte-reproducible elsewhere.
