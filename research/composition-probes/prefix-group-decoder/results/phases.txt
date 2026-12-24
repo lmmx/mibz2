@@ -1,0 +1,16 @@
+phase,ms
+lift,618.633
+contacts,113.881
+forest,360.847
+bitmap,41.775
+queue,1040.306
+book,71.849
+words,37.596
+emit_incl_copy,212.264
+of_which_copy,36.239
+pg_total,2497.448
+lift_choose,175.676
+lift_sweep,370.847
+lift_sort_label,59.367
+open_total,167.429
+queue ns/contact 55.051, ns/item moved 19.874, ns/terminal 58.997; contacts 18897130 items 52346224 units 209697662 terminals 17633145
