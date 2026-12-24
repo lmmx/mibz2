@@ -1,13 +1,13 @@
 id = "permutation-product-discovery--schur-strip-complement"
 holder = "codex"
-instance = "b9b59ab36e2fc1a5"
-session = "691d00c6054c"
-claimed_at = "2026-12-24T06:42:28+00:00"
-expires = "2026-12-24T14:42:28+00:00"
+instance = "c4ae446fb8b54748"
+session = "f21b37a74555"
+claimed_at = "2026-12-24T07:57:26+00:00"
+expires = "2026-12-24T15:57:26+00:00"
 owned_paths = ["research/permutation-product-probes/schur-strip-complement/"]
 mechanisms = ["strip-complement-excursion-iet"]
 programmes = ["permutation-product-discovery"]
 question = "Does factoring Open first-return construction via the exact Schur complement Psi_S = Psi_SS + Psi_TS o Psi_TT* o Psi_ST (separating the monotone literal bijection Psi_SS from the strip-only excursion IET on T = [n]\\S) reduce nodes, elimination steps, puts, bands, or total online constructor cost versus Open auxiliary WordIET on the 233 Wikidata Open blocks and distinct Wikidata blocks, and what exact mathematical identities and irreducible bounds govern it?"
 checkpoint = "frontier/schur-strip-complement"
-base = "95316690d987021a77f746ba2df6f3907a3f95d2"
-released = true
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
