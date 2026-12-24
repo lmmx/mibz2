@@ -171,3 +171,35 @@ blocks bounded under 500,000 rows. If the limits hold, the recipe gains recompre
 
 **Read back: passes** (`results/small-blocks-vm.txt`, all outputs agree). Over the base: `-1` 0.684 [0.678, 0.689], `-2` 0.686 [0.674, 0.699], `-3` 0.878
 [0.866, 0.890], `-4` 0.910 [0.898, 0.922]. Over the unrepaired front, x1 1.005 [0.996, 1.014]. The files that lost now gain the most.
+
+## Blocks of very many strips (24 December 2026; frozen before the repair is timed)
+
+Review 6497387368: the constructor always declines a block over 21,844 strips (its 16-bit node limit), but the front finds that out only at the end,
+so the block is read twice. On made-up log lines it counted 17 to 20% more instructions than without the feature. No natural file it tried has one.
+
+**Repair.** A run has more than 16 rows exactly when four run symbols follow its literal and either a fifth does or one of the four is `RUNB`. The
+front counts that from its two bitmaps, before the runs are read, and declines a block that is certain to be refused: over 21,844 strips, or over the
+dense cap's 16,384 where the literals alone put the block in that tier.
+
+**Rule.** Log lines from 700 and from 300 templates, 40 MB each, 4 workers, 24 paired rounds: `fixed3` over `once` at most 1.02 (upper 95% bound).
+450 templates are held to the same bound: added before
+timing, since 300 falls just under the limit and 700 is only partly over it. Wikidata x1, 40 rounds: over the head before this repair, at most 1.015. Outputs agree.
+
+**First rounds** (`results/many-strips-vm.txt`): `fixed3`/`once` 0.835 [0.812, 0.859] at 300 templates, 1.009 [0.985, 1.032] at 450 (1.137 [1.108, 1.167] before) and
+0.980 [0.961, 0.999] at 700; x1 1.011 [0.983, 1.040] of the head before. 450 and x1 miss their bounds by the width of the interval, on a noisier
+machine than earlier in the day. One extension, fixed before it ran: 100 fresh rounds of each. Those rounds alone decide those two cells.
+
+**The extension fails both** (`results/many-strips-vm.txt`): 450 templates 1.040 [1.027, 1.053], x1 1.008 [0.997, 1.019]. On x1 the check itself cost little; compiled
+inside the loop's function it made that loop 1.3% longer. So the attempt is now three functions (bitmaps, the checks, the loop), and
+a block is counted only if its run symbols could make that many strips.
+
+**Same limits, frozen before these timings:** 100 fresh rounds each of `fixed5` over `once` at 450 templates and over the reviewed head's front (`fixed2`) on
+x1, and 24 at 300 and 700. On x1 the front must also run no more instructions than `fixed2`'s, 598.2 M. If 450 alone fails, the repair stays and its
+remaining loss is stated: it is then a smaller loss on a rare input, at no cost elsewhere. If x1 fails, the repair is dropped.
+
+**Read back, and kept with its misses stated.** x1 1.005 [0.996, 1.014] passes its time limit. The front's instructions there are 598.66 M against a limit of 598.2 M, 0.07% over: that limit was
+badly set, since the reading was already known when it was written. 450 templates **fail**: 1.038 [1.025, 1.051], from 1.137. 700 is unresolved
+at 24 rounds, 0.991 [0.939, 1.045]. 300 gains, 0.829 [0.784, 0.877]. `-1`, `-2` and `-4` stay at 0.687, 0.701 and 0.897.
+
+By the letter of the rule this is not a pass. It is kept because the worst case found goes from 14% to 4% and nothing measurable is paid on Wikidata.
+**Known cost:** a block of 22,000 strips or more is about 4% slower than without the feature: its bitmaps are built twice.

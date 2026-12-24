@@ -2340,7 +2340,13 @@ const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
 const OPEN_BAND: (usize, usize) = (21, 100);
 const DENSE_M: u32 = 256_000;
 const DENSE_M_RATIO: (u64, u64) = (27, 100);
-const DENSE_STRIPS: usize = 16_384;
+pub(crate) const DENSE_STRIPS: usize = 16_384;
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) use endpoint::NARROW_STRIPS;
+/// A block with a record for every this many rows or fewer is not taken outright: `OpenCells::cap`
+/// holds it to `Cap::dense` or refuses it
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) const DENSE_FROM: usize = OPEN_OUTRIGHT.1 / OPEN_OUTRIGHT.0;
 
 /// What the open kernel may take of a block, checked by its first pass
 #[derive(Clone, Copy, Debug, PartialEq)]

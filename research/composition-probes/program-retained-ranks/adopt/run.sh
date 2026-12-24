@@ -58,14 +58,18 @@ python3 bench/wikidata.py build bench/wikidata.json "$dir" "$PWD/target/release/
 cat "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" > "$C/wikidata-x4.bz2"
 cat "$C/wikidata-x4.bz2" "$C/wikidata-x4.bz2" > "$C/wikidata-x8.bz2"
 # the same data in small blocks (libbzip2 through Python, so the bytes are the same everywhere)
+small=()
 for l in 1 2 4; do
   python3 - "$C/wikidata.bz2" "$C/wikidata-b$l.bz2" "$l" <<'PY' &
 import bz2, sys
 data = bz2.decompress(open(sys.argv[1], "rb").read())
 open(sys.argv[2], "wb").write(bz2.compress(data, int(sys.argv[3])))
 PY
+  small+=($!)
 done
-wait
+# (by pid: a bare `wait` waits for the console's `tee` too, which ends only when this script does;
+# and so a failed job stops the run)
+for pid in "${small[@]}"; do wait "$pid"; done
 python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$ddir" "$PWD/target/release/examples/cut" "$C/wikidata-distinct.bz2"
 "$(ab default-base)" gen "$C" 16 > "$O/gen.txt"
 files=()
@@ -75,7 +79,7 @@ sha256sum "${files[@]}" > "$O/inputs.sha256"
 lscpu > "$O/lscpu.txt"
 run() { # BUILD THREADS FILE...
   "$(ab "$1-base")" run "$O/runs-$1-$2.jsonl" --arms "$(arms "$1")" --threads "$2" --rounds "$rounds" \
-    --settle 2 --unpinned --prespin-ms 100 --sysfs-state "${@:3}"
+    --settle "${SETTLE:-2}" --unpinned --prespin-ms 100 --sysfs-state "${@:3}"
 }
 run default 10 "${files[@]}"
 run jcc32 10 "${files[@]}"

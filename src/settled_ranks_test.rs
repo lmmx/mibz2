@@ -185,14 +185,21 @@ fn settled_ranks_pause_after_refusals() {
     assert!(asked[13] && asked[14], "{asked:?}");
 }
 
-/// Blocks the front queues and the constructor then declines (more nodes than its links can name)
-/// count as refusals: after two, the worker stops reading them twice
+/// Blocks of more strips than a construction holds are refused by the front, and one the
+/// constructor declines after all counts as a refusal too: two in a row start the pause
 #[test]
-fn settled_ranks_pause_after_the_constructor_declines() {
+fn settled_ranks_pause_on_too_many_strips() {
     if !ready() {
         return;
     }
     let k = Kernels::detect();
+    let block = |packed: &[u8], level: u32| {
+        let mut br = crate::bits::Bits::at(packed, 32);
+        match block::read_item_compact(&mut br, level, SymBuf::default()) {
+            Ok((CompactItem::Block(b), _)) => b,
+            _ => panic!("a block"),
+        }
+    };
     let mut rng = Rng(5);
     let lines: Vec<Vec<u8>> = (0..700)
         .map(|_| (0..40).map(|_| b' ' + rng.below(90) as u8).collect())
@@ -202,24 +209,24 @@ fn settled_ranks_pause_after_the_constructor_declines() {
         .collect();
     let packed = bz2(&data, 9);
     let mut s = Scratch::<OpenCells>::default();
-    let queued: Vec<bool> = (0..4)
-        .map(|_| {
-            let mut br = crate::bits::Bits::at(&packed, 32);
-            let Ok((CompactItem::Block(b), _)) =
-                block::read_item_compact(&mut br, 9, SymBuf::default())
-            else {
-                panic!("a block");
-            };
-            let queued = crate::queue_ranks(&b, k, &mut s);
-            if queued {
-                let mut take = |_| -> Vec<u8> { panic!("declined before it takes a buffer") };
-                assert!(crate::invert_queued(&mut s, k, true, &mut take).is_none());
-            }
-            queued
-        })
-        .collect();
-    assert_eq!(queued, [true, true, false, false]);
-    same(&packed, 9, k);
+    let b = block(&packed, 9);
+    for refused in 1..5 {
+        assert!(!crate::queue_ranks(&b, k, &mut s));
+        assert_eq!(s.refused, refused);
+    }
+    assert_eq!(same(&packed, 9, k), [0, 0]);
+
+    let b = block(&bz2(&records(&mut Rng(3), 180_000, false), 2), 2);
+    let mut s = Scratch::<OpenCells>::default();
+    for refused in 1..3 {
+        assert!(crate::queue_ranks(&b, k, &mut s));
+        // as if the front had let through more strips than the constructor's links can name
+        s.runs.ranks.strips.resize(3 * 70_000, 0);
+        let mut take = |_| -> Vec<u8> { panic!("declined before it takes a buffer") };
+        assert!(crate::invert_queued(&mut s, k, true, &mut take).is_none());
+        assert_eq!(s.refused, refused);
+    }
+    assert!(!crate::queue_ranks(&b, k, &mut s));
 }
 
 #[test]

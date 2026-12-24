@@ -22,17 +22,11 @@ spec = importlib.util.spec_from_file_location("first_run", HERE.parent / "i9" / 
 first = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(first)
 
-WIKIDATA = (
-    "wikidata-x4",
-    "wikidata-x8",
-    "wikidata-distinct",
-    "wikidata",
-    "wikidata-b1",
-    "wikidata-b2",
-    "wikidata-b4",
-)
+WIKIDATA = ("wikidata-x4", "wikidata-x8", "wikidata-distinct", "wikidata")
+# recompressed in small blocks: a loss here refuses, a gain here excuses nothing
+SMALL_BLOCKS = ("wikidata-b1", "wikidata-b2", "wikidata-b4")
 SECONDARY = ("runs", "pattern", "records", "random")
-ALL = (*WIKIDATA, "text", *SECONDARY)
+ALL = (*WIKIDATA, *SMALL_BLOCKS, "text", *SECONDARY)
 GRID = {
     ("default", 10): ALL,
     ("jcc32", 10): ALL,
@@ -78,6 +72,8 @@ def judge(rows: dict, rounds: int) -> dict:
         )
         (owner if status == "owner" else notes).extend(f"{layout}: {x}" for x in lines)
     for k, c, v in each:
+        if c in SMALL_BLOCKS and v["lo"] > 1:
+            owner.append(f"small-block Wikidata loss: {name(k, c, v)}")
         if c not in SECONDARY or v["lo"] <= 1:
             continue
         if k == "jcc32 10" and c in NEVER_IN:
@@ -130,7 +126,9 @@ def self_test() -> None:
             for (b, n), cs in GRID.items()
         }
 
-    wiki = dict.fromkeys(WIKIDATA, 0.96)
+    wiki = dict.fromkeys((*WIKIDATA, *SMALL_BLOCKS), 0.96)
+    # a `text` loss of 4% needs a Wikidata gain of 12%: from x4, not from small blocks
+    text = {**wiki, "text": 1.04}
     cases = [
         (rows(wiki), "ACCEPT"),
         (rows({**wiki, "random": 1.012, "text": 1.01}), "ACCEPT"),
@@ -139,6 +137,9 @@ def self_test() -> None:
         (rows({**wiki, ("jcc32", 10, "runs"): 1.02}), "OWNER OR REPAIR"),
         (rows({**wiki, ("jcc32", 10, "text"): 1.10}), "OWNER OR REPAIR"),
         (rows({**wiki, "wikidata-b2": 1.01}), "OWNER OR REPAIR"),
+        (rows({**wiki, ("jcc32", 10, "wikidata-b1"): 1.01}), "OWNER OR REPAIR"),
+        (rows({**text, "wikidata-b1": 0.70, "wikidata-b2": 0.70}), "OWNER OR REPAIR"),
+        (rows({**text, "wikidata-x4": 0.85}), "ACCEPT"),
         (rows({**wiki, "text": 1.03}), "OWNER OR REPAIR"),
         (rows({**wiki, "wikidata": 1.01}), "OWNER OR REPAIR"),
         (rows({**wiki, ("jcc32", 10, "wikidata-x8"): 1.01}), "OWNER OR REPAIR"),
