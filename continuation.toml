@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--long-pair-replay"
+critical = false
+declared_at = 1798104517
+dep = "pr:4003@abd9d782e7d01d29e8765f555d0dad88d34bf197"
+independent = false
+key = "decoder-composition--long-pair-replay--integrate"
+next = "The ready label was requested once on abd9d782e7d01d29e8765f555d0dad88d34bf197. Resume, re-acquire decoder-composition --investigation long-pair-replay --mechanism unedited-long-pair-gap-replay --checkpoint research/long-pair-replay with the same question, verify, resolve any failed checks and integrate #4003 under OPERATIONS.md at exact green head. No repeat of the stopped trial or i9 request. Record disposition and release."
+priority = 2
+state = "waiting"
