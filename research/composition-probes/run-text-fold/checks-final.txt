@@ -1,0 +1,105 @@
+accepted 16841 exact, fallback 12677; capacity 2400 bytes, final (0, 0, 0, 0, 0, 256)
+accepted 20198 exact, fallback 9320; capacity 840 bytes, final (1, 2, 1, 1, 0)
+accepted 29518 exact, fallback 0; capacity 888 bytes, final [1, 0, 1, 1, 1, 1, 1]
+12000 wide/capped checks, 10503 with a 16-step word
+accepted 29518 exact, fallback 0; capacity 21636 bytes, final [1, 4, 6, 9, 6, 1]
+12000 wide/capped checks, 10503 with a 16-step word
+accepted 29518 exact, fallback 0; capacity 33412 bytes, final [100, 49, 35]
+B=2 FAST=false 12000 wide/capped checks, 2499 accepted
+accepted 18315 exact, fallback 20704; capacity 19780 bytes, final counts [6, 3, 445, 10, 6, 0]
+B=2 FAST=true 12000 wide/capped checks, 2499 accepted
+accepted 18315 exact, fallback 20704; capacity 93764 bytes, final counts [6, 3, 445, 10, 6, 0]
+B=16 FAST=false 12000 wide/capped checks, 4278 accepted
+accepted 29518 exact, fallback 7722; capacity 8644 bytes, final counts [10, 7, 76, 135, 10, 0]
+B=16 FAST=true 12000 wide/capped checks, 4278 accepted
+accepted 29518 exact, fallback 7722; capacity 28868 bytes, final counts [10, 7, 76, 135, 10, 0]
+B=32 FAST=false 12000 wide/capped checks, 4662 accepted
+accepted 29518 exact, fallback 7338; capacity 7172 bytes, final counts [9, 6, 36, 236, 9, 0]
+B=32 FAST=true 12000 wide/capped checks, 4662 accepted
+accepted 29518 exact, fallback 7338; capacity 25604 bytes, final counts [9, 6, 36, 236, 9, 0]
+B=2 FAST=false 12000 wide/capped checks, 2499 accepted
+accepted 18315 exact, fallback 20704; capacity 21828 bytes, final counts [41, 39, 80]
+B=2 FAST=true 12000 wide/capped checks, 2499 accepted
+accepted 18315 exact, fallback 20704; capacity 95812 bytes, final counts [41, 39, 80]
+B=16 FAST=false 12000 wide/capped checks, 4278 accepted
+accepted 29518 exact, fallback 7722; capacity 19268 bytes, final counts [93, 81, 1069]
+B=16 FAST=true 12000 wide/capped checks, 4278 accepted
+accepted 29518 exact, fallback 7722; capacity 39492 bytes, final counts [93, 81, 1069]
+B=32 FAST=false 12000 wide/capped checks, 4662 accepted
+accepted 29518 exact, fallback 7338; capacity 24580 bytes, final counts [92, 76, 2063]
+B=32 FAST=true 12000 wide/capped checks, 4662 accepted
+accepted 29518 exact, fallback 7338; capacity 43012 bytes, final counts [92, 76, 2063]
+B=2 T=2 FAST=false 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 49368 bytes, final counts [5, 3, 0, 0, 3, 3, 3471, 259, 2283, 0]
+B=2 T=2 FAST=true 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 76464 bytes, final counts [5, 3, 5, 1356, 2, 2, 3471, 259, 7, 9]
+B=16 T=4 FAST=false 12000 wide/capped checks, 216 accepted
+accepted 27694 exact, fallback 13608; capacity 46072 bytes, final counts [5, 3, 0, 0, 3, 3, 3471, 259, 2283, 0]
+B=16 T=4 FAST=true 12000 wide/capped checks, 216 accepted
+accepted 27694 exact, fallback 13608; capacity 55064 bytes, final counts [5, 3, 4, 1398, 2, 2, 3471, 259, 19, 7]
+B=128 T=8 FAST=false 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 43712 bytes, final counts [5, 9, 0, 0, 9, 9, 4680, 49, 4644, 0]
+B=128 T=8 FAST=true 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 48704 bytes, final counts [5, 9, 2, 9, 3, 3, 4680, 49, 1730, 536]
+reader accepted 3980, declined 13002 built programmes
+B=2 T=2 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 74584 bytes, final counts [43, 1, 0]
+reader accepted 4285, declined 23625 built programmes
+B=16 T=4 12000 wide/capped checks, 216 accepted
+accepted 27694 exact, fallback 13608; capacity 57376 bytes, final counts [110, 5, 0]
+reader accepted 4375, declined 25637 built programmes
+B=128 T=8 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 49792 bytes, final counts [44, 1103, 0]
+12000 wide/capped checks, 10776 with a 16-step word
+accepted 29518 exact, fallback 0; capacity 34568 bytes, final [5, 5, 26, 36, 16, 84, 1, 100]
+T=2 join=false 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 21496 bytes, final counts [3, 40, 3, 2283, 3, 2283, 305]
+T=2 join=true 12000 wide/capped checks, 126 accepted
+accepted 2397 exact, fallback 38995; capacity 21592 bytes, final counts [3, 40, 3, 2283, 3, 2283, 305]
+T=8 join=false 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 16128 bytes, final counts [9, 42, 2, 4098, 9, 4644, 0]
+T=16 join=true 12000 wide/capped checks, 1212 accepted
+accepted 29518 exact, fallback 10788; capacity 16544 bytes, final counts [15, 4, 1, 52, 3, 87, 10]
+T=2 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 30500 bytes, final counts [3, 5, 0, 2283, 12, 3, 3, 3471, 259, 257]
+T=8 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 24780 bytes, final counts [9, 5, 0, 4098, 10, 9, 9, 4680, 49, 266]
+T=16 12000 wide/capped checks, 1278 accepted
+accepted 29518 exact, fallback 10722; capacity 24684 bytes, final counts [15, 4, 1, 52, 2, 3, 3, 2829, 49, 286]
+T=16 12000 wide/capped checks, 1278 accepted
+accepted 29518 exact, fallback 10722; capacity 54900 bytes, final counts [15, 4, 1, 52, 2, 3, 3, 2829, 49, 286]
+exhaustive 4 cuts, builder decline / short cycle / limit / exact [0, 25224, 136, 4158]
+full 32 cuts, builder decline / short cycle / limit / exact [2075, 3580, 231, 172]
+354216 exact range forests
+N2 uncovered, disconnected, exact [29695, 2999, 4342], N1 statistics, output and geometry
+106500 exact branch partitions
+9414 optimal rank partitions
+exact 59036
+exact 59036
+Counter({False: 16841, True: 12677})
+Counter({(False, False, False): 16841, (False, True, False): 16841, (True, False, False): 16841, (True, True, False): 16841, (False, False, True): 12677, (False, True, True): 12677, (True, False, True): 12677, (True, True, True): 12677})
+59036 comparisons
+118072 small comparisons
+177108 comparisons
+88554 comparisons
+118072 comparisons
+147590 comparisons
+88554 direct edge comparisons
+88554 multiscale comparisons
+118072 sparse move comparisons
+118072 gapped comparisons
+354216 ordered subset comparisons, 3063 p=0 primary-shape declines
+354216 fringe comparisons
+88554 start schedules
+[80506, 8048] fallback / exact
+88554 ordered range forests
+118072 exact prediction forests
+106500 thresholded cut sets
+73347 exact lifted partitions and outcomes
+95837 arbitrary sets of successes with fixed core identities
+1451162 strictly smaller partitions rejected
+two runs, primitive rotation by two, n 5 groups 5
+two runs, primitive rotation by two, n 7 groups 7
+two runs, primitive rotation by two, n 19 groups 19
+two runs, primitive rotation by two, n 101 groups 101
+two runs, primitive rotation by two, n 1001 groups 1001

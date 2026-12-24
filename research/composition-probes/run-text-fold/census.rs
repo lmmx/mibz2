@@ -188,8 +188,12 @@ fn main() {
         .unwrap();
     let mut id = 0;
     let mut selected = 0;
+    let admissions = args.get(3).is_some_and(|s| s == "admission");
+    let crc_only = args.get(3).is_some_and(|s| s == "crc-only");
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "fringe") {
+    if admissions || crc_only {
+        println!("id,open,n,out,period,records,r,m,crc,marked");
+    } else if args.get(3).is_some_and(|x| x == "fringe") {
         fringe::header()
     } else if args.get(3).is_some_and(|x| x == "subsets") {
         subsets::header()
@@ -237,6 +241,11 @@ fn main() {
             }
             Item::Block(block) => block,
         };
+        if crc_only {
+            println!("{id},0,0,0,0,0,0,0,{},{}", block.crc, block.orig_ptr);
+            id += 1;
+            continue;
+        }
         mtf::mtf(&block, &mut ll, &mut freq, k).unwrap();
         let n = ll.len();
         let mark = block.orig_ptr as usize;
@@ -263,7 +272,17 @@ fn main() {
         if primary && open || !primary && n >= 800000 {
             selected += 1
         }
-        if (primary
+        if admissions {
+            let (period, out) = control(&ll, mark, block.crc, k);
+            let price = open && period == n && (mode != "large" || n >= 800000);
+            println!(
+                "{id},{},{n},{out},{period},{rec},{},{m},{},{}",
+                u8::from(price),
+                r.len(),
+                block.crc,
+                block.orig_ptr
+            );
+        } else if (primary
             && (mode == "test" && (!open || selected > 117)
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
@@ -310,9 +329,14 @@ fn main() {
             }
         }
         id += 1;
-        if (!primary && selected == 100) || (mode == "train" && selected == 117) {
+        if (!primary && (!admissions || mode == "large") && selected == 100)
+            || (mode == "train" && selected == 117)
+        {
             break;
         }
+    }
+    if crc_only || (admissions && mode == "all") {
+        return;
     }
     if mode == "test" {
         assert_eq!((id, selected), (431, 233))

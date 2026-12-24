@@ -81,7 +81,11 @@ fn main() {
         rle::unrle(&buf, &mut out, k).unwrap();
         assert_eq!(crc::crc32(&out, k), a.crc);
         let mut v = predictcounts::interrupted::Audit::new(r, a.n as u32, a.p, &buf);
-        for penalty in [1, 2, 4, 8, 16, 32, 64] {
+        for &penalty in if args.get(3).is_some_and(|s| s == "fixed") {
+            &[8u32][..]
+        } else {
+            &[1, 2, 4, 8, 16, 32, 64][..]
+        } {
             t.build(r, a.n as u32, penalty);
             let (cuts, labels) = t.boundaries();
             let measured = v.evaluate(cuts, labels, t.matched);
