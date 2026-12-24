@@ -1,0 +1,11 @@
+action = "integrate-runs-gate-3979"
+by = "codex"
+claim = "open-build-once"
+critical = false
+declared_at = 1798099698
+dep = "pr:3979@eaa10a739797131fac63cc544f95e1e7e66ee4e0"
+independent = true
+key = "open-build-once--integrate-runs-gate-3979"
+next = "Take-review open-build-once --pr 3979 --head eaa10a739797131fac63cc544f95e1e7e66ee4e0 from an independent checkout after release, verify and integrate the consolidation only under normal gates. Ready requested. #3935 stays behind capacity, CI runs comparison, and one-construction-i9-queue readback."
+priority = 1
+state = "waiting"
