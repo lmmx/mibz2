@@ -11,4 +11,4 @@ question = "Can an exact online tour from origPtr that discovers each band of th
 draws_on = ["552d93e693ba3af6d21c331f1ba16c41e2e50ef6:research/explorations/synth-operation-holes"]
 checkpoint = "claude/project-thread-ac5ahx"
 base = "371555799c7d587f57388020af37941104d6e313"
-released = false
+released = true
