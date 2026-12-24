@@ -25,10 +25,14 @@ evidence: bench/test_ab_validation_keys.py; .github/ci_scope.py --self-test; Act
 | an unknown file in `bench/` | 18 of 18 | 17 of 17 | yes | yes |
 | `experiment_lifecycle.py` | 0 of 18 | 17 of 17 | no | no |
 
+**What review changed** (#4023, review 6496775369, NOT FIT at 280c7a18): the first version exempted `git rev-parse`, `rev-list` and `cat-file -e` whatever they were asked. But an object's name, or whether it exists, tells of the content: `git rev-parse -q --verify HEAD:bench/release-scaling/0.6.0` would have stored a pass that the next commit falsified. No live validator does it. A git command is now judged only when its subcommand and all its options are on a short list, names below a listed directory or relative to another match, and a link to or rename of a directory that holds an unread path counts. All 18 traces give the same answer as before.
+
 **Compatibility:** admission runs master's reader on the pin's own inputs file. A pin without the list keeps its key: every manifest on the last 22 master commits (17 pins, 306 recipe keys) is still admitted.
 
 **Caveats:**
 - Merging this moves every key once. It should not land while a release's History pins are waiting for their validation.
+- A new file in `frontier/tools/` now moves every key, though only two validators list that directory. That happened 5 times in the last 14 days, so it is hashed for all and not declared for each.
+- The trace follows programs. One that reads git objects without running `git`, or asks a daemon to, is not seen.
 - A validator that starts to read an unread path only in the physical run is not seen, as before: the key covers validation.
 
 **What's next:** the largest remaining cause is the key's Justfile preamble, which hashes every recipe's variables: it alone moved nearly every key in 4 of the last 20 master commits that moved any. #3862 narrows it, but changes the key of existing pins, whose manifests would then be refused. It needs the same per-pin switch. Rows whose bundles have been read also keep their recipes live, and each costs a leg.

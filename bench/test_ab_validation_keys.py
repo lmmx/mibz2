@@ -336,12 +336,25 @@ class Keys(unittest.TestCase):
             ("printf -- '--- a/bench/chain.toml\\n+++ b/bench/chain.toml\\n@@ -1 +1 @@\\n-armed = 1\\n+x\\n' | git apply --check",
              ["bench/chain.toml"]),
             ("git -c alias.x='!cat bench/chain.toml' x", self.UNREAD),
+            # found in review: each passed, and stored a pass, where the next commit's run would fail
+            ("! git rev-parse -q --verify HEAD:bench/records/0.2/meta.json", ["bench/records"]),
+            (f'test "$(git rev-parse HEAD:bench/chain.toml)" = "$(git rev-parse {pin}:bench/chain.toml)"', ["bench/chain.toml"]),
+            ("! git cat-file -e HEAD:bench/records/0.2/meta.json", ["bench/records"]),
+            (f"git -C bench diff --quiet {pin} HEAD -- records/0.1/meta.json", ["bench/records"]),
+            ("cd bench && python3 -c \"import os; os.access('records/0.2/meta.json', 0)\"", ["bench/records"]),
+            ('ln -s "$PWD/bench" L; stat L/chain.toml; rm L', self.UNREAD[:2]),
+            ("ln -s ../bench research/L; stat research/L/chain.toml; rm research/L", self.UNREAD[:2]),
+            ("cd research && ln -s .. L && cat L/bench/chain.toml; rm L", self.UNREAD),
+            ("mv bench b; cat b/chain.toml; mv b bench", self.UNREAD[:2]),
+            ("git grep -q -f bench/chain.toml HEAD -- src", self.UNREAD),
+            ("GIT_EXTERNAL_DIFF='cat bench/chain.toml #' git diff HEAD~1 -- research/a", ["bench/chain.toml"]),
         ):
             with self.subTest(script=script):
                 leg = self.leg_of(script)
                 self.assertEqual((leg["status"], [u for u in leg["uncovered"] if u in self.UNREAD]), ("uncovered", wrong))
         for script in (
-            "ls bench", "cat bench/records.py", "git status --porcelain", "git show HEAD:bench/records.py",
+            "ls bench", "cat bench/records.py", "git status --porcelain", "git rev-parse HEAD:src HEAD",
+            "ln -s ../src research/L; ls research/L; rm research/L", "touch x; mv x y; rm y", "git show HEAD:bench/records.py",
             f"git worktree add -q --detach {copy}5 {pin}; cat {copy}5/bench/chain.toml",  # another, fixed commit
             f"git worktree add -q --detach {copy}6 $(git rev-parse HEAD); cat {copy}6/bench/records.py",
             f"git archive {pin} bench | tar -t > /dev/null",
@@ -374,6 +387,25 @@ class Keys(unittest.TestCase):
             ("worktree remove --force /x", set()), ("ls-files", every),
             (f"archive {other} src bench", set()), (f"archive {head} src", every), ("archive master", every),
             (f"show {other} {head}", every), (f"log {other}", every), (f"ls-tree -r {other}", set()),
+            # an object's name, or whether it exists, tells of the content
+            ("rev-parse HEAD:bench/chain.toml", {"bench/chain.toml"}), ("rev-parse HEAD:src", set()),
+            ("rev-parse HEAD^{tree}", every), ("rev-parse HEAD:", every), ("rev-parse HEAD:bench", {"bench/chain.toml", "bench/records"}),
+            ("rev-parse -q --verify refs/tags/v0.5.36^{commit}", set()), ("rev-parse --stdin", every),
+            ("cat-file -e HEAD:bench/records/0.2/x", {"bench/records"}), (f"cat-file -e {other}", every),
+            ("cat-file -p HEAD:src/lib.rs", set()), ("cat-file -p HEAD", every), ("cat-file --batch-check", every),
+            ("rev-list -1 HEAD -- bench/chain.toml", {"bench/chain.toml"}), ("rev-list -1 HEAD bench/chain.toml", {"bench/chain.toml"}),
+            ("rev-list -1 HEAD ben*", every), ("rev-list --objects HEAD", every), ("rev-list --count HEAD", set()),
+            ("merge-base --is-ancestor HEAD origin/master", set()),
+            ("config --blob=HEAD:bench/chain.toml -l", every), ("config --blob HEAD:bench/chain.toml -l", every),
+            ("apply --cached --check /p", every), ("apply --check /p", set()), ("update-index --add bench/x", every),
+            # names that are not in their shortest form, or start below the root
+            ("diff --quiet HEAD -- bench/.", {"bench/chain.toml", "bench/records"}),
+            ("diff --quiet HEAD -- bench//chain.toml", {"bench/chain.toml"}), ("diff --quiet HEAD -- bench/./chain.toml", {"bench/chain.toml"}),
+            ("-C bench diff --quiet HEAD -- records/0.1/meta.json", {"bench/records"}),
+            ("-C research diff --quiet HEAD -- other", {"research/other/page.json"}),
+            ("-C bench/records diff --quiet HEAD -- 0.1", {"bench/records"}), ("-C bench/records status", {"bench/records"}),
+            ("grep -f bench/chain.toml HEAD -- src", every), ("grep -q armed HEAD -- src", set()),
+            ("-c diff.external=x diff HEAD -- src", every), ("-c user.name=x diff HEAD -- src", set()), ("--exec-path=/x status", every),
             ("archive -o v1.2 HEAD", every), ("archive --format=tar v1.2.3 bench", set()), ("clone . /x", every), ("stash", every), ("unheard-of", every),
         ):
             self.assertEqual(ci._git_touches(command.split(), head, self.UNREAD), touched, command)

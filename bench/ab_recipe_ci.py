@@ -489,45 +489,83 @@ def _strace_reads(log, root):
     return reads, builds
 
 
-# Git commands that take no file's content from a commit. What they open themselves (a patched file,
-# `config -f`) is traced as for any program, except in the two that look at every file: they compare
-# the checkout with its own commit, which CI validates clean.
-GIT_NO_CONTENT = ("rev-parse", "rev-list", "merge-base", "fetch", "ls-remote", "remote", "config",
-                  "init", "apply", "--version")
-GIT_STATE = ("status", "update-index")
+# The git commands and options that _git_touches can judge; with any other, a command counts as reading
+# everything. First those that take nothing from a commit but its history: what they open themselves
+# (a patch, `config -f`) is traced as for any program. Then those whose own reads are not looked at:
+# `status` and `update-index --refresh` compare the checkout with its own commit, which CI validates clean.
+GIT_TRACED = {
+    "rev-parse": "-q --quiet --verify --short --abbrev-ref --show-toplevel --git-dir --git-common-dir --path-format",
+    "rev-list": "-1 -n --max-count --count --first-parent --parents --reverse --no-merges",
+    "merge-base": "--all --is-ancestor", "apply": "--check -q --quiet -R --reverse -p0 -p1 --recount",
+    "config": "-f --file -l --list -z --get --get-all --get-regexp --get-urlmatch --bool --int --type --global --local",
+    "fetch": None, "ls-remote": None, "remote": None, "init": None, "--version": None,
+}
+GIT_UNSEEN = {
+    "status": None, "update-index": "-q --refresh --really-refresh", "cat-file": "-e -p -s -t",
+    "diff": "--quiet --exit-code --name-only --name-status --stat --no-renames -z", "show": "-q --quiet --format",
+    "grep": "-q -l -n -c -i -w -E -F", "ls-files": "-z", "ls-tree": "-r -t -z --name-only", "archive": "--format --prefix",
+    "checkout": "-q --quiet --detach", "worktree": "-q --quiet --detach --force",
+}
 _FROZEN = re.compile(r"(?:[0-9a-f]{40}|(?:v|py-)[0-9]+(?:\.[0-9]+)+)(?:\^\{commit\})?")
 _PLAIN = re.compile(r"\.?[A-Za-z0-9_][A-Za-z0-9_./-]*")
+_CONFIG = re.compile(r"(?:user|advice|safe|init|gc)\.|core\.quotepath=")
 
 
 def _git_command(args):
-    """(subcommand, its arguments), the options before it left out."""
-    args = list(args)
+    """(subcommand, its arguments, the directories of -C), or subcommand None after an option that
+    could run or read something else."""
+    args, into = list(args), []
     while args and args[0].startswith("-") and args[0] != "--version":
-        args = args[2:] if args[0] in ("-C", "-c") else args[1:]
-    return (args[0], args[1:]) if args else ("--version", [])
+        option = args.pop(0)
+        if option == "-C" and args:
+            into.append(args.pop(0))
+        elif not (option == "-c" and args and _CONFIG.match(args.pop(0))) and option != "--no-pager":
+            return None, [], into
+    return (args[0], args[1:], into) if args else ("--version", [], into)
+
+
+def _at_or_below(name, path):
+    """Whether `name`, relative to a directory unknown, could be `path` or lie in it."""
+    name, path = name.split("/"), path.split("/")
+    return any(name[:len(path) - i] == path[i:] for i in range(len(path)))
+
+
+def _could_hold(name, path):
+    """The same for a directory that `path` lies in."""
+    return f"/{name}/" in f"/{path}/"
 
 
 def _git_touches(args, head, unread):
-    """The `unread` paths a git command could have read from the commit: every one, unless its
-    arguments show otherwise. Git reads objects, not files, so strace cannot say."""
-    sub, args = _git_command(args)
-    if sub in GIT_NO_CONTENT + GIT_STATE or (sub == "cat-file" and "-e" in args) or (sub == "worktree" and args[:1] != ["add"]):
-        return set()
+    """The `unread` paths whose content or existence a git command could have taken from the commit:
+    every one, unless its arguments show otherwise. Git reads objects, not files, so strace cannot say."""
+    every = set(unread)
+    sub, args, into = _git_command(args)
+    known = {**GIT_TRACED, **GIT_UNSEEN}
     cut = args.index("--") if "--" in args else len(args)
-    words, paths = [a for a in args[:cut] if not a.startswith("-")], args[cut + 1:]
-    named = paths + [w.split(":", 1)[1] for w in words if ":" in w]
-    if named and (paths or all(":" in w for w in words)) and all(_PLAIN.fullmatch(n) and ".." not in n for n in named):
-        named = [n.rstrip("/") for n in named]  # from the root, or from any directory below it
-        return {u for u in unread if _within(u, named) or any(_within(n, [u]) or f"/{u}/".endswith(f"/{n}/") for n in named)}
+    options, words, paths = [a for a in args[:cut] if a.startswith("-")], [a for a in args[:cut] if not a.startswith("-")], args[cut + 1:]
+    if sub not in known or known[sub] is not None and not {o.split("=", 1)[0] for o in options} <= set(known[sub].split()):
+        return every
+    inside = {u for u in unread for d in into if _at_or_below(os.path.normpath(d), u)}
+    if known[sub] is None or sub in ("apply", "config", "update-index") or (sub == "worktree" and words[:1] != ["add"]):
+        return inside
+    # a path is named after `--`, as REV:path, or by a word that could be one
+    history = sub in ("rev-parse", "rev-list", "merge-base") or (sub == "cat-file" and "-e" in options)
+    names = paths + [w.split(":", 1)[1] for w in words if ":" in w]
+    if history and any(re.search(r"[*?[]|\{(?!commit\})", w) for w in words):  # a pattern; the tree
+        return every
+    if sub == "cat-file" and history and not all(":" in w or w.endswith("^{commit}") for w in words):
+        return every
+    if history or (names and (paths or all(":" in w for w in words))):
+        if not all(_PLAIN.fullmatch(n) and ".." not in n for n in names):
+            return every
+        names = [os.path.normpath(n) for n in names + [w for w in words if ":" not in w]]
+        return inside | {u for u in unread for n in names if _at_or_below(n, u) or _could_hold(n, u)}
     # the tree of a commit fixed by name, which is not the one validated
     tree = {"worktree": words[2:3] if len(words) == 3 else [], "show": words if len(words) == 1 else [],
             "archive": words[:1], "ls-tree": words[:1]}.get(sub)
-    plain = {"-q", "--quiet", "--detach", "-r", "-t", "-z", "--name-only"}  # no option takes a word as its value
-    if any(a.startswith("-") and a not in plain and "=" not in a for a in args):
-        tree = []
     if tree and _FROZEN.fullmatch(tree[0]) and not tree[0].startswith(head):
-        return set()
-    return set(unread)
+        return inside
+    return every
 
 
 def _checkout_of(args, head):
@@ -540,20 +578,23 @@ def _checkout_of(args, head):
 
 def _unread_touches(log, root, head, unread):
     """The `unread` paths that a traced run opened, listed, ran or looked for, found or not, or that a
-    git command it ran could have read. That is judged by its arguments, for it and its children.
-    A worktree it made of the same commit counts as the checkout does."""
+    git command it ran could have read. That is judged by its arguments, for it and the git it runs.
+    A worktree it made of the same commit counts as the checkout does. A link that it made to a
+    directory that holds one, or a new name for that directory, counts as touching it."""
     roots, lines = [os.path.realpath(root)], Path(log).read_text(errors="replace").splitlines()
-    parent, git, unseen, touched = {}, set(), set(), set()
+    parent, traced, unseen, other, touched = {}, set(), set(), set(), set()
     for line in lines:  # first: a child can run before the line that names it
         born = re.match(r"^(\d+)\s+(?:<\.\.\. )?(?:clone3?|v?fork)\b.* = (\d+)$", line)
         if born:
             parent[born.group(2)] = born.group(1)
 
-    def below(pid, ancestors):
+    def below(pid, ancestors, until=()):
         seen = set()
         while pid is not None and pid not in seen:
             if pid in ancestors:
                 return True
+            if pid in until:
+                return False
             seen.add(pid)
             pid = parent.get(pid)
         return False
@@ -564,29 +605,43 @@ def _unread_touches(log, root, head, unread):
             continue
         pid, call, dirfd, path, rest = found.groups()
         path = path.encode().decode("unicode_escape", "ignore")
-        if call.startswith("mkdir") or below(pid, unseen):
-            continue
-        if call == "execve" and Path(path).name == "git" and " = -1 " not in line:
-            if below(pid, git):
+        if call == "execve" and " = -1 " not in line:
+            if Path(path).name != "git":
+                other.add(pid)  # a program that git ran is judged like any other
+            elif below(pid, unseen, other) or below(pid, traced):
                 continue
-            git.add(pid)
-            args = re.findall(r'"((?:[^"\\]|\\.)*)"', rest.split("], ", 1)[0])[1:]
-            cut_short = "..." in re.sub(r'"(?:[^"\\]|\\.)*"', "", rest.split("], ", 1)[0] + "]")
-            if _git_command(args)[0] not in GIT_NO_CONTENT:
-                unseen.add(pid)
-            made = None if cut_short else _checkout_of(args, head)
-            if made:
-                roots.append(os.path.realpath(made))
             else:
-                touched |= set(unread) if cut_short else _git_touches(args, head, unread)
+                argv = rest.split("], ", 1)[0]
+                args = re.findall(r'"((?:[^"\\]|\\.)*)"', argv)[1:]
+                cut_short = "..." in re.sub(r'"(?:[^"\\]|\\.)*"', "", argv + "]")
+                (traced if _git_command(args)[0] in GIT_TRACED else unseen).add(pid)
+                made = None if cut_short else _checkout_of(args, head)
+                if made:
+                    roots.append(os.path.realpath(made))
+                    continue
+                could = set(unread) if cut_short else _git_touches(args, head, unread)
+                if could:
+                    print(f"could read an unread path: git {' '.join(args)}", file=sys.stderr)
+                touched |= could
+                continue
+        if call.startswith("mkdir") or below(pid, unseen, other):
             continue
+        moves = call.startswith(("symlink", "rename"))
+        if call.startswith("symlink") and not os.path.isabs(path):  # relative to where the link is
+            link = re.match(r', (?:(?:AT_FDCWD|\d+)<([^>]*)>, )?"((?:[^"\\]|\\.)*)"', rest)
+            at = os.path.join(link.group(1) or "", link.group(2)) if link else ""
+            dirfd = os.path.dirname(at) if os.path.isabs(at) else None
         if not os.path.isabs(path) and dirfd is None:  # relative to a directory the log does not give
-            tail = os.path.normpath(path)
-            touched |= {u for u in unread if _within(tail, [u]) or f"/{u}/".endswith(f"/{tail}/")}
+            tail = re.sub(r"^(?:\.\.(?:/|$))+", "", os.path.normpath(path))
+            touched |= {u for u in unread if _at_or_below(tail, u)
+                        or moves and (tail in ("", ".") or _could_hold(tail, u))}
             continue
         seen = [os.path.realpath(path if os.path.isabs(path) else os.path.join(dirfd, path))]
         seen += re.findall(r" = \d+<(/[^>]*)>$", line)  # what it opened, by a link that may be gone since
-        touched |= {u for u in unread for at in seen if _within(at, [os.path.join(top, u) for top in roots])}
+        for u in unread:
+            places = [os.path.join(top, u) for top in roots]
+            if any(_within(at, places) or moves and any(_within(place, [at]) for place in places) for at in seen):
+                touched.add(u)
     return touched
 
 
