@@ -90,7 +90,7 @@ pub fn main() {
     }
     let (mut r, mut out) = (Runs::default(), Vec::new());
     let taken: Vec<&CompactSymbols> = narrow.iter().copied().filter(|b| ranks::try_arm(0, b, &mut r, &mut out).is_some()).collect();
-    println!("blocks {} finished {finished} taken {} damaged {damaged} finished {ok}: exact", all.len(), taken.len());
+    println!("blocks {} compared {} finished {finished} taken {} damaged {damaged} finished {ok}: exact", all.len(), narrow.len(), taken.len());
     if taken.is_empty() || rounds == 0 {
         return;
     }

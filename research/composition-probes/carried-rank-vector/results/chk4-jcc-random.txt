@@ -1,0 +1,1 @@
+blocks 15 compared 0 finished 0 taken 0 damaged 600 finished 0: exact
