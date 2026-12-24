@@ -2,8 +2,8 @@
 
 **Result.** On `decode_parallel`'s fresh-output route, the MTF front now queues Open's retained ranks and
 lists its strips directly. The run records and the whole of Pass 1 are gone. On a 4-core VM the call is 7 to 10% shorter
-on Wikidata and on held-out Wikidata chunks, in both code layouts. Output is exact. It
-is off by default (`front-ranks`), and its i9 run is a small gain (section 8).
+on Wikidata and on held-out Wikidata chunks, in both code layouts. Output is exact. Its
+first i9 run is a small gain (section 8). #3940 puts it on by default (`front-ranks`), which a second i9 run decides (section 9).
 
 Files, frozen rule and raw results:
 [research/composition-probes/program-retained-ranks](../../research/composition-probes/program-retained-ranks/README.md).
@@ -129,3 +129,12 @@ two together and timed Wikidata x8, 1.68 GB, on the VM: the new front takes 0.98
 This explanation came after the verdict and does not change it. The rule says to compose first, so the next i9 run
 of this front should sit on top of #3628. I should have checked the deciding input against the route's limit before
 freezing a prediction for it.
+
+## 9. Composed, and put forward as a default (24 December)
+
+On top of #3628 the call takes 0.941 [0.922, 0.961] of the time on 1,832 distinct blocks (1.4 GB out, VM, 4 workers). #3925 and
+#3936 supply the same `ret_start` table, so their 2% is already in that figure. #3925's AVX2 wiring is separate, and on top of this
+front no whole call shows it, so it is left out. `records` and `random` run the same instructions with and without the front.
+
+The loop now runs under Miri, which section 6 lists as not done. `bench-front-ranks-adopt-i9` decides the default; its rule is in
+[adopt/README.md](../../research/composition-probes/program-retained-ranks/adopt/README.md), frozen before its data.
