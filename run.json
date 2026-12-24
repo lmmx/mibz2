@@ -5,11 +5,11 @@
   "custodian": "e5c7e2720d442b01",
   "custody_deadline": "2026-12-24T09:42:10Z",
   "mode": "swarm",
-  "reason": "pref swarm (Huffman-MTF boundary), owner bound 2, both started, no refill; one-off scheduled tasks. Peer 1: STOP verdict pushed as PR 3978, awaiting CI, hold decoder-composition--flush-bitmap-handoff live. Peer 2: isolated, choosing its own mechanism; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm (Huffman-MTF boundary), owner bound 2, both started, no refill; one-off scheduled tasks. Peer 1: STOP verdict in PR 3978, waiting on queued CI, hold decoder-composition--flush-bitmap-handoff live. Peer 2: isolated, self-selected and holding decoder-composition--carried-rank-vector, measuring; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:42:10Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:09:59Z"
+  "updated_at": "2026-12-24T08:26:03Z"
 }
