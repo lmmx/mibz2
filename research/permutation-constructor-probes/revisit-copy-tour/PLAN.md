@@ -51,3 +51,35 @@ rank-to-band map, copy-source locality or lane duplication.
 ## Budget
 
 Census and bound: 2 hours of one session. No i9 time, no `src/` change.
+
+## Stage 1 result (appended after the census, before any timing)
+
+`census.tsv`, all 233 blocks; totals reproduce the cost map's n 209,697,662, m 26,567,581, strips
+755,021 and LONG visits 1,708,133. `B_ret` 14,353,363 and `S_strip` 68,601,838, so
+`H_min` = 82,955,201. The simulated single-lane tour makes 14,353,363 first visits and walks
+68,631,147 strip rows after them, which meets the bound.
+
+At 0.51 ns, `H_min` costs 42.31 ms against 62.35 allowed. **Stage 1 does not stop it.** At the
+10T chase floor (0.93 ns) it would be 77.15 ms, and at the measured `par_fused` chase price
+(1.433 ns) 118.9 ms, but the frozen rule names 0.51 ns.
+
+## Stage 2 (registered here, before any body is timed)
+
+Build the online tour as an exact single-lane safe-Rust body that reads only the last column and
+`origPtr`. It keeps its own run records in F order, finds a row's run piece by a rank over a
+bitmap of piece starts, finds a strip row's known class by the nearest class start at or below
+it within its strip, and records every new class's extent by intersecting piece bounds after the
+walk. Revisits copy earlier output and resume at the recorded exit plus the rank offset. Its
+output must equal the block's text on all 233 blocks.
+
+Time, on this 4-vCPU VM, one core, interleaved paired rounds (one warm-up, then 9 rounds):
+
+- `t_body`: the body on the 233 last columns, output included.
+- `t_open`: mibz2's own single-thread decode of the same 233 blocks, minus `t_front`, the
+  scanner plus MTF on the same blocks (both timed in the same rounds).
+
+Projected body cost = (t_body / (t_open - t_front)) x 195.25 ms, the `par_fused` x1 inverse
+(Pass 1 through spell+check, `holes.py`). The body replaces the whole inverse, so it must save at
+least the bar: **STOP** if the median projection exceeds 195.25 - 8.05 = 187.20 ms. One rescue
+allowed, registered here before it is timed. This transfers a VM ratio to i9 prices, as #4010 did;
+it is a screen, not an i9 measurement.
