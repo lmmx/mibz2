@@ -5,11 +5,11 @@
   "custodian": "57aa4aaeb29817d2",
   "custody_deadline": "2026-12-24T14:39:29Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, no refill; preference: genuinely different exact BWT inversion constructions from run structure (not Open/BM8 tuning). Project-thread runtime: peers launched by one poke-only fresh-session scheduled task (precedent a7b291, owner rule 07:32Z). Peer 1 started 12:40Z: fresh context, own checkout/branch, identical prompt verified; claim and push pending before admitting 2 and 3.",
+  "reason": "pref swarm, owner bound 3 reached, no refill; preference: genuinely different exact BWT inversion constructions from run structure. Peer 1 preflight passed 13:13Z: fresh context and checkout, identical prompt, own atomic hold decoder-composition--prefix-group-decoder, frozen PLAN pushed at 31063aa2. Peers 2 and 3 started 13:14Z from the same poke-only fresh-session task, then disabled (cannot fire again). CI-hold note relayed for the 0.5.36 History priority. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-24T12:39:29Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-24T12:41:52Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-24T13:15:12Z"
 }
