@@ -30,10 +30,10 @@
     "research/composition-probes/seq-rank-settle/score.py": "5af3d8e5a1f09bd9677153920ad42d6d1d802d3672f3c4d75cdd3437e6bdff8f",
     "research/composition-probes/seq-rank-settle/results/inputs.sha256": "146899becfa9c07ef99a3313afc046f33e259a447d7dda36c130754efc492572",
     "research/composition-probes/seq-rank-settle/i9/driver.py": "5467988813e50d8ab507231b8f00aca76414c53f339a4e4bb39a6b20a3cf4aff",
-    "research/composition-probes/seq-rank-settle/i9/prepare.py": "33e27de82a2b10b958c9496f6842610ce5cdb93ddae210ba380db29d3f6be8fb",
+    "research/composition-probes/seq-rank-settle/i9/prepare.py": "d7c8828030c3083d73665669eb81f32f44fec66457ebd9aace69a8091021e60f",
     "research/composition-probes/seq-rank-settle/i9/child.sh": "b232bef521691d15b505879e08a17917d77703cd4cefce2d36957867dc7c4946",
     "research/composition-probes/seq-rank-settle/i9/readback.py": "54b68055bdff6014277f3fe8285da21b4fc7ae8c7e2c8c4bf8d93233f05c0a5b",
-    "research/composition-probes/seq-rank-settle/i9/validate.py": "b2b4c7b5ce8764b5bea9028129f041ffb69e13e5024aeb1f1fa673394c61f942",
+    "research/composition-probes/seq-rank-settle/i9/validate.py": "072908e8d6d50b2438fea1195ea413b10f9fd8614b6147b20c395257a21c924e",
     "bench/wikidata_distinct.py": "7a3a586f1c9830c19a0e29494a9da6615b0a1d91c6a12bf041eb3ebaf13d9bbc",
     "bench/wikidata-distinct.json": "97ca206fcbdd5fb99f7c8e5037355893f782755ff51d6f8cce050ca3d14dc1b6"
   },

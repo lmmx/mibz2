@@ -98,7 +98,8 @@ review. Do not run in the exploratory lane or use a partial batch.
 
 `just validate-bench-seq-rank-settle-i9` replays the VM scores, verifies
 source and input descriptors, checks synthetic verdicts and failure cases,
-builds both layouts, disassembles and validates the actual `ab` invocations
+builds both layouts, generates and checks the six guards from the finished
+cache, disassembles and validates the actual `ab` invocations
 without a timed run. The ordinary exact-pin workstation process requires
 a live validation row in the candidate branch's own queue, successful
 recipe validation at that head, independent review there, and an authorised
@@ -127,3 +128,15 @@ A temporary synthetic bundle exercised the reader end to end. It accepted
 the complete grid and refused a different pin, a different plan, a damaged
 batch, mismatched output hashes and different executable facts across batches.
 No synthetic observation is saved as a measurement.
+
+### Cache correction before dispatch
+
+The first full cold preparation after the dry build exposed a move of the
+temporary cache. The stock `ab gen` starts Git in the absolute Cargo source
+directory embedded at compile time. That directory had disappeared after
+the move. A preparation check using the live, unmoved compiler tree had
+succeeded. The build now uses its final directory throughout, records that
+directory on completion and rejects an incomplete or relocated cache. Dry
+validation regenerates the guards using the published build. The compressed
+digests, code under test, scoring rules and budget are unchanged. This
+correction precedes any workstation request.

@@ -3,8 +3,9 @@
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
-from prepare import HERE, PLAN, ROOT, cache_dir, check_sources, digest, prepared
+from prepare import HERE, PLAN, ROOT, cache_dir, check_sources, digest, generate_guards, prepared
 from readback import compare, coop, measure, verify_code
 
 
@@ -81,6 +82,10 @@ def validate(build=True):
         meta = prepared(work, plan, False)
         verify_code(meta)
         print(meta["disassembly"])
+        # Use the *published* build here. A pre-publication call works even
+        # if the eventual cache directory would invalidate the embedded path.
+        with tempfile.TemporaryDirectory(dir=work) as name:
+            generate_guards(work, Path(name))
         m = plan["measure"]
         for index in range(plan["batches"]):
             rounds = measure.batch_rounds(plan, index)

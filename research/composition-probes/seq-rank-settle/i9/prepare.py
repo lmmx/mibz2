@@ -14,6 +14,7 @@ PROBE = HERE.parent
 ROOT = PROBE.parents[2]
 PLAN = ROOT / "bench/cooperative/bench-seq-rank-settle-i9.json"
 DATA = "21f17ee6f953542e4b5af5fb3642739f47c90245"
+TEXT = "88178376434fea67bcdb08db1eecc4f73f2ed1f6"
 PREFIX = Path("prefix/wikidata-20261214")
 CARGO = ["cargo", "build", "--locked", "--release", "-j2"]
 JCC = "-C llvm-args=-x86-branches-within-32B-boundaries"
@@ -100,6 +101,20 @@ def warm_cache(work):
     )
 
 
+def generate_guards(work, dest):
+    """Exercise ab's actual pinned-tree reader and check all six scale-16 files."""
+    fetch(TEXT)
+    exe = work / "base-default/release/examples/ab"
+    # ab runs git -C env!("CARGO_MANIFEST_DIR"). Let git see the enclosing
+    # repository even on a workstation where target/ is a separate mount.
+    repo = os.fsdecode(git("rev-parse", "--absolute-git-dir").strip())
+    checked([exe, "gen", dest, "16"], ROOT, GIT_DIR=repo)
+    for name in ("text", "records", "random", "onebyte", "pattern", "runs"):
+        sha = (HERE / "inputs" / f"{name}.sha256").read_text().strip()
+        if digest(dest / f"{name}.bz2") != sha:
+            raise ValueError(f"unexpected generated guard: {name}")
+
+
 def prepare_inputs(work):
     """Generate the pinned scale-16 files and distinct stream once, outside the children."""
     out = work / "in"
@@ -107,7 +122,7 @@ def prepare_inputs(work):
     if not out.exists():
         with tempfile.TemporaryDirectory(dir=work) as name:
             t = Path(name)
-            checked([exe / "ab", "gen", t, "16"], ROOT)
+            generate_guards(work, t)
             prefix = ROOT / PREFIX
             if not prefix.is_dir():
                 fetch(DATA)
@@ -172,14 +187,18 @@ def prepared(work, plan, data):
     """Refuse a stale executable instead of rebuilding it between arms."""
     check_sources(plan)
     if not work.exists():
-        work.parent.mkdir(parents=True, exist_ok=True)
-        temp = Path(tempfile.mkdtemp(dir=work.parent))
+        # The stock generator embeds its absolute Cargo source directory.
+        # Moving the completed build would break ab gen on the first batch.
+        work.mkdir(parents=True)
         try:
-            warm_cache(temp)
-            temp.rename(work)
-        finally:
-            if temp.exists():
-                shutil.rmtree(temp)
+            warm_cache(work)
+            (work / "build-root").write_bytes(os.fsencode(work.resolve()))
+        except BaseException:
+            shutil.rmtree(work)
+            raise
+    # Published last. An interrupted or relocated build is never reused.
+    if (work / "build-root").read_bytes() != os.fsencode(work.resolve()):
+        raise ValueError("build cache moved")
     files = json.loads((work / "artifacts.json").read_text())
     wanted = {
         f"{v}-{layout}/release/examples/ab"
