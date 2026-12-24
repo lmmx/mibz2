@@ -5,11 +5,11 @@
   "custodian": "d31bae46888d9ce5",
   "custody_deadline": "2026-12-24T09:24:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3, all started, no refill; three distinct self-chosen holds: huff-run-end-rewind (STOP on held-out blocks, PR #3971 awaiting checks, author merges), selector-shuffle-front, huff-stride-table; native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3, all started, no refill; all three mechanisms STOP, no production change: huff-run-end-rewind #3971 (now conflicts with master), selector-shuffle-front #3984, huff-stride-table #3977; authors integrate their own records, holds still live; native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T07:24:10Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 3,
-  "updated_at": "2026-12-24T07:55:04Z"
+  "updated_at": "2026-12-24T08:12:02Z"
 }
