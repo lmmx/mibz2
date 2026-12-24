@@ -1,0 +1,195 @@
+# Which coordinates are actually available?
+
+Let the last column be L, zero-based, with length n and valid mark p.
+Stable LF maps row i to C[L[i]] plus the number of earlier copies of
+L[i]. Write P for its inverse. The reference output before RLE1 is
+
+    x[0] = p
+    x[i+1] = P(x[i])
+    b[i] = L[x[i+1]]        (0 ≤ i < n).
+
+This definition also covers a column which no single cyclic text could
+produce. [Kempa, §5.1](https://arxiv.org/pdf/1712.04886) samples LF from
+a unique sentinel and builds SA and ISA support. Here we only need
+the rows in *time order*. Use the inverse translation on each image of
+an L-run. It emits the run byte. One query at x[jt] supplies x[(j+1)t]
+and optionally the whole t-byte word. Stop at n bytes. A truncated
+last word needs no special symbol or divisibility. No sorting of samples,
+suffix-array inversion, or row-to-text-index dictionary is needed.
+
+The row can repeat. For L = bbbbaaaa and p = 0, the forward rows are
+0,4,0,4,0,4,0,4 and the result is abababab. At t = 3 the start rows
+are 0,4,0. No row-to-offset function can represent those visits.
+Even a return to p after a jump proves nothing about remaining output.
+Backward readout from p, reversing bytes, requires LF^n(p) = p or a
+separate proof of byte equality. For L = aba and p = 1, P swaps rows
+1 and 2. Forward output is aba, while backward from p and reversing
+produces bab. We use forward P for general input. A backwards extension
+is credited only with closure. A paid reverse implementation would need
+a closure test and fallback.
+
+## A. Ordered intervals
+
+D is the set of first rows of the images under LF of maximal L-runs.
+On each resulting interval P is a translation and has one label. For t
+steps use the partition into maximal intervals carrying both a common
+word and a single translation. Its starts are
+
+    D_t = union over 0 ≤ i < t of P^(-i)(D).
+
+Indeed, two adjacent rows within a piece stay adjacent and emit the
+same symbol. At the first broken adjacency either their symbols differ
+or their images are separated in L. In the latter case with equal
+symbol, extension with further equal labels cannot repair adjacency.
+To see why, take any consecutive final
+rows with the same t reverse labels. Each LF step preserves consecutivity
+because their current L symbols agree. They must have stayed consecutive
+throughout. The zero boundary is always included. Forgetting the labels
+can coalesce further translations. The plain column in the tables
+performs exactly that final coalescing.
+
+Squaring overlays the first copy's image with the next copy's domain.
+The two are partitions of [0,n), so the number of overlaps is at most
+twice the input size minus one. Within each parent the offsets of
+overlaps increase on both sides. First count children of each of the
+two parents and prefix-sum in source and destination order separately.
+A second merge writes the new translations and the destination permutation
+in their final slots. No sort. The work is linear in the sum of layer
+sizes, auxiliary space linear in the largest layer. A 16-row directory
+plus a bounded scan resolves each query. The checker compares the
+translation-only and labelled counts against direct run changes on small
+columns. The separate materialiser takes the segments in reverse order,
+reads only the supplied starting row, and checks the next boundary. Its
+n individual steps are paid **after** acquisition.
+
+## B. Only the final cut set
+
+For a fixed horizon t, write K = |D_t|. On each permutation cycle with
+cuts, split it into gaps from one D row up to the next one. Count a gap
+of g steps as contributing min(t,g) rows, namely the final cut and up
+to t−1 positions before it, excluding the previous cut. This partitions
+D_t, so K is the sum of those contributions. Cycles with no D need no
+special handling. Their translations and words are read from the
+intervals which contain them.
+
+For each d in D, follow LF backwards by at most t or to the next D
+encounter, whichever comes first. Set each new cut bit at depths
+1..t−1. If we meet a D row even at depth t, remove it from the set of
+tails. Thus exactly K LF probes discover all cuts, and the remaining
+tails precede gaps longer than t. This is a probe count, not total work.
+A bitmap directory maps each set bit to its rank. The table stores a
+displacement, not an absolute destination for every source row.
+
+Start at every tail. Initialise the next t rows and t-byte word using P.
+Step backwards, maintaining a circular buffer. When moving from x to
+y = LF(x), the destination P^t(y) is the old P^(t−1)(x), and the new
+word prepends L[x] to the first t−1 old letters. Each D encountered
+resets the countdown to t. Stop before the first non-cut outside the
+horizon, or on a previously filled D. The backwards fills cannot meet
+inside a gap, since the only starting points are D rows. Any unfilled D
+now belongs to a cycle whose gaps are all at most t. Seed it once and
+stop upon returning. This writes exactly K records, with K more LF
+lookups in this implementation and t forward lookups per seed. In
+particular a cycle shorter than t does not require padding or a special
+period. Seed initialisation may dominate for many tiny cycles.
+
+With r runs, s seeds and q = ceil(n/t), bitmap work costs O(n/64 + r),
+rank queries and record updates O(K + st + q) in the word model, plus the
+cost of moving t bytes per record and writing n bytes. There are no
+intermediate powers. The explicit fixed-size words cost Kt bytes,
+displacements 4K, token indices 4q, base arrays 12r, and five bit/rank
+directories at peak construction (12 ceil(n/64) bytes each, excluding
+allocation rounding). At query time only three directories remain. The
+pre-RLE destination and the final output, compressed input, scanner,
+decoder pools and actual allocation behaviour are additional. A
+directory's zero bit always exists. Row differences use wrapping
+arithmetic modulo 2^24, valid because the exact result lies in [0,n)
+and n ≤ 900,000. The sampled token index is enough for writing its
+entire word independently. A single RLE1 plan over the joined prefix
+handles quartets, count bytes, and runs crossing several segment seams.
+A pre-RLE position is not a final byte offset until settlement.
+
+## C. Charging only what the path touches
+
+For a position i and a length k, the closest cut on the left has
+distance equal to the minimum left slack of the k individual steps.
+All shifted trajectories inside that slack stay in the same pieces.
+Thus (k, x[i] − min left slack) is a canonical key for a maximal
+labelled interval. Likewise its width is one plus minimum left slack
+plus minimum right slack. These formulas work on cyclic prefixes too.
+
+Balanced construction with perfect reuse needs one root lookup per
+segment and two child lookups per distinct non-leaf key. It rounds out
+the last root to full length. The stronger relaxation allows the last
+root to be clipped. For every subinterval within a segment let f be the
+number of same-key occurrences among **all** eligible substrings in
+all segments. In any binary parse, the same substring occurrence is
+used at most once, so summing 1/f over chosen occurrences never charges
+more than one per distinct internal key. Minimise the sum for each
+segment by splitting at every possible boundary, giving leaves cost zero.
+Round each charge down at scale 2^32, then take the ceiling of the total
+because the number of nodes is integral. This lower-bounds distinct
+internal keys, even if identical occurrences choose different splits.
+It does not bound all decoding algorithms, or prove how long a lookup
+takes. The dense trace and frequency arrays in sparse.rs belong to the
+oracle, never the proposed decoder.
+
+## D. What the paired call does
+
+The overlay is confined to a disposable copy of the pinned source.
+The original direct worker first scans compact Huffman symbols and
+performs the actual run-routing check. For blocks entering the run path
+with n ≥ 65,536, modes 1 and 2 take those records and use B with t = 8
+or 32. All other inputs take the original route. Each token ID fixes
+the bytes of one independently writable interval. Write these intervals
+in reverse order, truncating the last one if needed. The unchanged
+RLE1 planner then computes the expanded extent, the original scheduler
+assigns a destination, and the original writer expands the runs and
+checks the actual bytes by CRC. Every call validates the stream chain.
+A refused attempt defers to the shipped fallback. A fallback would
+invalidate a timed direct success. The constant-time per-block witness
+counts entries into the new path.
+
+Mode 3 supplies B's t = 32 table but charges the sequential index
+queries. Mode 4 additionally supplies the sequence of token IDs. Both
+still decode the front end and actually materialise, settle and check
+the bytes. The maps are outside the timer, one map per large block of
+the original file, looked up by the compressed offset modulo one file
+for this oracle only. Consequently they have a very different cache and
+memory regime from the paid arms. Neither is a speed limit. The mode 5
+oracle builds a new Open table on every call. It supplies both a start
+row and an edited output offset every 256 retained visits, validating
+the training input's end and closing row during supply. Twelve pages
+form a bounded destination segment. The segment kernel recomputes the
+actual codes in twelve independent lanes, charges the unused lanes and
+uses the shipped spelling and CRC. No whole code tape. Only the oracle
+uses offsets from a previous walk. It is deliberately stronger than
+supplying pre-RLE anchors alone. Oracles are for identical known inputs,
+never invoked for damage or proposed as routing rules.
+
+## E and F. When jump lengths vary
+
+For E start with one record per run. When extending a piece, its image
+intersects one or more next runs. Each intersection gives the corresponding
+source subinterval by translation. Continue only children of width at
+least w. Rejected contiguous siblings can all use the parent action,
+including its shorter length, or each use its own one-step extension.
+The parent itself is never lost. This partitions all starts, including
+the ones unreachable from p. The oracle uses dense arrays to count work
+without penalising any particular implementation of rank. Its q counts
+the actual probes to traverse n bytes, not n divided by an average stride.
+
+For F, assign the prefix-trie key at depth j one unit divided by
+W(i,j), the width derived in C. When the n starting rows are all
+distinct this apportions at most one unit per key even if every possible
+occurrence is chosen. A length-k tile also incurs a terminal table charge
+divided by W(i,k), and one full query. The best fractional charge for
+the first h bytes is the minimum over all inbound tiles of the best
+charge to their start plus the tile charge. The minimisation knows the
+whole path and may omit all unused records. Using integer millionths of
+a nanosecond rounded down preserves the lower direction. The reverse
+path sees the same per-step slacks in reverse order, since each step maps
+its whole interval to an equally long image. The model covers
+horizon-limited, labelled, explicit prefix tries with separate terminal
+posting. It cannot exclude compressed paths, token inference from
+existing metadata or cheaper query primitives.
