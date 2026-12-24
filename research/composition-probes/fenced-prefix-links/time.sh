@@ -25,7 +25,15 @@ for mode in default jcc32; do
         flags+=(-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp)
     fi
     (cd "$t"; cargo "$compiler" rustc --locked --release --lib -- "${flags[@]}" "${args[@]}")
-    rustc "$compiler" -O -C target-cpu=skylake --edition=2021 "$t/examples/probe.rs" --extern "mibz2=$CARGO_TARGET_DIR/release/libmibz2.rlib" -L "dependency=$CARGO_TARGET_DIR/release/deps" -o "$t/$mode"
+    meta=()
+    # Nightly emits the metadata separately. Find the .rmeta next to
+    # the hard-linked output for this exact alignment build.
+    if [[ "$1" == vector ]]; then
+        rlib=$(find "$CARGO_TARGET_DIR/release/build" -name libmibz2.rlib -samefile "$CARGO_TARGET_DIR/release/libmibz2.rlib" -print -quit)
+        test -f "${rlib%.rlib}.rmeta"
+        meta=(--extern "mibz2=${rlib%.rlib}.rmeta")
+    fi
+    rustc "$compiler" -O -C target-cpu=skylake --edition=2021 "$t/examples/probe.rs" "${meta[@]}" --extern "mibz2=$CARGO_TARGET_DIR/release/libmibz2.rlib" -L "dependency=$CARGO_TARGET_DIR/release/deps" -o "$t/$mode"
     objdump -Cd "$t/$mode" > "$t/$mode.s"
     if [[ "$1" == vector ]]; then grep -q vpgatherdd "$t/$mode.s"; fi
     if [[ "${BUILD_ONLY:-0}" == 1 ]]; then continue; fi
