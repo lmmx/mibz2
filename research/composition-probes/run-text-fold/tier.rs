@@ -488,3 +488,7 @@ mod moveoracle;
 #[cfg(moving)]
 #[path = "mover.rs"]
 pub mod mover;
+
+#[cfg(spelling)]
+#[path = "reader.rs"]
+mod reader;

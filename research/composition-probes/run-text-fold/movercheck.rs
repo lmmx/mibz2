@@ -2,6 +2,9 @@
 mod tier;
 use mibz2::bwt::{InverseBwt, Plain};
 fn test<const B: u32, const T: u32>() {
+    let mut spelled = 0;
+    let mut rejected = 0;
+    let mut buf = Vec::new();
     let mut control = Plain::default();
     let mut b = tier::mover::Machine::<B, T>::default();
     let (mut accepted, mut fallback) = (0, 0);
@@ -31,15 +34,27 @@ fn test<const B: u32, const T: u32>() {
                 for p in 0..n {
                     let mut u = p as usize;
                     let mut reference = Vec::new();
-                    for _ in 0..n {
+                    let mut period = n;
+                    for i in 0..n {
                         u = order[u];
                         reference.push(l[u]);
+                        if u == p as usize {
+                            period = period.min(i + 1)
+                        }
                     }
                     let mut plain = vec![];
                     control.invert(&l, &counts, p, &mut plain);
                     assert_eq!(plain, reference);
                     if b.build(&r, n, p) {
                         assert_eq!(b.data.test().0, reference, "L={l:?}, p={p}");
+                        let ok = b.data.spell(&mut buf);
+                        assert_eq!(ok, period == n);
+                        if ok {
+                            assert_eq!(buf, reference);
+                            spelled += 1
+                        } else {
+                            rejected += 1
+                        }
                         accepted += 1
                     } else {
                         fallback += 1
@@ -86,9 +101,16 @@ fn test<const B: u32, const T: u32>() {
                 continue;
             }
             assert_eq!(b.data.test().0, expected);
+            if b.data.spell(&mut buf) {
+                assert_eq!(buf, expected);
+                spelled += 1
+            } else {
+                rejected += 1
+            }
             full += 1;
         }
     }
+    println!("reader accepted {spelled}, declined {rejected} built programmes");
     println!("B={B} T={T} 12000 wide/capped checks, {full} accepted");
     println!(
         "accepted {accepted} exact, fallback {fallback}; capacity {} bytes, final counts {:?}",

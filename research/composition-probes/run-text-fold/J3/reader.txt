@@ -1,0 +1,9 @@
+reader accepted 3980, declined 13002 built programmes
+B=2 T=2 12000 wide/capped checks, 141 accepted
+accepted 16841 exact, fallback 24536; capacity 74584 bytes, final counts [43, 1, 0]
+reader accepted 4285, declined 23625 built programmes
+B=16 T=4 12000 wide/capped checks, 216 accepted
+accepted 27694 exact, fallback 13608; capacity 57376 bytes, final counts [110, 5, 0]
+reader accepted 4375, declined 25637 built programmes
+B=128 T=8 12000 wide/capped checks, 546 accepted
+accepted 29466 exact, fallback 11506; capacity 49792 bytes, final counts [44, 1103, 0]
