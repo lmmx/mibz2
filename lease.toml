@@ -11,4 +11,4 @@ question = "Can a fixed radix recurrence during actual OutQ wiring replace sever
 draws_on = ["45291878d40e2e08a8e134368a7ae63ebfee2c45:research/permutation-product-probes/alphabet-dag-literal-contraction", "research/cost-map@95316690d987021a77f746ba2df6f3907a3f95d2"]
 checkpoint = "research/radix-inline-wire"
 base = "95316690d987021a77f746ba2df6f3907a3f95d2"
-released = false
+released = true
