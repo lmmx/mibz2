@@ -1,0 +1,78 @@
+# Blocks that use all 256 byte values, and short RLE1 pieces
+
+Base `8cc3954e` (0.5.35's code). A 4-vCPU VM with a 2 MiB L2; **nothing here is an i9 result.**
+Every rule, written before its data, and the first arm's failure are in [PREDICTIONS.md](PREDICTIONS.md).
+
+## The answer
+
+The task was the cost of blocks that miss the Open route. Their inversion belongs to another
+investigation (`difficult-block-fallback`), so this one priced everything else in the block. On
+Wikidata little is left there: the front and the RLE1 finish are 16% of a refused block. On
+**executables and shared libraries the front was the largest stage**, 7.9 to 9.7 ms of a 15 ms block,
+because of a lost fast path:
+
+- Symbol 256 moves the last of 256 list entries to the front. Only a block that uses every byte value has one.
+- Since #3399 the symbols are handed over as bytes. Symbol 256 does not fit, so it is stored as 255 and its place is kept in a side list.
+- The front gave the **whole block** to its scalar loop whenever that list was not empty. Between 18 and 3,277 such symbols a block (of some 100,000 or more) decided it. All 13 executable blocks and 13 of 16 library blocks were affected; no Wikidata, Markdown, Python or prose block was.
+
+The vector front now takes these blocks. It asks the side list only when it meets a 255, on the
+slow path that symbol already took. Blocks without a symbol 256 run a separate compilation that never asks.
+
+The second change is for text and code, where RLE1 leaves about 21,000 runs a block (58,000 in the
+libraries), nearly all of 32 bytes or fewer. The direct route's finish made a library call for each
+piece; it now writes such a piece at a fixed 32 bytes. The run search takes every run in a 62-byte
+window from one bitmap instead of reloading after each.
+
+## End to end, committed code
+
+`paired.py`, 25 paired rounds, each a fresh process; all hashes equal. Ratio of the base's time
+[95% interval]. `rows.tsv` holds every sample; `summary.txt` has the A/A arm beside each row.
+
+| input | 1 thread, `decode` | 4 threads, `decode_parallel` |
+|---|--:|--:|
+| executables (`/usr/bin`) | **0.677 [0.662, 0.687]** | **0.698 [0.682, 0.735]** |
+| shared libraries | **0.756 [0.743, 0.768]** | **0.796 [0.760, 0.823]** |
+| mixed binaries | | **0.698 [0.687, 0.723]** |
+| Rust source | **0.839 [0.820, 0.852]** | **0.795 [0.735, 0.850]** |
+| Markdown | | 0.952 [0.934, 0.995] |
+| Python source | | 0.970 [0.934, 1.011] |
+| `text` | 0.993 [0.970, 1.021] | 0.985 [0.937, 1.077] |
+| long runs (generated) | | 0.921 [0.883, 0.939] |
+| repeating pattern (generated) | | 0.969 [0.907, 1.007] |
+| random | | 0.980 [0.897, 1.027] |
+| Wikidata x1, whole | | 0.980 [0.962, 1.052] |
+| Wikidata x1, first 14 MB | 0.992 [0.968, 1.010] | 0.971 [0.909, 1.079] |
+| Wikidata, 150 distinct blocks | | 0.968 [0.924, 0.999] |
+
+No cell is a loss, and both binary corpora pass their 0.85 bar. **No Wikidata gain is claimed.** The
+earlier run of the same design read 1.000 [0.990, 1.028] on the 150 distinct blocks at one worker, and
+instructions on Wikidata do not change: 643,980,454 to 643,980,397 on 40 distinct blocks, 215,903,752 to
+215,905,671 on x1. By construction the effect on Wikidata x4 is nil too. The generated corpora are
+made here and are not the bench's `runs` and `pattern`.
+
+On the direct route alone, one worker, output buffer already in memory (an earlier run; medians and
+intervals kept, rows not): `text` 0.941 [0.916, 0.954], Rust 0.815 [0.755, 0.835], libraries
+0.719 [0.709, 0.764], executables 0.671 [0.646, 0.688], Wikidata 0.988 [0.964, 1.022]. `text` gains
+there and not above, because its public single-thread call takes another route and four threads are noisier.
+
+## What stopped on the way
+
+The front as first built, one compilation for both kinds of block, **failed its rule**: libraries at 4
+threads had an upper bound of 0.879 against 0.85, and `text` ran 1.0026 of the instructions against
+1.002. The split and the RLE1 change were registered as the rescue before they were timed.
+
+## Exactness
+
+- `cargo test`, the library without default features, clippy with warnings denied. The AArch64 build is type-checked only: the NEON change has **not been run** here and rests on CI.
+- Miri with AVX2 on: the front's tests, with the new one for symbol 256, and `find_runs`'s edges.
+- 2,400 damaged copies of three full-alphabet streams, through `decode`, `decode_parallel` and the direct route: the same bytes, or the same error, block and bit, as the base (`damaged.rs`).
+- Eight deliberate faults in the new code: `mutants.tsv`.
+- The new front adds one possible index: `s - 33` reaches 223 in a table of 224.
+
+## Files
+
+`paired.py` with `timer.rs` (public API) and `timer_direct.rs` (the direct route) do the timing.
+Inputs, compressed with `bzip2 -9` and not committed: 14,000,000 bytes each of `/usr/bin` executables,
+shared libraries and a mix; 10.6 MB of Rust and 12 MB of Markdown from this repository; 12 MB of Python
+library source; `text` and Wikidata x1 from the bench data; the distinct blocks from the start of a
+Wikidata dump. The binaries are the VM's own, so another machine's will differ.
