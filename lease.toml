@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does capping the pool's back halves while blocks walk repair text and pattern at 10 threads on the i9 (bench-stream-pool-gate-i9), and at which placements is the pool then adoptable for BzReader::parallel?"
 checkpoint = "research/stream-source-pool"
 base = "552d93e693ba3af6d21c331f1ba16c41e2e50ef6"
-released = false
+released = true
