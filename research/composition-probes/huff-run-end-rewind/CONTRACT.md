@@ -77,3 +77,9 @@ violation and a pipeline clear. (No counters on this VM, so the test is the timi
 position instead, so its loads cannot start before those stores' addresses are known, and sums
 byte lanes. W4 is W1's loop, W4a/b/c the counted loop at a = 0.5/1.0/1.5, W4o the oracle.
 Prediction: W4o at or below 0.92 on both corpora. The oracle rule of addendum 2 now reads on W4o.
+
+## Correction (before the rerun)
+
+Addendum 3's premise is void. W3o and W4o took a second oracle entry whenever a run's loop came
+round again after a chunk flush, so their counts slid out of step with the runs (Callgrind: 45% of
+"exact" runs fell short). The 1.17-1.22 readings are of that defect. Fixed; the oracle rule stands.

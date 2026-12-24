@@ -145,7 +145,7 @@ fn kernel_m<S: SymSink, const A: usize>(
                 step!(batch, bk, true, true, { past!(bk) });
                 ck += bk;
             }}}
-            let nb = if A == 3 {
+            let nb = if A == 3 && rem_syms == target {
                 // (oracle ceiling: the run's exact batch count, free)
                 unsafe {
                     let o = &*std::ptr::addr_of!(ORACLE);
