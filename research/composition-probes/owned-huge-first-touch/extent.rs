@@ -14,7 +14,13 @@ extern "C" {
 }
 /// One call a process: advise the interior and make its extent table.
 pub fn advise(dst: &mut [u8]) {
-    let arm = ARM.load(Relaxed);
+    let mut arm = ARM.load(Relaxed);
+    if arm == 6 {
+        let free = free_blocks().unwrap_or(0).saturating_mul(EXTENT);
+        arm = if free >= dst.len() / 4 * 5 { 5 } else { 0 };
+        ADMITTED.store(arm, Relaxed);
+        ARM.store(arm, Relaxed);
+    }
     if arm == 3 {
         return; // this VM's own default: 16 KiB folios, which the i9 does not have
     }
@@ -53,7 +59,8 @@ pub fn own(dst: &mut [u8]) {
                 *std::hint::black_box(&mut dst[at]) = 0;
                 let ns = t.elapsed().as_nanos() as u64;
                 SLOWEST_NS.fetch_max(ns, Relaxed);
-                if ns > 1_000_000 {
+                let over = ns.saturating_sub(500_000);
+                if OVER_NS.fetch_add(over, Relaxed) + over > 4_000_000 {
                     SLOW.store(true, Release);
                 }
                 s.store(2, Release);
@@ -90,10 +97,11 @@ pub fn assign(dst: &[u8]) {
     }
 }
 
+static OVER_NS: AtomicU64 = AtomicU64::new(0);
 pub static SLOWEST_NS: AtomicU64 = AtomicU64::new(0);
 static SLOW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 pub static GAVE_UP: AtomicUsize = AtomicUsize::new(usize::MAX);
-/// Arm `G`, called with the pool's lock held and the unassigned tail: after one slow first touch, every
+/// Arm `G`, called with the pool's lock held and the unassigned tail: once slow first touches have cost 4 ms, every
 /// whole extent nobody has been given goes back to 4 KiB pages.
 pub fn guard(tail: &mut [u8]) {
     let base = BASE.load(Acquire);
@@ -111,4 +119,18 @@ pub fn guard(tail: &mut [u8]) {
         // Nothing to wait for on 4 KiB pages.
         state[from..].iter().for_each(|s| s.store(2, Release));
     }
+}
+
+pub static ADMITTED: AtomicU8 = AtomicU8::new(0);
+/// Free 2 MiB blocks in every zone: a huge page taken from these needs no compaction.
+fn free_blocks() -> Option<usize> {
+    let text = std::fs::read_to_string("/proc/buddyinfo").ok()?;
+    let mut sum = 0usize;
+    for line in text.lines() {
+        let counts = line.split_once("zone")?.1.split_whitespace().skip(1);
+        for (order, n) in counts.enumerate().skip(9) {
+            sum = sum.saturating_add(n.parse::<usize>().ok()?.checked_shl(order as u32 - 9)?);
+        }
+    }
+    Some(sum)
 }

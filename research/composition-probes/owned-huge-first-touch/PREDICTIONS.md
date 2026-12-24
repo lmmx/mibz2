@@ -62,3 +62,20 @@ that takes over 1 ms puts every extent not yet handed out back on 4 KiB pages (`
 unassigned tail), once. Rule: with memory fragmented, G/P at most 1.05 (point, x4, 8 rounds) and no single
 call above 1.25 x P's median; without fragmentation G/R within 0.98 to 1.02. Fail means no i9 run of G
 or R as a default. Prediction: R/P 1.5 fragmented, G/P 1.03.
+
+Guard changed before any fragmented result existed (the first attempt left 2 GB of order-10 blocks, so
+it was not fragmented, and an unfragmented G gave up on one 1.09 ms touch): it now gives up when first
+touches have spent 4 ms in total beyond 0.5 ms each. `frag.c` also takes the remaining large blocks.
+
+## Fragmentation gate read: R and G FAIL. Arm A, frozen before its first run
+
+`frag.c` before every call, 8 rounds, x4: R/P 1.159, slowest call 1.53 x P's median; G/P 1.104, slowest
+1.39. Limits were 1.05 and 1.25. Neither goes to the i9. Named cost: direct compaction inside the fault
+(112 stalls a call for R). A guard that reacts has already paid for the stalls in flight.
+
+Arm A avoids it: G, but the advice is given only if `/proc/buddyinfo` lists free blocks of 2 MiB or more
+covering 1.25 x the reservation. Otherwise the call is the shipped one. The probe is inside the timed call.
+Same gate, all fresh rows: fragmented A/P at most 1.05 (geometric mean, 8 rounds) and no call above 1.25 x
+P's median; and unfragmented A/R within 0.98 to 1.02 (x4, 16 rounds), with A/P passing the original rule on both
+corpora and both builds. Fail is a STOP for this investigation: no further guard variant.
+Prediction: fragmented 1.00, unfragmented A/R 1.00.
