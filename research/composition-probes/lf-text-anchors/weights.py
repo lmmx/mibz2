@@ -21,7 +21,8 @@ def load(name):
         assert a["n"]==s["n"] and a["r"]==known[a["id"],1]["labelled"]
         assert a["any_fast"]<=a["fast"] and a["any_serial"]<=a["serial"]
         if a["rule"]==0:
-            assert (a["entries"],a["queries"])==(s["labelled"],s["queries"])
+            # A supplies the primary start and omits a last advance. L reads every token.
+            assert (a["entries"],a["queries"])==(s["labelled"],s["queries"]+1)
             assert a["reg_fast"]<=a["fast"] and a["reg_serial"]<=a["serial"]
         values[key].update(a)
     assert len(seen)==len(values)*{"train":117,"held":116,"distinct":256}[name]

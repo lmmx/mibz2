@@ -334,3 +334,107 @@ probe per final record plus that initial window per chain, and the
 bitmap, node, ring, posting and output costs in schedule.rs. The result
 is useful for computing time-ordered anchors even though this scalar
 implementation is slow.
+
+## K. From timed words to final byte intervals
+
+A position i in the marked pre-RLE stream is a **possible** RLE1 start
+if the next four bytes agree. In F row coordinates the positions for
+one letter a form one interval. Begin with its F bucket and repeat
+three times the inverse image under P *inside that bucket*. P there
+is increasing, so just two lower bounds suffice. Find each by binary
+search of the P images of the first rows of the bucket's runs, then a
+translation and clipping to the end of the preceding run. This uses
+the base run table, including the gaps between its L runs, and does
+not need a suffix array.
+
+Let the possible rows be U. For every u in U mark the T-step interval
+IDs of LF^j(u), 0 ≤ j < T. If a quartet starts at time i inside the
+sampled word beginning at time h, then 0 ≤ i−h < T. Its sampled row
+is exactly LF^(i−h)(x[i]), so its ID was marked. Supersets are safe.
+An ID may include a non-occurrence, and a quartet may extend across a
+word boundary or past the end of the block. Check starts in marked
+words in increasing time with up to four bytes of lookahead through
+the actual IDs. Skip any start before the parser's next available
+position. A whole quartet with no count refuses. Thus the surviving
+starts are exactly those of the scalar parser, by induction on the
+next unconsumed byte. This proof requires neither closure nor a
+one-to-one map from visited rows to time. Above the density threshold
+the same test covers all words. The bitset is unnecessary when there
+are no candidates.
+
+At each surviving quartet store the position u of its **count**,
+the repeated byte c and its count h. All other positions are literal,
+including the quartet itself. A pre-RLE boundary at i maps to
+
+    final(i) = i + Σ_(u < i) (h−1).
+
+This holds even when the boundary lands inside a quartet, between
+quartet and count, or next to a count of zero. Enumerate page starts
+every 256 words with this value and the index of the first edit at or
+after the boundary. Each page receives only its own disjoint final
+slice. Copy the sampled words between edits and replace each count
+with h copies of c. An adjacent page never has to restart a parser,
+receive a carry, or accept an overstore. Reverse page order in the
+executable demonstrates independence. A single CRC over the completed
+destination pays for the final order. The original stream CRC and
+direct fallback remain in the call.
+
+With Q cyclic quartet rows, q sampled words, K table entries, M flagged
+word visits and e edits, the extra sparse work is O(256 log(r+1) +
+QT + K/64 + q + MT + e) plus output and CRC. The live bitset needs
+8 ceil(K/64) bytes. It is discarded before placement, leaving the
+edits and page starts. If QT>n/4 the alternative scan is O(n).
+M can greatly exceed Q for repeated visits or shared IDs. The direct
+screen keeps base and table live until finish in the paid restoration.
+A production decoder would have to budget that storage explicitly.
+
+## L. A bound across monotone clocks
+
+For a nonnegative weight per raw run, advance to a threshold of
+cumulative weight or the horizon H, taking the step that crosses.
+Cost is additive and a substring of an admissible prefix is admissible.
+The strict inverse comparison in I therefore still holds with weights
+and the same cap in both orientations. Unlike a marked threshold in
+a source-only coordinate system, an edge's width is identical in its
+image. The reversed action at each base cut constructs the required
+cut set, exactly as in J. The oracle counts this in time coordinates,
+independently of any constructor.
+
+**Scope.** One primitive marked lap. A cut-and-seed builder uses one
+base probe of price a per final cut, a record charge b per such cut,
+an additional forward window of length k(x) for each cut-chain tail
+x, and cost c per query. Its transfer function G is nondecreasing on
+unrolled time. Every interval has one itinerary and length. In
+particular all rows reaching a D in their action must be cuts. Closed
+components, extra storage and all other overhead can only raise the
+following bill. Prices are scenario assumptions, not machine bounds.
+
+Take the actual disjoint sampled tiles [s,e), with the last clipped.
+If one contains a D, write d for its last such time. For every
+s ≤ i ≤ d, G(i) ≥ G(s) ≥ e > d. Each such i is therefore a cut.
+If the chain extends to e−1, that tile pays (a+b)(e−s). Otherwise
+its first tail x ≥ d has k(x) ≥ e−x and that many seed probes. Including
+cuts through x it pays at least a(e−s+1)+b(d−s+1). No cut or tail is
+charged twice because the tiles are disjoint. Charge the minimum of
+these expressions, or zero on an empty tile, plus c in either case.
+
+Minimise this sum over **all** tilings with lengths 1..H, relaxing
+even the requirement for a consistent policy. The prefix value V(e)
+is nondecreasing since truncating the last tile cannot raise its
+charge. Among empty incoming tiles choose the earliest legal start.
+Among occupied ones both charges depend on s only via V(s)−(a+b)s.
+Maintain its sliding minimum for max(0,e−H) ≤ s ≤ d with a monotone
+deque. Each possible start enters and leaves at most once. The oracle
+checks against the explicit recurrence on all small cut patterns.
+
+For a regular spacing guarantee k ≥ A before clipping, at least |D_A|
+records are compulsory. The backward support and forward seeds cover
+all positions from A−1 steps before each D through A−1 after. The
+earlier rows are cuts. After a cut either the chain continues or a
+tail seeds at least A steps. The union has size |D_(2A−1)| by shifting
+along the permutation. Thus another bound is
+
+    a |D_(2A−1)| + b |D_A| + c ceil(n/H).
+
+Both reported bounds also reserve the stated base and store charges.
+Neither is a bound on techniques that avoid these cut or seed probes.

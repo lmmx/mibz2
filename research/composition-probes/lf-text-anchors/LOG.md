@@ -566,3 +566,44 @@ change on both reserved sets. At most 65 CPU minutes on L, including
 all oracle, correctness and diagnostic passes. Advance to fresh pairs
 only at the same <1 ns/B threshold. Otherwise record where a different
 mechanism would need to save, subject to the common budget.
+
+## L oracle, paid design and final K discrimination
+
+L timing screen c92ea8545. Corrected a checker off by one before
+reading the score. A omits the supplied primary as a query. L
+queries every token, including the clipped one. Same raw counts and
+decisions. Of 85 clocks, fixed 16 wins with 1.33, 0.83951 ns/B.
+The fractional 16-capped threshold of one wins with 4.45, 1.59321
+ns/B. No 4.45 survivor, and thin charges did not win. At H=32,
+regular spacing at 4.45 requires at least 1.52733, arbitrary
+spacing only 0.69994. Execute only the selected 16 builder under the
+first tariff. Preserve selection and score the second tariff winner
+and all five fixed comparators unchanged on both splits.
+
+L paid mechanism. The **one** index lookup already needed for LF
+also tells us if we reached D. That happens exactly when the current
+row is an L-run start. Carry the corresponding F ID in that edge and
+omit the second lookup. Put 32 cuts and their prefix rank in one
+word. Batch independent forward seeds eight at a time, store compact
+links instead of G's ranges, then post 16-step shifts with one
+shared tape. Check cost including sampling, full output, RLE1 and CRC,
+and scratch. Use hardware POPCNT (explicit build, exploratory only)
+beside all-mark and per-block checks. This is a standalone absolute
+screen. No comparative compiler inference from it versus prior
+screens. No further tuning or aggregate feedback. One survival
+decision (<1 ns/B), then the unchanged whole gate if earned.
+
+K ten AB/BA results. First launch of the pause helper failed before
+starting a comparison (unreadable process link). Used the two known
+child PIDs, restored both after. K10 0.7749 [0.6645,1.0011], eight
+wins. K11 0.6718 [0.6094,0.8225], ten wins. K12 restored with the
+full B32 route 21.877 s against 1.437 s, **single validation, no
+timing estimate**. All direct. This leaves a concrete ambiguity:
+would eliminating construction *alone* make this consumer viable?
+If the L paid pass does not earn the final paired screen, spend
+that screen restoring exactly the serial token queries to K10 at
+otherwise supplied tables (13). No production claim, same budget
+and comparison, verify the same landing and sample operations in
+the binary. Predict the supplied-table-only route loses even after
+eliminating the pre-output. A pass would motivate a lower-query
+builder. Either way charge all of K12 when reporting a decoder.
