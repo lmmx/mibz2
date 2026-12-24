@@ -1,0 +1,8 @@
+### Ceilings for the identifier set I (11,467,407 visits; one random access per byte is the floor, P6); Open literal spell = 0.5200 ns
+Open pass1 per thin run (derived: (33.41 - thick strips x 12.1) / thin runs) = 1.687 ns
+| scope | Open charges I | floor for I (L2-resident hop granted) | ceiling saving | share of 69.74 ms need |
+|---|---:|---:|---:|---:|
+| Links->Output (chase+spell+settle) | 23.19 | 16.00 | 7.19 | 10.3% |
+| ThinQ+Bands->Output (+wiring) | 27.07 | 18.45 | 8.62 | 12.4% |
+| Runs->Output (+Pass 1 of I's runs) | 41.89 | 26.00 | 15.88 | 22.8% |
+Zero cost for everything else: the decoder would be I's floor alone = 26.00 ms (Runs->Output cap 119.16).

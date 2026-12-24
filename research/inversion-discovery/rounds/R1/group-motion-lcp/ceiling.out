@@ -1,0 +1,22 @@
+blocks 233  n 209,697,662  m 26,567,581
+
+== >= 16 B: phrases 1,030,434 groups 803,515 non-leader phrases 226,919 (0.220)
+   visits served 13,007,869 = leaders 11,160,132 + non-leaders 1,847,737; non-leader post-break moves 732,655 (0.397 of their visits)
+   V2 pf    : removed   6.90 - post-break moves  1.05 - jumps+copies  5.81 =   0.04 ms (with detection  -3.72); bar 8.05; margin -11.77 ms
+   V2 direct: removed   8.90 - post-break moves  1.18 - jumps+copies  5.99 =   1.74 ms (with detection  -2.02); bar 10.58; margin -12.60 ms
+   V1 psi-level served-only: 0.898 lookups/byte -> allowed 0.408 ns/lookup (fastest measured 0.450; L3 MLP 4.05)
+   V1 psi-level full group : 2.220 lookups/byte -> allowed 0.165 ns/lookup (fastest measured 0.450; L3 MLP 4.05)
+
+== >= 64 B: phrases 582,015 groups 455,098 non-leader phrases 126,917 (0.218)
+   visits served 10,592,326 = leaders 9,134,843 + non-leaders 1,457,483; non-leader post-break moves 470,812 (0.323 of their visits)
+   V2 pf    : removed   5.44 - post-break moves  0.67 - jumps+copies  4.45 =   0.32 ms (with detection  -1.81); bar 8.05; margin -9.86 ms
+   V2 direct: removed   7.02 - post-break moves  0.76 - jumps+copies  4.55 =   1.71 ms (with detection  -0.41); bar 10.58; margin -10.99 ms
+   V1 psi-level served-only: 0.904 lookups/byte -> allowed 0.405 ns/lookup (fastest measured 0.450; L3 MLP 4.05)
+   V1 psi-level full group : 2.003 lookups/byte -> allowed 0.183 ns/lookup (fastest measured 0.450; L3 MLP 4.05)
+
+== >= 256 B: phrases 222,526 groups 185,553 non-leader phrases 36,973 (0.166)
+   visits served 6,759,457 = leaders 5,847,878 + non-leaders 911,579; non-leader post-break moves 158,871 (0.174 of their visits)
+   V2 pf    : removed   3.41 - post-break moves  0.23 - jumps+copies  2.85 =   0.33 ms (with detection  -0.49); bar 8.05; margin -8.54 ms
+   V2 direct: removed   4.39 - post-break moves  0.26 - jumps+copies  2.89 =   1.25 ms (with detection   0.44); bar 10.58; margin -10.14 ms
+   V1 psi-level served-only: 0.934 lookups/byte -> allowed 0.392 ns/lookup (fastest measured 0.450; L3 MLP 4.05)
+   V1 psi-level full group : 1.731 lookups/byte -> allowed 0.211 ns/lookup (fastest measured 0.450; L3 MLP 4.05)

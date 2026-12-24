@@ -1,0 +1,21 @@
+sample: 24 blocks [22, 178, 136, 77, 248, 411, 375, 270, 3, 30, 57, 116, 223, 280, 341, 395, 19, 89, 160, 204, 240, 299, 361, 423]  n 21,599,673  m 2,651,202 (0.0998 of x1)  thin runs 1,479,157  thick records 201,619  P8 bands 83,536  steps 1,136,209 = 0.4286 m
+sample visit shares: ['0.4518', '0.3713', '0.1108', '0.0661']  x1 shares: ['0.4316', '0.3841', '0.1199', '0.0643']
+normalisation factors: records 0.9866, bands 0.9628; projected P8 steps x1 11,184,054 = 0.4210 m (principal 0.553 m)
+
+| class | visits x1 | bytes x1 | pass1 | P8 steps (1.33-1.433) | P8 band finish | P8 F-piece table | wire rows | wire bands | chase | spell m-part | spell long-part | spell bytes+check | total lo-hi | per visit ns |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ident-lit | 11,467,407 | 11,467,407 | 17.93 | 0.00-0.00 | 0.79 | 0.00 | 2.54 | 0.50 | 16.43 | 12.87 | 0.00 | 0.80 | 51.87-51.87 | 4.52-4.52 |
+| other-lit | 10,205,506 | 10,205,506 | 7.47 | 0.00-0.00 | 1.93 | 0.00 | 2.26 | 1.23 | 14.63 | 11.45 | 0.00 | 0.71 | 39.68-39.68 | 3.89-3.89 |
+| inline | 3,186,535 | 17,563,701 | 2.07 | 1.49-1.60 | 1.56 | 0.00 | 0.70 | 0.99 | 4.57 | 3.58 | 0.00 | 1.23 | 16.19-16.31 | 5.08-5.12 |
+| long | 1,708,133 | 170,461,048 | 1.97 | 13.14-14.16 | 0.61 | 0.00 | 0.38 | 0.39 | 2.45 | 1.92 | 16.11 | 11.92 | 48.88-49.90 | 28.62-29.21 |
+| thick | 0 | 0 | 3.97 | - | 0.00 | 5.88 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 9.85-9.85 | - |
+| **total** | 26,567,581 | 209,697,662 | | | | | | | | | | | **166.47-167.61** | |
+
+stage view x1 ms: pass1 33.41; P8 25.41-26.55 (steps 14.63-15.76, finish 4.90, F-pieces 5.88); wiring 8.99; chase 38.07; spell+check 60.59
+P8 at the principal's own range (1.15-1.433 ns, 14.7M steps): 27.7-31.9
+post-P8 Runs->Output body 166.47-167.61 ms vs Open replaced 188.9 (saving 21.29-22.43); 10 GB/s cap 119.16: gap 47.31-48.45 ms
+floors: D1 13.85 ms (R1 visit-lower-bound); tour over Open's m at chase+wiring+spelling floors 52.54 ms; A1 inline-only tour >= 13.11M visits x 1.978 = 25.92 ms consumption
+  ident-lit: ledger 51.87-51.87 ms = 4.52-4.52 ns/visit, 4.523 ns/B; share of total 0.312
+  other-lit: ledger 39.68-39.68 ms = 3.89-3.89 ns/visit, 3.888 ns/B; share of total 0.238
+  inline: ledger 16.19-16.31 ms = 5.08-5.12 ns/visit, 0.922 ns/B; share of total 0.097
+  long: ledger 48.88-49.90 ms = 28.62-29.21 ns/visit, 0.287 ns/B; share of total 0.294

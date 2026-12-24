@@ -1,0 +1,37 @@
+blocks 12: n 10,799,959 r 818,480 m 1,429,907 z 311,835  n/z 34.63 r/z 2.625 m/z 4.59
+scale x1: by n 19.417 by z 18.677 by r 18.500 by m 18.580
+LZ77 copies 310,775 copy bytes 10,798,899
+crossings total 1,079,811 = 3.47/copy = 0.1000/copied byte; x1 ~ 21.0M (n-scaled) / 20.2M (z-scaled)
+  lower bound sum min-side H_in/T_in 706,275 (0.654 of total); Hin 818,145 Tin 818,205
+  end-step crossings 310,764 of 310,775 copies (1.0000)
+  crossing source positions that are LZ77 cuts 290,407 (0.269)
+  twin-prefix bytes 5,918,145 (0.548 of copied bytes)
+  >=64B: phrases 29,894 bytes 9,093,284 crossings 184,114 (6.16/phrase, 0.0202/B) lower 76,425 twin bytes 0.579
+  crossings per copy histogram [0,1,2,3-4,5-8,9-16,17-32,33-64,65-128,129+]: [7, 12242, 57158, 192290, 42682, 6396, 0, 0, 0, 0]
+cut-row set: rows 311,835 components 226,983 (0.728); x1 components ~ 4.24M
+cut-row classes (% of LZ77 cuts / base % rows):
+  head              67.31 /   7.58
+  tail              65.97 /   7.58
+  runbound          76.80 /   9.73
+  thin_bound        75.58 /   9.04
+  retained          85.62 /  13.24
+  width1            56.47 /   5.42
+  psi_piece_start   65.28 /   7.58
+  fbucket_start      0.11 /   0.01
+zero-crossing (arithmetic resume) parses:
+  two_sided    copies 487,978 (1.56 z, 0.596 r) stepped bytes 2,802,892 (0.260 n, 1.96 m) copied 0.740 n
+  pred_only    copies 408,731 (1.31 z, 0.499 r) stepped bytes 4,171,492 (0.386 n, 2.92 m) copied 0.614 n
+  succ_only    copies 408,773 (1.31 z, 0.499 r) stepped bytes 6,629,527 (0.614 n, 4.64 m) copied 0.386 n
+  selfconsistent end_held           copies 464,147 (1.49 z) steps 3,460,895 (0.320 n = 2.42 m) copied 0.680 n; >=64B 21,769 (0.555 n)
+  selfconsistent start_and_end_held copies 460,166 (1.48 z) steps 3,651,252 (0.338 n = 2.55 m) copied 0.662 n; >=64B 21,016 (0.539 n)
+Phi phrases (r) 818,480
+class-restricted copy parses (copies must end on a row of the class; else step):
+  head             copies  269,409 (0.864 z) stepped   660,992 (0.0612 n, 0.462 m) copied 0.9388 n  >=64B 27,465 / 0.807 n
+  tail             copies  263,959 (0.846 z) stepped   936,299 (0.0867 n, 0.655 m) copied 0.9133 n  >=64B 26,753 / 0.786 n
+  runbound         copies  280,745 (0.900 z) stepped   397,635 (0.0368 n, 0.278 m) copied 0.9632 n  >=64B 27,888 / 0.824 n
+  thin_bound       copies  278,680 (0.894 z) stepped   434,066 (0.0402 n, 0.304 m) copied 0.9598 n  >=64B 27,763 / 0.822 n
+  retained         copies  297,962 (0.956 z) stepped   144,149 (0.0133 n, 0.101 m) copied 0.9867 n  >=64B 29,112 / 0.842 n
+  width1           copies  250,213 (0.802 z) stepped 1,507,550 (0.1396 n, 1.054 m) copied 0.8604 n  >=64B 25,929 / 0.743 n
+  psi_piece_start  copies  277,070 (0.889 z) stepped   619,370 (0.0573 n, 0.433 m) copied 0.9427 n  >=64B 27,679 / 0.811 n
+  fbucket_start    copies      942 (0.003 z) stepped 10,675,179 (0.9884 n, 7.466 m) copied 0.0116 n  >=64B 265 / 0.011 n
+  all              copies  310,775 (0.997 z) stepped     1,060 (0.0001 n, 0.001 m) copied 0.9999 n  >=64B 29,894 / 0.842 n

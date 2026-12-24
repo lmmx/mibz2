@@ -139,3 +139,53 @@ Price (x1 pf, CONDITIONAL on the step price): replaces arena 8.82 + elimination 
 finishes 0.83M x 5.92 (seal floor) = 4.9 ms; F-piece table 0.755M fragments x 7.79 (strip construction floor)
 = 5.9 ms -> 27.7-31.9 ms, saving 15.9-20.1 ms (2.0-2.5 bars). Open-side wiring, chase, spell unchanged.
 Next: independent adversarial check (R3), and the native lane (harness/src/bin/lane.rs, candidate `fsim`).
+
+## P9. P8 in the native lane: exact, body STOP at VM reject level (2026-12-24)
+
+Source: `harness/src/bin/lane.rs` (Cand `fsim`/`fsim8` piece-index kernel, `mv1/mv8/mv16` 4-cut fragment records,
+`ms1/ms8/ms32` move structure with per-piece target + forward scan; `floor_walk`/`floor2` bookkeeping-free step
+floors; `stage` subcommand). Build: `cd harness && CARGO_TARGET_DIR=$PWD/target cargo build --release --bin lane`
+(mibz2 features `moonshot,ideal-construction`; Open's `construct_capped` time read from
+`mibz2::ideal::construction::take_phase_stats().construct_admitted_ns`, paired and alternating per block).
+
+**Exactness.** `lane check corpora/wikidata.bz2 <cand>`: all 233 Open blocks byte-equal to Open's `invert_runs`
+and RLE1+CRC-checked, for fsim, fsim8, mv1, mv8, mv16, ms1, ms8, ms32 (also the stage path asserts equality on
+round 0 from Open's own 127-cut records).
+
+**Exact native counts (x1, 233 blocks).** bands 827,858 (= Open), long bands 106,866 (= Open), dependent steps
+11,244,755 = 0.423 m (the P8 Python estimate 0.553 m was a 6-block extrapolation), word bytes 12,072,613
+(steps + bands). Steps through single-target fragments 56.3%; chain compression of single-target runs would
+leave 7,827,331 dependent steps (0.696). Unbalanced move-structure target scan: 4.124 pieces per step.
+
+**VM timings (Xeon 2.1 GHz, L1d 48 KiB, L2 2 MiB per core; reject-only).** Open C0 = construct_capped (Pass 1 +
+arena + elimination + seal + wiring) 378-547 us/block across runs. Open's replaced share (arena + elimination +
+seal) is 54.9% of construction on the cost-map VM stage table (`research/cost-map/results/stage-times-vm.tsv`,
+pass1 60.17 / construct 22.29 / elimination 57.58 / seal 19.84 / wiring 21.84 ms) and 53.0% at i9 prices, i.e.
+about 205-300 us/block here. fsim B (band discovery only, all-in):
+
+| kernel | lanes | B us/block | ns/step (B/steps) |
+|---|---:|---:|---:|
+| piece index (idx>>6 + scan) | 1 | 648-690 | 13.4-14.3 |
+| piece index | 8 | 342-383 | 7.1-7.9 |
+| 4-cut fragment record | 1 / 8 / 16 | 601-661 / 721-853 / 800-816 | 12.4-13.7 / 14.9-17.7 / 16.6-16.9 |
+| move structure (target + scan) | 1 / 4-16 / 32 | 486-559 / 799-868 / 898-945 | 10.1-11.6 / 16.6-18.0 / 18.6-19.6 |
+| floor2: dependent steps only, branchless 4-window, no tape/records | 4 / 8 / 16 / 32 | 409-412 / 482-498 / 494-507 / 418-424 | 7.9 / 9.3-9.6 / 9.5-9.8 / 8.1-8.2 (per word byte) |
+
+More lanes slow the move-structure kernels: they are mispredict-bound (variable scans, band ends), not
+latency-bound.
+
+**Verdict: STOP for the P8 body (VM-rejected, scoped).** The best measured B (342-383 us/block) is 1.35-1.8x
+Open's replaced stages on the same VM, and even the bookkeeping-free dependent-step floor (409+ us/block)
+exceeds them. Break-even needs <= ~2.7-3.6 ns/step all-in on this VM (<= 6-7.5 cycles at 2.1 GHz): 2.2-2.7x under
+the best all-in kernel and about 2.2x under the floor. Structural reason: forward simulation does one dependent
+lookup per band-word byte (12.07M), forfeiting the ~4.5x sharing elimination gets from co-travelling band paths
+(2.67M node steps). Because psi is a bijection, paths never merge; sharing exists only between parallel
+co-travelling paths, and exploiting it is interval processing, i.e. elimination itself. Scope: per-band-start
+forward simulation with any per-word-byte dependent lookup (piece index, fragment record or move structure),
+LIMIT 16 retained set, Open wiring. Not covered: balanced move structures with fully branchless SIMD-gather
+lanes (the only kernel route left; judged implausible at <= 7 cycles/step), and any premise that cuts word-byte
+lookups below ~5M without node splitting.
+
+Reusable: the harness (exact P8 constructor, Open-paired stage timer, step floors), the counts above, and the
+measured fact that a dependent F-piece step costs >= ~8 ns (17 cycles) on this VM, which prices any future
+per-row simulation.

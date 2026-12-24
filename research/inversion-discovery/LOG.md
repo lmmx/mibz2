@@ -4,3 +4,16 @@
   (L, T, sa, lcp; F/T, single cycle, RLE1+CRC checked). Self-test: n 209,697,662, r 15,141,602,
   m 26,567,581, 0 mismatches with block-costs.tsv. VM baseline Open invert_runs 0.94-1.06 ns/row.
   Hole pricer run: Runs->Output budget 180.85 ms x1 (par_fused), 260.99 (direct).
+
+## 2026-12-24 ~17:20Z: R1 nearly closed; P8 native body STOP (P9)
+
+- R1 verdicts (checks in rounds/R1/checks/): periodicity-cyclic STOP (Q1 contract kept); visit-lower-bound
+  IMPOSSIBILITY scoped (offset rules a0/a1 UNDECIDED); sadic-grammar STOP; orbit-ruling-sets STOP (lazy-claim
+  CONDITIONAL <= 0.28 ns/step); kempa-lz STOP upheld with narrower scope; lyndon-cycle-splitting STOP partial,
+  C-thin OPEN-CONDITIONAL (needs a run-only predictor); literal-streaks STOP (parked by price);
+  cut-orbit-copy-lengths STOP; cylinder-copies STOP; compressed-permutation-ops STOP. Pending:
+  group-motion-lcp, phrase-end-ranks, oracle-price-list check, rankers.
+- P8 native: exact (233/233, CRC) in 8 kernel variants; band discovery measured 1.35-1.8x Open's replaced
+  stages on the VM; the dependent-step floor alone is above them. STOP for the body, scope and reopen in
+  principal/notes.md P9. Lesson for later waves: per-word-byte dependent lookups cost >= ~8 ns on this VM;
+  elimination's sharing (2.67M node steps vs 12.07M word bytes) is why Open's construction is competitive.

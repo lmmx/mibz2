@@ -96,3 +96,43 @@ for r in out:
               f"  clears bar: {c['clears_bar']}")
 print("over-generous allowance (stage headroom above floors credited to fusion; not a fusion prize):", gen)
 print(f"seal walk skipped -> wiring needs one random queue read per band: {seal_trade:.2f} ms (>= the walk it replaces)")
+
+# ---------------------------------------------------------------------------------------------------------------
+# Fusion ceiling (what fusing can remove at all) and the per-run cost of being online.
+# Removed by fusion: the whole arena stage (8.823 ms pf, prices.md s3) + Pass 1's strips_raw write (12 B/strip,
+# seq_read_l1l2_byte 0.006 ns/B as the sequential-traffic price, i9p:4874).  Added: node creation inside Pass 1's
+# thick-strip handler.  Its STORE FLOOR: per strip 2.388 nodes (init_nodes/strips) x one 16 B node store + 2.388
+# bottom-link patches + 0.70 top-link patches (I-gaps, per-byte F order) + 2 per-byte tail stores ~= 7.5 stores;
+# 2 stores/cycle at 4.881 GHz (prices.md s4 first-touch row clock).  CONDITIONAL (no sheet row prices a fused
+# node write; the store-port bound is a hard lower bound, not a price).
+STRIPS = X1["strips"]
+stores_per_strip = 2 * X1["init_nodes"] / STRIPS + 0.70 + 2
+store_floor_ms = STRIPS * stores_per_strip / 2 / GHZ / 1e6
+removed_all = STAGES["arena"] + STRIPS * 12 * P["seq_l1l2"] / 1e6
+ceiling = removed_all - store_floor_ms
+need_ns = (removed_all - BAR) / STRIPS * 1e6
+# plausible fused node creation: arena plausible floor 38 cyc/strip (i9-floors.json elim_construct) minus the
+# record read + loop control it no longer needs (CONDITIONAL allowance: 5 cyc)
+plaus_ms = STRIPS * (38 - 5) / GHZ / 1e6
+print(f"\nFUSION CEILING (arena-in-Pass-1, right-end elimination after the stream, no online steps):")
+print(f"  removed <= arena {STAGES['arena']} + strips_raw write {STRIPS*12*P['seq_l1l2']/1e6:.3f} = {removed_all:.3f} ms")
+print(f"  added >= store floor {stores_per_strip:.2f} stores/strip / 2 per cyc = {store_floor_ms:.3f} ms  -> ceiling {ceiling:.3f} ms vs bar {BAR}")
+print(f"  break-even fused node creation <= {need_ns:.3f} ns/strip = {need_ns*GHZ:.2f} cyc (store floor {stores_per_strip/2:.2f} cyc;"
+      f" standalone arena 60.4 cyc, plausible floor 38, hard 30)")
+print(f"  plausible (38-5 cyc/strip, CONDITIONAL): added {plaus_ms:.3f} ms -> saving {removed_all-plaus_ms:.3f} ms (bar {BAR})")
+# Online variant on top: step inflation + wake checks per thin-run arrival (each grows one D-gap and one I-gap:
+# 2 compares, >= 1 cycle each, CONDITIONAL) + fired triggers (unpredictable: branch_miss 3.65 ns 10T, i9p:5146)
+THIN = 14_386_594   # prices.md s1 thin_runs
+t = agg["online_closed"]
+useful_per_step = t["useful_wakeups"] / t["steps"]
+steps_online_x1 = X1["steps"] * t["steps"] / o["steps"]
+wake_ms = THIN * 2 / GHZ / 1e6
+fire_ms = useful_per_step * steps_online_x1 * 3.65 / 1e6
+r0 = [r for r in out if r["mode"] == "online_closed"][0]
+for name, extra in (("floor", r0["floor"]["added"]), ("measured", r0["measured"]["added"])):
+    net = ceiling - extra - wake_ms - fire_ms
+    print(f"  ONLINE ({name}): ceiling {ceiling:.3f} - steps/puts {extra:.3f} - wake checks {wake_ms:.3f} - fired triggers {fire_ms:.3f}"
+          f" = {net:+.3f} ms (bar {BAR})")
+doc.update(fusion=dict(removed_all=removed_all, stores_per_strip=stores_per_strip, store_floor_ms=store_floor_ms, ceiling=ceiling,
+                       breakeven_ns_per_strip=need_ns, plausible_added_ms=plaus_ms, wake_ms=wake_ms, fire_ms=fire_ms))
+json.dump(doc, open("price.json", "w"), indent=1)

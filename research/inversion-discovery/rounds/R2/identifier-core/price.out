@@ -1,0 +1,138 @@
+Open hop work (cache model, C233): opt 32.43 ms, meas 36.23 ms (pf chase stage 38.07); line accesses/row 2.316
+
+### D1: single-phase identifier path (task premise), K = p1AA_id; fuse stretches >= 16 visits
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| Pass-1 class test, per thin run | 14,386,587 | 0.175 / 0.282 (cmp8_ssse3 / cmp32_avx2) | 2.52 | 4.06 |
+| wiring: per-row class select into split tables | 26,567,581 | 0.185 / 0.214 (+1 wire_row) | 4.92 | 5.69 |
+| wiring: rank at each band start | 827,858 | 1.2 / 5.07 (rank) | 0.99 | 4.2 |
+| chase: split4 layout vs Open (cache model) | 1 | -27855.5781 / -30592.1217 (model delta) | -0.03 | -0.03 |
+| chase: class flips K<->N are data-dependent (2 per K&lit stretch) | 3,792,612 | 3.36 / 3.65 (branch_miss) | 12.74 | 13.84 |
+| fused byte stores (K&lit visits in stretches >= 16) | 12,365,384 | 0.017 / 0.017 (store floor) | 0.21 | 0.21 |
+| spelling saved: fused K&lit visits | -12,365,384 | 1.1214 / 1.1214 (Open literal spell, model split) | -13.87 | -13.87 |
+| spelling: one stretch copy + dispatch per fused stretch (<= 64 B) | 341,288 | 4.26 / 4.67 (le64 + branch_miss) | 1.45 | 1.59 |
+- **net opt: +8.94 ms** -> ThinQ+Bands->Output body 116.59 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.0%
+- **net meas: +15.69 ms** -> ThinQ+Bands->Output body 123.34 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.0%
+
+### D1b: as D1 but branch-free flip handling
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| Pass-1 class test, per thin run | 14,386,587 | 0.175 / 0.282 (cmp8_ssse3 / cmp32_avx2) | 2.52 | 4.06 |
+| wiring: per-row class select into split tables | 26,567,581 | 0.185 / 0.214 (+1 wire_row) | 4.92 | 5.69 |
+| wiring: rank at each band start | 827,858 | 1.2 / 5.07 (rank) | 0.99 | 4.2 |
+| chase: split4 layout vs Open (cache model) | 1 | -27855.5781 / -30592.1217 (model delta) | -0.03 | -0.03 |
+| fused byte stores (K&lit visits in stretches >= 16) | 12,365,384 | 0.017 / 0.017 (store floor) | 0.21 | 0.21 |
+| spelling saved: fused K&lit visits | -12,365,384 | 1.1214 / 1.1214 (Open literal spell, model split) | -13.87 | -13.87 |
+| spelling: one stretch copy + dispatch per fused stretch (<= 64 B) | 341,288 | 4.26 / 4.67 (le64 + branch_miss) | 1.45 | 1.59 |
+| chase: branch-free class/fuse select on every hop (replaces the flip mispredicts) | 26,567,581 | 0.1 / 0.15 (ESTIMATE) | 2.66 | 3.99 |
+- **net opt: -1.15 ms** -> ThinQ+Bands->Output body 106.50 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 1.6%
+- **net meas: +5.83 ms** -> ThinQ+Bands->Output body 113.48 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.0%
+
+### D0: class-free packed literal spelling, 16-code blocks, Open literal spell priced as s_lit_model
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| spelling saved: packed literal visits (16-code blocks) | -11,122,128 | 1.1214 / 1.1214 (s_lit_model) | -12.47 | -12.47 |
+| pack: one 32 B load+compare+pack+store per block | 695,133 | 0.48 / 0.544 (word_copy_chunk32_byte x bytes, s4 i9p:4989) | 0.33 | 0.38 |
+| fast-path entry+exit mispredicts per streak >= block | 802,480 | 3.36 / 3.65 (branch_miss) | 2.7 | 2.93 |
+| window check at each unpacked literal visit | 10,550,785 | 0.175 / 0.282 (cmp8/cmp32 per check) | 1.85 | 2.98 |
+- **net opt: -7.60 ms** -> ThinQ+Bands->Output body 100.05 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 10.9%
+- **net meas: -6.19 ms** -> ThinQ+Bands->Output body 101.46 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 8.9%
+
+### D0: class-free packed literal spelling, 16-code blocks, Open literal spell priced as s_lit_prim
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| spelling saved: packed literal visits (16-code blocks) | -11,122,128 | 0.48 / 0.52 (s_lit_prim) | -5.34 | -5.78 |
+| pack: one 32 B load+compare+pack+store per block | 695,133 | 0.48 / 0.544 (word_copy_chunk32_byte x bytes, s4 i9p:4989) | 0.33 | 0.38 |
+| fast-path entry+exit mispredicts per streak >= block | 802,480 | 3.36 / 3.65 (branch_miss) | 2.7 | 2.93 |
+| window check at each unpacked literal visit | 10,550,785 | 0.175 / 0.282 (cmp8/cmp32 per check) | 1.85 | 2.98 |
+- **net opt: -0.46 ms** -> ThinQ+Bands->Output body 107.19 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.7%
+- **net meas: +0.50 ms** -> ThinQ+Bands->Output body 108.15 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.0%
+
+### D0: class-free packed literal spelling, 8-code blocks, Open literal spell priced as s_lit_model
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| spelling saved: packed literal visits (8-code blocks) | -15,242,688 | 1.1214 / 1.1214 (s_lit_model) | -17.09 | -17.09 |
+| pack: one 16 B load+compare+pack+store per block | 1,905,336 | 0.24 / 0.272 (word_copy_chunk32_byte x bytes, s4 i9p:4989) | 0.46 | 0.52 |
+| fast-path entry+exit mispredicts per streak >= block | 1,456,734 | 3.36 / 3.65 (branch_miss) | 4.89 | 5.32 |
+| window check at each unpacked literal visit | 6,430,225 | 0.175 / 0.282 (cmp8/cmp32 per check) | 1.13 | 1.81 |
+- **net opt: -10.62 ms** -> ThinQ+Bands->Output body 97.03 vs budget 99.6 (CLEARS the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 15.2%
+- **net meas: -9.44 ms** -> ThinQ+Bands->Output body 98.21 vs budget 99.6 (CLEARS the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 13.5%
+
+### D0: class-free packed literal spelling, 8-code blocks, Open literal spell priced as s_lit_prim
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| spelling saved: packed literal visits (8-code blocks) | -15,242,688 | 0.48 / 0.52 (s_lit_prim) | -7.32 | -7.93 |
+| pack: one 16 B load+compare+pack+store per block | 1,905,336 | 0.24 / 0.272 (word_copy_chunk32_byte x bytes, s4 i9p:4989) | 0.46 | 0.52 |
+| fast-path entry+exit mispredicts per streak >= block | 1,456,734 | 3.36 / 3.65 (branch_miss) | 4.89 | 5.32 |
+| window check at each unpacked literal visit | 6,430,225 | 0.175 / 0.282 (cmp8/cmp32 per check) | 1.13 | 1.81 |
+- **net opt: -0.84 ms** -> ThinQ+Bands->Output body 106.81 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 1.2%
+- **net meas: -0.28 ms** -> ThinQ+Bands->Output body 107.37 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.4%
+
+### D2: two-phase contraction, K = p1AA_id (Pass-1 class), 4 B entries, wiring order
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| hop work: phase 1 + patches + phase 2 vs Open (cache model) | 1 | -8178516.349 / -8988025.0815 (model delta, calibrated) | -8.18 | -8.99 |
+| spelling saved: K&lit visits (bytes written in phase 1) | -17,114,918 | 1.1214 / 1.1214 (Open literal spell, model split) | -19.19 | -19.19 |
+| spelling saved: literal entry z folded into its unit | -846,823 | 1.1214 / 1.1214 (model split) | -0.95 | -0.95 |
+| unit copy <= 16 B (branch-free, inline-like) | 1,440,560 | 0.48 / 0.52 (word_copy_le16) | 0.69 | 0.75 |
+| unit copy 17-32 B (+ dispatch) | 9,931 | 4.02 / 4.37 (le32 + branch_miss) | 0.04 | 0.04 |
+| unit copy 33-64 B (+ dispatch) | 340,088 | 4.26 / 4.67 (le64 + branch_miss) | 1.45 | 1.59 |
+| unit copy > 64 B | 21,647 | 8.685 / 9.43 (long visit) | 0.19 | 0.2 |
+| non-literal entry z: second code (opt: branch-free +select per phase-2 hop; meas: mispredict) | 965,403 | None / 3.65 (branch_miss) | None | 3.52 |
+|   opt variant of the line above: +select on every phase-2 hop | 9,157,882 | 0.1 / None (ESTIMATE) | 0.92 | None |
+| non-literal K word inside a stretch (dispatch; copy cost unchanged) | 294,781 | 3.36 / 3.65 (branch_miss) | 0.99 | 1.08 |
+| phase-1 lane refill (meas: mispredict per stretch) | 1,812,226 | None / 3.65 (branch_miss) | None | 6.61 |
+|   opt variant: branch-free refill, +select per K hop | 17,409,699 | 0.1 / None (ESTIMATE) | 1.74 | None |
+| stretch-buffer byte stores | 22,095,600 | 0.017 / 0.017 (store floor) | 0.38 | 0.38 |
+| spelling: fetch unit descriptor+bytes from the stretch buffer (random in tour order), per unit | 1,812,226 | 0.6 / 1.33 (hop_l1 / hop_l2) | 1.09 | 2.41 |
+| stretch descriptor (8 B) per stretch | 1,812,226 | 0.136 / 0.136 (store floor x 8) | 0.25 | 0.25 |
+| stretch id beyond the link code field: side-array load per stretch (meas) | 1,812,226 | 0.0 / 0.67 (hop_l1) | 0.0 | 1.21 |
+| stitch list: branch-free append while wiring non-K rows | 9,157,882 | 0.1 / 0.15 (ESTIMATE) | 0.92 | 1.37 |
+| wiring: per-row class select into split tables | 26,567,581 | 0.185 / 0.214 (+1 wire_row) | 4.92 | 5.69 |
+| wiring: rank at each band start | 827,858 | 1.2 / 5.07 (rank) | 0.99 | 4.2 |
+| Pass-1 class test per thin run (outside the hole, charged) | 14,386,587 | 0.175 / 0.282 (cmp8/cmp32) | 2.52 | 4.06 |
+- **net opt: -11.25 ms** -> ThinQ+Bands->Output body 96.40 vs budget 99.6 (CLEARS the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 16.1%
+- **net meas: +4.23 ms** -> ThinQ+Bands->Output body 111.88 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 0.0%
+
+### D2: two-phase contraction, K = rA_id (F-bucket class), 4 B entries, wiring order
+| item | count | price ns (opt / meas) | ms opt | ms meas |
+|---|---:|---|---:|---:|
+| hop work: phase 1 + patches + phase 2 vs Open (cache model) | 1 | -8156546.9485 / -8980689.2462 (model delta, calibrated) | -8.16 | -8.98 |
+| spelling saved: K&lit visits (bytes written in phase 1) | -18,633,050 | 1.1214 / 1.1214 (Open literal spell, model split) | -20.89 | -20.89 |
+| spelling saved: literal entry z folded into its unit | -911,044 | 1.1214 / 1.1214 (model split) | -1.02 | -1.02 |
+| unit copy <= 16 B (branch-free, inline-like) | 2,229,263 | 0.48 / 0.52 (word_copy_le16) | 1.07 | 1.16 |
+| unit copy 17-32 B (+ dispatch) | 20,371 | 4.02 / 4.37 (le32 + branch_miss) | 0.08 | 0.09 |
+| unit copy 33-64 B (+ dispatch) | 340,199 | 4.26 / 4.67 (le64 + branch_miss) | 1.45 | 1.59 |
+| unit copy > 64 B | 24,081 | 8.685 / 9.43 (long visit) | 0.21 | 0.23 |
+| non-literal entry z: second code (opt: branch-free +select per phase-2 hop; meas: mispredict) | 1,702,870 | None / 3.65 (branch_miss) | None | 6.22 |
+|   opt variant of the line above: +select on every phase-2 hop | 7,320,228 | 0.1 / None (ESTIMATE) | 0.73 | None |
+| non-literal K word inside a stretch (dispatch; copy cost unchanged) | 614,303 | 3.36 / 3.65 (branch_miss) | 2.06 | 2.24 |
+| phase-1 lane refill (meas: mispredict per stretch) | 2,613,914 | None / 3.65 (branch_miss) | None | 9.54 |
+|   opt variant: branch-free refill, +select per K hop | 19,247,353 | 0.1 / None (ESTIMATE) | 1.92 | None |
+| stretch-buffer byte stores | 25,335,184 | 0.017 / 0.017 (store floor) | 0.43 | 0.43 |
+| spelling: fetch unit descriptor+bytes from the stretch buffer (random in tour order), per unit | 2,613,914 | 0.6 / 1.33 (hop_l1 / hop_l2) | 1.57 | 3.48 |
+| stretch descriptor (8 B) per stretch | 2,613,914 | 0.136 / 0.136 (store floor x 8) | 0.36 | 0.36 |
+| stretch id beyond the link code field: side-array load per stretch (meas) | 2,613,914 | 0.0 / 0.67 (hop_l1) | 0.0 | 1.75 |
+| stitch list: branch-free append while wiring non-K rows | 7,320,228 | 0.1 / 0.15 (ESTIMATE) | 0.73 | 1.1 |
+| wiring: per-band F-bucket offset (bands never cross an F bucket) | 827,858 | 0.6 / 0.67 (one L1 load) | 0.5 | 0.55 |
+- **net opt: -18.96 ms** -> ThinQ+Bands->Output body 88.69 vs budget 99.6 (CLEARS the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 27.2%
+- **net meas: -2.17 ms** -> ThinQ+Bands->Output body 105.48 vs budget 99.6 (fails the bar), 10 GB/s cap 37.91 (misses); share of the 69.74 ms 10 GB/s need: 3.1%
+
+### Sensitivity to the per-literal-visit spelling price (net ms; bar = -8.05)
+| design | model split 0.493 m-share (s3) = 1.121/1.121 ns (opt/meas) | VM regression + intercept, pf-scaled (REJECT-ONLY) = 0.667/0.667 ns (opt/meas) | word_copy_le16 (s4 i9p:4975) = 0.480/0.520 ns (opt/meas) | VM regression no intercept, pf-scaled (REJECT-ONLY) = 0.466/0.466 ns (opt/meas) |
+|---|---:|---:|---:|---:|
+| D2 p1AA_id | -11.25 / +4.23 | -3.09 / +12.39 | +0.27 / +15.03 | +0.52 / +16.01 |
+| D2 rA_id | -18.96 / -2.17 | -10.08 / +6.71 | -6.42 / +9.59 | -6.14 / +10.65 |
+| D1 (branchy) | +8.94 / +15.69 | +14.56 / +21.31 | +16.87 / +23.13 | +17.05 / +23.80 |
+| D1b (branch-free) | -1.15 / +5.83 | +4.47 / +11.45 | +6.78 / +13.27 | +6.96 / +13.94 |
+| D0 pack8 | -10.62 / -9.44 | -3.69 / -2.52 | -0.84 / -0.28 | -0.62 / +0.55 |
+| D0 pack16 | -7.60 / -6.19 | -2.54 / -1.14 | -0.46 / +0.50 | -0.30 / +1.10 |
+
+### Ceilings for the identifier set I (11,467,407 visits; one random access per byte is the floor, P6); Open literal spell = 1.1214 ns
+Open pass1 per thin run (derived: (33.41 - thick strips x 12.1) / thin runs) = 1.687 ns
+| scope | Open charges I | floor for I (L2-resident hop granted) | ceiling saving | share of 69.74 ms need |
+|---|---:|---:|---:|---:|
+| Links->Output (chase+spell+settle) | 30.09 | 16.00 | 14.09 | 20.2% |
+| ThinQ+Bands->Output (+wiring) | 33.97 | 18.45 | 15.51 | 22.2% |
+| Runs->Output (+Pass 1 of I's runs) | 48.78 | 26.00 | 22.78 | 32.7% |
+Zero cost for everything else: the decoder would be I's floor alone = 26.00 ms (Runs->Output cap 119.16).

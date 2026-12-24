@@ -1,0 +1,15 @@
+blocks 40 all bands == tsv: True
+{"n": 35999613, "m": 4429149, "bands": 142867, "steps": 1943404, "steps_rigid": 1085350, "super_steps": 873601, "super_branch": 858054, "super_endR_rigid": 15547, "fragments": 132070, "frag_rigid": 101150, "fpieces": 221720, "fpieces_R": 89650, "segments": 112842, "segments_literal": 79070, "bands_lit": 79070, "bands_nonlit": 63797, "ss_bytes_le16": 873040, "ss_bytes_gt16": 561, "word_bytes": 2086271, "tsv_steps": 464670, "tsv_strips": 132070, "tsv_put_bytes": 5788577}
+ratio to steps: super 0.4495 branch 0.4415 rigid 0.5585
+x1 (ratio to exact steps): super-steps 5.055M, branching scans 4.965M, endR-rigid 0.090M
+x1 (ratio to strips): fragments 0.755M rigid frags 0.578M (76.6%) fpieces 1.268M (R blocks 0.513M) segments 0.645M (literal 0.452M)
+x1 (ratio to bands): literal bands 0.458M, non-literal 0.370M
+per-block super/steps min 0.387 max 0.517; super/m min 0.074 med 0.215 max 0.316
+idx6 (14063 entries/block): scan 0 78.36%  1 13.04%  2 6.38%  3-7 2.22%  >=8 0.000%  >=16 0.0000%
+idx7 (7032 entries/block): scan 0 72.32%  1 12.04%  2 8.11%  3-7 7.50%  >=8 0.029%  >=16 0.0000%
+idx8 (3516 entries/block): scan 0 64.84%  1 10.88%  2 8.59%  3-7 14.23%  >=8 1.458%  >=16 0.0014%
+idx9 (1758 entries/block): scan 0 55.25%  1 10.20%  2 8.64%  3-7 18.54%  >=8 7.380%  >=16 0.4852%
+super-step emitted bytes <=16: 99.9358%, max 43
+non-literal segments by bands inside (1,2,3,4+): [24305, 4701, 1960, 2806] segments literal share 0.701
+max fpieces per block 8802 u16 ok True
+super per non-literal band mean 14.80, max per band 4667

@@ -84,6 +84,51 @@ def restricted_parse(LPF, allowed_t, n):
     return dict(copies=copies, copied=cbytes, stepped=steps, long64=long_c, long64_bytes=long_b)
 
 
+def sc_parse(n, isa, sa, Zp, Zs, pred_ok, succ_ok, require_start):
+    """self-consistent arithmetic-resume parse. The decoder holds the rows of the positions it lands on
+    (cuts and stepped bytes) and nothing else. A copy at b from the rank predecessor (successor) with source
+    s = sa[x_b -/+ 1] may end at e only if the source position s + (e - b) is held (twin arithmetic or the
+    twin-break jump then gives x_e from that held row); with require_start the source start s must be held
+    too (the decoder finds s through a row->time table of held rows). Longest admissible copy, else step."""
+    held = np.zeros(n + 1, bool)
+    prevHeld = np.full(n + 1, -1, np.int64)
+    Zpl, Zsl = Zp.tolist(), Zs.tolist()
+    xl = isa.tolist()
+    sal = sa.tolist()
+    pok, sok = pred_ok.tolist(), succ_ok.tolist()
+    b = 0
+    last = -1
+    copies = steps = cb = l64 = b64 = 0
+    while b < n:
+        held[b] = True
+        if last >= 0:
+            prevHeld[last:b] = last
+        prevHeld[b] = b
+        last = b
+        best = 0
+        for ok, Z, row in ((pok[b], Zpl[b], xl[b] - 1), (sok[b], Zsl[b], xl[b] + 1)):
+            if not ok or Z < 1:
+                continue
+            s = sal[row]
+            if require_start and not held[s]:
+                continue
+            q = min(s + Z, b)
+            h = int(prevHeld[q])
+            if h > s and h - s > best:
+                best = h - s
+        if best >= 1:
+            copies += 1
+            cb += best
+            if best >= 64:
+                l64 += 1
+                b64 += best
+            b += best
+        else:
+            steps += 1
+            b += 1
+    return dict(copies=copies, steps=steps, copied=cb, long64=l64, long64_bytes=b64)
+
+
 def analyse(bid):
     t0 = time.time()
     b = B.load(bid)
@@ -127,6 +172,11 @@ def analyse(bid):
     cuts = pst[1:]  # cut b separates b-1 and b
     cutrow = isa[cuts]
     res = dict(id=bid, n=int(n), r=int(r), m=int(retained.sum()), z=int(z), literals=int((~iscopy).sum()))
+    cm = np.zeros(n, bool)
+    cm[cutrow] = True
+    cm[b.p] = True
+    res["cutset_rows"] = int(cm.sum())
+    res["cutset_components"] = int(np.count_nonzero(cm & ~np.concatenate(([False], cm[:-1]))))
     res["cut_class_pct"] = {k: round(100 * float(v[cutrow].mean()), 3) for k, v in classes.items()}
     res["base_class_pct"] = {k: round(100 * float(v.mean()), 3) for k, v in classes.items()}
 
@@ -192,6 +242,29 @@ def analyse(bid):
     iscut[n] = True
     src_known = iscut[spos[cidx]]
     long = cl >= 64
+    # closure: the cut set a pure copy decoder must hold for arithmetic resume of the LZ77 copies = LZ77 cuts
+    # plus every crossing's source position (one iteration; cascading adds more)
+    csrc = spos[cidx]
+    U = np.zeros(n + 1, bool)
+    U[pst] = True
+    U[csrc] = True
+    res["closure1_positions"] = int(U[:n].sum())
+    res["cross_src_retained"] = int(retained[gs[cidx]].sum())
+    res["cross_src_distinct"] = int(len(np.unique(csrc)))
+    # walk a pure copy decoder needs to obtain unheld source rows: from the last held row (LZ77 cut) at or
+    # before each needed source position, psi-step forward. W_cross: rows needed only at crossing offsets
+    # (free crossing detection); W_full: the whole source path of every copy (detection by the decoder).
+    posn = np.arange(n + 1)
+    pc = np.maximum.accumulate(np.where(iscut, posn, -1))  # last cut position <= q
+    def union_len(lo, hi):  # |union of [lo, hi]| on [0, n)
+        dif = np.zeros(n + 2, np.int64)
+        np.add.at(dif, lo, 1)
+        np.add.at(dif, hi + 1, -1)
+        return int(np.count_nonzero(np.cumsum(dif)[:n] > 0))
+    q = csrc
+    res["walk_cross_union"] = union_len(pc[q], q)
+    send = np.minimum(cs + cl, n - 1)
+    res["walk_full_union"] = union_len(pc[cs], send)
     res["copies"] = int(nc)
     res["copy_bytes"] = int(cl.sum())
     res["law"] = dict(G1_monotone=G1, G2_cross_iff_diff_run=G2, X_head_tail_force_cross=X_ok, J_below=J_below,
@@ -239,6 +312,9 @@ def analyse(bid):
                 bb += 1
         out[name] = dict(copies=k, literal_steps=lit, copied=cb)
     res["zero_cross_parse"] = out
+    res["zero_cross_selfconsistent"] = dict(
+        end_held=sc_parse(n, isa, sa, Zp, Zs, pred_ok, succ_ok, False),
+        start_and_end_held=sc_parse(n, isa, sa, Zp, Zs, pred_ok, succ_ok, True))
     # Phi-parse size for reference
     res["phi_phrases"] = int(headt.sum())
 

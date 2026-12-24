@@ -1,0 +1,5 @@
+VM spelling stage, ns per unit (coef, s.e.):
+ no intercept : ({'literal visit': (np.float64(0.8033), np.float64(0.0643)), 'inline visit': (np.float64(2.3853), np.float64(0.2632)), 'long visit': (np.float64(31.012), np.float64(1.2399)), 'long byte': (np.float64(0.0072), np.float64(0.006))}, np.float64(0.967))
+ + intercept  : ({'literal visit': (np.float64(1.1506), np.float64(0.2016)), 'inline visit': (np.float64(4.7358), np.float64(1.32)), 'long visit': (np.float64(31.901), np.float64(1.3272)), 'long byte': (np.float64(0.4229), np.float64(0.2289)), 'per block (x1000 = us)': (np.float64(-375039.2047), np.float64(206433.3734))}, np.float64(0.9675))
+totals: literal 21,672,913 inline 3,186,535 long 1,708,133 long bytes 170,461,048; VM spelling sum 79.22 ms
+corr(literal, inline) = 0.751  corr(literal, long) = 0.834

@@ -1,6 +1,14 @@
 # R3 adaptive-retained-set: fewer paid visits by a local, run-decidable retained-set rule at P8 prices
 
-State: SKELETON (started 2026-12-24). Raw outputs: rounds/R3/adaptive-retained-set/.
+State: CHECKPOINT 2 (2026-12-24): simulator + marginal formula validated (180/180 runs exact; Open bands/long/strips
+exact on 47, 359). 8 fresh blocks (fit 13,75,136,202; held 240,297,351,413; m = 769,743 = 2.90% of x1):
+- single-run marginals: 2.3% of thin runs individually profitable (9,256 runs, 13.3% of visits; w>=13: 72%).
+- exact ORACLE greedy (iterated single-run moves, independent per round, recomputed exactly; joint.py):
+  step 1.433, no pass1 charge: -266.7K ns = **-9.21 ms x1** (24.0% of visits removed, 0.21 steps/saved visit);
+  step 1.15: -9.68 ms; WITH pass1 thick-strip residual (+11.24 ns/converted run): -3.04 ms.
+- global LIMIT at P8 prices: LIMIT 14 -1.46 ms, LIMIT 15 -0.72, best LIMIT per block (oracle) -1.78 ms.
+Next: characterise the oracle set; local rules; acquisition cost of the selection.
+Raw outputs: rounds/R3/adaptive-retained-set/.
 
 ## Question
 Under P8 (bands by forward simulation of band-start paths), a visit costs ~3.16-3.38 ns and construction is

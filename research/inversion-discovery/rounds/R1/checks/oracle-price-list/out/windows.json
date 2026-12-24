@@ -1,0 +1,90 @@
+{
+ "windows": {
+  "L1=32K,L2=256K": {
+   "K_copies_ms": 19.422,
+   "delta_ms": 0.0
+  },
+  "L1=24K,L2=192K": {
+   "K_copies_ms": 20.406,
+   "delta_ms": 0.984
+  },
+  "L1=16K,L2=128K": {
+   "K_copies_ms": 21.862,
+   "delta_ms": 2.44
+  },
+  "L1=8K,L2=64K": {
+   "K_copies_ms": 24.338,
+   "delta_ms": 4.916
+  }
+ },
+ "lzss": {
+  "2": {
+   "copies": 5583538,
+   "lit_runs": 144654,
+   "lit_bytes": 240616,
+   "records": 5728192,
+   "K_copies_ms": 19.142,
+   "K_lit_ms": 0.084,
+   "K_total_ms": 19.226
+  },
+  "3": {
+   "copies": 4588134,
+   "lit_runs": 623284,
+   "lit_bytes": 2231424,
+   "records": 5211418,
+   "K_copies_ms": 17.817,
+   "K_lit_ms": 0.369,
+   "K_total_ms": 18.186
+  },
+  "4": {
+   "copies": 2435388,
+   "lit_runs": 1010673,
+   "lit_bytes": 8689662,
+   "records": 3446061,
+   "K_copies_ms": 13.625,
+   "K_lit_ms": 0.647,
+   "K_total_ms": 14.272
+  },
+  "5": {
+   "copies": 1637901,
+   "lit_runs": 732719,
+   "lit_bytes": 11879610,
+   "records": 2370620,
+   "K_copies_ms": 11.506,
+   "K_lit_ms": 0.567,
+   "K_total_ms": 12.072
+  },
+  "8": {
+   "copies": 1256439,
+   "lit_runs": 727871,
+   "lit_bytes": 14034181,
+   "records": 1984310,
+   "K_copies_ms": 10.747,
+   "K_lit_ms": 0.609,
+   "K_total_ms": 11.357
+  },
+  "12": {
+   "copies": 1104004,
+   "lit_runs": 667201,
+   "lit_bytes": 15487022,
+   "records": 1771205,
+   "K_copies_ms": 10.477,
+   "K_lit_ms": 0.601,
+   "K_total_ms": 11.077
+  },
+  "16": {
+   "copies": 1030434,
+   "lit_runs": 641446,
+   "lit_bytes": 16459461,
+   "records": 1671880,
+   "K_copies_ms": 10.341,
+   "K_lit_ms": 0.606,
+   "K_total_ms": 10.947
+  }
+ },
+ "short_phrase_bytes": {
+  "4": 11859077,
+  "8": 14351168,
+  "16": 16795632
+ }
+}

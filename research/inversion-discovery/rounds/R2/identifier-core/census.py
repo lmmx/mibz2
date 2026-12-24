@@ -13,6 +13,7 @@ Rules (all exclude the primary row p):
   litAA      : lit & A[F] & A[L]                    (seal-time + per-row L byte)
   p1AA       : thin & A[F] & A[L]                   (Pass-1 decidable per run; may include non-literal rows)
   p1AA1      : w == 1 & A[F] & A[L]                 (Pass-1, width-1 runs only)
+  rA         : R & A[F]                             (F-bucket class: whole D-ranges of the A buckets; no Pass-1 test)
   for A in {id = [0-9a-fA-F$-], hex = [0-9a-fA-F], lhex = [0-9a-f]}
 Reference identifier set I (census-tour 2.2): literal visits in maximal literal streaks >= 32 (tour order).
 
@@ -73,7 +74,8 @@ def analyse(i):
                  f"litA_{an}": lit & AF & notp,
                  f"litAA_{an}": lit & AF & AL & notp,
                  f"p1AA_{an}": thin & AF & AL & notp,
-                 f"p1AA1_{an}": thin & (w == 1) & AF & AL & notp}
+                 f"p1AA1_{an}": thin & (w == 1) & AF & AL & notp,
+                 f"rA_{an}": R & AF & notp}
         for name, K in rules.items():
             if name == "lit" and an != "id": continue
             kv = K[tr]                                   # K membership of each visit (tour order)
@@ -84,6 +86,7 @@ def analyse(i):
                      nonlit=int((kv & (tl != 1)).sum()), bytes=int(tl[kv].sum()),
                      in_str16=int(kl[kl >= 16].sum()), in_str32=int(kl[kl >= 32].sum()),
                      str_le2=int((kl <= 2).sum()),
+                     Isucc=int((Iv & np.roll(kv, -1)).sum()),   # I visits whose next visit (cyclic) is in K
                      # runs carrying K rows (Pass-1 class work is per run; count runs with >= 1 K row)
                      runs_K=int(len(np.unique(np.searchsorted(st, np.flatnonzero(K), side="right")))))
             res[name] = d

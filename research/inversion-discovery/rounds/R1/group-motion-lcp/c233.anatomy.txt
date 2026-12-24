@@ -1,0 +1,5 @@
+>= 16 B: groups 803,515; splits before the last shared level 4,952,161 = 6.16 per group, 0.0314 per group-level; pieces at last shared level / k = 0.272; mean pieces per group-level 2.851 (extra over rigid 1.851); mean depth 196.0
+>= 64 B: groups 455,098; splits before the last shared level 2,297,860 = 5.05 per group, 0.0158 per group-level; pieces at last shared level / k = 0.453; mean pieces per group-level 2.667 (extra over rigid 1.667); mean depth 319.8
+>= 256 B: groups 185,553; splits before the last shared level 869,107 = 4.68 per group, 0.0077 per group-level; pieces at last shared level / k = 0.639; mean pieces per group-level 2.558 (extra over rigid 1.558); mean depth 608.9
+k histogram (>=64 B groups): {'2': 146577, '3': 75116, '4': 41978, '5-8': 79957, '9-16': 57480, '17-64': 39709, '65-256': 10571, '257-1024': 3670, '>1024': 40}
+rigid-fraction histogram (>=64 B groups) [0,.1,.25,.5,.75,.9,1]: [110087, 18209, 54482, 126284, 44671, 101365]

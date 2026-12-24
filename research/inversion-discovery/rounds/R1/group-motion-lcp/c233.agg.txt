@@ -1,0 +1,123 @@
+blocks 233 ids [1, 2, 3, 5, 7, 9, 11, 12, 13, 15, 17, 19, 20, 22, 24, 26, 27, 29, 30, 32, 34, 35, 38, 40, 41, 43, 45, 47, 49, 51, 52, 53, 54, 56, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 137, 139, 141, 143, 145, 147, 148, 150, 153, 155, 157, 158, 159, 160, 162, 164, 165, 166, 168, 170, 171, 173, 176, 178, 180, 182, 184, 186, 188, 190, 192, 194, 196, 198, 200, 202, 204, 206, 208, 210, 212, 214, 216, 218, 221, 223, 225, 227, 229, 231, 233, 235, 237, 239, 240, 242, 244, 246, 248, 249, 251, 252, 254, 255, 257, 259, 261, 263, 266, 268, 269, 270, 272, 274, 275, 277, 278, 279, 280, 282, 285, 287, 289, 291, 293, 295, 297, 299, 301, 303, 305, 307, 309, 311, 313, 315, 317, 319, 321, 323, 325, 327, 329, 332, 333, 335, 337, 339, 341, 342, 344, 346, 348, 350, 351, 353, 355, 357, 359, 361, 363, 365, 367, 369, 371, 373, 375, 376, 377, 379, 380, 381, 383, 384, 385, 386, 387, 388, 389, 391, 393, 395, 397, 399, 401, 403, 405, 407, 409, 411, 413, 415, 417, 419, 421, 423, 425, 427, 429]
+totals {'n': 209697662, 'r': 15141602, 'm': 26567581, 'z': 5824154}
+law checks (summed): {'G4_pairs': 932000, 'G4_bad': 0, 'G4_bound_bad': 0, 'G6_groups': 46600, 'G6_bad': 0, 'G1_bad': 0}
+
+== copy phrases >= 16 B ==
+  phrases               1,030,434
+  bytes               193,238,201
+  groups                  803,515
+  members_total        21,194,983
+  sum_l_groups        157,511,164
+  sum_kl_groups     1,864,978,128
+  PS                  449,107,592
+  PS_postbreak        291,596,428
+  PS_band              24,264,916
+  vis_members          58,657,756
+  rigid_sum            83,990,436
+  vis_served           13,007,869
+  twin_bytes          122,217,532
+  vis_twin              9,422,150
+  PS_served           171,859,647
+  PS_band_served       11,892,787
+  src_rigid_bytes     109,627,204
+  vis_src_rigid         8,786,972
+  src_in_group          1,030,434
+  dist1_phrases           690,339
+  start_retained          637,032
+  groups_served1          676,958
+  k_max 6228; k histogram over groups {'2': 239656, '3': 120991, '4': 73079, '5-8': 133927, '9-16': 99047, '17-64': 92053, '65-256': 30210, '257-1024': 11284, '>1024': 3268}
+  rigid fraction histogram over groups [0,.1,.25,.5,.75,.9,1]: [268136, 40510, 80835, 190161, 86992, 136881]
+  bytes share of n                    0.9215
+  visits inside served phrases / m    0.4896
+  sharing factor phrases/groups       1.282; groups serving 1 phrase 0.842
+  mean group size k (members/groups)  26.38
+  rigid share of group depth (bytes)  0.5332
+  psi-level PS per served byte        2.324  (rigid part 0.815, post-break 1.509)
+  psi-level PS_served per served byte 0.889
+  band-level PS_band / vis_served     1.865  (full-group monotone resume)
+  band-level PS_band / vis_members    0.414  (if every member were served)
+  PS_band_served / vis_served         0.9143  (served-only pruning)
+  saved by sharing (vis_served - PS_band_served - jumps) / m  0.0032
+  source-rigid visits / vis_served    0.6755  bytes 0.5673
+  best-twin visits / vis_served       0.7243  bytes 0.6325
+  phrase start retained               0.6182
+
+== copy phrases >= 64 B ==
+  phrases                 582,015
+  bytes               177,936,217
+  groups                  455,098
+  members_total         6,082,933
+  sum_l_groups        145,535,385
+  sum_kl_groups     1,349,367,891
+  PS                  388,213,924
+  PS_postbreak        242,678,539
+  PS_band              17,151,357
+  vis_members          42,639,605
+  rigid_sum            79,661,543
+  vis_served           10,592,326
+  twin_bytes          114,509,725
+  vis_twin              8,087,531
+  PS_served           157,841,822
+  PS_band_served        9,605,655
+  src_rigid_bytes     103,662,284
+  vis_src_rigid         7,672,463
+  src_in_group            582,015
+  dist1_phrases           417,536
+  start_retained          353,437
+  groups_served1          383,990
+  k_max 2087; k histogram over groups {'2': 146577, '3': 75116, '4': 41978, '5-8': 79957, '9-16': 57480, '17-64': 39709, '65-256': 10571, '257-1024': 3670, '>1024': 40}
+  rigid fraction histogram over groups [0,.1,.25,.5,.75,.9,1]: [110087, 18209, 54482, 126284, 44671, 101365]
+  bytes share of n                    0.8485
+  visits inside served phrases / m    0.3987
+  sharing factor phrases/groups       1.279; groups serving 1 phrase 0.844
+  mean group size k (members/groups)  13.37
+  rigid share of group depth (bytes)  0.5474
+  psi-level PS per served byte        2.182  (rigid part 0.818, post-break 1.364)
+  psi-level PS_served per served byte 0.887
+  band-level PS_band / vis_served     1.619  (full-group monotone resume)
+  band-level PS_band / vis_members    0.402  (if every member were served)
+  PS_band_served / vis_served         0.9069  (served-only pruning)
+  saved by sharing (vis_served - PS_band_served - jumps) / m  0.0152
+  source-rigid visits / vis_served    0.7243  bytes 0.5826
+  best-twin visits / vis_served       0.7635  bytes 0.6435
+  phrase start retained               0.6073
+
+== copy phrases >= 256 B ==
+  phrases                 222,526
+  bytes               135,591,494
+  groups                  185,553
+  members_total         1,650,720
+  sum_l_groups        112,985,217
+  sum_kl_groups       825,249,209
+  PS                  288,977,470
+  PS_postbreak        175,992,253
+  PS_band               9,234,537
+  vis_members          25,910,048
+  rigid_sum            62,933,880
+  vis_served            6,759,457
+  twin_bytes           86,702,859
+  vis_twin              5,510,473
+  PS_served           121,647,386
+  PS_band_served        6,006,749
+  src_rigid_bytes      79,666,028
+  vis_src_rigid         5,341,467
+  src_in_group            222,526
+  dist1_phrases           165,056
+  start_retained          151,892
+  groups_served1          159,234
+  k_max 1046; k histogram over groups {'2': 63051, '3': 31819, '4': 15160, '5-8': 32869, '9-16': 25975, '17-64': 13398, '65-256': 2930, '257-1024': 346, '>1024': 5}
+  rigid fraction histogram over groups [0,.1,.25,.5,.75,.9,1]: [41467, 3361, 24864, 59675, 24619, 31567]
+  bytes share of n                    0.6466
+  visits inside served phrases / m    0.2544
+  sharing factor phrases/groups       1.199; groups serving 1 phrase 0.858
+  mean group size k (members/groups)  8.90
+  rigid share of group depth (bytes)  0.5570
+  psi-level PS per served byte        2.131  (rigid part 0.833, post-break 1.298)
+  psi-level PS_served per served byte 0.897
+  band-level PS_band / vis_served     1.366  (full-group monotone resume)
+  band-level PS_band / vis_members    0.356  (if every member were served)
+  PS_band_served / vis_served         0.8886  (served-only pruning)
+  saved by sharing (vis_served - PS_band_served - jumps) / m  0.0200
+  source-rigid visits / vis_served    0.7902  bytes 0.5875
+  best-twin visits / vis_served       0.8152  bytes 0.6394
+  phrase start retained               0.6826

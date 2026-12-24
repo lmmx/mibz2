@@ -23,8 +23,8 @@ SHA-256 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915; Rust 1
 | P | P4 W2-a rule-only LIMIT knee | principal/notes.md | completed | REJECTED at cost bound (LIMIT 4 +5.7 ms, LIMIT 2 +31 ms at Rauzy prices) | notes |
 | P | P5 locality duality; P6 identifier floor | principal/notes.md | completed | bounds: copy prize <= ~25 ms net (>= 64 B phrases); identifier floor constant-factor | notes |
 | P | P7 twins v2 (per-run co-travel bookkeeping) | principal/notes.md | completed | REJECTED at cost bound (net <= -1.4 ms) | notes |
-| P | P8 forward band simulation (no arena / Rauzy / seal) | principal/notes.md, principal/screens/ | SURVIVOR -> native lane + R3 check | bands = Open's sealed bands (0-7/block); steps 0.553 m; CONDITIONAL saving 15.9-20.1 ms pf | `python3 principal/screens/band_sim.py 16 47 120 194 305 359 367`; `python3 principal/screens/scan_len.py 47 359 120` |
-| lane | fsim candidate | harness/src/bin/lane.rs | building | - | `cd harness && CARGO_TARGET_DIR=$PWD/target cargo build --release --bin lane && ./target/release/lane check CORPUS fsim` |
+| P | P8 forward band simulation (no arena / Rauzy / seal) | principal/notes.md, principal/screens/ | completed: cost-bound SURVIVOR, native body STOP (P9) | bands = Open's sealed bands (0-7/block); steps 0.553 m; CONDITIONAL saving 15.9-20.1 ms pf | `python3 principal/screens/band_sim.py 16 47 120 194 305 359 367`; `python3 principal/screens/scan_len.py 47 359 120` |
+| lane | P8 fsim (native) | **STOP (body, VM-rejected)**: exact 233/233 + CRC; best B 1.35-1.8x Open arena+elim+seal, floor also above | principal/notes.md P9 | `cd harness && CARGO_TARGET_DIR=$PWD/target cargo build --release --bin lane && BLOCK_COSTS=../../cost-map/results/block-costs.tsv ./target/release/lane check ../../../corpora/wikidata.bz2 ms8 && ./target/release/lane stage ../../../corpora/wikidata.bz2 3 8 idx` |
 
 Note: records are cut at 127 rows (src/runs.rs CAP = 127), not 255 as BRIEF.md s1 first said; thin/thick is
 decided on the maximal run width (take_thick merges continuations), so counts above are unaffected.

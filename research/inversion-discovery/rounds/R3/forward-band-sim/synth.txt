@@ -1,0 +1,4 @@
+{'tested': 3000, 'multi_cycle': 2777, 'mismatches_sim_open_itinerary': 0, 'blocks_where_WG_pieces_coarser': 1, 'of_them_multicycle': 1, 'extra_bands_vs_WG': 1}
+real	0m0.984s
+{'tested': 3000, 'multi_cycle': 2740, 'mismatches_sim_open_itinerary': 0, 'blocks_where_WG_pieces_coarser': 3, 'of_them_multicycle': 3, 'extra_bands_vs_WG': 3}
+real	0m1.173s

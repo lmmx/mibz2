@@ -1,0 +1,23 @@
+blocks [5, 41, 47, 85, 120, 194, 305, 321, 359, 367, 387, 399]  n 10,799,959  m 1,429,907
+
+>= 16 B: selected phrases 160,557 (multi groups 2,823); covered 0.712 of n; non-leaders 156,802, 0.679 of n; non-leader visits 0.2078 of m (rigid 0.1688); visits per non-leader 1.90
+   pf    : value 1.030 ms - cost 1.101 ms = -0.071 ms on the sample; scaled x1 -1.42 ms vs bar 8.05 -> margin -9.47
+   direct: value 1.342 ms - cost 1.128 ms = +0.214 ms on the sample; scaled x1 +3.87 ms vs bar 10.58 -> margin -6.71
+   pf, no detection, free copies: +14.86 ms x1 vs bar 8.05
+
+>= 64 B: selected phrases 50,870 (multi groups 2,418); covered 0.726 of n; non-leaders 47,916, 0.664 of n; non-leader visits 0.2434 of m (rigid 0.2067); visits per non-leader 7.26
+   pf    : value 1.225 ms - cost 0.429 ms = +0.796 ms on the sample; scaled x1 +14.68 ms vs bar 8.05 -> margin +6.63
+   direct: value 1.593 ms - cost 0.438 ms = +1.155 ms on the sample; scaled x1 +21.35 ms vs bar 10.58 -> margin +10.77
+   pf, no detection, free copies: +21.41 ms x1 vs bar 8.05
+47 top group >=16: [2152, 31, 2918] 'snaktype":"value","property":"P'
+120 top group >=16: [1742, 36, 2510] '":[{"snaktype":"value","property":"P'
+194 top group >=16: [3049, 23, 3063] '","datavalue":{"value":'
+85 top group >=16: [2007, 36, 2008] '":[{"snaktype":"value","property":"P'
+5 top group >=16: [1588, 36, 2172] '":[{"snaktype":"value","property":"P'
+41 top group >=16: [1686, 22, 2758] ',"datavalue":{"value":'
+359 top group >=16: [2536, 36, 2550] '":[{"snaktype":"value","property":"P'
+367 top group >=16: [1784, 36, 2459] '":[{"snaktype":"value","property":"P'
+305 top group >=16: [1447, 36, 2481] '":[{"snaktype":"value","property":"P'
+321 top group >=16: [2057, 36, 2735] '":[{"snaktype":"value","property":"P'
+399 top group >=16: [1379, 36, 2259] '":[{"snaktype":"value","property":"P'
+387 top group >=16: [2100, 48, 2103] '":[{"mainsnak":{"snaktype":"value","property":"P'

@@ -269,5 +269,15 @@
    "clears_bar": true
   }
  },
- "seal_walk_trade_ms": 3.24
+ "seal_walk_trade_ms": 3.24,
+ "fusion": {
+  "removed_all": 8.877361512,
+  "stores_per_strip": 7.475957225030827,
+  "store_floor_ms": 0.5782119135423068,
+  "ceiling": 8.299149598457694,
+  "breakeven_ns_per_strip": 1.0931636497527892,
+  "plausible_added_ms": 5.104628764597419,
+  "wake_ms": 5.894937103052652,
+  "fire_ms": 2.4771323537753838
+ }
 }

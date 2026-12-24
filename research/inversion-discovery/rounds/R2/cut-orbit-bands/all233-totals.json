@@ -25,6 +25,9 @@
  "jumps": 2266087,
  "floors_in_nested_chain": 0,
  "floors_nested_comp": 5993289,
+ "floor_width_sum": 183130081,
+ "search_log16_sum": 4385279,
+ "search_span_max": 49863,
  "strips_nested": 628078,
  "strip_span_sum": 1107937,
  "chain_len_sum_nested": 2155078,
@@ -52,7 +55,7 @@
  "traces_dead": 260185,
  "crossings": 8494385,
  "crossings_from_nested": 5365211,
- "secs": 26.27,
+ "secs": 26.66,
  "all_crossings_eq": true,
  "all_oracle_ok": true,
  "blocks_p_in_thick": [

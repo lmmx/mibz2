@@ -1,0 +1,15 @@
+onesweep ok True
+dir5_step_scan_max 9
+dir6_step_scan_max 9
+dir5_start_scan_max 8
+dir6_start_scan_max 8
+dir5_max_boundaries_in_cell 9
+dir6_max_boundaries_in_cell 10
+dir5_step_scan_le3 0.9998615179894427
+dir6_step_scan_le3 0.9960180127327914
+dir5_step_scan_mean 0.1525555596120993
+dir6_step_scan_mean 0.24361503511777896
+dir5_start_scan_le3 0.9996518625354355
+dir6_start_scan_le3 0.9881301702557982
+dir5_start_scan_mean 0.6240446942192603
+dir6_start_scan_mean 0.8774721904477711

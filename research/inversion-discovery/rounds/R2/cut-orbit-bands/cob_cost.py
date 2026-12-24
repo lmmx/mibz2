@@ -92,7 +92,8 @@ def analyse(i):
     cnt_ = dict(pieces=0, floors=0, bands=0, searches=0, search_span_sum=0, search_log2_sum=0,
                 search_linear_sum=0, search_span_le2=0, search_span_le4=0, search_span_le8=0,
                 search_span_gt16=0, multi=0, overlaps_multi=0, nested_pieces=0, root_overlaps=0,
-                jumps=0, floors_in_nested_chain=0, floors_nested_comp=0)
+                jumps=0, floors_in_nested_chain=0, floors_nested_comp=0, floor_width_sum=0,
+                search_log16_sum=0, search_span_max=0)
     band_len = []
     band_hash = []
     band_w = []
@@ -119,6 +120,9 @@ def analyse(i):
             cnt_["search_span_sum"] += int(sp.sum())
             cnt_["search_log2_sum"] += int(np.ceil(np.log2(np.maximum(sp, 1))).sum())
             cnt_["search_linear_sum"] += int((first[srch] - first_c[pS[srch]] + 1).sum())
+            cnt_["search_log16_sum"] += int(np.ceil(np.log2(np.maximum(sp, 1)) / 4).sum())
+            if len(sp):
+                cnt_["search_span_max"] = max(cnt_["search_span_max"], int(sp.max()))
             cnt_["search_span_le2"] += int((sp <= 2).sum())
             cnt_["search_span_le4"] += int((sp <= 4).sum())
             cnt_["search_span_le8"] += int((sp <= 8).sum())
@@ -141,6 +145,7 @@ def analyse(i):
         band_I.append(pI[rep[bR]] + (os_[bR] - pf[rep[bR]]))
         cS = np.flatnonzero(~isR)
         cnt_["floors"] += len(cS)
+        cnt_["floor_width_sum"] += int((oe_[cS] - os_[cS]).sum())
         floors_depth.append((depth, len(cS)))
         cc = comp[cS]
         # chain entries: floor lands in a nested strip while its producing context was a search/root
@@ -207,6 +212,8 @@ def analyse(i):
     res["floors_depth_ge64"] = int(fd[fd[:, 0] >= 64, 1].sum())
     res["floors_depth_ge256"] = int(fd[fd[:, 0] >= 256, 1].sum())
     res["levels"] = int(depth)
+    res["floor_width_eq_n_minus_m"] = bool(cnt_["floor_width_sum"] == n - m)
+    res["bands_eq_rblocks_plus_landed"] = None
     res["searches_depth_ge16"] = int(sd[sd[:, 0] >= 16, 1].sum())
     res["searches_depth_ge64"] = int(sd[sd[:, 0] >= 64, 1].sum())
     res["searches_depth_ge256"] = int(sd[sd[:, 0] >= 256, 1].sum())
@@ -241,6 +248,7 @@ def analyse(i):
     res["crossings"] = cr
     res["crossings_from_nested"] = cr_nested
     res["crossings_eq_floors_minus_strips"] = bool(cr == cnt_["floors"] - n_strips)
+    res["bands_eq_rblocks_plus_landed"] = bool(cnt_["bands"] == int(cR.sum()) + land)
     res["secs"] = round(time.time() - T0, 2)
     return res
 

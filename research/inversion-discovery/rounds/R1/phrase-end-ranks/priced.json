@@ -1,0 +1,288 @@
+[
+ {
+  "family": "F1a pair arithmetic, oracle parse + free crossing detection (constructor only)",
+  "frame": "Links->Output ceiling",
+  "mode": "pf",
+  "charged": 114.14,
+  "budget": 58.1,
+  "parts": {
+   "walk to source rows at crossings W_cross x NAV": 96.76,
+   "forced crossings x SEL_L": 17.38
+  }
+ },
+ {
+  "family": "F1a' same, decoder detects crossings (walks whole source paths)",
+  "frame": "Links->Output ceiling",
+  "mode": "pf",
+  "charged": 142.74,
+  "budget": 58.1,
+  "parts": {
+   "walk W_full x NAV": 115.95,
+   "crossings x SEL_L": 26.8
+  }
+ },
+ {
+  "family": "F1a'' whole decoder from runs, decoder detects crossings",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 182.77,
+  "budget": 180.85,
+  "parts": {
+   "walk W_full x NAV": 115.95,
+   "crossings x SEL_L": 26.8,
+   "copies (hop + le64) + bytes": 17.8,
+   "source probe per copy": 7.72,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F1b self-consistent zero-crossing decoder (twin range detection FREE)",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 223.49,
+  "budget": 180.85,
+  "parts": {
+   "stepped bytes x NAV": 52.36,
+   "copies (le64 + L2 source gather) + bytes": 22.35,
+   "row->time scatter + neighbour probe per held position": 105.93,
+   "time->row log per held position": 17.04,
+   "source-end lookup per copy": 11.32,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F2 end row identified from decoded context (>= n + z symbol steps)",
+  "frame": "Links->Output ceiling",
+  "mode": "pf",
+  "charged": 158.62,
+  "budget": 58.1,
+  "parts": {
+   "(n + z) x NAV": 158.62
+  }
+ },
+ {
+  "family": "F2' same as a whole decoder",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 190.98,
+  "budget": 180.85,
+  "parts": {
+   "(n + z) x NAV": 158.62,
+   "copies": 17.85,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F1a pair arithmetic, oracle parse + free crossing detection (constructor only)",
+  "frame": "Links->Output ceiling",
+  "mode": "direct",
+  "charged": 114.14,
+  "budget": 83.32,
+  "parts": {
+   "walk to source rows at crossings W_cross x NAV": 96.76,
+   "forced crossings x SEL_L": 17.38
+  }
+ },
+ {
+  "family": "F1a' same, decoder detects crossings (walks whole source paths)",
+  "frame": "Links->Output ceiling",
+  "mode": "direct",
+  "charged": 142.74,
+  "budget": 83.32,
+  "parts": {
+   "walk W_full x NAV": 115.95,
+   "crossings x SEL_L": 26.8
+  }
+ },
+ {
+  "family": "F1a'' whole decoder from runs, decoder detects crossings",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 226.98,
+  "budget": 260.99,
+  "parts": {
+   "walk W_full x NAV": 115.95,
+   "crossings x SEL_L": 26.8,
+   "copies (hop + le64) + bytes": 18.8,
+   "source probe per copy": 7.72,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F1b self-consistent zero-crossing decoder (twin range detection FREE)",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 266.71,
+  "budget": 260.99,
+  "parts": {
+   "stepped bytes x NAV": 52.36,
+   "copies (le64 + L2 source gather) + bytes": 22.35,
+   "row->time scatter + neighbour probe per held position": 105.93,
+   "time->row log per held position": 17.04,
+   "source-end lookup per copy": 11.32,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F2 end row identified from decoded context (>= n + z symbol steps)",
+  "frame": "Links->Output ceiling",
+  "mode": "direct",
+  "charged": 158.62,
+  "budget": 83.32,
+  "parts": {
+   "(n + z) x NAV": 158.62
+  }
+ },
+ {
+  "family": "F2' same as a whole decoder",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 235.2,
+  "budget": 260.99,
+  "parts": {
+   "(n + z) x NAV": 158.62,
+   "copies": 18.85,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F1c cut-sourced pair arithmetic, walks source paths (logs walked rows for reuse)",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 170.03,
+  "budget": 180.85,
+  "parts": {
+   "walk union x NAV": 84.48,
+   "walked-row log x LOG": 24.56,
+   "crossing psi steps x NAV": 16.08,
+   "copies (hop + le64 + held-row search + log)": 26.85,
+   "bytes": 3.56,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F1d IPC, state A cache-resident state (CONDITIONAL)",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 132.41,
+  "budget": 180.85,
+  "parts": {
+   "ISA state stream 8 B/position": 28.52,
+   "crossing psi steps x NAV": 16.08,
+   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 56.73,
+   "bytes": 3.56,
+   "run/piece table (analog)": 13.02,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F1d IPC, state C DRAM state at 1T rates",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 193.72,
+  "budget": 180.85,
+  "parts": {
+   "ISA state stream 8 B/position": 89.83,
+   "crossing psi steps x NAV": 16.08,
+   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 56.73,
+   "bytes": 3.56,
+   "run/piece table (analog)": 13.02,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F1d IPC, state B DRAM state at 10T core prices",
+  "frame": "Runs->Output",
+  "mode": "pf",
+  "charged": 878.11,
+  "budget": 180.85,
+  "parts": {
+   "ISA state stream 8 B/position": 774.21,
+   "crossing psi steps x NAV": 16.08,
+   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 56.73,
+   "bytes": 3.56,
+   "run/piece table (analog)": 13.02,
+   "settle": 14.5
+  }
+ },
+ {
+  "family": "F1d IPC, state A, vs 10 GB/s cap",
+  "frame": "Runs->Output cap",
+  "mode": "pf",
+  "charged": 132.41,
+  "budget": 119.16,
+  "parts": {
+   "as F1d-A": 132.41
+  }
+ },
+ {
+  "family": "F1c cut-sourced pair arithmetic, walks source paths (logs walked rows for reuse)",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 214.41,
+  "budget": 260.99,
+  "parts": {
+   "walk union x NAV": 84.48,
+   "walked-row log x LOG": 24.56,
+   "crossing psi steps x NAV": 16.08,
+   "copies (hop + le64 + held-row search + log)": 28.0,
+   "bytes": 3.56,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F1d IPC, state A cache-resident state (CONDITIONAL)",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 176.79,
+  "budget": 260.99,
+  "parts": {
+   "ISA state stream 8 B/position": 28.52,
+   "crossing psi steps x NAV": 16.08,
+   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 57.89,
+   "bytes": 3.56,
+   "run/piece table (analog)": 13.02,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F1d IPC, state C DRAM state at 1T rates",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 238.1,
+  "budget": 260.99,
+  "parts": {
+   "ISA state stream 8 B/position": 89.83,
+   "crossing psi steps x NAV": 16.08,
+   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 57.89,
+   "bytes": 3.56,
+   "run/piece table (analog)": 13.02,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F1d IPC, state B DRAM state at 10T core prices",
+  "frame": "Runs->Output",
+  "mode": "direct",
+  "charged": 922.49,
+  "budget": 260.99,
+  "parts": {
+   "ISA state stream 8 B/position": 774.21,
+   "crossing psi steps x NAV": 16.08,
+   "copies (held search + R-stream L3 start + T source hop + le64 + log)": 57.89,
+   "bytes": 3.56,
+   "run/piece table (analog)": 13.02,
+   "settle": 57.72
+  }
+ },
+ {
+  "family": "F1d IPC, state A, vs 10 GB/s cap",
+  "frame": "Runs->Output cap",
+  "mode": "direct",
+  "charged": 176.79,
+  "budget": 90.72,
+  "parts": {
+   "as F1d-A": 176.79
+  }
+ }
+]

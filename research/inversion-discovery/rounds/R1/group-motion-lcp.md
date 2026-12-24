@@ -1,6 +1,6 @@
 # R1 / group-motion-lcp — Group motion law and LCP-interval sharing with monotone resume
 
-Status: CHECKPOINT 1 (laws derived; measurement script being written). 2026-12-24. Build-free.
+Status: CHECKPOINT 3 (C233 law checks + LZ77-group counts final; LZ77-induced variants STOP; group-aligned parse found CONDITIONAL on S12, exact corpus pricing running). 2026-12-24. Build-free.
 Raw outputs and scripts: `rounds/R1/group-motion-lcp/`.
 
 ## Question
@@ -43,13 +43,41 @@ break, sorted-list motion costs one move per member per level. Measurement decid
 (k members per group, groups shared by several copy targets) makes PS(G) small per served byte.
 
 ## Exactness
-(pending numeric law checks)
+(checkpoint 2) `gm.py` law checks on S12 (fit 47,120,194,85,5,41; held-out 359,367,305,321,399,387):
+G4 brk formula vs explicit psi^j adjacency on 48,000 random pairs: 0 mismatches; bound brk <= lcp+1: 0
+violations; G6 piece formula vs explicit pieces of psi^i(G) on 2,400 random LCP groups (k <= 400, l <= 300):
+0 mismatches; G3 order preservation asserted on every level of those groups; G1 (interval iff same run) on
+24,000 random one-bucket F-intervals: 0 mismatches.
 
 ## Counts
-(pending)
+(checkpoint 2, S12, `gm.py` + `agg.py`, raw `group-motion-lcp/s12.jsonl`, `s12.agg.txt`, `s12.perblock.txt`)
+Groups = LCP interval at depth l of each greedy LZ77 copy phrase (t, l) (the group the copy target shares
+its l bytes with; its source is always a member). Served = LZ77 targets mapped to the group.
+| copy phrases >= | 16 B | 64 B | 256 B |
+|---|---:|---:|---:|
+| phrases / bytes share of n | 53,866 / 0.917 | 29,894 / 0.842 | 10,984 / 0.636 |
+| Open visits inside served phrases / m | 0.481 | 0.389 | 0.255 |
+| distinct groups; sharing factor (served per group) | 42,767; 1.260 | 23,982; 1.247 | 9,343; 1.176 |
+| groups serving exactly one phrase | 85.1% | 85.5% | 87.3% |
+| mean group size k (members) | 25.9 | 13.4 | 8.5 |
+| rigid share of group depth (one piece) | 0.530 | 0.544 | 0.558 |
+| psi-level PS per served byte (rigid + post-break) | 2.391 (0.828 + 1.563) | 2.240 (0.831 + 1.409) | 2.153 (0.844 + 1.308) |
+| psi-level PS, served-only pruning, per served byte | 0.898 | 0.896 | 0.904 |
+| band-level PS_band / visits saved (full-group monotone resume) | 1.927 | 1.669 | 1.341 |
+| band-level PS_band_served / visits saved (served-only pruning) | 0.925 | 0.918 | 0.903 |
+| net sharing saving (visits - PS_band_served - jumps) / m | -0.0015 | +0.0110 | +0.0170 |
+| source-rigid visits / visits saved (= twin territory) | 0.678 | 0.730 | 0.807 |
+Per block (>= 64 B): PS_band/vis 1.34-3.75 (every block > 1); PS_band_served/vis 0.871-0.966; net sharing
+-2.2% .. +4.5% of m; psi-level PS per served byte 1.99-2.69 (every block > 1).
 
 ## Charged budget
-(pending)
+(checkpoint 3, provisional) C233 corpus (`c233.agg.txt`, `ceiling.out`, `ceiling_opt.out`): with LZ77-induced
+groups the pre-pass (V2) nets +0.32 ms pf / +1.71 ms direct at >= 64 B before detection, and the optimised V2
+(multi-served groups only, leader writes output directly) +3.19 / +4.66 ms: below the bars 8.05 / 10.58 in every
+threshold. psi-level motion (V1) needs <= 0.405 ns per lookup (served-only, 0.904 lookups/B) vs 0.450 fastest
+measured: STOP. Group-aligned greedy parse (S12, `greedy.py`, `g12.price.txt`): at >= 64 B non-leader visits
+0.243 m, generous value +14.68 ms pf (+6.63 over the bar) under a FREE-parse conditional allowance; exact
+pricing (long spells, partial end word) on C233 pending.
 
 ## Verdict
 (pending)

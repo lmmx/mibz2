@@ -1,0 +1,9 @@
+blocks 233  m 26,567,581  K 19,247,353  N 7,320,228  stretches 2,613,914  K entry 4 B  line acc/row 2.316
+| phase | accesses | miss 32K (load) | miss 256K (load) | model ns/access |
+|---|---:|---:|---:|---:|
+| phase 1: K hops (dense K table) | 19,247,353 | 0.514 | 0.108 | 0.963 |
+| phase 1: patch stores (N table) | 2,613,914 | 0.102 | 0.091 | 0.821 |
+| phase 2: N hops (dense N table) | 7,320,228 | 0.561 | 0.050 | 0.898 |
+| Open layout, all visits (cachesim.py) | 26,567,581 | 0.881 | 0.328 | 1.364 |
+hop work on these blocks: Open 36.227 ms, D2 27.246 ms (incl. patches) -> delta -8.981 ms; per visit -0.3380 ns; x1-scaled by m: -8.98 ms
+K table KiB mean 323 max 682 (> 256: 218); N table KiB mean 123 max 326 (> 256: 8)

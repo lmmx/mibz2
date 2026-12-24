@@ -1,0 +1,10 @@
+Optimised V2 (CONDITIONAL allowance: groups, parse, leaders, leader text positions FREE):
+  only groups serving >= 2 phrases are used; the pre-pass moves each leader's strand writing its bytes
+  straight to the output (cost = the chase it replaces); non-leaders jump + copy from the leader's output;
+  non-leader post-break pieces cost one link read per retained level; detection = 1 mispredict per used start.
+  >=  16 B pf    : non-leaders 226,919 (35,727,037 B); removed 6.90 - moves 1.05 - jumps/copies 1.16 - detection 1.29 = +3.40 ms vs bar 8.05 -> margin -4.65
+  >=  16 B direct: non-leaders 226,919 (35,727,037 B); removed 8.90 - moves 1.18 - jumps/copies 1.20 - detection 1.29 = +5.23 ms vs bar 10.58 -> margin -5.35
+  >=  64 B pf    : non-leaders 126,917 (32,400,832 B); removed 5.44 - moves 0.67 - jumps/copies 0.86 - detection 0.72 = +3.19 ms vs bar 8.05 -> margin -4.86
+  >=  64 B direct: non-leaders 126,917 (32,400,832 B); removed 7.02 - moves 0.76 - jumps/copies 0.88 - detection 0.72 = +4.66 ms vs bar 10.58 -> margin -5.92
+  >= 256 B pf    : non-leaders 36,973 (22,606,277 B); removed 3.41 - moves 0.23 - jumps/copies 0.48 - detection 0.23 = +2.47 ms vs bar 8.05 -> margin -5.58
+  >= 256 B direct: non-leaders 36,973 (22,606,277 B); removed 4.39 - moves 0.26 - jumps/copies 0.48 - detection 0.23 = +3.43 ms vs bar 10.58 -> margin -7.15

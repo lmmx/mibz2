@@ -1,0 +1,63 @@
+## all: 233 blocks n 209,697,662 r 15,141,602 v 5,754,608
+  tour R=H: V 15,141,611 k 4,289,911 P_rl_unl 4,696,348 P_rl_adj 6,505,339  nav floor 45.18 ms  +bookkeep 3.26  arena law (k-1) strips 33.40
+  tour R=HT: V 19,431,471 k 2,688,435 P_rl_unl 2,622,542 P_rl_adj 3,872,688  nav floor 37.83 ms  +bookkeep 4.18  arena law (k-1) strips 20.93
+  needed_stretches                      5,754,226
+  lam_closure                           7,928,445
+  lam_at_head                          14,205,145
+  lam_interior                            915,924
+  dep_edges                            15,121,069
+  dep_strict_decrease                  15,121,069
+  heads_covered_by_needed_ranges       15,123,196
+  sum_len_head_starts                  82,203,208
+  nonhead_starts                        1,325,966
+  sum_off_nonhead                      33,835,470
+  sum_min_off_nonhead                  13,054,955
+  moves_nonhead_H                      13,054,926
+  moves_nonhead_HT                     10,596,687
+  lam dep depth max 14; mean 2.248; cap hit False; closure/r 0.5236; closure/needed 1.3778; covered heads/r 0.99878
+  head-start phrase bytes / n 0.3920
+  ROUTE I (R = H u Tails tour + L3 lambda + text-order orbit merge + non-head moves), x1 ms:
+    nav floor 37.83 + bookkeeping 4.18 + lambda closure gathers 10.54 + non-head moves 9.88 = 62.44   [B2(HT) lower bound in place of nav: 58.47]
+    + Open arena law (conditional) 20.93 -> 83.36;  B2(HT) at direct prices 83.10 (+ lam + moves 103.53)
+## fit: 117 blocks n 105,298,817 r 7,632,909 v 2,882,480
+  tour R=H: V 7,632,915 k 2,084,981 P_rl_unl 2,357,767 P_rl_adj 3,217,491  nav floor 22.72 ms  +bookkeep 1.64  arena law (k-1) strips 16.23
+  tour R=HT: V 9,717,867 k 1,311,893 P_rl_unl 1,286,831 P_rl_adj 1,898,719  nav floor 18.77 ms  +bookkeep 2.09  arena law (k-1) strips 10.21
+  needed_stretches                      2,882,300
+  lam_closure                           3,975,274
+  lam_at_head                           7,158,576
+  lam_interior                            464,059
+  dep_edges                             7,622,635
+  dep_strict_decrease                   7,622,635
+  heads_covered_by_needed_ranges        7,623,392
+  sum_len_head_starts                  43,273,249
+  nonhead_starts                          656,279
+  sum_off_nonhead                      17,280,992
+  sum_min_off_nonhead                   6,711,024
+  moves_nonhead_H                       6,711,012
+  moves_nonhead_HT                      5,553,014
+  lam dep depth max 12; mean 2.267; cap hit False; closure/r 0.5208; closure/needed 1.3792; covered heads/r 0.99875
+  head-start phrase bytes / n 0.4110
+  ROUTE I (R = H u Tails tour + L3 lambda + text-order orbit merge + non-head moves), x1 ms:
+    nav floor 18.77 + bookkeeping 2.09 + lambda closure gathers 5.29 + non-head moves 5.18 = 31.33   [B2(HT) lower bound in place of nav: 29.31]
+    + Open arena law (conditional) 10.21 -> 41.54;  B2(HT) at direct prices 40.97 (+ lam + moves 51.44)
+## held: 116 blocks n 104,398,845 r 7,508,693 v 2,872,128
+  tour R=H: V 7,508,696 k 2,204,930 P_rl_unl 2,338,581 P_rl_adj 3,287,848  nav floor 22.46 ms  +bookkeep 1.62  arena law (k-1) strips 17.17
+  tour R=HT: V 9,713,604 k 1,376,542 P_rl_unl 1,335,711 P_rl_adj 1,973,969  nav floor 19.06 ms  +bookkeep 2.09  arena law (k-1) strips 10.72
+  needed_stretches                      2,871,926
+  lam_closure                           3,953,171
+  lam_at_head                           7,046,569
+  lam_interior                            451,865
+  dep_edges                             7,498,434
+  dep_strict_decrease                   7,498,434
+  heads_covered_by_needed_ranges        7,499,804
+  sum_len_head_starts                  38,929,959
+  nonhead_starts                          669,687
+  sum_off_nonhead                      16,554,478
+  sum_min_off_nonhead                   6,343,931
+  moves_nonhead_H                       6,343,914
+  moves_nonhead_HT                      5,043,673
+  lam dep depth max 14; mean 2.228; cap hit False; closure/r 0.5265; closure/needed 1.3765; covered heads/r 0.99882
+  head-start phrase bytes / n 0.3729
+  ROUTE I (R = H u Tails tour + L3 lambda + text-order orbit merge + non-head moves), x1 ms:
+    nav floor 19.06 + bookkeeping 2.09 + lambda closure gathers 5.26 + non-head moves 4.70 = 31.11   [B2(HT) lower bound in place of nav: 29.16]
+    + Open arena law (conditional) 10.72 -> 41.82;  B2(HT) at direct prices 42.13 (+ lam + moves 52.09)

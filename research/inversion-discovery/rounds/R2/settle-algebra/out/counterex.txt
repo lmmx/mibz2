@@ -1,0 +1,3 @@
+non-inert W after b'zb': frames [2] counts [5]; W emits 26 B, C_raw = 0xe62ce816
+non-inert W after b'za': frames [1] counts [97]; W emits 118 B, C_raw = 0x1590f59f
+inert|inert seam: frames [17] counts [120]; count byte at [21], Y spans [19, 40) -> Y holds the count byte, emits 140 B not 21: must be demoted (X keeps its term)

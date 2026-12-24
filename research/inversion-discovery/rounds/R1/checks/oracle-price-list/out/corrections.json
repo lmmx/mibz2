@@ -1,0 +1,178 @@
+{
+ "counts": {
+  "n": 209697662,
+  "r": 15141602,
+  "mtf_records": 16320934,
+  "z": 5824154
+ },
+ "base": {
+  "K_pf": 34.094,
+  "K_di": 77.153
+ },
+ "corrections_ms_central_low_high": {
+  "settle_primitive (settle_l1_byte 0.095 ns/B vs 0.24 x spell_settle split 0.069)": [
+   5.419,
+   0.0,
+   5.419
+  ],
+  "cache windows (T window in L1 16 KiB / L2 128 KiB; range 24K/192K .. 8K/64K)": [
+   2.44,
+   0.984,
+   4.916
+  ],
+  "branch mispredicts beyond the charged 1 per >16 B phrase (proxy: D1 gshare, guard d<l; low D3 net of le64 price; high D1 bimodal, guard d<width)": [
+   1.834,
+   1.356,
+   2.836
+  ],
+  "store-forwarding stalls (ESTIMATE ~3 ns: d<64 central, d<16 low, d<1024 high)": [
+   1.249,
+   0.506,
+   3.29
+  ],
+  "T block-buffer writeback L1->L2->L3, n bytes (ESTIMATE 0.01 ns/B; 0.005 .. chunk32 0.017)": [
+   2.097,
+   1.048,
+   3.565
+  ],
+  "overlap pattern fills d<l (repeat_ssse3 0.0251/B + 1 mispredict)": [
+   0.018,
+   0.018,
+   0.018
+  ]
+ },
+ "total_correction_pf": [
+  13.06,
+  3.91,
+  20.04
+ ],
+ "central": {
+  "K_pf": 47.15,
+  "V_pf": 141.75,
+  "A_max_pf": 133.7,
+  "A_max_pf_ns_per_run": 8.83,
+  "A_max_pf_ns_per_record": 8.192,
+  "A_max_pf_ns_per_phrase": 22.96,
+  "A_10_pf": 72.01,
+  "A_10_pf_ns_per_run": 4.756,
+  "A_max_pf_with_overlap_haircut": 132.12,
+  "K_di_fused_settle": 88.49,
+  "A_max_di_fused": 172.5,
+  "A_10_di_fused": 2.23,
+  "K_di_separate_passes": 133.59,
+  "A_max_di_separate": 127.4,
+  "A_10_di_separate": -42.87
+ },
+ "low": {
+  "K_pf": 38.01,
+  "V_pf": 150.89,
+  "A_max_pf": 142.84,
+  "A_max_pf_ns_per_run": 9.434,
+  "A_max_pf_ns_per_record": 8.752,
+  "A_max_pf_ns_per_phrase": 24.53,
+  "A_10_pf": 81.15,
+  "A_10_pf_ns_per_run": 5.36,
+  "A_max_pf_with_overlap_haircut": 141.26,
+  "K_di_fused_settle": 79.35,
+  "A_max_di_fused": 181.64,
+  "A_10_di_fused": 11.37,
+  "K_di_separate_passes": 129.86,
+  "A_max_di_separate": 131.13,
+  "A_10_di_separate": -39.14
+ },
+ "high": {
+  "K_pf": 54.14,
+  "V_pf": 134.76,
+  "A_max_pf": 126.71,
+  "A_max_pf_ns_per_run": 8.368,
+  "A_max_pf_ns_per_record": 7.764,
+  "A_max_pf_ns_per_phrase": 21.76,
+  "A_10_pf": 65.02,
+  "A_10_pf_ns_per_run": 4.294,
+  "A_max_pf_with_overlap_haircut": 125.13,
+  "K_di_fused_settle": 95.48,
+  "A_max_di_fused": 165.51,
+  "A_10_di_fused": -4.76,
+  "K_di_separate_passes": 140.57,
+  "A_max_di_separate": 120.42,
+  "A_10_di_separate": -49.85
+ },
+ "direct_settle": {
+  "candidate": 57.72,
+  "separate_rle1_crc_passes": 106.51,
+  "fused_l1_tiles_primitive": 61.42,
+  "fused_l1_tiles_split": 56.0
+ },
+ "lzss": {
+  "2": {
+   "records": 5728192,
+   "copies": 5583538,
+   "lit_runs": 144654,
+   "lit_bytes": 240616,
+   "K_copies_incl_type_miss": 19.75,
+   "delta_vs_lz77_copies": 0.33,
+   "A_max_pf_cand_prices": 146.43,
+   "A_max_ns_per_record": 25.6
+  },
+  "3": {
+   "records": 5211418,
+   "copies": 4588134,
+   "lit_runs": 623284,
+   "lit_bytes": 2231424,
+   "K_copies_incl_type_miss": 20.46,
+   "delta_vs_lz77_copies": 1.04,
+   "A_max_pf_cand_prices": 145.73,
+   "A_max_ns_per_record": 28.0
+  },
+  "4": {
+   "records": 3446061,
+   "copies": 2435388,
+   "lit_runs": 1010673,
+   "lit_bytes": 8689662,
+   "K_copies_incl_type_miss": 17.96,
+   "delta_vs_lz77_copies": -1.46,
+   "A_max_pf_cand_prices": 148.23,
+   "A_max_ns_per_record": 43.0
+  },
+  "5": {
+   "records": 2370620,
+   "copies": 1637901,
+   "lit_runs": 732719,
+   "lit_bytes": 11879610,
+   "K_copies_incl_type_miss": 14.75,
+   "delta_vs_lz77_copies": -4.68,
+   "A_max_pf_cand_prices": 151.44,
+   "A_max_ns_per_record": 63.9
+  },
+  "8": {
+   "records": 1984310,
+   "copies": 1256439,
+   "lit_runs": 727871,
+   "lit_bytes": 14034181,
+   "K_copies_incl_type_miss": 14.01,
+   "delta_vs_lz77_copies": -5.41,
+   "A_max_pf_cand_prices": 152.17,
+   "A_max_ns_per_record": 76.7
+  },
+  "12": {
+   "records": 1771205,
+   "copies": 1104004,
+   "lit_runs": 667201,
+   "lit_bytes": 15487022,
+   "K_copies_incl_type_miss": 13.51,
+   "delta_vs_lz77_copies": -5.91,
+   "A_max_pf_cand_prices": 152.68,
+   "A_max_ns_per_record": 86.2
+  },
+  "16": {
+   "records": 1671880,
+   "copies": 1030434,
+   "lit_runs": 641446,
+   "lit_bytes": 16459461,
+   "K_copies_incl_type_miss": 13.29,
+   "delta_vs_lz77_copies": -6.13,
+   "A_max_pf_cand_prices": 152.9,
+   "A_max_ns_per_record": 91.5
+  }
+ }
+}

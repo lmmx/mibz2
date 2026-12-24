@@ -1,0 +1,7 @@
+# top coefficients: w=2=-0.389, w=3=-0.386, w=16=+0.356, 1=+0.352, w=5=-0.311, w=6=-0.310, w=15=+0.303, w=4=-0.299, w=14=+0.270, w=12=+0.264, w=13=+0.250, w=11=+0.191
+{"theta": 0.3, "fit_net_ns": 203148, "fit_x1_ms": 13.55, "fit_dm_pct": -28.9, "held_net_ns": 173491, "held_x1_ms": 12.41, "held_dm_pct": -32.9, "held_runs": 12407}
+{"theta": 0.4, "fit_net_ns": 108298, "fit_x1_ms": 7.22, "fit_dm_pct": -26.9, "held_net_ns": 72997, "held_x1_ms": 5.22, "held_dm_pct": -30.4, "held_runs": 10907}
+{"theta": 0.5, "fit_net_ns": 21483, "fit_x1_ms": 1.43, "fit_dm_pct": -23.3, "held_net_ns": -8363, "held_x1_ms": -0.6, "held_dm_pct": -26.8, "held_runs": 9274}
+{"theta": 0.6, "fit_net_ns": -12652, "fit_x1_ms": -0.84, "fit_dm_pct": -18.3, "held_net_ns": -34992, "held_x1_ms": -2.5, "held_dm_pct": -21.5, "held_runs": 7081}
+{"theta": 0.7, "fit_net_ns": -34069, "fit_x1_ms": -2.27, "fit_dm_pct": -13.5, "held_net_ns": -41216, "held_x1_ms": -2.95, "held_dm_pct": -15.1, "held_runs": 4653}
+{"theta": 0.8, "fit_net_ns": -35204, "fit_x1_ms": -2.35, "fit_dm_pct": -9.5, "held_net_ns": -36254, "held_x1_ms": -2.59, "held_dm_pct": -10.2, "held_runs": 2991}

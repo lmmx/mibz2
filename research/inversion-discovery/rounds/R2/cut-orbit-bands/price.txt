@@ -1,0 +1,34 @@
+A	piece events (one L2 MLP hop each)	9,767,342	1.33	12.99	rand_hop_mlp_open_l2 10T i9p:4961
+A	strip table (strip construction floor)	755,021	7.79	5.88	elim_construct floor 10T, prices.md s3
+A	band finish (seal floor)	827,858	5.92	4.90	elim_seal floor 10T, prices.md s3
+B	setup: strips bucketed by byte (F order of images)	755,021	4.1	3.10	radix_pass_8b 10T i9p:5111-5118
+B	setup: component records, row order, D-starts	1,299,633	0.52	0.68	word_copy_le16 10T i9p:4975 [A5]
+B	setup: overlay merge images+roots vs components	1,843,064	2.9	5.34	radix_pass_4b 10T i9p:5111-5118 [A2]
+B	setup: nested-chain compression (memo hop)	628,078	3.91	2.46	rand_hop_l2_128k 10T i9p:4912
+B	setup: chain strings (<= 42 B each)	628,078	1.02	0.64	word_copy_le64_avx2 10T i9p:4996-5004
+B	walk: compressed events (roots+searches+jumps)	6,040,140	1.33	8.03	rand_hop_mlp_open_l2 10T i9p:4961 [A1]
+B	walk: chain-string pushes	2,266,087	0.52	1.18	word_copy_le16 10T i9p:4975
+B	walk: 16-ary SIMD image search steps	4,385,279	0.67	2.94	rand_hop_mlp_open_l1 10T i9p:4954 [A3]
+B	walk: extra split children (stack)	309,922	0.67	0.21	rand_hop_mlp_open_l1 10T i9p:4954
+B	walk: mispredicts (band ends + splits + span>16)	2,146,750	3.65	7.84	branch_miss 10T i9p:5146 [A4]
+B	bands: records in I order	827,858	0.52	0.43	word_copy_le16 10T i9p:4975
+B	bands: inline16 words	262,001	0.52	0.14	word_copy_le16 10T i9p:4975
+B	bands: LONG word hash bytes	10,244,526	0.0624	0.64	crc_pclmul 1T only, prices.md s5 [A6]
+B	bands: LONG 1024-entry probe	106,866	0.67	0.07	rand_hop_mlp_open_l1 10T i9p:4954
+B	bands: LONG compare/copy bytes	10,244,526	0.017	0.17	word_copy_chunk32_byte 10T i9p:4989
+C	setup: arena-equivalent (stage price)	1	8.82e+06	8.82	elim_construct stage pf, prices.md s3
+C	setup: overlay merge at interval_isect	1,843,064	7.4	13.64	interval_isect 10T i9p:5089 (VM-derived)
+C	setup: nested-chain compression	628,078	4.93	3.10	i9p:4912 + i9p:4996-5004
+C	walk: compressed events, single-lane dependent	6,040,140	3.91	23.62	rand_hop_l2_128k 10T i9p:4912
+C	walk: chain-string pushes	2,266,087	0.52	1.18	i9p:4975
+C	walk: binary search steps, dependent L1	10,849,882	1.024	11.11	rand_hop_l1_32k 10T i9p:4905
+C	walk: one mispredict per event + band + split	7,072,019	3.65	25.81	branch_miss 10T i9p:5146
+C	bands: seal (stage price)	1	9.67e+06	9.67	elim_seal stage pf, prices.md s3
+
+Tier A (P8 convention) tower: 23.77 ms (with chase 1.433: 24.78); P8 same convention, exact x1 steps 11,244,755: 25.74 (26.90)
+Tier B charged: setup 12.21 + walk 20.19 + bands 1.45 = 33.86 ms; binary search instead of 16-ary: 38.19; merge at interval_isect: 42.15; walk tables in L3: 52.70
+Tier C conservative: 96.94 ms
+Budget Strips->Bands pf 39.79 (direct 42.67); replaced 47.84; Open at floors (strips 7.79, steps 5.33, bands 5.92): 25.01
+Walk allowance inside the budget: 26.13 ms = 4.33 ns per compressed event = 2.67 ns per piece
+Counts: pieces 9,767,342 floors 9,249,406 events 6,040,140 (roots 517,936 searches 3,256,117 jumps 2,266,087) overlay 1,843,064 mispredicts B 2,146,750 C 7,072,019
+Ratios: floors/steps 3.466, pieces/steps 3.660, events/steps 2.263, floors/P8 steps 0.823

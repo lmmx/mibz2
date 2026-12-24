@@ -21,3 +21,11 @@ single         steps x1.0747 (+199,462 x1)  puts x1.1704  put_bytes x1.1266  nod
     hard_floor added  0.573 {'d_steps': 0.531, 'x_puts': 0.0, 'x_put_bytes': 0.0, 'd_nodes': 0.041}  net saving -0.428 ms  body 81.68 ms  clears bar: False
 over-generous allowance (stage headroom above floors credited to fusion; not a fusion prize): {'plausible': {'stage_headroom_ms': 7.72, 'minus_extra_steps': 1.65, 'net': 6.06, 'clears_bar': False}, 'hard': {'stage_headroom_ms': 10.46, 'minus_extra_steps': 0.83, 'net': 9.64, 'clears_bar': True}}
 seal walk skipped -> wiring needs one random queue read per band: 3.24 ms (>= the walk it replaces)
+
+FUSION CEILING (arena-in-Pass-1, right-end elimination after the stream, no online steps):
+  removed <= arena 8.823 + strips_raw write 0.054 = 8.877 ms
+  added >= store floor 7.48 stores/strip / 2 per cyc = 0.578 ms  -> ceiling 8.299 ms vs bar 8.052
+  break-even fused node creation <= 1.093 ns/strip = 5.34 cyc (store floor 3.74 cyc; standalone arena 60.4 cyc, plausible floor 38, hard 30)
+  plausible (38-5 cyc/strip, CONDITIONAL): added 5.105 ms -> saving 3.773 ms (bar 8.052)
+  ONLINE (floor): ceiling 8.299 - steps/puts 1.749 - wake checks 5.895 - fired triggers 2.477 = -1.822 ms (bar 8.052)
+  ONLINE (measured): ceiling 8.299 - steps/puts 5.289 - wake checks 5.895 - fired triggers 2.477 = -5.362 ms (bar 8.052)

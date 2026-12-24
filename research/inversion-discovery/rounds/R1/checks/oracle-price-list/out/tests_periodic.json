@@ -1,0 +1,7 @@
+{
+ "strings": 89,
+ "any_order_lf_consistent": 0,
+ "index_order_phi_ok": 51,
+ "some_order_phi_ok": 89,
+ "all_orders_phi_ok": 29
+}
