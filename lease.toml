@@ -1,0 +1,14 @@
+id = "decoder-composition--open-word-slack"
+holder = "codex"
+instance = "ce00153928ac100c"
+session = "9c81682345e6"
+claimed_at = "2026-12-24T07:55:41+00:00"
+expires = "2026-12-24T09:55:41+00:00"
+owned_paths = ["research/composition-probes/open-word-slack/"]
+mechanisms = ["open-bm8-private-word-ends"]
+programmes = ["decoder-composition"]
+question = "Can consumable end capacity on private BM8 return words avoid paying to relocate the losing operand, preserving contiguous flat descriptors through sealing without later expansion, often enough for material whole-decode savings?"
+draws_on = ["research/composition-probes/inline-monoid-flat-elim@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/composition-probes/flat-pair-price@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
+checkpoint = "research/open-word-slack"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
