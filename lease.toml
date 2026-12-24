@@ -1,13 +1,13 @@
-id = "decoder-composition--program-retained-ranks"
-holder = "claude-code"
-instance = "66e516f52b3fd7f5"
-session = "431f0eef6520"
-claimed_at = "2026-12-24T06:38:08+00:00"
-expires = "2026-12-24T16:38:08+00:00"
-owned_paths = ["research/composition-probes/program-retained-ranks/"]
-mechanisms = ["program-interval-meta-in-retained-coordinates"]
-programmes = ["decoder-composition"]
-question = "bench-front-ranks-i9 returned SMALL GAIN (x4 0.960, distinct 0.987, two unresolved jcc32 guards). Reconcile the shared ret_start supply of #3925, #3936 and #3940 into one implementation, price the composition with #3628 (single decode above 1 GiB) and the disjoint parts of #3925 rather than adding isolated gains, settle the guard risk, and carry the composed stack to a reviewed production-acceptance registration."
-checkpoint = "research/program-retained-ranks"
-base = "db4638be15ee5cee4122905204b29fad7bcfbc4f"
+id = "permutation-product-discovery--schur-strip-complement"
+holder = "codex"
+instance = "b9b59ab36e2fc1a5"
+session = "691d00c6054c"
+claimed_at = "2026-12-24T06:42:28+00:00"
+expires = "2026-12-24T14:42:28+00:00"
+owned_paths = ["research/permutation-product-probes/schur-strip-complement/"]
+mechanisms = ["strip-complement-excursion-iet"]
+programmes = ["permutation-product-discovery"]
+question = "Does factoring Open first-return construction via the exact Schur complement Psi_S = Psi_SS + Psi_TS o Psi_TT* o Psi_ST (separating the monotone literal bijection Psi_SS from the strip-only excursion IET on T = [n]\\S) reduce nodes, elimination steps, puts, bands, or total online constructor cost versus Open auxiliary WordIET on the 233 Wikidata Open blocks and distinct Wikidata blocks, and what exact mathematical identities and irreducible bounds govern it?"
+checkpoint = "frontier/schur-strip-complement"
+base = "95316690d987021a77f746ba2df6f3907a3f95d2"
 released = false
