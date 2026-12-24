@@ -68,3 +68,10 @@ rest is the separate-binary base or the host, and #3994's own registration shoul
 
 **Predictions.** The consumer explains under 0.01 (it adds a few percent of work to both arms). The wiring explains under 0.01. So most of the
 gap is the separate binaries.
+
+**A fourth difference, found while building the driver and before any timing.** #3989's `owned_call` runs its `lent` route under
+`with_machine(Machine::of(4, 2, 20 MiB))`. `pool_workers` gives that machine (four cores, both siblings, unpinned, four threads) no pool,
+so `parallel_in_memory` is the streaming decoder there: `pool which` counts seven threads, `mibz2-scan` and `mibz2-read` among them. This
+follows from the simulated machine, not from the host. #3989's candidate A was therefore timed on the streaming route and not on
+the pool it names. Three cells are added: #3989's wiring through that same dispatch, consumer reading. **Prediction:** the route explains
+most of the gap: about 0.955 there, and 0.92 to 0.93 for the same wiring on the real pool.
