@@ -12,6 +12,9 @@ use std::thread::JoinHandle;
 
 /// The input chunks a parallel `BzReader` reads from its source
 const CHUNK: usize = 4 << 20;
+/// The first of them, so that the scanner starts on it while the rest is read: each chunk
+/// after takes four times the one before, up to `CHUNK`
+const FIRST_CHUNK: usize = 256 << 10;
 /// Bytes a sequential reader's window keeps behind it before it drops them
 const COMPACT: usize = 4 << 20;
 
@@ -360,6 +363,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
                 // the read's error and cancels the decode, so the reader is not left
                 // waiting for input that will never come)
                 let _unwind = CancelOnUnwind(&d, &e);
+                let mut take = FIRST_CHUNK;
                 loop {
                     // (a chunk the scanner is done with, where there is one: its bytes are
                     // overwritten, so it is not zeroed again unless it grows; else a new one,
@@ -368,7 +372,8 @@ impl<R: Read + Send + 'static> BzReader<R> {
                     if buf.capacity() < CHUNK {
                         buf = vec![0u8; CHUNK];
                     }
-                    buf.resize(CHUNK, 0);
+                    buf.resize(take, 0);
+                    take = (take * 4).min(CHUNK);
                     let n = match read_full(&mut r, &mut buf) {
                         Ok(n) => n,
                         Err(err) => {

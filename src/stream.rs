@@ -52,6 +52,10 @@ enum State {
 /// block is at most ~4.2 MB compressed; nearly all are under 1 MB), up to MAX_ITEM
 const LOOKAHEAD: usize = 2 << 20;
 const MAX_ITEM: usize = 64 << 20;
+/// An adaptive scanner's first ask, before any block's length is known, and the least it asks
+/// for after (`Scanner::adaptive`)
+const FIRST_LOOKAHEAD: usize = 128 << 10;
+const MIN_LOOKAHEAD: usize = 64 << 10;
 
 pub struct Scanner<S> {
     src: S,
@@ -61,6 +65,9 @@ pub struct Scanner<S> {
     blocks: u64,
     streams: u64,
     lookahead: usize,
+    /// the last items' compressed lengths, where the lookahead follows them
+    /// (`Scanner::adaptive`)
+    recent: Option<([usize; 16], usize)>,
     scratch: ScanScratch,
 }
 
@@ -73,7 +80,30 @@ impl<S: Source> Scanner<S> {
             blocks: 0,
             streams: 0,
             lookahead: LOOKAHEAD,
+            recent: None,
             scratch: ScanScratch::default(),
+        }
+    }
+
+    /// A scanner that asks for a quarter more than the longest of its last 16 items, not
+    /// `LOOKAHEAD`: for a source that copies what is asked for across its chunks' seams. An
+    /// item that runs past what it was given is read again with more, as in `new`'s.
+    pub(crate) fn adaptive(src: S) -> Self {
+        Scanner {
+            lookahead: FIRST_LOOKAHEAD,
+            recent: Some(([0; 16], 0)),
+            ..Scanner::new(src)
+        }
+    }
+
+    /// The next ask, once an item of `used` bits has been read (`adaptive`)
+    #[inline]
+    fn follow(&mut self, used: u64) {
+        if let Some((lens, at)) = &mut self.recent {
+            lens[*at] = used.div_ceil(8) as usize;
+            *at = (*at + 1) % lens.len();
+            let longest = lens.iter().copied().max().unwrap_or(0);
+            self.lookahead = (longest + longest / 4).clamp(MIN_LOOKAHEAD, MAX_ITEM);
         }
     }
 
@@ -253,7 +283,9 @@ impl<S: Source> Scanner<S> {
                         if self.lookahead >= MAX_ITEM {
                             return Err(err(ErrorKind::BlockTooLarge));
                         }
-                        self.lookahead = (self.lookahead * 2).max(data.len() + 1).min(MAX_ITEM);
+                        self.lookahead = (self.lookahead * 2)
+                            .max(data.len() + self.lookahead.min(FIRST_LOOKAHEAD))
+                            .min(MAX_ITEM);
                         syms = match item {
                             Ok((block::CompactItem::Block(b), _)) => b.syms,
                             Ok((block::CompactItem::End(_), s)) => s.unwrap_or_default(),
@@ -263,6 +295,7 @@ impl<S: Source> Scanner<S> {
                     }
                     self.bit += used;
                     self.src.release(self.bit / 8);
+                    self.follow(used);
                     match item.map_err(|(kind, _)| err(kind))? {
                         (block::CompactItem::End(stored), returned_syms) => {
                             if stored != combined {

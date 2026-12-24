@@ -1221,58 +1221,135 @@ impl Drop for StreamDecoder {
     }
 }
 
-/// The scanner's input: chunks from the channel, held from the block being read on
+/// The chunks kept for the writer: as many as can be queued, and the one it is filling
+const SPARE_CHUNKS: usize = INPUT_QUEUE + 1;
+
+/// Bytes a seam takes from the next chunk past what was asked for, so that the blocks just
+/// after the one across the seam do not each extend it
+const SEAM_EXTRA: usize = 128 << 10;
+
+/// The scanner's input: chunks from the channel, each read where the writer put it, held from
+/// the block being read on. Only a block that crosses into the next chunk is copied: the held
+/// chunk's unread end and the next one's start go into a buffer of their own (the seam), read
+/// until every byte before the next chunk is released; then that chunk is the window.
 struct ChannelSource<'a> {
     rx: Receiver<Vec<u8>>,
+    /// the window: a writer's chunk, or the seam (`in_seam`)
     buf: Vec<u8>,
     /// the absolute offset of buf[0]
     base: u64,
     released: u64,
     eof: bool,
+    /// the chunk after the window's (empty where none is held), and its first byte's offset
+    next: Vec<u8>,
+    next_base: u64,
+    /// the seam's buffer, while the window is a chunk
+    seam: Vec<u8>,
+    in_seam: bool,
     shared: &'a Shared,
+}
+
+impl<'a> ChannelSource<'a> {
+    fn new(rx: Receiver<Vec<u8>>, shared: &'a Shared) -> Self {
+        ChannelSource {
+            rx,
+            buf: Vec::new(),
+            base: 0,
+            released: 0,
+            eof: false,
+            next: Vec::new(),
+            next_base: 0,
+            seam: Vec::new(),
+            in_seam: false,
+            shared,
+        }
+    }
+
+    /// A chunk done with, for the writer's next (`spare`): kept while the writer could want
+    /// it, so that this thread does not return its pages to the system mid-scan
+    fn recycle(&self, chunk: Vec<u8>) {
+        if chunk.capacity() > 0 {
+            let mut st = self.shared.lock();
+            if st.free_in.len() < SPARE_CHUNKS {
+                st.free_in.push(chunk);
+            }
+        }
+    }
+
+    /// `next`, all before it released, as the window
+    fn take_next(&mut self) {
+        let old = std::mem::replace(&mut self.buf, std::mem::take(&mut self.next));
+        self.base = self.next_base;
+        if std::mem::take(&mut self.in_seam) {
+            self.seam = old;
+        } else {
+            self.recycle(old);
+        }
+    }
+
+    /// The window to `need` (an absolute offset) or the end of `next`, through the seam
+    fn extend_seam(&mut self, need: u64) {
+        let held = (self.released - self.base) as usize;
+        if !self.in_seam {
+            let mut seam = std::mem::take(&mut self.seam);
+            seam.clear();
+            seam.extend_from_slice(&self.buf[held..]);
+            let chunk = std::mem::replace(&mut self.buf, seam);
+            self.base = self.released;
+            self.in_seam = true;
+            self.recycle(chunk);
+        } else if held >= self.buf.len() / 2 {
+            self.buf.drain(..held);
+            self.base = self.released;
+        }
+        // (the seam holds `next` up to its own end already)
+        let from = (self.base + self.buf.len() as u64 - self.next_base) as usize;
+        let to = (need - self.next_base)
+            .saturating_add(SEAM_EXTRA as u64)
+            .min(self.next.len() as u64) as usize;
+        self.buf.extend_from_slice(&self.next[from..to]);
+        if to == self.next.len() {
+            let spent = std::mem::take(&mut self.next);
+            self.recycle(spent);
+        }
+    }
 }
 
 impl Source for ChannelSource<'_> {
     fn view(&mut self, from: u64, want: usize) -> Result<(&[u8], bool), ErrorKind> {
-        while !self.eof && self.base + (self.buf.len() as u64) < from + want as u64 {
-            mark!(InputWait);
-            match self.rx.recv() {
-                Ok(mut chunk) => {
-                    mark!(InputGot);
-                    let drop_n = (self.released - self.base) as usize;
-                    if drop_n == self.buf.len() {
-                        // (nothing held: the chunk is the window, the window's buffer spare)
-                        std::mem::swap(&mut self.buf, &mut chunk);
-                        self.base = self.released;
-                    } else {
-                        if drop_n >= COMPACT {
-                            self.buf.drain(..drop_n);
-                            self.base = self.released;
-                        }
-                        self.buf.extend_from_slice(&chunk);
+        let need = from + want as u64;
+        while !self.eof && self.base + (self.buf.len() as u64) < need {
+            if self.next.is_empty() {
+                mark!(InputWait);
+                match self.rx.recv() {
+                    Ok(chunk) => {
+                        self.next_base = self.base + self.buf.len() as u64;
+                        self.next = chunk;
                     }
-                    // (the chunk's buffer, done with, for the writer's next: `spare`; one kept)
-                    if chunk.capacity() > 0 {
-                        let mut st = self.shared.lock();
-                        if st.free_in.is_empty() {
-                            st.free_in.push(chunk);
-                        }
+                    Err(_) => {
+                        mark!(InputEnd);
+                        self.eof = true;
                     }
-                    mark!(
-                        Window,
-                        crate::trace::NONE,
-                        self.base + self.buf.len() as u64 - self.released,
-                        self.buf.capacity()
-                    );
                 }
-                Err(_) => {
-                    mark!(InputEnd);
-                    self.eof = true;
+                if self.shared.stopped.load(Ordering::Acquire) {
+                    return Err(ErrorKind::Cancelled);
+                }
+                if self.next.is_empty() {
+                    continue;
                 }
             }
-            if self.shared.lock().cancelled {
-                return Err(ErrorKind::Cancelled);
+            mark!(InputGot);
+            if self.released >= self.next_base {
+                self.take_next();
+            } else {
+                self.extend_seam(need);
             }
+            mark!(
+                Window,
+                crate::trace::NONE,
+                self.base + self.buf.len() as u64 - self.released,
+                self.buf.capacity() + self.seam.capacity() + self.next.capacity()
+            );
         }
         let i = (from - self.base) as usize;
         Ok((self.buf.get(i..).unwrap_or(&[]), self.eof))
@@ -1293,15 +1370,7 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
     }
     #[cfg(feature = "scan-oracle")]
     let recording = crate::scan_oracle::mode() == crate::scan_oracle::Mode::Record;
-    let src = ChannelSource {
-        rx,
-        buf: Vec::new(),
-        base: 0,
-        released: 0,
-        eof: false,
-        shared,
-    };
-    let mut sc = Scanner::new(src);
+    let mut sc = Scanner::adaptive(ChannelSource::new(rx, shared));
     let finish = |res: Option<Error>| {
         let mut st = shared.lock();
         let at = st.issued;
