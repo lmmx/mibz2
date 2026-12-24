@@ -1,0 +1,29 @@
+shipped libbzip2 vectors (crc, randomised, origPtr): [(4253794195, 0, 119), (589146530, 0, 63)]
+all L over 2 symbols, n<= 12: {'L': 8190, 'Lp': 90114, 'stretch_checked': 124, 'multi_cycle': 7443, 'multi_cycle_g1': 7285, 'c_not_dividing_n': 50308}
+all L over 3 symbols, n<= 8: {'L': 9840, 'Lp': 73812, 'stretch_checked': 726, 'multi_cycle': 8522, 'multi_cycle_g1': 8387, 'c_not_dividing_n': 37296}
+all L over 4 symbols, n<= 6: {'L': 5460, 'Lp': 30948, 'stretch_checked': 2728, 'multi_cycle': 4496, 'multi_cycle_g1': 4392, 'c_not_dividing_n': 11040}
+all T over 2 symbols, n<= 14: {'T': 32766, 'periodic': 290}
+all T over 3 symbols, n<= 9: {'T': 29523, 'periodic': 162}
+all T over 4 symbols, n<= 7: {'T': 21844, 'periodic': 108}
+libbzip2 (u, k, |X|, n, q, k', origPtr, offset in tie group, randomised):
+   ('ab', 120, 240, 240, 2, 120, 119, 119, 0)
+   ('ab', 64, 128, 128, 2, 64, 63, 63, 0)
+   ('abc', 5, 15, 15, 3, 5, 4, 4, 0)
+   ('abac', 1000, 4000, 4000, 4, 1000, 999, 999, 0)
+   ('aab', 7, 21, 21, 3, 7, 6, 6, 0)
+   ('ba', 3, 6, 6, 2, 3, 5, 2, 0)
+   ('abcdefghij', 500, 5000, 5000, 10, 500, 499, 499, 0)
+   ('abc', 5000, 15000, 15000, 3, 5000, 4999, 4999, 0)
+   ('abcab', 3001, 15005, 15005, 5, 3001, 4907, 1906, 0)
+   ('xyzxyzxyzxyz', 600, 13200, 13200, 22, 600, 4235, 35, 0)
+   ('a', 1, 1, 1, 1, 1, 0, 0, 0)
+   ('a', 3, 3, 3, 1, 3, 2, 2, 0)
+   ('a', 4, 4, 5, 5, 1, 4, 0, 0)
+   ('a', 5, 5, 5, 5, 1, 4, 0, 0)
+   ('a', 1000, 1000, 20, 20, 1, 3, 0, 0)
+   ('aaaab', 50, 250, 300, 6, 50, 249, 49, 0)
+   ('aaaaab', 2000, 12000, 12000, 6, 2000, 9999, 1999, 0)
+   ('hello world ', 4000, 48000, 48000, 12, 4000, 19999, 3999, 0)
+   ('q', 510000, 510000, 10000, 5, 2000, 1999, 1999, 0)
+   ('q', 1000, 1000, 20, 20, 1, 3, 0, 0)
+ALL CHECKS PASSED

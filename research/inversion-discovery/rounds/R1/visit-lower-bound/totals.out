@@ -1,0 +1,25 @@
+open blocks 233
+n                  209,697,662
+out_bytes          209,691,304
+huff_syms           24,970,771
+mtf_runs            16,320,934
+m                   26,567,581
+strips                 755,021
+init_nodes           1,802,974
+final_nodes            816,102
+steps                2,668,970
+self_close                   0
+bot_wins               632,144
+top_wins             1,049,954
+equal                  986,872
+zorich_batches       1,644,697
+puts                 1,647,746
+put_bytes           32,908,218
+bands                  827,858
+bands_short            262,001
+bands_long             106,866
+tour_len            26,567,581
+spelled_len        209,697,662
+long_spells          1,707,792
+rle1_runs               12,026
+rle1_extra_bytes         5,668

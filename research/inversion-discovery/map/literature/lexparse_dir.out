@@ -1,0 +1,3 @@
+blk 1: v 19853 explicit 89 backward-src phrases 0.485 bytes 0.542; len q10/50/90/99 [2, 3, 81, 897] max 4819; start rows that are L-run heads 0.783
+blk 218: v 25262 explicit 88 backward-src phrases 0.501 bytes 0.651; len q10/50/90/99 [2, 3, 71, 886] max 4214; start rows that are L-run heads 0.773
+blk 399: v 25227 explicit 89 backward-src phrases 0.495 bytes 0.653; len q10/50/90/99 [2, 3, 72, 885] max 4275; start rows that are L-run heads 0.764

@@ -1,17 +1,14 @@
 # Map part "census-tour": tour-side structural census of Open's first-return tour
 
-Status: SKELETON (in progress). Owner of this file: census-tour worker. Scripts: map/census-tour/.
+Status: IN PROGRESS (checkpoint 1: whole-corpus counts done; exact Open bands via elimination pending).
+Scripts and raw outputs: map/census-tour/ (census.py, all233.py, agg.py, streaks.py; out/*.jsonl).
 
-## Question
-Exact facts about Open's first-return tour (retained rows m, return words) on captured blocks:
-visit word-length classes, literal streaks, single-literal rows, band/piece itinerary, piece counts
-P_k of pi_R^k (k=1..8), non-first visits of k-cylinders at k-aligned steps, LZ77 phrase count of the
-itinerary, co-travel of strands at rank offset d, and the typed-hole adjacent-pair break count.
-
-## Plan
-1. Pin definitions (tools/blocks.py open_retained/tour; Open's band definition from source).
-2. Sample 6 fit + 6 held-out blocks spread over m/n; whole corpus where vectorised and cheap.
-3. Write exact counts, then derive decision-relevant facts.
-
-## Results
-(pending)
+## Early findings (whole corpus, 233 Open blocks unless marked)
+- Visits: literal 21,672,913 (81.6% of m, 10.3% of bytes); inline 2-16 B 3,186,535 (12.0%, 8.4%);
+  long >16 B 1,708,133 (6.4%, 81.3%).
+- Twin-break count reproduced: census convention (word shifted one byte back, L[z] + W(z)[:-1]) gives
+  16,478,419 breaks of 26,567,348 adjacent pairs; twins.rs prints 16,478,652 = that + 233 (its unset last
+  twin slot per block). With the true forward return word: 14,353,130 breaks; P_1 = 14,353,363 pieces.
+- P_1 ~ number of thin L-runs: 99.3% of unbroken pairs have both targets in one thin run (12 blocks).
+- Maximal (coalesced) bands: 598,260 vs Open's 827,858 sealed bands.
+- 43.2% of all visits are literal visits in streaks >= 32, 98% identifier bytes (statement GUIDs, SHA-1).

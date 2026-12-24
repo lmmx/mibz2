@@ -1,0 +1,4 @@
+b'aaxaa' 3 g 3 seam-exact 253 naive 15 DIFFER crc 0x9f7de997 0x35342cc5
+b'abbb' 2 g 2 seam-exact 8 naive 8 equal crc 0x3ac2653a 0x3ac2653a
+b'aab' 4 g 4 seam-exact 12 naive 12 equal crc 0xc31c8f00 0xc31c8f00
+b'aaaa\x00b' 3 g 3 seam-exact 15 naive 15 equal crc 0x2e535893 0x2e535893

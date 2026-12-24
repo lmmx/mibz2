@@ -8,7 +8,7 @@ yields an executable exact novel construction or a rigorous scoped impossibility
 ## 1. The exact problem
 
 Input per block (all a decoder legitimately has after Huffman+MTF/RLE2): the last column **L** as
-maximal runs (byte, width) — Open's records are cut at width 255 — the primary row **p** (origPtr),
+maximal runs (byte, width) — Open's records are cut at width 127 (src/runs.rs CAP; thin/thick is decided on the maximal run width) — the primary row **p** (origPtr),
 **n** (<= 900,000), the stored block **CRC**. Output: the pre-RLE1 text **T** (n bytes), then RLE1
 expansion (runs of 4 equal bytes followed by a count byte; seams cross any internal cut), then CRC-32
 (bzip2 polynomial, MSB-first) over the post-RLE1 bytes, equal to the stored CRC; malformed input must

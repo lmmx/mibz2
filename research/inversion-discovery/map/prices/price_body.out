@@ -1,0 +1,55 @@
+self-check: budgets = sum(replaced stages) - bar, OK
+{
+ "hole": "Runs -> Output",
+ "replaces": [
+  "pass1",
+  "arena",
+  "eliminate",
+  "seal",
+  "wire",
+  "chase",
+  "spell+check"
+ ],
+ "possible": true,
+ "par_fused": {
+  "body_ms_x1": 140.71,
+  "budget_ms_x1": 180.85,
+  "margin_ms_x1": 40.14,
+  "clears_bar": true,
+  "wall_x4_base": 107.15,
+  "wall_x4_body": 91.07,
+  "gb_s": 9.21,
+  "ten_gbs_body_cap_ms_x1": 119.16,
+  "parts": {
+   "rand_hop_mlp_open_l3": 67.38,
+   "branch_miss": 55.27,
+   "word_copy_chunk32_byte": 3.56,
+   "custom:settle_rle1_crc_fused (0.24 x spell_settle)": 14.5
+  }
+ },
+ "direct": {
+  "body_ms_x1": 183.93,
+  "budget_ms_x1": 260.99,
+  "margin_ms_x1": 77.06,
+  "clears_bar": true,
+  "wall_x4_base": 146.81,
+  "wall_x4_body": 116.31,
+  "gb_s": 7.21,
+  "ten_gbs_body_cap_ms_x1": 90.72,
+  "parts": {
+   "rand_hop_mlp_open_l3": 67.38,
+   "branch_miss": 55.27,
+   "word_copy_chunk32_byte": 3.56,
+   "custom:settle_rle1+crc (direct stages)": 16.38,
+   "custom:first_touch_floor": 41.34
+  }
+ }
+}
+10GB/s cap Runs         -> Output  replaced pf  188.90 bar-budget pf  180.85 cap pf  119.16 | replaced di  271.57 bar-budget di  260.99 cap di   90.72
+10GB/s cap ThinQ+Strips -> Output  replaced pf  155.49 bar-budget pf  147.44 cap pf   85.76 | replaced di  237.04 bar-budget di  226.46 cap di   56.19
+10GB/s cap ThinQ+Bands  -> Output  replaced pf  107.65 bar-budget pf   99.60 cap pf   37.91 | replaced di  183.78 bar-budget di  173.20 cap di    2.94
+10GB/s cap Links        -> Output  replaced pf   98.66 bar-budget pf   90.61 cap pf   28.92 | replaced di  170.47 bar-budget di  159.89 cap di     nan
+10GB/s cap Tour         -> Output  replaced pf   60.58 bar-budget pf   52.53 cap pf     nan | replaced di  127.83 bar-budget di  117.25 cap di     nan
+10GB/s cap Runs         -> Links   replaced pf   90.24 bar-budget pf   82.19 cap pf   20.51 | replaced di  101.10 bar-budget di   90.52 cap di     nan
+10GB/s cap Runs         -> Tour    replaced pf  128.32 bar-budget pf  120.27 cap pf   58.58 | replaced di  143.74 bar-budget di  133.16 cap di     nan
+10GB/s cap Strips       -> Bands   replaced pf   47.84 bar-budget pf   39.79 cap pf     nan | replaced di   53.25 bar-budget di   42.67 cap di     nan

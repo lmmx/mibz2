@@ -1,0 +1,10 @@
+blocks [1, 51, 106, 160, 216, 218, 272, 327, 380, 429]
+totals {'n': 8999881, 'm': 1276301, 'r': 733768, 'stretch_B': 871462, 'cop1_B': 454760, 'cop8_B': 168387, 'cop16_B': 567, 'cop32_B': 35, 'cop64_B': 0, 'lz16_B': 3452026, 'vin1': 61138, 'vin1_B': 63894, 'vin8': 862, 'vin8_B': 2575, 'vin16': 126, 'vin16_B': 492, 'vin32': 5, 'vin32_B': 30, 'vin64': 0, 'vin64_B': 0, 'vinlz16': 129040, 'vinlz16_B': 958461, 'cop1_rows_thin': 63842, 'cop1_rows_thick': 390918, 'sig_unit': 238, 'sig_samerun': 83252, 'sig_const_pairs': 23157, 'sig_const': 15, 'vin1_unit': 130, 'vin1_width_le16': 61138, 'long_tail_B': 0, 'qhist': [158597, 109431, 15874, 6435, 164143, 280, 0, 0, 0, 0]}
+stretch coverage 0.0968 of T; copyable (lam=1) 0.0505; lam>=8 0.01871; lam>=16 0.000063; lam>=32 0.0000039
+visits wholly inside: lam1 0.0479 of m (61138), lam8 0.00068, lam16 0.000099, lam32 0.0000039; LZ<=512 >=16B (context) 0.1011
+copyable rows thick (already strip-contracted) 0.860, thin 0.140
+run-space signature: unit translation 238/454760 = 0.000523; same L-run 0.183; constant delta along phase chain 15/23157; visits inside with unit signature 130/61138
+period histogram of copyable bytes (q<=1,2,4,8,16,32,64,128,256,512): [158597, 109431, 15874, 6435, 164143, 280, 0, 0, 0, 0]
+long-period tail (q>512, adjacent-row detector) bytes: 0
+per-segment removable bound sum(max(0,s-1)): {1: 6880, 8: 611, 16: 95, 32: 4, 64: 0} of m 1276301
+233-block census: blocks with gcd > 1: 0 ; maximal runs read until gcd == 1: max 7 mean 1.59
