@@ -3,6 +3,7 @@ mod anchors;
 mod external;
 mod feedback;
 mod forest;
+mod fringe;
 mod gapped;
 mod grid;
 mod halo;
@@ -188,7 +189,9 @@ fn main() {
     let mut id = 0;
     let mut selected = 0;
     let quotient = args.get(3).is_some();
-    if args.get(3).is_some_and(|x| x == "subsets") {
+    if args.get(3).is_some_and(|x| x == "fringe") {
+        fringe::header()
+    } else if args.get(3).is_some_and(|x| x == "subsets") {
         subsets::header()
     } else if args.get(3).is_some_and(|x| x == "gapped") {
         gapped::header()
@@ -265,7 +268,9 @@ fn main() {
                 || mode == "train" && open && selected <= 117))
             || (!primary && n >= 800000)
         {
-            if args.get(3).is_some_and(|x| x == "subsets") {
+            if args.get(3).is_some_and(|x| x == "fringe") {
+                fringe::stats(&r, id, open, mark)
+            } else if args.get(3).is_some_and(|x| x == "subsets") {
                 subsets::stats(&r, id, open, mark)
             } else if args.get(3).is_some_and(|x| x == "gapped") {
                 gapped::stats(&r, id, open, mark)
