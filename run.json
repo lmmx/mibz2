@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "3c41ae9228bdf4a2",
   "custody_deadline": "2026-12-24T09:38:43Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, both started, no refill. Both peers recorded their verdicts and opened PRs (#3976, #3983), awaiting checks with holds live; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2, no refill, closed at the owner's 09:03Z instruction to depart finished peers without waiting for CI. #3983 merged; #3976 open and ready at f3237c2778f7ef9648af172f6e8048f100c5e2f4, integration independently takeable; both holds released on origin; both peers idle with clean raw git status and depart 'work preserved'. Not natively archived; native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:38:43Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:18:34Z"
+  "updated_at": "2026-12-24T09:16:45Z"
 }
