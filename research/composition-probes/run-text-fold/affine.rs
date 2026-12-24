@@ -324,3 +324,7 @@ impl Product {
 #[cfg(mask_census)]
 #[path = "maskcounts.rs"]
 pub mod maskcounts;
+
+#[cfg(residue)]
+#[path = "residue.rs"]
+pub mod residue;
