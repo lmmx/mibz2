@@ -1,0 +1,20 @@
+['train']
+(8, 0, 1) 6054896 base trace direct E quarter+C full freq+C 136.786 299.718 317.057 25.941 105.205 175.343
+(16, 1, 1) 6139576 base trace direct E quarter+C full freq+C 195.721 413.148 488.692 26.107 148.28 256.386
+['test']
+(8, 0, 1) 7018648 base trace direct E quarter+C full freq+C 125.29 323.128 383.256 25.966 121.78 206.562
+(16, 1, 1) 4956404 base trace direct E quarter+C full freq+C 214.174 429.341 458.467 26.987 141.603 243.023
+['c00']
+(8, 0, 1) 6656944 base trace direct E quarter+C full freq+C 197.409 340.397 493.214 38.017 161.32 270.427
+(16, 1, 1) 5964836 base trace direct E quarter+C full freq+C 339.897 611.046 688.49 35.355 207.477 359.782
+['c07']
+(8, 0, 1) 7169660 base trace direct E quarter+C full freq+C 236.171 360.19 420.797 42.628 147.827 240.914
+(16, 1, 1) 6432104 base trace direct E quarter+C full freq+C 349.536 643.32 655.173 39.175 202.968 347.902
+['train', 'test']
+(8, 0, 1) 7018648 base trace direct E quarter+C full freq+C 294.232 629.877 703.043 51.907 227.668 383.191
+VM quarter (8, 0, 1)         C=  175.76 E=   51.91 wall=  152.56 save=   -5.75 shifted138=  143.75
+room 417.872473068 required transfer 0.1486 excess 285.17
+(16, 1, 1) 6139576 base trace direct E quarter+C full freq+C 481.062 841.415 945.124 53.093 289.374 498.45
+VM quarter (16, 1, 1)        C=  236.28 E=   53.09 wall=  178.24 save=  -31.44 shifted138=  169.44
+room 413.127393744 required transfer 0.1093 excess 532.0
+ns to save per masked transfer 324.82 even free trace 199.29
