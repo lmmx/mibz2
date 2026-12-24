@@ -1,0 +1,14 @@
+# cmd: CSP_FORCE_GUARD=1 CSP_STATS=1 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/wikidata.bz2 L 1
+# bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+{"file":"corpora/wikidata.bz2","tier":"L","depth":4,"every":1,"programs":233,"blocks":233,"bytes":209691304,"n":209697662,"records":16320934,"capture_ms":352.7,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":164.3248,"plan_ms":33.9876,"finish_ms":130.3372,"wall_ms":291.9672,"minflt":52737,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":177.5147,"plan_ms":37.4821,"finish_ms":140.0326,"wall_ms":318.6705,"minflt":52470,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":264.7914,"plan_ms":42.0353,"finish_ms":222.7560,"wall_ms":406.8042,"minflt":52406,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":176.9433,"plan_ms":37.0182,"finish_ms":139.9251,"wall_ms":317.3891,"minflt":51196,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":175.7321,"plan_ms":37.4384,"finish_ms":138.2937,"wall_ms":313.4296,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":265.9023,"plan_ms":41.2779,"finish_ms":224.6244,"wall_ms":407.4407,"minflt":51221,"hash":"7f50c5945f078952","bad":0}
+# shipped  timed   176.943 ms (plan    37.018, finish   139.925) median of 1
+# aa       timed   175.732 ms (plan    37.438, finish   138.294) median of 1  ratio 0.9932 [NaN, NaN]  plan 1.0114 [NaN, NaN]  finish 0.9883 [NaN, NaN]
+# cand     timed   265.902 ms (plan    41.278, finish   224.624) median of 1  ratio 1.5028 [NaN, NaN]  plan 1.1151 [NaN, NaN]  finish 1.6053 [NaN, NaN]
+# csp-stats chases 466 by_bits[17..=20] [372, 92, 0, 0] other_bits 2 max_long 535 max_inline 3089 csp 466 shipped 0 (forced 0) finishes 466 portable 0 exact_start 64 guard_fails 402 by_batch_slot [167, 73, 85, 77] by_page_place[first,middle,last] [57, 325, 20] by_tenth [129, 21, 32, 20, 21, 22, 24, 19, 20, 94] tail_codes 32881919
+# exit 0

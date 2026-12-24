@@ -1,0 +1,14 @@
+# cmd: CSP_FORCE_GUARD=9 CSP_FORCE_PORTABLE=1 CSP_STATS=1 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-jcc32 corpora/wikidata.bz2 L 1 --depth 1
+# bin sha256: 803f37bc167408464773c5dcf2659796c04687a2feab23b7bcdcc1ed1a186f07
+{"file":"corpora/wikidata.bz2","tier":"L","depth":1,"every":1,"programs":233,"blocks":233,"bytes":209691304,"n":209697662,"records":16320934,"capture_ms":335.1,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":135.3658,"plan_ms":25.2376,"finish_ms":110.1282,"wall_ms":242.5112,"minflt":52018,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":134.6579,"plan_ms":25.4827,"finish_ms":109.1752,"wall_ms":240.2270,"minflt":51956,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":192.8764,"plan_ms":26.9068,"finish_ms":165.9696,"wall_ms":297.5026,"minflt":52056,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":130.8408,"plan_ms":25.5814,"finish_ms":105.2594,"wall_ms":235.1523,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":131.5300,"plan_ms":25.0192,"finish_ms":106.5108,"wall_ms":234.7329,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":195.4752,"plan_ms":26.8877,"finish_ms":168.5875,"wall_ms":299.1163,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+# shipped  timed   130.841 ms (plan    25.581, finish   105.259) median of 1
+# aa       timed   131.530 ms (plan    25.019, finish   106.511) median of 1  ratio 1.0053 [NaN, NaN]  plan 0.9780 [NaN, NaN]  finish 1.0119 [NaN, NaN]
+# cand     timed   195.475 ms (plan    26.888, finish   168.588) median of 1  ratio 1.4940 [NaN, NaN]  plan 1.0511 [NaN, NaN]  finish 1.6016 [NaN, NaN]
+# csp-stats chases 466 by_bits[17..=20] [372, 92, 0, 0] other_bits 2 max_long 535 max_inline 3089 csp 466 shipped 0 (forced 0) finishes 466 portable 466 exact_start 52 guard_fails 414 by_batch_slot [162, 89, 78, 85] by_page_place[first,middle,last] [60, 334, 20] by_tenth [136, 18, 28, 38, 17, 21, 19, 15, 18, 104] tail_codes 31788602
+# exit 0

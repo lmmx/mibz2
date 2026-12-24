@@ -1,0 +1,14 @@
+# cmd: CSP_FORCE_GENERIC=1 CSP_FORCE_GUARD=6 CSP_FORCE_PORTABLE=1 CSP_STATS=1 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/pic-distinct-heldout.bz2 L 1 --every 4
+# bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+{"file":"corpora/pic-distinct-heldout.bz2","tier":"L","depth":4,"every":4,"programs":1001,"blocks":251,"bytes":225899463,"n":225886018,"records":30849667,"capture_ms":2009.4,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":192.9647,"plan_ms":49.5290,"finish_ms":143.4357,"wall_ms":354.0528,"minflt":56882,"hash":"8c303b0732373310","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":191.3039,"plan_ms":49.2501,"finish_ms":142.0538,"wall_ms":350.5614,"minflt":56351,"hash":"8c303b0732373310","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":332.6177,"plan_ms":62.3344,"finish_ms":270.2833,"wall_ms":493.4595,"minflt":56643,"hash":"8c303b0732373310","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":193.2083,"plan_ms":47.8516,"finish_ms":145.3567,"wall_ms":351.7904,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":205.8688,"plan_ms":52.2080,"finish_ms":153.6608,"wall_ms":372.3220,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":368.7374,"plan_ms":67.3066,"finish_ms":301.4308,"wall_ms":537.9903,"minflt":55152,"hash":"8c303b0732373310","bad":0}
+# shipped  timed   193.208 ms (plan    47.852, finish   145.357) median of 1
+# aa       timed   205.869 ms (plan    52.208, finish   153.661) median of 1  ratio 1.0655 [NaN, NaN]  plan 1.0910 [NaN, NaN]  finish 1.0571 [NaN, NaN]
+# cand     timed   368.737 ms (plan    67.307, finish   301.431) median of 1  ratio 1.9085 [NaN, NaN]  plan 1.4066 [NaN, NaN]  finish 2.0737 [NaN, NaN]
+# csp-stats chases 502 by_bits[17..=20] [6, 496, 0, 0] other_bits 0 max_long 664 max_inline 3965 csp 502 shipped 0 (forced 0) finishes 502 portable 502 exact_start 64 guard_fails 438 by_batch_slot [167, 101, 87, 83] by_page_place[first,middle,last] [71, 357, 10] by_tenth [142, 19, 18, 27, 30, 24, 35, 22, 29, 92] tail_codes 61014402
+# exit 0

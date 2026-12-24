@@ -1,0 +1,14 @@
+# cmd: CSP_FORCE_SHIPPED=1 CSP_STATS=1 /home/user/scratch/pic/kernel/cand-csp-final/hole_replay-default corpora/wikidata.bz2 L 1
+# bin sha256: 98bdbd3f57123691d5dce2842f91abb05f2c611e43f722177920831e84996210
+{"file":"corpora/wikidata.bz2","tier":"L","depth":4,"every":1,"programs":233,"blocks":233,"bytes":209691304,"n":209697662,"records":16320934,"capture_ms":335.3,"vm_pages":false}
+{"round":-1,"arm":"shipped","warmup":true,"timed_ms":140.4646,"plan_ms":27.4376,"finish_ms":113.0271,"wall_ms":247.2769,"minflt":52737,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"aa","warmup":true,"timed_ms":139.3418,"plan_ms":28.1323,"finish_ms":111.2095,"wall_ms":245.9955,"minflt":52470,"hash":"7f50c5945f078952","bad":0}
+{"round":-1,"arm":"cand","warmup":true,"timed_ms":140.2282,"plan_ms":29.0903,"finish_ms":111.1378,"wall_ms":244.5677,"minflt":52406,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"shipped","warmup":false,"timed_ms":135.9453,"plan_ms":26.0438,"finish_ms":109.9015,"wall_ms":241.5629,"minflt":51196,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"aa","warmup":false,"timed_ms":159.7185,"plan_ms":32.1368,"finish_ms":127.5816,"wall_ms":275.1150,"minflt":51195,"hash":"7f50c5945f078952","bad":0}
+{"round":0,"arm":"cand","warmup":false,"timed_ms":174.4885,"plan_ms":36.2321,"finish_ms":138.2564,"wall_ms":291.1162,"minflt":51228,"hash":"7f50c5945f078952","bad":0}
+# shipped  timed   135.945 ms (plan    26.044, finish   109.902) median of 1
+# aa       timed   159.718 ms (plan    32.137, finish   127.582) median of 1  ratio 1.1749 [NaN, NaN]  plan 1.2340 [NaN, NaN]  finish 1.1609 [NaN, NaN]
+# cand     timed   174.489 ms (plan    36.232, finish   138.256) median of 1  ratio 1.2835 [NaN, NaN]  plan 1.3912 [NaN, NaN]  finish 1.2580 [NaN, NaN]
+# csp-stats chases 466 by_bits[17..=20] [372, 92, 0, 0] other_bits 2 max_long 0 max_inline 0 csp 0 shipped 466 (forced 466) finishes 0 portable 0 exact_start 0 guard_fails 0 by_batch_slot [0, 0, 0, 0] by_page_place[first,middle,last] [0, 0, 0] by_tenth [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] tail_codes 0
+# exit 0
