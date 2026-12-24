@@ -78,6 +78,11 @@ pooled-division = []
 # cooperative ordered delivery and streaming fallback. Turning it off
 # (--no-default-features --features out-scratch-flat) builds the previous whole-block pool
 par-fused = []
+# Research: the whole-block pool over any `Read` (src/pooled/stream_pool.rs, investigation
+# decoder-composition--stream-source-pool): no serial Huffman scanner; the caller owns the block
+# chain and repairs a missed block itself. Never a default. Remove with that investigation's
+# verdict, or promote under its own adoption claim
+stream-pool = ["par-fused"]
 # Research: co-designed SplitMtf + Branchless FlatQ-u16 producer (src/runs/split16.rs,
 # src/open/flatq.rs; docs/journal/2026-12-19-whole-span-representation.md): splits maximal runs at
 # LIMIT=16 during MTF, emitting thin_runs + WordIET strips + exact thin_cnt[256] directly so Open's
@@ -312,6 +317,10 @@ overflow-checks = true
 unexpected_cfgs = { check-cfg = ["cfg(mibz2_alternatives)"], level = "warn" }
 
 # The block census needs its recorder
+[[example]]
+name = "stream_pool"
+required-features = ["stream-pool"]
+
 [[example]]
 name = "pooled_division"
 required-features = ["pooled-division"]

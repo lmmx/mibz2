@@ -65,19 +65,19 @@ pub struct Stats {
 }
 
 /// A decoded candidate ready for ordered chain verification and delivery.
-struct Done {
-    end: u64,
-    level: u32,
-    bytes: Vec<u8>,
-    crc: u32,
+pub(super) struct Done {
+    pub(super) end: u64,
+    pub(super) level: u32,
+    pub(super) bytes: Vec<u8>,
+    pub(super) crc: u32,
 }
 
 /// Per-thread reusable decode scratch (zero cross-thread sharing).
 #[derive(Default)]
-struct Decoder {
-    scratch: Scratch<OpenCells>,
+pub(super) struct Decoder {
+    pub(super) scratch: Scratch<OpenCells>,
     scan: ScanScratch,
-    syms: SymBuf,
+    pub(super) syms: SymBuf,
 }
 
 /// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
@@ -138,7 +138,7 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
 
 /// Decode one candidate block with `OpenCells` L1-tiled fused `spell_settle` into a recycled
 /// output buffer (`take_buf`). Returns `None` on any decode error, overrun, or caught panic.
-fn decode_candidate(
+pub(super) fn decode_candidate(
     data: &[u8],
     bit: u64,
     level: u32,

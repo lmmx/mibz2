@@ -24,6 +24,10 @@
 #[doc(hidden)]
 pub mod par_fused;
 
+#[cfg(feature = "stream-pool")]
+#[doc(hidden)]
+pub mod stream_pool;
+
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};

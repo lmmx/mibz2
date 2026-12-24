@@ -416,7 +416,7 @@ impl Drop for CancelOnUnwind<'_> {
 }
 
 /// Fill `buf` as far as `r` goes (fewer bytes only at its end)
-fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
+pub(crate) fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
     let mut n = 0;
     while n < buf.len() {
         match r.read(&mut buf[n..]) {
