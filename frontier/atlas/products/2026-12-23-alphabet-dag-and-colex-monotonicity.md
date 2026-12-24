@@ -3,7 +3,7 @@
 **Operation:** exact static 256-byte alphabet-DAG literal-chain contraction (`dagOrderElim` / `dagOrderElimLitIn`, `K=3` with 64-bit inline packed edges) and generalized equal-word / co-lexicographic `LF`-iterate law.
 **Disposition:** mathematical discovery + exact census on 533 real blocks (`233` Wikidata Open, `150` distinct `c00`, `150` distinct `c07`); **STOP** on post-wiring realization (constructor cost exceeds or nearly exhausts the chase+spelling ceiling on every tested form). No `src/` change, no i9 queue entry.
 **Claim:** `permutation-product-discovery--alphabet-dag-literal-contraction`.
-**Evidence:** `research/permutation-product-probes/alphabet-dag-literal-contraction/` (`README.md`, `PREDICTION.md`, `AlphabetDagElim.lean` draft, `verify_theorems.py`, `order-frozen.tsv`, `findings.tsv`, `results-*.txt`); journal `docs/journal/2026-12-23-alphabet-dag-literal-contraction.md`.
+**Evidence:** `research/permutation-product-probes/alphabet-dag-literal-contraction/` (`README.md`, `PREDICTION.md`, `AlphabetDagElim.lean`, `AUDIT.md`, `verify_theorems.py`, `order-frozen.tsv`, `findings.tsv`, `results-*.txt`); journal `docs/journal/2026-12-23-alphabet-dag-literal-contraction.md`.
 
 ## 1. Equal-word monotonicity & co-lex `LF`-iterate law (extends `2026-12-22-closure-decay.md`)
 
@@ -14,23 +14,28 @@
 
 ## 2. Static alphabet-DAG contraction (`dagOrderElim`)
 
-One frozen 256-byte permutation `π` learned on Wikidata Open blocks `0..117` (`order-frozen.tsv`) deletes non-`mark` forward-literal rows with `ρ(L(v)) < ρ(F(v))` (plus any finalized non-literal trailing literal `v ≠ mark` for `dag_all`, since non-literal rows are never deleted). Cycle-hitting holds unconditionally for any ranking `ρ` and any `S`.
+One frozen 256-byte permutation `π` learned on the first 117 Wikidata
+Open blocks gives two rules. Both require unprotected forward-literal
+targets and apply the same cap. The strict rule requires an alphabet
+rise. The packed rule also permits a ready suffix after any nonliteral
+command. Only the latter beats the alternating optimum here. The
+[matched audit](../../../research/permutation-product-probes/alphabet-dag-literal-contraction/AUDIT.md) reproduces both 100-block benchmark
+prefixes and these complete panels.
 
-| Corpus | `bip_lit` | `oracleAlt_all` | `dag_lit K=3` | **`dag_all K=3` (w/ NL absorb)** | `8B·m'/6B·m` |
-|---|---:|---:|---:|---:|---:|
-| Wikidata held-out (116) | 19.70% | 43.34% | 35.97% | **45.18%** | **0.761** |
-| Distinct `c00` (100/150) | 17.66% | 41.87% | 32.02% | **44.50%** | **0.778** |
-| Distinct `c07` (100/150) | 18.02% | 42.44% | 33.34% | **45.25%** | **0.768** |
+| Corpus | `bip_lit` | `oracleAlt_all` | `dag_lit K=3` | Strict K=3 | Packed K=3 | `8m′/6m` |
+|---|---:|---:|---:|---:|---:|---:|
+| Held 116 | 19.70% | 43.34% | 35.97% | 42.42% | 45.18% | 0.7310 |
+| c00 first 150 | 17.66% | 41.87% | 32.42% | 41.25% | 44.55% | 0.7393 |
+| c07 first 150 | 18.02% | 42.44% | 33.30% | 41.93% | 45.22% | 0.7304 |
 
-- Beats `bipartite1Elim` by **2.29–2.52×** and beats global non-local `oracleAltElim` on all three corpora.
 - **99.8%** of unbounded gain sits in chains of length `≤ 4` (`≤ 5 B`); `100.0%` of `K=3` pure-literal chains fit inside one 64-bit inline packed edge (`target:20b | is_nl:1b | len/elen | bytes/code`) with zero dictionary minting.
-- Static vs per-block DAG gap is only `+1.05 pp` (`42.92%` vs `43.97%`, no NL absorb).
+- Static vs per-block DAG gap is only `+1.05 pp` (`42.92%` vs `43.97%`, ordered rule).
 - **Closure decay confirmed:** contracted `Ψ_{S'}` descents rise `0.80% → 3.32%` (`K=1`) → `5.04%` (`K=2`) → `5.50%` (`K=3`) → `6.01%` (`+self`).
 - **Band clustering:** eligible pulls inside `D2` literal bands (mean 85.1 rows) form only **936** contiguous runs/block (**45.15 rows/run**) and **4,028** `(elig & target band)` runs/block (**10.49 rows/run**).
 
 ## 3. Constructor-first verdict: STOP (post-wiring)
 
-Pinned VM (`taskset -c 1`, Xeon @ 2.00 GHz, 2 MiB L2; i9-anchored at `W0 = 0.294 ns/m`, saving ceiling `0.872 ns/m` at 45.18%):
+Original screen on a pinned VM (`taskset -c 1`, Xeon @ 2.00 GHz, 2 MiB L2; i9-anchored at `W0 = 0.294 ns/m`, saving ceiling `0.872 ns/m` at 45.18%):
 
 - `W4_dag_branchy` (u64 bitset + conditional gather): `+4.442 ns/m` VM (`+1.138` i9-anchored, `1.30×` ceiling).
 - `W4a_u8_dag_k3` (u8 table, no NL pass): `+3.056 ns/m` VM (`+0.783` i9-anchored, before NL pass and chase penalty).
@@ -41,6 +46,10 @@ Pinned VM (`taskset -c 1`, Xeon @ 2.00 GHz, 2 MiB L2; i9-anchored at `W0 = 0.294
 
 **Reopen only if:** (1) `m` is cut **before Pass 1 / induction**, (2) a SIMD/AVX2 gather over the `45.15`-row/run segments pushes construction well under `0.35 ns/m` i9, or (3) a `≤ 4 B` encoding avoids both footprint doubling and `O(m)` compaction.
 
-## Lean status
+## 24 December check
 
-`research/permutation-product-probes/alphabet-dag-literal-contraction/AlphabetDagElim.lean` is an uncompiled draft (no Lean/Lake toolchain in this VM). All statements and counterexamples were brute-forced by `verify_theorems.py`.
+Lean 4.37.1 with warnings fatal checked `order_of_equal_words`,
+`colex_lf_pow_iff`, the strict and extended potentials and their
+cycle bounds. An independent reverse tour reproduced every packed
+link. Fresh 0.5.35 revaluation keeps the STOP. A1/A0 needs 1.343
+incremental ns/row against at most 1.167 ns/row on the held cut.

@@ -2,14 +2,27 @@
 
 **Claim:** `permutation-product-discovery--alphabet-dag-literal-contraction` · **Scope:** research only (no `src/` change, no i9 queue entry, release untouched) · **Probe:** [`research/permutation-product-probes/alphabet-dag-literal-contraction/`](../../research/permutation-product-probes/alphabet-dag-literal-contraction/) · **Atlas:** [`2026-12-23-alphabet-dag-and-colex-monotonicity.md`](../../frontier/atlas/products/2026-12-23-alphabet-dag-and-colex-monotonicity.md).
 
+## 24 December integration readback
+
+The [matched audit](../../research/permutation-product-probes/alphabet-dag-literal-contraction/AUDIT.md)
+resolves a change of predicate, corrects the compacted footprint
+and records the Lean check. Preserve the original scorecard below
+as a readback of the investigation. Against the actual freeze, P1's
+raw successor-order conjecture is false. Only the corrected iterate
+law holds. P2 clears the stated numerical thresholds but 42.92%
+unbounded with the strict rule falls below the matching alternating
+43.34%. P3 is partial because 42.92% at K=7 misses 43%. The stronger
+packed K=3 rule permits additional joins after nonliteral commands.
+It clears the alternative cut but the same constructor STOP stands.
+
 ## Verdict first
 
 Two clean mathematical results and one decisive negative cost result:
 
-1. **Proved & brute-forced (`AlphabetDagElim.lean` draft, 112,568 small cases + 533 real blocks, 0 violations):**
+1. **Proved & brute-forced (`AlphabetDagElim.lean`, checked at integration, 112,568 small cases + 533 real blocks, 0 violations):**
    `LiteralMonotone`'s strict order theorem holds for **any equal return word `w(k) = w(k')`** (not just length 1), and the general co-lexicographic rule is an **`LF^{d+1}`-iterate law** (with sharp counterexamples showing why `d = 0` fails on raw row index `Ψ_m` and `d ≥ 1` fails on `LF^1`). On all 533 real blocks (`233` Wikidata Open, `150` distinct `c00`, `150` distinct `c07`), **95.4–96.3%** of adjacent same-`F` non-literal pairs share the exact same return word — completely explaining why `psi-closure-decay` saw 49% descents on mixed pairs vs only 1.8–2.3% on non-literal pairs.
 2. **Exact static 45% contraction beating `oracleAltElim` across all 3 corpora:**
-   Generalizing `bipartite1Elim` (2-level `A/B` cut, 19.7% held-out) to a single static 256-byte alphabet-DAG order `π` (`dagOrderElim`, deleting non-`mark` forward-literal rows with `ρ(L(v)) < ρ(F(v))`, plus non-literal trailing literal absorption) removes **45.18%** of `m` on held-out Wikidata (116), **44.50%** on distinct `c00` (100), and **45.25%** on distinct `c07` (100) — **2.3–2.5×** larger than `bipartite1Elim` and **above** the global non-local `oracleAltElim` ceiling (41.9–43.3%) on every corpus, with **100.0%** of `K = 3` pure-literal chains fitting inside one 64-bit inline edge (`0.761–0.778×` baseline `6B·m`).
+   Generalizing `bipartite1Elim` (2-level `A/B` cut, 19.7% held-out) to a single static 256-byte alphabet-DAG order `π` (`dagOrderElim`, deleting non-`mark` forward-literal rows with `ρ(L(v)) < ρ(F(v))`, plus non-literal trailing literal absorption) removes **45.18%** of `m` on held-out Wikidata (116), **44.50%** on distinct `c00` (100), and **45.25%** on distinct `c07` (100) — **2.3–2.5×** larger than `bipartite1Elim` and **above** the global non-local `oracleAltElim` ceiling (41.9–43.3%) on every corpus, with **100.0%** of `K = 3` pure-literal chains fitting inside one 64-bit inline edge (`0.730–0.740×` baseline `6B·m`).
 3. **STOP on post-wiring realization (constructor-first pinned VM measurements):**
    Every tested post-wiring constructor exceeds or nearly exhausts the `0.872 ns/m` i9-anchored chase+spelling ceiling (even `M2_bip_merge_q`, which reads `q[c]` directly with zero `edges[v]` gather, zero bitset, and zero `π` ordering, pays `1.87–2.06×` its ceiling).
 

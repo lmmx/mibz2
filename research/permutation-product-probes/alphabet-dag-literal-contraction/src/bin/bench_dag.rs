@@ -984,3 +984,7 @@ fn main() {
     }
     bench_set("distinct-c07-100", &c07, &order_all, &order_lit);
 }
+
+#[cfg(test)]
+#[path = "../../audit.rs"]
+mod audit;

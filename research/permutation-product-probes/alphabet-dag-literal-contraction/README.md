@@ -1,7 +1,13 @@
 # Alphabet-DAG literal-chain contraction and co-lexicographic monotonicity
 
-**Investigation:** `permutation-product-discovery--alphabet-dag-literal-contraction`
-**Verdict:** **PROVED** mathematical generalizations (`AlphabetDagElim.lean` draft, 112,568 small cases + 533 real blocks, 0 violations) and **STATIC 45% CONTRACTION** (beats `oracleAltElim` across all 3 corpora with one frozen 256-byte table); **STOP** on post-wiring realization (best pinned-core constructor `+0.78 to +1.75 ns/m` i9-anchored vs `0.872 ns/m` free ceiling; compacted chase `-33.6%` but compaction `+0.91 to +2.01 ns/m`). No `src/` change, no i9 queue entry, release untouched.
+**STOP on post-wiring construction.** The [24 December audit](AUDIT.md)
+checks both predicates and their different memory costs. In particular
+the strict ordered rule cuts 42.42% of held visits. The packed
+implementation gets 45.18% by relaxing the rule after nonliteral
+commands. Its acquisition exceeds even the optimistic budget.
+No production change or physical run.
+
+Investigation `permutation-product-discovery--alphabet-dag-literal-contraction`.
 
 ## Summary of results
 
@@ -25,25 +31,25 @@ Generalizes `LeanBwt.LiteralMonotone.psi_m_strictMono_on_literal_bucket` (`t = 1
 Given a ranking `ρ : α → ℕ` (a total order `π` on the 256 bytes, `order-frozen.tsv`, learned once on Wikidata Open blocks `0..117` via Eades–Lin–Smyth + insertion local search):
 
 - Delete non-`mark` forward-literal rows `v ∈ S` with `ρ(L(v)) < ρ(F(v))` (optionally also requiring `LF(v) ∈ S` for `dag_lit`, or adding any finalized non-literal trailing literal `v ≠ mark` for `dag_all` since non-literal rows are never deleted).
-- **Cycle-hitting theorem (`dagOrderElim_no_full_cycle`):** No finite cycle of `Ψ_m` can lie entirely inside `E`, because along forward-literal steps `ρ(F(x)) = ρ(L(Ψ(x))) < ρ(F(Ψ(x)))`.
+- The strict rule raises L-rank at every hidden row. The packed rule uses a zero level at nonliteral arrivals. Both preserve a survivor on every cycle as proved in `AlphabetDagElim.lean`.
 - **Top asymmetric bigrams (Wikidata train `0..117`):** `'-'→'4'` (131,424 vs 30,280), `'t'→'"'` (37,873 vs 2,806), `'u'→'0'` (31,956 vs 3). Self-loops are only **4.25%** of `m` (`3.73–3.93%` on distinct).
-- **Cut comparison (% of `m` removed; exact on 100% of blocks, 3 start rows each):**
+- The [matched check](AUDIT.md) uses every source link and the marked start on the entire panel. The earlier strict census checks three starts.
 
-| Corpus | `fwdLit` | `bip_lit` | `oracleAlt_all` | `dag_lit K=3` | **`dag_all K=3` (w/ NL absorb)** | `dag_all+self K=∞` (no NL) |
-|---|---:|---:|---:|---:|---:|---:|
-| Wikidata held-out (116) | 81.18% | 19.70% | 43.34% | 35.97% | **45.18%** | 44.58% |
-| Distinct `c00` (100/150) | 76.30% | 17.66% | 41.87% | 32.02% | **44.50%** | 43.10% |
-| Distinct `c07` (100/150) | 77.68% | 18.02% | 42.44% | 33.34% | **45.25%** | 43.85% |
+| Corpus | `fwdLit` | `bip_lit` | `oracleAlt_all` | `dag_lit K=3` | Strict K=3 | Packed K=3 | Ordered + self K=∞ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Wikidata held (116) | 81.18% | 19.70% | 43.34% | 35.97% | 42.42% | 45.18% | 44.58% |
+| Distinct `c00` (150) | 76.30% | 17.66% | 41.87% | 32.42% | 41.25% | 44.55% | 43.10% |
+| Distinct `c07` (150) | 77.68% | 18.02% | 42.44% | 33.30% | 41.93% | 45.22% | 43.85% |
 
-- Static vs per-block DAG gap on held-out 116 (`dag_all`, no NL): `42.92%` vs `43.97%` (**+1.05 pp**).
-- **99.8% of unbounded gain sits in `K ≤ 4` (`≤ 5 B`):** Wikidata held-out `dag_all` (no NL): `K=1` 32.02%, `K=2` 40.31%, `K=3` 42.42%, `K=4` 42.85%, `K=7` 42.92%, `K=∞` 42.92%.
-- **64-bit inline packed edge** (`target:20b | is_nl:1b | len/elen | bytes/code`) holds **100.0%** of `K=3` chains with zero dictionary minting and shrinks `8B * m'` to **0.761–0.778×** of baseline `6B * m`.
+- Static vs per-block DAG gap on held-out 116 (ordered `dag_all`): `42.92%` vs `43.97%` (**+1.05 pp**).
+- **99.8% of unbounded gain sits in `K ≤ 4` (`≤ 5 B`):** Wikidata held-out ordered `dag_all`: `K=1` 32.02%, `K=2` 40.31%, `K=3` 42.42%, `K=4` 42.85%, `K=7` 42.92%, `K=∞` 42.92%.
+- **64-bit inline packed edge** (`target:20b | is_nl:1b | len/elen | bytes/code`) holds **100.0%** of `K=3` chains with zero dictionary minting and shrinks `8B * m'` to **0.730–0.740×** of baseline `6B * m`.
 - **Closure decay confirmed:** contracted `Ψ_{S'}` descent rate rises `0.80% → 3.32%` (`K=1`) → `5.04%` (`K=2`) → `5.50%` (`K=3`) → `6.01%` (`+self`).
 - **Band-level structure (`check_band_compose`):** eligible pulls inside `D2` literal bands (mean `85.07` rows) form only **936** contiguous runs/block (**45.15 rows/run**), **1,337** `(elig & F-bucket)` runs/block (**31.61 rows/run**), and **4,028** `(elig & target band)` runs/block (**10.49 rows/run**).
 
 ### 3. Pinned-core constructor + consumer measurements (`taskset -c 1`, Xeon @ 2.00 GHz, 2 MiB L2)
 
-All ratios anchored to `W0_base_u32 = 1.14–1.19 ns/m` vs S* `0.294 ns/m` (`~0.256×`). Saving ceiling anchored to `1.93 ns/m` per 100% cut (`0.872 ns/m` at 45.18%).
+Original screen, superseded for fresh-call decisions by [the audit](AUDIT.md). Ratios anchored to `W0_base_u32 = 1.14–1.19 ns/m` vs S* `0.294 ns/m` (`~0.256×`). Saving ceiling anchored to `1.93 ns/m` per 100% cut (`0.872 ns/m` at 45.18%).
 
 - **`W1_base_u64`** (4B→8B write): `+0.093 ns/m` (`+0.024` i9-anchored).
 - **`W2_order_only_u64`** (descending-`π` bucket order): `+0.229 ns/m` (`+0.059` i9-anchored).
@@ -68,11 +74,11 @@ All ratios anchored to `W0_base_u32 = 1.14–1.19 ns/m` vs S* `0.294 ns/m` (`~0.
 
 ```sh
 python3 research/permutation-product-probes/alphabet-dag-literal-contraction/verify_theorems.py
-cargo run --release --manifest-path research/permutation-product-probes/alphabet-dag-literal-contraction/Cargo.toml -- <CORPUS_CACHE>
+cargo run --release --bin alphabet-dag-literal-contraction --manifest-path research/permutation-product-probes/alphabet-dag-literal-contraction/Cargo.toml -- <CORPUS_CACHE>
 taskset -c 1 cargo run --release --bin bench_dag --manifest-path research/permutation-product-probes/alphabet-dag-literal-contraction/Cargo.toml -- <CORPUS_CACHE>
 taskset -c 1 cargo run --release --bin dissect_dag --manifest-path research/permutation-product-probes/alphabet-dag-literal-contraction/Cargo.toml -- <CORPUS_CACHE>
 taskset -c 1 cargo run --release --bin merge_dag_bench --manifest-path research/permutation-product-probes/alphabet-dag-literal-contraction/Cargo.toml -- <CORPUS_CACHE>
 ```
 
 `<CORPUS_CACHE>` contains `windows/w00.bin..w11.bin` and `distinct/{c00,c07}.bin` extracted verbatim from `origin/bench-data`.
-`AlphabetDagElim.lean` is an uncompiled draft (no Lean/Lake toolchain in this VM).
+`AlphabetDagElim.lean` passed Lean 4.37.1 with warnings fatal. The [audit](AUDIT.md) gives the commands and an untimed replay. Running the census directly rewrites its order file. Use a disposable export with the original input files to compare it.
