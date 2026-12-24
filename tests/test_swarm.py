@@ -1248,14 +1248,19 @@ class DepartBatchTests(unittest.TestCase):
         self.assertIn("departure: UNKNOWN", out)
 
     def test_work_under_a_branch_that_moved_on_is_found_by_fetching(self):
-        mine = self.grow(self.a, "origin/master")
-        _git(self.a, "checkout", "-q", "-b", "mine", mine)
-        self.publish(self.a, mine=mine)
-        _git(self.sb.seed, "fetch", "-q", "origin")
-        self.publish(self.sb.seed, mine=self.grow(self.sb.seed, mine))
+        self.moved_on()
         rc, out, calls = self.depart()
         self.assertEqual(rc, 0, out)
         self.assertEqual([c[0] for c in calls].count("fetch"), 1)
+
+    def test_a_master_that_moved_on_is_settled_without_fetching_every_branch(self):
+        self.sb.commit("later.txt", "later")
+        _git(self.a, "config", "remote.origin.fetch", "+refs/heads/gone:refs/remotes/origin/gone")
+        _git(self.a, "update-ref", "-d", "refs/remotes/origin/master")
+        rc, out, calls = self.depart()
+        self.assertEqual(rc, 0, out)
+        fetches = [c for c in calls if c[0] == "fetch"]
+        self.assertEqual([c[-2:] for c in fetches], [("origin", "refs/heads/master")])
 
     def corrupt(self, repo, sha):
         path = repo / ".git" / "objects" / sha[:2] / sha[2:]
@@ -1290,6 +1295,105 @@ class DepartBatchTests(unittest.TestCase):
         self.corrupt(self.a, lost)
         m = module(self.a)
         self.assertEqual(m._unique_commits({tip}, set()), {tip: None})
+
+    def test_a_damaged_local_ref_is_unknown_not_skipped(self):
+        # git leaves it out of `for-each-ref` and `stash list`, with a warning and exit 0
+        (self.a / "w.txt").write_text("w\n")
+        _git(self.a, "stash", "-u", "-q")
+        _git(self.a, "branch", "work", self.grow(self.a, "origin/master"))
+        _git(self.a, "tag", "keep", "work")
+        refs = self.a / ".git" / "refs"
+        for name in ("heads/work", "stash", "tags/keep"):
+            whole = (refs / name).read_bytes()
+            for damage in (b"", b"\0" * 41, b"0" * 40 + b"\n", b"junk\n"):
+                (refs / name).write_bytes(damage)
+                rc, out, _ = self.depart("--prune")
+                self.assertEqual(rc, 1, (name, damage, out))
+                self.assertIn("departure: UNKNOWN", out)
+            (refs / name).write_bytes(whole)
+        self.assertIn("NOT preserved", self.depart()[1])
+
+    def test_a_damaged_tracking_ref_is_left_to_the_fetch_which_refuses(self):
+        (self.a / ".git" / "refs" / "remotes" / "origin" / "master").write_bytes(b"")
+        rc, out, calls = self.depart()
+        self.assertIn("fetch", [c[0] for c in calls])
+        self.assertEqual(rc, 1)
+        self.assertIn("departure: UNKNOWN", out)
+
+    def test_refs_that_cannot_be_listed_are_unknown(self):
+        m = self.load(self.a)
+        real = m.git
+        out = io.StringIO()
+        with (
+            mock.patch.object(
+                m, "git", lambda *a, **k: (1, "") if a[0] == "for-each-ref" else real(*a, **k)
+            ),
+            contextlib.redirect_stdout(out),
+        ):
+            self.assertEqual(m.depart(), 1)
+        self.assertIn("departure: UNKNOWN (local refs unreadable)", out.getvalue())
+
+    def moved_on(self):
+        """`mine` is checked out here; origin has it only under a branch not fetched yet."""
+        mine = self.grow(self.a, "origin/master")
+        _git(self.a, "checkout", "-q", "-b", "mine", mine)
+        self.publish(self.a, mine=mine)
+        _git(self.sb.seed, "fetch", "-q", "origin")
+        self.publish(self.sb.seed, mine=self.grow(self.sb.seed, mine))
+        return mine
+
+    def test_a_commit_made_while_the_fetch_runs_is_seen(self):
+        mine = self.moved_on()
+
+        def work(argv):
+            if argv[0] == "fetch":
+                _git(self.a, "update-ref", "refs/heads/mine", self.grow(self.a, mine, name="late"))
+
+        rc, out, _ = self.depart(during=work)
+        self.assertEqual(rc, 1)
+        self.assertIn("local-only: mine (1 commit)", out)
+
+    def test_a_branch_checked_out_while_the_fetch_runs_is_not_pruned(self):
+        self.moved_on()
+
+        def switch(argv):
+            if argv[0] == "fetch":
+                _git(self.a, "checkout", "-q", "master")
+
+        rc, out, _ = self.depart("--prune", during=switch)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("(pruned: mine)", out)
+        self.assertEqual(_git(self.a, "branch", "--format=%(refname:short)"), "master")
+
+    def test_a_branch_deleted_while_the_fetch_runs_proves_nothing(self):
+        held = self.grow(self.a, "origin/master", name="held")
+        self.publish(self.a, held=held)
+        _git(self.a, "branch", "held", held)
+        _git(self.a, "branch", "unsettled", self.grow(self.a, "origin/master", name="other"))
+
+        def delete(argv):
+            if argv[0] == "fetch":
+                _git(self.sb.remote, "update-ref", "-d", "refs/heads/held")
+
+        rc, out, _ = self.depart("--prune", during=delete)
+        self.assertEqual(rc, 1)
+        self.assertIn("local-only: held (1 commit)", out)
+        self.assertEqual(_git(self.a, "rev-parse", "held"), held)
+
+    def test_a_tip_that_is_a_tag_counts_the_commits_under_it(self):
+        only = self.grow(self.a, "origin/master")
+        _git(self.a, "tag", "-a", "-m", "t", "v1", only)
+        tag = _git(self.a, "rev-parse", "refs/tags/v1")
+        self.assertNotEqual(tag, only)
+        _git(self.a, "symbolic-ref", "refs/heads/odd", "refs/tags/v1")
+        rc, out, _ = self.depart("--prune")
+        self.assertEqual(rc, 1)
+        self.assertIn("local-only: odd (1 commit)", out)
+        self.publish(self.a, kept=only)
+        self.assertEqual(self.depart()[0], 0)
+        m = module(self.a)
+        tree = _git(self.a, "rev-parse", "HEAD^{tree}")
+        self.assertEqual(m._unique_commits({tag, tree}, set())[tree], None)
 
     def test_history_still_unreadable_after_the_fetch_is_not_zero(self):
         m = self.load(self.a)
@@ -1351,17 +1455,25 @@ class DepartBatchTests(unittest.TestCase):
         c, mine = self.partial("--filter=blob:none")
         rc, out, fetches = self.traced(c)
         self.assertEqual((rc, fetches), (0, 0), out)  # settled by master alone
-        _git(c, "branch", "mine", mine)
+        _git(c, "branch", "renamed", mine)  # origin has it only under `mine`
         rc, out, fetches = self.traced(c)
         self.assertEqual((rc, fetches), (0, 2), out)  # its refspec, then every absent head at once
-        self.assertIn("redundant: master, mine", out)
+        self.assertIn("redundant: master, renamed", out)
+
+    def test_asking_one_at_a_time_does_not_fetch_one_at_a_time(self):
+        c, _ = self.partial("--filter=blob:none")
+        torn = self.grow(c, "origin/master", name="torn")
+        self.publish(c, torn=torn)
+        self.corrupt(c, torn)  # fails the batch, so each head is asked for alone
+        rc, out, fetches = self.traced(c)
+        self.assertEqual((rc, fetches), (0, 0), out)
 
     def test_a_full_single_branch_clone_reports_what_it_cannot_see_as_unpreserved(self):
         c, mine = self.partial()
-        _git(c, "branch", "mine", mine)
+        _git(c, "branch", "renamed", mine)  # origin has it only under `mine`
         rc, out, _ = self.depart(repo=c)
         self.assertEqual(rc, 1)
-        self.assertIn("local-only: mine (1 commit)", out)
+        self.assertIn("local-only: renamed (1 commit)", out)
         self.assertEqual(self.per_ref(c)[1], 1)
 
     def test_retirement_still_fetches_the_evidence_it_reads(self):

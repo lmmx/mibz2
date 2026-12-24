@@ -10,11 +10,12 @@ A 4-core cloud VM, git 2.43.0, 24 December 2026, about 6,280 distinct branch tip
 
 | clone | state | old | new |
 |---|---|---:|---:|
-| full, most branches never fetched | all work on origin | 247.5 s (fetch 231.7, `cat-file` 14.3) | 0.45 s (see note) |
-| full, branches already fetched | all work on origin | 18.2 s, 16.8 s | 0.51, 0.46, 0.48 s |
-| full, branches already fetched | one unpushed commit | 16.3 s | 1.4 s |
-| blob-filtered, `master` only | all work on origin | about an hour (extrapolated) | 0.61 s |
-| blob-filtered, `master` only | one unpushed commit | about an hour (extrapolated) | 9.0 s |
+| full, most branches never fetched | all work on origin | 247.5 s (fetch 231.7, `cat-file` 14.3) | 0.49 s (see note) |
+| full, most branches never fetched | the same, after `master` moved on by three commits | not run | 1.3 s |
+| full, branches already fetched | all work on origin | 18.2 s, 16.8 s | 0.67, 0.54, 0.56 s |
+| full, branches already fetched | one unpushed commit | 16.3 s | 2.9 s |
+| blob-filtered, `master` only | all work on origin | about an hour (extrapolated) | 0.49 s |
+| blob-filtered, `master` only | one unpushed commit | about an hour (extrapolated) | 8.8 s |
 
 Note: the old run used a copy of this session's checkout, taken while its first full fetch was still running. The new run used a fresh `--depth 50` clone with the same refspec, so the two rows are the same situation and not the same clone.
 
@@ -28,13 +29,26 @@ The incident reports do not say whether the other checkouts were partial or how 
 
 ## What changed
 
-`depart` lists origin's live branches and asks, in one `rev-list`, which of those commits are already in the clone. A second `rev-list` walks from every local tip at once and lists what none of them reaches. If it lists nothing, every tip is on a branch that origin has now, and no fetch could change that. Otherwise it fetches, lists again and asks again. A partial clone then asks for all absent tips in one request.
+`depart` lists origin's live branches and asks, in one `rev-list`, which of those commits are already in the clone. A second `rev-list` walks from every local tip at once and lists what none of them reaches. If it lists no tip, every tip is on a branch that origin has now, and no fetch could change that. Otherwise it fetches the live branches named like the local ones, and `master`, and asks again. Only then does it fetch everything. A partial clone asks for all absent tips in one request. Each step reads origin and the local refs anew.
 
-- **Unchanged:** the evidence (reachable from a branch origin lists at that moment, never a tracking ref), commit counts, `--prune` conditions and output lines. Whatever is unreadable or unlisted still exits 1. The per-ref check is kept in the tests as an oracle and agrees on random histories with merges and unrelated roots.
-- **Changed on purpose:** if origin can be listed but not fetched, work already confirmed by the listing now passes. It used to be `UNKNOWN`. Anything unsettled is still `UNKNOWN`.
+- **Unchanged:** the evidence (reachable from a branch origin lists at that moment, never a tracking ref), the `--prune` conditions and the output lines. The per-ref check is kept in the tests as an oracle and agrees on random histories with merges and unrelated roots.
+- **Changed on purpose:** if origin can be listed but not fetched, work already confirmed by the listing now passes. It used to be `UNKNOWN`. Anything unsettled is still `UNKNOWN`. A local branch that names a tree or a blob used to pass and is now refused.
 - **Moved:** retiring a peer reads evidence from tracking refs that `depart` used to refresh. That path now does its own fetch, and refuses if it fails.
 - **Not batched:** `--prune` still deletes one branch per process. `update-ref --stdin` is one transaction, so one branch that moved would keep all the others.
 - **Holds:** `depart` never read them. Retirement checks them separately, and that code is untouched.
+- **Known difference:** when commit dates run far out of order, `rev-list` can list commits that are in fact reachable, so counts can differ from the old ones. That errs towards "not preserved". In the comparison below, the new answer was the more accurate one whenever the verdicts differed.
+
+## What the first review caught
+
+The first version (15f1864e) was found not fit. Three states that the old check refused passed as preserved:
+
+1. **A damaged local ref or stash.** Git leaves one out of `for-each-ref` and `stash list`, with a warning and exit 0. The old check noticed only because its opening fetch failed. `rev-list --no-walk --all` now has to succeed.
+2. **A commit made while the fetch ran.** Local refs were read once, before it.
+3. **A branch whose tip is a tag object.** The walk lists the commit under the tag, and the code looked for the tag. `--prune` could then delete the only branch holding a unique commit.
+
+Each is now a test. Testing the repair turned up a slow case too: once `master` moved on, a fresh clone went back to fetching everything. That is why the step in between exists.
+
+The reviewer's random comparison, run again on 180 new repositories after the repair, found no false "preserved" and no lost commit in either version. Two repositories differed, both with commit dates far out of order: one in a count, one in which branches were called redundant.
 
 ## Still slow
 
