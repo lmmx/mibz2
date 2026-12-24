@@ -363,3 +363,7 @@ impl<const B: u32> Product<B> {
 mod edges;
 #[cfg(edge)]
 pub use edges::Program;
+
+#[cfg(addr)]
+#[path = "sparseaddr.rs"]
+mod sparseaddr;
