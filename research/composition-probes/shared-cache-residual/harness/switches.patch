@@ -1,0 +1,377 @@
+diff --git a/examples/conf.rs b/examples/conf.rs
+new file mode 100644
+index 0000000000..5ff1690030
+--- /dev/null
++++ b/examples/conf.rs
+@@ -0,0 +1,31 @@
++use mibz2::scr;
++use std::sync::atomic::Ordering::Relaxed;
++// conf FILE ROUNDS : arms A (control) B (control again) C (build once, cap 30) D (build once)
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let rounds: usize = a[2].parse().unwrap();
++    let want = mibz2::decode(&data).unwrap();
++    scr::LOG.store(true, Relaxed);
++    let mut best: [Vec<f64>; 4] = Default::default();
++    let mut meta: [Vec<(usize, u64, &'static str)>; 4] = Default::default();
++    for r in 0..rounds {
++        for i in 0..4 {
++            let arm = (i + r) % 4;
++            scr::ONCE.store(arm >= 2, Relaxed);
++            scr::CAP.store(if arm == 2 { 30 } else { 0 }, Relaxed);
++            scr::ROWS.lock().unwrap().clear();
++            let (out, _) = mibz2::scr_direct(&data, 1).unwrap();
++            assert!(out == want, "bytes differ");
++            let rows = scr::ROWS.lock().unwrap();
++            if best[arm].is_empty() {
++                best[arm] = vec![f64::MAX; rows.len()];
++                meta[arm] = rows.iter().map(|x| (x.0, x.1, x.2)).collect();
++            }
++            for (b, x) in best[arm].iter_mut().zip(rows.iter()) { *b = b.min(x.3); }
++        }
++    }
++    for j in 0..best[0].len() {
++        println!("{j}\t{}\t{}\t{}\t{}\t{:.4}\t{:.4}\t{:.4}\t{:.4}", meta[0][j].0, meta[2][j].1, meta[0][j].2, meta[2][j].2, best[0][j], best[1][j], best[2][j], best[3][j]);
++    }
++}
+diff --git a/examples/cutr.rs b/examples/cutr.rs
+new file mode 100644
+index 0000000000..7c18363127
+--- /dev/null
++++ b/examples/cutr.rs
+@@ -0,0 +1,96 @@
++//! A distinct-block corpus from the head of a real dump: `cut IN OUT [KEEP]` keeps the first
++//! KEEP complete blocks (default: every complete block but the last) of the single-stream .bz2
++//! prefix IN, bit for bit, as one complete stream (a `BZh9` header, the blocks' bits, an end
++//! marker and their combined CRC) in OUT. `mibz2::scan` finds the blocks; no block is decoded
++//! here (build checks the corpus's SHA-256, and its decode, against bench/wikidata-distinct.json).
++//!
++//! A port of lmmx/wikidata-pq#241's `scripts/mibz2_in_memory/cut` (which built the 2.67 GB
++//! slice that repository's in-memory reader experiment split): on the same prefix it writes the
++//! same bytes. Unlike `examples/windows.rs`, whose windows repeat, every block here is
++//! different, so no block's bytes are in any cache when its decode starts.
++
++use std::io::Write;
++
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    if a.len() < 3 {
++        eprintln!("usage: cut IN OUT [KEEP]");
++        std::process::exit(2);
++    }
++    let data = std::fs::read(&a[1]).unwrap_or_else(|e| panic!("{}: {e}", a[1]));
++    let mut spans = Vec::new();
++    for s in mibz2::scan(&data) {
++        match s {
++            Ok(s) => spans.push(s),
++            Err(e) => {
++                // the prefix ends inside a block
++                eprintln!("scan stopped: {e}");
++                break;
++            }
++        }
++    }
++    assert!(!spans.is_empty(), "{}: no complete block", a[1]);
++    assert!(spans.iter().all(|s| s.stream == 0), "multistream prefix");
++    assert_eq!(&data[..4], b"BZh9", "not a level-9 stream");
++    let keep = match a.get(3) {
++        Some(k) => k.parse::<usize>().expect("KEEP is a number"),
++        None => spans.len() - 1,
++    }
++    .min(spans.len());
++    assert!(keep > 0, "nothing to keep");
++    println!(
++        "complete blocks {} keep {} level {}",
++        spans.len(),
++        keep,
++        spans[0].level
++    );
++    let skip: usize = std::env::var("SKIP").map_or(0, |s| s.parse().unwrap());
++    let spans = &spans[skip..keep];
++    let (start, end) = (spans[0].start_bit, spans[spans.len() - 1].end_bit);
++    let mut w = BitW::default();
++    for &b in &data[..4] {
++        w.put(b as u64, 8);
++    }
++    let mut i = start;
++    while i < end {
++        let n = (end - i).min(8 - i % 8);
++        let byte = data[(i / 8) as usize] as u64;
++        w.put((byte >> (8 - i % 8 - n)) & ((1 << n) - 1), n as u32);
++        i += n;
++    }
++    w.put(0x1772_4538_5090, 48);
++    w.put(mibz2::combine(spans.iter().map(|s| s.crc)) as u64, 32);
++    w.flush();
++    std::fs::File::create(&a[2])
++        .and_then(|mut f| f.write_all(&w.out))
++        .unwrap_or_else(|e| panic!("{}: {e}", a[2]));
++}
++
++#[derive(Default)]
++struct BitW {
++    out: Vec<u8>,
++    acc: u64,
++    n: u32,
++}
++
++impl BitW {
++    fn put(&mut self, v: u64, n: u32) {
++        for k in (0..n).rev() {
++            self.acc = (self.acc << 1) | ((v >> k) & 1);
++            self.n += 1;
++            if self.n == 8 {
++                self.out.push(self.acc as u8);
++                self.acc = 0;
++                self.n = 0;
++            }
++        }
++    }
++
++    fn flush(&mut self) {
++        if self.n > 0 {
++            self.out.push((self.acc << (8 - self.n)) as u8);
++            self.acc = 0;
++            self.n = 0;
++        }
++    }
++}
+diff --git a/examples/scr.rs b/examples/scr.rs
+new file mode 100644
+index 0000000000..ff3eb032a4
+--- /dev/null
++++ b/examples/scr.rs
+@@ -0,0 +1,28 @@
++use std::sync::atomic::Ordering::Relaxed;
++use mibz2::scr;
++// scr FILE WORKERS ROUNDS ARM,ARM..   (arms in rotated order, fresh output every call)
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let w: usize = a[2].parse().unwrap();
++    scr::LOG.store(std::env::var_os("SCR_LOG").is_some(), Relaxed);
++    scr::FORCE.store(std::env::var_os("SCR_FORCE").is_some(), Relaxed);
++    scr::CAP.store(std::env::var("SCR_CAP").map_or(0, |s| s.parse().unwrap()), Relaxed);
++    scr::ONCE.store(std::env::var_os("SCR_ONCE").is_some(), Relaxed);
++    let rounds: usize = a[3].parse().unwrap();
++    let arms: Vec<u8> = a[4].split(',').map(|x| x.parse().unwrap()).collect();
++    let mut want: Option<Vec<u8>> = None;
++    if rounds > 1 { let r = mibz2::decode(&data).unwrap(); want = Some(r); }
++    for r in 0..rounds {
++        for i in 0..arms.len() {
++            let arm = arms[(i + r) % arms.len()];
++            scr::ARM.store(arm, Relaxed);
++            scr::PLAN_NS.store(0, Relaxed); scr::EMIT_NS.store(0, Relaxed);
++            let t = std::time::Instant::now();
++            let (out, _) = mibz2::scr_direct(&data, w).unwrap();
++            let ms = t.elapsed().as_secs_f64() * 1e3;
++            if arm != 1 { if let Some(x) = &want { assert!(out == *x, "bytes differ"); } }
++            println!("{r}\t{arm}\t{w}\t{}\t{ms:.3}\t{:.3}\t{:.3}", out.len(), scr::PLAN_NS.load(Relaxed) as f64 / 1e6, scr::EMIT_NS.load(Relaxed) as f64 / 1e6);
++        }
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f..7b7bda59c1 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -139,6 +139,8 @@ pub mod phase;
+ // cell (`placed::contiguous`, #3486); the rest of the module stays research
+ mod demand_zero;
+ #[doc(hidden)]
++pub mod scr;
++#[doc(hidden)]
+ pub mod placed;
+ // The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
+ // from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`); its research probes
+@@ -1272,6 +1274,11 @@ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+ /// #3486) on one worker a core, at most the threads asked. Any refusal drops the attempt
+ /// whole and production decides the result or the exact error. Returns the output and the
+ /// workers the attempt used.
++pub(crate) fn scr_unused() {}
++#[doc(hidden)]
++pub fn scr_direct(data: &[u8], workers: usize) -> Option<(Vec<u8>, usize)> {
++    placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT)
++}
+ pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
+     let workers = parallel::whole_output_workers_here(threads, Kernels::detect())?;
+     placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT)
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..bf27f4cbd5 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2234,6 +2234,10 @@ impl Cap {
+ 
+     /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
+     pub(crate) fn dense(n: usize) -> Cap {
++        let c = crate::scr::CAP.load(std::sync::atomic::Ordering::Relaxed);
++        if c != 0 {
++            return Cap { m: (n as u64 * c / 100) as u32, strips: DENSE_STRIPS };
++        }
+         Cap {
+             m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
+             strips: DENSE_STRIPS,
+@@ -3588,7 +3592,8 @@ impl OpenCellsOf<false> {
+         k: Kernels,
+     ) -> Option<usize> {
+         let recs = runs.records();
+-        let cap = Self::cap(recs.len(), n, p)?;
++        let force = crate::scr::FORCE.load(std::sync::atomic::Ordering::Relaxed);
++        let cap = if force { Cap::NONE } else { Self::cap(recs.len(), n, p)? };
+         if cap.m != u32::MAX
+             && !crate::cells::lazy_counts_admit(recs.len(), n)
+             && !within_cap(recs, p, LIMIT, cap)
+@@ -3608,10 +3613,14 @@ impl OpenCellsOf<false> {
+             k.avx2,
+         );
+         self.open.rle_meta.enabled = false;
++        crate::scr::M.store(match &built { Some((s, _, _)) => s.retained as u64, None => 0 }, std::sync::atomic::Ordering::Relaxed);
+         let (stats, root, bits) = built?;
+         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+         if captured.is_some() {
+             kernel_hit!(ProgramCaptured);
++        } else if crate::scr::ONCE.load(std::sync::atomic::Ordering::Relaxed) && !plan.edited {
++            self.open.walk(n, stats.retained, root, bits, scratch);
++            crate::scr::WALKED.store(true, std::sync::atomic::Ordering::Relaxed);
+         }
+         captured
+     }
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 7faa67c9fc..6b894b6da3 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -25,6 +25,8 @@ pub(crate) mod witness {
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
++    /// the last capture changed the kernel's links or dictionary before its outcome
++    pub(crate) edited: bool,
+     arena: Arena,
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+@@ -52,6 +54,7 @@ impl Program {
+         bits: u32,
+         scratch: &mut Vec<u8>,
+     ) -> Option<usize> {
++        self.edited = false;
+         #[cfg(test)]
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+             return None;
+@@ -74,6 +77,7 @@ impl Program {
+             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+             return None;
+         };
++        self.edited = true;
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+@@ -161,6 +165,8 @@ impl Program {
+                 }
+                 if d - at >= TILE {
+                     sum = crc::update_with(sum, &dst[at..d], k);
++                    let how = crate::scr::arm();
++                    if how >= 2 { crate::scr::evict(&dst[at..d], how); }
+                     at = d;
+                 }
+                 if p == last {
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 89525c8f50..ae48611b3c 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -159,8 +159,12 @@ impl Decoder {
+                     });
+                 }
+             }
++            let walked = crate::scr::WALKED.swap(false, std::sync::atomic::Ordering::Relaxed);
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+-            match s
++            if walked {
++                if buf.pre.len() != n { return None; }
++                rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++            } else { match s
+                 .inverse
+                 .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
+             {
+@@ -186,7 +190,7 @@ impl Decoder {
+                     }
+                     rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+                 }
+-            }
++            } }
+         } else {
+             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
+             if ptr as usize >= n {
+@@ -341,10 +345,21 @@ impl<'a> Pool<'a> {
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
++        let mut own: Vec<u8> = Vec::new();
++        use std::sync::atomic::Ordering::Relaxed;
+         while let Some(job) = self.take() {
++            let t0 = std::time::Instant::now();
+             match job {
+                 Work::Plan(i, mut buf) => {
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    crate::scr::PLAN_NS.fetch_add(t0.elapsed().as_nanos() as u64, Relaxed);
++                    if crate::scr::LOG.load(Relaxed) {
++                        let route = if buf.settled_crc.is_some() { "settled" }
++                            else if buf.program.as_ref().is_some_and(|p| p.len != 0) { "program" }
++                            else if buf.runs.is_empty() { "literal" } else { "rleplan" };
++                        
++                        crate::scr::ROWS.lock().unwrap().push((plan.len, crate::scr::M.swap(0, Relaxed), route, t0.elapsed().as_secs_f64() * 1e3));
++                    }
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -353,9 +368,15 @@ impl<'a> Pool<'a> {
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
++                    let dst: &mut [u8] = if crate::scr::arm() == 1 {
++                        if own.len() < dst.len() { own.resize(dst.len(), 0); }
++                        &mut own[..dst.len()]
++                    } else { dst };
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    crate::scr::EMIT_NS.fetch_add(t0.elapsed().as_nanos() as u64, Relaxed);
++                    if crate::scr::LOG.load(Relaxed) { if let Some(x) = crate::scr::ROWS.lock().unwrap().last_mut() { x.3 += t0.elapsed().as_secs_f64() * 1e3; } }
+                     self.state.lock().unwrap().free.push(buf);
+                 }
+             }
+diff --git a/src/scr.rs b/src/scr.rs
+new file mode 100644
+index 0000000000..026b543de3
+--- /dev/null
++++ b/src/scr.rs
+@@ -0,0 +1,30 @@
++//! research switches (throwaway worktree)
++use std::sync::atomic::{AtomicU64, AtomicU8, Ordering::Relaxed};
++pub static ARM: AtomicU8 = AtomicU8::new(0);
++pub static PLAN_NS: AtomicU64 = AtomicU64::new(0);
++pub static EMIT_NS: AtomicU64 = AtomicU64::new(0);
++pub fn arm() -> u8 { ARM.load(Relaxed) }
++/// evict the whole lines inside `s`: 2 clflushopt, 3 cldemote, 4 clwb
++#[inline(never)]
++pub fn evict(s: &[u8], how: u8) {
++    let a = (s.as_ptr() as usize + 63) & !63;
++    let e = (s.as_ptr() as usize + s.len()) & !63;
++    let mut p = a;
++    unsafe {
++        while p < e {
++            match how {
++                2 => core::arch::asm!("clflushopt [{}]", in(reg) p, options(nostack, preserves_flags)),
++                3 => core::arch::asm!("cldemote [{}]", in(reg) p, options(nostack, preserves_flags)),
++                _ => core::arch::asm!("clwb [{}]", in(reg) p, options(nostack, preserves_flags)),
++            }
++            p += 64;
++        }
++    }
++}
++pub static LOG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++pub static M: AtomicU64 = AtomicU64::new(0);
++pub static FORCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++pub static CAP: AtomicU64 = AtomicU64::new(0);
++pub static ONCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++pub static WALKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++pub static ROWS: std::sync::Mutex<Vec<(usize, u64, &'static str, f64)>> = std::sync::Mutex::new(Vec::new());

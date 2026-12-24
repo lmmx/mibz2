@@ -44,7 +44,7 @@ name: Benchmark
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [labeled] # `ready` asks for it (frontier/OPERATIONS.md, "The merge gates")
     paths:
       - "src/**"
       - "Cargo.toml"
@@ -130,7 +130,7 @@ on:
 
 # A push to a pull request cancels its run in progress; master's runs each make a record
 concurrency:
-  group: bench-${{ github.event.pull_request.number || github.sha }}-${{ inputs.base }}
+  group: bench-${{ github.event.pull_request.number || github.sha }}-${{ inputs.base }}-${{ github.event.label.name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -149,6 +149,7 @@ env:
 
 jobs:
   bench:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'ready'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

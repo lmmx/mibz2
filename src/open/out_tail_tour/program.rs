@@ -18,6 +18,10 @@ const TILE: usize = 32 << 10;
 pub(crate) mod witness {
     use std::sync::atomic::{AtomicBool, AtomicUsize};
     pub(crate) static ACCEPTED: AtomicUsize = AtomicUsize::new(0);
+    thread_local! {
+        /// `ACCEPTED` on this thread alone: exact for a decode that runs on its caller
+        pub(crate) static ACCEPTED_HERE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
     pub(crate) static BYPASS: AtomicBool = AtomicBool::new(false);
     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 }
@@ -84,7 +88,10 @@ impl Program {
         std::mem::swap(&mut self.long, &mut o.spelling);
         self.len = end;
         #[cfg(test)]
-        witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        {
+            witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
+        }
         Some(end)
     }
 
