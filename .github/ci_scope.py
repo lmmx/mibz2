@@ -11,8 +11,9 @@ Every changed path falls into one scope:
   triggers are not affected: AB recipe validation, frontier, attribution, site and Lean docs.
 - anything else (None): the full suite. That includes a research path that the decoder build
   or its tests read (RESEARCH_BUILD_INPUTS), a manifest that would cut them out of the package
-  (PACKAGE_BOUNDARIES), or one that a live queue row's validator can read, directly or through
-  the code it runs (live_recipe_inputs).
+  (PACKAGE_BOUNDARIES), a .gitattributes (it changes how git writes the files below it), or one
+  that a live queue row's validator can read, directly or through the code it runs
+  (live_recipe_inputs).
 Data mixes with any one scope; two scopes together, any unknown path, an empty diff or an
 unavailable comparison select the full suite.
 
@@ -245,7 +246,8 @@ def _live_recipe_inputs(ab_recipe_ci, ref, cwd):
 
 def scope(path, live=()):
     if path.startswith("research/"):
-        heavy = path in PACKAGE_BOUNDARIES or within(path, RESEARCH_BUILD_INPUTS) or within(path, live)
+        heavy = (path in PACKAGE_BOUNDARIES or os.path.basename(path) == ".gitattributes"
+                 or within(path, RESEARCH_BUILD_INPUTS) or within(path, live))
         return None if heavy else "research"
     if lightweight(path):
         return "data"
@@ -368,6 +370,8 @@ def self_test_research():
         "research/recipes/live/score.py",  # a live recipe's input
         "research/composition-probes/cycle-tape-emitter-i9/src/emitters.rs",  # built by examples/ab.rs
         "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2",  # read by a src/ test
+        # an eol rule above that corpus corrupts it on checkout, and git reads one at any depth
+        "research/.gitattributes", "research/composition-probes/.gitattributes",
         "src/open.rs", "Cargo.toml", "Cargo.lock", "Justfile", ".just/x.just", "examples/ab.rs",
         "tests/decode.rs", "tests/fixtures/x.bz2", "pyproject.toml", "rust-toolchain.toml",
         ".github/ci_scope.py", ".github/workflows/test.yml", "bench/recipe.sh", "CHANGELOG.md",
@@ -541,6 +545,11 @@ def self_test_events():
         hidden = commit({nested: "[package]\n"})
         assert outcome(hidden, {nested: None}) == full
         assert outcome(hidden, {nested: None, "research/other/Cargo.toml": "[package]\n"}) == full
+        # a rule for how git writes the files below it: added, then deleted
+        rules = "research/.gitattributes"
+        assert outcome(base, {rules: "*.bz2 text eol=crlf\n"}) == full
+        run("checkout", "-q", "--detach", base)
+        assert outcome(commit({rules: "*.bz2 text eol=crlf\n"}), {rules: None}) == full
         # mixed with production source, or with the queue
         assert outcome(base, {**pure, "src/lib.rs": "// x\n"}) == full
         assert outcome(base, {**pure, queue: "# " + row + row_d}) == full
